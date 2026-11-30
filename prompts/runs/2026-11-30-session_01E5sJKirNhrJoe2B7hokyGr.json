@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKirNhrJoe2B7hokyGr",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:18:47Z",
+  "ended": "2026-11-30T22:48:45Z",
+  "wall_minutes": 30.25,
+  "tokens_in": 10117046,
+  "tokens_out": 37857,
+  "cost_usd": 3.8464,
+  "tool_calls": 89,
+  "task": "perf: unwired tree checks in ventures-tests, ranked by CPU; five items stop scanning files they cannot flag",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": 20829,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "First pool timing ran under Python 3.11 lacking pytest; pyenv.py found python3.13 with pytest/yaml (one retry).",
+    "/usr/bin/time absent in the container; replaced by a small Python rusage timer.",
+    "Wrapping unwired_checks runners for timing made test_unwired_checks.py red inside the instrumented parallel run (identity checks on the runner functions); green in the uninstrumented suite run."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3 points at run_venture_tests.py --times and suite_file_times.py, but in the ventures-tests job the unwired pass (unwired_checks.run_everything) dominates the step (90-180 s vs 46 s of venture suites); the prompt never names it or a way to time its items. A per-item CPU timer (serial, RUSAGE_CHILDREN) would save the next run building one: in-pool wall per item is inflated up to 14x by contention."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: an internal CI micro-optimisation is not customer-facing, and the 2026-11-24 direction is consolidated customer/SEO posts, not one per PR.",
+      "did": "Wrote docs/history/ci-perf-2026-11-30-unwired-cpu-hotspots.md (agent doc with the reading, profile, verification and a ranked not-changed list).",
+      "result": "History doc lands with the PR."
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-11-30-unwired-cpu-hotspots.md"
+  ],
+  "goal": "CI throughput (perf track); indirectly shortens every venture PR's wait, including the paid bets'.",
+  "notes": "Metric: CPU and wall of the unwired tree pass that ventures-tests runs on every PR touching ventures/platform/portfolio and every main push. Before/after: interleaved runs of unwired_checks.run_everything(jobs=6) on a 4-core cloud container, Python 3.13 with pytest+PyYAML, all 341 items: wall 94.9/93.2 -> 87.4/86.3 s (mean 94.0 -> 86.9, -8%); children CPU 362.3/358.0 -> 335.0/330.5 s (mean 360 -> 333, -7.5%); 341/341 green in all four. Per item, alone, CPU via Python rusage timer, 3 runs: check_parse_sign 5.4->2.4 s, check_trailing_flag_value 3.9->1.0, check_test_spawn_cwd 3.7->1.4, test_no_dead_pages_base 4.6->1.0, test_venture_lint 9.5->0.3. Output equivalence: cmp-identical stdout and exit code vs HEAD copies on clean tree and with planted violations; dead-pages tests fail on planted untracked/retired-host files. CI-side reading: ventures-tests step 134-180 s across four runs before (gh api job logs); re-read with ci_profile.py after a few runs. Pool reading: ci_profile.py --runs 600 --top 25 at 2026-11-30 21:40-22:19Z, ventures tests 85.0 job-min, median 199 s.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0ff27010-5e8b-5bae-9d9d-cb2607b16669",
+    "transcripts": 1,
+    "first": "2026-11-30T22:18:47Z",
+    "last": "2026-11-30T22:49:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 86,
+        "input": 162,
+        "output": 37857,
+        "thinking": 9645,
+        "cache_read": 9980319,
+        "cache_write_5m": 0,
+        "cache_write_1h": 136565,
+        "api_equivalent_usd": 3.8464,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 86,
+      "input": 162,
+      "output": 37857,
+      "thinking": 9645,
+      "cache_read": 9980319,
+      "cache_write_5m": 0,
+      "cache_write_1h": 136565,
+      "api_equivalent_usd": 3.8464,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 89,
+    "tools": {
+      "Bash": 86,
+      "Edit": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 30.25,
+      "active_minutes": 30.25,
+      "model_minutes": 6.01,
+      "tool_minutes": 24.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile ~340 CI items by CPU, fix five with equivalence checks, A/B the pool, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 78.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
