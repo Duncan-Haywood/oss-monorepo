@@ -550,6 +550,13 @@ textarea {
   max-width: 52rem;
 }
 
+/* A still cut to one card (lien waivers, QuickBooks) is narrower than the column: show it at its own
+   pixel size rather than stretched and soft; wider ones still shrink to fit. */
+.feature .shot img {
+  width: auto;
+  max-width: 100%;
+}
+
 /* hero worked example (src/site/example.ts) */
 .hero-grid {
   display: grid;
