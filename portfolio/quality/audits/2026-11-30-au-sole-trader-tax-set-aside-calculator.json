@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/au-sole-trader-tax-set-aside-calculator",
+  "stratum": "venture",
+  "seed": "2026-11-30-f-03cb",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 125, see run record",
+  "status": "audited",
+  "professional": "an Australian registered tax agent who prepares sole-trader returns; they check first the resident brackets and offsets for the year, that Medicare levy respects the low-income threshold, that HELP follows the current repayment schedule, and that PAYG instalment and GST registration dates and thresholds match the ATO",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed by hand from the ATO resident rates, LITO and SBITO rules: $45k/$135k/$190k base amounts, $50k, $60k (SBITO cap) and 2026-27 $100k profit all match to the cent. Two outputs a user acts on are wrong: Medicare levy at $20k profit (400, ATO 0; disclosed but unmodelled) and HELP, which cannot follow the 2025-26 marginal schedule (ATO example $80k -> $1,950). Sources: ATO pages via search (ato.gov.au returns 403 to curl from this container).",
+    "completeness": "Every README feature works end to end in compute() and the page script: income tax, LITO, SBITO, Medicare, HELP input, set-aside share and monthly figure, PAYG and GST flags, summary download, print, usage opt-out.",
+    "verification": "node --test '*.test.mjs': 32/32 pass. quality_mutate.py: 2 of 4 mutants survived (GST threshold +$10,000; PAYG condition drops Medicare and x5); the bracket and offset core is well pinned.",
+    "craft": "calc.mjs (90 lines) is small, pure and readable; input parsing strips $ and commas; prototype-key year fallback tested. One UI defect: the bold total row is on the HELP line (index 5).",
+    "claims": "Disclaimer, not-tax-advice, verify-on-ato.gov.au, not-decided list and local-only usage counting all present. Two claims unbacked or wrong: instalment date 28 May (ATO: 28 April) in the finding, the FAQ and its JSON-LD; 'often 20% to 30% of profit' holds only above ~$85k.",
+    "fitness": "A sole trader with $50k-$200k profit and no HELP debt gets a set-aside figure a tax agent would accept, with sensible flags. One with a HELP debt or a low profit gets a wrong number, and the January-March instalment date would have them pay late.",
+    "domain": "Brackets, LITO and SBITO (16% of basic tax, $1,000 cap, offsets ordered so Medicare is untouched) match ATO practice. Departures: HELP flat-rate model (superseded from 2025-26), no Medicare low-income reduction, instalment date, GST boundary."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "2025-26 tax on $45,000 / $135,000 / $190,000 taxable income",
+      "method": "ATO resident rates 2025-26 (18,200 nil; 16% to 45,000; 30% to 135,000; 37% to 190,000; 45% above); hand computation 26,800x0.16; +90,000x0.30; +55,000x0.37",
+      "command": "node --test '*.test.mjs'",
+      "expected": "4,288 / 31,288 / 51,638",
+      "observed": "4288 / 31288 / 51638 (calc.test.mjs lines 8-12 pass)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2025-26 $50,000 profit, no expenses: tax after LITO and SBITO, Medicare, total",
+      "method": "hand: 4,288+0.30x5,000=5,788; LITO 325-0.015x5,000=250; SBITO min(1,000, 0.16x5,788=926.08); Medicare 2%",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator",
+      "expected": "tax 4,611.92; Medicare 1,000; total 5,611.92",
+      "observed": "tax 4611.92 med 1000 total 5611.92",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2025-26 $60,000 profit: SBITO cap binds",
+      "method": "hand: 8,788 gross; LITO 100; SBITO min(1,000, 1,406)=1,000; tax 7,688; Medicare 1,200",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator",
+      "expected": "tax 7,688; total 8,888",
+      "observed": "tax 7688 total 8888",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2026-27 $100,000 profit at the legislated 15% second bracket",
+      "method": "hand: 26,800x0.15=4,020 + 55,000x0.30=16,500 = 20,520; LITO 0; SBITO 1,000; Medicare 2,000",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator",
+      "expected": "tax 19,520; total 21,520",
+      "observed": "tax 19520 total 21520",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Medicare levy at $20,000 profit (single, no dependants)",
+      "method": "ATO Medicare levy reduction for low income earners: no levy below the singles low-income threshold (about $27,222 for 2024-25, reported $28,011 for 2025-26), phase-in at 10c per dollar above it",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator",
+      "expected": "0",
+      "observed": "400 (flat 2%; disclosed as 'low-income reductions not modelled')",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "HELP repayment at $86,000 repayment income, 2025-26",
+      "method": "ATO study and training loan repayment thresholds 2025-26 and Universities Accord (Cutting Student Debt by 20 Per Cent) Act 2025: nil to $67,000, then 15c per dollar above; ATO example $80,000 -> $1,950",
+      "command": "node -e compute({...helpRate:'4'})",
+      "expected": "2,850 (0.15 x 19,000); the tool cannot compute it: it multiplies net income by a typed flat rate, the pre-2025-26 model",
+      "observed": "3,440 with a 4% typed rate; no rate reproduces the marginal schedule across incomes",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "PAYG instalment quarterly due dates",
+      "method": "ATO 'When are PAYG instalments due' and registered agent lodgment program 2025-26: 28 October, 28 February, 28 April, 28 July",
+      "command": "grep -n '28 May' ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs ventures/au-sole-trader-tax-set-aside-calculator/index.html",
+      "expected": "28 April for the January-March quarter",
+      "observed": "28 May in the calc.mjs finding and twice in index.html (FAQ and FAQPage JSON-LD)",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "GST registration trigger",
+      "method": "ATO: register within 21 days once GST turnover is $75,000 or more",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator revenue 75000",
+      "expected": "flag at exactly $75,000",
+      "observed": "no GST flag at revenue 75,000 (code used >)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "LITO taper 2025-26 at $44,999, $45,000, $55,000, $66,667.5",
+      "method": "ATO LITO: $700 to $37,500, -5c to $45,000 ($325), -1.5c to $66,667",
+      "command": "node --test '*.test.mjs'",
+      "expected": "325.05 / 325 / 175 / 0",
+      "observed": "matching asserts pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ 'Often 20% to 30% of profit'",
+      "method": "tool's own outputs: 11.2% at $50k, 14.8% at $60k, 18.4% at $75k, 20.1% at $86k, 29.6% at $200k",
+      "command": "node -e compute({year,revenue,expenses,helpRate}) in ventures/au-sole-trader-tax-set-aside-calculator",
+      "expected": "a range a file backs",
+      "observed": "20-30% holds only from about $85k to $200k profit; no file backs 'often'",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer, no-warranty, verify-on-ato.gov.au, not-decided list, usage tracking",
+      "method": "PRODUCT_PLAYBOOK disclaimer text; page.test.mjs",
+      "command": "node --test '*.test.mjs'",
+      "expected": "present",
+      "observed": "present; usage.mjs local-only events, DNT respected; tests pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "README features: income tax, Medicare, optional HELP, set-aside share, PAYG and GST flags, summary download, print",
+      "method": "walked compute() and the page script",
+      "command": "read index.html script + node --test '*.test.mjs'",
+      "expected": "all present",
+      "observed": "all present and wired; 32 tests pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Results table highlights the total row",
+      "method": "index.html rows array: index 6 is 'Total to set aside'",
+      "command": "grep -n 'i === 5' ventures/au-sole-trader-tax-set-aside-calculator/index.html",
+      "expected": "total row bold",
+      "observed": "class 'total' (bold, top rule) applied to index 5, the HELP repayment row",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "node --test '*.test.mjs'",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "32/32 pass, 0.13 s",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:71",
+      "change": "if (revenue > GST_THRESHOLD) -> if (revenue > GST_THRESHOLD * 2)",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:71",
+      "change": "if (revenue > GST_THRESHOLD) -> if (revenue > GST_THRESHOLD + 10000)",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:72",
+      "change": "if (tax + medicare > INSTALMENT_TAX) -> if (tax > INSTALMENT_TAX * 5)",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:60",
+      "change": "Math.max(0, gross - offset) -> gross",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "PAYG instalment due dates say 28 May for the January-March quarter; the ATO date is 28 April. A sole trader following the page pays a month late and accrues general interest charge.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:72 and index.html FAQ + FAQPage JSON-LD",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "HELP is modelled as a typed flat rate times net income, but from 2025-26 compulsory repayment is marginal (nil to $67,000, 15c per dollar above, higher tiers above $125,000). The input asks for a figure that no longer exists, so any HELP amount the tool shows is a guess.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:63",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Medicare levy is a flat 2% at every profit: at $20,000 the tool says set aside $400 the ATO will not charge (low-income threshold about $27-28k). Disclosed in a finding, not modelled.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:61",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "2 of 4 seeded mutants in the flag logic survive: the GST threshold can move by $10,000 and the PAYG test can drop Medicare and multiply the threshold by 5 with every test green; no boundary tests.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.test.mjs:45",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "GST flag uses > 75,000, so turnover of exactly $75,000 (when registration becomes required) is not flagged.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:71",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "FAQ claims set-aside is 'often 20% to 30% of profit'; the tool's own outputs put it at 11-18% for $50k-$75k profit, so the range holds only from about $85k up.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/index.html FAQ",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "The bold 'total' row style is applied to row index 5 (HELP repayment) instead of 'Total to set aside'.",
+      "where": "ventures/au-sole-trader-tax-set-aside-calculator/index.html script, rows map",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Does not meet the bar (correctness 2, verification 2, claims 2; median 2); finished (completeness 3). The income tax core is right: every bracket, LITO and SBITO figure recomputed by hand from ATO rules matches to the cent, for both 2025-26 and 2026-27. Around it a tax agent would stop at three things: the page tells sole traders the January-March PAYG instalment is due 28 May (it is 28 April), HELP is a typed flat rate although 2025-26 moved to a marginal schedule above $67,000, and the 2% Medicare levy is charged below the low-income threshold. Half the seeded mutants in the flag logic survive. This round fixes the date, the GST boundary, the FAQ range and the total-row style with tests; HELP and Medicare go to the README's Known gaps. A demoted free tool with no paid product behind it."
+}
