@@ -3,14 +3,17 @@
 // the shop saved a due date for (so a win from last year nobody marked shipped does not book the
 // machines forever). Quantities follow the traveler: the one saved for the job, else the break the
 // customer accepted online, else the line's only break. Everything is scoped by orgId.
-import type { ShopJobInput } from "@shared/api";
+import type { AddClosedDaysInput, ClosedDayDto, ShopJobInput } from "@shared/api";
 import { startsFor } from "@shared/costing";
 import { quoteLabel } from "@shared/quote-label";
 import {
+  type ClosedDays,
+  firstWorkingDay,
   type LoadJob,
   type LoadMachine,
   leadTimes,
   leadTimeText,
+  MAX_CLOSED_DAYS,
   MAX_EXTRA_DAYS,
   orderLeadTime,
   shopLoad,
@@ -26,6 +29,7 @@ import {
   quoteLines,
   quoteResponses,
   quotes,
+  shopClosedDays,
 } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { getSettings } from "../ratecard";
@@ -52,6 +56,60 @@ async function loadMachines(ctx: AppContext, orgId: string): Promise<LoadMachine
     .orderBy(asc(machines.name))
     .all();
   return rows.map((r) => ({ ...r, hoursPerDay: r.hoursPerDay ?? null }));
+}
+
+/** The shop's closed days, oldest first. */
+export async function listClosedDays(ctx: AppContext, orgId: string): Promise<ClosedDayDto[]> {
+  return ctx.db
+    .select({ day: shopClosedDays.day, name: shopClosedDays.name })
+    .from(shopClosedDays)
+    .where(eq(shopClosedDays.orgId, orgId))
+    .orderBy(asc(shopClosedDays.day))
+    .all();
+}
+
+const asSet = (days: ReadonlyArray<ClosedDayDto>): ClosedDays => new Set(days.map((d) => d.day));
+
+/**
+ * POST /shop-load/closed-days: adds days. A day already listed keeps its name (adding the federal
+ * list twice changes nothing) and a day twice in one request is added once; refused as a whole
+ * past the cap.
+ */
+export async function addClosedDays(ctx: AppContext, orgId: string, input: AddClosedDaysInput) {
+  const existing = await listClosedDays(ctx, orgId);
+  const taken = new Set(existing.map((d) => d.day));
+  const fresh = new Map<string, string>();
+  for (const d of input.days) if (!taken.has(d.day) && !fresh.has(d.day)) fresh.set(d.day, d.name);
+  if (existing.length + fresh.size > MAX_CLOSED_DAYS)
+    throw badRequest(`A shop lists up to ${MAX_CLOSED_DAYS} closed days: delete past ones first`);
+  const rows = [...fresh].map(([day, name]) => ({ orgId, day, name }));
+  // D1 binds at most 100 values per statement: 4 columns a row, so 20 rows a statement.
+  const statements = [];
+  for (let i = 0; i < rows.length; i += 20)
+    statements.push(
+      ctx.db
+        .insert(shopClosedDays)
+        .values(rows.slice(i, i + 20))
+        // Two admins adding the same day at once: the second keeps the first's row.
+        .onConflictDoNothing(),
+    );
+  const [head, ...tail] = statements;
+  if (head) await ctx.db.batch([head, ...tail]);
+  return { closedDays: await listClosedDays(ctx, orgId) };
+}
+
+/** DELETE /shop-load/closed-days/:day. */
+export async function deleteClosedDay(ctx: AppContext, orgId: string, day: string) {
+  const row = await ctx.db
+    .select({ day: shopClosedDays.day })
+    .from(shopClosedDays)
+    .where(and(eq(shopClosedDays.orgId, orgId), eq(shopClosedDays.day, day)))
+    .get();
+  if (!row) throw notFound("Closed day");
+  await ctx.db
+    .delete(shopClosedDays)
+    .where(and(eq(shopClosedDays.orgId, orgId), eq(shopClosedDays.day, day)));
+  return { closedDays: await listClosedDays(ctx, orgId) };
 }
 
 /** The open jobs, ready for the scheduler. */
@@ -145,12 +203,19 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
 /** GET /shop-load: the open jobs on the machines and each machine's booked days. */
 export async function getShopLoad(ctx: AppContext, orgId: string) {
   const settings = await getSettings(ctx, orgId);
-  const [ms, jobs] = await Promise.all([
+  const [ms, jobs, closedDays] = await Promise.all([
     loadMachines(ctx, orgId),
     loadOpenJobs(ctx, orgId, settings.timeZone),
+    listClosedDays(ctx, orgId),
   ]);
   const today = shopDay(ctx.now(), settings.timeZone);
-  return { today, openWonDays: OPEN_WON_DAYS, ...shopLoad(jobs, ms, today) };
+  return {
+    today,
+    openWonDays: OPEN_WON_DAYS,
+    closedDays,
+    maxClosedDays: MAX_CLOSED_DAYS,
+    ...shopLoad(jobs, ms, today, asSet(closedDays)),
+  };
 }
 
 /** The `extra` query value: working days added for finishing, outside services and shipping. */
@@ -175,19 +240,22 @@ export async function getQuoteLeadTime(
 ) {
   const q = await getQuote(ctx, orgId, quoteId);
   const settings = await getSettings(ctx, orgId);
-  const [ms, jobs] = await Promise.all([
+  const [ms, jobs, closedDays] = await Promise.all([
     loadMachines(ctx, orgId),
     loadOpenJobs(ctx, orgId, settings.timeZone),
+    listClosedDays(ctx, orgId),
   ]);
+  const closed = asSet(closedDays);
   const today = shopDay(ctx.now(), settings.timeZone);
+  const startOn = firstWorkingDay(today, closed);
   // A won quote is already in the backlog; plan it against the other jobs only.
   const others = jobs.filter((j) => j.id !== quoteId);
   const lines = q.lines.map((l) => {
-    const times = leadTimes(l.inputs, l.partNumber, others, ms, today);
+    const times = leadTimes(l.inputs, l.partNumber, others, ms, today, closed);
     return {
       lineId: l.id,
       partNumber: l.partNumber,
-      breaks: times.map((t) => ({ ...t, text: leadTimeText(t) })),
+      breaks: times.map((t) => ({ ...t, text: leadTimeText(t, startOn) })),
     };
   });
   const order = orderLeadTime(
@@ -196,6 +264,7 @@ export async function getQuoteLeadTime(
     ms,
     today,
     extraDays,
+    closed,
   );
   return { today, openJobs: others.length, lines, order };
 }

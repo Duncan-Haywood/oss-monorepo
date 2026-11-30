@@ -283,3 +283,113 @@ describe("shop load", () => {
     expect(theirLoad.jobs).toHaveLength(0);
   });
 });
+
+describe("days the shop is closed", () => {
+  type Closed = { closedDays: { day: string; name: string }[] };
+  const addDays = (t: Tenant, days: unknown, as = t.userId) =>
+    api(t.path("/shop-load/closed-days"), { method: "POST", as, json: { days } });
+
+  it("skips them in the load and the lead time, admins only, per shop", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    expect((await setHours(t, r.mill, 8)).status).toBe(200);
+    const draft = await quote(
+      t,
+      "NEW-1",
+      {
+        quantities: [20],
+        customerSuppliedMaterial: true,
+        material: null,
+        operations: [millOp(r.mill, 0, 24)], // 480 min: one mill day
+      },
+      false,
+    );
+    const before = await json<LoadDto & Closed>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(before.closedDays).toEqual([]);
+    const lead = () =>
+      json<LeadDto & { order: { shipOn: string | null; closedDays: string[] } }>(
+        api(t.path(`/quotes/${draft.id}/lead-time?extra=2`), { as: t.userId }),
+      );
+    const open = await lead();
+    expect(open.order).toMatchObject({ machineDays: 1, totalDays: 3, closedDays: [] });
+
+    // Close the first working day: everything starts the next one.
+    const first = before.startOn;
+    const added = await json<Closed>(addDays(t, [{ day: first, name: "Shutdown" }]));
+    expect(added.closedDays).toEqual([{ day: first, name: "Shutdown" }]);
+    const after = await json<LoadDto & Closed>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(after.startOn > first).toBe(true);
+    const closed = await lead();
+    expect(closed.order).toMatchObject({ machineDays: 1, totalDays: 3 });
+    expect((closed.order.shipOn ?? "") > (open.order.shipOn ?? "")).toBe(true);
+    expect(closed.order.closedDays).toEqual([first]);
+
+    // Adding the same day again keeps its name; a day twice in one request is added once.
+    const again = await json<Closed>(
+      addDays(t, [
+        { day: first, name: "Other name" },
+        { day: "2027-12-24", name: "Christmas Eve" },
+        { day: "2027-12-24", name: "Christmas Eve" },
+      ]),
+    );
+    expect(again.closedDays).toEqual([
+      { day: first, name: "Shutdown" },
+      { day: "2027-12-24", name: "Christmas Eve" },
+    ]);
+
+    // Bad input, roles and other shops.
+    expect((await addDays(t, [{ day: "2027-02-30", name: "x" }])).status).toBe(400);
+    expect((await addDays(t, [{ day: "2027-03-01", name: " " }])).status).toBe(400);
+    expect((await addDays(t, [])).status).toBe(400);
+    const estimator = await addMember(t.orgId, "estimator");
+    expect((await addDays(t, [{ day: "2027-03-01", name: "x" }], estimator)).status).toBe(403);
+    expect(
+      (await api(t.path("/shop-load/closed-days/2027-12-24"), { method: "DELETE", as: estimator }))
+        .status,
+    ).toBe(403);
+    const other = await setupTenant();
+    const theirs = await json<LoadDto & Closed>(
+      api(other.path("/shop-load"), { as: other.userId }),
+    );
+    expect(theirs.closedDays).toEqual([]);
+    expect(
+      (
+        await api(other.path("/shop-load/closed-days/2027-12-24"), {
+          method: "DELETE",
+          as: other.userId,
+        })
+      ).status,
+    ).toBe(404);
+
+    // Delete: by day; a bad or unknown day is refused.
+    expect(
+      (await api(t.path("/shop-load/closed-days/24-12-2027"), { method: "DELETE", as: t.userId }))
+        .status,
+    ).toBe(400);
+    const left = await json<Closed>(
+      api(t.path("/shop-load/closed-days/2027-12-24"), { method: "DELETE", as: t.userId }),
+    );
+    expect(left.closedDays.map((d) => d.day)).toEqual([first]);
+    expect(
+      (await api(t.path("/shop-load/closed-days/2027-12-24"), { method: "DELETE", as: t.userId }))
+        .status,
+    ).toBe(404);
+  });
+
+  it("refuses a request that would pass 200 days, as a whole", async () => {
+    const t = await setupTenant();
+    const day = (i: number) =>
+      new Date(Date.UTC(2030, 0, 1) + i * 86_400_000).toISOString().slice(0, 10);
+    for (let b = 0; b < 4; b += 1)
+      await json(
+        addDays(
+          t,
+          Array.from({ length: 50 }, (_, i) => ({ day: day(b * 50 + i), name: "Closed" })),
+        ),
+      );
+    const res = await addDays(t, [{ day: "2031-06-01", name: "One more" }]);
+    expect(res.status).toBe(400);
+    const load = await json<Closed>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(load.closedDays).toHaveLength(200);
+  });
+});
