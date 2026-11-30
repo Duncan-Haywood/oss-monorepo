@@ -117,9 +117,30 @@ export const memberNotifications = sqliteTable(
      * (services/quotes/follow-ups.ts). On unless the member turns it off; no row means on.
      */
     quoteFollowUp: bool("quote_follow_up").notNull().default(true),
+    /**
+     * The getting-started reminders to a shop's owners (services/onboarding-reminders.ts). On
+     * unless the member turns it off; no row means on.
+     */
+    gettingStarted: bool("getting_started").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+/**
+ * One row per getting-started reminder a shop was sent (kind "no-rfq" or "first-send",
+ * shared/onboarding-email.ts). Inserted before the send, so each goes at most once per shop even
+ * when cron runs overlap; a send that reached nobody deletes its row so a later run can try again.
+ */
+export const onboardingEmails = sqliteTable(
+  "onboarding_emails",
+  {
+    orgId: orgId(),
+    kind: text("kind").notNull(),
+    /** UTC day it was claimed (YYYY-MM-DD). */
+    sentOn: text("sent_on").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.kind] })],
 );
 
 export const machines = sqliteTable(

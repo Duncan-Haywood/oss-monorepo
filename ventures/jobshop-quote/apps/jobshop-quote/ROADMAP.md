@@ -38,6 +38,18 @@ checks the pair. No customers yet.
   without typing a rate card first. The getting-started checklist (landed the same day) does not
   count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Not
   done: cycle times for the sample's parts (the estimator still types them), if sign-ups stall there.
+- Getting-started reminder emails (2026-11-30, every plan, `getting-started-reminder-email`): the
+  two emails PayApps sends, in this app's plain-text style, from the daily cron. A shop 3 to 30 days
+  old with no real RFQ gets "Bring your first RFQ" once (paste it or forward it to the RFQ address,
+  the rate card's missing rows first, the sample RFQ); a shop 5 to 60 days old with an RFQ in and no
+  quote sent gets the next checklist step with its link once. Owners only, on by default, a switch
+  at the foot of the quote log while the checklist is open. Each claimed in `onboarding_emails`
+  before the send (migration 0055), so never twice. Rules and wording: docs/EMAIL.md,
+  "Getting-started reminders"; `src/shared/onboarding-email.ts`,
+  `src/worker/services/onboarding-reminders.ts`; tests beside them and
+  `test/worker/onboarding-reminders.test.ts`. Not done: a one-click stop link in the email (PayApps
+  has signed RFC 8058 links; here the switch needs a sign-in), and which step shops stall on, once
+  sign-ups are counted.
 - Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
   page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
   material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four
@@ -54,8 +66,7 @@ checks the pair. No customers yet.
   hand quote counts, tenancy, a viewer reads it) and e2e `test/e2e/26-getting-started.spec.ts`. Why:
   the sample RFQ (above) let a new shop look around, but nothing told it what to do after that, and
   a quote priced from an empty rate card has nothing to price with. Same shape as PayApps' checklist
-  (2026-11-25). Not done: the getting-started reminder emails PayApps sends (once real sign-ups show
-  where shops stop). (The sample rate card landed the same day, above.)
+  (2026-11-25). The getting-started reminder emails PayApps sends landed the same day (above). (The sample rate card landed the same day, above.)
 - Sample RFQ (2026-11-30, every plan, `sample-rfq`): onboarding for a shop with nothing to quote yet. An
   empty RFQ list offers "Try a sample RFQ" (estimators and up): an invented customer (Sample Fluid Power
   Co., `sam.rivera@example.com`, a reserved domain) asking for two parts with quantity breaks, material,

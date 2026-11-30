@@ -6,6 +6,7 @@ import {
   drillFeedInputSchema,
   finishingOpFieldsSchema,
   finishingOpInputSchema,
+  gettingStartedEmailsSchema,
   inboundNotifySchema,
   inboundSendersSchema,
   invitationSchema,
@@ -37,6 +38,10 @@ import {
   setAllowedSenders,
   setRfqArrivalNotify,
 } from "../../services/inbound";
+import {
+  gettingStartedEmailsFor,
+  saveGettingStartedEmails,
+} from "../../services/onboarding-reminders";
 import {
   changeMemberRole,
   createInvitation,
@@ -388,4 +393,26 @@ export const notificationRoutes = new Hono<AppEnv>()
         c.req.valid("json").quoteFollowUp,
       ),
     ),
+  )
+  // The getting-started reminders (services/onboarding-reminders.ts): only owners are sent them.
+  .get("/getting-started", async (c) =>
+    c.json({
+      gettingStarted: await gettingStartedEmailsFor(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+      ),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
+  )
+  .put("/getting-started", validate("json", gettingStartedEmailsSchema), async (c) =>
+    c.json({
+      ...(await saveGettingStartedEmails(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+        c.req.valid("json").gettingStarted,
+      )),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
   );
