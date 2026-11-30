@@ -504,6 +504,18 @@ textarea {
   }
 }
 
+/* The Crew-plan row: a heading of its own, then the tall lien waiver card beside the two QuickBooks
+   cards stacked, so the two columns end near the same height. */
+.shots-sub {
+  margin-top: 2.75rem;
+}
+
+.shots-stack {
+  display: grid;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
 .shot {
   margin: 0;
   min-width: 0;

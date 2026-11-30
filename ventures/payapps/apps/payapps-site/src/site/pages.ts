@@ -227,6 +227,15 @@ function appShots(ctx: SiteContext): Html {
   <div class="shots shots-single">
     ${wideShot(ctx, SHOT_CHANGE_ORDER)}
   </div>
+  <h3 id="shots-crew-h" class="shots-sub">On the Crew plan: lien waivers and QuickBooks</h3>
+  <p>Application #1 again, after the GC's check came in. The unconditional waiver it now needs is drafted on Arizona's statutory form, and the invoice and the payment go to QuickBooks Online without typing either twice. See <a href="${href(ctx, PAGES.pricing.path)}">pricing</a> for what each plan includes.</p>
+  <div class="shots shots-pair" aria-labelledby="shots-crew-h">
+    ${wideShot(ctx, SHOT_LIEN_WAIVERS)}
+    <div class="shots-stack">
+      ${wideShot(ctx, SHOT_QUICKBOOKS)}
+      ${wideShot(ctx, SHOT_QUICKBOOKS_SENT)}
+    </div>
+  </div>
 </section>`;
 }
 
