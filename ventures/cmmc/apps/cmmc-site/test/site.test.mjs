@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { ACCESS_LIST_FILE } from "../src/access-list.mjs";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { ASSET_FILE } from "../src/asset-inventory.mjs";
+import { AUDIT_LOG_FILE } from "../src/audit-log.mjs";
 import { BOUNDARY_FILE } from "../src/boundary-register.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
 import { CM_FILE } from "../src/config-management.mjs";
@@ -169,6 +170,7 @@ for (const [mode, launch] of MODES) {
       `/${BOUNDARY_FILE}`,
       `/${PATCH_LOG_FILE}`,
       `/${MAINTENANCE_FILE}`,
+      `/${AUDIT_LOG_FILE}`,
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,
       `/${IR_PLAN_FILE}`,
