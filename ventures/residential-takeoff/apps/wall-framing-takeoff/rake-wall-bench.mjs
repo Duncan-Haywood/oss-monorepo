@@ -29,9 +29,14 @@ export const STOCK = [96, 120, 144, 168, 192, 216, 240, 288].map((length) => ({ 
 /** How much each stud is longer than the last, inches. @param {number} pitch @param {number} spacing */
 export const studStep = (pitch, spacing) => (spacing * pitch) / 12;
 
-/** A plan with one gable end wall, no openings, 2x4 on 16 in, 8 ft eaves (92-5/8 in precut). */
+/**
+ * A plan with one gable end wall, no openings, 2x4 on 16 in, 8 ft eaves (92-5/8 in precut).
+ * @param {number} widthFt @param {number} pitch @param {number} [spacing] @param {number} [studLength]
+ */
 export function rakePlan(widthFt, pitch, spacing = 16, studLength = PRECUT["8ft"]) {
-  return { ...samplePlan(), studSpacing: spacing, studLength, walls: [{ id: "Gable end", length: widthFt * 12, stud: "2x4", gable: { pitch } }] };
+  /** @type {import("../../../wall-framing-takeoff/engine.mjs").Wall} */
+  const wall = { id: "Gable end", length: widthFt * 12, stud: "2x4", gable: { pitch } };
+  return { ...samplePlan(), studSpacing: spacing, studLength, walls: [wall] };
 }
 
 /** The smallest listed board a piece fits in, kerf allowed. @param {number} length */
@@ -63,7 +68,7 @@ export function measure(w, pitch, spacing = 16) {
   return {
     w, pitch, spacing,
     studs: studs.length, shortest: Math.min(...studs), longest, studFeet,
-    peakRise: wall.gable?.peakRise ?? 0,
+    peakRise: /** @type {any} */ (wall).gable?.peakRise ?? 0,
     slopedPlate: plates.filter((p) => p.sloped).reduce((s, p) => s + p.length, 0),
     tallest,
     single: { boards: studs.length, feet: singleFeet },
