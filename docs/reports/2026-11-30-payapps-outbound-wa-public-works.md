@@ -1,3 +1,7 @@
+---
+kind: milestone
+date: 2026-11-30
+---
 # PayApps outbound part 1: a named list from Washington's public-works filings (2026-11-30)
 
 For the next run that works on PayApps demand (bet #1) or on outbound for any bet.
