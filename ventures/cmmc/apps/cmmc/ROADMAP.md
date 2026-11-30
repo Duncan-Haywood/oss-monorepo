@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
+  counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,
+  the getting-started checklist counted across organizations (reached and stalled per step, all and created in the
+  window; assets and colleague optional because only some checklists have them), each org decided by
+  `gettingStartedSteps()` from grouped counts with the plan resolved by the new pure `planFor()`, and the profile's
+  text tested for "filled" inside SQL so it never leaves the database; and `sampleWorkspace`, counted by account:
+  opened (all, in the window), still open, a real organization after, before or not at all, and real-org accounts
+  that never opened it. The opening is kept in a new `sample_opening` table (migration 0028, backfilled from the
+  samples that exist), because removing a sample deletes its organization and audit rows. Code
+  `services/admin/activation.ts`; test `test/worker/admin-activation.test.ts` (three orgs at three stages, a sample
+  left out, a wrong-level affirmation, no tenant text in the body, an opening that survives removal and reopening).
+  Not done: showing both in the operator console, which is not in this repository.
+
 - Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
   "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
   `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate
@@ -27,7 +40,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
   organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
   `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (the free plan cannot record Level 2, so a
-  Level 2 sample would be read only), and counting how many sign-ups open the sample before their own.
+  Level 2 sample would be read only); the counting was done 2026-11-30, sample-workspace-funnel.
 
 - Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
   CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,

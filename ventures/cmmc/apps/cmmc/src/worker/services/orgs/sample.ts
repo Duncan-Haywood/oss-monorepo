@@ -11,7 +11,14 @@ import {
 } from "@shared/sample-workspace";
 import { and, eq, isNull, like, not, or, type SQL } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { controlRecord, evidence, member, organization, orgProfile } from "../../db/schema";
+import {
+  controlRecord,
+  evidence,
+  member,
+  organization,
+  orgProfile,
+  sampleOpening,
+} from "../../db/schema";
 import { badRequest, conflict } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
@@ -61,6 +68,8 @@ export async function createSampleOrg(ctx: AppContext, userId: string) {
       .insert(member)
       .values({ id: newId("mem"), organizationId: orgId, userId, role: "owner" }),
     ctx.db.insert(orgProfile).values({ orgId, ...SAMPLE_PROFILE }),
+    // Kept after the sample is removed, so the owner's metrics can say who looked before buying.
+    ctx.db.insert(sampleOpening).values({ userId, openedAt: now }).onConflictDoNothing(),
     ...SAMPLE_RECORDS.map((r) =>
       ctx.db.insert(controlRecord).values({
         id: newId("ctl"),
