@@ -10,7 +10,7 @@ hours per row) against the TimephasedData rows in the file.
   python eval/curves-to-project-mpxj.py <out-dir> [--json out.json]
 """
 import json, os, sys
-import xml.etree.ElementTree as ET
+import safe_xml
 import jpype, mpxj  # noqa: F401
 jpype.startJVM()
 from org.mpxj.mspdi import MSPDIReader  # noqa: E402
@@ -45,7 +45,7 @@ for name in sorted(os.listdir(out_dir)):
     if not name.endswith(".xml"):
         continue
     path = os.path.join(out_dir, name)
-    root = ET.parse(path).getroot()
+    root = safe_xml.load(path).getroot()
     mine = {}
     for a in root.iter(NS + "Assignment"):
         wc = a.findtext(NS + "WorkContour")
