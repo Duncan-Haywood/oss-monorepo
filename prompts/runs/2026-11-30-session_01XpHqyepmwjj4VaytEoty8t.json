@@ -1,0 +1,475 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyepmwjj4VaytEoty8t",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:39:56Z",
+  "ended": "2026-11-30T12:41:14Z",
+  "wall_minutes": 5.87,
+  "tokens_in": 2895875,
+  "tokens_out": 16926,
+  "cost_usd": 1.4525,
+  "tool_calls": 37,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20673",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 1 runs `promptctl.py record` before `redteam.py campaign`, but the master prompt says to open the PR first to learn its number, so the record exists before the PR does. It works; the order just isn't obvious."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "In a shallow clone it exits 2 with 'no merge base' plus a deepen note, but still prints a full review; the exit code looks like a failure when it isn't one."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post or agent doc: a red-team run that adds tests to a product has no new customer-facing finding, and the details (mutants, triage) are in this record.",
+      "did": "Recorded everything here and in the PR body.",
+      "result": "No reader-facing post this run."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for a guard that runs without a red-team run. The new tests are that guard: they run in CI for every payapps change. A repo-wide lint for 'holiday tables not pinned to a published list' would only cover this one file.",
+      "did": "Added tests to the existing suites, plus one hardening filter.",
+      "result": "All 7 gaps now caught in CI."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: payapps federal-holidays.ts (8 mutants, 3 caught), calendar-date.ts (6, 5), deadline-calendar.ts (8, 3). Gaps were all closed by tests: OPM 2026/2027 lists, the CALENDAR_FUTURE_DAYS boundary, the estimated-lien description. Hardening: deadline-calendar now filters with isCalendarDate, not the YYYY-MM-DD regex (2027-02-31 would have been written as DTSTART 20270231); the API's isoDate schema already rejects such dates, so it is not recorded as a real defect. Hunted: ICS URL property is TEXT-escaped (RFC 5545 types URL as URI), but every path segment goes through encodeURIComponent, so no , or ; reaches it; not a defect. Verification: payapps vitest unit 188 files / 1902 passed / 4 skipped; tsc --noEmit clean; biome clean on changed files; redteam.py rerun: catch_rate_after_fix 1.0. Guard added: the new tests (CI, payapps unit suite).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/federal-holidays.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 680222070,
+        "commit": "4b48a8683",
+        "sites": 79,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 25,
+            "col": 33,
+            "operator": "plus-to-minus",
+            "before": "return iso(1 + ((dow - first + 7) % 7) + (n - 1) * 7);",
+            "after": "return iso(1 + ((dow - first - 7) % 7) + (n - 1) * 7);",
+            "line_text": "    return iso(1 + ((dow - first + 7) % 7) + (n - 1) * 7);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 25,
+            "col": 55,
+            "operator": "const-plus-one",
+            "before": "return iso(1 + ((dow - first + 7) % 7) + (n - 1) * 7);",
+            "after": "return iso(1 + ((dow - first + 7) % 7) + (n - 1) * 8);",
+            "line_text": "    return iso(1 + ((dow - first + 7) % 7) + (n - 1) * 7);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 28,
+            "col": 47,
+            "operator": "plus-to-minus",
+            "before": "return iso(last - ((weekday(iso(last)) - dow + 7) % 7));",
+            "after": "return iso(last - ((weekday(iso(last)) - dow - 7) % 7));",
+            "line_text": "  return iso(last - ((weekday(iso(last)) - dow + 7) % 7));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned a whole year; added OPM 2026 and 2027 lists to federal-holidays.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 34,
+            "col": 40,
+            "operator": "eq-flip",
+            "before": "return d === 6 ? addDays(iso, -1) : d === 0 ? addDays(iso, 1) : iso;",
+            "after": "return d === 6 ? addDays(iso, -1) : d !== 0 ? addDays(iso, 1) : iso;",
+            "line_text": "  return d === 6 ? addDays(iso, -1) : d === 0 ? addDays(iso, 1) : iso;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned a whole year; added OPM 2026 and 2027 lists to federal-holidays.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 41,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "{ on: nthWeekday(year, 1, 1, 3), name: \"Birthday of Martin Luther King, Jr.\" },",
+            "after": "{ on: nthWeekday(year, 1, 2, 3), name: \"Birthday of Martin Luther King, Jr.\" },",
+            "line_text": "    { on: nthWeekday(year, 1, 1, 3), name: \"Birthday of Martin Luther King, Jr.\" },",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned a whole year; added OPM 2026 and 2027 lists to federal-holidays.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 42,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "{ on: nthWeekday(year, 2, 1, 3), name: \"Washington's Birthday\" },",
+            "after": "{ on: nthWeekday(year, 3, 1, 3), name: \"Washington's Birthday\" },",
+            "line_text": "    { on: nthWeekday(year, 2, 1, 3), name: \"Washington's Birthday\" },",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned a whole year; added OPM 2026 and 2027 lists to federal-holidays.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 47,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "{ on: nthWeekday(year, 10, 1, 2), name: \"Columbus Day\" },",
+            "after": "{ on: nthWeekday(year, 11, 1, 2), name: \"Columbus Day\" },",
+            "line_text": "    { on: nthWeekday(year, 10, 1, 2), name: \"Columbus Day\" },",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned a whole year; added OPM 2026 and 2027 lists to federal-holidays.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/federal-holidays.ts",
+            "line": 88,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "if (w === 0 || w === 6) {",
+            "after": "if (w === 1 || w === 6) {",
+            "line_text": "    if (w === 0 || w === 6) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/calendar-date.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1052290274,
+        "commit": "4b48a8683",
+        "sites": 12,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 7,
+            "col": 15,
+            "operator": "neq-flip",
+            "before": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "after": "if (typeof d === \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "line_text": "  if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 7,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "after": "if (typeof d !== \"string\" && !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "line_text": "  if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "For strings the regex clause is unchanged; for a non-string the final round-trip compares toISOString().slice(0,10) === d strictly, so any non-string (object with toString included) still returns false."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 7,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "after": "if (typeof d !== \"string\" || !/^\\d{5}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "line_text": "  if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 7,
+            "col": 62,
+            "operator": "or-to-and",
+            "before": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "after": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) && d < \"1900\") return false;",
+            "line_text": "  if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 7,
+            "col": 84,
+            "operator": "false-to-true",
+            "before": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "after": "if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return true;",
+            "line_text": "  if (typeof d !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || d < \"1900\") return false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
+            "line": 9,
+            "col": 64,
+            "operator": "const-plus-one",
+            "before": "return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;",
+            "after": "return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 11) === d;",
+            "line_text": "  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/deadline-calendar.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1053798074,
+        "commit": "4b48a8683",
+        "sites": 70,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 56,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "export const CALENDAR_FUTURE_DAYS = 730;",
+            "after": "export const CALENDAR_FUTURE_DAYS = 731;",
+            "line_text": "export const CALENDAR_FUTURE_DAYS = 730;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Added today+730 kept / today+731 dropped boundary to the range test."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 114,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "d.basis === \"estimated\"",
+            "after": "d.basis !== \"estimated\"",
+            "line_text": "          d.basis === \"estimated\"",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Added a test for the estimated vs entered lien description."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 258,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "? 1",
+            "after": "? 2",
+            "line_text": "              ? 1",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Array.prototype.sort only reads the sign of the comparator result; 2 and 1 order identically."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 259,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": ": 0,",
+            "after": ": 1,",
+            "line_text": "              : 0,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Reached only when two events share on, kind and uid; uids are built from kind plus a row id, so two equal uids never occur in one feed."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 282,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (enc.encode(line).length <= 75) return line;",
+            "after": "if (enc.encode(line).length < 75) return line;",
+            "line_text": "  if (enc.encode(line).length <= 75) return line;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "A line of exactly 75 octets falls into the folding loop under the mutant, which keeps it whole as its single part (limit 75 on the first part), so the output is identical."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 302,
+            "col": 58,
+            "operator": "plus-to-minus",
+            "before": "const nextDay = (iso: string) => new Date((dayNumber(iso) + 1) * DAY_MS).toISOString().slice(0, 10);",
+            "after": "const nextDay = (iso: string) => new Date((dayNumber(iso) - 1) * DAY_MS).toISOString().slice(0, 10);",
+            "line_text": "const nextDay = (iso: string) => new Date((dayNumber(iso) + 1) * DAY_MS).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 302,
+            "col": 63,
+            "operator": "times-to-div",
+            "before": "const nextDay = (iso: string) => new Date((dayNumber(iso) + 1) * DAY_MS).toISOString().slice(0, 10);",
+            "after": "const nextDay = (iso: string) => new Date((dayNumber(iso) + 1) / DAY_MS).toISOString().slice(0, 10);",
+            "line_text": "const nextDay = (iso: string) => new Date((dayNumber(iso) + 1) * DAY_MS).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/deadline-calendar.ts",
+            "line": 333,
+            "col": 20,
+            "operator": "neq-flip",
+            "before": "if (e.alarmDays !== null) {",
+            "after": "if (e.alarmDays === null) {",
+            "line_text": "    if (e.alarmDays !== null) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2137c493-4283-5d16-8130-0a93985bf1eb",
+    "transcripts": 1,
+    "first": "2026-11-30T12:39:56Z",
+    "last": "2026-11-30T12:45:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 70,
+        "output": 16926,
+        "thinking": 5104,
+        "cache_read": 2827279,
+        "cache_write_5m": 0,
+        "cache_write_1h": 68526,
+        "api_equivalent_usd": 1.4525,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 70,
+      "output": 16926,
+      "thinking": 5104,
+      "cache_read": 2827279,
+      "cache_write_5m": 0,
+      "cache_write_1h": 68526,
+      "api_equivalent_usd": 1.4525,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 37
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.87,
+      "active_minutes": 5.87,
+      "model_minutes": 2.66,
+      "tool_minutes": 3.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
