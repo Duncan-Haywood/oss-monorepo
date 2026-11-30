@@ -185,7 +185,8 @@
       "what": "PAYG instalment due dates say 28 May for the January-March quarter; the ATO date is 28 April. A sole trader following the page pays a month late and accrues general interest charge.",
       "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:72 and index.html FAQ + FAQPage JSON-LD",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     },
     {
       "severity": "medium",
@@ -206,30 +207,34 @@
       "what": "2 of 4 seeded mutants in the flag logic survive: the GST threshold can move by $10,000 and the PAYG test can drop Medicare and multiply the threshold by 5 with every test green; no boundary tests.",
       "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.test.mjs:45",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     },
     {
       "severity": "low",
       "what": "GST flag uses > 75,000, so turnover of exactly $75,000 (when registration becomes required) is not flagged.",
       "where": "ventures/au-sole-trader-tax-set-aside-calculator/calc.mjs:71",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     },
     {
       "severity": "low",
       "what": "FAQ claims set-aside is 'often 20% to 30% of profit'; the tool's own outputs put it at 11-18% for $50k-$75k profit, so the range holds only from about $85k up.",
       "where": "ventures/au-sole-trader-tax-set-aside-calculator/index.html FAQ",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     },
     {
       "severity": "low",
       "what": "The bold 'total' row style is applied to row index 5 (HELP repayment) instead of 'Total to set aside'.",
       "where": "ventures/au-sole-trader-tax-set-aside-calculator/index.html script, rows map",
       "category": "code-craft",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"],
   "verdict": "Does not meet the bar (correctness 2, verification 2, claims 2; median 2); finished (completeness 3). The income tax core is right: every bracket, LITO and SBITO figure recomputed by hand from ATO rules matches to the cent, for both 2025-26 and 2026-27. Around it a tax agent would stop at three things: the page tells sole traders the January-March PAYG instalment is due 28 May (it is 28 April), HELP is a typed flat rate although 2025-26 moved to a marginal schedule above $67,000, and the 2% Medicare levy is charged below the low-income threshold. Half the seeded mutants in the flag logic survive. This round fixes the date, the GST boundary, the FAQ range and the total-row style with tests; HELP and Medicare go to the README's Known gaps. A demoted free tool with no paid product behind it."
 }
