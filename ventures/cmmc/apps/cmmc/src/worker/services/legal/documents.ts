@@ -96,7 +96,7 @@ Maris Stella Labs LLC, Colorado, USA · hello@marisstella.app
     updatedAt: "2026-11-30",
     markdown: `# Privacy Policy
 
-**Version 2026-11-28** · Maris Stella Labs LLC
+**Version 2026-11-30** · Maris Stella Labs LLC
 
 This policy explains what information CMMC Workspace (operated by Maris Stella Labs LLC, "we") collects, why, who processes it, and the choices you have.
 
