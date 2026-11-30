@@ -324,6 +324,8 @@ function totalsFrom(settlement) {
   const marked = currency ? taxAmounts.filter((node) => node.attrs && node.attrs.currencyID === currency) : [];
   return {
     tax_accounting_currency: marked.length === 2 && marked[0] === taxNode ? marked[1].text.trim() : "",
+    // The currencyID of every document-level TaxTotalAmount, for INV-071/072 (BT-6 and BT-111).
+    tax_amount_currencies: taxAmounts.map((node) => (node.attrs && node.attrs.currencyID ? String(node.attrs.currencyID).trim() : "")),
     net: textOf(summation, "TaxBasisTotalAmount") || textOf(summation, "LineTotalAmount"),
     tax: taxNode ? taxNode.text.trim() : "",
     gross: textOf(summation, "GrandTotalAmount"),
@@ -482,6 +484,10 @@ export function parseCiiInvoice(source) {
   if (totals.payable !== "") { invoice.totals.payable = totals.payable; invoice.totals.due = totals.payable; }
   if (totals.rounding !== "") invoice.totals.rounding = totals.rounding;
   if (totals.tax_accounting_currency !== "") invoice.totals.tax_accounting_currency = totals.tax_accounting_currency;
+  // BT-6, the VAT accounting currency, and the currencies the VAT total is given in (INV-071/072).
+  const taxCurrencyNode = settlement ? firstChild(settlement, "TaxCurrencyCode") : null;
+  if (taxCurrencyNode) invoice.tax_currency = taxCurrencyNode.text.trim();
+  if (totals.tax_amount_currencies.length) invoice.tax_amount_currencies = totals.tax_amount_currencies;
 
   const taxBreakdown = [];
   for (const row of breakdown) {

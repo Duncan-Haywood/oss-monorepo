@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung in Fremdwährung: BT-6 und BT-111</title>
+<meta name="description" content="E-Rechnung in US-Dollar oder Franken mit Umsatzsteuer in Euro: BT-6 und BT-111 in der XRechnung. 11 Fälle gemessen, drei Fehler besteht jede Prüfung.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-fremdwaehrung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung in Fremdwährung: BT-6 und BT-111">
+<meta property="og:description" content="E-Rechnung in US-Dollar oder Franken mit Umsatzsteuer in Euro: BT-6 und BT-111 in der XRechnung. 11 Fälle gemessen, drei Fehler besteht jede Prüfung.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-fremdwaehrung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie gebe ich in einer XRechnung in US-Dollar die Umsatzsteuer in Euro an?", "acceptedAnswer": {"@type": "Answer", "text": "Mit zwei Feldern der EN 16931: BT-6 (Steuerwährung, in CII ram:TaxCurrencyCode, in UBL cbc:TaxCurrencyCode) nennt EUR, und BT-111 trägt den Umsatzsteuerbetrag in Euro als zweiten Steuergesamtbetrag mit currencyID=\"EUR\" neben dem Betrag in Dollar (BT-110). Alle anderen Beträge bleiben in der Rechnungswährung. In unserer Messung bestand eine so gebaute Datei jede offizielle Prüfung."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-53?", "acceptedAnswer": {"@type": "Answer", "text": "Die Datei nennt eine Steuerwährung (BT-6), gibt aber keinen Umsatzsteuerbetrag in dieser Währung an (BT-111). Die offiziellen Regeln weisen sie ab. In unserer Messung kam BR-DEC-15 jedes Mal dazu, weil die Regel für die Nachkommastellen von BT-111 keinen Betrag in der Steuerwährung findet. Abhilfe: den umgerechneten Steuerbetrag mit currencyID der Steuerwährung ergänzen oder BT-6 entfernen. Dieses Werkzeug meldet den Fall seit dieser Messung selbst (INV-071)."}}, {"@type": "Question", "name": "Reicht ein Hinweis auf den Umrechnungskurs im Freitext?", "acceptedAnswer": {"@type": "Answer", "text": "Technisch besteht die Datei damit jede Prüfung, denn keine Regel liest den Freitext (BT-22). Die Software des Empfängers kann den Euro-Betrag dort aber nicht als Steuerbetrag erkennen und verbucht nur den Dollarbetrag. Wer die Umsatzsteuer in Euro angeben will, gibt sie in BT-6 und BT-111 an; ob das für Ihre Rechnung nötig ist und welcher Kurs gilt, klären Sie mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Prüft ein Validator den Umrechnungskurs?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Der Kurs steht in keinem Pflichtfeld der EN 16931, also kann keine Regel nachrechnen, ob der Euro-Betrag zum Dollarbetrag passt. In unserer Messung bestand eine Datei, die den Dollarbetrag unverändert als Euro-Betrag übernahm, jede Prüfung, auch die dieses Werkzeugs."}}, {"@type": "Question", "name": "Wie muss der Währungscode geschrieben sein?", "acceptedAnswer": {"@type": "Answer", "text": "Als dreistelliger ISO-4217-Code in Großbuchstaben, etwa USD, CHF, GBP oder EUR. Ein Zeichen wie $ oder ein klein geschriebenes usd wird abgewiesen (BR-CL-04 für die Rechnungswährung, BR-CL-05 für die Steuerwährung, BR-CL-03 für das Attribut currencyID)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-pflichtangaben.html">Pflichtangaben</a></p>
+<header>
+<h1>E-Rechnung in Fremdwährung: Dollar auf der Rechnung, Steuer in Euro</h1>
+<p class="lede">Wer Kunden in der Schweiz, in Großbritannien oder in den USA in deren Währung abrechnet, steht bei der E-Rechnung vor einer Frage, die das Papier nicht kannte: Wohin mit dem Umsatzsteuerbetrag in Euro? Die EN 16931 hat dafür zwei Felder, die Steuerwährung BT-6 und den Steuerbetrag in dieser Währung BT-111. Wir haben eine XRechnung in US-Dollar auf 11 Arten geschrieben, richtig und falsch, und jede Datei durch die offiziellen Regeln geprüft. Drei Fehler kommen durch jede Prüfung.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">E-Rechnung in Fremdwährung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>So sieht es richtig aus</h2>
+<p>Alle Beträge der Rechnung bleiben in der Rechnungswährung (BT-5, hier USD). Dazu kommen genau zwei Angaben: die Steuerwährung (BT-6) und der Umsatzsteuerbetrag in dieser Währung (BT-111), als zweiter Steuergesamtbetrag neben dem in Dollar (BT-110). In CII, der Syntax von XRechnung und ZUGFeRD, steht die Steuerwährung vor der Rechnungswährung:</p>
+<pre><code>&lt;ram:ApplicableHeaderTradeSettlement&gt;
+  &lt;ram:TaxCurrencyCode&gt;EUR&lt;/ram:TaxCurrencyCode&gt;
+  &lt;ram:InvoiceCurrencyCode&gt;USD&lt;/ram:InvoiceCurrencyCode&gt;
+  ...
+  &lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+    ...
+    &lt;ram:TaxTotalAmount currencyID="USD"&gt;48.50&lt;/ram:TaxTotalAmount&gt;
+    &lt;ram:TaxTotalAmount currencyID="EUR"&gt;41.77&lt;/ram:TaxTotalAmount&gt;
+    ...</code></pre>
+<p>In UBL heißen die Felder <code>cbc:TaxCurrencyCode</code> und ein zweites <code>cac:TaxTotal</code> mit <code>cbc:TaxAmount currencyID="EUR"</code>, ohne Aufschlüsselung. Der Kurs selbst hat kein Pflichtfeld; der Euro-Betrag ist auf zwei Nachkommastellen gerundet. In der Beispielrechnung sind es 48,50 USD Umsatzsteuer zum Beispielkurs 0,8613, also 41,77 EUR. Ob Ihre Rechnung die Steuer zusätzlich in Euro ausweisen muss und welcher Kurs gilt, klären Sie mit Ihrer Steuerberatung; diese Seite misst nur, wie die Datei es trägt.</p>
+</section>
+<section>
+<h2>Gemessen: welcher Währungsfehler abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung (CII) erzeugt, einmal in Euro und einmal in US-Dollar. Daran wurde jeweils eine Angabe ergänzt oder verändert. Jede Datei lief durch die zusätzlichen Prüfungen dieses Werkzeugs und durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT). Die Spalte „offizielle Regeln“ nennt nur, was über die Prüfungen dieses Werkzeugs hinaus gemeldet wurde.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">dieses Werkzeug</th><th scope="col">offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>in Euro (zum Vergleich)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>in US-Dollar, ohne Steuerwährung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>in US-Dollar, Euro-Steuer nur im Freitext</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>in US-Dollar, BT-6 EUR und BT-111 in Euro</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>BT-6 EUR, aber BT-111 fehlt</td><td>abgewiesen: INV-071</td><td>abgewiesen: BR-53, BR-DEC-15</td></tr>
+<tr><td>BT-111 in Euro, aber BT-6 fehlt</td><td>Warnung INV-072</td><td>keine Meldung</td></tr>
+<tr><td>BT-6 EUR, BT-111 als USD ausgezeichnet</td><td>abgewiesen: INV-059, INV-071</td><td>abgewiesen: BR-53, <a href="rules/de/br-co-14.html">BR-CO-14</a>, <a href="rules/de/br-co-15.html">BR-CO-15</a>, BR-DEC-15</td></tr>
+<tr><td>BT-111 ungerundet (drei Nachkommastellen)</td><td>keine Meldung</td><td>abgewiesen: BR-DEC-15</td></tr>
+<tr><td>BT-111 mit falschem Kurs (Dollarbetrag übernommen)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Währung als Zeichen „$“</td><td>abgewiesen: INV-004</td><td>abgewiesen: BR-CL-04, <a href="rules/de/br-co-15.html">BR-CO-15</a></td></tr>
+<tr><td>Währung klein geschrieben „usd“</td><td>abgewiesen: INV-004</td><td>abgewiesen: BR-CL-04, <a href="rules/de/br-co-15.html">BR-CO-15</a></td></tr>
+<tr><td>Steuerwährung klein geschrieben „eur“</td><td>abgewiesen: INV-071</td><td>abgewiesen: BR-CL-03, BR-CL-05</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 30. November 2026 mit <code>fremdwaehrung-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie eine ordnungsgemäße Rechnung ist. Der Kurs 0,8613 ist ein Beispiel, kein veröffentlichter Kurs.</p>
+<p><strong>Was abgewiesen wird:</strong> eine Steuerwährung ohne Steuerbetrag in dieser Währung (BR-53; BR-DEC-15 kommt dazu, weil die Regel für die Nachkommastellen keinen Betrag in der Steuerwährung findet), ein Euro-Betrag, der als USD ausgezeichnet ist, ein Euro-Betrag mit drei Nachkommastellen (BR-DEC-15) und jeder Währungscode, der nicht der dreistellige ISO-Code in Großbuchstaben ist (BR-CL-03, BR-CL-04, BR-CL-05).</p>
+<p><strong>Was keine offizielle Regel abweist:</strong> die Euro-Steuer nur im Freitext (keine Regel liest BT-22), ein zweiter Steuerbetrag in Euro ohne Steuerwährung BT-6 (die Datei sagt dann nicht, wofür der Euro-Betrag steht) und ein Euro-Betrag mit falschem Kurs. Den Freitext und den falschen Kurs sieht auch dieses Werkzeug nicht; beim Euro-Betrag ohne BT-6 warnt es seit dieser Messung (INV-072).</p>
+<p><strong>Was dieses Werkzeug vorher übersah:</strong> Vor dieser Messung meldeten die zusätzlichen Prüfungen weder die fehlende BT-111 noch eine klein geschriebene Steuerwährung; nur die offiziellen Regeln taten es. Jetzt weist INV-071 beide Dateien ab und nennt die Abhilfe. Die drei Nachkommastellen meldet weiterhin nur die offizielle Regel; der Prüfer im Browser führt sie mit aus.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Beide Felder oder keins:</strong> BT-6 ohne BT-111 wird abgewiesen, BT-111 ohne BT-6 kommt durch, sagt aber nichts. Viele Programme setzen die Steuerwährung in den Stammdaten, rechnen den Betrag aber nur, wenn ein Kurs hinterlegt ist.</li>
+<li><strong>Den Kurs selbst prüfen:</strong> Kein Validator rechnet nach, ob der Euro-Betrag zum Dollarbetrag passt. Wer den Kurs vergisst und den Dollarbetrag übernimmt, verschickt eine gültige Datei mit falscher Steuer.</li>
+<li><strong>Auf zwei Stellen runden:</strong> Ein ungerundet übernommener Betrag wie 41,773 wird abgewiesen.</li>
+<li><strong>Codes in Großbuchstaben:</strong> USD, CHF, GBP, EUR; kein $, kein Fr., kein usd.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Dateien eines Mandanten nach den Fehlerarten des BMF sortiert, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie gebe ich in einer XRechnung in US-Dollar die Umsatzsteuer in Euro an?</h3>
+<p>Mit zwei Feldern der EN 16931: BT-6 (Steuerwährung, in CII ram:TaxCurrencyCode, in UBL cbc:TaxCurrencyCode) nennt EUR, und BT-111 trägt den Umsatzsteuerbetrag in Euro als zweiten Steuergesamtbetrag mit currencyID=&quot;EUR&quot; neben dem Betrag in Dollar (BT-110). Alle anderen Beträge bleiben in der Rechnungswährung. In unserer Messung bestand eine so gebaute Datei jede offizielle Prüfung.</p>
+<h3>Was bedeutet der Fehler BR-53?</h3>
+<p>Die Datei nennt eine Steuerwährung (BT-6), gibt aber keinen Umsatzsteuerbetrag in dieser Währung an (BT-111). Die offiziellen Regeln weisen sie ab. In unserer Messung kam BR-DEC-15 jedes Mal dazu, weil die Regel für die Nachkommastellen von BT-111 keinen Betrag in der Steuerwährung findet. Abhilfe: den umgerechneten Steuerbetrag mit currencyID der Steuerwährung ergänzen oder BT-6 entfernen. Dieses Werkzeug meldet den Fall seit dieser Messung selbst (INV-071).</p>
+<h3>Reicht ein Hinweis auf den Umrechnungskurs im Freitext?</h3>
+<p>Technisch besteht die Datei damit jede Prüfung, denn keine Regel liest den Freitext (BT-22). Die Software des Empfängers kann den Euro-Betrag dort aber nicht als Steuerbetrag erkennen und verbucht nur den Dollarbetrag. Wer die Umsatzsteuer in Euro angeben will, gibt sie in BT-6 und BT-111 an; ob das für Ihre Rechnung nötig ist und welcher Kurs gilt, klären Sie mit Ihrer Steuerberatung.</p>
+<h3>Prüft ein Validator den Umrechnungskurs?</h3>
+<p>Nein. Der Kurs steht in keinem Pflichtfeld der EN 16931, also kann keine Regel nachrechnen, ob der Euro-Betrag zum Dollarbetrag passt. In unserer Messung bestand eine Datei, die den Dollarbetrag unverändert als Euro-Betrag übernahm, jede Prüfung, auch die dieses Werkzeugs.</p>
+<h3>Wie muss der Währungscode geschrieben sein?</h3>
+<p>Als dreistelliger ISO-4217-Code in Großbuchstaben, etwa USD, CHF, GBP oder EUR. Ein Zeichen wie $ oder ein klein geschriebenes usd wird abgewiesen (BR-CL-04 für die Rechnungswährung, BR-CL-05 für die Steuerwährung, BR-CL-03 für das Attribut currencyID).</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

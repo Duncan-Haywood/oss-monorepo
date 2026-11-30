@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Invoices in another currency (2026-11-30, e-rechnung-fremdwaehrung): INV-071 (BT-6 without a VAT total in
+  that currency, EN 16931 BR-53; or a BT-6 that is not an uppercase ISO 4217 code, BR-CL-05) and the INV-072
+  warning (a second VAT total with no BT-6), in both copies; the readers keep `tax_currency` and
+  `tax_amount_currencies`. Explanations in en/de/fr (`pro/explain-catalog.mjs`) and nl. Measured on the free
+  edition's `fremdwaehrung-bench.mjs` for `e-rechnung-fremdwaehrung.html`. Not done: the repair pass does not
+  add a missing BT-111 (it needs the seller's exchange rate, which no file carries).
 - INV-070 negation and VATEX-EU-IC fix ported from the free edition (2026-11-30, port-tax; free PR #20689):
   "no reverse charge", "kein Reverse-Charge", "pas d'autoliquidation" or "reverse charge: not applicable"
   under E or O no longer warns, and a K line coded VATEX-EU-IC is not told to recode as AE; `cii.mjs` now
