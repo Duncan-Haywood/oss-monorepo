@@ -19,7 +19,7 @@
   "baseline": "19 s median per build job, 2026-11-08",
   "opened": "2026-11-08",
   "source": "docs/history/ci-perf-2026-11-08-gallery-search-stamp.md",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20568",
   "result": null,
   "history": [
     "2026-11-09: make-gallery runs its three searches in worker threads, 24.9 s to 13.8 s locally (docs/history/ci-perf-2026-11-09-gallery-search-threads.md); the stamp cache would still save the rest.",
