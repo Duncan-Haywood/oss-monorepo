@@ -161,7 +161,11 @@ starter, valley flashing, ice shield, nail boxes and its ridge, hip, valley, eav
 lengths. Tests (`materiallist.test.mjs`) check that the list's boards add up to the order,
 its members to the cut list, its sheets to sheathing plus roof, and every roof row to the
 roof module's figure. No price unless `--priced` (the default 1-per-foot stock price is a
-placeholder). When the plan has `siding` (page: "Also count exterior lap siding"), a
+placeholder). On the page, the box "Price the supplier material list" (2026-11-30, ticked by itself
+when a yard's price list is loaded) does the same: board prices from step 4, everything else from
+the budget's price lines. A priced CSV ends with a `Total` row giving the cost of the priced rows and
+how many rows to buy have no price (the contractor suite's estimate import skips it as a total row),
+and the page says when the board prices are still the 1-per-foot placeholder. When the plan has `siding` (page: "Also count exterior lap siding"), a
 **Siding** section (2026-11-26) lists the siding boards with their length, battens, starter
 strip, corner boards, house wrap rolls, opening trim boards, head flashing, flashing tape,
 caulk tubes, nail boxes, the net wall area in sq ft and, when turned on (2026-11-30), vinyl

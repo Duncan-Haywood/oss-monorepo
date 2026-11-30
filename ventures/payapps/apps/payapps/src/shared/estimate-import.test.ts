@@ -207,6 +207,17 @@ describe("the takeoff's material list", () => {
     );
     expect(r.skipped).toEqual([{ source: "row 2", reason: "a warning row, not a cost" }]);
   });
+
+  it("skips the priced list's closing total row, so it is never a cost line", () => {
+    // The takeoff page's priced download ends with this row (2026-11-30, priced-material-list-download).
+    const t = ok(
+      readEstimatePaste(
+        `${csv}\nTotal,Total material cost (priced rows),,,,,1 row to buy has no price and is not in this total,783.40`,
+      ),
+    );
+    expect(t.lines).toHaveLength(3);
+    expect(t.skipped[1]).toEqual({ source: "row 6", reason: "a total row (the estimate adds its own)" });
+  });
 });
 
 describe("limits and failures", () => {
