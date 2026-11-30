@@ -1,0 +1,1 @@
+ALTER TABLE `inventory_item` ADD `receipt_price_cents` integer;
