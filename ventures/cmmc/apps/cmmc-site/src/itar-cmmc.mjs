@@ -14,6 +14,7 @@
 import { CLOUD_PATH } from "./cloud-providers.mjs";
 import { FCI_CUI_PATH } from "./fci-cui.mjs";
 import { FIPS_PATH } from "./fips.mjs";
+import { PHYSICAL_PATH } from "./physical-access.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { VISITOR_LOG_PATH } from "./visitor-log.mjs";
 
@@ -338,7 +339,8 @@ requirement's own page.</p>
 <ul>
 ${CHECKLIST.map(item).join("\n")}
 </ul>
-<p>The <a href="${VISITOR_LOG_PATH}">visitor log template</a> covers the escort and log; the
+<p>The <a href="${PHYSICAL_PATH}">physical access list template</a> covers who may enter where, the
+<a href="${VISITOR_LOG_PATH}">visitor log template</a> the escort and log; the
 <a href="/cmmc-level-2-requirements">110 requirements</a> and the <a href="/sprs-score-calculator">SPRS score calculator</a>
 cover the rest of Level 2.</p>
 <h2>Common questions</h2>

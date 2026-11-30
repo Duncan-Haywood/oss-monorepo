@@ -16,12 +16,14 @@ import { BOUNDARY_PATH, REQUIREMENTS as BOUNDARY_REQS } from "./boundary-registe
 import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
 import { SANITIZATION_PATH, REQUIREMENT as SANITIZE_REQ } from "./media-sanitization.mjs";
 import { PATCH_LOG_PATH, REQUIREMENTS as PATCH_REQS } from "./patch-antivirus-log.mjs";
+import { PHYSICAL_PATH, REQUIREMENT as PHYSICAL_REQ } from "./physical-access.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { VISITOR_LOG_PATH, REQUIREMENT as VISITOR_REQ } from "./visitor-log.mjs";
 
 /** Free templates that hold a requirement's evidence, by Level 1 id. */
 const TEMPLATES = {
+  [PHYSICAL_REQ]: `Start from the free <a href="${PHYSICAL_PATH}">physical access list</a> (.xlsx): every room, closet and cabinet holding contract information, how entry to each is limited, and who is allowed in, with a check on each row.`,
   [VISITOR_REQ]: `Start from the free <a href="${VISITOR_LOG_PATH}">visitor log and access device register</a> (.xlsx): escorts, sign-out and every key, badge and code, with a check on each row.`,
   ...Object.fromEntries(
     ACCESS_REQS.map((id) => [

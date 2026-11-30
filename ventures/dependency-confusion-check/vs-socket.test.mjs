@@ -75,3 +75,14 @@ test('the comparison page links back to the tool and the docs page', () => {
 test('the docs page links to the comparison page too', () => {
   assert.match(whatIsHtml, /href="\.\/vs-socket\.html"|href="vs-socket\.html"/);
 });
+
+test('does not say Socket ignores your manifests (Socket docs say it reads them; quality audit 2026-11-30)', () => {
+  assert.doesNotMatch(html, /not a read of your own/i);
+});
+
+test('no page quotes words pip does not use (quality audit 2026-11-30)', () => {
+  for (const page of [html, indexHtml, whatIsHtml]) {
+    assert.doesNotMatch(page, /substitute-attack|will be installed instead of the one from index-url/);
+  }
+  assert.match(whatIsHtml, /there is no priority in the locations that are searched/);
+});

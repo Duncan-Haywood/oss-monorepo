@@ -8,9 +8,9 @@
 // standard list is a starting point to edit (the subcontract and spec section 01 77 00 or 01 78 00
 // decide what a job needs), and the retainage figure is the one on the job's latest pay application.
 
-import { daysBetween } from "./cash-report";
 import { pmGreeting } from "./change-order-email";
 import { formatCents } from "./money";
+import { daysBetween } from "./pay-dates";
 import type { PunchListSummary } from "./punch-list";
 
 /** The kinds of close-out document; "other" is anything the subcontract names that these miss. */
