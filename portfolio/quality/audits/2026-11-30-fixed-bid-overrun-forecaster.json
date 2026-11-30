@@ -177,14 +177,16 @@
       "what": "Status-history parser splits on commas inside tab-separated cells: an Excel/Sheets paste with '$9,000' becomes actual cost $9 and planned 0, giving CPI 688.89 and a $79,910 margin, while the page says 'Copy straight from Excel or Sheets'.",
       "where": "ventures/fixed-bid-overrun-forecaster/calc.mjs:82",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
     },
     {
       "severity": "medium",
       "what": "At 0% complete with spend, CPI is 0 but the advice still says 'If that efficiency continues, the job finishes at about $85,000 ... $15,000 margin' (the one-off figure), contradicting the warning that no cost-based forecast is possible; advice is gated on cpi !== null while status uses !cpi.",
       "where": "ventures/fixed-bid-overrun-forecaster/calc.mjs:59",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"
     },
     {
       "severity": "medium",
@@ -215,6 +217,6 @@
       "origin": "spec"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20766"],
   "verdict": "The earned-value arithmetic is right: EV, CPI, SPI, all three PMBOK EAC variants, TCPI(BAC), the stop-paying point and the trend's interval CPI recompute exactly on the worked example and on a CPI>1 case. It does not meet the bar because real inputs break it: a status history pasted from Excel with formatted money ($9,000) silently becomes $9 of cost (the page invites exactly that paste), a 0%-complete job with spend gets a contradictory 'if that efficiency continues' forecast, the FAQ's optimistic/pessimistic framing is false when CPI or SPI exceed 1, and 3 of 4 seeded mutants in calc.mjs survive the 26 tests. A cost engineer would accept the formulas and reject the edges."
 }
