@@ -1,0 +1,255 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/payapps",
+  "stratum": "flagship",
+  "seed": "2026-11-30-5726",
+  "round": 120,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 120, see run record",
+  "status": "audited",
+  "professional": "a construction project accountant / AR specialist at a specialty subcontractor who prepares the G702/G703-style pay application every month; they check first that lines 4 to 9 tie out (work to date, retainage on work and stored material, less previous certificates, current payment due, balance to finish), that change orders land in the right period, that retainage releases and rate cuts never pay retainage out twice, and that the QuickBooks invoice books retainage receivable correctly",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed against an independent G702/G703 reference I wrote from the form's line definitions (scratchpad/indep/ref.py, Decimal half-up per line), driving the shipped apps/payapps/src/shared/payapp-math.ts through a Node type-strip loader (indep/engine.ts). The marketing site's worked example, application #2, by hand: line 3 $219,500 (210,000 + CO 9,500), line 4 $106,850, 5a $9,455 + 5b $1,230 = $10,685, line 6 $96,165, line 7 $52,560 (app #1: 58,400 - 5,840), line 8 $43,605, line 9 $123,335; engine identical. Random fuzz (seed 5726, 150 jobs, 452 applications, change orders approved/pending/rejected incl. deducts, stored materials, rate changes 0-10%) with no releases: 0 mismatches on lines 1-9. A hand case with a full release then a 10%->5% cut and a deductive CO: retainage stays 0 on the released line (no double payout), line 8 $150 on the cut month, deduction moves from 'this period' to 'previous'; over-release raises the blocking warning. QuickBooks invoice for the example: work lines = change in G per line (25,200 + 6,200 + 12,300 + 4,750 = 48,450) and retainage held -4,845 = change in line 5, total = line 8. Lien deadlines for 8 cases match my own statute counts (FL 713.08(5) 90 days, TX 53.052 15th of 4th/3rd month, CA 8414 90 days/30 after NOC, CO 4 months, NY 8 months, WA 90 days with Christmas rollback). Held at 3, not 4: line 7 is the previous application's computed line 6, not the previous certificate, so a GC cut is never re-billed (defect 0).",
+    "completeness": "Checked end to end: sign-up to a submitted, paid first pay application and the second month with a change order and stored materials (Playwright e2e specs 01 and 04, 2 passed in 1.3 min, offline D1); pay-app math, retainage release planner, QuickBooks invoice/credit plans, lien deadlines, statutory waiver text (packages/lien-waivers 328 tests), billing (170), qbo-sync (110). The marketing site builds 40 files including 23 module pages and llms.txt. Not walked: the live app (payapps.marisstella.app answered 000 through the proxy), the real QuickBooks and Paddle integrations (fakes only; Paddle dark by design). One TODO in src. Gaps a pro would hit are scope, not stubs (defects 0, 1).",
+    "verification": "pnpm test:unit 185 files, 1,861 passed, 4 skipped (10.9 s); pnpm test:worker 109 files, 694 passed (44.6 s); package suites 328 + 170 + 110 pass; tsc --noEmit clean; site unit 57 pass. Seven seeded mutants via quality_mutate.py across payapp-math.ts (CO approval date <= -> <, release cap removed, half-up -> floor, line 9 off line 4, release-from-work zeroed), retainage-release.ts (largest-remainder tie order, line-complete >= -> >) and qbo-invoice.ts (previous G ignored): 7 of 7 caught. Not 4: no test models the previous-certificate case and only 2 of 8 e2e specs were run here.",
+    "craft": "Read payapp-math.ts (whole), retainage-release.ts, qbo-invoice.ts, qbo-credit.ts, payments.ts, lien-deadline.ts header and rules, example.ts. Integer cents and basis points throughout, BigInt pro-rata, pure functions shared by Worker, SPA and marketing site (the site's figures are computed by the app's own engine at build). Typecheck clean. Against: very large modules (src/shared/public-jobs.ts 2,377 lines, src/worker/routes/org/projects.ts 1,730, src/worker/services/quickbooks.ts 1,694), a 3,589-line ROADMAP serving as the feature record, and a stale test-count comment in vitest.unit.config.ts.",
+    "claims": "Prices on llms.txt (Free 0, Solo $99/$1,069 yr, Crew $179/$1,933, Company $249/$2,689) equal plans.ts with annualPriceFor (10% off, 99*10.8 = 1,069.2). The home page's example figures ($106,850, $10,685, $43,605) appear in dist/payapps/index.html and equal my hand calculation. '32 states and DC' for lien deadlines = LIEN_DEADLINE_STATES (33 entries). 'Not affiliated with the AIA ... not legal advice' and 'no customers, reviews or published results yet' present; paid plans stated as not on sale. CA waiver headings match Civ. Code 8132/8134 wording. Served page not loaded: marisstella.app answered 000 via the proxy and served-copy.mjs says payapps is not a catalogue product (separate Worker build), so URL claims were checked in the local build only.",
+    "fitness": "The monthly job walked through e2e: create the job and SOV, enter work and stored materials, submit, record payment, then month 2 with an approved change order; PDF, Excel and CSV exports exist; waivers prefilled per pay app; QuickBooks invoice with retainage on its own line ties to line 8. An AR specialist could run a sub's monthly billing on it. Gaps they would hit: a GC who certifies less than applied (common) is handled as a write-off credit memo rather than rolling into next month's line 8 (defect 0); a mid-job start re-derives retainage at the current rate rather than carrying the held figure (warned, defect 1).",
+    "domain": "Compared against the G702/G703 form's line definitions and common practice (line 7 = line 6 of the prior certificate; line 9 including retainage; 5a/5b split; stored material as a balance; change orders counted by approval date; retainage reduction at 50% without re-paying released retainage). It matches all of these except line 7: the engine uses the previous application's own line 6, so the 'previous certificate' is the amount applied for, not the amount the architect/GC certified; certifiedAmountCents is stored but never feeds the next application. Lien deadline rules read correctly for the 8 states checked and always round to the safe side."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Worked example (site home page), application #2 lines 1-9",
+      "method": "hand calculation from G702/G703 line definitions + auditor's independent reference ref.py",
+      "command": "cd scratchpad/indep && python3 cmp.py siteexample.json",
+      "expected": "L3 219,500.00; L4 106,850.00; L5 10,685.00 (9,455 + 1,230); L6 96,165.00; L7 52,560.00; L8 43,605.00; L9 123,335.00",
+      "observed": "identical; mismatches: []",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Random jobs, lines 1-9 of every application (no retainage releases)",
+      "method": "auditor's independent reference ref.py vs shipped computeApplications",
+      "command": "cd scratchpad/indep && python3 cmp_norel.py fuzz 5726 150",
+      "expected": "0 mismatches",
+      "observed": "150 jobs, 452 applications, 0 jobs with a mismatch",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Full release on a finished line, then 10% -> 5% rate cut, plus a deductive change order",
+      "method": "hand calculation: app1 G 12,500 ret 1,250 L8 11,250; app2 contract 18,000, G 13,000, ret 300, L8 1,450, L9 5,300; app3 ret 150 (released line stays 0), L8 150, deduction moved to previous",
+      "command": "cd scratchpad/indep && node --import ./hook.mjs engine.ts < (job in run record)",
+      "expected": "1,125,000 / 145,000 / 15,000 cents due; over-release 1,500 flagged retainage_release_exceeds_held",
+      "observed": "1125000, 145000, 15000; over-release flagged (blocking)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "QuickBooks invoice plan for the example app #2",
+      "method": "hand: work = change in G per line (25,200 + 6,200 + 12,300 + 4,750), retainage = line 8 - work = -(change in line 5)",
+      "command": "cd scratchpad/indep && node --import ./hook.mjs qbo.ts",
+      "expected": "work 48,450.00; retainage_held -4,845.00; total 43,605.00; check 0",
+      "observed": "work 4845000, retainage_held -484500, total 4360500, check 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Lien filing deadlines in 8 cases",
+      "method": "own counts from Fla. Stat. 713.08(5), Tex. Prop. Code 53.052, Cal. Civ. Code 8414, C.R.S. 38-22-109, N.Y. Lien Law 10, RCW 60.04.091; weekend/federal holiday moved earlier",
+      "command": "cd scratchpad/indep && node --import ./hook.mjs lien.ts",
+      "expected": "FL 2026-11-30; TX 2026-12-15; TX res 11-15 -> 11-13; CA 10-08; CA NOC 09-04; CO 2027-02-28 -> 02-26; NY 11-10; WA 12-25 -> 12-24",
+      "observed": "identical on all 8",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "California conditional/unconditional progress waiver notice text",
+      "method": "Cal. Civ. Code 8132 and 8134 statutory form headings",
+      "command": "grep -n 'THIS DOCUMENT WAIVES' ventures/payapps/packages/lien-waivers/src/ca.ts",
+      "expected": "statutory NOTICE wording for 8132 and 8134",
+      "observed": "word for word",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Line 7 'less previous certificates' after a GC certifies less than applied",
+      "method": "G702 practice: line 7 = line 6 of the prior certificate (as certified)",
+      "command": "grep -n 'lessPreviousCertificatesCents\\|previousEarnedLessRetainage = ' ventures/payapps/apps/payapps/src/shared/payapp-math.ts; grep -rn certifiedAmountCents ventures/payapps/apps/payapps/src --include=*.ts",
+      "expected": "previous certified amount feeds the next line 7, so a cut is re-billed",
+      "observed": "line 7 = previous computed line 6; certifiedAmountCents only sets the expected payment and a 'certified_below_billed' credit memo line",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Plan prices and annual prices on llms.txt",
+      "method": "apps/payapps/src/shared/plans.ts + annualPriceFor (10% off 12 months)",
+      "command": "cd ventures/payapps/apps/payapps-site && pnpm build && grep Prices dist/payapps/llms.txt",
+      "expected": "99/1,069; 179/1,933; 249/2,689",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Home-page worked example figures equal the hand calculation",
+      "method": "hand calculation above",
+      "command": "grep -o '\\$43,605.00\\|\\$106,850.00\\|\\$10,685.00' ventures/payapps/apps/payapps-site/dist/payapps/index.html",
+      "expected": "present",
+      "observed": "43,605 x3, 106,850 x3, 10,685 x2",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'thirty-two states and the District of Columbia' lien deadlines",
+      "method": "count LIEN_DEADLINE_STATES",
+      "command": "sed -n 68,104p ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+      "expected": "33 entries",
+      "observed": "33 (32 states + DC)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served marketing page",
+      "method": "load https://marisstella.app/payapps/ or served-copy.mjs",
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://marisstella.app/payapps/; node platform/pages/served-copy.mjs payapps",
+      "expected": "200 / rewritten copy",
+      "observed": "000 via proxy; served-copy: not a published catalogue product (separate Worker); checked the local build instead",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "App unit and worker suites",
+      "method": "run",
+      "command": "cd ventures/payapps/apps/payapps && pnpm test:unit && pnpm test:worker",
+      "expected": "green",
+      "observed": "unit 185 files 1,861 passed 4 skipped; worker 109 files 694 passed",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Package suites",
+      "method": "run",
+      "command": "cd ventures/payapps/packages/<lien-waivers|billing|qbo-sync> && pnpm test",
+      "expected": "green",
+      "observed": "328, 170, 110 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "First and second month end to end in a browser",
+      "method": "Playwright e2e, offline D1",
+      "command": "cd ventures/payapps/apps/payapps && bash scripts/e2e-run.sh test/e2e/01-first-pay-app.spec.ts test/e2e/04-second-month.spec.ts",
+      "expected": "pass",
+      "observed": "2 passed (1.3 min)",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Typecheck",
+      "method": "run",
+      "command": "cd ventures/payapps/apps/payapps && pnpm typecheck",
+      "expected": "clean",
+      "observed": "exit 0",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:214",
+      "change": "change order counts when from <= date -> from < date",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:343",
+      "change": "earlier releases capped at what the line holds now -> uncapped",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:28",
+      "change": "Math.round(Math.abs(raw)) -> Math.floor(Math.abs(raw)) in applyBps",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:428",
+      "change": "line 9 = contractSumToDate - line 6 -> - line 4",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:372",
+      "change": "releaseFromWork = min(released, grossWork) -> 0 (releases charged to stored)",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/retainage-release.ts:95",
+      "change": "largest-remainder tie goes to earlier line -> later line",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/retainage-release.ts:74",
+      "change": "line complete when work >= scheduled -> >",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/qbo-invoice.ts:78",
+      "change": "invoice work delta from previous app's G -> from column D (drops stored-material change)",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Line 7 ('less previous certificates') is the previous application's own computed line 6, not the amount the GC/architect certified. certifiedAmountCents is stored but never feeds the next application, so when a GC certifies less than applied the cut is never re-billed on the next month's line 8; the only path is a 'certified below billed' credit memo (a write-off). A project accountant expects the shortfall to roll forward.",
+      "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:426",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Mid-job start: the first application here recomputes retainage on all opening work at the current rate (less entered releases) instead of carrying the held line 5a; any difference flows into that month's line 8, flagged only by a non-blocking opening_retainage_differs warning.",
+      "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:600",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Change order summary classifies a whole change order by its net amount, so one CO that adds to one line and deducts from another shows only the net under additions or deductions.",
+      "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:249",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Very large modules: public-jobs.ts 2,377 lines, routes/org/projects.ts 1,730, services/quickbooks.ts 1,694; the 3,589-line ROADMAP is the only feature record.",
+      "where": "ventures/payapps/apps/payapps/src/shared/public-jobs.ts:1",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Config comment says '164 files ... same 1,576 tests'; the suite is now 185 files and 1,861 tests.",
+      "where": "ventures/payapps/apps/payapps/vitest.unit.config.ts:24",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Meets the bar. The pay-application engine is right: the site's worked example recomputed by hand (line 8 $43,605, line 9 $123,335), 452 random applications against an independent reference with 0 mismatches, retainage release and rate-cut cases that never re-pay released retainage, a QuickBooks invoice whose retainage line equals the change in line 5, and 8 lien deadlines matching the statutes. 2,600+ tests pass plus two browser e2e specs, and 7 of 7 seeded mutants in core money logic were caught. Claims (prices, example figures, 32 states + DC, not-AIA and no-customers disclaimers) are backed by files. The main gap a project accountant would hit is that line 7 uses the amount applied, not the amount certified, so a GC's cut is written off instead of re-billed; the rest are low. Served page not loaded (proxy); checked the local build."
+}
