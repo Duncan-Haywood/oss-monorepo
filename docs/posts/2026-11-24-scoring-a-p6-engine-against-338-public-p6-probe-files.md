@@ -91,6 +91,40 @@ The method, the tables and every row that still differs are in
 Anyone can rerun it: `bash eval/corpus-fetch.sh DIR --probes`, then
 `node eval/p6-probes.mjs DIR/p6-probes`.
 
+## Keeping the measurement repeatable
+
+Three smaller fixes from the week before keep these numbers honest.
+
+**The real files are a script, not a table.** The six real exports sit in four
+public GitHub repositories whose licences do not let us copy them here. The
+measurement note used to list them as `owner/repo @ short commit`, which cites
+them but cannot fetch them: git will not fetch a short commit id from a remote,
+and one repository's default branch has moved past the commit we measured.
+`bash eval/corpus-fetch.sh DIR` now does a blobless depth-1 fetch of each at
+the full commit id (about 5 seconds from a cloud session); `--mpxj` adds
+MPXJ's Microsoft Project files and `--probes` the probe set above.
+
+**A test fixture that never ran a working week.** The float-path tests carry
+a P6 calendar string for a Monday-to-Friday, 08:00 to 17:00 week, and it was
+one closing parenthesis short. The parser rejected it, and the scheduler did
+what it does with a real file's broken calendar: it warned and scheduled every
+activity on a 24-hour clock. All seven tests still passed, because whole-day
+durations give the same float either way. The bracket is fixed, and the first
+test now asserts there are no warnings, so the next broken fixture fails
+loudly. A tool that falls back gracefully on bad input does the same with a
+bad fixture, so it is worth asserting the fallback did not happen.
+
+**A faster page with the same answers.** Ten analysis modules (the P6 and
+Excel converters, time impact analysis, the GAO scorecard, drag, crashing,
+as-planned vs as-built, milestone calendars, calendar slack and the example
+series) now load the first time their button is pressed. Start-up JavaScript
+fell from 284 to 201 kB gzipped, and the first result on a throttled phone
+profile from 2.8 to 2.3 seconds (median of seven loads). A browser script
+pressed every converted button on the old and new page and every panel and
+downloaded file matched, apart from elapsed-time figures
+([`docs/history/xer-schedule-check-page-perf-2026-11-23.md`](../../docs/history/xer-schedule-check-page-perf-2026-11-23.md);
+a later pass, 2026-11-27, moved seven more).
+
 *XER Schedule Check is a free, open-source tool. Its results are estimates
 from the file you give it, not professional scheduling, legal or claims
 advice.*

@@ -2,6 +2,7 @@
 title: "One missing parenthesis, and seven tests that never noticed"
 date: 2026-11-20
 tags: [xer-schedule-check, testing, process]
+folded_into: writing/scoring-a-p6-engine-against-338-public-p6-probe-files/
 description: "xer-schedule-check's float-path tests ran on a 24-hour calendar because their work-week fixture did not parse. One bracket and a guard fix it."
 ---
 
