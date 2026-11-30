@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "changed-ventures CI failed on the first push: the ts-check typecheck (platform/pages/typecheck.mjs) rejected the new rowsMin field on fireblock.mjs's JSDoc type. I widened the type and pushed again. Running run_workflow_locally.py --for-changes before the push would have caught it."
+    "changed-ventures CI failed on the first push: the ts-check typecheck (platform/pages/typecheck.mjs) rejected the new rowsMin field on fireblock.mjs's JSDoc type. I widened the type and pushed again. Running run_workflow_locally.py --for-changes before the push would have caught it.",
+    "main was red: the trial-converter deploy.test.mjs failed after PR #20656 and PR #20657 each added the same npm removal to the Dockerfile, leaving it duplicated and a comment that names npm. This failed changed-ventures for every PR that runs it. I deduped the Dockerfile in this PR, and all 44 trial-converter tests pass."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,6 +50,12 @@
       "why": "Every Next item on the top bets waits on the owner or on demand, so I did front-door SEO consolidation for bet #6, the bet with the fewest front-door PRs, which roadmap_claim --bets suggests. I did not build a feature.",
       "did": "Wrote one consolidated customer post folding 8 thin posts, and fixed a fireblock undercount found while checking the post by hand",
       "result": "Merged in one PR"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Fixed another venture's Dockerfile, which is outside this PR's topic, because main's breakage blocked this PR's required check",
+      "did": "Merged the two overlapping RUN rm steps into one and moved the mkdir/chown into its own RUN",
+      "result": "trial-converter 44/44 pass locally"
     }
   ],
   "writeups": [
