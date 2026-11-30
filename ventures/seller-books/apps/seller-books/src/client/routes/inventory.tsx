@@ -34,6 +34,9 @@ interface Item {
   acquiredDate: string;
   costCents: number;
   costIsManual: boolean;
+  /** Parts of the cost added after buying it ("Add to cost"): Schedule C lines 38 and 39. */
+  materialsCents: number;
+  otherCostsCents: number;
   estimatedValueCents: number | null;
   /** Set when a written-off item was donated: its value that day. */
   donatedValueCents: number | null;
@@ -253,6 +256,11 @@ export function InventoryPage() {
       api(orgPath(orgId, `/inventory/items/${id}`), { method: "PATCH", body }),
     onSuccess: () => qc.invalidateQueries(),
   });
+  const addedCost = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: { kind: string; amountCents: number } }) =>
+      api(orgPath(orgId, `/inventory/items/${id}/added-cost`), { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries(),
+  });
   const updateLot = useMutation({
     mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) =>
       api<{ warnings: string[] }>(orgPath(orgId, `/inventory/lots/${id}`), {
@@ -288,16 +296,30 @@ export function InventoryPage() {
     if (typed === null || !typed.trim()) return;
     let cents: number;
     try {
-      cents = dollarsToCents(typed);
+      const t = typed.trim();
+      cents = t.startsWith("-") ? -dollarsToCents(t.slice(1)) : dollarsToCents(t);
     } catch (e) {
       alert((e as Error).message);
       return;
     }
-    if (cents <= 0) {
-      alert("Type an amount above zero.");
+    if (cents === 0) {
+      alert("Type an amount other than zero (a minus sign takes back an amount added by mistake).");
       return;
     }
-    update.mutate({ id: i.id, body: { costCents: i.costCents + cents } });
+    const kind = prompt(
+      "Was it materials or another cost? Type M for materials and supplies (paint, stain, parts, hardware: Schedule C line 38) or O for other costs such as hauling it home (line 39).",
+      "M",
+    );
+    if (kind === null) return;
+    const k = kind.trim().toUpperCase();
+    if (k !== "M" && k !== "O") {
+      alert("Type M or O.");
+      return;
+    }
+    addedCost.mutate({
+      id: i.id,
+      body: { kind: k === "M" ? "materials" : "other", amountCents: cents },
+    });
   };
   // A donation is a write-off with a value: asked for the day given and what the item was worth then
   // (Publication 526 needs both for stock from opening inventory). Blank value on a donated item undoes it.
@@ -608,7 +630,7 @@ export function InventoryPage() {
 
       <section className="card overflow-x-auto">
         <h2 className="mb-2 font-medium">Items</h2>
-        <ErrorText error={update.error ?? updateLot.error ?? removeItem.error} />
+        <ErrorText error={update.error ?? addedCost.error ?? updateLot.error ?? removeItem.error} />
         <table className="table table-stack">
           <thead>
             <tr>
@@ -640,6 +662,17 @@ export function InventoryPage() {
                       {usd(i.costCents)}
                       {i.lotId && !i.costIsManual && (
                         <span className="ml-1 text-xs text-stone-500">(lot share)</span>
+                      )}
+                      {(i.materialsCents > 0 || i.otherCostsCents > 0) && (
+                        <span className="block text-xs text-stone-500">
+                          incl.{" "}
+                          {[
+                            i.materialsCents > 0 ? `${usd(i.materialsCents)} materials` : "",
+                            i.otherCostsCents > 0 ? `${usd(i.otherCostsCents)} other costs` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
                       )}
                       {i.estimatedValueCents != null && (
                         <span className="block text-xs text-stone-500">

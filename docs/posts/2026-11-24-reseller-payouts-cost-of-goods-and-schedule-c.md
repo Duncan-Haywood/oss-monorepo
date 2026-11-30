@@ -1625,9 +1625,11 @@ refinished in November and still unsold carries its $43.60, $18.60 of it
 stain and finish, into 2027 on line 41. Deducting every can as supplies on
 the day it was bought would have moved $18.60 of profit from 2027 into 2026:
 the same total, a different year. The year nets $396.25. Seller Books keeps
-a piece's materials in its cost (the Inventory page's new "Add to cost"
-button, for pieces bought on their own), so its worksheet shows lines 36 to
-39 as one line 36; lines 40 to 42 agree. The page,
+a piece's materials in its cost (the Inventory page's "Add to cost" button,
+for pieces bought on their own) and, since a later change the same day,
+keeps each addition apart as materials or another cost, so its worksheet
+fills line 36 ($232.00), line 38 ($153.25) and line 39 ($35.00) as the form
+asks, rather than one $420.25 line 36. The page,
 [furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
 has every line, and a test runs the year through the app's own worksheet.
 

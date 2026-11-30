@@ -72,6 +72,12 @@ export interface ScInput {
   items: {
     acquiredDate: string;
     costCents: number;
+    /**
+     * Parts of `costCents` added after the purchase ("Add to cost"): materials and supplies (line 38) and other
+     * costs such as hauling (line 39). Counted on those lines in the year the item was bought; omitted = 0.
+     */
+    materialsCents?: number;
+    otherCostsCents?: number;
     status: string;
     disposedDate: string | null;
     /**
@@ -438,6 +444,8 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   let purchases = 0;
   let personalUse = 0;
   let restocked = 0;
+  let materials = 0;
+  let otherCosts = 0;
   let closing = 0;
   let suspectItems = 0;
   let suspectCents = 0;
@@ -445,7 +453,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     if (onHandAt(it, `${input.year - 1}-12-31`)) opening += it.costCents;
     if (inYear(it.acquiredDate)) {
       if (it.returnSaleId) restocked += it.costCents;
-      else purchases += it.costCents;
+      else {
+        const m = it.materialsCents ?? 0;
+        const o = it.otherCostsCents ?? 0;
+        purchases += it.costCents - m - o;
+        materials += m;
+        otherCosts += o;
+      }
     }
     if (it.status === "personal_use" && it.disposedDate && inYear(it.disposedDate))
       personalUse += it.costCents;
@@ -511,7 +525,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     );
   }
   const line36 = purchases - personalUse;
-  const line40 = opening + line36;
+  const line40 = opening + line36 + materials + otherCosts;
   const cogs = line40 - closing;
 
   let car: number | null = null;
@@ -698,6 +712,26 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
           }
         : {}),
     },
+    ...(materials
+      ? [
+          {
+            line: "38",
+            label: "Materials and supplies",
+            amountCents: materials,
+            note: "Added to the cost of items bought this year (paint, parts, hardware); in their cost until they sell",
+          },
+        ]
+      : []),
+    ...(otherCosts
+      ? [
+          {
+            line: "39",
+            label: "Other costs",
+            amountCents: otherCosts,
+            note: "Hauling and other costs added to items bought this year; in their cost until they sell",
+          },
+        ]
+      : []),
     { line: "40", label: "Add lines 35 through 39", amountCents: line40 },
     {
       line: "41",
