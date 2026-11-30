@@ -13,6 +13,7 @@ import {
   ROLES,
 } from "@shared/early-access";
 import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
+import { EXAMPLE as ASM_EXAMPLE, priceAssemblyExample } from "./assembly-example";
 import {
   averageMonthsHeld,
   BLANKET,
@@ -2387,6 +2388,191 @@ export function hardwareGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next hardware job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches job shops make when a customer sends an assembly ("how to quote an
+ * assembly", "how to quote mechanical assembly", "assembly labor cost estimate", "build to print
+ * assembly quote"). Method plus one made-up conveyor idler: two made parts quoted on their own lines
+ * at quantity per assembly × assemblies, bought parts with a loss allowance, a build time added up
+ * from timed elements, kitting and a first build, and the roll-up to a price per assembly, priced in
+ * ./assembly-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-assembly-example.test.ts). No industry figures or supplier prices
+ * are quoted.
+ */
+export function assemblyGuidePage(ctx: RenderContext): Html {
+  const e = ASM_EXAMPLE;
+  const r = priceAssemblyExample(e);
+  const [small, mid, large] = r.rollUps;
+  const asmLine = r.lines[r.lines.length - 1];
+  const madeLines = r.lines.slice(0, -1);
+  const bracket = madeLines[0];
+  if (!small || !mid || !large || !asmLine || !bracket || madeLines.length !== e.made.length)
+    throw new Error("the assembly guide example quotes three quantities and its made parts");
+  const asmLarge = asmLine.breaks[2];
+  const asmSmall = asmLine.breaks[0];
+  if (!asmLarge || !asmSmall) throw new Error("the assembly line has three breaks");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const benchRate = e.machines[e.buildMachine]?.hourlyRateCents ?? 0;
+  const buildRunCents = Math.round((r.buildMinutes / 60) * benchRate);
+  const perAsmExtras = r.boughtCents + e.packagingCents;
+  // The same job with every made part counted once per assembly and quoted at the assembly quantity.
+  const wrong = priceAssemblyExample({ ...e, made: e.made.map((m) => ({ ...m, perAssembly: 1 })) });
+  const wrongLarge = wrong.rollUps[2];
+  if (!wrongLarge) throw new Error("three quantities");
+  const shortCents = large.totalCents - wrongLarge.totalCents;
+  const lineRows = (qIndex: number) =>
+    r.lines.map((l) => {
+      const b = l.breaks[qIndex];
+      return html`<tr><th scope="row">${l.name}</th><td>${l.perAssembly}</td><td>${(b?.quantity ?? 0).toLocaleString("en-US")}</td><td>${usdCents(b?.unitPriceCents ?? 0)}</td><td>${usdCents(b?.minimumAdjustmentCents ?? 0)}</td><td>${usdCents(b?.totalCents ?? 0)}</td></tr>`;
+    });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote an assembly</h1>
+    <p class="lead">A customer sends an assembly drawing and a bill of materials: parts you make, parts
+    you buy, and a build. Quote it part by part and add a guess for the build, and the loss is in the
+    gaps: made parts priced at the wrong quantity, bought parts with nothing for the ones dropped, the
+    first build at the speed of the hundredth. Here is the method, a worked example at
+    ${small.assemblies}, ${mid.assemblies} and ${large.assemblies} assemblies, and the mistakes that lose
+    money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Split the bill of materials.</strong> Each line is a part you make, a part you buy, or
+      a part the customer supplies. Check the quantity per assembly on every line, the revision of each
+      drawing, and any part that is "or equivalent", a brand you cannot buy, or a long lead time.</li>
+      <li><strong>Quote each made part at the quantity you will make.</strong> That is its quantity per
+      assembly times the assemblies, plus any spares the customer asks for, priced the way you would
+      price the part on its own: material, setups, run time, outside finish, minimums.</li>
+      <li><strong>Price the bought parts the way you buy them.</strong> Each at what it costs you today,
+      times the quantity per assembly, plus a loss allowance measured on your own builds for what is
+      dropped, damaged or rejected. A part sold only by the box or with an order minimum is a lot charge,
+      as in the <a class="link" href="${href(ctx, "/how-to-quote-hardware-insertion")}">hardware guide</a>.</li>
+      <li><strong>Add up the build from timed steps.</strong> List the steps on the work instruction,
+      count how often each happens per assembly, and time each one on your bench: pressing a bearing,
+      fitting a ring, a screw with threadlocker, torque and a mark, a functional check, handling. The sum
+      is the build time per assembly.</li>
+      <li><strong>Charge the work around the build once per lot.</strong> Pulling and counting the kit
+      against the bill of materials, the first unit built slowly against the drawing while the work
+      instruction is written, and the inspection and packing per assembly.</li>
+      <li><strong>Add markup, quote every quantity and roll it up.</strong> Each line has its own setups
+      and minimums, so the price per assembly at each break is the sum of every line's price each times
+      its quantity per assembly, not one line's price.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A conveyor idler: ${e.made.map((m, i) => html`${i > 0 ? " and " : ""}${["one", "two", "three", "four"][m.perAssembly - 1] ?? m.perAssembly} ${m.name.toLowerCase()}${m.perAssembly > 1 ? "s" : ""}`)}, made in the shop, with bought
+    bearings, retaining rings and screws, built, checked and boxed. <strong>Every number here is made up
+    to show the arithmetic</strong>; they are not typical prices, times or rates for any part, supplier,
+    region or shop. Use your own.</p>
+    <ul>
+      ${e.made.map(
+        (
+          m,
+        ) => html`<li><strong>${m.name}, ${m.perAssembly} per assembly:</strong> ${m.materialName},
+      ${m.stockDescription} at ${usdCents(m.stockPriceCents)}; ${m.operations.map((o, i) => html`${i > 0 ? "; " : ""}${o.label.toLowerCase()} on the ${machineName(o.machine).replace(/^Assembly bench$/, "bench")} at ${rateOf(o.machine)} an hour, ${o.setupMinutes} min setup and ${o.cycleMinutesPerPart} min a part`)};
+      ${m.finish.name.toLowerCase()} at ${usdCents(m.finish.perPartCents)} a part, minimum
+      ${usdCents(m.finish.lotChargeCents)} a lot. Quoted at ${e.quantities.map((q) => (q * m.perAssembly).toLocaleString("en-US")).join(", ")}.</li>`,
+      )}
+      <li><strong>Bought parts per assembly:</strong> ${e.bought.map(
+        (b, i) =>
+          html`${i > 0 ? ", " : ""}${b.perAssembly} × ${b.description} at ${usdCents(b.pieceCents)}`,
+      )}: ${usdCents(r.boughtNoLossCents)}; with a ${pctBps(e.boughtLossBps)} loss allowance,
+      ${usdCents(r.boughtCents)}. Plus a box, foam and label at ${usdCents(e.packagingCents)}.</li>
+      <li><strong>Build</strong> at the ${machineName(e.buildMachine).toLowerCase()}, ${rateOf(e.buildMachine)} an hour:
+      <ul>
+        ${e.build.map((b) => html`<li>${b.description}: ${b.count} × ${b.secondsEach} s = ${b.count * b.secondsEach} s</li>`)}
+      </ul>
+      ${r.buildSecondsTotal} s, so ${r.buildMinutes.toFixed(2)} min an assembly (rounded up to the
+      hundredth), and ${e.firstBuildMinutes} min once per lot for the first unit and its work
+      instruction.</li>
+      <li><strong>${e.kit.label}:</strong> ${e.kit.setupMinutes} min once per lot to pull and count, and
+      ${e.kit.cycleMinutesPerPart} min an assembly to stage. <strong>${e.inspectPack.label}:</strong>
+      ${e.inspectPack.cycleMinutesPerPart} min an assembly.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and bought parts,
+      ${pctBps(e.outsideServiceMarkupBps)} on the outside finishes, none on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    ${r.rollUps.map(
+      (u, qi) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${u.assemblies.toLocaleString("en-US")} assemblies: every line of the quote.</caption>
+        <thead><tr><th scope="col">Line</th><th scope="col">Per assembly</th><th scope="col">Quantity</th><th scope="col">Price each</th><th scope="col">Of which minimum</th><th scope="col">Line total</th></tr></thead>
+        <tbody>
+          ${lineRows(qi)}
+          <tr><th scope="row">Per assembly</th><td></td><td></td><td>${usdCents(u.perAssemblyCents)}</td><td>${usdCents(u.minimumAdjustmentCents)}</td><td>${usdCents(u.totalCents)}</td></tr>
+        </tbody>
+      </table>
+    </div>`,
+    )}
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The price per assembly falls from ${usdCents(small.perAssemblyCents)} to
+      ${usdCents(mid.perAssemblyCents)} to ${usdCents(large.perAssemblyCents)}.</strong> Each line carries
+      its own setups and finish minimums, so a small order pays for every one of them.</li>
+      <li><strong>Line minimums add up.</strong> At ${small.assemblies} assemblies, ${usdCents(small.minimumAdjustmentCents)}
+      of the ${usdCents(small.totalCents)} order is the ${usdCents(e.minimumLineCents)} line minimum topping up
+      lines that cost less than it. ${SITE_NAME} applies the minimum to each line; if your minimum is
+      meant per order, decide that before quoting a small assembly, and say which on the quote.</li>
+      <li><strong>Quantity per assembly is where the money goes missing.</strong> Quote each made part
+      once per assembly at the assembly quantity, as if there were one ${bracket.name.toLowerCase()}, and
+      the ${large.assemblies}-assembly order comes to ${usdCents(wrongLarge.totalCents)} instead of
+      ${usdCents(large.totalCents)}: ${usdCents(shortCents)} short, for parts the shop still has to make.</li>
+      <li><strong>On the assembly line, the bought parts outweigh the build.</strong> At
+      ${large.assemblies}, each assembly carries ${usdCents(perAsmExtras)} of bought parts and packaging before
+      markup against ${usdCents(buildRunCents)} of build time. The kit and the first build,
+      ${usdCents(asmSmall.setupCents)} a lot, are ${Math.round((asmSmall.setupCents / asmSmall.costCents) * 100)}%
+      of the assembly line's cost at ${small.assemblies} and ${Math.round((asmLarge.setupCents / asmLarge.costCents) * 100)}%
+      at ${large.assemblies}.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Made parts at the assembly quantity.</strong> Two brackets an assembly is twice the
+      parts, and the quantity breaks on that line move with it.</li>
+      <li><strong>Bought parts at catalog price, no allowance.</strong> Bearings dropped on the floor and
+      screws that strip are bought again; the quote should cover what the build consumes.</li>
+      <li><strong>One build time for the whole lot.</strong> The first unit, built against the drawing
+      while the instruction is written, takes far longer than the hundredth. Charge it once per lot.</li>
+      <li><strong>Leaving out the kit, the test and the box.</strong> Counting parts against the bill of
+      materials, a functional check, a label and a box are labor and material per assembly.</li>
+      <li><strong>Not asking about customer-supplied parts.</strong> A part the customer ships you needs
+      a receiving count, storage and a rule for what happens when one is short or damaged; write it on the
+      quote.</li>
+      <li><strong>Ignoring lead time.</strong> The assembly ships when the last bought part arrives and the
+      last finish comes back. Quote the lead time from the slowest line, not the build.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} has no bill of materials or parent line, and does not time a build: you work out the
+    quantities, the bought parts and the build time above and type them in. Each made part is then its own
+    quote line at its quantity per assembly times the assemblies, with its material, operations and outside
+    finish from your rate card. The assembly is one more line with no material of its own (the app's
+    "Customer-supplied" choice, since its parts come from the other lines and the extras), the bought parts
+    and the box as extras per assembly, and the kitting, build and inspection as operations at the bench rate,
+    with the first build as the build's setup. Every quantity break then follows on every line, each figure
+    showing the rate it came from, and a line missing a time or a material is blocked rather than priced as
+    if it were free. The example above is priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>For the made parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
+    quote a machining job</a> and <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to
+    quote a turned part</a>; for the finishes, <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how
+    to quote outside processing</a>; for small orders, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">minimum
+    charges</a>; for the breaks, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the prices, times, allowances and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next assembly this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -6967,6 +7153,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
+  "/how-to-quote-assembly": assemblyGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-sinker-edm": sinkerEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,

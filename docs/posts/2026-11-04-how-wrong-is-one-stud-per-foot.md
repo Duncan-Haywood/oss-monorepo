@@ -97,7 +97,7 @@ floor, and at 24 in on centre the same rule over-orders by 18 to 19% on every
 floor. The on-centre rule over-orders by a fifth to a third. One house, read
 with the placeholders the model needed (doors lowered to the floor, some
 headers swapped), and no framer's real order compared; [what that model got
-wrong is its own page](../framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/).
+wrong is its own page](2026-11-30-framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong.md).
 
 ## Spare boards for culls: why 5% is more than 5% (2026-11-30)
 
