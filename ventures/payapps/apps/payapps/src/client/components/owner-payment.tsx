@@ -5,7 +5,7 @@
 // 90 days"), which also dates the application while the owner's payment is unknown
 // (src/shared/cash-report.ts, payDueOn).
 import type { PayAppDetailDto, PayAppDto, ProjectDetailDto } from "@shared/api/types";
-import { payDueOn } from "@shared/cash-report";
+import { payDueOn } from "@shared/pay-dates";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";

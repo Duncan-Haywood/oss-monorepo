@@ -19,9 +19,10 @@ that says the internal one always wins.
 ## The two patterns this catches
 
 **1. pip `--extra-index-url`** -- pip's own documentation names this
-explicitly as a risk: "the additional repository can specify a version of a
-package which will be installed instead of the one from index-url, so people
-can substitute-attack you with this option." When `--extra-index-url` (in a
+the behaviour plainly: for indexes added with `--extra-index-url`, "There is
+no priority in the locations that are searched. Rather they are all checked,
+and the 'best' match for the requirements (in terms of version number ...) is
+selected" (https://pip.pypa.io/en/stable/cli/pip_install/). When `--extra-index-url` (in a
 `requirements*.txt` header, a `pip.conf`/`pip.ini`, or a CI workflow's
 `pip install` step) points pip at a private index *in addition to* the
 public one, pip compares versions across both and installs whichever is
@@ -92,14 +93,20 @@ PUBLIC_NPM_REGISTRIES = frozenset(
     }
 )
 
-_EXTRA_INDEX_URL_RE = re.compile(r"--extra-index-url(?:[=\s]+(\S+))?")
+# Three spellings pip reads: the command-line flag (also in a requirements
+# file), the pip.conf / pip.ini key (``extra-index-url = <url>``, keys are
+# case-insensitive and pip treats ``_`` as ``-``), and the environment variable.
+_EXTRA_INDEX_URL_RE = re.compile(
+    r"--extra-index-url|^\s*extra[-_]index[-_]url\s*[=:]|\bPIP_EXTRA_INDEX_URL\b",
+    re.IGNORECASE,
+)
 _NPM_REGISTRY_RE = re.compile(r"^\s*registry\s*=\s*(\S+)", re.MULTILINE)
 _SCOPED_REGISTRY_RE = re.compile(r"^\s*@\S+:registry\s*=", re.MULTILINE)
 
 _PIP_REMEDIATION = (
     "--extra-index-url tells pip to consider a second index in addition to the primary one, "
     "and pip installs whichever index reports the higher version for a given package name -- "
-    "pip's own documentation names this as a substitution risk. A public package published "
+    "pip's own documentation says there is no priority between the indexes. A public package published "
     "under your internal package's name, at a higher version, would win. Use --index-url with "
     "a single trusted index that proxies or mirrors the packages you need (most private-index "
     "servers support this), or pin exact versions with --require-hashes so an unexpected "
@@ -128,7 +135,8 @@ def scan_pip_text(text, filename="<pip-config>"):
     """Scan one pip-related file's text for --extra-index-url. Returns findings."""
     findings = []
     for lineno, line in enumerate(text.splitlines(), start=1):
-        match = _EXTRA_INDEX_URL_RE.search(line)
+        # pip reads whitespace then '#' as the start of a comment.
+        match = _EXTRA_INDEX_URL_RE.search(re.split(r"\s#", line, maxsplit=1)[0])
         if not match:
             continue
         if line.lstrip().startswith("#"):

@@ -68,7 +68,7 @@ One line per feature below; every number, its seeds and the pre-registered round
 
 ## Worked example (real data)
 
-Nile flow at Aswan, 1871-1970 (`--example`): one change, from 1899; mean 1097.75 before and 849.97 after (2.15 noise sd); Bayesian probability 79% within 3 points of it. Same split as Cobb (1978); not checked against R's `changepoint`.
+Nile flow at Aswan, 1871-1970 (`--example`): one change, from 1899; mean 1097.75 before and 849.97 after (2.15 noise sd); peak Bayesian change probability 79% at one point within 3 points of it (the window as a whole holds about 92%). Same split as Cobb (1978); not checked against R's `changepoint`.
 
 ## Limits
 

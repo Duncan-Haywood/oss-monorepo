@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtHuc4TAHT76cz1XJjj",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T14:06:40Z",
+  "ended": "2026-11-30T14:32:41Z",
+  "wall_minutes": 26.4,
+  "tokens_in": 21338857,
+  "tokens_out": 135976,
+  "cost_usd": 9.8587,
+  "tool_calls": 209,
+  "task": "quality round 122 (sample mode)",
+  "projects": [
+    "ventures/changepoint-detector",
+    "ventures/nua-employer-stock-calculator",
+    "ventures/dependency-confusion-check"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20697",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 14,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "An auditor subagent ran `python3 portfolio/monetization/relicense_arr.py` with no flags to read its usage; with no flags it applies, and rewrote 707 tracked files in 28 paid products in the shared working tree (uncommitted). Its revert was refused by the permission classifier; the parent did not run it on its behalf. Those changes were kept out of every commit (staged by path; changepoint edits staged against HEAD blobs) and are left uncommitted in the ephemeral container.",
+      "impact": "none on main; audit results ran on a clean git archive copy"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/monetization/relicense_arr.py",
+      "issue": "Running it with no arguments applies a 700-file rewrite; an agent reading usage triggered it. A no-argument run should print usage or require --apply."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`open` has no --draft and no --body flag (only --body-file, and draft is the default); I guessed --draft from land-your-work.md's 'draft while you work' and it errored."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 4 says small fixes go in their own commit; the defects included one high per sampled venture plus a competitor claim (honest-marketing hard limit), so I fixed those in this round's PR, one commit per subject, rather than queueing.",
+      "did": "4 fix commits in PR #20697 with tests that fail on the old code",
+      "result": "all touched suites green"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-quality-audit-round-122.md"
+  ],
+  "goal": null,
+  "notes": "Seed 2026-11-30-c-4e55, round 122, mode sample. Subjects: ventures/changepoint-detector (flagship, meets bar, all 3s), ventures/nua-employer-stock-calculator (2/3/2/2/3/2/2, no), ventures/dependency-confusion-check (2/2/2/2/1/2/2, no). Sampled share: 0 of 2 this round; 42 of 459 overall (Wilson 7-12%). Spot-checks rerun by me: NUA falling-stock sale tax (60000 vs 29286.75 by hand), depconf pip.conf -> [] while pip reads it, BOCPD Nile 0.786 peak vs 0.925 window sum. Fix PR: #20697 (NUA realized-NUA, IRA 10%, rate validation; depconf pip.conf key + env var + inline comments, fabricated pip quote replaced, Socket claim corrected; changepoint peak-probability relabel). Tests: nua 24/24, depconf node 63/63 + pytest 24/24, changepoint full suite on a clean git-archive copy of the venture: 1212 of 1213 pass; the one failure is report.test.mjs failing to import ../../platform/billing/testkit.mjs, absent from the venture-only copy; in the real tree report.test.mjs passes (8/8 with bocpd-window.test.mjs).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f221dc82-467a-5ebd-9a5b-d31909e29977",
+    "transcripts": 4,
+    "first": "2026-11-30T14:06:40Z",
+    "last": "2026-11-30T14:33:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 203,
+        "input": 414,
+        "output": 135976,
+        "thinking": 33841,
+        "cache_read": 20822665,
+        "cache_write_5m": 384422,
+        "cache_write_1h": 131356,
+        "api_equivalent_usd": 9.8587,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 203,
+      "input": 414,
+      "output": 135976,
+      "thinking": 33841,
+      "cache_read": 20822665,
+      "cache_write_5m": 384422,
+      "cache_write_1h": 131356,
+      "api_equivalent_usd": 9.8587,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 209,
+    "tools": {
+      "Bash": 189,
+      "WebFetch": 5,
+      "Agent": 3,
+      "ToolSearch": 3,
+      "Write": 3,
+      "SubagentHandback": 3,
+      "SendMessage": 2,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 26.4,
+      "active_minutes": 10.35,
+      "model_minutes": 7.79,
+      "tool_minutes": 2.55,
+      "waiting_on_human_minutes": 16.06,
+      "human_prompts": 8,
+      "stalls": 0,
+      "subagent_minutes": 32.49
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "three independent professional audits (~2-3 h each) plus three fixes with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 101.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

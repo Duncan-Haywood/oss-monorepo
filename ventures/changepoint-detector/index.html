@@ -589,7 +589,7 @@
       }
       $("#chart").innerHTML = chartSvg(r);
       $("#changes").innerHTML = r.pelt.changepoints.length
-        ? `<tr><th>New segment from</th><th class="n">Mean before</th><th class="n">Mean after</th><th class="n">Shift (noise sd)</th><th class="n">SD before → after</th><th class="n">Bayesian prob. (±3 points)</th></tr>` +
+        ? `<tr><th>New segment from</th><th class="n">Mean before</th><th class="n">Mean after</th><th class="n">Shift (noise sd)</th><th class="n">SD before → after</th><th class="n">Peak Bayesian prob. (±3 points)</th></tr>` +
           r.pelt.changepoints.map((c) => `<tr><td>${esc(c.label)}</td><td class="n">${fmt(c.meanBefore)}</td><td class="n">${fmt(c.meanAfter)}</td><td class="n">${fmt(c.shiftInNoiseSd)}</td><td class="n">${fmt(c.sdBefore)} → ${fmt(c.sdAfter)}</td><td class="n">${Math.round(c.bocpdProbWithin3 * 100)}%</td></tr>`).join("")
         : `<tr><td>No change found at this penalty.</td></tr>`;
       $("#segments").innerHTML = `<tr><th>From</th><th>To</th><th class="n">Points</th><th class="n">Mean</th><th class="n">SD</th></tr>` +

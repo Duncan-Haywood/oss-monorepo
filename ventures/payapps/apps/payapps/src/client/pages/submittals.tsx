@@ -29,9 +29,9 @@ import { ErrorText } from "../components/error";
 import { StampReader } from "../components/stamp-reader";
 import { SubmittalImport } from "../components/submittal-import";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 
-/** The browser's own date, so "overdue" turns over at the user's midnight, not UTC's. */
-export const localToday = () => new Date().toLocaleDateString("en-CA");
+export { localToday } from "../lib/local-today";
 
 /** The transmittal PDF's link: the user's date (printed when not yet sent) and, when picked, the
  * action requested (else the server uses the type's default). */
