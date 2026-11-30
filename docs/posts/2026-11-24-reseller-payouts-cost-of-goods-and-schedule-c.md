@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, thrift-flipping, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -1575,6 +1575,26 @@ column-mapped import as "Another marketplace". The new page,
 [ticket resale taxes](https://marisstella.app/seller-books/ticket-resale-taxes),
 has both examples worked line by line. We couldn't read any ticket site's
 own help pages, so it quotes none of them and gives no fee rate.
+
+## Thrift flipping: one receipt, a shirt you kept, and the miles (added 2026-11-30)
+
+A thrift store receipt has one total for a cart of unrelated pieces, so the
+first job is a cost per piece. In an invented $46.20 haul of five pieces,
+split by what each should sell for, the denim jacket carries $16.31 and the
+band tee $5.43: the same cents Seller Books' own lot split gives. One piece,
+a flannel shirt, went into the seller's own closet. Its $4.08 share comes
+out of purchases on line 36 and is never deducted.
+
+The invented year adds a $31.50 bins trip, a $12.99 bag bought on its own,
+six sales and four sourcing trips. The 62.5 miles are priced at the rate in
+force on each trip's day (72.5 cents before July 1, 2026, 76 cents after):
+$46.44 on line 9, more than the marketplace's $30.55 of fees on all six
+sales. Three unsold pieces carry $19.96 into next year on line 41, and the
+year nets $53.52 on line 31. A test runs the year through the app's own lot
+split, mileage pricing and Schedule C worksheet, and each figure matches.
+The page, [thrift flipping taxes](https://marisstella.app/seller-books/thrift-flipping-taxes),
+has every line. No thrift chain is quoted, and the fees are invented, not
+any site's rate.
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 

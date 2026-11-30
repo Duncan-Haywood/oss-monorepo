@@ -6007,7 +6007,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -9139,6 +9139,378 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /thrift-flipping-taxes: the searches thrift flippers make ("thrift flipping taxes", "do I have to pay taxes
+// on thrift flipping", "can I deduct mileage to thrift stores"). What sets them apart from other sellers: one
+// register receipt covers a haul of unrelated pieces, some of a haul ends up in their own closet, and the
+// driving to stores is a large share of their costs. No new outside source: the haul split is the
+// storage-unit page's rule (Treas. Reg. § 1.61-6(a)), records are Publication 583 as quoted on the cost of
+// goods page, the closet piece is Publication 334 as quoted on the unsold-inventory page, and the miles are
+// priced at the IRS rates copied from the app (MILEAGE_RATES). Nothing from a thrift chain is quoted and no
+// marketplace fee rate is stated: the fees in the year are invented amounts. test/thrift-flipping-taxes.test.mjs
+// runs the year through the app's own allocateLotCost, priceMileage and buildScheduleC.
+export const THRIFT_YEAR = 2026;
+/** One invented thrift flipper's 2026, cut down: two hauls, one piece bought alone, four sourcing trips. */
+export const THRIFT_EXAMPLE = {
+  lots: [
+    {
+      id: "haul",
+      title: "Thrift store haul, one receipt",
+      date: "2026-03-14",
+      totalCents: 4620,
+      items: [
+        {
+          id: "denim",
+          title: "Denim jacket",
+          expectedCents: 6000,
+          sold: { date: "2026-04-02", cents: 5800, feeCents: 754, labelCents: 0 },
+        },
+        {
+          id: "boots",
+          title: "Leather boots",
+          expectedCents: 4500,
+          sold: { date: "2026-05-10", cents: 4200, feeCents: 546, labelCents: 899 },
+        },
+        { id: "sweater", title: "Wool sweater", expectedCents: 3000 },
+        {
+          id: "tee",
+          title: "Band tee",
+          expectedCents: 2000,
+          sold: { date: "2026-06-21", cents: 2400, feeCents: 312, labelCents: 0 },
+        },
+        { id: "flannel", title: "Flannel shirt", expectedCents: 1500, kept: "2026-03-20" },
+      ],
+    },
+    {
+      id: "bins",
+      title: "Bins trip, paid by the pound",
+      date: "2026-08-22",
+      totalCents: 3150,
+      items: [
+        {
+          id: "pyrex",
+          title: "Pyrex mixing bowl",
+          expectedCents: 3500,
+          sold: { date: "2026-09-05", cents: 3200, feeCents: 416, labelCents: 1045 },
+        },
+        { id: "blouse", title: "Silk blouse", expectedCents: 1800 },
+        {
+          id: "kids",
+          title: "Kids' snow jacket",
+          expectedCents: 1500,
+          sold: { date: "2026-11-02", cents: 1400, feeCents: 182, labelCents: 0 },
+        },
+        { id: "scarf", title: "Vintage scarf", expectedCents: 1200 },
+      ],
+    },
+  ],
+  singles: [
+    {
+      id: "bag",
+      title: "Leather bag, bought on its own",
+      date: "2026-10-03",
+      costCents: 1299,
+      sold: { date: "2026-10-20", cents: 6500, feeCents: 845, labelCents: 0 },
+    },
+  ],
+  trips: [
+    { date: "2026-03-14", miles: 18.4, purpose: "Three thrift stores, the haul" },
+    { date: "2026-05-02", miles: 12, purpose: "Two thrift stores, nothing bought" },
+    { date: "2026-08-22", miles: 22.6, purpose: "The bins outlet" },
+    { date: "2026-10-03", miles: 9.5, purpose: "One thrift store, the bag" },
+  ],
+  suppliesCents: 1840,
+};
+
+/** Each trip at the IRS rate in force on its date, rounded once on the total, as the app's priceMileage does. */
+export function thriftMileage(trips = THRIFT_EXAMPLE.trips) {
+  const byRate = [];
+  let raw = 0;
+  for (const t of trips) {
+    const r = MILEAGE_RATES.find((p) => t.date >= p.from && t.date <= p.to);
+    let g = byRate.find((b) => b.from === r.from);
+    if (!g) {
+      g = { from: r.from, to: r.to, cents: r.cents, miles: 0 };
+      byRate.push(g);
+    }
+    g.miles = Math.round((g.miles + t.miles) * 10) / 10;
+    raw += t.miles * r.cents;
+  }
+  return {
+    miles: byRate.reduce((s, g) => Math.round((s + g.miles) * 10) / 10, 0),
+    byRate,
+    cents: Math.round(raw),
+  };
+}
+
+/** Every item with its cost (a lot's share by expected price, or its own) and what happened to it. */
+export function thriftItems(ex = THRIFT_EXAMPLE) {
+  const out = [];
+  for (const lot of ex.lots) {
+    const shares = splitLot(lot.totalCents, lot.items, "value");
+    for (const i of lot.items) {
+      out.push({
+        ...i,
+        lot: lot.id,
+        acquiredDate: lot.date,
+        costCents: shares.find((s) => s.id === i.id).cents,
+      });
+    }
+  }
+  for (const s of ex.singles) out.push({ ...s, lot: null, acquiredDate: s.date });
+  return out;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function thriftYear(ex = THRIFT_EXAMPLE) {
+  const items = thriftItems(ex);
+  const sold = items.filter((i) => i.sold);
+  const purchasesCents = items.reduce((s, i) => s + i.costCents, 0);
+  const keptCents = items.filter((i) => i.kept).reduce((s, i) => s + i.costCents, 0);
+  const closingCents = items.filter((i) => !i.sold && !i.kept).reduce((s, i) => s + i.costCents, 0);
+  const line36 = purchasesCents - keptCents;
+  const line42 = line36 - closingCents;
+  const line1 = sold.reduce((s, i) => s + i.sold.cents, 0);
+  const line10 = sold.reduce((s, i) => s + i.sold.feeCents, 0);
+  const postage = sold.reduce((s, i) => s + i.sold.labelCents, 0);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + postage;
+  return {
+    items,
+    mileage,
+    purchasesCents,
+    keptCents,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 40: line36, 41: closingCents, 42: line42 },
+  };
+}
+
+function thriftFlippingTaxes() {
+  const path = "/thrift-flipping-taxes";
+  const title = "Thrift flipping taxes: hauls, mileage, receipts";
+  const description =
+    "Do thrift flippers pay tax? A haul receipt split into a cost per piece, sourcing miles at 2026's two rates, the piece you kept, and a year to Schedule C.";
+  const ex = THRIFT_EXAMPLE;
+  const y = thriftYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const haul = ex.lots[0];
+  const bins = ex.lots[1];
+  const item = (id) => y.items.find((i) => i.id === id);
+  const flannel = item("flannel");
+  const bag = item("bag");
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept for yourself"
+        : "in stock Dec 31";
+  const itemRows = (lot) =>
+    y.items
+      .filter((i) => i.lot === lot.id)
+      .map(
+        (i) =>
+          `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.expectedCents)}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+      )
+      .join("\n");
+  const lotTable = (lot) => `<div class="table-scroll"><table>
+      <caption>${esc(lot.title)}, ${esc(rateDate(lot.date))}: ${dollars(lot.totalCents)} with tax</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows(lot)}
+      </tbody>
+    </table></div>`;
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const L = y.lines;
+  const P = y.partIII;
+  const lineRows = [
+    ["1", "Gross receipts (the six sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the four trips)", L[9]],
+    ["10", "Commissions and fees (the marketplace's fees)", L[10]],
+    ["22", "Supplies (poly mailers, tape, hangers)", L[22]],
+    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]
+    .map(
+      ([n, label, c]) =>
+        `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+    )
+    .join("\n");
+  const partRows = [
+    ["35", "Inventory at the start of the year", P[35]],
+    [
+      "36",
+      `Purchases (${dollars(y.purchasesCents)}) less the piece kept (${dollars(y.keptCents)})`,
+      P[36],
+    ],
+    ["41", "Inventory at the end of the year (three pieces unsold)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]
+    .map(
+      ([n, label, c]) =>
+        `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on thrift flipping?",
+      a: "On the profit, yes, when you buy things in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether or not a Form 1099-K arrives. Profit is what the pieces sold for, less what they cost you, the marketplace's fees, the labels, your sourcing miles and the other costs of the business. Clothes from your own closet sold for less than you paid are different: not income, and the loss is not deductible.",
+    },
+    {
+      q: "How do I work out the cost of each piece from one thrift store receipt?",
+      a: `The receipt's total, tax included, is one lot, shared over the pieces in it. The general rule for something bought for one price and sold in parts, Treas. Reg. § 1.61-6(a), is that the cost is “${REG_161_6_QUOTE}”. Splitting by what each piece should sell for is the usual reading; an even split is simpler for a run of near-identical pieces. In the haul on this page, the denim jacket carries ${dollars(item("denim").costCents)} of the ${dollars(haul.totalCents)} and the band tee ${dollars(item("tee").costCents)}.`,
+    },
+    {
+      q: "Can I deduct mileage to thrift stores?",
+      a: `Driving to buy stock for the business can be business mileage, a trip that found nothing included, and so can the drive to the post office with orders. Whether a particular drive counts, for example the first trip of the day from home, follows the IRS rules for local transportation in Publication 463; your tax preparer can say how they apply to you. In 2026 a mile is ${h1.cents} cents until June 30 and ${h2.cents} cents from July 1, so each trip needs its date.`,
+    },
+    {
+      q: "What if I keep something from a haul for myself?",
+      a: `Its share of the haul comes out of your purchases. Publication 334: “${PUB_334_PERSONAL_QUOTE}” The flannel shirt on this page took ${dollars(flannel.costCents)} of its haul's cost, so line 36 is ${dollars(y.keptCents)} lower and nothing is deducted for it.`,
+    },
+    {
+      q: "Thrift store receipts don't say what I bought. Is that enough?",
+      a: `It is the record of what you paid. Publication 583: “${INVENTORY_DOCS_QUOTE}” A register receipt that prints only a department and a price shows the amount; keep it with a note of the pieces it covered, which is what a lot in ${SITE_NAME} is, with the receipt's photo attached.`,
+    },
+    {
+      q: "Is sales tax I pay at the thrift store deductible?",
+      a: "It is part of what the stock cost you, so it goes in the lot's total (as in the hauls on this page) and comes off as each piece sells, through cost of goods sold. It is not a separate expense on top. Whether you could buy without paying it, with a resale certificate, is a state question: see sales tax for resellers.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Thrift flipping turns a Saturday of racks and bins into a stack of listings on Poshmark, eBay, Depop or Mercari. The tax side has three snags of its own: one register receipt covers a pile of unrelated pieces, some of the pile ends up in your own closet, and the driving to stores adds up. This page works one invented year through all three.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying pieces to resell them is a business, and its profit is taxable whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the marketplace fees and labels on their own lines (<a href="${href("/reseller-tax-deductions")}">which line each goes on</a>), and what the pieces cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, but only as each one sells. Cleaning out your own closet is not part of it: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>.</p>
+  <h2>One receipt, many pieces</h2>
+  <p>A thrift store receipt has one total, tax included, for everything in the cart. That total is the haul's cost, and it is shared over the pieces you list. The rule for something bought for one price and sold in parts, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that its cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. Sharing it by what each piece should sell for keeps the one good jacket from costing the same as a T-shirt; an even split suits a run of near-identical pieces. A bins trip paid by the pound is the same: one lot at the receipt total. <a href="${href("/storage-unit-taxes")}">Storage unit and pallet flipping taxes</a> works one lot both ways and shows how the choice moves profit between years.</p>
+  <h2>Keep the receipt</h2>
+  <p>Register receipts often print a department and a price, not what the piece was. They are still the record of what you paid: <a href="${IRS_PUB_583}">Publication 583</a> on inventory, &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; Write down which pieces each receipt covered, or photograph it into the lot, before the thermal paper fades.</p>
+  <h2>The piece you keep</h2>
+  <p>A haul that turns up something you wear yourself is no longer all stock. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; The piece keeps its share of the haul's cost, and that share comes out of line 36, so it is never deducted. More on what happens to stock that never sells, breaks or is given away: <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>Sourcing miles</h2>
+  <p>Driving to thrift stores, estate sales and the bins for stock can be business mileage, a trip that found nothing included, and so can the post office run; whether a particular drive counts follows the IRS rules for local transportation in <a href="${IRS_PUB_463}">Publication 463</a>. At the standard rate, a mile driven in 2026 is ${h1.cents} cents until June 30 and ${h2.cents} cents from July 1 (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}), so the log needs each trip's date, where you went, why and the miles. The rest is on <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>One thrift flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026, cut down to two hauls, one piece bought alone and four sourcing trips. Each haul is split by expected price; the marketplace fees are invented amounts, not any site's rate.</p>
+    ${lotTable(haul)}
+    ${lotTable(bins)}
+    <p>Plus the ${esc(bag.title.toLowerCase())} for ${dollars(bag.costCents)} on ${esc(rateDate(bag.date))}, its own cost, ${esc(fate(bag))}.</p>
+    <div class="table-scroll"><table>
+      <caption>Sourcing trips</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The ${m.miles.toFixed(1)} sourcing miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢. ${L[9] > L[10] ? `That is more than the marketplace took in fees on all six sales (${dollars(L[10])}), and it is the line a flipper without a log leaves blank.` : "It is the line a flipper without a log leaves blank."} The three pieces still on the rack on December 31 carry ${dollars(P[41])} of cost into 2027 (line 41), where they come off as they sell. The flannel shirt's ${dollars(flannel.costCents)} is out of line 36 and in nobody's deduction. The bag, bought alone, simply costs what its receipt says.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the haul's receipt total and one piece per line with its expected price (lines paste from a spreadsheet, and &ldquo;Fill from a receipt photo&rdquo; reads the total, date and store off the receipt and keeps the photo with the lot); &ldquo;by expected price&rdquo; shares the cost to the cent. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/thrift-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "thrift" })}</div>`;
+  const text = `# ${title}
+
+Thrift flipping: one receipt covers a haul of unrelated pieces, some of a haul ends up in your own closet, and the driving to stores adds up.
+
+## Is it taxable?
+
+Buying to resell is a business: sales on Schedule C line 1, fees and labels on their own lines, the pieces' cost through cost of goods sold as each sells. Your own closet sold at a loss is not income.
+
+## One receipt, many pieces
+
+The receipt's total, tax included, is one lot. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): the cost is "${REG_161_6_QUOTE}". By expected price, or evenly for near-identical pieces. A bins trip by the pound is one lot too.
+
+## Records and the piece you keep
+
+Publication 583 (${IRS_PUB_583}): "${INVENTORY_DOCS_QUOTE}" Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}"
+
+## Sourcing miles
+
+Can be business mileage (Publication 463 decides which drives count). 2026: ${h1.cents}¢ a mile to June 30, ${h2.cents}¢ from July 1 (${IRS_MILEAGE}, read ${MILEAGE_RATES_CHECKED_ON}).
+
+## One invented year (2026)
+
+${mdList(
+  ex.lots.map(
+    (lot) =>
+      `${lot.title}, ${lot.date}, ${dollars(lot.totalCents)}: ${y.items
+        .filter((i) => i.lot === lot.id)
+        .map(
+          (i) =>
+            `${i.title} (expected ${dollars(i.expectedCents)}, cost ${dollars(i.costCents)}, ${fate(i)})`,
+        )
+        .join("; ")}.`,
+  ),
+)}
+- ${bag.title}: ${dollars(bag.costCents)}, ${fate(bag)}.
+- Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Thrift flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -9206,6 +9578,7 @@ export function allPages() {
     tradingCardTaxes(),
     unsoldInventory(),
     ticketResaleTaxes(),
+    thriftFlippingTaxes(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),

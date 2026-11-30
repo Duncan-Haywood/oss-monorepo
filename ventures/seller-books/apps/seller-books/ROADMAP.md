@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Thrift flipping taxes page (2026-11-30, thrift-flipping-taxes): the site's `/thrift-flipping-taxes` works an
+  invented thrift flipper's 2026 (a $46.20 haul receipt and a bins trip split by expected price, a flannel kept for
+  personal use, a bag bought alone, four sourcing trips either side of July 1) to Schedule C. Site
+  `test/thrift-flipping-taxes.test.mjs` runs it through the app's `allocateLotCost`, `priceMileage` and
+  `buildScheduleC`; no new outside source (Treas. Reg. 1.61-6, Pubs 583 and 334 as already quoted, the app's
+  mileage table).
 - Unsold, donated or damaged inventory page (2026-11-29, unsold-inventory-write-off): the site's `/unsold-inventory`
   says what a write-off, a donation (Pub 526: no deduction for stock bought and donated the same year; from opening
   inventory, the smaller of value and cost, taken out of line 35) and personal use (Pub 334, line 36) do to Part III,
