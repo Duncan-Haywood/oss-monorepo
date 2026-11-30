@@ -183,7 +183,7 @@ export function dormerText(r) {
  *  per inch and run out at xr. Rafters run the full xr at the shed slope; a ledger
  *  at their top bears on the main roof framing (opening, headers and loads are the
  *  engineer's). Not counted: overhangs and flashing; the opening in the main roof only when `roofOpening` is set; a front window when `window` is set.
- *  @param {{ width: number, eaveHeight: number, pitch: number, mainPitch: number, spacing?: number, studSize?: string, rafterSize?: string, ledgerSize?: string, headerSize?: string, roofOpening?: boolean | { depth?: number, mainSpacing?: number, headerSize?: string, trimmerSize?: string }, window?: { width: number, height?: number, sill?: number } }} d */
+ *  @param {{ width: number, eaveHeight: number, pitch: number, mainPitch: number, spacing?: number, shingleExposure?: number, studSize?: string, rafterSize?: string, ledgerSize?: string, headerSize?: string, roofOpening?: boolean | { depth?: number, mainSpacing?: number, headerSize?: string, trimmerSize?: string }, window?: { width: number, height?: number, sill?: number } }} d */
 export function layoutShedDormer(d) {
   if (d == null || typeof d !== "object" || Array.isArray(d)) return { ok: false, errors: ["Dormer settings are an object."] };
   const e = [];
