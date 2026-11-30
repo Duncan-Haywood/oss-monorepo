@@ -61,3 +61,19 @@ test("the creator writes trade units as UN/ECE codes and warns on a buyer with n
   const w = generateInvoice(noAddress, { format: "ubl", profile: "xrechnung" });
   assert.ok(w.warnings.some((x) => /BR-DE-8/.test(x.message)), JSON.stringify(w.warnings));
 });
+
+// Edge cases (2026-11-30, port-units-fr-profile): codes the old 17-code list refused, and a word
+// that is neither a code nor a known alias.
+test("the creator takes any BR-CL-23 code as written and still refuses an unknown unit", async () => {
+  const { buildInvoice } = await import("./generate.mjs");
+  const draft = (units) => ({
+    number: "R-1", issue_date: "2026-11-30", currency: "EUR",
+    seller: { name: "Muster", country: "DE", vat_id: "DE123456789", street: "Hauptstr. 1", city: "Berlin", postal_code: "10115" },
+    buyer: { name: "Kunde GmbH", country: "DE", street: "Weg 2", city: "Berlin", postal_code: "10117" },
+    lines: units.map((unit, i) => ({ description: `Position ${i + 1}`, quantity: 1, unit, unit_price: 10, tax_percent: 19 })),
+  });
+  const ok = buildInvoice(draft(["KWH", "MIN", "XPP", "h87"]), { profile: "en16931" });
+  assert.ok(ok.ok, JSON.stringify(ok.errors));
+  assert.deepEqual(ok.doc.lines.map((l) => l.unit), ["KWH", "MIN", "XPP", "H87"]);
+  assert.equal(buildInvoice(draft(["Eimer"]), { profile: "en16931" }).ok, false);
+});
