@@ -173,15 +173,23 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
         </div>
       )}
       {o && o.items.length > 0 && (
-        <table className="mb-4 w-full text-sm">
-          <tbody>
+        // On a phone the four columns ran past the card (the "Sent on" date and the Mark sent and
+        // Delete buttons were off its right edge), so below `sm` each waiver is a wrapped block:
+        // the kind on its own line, amount and status under it, then the actions.
+        <table className="mb-4 w-full text-sm max-sm:block">
+          <tbody className="max-sm:block">
             {o.items.map((w) => (
-              <tr key={w.id}>
-                <td className="td">
+              <tr
+                key={w.id}
+                className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-4 max-sm:border-b max-sm:border-slate-100 max-sm:py-2"
+              >
+                <td className="td max-sm:w-full max-sm:border-0 max-sm:p-0">
                   {w.state} · {KIND_LABEL[w.kind]}
                 </td>
-                <td className="td text-right">{formatCents(w.amountCents)}</td>
-                <td className="td whitespace-nowrap">
+                <td className="td max-sm:border-0 max-sm:p-0 sm:text-right">
+                  {formatCents(w.amountCents)}
+                </td>
+                <td className="td whitespace-nowrap max-sm:border-0 max-sm:p-0">
                   {w.status === "sent" ? `Sent ${w.sentAt?.slice(0, 10)}` : "Draft"}
                   {o.enabled && w.status !== "sent" && (
                     // The day it went out, for "Mark sent": often with the application, days back.
@@ -198,7 +206,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                     </label>
                   )}
                 </td>
-                <td className="td space-x-2 text-right">
+                <td className="td space-x-2 max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0 sm:text-right">
                   {w.printable ? (
                     <a className="link" href={`${base}/waivers/${w.id}/waiver.pdf`}>
                       PDF
