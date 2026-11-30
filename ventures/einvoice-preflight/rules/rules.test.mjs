@@ -434,3 +434,64 @@ test("Peppol batch 2 pages' claims hold under the official Peppol rules", { skip
   // The check digits as the page states them: 97 - (01234567 mod 97) = 49.
   assert.equal(97 - (1234567 % 97), 49);
 });
+
+test("core-field pages' claims hold under the official EN 16931 rules", { skip: engine }, async () => {
+  const XR = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const ubl = example.replace(XR, "urn:cen.eu:en16931:2017");
+  const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
+  const hits = async (xml) => new Set((await runPlain(xml)).findings.map((f) => f.rule));
+  assert.deepEqual([...(await hits(ubl))], [], "the plain EN 16931 UBL base is clean");
+  assert.deepEqual([...(await hits(cii))], [], "the CII base is clean");
+  const coreC = rules.filter((r) => r.file === "en16931-c.json").map((r) => r.id).sort();
+  assert.deepEqual(coreC, ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05", "BR-06", "BR-07", "BR-08", "BR-09", "BR-10", "BR-11", "BR-12", "BR-13", "BR-14", "BR-15", "BR-21", "BR-22", "BR-23", "BR-24", "BR-25", "BR-26"]);
+  // Each mutation fires its rule, and exactly the companions its page names.
+  const expect = async (xml, ids, label) => assert.deepEqual([...(await hits(xml))].sort(), [...ids].sort(), label);
+  const sellerAddr = /<cac:PostalAddress>\s*<cbc:StreetName>[\s\S]*?<\/cac:PostalAddress>/;
+  const buyerAddr = /<cac:PostalAddress>\s*<cbc:CityName>Hamburg[\s\S]*?<\/cac:PostalAddress>/;
+  await expect(ubl.replace(/<cbc:CustomizationID>.*?<\/cbc:CustomizationID>/, "<cbc:CustomizationID> </cbc:CustomizationID>"), ["BR-01"], "BR-01: spaces only");
+  await expect(ubl.replace("<cbc:ID>INV-2026-0042</cbc:ID>", "<cbc:ID></cbc:ID>"), ["BR-02"], "BR-02");
+  await expect(ubl.replace("<cbc:IssueDate>2026-08-24</cbc:IssueDate>", ""), ["BR-03"], "BR-03");
+  await expect(ubl.replace("<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>", ""), ["BR-04"], "BR-04");
+  await expect(ubl.replace("<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>", ""), ["BR-05"], "BR-05");
+  // BR-06 and BR-07 fire although cac:PartyName still names the party.
+  const noSellerReg = ubl.replace("<cac:PartyLegalEntity><cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName></cac:PartyLegalEntity>", "");
+  assert.match(noSellerReg, /<cac:PartyName><cbc:Name>Supplier GmbH<\/cbc:Name><\/cac:PartyName>/);
+  await expect(noSellerReg, ["BR-06"], "BR-06 with PartyName present");
+  await expect(ubl.replace("<cac:PartyLegalEntity><cbc:RegistrationName>Customer AG</cbc:RegistrationName></cac:PartyLegalEntity>", ""), ["BR-07"], "BR-07 with PartyName present");
+  // UBL: a missing address is BR-08 (BR-10) alone; CII adds BR-09 (BR-11).
+  await expect(ubl.replace(sellerAddr, ""), ["BR-08"], "UBL BR-08 alone");
+  await expect(ubl.replace(buyerAddr, ""), ["BR-10"], "UBL BR-10 alone");
+  await expect(cii.replace("<ram:PostalTradeAddress><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>", ""), ["BR-08", "BR-09"], "CII BR-08 with BR-09");
+  await expect(cii.replace("<ram:PostalTradeAddress><ram:CountryID>FR</ram:CountryID></ram:PostalTradeAddress>", ""), ["BR-10", "BR-11"], "CII BR-10 with BR-11");
+  await expect(ubl.replace("<cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>\n      </cac:PostalAddress>\n      <cac:PartyTaxScheme>", "</cac:PostalAddress>\n      <cac:PartyTaxScheme>"), ["BR-09"], "BR-09");
+  await expect(ubl.replace("<cbc:CityName>Hamburg</cbc:CityName>\n        <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>", "<cbc:CityName>Hamburg</cbc:CityName>"), ["BR-11"], "BR-11");
+  // The snippets' addresses and countries put back make the file clean again.
+  await expect(ubl.replace(sellerAddr, byId.get("BR-08").ubl), [], "BR-08 snippet");
+  await expect(ubl.replace(buyerAddr, byId.get("BR-10").ubl), [], "BR-10 snippet");
+  // CII BR-03 counts only a date with format="102".
+  await expect(cii.replace('<udt:DateTimeString format="102">', "<udt:DateTimeString>"), ["BR-03"], "CII date without format");
+  await expect(cii.replace(/<ram:IssueDateTime>[\s\S]*?<\/ram:IssueDateTime>/, byId.get("BR-03").cii), [], "BR-03 CII snippet");
+  // Totals: each missing amount also breaks the sum rule its page names; a missing group is BR-CO-15 only.
+  const tot = (el) => ubl.replace(new RegExp(`<cbc:${el} currencyID="EUR">[^<]*</cbc:${el}>`), "");
+  await expect(tot("LineExtensionAmount"), ["BR-12", "BR-CO-10", "BR-CO-13"], "BR-12");
+  await expect(tot("TaxExclusiveAmount"), ["BR-13", "BR-CO-13", "BR-CO-15"], "BR-13");
+  await expect(tot("TaxInclusiveAmount"), ["BR-14", "BR-CO-15", "BR-CO-16"], "BR-14");
+  await expect(tot("PayableAmount"), ["BR-15", "BR-CO-16"], "BR-15");
+  await expect(ubl.replace(/<cac:LegalMonetaryTotal>[\s\S]*?<\/cac:LegalMonetaryTotal>/, ""), ["BR-CO-15"], "no LegalMonetaryTotal: none of BR-12 to BR-15");
+  await expect(cii.replace(/<ram:DuePayableAmount>.*?<\/ram:DuePayableAmount>/, ""), ["BR-15", "BR-CO-16"], "CII BR-15");
+  // The totals snippet is the base invoice's totals with nothing prepaid.
+  await expect(ubl.replace(/<cac:LegalMonetaryTotal>[\s\S]*?<\/cac:LegalMonetaryTotal>/, byId.get("BR-12").ubl), [], "totals snippet");
+  // Lines.
+  const line1 = /<cac:InvoiceLine>\s*<cbc:ID>1<\/cbc:ID>[\s\S]*?<\/cac:InvoiceLine>/;
+  await expect(ubl.replace("<cbc:ID>1</cbc:ID>\n    <cbc:InvoicedQuantity", "<cbc:ID></cbc:ID>\n    <cbc:InvoicedQuantity"), ["BR-21"], "BR-21");
+  await expect(ubl.replace('<cbc:InvoicedQuantity unitCode="HUR">2</cbc:InvoicedQuantity>', ""), ["BR-22", "BR-23"], "BR-22 brings BR-23");
+  await expect(ubl.replace('<cbc:InvoicedQuantity unitCode="HUR">2</cbc:InvoicedQuantity>', "<cbc:InvoicedQuantity>2</cbc:InvoicedQuantity>"), ["BR-23"], "BR-23");
+  await expect(ubl.replace('<cbc:LineExtensionAmount currencyID="EUR">200.00</cbc:LineExtensionAmount>', ""), ["BR-24", "BR-CO-10", "BR-S-08"], "BR-24 breaks BR-CO-10 and the VAT breakdown");
+  await expect(ubl.replace("<cbc:Name>Consulting</cbc:Name>", "<cbc:Name> </cbc:Name>"), ["BR-25"], "BR-25: spaces only");
+  await expect(ubl.replace('<cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount></cac:Price>', ""), ["BR-26", "BR-27"], "BR-26 brings BR-27");
+  await expect(ubl.replace(line1, byId.get("BR-21").ubl), [], "line snippet");
+  const ciiLine = /<ram:IncludedSupplyChainTradeLineItem>[\s\S]*?<\/ram:IncludedSupplyChainTradeLineItem>/;
+  // The CII line snippet is a 19% line; on the reverse-charge CII base, check it fires none of this batch's rules.
+  const ciiLineHits = await hits(cii.replace(ciiLine, byId.get("BR-21").cii));
+  for (const id of coreC) assert.ok(!ciiLineHits.has(id), `${id} on the CII line snippet`);
+});

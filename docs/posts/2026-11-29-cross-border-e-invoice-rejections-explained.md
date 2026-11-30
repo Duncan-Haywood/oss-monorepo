@@ -3,7 +3,7 @@ title: "E-invoice rejected for a missing VAT number, delivery country or wrong d
 seo_title: "BR-IC-12, BR-AE-02, BR-S-02, BR-CL-01: e-invoice errors explained"
 date: 2026-11-29
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, peppol, factur-x, accountants]
-description: "Fifteen more EN 16931 rules explained in four languages from the official tests: the ones that catch cross-border, reverse-charge and credit-note invoices."
+description: "EN 16931 rules explained in four languages from the official tests: cross-border, reverse-charge and credit-note rules, and since 30 Nov the mandatory fields."
 ---
 
 When a portal, a Peppol access point or a customer's system refuses an
@@ -66,6 +66,42 @@ syntaxes, not run through the official engine in this session (it needs two
 npm packages the session could not install). The German, French and Dutch
 text was written by an agent and has not been read by a native speaker. The
 choice of rules is our judgement of common failures, not a measured ranking.
+
+## Update, 2026-11-30: the mandatory fields
+
+Twenty-one more pages, in all four languages, for the rules that say a
+required field is there: `BR-01` to `BR-15` (specification id, invoice
+number, issue date, type code, currency, the seller's and buyer's name,
+address and country, and the four totals) and `BR-21` to `BR-26` (each
+line's number, quantity, unit code, net amount, item name and net price).
+That makes 81 EN 16931 and Peppol rules with a page. This time every claim
+was run through the official rules: a test takes each field out of a clean
+UBL or CII invoice and asserts exactly which rules fire, and that the
+corrected snippet makes the file clean again. What that turned up:
+
+- **A trading name is not the seller's name.** In UBL, `BR-06` and `BR-07`
+  read only `cac:PartyLegalEntity/cbc:RegistrationName`. An invoice that
+  names both parties in `cac:PartyName` still fails both.
+- **One missing address, one or two errors.** Without the seller's address
+  a UBL file draws `BR-08` alone; a CII file draws `BR-08` and `BR-09`,
+  because CII checks the country from the document root. The same holds
+  for the buyer (`BR-10`, `BR-11`).
+- **A CII date needs its format code.** `BR-03` counts only a
+  `udt:DateTimeString` with `format="102"`; the date itself can be there
+  and still fail.
+- **A missing total breaks two rules, a missing totals group only one.**
+  Leaving out the amount due fails `BR-15` and the sum rule `BR-CO-16`.
+  Leaving out the whole `cac:LegalMonetaryTotal` fails none of `BR-12` to
+  `BR-15`, since they run inside it; the validator reports `BR-CO-15` and a
+  schema error instead.
+- **Line rules come in pairs.** A line with no quantity fails `BR-22` and
+  `BR-23` (the unit), one with no price fails `BR-26` and `BR-27`, and one
+  with no net amount fails `BR-24`, `BR-CO-10` and the VAT breakdown check
+  `BR-S-08`.
+
+The same limits apply: the translations are unreviewed by native speakers,
+and the pages say how a file passes a rule, not which VAT treatment fits a
+sale.
 
 Try it: drop an invoice into the
 [checker](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/), tick "Also run the
