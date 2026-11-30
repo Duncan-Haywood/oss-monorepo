@@ -61,6 +61,29 @@ export const FUNNELS = [
   },
 ];
 
+/**
+ * The sign-up addresses the products use between them. A visitor who learned one product's spelling
+ * may type it on another, so every product must open its sign-up form on all three (2026-11-30:
+ * `/signup` on Job Shop Quote and PayApps showed "Not found", and `/?signup` opened Sign in on three
+ * of the four). The funnel's own `signupPath` gets the full check; the others, `judgeSpelling`.
+ */
+export const SIGNUP_SPELLINGS = ['/?signup', '/signup', '/sign-up'];
+
+/** The spellings other than the product's own. */
+export const otherSpellings = (funnel) => SIGNUP_SPELLINGS.filter((s) => s !== funnel.signupPath);
+
+/**
+ * Judge another spelling's page: it must show a password field and a sign-up submit button.
+ * @returns {string[]}
+ */
+export function judgeSpelling(spelling, v) {
+  if (v.status !== 200) return [`${spelling} answered ${v.status}`];
+  if (!v.hasPassword || !/sign ?up|create|start/i.test(v.submitText ?? '')) {
+    return [`${spelling} does not open sign-up (${v.hasPassword ? `the form opens on "${v.submitText ?? 'no submit button'}"` : 'no password field'})`];
+  }
+  return [];
+}
+
 /** Responses a signed-out visitor is expected to get: the session probe answers 401. */
 export const EXPECTED_FAILURES = [/\/api\/me$/, /\/api\/auth\/get-session$/];
 
@@ -194,6 +217,17 @@ export async function run(funnels, chromium) {
           found.push(isUnreachable(msg)
             ? { text: `${label}: unreachable from this machine (${msg})`, unreachable: true }
             : { text: `${label}: could not load (${msg})` });
+        }
+      }
+      for (const spelling of otherSpellings(f)) {
+        try {
+          const v = await visitApp(browser, { ...f, signupPath: spelling }, { width: 1280, height: 900 });
+          for (const p of judgeSpelling(spelling, v)) found.push({ text: p });
+        } catch (e) {
+          const msg = String(e.message).split('\n')[0];
+          found.push(isUnreachable(msg)
+            ? { text: `${spelling}: unreachable from this machine (${msg})`, unreachable: true }
+            : { text: `${spelling}: could not load (${msg})` });
         }
       }
       for (const url of f.frontDoors) {

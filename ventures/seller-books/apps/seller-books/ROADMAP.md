@@ -7,6 +7,10 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sign-up spellings (2026-11-30, signup-aliases): `/sign-up` showed "Page not found." and `/?signup`
+  opened Sign in; both now open `/signup`, keeping `from=`, under the build's base path
+  (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before the router reads the
+  address). Checked in a browser on the built client.
 - IRS underpayment rate for 2027 Q1 (2026-11-30, irs-rate-2027-q1): the Form 2210 penalty used 2026 Q4's 7% for
   January 1 to April 15, 2027 (the "not on file" fallback) a week after IR-2026-144 set 8% (Rev. Rul. 2026-25,
   read on irs.gov 2026-11-30). `src/shared/penalty-2210.ts` and ai-bookkeeper's `penalty2210.mjs` now carry it;
