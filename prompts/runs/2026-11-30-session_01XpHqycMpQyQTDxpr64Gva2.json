@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "payapps-site CI red on this PR: catalogue-export/index.html stale on main since PR #20693 (phone waiver screenshot added to the site without `pnpm export:catalogue`)",
+      "fix": "Regenerated the export in this PR; payapps-site unit tests pass locally."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +58,7 @@
     "docs/history/payapps-project-page-perf-2026-11-30.md"
   ],
   "goal": null,
-  "notes": "Metric: gzip -9 bytes of each lazy route chunk's static import closure in the PayApps client build (shell walker over emitted import statements), plus a throttled navigation bench (Chromium 150 ms RTT, 1.6 Mbit/s, 4x CPU, service worker blocked; load sign-in then time import() of the route chunk; 7 interleaved runs, median). Before = main f9fd8ca5c, after = this branch, both built the same way. Org 262,110 -> 182,782 B (1,221 -> 836 ms); pay-app 256,585 -> 210,177 (1,329 -> 1,017 ms); insurance 203,724 -> 157,311 (918 -> 716 ms); project 284,048 -> 259,749 (1,391 -> 1,267 ms); crews/estimates/rfis/owner-payment/lower-tier-waivers -27 kB each; submittals +2 kB; entry +52 B. Verification: typecheck clean, biome clean, unit 1,950 passed/4 skipped, worker 709 passed. Security queue: 245 alerts all claimed (exit 3). Ideas inbox empty.",
+  "notes": "Metric: gzip -9 bytes of each lazy route chunk's static import closure in the PayApps client build (shell walker over emitted import statements), plus a throttled navigation bench (Chromium 150 ms RTT, 1.6 Mbit/s, 4x CPU, service worker blocked; load sign-in then time import() of the route chunk; 7 interleaved runs, median). Before = main f9fd8ca5c, after = this branch, both built the same way. Org 262,110 -> 182,782 B (1,221 -> 836 ms); pay-app 256,585 -> 210,177 (1,329 -> 1,017 ms); insurance 203,724 -> 157,311 (918 -> 716 ms); project 284,048 -> 259,749 (1,391 -> 1,267 ms); crews/estimates/rfis/owner-payment/lower-tier-waivers -27 kB each; submittals +2 kB; entry +52 B. Verification: typecheck clean, biome clean, unit 1,950 passed/4 skipped, worker 709 passed. Security queue: 245 alerts all claimed (exit 3). Ideas inbox empty. Also regenerated payapps-site/catalogue-export/index.html, stale on main since PR #20693 (failed payapps-site CI on every PR touching payapps).",
   "corrections": [],
   "redteam": null,
   "usage": {
