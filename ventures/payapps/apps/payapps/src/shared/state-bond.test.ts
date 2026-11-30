@@ -895,11 +895,47 @@ describe("state bond claim reminder on the cash page", () => {
     expect(STATE_BOND_RULES.NJ?.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
   });
 
+  it("reads a stored date that is not a calendar day as not entered (red team 2026-11-30)", () => {
+    // The API checked only the shape before 2026-11-27, so an older row can hold 2026-13-01 or
+    // 2026-02-30. The first threw a RangeError (taking the cash page down); the second rolled over to
+    // 2 March and dated every step from a day the contractor never entered.
+    for (const bad of ["2026-13-01", "2026-02-30", "garbage"]) {
+      const r = stateBondClaim("VA", { tier: "second", lastFurnishedOn: bad, acceptedOn: bad });
+      expect(r?.kind).toBe("checked");
+      if (r?.kind === "checked") expect(r.dated).toEqual([]);
+      const ky = stateBondClaim("KY", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: null,
+        lienFiledOn: bad,
+      });
+      expect(ky).toEqual(checked("KY", "second"));
+      const ca = stateBondClaim("CA", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: bad,
+        noNoticeRecorded: true,
+        today: bad,
+      });
+      expect(ca?.kind).toBe("checked");
+    }
+  });
+
   it("names retainage alone only when nothing else is outstanding (red team 2026-11-30)", () => {
     const ky = checked("KY", "second");
     const text = (outstandingCents: number) =>
       stateBondText(ky, { outstandingCents, retainageHeldCents: 400_000 }, "2026-09-20", "second");
     expect(text(0)).toContain("$4,000.00 of retainage is still held");
     expect(text(1)).toContain("$4,000.01 is still owed on this job (retainage included)");
+    // One cent of retainage still counts as retainage held, beside other money owed.
+    expect(
+      stateBondText(
+        ky,
+        { outstandingCents: 400_000, retainageHeldCents: 1 },
+        "2026-09-20",
+        "second",
+      ),
+    ).toContain("$4,000.01 is still owed on this job (retainage included)");
   });
 });

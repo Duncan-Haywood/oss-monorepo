@@ -26,6 +26,7 @@
 // date). A date on a weekend or an observed federal holiday moves back to the business day before,
 // the same safe side the lien deadline takes. Pure functions, no I/O.
 
+import { isCalendarDate } from "./calendar-date";
 import { actByOnOrBefore } from "./federal-holidays";
 
 // Small date helpers kept here (not imported from lien-deadline.ts, which imports this file).
@@ -2312,7 +2313,7 @@ export type StateBondCheck =
  */
 export function stateBondClaim(
   state: string | null | undefined,
-  input: {
+  raw: {
     tier: MillerTier | null;
     lastFurnishedOn: string | null;
     acceptedOn: string | null;
@@ -2329,6 +2330,18 @@ export function stateBondClaim(
     lienFiledOn?: string | null;
   },
 ): StateBondCheck | null {
+  // A stored date that is not a calendar day (the API checked only the shape before 2026-11-27) is
+  // read as not entered, as lienDeadline does: 2026-13-01 threw in the date math and took the cash
+  // page down, and 2026-02-30 rolled over to 2 March, a day nobody entered.
+  const date = (d: string | null | undefined) => (isCalendarDate(d) ? d : null);
+  const input = {
+    ...raw,
+    lastFurnishedOn: date(raw.lastFurnishedOn),
+    acceptedOn: date(raw.acceptedOn),
+    completionRecordedOn: date(raw.completionRecordedOn),
+    today: date(raw.today),
+    lienFiledOn: date(raw.lienFiledOn),
+  };
   const s = state?.trim().toUpperCase();
   if (!s) return null;
   const rule = STATE_BOND_RULES[s];
