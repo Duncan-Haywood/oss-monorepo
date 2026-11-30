@@ -16,6 +16,31 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Traveler QR codes (2026-11-30, every plan, claim `won-quote-job-traveler-op-qr`; bets.md growth
+  path "won quote to job traveler"). Why: "Operations done on a job" (below) only helps if someone
+  records it, and the person initialling Op 20 on the floor is not at the office PC. The traveler now
+  prints a QR code beside each machining operation (`?qr=0`, or untick "QR code per operation" on
+  the card, leaves them out). A phone's camera opens
+  `/app/:orgId/quotes/:quoteId/op/:lineId/:n`: the part, the operation, every op with a tick for
+  those done, and one button, "Mark done through Op 20" (or "Undo: back to through Op 10", or "Set
+  back to ..." when a later op was already recorded). Signed out, the phone goes to sign in and
+  comes back to the same page (the org layout now passes `next`, and waits for the refetched
+  session instead of bouncing back to sign in, a bug any deep link had). It saves through the new
+  `PUT /quotes/:id/job/ops-done` `{ lineId, opsDone }` (estimators), which changes that part's count
+  only, so a scan never overwrites the due date, quantities or another part edited in the office
+  meanwhile; same refusals as `PUT /job` (409 not won, 400 past the part's operations, a fraction, a
+  line not on the quote or an extra field, 403 viewers, 404 other shops). The QR encoder is our own,
+  with no dependency (`src/shared/qr.ts`, byte mode, versions 1 to 10, levels L/M/Q/H): it matched
+  the Python `qrcode` library module for module on 18 inputs across every version and level, and
+  zxing-cpp decoded each; `qr.test.ts` keeps two of those matrices (version 1, and version 8 with
+  version bits). A production link is about 130 bytes, a version 8 code at level M, printed at 1.1 pt
+  a module (54 pt, 19 mm square); every code on a rendered nine-operation traveler decoded to its
+  own operation at 100, 150 and 300 dpi. Tests: `src/worker/services/quotes/traveler.test.ts` (the
+  link, `qr`), `test/worker/traveler.test.ts` (a code per machining op, none for finishing; `qr=0`),
+  `test/worker/shop-load.test.ts` (the one-part save keeps the rest of the job; refusals, roles),
+  `test/e2e/29-traveler-op-qr.spec.ts` (an iPhone-sized browser signed out opens the link, signs in,
+  lands on the page, marks Op 20; the quote's Job card and shop load show 2 of 3). Not done: parts
+  finished within an operation, a time clock per operation, a saved work order number.
 - Sample quote in the browser, and its lead time (2026-11-30, every plan, `sample-quote-e2e`): the
   sample routings' "Not done". `test/e2e/28-sample-quote.spec.ts` signs a new shop up, opens the
   sample RFQ, adds the sample rate card from its banner, confirms both parts and quotes them, and

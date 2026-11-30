@@ -6831,10 +6831,12 @@ Start free
 - Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time
 - Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box
 - The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed
+- A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it
 
 ### What it does not do yet
 
-- A traveler is a PDF to print: there is no saved work order number, status or barcode time tracking yet
+- A traveler is a PDF to print: there is no saved work order number or status, and no time clock per operation
+- A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone
 - Won quotes only
 
 ### Free guides on this

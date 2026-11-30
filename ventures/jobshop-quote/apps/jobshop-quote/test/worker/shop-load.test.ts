@@ -292,6 +292,85 @@ describe("shop load", () => {
     expect((await put({ opsDone: { [lineId]: 1 } }, viewer)).status).toBe(403);
   });
 
+  it("records one part's operations from the traveler's code page, keeping the rest of the job", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    await setHours(t, r.mill, 8);
+    const q = await json<QuoteDetailDto>(
+      api(t.path("/quotes"), { method: "POST", as: t.userId, json: { customerCompany: "Acme" } }),
+      201,
+    );
+    for (const partNumber of ["A-1", "B-2"]) {
+      await json(
+        api(t.path(`/quotes/${q.id}/lines`), {
+          method: "POST",
+          as: t.userId,
+          json: {
+            partNumber,
+            inputs: {
+              quantities: [10, 20],
+              customerSuppliedMaterial: true,
+              material: null,
+              operations: [millOp(r.mill, 30, 3), millOp(r.mill, 0, 3), millOp(r.mill, 0, 3)],
+            },
+          },
+        }),
+        201,
+      );
+    }
+    await json(api(t.path(`/quotes/${q.id}/send`), { method: "POST", as: t.userId }));
+    const sent = await json<QuoteDetailDto>(api(t.path(`/quotes/${q.id}`), { as: t.userId }));
+    const [a, b] = sent.lines.map((l) => l.id) as [string, string];
+    const opsDone = (lineId: string, n: unknown, as = t.userId, id = q.id, who = t) =>
+      api(who.path(`/quotes/${id}/job/ops-done`), {
+        method: "PUT",
+        as,
+        json: { lineId, opsDone: n },
+      });
+    // Not won yet.
+    expect((await opsDone(a, 1)).status).toBe(409);
+    await win(t, q.id);
+    // The office saved the due date, quantities, the shipped day and B's first operation.
+    const office = {
+      dueOn: "2026-12-18",
+      quantities: { [a]: 10, [b]: 20 },
+      shippedOn: null,
+      opsDone: { [b]: 1 },
+    };
+    expect(
+      (await api(t.path(`/quotes/${q.id}/job`), { method: "PUT", as: t.userId, json: office }))
+        .status,
+    ).toBe(200);
+    // The floor scans A's Op 20: only A's count changes.
+    const after = await json<typeof office>(opsDone(a, 2));
+    expect(after).toEqual({ ...office, opsDone: { [b]: 1, [a]: 2 } });
+    // Back to none: 0 is not stored, B is untouched.
+    expect(await json<typeof office>(opsDone(a, 0))).toMatchObject({ opsDone: { [b]: 1 } });
+    // An estimator records; past the part's operations, a fraction, a line not on the quote,
+    // extra fields: 400; a viewer: 403; another shop: 404.
+    const estimator = await addMember(t.orgId, "estimator");
+    expect((await opsDone(a, 3, estimator)).status).toBe(200);
+    expect((await opsDone(a, 4)).status).toBe(400);
+    expect((await opsDone(a, 1.5)).status).toBe(400);
+    expect((await opsDone("nope", 1)).status).toBe(400);
+    expect(
+      (
+        await api(t.path(`/quotes/${q.id}/job/ops-done`), {
+          method: "PUT",
+          as: t.userId,
+          json: { lineId: a, opsDone: 1, dueOn: null },
+        })
+      ).status,
+    ).toBe(400);
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await opsDone(a, 1, viewer)).status).toBe(403);
+    const other = await setupTenant();
+    expect((await opsDone(a, 1, other.userId, q.id, other)).status).toBe(404);
+    expect(
+      (await json<typeof office>(api(t.path(`/quotes/${q.id}/job`), { as: t.userId }))).opsDone,
+    ).toEqual({ [b]: 1, [a]: 3 });
+  });
+
   it("refuses a job on a quote not won, bad input, the wrong roles and another shop", async () => {
     const t = await setupTenant();
     const r = await seedRateCard(t);

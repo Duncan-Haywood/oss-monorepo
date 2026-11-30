@@ -1687,6 +1687,7 @@ function Outcome({
 function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
   const [due, setDue] = useState("");
   const [qty, setQty] = useState<Record<string, string>>({});
+  const [qr, setQr] = useState(true);
   // The customer's online acceptance (same query as the customer-links card) sets the quantities.
   const links = useQuery({
     queryKey: customerLinksKey(orgId, quote.id),
@@ -1702,6 +1703,7 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
   const missing = multi.filter((l) => !accepted && !/^[1-9]\d*$/.test((qty[l.id] ?? "").trim()));
   const params = new URLSearchParams();
   if (due) params.set("due", due);
+  if (!qr) params.set("qr", "0");
   for (const l of quote.lines) {
     const v = (qty[l.id] ?? "").trim();
     if (v) params.set(`qty.${l.id}`, v);
@@ -1714,7 +1716,8 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
       <p className="mb-2 text-sm text-stone-600">
         One sheet per part for the floor: quantity to start (with the line&apos;s fallout), material
         and stock pieces, and the operations in order with the estimate&apos;s setup and cycle times
-        and a sign-off line each. No prices.
+        and a sign-off line each. No prices. Each operation&apos;s QR code opens this job on a phone
+        to mark it done, so shop load plans only what is left.
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Due date">
@@ -1738,6 +1741,10 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
             />
           </Field>
         ))}
+        <label className="flex items-center gap-1.5 pb-1.5 text-sm">
+          <input type="checkbox" checked={qr} onChange={(e) => setQr(e.target.checked)} />
+          QR code per operation
+        </label>
         {missing.length === 0 ? (
           <a
             className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm"
