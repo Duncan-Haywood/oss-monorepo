@@ -86,6 +86,7 @@ function sample(
         totalRetainageCents: ret,
         totalEarnedLessRetainageCents: g - ret,
         lessPreviousCertificatesCents: 900_000,
+        certificateDifferences: [],
         currentPaymentDueCents: g - ret - 900_000,
         balanceToFinishIncludingRetainageCents: 5_000_000 - (g - ret),
         retainagePctBps: 1000,

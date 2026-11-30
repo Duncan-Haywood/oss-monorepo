@@ -3,6 +3,7 @@ import {
   applyBps,
   BLOCKING_WARNINGS,
   type ChangeOrderInput,
+  certificateNote,
   changeOrderAdjustments,
   computeApplications,
   lineRatesNote,
@@ -653,5 +654,103 @@ describe("a line released in full, then the rate is cut", () => {
       [p[0] as PeriodInput, at(2, "2026-02-28", 500, { A: line(0, 0, 100_000) })],
     );
     expect(over[1]?.warnings.map((w) => w.code)).toContain("retainage_release_exceeds_held");
+  });
+});
+
+describe("line 7 from previous certificates", () => {
+  const plain = computeApplications(project, sov, [co1], [p1, p2, p3]);
+  const applied1 = plain[0]?.summary.currentPaymentDueCents ?? 0;
+  const cut = 200_000;
+  const certified = (countsFromNumber: number): PeriodInput => ({
+    ...p1,
+    certificate: { amountCents: applied1 - cut, countsFromNumber },
+  });
+
+  it("is the previous line 6 when nothing is certified differently", () => {
+    const [, a2] = plain;
+    expect(a2?.summary.lessPreviousCertificatesCents).toBe(
+      plain[0]?.summary.totalEarnedLessRetainageCents,
+    );
+    expect(a2?.summary.certificateDifferences).toEqual([]);
+    const same = computeApplications(
+      project,
+      sov,
+      [co1],
+      [{ ...p1, certificate: { amountCents: applied1, countsFromNumber: 2 } }, p2, p3],
+    );
+    expect(same).toEqual(plain);
+  });
+
+  it("counts what the GC certified and bills the cut again on the next line 8", () => {
+    const [a1, a2, a3] = computeApplications(project, sov, [co1], [certified(2), p2, p3]);
+    expect(a1).toEqual(plain[0]);
+    expect(a2?.summary.lessPreviousCertificatesCents).toBe(
+      (plain[1]?.summary.lessPreviousCertificatesCents ?? 0) - cut,
+    );
+    expect(a2?.summary.currentPaymentDueCents).toBe(
+      (plain[1]?.summary.currentPaymentDueCents ?? 0) + cut,
+    );
+    expect(a2?.summary.certificateDifferences).toEqual([
+      {
+        periodId: "P1",
+        number: 1,
+        appliedCents: applied1,
+        certifiedCents: applied1 - cut,
+        rebilledHere: true,
+      },
+    ]);
+    // Billed once: #3's line 7 counts #1's certificate and #2's larger amount applied for, so its
+    // line 8 is unchanged and the cut is not billed a second time.
+    expect(a3?.summary.lessPreviousCertificatesCents).toBe(
+      plain[2]?.summary.lessPreviousCertificatesCents,
+    );
+    expect(a3?.summary.currentPaymentDueCents).toBe(plain[2]?.summary.currentPaymentDueCents);
+    expect(a3?.summary.certificateDifferences[0]?.rebilledHere).toBe(false);
+    // Contract balance and line 6 are the same either way: only the timing of the money moves.
+    expect(a3?.summary.totalEarnedLessRetainageCents).toBe(
+      plain[2]?.summary.totalEarnedLessRetainageCents,
+    );
+  });
+
+  it("leaves an application already sent alone and re-bills on the next one", () => {
+    // #1 certified after #2 was submitted: #2 keeps its figures, #3 picks the cut up.
+    const [, a2, a3] = computeApplications(project, sov, [co1], [certified(3), p2, p3]);
+    expect(a2).toEqual(plain[1]);
+    expect(a3?.summary.currentPaymentDueCents).toBe(
+      (plain[2]?.summary.currentPaymentDueCents ?? 0) + cut,
+    );
+    expect(a3?.summary.certificateDifferences[0]?.rebilledHere).toBe(true);
+  });
+
+  it("adds the gap on top of a mid-job opening balance", () => {
+    const opening = {
+      appNumber: 4,
+      periodTo: "2025-12-31",
+      previousCertificatesCents: 0,
+      retainageHeldCents: null,
+    };
+    const [b1, b2] = computeApplications(
+      { ...project, opening },
+      sov,
+      [co1],
+      [
+        { ...certified(6), number: 5 },
+        { ...p2, number: 6 },
+      ],
+    );
+    expect(b2?.summary.lessPreviousCertificatesCents).toBe(
+      (b1?.summary.currentPaymentDueCents ?? 0) - cut,
+    );
+  });
+
+  it("explains line 7 in words", () => {
+    const [, a2, a3] = computeApplications(project, sov, [co1], [certified(2), p2, p3]);
+    expect(certificateNote(a2?.summary.certificateDifferences ?? [])).toBe(
+      "Line 7 is the sum of previous certificates: #1 certified at $20,500.00 of $22,500.00 applied for. The $2,000.00 not certified is billed again in line 8 here.",
+    );
+    expect(certificateNote(a3?.summary.certificateDifferences ?? [])).toBe(
+      "Line 7 is the sum of previous certificates: #1 certified at $20,500.00 of $22,500.00 applied for.",
+    );
+    expect(certificateNote([])).toBe("");
   });
 });

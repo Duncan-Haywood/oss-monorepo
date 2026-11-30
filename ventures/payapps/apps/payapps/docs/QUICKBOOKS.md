@@ -197,7 +197,8 @@ it to the application's invoice (`sendShortCredit` in `services/quickbooks.ts`, 
 - **Balance check.** The invoice's open balance must equal its total less the payments sent. The
   credit is then exactly that open balance: the amount closed short, plus, when the GC certified
   less than line 8, a second line for the difference ("Certified by the GC at ..., below the ...
-  billed"). Any other figure is a mismatch: 409 `quickbooks_balance_mismatch`, nothing sent; the
+  billed"). That gap is not lost: since 2026-11-30 the next pay application's line 7 counts the
+  certified amount, so its line 8 (and its invoice) bills the gap again. Any other figure is a mismatch: 409 `quickbooks_balance_mismatch`, nothing sent; the
   editor checks QuickBooks and, if the credit is already there, presses **Already in QuickBooks**
   (`?already=1`), which records it and sends nothing.
 - **What is written.** Number `CR` + the invoice number's tail (`PA24-117-03` becomes

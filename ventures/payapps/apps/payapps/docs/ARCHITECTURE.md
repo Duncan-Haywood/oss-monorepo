@@ -122,8 +122,15 @@ Continuation sheet per line: C scheduled value (original + approved COs), D from
 round(rate × (D + E)) + round(stored rate × F) − retainage released to date, where both rates are
 the line's own rate when it has one. `summary.lineRates` lists those lines and `lineRatesNote` words
 them beside lines 5a/5b on the page, PDF and summary CSV. Summary: 1 original
-contract sum, 2 net change by COs, 3 = 1 + 2, 4 = ΣG, 5a/5b/5 retainage, 6 = 4 − 5, 7 = previous app's
-line 6, 8 = 6 − 7 (current payment due), 9 = 3 − 6. All integers in cents; rounding half away from
+contract sum, 2 net change by COs, 3 = 1 + 2, 4 = ΣG, 5a/5b/5 retainage, 6 = 4 − 5, 7 = the sum of
+previous certificates, 8 = 6 − 7 (current payment due), 9 = 3 − 6. Line 7 counts each earlier
+application's line 8 as applied for, or, where the GC recorded a certificate for another amount, the
+certified amount, so a cut is billed again on the next line 8 (`PeriodInput.certificate`,
+`summary.certificateDifferences`, worded by `certificateNote` on the page, PDF, summary CSV and Excel).
+With no such certificate line 7 is the previous application's line 6, as before 2026-11-30. A
+certificate counts from the first later application still a draft or submitted at or after
+`certified_at` (`certificateOf` in `services/payapps/bundle.ts`), so a certificate recorded late
+never changes an application already sent: the next one picks the gap up. All integers in cents; rounding half away from
 zero per line so the continuation-sheet column I always totals summary line 5. Every application is
 computed in sequence from all previous ones (nothing derived is stored), and unit tests check the
 invariant Σ(line 8) = line 6 of the latest application (plus, for a mid-job start, the opening

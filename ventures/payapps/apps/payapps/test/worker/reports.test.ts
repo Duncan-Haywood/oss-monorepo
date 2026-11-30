@@ -73,10 +73,12 @@ describe("cash report", () => {
     const r = await call<CashReport>(`/api/orgs/${orgId}/reports/cash`, { as });
     const clinic = r.projects.find((p) => p.id === a.id);
     const warehouse = r.projects.find((p) => p.id === b.id);
+    // #1 was certified $1,000 below what was applied for, so #2's line 8 bills that $1,000 again
+    // (line 7 is the sum of previous certificates): $54,000 this month plus $1,000.
     expect(clinic).toMatchObject({
-      appliedCents: 3_600_000 + 5_400_000,
+      appliedCents: 3_600_000 + 5_500_000,
       paidCents: 0,
-      outstandingCents: 3_500_000 + 5_400_000,
+      outstandingCents: 3_500_000 + 5_500_000,
       retainageHeldCents: 1_000_000,
       workComplete: true,
     });
@@ -89,7 +91,7 @@ describe("cash report", () => {
     });
     expect(warehouse?.actions[0]).toMatch(/bill the retainage/);
     expect(r.totals.retainageOnCompleteJobsCents).toBe(1_500_000);
-    expect(r.totals.outstandingCents).toBe(8_900_000);
+    expect(r.totals.outstandingCents).toBe(9_000_000);
     expect(r.projects[0]?.id).toBe(a.id); // most money owed first
 
     const csv = await api(`/api/orgs/${orgId}/reports/cash.csv`, { as });
@@ -98,7 +100,7 @@ describe("cash report", () => {
     const text = await csv.text();
     expect(text.split("\r\n")[0]).toMatch(/^Job,Job number,General contractor/);
     expect(text).toContain("Clinic TI");
-    expect(text).toMatch(/\r\nTotal,,,,150000,,,135000,45000,89000,,15000,/);
+    expect(text).toMatch(/\r\nTotal,,,,150000,,,136000,45000,90000,,15000,/);
   });
 
   it("dates unpaid applications from the job's pay terms and totals what is past due", async () => {

@@ -1,7 +1,7 @@
 // One pay application: continuation-sheet editor, application summary, workflow and exports.
 import type { PayAppDetailDto, ProjectDetailDto } from "@shared/api/types";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateNote, lineRatesNote } from "@shared/payapp-math";
 import { extendCents, formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -467,6 +467,9 @@ export function PayAppPage() {
             ))}
           </tbody>
         </table>
+        {s.certificateDifferences.length > 0 && (
+          <p className="mt-2 text-sm text-slate-600">{certificateNote(s.certificateDifferences)}</p>
+        )}
         {s.lineRates.length > 0 && (
           <p className="mt-2 text-sm text-slate-600">
             Lines 5a and 5b: held at their own retainage rate instead: {lineRatesNote(s.lineRates)}.

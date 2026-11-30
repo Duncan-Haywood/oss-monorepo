@@ -15,7 +15,9 @@
 //   1 original contract sum · 2 net change by change orders · 3 contract sum to date (1 + 2)
 //   4 total completed and stored to date (ΣG) · 5 retainage (5a on completed work, 5b on stored
 //   material) · 6 total earned less retainage (4 − 5) · 7 less previous certificates for payment
-//   (line 6 of the previous application) · 8 current payment due (6 − 7)
+//   (the sum of the amounts certified on earlier applications: each one's line 8 as applied for,
+//   or what the GC or architect certified where that is recorded; with no certificate that differs,
+//   the previous application's line 6) · 8 current payment due (6 − 7)
 //   9 balance to finish, including retainage (3 − 6)
 
 import { formatCents } from "./money";
@@ -92,6 +94,25 @@ export interface PeriodInput {
   storedRetainagePctBps: number;
   /** Keyed by SOV line id; missing lines mean no activity this period. */
   lines: Record<string, PeriodLineInput>;
+  /**
+   * What the GC or architect certified for this application (its line 8 as certified), and the
+   * number of the first later application whose line 7 counts it instead of the amount applied
+   * for. The caller picks that number so an application already sent never changes: the first one
+   * still a draft, or submitted after the certificate was recorded. null or absent: not certified,
+   * and line 7 counts the amount applied for.
+   */
+  certificate?: { amountCents: number; countsFromNumber: number } | null;
+}
+
+/** An earlier application whose certificate differs from what was applied for, as line 7 counts it. */
+export interface CertificateDifference {
+  periodId: string;
+  number: number;
+  /** Its line 8 as applied for. */
+  appliedCents: number;
+  certifiedCents: number;
+  /** True on the first application that counts it: line 8 here bills the difference again. */
+  rebilledHere: boolean;
 }
 
 /**
@@ -152,6 +173,11 @@ export interface ApplicationSummary {
   totalRetainageCents: number;
   totalEarnedLessRetainageCents: number;
   lessPreviousCertificatesCents: number;
+  /**
+   * Earlier applications whose certified amount, not the amount applied for, is in line 7 here
+   * (only those where the two differ). Empty when line 7 is the previous application's line 6.
+   */
+  certificateDifferences: CertificateDifference[];
   currentPaymentDueCents: number;
   balanceToFinishIncludingRetainageCents: number;
   retainagePctBps: number;
@@ -281,7 +307,10 @@ export function computeApplications(
     if (line.openingCompletedCents) completedToDate.set(line.id, line.openingCompletedCents);
     if (line.openingReleasedCents) releasedToDate.set(line.id, line.openingReleasedCents);
   }
-  let previousEarnedLessRetainage = opening?.previousCertificatesCents ?? 0;
+  const openingCertificates = opening?.previousCertificatesCents ?? 0;
+  // Each earlier application's line 8 as applied for, and its certificate, for line 7.
+  const earlier: { period: PeriodInput; appliedCents: number }[] = [];
+  const counted = new Set<string>();
   let previousPeriodTo: string | null = opening?.periodTo ?? null;
   const results: ComputedApplication[] = [];
   const sovTotal = sovOriginalTotal(lines);
@@ -414,6 +443,30 @@ export function computeApplications(
     const contractSumToDate = project.originalContractSumCents + coSummary.netChangeCents;
     const totalRetainage = retainageOnWork + retainageOnStored;
     const earnedLessRetainage = totals.completedAndStoredCents - totalRetainage;
+    // Line 7: what was certified on the earlier applications. An application with no certificate
+    // (or one not yet counted here) counts as applied for, so without certificates this is the
+    // previous application's line 6, as before.
+    let previousCertificates = openingCertificates;
+    const certificateDifferences: CertificateDifference[] = [];
+    for (const e of earlier) {
+      const cert = e.period.certificate;
+      if (cert && period.number >= cert.countsFromNumber) {
+        previousCertificates += cert.amountCents;
+        if (cert.amountCents !== e.appliedCents) {
+          certificateDifferences.push({
+            periodId: e.period.id,
+            number: e.period.number,
+            appliedCents: e.appliedCents,
+            certifiedCents: cert.amountCents,
+            rebilledHere: !counted.has(e.period.id),
+          });
+        }
+        counted.add(e.period.id);
+      } else {
+        previousCertificates += e.appliedCents;
+      }
+    }
+    const currentPaymentDue = earnedLessRetainage - previousCertificates;
     const summary: ApplicationSummary = {
       originalContractSumCents: project.originalContractSumCents,
       netChangeByChangeOrdersCents: coSummary.netChangeCents,
@@ -423,8 +476,9 @@ export function computeApplications(
       retainageOnStoredMaterialsCents: retainageOnStored,
       totalRetainageCents: totalRetainage,
       totalEarnedLessRetainageCents: earnedLessRetainage,
-      lessPreviousCertificatesCents: previousEarnedLessRetainage,
-      currentPaymentDueCents: earnedLessRetainage - previousEarnedLessRetainage,
+      lessPreviousCertificatesCents: previousCertificates,
+      certificateDifferences,
+      currentPaymentDueCents: currentPaymentDue,
       balanceToFinishIncludingRetainageCents: contractSumToDate - earnedLessRetainage,
       retainagePctBps: period.retainagePctBps,
       storedRetainagePctBps: period.storedRetainagePctBps,
@@ -458,7 +512,7 @@ export function computeApplications(
       );
     }
     for (const [id, cents] of acceptedNow) acceptedReleased.set(id, cents);
-    previousEarnedLessRetainage = earnedLessRetainage;
+    earlier.push({ period, appliedCents: currentPaymentDue });
     previousPeriodTo = period.periodTo;
   }
   return results;
@@ -627,6 +681,31 @@ const pctText = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?0+$/, "")
  * The note beside lines 5a and 5b when some lines are held at their own rate, grouped by rate:
  * "items 1, 2 at 0%; item 7 at 5%". Empty when every line follows the application's rates.
  */
+/**
+ * Why line 7 is not the previous application's line 6: the earlier applications the GC or
+ * architect certified at another amount than was applied for, and what that moves into line 8 here.
+ * "" when there are none.
+ */
+export function certificateNote(differences: readonly CertificateDifference[]): string {
+  if (differences.length === 0) return "";
+  const each = differences
+    .map(
+      (d) =>
+        `#${d.number} certified at ${formatCents(d.certifiedCents)} of ${formatCents(d.appliedCents)} applied for`,
+    )
+    .join("; ");
+  const again = differences
+    .filter((d) => d.rebilledHere)
+    .reduce((sum, d) => sum + d.appliedCents - d.certifiedCents, 0);
+  const tail =
+    again > 0
+      ? ` The ${formatCents(again)} not certified is billed again in line 8 here.`
+      : again < 0
+        ? ` The ${formatCents(-again)} certified above what was applied for comes off line 8 here.`
+        : "";
+  return `Line 7 is the sum of previous certificates: ${each}.${tail}`;
+}
+
 export function lineRatesNote(lineRates: readonly LineRate[]): string {
   const byRate = new Map<number, string[]>();
   for (const l of lineRates) {

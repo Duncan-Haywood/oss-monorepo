@@ -139,7 +139,7 @@ export async function loadBundle(
       retainagePctBps: l.retainagePctBps,
     })),
     changeOrdersWithItems.map(toChangeOrderInput),
-    apps.map((a) => toPeriodInput(a, appLines)),
+    apps.map((a) => toPeriodInput(a, appLines, apps)),
   );
   return {
     project,
@@ -175,7 +175,34 @@ export function toChangeOrderInput(co: ProjectBundle["changeOrders"][number]): C
   };
 }
 
-function toPeriodInput(app: PayAppRow, lines: ProjectBundle["lines"]): PeriodInput {
+/**
+ * The certificate recorded for an application, and the first later application whose line 7
+ * counts it: the first one still a draft or submitted after the certificate came in, so an
+ * application already sent to the GC keeps the figures it was sent with. `apps` sorted by number.
+ */
+export function certificateOf(
+  app: Pick<PayAppRow, "number" | "certifiedAmountCents" | "certifiedAt">,
+  apps: readonly Pick<PayAppRow, "number" | "status" | "submittedAt">[],
+): PeriodInput["certificate"] {
+  if (app.certifiedAmountCents === null || app.certifiedAt === null) return null;
+  const certifiedAt = app.certifiedAt.getTime();
+  const first = apps.find(
+    (a) =>
+      a.number > app.number &&
+      (a.status === "draft" || a.submittedAt === null || a.submittedAt.getTime() >= certifiedAt),
+  );
+  return {
+    amountCents: app.certifiedAmountCents,
+    // None yet: the next application to be made, after every one already sent.
+    countsFromNumber: first?.number ?? Math.max(app.number, ...apps.map((a) => a.number)) + 1,
+  };
+}
+
+function toPeriodInput(
+  app: PayAppRow,
+  lines: ProjectBundle["lines"],
+  apps: readonly PayAppRow[],
+): PeriodInput {
   const entries: PeriodInput["lines"] = {};
   for (const l of lines) {
     if (l.payAppId !== app.id) continue;
@@ -192,6 +219,7 @@ function toPeriodInput(app: PayAppRow, lines: ProjectBundle["lines"]): PeriodInp
     retainagePctBps: app.retainagePctBps,
     storedRetainagePctBps: app.storedRetainagePctBps,
     lines: entries,
+    certificate: certificateOf(app, apps),
   };
 }
 

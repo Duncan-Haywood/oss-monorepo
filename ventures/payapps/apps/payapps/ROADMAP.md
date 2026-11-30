@@ -3440,15 +3440,14 @@ nothing to copy. No customers yet. Paid plans are dark
   in-app strip reads the public plan list (`src/client/lib/launch-notice.ts`). Left: set
   `PAID_PLANS_ON` in cta.mjs once checkout is live (the strip follows by itself)
 
-- Open (quality audit 2026-11-30, `portfolio/quality/audits/2026-11-30-payapps.json`, medium): G702
-  line 7 ("less previous certificates for payment") is the previous application's own line 6, the
-  amount *applied for*, not the amount the architect or GC *certified* (`src/shared/payapp-math.ts:426`).
-  The certified amount is stored but never feeds the next application, so a cut is not re-billed on the
-  next line 8; the only path today is the "certified below billed" credit memo, which writes it off. A
-  project accountant expects line 7 to be the sum of prior certificates. Fix: take line 7 from the prior
-  certified figure where one is recorded, keep the applied figure as the fallback, and re-bill the gap.
-  Also open, low: a job moved in mid-way recomputes retainage at today's rate instead of carrying the
-  amount already held (`payapp-math.ts:600`); a mixed change order is classed by its net (`:249`)
+- Done 2026-11-30 (line-7-certified; quality audit 2026-11-30, `portfolio/quality/audits/2026-11-30-payapps.json`,
+  medium): G702 line 7 is the sum of previous certificates. Each earlier application counts at what the GC
+  certified where a certificate is recorded (else its line 8 as applied for), so a cut is billed again on the
+  next line 8 instead of being written off; the page, PDF, summary CSV and Excel say which application was
+  certified at what, and how much line 8 bills again. A certificate recorded after the next application was
+  submitted leaves that application as sent and moves to the one after (`certificateOf`, `bundle.ts`).
+  Still open from the same audit, low: a job moved in mid-way recomputes retainage at today's rate instead of
+  carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed by its net (`:249`)
 
 ## Next (suite, by promise)
 

@@ -3,7 +3,7 @@
 // prefixed with an apostrophe.
 import { formulaSafe } from "@shared/csv-safe";
 import { centsToDecimal } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateNote, lineRatesNote } from "@shared/payapp-math";
 import { quantityDecimal, unitPriceDecimal } from "@shared/unit-price";
 import { type ApplicationDocumentData, NOT_AIA_NOTICE, SAMPLE_APPLICATION_MARK } from "./model";
 
@@ -121,6 +121,9 @@ export function summaryCsv(data: ApplicationDocumentData): string {
     ["5. Total retainage", amt(s.totalRetainageCents)],
     ["6. Total earned less retainage", amt(s.totalEarnedLessRetainageCents)],
     ["7. Less previous certificates for payment", amt(s.lessPreviousCertificatesCents)],
+    ...(s.certificateDifferences.length
+      ? ([["Line 7 note", certificateNote(s.certificateDifferences)]] as [string, string][])
+      : []),
     ["8. Current payment due", amt(s.currentPaymentDueCents)],
     ["9. Balance to finish, including retainage", amt(s.balanceToFinishIncludingRetainageCents)],
     ["Retainage % on completed work", pct(s.retainagePctBps)],

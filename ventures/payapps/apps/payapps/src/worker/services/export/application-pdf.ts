@@ -4,7 +4,7 @@
 
 import type { LineQuantityDto } from "@shared/api/types";
 import { formatBps } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateNote, lineRatesNote } from "@shared/payapp-math";
 import { formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import {
   type ApplicationDocumentData,
@@ -154,7 +154,9 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData, opts: Appl
     ["6", "Total earned less retainage (line 4 - 5)", s.totalEarnedLessRetainageCents, true],
     [
       "7",
-      "Less previous certificates for payment (line 6 of prior application)",
+      s.certificateDifferences.length
+        ? "Less previous certificates for payment (amounts certified)"
+        : "Less previous certificates for payment (line 6 of prior application)",
       s.lessPreviousCertificatesCents,
     ],
     ["8", "CURRENT PAYMENT DUE (line 6 - 7)", s.currentPaymentDueCents, true],
@@ -173,6 +175,14 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData, opts: Appl
     page.text(M + 34, y, label, { size: 9.5, font });
     page.text(amountX, y, `$${fmtAmount(cents)}`, { size: 9.5, font, align: "right" });
     page.line(M, y + 6, 612 - M, y + 6, 0.2);
+  }
+  const certNote = certificateNote(s.certificateDifferences);
+  if (certNote) {
+    y += 3; // clear of line 9's rule
+    for (const l of wrapText(certNote, 612 - 2 * M - 12, 7.5).slice(0, 2)) {
+      y += 11;
+      page.text(M + 6, y, l, { size: 7.5 });
+    }
   }
   const own = lineRatesNote(s.lineRates);
   if (own) {
