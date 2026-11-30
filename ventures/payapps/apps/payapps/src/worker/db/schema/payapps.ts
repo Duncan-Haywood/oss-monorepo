@@ -191,12 +191,6 @@ export const projects = sqliteTable(
     gaNocFiled: integer("ga_noc_filed", { mode: "boolean" }),
     gaNocContractor: text("ga_noc_contractor"),
     /**
-     * Missouri: whether the job is residential real property as Mo. Rev. Stat. § 429.016.1-.2 define
-     * it (true), is not (false), or not known (null). It preselects the statutory unconditional final
-     * waiver (§ 429.016.27) or the general one; the user still chooses (migration 0112).
-     */
-    moResidential: integer("mo_residential", { mode: "boolean" }),
-    /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this
      * company last furnished labor or materials, and, for California and Arizona, the completion of

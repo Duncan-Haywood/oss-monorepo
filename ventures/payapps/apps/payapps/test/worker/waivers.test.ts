@@ -551,41 +551,6 @@ describe("lien waivers", () => {
     await call(`${waivers}/${g.id}`, { method: "DELETE", as });
   });
 
-  it("Missouri: the job's residential answer reaches the waiver list, is cleared, kept per org and in history", async () => {
-    const overview = () => call<WaiverOverviewDto>(`${waivers}?state=MO`, { as });
-    expect((await overview()).moResidential).toBeNull();
-    const saved = await call<ProjectDetailDto>(base, {
-      method: "PATCH",
-      as,
-      json: { moResidential: true },
-    });
-    expect(saved.moResidential).toBe(true);
-    expect((await overview()).moResidential).toBe(true);
-    // Another field's PATCH leaves it alone; "not residential" and "not known" are answers too.
-    await call(base, { method: "PATCH", as, json: { billingDay: 25 } });
-    expect((await overview()).moResidential).toBe(true);
-    await call(base, { method: "PATCH", as, json: { moResidential: false } });
-    expect((await overview()).moResidential).toBe(false);
-    await call(base, { method: "PATCH", as, json: { moResidential: "yes" }, expect: 400 });
-    await call(base, { method: "PATCH", as, json: { moResidential: null } });
-    expect((await overview()).moResidential).toBeNull();
-    await call(base, { method: "PATCH", as, json: { billingDay: null } });
-
-    const history = await call<{ items: { text: string }[] }>(`${base}/history`, { as });
-    expect(history.items.some((e) => e.text.includes("Missouri residential real property"))).toBe(
-      true,
-    );
-
-    const other = await setupTenant("owner");
-    const theirs = await api(base, {
-      method: "PATCH",
-      as: other.userId,
-      json: { moResidential: true },
-    });
-    expect([403, 404]).toContain(theirs.status);
-    expect((await overview()).moResidential).toBeNull();
-  });
-
   it("Massachusetts: the general forms, plus the § 32(4) partial waiver with the G702's lines", async () => {
     const o = await call<WaiverOverviewDto>(`${waivers}?state=MA`, { as });
     expect(o.forms.every((f) => f.source === "generic" && f.printable)).toBe(true);

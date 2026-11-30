@@ -161,8 +161,6 @@ const projectFields = z.object({
   gaNocFiled: z.boolean().nullish(),
   /** Georgia: the contractor's name and address as the notice of commencement shows them. */
   gaNocContractor: optText(300),
-  /** Missouri: the job is residential real property under § 429.016.1-.2 (null: not known). */
-  moResidential: z.boolean().nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */
   lienState: z
     .string()

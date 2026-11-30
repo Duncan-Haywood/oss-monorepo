@@ -1,1 +1,0 @@
-ALTER TABLE `projects` ADD `mo_residential` integer;

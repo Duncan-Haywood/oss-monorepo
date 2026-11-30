@@ -957,19 +957,7 @@ nothing to copy. No customers yet. Paid plans are dark
   unconditional final one ("Which form", with when it applies). PayApps never picks it from the job,
   since it does not know the property type. The waiver keeps the chosen form's id (`formId` on
   `POST .../waivers`, checked against the state and kind); `alternativeForms`, `allForms` and
-  `formById` in `packages/lien-waivers`. Not done: a property-type field on the job to preselect it
-  (done 2026-11-30, next entry).
-- Lien waivers: Missouri part 2, the job's answer preselects the form (2026-11-30, every plan to
-  answer; Crew and up to print). On a Missouri unconditional final waiver the "Which form" list asks
-  once whether the job is residential real property under § 429.016.1-.2 (residential, not
-  residential; "not known" when changing it) and saves the answer on the job
-  (`projects.mo_residential`, migration 0112; `PATCH .../projects/:id` with `moResidential`). The
-  waiver overview carries it (`moResidential`), and the panel preselects the statutory residential
-  form (yes) or the general one (no); the user can still pick the other radio, so nothing is decided
-  for them. A new field rather than `lienResidential`, which means each lien-deadline state's own
-  "residential" (New York, Ohio, Texas) and is not shown for Missouri. Rules in
-  `src/shared/mo-waiver-form.ts` (its form id is tested against the package's); job history records
-  the change. Not done: the answer on the job page itself (it is asked where it matters).
+  `formById` in `packages/lien-waivers`. Not done: a property-type field on the job to preselect it.
 
 - Lien waivers: Wyoming (2026-11-25, Crew and up). Wyo. Stat. § 29-10-101(b), read in the Wyoming
   Legislature's Title 29 PDF (snapshot `packages/lien-waivers/sources/wy-29-10-101.txt`), gives one
