@@ -429,6 +429,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   undocumented rule (turn the drive down to 44 Hz in February) written down,
   and a count of covered tasks instead of hours. Not Arrow (*Three Winners for
   One Hall*) nor the Pareto front (*Four of the Six*).
+- *(Done: The Chain on the Chapel Wall, an invented village near Koudougou, Burkina Faso, 2051; text only.)* *The chain on the chapel wall* (proposed 2026-11-30): a parish school in an invented village near Koudougou, Burkina Faso, 2051, roofs a new classroom with a one-brick (12 cm) mud-brick vault, 3.2 m span, 1.6 m rise, because timber is scarce and a sheet roof is an oven. Inverted hanging chain (Hooke's *ut pendet continuum flexile*): the bare catenary carries its own weight with the thrust on the centre line, where a semicircle that thin would need about 17 cm (t/R about 0.107). But the roof is filled flat with earth, and the fill, heavy at the haunches, drives the thrust 34 mm off centre in a 120 mm vault (outside the middle third): the test bay cracks along both inside haunches. The fix is the chain again with sand bags in proportion to the fill (Gaudí's hanging model), re-hung three times (12 cm, 1 cm, 2 mm). The reasonable no is the old mason whose round vaults stood because they were two bricks thick. Not catenary sag of a line (*The Bunting That Would Not Go Straight*) or buckling (*Twice as Long*).
 
 ## For Other Minds
 
@@ -552,6 +553,19 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   fails too: the nine tightest past plans ran 1.45. The honest answer is about
   4 in 10 by the date; the owner pays the Grange's November rent if they are late.
 - *(Done: The Line Above Your Name, Toledo, 2026-11-29.)* **Unskilled and unaware, or just sorted**  An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
+- *(Done: The Van Every Other Week, Basso Wall & Ceiling (invented), Spokane, Mon 3 to Mon 31 Jan 2061; text only.)* **The van every other week**  (mediation, the
+  bus-route subject in `subjects.txt`, moved to a drywall contractor). An
+  office agent at a Spokane wall-and-ceiling firm finds that a crew van,
+  alternating weeks between two downtown jobs with no parking, raises board
+  hung per crew-day (about 4,730 against 4,490 sq ft). It regresses output on
+  the van and on start time together, finds the van's own coefficient near
+  zero (start time costs about 10 sq ft a minute), and recommends returning
+  the van and adopting a 7:00 start rule. A foreman's "no": the van is why
+  they start on time. Re-run: the alternation is as good as random, the whole
+  241 sq ft is the 24-minute earlier start, the breakdown days and a free
+  garage week show the path, and the start rule would have moved the cost to
+  twelve hangers walking 1.1 km in the dark. Construction setting serves the
+  bets' trade readers.
 
 ## Little Lamps
 

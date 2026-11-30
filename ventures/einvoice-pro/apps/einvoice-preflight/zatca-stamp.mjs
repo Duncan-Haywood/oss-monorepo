@@ -63,7 +63,7 @@ const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0"))
 const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // ---------- SHA-256 ----------
-const K = new Uint32Array([
+const K = new Int32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
   0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
   0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
@@ -80,29 +80,39 @@ export function sha256(input) {
   const view = new DataView(padded.buffer);
   view.setUint32(padded.length - 8, Math.floor(len / 0x20000000));
   view.setUint32(padded.length - 4, (len * 8) >>> 0);
-  const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
-  const w = new Uint32Array(64);
-  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  // Plain locals and | 0 arithmetic, no array destructuring per block: same digest,
+  // about 4x the throughput of the first version (docs/history/einvoice-pro-tests-perf-2026-11-30.md).
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85 | 0, h2 = 0x3c6ef372, h3 = 0xa54ff53a | 0, h4 = 0x510e527f, h5 = 0x9b05688c | 0, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = W;
   for (let off = 0; off < padded.length; off += 64) {
-    for (let t = 0; t < 16; t++) w[t] = view.getUint32(off + t * 4);
+    for (let t = 0; t < 16; t++) {
+      const o = off + t * 4;
+      w[t] = (padded[o] << 24) | (padded[o + 1] << 16) | (padded[o + 2] << 8) | padded[o + 3];
+    }
     for (let t = 16; t < 64; t++) {
-      const s0 = ror(w[t - 15], 7) ^ ror(w[t - 15], 18) ^ (w[t - 15] >>> 3);
-      const s1 = ror(w[t - 2], 17) ^ ror(w[t - 2], 19) ^ (w[t - 2] >>> 10);
-      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      const x = w[t - 15], y = w[t - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
     }
-    let [a, b, c, d, e, f, g, hh] = h;
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, hh = h7;
     for (let t = 0; t < 64; t++) {
-      const t1 = (hh + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + w[t]) >>> 0;
-      const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
-      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const t1 = (hh + S1 + ((e & f) ^ (~e & g)) + K[t] + w[t]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
     }
-    h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + hh) | 0;
   }
   const out = new Uint8Array(32);
   const ov = new DataView(out.buffer);
-  for (let i = 0; i < 8; i++) ov.setUint32(i * 4, h[i]);
+  ov.setInt32(0, h0); ov.setInt32(4, h1); ov.setInt32(8, h2); ov.setInt32(12, h3);
+  ov.setInt32(16, h4); ov.setInt32(20, h5); ov.setInt32(24, h6); ov.setInt32(28, h7);
   return out;
 }
+const W = new Int32Array(64);
 
 // ---------- DER ----------
 export function readDer(bytes, offset = 0) {
@@ -172,37 +182,58 @@ function inv(a, m) {
   while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
   return mod(s0, m);
 }
+// Field reduction for P = 2^256 - 0x1000003d1: fold the high half down instead of a
+// BigInt division (same residue; negative inputs take the general path).
+const MASK256 = (1n << 256n) - 1n, FOLD = 0x1000003d1n;
+const fp = (a) => {
+  if (a < 0n) return mod(a, P);
+  while (a > MASK256) a = (a & MASK256) + (a >> 256n) * FOLD;
+  return a >= P ? a - P : a;
+};
 // Jacobian coordinates: one inversion per scalar multiplication instead of one per step.
+// Doubling for a = 0 in 7 multiplications (s = 4xy^2, m = 3x^2, as before).
 function jDouble([x, y, z]) {
   if (!y) return [0n, 1n, 0n];
-  const s = mod(4n * x * y * y, P), m = mod(3n * x * x, P);
-  const x3 = mod(m * m - 2n * s, P);
-  return [x3, mod(m * (s - x3) - 8n * y ** 4n, P), mod(2n * y * z, P)];
+  const yy = fp(y * y), s = fp(4n * x * yy), m = fp(3n * x * x);
+  const x3 = fp(m * m - 2n * s);
+  return [x3, fp(m * (s - x3) - 8n * fp(yy * yy)), fp(2n * y * z)];
 }
-function jAdd(a, b) {
-  if (!a[2]) return b;
-  if (!b[2]) return a;
-  const z1z1 = mod(a[2] * a[2], P), z2z2 = mod(b[2] * b[2], P);
-  const u1 = mod(a[0] * z2z2, P), u2 = mod(b[0] * z1z1, P);
-  const s1 = mod(a[1] * b[2] * z2z2, P), s2 = mod(b[1] * a[2] * z1z1, P);
+// Adding an affine point (z = 1): the general formula with z2 = 1, 11 multiplications not 16.
+function jAddAffine(a, b) {
+  if (!a[2]) return [b[0], b[1], 1n];
+  const z1z1 = fp(a[2] * a[2]);
+  const u1 = a[0], u2 = fp(b[0] * z1z1);
+  const s1 = a[1], s2 = fp(fp(b[1] * a[2]) * z1z1);
   if (u1 === u2) return s1 === s2 ? jDouble(a) : [0n, 1n, 0n];
-  const h = mod(u2 - u1, P), r = mod(s2 - s1, P);
-  const hh = mod(h * h, P), hhh = mod(h * hh, P), v = mod(u1 * hh, P);
-  const x3 = mod(r * r - hhh - 2n * v, P);
-  return [x3, mod(r * (v - x3) - s1 * hhh, P), mod(a[2] * b[2] * h, P)];
+  const h = fp(u2 - u1), r = fp(s2 - s1);
+  const hh = fp(h * h), hhh = fp(h * hh), v = fp(u1 * hh);
+  const x3 = fp(r * r - hhh - 2n * v);
+  return [x3, fp(r * (v - x3) - s1 * hhh), fp(a[2] * h)];
+}
+function affineSum(p1, p2) {
+  // p1 + p2 in affine coordinates (null for the point at infinity).
+  const [x1, y1] = p1, [x2, y2] = p2;
+  let l;
+  if (x1 === x2) {
+    if (y1 !== y2 || !y1) return null;
+    l = fp(3n * x1 * x1 * inv(2n * y1, P));
+  } else l = fp(fp(y2 - y1) * inv(x2 - x1, P));
+  const x3 = fp(l * l - x1 - x2);
+  return [x3, fp(l * (x1 - x3) - y1)];
 }
 function jMulAdd(k1, p1, k2, p2) {
-  // Shamir's trick: k1*p1 + k2*p2 in one pass.
-  const a = [p1[0], p1[1], 1n], b = [p2[0], p2[1], 1n], ab = jAdd(a, b);
+  // Shamir's trick: k1*p1 + k2*p2 in one pass, every addend affine.
+  const ab = affineSum(p1, p2);
+  const b1 = k1.toString(2).padStart(256, "0"), b2 = k2.toString(2).padStart(256, "0");
   let acc = [0n, 1n, 0n];
-  for (let i = 255; i >= 0; i--) {
+  for (let i = 0; i < 256; i++) {
     acc = jDouble(acc);
-    const bit1 = (k1 >> BigInt(i)) & 1n, bit2 = (k2 >> BigInt(i)) & 1n;
-    if (bit1 && bit2) acc = jAdd(acc, ab); else if (bit1) acc = jAdd(acc, a); else if (bit2) acc = jAdd(acc, b);
+    const bit1 = b1.charCodeAt(i) === 49, bit2 = b2.charCodeAt(i) === 49;
+    if (bit1 && bit2) { if (ab) acc = jAddAffine(acc, ab); } else if (bit1) acc = jAddAffine(acc, p1); else if (bit2) acc = jAddAffine(acc, p2);
   }
   if (!acc[2]) return null;
-  const zi = inv(acc[2], P);
-  return [mod(acc[0] * zi * zi, P), mod(acc[1] * zi * zi * zi, P)];
+  const zi = inv(acc[2], P), zi2 = fp(zi * zi);
+  return [fp(acc[0] * zi2), fp(fp(acc[1] * zi2) * zi)];
 }
 const toBig = (bytes) => (bytes.length ? BigInt("0x" + hex(bytes)) : 0n);
 function decodePoint(point) {

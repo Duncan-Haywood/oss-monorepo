@@ -120,6 +120,24 @@ test("secp256k1 verification agrees with node:crypto, including on wrong message
   assert.equal(verifyEcdsaSecp256k1(compressed, msg, crypto.sign("sha256", msg, { key: keys.privateKey, dsaEncoding: "der" })), true);
 });
 
+test("secp256k1 verification with the public key G or -G (private key 1 or n - 1): the shortcuts for P1 = P2 and P1 + P2 = infinity", () => {
+  const n = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+  const gx = Buffer.from("79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798", "hex");
+  const gy = 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+  const p = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+  const b32 = (v) => Buffer.from(v.toString(16).padStart(64, "0"), "hex");
+  for (const [d, y] of [[1n, gy], [n - 1n, p - gy]]) {
+    const key = crypto.createPrivateKey({ format: "jwk", key: { kty: "EC", crv: "secp256k1", d: b32(d).toString("base64url"), x: gx.toString("base64url"), y: b32(y).toString("base64url") } });
+    const point = Buffer.concat([Buffer.from([4]), gx, b32(y)]);
+    for (let i = 0; i < 4; i++) {
+      const msg = crypto.randomBytes(32);
+      const sig = crypto.sign("sha256", msg, { key, dsaEncoding: "der" });
+      assert.equal(verifyEcdsaSecp256k1(point, msg, sig), true);
+      assert.equal(verifyEcdsaSecp256k1(point, crypto.randomBytes(32), sig), false);
+    }
+  }
+});
+
 test("C14N: namespaces once, attributes sorted, empty elements expanded, text escaped", () => {
   const doc = parseXmlDom(`<?xml version="1.0"?>\n<a xmlns="urn:x" xmlns:p="urn:p" z="1" b="&amp;&lt;"><p:b p:k="2" a="1"/><c xmlns:p="urn:p">x &gt; y &#xD;</c></a>`);
   assert.equal(canonicalize(doc), `<a xmlns="urn:x" xmlns:p="urn:p" b="&amp;&lt;" z="1"><p:b a="1" p:k="2"></p:b><c>x &gt; y &#xD;</c></a>`);
