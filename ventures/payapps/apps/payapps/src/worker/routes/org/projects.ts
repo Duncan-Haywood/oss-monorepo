@@ -1001,24 +1001,31 @@ routes.put(
 );
 
 // The Texas lien affidavit (§ 53.054) drafted from the job (Crew and up to print; nothing is saved).
+// `?kind=retainage` drafts the affidavit claiming unpaid retainage (§ 53.052(d)) instead.
 routes.get("/:projectId/notices/tx/lien-affidavit", async (c) =>
-  c.json(await txLienAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+  c.json(
+    await txLienAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"), {
+      retainage: c.req.query("kind") === "retainage",
+    }),
+  ),
 );
 
 routes.post(
   "/:projectId/notices/tx/lien-affidavit.pdf",
   validate("json", txLienAffidavitPdfSchema),
   async (c) => {
+    const body = c.req.valid("json");
     const { document, sample } = await renderTxLienAffidavit(
       c.var.ctx,
       c.var.tenant.orgId,
       c.req.param("projectId"),
-      c.req.valid("json"),
+      body,
     );
+    const file = body.retainage ? "texas-retainage-lien-affidavit.pdf" : "texas-lien-affidavit.pdf";
     return new Response(noticePdf(document, { sample }).slice().buffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="texas-lien-affidavit.pdf"',
+        "Content-Disposition": `attachment; filename="${file}"`,
         "Cache-Control": "no-store",
       },
     });

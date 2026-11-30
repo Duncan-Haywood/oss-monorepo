@@ -8,11 +8,21 @@
 // holds a street address, which may not be "legally sufficient for identification". A homestead
 // adds § 53.254(f)'s notice at the top. Printing saves nothing; the filing day is saved in the same
 // box. Wording and checks: packages/lien-waivers/src/tx-affidavit.ts. Not legal advice.
+//
+// The retainage version (`retainage`, under the "Retainage (§ 53.057)" box): the same § 53.054 items
+// claiming a lien for unpaid retainage (§ 53.052(d)), with the amount as the retainage held on the
+// latest sent pay app, every month the sent pay apps bill (the work the retainage came from), and
+// how and when the original contract ended, from the dates saved in that box.
 import { renderNotice, txLienAffidavit } from "@lien-waivers";
 import type { TxLienAffidavitPdfBody } from "@shared/api/schemas";
 import type { TxLienAffidavitDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
-import { txAffidavitMonths, txAffidavitNoticeLines, txUnpaidMonths } from "@shared/tx-notices";
+import {
+  txAffidavitMonths,
+  txAffidavitNoticeLines,
+  txBilledMonths,
+  txUnpaidMonths,
+} from "@shared/tx-notices";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { projects, txNoticeSends } from "../../db/schema";
@@ -25,7 +35,9 @@ export async function txLienAffidavitDraft(
   ctx: AppContext,
   orgId: string,
   projectId: string,
+  opts: { retainage?: boolean } = {},
 ): Promise<TxLienAffidavitDto> {
+  const retainage = opts.retainage === true;
   const [p, rows, { plan }, claimant, money] = await Promise.all([
     ctx.db
       .select({
@@ -34,6 +46,8 @@ export async function txLienAffidavitDraft(
         gcName: projects.gcName,
         gcAddress: projects.gcAddress,
         txProjectKind: projects.txProjectKind,
+        txOriginalEndedOn: projects.txOriginalEndedOn,
+        txOriginalEndedHow: projects.txOriginalEndedHow,
       })
       .from(projects)
       .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -50,7 +64,9 @@ export async function txLienAffidavitDraft(
   ]);
   if (!p) throw notFound("Project");
   // The months do not depend on the residential flag (only their notice dates do).
-  const months = txUnpaidMonths(money.balances, rows, p.txProjectKind === "residential");
+  const months = retainage
+    ? txBilledMonths(money.balances)
+    : txUnpaidMonths(money.balances, rows, p.txProjectKind === "residential");
   const notices = txAffidavitNoticeLines(
     rows.map((r) => ({
       kind: r.kind,
@@ -63,7 +79,12 @@ export async function txLienAffidavitDraft(
   );
   const gc = [p.gcName, p.gcAddress].filter(Boolean).join("\n");
   const prefill: Record<string, string> = { claimant };
-  if (money.outstandingCents > 0) prefill.amountClaimed = formatCents(money.outstandingCents);
+  const amount = retainage ? money.retainageHeldCents : money.outstandingCents;
+  if (amount > 0) prefill.amountClaimed = formatCents(amount);
+  // Saved together (txRetainageDatesSchema), so the day comes with how the contract ended.
+  if (retainage && p.txOriginalEndedOn && p.txOriginalEndedHow) {
+    prefill.originalContractEnded = `${p.txOriginalEndedHow} on ${p.txOriginalEndedOn}`;
+  }
   if (p.ownerName) prefill.owner = p.ownerName;
   if (gc) {
     prefill.employedBy = gc;
@@ -72,9 +93,12 @@ export async function txLienAffidavitDraft(
   const workMonths = txAffidavitMonths(months);
   if (workMonths) prefill.workMonths = workMonths;
   if (notices) prefill.noticesSent = notices;
-  const n = txLienAffidavit();
+  const n = txLienAffidavit({ retainage });
   return {
     enabled: plan.lienWaivers,
+    kind: retainage ? "retainage" : "work",
+    retainageHeldCents: money.retainageHeldCents,
+    originalEndedOn: p.txOriginalEndedOn ?? null,
     notice: {
       id: n.id,
       title: n.title,
@@ -106,7 +130,10 @@ export async function renderTxLienAffidavit(
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
     .get();
   if (!p) throw notFound("Project");
-  const r = renderNotice(txLienAffidavit({ homestead: input.homestead === true }), input.fields);
+  const r = renderNotice(
+    txLienAffidavit({ homestead: input.homestead === true, retainage: input.retainage === true }),
+    input.fields,
+  );
   if (!r.ok) throw fieldErrors(r.errors);
   return { document: r.document, sample: p.isSample };
 }

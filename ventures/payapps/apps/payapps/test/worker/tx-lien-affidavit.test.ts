@@ -185,4 +185,78 @@ describe("Texas lien affidavit", () => {
     });
     expect(steal.status).toBe(404);
   });
+
+  it("drafts the retainage version from the held retainage, billed months and the original contract's end", async () => {
+    const { orgId, userId: as } = await setupTenant("owner");
+    const month = lastMonth();
+    const base = await billedTexasJob(orgId, as, month);
+    const url = `${base}/notices/tx/lien-affidavit?kind=retainage`;
+    let o = await call<TxLienAffidavitDto>(url, { as });
+    expect(o.kind).toBe("retainage");
+    expect(o.notice.id).toBe("TX/lien-affidavit/53.054/retainage");
+    // 10% of $5,000 billed is held on the one sent pay app.
+    expect(o.retainageHeldCents).toBe(50_000);
+    expect(o.prefill.amountClaimed).toBe("$500.00");
+    expect(o.prefill.workMonths).toBe(txMonthName(month));
+    expect(o.prefill).not.toHaveProperty("originalContractEnded");
+    expect(o.originalEndedOn).toBeNull();
+    expect(o.notice.fields.map((f) => f.key)).toContain("originalContractEnded");
+    // The work version of the same job still claims what is unpaid.
+    const work = await call<TxLienAffidavitDto>(`${base}/notices/tx/lien-affidavit`, { as });
+    expect(work.kind).toBe("work");
+    expect(work.prefill.amountClaimed).toBe(formatCents(work.outstandingCents));
+
+    await grantPlan(orgId, "crew", "active");
+    await call(`${base}/notices/tx/retainage-dates`, {
+      method: "PUT",
+      as,
+      json: { contractEndedOn: today(), originalEndedOn: today(), originalEndedHow: "completed" },
+    });
+    await call(`${base}/notices/tx/sends`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: {
+        kind: "retainage",
+        workMonth: null,
+        recipient: "owner",
+        recipientNameAddress: "Mueller Clinic Holdings LLC\n1900 Aldrich St, Austin TX",
+        method: "certified-mail",
+        sentOn: today(),
+        tracking: null,
+      },
+    });
+    o = await call<TxLienAffidavitDto>(url, { as });
+    expect(o.prefill.originalContractEnded).toBe(`completed on ${today()}`);
+    expect(o.prefill.noticesSent).toBe(
+      `${today()}: notice of claim for unpaid retainage, sent by certified mail`,
+    );
+
+    const fields = {
+      ...FIELDS,
+      amountClaimed: o.prefill.amountClaimed ?? "",
+      workMonths: o.prefill.workMonths ?? "",
+      originalContractEnded: o.prefill.originalContractEnded ?? "",
+      noticesSent: o.prefill.noticesSent ?? "",
+    };
+    const res = await api(`${base}/notices/tx/lien-affidavit.pdf`, {
+      method: "POST",
+      as,
+      json: { retainage: true, fields },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Disposition")).toContain("texas-retainage-lien-affidavit.pdf");
+    const body = await res.text();
+    expect(body).toContain("LIEN FOR RETAINAGE");
+    expect(body).toContain(`was completed on ${today()}`);
+
+    // Without the contract's end or the notices, the retainage version will not print.
+    const { originalContractEnded: _e, noticesSent: _n, ...short } = fields;
+    const bad = await api(`${base}/notices/tx/lien-affidavit.pdf`, {
+      method: "POST",
+      as,
+      json: { retainage: true, fields: short },
+    });
+    expect(bad.status).toBe(400);
+  });
 });

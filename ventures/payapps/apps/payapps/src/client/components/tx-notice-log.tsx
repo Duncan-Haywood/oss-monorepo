@@ -13,7 +13,8 @@
 // history. Part 6: the lien affidavit for unpaid work (§ 53.052(b)-(c)), dated from the job's last day
 // of work, and its filing, which ends the job's Texas lien deadline line and gives its own § 53.055
 // copies (recorded as "lien-affidavit-copy") and § 53.158(a) suit date. Part 7: the affidavit itself,
-// drafted from the job and the notices recorded here (./tx-lien-affidavit.tsx).
+// drafted from the job and the notices recorded here (./tx-lien-affidavit.tsx); the same for the
+// retainage lien affidavit (§ 53.052(d)) in the retainage box.
 import type { TxNoticeLogDto } from "@shared/api/types";
 import { formatCents, parseDollarsToCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
@@ -388,6 +389,11 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
             (§ 53.052(d), the 15th day of the third month after the original contract ended).
           </p>
         )}
+        <TxLienAffidavitDraft
+          base={base}
+          savedKey={`${log.sends.length}:${r.originalEndedOn ?? ""}:${r.originalEndedHow ?? ""}`}
+          retainage
+        />
         <div className="grid gap-2 border-t pt-2">
           <p className="font-medium">Lien affidavit for retainage filed</p>
           <div className="grid gap-2 sm:grid-cols-3">

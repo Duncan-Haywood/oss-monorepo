@@ -462,6 +462,19 @@ const SENT_HOW: Record<TxDeliveryMethod, string> = {
   "traceable-private": "by traceable private delivery with proof of receipt",
 };
 
+/**
+ * The months the job's sent pay apps bill, oldest first: for the retainage affidavit, whose item 3 is
+ * the work the retainage was withheld from, paid or not (§ 53.054(a)(3)).
+ */
+export function txBilledMonths(apps: readonly TxAppBalance[]): { workMonth: string }[] {
+  const months = new Set<string>();
+  for (const a of apps) {
+    if (!a.sent) continue;
+    for (const m of monthsOf(a.periodFrom, a.periodTo)) months.add(m);
+  }
+  return [...months].sort().map((workMonth) => ({ workMonth }));
+}
+
 /** § 53.054(a)(3): the unpaid months, oldest first, as "March 2026, April 2026"; "" when none. */
 export function txAffidavitMonths(months: readonly Pick<TxUnpaidMonth, "workMonth">[]): string {
   return months.map((m) => txMonthName(m.workMonth)).join(", ");
