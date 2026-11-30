@@ -43,7 +43,8 @@ for the free edition only (a page builder the paid edition does not serve) is
 fine to merge, and saying so in the PR is enough.
 
 History in a cloud clone is shallow (`fetch_ref.py`); the report says how far
-back it read. Stdlib only.
+back it read, and leaves out the clone's boundary commits, whose diff would be
+the whole tree. Stdlib only.
 """
 from __future__ import annotations
 
@@ -182,13 +183,28 @@ def reviewed(root: Path, slug: str) -> list[dict]:
     return rows
 
 
+def shallow_boundary(root: Path) -> list[str]:
+    """The commits a shallow clone was cut at (git's `shallow` file); empty in a full clone."""
+    rel = git(root, "rev-parse", "--git-path", "shallow").strip()
+    path = (root / rel) if rel else None
+    if not path or not path.is_file():
+        return []
+    return [line.strip() for line in path.read_text().splitlines() if re.fullmatch(r"[0-9a-f]{40,64}", line.strip())]
+
+
 def free_patch(root: Path, free: Path, acks: list[dict]) -> tuple[str, int]:
     """The free edition's patch since the freeze, minus the file sections a reviewed entry covers.
 
     Returns the patch and how many (commit, file) sections were left out.
     """
     free_rel = str(free.relative_to(root)) + "/"
-    log = git(root, "log", f"--since={FREEZE_DATE}", "-p", "--format=%x00%H", "--no-merges", "--", str(free.relative_to(root)))
+    # A shallow clone's boundary commits have no parent here, so `log -p` shows each as adding
+    # the whole tree: every line the paid copy rewrote since the freeze came back as drift
+    # (2026-11-30: 11 einvoice files, all already better in the paid copy, offered as "Port
+    # first"). `--not` drops them; a full clone has no boundary and reads them as usual.
+    boundary = shallow_boundary(root)
+    log = git(root, "log", f"--since={FREEZE_DATE}", "-p", "--format=%x00%H", "--no-merges", "HEAD",
+              *(["--not", *boundary] if boundary else []), "--", str(free.relative_to(root)))
     kept, skipped = [], 0
     for chunk in log.split("\0"):
         if not chunk.strip():
@@ -279,8 +295,9 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             print(f"    {f['file']}: {f['lines_missing']} line(s), e.g. {f['example']!r}")
         if len(files) > len(shown):
             print(f"    ... {len(files) - len(shown)} more (--limit 0 for all)")
-    print("Porting these into the paid edition is free, ungated bet work: read each free commit "
-          "(`git log --since=%s -p -- <free>/<file>`), port what fits, and record each commit you judged (ported, equivalent or free-only) in %s." % (FREEZE_DATE, REVIEWED))
+    if any(r["files"] or r["rule_ids_free_only"] for r in reps):
+        print("Porting these into the paid edition is free, ungated bet work: read each free commit "
+              "(`git log --since=%s -p -- <free>/<file>`), port what fits, and record each commit you judged (ported, equivalent or free-only) in %s." % (FREEZE_DATE, REVIEWED))
     return 0
 
 

@@ -162,6 +162,8 @@ const projectFields = z.object({
   gaNocFiled: z.boolean().nullish(),
   /** Georgia: the contractor's name and address as the notice of commencement shows them. */
   gaNocContractor: optText(300),
+  /** Massachusetts: a notice of contract was filed or recorded for the job (null: not known). */
+  maNoticeOfContract: z.boolean().nullish(),
   /** The property type where a state's waiver form turns on it (Missouri); null: not said. */
   propertyType: z.enum(PROPERTY_TYPES).nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */

@@ -442,6 +442,18 @@ def _remediation_report(
     }
 
 
+_FORMULA_START = re.compile(r"^[=+\-@\t\r]")
+_PLAIN_NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
+
+
+def _csv_safe(row: dict[str, Any]) -> dict[str, Any]:
+    """Prefix an apostrophe to a text cell a spreadsheet would run as a formula (report.mjs csvCell)."""
+    return {
+        key: f"'{value}" if isinstance(value, str) and _FORMULA_START.match(value) and not _PLAIN_NUMBER.match(value) else value
+        for key, value in row.items()
+    }
+
+
 def _remediation_csv_report(
     reports: list[tuple[Path, list[dict[str, str]]]],
     read_errors: list[dict[str, str]],
@@ -475,7 +487,7 @@ def _remediation_csv_report(
         lineterminator="\n",
     )
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(_csv_safe(row) for row in rows)
     return output.getvalue()
 
 
@@ -550,7 +562,7 @@ def _csv_report(
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=("file", "status", "rule", "path", "message", "fix", "error"), lineterminator="\n")
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(_csv_safe(row) for row in rows)
     return output.getvalue()
 
 

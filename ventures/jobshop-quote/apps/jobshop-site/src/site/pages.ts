@@ -121,7 +121,7 @@ import {
   priceRouterExample,
   EXAMPLE as ROUTER_EXAMPLE,
 } from "./router-example";
-import { compareRush, RUSH, rushLine } from "./rush-example";
+import { compareRush, type LineBreak, RUSH, rushLine } from "./rush-example";
 import { flatBlank, priceSheetExample, EXAMPLE as SHEET_EXAMPLE } from "./sheet-metal-example";
 import {
   EMPLOYER_FICA,
@@ -137,6 +137,11 @@ import {
   EXAMPLE as SINKER_EXAMPLE,
   attendedRateVariant as sinkerAttendedVariant,
 } from "./sinker-edm-example";
+import {
+  priceStampingExample,
+  EXAMPLE as STAMP_EXAMPLE,
+  type LayoutResult as StampLayoutResult,
+} from "./stamping-example";
 import {
   priceSwissExample,
   EXAMPLE as SWISS_EXAMPLE,
@@ -1801,7 +1806,9 @@ export function sheetMetalGuidePage(ctx: RenderContext): Html {
     <a class="link" href="https://marisstella.app/dxf-nesting/">DXF nesting tool</a> nests your parts in the
     browser and prices the nest from your rates. Flat laser parts with no bends, and oxygen against
     nitrogen: <a class="link" href="${href(ctx, "/how-to-quote-laser-cutting")}">how to quote laser
-    cutting</a>. For machined parts, see
+    cutting</a>. The same flat part made in a progressive die from coil:
+    <a class="link" href="${href(ctx, "/how-to-quote-metal-stamping")}">how to quote metal stamping</a>.
+    For machined parts, see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>;
     for welded assemblies, <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote
     welding and fabrication jobs</a>; for what goes on the quote you send, the
@@ -2643,6 +2650,247 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next anodizing job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches metal stampers and fabricators bidding stamped parts make ("how to quote
+ * metal stamping", "stamping cost per part", "progressive die strip layout material cost", "stamping
+ * die amortization"). Method plus one made-up cold-rolled steel bracket: the strip layout two ways
+ * (pitch, strip width, steel a part, yield, skeleton), the press time from strokes a minute, the die set
+ * as setup, tumbling, outside zinc plating, priced in ./stamping-example to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-stamping-example.test.ts), then the die priced as its
+ * own tooling or spread over the forecast, and what a dropped program leaves unpaid. No press makers'
+ * speeds, die makers' prices or industry figures are quoted.
+ */
+export function stampingGuidePage(ctx: RenderContext): Html {
+  const e = STAMP_EXAMPLE;
+  const r = priceStampingExample(e);
+  const [small, mid, large] = r.breaks;
+  const [dSmall, dMid, dLarge] = r.dieBreaks;
+  const [la, lb] = r.layouts;
+  if (!small || !mid || !large || !dSmall || !dMid || !dLarge || !la || !lb)
+    throw new Error("the stamping guide example quotes three quantities and two layouts");
+  const pctOf = (x: number) => `${Math.round(x * 100)}%`;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const n = (x: number) => x.toLocaleString("en-US");
+  const in3 = (x: number) => String(Math.round(x * 10_000) / 10_000);
+  const roundUp = r.roundUpCents;
+  const perM = r.exactPerThousandCents;
+  const lines: [string, (b: LineBreak, i: number) => string][] = [
+    ["Parts started (setup strips as fallout)", (b) => n(b.starts)],
+    ["Coil steel", (b) => usdCents(b.materialCents)],
+    ["Setup (die set, coil, first piece; tumbler)", (b) => usdCents(b.setupCents)],
+    ["Run time (press and tumbler)", (b) => usdCents(b.runCents)],
+    ["Zinc plate (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Priced cost per 1,000", (_b, i) => usdCents(Math.round(perM[i] ?? 0))],
+    ["Price each (rounded up to the cent)", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+    ["Of which the rounding up", (_b, i) => usdCents(roundUp[i] ?? 0)],
+  ];
+  const head = html`<thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${n(b.quantity)} brackets</th>`)}</tr></thead>`;
+  const layoutRows: [string, (l: StampLayoutResult) => string][] = [
+    ["Pitch (along + web)", (l) => `${l.pitchIn} in`],
+    ["Strip width (across + 2 carriers)", (l) => `${l.stripWidthIn} in`],
+    ["Steel a part (pitch × width)", (l) => `${in3(l.stripAreaIn2)} sq in`],
+    ["Weight a part", (l) => `${l.steelLb.toFixed(4)} lb`],
+    ["Yield (net part ÷ steel)", (l) => pctOf(l.yieldShare)],
+    ["Skeleton a part", (l) => `${l.skeletonLb.toFixed(4)} lb`],
+    ["Steel per 1,000 parts", (l) => usdCents(l.steelPer1000Cents)],
+  ];
+  const skeletonPer1000Cents = Math.round(r.chosen.skeletonLb * 1000 * e.skeletonScrapCentsPerLb);
+  const layoutGapCents = lb.steelPer1000Cents - la.steelPer1000Cents;
+  const runShareLarge = large.runCents / large.costCents;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote metal stamping</h1>
+    <p class="lead">A stamped part costs pennies, so a stamping quote is decided by things a machining
+    quote barely notices: how the part sits on the strip, the steel the skeleton throws away, the die set
+    spread over the run, how the die gets paid for, and even how the price each is rounded. Here is the
+    method, a worked example at ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)}
+    brackets, and what happens to the die when the customer stops ordering.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the print for what changes the price.</strong> The material, thickness and
+      temper, the flat size, every hole, form and coined or extruded feature, burr direction and height,
+      flatness, the finish, the annual usage and release sizes, and whether the customer will pay for
+      the die or expects it in the piece price. An annual usage with no release size is a question to
+      the customer, not a guess.</li>
+      <li><strong>Lay out the strip.</strong> The pitch is the part's length along the strip plus the
+      web left between parts; the strip width is the part across the strip plus a carrier on each edge
+      to move it through the stations. Pitch × width × thickness is the steel each part uses, whatever
+      the part itself weighs. Try the part both ways round, and nested two-up if its shape allows.</li>
+      <li><strong>Price the steel by the strip, not the part.</strong> Coil is bought by the pound;
+      each part costs its pitch × width of it, plus an allowance for coil ends and threading. The
+      skeleton is steel you bought and sell back as scrap for a fraction of the price.</li>
+      <li><strong>Time the press from strokes a minute.</strong> One part a stroke on a one-out die, so
+      minutes a part is 1 ÷ the strokes a minute you really average, coil changes and stops included,
+      not the press's top speed.</li>
+      <li><strong>Charge the die set once a run.</strong> Setting the die, threading the coil and getting
+      the first piece approved are the same at ${n(small.quantity)} parts or ${n(large.quantity)}; so are
+      the set-ups of the secondary operations and the plater's lot charge.</li>
+      <li><strong>Decide who pays for the die, then check the rounding.</strong> A die quoted on its own
+      is paid on approval; a die spread over the forecast is paid only if the forecast comes true. And at
+      a few cents a part, quote the price per thousand (or to the tenth of a cent) and check what the
+      rounding of the price each does to the line.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.part.thicknessIn.toFixed(3)} in cold-rolled steel ${e.part.name}, ${e.part.widthIn} in ×
+    ${e.part.lengthIn} in flat with ${e.part.netAreaIn2} sq in left after its holes and notches, blanked
+    and pierced in a one-out progressive die from coil, tumbled to remove the burr and zinc plated
+    outside. <strong>Every number here is made up to show the arithmetic</strong>; they are not typical
+    strokes a minute, webs, steel, plating or die prices, or rates for any press, region or trade. Use
+    your own.</p>
+    <p>First the strip, both ways round, with a ${e.layouts[0].webIn} in web between parts and a
+    ${e.layouts[0].carrierIn} in carrier on each edge, coil at ${usdCents(e.coil.pricePerLbCents)} a
+    pound and steel at ${STEEL_LB_PER_IN3} lb a cubic inch:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The same bracket laid out two ways. Steel per 1,000 parts is before
+        the coil-end allowance.</caption>
+        <thead><tr><th scope="col">Layout</th>${r.layouts.map((l) => html`<th scope="col">${l.label}</th>`)}</tr></thead>
+        <tbody>
+          ${layoutRows.map(([label, cell]) => html`<tr><th scope="row">${label}</th>${r.layouts.map((l) => html`<td>${cell(l)}</td>`)}</tr>`)}
+        </tbody>
+      </table>
+    </div>
+    <p>The short side along the strip uses less steel: ${usdCents(layoutGapCents)} less per 1,000
+    parts, or ${usdCents(Math.round((layoutGapCents * e.die.forecastParts) / 1000))} over a
+    ${n(e.die.forecastParts)}-part program, decided before the die is built. Either way about a third of
+    the steel is skeleton: ${(r.chosen.skeletonLb * 1000).toFixed(1)} lb per 1,000 brackets, worth
+    ${usdCents(skeletonPer1000Cents)} at a made-up ${e.skeletonScrapCentsPerLb}¢ a pound against
+    ${usdCents(r.chosen.steelPer1000Cents)} of steel bought. A scrap credit is small; the layout is
+    where the money is.</p>
+    <p>Then the quote, using the short-side layout:</p>
+    <ul>
+      <li><strong>Steel:</strong> a ${r.chosen.pitchIn} × ${r.chosen.stripWidthIn} × ${e.part.thicknessIn}
+      in blank of coil at ${usdCents(e.coil.pricePerLbCents)} a pound, ${pctBps(e.coil.coilEndScrapBps)}
+      for coil ends and threading, and a ${usdCents(e.coil.minChargeCents)} minimum steel charge for a
+      short run.</li>
+      <li><strong>Press</strong> at ${usdCents(e.press.hourlyRateCents)} an hour:
+      ${e.press.dieSetMinutes} min to set the die, thread the coil and get the first piece approved, once;
+      then ${e.press.strokesPerMinute} strokes a minute averaged, one bracket a stroke, so
+      ${r.minutesPerPart} min a bracket.</li>
+      <li><strong>Tumble</strong> at ${usdCents(e.tumbler.hourlyRateCents)} an hour:
+      ${e.tumbler.setupMinutes} min to load the media, ${e.tumbler.minutesPerPart} min a bracket.</li>
+      <li><strong>Zinc plate</strong> at the plater: ${usdCents(e.plating.perPartCents)} a bracket with a
+      ${usdCents(e.plating.lotChargeCents)} lot charge, marked up ${pctBps(e.outsideServiceMarkupBps)}.</li>
+      <li><strong>Setup strips:</strong> ${pctBps(e.falloutBps)} of the starts thrown away while the die
+      settles, so the three quantities start ${n(small.starts)}, ${n(mid.starts)} and
+      ${n(large.starts)}.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on steel, none on labor (the shop rates
+      are taken to hold the margin already); the die is left out for now.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The bracket at three quantities, die not included. Each component is
+        rounded to the cent, then summed; the price each is rounded up to the cent, as the app does.</caption>
+        ${head}
+        <tbody>
+          ${lines.map(([label, cell]) => html`<tr><th scope="row">${label}</th>${r.breaks.map((b, i) => html`<td>${cell(b, i)}</td>`)}</tr>`)}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>Short runs are set-up and minimums.</strong> At ${n(small.quantity)} the steel is the
+      ${usdCents(e.coil.minChargeCents)} minimum and the plater's lot charge is
+      ${usdCents(small.finishingCents)}: steel is only ${pctOf(r.materialShare[0] ?? 0)} of the cost.
+      At ${n(large.quantity)} steel is ${pctOf(r.materialShare[2] ?? 0)}, the press run
+      ${pctOf(runShareLarge)}, and the die set has almost vanished.</li>
+      <li><strong>Price per thousand, not per piece.</strong> The priced cost at ${n(large.quantity)} is
+      ${usdCents(Math.round(perM[2] ?? 0))} per 1,000, ${((perM[2] ?? 0) / 1000).toFixed(3)}¢ a
+      bracket. Rounded up to ${usdCents(large.unitPriceCents)} each, the line is
+      ${usdCents(roundUp[2] ?? 0)} higher, ${pctOf((roundUp[2] ?? 0) / large.totalCents)} of it, which
+      can lose a job priced by the thousand. At ${n(small.quantity)} the rounding is
+      ${usdCents(roundUp[0] ?? 0)}.</li>
+      <li><strong>The break from ${n(mid.quantity)} to ${n(large.quantity)} is small.</strong>
+      ${usdCents(mid.unitPriceCents)} against ${usdCents(large.unitPriceCents)}: once the die set is
+      spread over ten thousand parts, more parts mostly buy more steel, press time and plating at the
+      same rate.</li>
+    </ul>
+
+    <h2>Who pays for the die</h2>
+    <p>The progressive die costs a made-up ${usdCents(e.die.costCents)}. Quoted on its own, as tooling,
+    the customer pays it on approval and owns it (see
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and
+    NRE</a>). Spread over a forecast of ${n(e.die.forecastParts)} parts it is
+    ${usdCents(r.die.perPartCents)} a bracket on top of the price:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The same bracket with the die spread over the forecast as an extra
+        per part. The app marks extras up at the material rate, so ${usdCents(r.die.perPartCents)} goes on
+        at ${usdCents(r.die.perPartMarkedUpCents)}.</caption>
+        ${head}
+        <tbody>
+          <tr><th scope="row">Price each, die not included</th>${r.breaks.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+          <tr><th scope="row">Price each, die spread</th>${r.dieBreaks.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+          <tr><th scope="row">Line total, die spread</th>${r.dieBreaks.map((b) => html`<td>${usdCents(b.totalCents)}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>The die can cost more than the part.</strong> At ${n(large.quantity)} the die adds
+      ${usdCents(dLarge.unitPriceCents - large.unitPriceCents)} to a ${usdCents(large.unitPriceCents)}
+      bracket. A buyer comparing piece prices sees a price more than double the shop that quoted the die
+      on its own, for the same work.</li>
+      <li><strong>A dropped program leaves the shop holding the die.</strong> If the customer buys
+      ${n(r.die.bought)} brackets and moves on, ${n(r.die.bought)} × ${usdCents(r.die.perPartCents)} pays
+      back ${usdCents(r.die.recoveredCents)}, and ${usdCents(r.die.unpaidCents)} of the die is never paid.
+      Spread the die only with a written commitment for the quantity, a payback on cancellation, or a
+      forecast you would bet the die on.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Steel priced from the part's weight.</strong> The part weighs
+      ${pctOf(r.chosen.yieldShare)} of the steel it uses here; the rest is skeleton you bought.</li>
+      <li><strong>Strokes a minute from the press's nameplate.</strong> Coil changes, misfeeds and
+      stops pull the average down; time it from your own runs.</li>
+      <li><strong>Forgetting die maintenance.</strong> Sharpening, spare punches and repairs between
+      runs are a cost of the job; carry them in the die-set time, the press rate or a per-thousand
+      allowance.</li>
+      <li><strong>Plating by the piece with no lot charge.</strong> At short runs the plater's minimum is
+      the price; check it at every break.</li>
+      <li><strong>Spreading the die over a forecast nobody signed.</strong> See above.</li>
+      <li><strong>Rounding a penny part to the penny.</strong> Quote per thousand or to the tenth of a
+      cent, and say which on the quote.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not lay out a strip or know a press's speed: you work out the pitch and strip
+    width, and type them in as the part's rectangular blank (pitch × strip width × thickness) on a coil
+    steel priced by the pound or the hundredweight, with the coil-end allowance as the material's scrap
+    and the short-run minimum as its minimum charge. The press gets two operations, the die set as a
+    setup with no cycle and the run at 1 ÷ strokes a minute (the cycle box takes as many decimals as
+    you type: 50 strokes a minute is 0.02 min a part); the tumbler and the plater follow, setup strips go in as
+    fallout, and a die spread over a forecast is an extra per part. Every quantity break then follows,
+    every figure showing the rate it came from. The example's tables are priced to the cent the app
+    gives for the same inputs, checked by a test in its code. Two limits to know: the app prices each
+    part to the whole cent, rounded up, so for parts priced in cents quote the line total or a price per
+    thousand alongside it; and the layout, the scrap credit and the die's payback are yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For flat parts cut on a laser and bent on a brake instead of stamped, see
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>; for the
+    die as a one-time charge, <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to
+    quote tooling and NRE</a>; for releases against a yearly quantity,
+    <a class="link" href="${href(ctx, "/how-to-quote-a-blanket-order")}">how to quote a blanket order</a>;
+    for plating and other vendors' work, <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how
+    to quote outside processing</a>; for setting the breaks,
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, legal or financial advice, does not say how to design a die or a strip, and the speeds,
+    webs, prices, times and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next stamping job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -7568,7 +7816,9 @@ export function toolingGuidePage(ctx: RenderContext): Html {
     <p>The rest of the price: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a>, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity
     price breaks</a>, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop
-    minimum charges</a>, and what goes on the quote you send, the
+    minimum charges</a>, a stamping die spread over a forecast and what a dropped program leaves unpaid:
+    <a class="link" href="${href(ctx, "/how-to-quote-metal-stamping")}">how to quote metal stamping</a>;
+    and what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax, legal or
     financial advice, and the rates, prices and times in it are made up. Check every quote before you
@@ -7829,6 +8079,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-anodizing": anodizingGuidePage,
+  "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-assembly": assemblyGuidePage,

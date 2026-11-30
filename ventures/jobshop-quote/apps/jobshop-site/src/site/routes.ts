@@ -186,6 +186,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-metal-stamping",
+      label: "How to quote metal stamping",
+      title: `How to quote metal stamping jobs · ${SITE_NAME}`,
+      description:
+        "Quote stamped parts: strip layout, pitch and width, steel per part, strokes a minute, die set, plating, price per thousand and who pays for the die.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-tube-bending",
       label: "How to quote tube bending",
       title: `How to quote tube bending · ${SITE_NAME}`,

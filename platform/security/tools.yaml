@@ -50,7 +50,14 @@ tools:
     binary: semgrep
     required: false
     configs: [p/default]
-    paths: ["*.py", "*.js", "*.mjs", "*.cjs", "*.ts", "*.tsx", "*.jsx", "*.go", "*.rb", "*.php", "*.java"]
+    # Text and data formats too: p/default's generic and regex rules (secret
+    # shapes, ws:// URLs) match in any file, and the full-repo reading scans
+    # every file. With code-only paths a run record or triage note quoting a
+    # flagged literal passed its PR, then came back from the next full scan as
+    # a new alert for another session (#1597 -> #1806, #1612 -> #1804/#1805/
+    # #1807, 2026-11-30). Scanning them here fails the PR that adds the quote.
+    paths: ["*.py", "*.js", "*.mjs", "*.cjs", "*.ts", "*.tsx", "*.jsx", "*.go", "*.rb", "*.php", "*.java",
+            "*.json", "*.yaml", "*.yml", "*.md", "*.txt", "*.toml"]
     block_at: high
 
   osv-scanner:

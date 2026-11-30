@@ -47,6 +47,7 @@ import {
   prefillSource,
   shouldPrefillOnSave,
 } from "@shared/repeat-parts";
+import { sampleLineDefaults } from "@shared/sample-rate-card";
 import { addDays, shopDay } from "@shared/time-zone";
 import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -320,6 +321,16 @@ export async function createQuote(
     // Drill feed per material (rate card): overrides a drilling machine's default feed.
     feedsByMaterial = await listDrillFeeds(ctx, orgId);
   }
+  // The sample RFQ: its parts start with a made-up blank and operations with cycle times, so a new
+  // shop sees a priced quote without typing any (shared/sample-rate-card.ts, SAMPLE_ROUTINGS).
+  const sampleMachines = rfq?.isSample
+    ? await ctx.db
+        .select({ id: machines.id, kind: machines.kind, isSample: machines.isSample })
+        .from(machines)
+        .where(and(eq(machines.orgId, orgId), eq(machines.active, true)))
+        .orderBy(asc(machines.name))
+        .all()
+    : [];
   const customerCompany =
     input.customerCompany?.trim() || rfq?.customerCompany || rfq?.customerEmail || "Customer";
   // Repeat parts, part 2 (opt-in per shop): a part the shop has won before, same part number and
@@ -430,6 +441,11 @@ export async function createQuote(
       finishing: p.finishingOpIds.map((opId) => ({ opId })),
       extras: [],
     };
+    const sample = rfq?.isSample ? sampleLineDefaults(p.partNumber, sampleMachines) : null;
+    if (sample) {
+      if (inputs.material && !inputs.material.blank) inputs.material.blank = sample.blank;
+      if (inputs.operations.length === 0) inputs.operations = sample.operations;
+    }
     return {
       id: newId("qln"),
       orgId,

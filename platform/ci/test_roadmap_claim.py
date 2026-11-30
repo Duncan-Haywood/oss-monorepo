@@ -451,6 +451,32 @@ class ClaimRaceTest(unittest.TestCase):
                             now=rc.time.time() + 7 * 3600)
         self.assertEqual(code, 0)
 
+    def test_a_slug_spelled_out_in_the_rivals_note_is_near(self):
+        # 2026-11-30: one payapps "Not done:" note claimed 33 s apart under unrelated slugs.
+        note = ("Job property type (residential new / residential remodel / commercial) preselects "
+                "Missouri's statutory residential final waiver (ROADMAP Not done, Missouri lien waivers)")
+        self.assertEqual(self.main(self.a, "--slug", "job-property-type", "--note", note)[0], 0)
+        code, out = self.main(self.b, "--slug", "mo-residential-waiver-preselect")
+        self.assertEqual(code, 4, out)
+        self.assertIn("NEAR", out)
+        self.assertIn("job-property-type (", out)
+        # The other way round: my note spells out the rival's slug.
+        self.assertEqual(self.main(self.a, "--slug", "spec register import")[0], 0)
+        code, out = self.main(self.b, "--slug", "submittal log upload",
+                              "--note", "import the spec register from a spreadsheet")
+        self.assertEqual(code, 4, out)
+        self.assertIn("spec-register-import (", out)
+        # A two-word slug, or a note sharing fewer words, is not near.
+        self.assertEqual(self.main(self.b, "--slug", "waiver preselect")[0], 0)
+        self.assertEqual(self.main(self.b, "--slug", "residential takeoff roof pitch")[0], 0)
+
+    def test_slug_in_note(self):
+        words = rc.note_words("preselects Missouri's statutory residential final waiver")
+        self.assertIn("preselect", words)
+        self.assertTrue(rc.slug_in_note(rc.slug_words("mo-residential-waiver-preselect"), words))
+        self.assertFalse(rc.slug_in_note(rc.slug_words("job-property-type"), words))
+        self.assertFalse(rc.slug_in_note(rc.slug_words("waiver-preselect"), words))
+
     def test_two_port_claims_on_one_app_are_near(self):
         # P116, 2026-11-30: three runs ported the same three rules under three made-up slugs.
         self.assertEqual(self.main(self.a, "--slug", "port-fr-units-rules")[0], 0)

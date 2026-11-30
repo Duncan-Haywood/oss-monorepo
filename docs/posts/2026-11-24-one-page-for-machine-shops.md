@@ -1760,6 +1760,35 @@ breaks with the app's costing engine and checks every figure to the cent. The
 guide also says where the app stops: it doesn't model a furnace or count
 loads, so the load check is the estimator's.
 
+## Update, 30 November 2026: quoting metal stamping by the strip
+
+A stamped part costs cents, so the things that decide its price are ones a
+machining quote barely notices. A new guide, [how to quote metal
+stamping](https://marisstella.app/jobshop/how-to-quote-metal-stamping), works a
+made-up 0.060 in cold-rolled steel bracket (2 in × 3 in flat, 4.6 sq in net)
+through a one-out progressive die at 1,000, 10,000 and 50,000, priced to the
+cent of Job Shop Quote's costing engine:
+
+- **The strip, not the part, is the steel.** Run short side along the strip,
+  each bracket uses a 2.125 in × 3.375 in piece of coil and only 64% of it ends
+  up as part. Turned the other way it uses $69.56 of steel per 1,000 instead of
+  $67.21: $282 over a 120,000-part program, decided before the die is built.
+  The skeleton's scrap value, $3.51 per 1,000 at a made-up 8¢ a pound, barely
+  moves the price.
+- **Price per thousand, not to the cent.** At 50,000 the priced cost is
+  $153.92 per 1,000, 15.392¢ a bracket. Rounded up to 16¢ each, the line is
+  $304.18 (about 4%) higher. Job Shop Quote rounds the price each up to the
+  whole cent, so the guide says plainly to quote the line total or a price per
+  thousand for parts like these.
+- **A die spread over a forecast can cost more than the part.** A made-up
+  $24,000 die over a 120,000-part forecast adds 20¢ a bracket (23¢ after the
+  app's markup on extras) to a 16¢ part. If the customer buys 40,000 and moves
+  on, $16,000 of the die is never paid.
+
+Every number in the example is made up to show the arithmetic. The guide is
+linked from the site footer, the sheet-metal module and the sheet metal and
+tooling guides.
+
 ## Update, 30 November 2026: quoting anodizing by the load
 
 Anodizers, and machine shops with their own anodize line, are often asked for

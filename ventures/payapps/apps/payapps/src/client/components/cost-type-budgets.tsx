@@ -92,7 +92,7 @@ export function CostTypeBudgets({
   const shown = ct.lines.filter((l) => l.split || l.rows.length > 0 || editing === l.sovLineId);
   const unsplit = ct.lines.filter((l) => !l.split);
   return (
-    <section className="card overflow-x-auto">
+    <section className="card">
       <h2 className="font-semibold">Budget by cost type</h2>
       <p className="mb-2 text-sm text-slate-600">
         {ct.splitLineCount > 0
@@ -102,126 +102,128 @@ export function CostTypeBudgets({
         tax). Costs are matched by the cost type they were entered with.
       </p>
       {shown.length > 0 && (
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th className="th">Item</th>
-              <th className="th">Description</th>
-              <th className="th">Cost type</th>
-              <th className="th text-right">Budget</th>
-              <th className="th text-right">Cost to date</th>
-              <th className="th text-right">Remaining</th>
-              <th className="th text-right" title="Cost to date / budget">
-                Cost %
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((l) => (
-              <Fragment key={l.sovLineId}>
-                {editing === l.sovLineId ? (
-                  <tr>
-                    <td className="td">{l.itemNumber}</td>
-                    <td className="td">{l.description}</td>
-                    <td className="td" colSpan={5}>
-                      <div className="flex flex-wrap items-end gap-2">
-                        {COST_CATEGORIES.map((c) => (
-                          <label key={c} className="text-xs">
-                            {COST_CATEGORY_LABELS[c]}
-                            <input
-                              aria-label={`${COST_CATEGORY_LABELS[c]} budget for ${l.itemNumber}`}
-                              className="input block w-28 text-right"
-                              inputMode="decimal"
-                              value={text[c] ?? ""}
-                              onChange={(e) => setText((s) => ({ ...s, [c]: e.target.value }))}
-                            />
-                          </label>
-                        ))}
-                        <button
-                          type="button"
-                          className="btn"
-                          disabled={save.isPending}
-                          onClick={() => save.mutate({ sovLineId: l.sovLineId, clear: false })}
-                        >
-                          Save
-                        </button>
-                        {l.split && (
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className="th">Item</th>
+                <th className="th">Description</th>
+                <th className="th">Cost type</th>
+                <th className="th text-right">Budget</th>
+                <th className="th text-right">Cost to date</th>
+                <th className="th text-right">Remaining</th>
+                <th className="th text-right" title="Cost to date / budget">
+                  Cost %
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((l) => (
+                <Fragment key={l.sovLineId}>
+                  {editing === l.sovLineId ? (
+                    <tr>
+                      <td className="td">{l.itemNumber}</td>
+                      <td className="td">{l.description}</td>
+                      <td className="td" colSpan={5}>
+                        <div className="flex flex-wrap items-end gap-2">
+                          {COST_CATEGORIES.map((c) => (
+                            <label key={c} className="text-xs">
+                              {COST_CATEGORY_LABELS[c]}
+                              <input
+                                aria-label={`${COST_CATEGORY_LABELS[c]} budget for ${l.itemNumber}`}
+                                className="input block w-28 text-right"
+                                inputMode="decimal"
+                                value={text[c] ?? ""}
+                                onChange={(e) => setText((s) => ({ ...s, [c]: e.target.value }))}
+                              />
+                            </label>
+                          ))}
+                          <button
+                            type="button"
+                            className="btn"
+                            disabled={save.isPending}
+                            onClick={() => save.mutate({ sovLineId: l.sovLineId, clear: false })}
+                          >
+                            Save
+                          </button>
+                          {l.split && (
+                            <button
+                              type="button"
+                              className="text-sm underline"
+                              disabled={save.isPending}
+                              onClick={() => save.mutate({ sovLineId: l.sovLineId, clear: true })}
+                            >
+                              Clear split
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="text-sm underline"
-                            disabled={save.isPending}
-                            onClick={() => save.mutate({ sovLineId: l.sovLineId, clear: true })}
+                            onClick={() => setEditing(null)}
                           >
-                            Clear split
+                            Cancel
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          className="text-sm underline"
-                          onClick={() => setEditing(null)}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Saving sets the line's budget to the total of these amounts. Clearing the
-                        split keeps the line's budget.
-                      </p>
-                      <ErrorText error={save.error} />
-                    </td>
-                  </tr>
-                ) : (
-                  <>
-                    {l.rows.length === 0 && (
-                      <tr>
-                        <td className="td">{l.itemNumber}</td>
-                        <td className="td">{l.description}</td>
-                        <td className="td text-slate-500" colSpan={5}>
-                          Split, no amounts and no costs yet
-                        </td>
-                      </tr>
-                    )}
-                    {l.rows.map((r, i) => (
-                      <Row key={r.category} r={r} first={i === 0} line={l} />
-                    ))}
-                    <tr>
-                      <td className="td" colSpan={7}>
-                        <span className="text-xs text-slate-500">
-                          {l.split
-                            ? `Split total ${formatCents(l.splitCents)}`
-                            : "Not split: costs by type shown, no budget by type"}
-                          {l.unsplitCents !== null &&
-                            ` · the line's budget is ${formatCents(Math.abs(l.unsplitCents))} ${l.unsplitCents > 0 ? "more" : "less"} than the split (changed since); not spread over the types`}
-                        </span>
-                        {canChange && (
-                          <button
-                            type="button"
-                            className="ml-2 text-xs underline"
-                            onClick={() => start(l.sovLineId)}
-                          >
-                            {l.split ? "Edit split" : "Split by cost type"}
-                          </button>
-                        )}
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Saving sets the line's budget to the total of these amounts. Clearing the
+                          split keeps the line's budget.
+                        </p>
+                        <ErrorText error={save.error} />
                       </td>
                     </tr>
-                  </>
-                )}
-              </Fragment>
-            ))}
-            {ct.totals.length > 0 && ct.splitLineCount > 0 && (
-              <>
-                <tr>
-                  <td className="td font-semibold" colSpan={7}>
-                    Split lines, by cost type
-                  </td>
-                </tr>
-                {ct.totals.map((r) => (
-                  <Row key={`t-${r.category}`} r={r} first={false} line={null} />
-                ))}
-              </>
-            )}
-          </tbody>
-        </table>
+                  ) : (
+                    <>
+                      {l.rows.length === 0 && (
+                        <tr>
+                          <td className="td">{l.itemNumber}</td>
+                          <td className="td">{l.description}</td>
+                          <td className="td text-slate-500" colSpan={5}>
+                            Split, no amounts and no costs yet
+                          </td>
+                        </tr>
+                      )}
+                      {l.rows.map((r, i) => (
+                        <Row key={r.category} r={r} first={i === 0} line={l} />
+                      ))}
+                      <tr>
+                        <td className="td" colSpan={7}>
+                          <span className="text-xs text-slate-500">
+                            {l.split
+                              ? `Split total ${formatCents(l.splitCents)}`
+                              : "Not split: costs by type shown, no budget by type"}
+                            {l.unsplitCents !== null &&
+                              ` · the line's budget is ${formatCents(Math.abs(l.unsplitCents))} ${l.unsplitCents > 0 ? "more" : "less"} than the split (changed since); not spread over the types`}
+                          </span>
+                          {canChange && (
+                            <button
+                              type="button"
+                              className="ml-2 text-xs underline"
+                              onClick={() => start(l.sovLineId)}
+                            >
+                              {l.split ? "Edit split" : "Split by cost type"}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+                </Fragment>
+              ))}
+              {ct.totals.length > 0 && ct.splitLineCount > 0 && (
+                <>
+                  <tr>
+                    <td className="td font-semibold" colSpan={7}>
+                      Split lines, by cost type
+                    </td>
+                  </tr>
+                  {ct.totals.map((r) => (
+                    <Row key={`t-${r.category}`} r={r} first={false} line={null} />
+                  ))}
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
       {canChange && unsplit.length > 0 && editing === null && (
         <div className="mt-2 text-sm">

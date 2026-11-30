@@ -487,8 +487,11 @@ export function ProjectPage() {
             {formatCents(p.originalContractSumCents)}. They must match before you submit.
           </p>
         )}
-        <table className="w-full">
-          <thead>
+        {/* On a phone the seven columns needed 571 px in a 356 px card, so the money and the
+            Remove button sat off to the right. Below `sm` each line is a wrapped block: item,
+            description and current value, then pricing, retainage and Remove. */}
+        <table className="w-full max-sm:block">
+          <thead className="max-sm:hidden">
             <tr>
               <th className="th">Item</th>
               <th className="th">Description</th>
@@ -509,17 +512,20 @@ export function ProjectPage() {
               <th className="th" />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {p.sovLines.map((l) => (
-              <tr key={l.id}>
-                <td className="td">{l.itemNumber}</td>
-                <td className="td">
+              <tr
+                key={l.id}
+                className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-b max-sm:border-slate-100 max-sm:py-2"
+              >
+                <td className="td max-sm:border-0 max-sm:p-0 max-sm:font-medium">{l.itemNumber}</td>
+                <td className="td max-sm:min-w-0 max-sm:grow max-sm:basis-1/2 max-sm:border-0 max-sm:p-0">
                   {l.description}
                   {l.changeOrderId && (
                     <span className="ml-1 text-xs text-slate-500">(from CO)</span>
                   )}
                 </td>
-                <td className="td">
+                <td className="td max-sm:order-1 max-sm:border-0 max-sm:p-0">
                   <LineUnitPrice
                     key={`${l.id}:${l.unit}:${l.unitPriceMicros}:${l.quantityMilli}:${l.originalCents}`}
                     line={l}
@@ -528,9 +534,17 @@ export function ProjectPage() {
                     onSaved={setData}
                   />
                 </td>
-                <td className="td text-right">{formatCents(l.originalCents)}</td>
-                <td className="td text-right">{formatCents(l.currentCents)}</td>
-                <td className="td text-right">
+                <td className="td text-right max-sm:hidden">{formatCents(l.originalCents)}</td>
+                <td className="td text-right max-sm:ml-auto max-sm:border-0 max-sm:p-0">
+                  {formatCents(l.currentCents)}
+                  {l.currentCents !== l.originalCents && (
+                    <div className="text-xs text-slate-500 sm:hidden">
+                      was {formatCents(l.originalCents)}
+                    </div>
+                  )}
+                </td>
+                <td className="td text-right max-sm:order-1 max-sm:ml-auto max-sm:border-0 max-sm:p-0">
+                  <span className="mr-1 text-xs text-slate-500 sm:hidden">Retainage</span>
                   <LineRetainage
                     key={`${l.id}:${l.retainagePctBps}`}
                     line={l}
@@ -539,7 +553,7 @@ export function ProjectPage() {
                     onSaved={setData}
                   />
                 </td>
-                <td className="td text-right">
+                <td className="td text-right max-sm:order-1 max-sm:border-0 max-sm:p-0">
                   <button
                     type="button"
                     className="text-xs text-red-700 underline"
@@ -550,16 +564,18 @@ export function ProjectPage() {
                 </td>
               </tr>
             ))}
-            <tr>
-              <td className="td font-semibold" colSpan={3}>
+            <tr className="max-sm:flex max-sm:py-2">
+              <td className="td font-semibold max-sm:border-0 max-sm:p-0" colSpan={3}>
                 Total
               </td>
-              <td className="td text-right font-semibold">{formatCents(p.sovTotalCents)}</td>
-              <td className="td text-right font-semibold">
+              <td className="td text-right font-semibold max-sm:hidden">
+                {formatCents(p.sovTotalCents)}
+              </td>
+              <td className="td text-right font-semibold max-sm:ml-auto max-sm:border-0 max-sm:p-0">
                 {formatCents(p.sovLines.reduce((s, l) => s + l.currentCents, 0))}
               </td>
-              <td className="td" />
-              <td className="td" />
+              <td className="td max-sm:hidden" />
+              <td className="td max-sm:hidden" />
             </tr>
           </tbody>
         </table>
@@ -1006,27 +1022,21 @@ export function ProjectPage() {
         <ErrorText error={addCo.error} />
       </section>
 
-      <div id="rfis" className="scroll-mt-4">
-        <RfiLog
-          base={projectPath(orgId, projectId, "")}
-          job={p}
-          changeOrders={p.changeOrders}
-          from={from}
-          onStartChangeOrder={startFromRfi}
-        />
-      </div>
+      {/* Each module's own section carries its anchor (#rfis, #schedule, #punch-list, #closeout);
+          wrappers here once repeated those ids, so the page had two of each. */}
+      <RfiLog
+        base={projectPath(orgId, projectId, "")}
+        job={p}
+        changeOrders={p.changeOrders}
+        from={from}
+        onStartChangeOrder={startFromRfi}
+      />
 
-      <div id="schedule" className="scroll-mt-4">
-        <JobSchedule base={projectPath(orgId, projectId, "")} job={p} />
-      </div>
+      <JobSchedule base={projectPath(orgId, projectId, "")} job={p} />
 
-      <div id="punch-list" className="scroll-mt-4">
-        <PunchList base={projectPath(orgId, projectId, "")} job={p} from={from} />
-      </div>
+      <PunchList base={projectPath(orgId, projectId, "")} job={p} from={from} />
 
-      <div id="closeout" className="scroll-mt-4">
-        <Closeout base={projectPath(orgId, projectId, "")} job={p} from={from} />
-      </div>
+      <Closeout base={projectPath(orgId, projectId, "")} job={p} from={from} />
 
       <JobInsuranceRequirements
         orgId={orgId}
