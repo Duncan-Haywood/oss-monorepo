@@ -5,6 +5,8 @@
 // A notice mailed after the 40 days, or sent by carrier, counts when delivered, so its delivery date
 // can be entered later from the evidence of delivery, or, when it came back refused, unclaimed or
 // not forwardable, the way back, which makes it served on the day mailed (§ 713.18(3)). Recording and deleting land in the job history.
+// Who hired the company on the job decides who gets a copy (§ 713.06(2)(a)): from a subcontractor
+// down, the contractor's copy joins the reminder too.
 // Each record keeps its own files (the mail log or USPS tracking records § 713.18(2)(c) asks for, the
 // evidence of delivery, a returned envelope), and each file lands in the job history. Crew plan and
 // up, like the notice itself.
@@ -32,6 +34,20 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
       api(`${base}/notices/fl/first-furnished`, { method: "PUT", body: { firstFurnishedOn } }),
     onSuccess: refresh,
   });
+
+  const [tier, setTier] = useState(log.tier ?? "");
+  useEffect(() => setTier(log.tier ?? ""), [log.tier]);
+  const saveTier = useMutation({
+    mutationFn: (t: string | null) =>
+      api(`${base}/notices/fl/tier`, { method: "PUT", body: { tier: t } }),
+    onSuccess: refresh,
+  });
+  const waitsOn =
+    log.missing.length === 0
+      ? null
+      : log.missing
+          .map((r) => (r === "owner" ? "a notice to the owner" : "the contractor's copy"))
+          .join(" and ");
 
   const [form, setForm] = useState({
     recipient: "owner",
@@ -105,15 +121,46 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
         </button>
       </div>
       {saveFirst.error && <ErrorText error={saveFirst.error} />}
+      <div className="flex flex-wrap items-end gap-2">
+        <label>
+          <span className="block text-slate-600">Who hired you on this job</span>
+          <select className="input" value={tier} onChange={(e) => setTier(e.target.value)}>
+            <option value="">Not saved</option>
+            {log.tiers.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="btn"
+          disabled={saveTier.isPending || tier === (log.tier ?? "")}
+          onClick={() => saveTier.mutate(tier || null)}
+        >
+          {tier ? "Save" : "Clear"}
+        </button>
+      </div>
+      {saveTier.error && <ErrorText error={saveTier.error} />}
+      <p className="text-slate-600">
+        {log.tier === "subcontractor" || log.tier === "sub-subcontractor"
+          ? "Hired below the contractor, you must also serve a copy on the contractor before you can perfect a lien (§ 713.06(2)(a))."
+          : log.tier === "contractor"
+            ? "Hired by the contractor, you serve the owner; no copy to the contractor is required."
+            : "Save who hired you and the reminder knows whether the contractor needs a copy too (it does from a sub-subcontractor or a supplier to a subcontractor down, § 713.06(2)(a))."}
+        {log.tier === "sub-subcontractor" &&
+          " A supplier to a sub-subcontractor also serves the notice on the subcontractor if it knows the subcontractor's name and address."}
+      </p>
       {log.serveBy && log.mailBy ? (
         <p>
           Serve the notice by <strong>{log.serveBy}</strong> (45 days, § 713.06(2)(a)). Mailed by
           registered, Global Express Guaranteed or certified mail by <strong>{log.mailBy}</strong>{" "}
           (40 days), it counts as served the day it is mailed, if you keep the mail log or USPS
           tracking records (§ 713.18(2)). Calendar days, not moved for a weekend or holiday.
-          {log.missing.length > 0
-            ? " The cash page and the weekly email remind you until a notice to the owner is recorded here."
-            : " A notice to the owner is recorded."}
+          {waitsOn
+            ? ` The cash page and the weekly email remind you until ${waitsOn} ${log.missing.length > 1 ? "are" : "is"} recorded here.`
+            : " Every notice the reminder waits on is recorded."}
         </p>
       ) : (
         <p className="text-slate-600">
