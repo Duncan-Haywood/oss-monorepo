@@ -17,10 +17,12 @@ read without opening it, and the QuickBooks card is one of the two Crew-plan (pa
 
 ## What changed
 
-- `apps/payapps/test/stills/capture.stills.ts`: after the existing stills (so their bytes don't
-  change), a second phone context (390 x 844, 2x, same session, the stills clock pinned) captures `change-order-phone` (the
-  Change orders card cut at its log table, so the empty "add" form is left out) and
-  `quickbooks-phone` (the whole card), each cut at the card's edges by `phoneCardShot`.
+- `apps/payapps/test/stills/capture.stills.ts`: a second phone context (390 x 844, 2x, same
+  session, the stills clock pinned) captures `change-order-phone` (the Change orders card cut at its
+  log table, so the empty "add" form is left out), and `quickbooks-phone` and
+  `quickbooks-sent-phone` (the card before and after the send, matching PR #20560's laptop pair),
+  each cut at the card's edges by `phoneCardShot`. Re-captures that only moved pixels in existing
+  stills (render noise) were discarded; main's copies are kept.
 - `apps/payapps-site/src/site/pages.ts`: `WideShot.phone` (file and CSS size); `wideShot` renders a
   `<picture>` whose `<source media="(max-width: 37.5rem)" srcset="... 2x">` swaps in the phone
   still on narrow screens. The link still opens the laptop still. No new request on desktop: the
