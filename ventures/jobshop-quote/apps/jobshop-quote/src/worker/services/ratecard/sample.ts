@@ -3,11 +3,17 @@
 // with it. Rows keep `isSample` until the shop edits them (services/ratecard, owned()).
 
 import { matchFinishingOps, matchMaterial } from "@shared/extraction";
-import { SAMPLE_FINISHING, SAMPLE_MACHINES, SAMPLE_MATERIALS } from "@shared/sample-rate-card";
+import {
+  SAMPLE_FINISHING,
+  SAMPLE_MACHINE_HOURS_PER_DAY,
+  SAMPLE_MACHINES,
+  SAMPLE_MATERIALS,
+} from "@shared/sample-rate-card";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   finishingOps,
+  machineCapacity,
   machines,
   materialPriceChanges,
   materials,
@@ -59,6 +65,14 @@ export async function addSampleRateCard(ctx: AppContext, orgId: string, byUserId
   const newFinishing = finishingRows.filter((f) => !haveFinish.has(f.name.toLowerCase()));
   await ctx.db.batch([
     ctx.db.insert(machines).values(machineRows),
+    // One shift a day on each sample machine, so the sample quote's lead time can be planned.
+    ctx.db.insert(machineCapacity).values(
+      machineRows.map((m) => ({
+        orgId,
+        machineId: m.id,
+        hoursPerDay: SAMPLE_MACHINE_HOURS_PER_DAY,
+      })),
+    ),
     ctx.db.insert(materials).values(materialRows),
     ctx.db.insert(materialPriceChanges).values(
       materialRows.map((m) => ({

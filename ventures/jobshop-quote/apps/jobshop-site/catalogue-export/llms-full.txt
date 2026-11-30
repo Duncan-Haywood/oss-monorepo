@@ -1583,6 +1583,202 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote anodizing
+
+Source: https://marisstella.app/jobshop/how-to-quote-anodizing
+
+Guide
+
+## How to quote anodizing
+
+An anodizing quote is set by the load, not the part: how many parts the racks and the
+rectifier let into one trip down the line, each part's share of that trip, and the lot charge that
+pays for a load you run half empty. Here is the method, a worked example at 12,
+96 and 400 parts in clear and in black, and why one price per square foot
+does not fit every job.
+
+### The method in six steps
+
+- Read the drawing or the purchase order for what changes the price. The
+anodize type and class and the specification it calls out, the colour, the coating thickness, the
+alloy (castings and some alloys anodize differently from wrought 6061), every thread, bore and
+surface to plug or mask, where a rack contact mark is allowed, sealing, and any certification the
+customer's quality department wants. A missing type, colour or contact location is a question to
+the customer, not a guess.
+
+- Work out the anodized area. Every face the solution reaches, outside and the
+reachable inside. Square feet = square inches ÷ 144.
+
+- Find the parts per load. Each part draws its area × your current density in
+amps, so the rectifier drives at most its amps ÷ amps per part, less headroom for the racks. The
+load is the lesser of that and the spots on the racks. Hardcoat runs at a higher current density
+than most decorative work, so the same rectifier takes fewer parts.
+
+- Time each station. Plugging and masking per hole; racking per part; the
+part's share of a load through clean, etch, desmut, anodize and the rinses (the load's minutes ÷
+parts per load); its share of the dye and seal tanks; unracking, unplugging, inspection and
+packing. Each at that station's own rate. Power is amps × volts × hours under current, which is
+small, and the chemistry and dye follow the area.
+
+- Charge the once-per-job work once. Checking the bath's temperature and
+concentration, a dye colour check on a test coupon, and the first-piece coating thickness check
+are setups: the same at 12 parts or 400.
+
+- Add an allowance for strip and redo, a lot charge, and quote every quantity.
+A stripped part loses metal, so plan the starts, not just the parts shipped, and ask whether a
+tight bore can be stripped at all. Then repeat the sum at each break and count the loads the
+starts need.
+
+### A worked example
+
+Customer-supplied 6061-T6 aluminum housings, 5 × 3 ×
+1.25 in, every outside face anodized, with 4 tapped holes plugged.
+Every number here is made up to show the arithmetic; they are not typical currents,
+voltages, tank times, prices, rates or redo allowances for any alloy, specification, line, region or
+trade. Use your own.
+
+- Area: 2 × (5 × 3 + 5 ×
+1.25 + 3 × 1.25) = 50 sq in, or
+0.3472 sq ft a part.
+
+- Parts per load: at 18 amps per sq ft a part draws
+6.25 A. The 300 A the rectifier can give after rack headroom drives
+48 parts, against 60 spots on the racks, so a load is
+48: the rectifier, not the racks, sets it.
+
+- Plug and rack at the Bench at
+$60.00 an hour: 4 plugs × 0.25 min =
+1 min, and 1.5 min to rack a part; 4 plugs worn
+out at $0.05 each, $0.20 a part.
+
+- Clean, etch and anodize on the Anodize line at
+$95.00 an hour: a 80 min load of 48 is
+1.6667 min a part, rounded up to 1.67; 20
+min to check the bath once for the job.
+
+- Dye and seal in the Dye and seal tanks at $70.00
+an hour: clear goes straight to a 25 min seal, 0.53 min a
+part; black spends 15 min in the dye first, 0.84 min
+a part, and a 15 min colour check on a coupon before the first load.
+
+- Unrack, unplug, inspect and pack at the Bench:
+1.5 min a part, and a 15 min first-piece
+coating thickness check once per job.
+
+- Power, chemistry and dye: 6.25 A × 16 V ×
+50 min under current is 0.0833 kWh, $0.01
+a part at $0.14 a kWh. Chemistry at $0.30 a
+sq ft is $0.10 a part; the black dye at
+$0.40 a sq ft another $0.14.
+
+- Strip and redo: 4% of the parts started are expected to
+be stripped and anodized again, so 12, 96 and 400 parts are
+priced on 13, 100 and 417 starts.
+
+- Markup and lot charge: 20% on plugs, power,
+chemistry and dye, none on labor (the shop rates are taken to hold the margin already); a
+$250.00 minimum per line as the lot charge.
+
+Clear anodize, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line12 housings96 housings400 housings
+
+Setup (bath check, colour check, first piece)$46.67$46.67$46.67Run time$94.41$726.25$3,028.47Plugs, power, chemistry and dye$3.72$29.76$124.00Cost$144.80$802.68$3,199.14Markup$0.74$5.95$24.80Lot charge (line minimum)$104.46$0.00$0.00Price each$20.84$8.43$8.06Price per sq ft$60.02$24.28$23.21Line total$250.08$809.28$3,224.00
+
+The same housings in black anodize: a dye step, a colour check and the dye.
+Line12 housings96 housings400 housings
+
+Setup (bath check, colour check, first piece)$64.17$64.17$64.17Run time$99.11$762.42$3,179.28Plugs, power, chemistry and dye$5.40$43.20$180.00Cost$168.68$869.79$3,423.45Markup$1.08$8.64$36.00Lot charge (line minimum)$80.24$0.00$0.00Price each$20.84$9.16$8.65Price per sq ft$60.02$26.38$24.91Line total$250.08$879.36$3,460.00
+
+Then count the loads the starts need, against the line minutes the per-part share charges:
+
+The anodize line at each break: loads of 48, 80 min each, at $95.00 an hour.
+PartsStartsLoadsLine minutes runMinutes chargedNot recovered
+12131 (last 13)8021.71$92.29961003 (last 4)240167$115.584004179 (last 33)720696.39$37.38
+
+What the tables show:
+
+- The lot charge pays for the empty load. 12 parts are
+13 starts in one load the line runs for 80
+min, while the shares charge 21.71: $92.29 of line time
+the parts do not pay for. The $250.00 minimum adds
+$104.46 in clear and $80.24 in
+black, so both come to $250.08. Without it the small lot loses money; with it,
+clear and black cost the customer the same.
+
+- Strip-and-redo spills into a new load. 96 parts would be exactly
+two loads of 48, but the 4% allowance makes 100 starts
+and the last 4 need a third load: 73 min,
+$115.58, not recovered. At 92 parts the starts fill two loads.
+Quote breaks that fill your loads, or put a part-load on the quote as its own charge.
+
+- One price per square foot does not fit. The same housing comes out at
+$60.02 a sq ft at 12, $24.28 at
+96 and $23.21 at 400 in clear. A flat rate
+either loses the small job or prices the long run out of the work.
+
+- Power is pennies; handling is the cost. Power is $0.01 a
+part and chemistry $0.10, against $7.26 of station time
+at 400. Plugging, racking and unracking are 4.00
+min a part of bench time, more than the part's share of the line.
+
+- Black costs its dye step, not just its dye. At 400 parts black is
+$0.59 a part more than clear; the dye itself is
+$0.14 of that.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by area alone. It hides the plugs, the racking and the part-load,
+which are most of a small job.
+
+- Counting rack spots and forgetting the rectifier. A rack full of large parts
+can ask for more amps than the rectifier gives; the load is then smaller than the rack.
+
+- Quoting a redo as free. Each stripped part runs the whole line again and loses
+metal; a bore at the bottom of its tolerance may not survive a second coat. Ask before you promise
+one.
+
+- No lot charge. A load of a dozen parts runs the same minutes as a full one.
+
+- Leaving out the contact mark and the masking. Where the rack touches and what
+must stay bare are the customer's call; ask, and time the masking per hole.
+
+- Assuming the alloy. Castings and high-silicon or high-copper alloys can need
+a different cycle or look different; read the material on the purchase order.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, size a rectifier load or count loads: you work out the
+area, the parts per load and each station's share, and type them in. Each quote line then carries
+the customer's parts as customer-supplied material (no material charge), one operation per station
+at that station's rate (bench, anodize line, dye and seal tanks), the bath check, the colour check
+and the first-piece check as setups charged once per quantity break, plugs, power, chemistry and dye
+as extras per part, the strip-and-redo allowance as fallout, so the station shares are priced on the
+starts, and the line minimum as the lot charge. Every quantity break then follows, every figure
+showing the rate it came from. Both tables are priced to the cent the app gives for the same inputs,
+checked by a test in its code. The load count is yours: the app charges each part its share. You can
+see how a quote is built.
+
+For anodizing sent out to a vendor with a lot minimum rather than done in house, see
+how to quote outside
+processing; for the parts before they are anodized,
+how to quote a CNC machining
+job; for coating in your own powder line,
+how to quote powder coating;
+for lot charges in general, machine
+shop minimum charges; for your rates, how
+to work out a shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what an anodize specification requires, and the
+currents, voltages, tank times, prices and rates in it are made up. Check every quote before you
+send it.
+
+### Quote your next anodizing job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote metal stamping
 
 Source: https://marisstella.app/jobshop/how-to-quote-metal-stamping
@@ -4399,7 +4595,8 @@ to quote turned parts and sheet
 metal; for your shop rate, how to
 work out a machine shop hourly rate; for heat treating in your own furnace, or
 as a heat treater: how to quote heat
-treating; for what goes on the quote you send, the
+treating; for anodizing on your own line, or as an anodizer:
+how to quote anodizing; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -6247,6 +6444,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote sinker EDM
 - How to quote outside processing (heat treat, plating)
 - How to quote heat treating
+- How to quote anodizing
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order

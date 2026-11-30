@@ -17,7 +17,9 @@ describe("matchVendor", () => {
     expect(matchVendor("abc supply", vendors)?.id).toBe("1");
     expect(matchVendor("REXEL, LLC", vendors)?.id).toBe("2");
     expect(matchVendor("Graybar", vendors)).toBeNull();
-    expect(vendorKey("Smith & Sons Electric Supply, L.L.C.")).toBe("smith and sons electric supply");
+    expect(vendorKey("Smith & Sons Electric Supply, L.L.C.")).toBe(
+      "smith and sons electric supply",
+    );
   });
 
   it("picks nothing when two vendors match", () => {

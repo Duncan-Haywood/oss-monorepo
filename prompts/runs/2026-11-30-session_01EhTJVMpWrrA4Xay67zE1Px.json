@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVMpWrrA4Xay67zE1Px",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T19:56:27Z",
+  "ended": "2026-11-30T20:05:22Z",
+  "wall_minutes": 9.13,
+  "tokens_in": 7162682,
+  "tokens_out": 44406,
+  "cost_usd": 3.5626,
+  "tool_calls": 56,
+  "task": "Bet #4 CMMC Workspace: free corrective action log template (Excel) whose headers the CA import reads (ROADMAP 'not done')",
+  "projects": [
+    "cmmc",
+    "machine-shop-guides"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20788",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "First guides test regex treated self-closing <c/> cells as content; fixed in the test.",
+    "Placed 'Checked by' mid-row at first, which would have misaligned a pasted export row; moved it last before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Typecheck hint: a hook blocks `npx tsc` where node_modules lacks tsc; `pnpm run typecheck` after `pnpm install --frozen-lockfile` is the working route and could be named."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the deliverable is a front-door page with its own FAQ and llms.txt entry; posts are being consolidated, and a short post on one template would be a thin page.",
+      "did": "Wrote the page, FAQ, llms.txt and README instead.",
+      "result": "Page ships with structured FAQ; no post."
+    }
+  ],
+  "writeups": [
+    "ventures/machine-shop-guides/corrective-action-log-template.html",
+    "ventures/machine-shop-guides/README.md (new row)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (not-done note closed)"
+  ],
+  "goal": "$10k MRR: a front door to CMMC Workspace's Level 2 + Quality plan (CA import onboarding)",
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). Routed ventures by draw. payapps and jobshop had no free items; --bets pointed at #4 cmmc with a ROADMAP 'not done' gap, claimed as capa-log-template. Verified: machine-shop-guides node --test 402/402 (LibreOffice recalc of filled copy matches cached Check due and Stage for all five stages); cmmc vitest 839/839, pnpm typecheck clean, biome clean on touched files. venture-preflight run in background; result in the PR if it differs.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e4111b46-a320-586b-b2f6-f087e96f805f",
+    "transcripts": 1,
+    "first": "2026-11-30T19:56:27Z",
+    "last": "2026-11-30T20:05:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 100,
+        "output": 44406,
+        "thinking": 10333,
+        "cache_read": 7003403,
+        "cache_write_5m": 0,
+        "cache_write_1h": 159179,
+        "api_equivalent_usd": 3.5626,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 100,
+      "output": 44406,
+      "thinking": 10333,
+      "cache_read": 7003403,
+      "cache_write_5m": 0,
+      "cache_write_1h": 159179,
+      "api_equivalent_usd": 3.5626,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 53,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.13,
+      "active_minutes": 9.13,
+      "model_minutes": 6.43,
+      "tool_minutes": 2.7,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "builder, test with LibreOffice recalc, page and import test: about a day for a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 168.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

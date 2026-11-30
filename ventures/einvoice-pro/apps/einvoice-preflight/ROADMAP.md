@@ -8,12 +8,24 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Attachment repair (2026-11-30, attachment-repair): closes the Attachments entry's "Not done". `repair-attachments.mjs`
+  fixes what the file itself determines, on attachments INV-073/074 flagged: the MIME code from the content's
+  signature (PDF, PNG, JPEG) or a code only written wrong (`application/PDF`, `image/jpg`), base64 written as a
+  `data:` URL, URL-safe or unpadded, a missing file name from the reference (BT-122), repeated or case-only names
+  given `-2` (BR-DE-22), and TypeCode 916 on a CII document with none, inserted in schema order. Runs first in
+  `repairUbl` and `repairCii` (so `/v1/repair`, the CLI, the page's Repair button and Factur-X PDFs get it) and as
+  the workspace's seventh safe fix, `attachments` (`pro/fixes.mjs`, re-validated like the others). Never guessed:
+  a ZIP container, an old Office file, a missing reference, another CII TypeCode, a file that needs converting;
+  each is said in `skipped`. Tests: `repair-attachments.test.mjs` (8), `pro/fixes.test.mjs` (+3). Paid edition
+  only. Measured on the free edition's 16-file attachment bench (`eval/anhang-repair.mjs`): 7 of 12 mistakes
+  repaired, 5 left for a person, 0 new findings, the 4 correct files unchanged. Not measured on real files with
+  broken attachments (none at hand), nor against the official Schematron after the repair.
 - Attachments (2026-11-30, e-rechnung-anhang): INV-073 (an attachment the official rules refuse: a MIME code
   outside BR-CL-24's six, no mimeCode or filename, no BT-122 reference (BR-52), a repeated file name in an
   XRechnung (BR-DE-22)) and the INV-074 warning (content not base64, content that does not match its MIME code,
   names differing only in case, a CII document without TypeCode 916), in both copies; the readers keep
   `attachments` (BG-24 only). Explanations in en/de/fr and nl. Measured on the free edition's `anhang-bench.mjs`
-  for `e-rechnung-anhang.html`. Not done: the repair pass does not convert or rename attachments.
+  for `e-rechnung-anhang.html`. The repair pass renames and retypes attachments since attachment-repair (above); it never converts one.
 - Belgian structured communication (2026-11-30, peppol-belgique): INV-031 now checks a payment reference
   written `+++123/4567/89002+++` (or between `***`, or 3/4/5 digits with slashes) for twelve digits and the
   mod-97 check digits (97 for 0), in both JS copies and the Python package; INV-031's explanation names the
@@ -436,7 +448,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF letter 15 Oct 2025; FAQ question 7), so
   the file is a sonstige Rechnung, allowed only in the transition. Measured before: a German MINIMUM
   file got no word of this on either profile option. Explained in EN/DE/FR/NL; on the error-code
-  page; 4 tests in `de-profile.test.mjs`. Not done: the same in the free edition and its Python CLI.
+  page; 4 tests in `de-profile.test.mjs`. The same in the free edition and its Python CLI: done
+  2026-11-30 (de-minimum-basicwl-free-edition; `ventures/einvoice-preflight/de-profile.mjs`, `de_profile.py`).
 
 - Negated credit note (2026-11-29, negated-credit-note): `INV-066`, a warning on a credit note (381)
   whose gross total is negative, read from the gross first so a credit note with prepayments above its

@@ -21,6 +21,7 @@ import {
   COMPANY_DOCUMENT_CATEGORY_LABELS,
   cameraPhotoName,
   DAILY_REPORT_CATEGORY_LABELS,
+  FL_NOTICE_CATEGORY_LABELS,
   formatBytes,
   INSURANCE_CATEGORY_LABELS,
   MAX_ATTACHMENTS_PER_CERTIFICATE,
@@ -201,6 +202,16 @@ const HOLDERS = {
       "mail receipt, the return receipt or tracking record, and for a copy of the filed lien " +
       "affidavit the file-stamped affidavit, here with a copy of the notice as sent. Files are " +
       "private to your company.",
+  },
+  flNotice: {
+    labels: FL_NOTICE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_NOTICE, noun: "notice" },
+    intro:
+      "A Notice to Owner mailed by registered, Global Express Guaranteed or certified mail within " +
+      "40 days counts as served the day it is mailed only if you keep the mail log (the USPS mail " +
+      "number, the name and address, and the USPS date stamp) or the USPS tracking records " +
+      "(Fla. Stat. § 713.18(2)(c)). Keep them here with the evidence of delivery, any envelope that " +
+      "came back, and a copy of the notice as served. Files are private to your company.",
   },
   rfi: {
     labels: RFI_CATEGORY_LABELS,

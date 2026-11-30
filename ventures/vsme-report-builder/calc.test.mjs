@@ -19,7 +19,8 @@ test("the example is complete and derives the expected totals", () => {
   assert.equal(a.derived.renewableMWh, 45);
   assert.equal(a.derived.renewableSharePct, 9.2);
   assert.equal(a.derived.ghgT, 132);
-  assert.equal(a.derived.accidentRatePerMillionH, 37.04);
+  assert.equal(a.derived.accidentRatePer200kH, 7.41);
+  assert.equal(a.derived.ghgIntensityPerMEur, 31.43);
   assert.equal(a.derived.payGapPct, 9.8);
   assert.equal(a.derived.trainingHoursPerMan, 5);
   assert.equal(a.derived.trainingHoursPerWoman, 7.5);
@@ -71,4 +72,22 @@ test("the year prints without a thousands separator", () => {
   const md = reportMarkdown(EXAMPLE);
   assert.match(md, /Example Metalworks GmbH, 2025/);
   assert.match(md, /Reporting year: 2025/);
+});
+
+// EFRAG VSME post-consultation text (SR TEG paper 05-02, 26 Sep 2024), para 205: 3 accidents in 80,000 hours -> 7.5.
+// The tool printed 37.5 (per million hours) until quality round 126 (portfolio/quality/audits/2026-11-30-vsme-report-builder.json).
+test("accident rate follows EFRAG's worked example (per 200,000 hours)", () => {
+  assert.equal(analyse({ accidents: 3, hoursWorked: 80000 }).derived.accidentRatePer200kH, 7.5);
+  assert.match(reportMarkdown({ accidents: 3, hoursWorked: 80000 }), /rate of recordable accidents: 7\.5 \(per 200,000 hours/);
+});
+
+test("GHG intensity is total GHG over turnover, and its absence is flagged", () => {
+  assert.equal(analyse({ scope1t: 10, scope2t: 5, turnover: 3000000 }).derived.ghgIntensityPerMEur, 5);
+  assert.equal(analyse({ scope1t: 10 }).derived.ghgIntensityPerMEur, null);
+  assert.ok(analyse({ scope1t: 10 }).flags.some((f) => /GHG intensity/.test(f.text)));
+});
+
+test("more than 3,000 hours per employee is flagged, 3,000 is not", () => {
+  assert.ok(analyse({ hoursWorked: 30001, empTotal: 10 }).flags.some((f) => /3,000 hours/.test(f.text)));
+  assert.ok(!analyse({ hoursWorked: 30000, empTotal: 10 }).flags.some((f) => /3,000 hours/.test(f.text)));
 });

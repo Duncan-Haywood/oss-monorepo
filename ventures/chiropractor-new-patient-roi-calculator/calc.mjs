@@ -10,19 +10,22 @@ export const pct = (x) => (x === null || !Number.isFinite(x) ? "n/a" : (x * 100)
 
 // One patient segment per line: name, share of new patients (%), visits over
 // the episode, collected per visit, cost per visit. Comma or tab separated.
-// Bad lines are reported rather than silently dropped.
+// Bad lines are reported rather than silently dropped. A line with a tab is split on tabs only, so a spreadsheet
+// paste may carry thousands separators ("1,200"); a comma line with more than five fields is reported, because
+// "$1,200" there would otherwise shift the fields (collected $1, cost $200) without a word (quality round 126).
 export function parseSegments(text) {
   const rows = [];
   const bad = [];
   for (const raw of String(text || "").split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const parts = line.split(/\t|,/).map((s) => s.trim());
+    const tabbed = line.includes("\t");
+    const parts = line.split(tabbed ? /\t/ : /,/).map((s) => s.trim());
     if (/^name$/i.test(parts[0])) continue;
     const [name, share, visits, collected, cost] = parts;
     const nums = [share, visits, collected, cost === undefined || cost === "" ? "0" : cost].map((s) =>
-      Number(String(s ?? "").replace(/[$%\s]/g, "")));
-    if (!name || parts.length < 4 || nums.some((n) => !Number.isFinite(n) || n < 0) || nums[0] <= 0 || nums[1] <= 0) {
+      Number(String(s ?? "").replace(tabbed ? /[$%\s,]/g : /[$%\s]/g, "")));
+    if (!name || parts.length < 4 || parts.length > 5 || nums.some((n) => !Number.isFinite(n) || n < 0) || nums[0] <= 0 || nums[1] <= 0) {
       bad.push(line);
       continue;
     }
@@ -44,7 +47,7 @@ export function analyse(input) {
   const findings = [];
   if (bad.length) {
     findings.push({ severity: "medium", title: `${bad.length} line${bad.length > 1 ? "s" : ""} could not be read`,
-      detail: `Each line needs a name, a share, visits, and collected per visit: ${bad.slice(0, 3).join(" | ")}` });
+      detail: `Each line needs a name, a share, visits, collected per visit and optionally cost per visit, with no thousands separators in a comma-separated line: ${bad.slice(0, 3).join(" | ")}` });
   }
   if (!rows.length) {
     findings.push({ severity: "high", title: "No patient segments",

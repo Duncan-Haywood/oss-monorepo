@@ -329,6 +329,19 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   the quote log while the checklist is open (`GET|PUT /notifications/getting-started`,
   `member_notifications.getting_started`; the GET says `sentToRole: false` to non-owners, who see no
   switch). Turning it back on never repeats a reminder already sent.
+- **One-click stop link (2026-11-30, `reminder-email-stop-link`):** each email carries the owner's
+  own signed link, as a line under the footer (`/unsubscribe?list=onboarding&o=&u=&t=`, a page
+  with a "Stop the reminders" button, no sign-in) and as RFC 8058 headers (`List-Unsubscribe:
+  <APP_URL/api/unsubscribe/onboarding?o=&u=&t=>`, `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click`), so a mail app's "Unsubscribe" button works too. The token is an
+  HMAC-SHA256 of the list label, shop id and user id under `AUTH_SECRET` (`lib/unsubscribe-token.ts`,
+  ported from PayApps), never expires, and only stops this list for this member at this shop. GET
+  reads (mail scanners open links); POST sets `member_notifications.getting_started` off, the same
+  switch as the quote log's. A bad or partial link answers 404; a member who has left the shop is
+  a no-op. Without `AUTH_SECRET` (local dev) the emails go without the link. Mounted before the
+  session middleware and after the Origin check (mail providers' POSTs send no Origin; a
+  cross-site browser POST is refused). Tests: `src/worker/lib/unsubscribe-token.test.ts`,
+  `test/worker/onboarding-reminders.test.ts` ("one-click stop link").
 - **What it names:** the shop's display name (on one line, 80 characters), the shop's own RFQ or
   quote ids in links, nothing from a customer. From: EMAIL_FROM as "Job Shop Quote"; no Reply-To.
 - **Failures:** logged with the shop and user ids (addresses replaced by `[address]`); the cron

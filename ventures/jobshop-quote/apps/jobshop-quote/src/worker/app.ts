@@ -34,6 +34,7 @@ import {
   orgsRoutes,
   quoteLinkRoutes,
 } from "./routes/public";
+import unsubscribeRoutes from "./routes/unsubscribe";
 import type { AppEnv } from "./types";
 
 export function createApp() {
@@ -54,6 +55,9 @@ export function createApp() {
   // Durable per-IP and per-account limits in front of Better Auth (middleware/auth-rate-limit.ts).
   app.use("/api/auth/*", authRateLimit);
   app.route("/api/auth", authRoutes);
+  // Public: the getting-started reminders' signed stop link works without signing in, and from a
+  // mail app's one-click unsubscribe (RFC 8058 POSTs carry no Origin, so originCheck lets them by).
+  app.route("/api/unsubscribe", unsubscribeRoutes);
   app.use("/api/*", sessionMiddleware);
   // Public: the legal documents are readable before signing up.
   app.route("/api/legal", legalRoutes);

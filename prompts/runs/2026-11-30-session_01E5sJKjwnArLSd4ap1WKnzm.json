@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjwnArLSd4ap1WKnzm",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T20:18:51Z",
+  "ended": "2026-11-30T20:26:14Z",
+  "wall_minutes": 7.55,
+  "tokens_in": 6112351,
+  "tokens_out": 30852,
+  "cost_usd": 2.9201,
+  "tool_calls": 55,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20795",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Every payapps, jobshop-quote, cmmc and seller-books Next item is gated 'waits on demand'; the first ungated-looking 'Not done' gap (jobshop reminder stop link) was already claimed 12 min earlier under a different slug, found only at claim time. Choosing work took ~15 tool calls."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Says to advance the top bet's product, but bets #1-#5 have no free ungated product item; the actual default is roadmap_claim --bets' 'demand itself' advice, which the sub-prompt does not mention."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No separate blog post: the deliverable is itself a customer-facing SEO page for bet #5, and the guidance is to consolidate rather than add short posts.",
+      "did": "Linked the page from the cost-of-goods and StockX pages instead.",
+      "result": "page shipped with in-site links"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /sneaker-reselling-taxes (customer page)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). IDEAS empty. Routed ventures/1. Took over stale claim sneaker-reselling-taxes (12 h, no PR). Site tests: 287 pass, 0 fail (node --test 'test/*.test.mjs'). No outside hosts reachable; no new sources used.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d22e40ab-fd93-531d-a2df-b760c244a8d8",
+    "transcripts": 1,
+    "first": "2026-11-30T20:18:51Z",
+    "last": "2026-11-30T20:26:24Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 104,
+        "output": 30852,
+        "thinking": 5771,
+        "cache_read": 5973758,
+        "cache_write_5m": 0,
+        "cache_write_1h": 138489,
+        "api_equivalent_usd": 2.9201,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 104,
+      "output": 30852,
+      "thinking": 5771,
+      "cache_read": 5973758,
+      "cache_write_5m": 0,
+      "cache_write_1h": 138489,
+      "api_equivalent_usd": 2.9201,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 55
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.55,
+      "active_minutes": 7.55,
+      "model_minutes": 4.58,
+      "tool_minutes": 2.97,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a senior writer-developer drafting a sourced tax page with a worked example tested against the app",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 137.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

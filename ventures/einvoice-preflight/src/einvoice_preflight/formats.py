@@ -30,7 +30,7 @@ from xml.etree import ElementTree
 
 from .xmlvalues import unreadable_leaves
 from .document import normalize_document_type
-from .facturx import EmbeddedInvoiceError, extract_embedded_invoice_xml, looks_like_pdf
+from .facturx import EmbeddedInvoiceError, extract_embedded_invoice_xml, looks_like_pdf, xml_head
 
 __all__ = [
     "DocumentError",
@@ -78,14 +78,14 @@ def _reject_doctype(data: bytes) -> None:
     guarantee simple enough to state in the README: this tool opens no
     reference an invoice points at, local or remote.
     """
-    prologue = data[:4096].lstrip()
-    if re.match(rb"<\?xml[^>]*\?>\s*", prologue):
-        prologue = re.sub(rb"^<\?xml[^>]*\?>\s*", b"", prologue)
-    while prologue.startswith(b"<!--"):
-        end = prologue.find(b"-->")
-        if end == -1:
-            break
-        prologue = prologue[end + 3 :].lstrip()
+    # xml_head skips the declaration, comments and PIs however long (a 4 KB window let a
+    # DOCTYPE after a long comment through to the parser's own refusal).
+    prologue = xml_head(data)
+    if prologue.startswith((b"<!--", b"<?")):
+        raise DocumentError(
+            "The file's XML declaration and comments run past 256 KB before the root element; "
+            "export the invoice without them."
+        )
     if prologue.upper().startswith(b"<!DOCTYPE"):
         raise DocumentError(
             "The file carries a document type declaration. This tool does not "
@@ -100,7 +100,11 @@ def detect_syntax(data: bytes) -> str:
     ``.xml`` covers both XML syntaxes and an ERP export is as likely to be
     named ``invoice.txt`` as anything else.
     """
-    head = data.lstrip()[:2048]
+    stripped = data.lstrip()
+    if stripped.startswith(b"{") or stripped.startswith(b"\xef\xbb\xbf{"):
+        return "json"
+    # After the prolog: FeRD's samples put a licence comment of several KB before the root.
+    head = xml_head(data, 2048)
     if head.startswith(b"{"):
         return "json"
     if UBL_INVOICE_NS.encode() in head or UBL_CREDIT_NOTE_NS.encode() in head:
@@ -660,6 +664,9 @@ def to_checker_invoice(document: dict[str, Any]) -> dict[str, Any]:
         }
         if source.get("vat_id"):
             mapped["vat_id"] = source["vat_id"]
+        # The postal country, as cii.mjs maps it; de_profile.py (INV-067) reads it.
+        if source.get("country"):
+            mapped["country"] = source["country"]
         for key in ("legal_id", "party_ids", "endpoint"):
             if source.get(key):
                 mapped[key] = source[key]
@@ -702,6 +709,9 @@ def to_checker_invoice(document: dict[str, Any]) -> dict[str, Any]:
     }
     if document.get("due_date"):
         invoice["due_date"] = document["due_date"]
+    # BT-24, as cii.mjs keeps it: de_profile.py (INV-067) reads the ZUGFeRD / Factur-X profile.
+    if document.get("profile"):
+        invoice["specification_id"] = document["profile"]
     if document.get("type_code"):
         invoice["document_code"] = document["type_code"]
     if document.get("buyer_reference"):

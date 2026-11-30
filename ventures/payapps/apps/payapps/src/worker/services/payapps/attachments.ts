@@ -21,6 +21,7 @@ import {
   closeoutFiles,
   companyDocumentFiles,
   dailyReportFiles,
+  flNoticeFiles,
   insuranceCertificateFiles,
   lienNoticeFiles,
   millerNoticeFiles,
@@ -107,74 +108,93 @@ async function assertPayApp(ctx: AppContext, orgId: string, projectId: string, p
  * limit).
  */
 export async function usedBytes(ctx: AppContext, orgId: string) {
-  const [apps, cos, notices, insurance, rfi, subs, daily, closeout, tm, docs, punch, miller, tx] =
-    await Promise.all([
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${payAppAttachments.sizeBytes}), 0)` })
-        .from(payAppAttachments)
-        .where(eq(payAppAttachments.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${changeOrderAttachments.sizeBytes}), 0)` })
-        .from(changeOrderAttachments)
-        .where(eq(changeOrderAttachments.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${lienNoticeFiles.sizeBytes}), 0)` })
-        .from(lienNoticeFiles)
-        .where(eq(lienNoticeFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${insuranceCertificateFiles.sizeBytes}), 0)` })
-        .from(insuranceCertificateFiles)
-        .where(eq(insuranceCertificateFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${rfiFiles.sizeBytes}), 0)` })
-        .from(rfiFiles)
-        .where(eq(rfiFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${submittalFiles.sizeBytes}), 0)` })
-        .from(submittalFiles)
-        .where(eq(submittalFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${dailyReportFiles.sizeBytes}), 0)` })
-        .from(dailyReportFiles)
-        .where(eq(dailyReportFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${closeoutFiles.sizeBytes}), 0)` })
-        .from(closeoutFiles)
-        .where(eq(closeoutFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${tmTicketFiles.sizeBytes}), 0)` })
-        .from(tmTicketFiles)
-        .where(eq(tmTicketFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${companyDocumentFiles.sizeBytes}), 0)` })
-        .from(companyDocumentFiles)
-        .where(eq(companyDocumentFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${punchItemFiles.sizeBytes}), 0)` })
-        .from(punchItemFiles)
-        .where(eq(punchItemFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${millerNoticeFiles.sizeBytes}), 0)` })
-        .from(millerNoticeFiles)
-        .where(eq(millerNoticeFiles.orgId, orgId))
-        .get(),
-      ctx.db
-        .select({ n: sql<number>`coalesce(sum(${txNoticeFiles.sizeBytes}), 0)` })
-        .from(txNoticeFiles)
-        .where(eq(txNoticeFiles.orgId, orgId))
-        .get(),
-    ]);
+  const [
+    apps,
+    cos,
+    notices,
+    insurance,
+    rfi,
+    subs,
+    daily,
+    closeout,
+    tm,
+    docs,
+    punch,
+    miller,
+    tx,
+    fl,
+  ] = await Promise.all([
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${payAppAttachments.sizeBytes}), 0)` })
+      .from(payAppAttachments)
+      .where(eq(payAppAttachments.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${changeOrderAttachments.sizeBytes}), 0)` })
+      .from(changeOrderAttachments)
+      .where(eq(changeOrderAttachments.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${lienNoticeFiles.sizeBytes}), 0)` })
+      .from(lienNoticeFiles)
+      .where(eq(lienNoticeFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${insuranceCertificateFiles.sizeBytes}), 0)` })
+      .from(insuranceCertificateFiles)
+      .where(eq(insuranceCertificateFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${rfiFiles.sizeBytes}), 0)` })
+      .from(rfiFiles)
+      .where(eq(rfiFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${submittalFiles.sizeBytes}), 0)` })
+      .from(submittalFiles)
+      .where(eq(submittalFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${dailyReportFiles.sizeBytes}), 0)` })
+      .from(dailyReportFiles)
+      .where(eq(dailyReportFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${closeoutFiles.sizeBytes}), 0)` })
+      .from(closeoutFiles)
+      .where(eq(closeoutFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${tmTicketFiles.sizeBytes}), 0)` })
+      .from(tmTicketFiles)
+      .where(eq(tmTicketFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${companyDocumentFiles.sizeBytes}), 0)` })
+      .from(companyDocumentFiles)
+      .where(eq(companyDocumentFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${punchItemFiles.sizeBytes}), 0)` })
+      .from(punchItemFiles)
+      .where(eq(punchItemFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${millerNoticeFiles.sizeBytes}), 0)` })
+      .from(millerNoticeFiles)
+      .where(eq(millerNoticeFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${txNoticeFiles.sizeBytes}), 0)` })
+      .from(txNoticeFiles)
+      .where(eq(txNoticeFiles.orgId, orgId))
+      .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${flNoticeFiles.sizeBytes}), 0)` })
+      .from(flNoticeFiles)
+      .where(eq(flNoticeFiles.orgId, orgId))
+      .get(),
+  ]);
   return (
     Number(apps?.n ?? 0) +
     Number(cos?.n ?? 0) +
@@ -188,7 +208,8 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     Number(docs?.n ?? 0) +
     Number(punch?.n ?? 0) +
     Number(miller?.n ?? 0) +
-    Number(tx?.n ?? 0)
+    Number(tx?.n ?? 0) +
+    Number(fl?.n ?? 0)
   );
 }
 

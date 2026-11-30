@@ -1,6 +1,7 @@
 {
   "_about": "Free-edition commits read against the paid twin by hand, so platform/ci/edition_drift.py stops counting their added lines. verdict: ported (brought over, perhaps in other words), equivalent (the paid copy already does the same or better its own way), free-only (right for the free front door, not for the paid product). Reviewed 2026-11-30, claim edition-drift-acks.",
   "einvoice-preflight": [
+    {"commit": "c774822f651f62451f8ac14bf034e3fb3a98c79f", "files": ["build-br-fr-codes-page.mjs", "deadlines-page.mjs"], "verdict": "free-only", "note": "PAID_EDITION_NOTE is the free pages' early-access line for the paid edition; the paid edition does not advertise itself (de-minimum-basicwl-free-edition, 2026-11-30)."},
     {"commit": "8d54377f7b0491781db447afd38ff609863b0fd9", "files": ["generate.mjs"], "verdict": "ported", "note": "AE exemption-reason message 'even with a VATEX code' ported 2026-11-30 with a test in generate.test.mjs; the INV-068 rule itself was ported earlier."},
     {"commit": "fc97be003475d8a9ee664ab54896d438283f5631", "files": ["ubl.mjs"], "verdict": "equivalent", "note": "Cut-off XML detection ported in PR 20550 with lastIndexOf instead of the free edition's /<[^>]*$/ regex (no backtracking on many '<')."},
     {"commit": "12aadffe8eccfbc7c41f7598856cf00ae6ec3a39", "files": ["create-form.mjs"], "verdict": "equivalent", "note": "Paid create-form.mjs was ported from this file on 2026-11-30 and extends the same lines with a line-discount column; the four lines differ only by that column."},

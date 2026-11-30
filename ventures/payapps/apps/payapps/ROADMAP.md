@@ -12,6 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+<<<<<<< HEAD
 - Joint checks in QuickBooks: the supplier's share as a bill payment (2026-11-30, every plan with
   QuickBooks, editors, joint-check-bill-payment). Before, the whole joint check went to the invoice and
   the supplier's share showed nowhere in the books, so the supplier's bill stayed open and the bank
@@ -24,7 +25,7 @@ nothing to copy. No customers yet. Paid plans are dark
   check number. Refused with nothing sent: the check not yet in QuickBooks, bills owing less than the
   share (no vendor prepayment is left behind), a bill the older ones already cover, an unknown
   vendor, bank or bill, a second send. "Already in QuickBooks" records one entered by hand. One row
-  in `qbo_joint_share_syncs` (migration 0114), a history line, and the delete-payment warning names
+  in `qbo_joint_share_syncs` (migration 0115), a history line, and the delete-payment warning names
   both. `packages/qbo-sync` gained `listVendors`, `listOpenBills`, `listBankAccounts`, `payBills` and
   `getBillPayment` (QuickBooks adapter and fake), field names from Intuit's v3 schema (`Finance.xsd`
   in Intuit's Java SDK, read 2026-11-30); docs/QUICKBOOKS.md, "Joint checks". Tests:
@@ -32,6 +33,29 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/worker/quickbooks-joint-share.test.ts`. Not done: checked against a QuickBooks sandbox
   company (no Intuit keys in the session); the share paid by credit card (`PayType` `CreditCard`) or
   as a vendor credit, if contractors ask.
+=======
+- Notice to Owner, Florida, part 3a: files per record (2026-11-30, Crew and up, fl-notice-files). Each
+  Florida Notice to Owner in "Notices served (Florida)" keeps its own files: the mail log or USPS
+  tracking records that § 713.18(2)(c) makes the condition of service on mailing, the evidence of
+  delivery (§ 713.18(1)(b): return receipt, USPS or carrier delivery record, signed receipt), an
+  envelope returned refused, unclaimed or not forwardable (§ 713.18(3)), and the notice as served
+  ("Attach mail log or proof" on the record, "Mail log and proof (2)" once it has some). Same rules as
+  the California, Miller and Texas notice files: the extension allow-list, 10 files a notice, the
+  company's one storage limit (`usedBytes` counts them), downloads as attachments with nosniff. Table
+  `fl_notice_files` (migration 0115), keys under `.../projects/{id}/fl-notices/{sendId}/`; deleting
+  the record deletes its objects first, deleting the job its whole prefix. Endpoints
+  `GET/POST .../notices/fl/sends/:id/attachments` and `GET/DELETE .../attachments/:fileId`; each file
+  added or removed lands in the job history with the notice's own description. The send DTO gains
+  `fileCount` (kept when a delivery date is saved). `test/worker/fl-notice-files.test.ts` (list,
+  count, download headers, history text, shared storage total, record and job delete, delivery date,
+  viewer and plan gates, tenant isolation). Why: Florida has the second most specialty-trade
+  establishments (44,445, bets.md), and a lien claimant proves service of the notice, often a year
+  later in a foreclosure, with exactly these papers; the log said to keep them but had nowhere to put
+  them. Not done: § 713.18(3)'s returned-mail rule worked out on the record (service on the mailing
+  date for a notice returned refused or unclaimed at the notice of commencement's address), and the
+  company's tier so the contractor's copy joins the reminder.
+
+>>>>>>> origin/main
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s
   partial waiver is the form for a sub who filed or recorded a notice of contract (c. 254 § 2), and the
@@ -41,8 +65,10 @@ nothing to copy. No customers yet. Paid plans are dark
   job history names it), and starts on § 32(4)'s form for a yes and the general form for a no, with the
   reason shown; the user can pick the other. Rules in `src/shared/ma-notice-of-contract.ts` (`pickMaForm`,
   pure, beside `pickForm`), unit test beside it, worker test `test/worker/ma-notice-of-contract.test.ts`
-  (yes, no, not known, other PATCH, bad value, history, tenant isolation). Not done: the question on the
-  job page itself.
+  (yes, no, not known, other PATCH, bad value, history, tenant isolation). The question on the job page
+  itself done 2026-11-30 (ma-notice-of-contract-on-job-page): the lien deadline panel's form asks it on a
+  private Massachusetts job, or once saved, and sends it in the PATCH only while shown, so a job carries
+  the answer before its first waiver (`test/unit/lien-deadline-panel.test.tsx`).
 - Property type on the job (2026-11-30, job-property-type; every plan to save it, Crew and up to print
   waivers): the Missouri waivers part 1 left the statutory residential form for the user to find. A job
   now records what kind of property it is: new residential construction, a repair, remodel or addition
@@ -3687,10 +3713,10 @@ nothing to copy. No customers yet. Paid plans are dark
   New Jersey's Wage Hub MW-562 done 2026-11-27: part 3e; its CSV template once njwages.nj.gov answers; Oregon's due dates and 25% hold done 2026-11-27: part 3f, the WH-38 itself once BOLI's file downloads), and the upload formats of the compliance
   systems GCs use (LCPtracker and the like) if GCs ask
 - History, part 3: history for the job's waivers outside a pay app, if those ever exist
-- Notice to Owner, Florida, part 3 (part 2, the notices served per person, the saved first day and
-  the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
-  § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
-  § 713.18(3)'s returned-mail rule, if contractors use the log
+- Notice to Owner, Florida, part 3b (part 2, the notices served per person, the saved first day and
+  the reminder, done 2026-11-27; part 3a, files per record, done 2026-11-30, fl-notice-files): the
+  company's tier so the contractor's copy joins the reminder, and § 713.18(3)'s returned-mail rule,
+  if contractors use the log
 - Texas notices of claim, part 8 (part 7, the § 53.054 lien affidavit itself drafted from the job,
   done 2026-11-29, tx-lien-affidavit-draft: "Draft the affidavit" in the "Lien affidavit for unpaid
   work" box fills the company, the unpaid amount on sent pay apps, the owner, the GC as employer and

@@ -7,6 +7,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sneaker reselling taxes page (2026-11-30, sneaker-reselling-taxes): the site's `/sneaker-reselling-taxes` works an
+  invented sneaker reseller's 2026 to Schedule C: a release receipt ($330 of retail prices plus an invented 8% tax)
+  split by retail price over a pair to flip and a pair to wear, the worn pair out of line 36 (Publication 334), two
+  StockX sales at the Level 1 fees the StockX page quotes, an eBay sale (fee and label invented; no eBay sneaker rate
+  stated), a local cash sale, one pair unsold on December 31, three trips; and a closet pair sold at a loss kept off
+  Schedule C. Site `test/sneaker-reselling-taxes.test.mjs` runs it through the app's `allocateLotCost` ("receipt"),
+  `priceMileage` and `buildScheduleC`. No new outside source; linked from the cost of goods and StockX pages and the
+  footer. Took over a stale claim (12 h, no PR). No app change.
 - Onboarding funnel in the owner's metrics (2026-11-30, onboarding-step-funnel): `GET /api/admin/metrics` now
   carries `activation`, the getting-started checklist counted across shops (import, stock costs, a linked sale,
   an expense or trip): reached and stalled per step, for all shops and for shops made in the window, each step

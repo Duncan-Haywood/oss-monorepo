@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtGK3uE4T7JefgHbobC",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T20:07:36Z",
+  "ended": "2026-11-30T20:17:01Z",
+  "wall_minutes": 9.69,
+  "tokens_in": 7003140,
+  "tokens_out": 40234,
+  "cost_usd": 3.3252,
+  "tool_calls": 60,
+  "task": "einvoice-pro attachment-repair: the repair pass and the workspace safe fixes correct attachment MIME codes, names, base64 form and CII TypeCode 916",
+  "projects": [
+    "einvoice-pro",
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20792",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    "run_venture_tests' inherited-keys lint flagged 3 unguarded object-map lookups in the new module; fixed with Object.hasOwn before the PR"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at a 'port first' einvoice item that was a one-line free-only PAID_EDITION_NOTE import (no paid value); the gap list's 'Not done' notes were the useful lead"
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/attachments.test.mjs",
+      "issue": "says 'the paid edition has no benches', so measuring a paid feature on the free bench needs a cross-edition import from eval/; not documented as the pattern"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "the 'Port first' edition-drift item was a free-only paid-edition link, not paid functionality",
+      "did": "recorded nothing for it and took the roadmap's attachment 'Not done' gap instead",
+      "result": "shipped a paid-edition safe fix with a measured result"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'both copies' convention for einvoice rules",
+      "did": "attachment repair is paid edition only (the corrected file is the paid wedge); the free page only quotes the measurement",
+      "result": "free edition behaviour unchanged"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-anhang.html (extended: the paid repair's measured 7 of 12)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
+  ],
+  "goal": "bet #3 einvoice: a safely corrected file for more of the errors accountants see",
+  "notes": "Security queue: 21 alerts all claimed (exit 3). IDEAS empty. Routed ventures (draw). Payapps (bet #1) had no free Next item; --bets suggested einvoice. Verified: repair-attachments.test.mjs 8 pass; repair*/attachments/server suites 132 pass; pro/fixes.test.mjs 22 pass; run_venture_tests einvoice-pro 2959 tests 0 failed (lint fixed after); eval/anhang-repair.mjs: 7 repaired, 5 left, 0 new findings. Not done: real files with broken attachments, official Schematron re-check after repair.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "16f5cffc-5dd1-5b7d-a244-11dd53ca135b",
+    "transcripts": 1,
+    "first": "2026-11-30T20:07:36Z",
+    "last": "2026-11-30T20:17:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 56,
+        "input": 107,
+        "output": 40234,
+        "thinking": 10077,
+        "cache_read": 6859508,
+        "cache_write_5m": 0,
+        "cache_write_1h": 143525,
+        "api_equivalent_usd": 3.3252,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 56,
+      "input": 107,
+      "output": 40234,
+      "thinking": 10077,
+      "cache_read": 6859508,
+      "cache_write_5m": 0,
+      "cache_write_1h": 143525,
+      "api_equivalent_usd": 3.3252,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 58,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.69,
+      "active_minutes": 9.69,
+      "model_minutes": 7.31,
+      "tool_minutes": 2.38,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a senior engineer: read the attachment checks, write the repair module, wire both paths, tests and bench measurement",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 300.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

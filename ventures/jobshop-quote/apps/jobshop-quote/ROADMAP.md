@@ -16,6 +16,18 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample quote in the browser, and its lead time (2026-11-30, every plan, `sample-quote-e2e`): the
+  sample routings' "Not done". `test/e2e/28-sample-quote.spec.ts` signs a new shop up, opens the
+  sample RFQ, adds the sample rate card from its banner, confirms both parts and quotes them, and
+  checks both lines priced with nothing typed: the bracket's qty-10 material, setup, run and finish
+  ($26.81, $150.00, $183.33, $150.00) and the spacer's setup, run and finish ($67.50, $562.50,
+  $250.00), all worked by hand from `src/shared/sample-rate-card.ts` in the spec. Fix found on the
+  way: the sample quote's "Lead time from shop load" said "can't plan: set its hours per day" on every
+  break, because the sample machines had no hours a day. Adding the sample rate card now gives each
+  sample machine one 8-hour shift (`SAMPLE_MACHINE_HOURS_PER_DAY`, a `machine_capacity` row; made up
+  like the rates, changed on the shop load page), so the sample quote shows working days (worker
+  `test/worker/sample-rate-card.test.ts` checks [1, 2, 3] and [1] days, worked by hand).
+
 - Sample routings (2026-11-30, every plan, `sample-cycle-times`): the sample rate card's "Not done"
   below. A quote made from the sample RFQ now starts each line with a made-up blank and operations
   with setup and cycle times (`SAMPLE_ROUTINGS`, `sampleLineDefaults` in
@@ -31,7 +43,7 @@ checks the pair. No customers yet.
   `test/worker/sample-rate-card.test.ts` (the quote from the sample RFQ has no issues and a headline
   total; a real RFQ gets none). Why: with the sample card a visitor still had to invent a blank size
   and cycle times before seeing any price, the step most likely to lose a shop trying the app.
-  Not done: an e2e step creating the sample quote in the browser.
+  Not done: an e2e step creating the sample quote in the browser (done: `sample-quote-e2e`, above).
 
 - Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
   shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
@@ -55,6 +67,15 @@ checks the pair. No customers yet.
   without typing a rate card first. The getting-started checklist (landed the same day) does not
   count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Cycle
   times for the sample's parts: done the same day (sample routings, above).
+- One-click stop link in the getting-started reminders (2026-11-30, every plan,
+  `reminder-email-stop-link`): each reminder carries the owner's own signed link, in the text (the
+  `/unsubscribe` page, a button, no sign-in) and as RFC 8058 `List-Unsubscribe` and
+  `List-Unsubscribe-Post` headers, so a mail app's Unsubscribe button turns it off. HMAC under
+  AUTH_SECRET, ported from PayApps (`src/worker/lib/unsubscribe-token.ts`,
+  `src/worker/routes/unsubscribe.ts`, `src/client/routes/unsubscribe.tsx`); it sets the same switch
+  as the quote log's. Why: Gmail and Yahoo's bulk-sender rules ask for one-click unsubscribe, a
+  reminder whose only off switch needs a sign-in is the kind of mail people mark as spam, and spam
+  reports cost the account mail (verify, reset, quotes) its deliverability. docs/EMAIL.md.
 - Getting-started reminder emails (2026-11-30, every plan, `getting-started-reminder-email`): the
   two emails PayApps sends, in this app's plain-text style, from the daily cron. A shop 3 to 30 days
   old with no real RFQ gets "Bring your first RFQ" once (paste it or forward it to the RFQ address,
@@ -64,9 +85,9 @@ checks the pair. No customers yet.
   before the send (migration 0055), so never twice. Rules and wording: docs/EMAIL.md,
   "Getting-started reminders"; `src/shared/onboarding-email.ts`,
   `src/worker/services/onboarding-reminders.ts`; tests beside them and
-  `test/worker/onboarding-reminders.test.ts`. Not done: a one-click stop link in the email (PayApps
-  has signed RFC 8058 links; here the switch needs a sign-in), and which step shops stall on, once
-  sign-ups are counted.
+  `test/worker/onboarding-reminders.test.ts`. The one-click stop link: done the same day
+  (`reminder-email-stop-link`, below). Not done: which step shops stall on, once sign-ups are
+  counted.
 - Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
   page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
   material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four

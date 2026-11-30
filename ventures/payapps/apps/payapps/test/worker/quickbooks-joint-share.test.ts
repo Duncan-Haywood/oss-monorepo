@@ -113,8 +113,7 @@ async function jointCheckApp(opts: { joint?: boolean } = {}) {
     bank,
     paymentId,
     shareUrl: `${appPath}/payments/${paymentId}/quickbooks/joint-share`,
-    sendCheck: () =>
-      call(`${appPath}/payments/${paymentId}/quickbooks`, { method: "POST", as }),
+    sendCheck: () => call(`${appPath}/payments/${paymentId}/quickbooks`, { method: "POST", as }),
   };
 }
 

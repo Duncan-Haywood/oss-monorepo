@@ -225,6 +225,14 @@ export const FAQ = {
     ["What is the difference between a major and a minor nonconformity?",
       "The standard does not grade findings; registrars do. A major is a requirement not met at all, or a lapse that could let bad product reach the customer. A minor is a single lapse in a system that otherwise works. Both need a corrective action; an observation or improvement need not."],
   ],
+  "corrective-action-log-template.html": [
+    ["What goes in a corrective action log?",
+      "One row per corrective action: a reference, the date raised and where it came from, the nonconformity, the correction made at once, the root cause, the corrective action, the owner with due and done dates, the effectiveness check (when, by whom, what was checked and whether it worked), the stage and the date closed."],
+    ["What is the difference between a CAPA log and a CAR log?",
+      "Mostly the name. CAPA (corrective and preventive action) comes from medical and older ISO practice; CAR (corrective action request or report) is common in machine shops and with aerospace customers. ISO 9001:2015 asks for corrective action under clause 10.2 and handles prevention through risk, so one log covers both."],
+    ["When should a corrective action be closed?",
+      "After a check that found it worked: a look at the parts, lots or records made since the action was done, often about 90 days later, written down with who checked and what they found. If the check found it did not work, mark it not effective, go back to the cause and open a new action."],
+  ],
   "corrective-action-report.html": [
     ["What is the difference between a correction and a corrective action?",
       "A correction deals with the parts already made: quarantine, sort, rework, scrap, tell the customer. A corrective action removes the cause so the problem does not come back. A report needs both, and an auditor sends it back when the action only repeats the correction."],

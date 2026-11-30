@@ -164,6 +164,15 @@ describe("sample rate card", () => {
       }
     }
     expect(q.headlineTotalCents).toBeGreaterThan(0);
+
+    // The sample machines run one 8-hour shift, so the lead time is planned, not "set its hours".
+    // By hand (setup + cycle x qty on the one machine each part uses, rounded up to whole days):
+    //  bracket 10: 90 + 11 x 10 = 200 min = 3.33 h -> day 1; 50: 640 min = 10.67 h -> day 2;
+    //          100: 1,190 min = 19.83 h -> day 3.  spacer 250: 45 + 1.5 x 250 = 420 min = 7 h -> day 1.
+    const lead = await json<{
+      lines: { breaks: { workingDays: number | null }[] }[];
+    }>(api(t.path(`/quotes/${q.id}/lead-time`), { as: t.userId }));
+    expect(lead.lines.map((l) => l.breaks.map((b) => b.workingDays))).toEqual([[1, 2, 3], [1]]);
   });
 
   it("a real RFQ's quote gets no sample operations", async () => {

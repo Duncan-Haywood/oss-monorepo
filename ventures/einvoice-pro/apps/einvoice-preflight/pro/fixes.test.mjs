@@ -171,3 +171,37 @@ test("PDFs are reported, never rewritten", async () => {
   assert.equal(r.fixes.applied.length, 0);
   assert.match(r.fixes.skipped[0].reason, /PDFs/);
 });
+
+// Attachments (2026-11-30, attachment-repair): the closed set in ../repair-attachments.mjs.
+const PDF64 = Buffer.from("%PDF-1.4\n%%EOF\n", "latin1").toString("base64");
+const ZIP64 = Buffer.from("PK\u0003\u0004\u0014\u0000word/document.xml", "latin1").toString("base64");
+const ublRef = (id, attrs, content) => `<cac:AdditionalDocumentReference><cbc:ID>${id}</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject${attrs}>${content}</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AccountingSupplierParty>`;
+
+test("attachments: a wrong MIME code, a data: URL and a repeated name are corrected and re-validate", async () => {
+  const xml = mutate("<cac:AccountingSupplierParty>",
+    ublRef("Stundenzettel-KW47", ' mimeCode="application/PDF" filename="zettel.pdf"', PDF64).replace("<cac:AccountingSupplierParty>", "")
+    + ublRef("Stundenzettel-KW48", ' mimeCode="application/pdf" filename="zettel.pdf"', `data:application/pdf;base64,${PDF64}`));
+  const r = await assertFixed("a.xml", xml, "attachments");
+  const fix = r.fixes.applied.find((a) => a.id === "attachments");
+  assert.deepEqual(fix.changes.map((c) => c.after), ["application/pdf", PDF64.length > 40 ? `${PDF64.slice(0, 37)}...` : PDF64, "zettel-2.pdf"]);
+  assert.ok(r.fixes.content.includes('filename="zettel-2.pdf"'));
+});
+
+test("attachments: TypeCode 916 is added to a CII supporting document", async () => {
+  const xml = mutate("</ram:ApplicableHeaderTradeAgreement>",
+    `<ram:AdditionalReferencedDocument><ram:IssuerAssignedID>Aufmass-1</ram:IssuerAssignedID><ram:AttachmentBinaryObject mimeCode="application/pdf" filename="aufmass.pdf">${PDF64}</ram:AttachmentBinaryObject></ram:AdditionalReferencedDocument></ram:ApplicableHeaderTradeAgreement>`, CII);
+  const before = await validate("a.xml", xml);
+  assert.ok(before.findings.some((f) => f.rule === "INV-074"));
+  const r = await checkInvoice({ name: "a.xml", source: xml }, { fix: true });
+  assert.ok(r.fixes.applied.some((a) => a.id === "attachments"), JSON.stringify(r.fixes.skipped));
+  assert.match(r.fixes.content, /<ram:IssuerAssignedID>Aufmass-1<\/ram:IssuerAssignedID><ram:TypeCode>916<\/ram:TypeCode><ram:AttachmentBinaryObject/);
+  const after = await validate("a.xml", r.fixes.content);
+  assert.ok(!after.findings.some((f) => f.rule === "INV-074"));
+});
+
+test("attachments: a Word file sent as a PDF is left to a human", async () => {
+  const xml = mutate("<cac:AccountingSupplierParty>", ublRef("A-1", ' mimeCode="application/msword" filename="a.docx"', ZIP64));
+  const r = await checkInvoice({ name: "a.xml", source: xml }, { fix: true });
+  assert.ok(!r.fixes.applied.some((a) => a.id === "attachments"));
+  assert.ok(r.fixes.skipped.some((s) => s.id === "attachments" && /ZIP container/.test(s.reason)), JSON.stringify(r.fixes.skipped));
+});

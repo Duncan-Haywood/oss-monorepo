@@ -303,3 +303,54 @@ it("keeps a saved property type changeable in another state, and never asks it o
   show(project({ publicOwner: "state_local", lienState: "MO" }));
   expect(screen.queryByLabelText("What kind of property")).toBeNull();
 });
+
+it("asks about the notice of contract on a private Massachusetts job and saves the answer", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  // Not asked until the job is in Massachusetts.
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
+    target: { value: "ma" },
+  });
+  fireEvent.change(screen.getByLabelText("Notice of contract filed or recorded"), {
+    target: { value: "yes" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "MA",
+    maNoticeOfContract: true,
+  });
+});
+
+it("shows a saved 'no' notice of contract, clears it to not known, and leaves it out elsewhere", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "MA", maNoticeOfContract: false } as never));
+  const select = screen.getByLabelText(
+    "Notice of contract filed or recorded",
+  ) as unknown as HTMLSelectElement;
+  expect(select.value).toBe("no");
+  fireEvent.change(select, { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, first] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(first.body))).toMatchObject({ maNoticeOfContract: null });
+  cleanup();
+  fetchMock.mockClear();
+  // Another state with nothing saved: not asked, and not sent, so saving never clears it.
+  show(project({ lienState: "NY" }));
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, second] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("maNoticeOfContract");
+  cleanup();
+  // A public job has no lien: not asked.
+  show(project({ publicOwner: "state_local", lienState: "MA" }));
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+});
