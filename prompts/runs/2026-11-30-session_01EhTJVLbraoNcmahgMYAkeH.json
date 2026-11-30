@@ -49,7 +49,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps src/worker/lib/unsubscribe-token.ts (7/8, 1 equivalent) and token-box.ts (5/8, 3 gaps, all caught after fix). Real defect: lenient openJson format, patched in payapps and jobshop-quote. Guard added: platform/ci/test_worker_lib_twins.py (fails when the two token-box copies drift; verified red with the jobshop port stashed). Checks: payapps vitest src/worker 70 passed; tsc --noEmit both apps exit 0.",
+  "notes": "Targets: payapps src/worker/lib/unsubscribe-token.ts (7/8, 1 equivalent) and token-box.ts (5/8, 3 gaps, all caught after fix). Real defect: lenient openJson format, patched in payapps and jobshop-quote. Guard added: platform/ci/test_worker_lib_twins.py (fails when the two token-box copies drift; verified red with the jobshop port stashed). Checks: payapps vitest src/worker 70 passed; tsc --noEmit both apps exit 0. Also regenerated the stale payapps-site catalogue export, red on main (found by this PR's CI).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -304,6 +304,12 @@
       {
         "file": "ventures/payapps/apps/payapps/src/worker/lib/token-box.ts",
         "issue": "openJson accepted a sealed QuickBooks-token value with trailing '.segments', a wrong-length IV or padded/non-base64url text, reading leniently instead of refusing a value sealJson never wrote (low severity: GCM still authenticates the ciphertext). Same code in ventures/jobshop-quote/apps/jobshop-quote/src/worker/lib/token-box.ts.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20710"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps-site/catalogue-export/index.html",
+        "issue": "Red on main: catalogue-export test failed after PR #20693 added a phone still to the lien-waiver card without re-running pnpm export:catalogue. Regenerated.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20710"
       }
