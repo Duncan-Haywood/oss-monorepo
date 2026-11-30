@@ -1,0 +1,66 @@
+// Job history sentences for the job's own terms and Texas notices, and the PATCH diff that decides
+// whether a change is logged at all (changedKeys in ./job-history.ts). Guards added by the
+// 2026-11-30 red-team run, whose mutants on these lines escaped every other suite.
+import { describe, expect, it } from "vitest";
+import { changedKeys, describeJobEvent } from "./job-history";
+
+describe("changedKeys", () => {
+  const before = { name: "Elm St", retainagePctBps: 1000, number: null, sortOrder: 3 };
+
+  it("lists the keys whose value changed, sorted", () => {
+    expect(changedKeys(before, { retainagePctBps: 500, name: "Oak St" })).toEqual([
+      "name",
+      "retainagePctBps",
+    ]);
+  });
+  it("skips values sent back unchanged, undefined values and ignored keys", () => {
+    expect(changedKeys(before, { name: "Elm St", retainagePctBps: undefined })).toEqual([]);
+    expect(changedKeys(before, { sortOrder: 9 }, ["sortOrder"])).toEqual([]);
+  });
+  it("treats null and a missing value alike", () => {
+    expect(changedKeys(before, { number: null, location: null })).toEqual([]);
+    expect(changedKeys(before, { number: "J-12" })).toEqual(["number"]);
+  });
+});
+
+describe("describeJobEvent: job terms", () => {
+  it("names the contract sum change only when both sides are known", () => {
+    expect(
+      describeJobEvent("job_details_changed", {
+        fields: ["originalContractSumCents"],
+        beforeCents: 100_000_00,
+        amountCents: 120_000_00,
+      }),
+    ).toContain("(contract sum $100,000.00 to $120,000.00)");
+    const oneSided = describeJobEvent("job_details_changed", {
+      fields: ["originalContractSumCents"],
+      amountCents: 120_000_00,
+    });
+    expect(oneSided).toBe("Job terms changed: original contract sum");
+  });
+});
+
+describe("describeJobEvent: Texas notices", () => {
+  it("names each kind of notice", () => {
+    expect(
+      describeJobEvent("tx_notice_recorded", {
+        txKind: "retainage",
+        txRecipient: "owner",
+        txMethod: "certified-mail",
+        date: "2026-11-15",
+      }),
+    ).toBe(
+      "Texas notice of claim for unpaid retainage to the owner by certified mail on 2026-11-15 recorded as sent",
+    );
+    expect(
+      describeJobEvent("tx_notice_recorded", {
+        txKind: "labor-materials",
+        txWorkMonth: "September 2026",
+        txRecipient: "original-contractor",
+        date: "2026-11-15",
+      }),
+    ).toBe(
+      "Texas notice of claim for September 2026 work to the original contractor on 2026-11-15 recorded as sent",
+    );
+  });
+});
