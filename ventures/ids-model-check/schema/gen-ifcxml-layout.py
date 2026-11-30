@@ -20,11 +20,13 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 
+import xml_no_dtd  # schema/: ET.parse with any DOCTYPE refused (XXE)
+
 XS = "{http://www.w3.org/2001/XMLSchema}"
 
 
 def main(xsd, schema_json):
-    root = ET.parse(xsd).getroot()
+    root = xml_no_dtd.parse(xsd).getroot()
     by_key = json.load(open(schema_json))["entities"]
     ents = {v["name"]: v for v in by_key.values()}
     out = {}
