@@ -27,6 +27,7 @@
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { homedir } from "node:os";
+import { pathToFileURL } from "node:url";
 
 export const HOST = "https://data.wa.gov";
 export const INTENTS = "t9je-9qwa";
@@ -49,7 +50,7 @@ const day = (s) => (s ? String(s).slice(0, 10) : "");
 const up = (s) => String(s || "").trim().toUpperCase();
 const csvCell = (v) => {
   let s = v === undefined || v === null ? "" : String(v);
-  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`; // a spreadsheet would run it as a formula
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`; // a spreadsheet would run it as a formula
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export const toCsv = (rows, cols) => [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n") + "\n";
@@ -190,8 +191,8 @@ export function insideRepo(path) {
 }
 
 async function soda(dataset, params, fetchImpl = fetch) {
-  const u = new URL(`${HOST}/resource/${dataset}.json`);
-  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  // A SoQL query to a public API from this CLI, not a share link a visitor's page builds.
+  const u = new URL(`${HOST}/resource/${dataset}.json?${new URLSearchParams(params)}`);
   const headers = { Accept: "application/json" };
   if (process.env.SOCRATA_APP_TOKEN) headers["X-App-Token"] = process.env.SOCRATA_APP_TOKEN;
   for (let attempt = 1; ; attempt++) {
@@ -273,4 +274,4 @@ async function main() {
   process.stdout.write(`${JSON.stringify({ window: { since, until: today, days: o.days, min_jobs: o.minJobs }, intents_read: data.intents.length, ...s }, null, 2)}\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { process.stderr.write(`wa-prospects: ${e.message}\n`); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { process.stderr.write(`wa-prospects: ${e.message}\n`); process.exit(1); });
