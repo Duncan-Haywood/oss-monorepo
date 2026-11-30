@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { samplePlan, takeoff } from "./engine.mjs";
 import { sheathe } from "./sheathing.mjs";
 import { layoutRoof, roofCuts, sampleRoof } from "./roof.mjs";
-import { materialList } from "./materiallist.mjs";
+import { materialList, materialListCsv } from "./materiallist.mjs";
 import { readPriceList } from "./pricelist.mjs";
 import { main } from "./cli.mjs";
 
@@ -165,4 +165,28 @@ Drywall corner bead 8ft,3,EA
   const skipped = Object.fromEntries(l.skipped.map((s) => [s.line, s.why]));
   assert.deepEqual(Object.keys(skipped).map(Number), [6, 21, 23, 25], "seam tape, a per-square price, underlayment nails and corner bead are not guessed");
   assert.match(skipped[21], /priced per SQ/);
+});
+
+// 2026-11-30 (priced-material-list-download): the page's download is priced, so the CSV says its own total.
+test("a priced CSV ends with a total row that names how many rows to buy have no price", () => {
+  const m = materialList(r, { priced: true, prices: { roofSheet: 24 } });
+  const lines = materialListCsv(m).trimEnd().split("\n");
+  assert.equal(lines.length, m.rows.length + 2);
+  const last = lines[lines.length - 1];
+  assert.ok(last.startsWith("Total,Total material cost (priced rows),,,,,"), last);
+  assert.ok(last.endsWith(`,${m.totals.cost.toFixed(2)}`), last);
+  assert.ok(m.unpriced.length > 1);
+  assert.match(last, new RegExp(`${m.unpriced.length} rows to buy have no price`));
+  // the priced rows sum to the stated total
+  const sum = m.rows.reduce((/** @type {number} */ t, /** @type {any} */ x) => t + (x.cost ?? 0), 0);
+  assert.ok(Math.abs(sum - m.totals.cost) < 0.02, `${sum} vs ${m.totals.cost}`);
+  // unpriced: no total row, the header has no cost column
+  const bare = materialListCsv(materialList(r)).trimEnd().split("\n");
+  assert.ok(!bare.some((l) => l.startsWith("Total,")));
+});
+
+test("a fully priced list's total row says every row to buy is priced", () => {
+  const m = { ok: true, errors: [], job: "", rows: [{ section: "Framing lumber", item: "2x4 board", size: "2x4", length: "8 ft", qty: 2, unit: "pcs", note: "", cost: 7 }], totals: { boards: 2, sheets: 0, squares: null, cost: 7 }, notes: [], unpriced: [] };
+  const last = materialListCsv(/** @type {any} */ (m)).trimEnd().split("\n").pop();
+  assert.equal(last, "Total,Total material cost (priced rows),,,,,every row to buy is priced,7.00");
 });
