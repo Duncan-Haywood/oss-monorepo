@@ -64,8 +64,19 @@ export async function openJson<T>(
   boundTo: string,
   sealed: string,
 ): Promise<T> {
-  const [v, iv, ct] = sealed.split(".");
-  if (v !== "v1" || !iv || !ct) throw new TokenBoxError("unrecognised token format");
+  // Exactly three segments, a 16-character (12-byte) IV and plain base64url: anything else is not
+  // a value sealJson wrote, so it is refused before decrypting rather than read leniently.
+  const parts = sealed.split(".");
+  const [v, iv, ct] = parts;
+  if (
+    parts.length !== 3 ||
+    v !== "v1" ||
+    !iv ||
+    !ct ||
+    !/^[A-Za-z0-9_-]{16}$/.test(iv) ||
+    !/^[A-Za-z0-9_-]+$/.test(ct)
+  )
+    throw new TokenBoxError("unrecognised token format");
   const key = await deriveKey(secret, purpose);
   try {
     const pt = await crypto.subtle.decrypt(
