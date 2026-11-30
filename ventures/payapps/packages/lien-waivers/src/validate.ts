@@ -35,6 +35,26 @@ export function formatCents(cents: number): string {
   return `${sign}$${dollars}.${String(abs % 100).padStart(2, "0")}`;
 }
 
+/** `$48,250.00`, `48250` or `$0.50`: whole dollars, optionally comma-grouped, and up to two places of cents. */
+const DOLLARS = /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/;
+
+/**
+ * A typed amount a notice prints as written (a sworn claim, not cents): refused unless it reads
+ * as dollars and cents and is more than zero, so "0x10", "1e5", "none" or "$0.00" never print.
+ */
+export function checkClaimAmount(raw: unknown, field: string, label: string): ValidationError[] {
+  const text = typeof raw === "string" ? raw.trim() : "";
+  if (!text) return [];
+  if (DOLLARS.test(text) && Number(text.replace(/[$,\s]/g, "")) > 0) return [];
+  return [
+    {
+      field,
+      code: "INVALID_MONEY",
+      message: `${label} (${text}) must be an amount owed in dollars and cents, e.g. $48,250.00.`,
+    },
+  ];
+}
+
 /** `November 24, 2026` from `2026-11-24` (no timezone shifts). */
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);

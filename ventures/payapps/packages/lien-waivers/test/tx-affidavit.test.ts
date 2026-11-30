@@ -141,6 +141,35 @@ test("TX affidavit refuses a missing legal description and an amount that is not
   }
 });
 
+// Red-team run of 2026-11-30: the amount is printed on a sworn affidavit exactly as typed, and
+// the check only asked Number() whether it was positive, so "0x10", "1e5" and "$48,250.005" were
+// sworn to. It now takes dollars with optional comma grouping and at most two places of cents.
+test("TX affidavit refuses an amount that does not read as dollars and cents", () => {
+  for (const amountClaimed of [
+    "0x10",
+    "0b11",
+    "1e5",
+    "1,2,3",
+    "$48,250.005",
+    "$48.250,00",
+    "Infinity",
+    "$48,25.00",
+  ]) {
+    const r = renderNotice(txLienAffidavit(), { ...DATA, amountClaimed });
+    assert.equal(r.ok, false, amountClaimed);
+    if (!r.ok)
+      assert.deepEqual(
+        r.errors.map((e) => [e.field, e.code]),
+        [["amountClaimed", "INVALID_MONEY"]],
+        amountClaimed,
+      );
+  }
+  for (const amountClaimed of ["$0.50", "$1", "48250", "$48,250", "$ 48,250.00", "$1,000,000.5"]) {
+    const r = renderNotice(txLienAffidavit(), { ...DATA, amountClaimed });
+    assert.equal(r.ok, true, amountClaimed);
+  }
+});
+
 const RETAINAGE = {
   ...DATA,
   amountClaimed: "$12,400.00",
