@@ -69,6 +69,13 @@ const customerQuote = createRoute({
   component: lazyRouteComponent(() => import("./routes/customer-quote"), "CustomerQuotePage"),
 });
 
+// Public: the getting-started reminders' signed stop link (routes/unsubscribe.tsx), no sign-in.
+const unsubscribe = createRoute({
+  getParentRoute: () => root,
+  path: "/unsubscribe",
+  component: lazyRouteComponent(() => import("./routes/unsubscribe"), "UnsubscribePage"),
+});
+
 const org = createRoute({
   getParentRoute: () => root,
   path: "/app/$orgId",
@@ -141,6 +148,7 @@ const routeTree = root.addChildren([
   onboarding,
   invite,
   customerQuote,
+  unsubscribe,
   org.addChildren([
     quoteLog,
     winLoss,
