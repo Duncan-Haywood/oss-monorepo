@@ -311,8 +311,15 @@ class ClaimRaceTest(unittest.TestCase):
         # No public copy unless a test makes one: the real repository must not leak in.
         self.public = mock.patch.object(rc, "PUBLIC_ROOT", t / "no-public-repo")
         self.public.start()
+        # No live probes: every listing curled the three canary hosts (egress_line), about
+        # 0.4 s a call through a proxy and up to 6 s where a host hangs, and the answer
+        # depended on the network. Tests that want probe results mock probe_hosts itself,
+        # which this setting does not reach (2026-11-30, docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md).
+        self.no_probe = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_PROBE": "off"})
+        self.no_probe.start()
 
     def tearDown(self):
+        self.no_probe.stop()
         self.public.stop()
         self.tmp.cleanup()
 

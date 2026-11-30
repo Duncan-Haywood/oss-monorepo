@@ -148,8 +148,11 @@ class LostClaimMessageTest(unittest.TestCase):
             return subprocess.CompletedProcess(args, 0, out, "")
 
         buf = io.StringIO()
+        # fetch_queue_and_main reaches the real origin through fetch_ref, not the fake git:
+        # 3.6 s a test and a moved origin/main in the clone running the suite (2026-11-30).
         with mock.patch.object(security_next, "git", fake_git), \
                 mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
+                mock.patch.object(security_next, "fetch_queue_and_main", lambda: None), \
                 contextlib.redirect_stdout(buf):
             code = security_next.main(argv)
         return code, buf.getvalue()
@@ -209,6 +212,7 @@ class BatchTest(unittest.TestCase):
         with mock.patch.object(security_next, "git", fake_git), \
                 mock.patch.object(security_next, "claim", fake_claim), \
                 mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
+                mock.patch.object(security_next, "fetch_queue_and_main", lambda: None), \
                 contextlib.redirect_stdout(buf):
             code = security_next.main(argv)
         return code, claimed, buf.getvalue()
