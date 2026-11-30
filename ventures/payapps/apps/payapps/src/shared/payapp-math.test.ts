@@ -735,7 +735,9 @@ describe("line 7 counts the GC's certificates", () => {
     const last = apps[apps.length - 1];
     // Certified #1 + applied #2 + applied #3 = line 6 of #3.
     const paid =
-      2_000_000 + (apps[1]?.summary.currentPaymentDueCents ?? 0) + (last?.summary.currentPaymentDueCents ?? 0);
+      2_000_000 +
+      (apps[1]?.summary.currentPaymentDueCents ?? 0) +
+      (last?.summary.currentPaymentDueCents ?? 0);
     expect(paid).toBe(last?.summary.totalEarnedLessRetainageCents);
   });
 });

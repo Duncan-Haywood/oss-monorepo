@@ -460,8 +460,7 @@ export function computeApplications(
       openingCertificates +
       earlier.reduce(
         (sum, e) =>
-          sum +
-          (certificateCounts(e.period, period) ? (e.period.certifiedCents ?? 0) : e.dueCents),
+          sum + (certificateCounts(e.period, period) ? (e.period.certifiedCents ?? 0) : e.dueCents),
         0,
       );
     const summary: ApplicationSummary = {

@@ -3450,6 +3450,8 @@ nothing to copy. No customers yet. Paid plans are dark
   changes a sent application; it reaches the next draft. Left: when a cut is billed again and the
   earlier invoice is not closed short, QuickBooks still shows the cut open on the earlier invoice as
   well; plan a "certified below billed" credit memo for it without a short close (if people ask).
+  Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
+  rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
 - Open (quality audit 2026-11-30, low): a job moved in mid-way recomputes retainage at today's rate
   instead of carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed
   by its net (`:249`)
