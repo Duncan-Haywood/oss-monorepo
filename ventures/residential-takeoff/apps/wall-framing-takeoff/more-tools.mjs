@@ -92,10 +92,12 @@ export const GROUPS = [
     ["subfloor-sheets.html", "Subfloor sheets, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
     ["hip-roof-rafters.html", "Hip and jack rafters, paired"],
+    ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-much-house-wrap.html", "House wrap rolls, counted"],
     ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
+    ["how-much-step-flashing.html", "Step flashing pieces, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
   ]],
 ];

@@ -28,8 +28,23 @@ export interface ArtifactRow {
   controlId: string | null;
   sizeBytes: number;
   sha256: string;
-  /** When the file was uploaded (ISO 8601 or a Date). */
+  /** When the file was uploaded or its hash recorded (ISO 8601 or a Date). */
   createdAt: string | Date;
+  /**
+   * Set when the file stays on the shop's own systems and only its hash was recorded here (a
+   * kept artifact): where it is kept, possibly "". Absent or null for a file uploaded here.
+   */
+  keptAt?: string | null;
+}
+
+/** SHA-256 as 64 lowercase hex characters, the form every hash on the list takes. */
+export const SHA256_HEX = /^[0-9a-f]{64}$/;
+
+/** Where the file is, for the list: uploads are in the workspace, kept artifacts where the shop says. */
+export function whereKept(row: Pick<ArtifactRow, "keptAt">): string {
+  if (row.keptAt == null) return "Uploaded to this workspace";
+  const at = row.keptAt.trim();
+  return at ? `Kept on your systems: ${at}` : "Kept on your systems";
 }
 
 export interface ArtifactLine extends ArtifactRow {
@@ -90,7 +105,7 @@ export function artifactLines(
     const sameHashOtherName = sameHash.filter((o) => o.fileName !== r.fileName);
     if (sameHashOtherName.length > 0)
       notes.push(`Same contents as ${sameHashOtherName.map((o) => o.fileName).join(", ")}.`);
-    else if (sameHash.length > 0) notes.push("Uploaded more than once with the same contents.");
+    else if (sameHash.length > 0) notes.push("Listed more than once with the same contents.");
     return {
       ...r,
       uploadedOn,
@@ -113,8 +128,9 @@ export const ARTIFACT_CSV_HEADER = [
   "Requirement",
   "Title",
   "Size (bytes)",
-  "Uploaded",
+  "Added",
   "Keep until",
+  "Where the file is",
   "Notes",
 ] as const;
 
@@ -129,6 +145,7 @@ export function artifactListCsv(lines: readonly ArtifactLine[]): string {
     String(l.sizeBytes),
     l.uploadedOn,
     l.keepUntil ?? "",
+    whereKept(l),
     l.notes.join(" "),
   ]);
   return `${[[...ARTIFACT_CSV_HEADER], ...body].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;

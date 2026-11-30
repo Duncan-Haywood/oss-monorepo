@@ -8,6 +8,13 @@ import type { WaiverDto, WaiverFormDto, WaiverOverviewDto } from "@shared/api/ty
 import type { WaiverKind } from "@shared/enums";
 import { gaClockNeedsAction, gaClockText } from "@shared/ga-waiver-clock";
 import { formatCents, parseDollarsToCents } from "@shared/money";
+import {
+  asksPropertyType,
+  PROPERTY_TYPE_LABEL,
+  PROPERTY_TYPES,
+  type PropertyType,
+  pickForm,
+} from "@shared/property-type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -75,7 +82,8 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
   const [kind, setKind] = useState<WaiverKind | null>(null);
   const chosenKind = kind ?? o?.suggestedKind ?? "conditional-progress";
   // The state's usual form of the kind, then any offered for only some jobs (Missouri's residential
-  // unconditional final waiver); the user picks, PayApps never decides from the job.
+  // unconditional final waiver). The job's property type, once said, starts on the form it points to;
+  // the user can still pick the other one.
   const choices = useMemo(
     () =>
       o
@@ -84,7 +92,24 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
     [o, chosenKind],
   );
   const [formChoice, setFormChoice] = useState<string | null>(null);
-  const form = choices.find((f) => f.id === formChoice) ?? choices[0];
+  const pick = useMemo(
+    () => (o ? pickForm(o.state, chosenKind, o.propertyType, choices) : null),
+    [o, chosenKind, choices],
+  );
+  const form =
+    choices.find((f) => f.id === formChoice) ??
+    choices.find((f) => f.id === pick?.formId) ??
+    choices[0];
+  // Saved on the job (PATCH .../projects/:id), so every later waiver on it starts on the same form.
+  const saveType = useMutation({
+    mutationFn: (propertyType: PropertyType | null) =>
+      api(base.replace(/\/pay-apps\/[^/]+$/, ""), { method: "PATCH", body: { propertyType } }),
+    onSuccess: async () => {
+      setFormChoice(null);
+      await qc.invalidateQueries({ queryKey: ["waivers"] });
+      await qc.invalidateQueries({ queryKey: ["project"] });
+    },
+  });
   const [values, setValues] = useState<Values>({});
   useEffect(() => {
     if (!form || !o) return;
@@ -189,11 +214,20 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                 <td className="td max-sm:border-0 max-sm:p-0 sm:text-right">
                   {formatCents(w.amountCents)}
                 </td>
-                <td className="td whitespace-nowrap max-sm:border-0 max-sm:p-0">
+                <td
+                  className={
+                    o.enabled && w.status !== "sent"
+                      ? // On a phone the "Sent on" input sat on a second line indented by the
+                        // amount's width; here the cell takes its own line and the status and the
+                        // input share it from the row's left edge.
+                        "td whitespace-nowrap max-sm:flex max-sm:w-full max-sm:items-baseline max-sm:gap-x-3 max-sm:border-0 max-sm:p-0"
+                      : "td whitespace-nowrap max-sm:border-0 max-sm:p-0"
+                  }
+                >
                   {w.status === "sent" ? `Sent ${w.sentAt?.slice(0, 10)}` : "Draft"}
                   {o.enabled && w.status !== "sent" && (
                     // The day it went out, for "Mark sent": often with the application, days back.
-                    <label className="mt-1 block text-xs text-slate-600">
+                    <label className="text-xs text-slate-600 sm:mt-1 sm:block">
                       Sent on
                       <input
                         className="input ml-1 w-36 py-0.5 text-sm"
@@ -317,6 +351,32 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   </span>
                 </label>
               ))}
+              {asksPropertyType(o.state, chosenKind) && (
+                <label className="mt-1 grid gap-1">
+                  <span className="text-slate-600">
+                    This job's property (saved on the job, so later waivers start on the right form)
+                  </span>
+                  <select
+                    className="input"
+                    value={o.propertyType ?? ""}
+                    disabled={saveType.isPending}
+                    onChange={(e) =>
+                      saveType.mutate(PROPERTY_TYPES.find((t) => t === e.target.value) ?? null)
+                    }
+                  >
+                    <option value="">Not said</option>
+                    {PROPERTY_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {PROPERTY_TYPE_LABEL[t]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {pick && form?.id === pick.formId && (
+                <p className="text-xs text-slate-600">{pick.reason}</p>
+              )}
+              {saveType.error && <ErrorText error={saveType.error} />}
             </fieldset>
           )}
           {form && (

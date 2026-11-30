@@ -53,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alerts #1597-#1602: placeholder 'ya29.ok' tokens in changepoint-detector GA4/GSC test stubs matched semgrep's Google OAuth token rule. Replaced with 'fake-access-token'. node --test on the 3 files: 25 pass, 0 fail.",
+  "notes": "Alerts #1597-#1602: placeholder tokens shaped like a Google OAuth access token (the 'ya29' prefix, a dot, then letters) in changepoint-detector GA4/GSC test stubs matched semgrep's Google OAuth token rule. Replaced with 'fake-access-token'. node --test on the 3 files: 25 pass, 0 fail.",
   "corrections": [],
   "redteam": null,
   "usage": {

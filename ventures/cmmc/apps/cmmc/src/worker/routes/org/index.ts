@@ -244,10 +244,14 @@ import {
 import {
   artifactList,
   deleteEvidence,
+  deleteKeptArtifact,
   downloadEvidence,
   listEvidence,
+  listKeptArtifacts,
+  recordKeptArtifact,
   uploadEvidence,
 } from "../../services/evidence";
+import { gettingStartedFor } from "../../services/getting-started";
 import {
   approvePlan,
   createTest as createIrTest,
@@ -519,13 +523,21 @@ routes.post(
 routes.get("/controls/:controlId", async (c) => {
   const orgId = c.var.tenant.orgId;
   const def = requireControl(c.req.param("controlId"));
-  const [record, files, poam, shares] = await Promise.all([
+  const [record, files, kept, poam, shares] = await Promise.all([
     getRecord(c.var.ctx, orgId, def.id),
     listEvidence(c.var.ctx, orgId, def.id),
+    listKeptArtifacts(c.var.ctx, orgId, def.id),
     listPoam(c.var.ctx, orgId).then((items) => items.filter((i) => i.controlId === def.id)),
     def.level === 2 ? providerShares(c.var.ctx, orgId) : new Map(),
   ]);
-  return c.json({ ...def, record, evidence: files, poam, providers: shares.get(def.id) ?? [] });
+  return c.json({
+    ...def,
+    record,
+    evidence: files,
+    kept,
+    poam,
+    providers: shares.get(def.id) ?? [],
+  });
 });
 
 routes.patch(
@@ -641,6 +653,51 @@ routes.post("/evidence", requireRole("editor"), async (c) => {
     controlId: typeof controlId === "string" && controlId ? controlId : null,
   });
   return c.json(dto, 201);
+});
+
+// A file the shop keeps on its own systems: the browser hashed it, only name, size and SHA-256
+// arrive. It joins the artifact hash list. No storage is used, so no evidence-room check.
+routes.post(
+  "/evidence/kept",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      fileName: z.string().trim().min(1).max(500),
+      sizeBytes: z.number().int().positive(),
+      sha256: z.string().trim().length(64),
+      title: text(200).optional(),
+      controlId: z.string().max(64).nullable().optional(),
+      keptAt: text(300).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    await assertCanRecord(c.var.ctx, t.orgId, body.controlId || null);
+    return c.json(
+      await recordKeptArtifact(c.var.ctx, t.orgId, t.userId, {
+        ...body,
+        controlId: body.controlId || null,
+      }),
+      201,
+    );
+  },
+);
+
+routes.get(
+  "/evidence/kept",
+  validate("query", z.object({ controlId: z.string().max(64).optional() })),
+  async (c) =>
+    c.json({
+      items: await listKeptArtifacts(c.var.ctx, c.var.tenant.orgId, c.req.valid("query").controlId),
+    }),
+);
+
+routes.delete("/evidence/kept/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteKeptArtifact(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
 });
 
 routes.get("/evidence/:id/download", async (c) => {
@@ -1438,6 +1495,12 @@ routes.delete("/policies/:family", requireRole("admin"), async (c) => {
   await deletePolicy(c.var.ctx, t.orgId, t.userId, requireFamily(c.req.param("family")));
   return c.json({ ok: true });
 });
+
+// ---- getting started ----
+// The dashboard checklist, each step read from the org's records (src/shared/getting-started.ts).
+routes.get("/getting-started", async (c) =>
+  c.json(await gettingStartedFor(c.var.ctx, c.var.tenant.orgId)),
+);
 
 // ---- score + SSP ----
 routes.get("/score", validate("query", levelQuery), async (c) => {

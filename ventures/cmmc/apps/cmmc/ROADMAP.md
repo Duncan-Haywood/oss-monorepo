@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
+  dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
+  the system profile (legal name, system name and description filled), every requirement of the level assessed
+  ("3 of 15 assessed"), a first evidence file, the asset inventory (Level 2), a colleague added or invited (plans
+  with more than one seat, so the free plan is not nudged toward a seat it does not have) and the SPRS affirmation
+  recorded at that level. Each open step has "Open", which goes to the tab it is done on. A plan that cannot record
+  Level 2 gets the Level 1 list, so every step shown can be done on it. The card is gone once every step is done,
+  and "Hide" removes it in that browser (localStorage, wrapped so blocked storage only hides it for the visit).
+  `GET /api/orgs/:orgId/getting-started` (every member; counts only), `src/shared/getting-started.ts`, unit tests in
+  `src/shared/getting-started.test.ts` and `src/client/views/Dashboard.test.tsx`, the route in
+  `test/worker/getting-started.test.ts` (each step from its record, the free plan's list, tenant isolation). Why:
+  a new shop landed on a dashboard of cards with no word on where to start; PayApps, Job Shop Quote and
+  Seller Books all have a first-run path. Next, if sign-ups stall: a sample workspace like PayApps' sample job, and
+  the getting-started emails PayApps sends.
+
 - SSP as a Word document (2026-11-30, ssp-docx): the SSP tab's "Download Word" (`GET .../ssp/download.docx?level=`)
   gives `ssp-level-<n>.docx`, the format primes and assessors take, beside the Markdown download that was the only
   one. Written from the same Markdown with no library (`src/shared/docx.ts`, stored ZIP from `src/shared/zip-write.ts`,
@@ -131,6 +146,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
   log inside the app, its systems picked from the asset inventory.
+- Removable media log template (2026-11-30, media-protection-log-template, marketing site):
+  `/cmmc-removable-media-log-template` and a free `cmmc-removable-media-log-template.xlsx` for MP.L2-3.8.1, 3.8.2
+  and 3.8.4 to 3.8.9 (3.8.3 has the sanitization log): a Media register (number, named owner, holds, CUI marked,
+  distribution limitation, encryption, locked place, users, machines it may go in, status, last seen; Check flags no
+  owner, unmarked CUI, encryption not FIPS-validated, lost, retired with no sanitization record, not seen in 12
+  months, the last labelled our default) and a Transport log (who carried it, to whom, protected by, due back,
+  received by; Check reads the register row so CUI that left unprotected or claimed encryption the stick lacks is
+  flagged), a Summary and a Read me mapping the 13 SP 800-171A objectives (from official-text.json). Linked from
+  home, the CNC machines page (whose USB stick station now points here) and the eight requirement pages. Kept as
+  evidence, no import. Test: `apps/cmmc-site/test/media-protection.test.mjs` (LibreOffice recalculation). Next, if
+  shops ask: a media register inside the app, its machines picked from the asset inventory.
 - Identification and authentication template (2026-11-30, authentication-policy-template, marketing site):
   `/cmmc-identification-authentication-template` and a free `cmmc-identification-authentication-template.xlsx`
   for IA.L2-3.5.3 to IA.L2-3.5.11: a Settings sheet with the values SP 800-171A asks to be defined or specified
@@ -197,6 +223,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   from the NCR and links it back. Repeat parts (2+ NCRs in twelve months) listed; the management review's
   nonconformities input counts the period's NCRs. CSV export. Migration 0026. `src/shared/nonconforming.ts`,
   `src/worker/services/nonconforming`, `src/client/views/Ncrs.tsx`; tests in all three layers.
+- Kept artifacts (2026-11-30, artifact-hash-only-records, Level 1 on every plan, Level 2 with the Level 2
+  plan): closes the hash list's "not done". A requirement's page has "Kept on your systems" beside Evidence:
+  the browser hashes the chosen file with Web Crypto (refused over 2 GB before reading, since `digest` takes
+  the whole buffer) and posts only the name, size, SHA-256 and a free-text "where it is kept"
+  (`POST .../evidence/kept`, JSON; the server lower-cases the hash, refuses anything not 64 hex characters,
+  strips the path from the name with `safeFileName`). Table `kept_artifact`, migration 0027. Those lines join
+  the artifact hash CSV and the `.sha256` file, with a new "Where the file is" column ("Uploaded to this
+  workspace" / "Kept on your systems: ..."); "Uploaded" is now "Added". The SSP's evidence count per
+  requirement includes them. Editors record and remove; removal is audited. The form says the name, title and
+  location are stored, so keep CUI out of them. `src/client/views/KeptArtifacts.tsx`; tests in
+  `test/worker/artifact-list.test.ts` (tenancy, plan gate, viewer refused, CSV and manifest) and
+  `KeptArtifacts.test.tsx` (FIPS 180-4 "abc" vector, the body sent has no file). Not done: a kept file's
+  location checked again later (the app cannot see the shop's drive; `sha256sum -c` on the .sha256 file does).
 - Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
   list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
   C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status

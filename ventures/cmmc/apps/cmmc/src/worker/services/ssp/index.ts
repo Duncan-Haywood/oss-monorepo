@@ -2,7 +2,7 @@ import type { CmmcLevel } from "@shared/controls";
 import { irSspLines } from "@shared/incident-response";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { evidence, organization } from "../../db/schema";
+import { evidence, keptArtifact, organization } from "../../db/schema";
 import { listAssets, networkDiagram } from "../assets";
 import { recordsFor } from "../controls";
 import { getPlan, listTests } from "../incident-response";
@@ -27,7 +27,16 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
         .select({ controlId: evidence.controlId })
         .from(evidence)
         .where(eq(evidence.orgId, orgId))
-        .all(),
+        .all()
+        .then(async (uploaded) => [
+          ...uploaded,
+          // Files kept on the shop's own systems (hash recorded here) are evidence too.
+          ...(await ctx.db
+            .select({ controlId: keptArtifact.controlId })
+            .from(keptArtifact)
+            .where(eq(keptArtifact.orgId, orgId))
+            .all()),
+        ]),
       listPoam(ctx, orgId),
       // Owner names come only from this org's members.
       listMembers(ctx, orgId).then((rows) => new Map(rows.map((m) => [m.userId, m.name]))),

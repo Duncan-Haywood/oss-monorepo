@@ -367,7 +367,7 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.equal(t.dormer.ok, true);
   const ml = materialList(t, { stock: p.stock });
   const rows = ml.rows.filter((x) => x.section === "Dormer");
-  const boardRows = rows.filter((x) => x.unit === "pcs");
+  const boardRows = rows.filter((x) => x.unit === "pcs" && x.item !== "step flashing");
   // the board count is what the same solver buys for those pieces, size by size
   let expected = 0;
   for (const size of [...new Set(t.dormer.parts.map((x) => x.size))]) {
@@ -382,6 +382,10 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.equal(area["dormer roof area"], t.dormer.areas.roofSqFt);
   assert.equal(area["dormer wall area"], t.dormer.areas.wallSqFt);
   assert.equal(area["main-roof opening"], 63);
+  // the cheeks' step flashing: 126 in plan, 151.44 in up an 8:12 roof, 28 courses at worst on each
+  const flash = rows.find((x) => x.item === "step flashing");
+  assert.equal(flash?.qty, 56);
+  assert.equal(flash?.unit, "pcs");
   assert.ok(ml.notes.some((n) => /not reduced for the opening/.test(n)));
   assert.match(materialListCsv(ml), /\nDormer,2x8 board,2x8,/);
   // priced: the dormer boards add their stock prices to the total
@@ -398,7 +402,7 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.ok(ml2.notes.some((n) => /2x8 had no board long enough/.test(n)));
   // without a stock list every piece is a cut length
   const ml3 = materialList(t);
-  assert.equal(ml3.rows.filter((x) => x.section === "Dormer" && x.unit === "pcs").reduce((s, x) => s + x.qty, 0), t.dormer.parts.reduce((s, x) => s + x.count, 0));
+  assert.equal(ml3.rows.filter((x) => x.section === "Dormer" && x.unit === "pcs" && x.item !== "step flashing").reduce((s, x) => s + x.qty, 0), t.dormer.parts.reduce((s, x) => s + x.count, 0));
   // a shed dormer has no gable triangle in its wall note
   t.dormer = layoutShedDormer({ width: 144, eaveHeight: 48, pitch: 3, mainPitch: 8 });
   const ml4 = materialList(t, { stock: p.stock });

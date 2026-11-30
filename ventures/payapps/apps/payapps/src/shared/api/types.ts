@@ -45,6 +45,7 @@ import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../l
 import type { MillerServiceMethod } from "../miller-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
+import type { PropertyType } from "../property-type";
 import type { MillerTier, PublicOwner } from "../public-jobs";
 import type { PunchListSummary, PunchSource, PunchStatus } from "../punch-list";
 import type { ReleasePlan } from "../retainage-release";
@@ -145,6 +146,8 @@ export interface ProjectDto {
   gaNocFiled: boolean | null;
   /** Georgia: the contractor's name and address as the notice of commencement shows them, or null. */
   gaNocContractor: string | null;
+  /** The property type where a state's waiver form turns on it (src/shared/property-type.ts), or null. */
+  propertyType: PropertyType | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
   lienState: string | null;
   lienResidential: boolean;
@@ -964,6 +967,8 @@ export interface WaiverOverviewDto {
    * affidavit of nonpayment's copy to the contractor and says where that copy goes.
    */
   gaNoc: { filed: boolean | null; contractor: string | null };
+  /** The job's property type, which starts Missouri's unconditional final waiver on its form. */
+  propertyType: PropertyType | null;
 }
 
 /** QuickBooks Online for one company (docs/QUICKBOOKS.md). */

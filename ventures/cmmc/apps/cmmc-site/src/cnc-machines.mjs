@@ -15,7 +15,7 @@ import { ASSET_PATH } from "./asset-inventory.mjs";
 import { BOUNDARY_PATH } from "./boundary-register.mjs";
 import { CM_PATH } from "./config-management.mjs";
 import { MAINTENANCE_PATH } from "./maintenance-log.mjs";
-import { SANITIZATION_PATH } from "./media-sanitization.mjs";
+import { MEDIA_LOG_PATH } from "./media-protection.mjs";
 import { PATCH_LOG_PATH } from "./patch-antivirus-log.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
 import { GUIDES, SHORT_NAME } from "./site.mjs";
@@ -161,7 +161,7 @@ export const STATIONS = [
     unless: null,
     reqs: ["3.8.1", "3.8.7", "3.8.8", "3.8.3", "3.8.4"],
     do: "Number and issue the sticks (no loose ones in a drawer), keep them in a controlled place between jobs, mark the ones that carry CUI, and wipe or destroy them when they are retired.",
-    link: { path: SANITIZATION_PATH, text: "media sanitization log" },
+    link: { path: MEDIA_LOG_PATH, text: "removable media log" },
   },
   {
     id: "cnc",

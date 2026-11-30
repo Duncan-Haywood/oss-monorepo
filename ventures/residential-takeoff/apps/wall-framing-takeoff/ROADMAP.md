@@ -64,6 +64,12 @@ in order:
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
    `optimizeStock` (0.3 to 3.8%) (`hip-rafter-bench.mjs`, pinned by its test). A plan's lumber order already pairs
    them: `takeoff(plan, roofCuts(...))` runs roof cuts through the same solver.
+   Rake wall studs: **front door 2026-11-30** (gable-end-studs). `rake-wall-studs.html` (both editions): the
+   step each gable stud grows by pitch, a 28 ft gable end at 6:12 stud by stud from `layoutWall`, and 16 gable
+   ends ordered: tallest board for all 24.5 to 69.3% over, one per stud 6.6 to 9.5%, paired 0.4 to 4.8% but
+   only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
+   16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
+   wall's top plate) is not laid out yet.
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -595,6 +601,8 @@ Ticked items are on `main`.
   `LICENSE`; they now say all rights reserved, and the served page no longer says the free edition
   "stays MIT" (its folder is all rights reserved since PR #19560; the version frozen at `cf0b6311f`
   was MIT, which the page now says).
+
+- Step flashing (2026-11-30, step-flashing): `stepflash.mjs` counts one piece per shingle course a wall crosses along the slope; the gable and shed dormer results carry the two cheeks' count (`flashing.stepPieces`, optional `shingleExposure`), on the card text, the CLI and the supplier material list's Dormer section. `step-flashing-bench.mjs` counts 20 sidewalls, 12 dormers and 15 chimneys against three shortcuts (plan length / exposure short on all 47, by 1 to 14), quoted on `how-much-step-flashing.html` (both editions). Next, if roofers ask: sidewalls and chimneys typed on the main roof (`roofing.stepWalls`) so the roof card counts them too, with apron and kickout pieces.
 
 ## Known gaps (quality audit 2026-11-19)
 

@@ -152,3 +152,11 @@ it("offers to credit the GC's cut on the certificate, and says when it was corre
   expect(screen.getByText(/the certified amount has\s+changed since/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Credit the cut in QuickBooks" })).toBeNull();
 });
+
+it("dates the sent invoice YYYY-MM-DD, like the payment and credit dates beside it", async () => {
+  // Noon UTC is the same calendar day in every zone from UTC-11 to UTC+11.
+  const base = dto(null);
+  if (!base.sent) throw new Error("fixture has no sent invoice");
+  await mount({ ...base, sent: { ...base.sent, sentAt: "2026-11-01T12:00:00.000Z" } });
+  expect(screen.getByText(/Sent on 2026-11-01 as invoice PA24-117-01/)).toBeTruthy();
+});

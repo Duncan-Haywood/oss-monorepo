@@ -550,3 +550,17 @@ form word for word. A test checks every quoted phrase and the form against the t
 PayApps now prints the notice from the job page on the Crew plan and up. The original contractor,
 its address and the property come from the job; you fill in the designee and your first day. It
 does not count the 21 days on the job yet.
+
+## Update, 2026-11-30: Missouri's form chosen from the job
+
+Missouri's statutory waiver applies to one kind of job only, so PayApps used to offer it beside the
+general form and leave the choice to you every time. A sub with three Missouri jobs had to remember
+which ones were new homes. Now you say it once per job. On a Missouri unconditional final waiver,
+"Which form" asks what the property is: new residential construction (homes of four units or fewer,
+condominiums, townhouses), a repair, remodel or addition to an existing home, or other work. The
+answer is saved on the job. On a new-home job the waiver then starts on the § 429.016.27 form, the
+only form Missouri accepts for that waiver there. On a remodel (§ 429.013) or commercial job it starts
+on the general form. Either way the reason is shown, and you can still pick the other form. PayApps
+does not decide whether a property is residential under § 429.016.1-.2. That is still your call, or
+your attorney's on a close case such as a mixed-use building.
+

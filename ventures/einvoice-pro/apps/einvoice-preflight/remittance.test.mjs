@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkInvoice } from "./checks.mjs";
 import {
+  belgianStructuredCheck,
+  classifyBelgianStructured,
   inspectPaymentRemittance,
   looksLikeStructuredRf,
   normalizeRemittance,
@@ -139,4 +141,40 @@ test("UBL IBAN without remittance is INV-030", () => {
   const errors = checkInvoice(parsed);
   assert.ok(errors.some((error) => error.rule === "INV-030"));
   assert.ok(errors.every((error) => !error.message.includes("RF18539007547034")));
+});
+
+test("Belgian structured communication: check digits are the first ten modulo 97, 97 for 0", () => {
+  assert.equal(belgianStructuredCheck("1234567890"), "02");
+  assert.equal(belgianStructuredCheck("0000000097"), "97");
+  assert.equal(belgianStructuredCheck("0000000001"), "01");
+  assert.equal(belgianStructuredCheck("123"), null);
+});
+
+test("Belgian structured communication: written-out forms are read, bare digits are not", () => {
+  assert.equal(classifyBelgianStructured("+++123/4567/89002+++"), "ok");
+  assert.equal(classifyBelgianStructured("***123/4567/89002***"), "ok");
+  assert.equal(classifyBelgianStructured(" 123/4567/89002 "), "ok");
+  assert.equal(classifyBelgianStructured("+++ 123 / 4567 / 89002 +++"), "ok");
+  assert.equal(classifyBelgianStructured("+++123/4567/89003+++"), "checksum");
+  assert.equal(classifyBelgianStructured("+++123/4567/8900+++"), "length");
+  assert.equal(classifyBelgianStructured("123456789002"), null);
+  assert.equal(classifyBelgianStructured("F-2026-0042"), null);
+});
+
+test("Belgian structured communication with a typo is INV-031; a valid one passes", () => {
+  const bad = inspectPaymentRemittance(invoice({ iban: "BE71096123456769", remittance: "+++123/4567/89003+++" }));
+  assert.deepEqual(bad.map((item) => item.rule), ["INV-031"]);
+  assert.match(bad[0].message, /need 02, not 03/);
+  assert.equal(bad[0].message.includes("123/4567"), false);
+  const short = inspectPaymentRemittance(invoice({ iban: "BE71096123456769", remittance: "+++123/4567/8900+++" }));
+  assert.match(short[0].message, /twelve digits/);
+  assert.deepEqual(inspectPaymentRemittance(invoice({ iban: "BE71096123456769", remittance: "+++123/4567/89002+++" })), []);
+});
+
+test("UBL PaymentID with a Belgian structured communication is checked", () => {
+  const source = UBL_WITH_PAYMENT.replace("RF18539007547034", "+++090/9337/55493+++");
+  assert.equal(classifyBelgianStructured("+++090/9337/55493+++"), "ok");
+  assert.deepEqual(checkInvoice(parseUblInvoice(source)), []);
+  const typo = UBL_WITH_PAYMENT.replace("RF18539007547034", "+++090/9337/55439+++");
+  assert.ok(checkInvoice(parseUblInvoice(typo)).some((error) => error.rule === "INV-031"));
 });

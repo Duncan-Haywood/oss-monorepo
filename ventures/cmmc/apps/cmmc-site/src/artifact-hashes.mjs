@@ -163,7 +163,9 @@ ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).jo
   Controls tab downloads the list with the requirement each file supports and a "keep until" date six years from the
   latest CMMC Status Date on your Affirmations page, and flags one name used for two files; the ".sha256" link beside it
   checks the copies on your own drive. The workspace is not a CUI enclave, so a file that holds CUI stays on your systems:
-  hash it with the tool above and add its line. See <a href="/what-it-does">what it does</a>.</p>
+  on a requirement's page, "Kept on your systems" hashes it in your browser the same way this page does and saves only
+  its name, size, hash and where you keep it, so it joins the same list beside the uploads. See
+  <a href="/what-it-does">what it does</a>.</p>
 </section>
 ${sourcesList(["cfr-170-17", "cfr-170-16", "fips-180-4", "cfr-170"])}
 ${cta}`,

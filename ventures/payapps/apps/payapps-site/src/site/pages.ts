@@ -184,7 +184,7 @@ const SHOT_LIEN_WAIVERS: WideShot = {
     "Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
   width: 796,
   height: 823,
-  phone: { file: "lien-waivers-phone.webp", width: 374, height: 347 },
+  phone: { file: "lien-waivers-phone.webp", width: 374, height: 343 },
 };
 
 /** A feature's still or stills, in order. */

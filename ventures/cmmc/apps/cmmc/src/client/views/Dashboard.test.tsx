@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CalibrationCard,
+  GettingStartedCard,
   ManagementReviewCard,
   PoliciesCard,
   QualityDatesCard,
@@ -446,5 +447,52 @@ describe("ManagementReviewCard", () => {
     expect(screen.getByRole("link", { name: "The calendar file" }).getAttribute("href")).toBe(
       "/api/orgs/o1/affirmations/calendar.ics",
     );
+  });
+});
+
+describe("GettingStartedCard", () => {
+  const data = {
+    level: 1 as const,
+    done: 1,
+    total: 2,
+    steps: [
+      {
+        key: "profile" as const,
+        title: "Describe your company",
+        detail: "Settings",
+        done: true,
+        tab: "settings" as const,
+      },
+      {
+        key: "assess" as const,
+        title: "Assess every Level 1 requirement",
+        detail: "3 of 15 assessed.",
+        done: false,
+        tab: "controls" as const,
+      },
+    ],
+  };
+
+  it("shows progress, opens a step's tab and hides on request", () => {
+    window.localStorage.clear();
+    const onOpen = vi.fn();
+    render(<GettingStartedCard orgId="org_1" data={data} onOpen={onOpen} />);
+    expect(screen.getByText("Getting started: 1 of 2 done")).toBeTruthy();
+    expect(screen.getByText("3 of 15 assessed.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open: Assess every Level 1 requirement" }));
+    expect(onOpen).toHaveBeenCalledWith("controls");
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    expect(screen.queryByText(/Getting started/)).toBeNull();
+    cleanup();
+    render(<GettingStartedCard orgId="org_1" data={data} onOpen={onOpen} />);
+    expect(screen.queryByText(/Getting started/)).toBeNull();
+  });
+
+  it("renders nothing once every step is done", () => {
+    window.localStorage.clear();
+    const { container } = render(
+      <GettingStartedCard orgId="org_2" data={{ ...data, done: 2 }} onOpen={() => {}} />,
+    );
+    expect(container.textContent).toBe("");
   });
 });
