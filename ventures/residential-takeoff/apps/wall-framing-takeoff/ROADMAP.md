@@ -59,6 +59,11 @@ in order:
    orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
    7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
    (`house-wrap-bench.mjs`, pinned by its test).
+   Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
+   hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
+   and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
+   `optimizeStock` (0.3 to 3.8%) (`hip-rafter-bench.mjs`, pinned by its test). A plan's lumber order already pairs
+   them: `takeoff(plan, roofCuts(...))` runs roof cuts through the same solver.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
