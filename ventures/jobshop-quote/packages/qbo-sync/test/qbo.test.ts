@@ -119,7 +119,8 @@ describe("QboClient basics", () => {
       const { sync } = setup([{ status, json: {} }]);
       await assert.rejects(
         sync.getPayment("1"),
-        (e: unknown) => e instanceof QboApiError && e.status === status && e.retryable === retryable,
+        (e: unknown) =>
+          e instanceof QboApiError && e.status === status && e.retryable === retryable,
       );
     });
   }

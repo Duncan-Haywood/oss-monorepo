@@ -30,7 +30,8 @@ export function amountToCents(amount: number | string | undefined | null): Cents
   }
   // Past 2**53 a double cannot hold every cent, so totals built on it would be off with no error
   // (1e21 came back as 1e23 "cents"; red team, 2026-11-30). centsToAmount already refuses these.
-  if (!Number.isSafeInteger(cents)) throw new RangeError(`amount too large for exact cents: ${String(amount)}`);
+  if (!Number.isSafeInteger(cents))
+    throw new RangeError(`amount too large for exact cents: ${String(amount)}`);
   return cents === 0 ? 0 : cents; // never -0 (a tiny negative such as -5e-7)
 }
 
