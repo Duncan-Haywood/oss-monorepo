@@ -9,8 +9,12 @@ copy does not reach the others. On 2026-11-28 a red-team run fixed
 to 13) in `ventures/payapps/packages/qbo-sync/src/money.ts`; the same file in
 `ventures/jobshop-quote` kept the bug until the next red-team run read both.
 
-So every `src/` file that two or more copies share must be byte-identical,
-unless KNOWN_DIVERGENT names it with a reason. Fix a shared bug in every copy;
+So every `src/` and `test/` file that two or more copies share must be
+byte-identical, unless KNOWN_DIVERGENT names it with a reason. Tests count
+too: on 2026-11-30 a red-team run found the 2026-11-28 boundary tests for
+`qbo-sync/src/oauth.ts` in payapps only, and a fake-costs test in
+jobshop-quote only, so the same byte-identical source was guarded in one
+product and not the other. Fix a shared bug in every copy;
 when a copy diverges on purpose (a product-only feature, the package name in a
 header), add the file here with why, in the same PR.
 
@@ -25,6 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SCANNED = ("src", "test")
 
 # "<package>/<path under the package>": why the copies may differ.
 KNOWN_DIVERGENT = {
@@ -34,13 +39,13 @@ KNOWN_DIVERGENT = {
 
 
 def shared_files(root: Path = ROOT) -> dict:
-    """{"<pkg>/<rel>": {venture: sha256}} for src files under ventures/*/packages/<pkg>."""
+    """{"<pkg>/<rel>": {venture: sha256}} for src and test files under ventures/*/packages/<pkg>."""
     out: dict = defaultdict(dict)
     for pkg_dir in sorted(root.glob("ventures/*/packages/*")):
         if not pkg_dir.is_dir():
             continue
         venture, pkg = pkg_dir.parts[-3], pkg_dir.name
-        for f in sorted((pkg_dir / "src").rglob("*")):
+        for f in sorted(f for sub in SCANNED for f in (pkg_dir / sub).rglob("*")):
             if f.is_file() and "node_modules" not in f.parts:
                 rel = f.relative_to(pkg_dir).as_posix()
                 out[f"{pkg}/{rel}"][venture] = hashlib.sha256(f.read_bytes()).hexdigest()
@@ -75,7 +80,7 @@ def main() -> int:
         print(f"shared-package drift: {p}")
     if problems:
         return 1
-    print("shared packages: every shared src file identical across ventures (or listed with a reason)")
+    print("shared packages: every shared src and test file identical across ventures (or listed with a reason)")
     return 0
 
 
