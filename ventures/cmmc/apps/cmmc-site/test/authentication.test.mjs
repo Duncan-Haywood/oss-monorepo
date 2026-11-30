@@ -41,10 +41,7 @@ test("headers are unique and single-letter; one worked-out Check per sheet", () 
 test("19 objectives from the official text, each with a place in the file", () => {
   const o = objectives();
   assert.equal(o.length, 19);
-  assert.deepEqual(
-    [...new Set(o.map((x) => x.nistId))],
-    NIST_IDS,
-  );
+  assert.deepEqual([...new Set(o.map((x) => x.nistId))], NIST_IDS);
   assert.equal(o[0].text, "privileged accounts are identified.");
   assert.equal(WHERE.length, o.length);
   // Each objective's place names a sheet that exists.
@@ -130,7 +127,12 @@ const user = {
   lastSignIn: d(-2),
 };
 const admin = { ...user, privileged: "Yes", mfaLocal: "Yes" };
-const acct = (account, base, extra = {}) => ({ system: "Microsoft 365", account, ...base, ...extra });
+const acct = (account, base, extra = {}) => ({
+  system: "Microsoft 365",
+  account,
+  ...base,
+  ...extra,
+});
 const T = ACCOUNT_TEXT;
 const ACCOUNTS = [
   [acct("a-ok", user), T.inOrder],
@@ -291,7 +293,10 @@ test("LibreOffice recalculates each row's Check and the Summary", {
     assert.equal(s["Systems that may reuse identifiers or never disable idle accounts"], "2");
     // c, d, f, g, i, m, o on Accounts; C, D, G on Systems.
     assert.equal(s["Rows with an answer missing"], "10");
-    assert.match(s["What an assessor would ask about first"], /^Privileged accounts without multifactor/);
+    assert.match(
+      s["What an assessor would ask about first"],
+      /^Privileged accounts without multifactor/,
+    );
     const b = summary("blank");
     assert.equal(b["Accounts listed"], "0");
     assert.match(b["What an assessor would ask about first"], /^Both sheets are empty/);

@@ -40,7 +40,17 @@ export const SYSTEM_ROWS = 100;
 export const FIRST = 2;
 export const LAST_ACCOUNT = FIRST + ACCOUNT_ROWS - 1;
 export const LAST_SYSTEM = FIRST + SYSTEM_ROWS - 1;
-export const NIST_IDS = ["3.5.3", "3.5.4", "3.5.5", "3.5.6", "3.5.7", "3.5.8", "3.5.9", "3.5.10", "3.5.11"];
+export const NIST_IDS = [
+  "3.5.3",
+  "3.5.4",
+  "3.5.5",
+  "3.5.6",
+  "3.5.7",
+  "3.5.8",
+  "3.5.9",
+  "3.5.10",
+  "3.5.11",
+];
 
 export const YES_NO = ["Yes", "No"];
 export const ACCOUNT_STATUSES = ["Active", "Disabled"];
@@ -92,7 +102,8 @@ export const SETTINGS = [
     value:
       "At least the minimum length, using letters and numbers or symbols; not the user name, the company name or a word on its own",
     nistId: "3.5.7",
-    about: "What a new password must contain, in your words. The wording is our default, not a rule.",
+    about:
+      "What a new password must contain, in your words. The wording is our default, not a rule.",
   },
   {
     key: "change",
@@ -258,7 +269,8 @@ export const SYSTEM_COLUMNS = [
     header: "Complexity enforced",
     width: 11,
     list: YES_NO,
-    about: "Yes when the system refuses a new password that breaks the complexity rule on Settings (3.5.7).",
+    about:
+      "Yes when the system refuses a new password that breaks the complexity rule on Settings (3.5.7).",
   },
   {
     key: "change",
@@ -456,7 +468,12 @@ function listValidation(list, sqref, title) {
 
 function recordSheet(columns, count, rowsIn, formula, cached) {
   const last = FIRST + count - 1;
-  const rows = [row(1, columns.map((c, i) => cell(`${letter(i)}1`, c.header, S.head)))];
+  const rows = [
+    row(
+      1,
+      columns.map((c, i) => cell(`${letter(i)}1`, c.header, S.head)),
+    ),
+  ];
   for (let n = 0; n < count; n++) {
     const r = FIRST + n;
     const own = rowsIn[n] ?? {};
@@ -501,7 +518,11 @@ function recordSheet(columns, count, rowsIn, formula, cached) {
 /** The Settings sheet. `values` (tests): overrides keyed by SETTINGS key. */
 function settingsSheet(values = {}) {
   const rows = [
-    row(1, [cell("A1", "Setting", S.head), cell("B1", "Value", S.head), cell("C1", "About", S.head)]),
+    row(1, [
+      cell("A1", "Setting", S.head),
+      cell("B1", "Value", S.head),
+      cell("C1", "About", S.head),
+    ]),
     ...SETTINGS.map((s, i) => {
       const r = FIRST + i;
       const v = Object.hasOwn(values, s.key) ? values[s.key] : s.value;
@@ -672,7 +693,9 @@ export const READ_ME = [
 ];
 
 function readMeSheet() {
-  const rows = READ_ME.map((t, i) => row(i + 1, [cell(`A${i + 1}`, t, i === 0 ? S.title : S.wrap)]));
+  const rows = READ_ME.map((t, i) =>
+    row(i + 1, [cell(`A${i + 1}`, t, i === 0 ? S.title : S.wrap)]),
+  );
   let at = READ_ME.length + 2;
   rows.push(
     row(at, [
@@ -717,7 +740,12 @@ const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
  * cached result in every formula cell; tests pass false so LibreOffice calculates every cell. The
  * published template has no accounts or systems and the default Settings.
  */
-export function buildAuthWorkbook({ accounts = [], systems = [], settings = {}, cached = true } = {}) {
+export function buildAuthWorkbook({
+  accounts = [],
+  systems = [],
+  settings = {},
+  cached = true,
+} = {}) {
   if (accounts.length > ACCOUNT_ROWS) throw new Error(`at most ${ACCOUNT_ROWS} accounts`);
   if (systems.length > SYSTEM_ROWS) throw new Error(`at most ${SYSTEM_ROWS} systems`);
   return zip([

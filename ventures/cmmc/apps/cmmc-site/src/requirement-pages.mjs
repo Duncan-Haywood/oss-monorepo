@@ -11,8 +11,8 @@
 // rewrites "/cmmc/x" links to "./x", which only works for pages at the top level.
 
 import { ASSET_PATH } from "./asset-inventory.mjs";
-import { AUTH_PATH, NIST_IDS as IA_IDS } from "./authentication.mjs";
 import { NIST_IDS as AU_IDS, AUDIT_LOG_PATH } from "./audit-log.mjs";
+import { AUTH_PATH, NIST_IDS as IA_IDS } from "./authentication.mjs";
 import { LEVEL2_PAGES as BOUNDARY_L2, BOUNDARY_PATH } from "./boundary-register.mjs";
 import { NIST_IDS as CM_IDS, CM_PATH } from "./config-management.mjs";
 import { NIST_IDS as IR_IDS, IR_PLAN_PATH } from "./incident-plan.mjs";
