@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI run red: industry-manufacturing.test.mjs requires every manufacturing door to be listed on the manufacturing industry page; gage-rr was not. Fixed by listing it (FREE_TOOLS, problem 'iso')."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "portfolio/monetization/funnel.json",
       "issue": "It names none of the six ranked bets; that looks like a gap until you find front-doors.json, which is the mechanism for bets. Neither file's header points at the other."
+    },
+    {
+      "file": "platform/pages/front-doors-map.mjs",
+      "issue": "Its header doesn't say that industry-manufacturing.test.mjs requires each manufacturing door to be listed on that industry page; I learned it from red CI."
     }
   ],
   "deviations": [
