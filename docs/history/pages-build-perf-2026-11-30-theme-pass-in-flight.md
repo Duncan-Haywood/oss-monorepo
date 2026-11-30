@@ -97,3 +97,26 @@ compares the full file URL, as `platform/theme/apply.mjs` already did.
    28 to 30% idle). Worth the same read-one-at-a-time check.
 4. **Output writing itself** (`writeFileUtf8` 6.8 s self, GC 5.1 s): flat,
    as the 2026-11-25 passes found.
+
+## Also fixed: every deploy was failing on the 20,000-file limit
+
+While this PR's checks ran, `check_site_fresh.py` reported the live site
+7.0 h stale (built from 300e97b). The cause was `deploy-cloudflare` on main
+(run 46341277461): `split.mjs` printed `site: 20177 files, over the free
+plan's 20000` and exited 1. Every merge since then built the site and then
+failed to deploy it.
+
+The fix follows the guard's own advice: seven non-bet directories joined
+`SHARD_DIRS` (router.mjs) and the router's `run_worker_first`
+(wrangler.toml): `league-schedule-generator`, `shift-roster-builder`,
+`sales-agent`, `clothing-design-studio`, `catholic-shorts`, `monastery-site`
+and `open-robot-mower`, about 1,300 files. The bets' front doors stay on the
+site Worker, whose static files are served without a metered Worker
+invocation.
+
+`split.mjs` on a copy of a full local build: site 18,711 → 17,415 files, shard
+13,213 → 14,502. CI's tree holds about 1,470 more files than the local build,
+so the deploy should land near 18,900, still above the 90% warning. **Next
+step (not done here):** the site grows by about this much in days. A third
+asset Worker, or a deploy step that counts files before merging, would stop
+this recurring. `cloudflare/*.test.mjs` 21/21 pass.
