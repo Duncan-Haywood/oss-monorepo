@@ -32,6 +32,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / 'app' / 'tools'))
 import survmetrics as sm  # noqa: E402
 import ood  # noqa: E402
+from cv_cache import load_repeat, save_repeat  # noqa: E402
 
 assert sklearn.__version__ == '1.7.2', 'use scikit-learn 1.7.2'
 WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'work'
@@ -197,9 +198,9 @@ def cross_validate(m, iv, keys, repeats, drop=(), tag='main', only=None):
     cache = WORK / ('cv_cache_smoke' if SMOKE else 'cv_cache')
     cache.mkdir(exist_ok=True)
     for r in (range(repeats) if only is None else [only]):
-        key = cache / f"{tag}_{'-'.join(keys)}_{'-'.join(drop) or 'all'}_r{r}.pkl"
+        key = cache / f"{tag}_{'-'.join(keys)}_{'-'.join(drop) or 'all'}_r{r}.npz"
         if key.exists():
-            out.append(pd.read_pickle(key))
+            out.append(load_repeat(key))
             continue
         fold = folds_for(m, r)
         ivf = fold[iv.person.to_numpy()]
@@ -219,7 +220,7 @@ def cross_validate(m, iv, keys, repeats, drop=(), tag='main', only=None):
                     rates[k][te.index] = p.predict(te)
                     paths[k][people_te] = p.predict(g).reshape(len(people_te), H)
         out.append(dict(fold=fold, rates=rates, paths=paths))
-        pd.to_pickle(out[-1], key)
+        save_repeat(key, out[-1])
         print(f'  {tag} repeat {r} done', flush=True)
     return out
 
