@@ -121,7 +121,7 @@ createServer((q, s) => {
   const s = JSON.parse(r.stdout).scenarios[0];
   assert.equal(s.verdict, 'fail', s.reason);
   assert.match(s.reason, /request failed: GET http:\/\/127\.0\.0\.1:\d+\/api HTTP 500/);
-  r = await uitest(['--start', 'exit 3', '--wait-for', 'http://127.0.0.1:9/', '--json']);
+  r = await uitest(['--start', 'node -e "process.exit(3)"', '--wait-for', 'http://127.0.0.1:9/', '--json']);
   assert.equal(r.code, 1);
   assert.match(JSON.parse(r.stdout).scenarios[0].reason, /exited before/);
 });
