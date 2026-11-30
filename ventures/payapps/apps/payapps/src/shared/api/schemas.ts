@@ -1257,6 +1257,8 @@ export const insuranceHoldersSchema = z
       .max(500),
   })
   .strict();
+/** The jobs whose GC holds a company document, replacing the list (services/company-document-holders.ts). */
+export const documentHoldersSchema = insuranceHoldersSchema;
 /** A file kept with an insurance certificate, to copy onto a pay application as backup. */
 export const copyInsuranceFileSchema = z
   .object({
