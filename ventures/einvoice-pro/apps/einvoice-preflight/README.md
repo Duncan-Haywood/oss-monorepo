@@ -1950,6 +1950,22 @@ Croatia's Fiskalizacija 2.0 made structured e-invoices compulsory for domestic B
 - **Not done.** No real Croatian business invoice and no access point's or Porezna uprava's verdict has been tried (phive's test folder for this module holds only Fiskalizacija reporting messages, no invoices), so false positives on real business files are unmeasured; the authority's own eight sample files were run on 2026-11-14 (next section). The creator writes `HRFISK20Data` since 2026-11-14 (next section). CII Croatian invoices get no HR rules (none are published as CII). There is no Saxon form of the set; `report.mjs` hands an HR-CIUS file to the plain route, as it does CIUS-RO and CIUS-PT files. The Fiskalizacija reporting XSD in the same jar (`eIzvjestavanjeSchema.xsd`) is not used.
 
 
+## Creator document types, France profile, VAT on debits and deliver-to address (2026-11-30)
+
+- **Ported from the free edition's creator** (its work of 2026-11-28 and 29), for `POST /v1/generate`, the
+  CLI and the PDF converter's writer: `"type_code"` 326, 386 and the construction codes 875 (Abschlagsrechnung),
+  876 (Teilschlussrechnung) and 877 (Schlussrechnung), with `"preceding_invoices": [{ "number", "date" }]`
+  naming each earlier invoice a final invoice settles (BG-3 repeated); `"profile": "france"` (SIREN as BT-30
+  and BT-47, `billing_mode` BT-23, `notes` with the PMD, PMT and AAB subjects, also as Factur-X; BR-FR-04 refuses
+  any type code but 380 and 386 there); `"vat_on_debits": true` (BT-8: 3 in UBL, 5 in CII); and
+  `"delivery_address": { name, street, street2, city, postal_code, country }` (BG-15). 386 in XRechnung warns
+  (BR-DE-17 does not list it); a final invoice that deducts nothing and names no earlier invoice warns.
+- **Checked** by reading each written file back through the built-in checks: `generate-doc-types.test.mjs`
+  (17) and `generate-france.test.mjs` (11). The free edition measured the same code against the official
+  KoSIT, EN 16931 and BR-FR rules (`ventures/einvoice-preflight/abschlagsrechnung-bench.mjs`,
+  `facture-acompte-bench.mjs`, `micro-entrepreneur-bench.mjs`, `mentions-2026-bench.mjs`).
+- **Not done.** `create.html` does not show the new fields yet (ROADMAP, Next).
+
 ## Croatian invoices from the creator, and the authority's own samples (2026-11-14, latest)
 
 - **The creator writes Croatian invoices.** `--profile hr` (CLI), `"profile":"hr"` (`POST /v1/generate`) or "HR-CIUS 2025" in `create.html` writes a UBL invoice or credit note with everything HR-CIUS 2025 makes compulsory: the HR CustomizationID, the business process as ProfileID (P1 to P12 or `P99:`), the issue time, the operator's name and OIB in SellerContact, a KPD 2025 class per line (`listID="CG"`), the HR VAT labels (HR:PDV25/13/5, HR:Z, HR:E, HR:AE, HR:K, HR:G) and the exemption reason on each exempt line, the e-address defaulted to scheme 9934 and the OIB, and the referenced invoice's date on a credit note. An exempt (E) line brings the HR extension, `HRFISK20Data` (HR-BR-26): the VAT breakdown again with the HR labels, and the HR tax base and out-of-scope amount, in the order of `HRExtensionAggregateComponents-1.xsd`.
