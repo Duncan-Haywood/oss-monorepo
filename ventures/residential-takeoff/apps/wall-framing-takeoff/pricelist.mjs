@@ -23,9 +23,13 @@
 //             Units: EA/PC/PCS/each (the default), LF (per foot) and MBF (per 1,000 board feet,
 //             nominal size).
 //   Prices    a `key` column naming one of the budget's price names wins ("roofSheet"). Without
-//             one, a short list of unambiguous words is read: shingle bundles, ridge cap,
-//             starter, underlayment, drip edge, ice and water shield, valley flashing, joist
-//             hangers. Sheet goods name their use ("roof", "wall", "subfloor", "drywall"), or
+//             one, a short list of unambiguous words is read (PRICE_WORDS): shingle bundles,
+//             ridge cap, starter, underlayment, drip edge, ice and water shield, valley flashing,
+//             roofing nails, joist hangers; siding, siding starter, house wrap, flashing tape,
+//             drip cap, caulk, outside and inside corners, undersill trim, soffit panels and
+//             vents, fascia, siding nails, and J-channel (soffit, siding, or both when the row
+//             names neither). These are bought by the piece, so a row priced per square, foot,
+//             pound or carton is listed as not read rather than taken as a piece price. Sheet goods name their use ("roof", "wall", "subfloor", "drywall"), or
 //             they are listed as not read: a 7/16 OSB sheet goes on walls and roofs alike, and
 //             guessing would price the wrong line.
 //
@@ -35,21 +39,45 @@
 
 import { formatLength, PRECUT } from "./engine.mjs";
 
-/** The budget's price names this reader can fill (budget.mjs `P(...)`), with what a row must say to be read as one without a key column. */
+/** The budget's price names this reader can fill (budget.mjs `P(...)`), with what a row must say to be read as one without a key column, and what it must not say. First match wins, so the siding and nail rows come before the roofing words they share ("starter", "shingle"). */
 export const PRICE_WORDS = /** @type {const} */ ([
+  // siding and the openings in it (siding.mjs, eaves.mjs)
+  ["sidingStarter", /^(?=.*\b(siding|vinyl|lap)\b).*\bstarter\b/i, null],
+  ["sidingNailBox", /^(?=.*\bsiding\b).*\bnails?\b/i, null],
+  ["houseWrapRoll", /\b(house\s*wrap|housewrap|tyvek|typar|wrb|weather\s*barrier)\b/i, /\btape\b/i],
+  ["openingTape", /\b(flashing|window|sill|flex)\s*tape\b/i, null],
+  ["headFlashing", /\b(drip\s*cap|head\s*flashing|z[-\s]?flashing|z[-\s]?bar)\b/i, null],
+  ["caulkTube", /\bcaulk(ing)?\b/i, null],
+  ["insideCornerPost", /\binside\s*corner\b/i, /\bbead\b/i],
+  ["cornerBoard", /\b(outside\s*corner|corner\s*board|corner\s*post)\b/i, /\b(bead|inside)\b/i],
+  ["undersillTrim", /\b(undersill|under\s*sill|utility\s*trim|finish\s*trim)\b/i, null],
+  ["soffitVent", /\bsoffit\s*vents?\b/i, null],
+  ["soffitPanel", /\bsoffit\b/i, /\b(j[-\s]?channel|fascia|nails?)\b/i],
+  ["fasciaBoard", /\bfascia\b/i, /\b(nails?|soffit|gutter)\b/i],
+  ["sidingBoard", /\b(siding|clapboard|hardie\s*plank|hardieplank|lap\s*board|bevel\s*board)\b/i, /\b(starter|corner|j[-\s]?channel|nails?|trim|soffit|undersill|wrap|tape|caulk|vent|flashing)\b/i],
+  // roofing (roof.mjs)
+  ["roofingNailBox", /^(?=.*\b(roofing|shingle|coil\s*roof)\b).*\bnails?\b/i, null],
   ["shingleBundle", /\bshingles?\b/i, /\b(ridge|hip|starter)\b/i],
   ["ridgeBundle", /\b(ridge|hip)\s*(and\s*ridge\s*)?cap\b/i, null],
   ["starterBundle", /\bstarter\b/i, null],
   ["iceShieldRoll", /\bice\s*(&|and)?\s*water\b/i, null],
-  ["underlaymentRoll", /\b(underlayment|felt)\b/i, /\bice\s*(&|and)?\s*water\b/i],
+  ["underlaymentRoll", /\b(underlayment|felt)\b/i, /\b(ice\s*(&|and)?\s*water|nails?|staples?)\b/i],
   ["dripEdgePiece", /\bdrip\s*edge\b/i, null],
   ["valleyFlashingRoll", /\bvalley\b/i, null],
   ["doubleJoistHanger", /\b(double|dbl)\b.*\bhanger\b/i, null],
   ["joistHanger", /\bjoist\s*hanger\b/i, /\b(double|dbl)\b/i],
 ]);
 
-/** Sheet goods by the use the row names. */
-const SHEET = /\b(osb|plywood|ply|cdx|sheathing|zip|advantech|t\s*&\s*g|tongue|drywall|gypsum|sheetrock|wallboard)\b/i;
+/** J-channel is one product for both uses: a row that names neither fills both prices. */
+const J_CHANNEL = /\bj[-\s]?channel\b/i;
+
+/** Units a by-the-piece price name cannot take: the takeoff counts pieces, rolls, bundles, boxes and tubes, not area, length or weight. */
+const AREA_UNIT = /^(sq|sqs|square|squares|sf|sqft|ft2|msf|lf|lft|ft|linft|perft|mbf|lb|lbs|cwt|ctn|carton|cs|case)$/;
+
+/** Sheet goods by the use the row names. Accessories that name the sheet ("drywall corner bead", "OSB adhesive") are not sheets. */
+const NOT_SHEET = /\b(bead|screws?|tape|compound|mud|nails?|adhesive|glue|clips?|sealant)\b/i;
+const SHEET_RE = /\b(osb|plywood|ply|cdx|sheathing|zip|advantech|t\s*&\s*g|tongue|drywall|gypsum|sheetrock|wallboard)\b/i;
+const SHEET = { test: (/** @type {string} */ d) => SHEET_RE.test(d) && !NOT_SHEET.test(d) };
 const SHEET_USE = /** @type {const} */ ([
   ["drywallSheet", /\b(drywall|gypsum|sheetrock|wallboard)\b/i],
   ["floorSheet", /\b(subfloor|sub-floor|floor|t\s*&\s*g|tongue)\b/i],
@@ -58,7 +86,7 @@ const SHEET_USE = /** @type {const} */ ([
 ]);
 
 /** Every key a `key` column may name (budget.mjs reads more; these are the ones a supplier sells by the piece). */
-export const KNOWN_KEYS = new Set([...PRICE_WORDS.map((p) => p[0]), ...SHEET_USE.map((p) => p[0]), "truss", "sheathingNailBox", "roofingNailBox", "pipeBoot", "floorAdhesiveTube", "floorFastenerBox", "floorNailBox", "hangerNail", "drywallScrewThousand", "drywallTapeRoll", "drywallCompoundPail", "cornerBeadStick", "underlaymentNailBox", "dripEdgeNailBox", "receptacle", "electricalSwitch", "electricalBox", "cableRoll"]);
+export const KNOWN_KEYS = new Set([...PRICE_WORDS.map((p) => p[0]), ...SHEET_USE.map((p) => p[0]), "jChannel", "sidingJChannel", "truss", "sheathingNailBox", "roofingNailBox", "pipeBoot", "floorAdhesiveTube", "floorFastenerBox", "floorNailBox", "hangerNail", "drywallScrewThousand", "drywallTapeRoll", "drywallCompoundPail", "cornerBeadStick", "underlaymentNailBox", "dripEdgeNailBox", "receptacle", "electricalSwitch", "electricalBox", "cableRoll"]);
 
 const TREATED = /\b(pt|p\.t\.|treated|acq|ca-?c|mca|ground\s*contact|gc|cca)\b/i;
 const PRECUTS = Object.values(PRECUT);
@@ -197,10 +225,18 @@ export function readPriceList(text) {
       out.boards.push({ line, text: shown, size: treated ? `${lum.size} PT` : lum.size, length: Math.round(lum.length * 1000) / 1000, price: Math.round(each * 100) / 100, precut });
       continue;
     }
+    // Everything below is bought by the piece (sheet, bundle, roll, box, tube): a price per square, foot or pound would be read as a price per piece.
+    if (AREA_UNIT.test(unit)) { out.skipped.push({ line, text: shown, why: `priced per ${get(ci.unit).slice(0, 20)}, but the takeoff counts it by the piece (sheet, bundle, roll, box): give the price per piece` }); continue; }
     if (SHEET.test(desc)) {
       const use = SHEET_USE.find(([, re]) => re.test(desc));
       if (!use) { out.skipped.push({ line, text: shown, why: 'a sheet with no use named: add "wall", "roof" or "subfloor" to the description, or a key column (wallSheet, roofSheet, floorSheet)' }); continue; }
       out.prices.push({ line, text: shown, key: use[0], price: unitPrice });
+      continue;
+    }
+    if (J_CHANNEL.test(desc)) {
+      const soffit = /\bsoffit\b/i.test(desc), siding = /\b(siding|window|door|opening|rake)\b/i.test(desc);
+      const keys = soffit && !siding ? ["jChannel"] : siding && !soffit ? ["sidingJChannel"] : ["sidingJChannel", "jChannel"];
+      for (const key of keys) out.prices.push({ line, text: shown, key, price: unitPrice });
       continue;
     }
     const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not && not.test(desc)));
