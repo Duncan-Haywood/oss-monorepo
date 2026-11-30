@@ -672,7 +672,8 @@ routes.patch(
   async (c) => {
     const { orgId, payAppId } = ids(c);
     const id = c.req.param("waiverId");
-    const w = await setWaiverStatus(c.var.ctx, orgId, payAppId, id, c.req.valid("json").status);
+    const { status, sentOn } = c.req.valid("json");
+    const w = await setWaiverStatus(c.var.ctx, orgId, payAppId, id, status, sentOn);
     await log(c, "waiver_status_changed", null, {
       waiverKind: w.kind,
       waiverStatus: w.status,

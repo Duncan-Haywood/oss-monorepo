@@ -24,6 +24,9 @@ const KIND_LABEL: Record<WaiverKind, string> = {
 
 type Values = Record<string, string>;
 
+/** The user's own today, YYYY-MM-DD ("en-CA" formats dates that way). */
+const localToday = () => new Date().toLocaleDateString("en-CA");
+
 const toText = (field: WaiverFormDto["fields"][number], v: string | number | undefined) =>
   v === undefined ? "" : field.type === "money" ? (Number(v) / 100).toFixed(2) : String(v);
 
@@ -129,11 +132,16 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
     },
     onSuccess: refresh,
   });
+  // The day each draft waiver went out, when it is not today (it often went with the application).
+  const [sentOn, setSentOn] = useState<Record<string, string>>({});
   const markSent = useMutation({
     mutationFn: (w: WaiverDto) =>
       api<WaiverDto>(`${base}/waivers/${w.id}`, {
         method: "PATCH",
-        body: { status: w.status === "sent" ? "draft" : "sent" },
+        body:
+          w.status === "sent"
+            ? { status: "draft" }
+            : { status: "sent", ...(sentOn[w.id] ? { sentOn: sentOn[w.id] } : {}) },
       }),
     onSuccess: refresh,
   });
@@ -184,6 +192,16 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   ) : (
                     <span className="text-slate-500">Tracked only</span>
                   )}
+                  {o.enabled && w.status !== "sent" && (
+                    <input
+                      className="input w-36 py-0.5 text-sm"
+                      type="date"
+                      aria-label={`Day the ${KIND_LABEL[w.kind].toLowerCase()} waiver was sent`}
+                      max={localToday()}
+                      value={sentOn[w.id] ?? localToday()}
+                      onChange={(e) => setSentOn((s) => ({ ...s, [w.id]: e.target.value }))}
+                    />
+                  )}
                   {o.enabled && (
                     <button type="button" className="link" onClick={() => markSent.mutate(w)}>
                       {w.status === "sent" ? "Mark draft" : "Mark sent"}
@@ -198,6 +216,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
           </tbody>
         </table>
       )}
+      {markSent.error && <ErrorText error={markSent.error} />}
       {o?.items
         .filter((w) => w.gaClock)
         .map((w) =>

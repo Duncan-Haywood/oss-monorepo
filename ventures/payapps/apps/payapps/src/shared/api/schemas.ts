@@ -1023,7 +1023,16 @@ export const txNoticeSendSchema = z
     message: "Enter the month of the unpaid work",
     path: ["workMonth"],
   });
-export const updateWaiverSchema = z.object({ status: z.enum(WAIVER_STATUSES) });
+/**
+ * PATCH .../waivers/:id: mark a waiver sent or back to draft. `sentOn` is the day it went out (a
+ * waiver often goes with the application and is marked sent days later); omitted, it is today.
+ */
+export const updateWaiverSchema = z
+  .object({ status: z.enum(WAIVER_STATUSES), sentOn: isoDate.optional() })
+  .refine((v) => v.status === "sent" || v.sentOn === undefined, {
+    message: "Only a sent waiver has a sent date",
+    path: ["sentOn"],
+  });
 /**
  * PUT .../waivers/:id/ga-affidavit/filing: record Georgia's affidavit of nonpayment as filed, and
  * later its copy to the owner (O.C.G.A. § 44-14-366(g)(2)). The copy's day and method go together.
