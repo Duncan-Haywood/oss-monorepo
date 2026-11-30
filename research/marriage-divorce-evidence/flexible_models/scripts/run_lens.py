@@ -144,6 +144,10 @@ def stage_main(L, args):
     models = [m for m in models if m != 'lens_models'] + (list(L.lens_models) if 'lens_models' in models else [])
     bench = flex.benchmark(L, models=models, repeats=args.repeats, opts=opts)
     CACHE.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
+=======
+    pd.to_pickle(bench, CACHE / f'{L.name}_main.pkl')
+>>>>>>> origin/main
     flex.save_preds(CACHE / f'{L.name}_preds.npz', bench)
     mk = flex.eval_mask(L)
     V = flex.restrict(L, mk)
