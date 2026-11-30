@@ -226,7 +226,8 @@
       "what": "Mid-job start: the first application here recomputes retainage on all opening work at the current rate (less entered releases) instead of carrying the held line 5a; any difference flows into that month's line 8, flagged only by a non-blocking opening_retainage_differs warning.",
       "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:600",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20573"
     },
     {
       "severity": "low",
@@ -247,9 +248,10 @@
       "what": "Config comment says '164 files ... same 1,576 tests'; the suite is now 185 files and 1,861 tests.",
       "where": "ventures/payapps/apps/payapps/vitest.unit.config.ts:24",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20573"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20573"],
   "verdict": "Meets the bar. The pay-application engine is right: the site's worked example recomputed by hand (line 8 $43,605, line 9 $123,335), 452 random applications against an independent reference with 0 mismatches, retainage release and rate-cut cases that never re-pay released retainage, a QuickBooks invoice whose retainage line equals the change in line 5, and 8 lien deadlines matching the statutes. 2,600+ tests pass plus two browser e2e specs, and 7 of 7 seeded mutants in core money logic were caught. Claims (prices, example figures, 32 states + DC, not-AIA and no-customers disclaimers) are backed by files. The main gap a project accountant would hit is that line 7 uses the amount applied, not the amount certified, so a GC's cut is written off instead of re-billed; the rest are low. Served page not loaded (proxy); checked the local build."
 }
