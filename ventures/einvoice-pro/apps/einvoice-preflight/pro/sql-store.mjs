@@ -188,6 +188,9 @@ export const ADDED_COLUMNS = /** @type {const} */ ([
   // invoices a check found errors in, per month (the metered API's "explained" unit; store.mjs Usage)
   ["usage", "error_documents", "INTEGER NOT NULL DEFAULT 0"],
   ["metered_documents", "had_errors", "INTEGER NOT NULL DEFAULT 0"],
+  // a batch's final invoices read against its progress invoices (pro/progress.mjs RunJob): file
+  // names, statuses and rule ids as JSON, null for a run with none (added 2026-11-30)
+  ["runs", "jobs", "TEXT"],
 ]);
 
 /** D1 binds at most 100 parameters per statement; three per metered row stays under it. */
@@ -308,6 +311,7 @@ const toRun = (r) => ({
   profile: r.profile,
   totals: JSON.parse(r.totals),
   files: JSON.parse(r.files),
+  ...(r.jobs ? { jobs: JSON.parse(r.jobs) } : {}),
 });
 
 export class SqlStore {
@@ -541,8 +545,8 @@ export class SqlStore {
   async addRun(accountId, input) {
     const run = { id: newId("run"), accountId, createdAt: this.now().toISOString(), ...input };
     await this.db.run(
-      "INSERT INTO runs (id, account_id, client_id, created_at, lang, profile, totals, files) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [run.id, accountId, run.clientId, run.createdAt, run.lang, run.profile, JSON.stringify(run.totals), JSON.stringify(run.files)],
+      "INSERT INTO runs (id, account_id, client_id, created_at, lang, profile, totals, files, jobs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [run.id, accountId, run.clientId, run.createdAt, run.lang, run.profile, JSON.stringify(run.totals), JSON.stringify(run.files), run.jobs?.length ? JSON.stringify(run.jobs) : null],
     );
     return run;
   }
