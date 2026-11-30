@@ -300,6 +300,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
         bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
+        self.bare = bare
         run(t, "init", "-q", "--bare", "-b", "main", str(bare))
         run(t, "clone", "-q", str(bare), str(self.a))
         (self.a / "apps" / "payapps").mkdir(parents=True)
@@ -507,9 +508,9 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 4, out)
         self.assertIn("NEAR (after the push)", out)
         self.assertIn("Released your claim", out)
-        ls = run(self.b, "ls-remote", "origin", "refs/heads/claim/payapps/*").stdout
-        self.assertNotIn("pages-shop-time-zone", ls)
-        self.assertIn("page-dates-shop-time-zone", ls)
+        listing = self.main(self.b)[1]
+        self.assertNotIn(" pages-shop-time-zone", listing)  # released: a tombstone, not a claim
+        self.assertIn("page-dates-shop-time-zone", listing)
         # The first claimant keeps its claim when it re-checks.
         self.assertIn("YOURS", self.main(self.a, "--claim", "2", "--slug", "page dates shop time zone")[1])
 
@@ -1199,6 +1200,23 @@ class ClaimRaceTest(unittest.TestCase):
         slug = rc.slugify(rc.next_items(ROADMAP)[2][1])
         self.assertEqual(self.main(self.a, "--release", slug)[0], 0)
         self.assertEqual(self.main(self.b, "--claim", "3")[0], 0)
+
+    def test_release_works_when_origin_refuses_branch_deletes(self):
+        # The cloud proxy drops branch deletes ("send-pack: unexpected disconnect"; eleven run
+        # records, 2026-11-25..29), so a release is a fast-forward to a tombstone commit.
+        hook = self.bare / "hooks" / "update"
+        hook.write_text('#!/bin/sh\ncase "$3" in 0000000000000000000000000000000000000000) '
+                        'echo "deletes refused" >&2; exit 1;; esac\nexit 0\n')
+        hook.chmod(0o755)
+        self.main(self.a, "--claim", "3")
+        slug = rc.slugify(rc.next_items(ROADMAP)[2][1])
+        code, out = self.main(self.a, "--release", slug)
+        self.assertEqual((code, out.strip()), (0, "released"))
+        self.assertIn(f"[free] {slug}", self.main(self.b)[1])
+        self.assertEqual(self.main(self.a, "--release", slug)[0], 2)  # nothing left to release
+        code, out = self.main(self.b, "--claim", "3")
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"{slug}--2", out)
 
 
 class RedDeployTest(unittest.TestCase):
