@@ -573,6 +573,7 @@ function JobForm({
                   >
                     <option value={0}>None yet</option>
                     {ops.map((op, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: the option is the position (Op 10, 20, ...), a fixed list
                       <option key={`${l.id}-${i}`} value={i + 1}>
                         {i + 1 === ops.length ? "All, " : "Through "}Op {(i + 1) * 10}
                         {op.label ? ` (${op.label})` : ""}
