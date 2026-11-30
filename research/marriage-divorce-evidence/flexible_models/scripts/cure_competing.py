@@ -8,7 +8,7 @@ cure <lens>     Mixture cure model: a share of marriages is "never at risk" of d
                 per-marriage log-likelihood of the observed follow-up (all are densities of the
                 same continuous time), Harrell's C and the integrated Brier score (years 1-10).
                 Needs <scratch>/flex_data/surv_<lens>.npz (export_survival.py) and the main-stage
-                cache (row-level held-out rates).
+                cache <FLEX_CACHE>/<lens>_preds.npz (row-level held-out rates; run_lens.py main).
 competing <lens> Divorce vs widowhood (cause-specific hazards): the lens's GLM and LightGBM are
                 fitted for each cause; the cumulative incidence of divorce with death of a spouse
                 as a competing event is compared with the usual 1 - exp(-H_divorce) (widowhood
@@ -145,13 +145,12 @@ def ibs(S, T, D, times):
 
 
 def run_cure(lens):
-    z = np.load(c.SCRATCH / 'flex_data' / f'surv_{lens}.npz', allow_pickle=True)
+    z = np.load(c.SCRATCH / 'flex_data' / f'surv_{lens}.npz', allow_pickle=False)
     X, T, D, W, fold, group = z['X'].astype(float), z['T'], z['D'], z['W'], z['fold'], z['group']
     T = np.maximum(T, 1e-3)
-    bench = pd.read_pickle(CACHE / f'{lens}_main.pkl')
     mod = __import__(f'lenses.{lens_module(lens)}', fromlist=['load'])
     L = mod.load()
-    P0 = bench['preds'][0]
+    P0 = flex.load_preds(CACHE / f'{lens}_preds.npz')[0]
     # per-person held-out log-likelihood of the Poisson (piecewise-exponential) models
     ll_pois = {}
     for k in ('baseline', 'lightgbm_tuned', 'ebm', 'stack_glm_lgbm'):
