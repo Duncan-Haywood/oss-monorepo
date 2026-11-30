@@ -661,7 +661,7 @@ ${caseRows}
   </div>
   <p>For 2022 to 2024 returns the IRS asked for two offsetting entries instead, the proceeds on Schedule 1 line 8z and the same amount on line 24z (<a href="${IRS_1099K_FAQ_RECEIVED}">Form 1099-K FAQs</a>). Reporting the sales on Form 8949 is also allowed. Follow the instructions for the year you are filing.</p>
   <h2>Personal items sold at a gain</h2>
-  <p>Sell something you own for more than you paid, a sneaker that rose in value or a vintage piece bought cheap years ago, and the difference is a capital gain, on Form 8949 and Schedule D. Held more than a year it is long-term. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> says to count the selling and payment fees in your basis, and that a loss on another personal item does not reduce a gain. The 1099-K never knows what you paid, so the receipt or a note of it is your record.</p>
+  <p>Sell something you own for more than you paid, a sneaker that rose in value or a vintage piece bought cheap years ago, and the difference is a capital gain, on Form 8949 and Schedule D. Held more than a year it is long-term. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> says to count the selling and payment fees in your basis, and that a loss on another personal item does not reduce a gain. The 1099-K never knows what you paid, so the receipt or a note of it is your record. Tickets sold on StubHub or SeatGeek follow the same rules: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> works a season of them.</p>
   <h2>A hobby or a business</h2>
   <p>Buying stock to sell at a profit is where the question changes. The IRS looks at <a href="${IRS_HOBBY}">all the facts and circumstances</a>, with no one factor deciding, including:</p>
   ${list(factors)}
@@ -6007,7 +6007,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -8846,6 +8846,299 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /ticket-resale-taxes: the searches ticket sellers make ("do I pay taxes on StubHub sales?", "1099-K for
+// season tickets", "cost basis of season tickets"). No ticket site's own help page could be read from the build
+// environment on 2026-11-30 (StubHub's US help desk did not load; its other pages still name the old $600
+// line, which this site never repeats), so nothing from a ticket site is quoted and no fee rate is stated: the
+// fees in both examples are invented. The rules are the IRS pages the personal-items page already cites
+// (fees in the basis, a personal loss does not offset a gain, more than a year is long-term), the $20,000 and
+// 200 transactions line from the general 1099-K FAQs, and Treas. Reg. 1.61-6's "equitably apportioned" for a
+// package's cost split over its games. Both examples are invented and labelled so.
+// test/ticket-resale-taxes.test.mjs splits the season through the app's own allocateLotCost and runs the
+// broker's year through its buildScheduleC; apps/seller-books/test/unit/mapped-import.test.ts imports the
+// broker's sales file (test/fixtures/ticket-resale-sales.csv) through the column-mapped importer.
+export const TICKETS_CHECKED_ON = "2026-11-30";
+/** One invented season: a ten-game package for two seats; four games' pairs sold on a resale site. */
+export const SEASON_EXAMPLE = {
+  packageCents: 240000,
+  games: 10,
+  seats: 2,
+  heldDays: "under a year",
+  sold: [
+    { game: 3, priceCents: 40000, feeCents: 6000 },
+    { game: 5, priceCents: 20000, feeCents: 3000 },
+    { game: 7, priceCents: 58000, feeCents: 8700 },
+    { game: 9, priceCents: 30000, feeCents: 4500 },
+  ],
+};
+/** The season worked here without the app: each game's even share, each sale's gain or loss, and the totals. */
+export function seasonLines(ex = SEASON_EXAMPLE) {
+  const perGame = Math.floor(ex.packageCents / ex.games);
+  const rows = ex.sold.map((s) => {
+    const proceeds = s.priceCents - s.feeCents;
+    return { ...s, basisCents: perGame, proceedsCents: proceeds, gainCents: proceeds - perGame };
+  });
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  return {
+    perGameCents: perGame,
+    rows,
+    grossCents: sum((r) => r.priceCents),
+    gainsCents: sum((r) => Math.max(0, r.gainCents)),
+    lossesCents: sum((r) => Math.max(0, -r.gainCents)),
+  };
+}
+/**
+ * One invented broker's 2026, cut to five purchases: the sales file is apps/seller-books/test/fixtures/
+ * ticket-resale-sales.csv (the cancelled show is skipped by the import and its tickets were refunded by the
+ * site); `item` is the stock the seller entered, with the app's statuses.
+ */
+export const BROKER_YEAR = 2026;
+export const BROKER_EXAMPLE = [
+  {
+    id: "T-701",
+    title: "2 tickets, spring concert",
+    acquiredDate: "2026-01-20",
+    costCents: 22000,
+    status: "sold",
+    disposedDate: "2026-03-03",
+    priceCents: 36000,
+    feeCents: 5400,
+    payoutCents: 30600,
+  },
+  {
+    id: "T-702",
+    title: "4 tickets, home opener",
+    acquiredDate: "2026-02-14",
+    costCents: 32000,
+    status: "sold",
+    disposedDate: "2026-05-08",
+    priceCents: 28000,
+    feeCents: 4200,
+    payoutCents: 23800,
+  },
+  {
+    id: "T-704",
+    title: "2 tickets, playoff game",
+    acquiredDate: "2026-09-30",
+    costCents: 40000,
+    status: "sold",
+    disposedDate: "2026-10-22",
+    priceCents: 90000,
+    feeCents: 13500,
+    payoutCents: 76500,
+  },
+  {
+    id: "X-1",
+    title: "2 tickets, August game, never sold",
+    acquiredDate: "2026-06-01",
+    costCents: 15000,
+    status: "written_off",
+    disposedDate: "2026-08-09",
+    priceCents: null,
+    feeCents: null,
+    payoutCents: null,
+  },
+  {
+    id: "H-1",
+    title: "2 tickets, January 2027 game, still held",
+    acquiredDate: "2026-12-05",
+    costCents: 18000,
+    status: "in_stock",
+    disposedDate: null,
+    priceCents: null,
+    feeCents: null,
+    payoutCents: null,
+  },
+];
+/** The broker's Schedule C lines, worked the way the app's worksheet works them; `marked: false` leaves the expired pair in stock. */
+export function brokerLines(items = BROKER_EXAMPLE, { marked = true } = {}) {
+  const rows = marked
+    ? items
+    : items.map((i) =>
+        i.status === "written_off" ? { ...i, status: "in_stock", disposedDate: null } : i,
+      );
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const sold = rows.filter((r) => r.status === "sold");
+  const line1 = sum(sold, (r) => r.priceCents);
+  const line10 = sum(sold, (r) => r.feeCents);
+  const line36 = sum(rows, (r) => r.costCents);
+  const line41 = sum(
+    rows.filter((r) => r.status === "in_stock"),
+    (r) => r.costCents,
+  );
+  const line42 = line36 - line41;
+  return {
+    line1,
+    line10,
+    line35: 0,
+    line36,
+    line40: line36,
+    line41,
+    line42,
+    payouts: sum(sold, (r) => r.payoutCents),
+    profit: line1 - line42 - line10,
+  };
+}
+
+function ticketResaleTaxes() {
+  const path = "/ticket-resale-taxes";
+  const title = "Ticket resale taxes: StubHub and season tickets";
+  const description =
+    "Do you pay tax on tickets resold on StubHub or SeatGeek? Season seats you couldn't use, a gain or a loss, a 1099-K, and when reselling tickets is a business.";
+  const cents = (c) => `$${(c / 100).toFixed(2)}`;
+  const ex = SEASON_EXAMPLE;
+  const S = seasonLines(ex);
+  const B = brokerLines();
+  const U = brokerLines(BROKER_EXAMPLE, { marked: false });
+  const expired = BROKER_EXAMPLE.find((i) => i.status === "written_off");
+  const held = BROKER_EXAMPLE.find((i) => i.status === "in_stock");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on tickets I sold on StubHub?",
+      a: `It depends on what you paid and why you bought them. Tickets you bought to go to yourself and sold for less than you paid: no tax, and the loss is not deductible. Sold for more: the difference after the site's fees is a capital gain. Tickets bought in order to resell them, as a regular thing: business income on Schedule C, with what the tickets cost you deducted as cost of goods sold. The same answer holds on SeatGeek, Vivid Seats, Ticketmaster's resale or any other site.`,
+    },
+    {
+      q: "Will StubHub send me a 1099-K?",
+      a: `A ticket site that pays sellers can send a Form 1099-K. Federal reporting starts when its payments to you are over $20,000 and more than 200 transactions, some states are lower, and a site may send one below the line. The form shows the gross amount of the sales, before the site's fees, and it never knows what you paid for the tickets, so it is not what you owe. Some sites pay through PayPal; then the form may come from PayPal instead. A form or no form, the rules above are the same.`,
+    },
+    {
+      q: "What is the cost basis of one game from a season ticket package?",
+      a: `The package's cost spread over the games it covers. The tax regulation on income from dealings in property says that when part of a property is sold, its cost is "${REG_161_6_QUOTE}" of it. For games of the same kind an even split per game is the plain way to do that; if the package mixes priced-up games with ordinary ones, a split by what each game's seats were worth is closer. Parking passes and fees in the package are part of the cost. Keep the invoice.`,
+    },
+    {
+      q: "Can I deduct the games I lost money on against the ones I made money on?",
+      a: "Not when the seats were yours to use. A loss on a personal item is not deductible and does not offset a gain on another one, so each game sold at a gain counts on its own. If you resell tickets as a business, the losing pairs are just low-profit sales: their cost is in cost of goods sold like everything else.",
+    },
+    {
+      q: "What happens to tickets I couldn't sell before the event?",
+      a: `For a business, they are stock that became worthless on the day of the event. Mark them as written off so they leave year-end inventory: their cost then stays in cost of goods sold. Left in stock, they sit in line 41 at what they cost and the profit reads too high. For your own seats, an unused game is not a loss you can deduct.`,
+    },
+    {
+      q: "Do I need a business to resell tickets?",
+      a: `Whether ticket reselling is a business is decided on all the facts, as with any selling: whether you run it like one with complete books, do it regularly, depend on the income, and have made a profit. Some states and cities also have their own rules on reselling tickets, and some ask resellers to register or collect tax on admissions; that is state law, not something ${SITE_NAME} decides. Ask a tax professional if you are not sure which side you are on.`,
+    },
+  ];
+  const seasonRows = S.rows
+    .map(
+      (r) =>
+        `        <tr><th scope="row">Game ${r.game}</th><td>${cents(r.priceCents)}</td><td>${cents(r.feeCents)}</td><td>${cents(r.proceedsCents)}</td><td>${cents(r.basisCents)}</td><td>${r.gainCents >= 0 ? cents(r.gainCents) : `(${cents(-r.gainCents)}) not deductible`}</td></tr>`,
+    )
+    .join("\n");
+  const brokerRows = BROKER_EXAMPLE.map(
+    (i) =>
+      `        <tr><th scope="row">${esc(i.title)}</th><td>${cents(i.costCents)}</td><td>${i.priceCents == null ? "&mdash;" : cents(i.priceCents)}</td><td>${i.feeCents == null ? "&mdash;" : cents(i.feeCents)}</td><td>${esc(i.status === "sold" ? "sold" : i.status === "written_off" ? "expired: written off" : "in stock at year end")}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A ticket sold on StubHub or SeatGeek is taxed like anything else you sell: by what you paid for it and why you bought it, not by the site or by a tax form. Three cases cover almost every seller.</p>
+  <h2>Three kinds of ticket seller</h2>
+  <ul>
+    <li><strong>Your own seats, sold for less than you paid</strong> (you couldn't go, the team slumped): not income, and the loss is not deductible.</li>
+    <li><strong>Your own seats, sold for more than you paid</strong> (a playoff run, a sold-out tour): a capital gain, on Form 8949 and Schedule D, short-term if you held the tickets a year or less. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> says to count the selling and payment fees in your basis, and that a loss on another personal item does not reduce a gain.</li>
+    <li><strong>Tickets bought to resell, as a regular thing</strong>: business income on <a href="${href("/schedule-c-worksheet")}">Schedule C</a>: every sale's price on line 1, the site's fees on line 10, and what the tickets cost you through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>. This is the side ${esc(SITE_NAME)} keeps the books for.</li>
+  </ul>
+  <p>Which one you are is a judgment on all the facts (<a href="${href("/personal-items-or-business")}">personal items or a business</a> has the IRS's factors). A season ticket holder who sells the games they can't make is usually the first two; someone who buys seats on release to sell them on is the third.</p>
+  <h2>Season tickets: one game's cost</h2>
+  <p>A season package is one purchase that covers many games, so the first question is what one game cost. The regulation on gains from dealings in property says that when part of a property is sold, the cost is <a href="${REG_161_6_URL}">&ldquo;${esc(REG_161_6_QUOTE)}&rdquo;</a> of it. For games of the same kind, the plain split is even. One invented season: a ${ex.games}-game package for ${ex.seats} seats at ${cents(ex.packageCents)}, so each game's pair cost ${cents(S.perGameCents)}. Four games' pairs were sold:</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Pair sold</th><th scope="col">Price</th><th scope="col">Site's fee</th><th scope="col">Proceeds</th><th scope="col">Cost</th><th scope="col">Gain</th></tr></thead>
+      <tbody>
+${seasonRows}
+        <tr class="total"><th scope="row">Short-term gain to report</th><td></td><td></td><td></td><td></td><td>${cents(S.gainsCents)}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">The ${cents(S.lossesCents)} lost on game 5 is not deducted and does not reduce the ${cents(S.gainsCents)}. A form from the site would count ${cents(S.grossCents)}: the gross of the four sales, before fees, with nothing about the ${cents(S.perGameCents * S.rows.length)} the seats cost. The fees in this example are invented; read your own on each sale.</p>
+  </div>
+  <p>The six games kept and attended are not a loss: what you paid to watch a game is a personal cost. If you bought the package mostly to resell it, the answer moves toward the business case below; that call is yours or your preparer's.</p>
+  <h2>A ticket broker's year</h2>
+  <p>For someone who resells tickets as a business, each purchase is stock. One invented broker's 2026, cut down to five purchases:</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Tickets</th><th scope="col">Cost</th><th scope="col">Sold for</th><th scope="col">Site's fee</th><th scope="col">At year end</th></tr></thead>
+      <tbody>
+${brokerRows}
+      </tbody>
+    </table></div>
+    <table>
+      <tbody>
+        <tr><th scope="row">Line 1, gross sales</th><td>${cents(B.line1)}</td></tr>
+        <tr><th scope="row">Line 36, purchases</th><td>${cents(B.line36)}</td></tr>
+        <tr><th scope="row">Line 41, inventory at year end</th><td>${cents(B.line41)}</td></tr>
+        <tr><th scope="row">Line 42, cost of goods sold</th><td>${cents(B.line42)}</td></tr>
+        <tr><th scope="row">Line 10, the site's fees</th><td>${cents(B.line10)}</td></tr>
+        <tr class="total"><th scope="row">Profit before other costs</th><td>${cents(B.profit)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The home-opener pairs sold for less than they cost; for a business that is not a separate loss to argue about, just a sale whose cost is in line 42 with the rest. The ${cents(expired.costCents)} pair that never sold expired on the day of the game: marked as written off, it leaves inventory and its cost stays in cost of goods sold. Left in stock by mistake, line 41 would read ${cents(U.line41)} and the profit ${cents(U.profit)}, ${cents(U.profit - B.profit)} too high. The ${cents(held.costCents)} of tickets for a game next January are real stock and stay in line 41 until they sell. A show cancelled before it happened is no sale at all: the import skips the cancelled order, and tickets you bought for it and got refunded are not a purchase: take that item out of stock rather than writing it off. More on stock that never sells in <a href="${href("/unsold-inventory")}">unsold, donated or damaged inventory</a>.</p>
+  <h2>Ticket sales in ${esc(SITE_NAME)}</h2>
+  <p>${esc(SITE_NAME)} has no ticket site's report built in. Download your sales as CSV from the site's seller account (or keep a sheet of them), and on the Imports page choose &ldquo;Another marketplace&rdquo; and say once which column is the date, the price, the fee and the payout; the choice is saved for the next file, and a cancelled order is skipped. Enter each purchase as an item with what it cost, a whole season as one lot split over its games, and link it to its sale so its cost moves to cost of goods sold. If the site sends a 1099-K, the <a href="${href("/1099-k")}">1099-K check</a> sets box 1a against the sales you imported from it. ${esc(SITE_NAME)} is not affiliated with StubHub, SeatGeek, Vivid Seats or Ticketmaster.</p>
+  <h2>Sales tax and local rules</h2>
+  <p>Some states tax admissions, and some cities and states set their own rules on reselling tickets, including who collects the tax on a resale and whether a reseller registers. None of that is a federal income tax question and ${esc(SITE_NAME)} does not decide it: the file you match may hold tax the site collected, and the app shows any tax column you match as yours to file unless you take it out. See <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a> and your state's revenue department.</p>
+  <p class="muted">Rules from the IRS pages linked here and on <a href="${href("/personal-items-or-business")}">personal items or a business</a>, and the eCFR text of Treas. Reg. 1.61-6, as of ${esc(TICKETS_CHECKED_ON)}. No ticket site's own help page could be read when this was written, so no ticket site's wording or fee rate is given here. Both examples are invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "tickets" })}</div>`;
+  const text = `# ${title}
+
+A ticket sold on StubHub or SeatGeek is taxed by what you paid and why you bought it, not by the site or a tax form.
+
+## Three kinds of ticket seller
+
+${mdList([
+  "Your own seats sold for less than you paid: not income; the loss is not deductible.",
+  `Your own seats sold for more: a capital gain (Form 8949, Schedule D), short-term if held a year or less; fees count in basis; a personal loss does not offset it (${IRS_1099K_IN_ERROR}).`,
+  "Tickets bought to resell, regularly: Schedule C; price on line 1, fees on line 10, ticket cost through cost of goods sold.",
+])}
+
+## Season tickets: one game's cost
+
+Treas. Reg. 1.61-6 (${REG_161_6_URL}): cost "${REG_161_6_QUOTE}". Invented season: ${ex.games} games, ${ex.seats} seats, ${cents(ex.packageCents)}; ${cents(S.perGameCents)} per game's pair.
+
+${mdList(S.rows.map((r) => `Game ${r.game}: price ${cents(r.priceCents)}, fee ${cents(r.feeCents)}, proceeds ${cents(r.proceedsCents)}, cost ${cents(r.basisCents)}, ${r.gainCents >= 0 ? `gain ${cents(r.gainCents)}` : `loss ${cents(-r.gainCents)}, not deductible`}.`))}
+
+Short-term gain: ${cents(S.gainsCents)}. A form from the site would count ${cents(S.grossCents)}, gross before fees.
+
+## A ticket broker's year
+
+Invented 2026: ${BROKER_EXAMPLE.map((i) => `${i.title}, cost ${cents(i.costCents)}${i.priceCents == null ? "" : `, sold ${cents(i.priceCents)}, fee ${cents(i.feeCents)}`}`).join("; ")}.
+
+Line 1 ${cents(B.line1)}; line 36 ${cents(B.line36)}; line 41 ${cents(B.line41)}; line 42 ${cents(B.line42)}; line 10 ${cents(B.line10)}; profit before other costs ${cents(B.profit)}. The expired pair marked written off; left in stock, line 41 reads ${cents(U.line41)} and profit ${cents(U.profit)}.
+
+## In ${SITE_NAME}
+
+Ticket sales import through "Another marketplace" with the columns matched once; a season is one lot split over its games; the 1099-K check compares the site's form with the books. Not affiliated with StubHub, SeatGeek, Vivid Seats or Ticketmaster. Admissions tax and resale rules are state and local law. Checked ${TICKETS_CHECKED_ON}; no ticket site's own page quoted; both examples invented.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Ticket resale taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -8912,6 +9205,7 @@ export function allPages() {
     storageUnitTaxes(),
     tradingCardTaxes(),
     unsoldInventory(),
+    ticketResaleTaxes(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),

@@ -633,6 +633,17 @@ through search-engine excerpts on 2026-11-29 and nothing is quoted from them.
   site's `/offerup-taxes` page works that month to Schedule C, with one local cash sale typed in, and
   `seller-books-site/test/offerup-taxes.test.mjs` checks the page against the fixture.
 
+### Ticket resale sites (added 2026-11-30, column-mapped as "Another marketplace")
+
+- No ticket site (StubHub, SeatGeek, Vivid Seats, Ticketmaster resale) has a built-in importer or its own
+  platform entry: none of their seller exports could be read from the build environment, and who collects tax
+  on a ticket resale (admissions taxes, state resale rules) varies by state, so the "Another marketplace"
+  caveat on the sales tax report is the honest default. `test/fixtures/ticket-resale-sales.csv` is an
+  invented sheet (Order ID, Sold Date, Item, Status, Sale Price, Seller Fee, Payout): the suggested mapping
+  takes "Seller Fee" as a marketplace fee, and the cancelled show is skipped. It is the broker's year on the
+  site's `/ticket-resale-taxes` page. A `stubhub` platform entry waits on a real export and a sourced answer to
+  who collected its tax.
+
 ### Vinted: the fee is the buyer's (added 2026-11-29)
 
 Vinted says there are no selling fees: its fee (renamed from the Buyer Protection fee) is added to the buyer's

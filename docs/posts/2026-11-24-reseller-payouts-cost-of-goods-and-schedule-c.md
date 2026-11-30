@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, trading-cards, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -1551,6 +1551,30 @@ would have taken $5.55 off it. The new page,
 whole month, the sales tax Vinted collects, and what we could and couldn't
 find about its 1099-K. We found no Vinted article on the form, so the page
 doesn't say what it counts.
+
+## Tickets: one game's cost, and the pair that expired (added 2026-11-30)
+
+Tickets resold on StubHub or SeatGeek follow the same rules as anything else
+you sell, with two twists. The first is the season package: one invoice
+that covers many games. To sell one game you need that game's cost, and the
+tax regulation on gains from property says the cost is "equitably
+apportioned" over the parts. In an invented ten-game package for two seats
+at $2,400, an even split gives $240 a game, the same figure Seller Books'
+own lot split gives. Four games sold for $400, $200, $580 and $300, less
+invented fees. That leaves gains of $100, $253 and $15, and one loss of $70.
+If those were your own seats, the gain to report is $368 and the $70 counts
+for nothing: a loss on a personal item is not deductible and does not
+offset a gain. A form from the site, if one came, would count $1,480.
+
+The second twist is for brokers: tickets expire. In an invented broker's
+year, a $150 pair for an August game never sold. Marked as written off, it
+leaves year-end inventory and its cost stays in cost of goods sold, so the
+profit before other costs is $219. Left in stock by mistake, it sits in
+line 41 and the profit reads $369. The broker's sales come in through the
+column-mapped import as "Another marketplace". The new page,
+[ticket resale taxes](https://marisstella.app/seller-books/ticket-resale-taxes),
+has both examples worked line by line. We couldn't read any ticket site's
+own help pages, so it quotes none of them and gives no fee rate.
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 
