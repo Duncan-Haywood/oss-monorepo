@@ -58,6 +58,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   (from official-text.json). Linked from home and the nine CM requirement pages. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/config-management.test.mjs` (LibreOffice recalculation). Next, if shops ask: baselines and a
   change log inside the app, systems picked from the asset inventory.
+- User access list template (2026-11-30, user-access-list-template, marketing site): `/cmmc-user-access-list-template`
+  and a free `cmmc-user-access-list-template.xlsx` for AC.L1-b.1.i, AC.L1-b.1.ii, IA.L1-b.1.v and IA.L1-b.1.vi
+  (NIST SP 800-171 3.1.1, 3.1.2, 3.5.1, 3.5.2): an Accounts sheet (person or process, system, username, kind,
+  role, approval, sign-in check, still needed, disabled, yearly review as our default), a Devices sheet (type,
+  owner, how it is verified, still in use, removed) and a Roles sheet (what each role may and may not do; the
+  Accounts Role column picks from it and flags one it does not define), each with a worked-out Check, a Summary
+  and a Read me mapping the 14 SP 800-171A objectives (from level1Requirements(), FCI read for CUI). Linked from
+  home and the four requirement pages; kept as evidence, no import. Test: `apps/cmmc-site/test/access-list.test.mjs`
+  (LibreOffice recalculation). Next, if shops ask: an import from a Microsoft 365 or Google Workspace user export.
 - Maintenance log template (2026-11-30, maintenance-log-template, marketing site): `/cmmc-maintenance-log-template`
   and a free `cmmc-maintenance-log-template.xlsx` for MA.L2-3.7.1-3.7.6: a Maintenance log sheet (one row per
   job, on site, remote or off site: who did it, access authorization and who supervised, approved tools,

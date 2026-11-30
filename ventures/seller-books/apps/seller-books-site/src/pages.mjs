@@ -8622,7 +8622,7 @@ ${rows}
 ${differences.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
-  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>. Coming from Link My Books? <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>.</p>
   <p>If you only sell a few things a month, start with the free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a>: its columns are the ones ${esc(SITE_NAME)} imports, so nothing is retyped if you move over.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -8970,7 +8970,7 @@ ${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${the
   ${list(fitsThem)}
   <h2>${esc(SITE_NAME)} may fit you if</h2>
   ${list(fitsUs)}
-  <p>Weighing more tools (Seller Ledger, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, or <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Weighing more tools (Seller Ledger, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>, or <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -9014,6 +9014,200 @@ ${NOT_TAX_ADVICE}`;
       breadcrumbs([
         { name: "Compare", path: "/compare" },
         { name: "A2X alternative", path },
+      ]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// The Link My Books alternative page. Link My Books, like A2X, is a connector: it summarises each marketplace
+// settlement and posts it to Xero or QuickBooks, so it sits beside a ledger rather than replacing one. Its own
+// site did not load from the session (linkmybooks.com is outside the session's network), so every fact is from
+// search excerpts of the linked pages, read on LMB_CHECKED_ON: its pricing page, two help-centre articles and
+// Capterra's pricing listing (the same source as the /compare row). The excerpts disagree on order caps per
+// tier, so the page quotes only the price range and the channels per plan, and says to check. Where a source is
+// silent the page says "check", never "it can't". test/link-my-books-alternative.test.mjs holds the page to
+// that and to the app's own code.
+export const LMB_CHECKED_ON = "2026-11-30";
+export const LMB_SOURCES = {
+  pricing: { label: "Link My Books' pricing page", url: "https://linkmybooks.com/pricing" },
+  channels: {
+    label: "its help article on connecting several sales channels",
+    url: "https://help.linkmybooks.com/en/articles/8063564-can-i-have-multiple-sales-channels-connected-to-link-my-books",
+  },
+  cogs: {
+    label: "its help article on the cost of goods sold feature",
+    url: "https://help.linkmybooks.com/en/articles/2570701-how-to-use-the-cost-of-goods-sold-feature",
+  },
+  capterra: {
+    label: "Capterra's pricing page",
+    url: "https://www.capterra.com/p/184768/Link-My-Books/pricing/",
+  },
+};
+/** The price range Capterra lists, and the channels per plan from Link My Books' help centre. */
+export const LMB_PRICE = { from: 21, to: 136 };
+export const LMB_CHANNELS = [
+  { plan: "Lite", channels: 1 },
+  { plan: "Plus", channels: 2 },
+  { plan: "Pro", channels: 5 },
+  { plan: "Premium", channels: 10 },
+];
+
+function linkMyBooksAlternative() {
+  const path = "/link-my-books-alternative";
+  const title = "A Link My Books alternative for resellers";
+  const description = `Link My Books posts marketplace payouts into Xero or QuickBooks; ${SITE_NAME} keeps a reseller's books and Schedule C itself. Prices, and who each fits.`;
+  const src = LMB_SOURCES;
+  const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
+  const ourPlans = TIERS.map(
+    (t) =>
+      `${t.name} $${t.monthly} a month (about ${num(t.orders)} orders, ${t.platforms.toLowerCase()})`,
+  ).join(", ");
+  const notOnSale = launch().paidOn ? "" : " Paid plans are not on sale yet.";
+  const platformNames = PLATFORMS.map((p) => p.name);
+  const channelPlans = LMB_CHANNELS.map(
+    (c) => `${c.plan} ${c.channels} channel${c.channels === 1 ? "" : "s"}`,
+  ).join(", ");
+  const rows = [
+    [
+      "What it is",
+      `A connector: it summarises each marketplace settlement and posts it to Xero or QuickBooks, which you keep (and pay for) separately, per ${a(src.pricing)}.`,
+      "Books for resellers in one app: sales, fees, cost of goods, mileage and a Schedule C worksheet, with no ledger needed behind it.",
+    ],
+    [
+      "Price as listed",
+      `About $${LMB_PRICE.from} to $${LMB_PRICE.to} a month by order volume, per ${a(src.capterra)}; its own pricing page quotes US dollars, pounds and Australian dollars, before VAT. Plus the ledger's own subscription.`,
+      `Free for ${FREE_INCLUDES[0]} and ${FREE_INCLUDES[1].replace(/^Up to /, "up to ")}, with every report. ${ourPlans}.${notOnSale} See <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "How many platforms",
+      `By plan: ${channelPlans}, per ${a(src.channels)}.`,
+      `By plan too, with every platform's own export read the same way: see <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "Where sales come from",
+      `Its pricing page names Amazon, eBay, Shopify and Etsy, per ${a(src.pricing)}. For Poshmark, Mercari, Whatnot or Depop, the sources we could read are silent: check its own pages.`,
+      `Each platform's own export: ${esc(platformNames.join(", "))}, and any other marketplace by matching its columns. See <a href="${href("/platforms")}">the platforms</a>.`,
+    ],
+    [
+      "Cost of goods",
+      `Records the cost of the units sold in each settlement as a bill that moves them from an inventory asset account to cost of goods in the ledger, switched on per channel, per ${a(src.cogs)}. Which plans include it: check its own pages.`,
+      `Cost per item, a bulk lot's cost split across its items evenly or by what each should sell for, and stock at cost on December 31, on every plan, free included. See <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.`,
+    ],
+    [
+      "Sourcing miles",
+      "Not covered by the sources we could read: check its own pages (a ledger usually keeps them).",
+      `A mileage log priced at the standard rate on line 9, with the vehicle questions of Schedule C Part IV. See <a href="${href("/mileage-deduction")}">the mileage deduction</a>.`,
+    ],
+    [
+      "If your accountant uses QuickBooks Online",
+      "It posts there itself, through its connection.",
+      "It writes one summary journal entry per platform per month (sales, shipping, refunds, ads, fees, postage, optional cost of goods, and the net to a clearing account) as a CSV for QuickBooks Online's journal-entry import. A file you import, not a live connection.",
+    ],
+    [
+      "What you hand your preparer",
+      "The ledger's own reports, once the settlements are posted.",
+      `A <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> with the lists behind each line, as CSV and PDF, or the QuickBooks Online journal entries above.`,
+    ],
+  ];
+  const fitsThem = [
+    "Your books already live in Xero or QuickBooks (or your accountant's do), and you want every settlement posted there without typing.",
+    "You sell mostly on Amazon, eBay, Shopify or Etsy, new stock with a cost per SKU, and keep inventory in the ledger.",
+    "You sell from the UK or Australia as well as the US and want one connector priced in your own currency.",
+  ];
+  const fitsUs = [
+    `You crosslist secondhand stock on marketplaces such as ${platformNames.slice(1, 6).join(", ")}, and want each one's fees, shipping and refunds read from its own report.`,
+    "You file a Schedule C and have no Xero or QuickBooks subscription, and do not want one just to have something to post payouts into.",
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should sell for, not one cost per SKU.",
+    "You want to try it free on one platform, cost of goods included, without a trial clock.",
+  ];
+  const faqs = [
+    {
+      q: "Do I need Xero or QuickBooks to use Link My Books?",
+      a: `Yes: Link My Books posts each settlement into Xero or QuickBooks, so you keep one of them as well. ${SITE_NAME} needs no ledger: it keeps the books and ends in a Schedule C worksheet.`,
+    },
+    {
+      q: "Is there a cheaper alternative to Link My Books for a small reseller?",
+      a: `Capterra lists Link My Books at about $${LMB_PRICE.from} to $${LMB_PRICE.to} a month, before the ledger's own subscription. ${SITE_NAME} is free for one platform and up to 25 orders a month, and its paid plans are ${TIERS.map((t) => `$${t.monthly}`).join(", ")} a month${launch().paidOn ? "" : " (not on sale yet)"}. Compare at your own volume, with the ledger counted in: if you need Xero or QuickBooks anyway, a connector into it may be the better tool.`,
+    },
+    {
+      q: "Link My Books or A2X?",
+      a: `Both are connectors into a ledger. If you are choosing between them, you already run (or want) Xero or QuickBooks; compare their own pages for your channels and volume. If you do not, see where ${SITE_NAME} fits on this page and on the A2X one.`,
+    },
+    {
+      q: `Can I move from Link My Books to ${SITE_NAME}?`,
+      a: `Start the year (or the month) in ${SITE_NAME} from each platform's own export, downloaded from the platform. Items still in stock go in with their cost through the sourcing-sheet import. Your ledger keeps the months Link My Books already posted.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Link My Books posts each marketplace settlement into Xero or QuickBooks. ${esc(SITE_NAME)} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces. Which you want depends on whether you run a ledger already. Here is where each fits, from what Link My Books' own pages say and what ${esc(SITE_NAME)} does.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">Link My Books</th><th scope="col">${esc(SITE_NAME)}</th></tr></thead>
+    <tbody>
+${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${them}</td><td>${us}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Link My Books' facts were read through search excerpts of the linked pages on ${esc(LMB_CHECKED_ON)} (its site did not load for us). The excerpts disagree on how many orders each tier covers, so we quote only the price range and the channels per plan. Plans change: check Link My Books' own pages before you choose. Link My Books is its owner's trademark and does not endorse ${esc(SITE_NAME)}.</p>
+  <h2>Link My Books may fit you if</h2>
+  ${list(fitsThem)}
+  <h2>${esc(SITE_NAME)} may fit you if</h2>
+  ${list(fitsUs)}
+  <p>Weighing more tools? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>, or <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "lmbalt" })}</div>`;
+  const strip = (s) =>
+    stripTags(s)
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+  const text = `# ${title}
+
+Link My Books posts each marketplace settlement into Xero or QuickBooks. ${SITE_NAME} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces.
+
+${rows.map(([h, them, us]) => `## ${h}\n\n- Link My Books: ${strip(them)}\n- ${SITE_NAME}: ${strip(us)}`).join("\n\n")}
+
+Sources (search excerpts read ${LMB_CHECKED_ON}): ${Object.values(src)
+    .map((s) => `${s.label}, ${s.url}`)
+    .join(
+      "; ",
+    )}. Check Link My Books' own pages before you choose; it does not endorse ${SITE_NAME}.
+
+## Link My Books may fit you if
+
+${mdList(fitsThem)}
+
+## ${SITE_NAME} may fit you if
+
+${mdList(fitsUs)}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([
+        { name: "Compare", path: "/compare" },
+        { name: "Link My Books alternative", path },
       ]),
       {
         "@context": "https://schema.org",
@@ -9694,6 +9888,234 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-fees-compared: the search a reseller makes before choosing where to list ("ebay vs poshmark
+// fees", "which reselling app has the lowest fees"). No new outside source: every rate here is one this site
+// already quotes on a platform's own tax page, with the date it was read there (FEE_SOURCES names the page and
+// the constant). Where the site states no rate (Poshmark, Mercari, Grailed, Reverb, Discogs, OfferUp; Etsy's
+// and Depop's payment processing), this page states none either. The sale is invented; the fees come from the
+// same functions the platform pages use, and test/reseller-fees-compared.test.mjs checks each figure.
+export const FEES_SALE = { itemCents: 5000, shippingCents: 800, taxCents: 464 };
+/** The same invented sale on each platform whose seller fee this site has read and quotes. */
+export function feesCompared(sale = FEES_SALE) {
+  const total = sale.itemCents + sale.shippingCents + sale.taxCents;
+  const [wnCommission, wnProcessing] = whatnotPublishedFeesCents({
+    priceCents: sale.itemCents,
+    buyerPaidCents: total,
+  });
+  const sx = stockxFees(sale.itemCents);
+  const etsyTransaction = Math.round((sale.itemCents + sale.shippingCents) * 0.065);
+  const rows = [
+    {
+      slug: "ebay",
+      name: "eBay",
+      basis:
+        "13.6% of the whole order (item, shipping and sales tax) in most categories, plus $0.40 on an order over $10",
+      feeCents: ebayPublishedFeeCents(total),
+      checkedOn: EBAY_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "facebook-marketplace",
+      name: "Facebook Marketplace (shipped)",
+      basis:
+        "10% of the whole order, shipping and tax included, $0.80 minimum; a local pickup has no fee",
+      feeCents: facebookFeeCents(total),
+      checkedOn: FACEBOOK_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "whatnot",
+      name: "Whatnot",
+      basis: `8% commission on the item price (${dollars(wnCommission)}) plus 2.9% + $0.30 processing on everything the buyer paid (${dollars(wnProcessing)})`,
+      feeCents: wnCommission + wnProcessing,
+      checkedOn: WHATNOT_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "stockx",
+      name: "StockX (Seller Level 1)",
+      basis: `9% transaction fee with a $5.00 minimum (${dollars(sx.transaction)}) plus 3% processing (${dollars(sx.processing)}), on the sale price; the buyer pays shipping to StockX`,
+      feeCents: sx.transaction + sx.processing,
+      checkedOn: STOCKX_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "etsy",
+      name: "Etsy",
+      basis: `$0.20 listing fee plus 6.5% of the item and shipping (${dollars(etsyTransaction)}), then payment processing, whose rate Etsy says varies by country`,
+      feeCents: 20 + etsyTransaction,
+      checkedOn: ETSY_CHECKED_ON,
+      complete: false,
+    },
+    {
+      slug: "depop",
+      name: "Depop (US seller, USD sale)",
+      basis:
+        "no selling fee since July 2024; the payment processing fee still applies, at a rate this site does not state",
+      feeCents: 0,
+      checkedOn: DEPOP_CHECKED_ON,
+      complete: false,
+    },
+    {
+      slug: "vinted",
+      name: "Vinted",
+      basis:
+        "no selling fee: the Vinted fee is added to the buyer's total and never leaves your payout",
+      feeCents: 0,
+      checkedOn: VINTED_CHECKED_ON,
+      complete: true,
+    },
+  ];
+  return {
+    totalCents: total,
+    rows: rows.map((r) => ({ ...r, keptCents: sale.itemCents - r.feeCents })),
+  };
+}
+/** Platforms the site's own pages decline to give a rate for, and why (each reason is that page's). */
+export const FEES_NO_RATE = [
+  [
+    "poshmark",
+    "Poshmark",
+    "Poshmark's own fee article did not load when the site checked, so no rate is stated as Poshmark's; the fee is what your My Sales Report's Order Price less Net Earnings shows.",
+  ],
+  [
+    "mercari",
+    "Mercari",
+    "Mercari has changed its fees several times; the amounts on your report are what counts.",
+  ],
+  [
+    "grailed",
+    "Grailed",
+    "Grailed has changed its commission more than once and its processing fee differs for domestic and international sales.",
+  ],
+  [
+    "reverb",
+    "Reverb",
+    "Reverb's export lists a selling fee, a payments fee, Bump and a label fee per order; its pages could not be opened directly to read rates.",
+  ],
+  [
+    "discogs",
+    "Discogs",
+    "its selling fee is charged on the item price and shipping, but its pages were read only through search excerpts, so no rate is stated as Discogs'.",
+  ],
+  [
+    "offerup",
+    "OfferUp",
+    "OfferUp's help centre did not answer the site's reader, so nothing about its fees is quoted.",
+  ],
+];
+
+function resellerFeesCompared() {
+  const path = "/reseller-fees-compared";
+  const title = "Reseller fees compared: eBay, Etsy, Whatnot, StockX";
+  const description =
+    "One $50 sale with $8 shipping on eBay, Facebook, Whatnot, StockX, Etsy, Depop and Vinted: what each charges its fee on, what you keep, and the Schedule C line.";
+  const s = FEES_SALE;
+  const c = feesCompared(s);
+  const pageLink = (slug, name) =>
+    slug === "facebook-marketplace"
+      ? `<a href="${href("/facebook-marketplace-taxes")}">${esc(name)}</a>`
+      : `<a href="${href(`/${slug}-taxes`)}">${esc(name)}</a>`;
+  const rowsHtml = c.rows
+    .map(
+      (r) =>
+        `        <tr><th scope="row">${pageLink(r.slug, r.name)}</th><td>${esc(r.basis)}</td><td>${dollars(r.feeCents)}${r.complete ? "" : " + processing"}</td><td>${dollars(r.keptCents)}${r.complete ? "" : " less processing"}</td><td>${esc(r.checkedOn)}</td></tr>`,
+    )
+    .join("\n");
+  const byName = (slug) => c.rows.find((r) => r.slug === slug);
+  const ebay = byName("ebay");
+  const fb = byName("facebook-marketplace");
+  const sx = byName("stockx");
+  const onTax = Math.round(s.taxCents * 0.136);
+  const faqs = [
+    {
+      q: "Which reselling site has the lowest fees?",
+      a: `On this one invented ${dollars(s.itemCents)} sale with ${dollars(s.shippingCents)} shipping, of the rates this site has read: Vinted and Depop charge the US seller no selling fee (Depop's payment processing still comes off), then Etsy before processing, Whatnot, Facebook Marketplace on a shipped order, StockX and eBay. The order changes with the price: StockX's $5.00 minimum and eBay's per order fee weigh most on cheap items, and a Facebook local pickup has no fee at all. Where you sell faster, or for more, usually matters more than a few points of fee.`,
+    },
+    {
+      q: "Do marketplaces charge their fee on the sales tax?",
+      a: `Some do. eBay's fee is figured on a total that ${EBAY_TOTAL_QUOTE}, and Facebook's policy says the same of its selling fee. On this page's sale that is about ${dollars(onTax)} of eBay's fee charged on the ${dollars(s.taxCents)} of tax the buyer paid, tax eBay then remits for you. The tax was never your income, but the fee on it is a fee you paid: the whole fee goes on Schedule C line 10.`,
+    },
+    {
+      q: "Where do marketplace fees go on Schedule C?",
+      a: "Selling fees, commissions and payment processing fees are line 10, commissions and fees. Promoted listings, boosts and Bump are advertising, line 8. A shipping label bought through the marketplace is postage, which this site puts on line 27a. A fee charged to the buyer (Vinted's) is not yours and goes nowhere.",
+    },
+    {
+      q: "Why doesn't this page give Poshmark's or Mercari's fee?",
+      a: "Because this site states a rate only when it has read it on the platform's own page, and for those it could not, or the platform has changed it often enough that your own report is the better source. Your sales report shows each fee you were actually charged, and that is the number for your books.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Every marketplace takes a cut, but they take it on different things: the item alone, the item and shipping, or the whole order with the sales tax in it. Here is the same invented sale, a ${dollars(s.itemCents)} item with ${dollars(s.shippingCents)} shipping paid by the buyer and ${dollars(s.taxCents)} of sales tax the marketplace collects, on each platform whose seller fee this site has read on the platform's own page.</p>
+  <h2>One ${dollars(s.itemCents)} sale, seven platforms</h2>
+  <div class="worked">
+    <p class="muted">The sale is invented. The rates are the ones quoted on this site's tax page for each platform, read on the date shown; follow the platform's name to the page and its source. Fees change, so check the platform before you rely on a figure. &ldquo;Price less fee&rdquo; is the ${dollars(s.itemCents)} item price less the fee. Who pays for the label, and whether the buyer's shipping reaches you, differs by platform (on StockX and usually on Vinted it never does), so shipping and labels are left out of that column, as are the item's cost and everything else.</p>
+    <div class="table-scroll"><table>
+      <caption>Seller fees on a ${dollars(s.itemCents)} item, ${dollars(s.shippingCents)} shipping, ${dollars(s.taxCents)} tax (order total ${dollars(c.totalCents)})</caption>
+      <thead><tr><th scope="col">Platform</th><th scope="col">What the fee is charged on</th><th scope="col" class="n">Fee</th><th scope="col" class="n">Price less fee</th><th scope="col">Rate read</th></tr></thead>
+      <tbody>
+${rowsHtml}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>What the table shows</h2>
+  <p><strong>The base matters as much as the rate.</strong> eBay's 13.6% is charged on ${dollars(c.totalCents)}, not ${dollars(s.itemCents)}, so its fee of ${dollars(ebay.feeCents)} is ${((ebay.feeCents / s.itemCents) * 100).toFixed(1)}% of the item price. Facebook's 10% works the same way on a shipped order (${dollars(fb.feeCents)}). Whatnot splits its fee: the commission on the item, the processing on everything the buyer paid.</p>
+  <p><strong>Minimums bite on cheap items.</strong> At StockX's first seller level 9% of ${dollars(s.itemCents)} is ${dollars(Math.round(s.itemCents * 0.09))}, under the $5.00 minimum, so the transaction fee is $5.00 and the two fees come to ${dollars(sx.feeCents)}, ${((sx.feeCents / s.itemCents) * 100).toFixed(0)}% of the price. On a $220 pair the minimum stops mattering (the <a href="${href("/stockx-taxes")}">StockX page</a> works three sales).</p>
+  <p><strong>&ldquo;No selling fee&rdquo; is not always no fee.</strong> Depop dropped its selling fee for US sellers in July 2024, but the payment processing fee still comes off each sale. Vinted's fee is the buyer's, added at checkout, so a seller who subtracts it from their sales understates their profit (<a href="${href("/vinted-taxes")}">Vinted taxes</a>).</p>
+  <h2>The platforms without a rate here</h2>
+  <p>This site gives a rate only when it has read it on the platform's own page. For these it has not, so this page gives none either; each platform's report shows what you were actually charged, and that is the figure your books need.</p>
+  <ul>
+${FEES_NO_RATE.map(([slug, name, why]) => `    <li>${pageLink(slug, name)}: ${esc(why)}</li>`).join("\n")}
+  </ul>
+  <h2>Fees in your books</h2>
+  <p>Whatever the platform, the fee is a cost of the business, not a reduction of your sales: the sale goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 at what the buyer paid you (without the tax the marketplace collected), and the fees on line 10, commissions and fees. Promoted listings and boosts are advertising, line 8; labels bought through the marketplace are postage, line 27a. Netting fees against sales gives the same profit but a line 1 that will not match a <a href="${href("/1099-k")}">Form 1099-K</a>, which reports gross. The full list is on <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>.</p>
+  <h2>Every platform's fees in one place</h2>
+  <p>Selling on more than one of these? Import each platform's own sales report into ${esc(SITE_NAME)} and every fee lands on its line by itself: the fee each sale was charged, not a rate, so a fee change shows up in your books the day it shows up in your account. The profit report then shows what each platform left you after fees, labels and the cost of what sold, which is the comparison this table can only estimate.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "fees" })}</div>`;
+  const text = `# ${title}
+
+The same invented sale, a ${dollars(s.itemCents)} item with ${dollars(s.shippingCents)} shipping and ${dollars(s.taxCents)} sales tax (order total ${dollars(c.totalCents)}), on each platform whose seller fee this site quotes from the platform's own page. Fees change: check the platform.
+
+${mdList(c.rows.map((r) => `${r.name}: ${r.basis}. Fee ${dollars(r.feeCents)}${r.complete ? "" : " plus processing"}; price less fee ${dollars(r.keptCents)} (rate read ${r.checkedOn}).`))}
+
+No rate stated here:
+
+${mdList(FEES_NO_RATE.map(([, name, why]) => `${name}: ${why}`))}
+
+On Schedule C: sales on line 1, fees on line 10, promoted listings on line 8, marketplace labels on line 27a.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller fees compared", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -9762,6 +10184,7 @@ export function allPages() {
     unsoldInventory(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    resellerFeesCompared(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
@@ -9774,6 +10197,7 @@ export function allPages() {
     compare(),
     sellerLedgerAlternative(),
     a2xAlternative(),
+    linkMyBooksAlternative(),
     pricing(),
     faq(),
     earlyAccess(),

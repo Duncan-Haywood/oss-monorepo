@@ -404,6 +404,13 @@ underlayment rule (area x waste / rated roll) came within one roll; its ice shie
 36 in course. `roof.mjs` now lays ice shield in whole courses (`iceShieldWidth`, `iceShieldLap`,
 reports `iceShieldCourses` and `iceShieldLaid`, default waste 1.05) and is never under the laid count.
 `how-many-rolls-of-underlayment.html` shows the tables; `underlayment-bench.test.mjs` pins them.
+`roof-edge-bench.mjs` (2026-11-30) lays drip edge (10 ft pieces, 2 in lap, offcuts of 24 in or more
+start the next run), starter strip (40 in pieces, 30 a bundle, 100 lineal ft) and hip and ridge cap (6 in
+exposure, 66 a bundle, 33 lineal ft) run by run on the same 16 roofs. Eave and rake feet / 10 ft ran one
+drip edge piece short on 12 of 16 hips and 3 of 16 gables; `roof.mjs` now divides by the piece less its
+lap (`roofing.dripEdgeLap`, default 2 in), which matches the laid count on all 32. Cap and eave starter
+matched feet / bundle coverage on all 32; starter up the rakes too adds one bundle on every gable.
+`how-much-drip-edge-starter-and-ridge-cap.html` shows the tables; `roof-edge-bench.test.mjs` pins them.
 `siding-bench.mjs` (2026-11-30) lays lap siding (12 ft boards at a 7 in exposure, 7 sq ft a board) with
 `siding.mjs`'s own layout on 20 one-storey houses: 24 x 36 to 36 x 60 ft, 8 ft walls, a door and windows
 on a fixed bay pattern, level walls and a gable on both end walls at 4:12 to 10:12. Boards counted two

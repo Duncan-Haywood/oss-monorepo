@@ -91,6 +91,7 @@ export const GROUPS = [
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
+    ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
   ]],
 ];
 

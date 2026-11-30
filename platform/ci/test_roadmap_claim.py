@@ -4,6 +4,7 @@ import importlib.util
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -329,6 +330,14 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertEqual(rc.app_home("cmmc", str(missing)), (str(missing), missing / "apps" / "cmmc"))
             # Work outside any app is claimed under the track's name, here, with no --repo.
             self.assertEqual(rc.app_home("process", str(missing)), (str(pub), pub / "prompts" / "process"))
+            # A venture with no apps/ layer is claimed here too, unless the private clone has it.
+            story = pub / "ventures" / "hearth-and-horizon"
+            story.mkdir(parents=True)
+            self.assertEqual(rc.app_home("hearth-and-horizon", str(missing)), (str(pub), story))
+            (missing / "apps" / "hearth-and-horizon").mkdir(parents=True)
+            self.assertEqual(rc.app_home("hearth-and-horizon", str(missing)),
+                             (str(missing), missing / "apps" / "hearth-and-horizon"))
+            shutil.rmtree(missing)
             code, out = self.main(missing)
             self.assertEqual(code, 0, out)
             self.assertIn("lives in this repository (ventures/payapps/apps/payapps)", out)
@@ -1157,6 +1166,30 @@ class EditionDriftLine(unittest.TestCase):
         self.assertIn("1 rule id(s) and changes to 1 file(s)", out.getvalue())
         self.assertNotIn("other", out.getvalue())
         self.assertIn("--slug port-inv-002`", out.getvalue())
+
+    def test_port_with_a_fresh_rival_claim_is_not_suggested(self):
+        # Seven friction reports (2026-11-27..30) followed "Port first" into a live claim.
+        rep = {"paid": "ventures/s/apps/tool", "rule_ids_free_only": {"INV-002": "x.mjs"}, "files": []}
+        import edition_drift
+        now = 1_000_000.0
+        fresh = {"port-inv-002": (int(now) - 600, "claim tool #- port-inv-002: x {run aaaaaaaaaa}")}
+        with mock.patch.object(edition_drift, "pairs", return_value=[("tool", Path("f"), Path("p"))]), \
+                mock.patch.object(edition_drift, "report", return_value=rep):
+            for growth, tag, want in [
+                    ({"tool": (fresh, {})}, "bbbbbbbbbb", "Port claimed: bet #3 tool"),
+                    ({"tool": (fresh, {"port-inv-002": "merged"})}, "bbbbbbbbbb", "Port first: bet #3 tool"),
+                    ({"tool": (fresh, {})}, "aaaaaaaaaa", "Port first: bet #3 tool"),  # our own claim
+            ]:
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    rc.print_edition_drift([(3, "Tool", "tool")], growth, now, 6 * 3600, tag)
+                self.assertIn(want, out.getvalue())
+            # A stale claim (the run ended) is suggested again.
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc.print_edition_drift([(3, "Tool", "tool")], {"tool": (fresh, {})}, now + 7 * 3600,
+                                       6 * 3600, "bbbbbbbbbb")
+            self.assertIn("Port first: bet #3 tool", out.getvalue())
 
     def test_port_slug_is_derived_from_the_drift(self):
         self.assertEqual(rc.port_slug({"rule_ids_free_only": {"FR-009": "a", "INV-069": "b"}}), "port-fr-009")

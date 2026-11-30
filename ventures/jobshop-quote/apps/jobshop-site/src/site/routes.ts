@@ -356,6 +356,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-11-28",
     },
     {
+      path: "/how-to-quote-a-blanket-order",
+      label: "How to quote a blanket order",
+      title: `How to quote a blanket order in a machine shop · ${SITE_NAME}`,
+      description:
+        "Price a year's parts taken in releases: each release as its own run or the year run once and held, what holding costs, and the terms a blanket quote needs.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: "2026-11-30",
+    },
+    {
       path: "/machine-shop-minimum-charge",
       label: "How to set a minimum charge",
       title: `Machine shop minimum charge: how to set one · ${SITE_NAME}`,

@@ -85,6 +85,29 @@ describe("applyRouting", () => {
     expect(applyRouting(full, routing, "replace").ok).toBe(true);
   });
 
+  it("refuses to pass the engine's finishing limit instead of truncating", () => {
+    const finishing = Array.from({ length: MAX_LINE_FINISHING - 1 }, (_, i) => ({ opId: `f${i}` }));
+    const full = { ...line(), finishing };
+    const r = applyRouting(full, routing, "append");
+    // f_deburr is not among f0..f18, so both of the routing's steps are new: 19 + 2 = 21.
+    expect(r).toEqual({
+      ok: false,
+      message: `A line can have at most ${MAX_LINE_FINISHING} finishing steps; this would make 21`,
+    });
+    expect(applyRouting(full, routing, "replace").ok).toBe(true);
+  });
+
+  it("refuses, rather than passes on, a result the engine would reject for another reason", () => {
+    // A line whose own inputs no longer parse (no quantity breaks) cannot take a routing either:
+    // the editor must not be handed inputs the pricing engine refuses.
+    const bad = { ...line(), quantities: [] };
+    expect(costInputsSchema.safeParse(bad).success).toBe(false);
+    expect(applyRouting(bad, routing, "replace")).toEqual({
+      ok: false,
+      message: "The routing does not fit this line's inputs",
+    });
+  });
+
   it("the routing limits match the engine's", () => {
     const ok = (n: number, f: number) =>
       costInputsSchema.safeParse({
@@ -104,6 +127,12 @@ describe("routing schemas", () => {
       false,
     );
     expect(routingCreateSchema.safeParse({ name: "Bracket", operations: [] }).success).toBe(false);
+    expect(
+      routingCreateSchema.safeParse({ name: "B".repeat(80), operations: [op("m")] }).success,
+    ).toBe(true);
+    expect(
+      routingCreateSchema.safeParse({ name: "B".repeat(81), operations: [op("m")] }).success,
+    ).toBe(false);
     expect(routingCreateSchema.parse({ name: "  Bracket ", operations: [op("m")] })).toEqual({
       name: "Bracket",
       partFamily: null,
@@ -226,6 +255,9 @@ describe("editing a routing in place", () => {
     expect(moveItem(["a", "b", "c"], 1, 1)).toEqual(["a", "c", "b"]);
     expect(moveItem(["a", "b", "c"], 0, -1)).toEqual(["a", "b", "c"]);
     expect(moveItem(["a", "b", "c"], 2, 1)).toEqual(["a", "b", "c"]);
+    // An index off either end (a stale row index after a delete) changes nothing.
+    expect(moveItem(["a", "b", "c"], -1, 1)).toEqual(["a", "b", "c"]);
+    expect(moveItem(["a", "b", "c"], 3, -1)).toEqual(["a", "b", "c"]);
     const src = ["a", "b"];
     moveItem(src, 0, 1);
     expect(src).toEqual(["a", "b"]);
