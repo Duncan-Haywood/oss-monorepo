@@ -160,7 +160,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Lien waivers tracked on every pay app",
       intro:
-        "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.",
+        "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent on the day it went out, which can be days before you mark it. When the money arrives, you are reminded of the unconditional waiver you now owe.",
       plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices).`,
       guides: [
         {

@@ -181,8 +181,22 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   {w.state} · {KIND_LABEL[w.kind]}
                 </td>
                 <td className="td text-right">{formatCents(w.amountCents)}</td>
-                <td className="td">
+                <td className="td whitespace-nowrap">
                   {w.status === "sent" ? `Sent ${w.sentAt?.slice(0, 10)}` : "Draft"}
+                  {o.enabled && w.status !== "sent" && (
+                    // The day it went out, for "Mark sent": often with the application, days back.
+                    <label className="mt-1 block text-xs text-slate-600">
+                      Sent on
+                      <input
+                        className="input ml-1 w-36 py-0.5 text-sm"
+                        type="date"
+                        aria-label={`Day the ${KIND_LABEL[w.kind].toLowerCase()} waiver was sent`}
+                        max={localToday()}
+                        value={sentOn[w.id] ?? localToday()}
+                        onChange={(e) => setSentOn((s) => ({ ...s, [w.id]: e.target.value }))}
+                      />
+                    </label>
+                  )}
                 </td>
                 <td className="td space-x-2 text-right">
                   {w.printable ? (
@@ -191,16 +205,6 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                     </a>
                   ) : (
                     <span className="text-slate-500">Tracked only</span>
-                  )}
-                  {o.enabled && w.status !== "sent" && (
-                    <input
-                      className="input w-36 py-0.5 text-sm"
-                      type="date"
-                      aria-label={`Day the ${KIND_LABEL[w.kind].toLowerCase()} waiver was sent`}
-                      max={localToday()}
-                      value={sentOn[w.id] ?? localToday()}
-                      onChange={(e) => setSentOn((s) => ({ ...s, [w.id]: e.target.value }))}
-                    />
                   )}
                   {o.enabled && (
                     <button type="button" className="link" onClick={() => markSent.mutate(w)}>

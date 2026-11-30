@@ -179,11 +179,11 @@ const SHOT_QUICKBOOKS_SENT: WideShot = {
 
 const SHOT_LIEN_WAIVERS: WideShot = {
   file: "lien-waivers-desktop.webp",
-  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent; unconditional, progress, $52,560.00, draft; each with a PDF link. Below, the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
+  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent 2026-09-30 with the application; unconditional, progress, $52,560.00, draft, with a sent-on date to set when marking it sent; each with a PDF link. Below, the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
   caption:
-    "Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
+    "Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
   width: 796,
-  height: 793,
+  height: 823,
 };
 
 /** A feature's still or stills, in order. */
@@ -435,7 +435,7 @@ export const FEATURES: readonly Feature[] = [
     shot: SHOT_LIEN_WAIVERS,
     title: "Lien waivers per pay app",
     status: "built",
-    body: "Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.",
+    body: "Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.",
     bullets: [
       "Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form",
       "Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid",

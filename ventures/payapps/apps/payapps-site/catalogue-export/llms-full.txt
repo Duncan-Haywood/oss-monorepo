@@ -237,7 +237,7 @@ Built · in testing
 
 ## Lien waivers per pay app
 
-Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.
+Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.
 
 - Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form
 - Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid
@@ -245,7 +245,7 @@ Track the waiver each payment needs (conditional or unconditional, progress or f
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
 
 [](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
-Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
 
 [More on lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
 
@@ -1160,13 +1160,13 @@ Built · in testing
 
 # Lien waivers tracked on every pay app
 
-Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.
+Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent on the day it went out, which can be days before you mark it. When the money arrives, you are reminded of the unconditional waiver you now owe.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Flien-waivers)
 
 ## What it does
 
-Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.
+Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.
 
 - Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form
 - Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid
@@ -1174,7 +1174,7 @@ Track the waiver each payment needs (conditional or unconditional, progress or f
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
 
 [](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
-Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
 
 ## Plans
 
