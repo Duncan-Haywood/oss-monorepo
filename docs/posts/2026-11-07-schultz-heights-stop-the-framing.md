@@ -3,6 +3,7 @@ title: "Real wall heights make a real house stop framing"
 date: 2026-11-07
 description: "Reading each wall's and door's height from a Revit model, instead of defaults, shows where the Schultz Residence's doors do not fit under its plates."
 tags: [construction, ifc, wall-framing-takeoff]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 A DXF floor plan carries wall places and opening widths, nothing else. The wall-framing takeoff had been framing the Schultz Residence's three upper floors at its default 92-5/8 in stud and 82.5 in doors, so every floor "worked".

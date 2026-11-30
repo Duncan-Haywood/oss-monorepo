@@ -4,6 +4,7 @@ seo_title: "IFC wall framing takeoff: window read as a door"
 date: 2026-11-04
 tags: [wall-framing-takeoff, ifc, construction, bugs]
 description: "We ran a small wood-framed IFC wall through our framing takeoff. The model was read exactly, but the page lost every opening height and sill."
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 The wall-framing takeoff has a Rust IFC reader that runs in the browser as
