@@ -23,6 +23,9 @@ in sibling files) in one PR, claiming each one's branch too, but --claim used to
 the top alert, so the rest were claimed by hand or not at all (2026-11-27 friction: "there
 is no flag to claim a list"). --claim now also claims the top alert's batch (`batch_of`)
 and names each number won or lost; `--claim --no-batch` takes the top one alone.
+`--also N [N ...]` claims more workable alerts by number (same rule in a caller elsewhere,
+which `batch_of` does not reach), with --claim or alone once a run holds its top alert
+(2026-11-30 friction, three runs: #1574's eight same-rule alerts were claimed from Python).
 
 Fixed since the scan: the queue lags main by about an hour, so an alert whose flagged line
 an earlier PR already removed is not offered (`drop_fixed`); it is listed as fixed instead.
@@ -293,12 +296,40 @@ def claim_batch(top: dict, todo: list[dict]) -> list[int]:
     return won
 
 
+def claim_also(numbers: list[int], todo: list[dict], held: set[int]) -> list[int]:
+    """Claim the named alerts (--also); print and return the numbers won."""
+    workable = {a["number"]: a for a in todo}
+    won, lost, unworkable = [], [], []
+    for n in dict.fromkeys(numbers):
+        if n in held:
+            continue
+        if n not in workable:
+            unworkable.append(n)
+        elif claim(n):
+            won.append(n)
+        else:
+            lost.append(n)
+    if won:
+        print("--also: claimed " + ", ".join(f"#{n}" for n in won) + "; fix them in the same PR.")
+        for n in won:
+            print("  " + workable[n]["line"])
+    if lost:
+        print("--also: another run holds " + ", ".join(f"#{n}" for n in lost) + ": leave those to it.")
+    if unworkable:
+        print("--also: not workable (claimed, triaged, fixed or not queued): "
+              + ", ".join(f"#{n}" for n in unworkable))
+    return won
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--claim", action="store_true", help="push the claim branch of the alert taken")
     ap.add_argument("--all", action="store_true", help="list every workable alert")
     ap.add_argument("--no-batch", action="store_true",
                     help="with --claim, take the top alert alone, not its same-file batch")
+    ap.add_argument("--also", type=int, nargs="+", default=[], metavar="N",
+                    help="also claim these alert numbers (e.g. the same rule in a caller); "
+                         "alone, claims only them")
     args = ap.parse_args(argv)
 
     try:
@@ -324,6 +355,8 @@ def main(argv: list[str] | None = None) -> int:
     for a, why in fixed:
         print(f"  fixed since the scan, not offered: #{a['number']} {a['rule']} in "
               f"`{a['where']}`: {why}; the next CodeQL run on main clears it.")
+    if args.also and not args.claim:
+        return 0 if claim_also(args.also, todo, set()) else 3
     if not todo:
         if args.claim:
             # The usual way here: a plain read listed an alert, another run claimed it
@@ -346,8 +379,11 @@ def main(argv: list[str] | None = None) -> int:
                       + work_hint(a["number"], sha, current_branch()))
                 print("Track: follow prompts/security/prompt-0.md; trailer `Prompt-Version: "
                       "security/0`; record with `promptctl.py record --track security --version 0`.")
+                held = {a["number"]}
                 if not args.no_batch:
-                    claim_batch(a, todo)
+                    held |= set(claim_batch(a, todo))
+                if args.also:
+                    claim_also(args.also, todo, held)
                 return 0
             print(f"#{a['number']} was claimed by another run first; trying the next.")
         print("Every workable alert was claimed while this ran: go to step 1.")

@@ -67,6 +67,13 @@ class EditionDrift(unittest.TestCase):
         self.assertEqual([f["file"] for f in rep["files"]], ["engine.mjs"])
         self.assertEqual(rep["files"][0]["lines_missing"], 2)  # comment not counted
 
+    def test_non_utf8_file_in_history_does_not_crash(self) -> None:
+        (self.free / "notes.txt").write_bytes(b"Informaci\xf3n del proyecto\n")
+        self.change_free()
+        self.commit()
+        rep = ed.report(self.root, *ed.pairs(self.root)[0])
+        self.assertEqual([f["file"] for f in rep["files"]], ["engine.mjs"])
+
     def test_limit_zero_lists_every_file(self) -> None:
         # The "... N more (--limit 0 for all)" hint must work: 0 once listed nothing.
         self.change_free()

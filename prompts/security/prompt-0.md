@@ -17,7 +17,7 @@ code-scanning alert reach it. The guardrails in
    -- <path>` first: a fix merged since the scan means the alert is already
    gone, and the run moves on to the next alert or to step 1.
 2. Fix the cause, not the line: the same rule in the same file or a sibling
-   file usually needs the same change (the claim batches those for you).
+   file usually needs the same change (the claim batches those for you; a caller elsewhere: `--also N ...`).
    Never suppress the rule. An alert you read and judge harmless goes in
    `platform/security/codeql-triage.json` with its reason instead.
 3. Add or extend a test that fails without the fix when the code is product or
