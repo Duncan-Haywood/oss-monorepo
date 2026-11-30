@@ -291,13 +291,10 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
     cardWith(page, "Schedule of values"),
   );
 
-  // The change order log: CO 1 approved, the line it opened, and its PDFs.
-  await cropShot(
-    page,
-    "change-order-desktop",
-    cardWith(page, "Change orders"),
-    cardWith(page, "Change orders"),
-  );
+  // The change order log: CO 1 approved, the line it opened, and its PDFs. Cut at the log's last
+  // row, not the card's foot, so the empty "add" form below doesn't take half the still.
+  const coCard = cardWith(page, "Change orders");
+  await cropShot(page, "change-order-desktop", coCard, coCard.locator("table").first());
 
   // The cash and retainage report: #1 paid, so what is left is the retainage held on it.
   const orgUrl = jobUrl.replace(/\/projects\/.*$/, "");

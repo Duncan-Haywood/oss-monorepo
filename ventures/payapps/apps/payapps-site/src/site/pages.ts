@@ -150,11 +150,11 @@ const SHOT_CASH: WideShot = {
 const SHOT_CHANGE_ORDER: WideShot = {
   phone: { file: "change-order-phone.webp", width: 374, height: 199 },
   file: "change-order-desktop.webp",
-  alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history, above the form for the next change order (CO number, description, date, line adjusted, days and amount).",
+  alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history.",
   caption:
     "The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.",
   width: 1000,
-  height: 180,
+  height: 119,
 };
 
 const SHOT_QUICKBOOKS: WideShot = {
