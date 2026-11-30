@@ -123,6 +123,29 @@ export const evidence = sqliteTable(
   (t) => [index("evidence_org_control_idx").on(t.orgId, t.controlId)],
 );
 
+/**
+ * An artifact the shop keeps on its own systems (it holds CUI, or is too large to upload): the
+ * browser hashed it and sent only the name, size and SHA-256, so the file itself never reaches
+ * this workspace. It sits on the artifact hash list (32 CFR 170.17(c)(4)) beside the uploads.
+ */
+export const keptArtifact = sqliteTable(
+  "kept_artifact",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    controlId: text("control_id"),
+    title: text("title").notNull(),
+    fileName: text("file_name").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: text("sha256").notNull(),
+    /** Where the shop keeps the file ("Engineering file server, \\fs01\cmmc"), free text. */
+    keptAt: text("kept_at").notNull().default(""),
+    recordedBy: text("recorded_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("kept_artifact_org_control_idx").on(t.orgId, t.controlId)],
+);
+
 export const poamItem = sqliteTable(
   "poam_item",
   {

@@ -69,4 +69,93 @@ describe("artifact hash list", () => {
     const outsider = await api(path(other, "/evidence/artifact-list.csv"), { as: t.userId });
     expect(outsider.status).toBe(404);
   });
+
+  describe("kept artifacts (hash recorded, file left on the shop's systems)", () => {
+    const kept = (t: Tenant, body: Record<string, unknown>, as = t.userId) =>
+      api(path(t, "/evidence/kept"), { method: "POST", as, json: body });
+
+    it("records name, size and hash only, and lists it beside the uploads", async () => {
+      const t = await setupTenant();
+      await upload(t, "policy.pdf", "AC policy", "AC.L2-3.1.1");
+      const hash = await sha256("drawing with CUI");
+      const res = await kept(t, {
+        fileName: "C:\\eng\\drawing-1042.pdf",
+        sizeBytes: 16,
+        sha256: hash.toUpperCase(),
+        controlId: "AC.L2-3.1.1",
+        keptAt: "Engineering server",
+      });
+      expect(res.status, await res.clone().text()).toBe(201);
+      const row = (await res.json()) as { id: string; fileName: string; sha256: string };
+      expect(row.fileName).toBe("drawing-1042.pdf");
+      expect(row.sha256).toBe(hash);
+
+      const detail = (await (
+        await api(path(t, "/controls/AC.L2-3.1.1"), { as: t.userId })
+      ).json()) as { kept: { id: string }[]; evidence: unknown[] };
+      expect(detail.kept.map((k) => k.id)).toEqual([row.id]);
+      expect(detail.evidence).toHaveLength(1);
+
+      const csv = await (
+        await api(path(t, "/evidence/artifact-list.csv"), { as: t.userId })
+      ).text();
+      expect(csv).toContain(`drawing-1042.pdf,${hash},SHA-256,AC.L2-3.1.1,`);
+      expect(csv).toContain("Kept on your systems: Engineering server");
+      expect(csv).toContain("Uploaded to this workspace");
+      const sums = await (
+        await api(path(t, "/evidence/artifact-list.sha256"), { as: t.userId })
+      ).text();
+      expect(sums).toContain(`${hash}  drawing-1042.pdf\n`);
+    });
+
+    it("refuses a hash that is not SHA-256, a zero size and a viewer", async () => {
+      const t = await setupTenant();
+      expect(
+        (await kept(t, { fileName: "a.pdf", sizeBytes: 5, sha256: "z".repeat(64) })).status,
+      ).toBe(400);
+      expect((await kept(t, { fileName: "a.pdf", sizeBytes: 5, sha256: "ab" })).status).toBe(400);
+      expect(
+        (await kept(t, { fileName: "a.pdf", sizeBytes: 0, sha256: "a".repeat(64) })).status,
+      ).toBe(400);
+      const viewer = await createTestUser();
+      await addToOrg(t.orgId, viewer.id, "viewer");
+      expect(
+        (await kept(t, { fileName: "a.pdf", sizeBytes: 5, sha256: "a".repeat(64) }, viewer.id))
+          .status,
+      ).toBe(403);
+    });
+
+    it("needs the Level 2 plan for a Level 2 requirement, not for a Level 1 one", async () => {
+      const t = await setupTenant("owner", "Free Shop", null);
+      const body = { fileName: "a.pdf", sizeBytes: 5, sha256: "a".repeat(64) };
+      expect((await kept(t, { ...body, controlId: "AC.L2-3.1.1" })).status).toBe(402);
+      expect((await kept(t, { ...body, controlId: "AC.L1-b.1.i" })).status).toBe(201);
+    });
+
+    it("is removed only inside its own organization", async () => {
+      const t = await setupTenant();
+      const other = await setupTenant("owner", "Other Shop");
+      const res = await kept(other, {
+        fileName: "theirs.pdf",
+        sizeBytes: 5,
+        sha256: "a".repeat(64),
+      });
+      const { id } = (await res.json()) as { id: string };
+      const cross = await api(`/api/orgs/${t.orgId}/evidence/kept/${id}`, {
+        method: "DELETE",
+        as: t.userId,
+      });
+      expect(cross.status).toBe(404);
+      const mine = await api(path(other, `/evidence/kept/${id}`), {
+        method: "DELETE",
+        as: other.userId,
+      });
+      expect(mine.status).toBe(200);
+      expect(
+        await (
+          await api(path(other, "/evidence/artifact-list.sha256"), { as: other.userId })
+        ).text(),
+      ).toBe("");
+    });
+  });
 });

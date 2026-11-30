@@ -81,7 +81,7 @@ describe("artifactLines", () => {
 
   it("notes the same file uploaded twice without calling it a name clash", () => {
     const lines = artifactLines([row(), row({ createdAt: "2026-03-02T00:00:00Z" })], []);
-    expect(lines[0]?.notes).toEqual(["Uploaded more than once with the same contents."]);
+    expect(lines[0]?.notes).toEqual(["Listed more than once with the same contents."]);
   });
 });
 
@@ -91,7 +91,7 @@ describe("artifactListCsv", () => {
     const [head, first] = csv.trimEnd().split("\r\n");
     expect(head).toBe(ARTIFACT_CSV_HEADER.join(","));
     expect(first).toBe(
-      `mfa-config.pdf,${H1},SHA-256,3.5.3,MFA settings,1200,2026-03-01,2032-04-01,`,
+      `mfa-config.pdf,${H1},SHA-256,3.5.3,MFA settings,1200,2026-03-01,2032-04-01,Uploaded to this workspace,`,
     );
   });
 
@@ -103,6 +103,29 @@ describe("artifactListCsv", () => {
   it("quotes a name with a comma", () => {
     const csv = artifactListCsv(artifactLines([row({ fileName: "a, b.pdf" })], []));
     expect(csv).toContain('"a, b.pdf"');
+  });
+
+  it("says where a kept artifact is, and lists it beside the uploads", () => {
+    const csv = artifactListCsv(
+      artifactLines(
+        [
+          row(),
+          row({
+            fileName: "drawing-1042.pdf",
+            title: "drawing-1042.pdf",
+            sha256: H2,
+            keptAt: "Engineering server",
+          }),
+          row({ fileName: "ssp-cui.docx", sha256: H3, keptAt: "" }),
+        ],
+        ["2026-04-01"],
+      ),
+    );
+    expect(csv).toContain(
+      `drawing-1042.pdf,${H2},SHA-256,3.5.3,,1200,2026-03-01,2032-04-01,Kept on your systems: Engineering server,`,
+    );
+    expect(csv).toContain(",Kept on your systems,\r\n");
+    expect(csv).toContain(",Uploaded to this workspace,");
   });
 
   it("is just the header with no files", () => {

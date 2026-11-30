@@ -212,6 +212,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   from the NCR and links it back. Repeat parts (2+ NCRs in twelve months) listed; the management review's
   nonconformities input counts the period's NCRs. CSV export. Migration 0026. `src/shared/nonconforming.ts`,
   `src/worker/services/nonconforming`, `src/client/views/Ncrs.tsx`; tests in all three layers.
+- Kept artifacts (2026-11-30, artifact-hash-only-records, Level 1 on every plan, Level 2 with the Level 2
+  plan): closes the hash list's "not done". A requirement's page has "Kept on your systems" beside Evidence:
+  the browser hashes the chosen file with Web Crypto (refused over 2 GB before reading, since `digest` takes
+  the whole buffer) and posts only the name, size, SHA-256 and a free-text "where it is kept"
+  (`POST .../evidence/kept`, JSON; the server lower-cases the hash, refuses anything not 64 hex characters,
+  strips the path from the name with `safeFileName`). Table `kept_artifact`, migration 0027. Those lines join
+  the artifact hash CSV and the `.sha256` file, with a new "Where the file is" column ("Uploaded to this
+  workspace" / "Kept on your systems: ..."); "Uploaded" is now "Added". The SSP's evidence count per
+  requirement includes them. Editors record and remove; removal is audited. The form says the name, title and
+  location are stored, so keep CUI out of them. `src/client/views/KeptArtifacts.tsx`; tests in
+  `test/worker/artifact-list.test.ts` (tenancy, plan gate, viewer refused, CSV and manifest) and
+  `KeptArtifacts.test.tsx` (FIPS 180-4 "abc" vector, the body sent has no file). Not done: a kept file's
+  location checked again later (the app cannot see the shop's drive; `sha256sum -c` on the .sha256 file does).
 - Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
   list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
   C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status

@@ -3,10 +3,10 @@
 // R2 encrypts objects at rest (AES-256) by default; this is NOT a CUI enclave, so every upload must
 // carry the uploader's attestation that the file contains no CUI (docs/SECURITY.md).
 
-import { type ArtifactLine, artifactLines } from "@shared/artifact-list";
+import { type ArtifactLine, artifactLines, SHA256_HEX } from "@shared/artifact-list";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { affirmation, evidence } from "../../db/schema";
+import { affirmation, evidence, keptArtifact } from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -127,8 +127,9 @@ export async function listEvidence(ctx: AppContext, orgId: string, controlId?: s
  * how long to keep it, from the CMMC Status Dates recorded on the affirmations page.
  */
 export async function artifactList(ctx: AppContext, orgId: string): Promise<ArtifactLine[]> {
-  const [rows, dates] = await Promise.all([
+  const [rows, kept, dates] = await Promise.all([
     ctx.db.select().from(evidence).where(eq(evidence.orgId, orgId)).all(),
+    ctx.db.select().from(keptArtifact).where(eq(keptArtifact.orgId, orgId)).all(),
     ctx.db
       .select({ d: affirmation.cmmcStatusDate })
       .from(affirmation)
@@ -136,9 +137,105 @@ export async function artifactList(ctx: AppContext, orgId: string): Promise<Arti
       .all(),
   ]);
   return artifactLines(
-    rows.map(toDto),
+    [...rows.map(toDto), ...kept.map(keptDto)],
     dates.map((r) => r.d),
   );
+}
+
+// ---- kept artifacts: the hash recorded, the file left on the shop's own systems ----
+
+/** A size the browser could have hashed; anything larger is a typo or a forged request. */
+export const MAX_KEPT_BYTES = 1024 ** 4;
+
+type KeptRow = typeof keptArtifact.$inferSelect;
+const keptDto = (r: KeptRow) => ({ ...r, keptAt: r.keptAt });
+
+/**
+ * Record a file the shop keeps itself (it holds CUI, or is too big to upload). The browser
+ * computes the SHA-256; only the name, size and hash arrive, so nothing here can hold CUI unless
+ * the name or the "kept at" note does, which the form warns against.
+ */
+export async function recordKeptArtifact(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  input: {
+    fileName: string;
+    sizeBytes: number;
+    sha256: string;
+    title?: string;
+    controlId?: string | null;
+    keptAt?: string;
+  },
+) {
+  if (input.controlId) requireControl(input.controlId);
+  const sha256 = input.sha256.trim().toLowerCase();
+  if (!SHA256_HEX.test(sha256)) throw badRequest("The hash must be a SHA-256 (64 hex characters)");
+  if (
+    !Number.isSafeInteger(input.sizeBytes) ||
+    input.sizeBytes <= 0 ||
+    input.sizeBytes > MAX_KEPT_BYTES
+  )
+    throw badRequest("The size must be a whole number of bytes, more than zero");
+  const fileName = safeFileName(input.fileName);
+  const row = {
+    id: newId("kpa"),
+    orgId,
+    controlId: input.controlId ?? null,
+    title: input.title?.trim().slice(0, 200) || fileName,
+    fileName,
+    sizeBytes: input.sizeBytes,
+    sha256,
+    keptAt: (input.keptAt ?? "").trim().slice(0, 300),
+    recordedBy: actorUserId,
+    createdAt: ctx.now(),
+  };
+  await ctx.db.insert(keptArtifact).values(row);
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: "evidence.kept.record",
+    targetType: "kept_artifact",
+    targetId: row.id,
+  });
+  return keptDto(row);
+}
+
+export async function listKeptArtifacts(ctx: AppContext, orgId: string, controlId?: string) {
+  const where = controlId
+    ? and(eq(keptArtifact.orgId, orgId), eq(keptArtifact.controlId, controlId))
+    : eq(keptArtifact.orgId, orgId);
+  const rows = await ctx.db
+    .select()
+    .from(keptArtifact)
+    .where(where)
+    .orderBy(desc(keptArtifact.createdAt))
+    .all();
+  return rows.map(keptDto);
+}
+
+export async function deleteKeptArtifact(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  id: string,
+) {
+  const row = await ctx.db
+    .select({ id: keptArtifact.id })
+    .from(keptArtifact)
+    .where(and(eq(keptArtifact.id, id), eq(keptArtifact.orgId, orgId)))
+    .get();
+  if (!row) throw notFound("Kept artifact");
+  await ctx.db
+    .delete(keptArtifact)
+    .where(and(eq(keptArtifact.id, id), eq(keptArtifact.orgId, orgId)));
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: "evidence.kept.delete",
+    targetType: "kept_artifact",
+    targetId: id,
+  });
 }
 
 async function getRow(ctx: AppContext, orgId: string, id: string) {

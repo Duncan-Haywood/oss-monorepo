@@ -76,6 +76,18 @@ export interface Evidence {
   createdAt: string;
 }
 
+/** A file the shop keeps on its own systems: only its name, size and SHA-256 are recorded here. */
+export interface KeptArtifact {
+  id: string;
+  controlId: string | null;
+  title: string;
+  fileName: string;
+  sizeBytes: number;
+  sha256: string;
+  keptAt: string;
+  createdAt: string;
+}
+
 export interface PoamItem {
   id: string;
   controlId: string;
