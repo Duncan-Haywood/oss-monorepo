@@ -16,6 +16,8 @@ import random
 import sys
 import xml.etree.ElementTree as ET
 
+import safe_xml
+
 out, truth = sys.argv[1], sys.argv[2]
 per = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 rng = random.Random(int(os.environ.get("SEED", "20261118")))
@@ -64,6 +66,6 @@ for line in open(truth):
         continue
     base = os.path.basename(r["file"])[:80].replace(" ", "_")
     for k in range(per):
-        tree = ET.parse(r["file"])
+        tree = safe_xml.load(r["file"])
         kind = mutate(tree.getroot())
         tree.write(os.path.join(out, f"{base}.{k}.{kind}.ids"), encoding="utf-8", xml_declaration=True)
