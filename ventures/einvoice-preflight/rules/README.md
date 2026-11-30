@@ -13,7 +13,7 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 60 of the
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 81 of the
 EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
 get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
@@ -22,6 +22,20 @@ breakdown, an empty IBAN, the document type code, BT-7 with BT-8, an empty
 invoicing period; each explanation written from the rule's `test` expression in
 both syntaxes). That selection is our judgement from the rules the checker's examples
 and fixes hit, not a measured ranking of search volume.
+
+Core fields (added 2026-11-30, `data/en16931-c.json`, all four languages): the 21 EN 16931 rules that
+say a mandatory field is there, BR-01 to BR-15 (specification id, number, issue date, type code,
+currency, seller and buyer name, address and country, the four totals) and BR-21 to BR-26 (line id,
+quantity, unit code, net amount, item name, net price). The last test in `rules.test.mjs` takes away
+each field from `../examples/ubl-invoice.xml` (made plain EN 16931) or `../examples/cii-invoice.xml`
+and asserts exactly which rules fire, and that the snippets put back make the file clean. Writing them
+turned up what the messages do not say: in UBL, BR-06 and BR-07 read only
+`cac:PartyLegalEntity/cbc:RegistrationName`, so a name in `cac:PartyName` alone fails; a missing address
+fires BR-08 (BR-10) alone in UBL but BR-08 with BR-09 (BR-10 with BR-11) in CII, whose country rule runs
+from the document root; CII's BR-03 counts only a date with `format="102"`; BR-12 to BR-15 run inside
+`cac:LegalMonetaryTotal`, so a file with no totals group at all draws BR-CO-15 and none of them; and
+each missing total also breaks its sum rule (BR-12 with BR-CO-10, BR-15 with BR-CO-16), a missing
+quantity BR-23 and a missing price BR-27.
 
 France (added 2026-11-29, `data/br-fr.json`): 13 of FNFE-MPE's BR-FR rules, the ones the
 approved platforms apply since the 2026 reform, in English and French only (`SOURCES.brfr.required`):
