@@ -1204,6 +1204,44 @@ export interface QuickBooksPaymentDto {
     byHand: boolean;
     sentAt: string;
   } | null;
+  /** A joint check: the supplier named on it and its share; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
+  /** The supplier's share as a QuickBooks bill payment; null until sent or marked by hand. */
+  jointShare: {
+    /** The QuickBooks bill payment id; null when it was entered in QuickBooks by hand. */
+    qboBillPaymentId: string | null;
+    byHand: boolean;
+    vendorName: string | null;
+    bankAccountName: string | null;
+    amountCents: number;
+    sentAt: string;
+  } | null;
+}
+
+/**
+ * GET .../payments/:paymentId/quickbooks/joint-share: what the form needs to send a joint check's
+ * supplier share to QuickBooks as a bill payment (docs/QUICKBOOKS.md, "Joint checks").
+ */
+export interface QuickBooksJointShareOptionsDto {
+  payee: string;
+  shareCents: number;
+  vendors: { id: string; displayName: string }[];
+  /** The vendor whose name matches the supplier on the check, when exactly one does. */
+  matchedVendorId: string | null;
+  /** The vendor the bills below belong to (the one asked for, else the match); null for none. */
+  vendorId: string | null;
+  bills: {
+    id: string;
+    docNumber: string | null;
+    txnDate: string | null;
+    dueDate: string | null;
+    totalCents: number;
+    balanceCents: number;
+  }[];
+  /** The bills ticked by default: the oldest ones whose balances cover the share. */
+  suggestedBillIds: string[];
+  bankAccounts: { id: string; name: string }[];
 }
 
 /** Answer of POST .../pay-apps/:payAppId/retainage-release (preview, or applied with `detail`). */

@@ -112,6 +112,35 @@ export const qboPaymentSyncs = sqliteTable(
 );
 
 /**
+ * A joint check's supplier share sent to QuickBooks as a bill payment to the supplier
+ * (docs/QUICKBOOKS.md, "Joint checks"). One row per payment. `qbo_bill_payment_id` is null when an
+ * editor said the share was already entered in QuickBooks by hand. `bill_ids` is the JSON list of
+ * the supplier's bills the share was applied to, for the record.
+ */
+export const qboJointShareSyncs = sqliteTable(
+  "qbo_joint_share_syncs",
+  {
+    paymentId: text("payment_id")
+      .primaryKey()
+      .references(() => payAppPayments.id, { onDelete: "cascade" }),
+    orgId: orgId(),
+    payAppId: text("pay_app_id")
+      .notNull()
+      .references(() => payApps.id, { onDelete: "cascade" }),
+    realmId: text("realm_id").notNull(),
+    qboBillPaymentId: text("qbo_bill_payment_id"),
+    vendorId: text("vendor_id"),
+    vendorName: text("vendor_name"),
+    bankAccountName: text("bank_account_name"),
+    billIds: text("bill_ids"),
+    amountCents: cents("amount_cents").notNull(),
+    syncedBy: text("synced_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("qbo_joint_share_syncs_app_idx").on(t.orgId, t.payAppId)],
+);
+
+/**
  * A balance closed short (backcharge, dispute, write-off) sent to QuickBooks as a credit memo
  * against the pay application's invoice, so the invoice stops showing it as open. One row per pay
  * app. `credit_memo_id` is null when an editor said it was already entered in QuickBooks by hand.

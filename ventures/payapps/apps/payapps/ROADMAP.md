@@ -12,6 +12,26 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Joint checks in QuickBooks: the supplier's share as a bill payment (2026-11-30, every plan with
+  QuickBooks, editors, joint-check-bill-payment). Before, the whole joint check went to the invoice and
+  the supplier's share showed nowhere in the books, so the supplier's bill stayed open and the bank
+  account read as if the company kept all of it. Under a joint-check payment in the pay app's
+  QuickBooks panel, once the check itself is in QuickBooks, "Send as a bill payment" offers the
+  vendor named like the supplier (`matchVendor`: case, punctuation and "Inc."/"LLC" ignored), its open
+  bills with the oldest covering the share ticked (`suggestBills`) and the company's bank accounts,
+  and writes one QuickBooks `BillPayment` by check: the share spread over the bills picked, oldest
+  first (`allocateJointShare`, `src/shared/joint-share.ts`), dated the day the check came in, with its
+  check number. Refused with nothing sent: the check not yet in QuickBooks, bills owing less than the
+  share (no vendor prepayment is left behind), a bill the older ones already cover, an unknown
+  vendor, bank or bill, a second send. "Already in QuickBooks" records one entered by hand. One row
+  in `qbo_joint_share_syncs` (migration 0114), a history line, and the delete-payment warning names
+  both. `packages/qbo-sync` gained `listVendors`, `listOpenBills`, `listBankAccounts`, `payBills` and
+  `getBillPayment` (QuickBooks adapter and fake), field names from Intuit's v3 schema (`Finance.xsd`
+  in Intuit's Java SDK, read 2026-11-30); docs/QUICKBOOKS.md, "Joint checks". Tests:
+  `packages/qbo-sync/test/bill-payment.test.ts`, `src/shared/joint-share.test.ts`,
+  `test/worker/quickbooks-joint-share.test.ts`. Not done: checked against a QuickBooks sandbox
+  company (no Intuit keys in the session); the share paid by credit card (`PayType` `CreditCard`) or
+  as a vendor credit, if contractors ask.
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s
   partial waiver is the form for a sub who filed or recorded a notice of contract (c. 254 § 2), and the
@@ -185,9 +205,9 @@ nothing to copy. No customers yet. Paid plans are dark
   numbers in its note (Crew and up, as the list is). A share above the check, a share with no supplier
   or a supplier with no share is refused (`jointShareProblem`). Whether an endorsement without a
   written split waives the supplier's claim is state law: the free guide
-  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. Not done: the
-  share sent to QuickBooks as a bill payment to the supplier (the whole check goes to the invoice, as
-  before); a joint check agreement per job, if contractors ask.
+  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. The share sent
+  to QuickBooks as a bill payment is done (2026-11-30, next entry). Not done: a joint check agreement
+  per job, if contractors ask.
 
 - Legal pages (2026-11-25): Terms of Service, Privacy Policy, Refund Policy and Acceptable Use
   Policy as drafts in `docs/legal/*.md`, bundled by `docs/legal/sync-documents.mjs` (a unit test

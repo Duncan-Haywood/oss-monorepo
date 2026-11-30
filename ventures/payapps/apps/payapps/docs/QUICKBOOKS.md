@@ -283,6 +283,43 @@ listed and flagged, without buttons. The sample job is left out, and the card hi
 integration is dark or nothing is waiting. Each payment is joined to its invoice, application and
 job within the org (`org_id` on every join).
 
+### Joint checks (the supplier's share as a bill payment)
+
+A joint check (`pay_app_payments.joint_payee`, `joint_payee_cents`) is received in full on the
+invoice like any payment: the GC paid all of it. The supplier's share then leaves the company, by
+endorsement or by a check after the deposit. Under the payment's row in the panel, once the check
+itself is in QuickBooks (sent or marked by hand), an editor can **Send as a bill payment**: PayApps
+reads the company's vendors, picks the one named like the supplier on the check (case, punctuation
+and "Inc."/"LLC" ignored; nothing is picked when none or two match), lists that vendor's open bills
+with the oldest ones covering the share ticked, and the company's bank accounts
+(`GET .../payments/:paymentId/quickbooks/joint-share[?vendorId=]`). Sending
+(`POST` same path, `{vendorId, bankAccountId, billIds}`) writes one QuickBooks `BillPayment`:
+
+| Field | Value |
+| --- | --- |
+| `VendorRef` | the vendor picked |
+| `PayType`, `CheckPayment.BankAccountRef` | `Check`, the bank account picked (the one the check was deposited to, so the check in and the share out net to what was kept) |
+| `TotalAmt` | the share |
+| `TxnDate`, `DocNumber` | the day the check was received, its check number (21 characters at most) |
+| `Line[]` | the share spread over the bills picked, oldest first, each up to its open balance, each `LinkedTxn` `TxnType` `Bill` |
+| `PrivateNote` | the supplier, the check number, the application and the job |
+
+Refused, with nothing sent: a payment that is not a joint check; the check not yet in QuickBooks, or
+in another company; a vendor, bank account or bill not in the connected company (bills are re-read
+before sending); bills that owe less than the share (the rest would sit there as a vendor
+prepayment: enter the supplier's bill first); a bill the older ones already cover; a second send.
+The requestid key (from the org and payment) returns the first bill payment on a retry after a lost
+response. **Already in QuickBooks** records a share entered by hand. Either is one row in
+`qbo_joint_share_syncs` (migration 0114) and a history line (`quickbooks_joint_share_sent`,
+`_marked`); deleting the payment then warns that both the payment and the share are in QuickBooks.
+The field names are Intuit's v3 schema (`Finance.xsd` in Intuit's Java SDK: `BillPayment`,
+`BillPaymentCheck`, `BillPaymentTypeEnum` `Check`/`CreditCard`; `AccountTypeEnum` `Bank`; read
+2026-11-30), tested against hand-written fixtures and the in-memory fake, not yet a sandbox company.
+Bills are queried by `VendorRef` and their `Balance` filtered in PayApps, since the schema marks
+`Balance` filterable for QuickBooks Desktop only. Rules: `src/shared/joint-share.ts`; service
+`sendJointShare` and `jointShareOptions` in `services/quickbooks.ts`; adapter `payBills`,
+`listOpenBills`, `listVendors`, `listBankAccounts` in `packages/qbo-sync`.
+
 ### Late-payment interest (its own invoice)
 
 An application paid in full after its due date, on a job with a late-payment rate, earns interest
