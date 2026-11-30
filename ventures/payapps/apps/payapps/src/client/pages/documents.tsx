@@ -5,9 +5,11 @@
 // expiring, a pay application's warning about one that lapses by its date, the text for a GC's
 // prequalification form, and (part 2) the files kept with each document, which a draft pay
 // application offers as backup. A W-9's files need the person to say PayApps may keep the tax ID
-// the signed form shows (W9_FILE_CONSENT_FIELD).
+// the signed form shows (W9_FILE_CONSENT_FIELD). Part 3: the jobs whose GC has been sent each
+// document ("Sent to…"), so a renewal names the GCs to send it to and a pay application says which
+// documents its GC has on file.
 
-import type { CompanyDocumentDto, CompanyDocumentListDto } from "@shared/api/types";
+import type { CompanyDocumentDto, CompanyDocumentListDto, ProjectDto } from "@shared/api/types";
 import {
   COMPANY_DOCUMENT_EXPIRING_DAYS,
   COMPANY_DOCUMENT_ISSUER_LABELS,
@@ -15,12 +17,15 @@ import {
   COMPANY_DOCUMENT_KINDS,
   COMPANY_DOCUMENT_NUMBER_LABELS,
   type CompanyDocumentKind,
+  jobDocuments,
   payAppDocumentWarnings,
   prequalificationSummary,
+  renewedDocument,
   W9_FILE_CONSENT_FIELD,
 } from "@shared/company-documents";
 import { dayWord } from "@shared/day-word";
 import { ROLE_RANK } from "@shared/enums";
+import { holdersByGc, joinNames } from "@shared/insurance";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
@@ -299,6 +304,7 @@ export function DocumentsPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["company-documents", orgId] });
   const [editing, setEditing] = useState<string | null>(null);
   const [filesOpen, setFilesOpen] = useState<string | null>(null);
+  const [holdersOpen, setHoldersOpen] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
 
   const create = useMutation({
@@ -350,6 +356,7 @@ export function DocumentsPage() {
             <div className="font-medium">{d.name}</div>
             {detailLine(d) && <div className="text-xs text-slate-500">{detailLine(d)}</div>}
             {d.notes && <div className="text-xs text-slate-500">{d.notes}</div>}
+            <DocumentHoldersLine d={d} all={items} />
           </td>
           <td className="td whitespace-nowrap">
             {d.effectiveOn ? `${d.effectiveOn}${d.expiresOn ? " to " : ""}` : ""}
@@ -377,6 +384,14 @@ export function DocumentsPage() {
                   : canEdit
                     ? "Add the file"
                     : "No files"}
+              </button>
+              <button
+                type="button"
+                className="underline"
+                aria-expanded={holdersOpen === d.id}
+                onClick={() => setHoldersOpen(holdersOpen === d.id ? null : d.id)}
+              >
+                {d.holders.length ? `Jobs (${d.holders.length})` : canEdit ? "Sent to…" : "No jobs"}
               </button>
               {canEdit && (
                 <>
@@ -410,6 +425,22 @@ export function DocumentsPage() {
           <tr>
             <td className="td" colSpan={4}>
               <DocumentFiles orgId={orgId} doc={d} canEdit={canEdit} onChanged={refresh} />
+            </td>
+          </tr>
+        )}
+        {holdersOpen === d.id && (
+          <tr>
+            <td className="td" colSpan={4}>
+              <DocumentHoldersPanel
+                orgId={orgId}
+                doc={d}
+                all={items}
+                canEdit={canEdit}
+                onSaved={async () => {
+                  setHoldersOpen(null);
+                  await refresh();
+                }}
+              />
             </td>
           </tr>
         )}
@@ -448,7 +479,9 @@ export function DocumentsPage() {
             summary. PayApps flags a document {COMPANY_DOCUMENT_EXPIRING_DAYS} days before the
             expiry date you type, here, on the projects page and on any pay application dated within
             that window. It reads only what you type: it does not check a license with the state
-            board. Insurance certificates are on the{" "}
+            board. Tick the jobs each one was sent to ("Sent to…"): a renewal then names every GC to
+            send it to, and each pay application says which documents its GC has. Insurance
+            certificates are on the{" "}
             <Link to="/orgs/$orgId/insurance" params={{ orgId }} className="underline">
               insurance page
             </Link>
@@ -556,7 +589,16 @@ export function PayAppDocumentsNote({
  * the application's backup (a copy; the document keeps its own). An expired document's file is
  * offered with its status, so nobody sends a lapsed license without seeing it.
  */
-export function DocumentsBackupOffer({ orgId, base }: { orgId: string; base: string }) {
+export function DocumentsBackupOffer({
+  orgId,
+  base,
+  projectId,
+}: {
+  orgId: string;
+  base: string;
+  /** The pay application's job: says which documents its GC holds, once holders are recorded. */
+  projectId?: string;
+}) {
   const qc = useQueryClient();
   const me = useQuery(meQuery);
   const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role ?? "viewer";
@@ -578,7 +620,10 @@ export function DocumentsBackupOffer({ orgId, base }: { orgId: string; base: str
   const offered = (list.data?.items ?? [])
     .filter((d) => !d.archived && d.files.length > 0)
     .flatMap((d) => d.files.map((f) => ({ doc: d, file: f })));
-  if (!canEdit || offered.length === 0) return null;
+  const forJob = projectId ? jobDocuments(list.data?.items ?? [], projectId) : null;
+  const heldBy = new Map((forJob ?? []).map((j) => [j.id, j]));
+  const notHeld = (forJob ?? []).filter((j) => !j.held);
+  if (!canEdit || (offered.length === 0 && notHeld.length === 0)) return null;
   const onApp = new Set((attached.data?.items ?? []).map((a) => a.fileName));
   return (
     <section className="card max-w-2xl">
@@ -591,6 +636,16 @@ export function DocumentsBackupOffer({ orgId, base }: { orgId: string; base: str
         </Link>
         .
       </p>
+      {notHeld.length > 0 && (
+        <p className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm">
+          Not recorded as sent to this job's GC: {joinNames(notHeld.map((j) => j.name))}. If the GC
+          asks for it, send it with this application and tick the job under "Sent to…" on the{" "}
+          <Link to="/orgs/$orgId/documents" params={{ orgId }} className="underline">
+            documents page
+          </Link>
+          .
+        </p>
+      )}
       <ul className="divide-y divide-slate-200 text-sm">
         {offered.map(({ doc, file }) => {
           const done = added[file.id] || onApp.has(file.fileName);
@@ -601,6 +656,12 @@ export function DocumentsBackupOffer({ orgId, base }: { orgId: string; base: str
                 {(doc.status === "expired" || doc.status === "expiring") && (
                   <span className={`ml-2 rounded px-2 py-0.5 text-xs ${STATUS_CLASS[doc.status]}`}>
                     {documentStatusText(doc)}
+                  </span>
+                )}
+                {heldBy.get(doc.id)?.held && (
+                  <span className="ml-2 text-xs text-slate-500">
+                    GC has it
+                    {heldBy.get(doc.id)?.sentOn ? ` (sent ${heldBy.get(doc.id)?.sentOn})` : ""}
                   </span>
                 )}
               </span>
@@ -622,5 +683,168 @@ export function DocumentsBackupOffer({ orgId, base }: { orgId: string; base: str
       </ul>
       <ErrorText error={copy.error} />
     </section>
+  );
+}
+
+/** Under a document's name: who holds it, and, while it is expired or expiring, who needs the renewal. */
+export function DocumentHoldersLine({
+  d,
+  all,
+}: {
+  d: CompanyDocumentDto;
+  all: CompanyDocumentDto[];
+}) {
+  if (d.holders.length === 0) return null;
+  const names = joinNames(holdersByGc(d.holders).map((g) => g.gcName));
+  if (!d.archived && (d.status === "expired" || d.status === "expiring")) {
+    // The renewal already typed in: a later active document of the same kind and place.
+    const renewal = all.find(
+      (x) =>
+        !x.archived &&
+        x.id !== d.id &&
+        x.kind === d.kind &&
+        (x.jurisdiction ?? "") === (d.jurisdiction ?? "") &&
+        (x.expiresOn === null || (d.expiresOn !== null && x.expiresOn > d.expiresOn)),
+    );
+    return (
+      <div className="text-xs font-medium text-amber-900">
+        Send the renewal to {names}
+        {renewal
+          ? ` (the ${renewal.name}${renewal.expiresOn ? ` to ${renewal.expiresOn}` : ""} is on file: archive this one and tick the same jobs on it)`
+          : " (add the renewed document when it comes, then archive this one)"}
+      </div>
+    );
+  }
+  return <div className="text-xs text-slate-500">Held by {names}</div>;
+}
+
+interface HolderRow {
+  checked: boolean;
+  sentOn: string;
+}
+
+/**
+ * The jobs whose GC has been sent one document: a checkbox and an optional sent date a job. Editors
+ * save the whole list; viewers read it. Offers the jobs of the archived document of the same kind and
+ * place it renews (renewedDocument), since a renewal usually goes to the same GCs.
+ */
+export function DocumentHoldersPanel({
+  orgId,
+  doc,
+  all,
+  canEdit,
+  onSaved,
+}: {
+  orgId: string;
+  doc: CompanyDocumentDto;
+  all: CompanyDocumentDto[];
+  canEdit: boolean;
+  onSaved: () => void | Promise<void>;
+}) {
+  const projects = useQuery({
+    queryKey: ["projects", orgId],
+    queryFn: () => api<{ items: ProjectDto[] }>(orgPath(orgId, "/projects")),
+    enabled: canEdit,
+  });
+  const [rows, setRows] = useState<Record<string, HolderRow>>(
+    () =>
+      Object.fromEntries(
+        doc.holders.map((h) => [h.projectId, { checked: true, sentOn: h.sentOn ?? "" }]),
+      ) as Record<string, HolderRow>,
+  );
+  const save = useMutation({
+    mutationFn: () =>
+      api(orgPath(orgId, `/documents/${encodeURIComponent(doc.id)}/holders`), {
+        method: "PUT",
+        body: {
+          holders: Object.entries(rows)
+            .filter(([, r]) => r.checked)
+            .map(([projectId, r]) => ({ projectId, sentOn: r.sentOn || null })),
+        },
+      }),
+    onSuccess: onSaved,
+  });
+  if (!canEdit) {
+    return doc.holders.length === 0 ? (
+      <p className="text-sm text-slate-600">No jobs recorded as holding this document.</p>
+    ) : (
+      <ul className="list-disc pl-5 text-sm">
+        {doc.holders.map((h) => (
+          <li key={h.projectId}>
+            {h.gcName} ({h.projectName}){h.sentOn ? `, sent ${h.sentOn}` : ""}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const jobs = [...(projects.data?.items ?? [])].sort(
+    (a, b) =>
+      Number(a.status === "closed") - Number(b.status === "closed") || a.name.localeCompare(b.name),
+  );
+  const previous = doc.archived ? null : renewedDocument(doc, all);
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-slate-600">
+        Tick each job whose GC has been sent this document (with the prequalification packet or on
+        request), with the date you sent it if you know it.
+      </p>
+      {previous && doc.holders.length === 0 && (
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() =>
+            setRows((r) => ({
+              ...r,
+              ...Object.fromEntries(
+                previous.holders.map((h) => [h.projectId, { checked: true, sentOn: "" }]),
+              ),
+            }))
+          }
+        >
+          Same jobs as the archived {previous.name}
+          {previous.expiresOn ? ` (expired ${previous.expiresOn})` : ""}
+        </button>
+      )}
+      {projects.isLoading && <p className="text-sm">Loading jobs…</p>}
+      {projects.data && jobs.length === 0 && <p className="text-sm text-slate-600">No jobs yet.</p>}
+      <ul className="divide-y divide-slate-200 text-sm">
+        {jobs.map((p) => {
+          const r = rows[p.id] ?? { checked: false, sentOn: "" };
+          return (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={r.checked}
+                  onChange={(e) =>
+                    setRows({ ...rows, [p.id]: { ...r, checked: e.target.checked } })
+                  }
+                />
+                <span>
+                  <span className="font-medium">{p.gcName}</span> ({p.name}
+                  {p.status === "closed" ? ", closed" : ""})
+                </span>
+              </label>
+              {r.checked && (
+                <label className="flex items-center gap-1 text-xs text-slate-600">
+                  Sent
+                  <input
+                    className="input w-auto"
+                    type="date"
+                    aria-label={`Date sent to ${p.gcName} for ${p.name}`}
+                    value={r.sentOn}
+                    onChange={(e) => setRows({ ...rows, [p.id]: { ...r, sentOn: e.target.value } })}
+                  />
+                </label>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <ErrorText error={projects.error ?? save.error} />
+      <button type="button" className="btn" disabled={save.isPending} onClick={() => save.mutate()}>
+        {save.isPending ? "Saving…" : "Save jobs"}
+      </button>
+    </div>
   );
 }

@@ -6010,7 +6010,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -11157,6 +11157,425 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /retail-arbitrage-taxes: the searches retail arbitrage sellers make ("retail arbitrage taxes", "is sales tax
+// part of cost of goods sold", "do I pay taxes on retail arbitrage"). What sets them apart: they buy new goods at
+// full retail checkouts, so every receipt carries sales tax and often a coupon, an unsold item can go back to the
+// store for a refund, and a deal is sometimes kept for the house. Sources, read 2026-11-30: IRS Publication 334
+// (2025 returns), chapter 8 on sales tax and chapter 6 on Schedule C line 36 (trade discounts, purchase returns,
+// merchandise withdrawn for personal use). Nothing from a store or marketplace is quoted; the year, its tax rate
+// and its fees are invented. test/retail-arbitrage-taxes.test.mjs runs each receipt through the app's own
+// allocateLotCost ("receipt" split) and the year through priceMileage and buildScheduleC.
+export const ARBITRAGE_SOURCES_READ_ON = "2026-11-30";
+export const PUB_334_SALES_TAX_QUOTE =
+  "If the property is merchandise bought for resale, the sales tax is part of the cost of the merchandise.";
+export const PUB_334_TRADE_DISCOUNT_QUOTE =
+  "You must use the prices you pay (not the stated prices) in figuring your cost of purchases.";
+export const PUB_334_RETURNS_QUOTE =
+  "You must deduct all returns and allowances from your total purchases during the year.";
+export const PUB_334_WITHDRAWN_QUOTE =
+  "If you withdraw merchandise for your personal or family use, you must exclude this cost from the total amount of merchandise you bought for sale.";
+export const ARBITRAGE_YEAR = 2026;
+/**
+ * One invented retail arbitrage seller's 2026: three store receipts (sales tax at an invented 7.25%, one with a
+ * $10 store coupon), one item taken back for a refund, one kept for the kitchen, one unsold on December 31. Sales
+ * go through an online marketplace; its fees and the labels are invented amounts, not any site's rates.
+ */
+export const ARBITRAGE_EXAMPLE = {
+  receipts: [
+    {
+      id: "march",
+      title: "Clearance run, March",
+      date: "2026-03-14",
+      totalCents: 8575,
+      note: "$79.95 of shelf prices plus $5.80 sales tax",
+      items: [
+        {
+          id: "lego",
+          title: "Building set",
+          priceCents: 3999,
+          sold: { date: "2026-04-20", cents: 8999, feeCents: 1350, labelCents: 0 },
+        },
+        {
+          id: "blender",
+          title: "Blender",
+          priceCents: 2497,
+          sold: { date: "2026-05-02", cents: 5499, feeCents: 825, labelCents: 940 },
+        },
+        {
+          id: "game",
+          title: "Board game",
+          priceCents: 1499,
+          returned: { date: "2026-03-28", refundCents: 1608 },
+        },
+      ],
+    },
+    {
+      id: "june",
+      title: "Toy aisle and electronics, June",
+      date: "2026-06-06",
+      totalCents: 9649,
+      note: "$99.97 of shelf prices, a $10.00 store coupon, plus $6.52 sales tax",
+      items: [
+        {
+          id: "fryer",
+          title: "Air fryer",
+          priceCents: 5999,
+          sold: { date: "2026-07-15", cents: 11999, feeCents: 1800, labelCents: 1420 },
+        },
+        {
+          id: "phones",
+          title: "Headphones",
+          priceCents: 2999,
+          sold: { date: "2026-08-03", cents: 6499, feeCents: 975, labelCents: 610 },
+        },
+        { id: "figure", title: "Collectible figure", priceCents: 999 },
+      ],
+    },
+    {
+      id: "november",
+      title: "Holiday sale, November",
+      date: "2026-11-27",
+      totalCents: 26810,
+      note: "$249.98 of shelf prices plus $18.12 sales tax",
+      items: [
+        { id: "mixer", title: "Stand mixer", priceCents: 19999, kept: "2026-12-01" },
+        {
+          id: "videogame",
+          title: "Video game",
+          priceCents: 4999,
+          sold: { date: "2026-12-12", cents: 7999, feeCents: 1200, labelCents: 485 },
+        },
+      ],
+    },
+  ],
+  trips: [
+    { date: "2026-03-14", miles: 16.8, purpose: "Two stores' clearance aisles, the March receipt" },
+    { date: "2026-03-28", miles: 8.2, purpose: "Back to the store to return the board game" },
+    { date: "2026-06-06", miles: 23.5, purpose: "Three stores, the June receipt" },
+    { date: "2026-11-27", miles: 12.4, purpose: "One store's holiday sale" },
+  ],
+  /** Poly mailers, boxes, tape and a label printer's labels. */
+  suppliesCents: 2240,
+};
+
+/**
+ * A receipt after its returns: the refund comes off the receipt's total (what the store gave back, tax
+ * included) and the returned item leaves the lot, as the app does when the item is deleted and the lot's total
+ * lowered. What is left is split over the remaining items in proportion to their shelf prices.
+ */
+export function receiptShares(r) {
+  const kept = r.items.filter((i) => !i.returned);
+  const refunds = r.items.reduce((s, i) => s + (i.returned ? i.returned.refundCents : 0), 0);
+  const totalCents = r.totalCents - refunds;
+  const shelf = kept.reduce((s, i) => s + i.priceCents, 0);
+  const parts = kept.map((i, k) => ({
+    id: i.id,
+    k,
+    cents: Math.floor((totalCents * i.priceCents) / shelf),
+    rem: (totalCents * i.priceCents) % shelf,
+  }));
+  let extra = totalCents - parts.reduce((s, p) => s + p.cents, 0);
+  for (const p of [...parts].sort((a, b) => b.rem - a.rem || a.k - b.k)) {
+    if (extra-- <= 0) break;
+    p.cents += 1;
+  }
+  return { totalCents, refunds, shelf, shares: parts.map(({ id, cents }) => ({ id, cents })) };
+}
+
+/** Every item still in the books, with its cost (its share of its receipt) and what happened to it. */
+export function arbitrageItems(ex = ARBITRAGE_EXAMPLE) {
+  const out = [];
+  for (const r of ex.receipts) {
+    const { shares } = receiptShares(r);
+    for (const i of r.items.filter((x) => !x.returned)) {
+      out.push({
+        ...i,
+        receipt: r.id,
+        acquiredDate: r.date,
+        costCents: shares.find((s) => s.id === i.id).cents,
+      });
+    }
+  }
+  return out;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function arbitrageYear(ex = ARBITRAGE_EXAMPLE) {
+  const items = arbitrageItems(ex);
+  const sold = items.filter((i) => i.sold);
+  const sum = (list, f) => list.reduce((s, i) => s + f(i), 0);
+  const purchasesCents = sum(items, (i) => i.costCents);
+  const keptCents = sum(
+    items.filter((i) => i.kept),
+    (i) => i.costCents,
+  );
+  const closingCents = sum(
+    items.filter((i) => !i.sold && !i.kept),
+    (i) => i.costCents,
+  );
+  const line36 = purchasesCents - keptCents;
+  const line42 = line36 - closingCents;
+  const line1 = sum(sold, (i) => i.sold.cents);
+  const line10 = sum(sold, (i) => i.sold.feeCents);
+  const postage = sum(sold, (i) => i.sold.labelCents);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + postage;
+  const shelfAll = sum(
+    ex.receipts.flatMap((r) => r.items),
+    (i) => i.priceCents,
+  );
+  const paidAll = sum(ex.receipts, (r) => r.totalCents);
+  const refunds = sum(ex.receipts, (r) => receiptShares(r).refunds);
+  return {
+    items,
+    mileage,
+    purchasesCents,
+    keptCents,
+    closingCents,
+    shelfAll,
+    paidAll,
+    refunds,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 40: line36, 41: closingCents, 42: line42 },
+  };
+}
+
+function retailArbitrageTaxes() {
+  const path = "/retail-arbitrage-taxes";
+  const title = "Retail arbitrage taxes: sales tax, coupons, returns";
+  const description =
+    "Is the sales tax you pay on retail arbitrage buys deductible? Yes, as part of each item's cost. Three receipts, a return and a kept item, worked to Schedule C.";
+  const ex = ARBITRAGE_EXAMPLE;
+  const y = arbitrageYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const L = y.lines;
+  const P = y.partIII;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const lego = item("lego");
+  const mixer = item("mixer");
+  const figure = item("figure");
+  const march = ex.receipts[0];
+  const june = ex.receipts[1];
+  const game = march.items.find((i) => i.id === "game");
+  const marchAfter = receiptShares(march);
+  const taxAll = y.paidAll + 1000 - y.shelfAll; // the June coupon took $10.00 off before tax
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? `kept for the kitchen ${rateDate(i.kept)}`
+        : "in stock Dec 31";
+  const receiptRows = ex.receipts
+    .map(
+      (r) =>
+        `        <tr><th scope="row">${esc(rateDate(r.date))}</th><td>${esc(r.note)}</td><td>${dollars(r.totalCents)}</td></tr>`,
+    )
+    .join("\n");
+  const itemRows = ex.receipts
+    .flatMap((r) =>
+      r.items.map((i) => {
+        if (i.returned)
+          return `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.priceCents)}</td><td>&mdash;</td><td>returned ${esc(rateDate(i.returned.date))}, ${dollars(i.returned.refundCents)} refunded</td></tr>`;
+        const it = item(i.id);
+        return `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.priceCents)}</td><td>${dollars(it.costCents)}</td><td>${esc(fate(it))}</td></tr>`;
+      }),
+    )
+    .join("\n");
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    ["36", "Purchases, tax included, less the return and the mixer kept", P[36]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (the figure)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the five sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the four trips)", L[9]],
+    ["10", "Commissions and fees (the marketplace's fees)", L[10]],
+    ["22", "Supplies (mailers, boxes, tape, labels)", L[22]],
+    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I pay taxes on retail arbitrage?",
+      a: "On the profit, yes. Buying goods in stores to resell online is a business, and its profit goes on Schedule C whether or not a marketplace sends you a Form 1099-K. What you report is the sales, less what the goods cost you, less the fees, postage, supplies and miles that made the sales.",
+    },
+    {
+      q: "Can I deduct the sales tax I pay when I buy inventory?",
+      a: `Yes, but not as a separate tax deduction: it is part of what each item cost. Publication 334: “${PUB_334_SALES_TAX_QUOTE}” So it comes off when the item sells, through cost of goods sold, and sits in closing inventory while the item waits. In the year on this page ${dollars(taxAll)} of sales tax was paid across three receipts, and each item carries its share.`,
+    },
+    {
+      q: "What cost do I use when I bought something with a coupon?",
+      a: `What you paid, not the price on the tag. Publication 334 says of trade discounts: “${PUB_334_TRADE_DISCOUNT_QUOTE}” The June receipt on this page had a $10.00 store coupon; its items' costs add up to the receipt's total, so the coupon is already out of them.`,
+    },
+    {
+      q: "What if I return an item to the store?",
+      a: `Then it was never part of the year's purchases. Publication 334: “${PUB_334_RETURNS_QUOTE}” The board game on this page went back for ${dollars(game.returned.refundCents)}, tax included; it leaves the books and the March receipt's cost is ${dollars(marchAfter.totalCents)}.`,
+    },
+    {
+      q: "I kept one of the things I bought to resell. What happens to its cost?",
+      a: `It comes out of purchases, so it is not deducted. Publication 334: “${PUB_334_WITHDRAWN_QUOTE}” The stand mixer on this page, ${dollars(mixer.costCents)} with its tax, was taken for the kitchen in December and is not in line 36.`,
+    },
+    {
+      q: "Can I avoid paying sales tax with a resale certificate?",
+      a: "Sometimes. Many states let a reseller buy goods for resale without tax on a resale certificate, but each state has its own rules and forms, and a store does not have to take one at a checkout. Where you do pay the tax, it is part of the item's cost, as above. More on certificates and who collects tax when you sell: sales tax for resellers.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Retail arbitrage is buying new goods on clearance or sale in a store and reselling them online for more. On the tax side it is an ordinary reselling business, with three twists: every receipt carries sales tax, many carry a coupon, and some items go back to the store or stay in the house. The tax and the coupon belong in each item's cost; the return and the kept item come out of purchases. This page works one invented year to Schedule C.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying to resell is a business, and its profit is taxable whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, and what each item cost comes off through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells. Selling on Amazon? <a href="${href("/amazon-taxes")}">Amazon seller taxes</a> covers its reports and fees; on eBay, <a href="${href("/ebay-taxes")}">eBay seller taxes</a>.</p>
+  <h2>The sales tax you pay is part of each item's cost</h2>
+  <p>The tax on a receipt for goods you bought to resell is not a separate deduction; it is part of what the goods cost. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_SALES_TAX_QUOTE)}&rdquo; That matters because a receipt's tax is one figure at the bottom, not a figure per item. Typing each item's shelf price as its cost leaves the tax out of every item, so it is never in cost of goods or in closing inventory. The fix is to share the receipt's total over its items in proportion to their prices: an item that was half the shelf total carries half the tax.</p>
+  <h2>Coupons and discounts come off</h2>
+  <p>The cost is what you paid. Publication 334, on trade discounts: &ldquo;${esc(PUB_334_TRADE_DISCOUNT_QUOTE)}&rdquo; A store coupon or a register discount on a whole receipt is shared the same way as the tax: when the items share the receipt's total, the discount is already out of each one.</p>
+  <h2>Returns and the things you keep</h2>
+  <p>An item that goes back to the store unsold was never part of the year's purchases: &ldquo;${esc(PUB_334_RETURNS_QUOTE)}&rdquo; Take it out of the books and lower the receipt's total by the refund. An item you keep for yourself is out of purchases too: &ldquo;${esc(PUB_334_WITHDRAWN_QUOTE)}&rdquo; Its cost is not deducted; you bought it, in the end, for the house. Stock that is still unsold on December 31 is closing inventory on line 41, deducted when it sells; see <a href="${href("/unsold-inventory")}">unsold inventory</a> and <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>Miles to the stores</h2>
+  <p>Driving from store to store to source, and back to return something, is business mileage. Whether a particular drive counts follows <a href="${IRS_PUB_463}">Publication 463</a>. In 2026 a mile is ${h1.cents} cents until June 30 and ${h2.cents} cents from July 1 (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}). More on the log: <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>One retail arbitrage seller's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: three receipts at an invented 7.25% sales tax, sales through an online marketplace whose fees and labels are invented amounts, not any site's rates.</p>
+    <div class="table-scroll"><table>
+      <caption>The receipts</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">On the receipt</th><th scope="col">Total paid</th></tr></thead>
+      <tbody>
+${receiptRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Each item: its shelf price, and its cost as its share of the receipt</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Shelf price</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Trips in your own car</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The building set was ${dollars(lego.priceCents)} on the shelf and costs ${dollars(lego.costCents)}: its share of the March receipt once the board game's refund came off. The June coupon is spread the same way, so the collectible figure, ${dollars(figure.priceCents)} on the shelf, waits in closing inventory at ${dollars(figure.costCents)}. Had each item been booked at its shelf price, the tax would be missing from the ${dollars(P[42])} of cost of goods and from line 41, and the coupon would be counted as if it had been paid. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, add each receipt as a lot: its date, the store, the total you paid (tax included, coupons taken off) and &ldquo;Split the cost by each item's price on the receipt&rdquo;. Type one item per line with its shelf price, or read a photo of the receipt into the form, and keep the photo with the lot. The form says how much the total adds to the prices (the tax) or takes off (a coupon), and the items share the total in proportion, so every cent is in an item. For a return, delete the item and lower the lot's total by the refund; the other items' shares follow. Mark a kept item &ldquo;personal use&rdquo; with the day, and it leaves line 36. Trips go in the mileage log, priced at the rate on each trip's day, and a marketplace's own sales report brings its fees to line 10 and links each sale to its item by SKU. <code>test/retail-arbitrage-taxes.test.mjs</code> runs each receipt through the app's own split and the year through its worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p>Resale certificates and the sales tax you collect when you sell: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), chapters 6 and 8, read ${esc(ARBITRAGE_SOURCES_READ_ON)}, and the IRS pages linked here; the year above, its tax rate and its fees are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "arbitrage" })}</div>`;
+  const text = `# ${title}
+
+Retail arbitrage: new goods bought in stores to resell online. The sales tax and coupons on each receipt belong in the items' costs; returns and items kept come out of purchases.
+
+## Is it taxable?
+
+Buying to resell is a business: sales on Schedule C line 1, each item's cost through cost of goods sold as it sells, with or without a 1099-K.
+
+## Sales tax, coupons, returns, items kept
+
+Publication 334 (${IRS_PUB_334}): "${PUB_334_SALES_TAX_QUOTE}" On trade discounts: "${PUB_334_TRADE_DISCOUNT_QUOTE}" Returns: "${PUB_334_RETURNS_QUOTE}" Items kept: "${PUB_334_WITHDRAWN_QUOTE}" A receipt's total, shared over its items in proportion to their shelf prices, puts each item's part of the tax and the coupons in its own cost.
+
+## Miles
+
+Sourcing and return trips are business miles on line 9; 2026 is ${h1.cents}¢ to June 30, ${h2.cents}¢ from July 1 (${IRS_MILEAGE}, read ${MILEAGE_RATES_CHECKED_ON}).
+
+## One invented year (2026)
+
+${mdList(ex.receipts.map((r) => `${r.date}, ${r.title}: ${r.note}; paid ${dollars(r.totalCents)}.`))}
+${mdList(
+  ex.receipts.flatMap((r) =>
+    r.items.map((i) =>
+      i.returned
+        ? `${i.title}: shelf ${dollars(i.priceCents)}; returned ${i.returned.date}, ${dollars(i.returned.refundCents)} refunded.`
+        : `${i.title}: shelf ${dollars(i.priceCents)}, cost ${dollars(item(i.id).costCents)}; ${fate(item(i.id))}.`,
+    ),
+  ),
+)}
+- Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+- Supplies ${dollars(ex.suppliesCents)} (line 22).
+
+Part III: line 36 ${dollars(P[36])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. The tax rate and fees are invented.
+
+## In ${SITE_NAME}
+
+Each receipt is a lot split "by each item's price on the receipt": the total paid is shared in proportion to the shelf prices, so the tax and coupons land in each item's cost. A return: delete the item, lower the lot's total by the refund. A kept item: mark it personal use.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Retail arbitrage taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -11227,6 +11646,7 @@ export function allPages() {
     thriftFlippingTaxes(),
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
+    retailArbitrageTaxes(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
     inventorySpreadsheet(),

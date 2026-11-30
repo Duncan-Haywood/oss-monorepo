@@ -159,8 +159,15 @@
     {
       "idx": 22,
       "version": "6",
-      "when": 1796048225296,
-      "tag": "0022_inventory_added_costs",
+      "when": 1796044351758,
+      "tag": "0022_lot_split_by_receipt",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796049480419,
+      "tag": "0023_inventory_added_costs",
       "breakpoints": true
     }
   ]

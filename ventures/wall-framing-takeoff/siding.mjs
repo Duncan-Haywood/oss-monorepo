@@ -23,6 +23,13 @@
 // Sill and jamb flashing tape (2026-10-31, `openingTape: true`, `tapeRollFeet` per roll, default 75, `tapePrice`): per exterior opening one sill run (width + 2 x `flashingExtend`) and two jamb runs (height + `flashingExtend`), summed in feet and bought in whole rolls with the same waste; off by default; the tape width and the order of laps are the installer's.
 // Siding nails (2026-11-05, `nails: true`, `nailSpacing` inches along each run, default 16 (stud spacing), `nailRows` default 1 lap / 2 vertical, `nailsPerLb` default 200, `nailBoxLb` default 5, `nailBoxPrice`): the siding run feet over the spacing, times rows, plus 1 per run end, with the same waste; off by default so earlier totals do not move.
 // Caulk (2026-11-05, `caulk: true`, `caulkTubeOz` fluid oz per tube, default 10.1, `caulkBead` fillet leg in inches, default 0.25, `caulkPrice`): the perimeter of every exterior opening (2 x width + 2 x height) plus both edges of every corner board (2 x wall height per corner), in feet; a fillet bead of leg b has cross-section b x b / 2, a tube holds oz x 1.8047 cubic inches, whole tubes with the same waste; off by default; butt joints and the installer's real bead size are not counted.
+// Butt joints on studs (2026-11-30, `joints: "studs"`, lap style only, `studSpacing` inches, default the plan's own,
+// else 16): a run longer than a board is cut so every butt joint falls on a stud centre (a multiple of the spacing
+// from the wall's start), each board as long as the next stud before its end allows, and no joint on the same stud as
+// a joint in the course directly below (staggered at least one stud space). The pieces are then packed as before, so
+// offcuts still start other runs. Ends at wall corners and openings are cut to fit anywhere. Off by default
+// ("anywhere", a joint wherever the board ends, as before) so earlier totals do not move; fibre-cement, wood and
+// engineered-wood makers' instructions often ask for joints on studs, vinyl laps its joints anywhere.
 // Not counted: soffit and fascia, paint, and the starter strip's rip. Nails only when `nails` is true.
 // Wall height defaults to the plan's stud length plus the plates, as the
 // drywall hang height does.
@@ -30,13 +37,13 @@ import { THICK } from "./engine.mjs";
 import { packPieces } from "./trim.mjs";
 
 import { textNumberErrors } from "./numfields.mjs";
-/** @typedef {{ exposure?: number, stock?: number, waste?: number, wrapRollSqFt?: number, wrapLap?: number, corners?: number, cornerStock?: number, height?: number, boardPrice?: number, wrapPrice?: number, cornerPrice?: number, style?: "lap" | "vertical", boardWidth?: number, battens?: boolean, battenStock?: number, battenPrice?: number, openingTrim?: boolean, trimWidth?: number, trimStock?: number, trimPrice?: number, nails?: boolean, nailSpacing?: number, nailRows?: number, nailsPerLb?: number, nailBoxLb?: number, nailBoxPrice?: number, starter?: boolean, starterPrice?: number, headFlashing?: boolean, flashingStock?: number, flashingExtend?: number, flashingPrice?: number, openingTape?: boolean, tapeRollFeet?: number, tapePrice?: number, caulk?: boolean, caulkTubeOz?: number, caulkBead?: number, caulkPrice?: number }} Siding */
+/** @typedef {{ exposure?: number, stock?: number, waste?: number, wrapRollSqFt?: number, wrapLap?: number, corners?: number, cornerStock?: number, height?: number, boardPrice?: number, wrapPrice?: number, cornerPrice?: number, style?: "lap" | "vertical", joints?: "anywhere" | "studs", studSpacing?: number, boardWidth?: number, battens?: boolean, battenStock?: number, battenPrice?: number, openingTrim?: boolean, trimWidth?: number, trimStock?: number, trimPrice?: number, nails?: boolean, nailSpacing?: number, nailRows?: number, nailsPerLb?: number, nailBoxLb?: number, nailBoxPrice?: number, starter?: boolean, starterPrice?: number, headFlashing?: boolean, flashingStock?: number, flashingExtend?: number, flashingPrice?: number, openingTape?: boolean, tapeRollFeet?: number, tapePrice?: number, caulk?: boolean, caulkTubeOz?: number, caulkBead?: number, caulkPrice?: number }} Siding */
 
 /** @param {Siding} d */
 export function validateSiding(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["Siding settings are an object."];
-  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'starterPrice', 'stock', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'waste', 'wrapLap', 'wrapPrice', 'wrapRollSqFt']));
+  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'starterPrice', 'stock', 'studSpacing', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'waste', 'wrapLap', 'wrapPrice', 'wrapRollSqFt']));
   if (e.length) return e;
   if (d.exposure != null && !(d.exposure >= 2 && d.exposure <= 16)) e.push("Siding exposure must be between 2 and 16 inches.");
   if (d.stock != null && !(d.stock >= 48 && d.stock <= 240)) e.push("Siding board length must be between 48 and 240 inches.");
@@ -64,6 +71,9 @@ export function validateSiding(d) {
   if (d.caulk != null && typeof d.caulk !== "boolean") e.push("Caulk must be true or false.");
   if (d.caulkTubeOz != null && !(d.caulkTubeOz >= 3 && d.caulkTubeOz <= 30)) e.push("Caulk tube size must be between 3 and 30 fluid oz.");
   if (d.caulkBead != null && !(d.caulkBead >= 0.0625 && d.caulkBead <= 1)) e.push("Caulk bead leg must be between 1/16 and 1 inch.");
+  if (d.joints != null && d.joints !== "anywhere" && d.joints !== "studs") e.push("Siding joints must be \"anywhere\" or \"studs\".");
+  if (d.joints === "studs" && d.style === "vertical") e.push("Joints on studs belong to lap siding; vertical boards here do not splice.");
+  if (d.studSpacing != null && !(d.studSpacing >= 8 && d.studSpacing <= 48)) e.push("Stud spacing for siding joints must be between 8 and 48 inches.");
   if (d.starter && d.style === "vertical") e.push("A starter strip belongs to lap siding; vertical boards need none.");
   if (d.height != null && !(d.height >= 72 && d.height <= 192)) e.push("Siding height must be between 6 and 16 ft.");
   return e;
@@ -76,6 +86,28 @@ export function gableOf(/** @type {any} */ w, /** @type {number} */ eave) {
   if (!(peak > 0 && peak <= w.length)) return null;
   const s1 = w.gable.pitch / 12, rise = peak * s1;
   return { rise, s1, s2: w.length - peak < 1e-9 ? 0 : rise / (w.length - peak), eave };
+}
+
+/**
+ * The pieces one lap run from `a` to `b` (inches from the wall's start) is cut into when every butt joint must land
+ * on a stud centre (a multiple of `spacing`) and on no stud in `below` (the stud numbers of the joints in the course
+ * underneath). Each piece is as long as the board allows: the joint goes on the last stud a board from the run's
+ * current end reaches, or one stud back when the course below has a joint there. Null when no stud is reachable
+ * (a board shorter than two stud spaces).
+ * @param {number} a @param {number} b @param {number} stock @param {number} spacing @param {Set<number>} [below]
+ * @returns {{ pieces: number[], joints: number[] } | null} joints as stud numbers (position / spacing)
+ */
+export function studJointPieces(a, b, stock, spacing, below = new Set()) {
+  /** @type {number[]} */ const pieces = [], joints = [];
+  let x = a;
+  while (b - x > stock + 1e-9) {
+    let k = Math.floor((x + stock) / spacing + 1e-9);
+    while (k * spacing > x + 1e-9 && below.has(k)) k--;
+    if (!(k * spacing > x + 1e-9)) return null;
+    pieces.push(k * spacing - x); joints.push(k); x = k * spacing;
+  }
+  pieces.push(b - x);
+  return { pieces, joints };
 }
 
 /**
@@ -102,6 +134,18 @@ export function layoutSiding(d, plan) {
   let tapeIn = 0, tapeOpenings = 0, caulkIn = 0;
   let trimDoors = 0, trimWindows = 0;
   let areaIn = 0, openIn = 0, wallsDone = 0, courses = 0;
+  const onStuds = d.joints === "studs" && !vertical;
+  const jointSpacing = d.studSpacing ?? (/** @type {any} */ (plan).studSpacing >= 8 ? /** @type {any} */ (plan).studSpacing : 16);
+  let jointCount = 0, jointFail = false;
+  /** @type {Set<number>} */ let below = new Set(), here = new Set();
+  /** A lap run from a to b on the current course: one length, or its pieces with joints on studs. @param {number} a @param {number} b */
+  const lay = (a, b) => {
+    if (!onStuds) { runs.push(b - a); return; }
+    const r = studJointPieces(a, b, stock, jointSpacing, below);
+    if (!r) { jointFail = true; runs.push(b - a); return; }
+    runs.push(...r.pieces); jointCount += r.joints.length;
+    for (const k of r.joints) here.add(k);
+  };
   for (const w of plan.walls) {
     if (w.sheathed === false) continue;
     wallsDone++;
@@ -147,15 +191,17 @@ export function layoutSiding(d, plan) {
     }
     const nCourses = Math.ceil((height + (g ? g.rise : 0)) / exposure - 1e-9);
     courses += nCourses;
+    here = new Set();
     for (let k = 0; k < nCourses; k++) {
+      below = here; here = new Set();
       const y0 = k * exposure, y1 = Math.min(height + (g ? g.rise : 0), y0 + exposure);
       if (y0 >= height - 1e-9) { // wholly in the triangle: the width at the lower edge, less any opening that rises into it
         const up = y0 - height, left = up / g.s1, right = w.length - up / g.s2;
         if (right - left <= 1e-9) continue;
         const tcuts = ops.filter((o) => o.y0 <= y0 + 1e-9 && o.y1 >= y1 - 1e-9 && o.x1 > left + 1e-9 && o.x0 < right - 1e-9).sort((a, b) => a.x0 - b.x0);
         let tx = left;
-        for (const o of tcuts) { if (o.x0 > tx + 1e-9) runs.push(o.x0 - tx); tx = Math.max(tx, o.x1); }
-        if (right > tx + 1e-9) runs.push(right - tx);
+        for (const o of tcuts) { if (o.x0 > tx + 1e-9) lay(tx, o.x0); tx = Math.max(tx, o.x1); }
+        if (right > tx + 1e-9) lay(tx, right);
         continue;
       }
       // openings that cut this course, left to right; overlapping ones merge into one gap. Only an opening the
@@ -163,11 +209,12 @@ export function layoutSiding(d, plan) {
       // and run on across it (2026-11-28; before, any overlap split the course and the boards fell below the net area).
       const cuts = ops.filter((o) => o.y0 <= y0 + 1e-9 && o.y1 >= y1 - 1e-9 && o.x1 > o.x0).sort((a, b) => a.x0 - b.x0);
       let x = 0;
-      for (const o of cuts) { if (o.x0 > x + 1e-9) runs.push(o.x0 - x); x = Math.max(x, o.x1); }
-      if (w.length > x + 1e-9) runs.push(w.length - x);
+      for (const o of cuts) { if (o.x0 > x + 1e-9) lay(x, o.x0); x = Math.max(x, o.x1); }
+      if (w.length > x + 1e-9) lay(x, w.length);
     }
   }
   if (!wallsDone) return { ok: false, errors: ["Siding needs at least one sheathed (exterior) wall."] };
+  if (jointFail) return { ok: false, errors: [`Joints on studs need a board at least two stud spaces long: the board is ${stock} in and the studs are ${jointSpacing} in apart. Type a longer \`stock\` or set \`joints\` to "anywhere".`] };
   if (vertical && runs.some((r) => r > stock + 1e-9)) return { ok: false, errors: [`Vertical boards do not splice: the longest piece is ${Math.max(...runs).toFixed(1)} in and the board length is ${stock} in. Type a longer \`stock\`.`] };
   if (battenPieces.some((r) => r > battenStock + 1e-9)) return { ok: false, errors: [`Battens do not splice: the longest is ${Math.max(...battenPieces).toFixed(1)} in and the batten length is ${battenStock} in. Type a longer \`battenStock\`.`] };
   const b = packPieces(runs, stock);
@@ -196,6 +243,7 @@ export function layoutSiding(d, plan) {
   const money = (/** @type {number | undefined} */ p, /** @type {number} */ q) => (p != null ? q * p : 0);
   return {
     ok: true, errors: [], style: vertical ? "vertical" : "lap", boardWidth: vertical ? bw : null, waste, exposure, stock, height, courses, walls: wallsDone,
+    joints: onStuds ? { on: "studs", spacing: jointSpacing, count: jointCount } : null,
     netSqFt, openingSqFt: openIn / 144, runFeet: b.usedIn / 12, boards, wrapSqFt, wrapRollSqFt: wrapRoll, wrapRolls, corners, cornerBoards, cornerStock,
     battens: bp ? { pieces: battenPieces.length, feet: bp.usedIn / 12, stock: battenStock, boards: battenBoards, price: d.battenPrice ?? null } : null,
     trim: tp ? { doors: trimDoors, windows: trimWindows, width: tw, stock: trimStock, feet: tp.usedIn / 12, boards: trimBoards, price: d.trimPrice ?? null } : null,
@@ -214,6 +262,7 @@ export function sidingText(s) {
   const l = [];
   if (s.style === "vertical") l.push(`  Siding (vertical): ${s.walls} exterior wall(s), ${s.height / 12} ft high, ${s.courses} board columns at ${s.boardWidth} in coverage; ${s.runFeet.toFixed(0)} ft of boards (a column an opening cuts leaves a piece above and below, counted at full width) packed into ${s.stock / 12} ft boards -> ${s.boards} boards (${(100 * s.waste).toFixed(0)}% waste added)${s.boardPrice != null ? `, ${(s.boards * s.boardPrice).toFixed(2)} at ${s.boardPrice} each` : ""}`);
   else l.push(`  Siding: ${s.walls} exterior wall(s), ${s.height / 12} ft high, ${s.courses} courses at ${s.exposure} in exposure; ${s.runFeet.toFixed(0)} ft of runs cut round openings and packed into ${s.stock / 12} ft boards -> ${s.boards} boards (${(100 * s.waste).toFixed(0)}% waste added)${s.boardPrice != null ? `, ${(s.boards * s.boardPrice).toFixed(2)} at ${s.boardPrice} each` : ""}`);
+  if (s.joints) l.push(`  Butt joints: ${s.joints.count} joint(s), each on a stud (${s.joints.spacing} in centres from the wall's start) and none on the same stud as a joint in the course below; board ends at corners and openings are cut to fit.`);
   if (s.battens) l.push(`  Battens: one over each seam between columns, ${s.battens.pieces} piece(s), ${s.battens.feet.toFixed(0)} ft packed into ${s.battens.stock / 12} ft boards -> ${s.battens.boards} boards (waste added)${s.battens.price != null ? `, ${(s.battens.boards * s.battens.price).toFixed(2)} at ${s.battens.price} each` : ""}; boards sit edge to edge, so the batten is a cover strip, not a gap spacer.`);
   l.push(`  House wrap: ${s.netSqFt.toFixed(0)} sq ft of wall net of ${s.openingSqFt.toFixed(0)} sq ft of openings, ${s.wrapSqFt.toFixed(0)} with laps -> ${s.wrapRolls} roll(s) of ${s.wrapRollSqFt} sq ft${s.wrapPrice != null ? `, ${(s.wrapRolls * s.wrapPrice).toFixed(2)} at ${s.wrapPrice} each` : ""}`);
   l.push(`  Corner boards: ${s.corners} outside corners x 2 = ${s.cornerBoards} boards of ${s.cornerStock / 12} ft${s.cornerPrice != null ? `, ${(s.cornerBoards * s.cornerPrice).toFixed(2)} at ${s.cornerPrice} each` : ""}`);

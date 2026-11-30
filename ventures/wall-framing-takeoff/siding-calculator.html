@@ -40,6 +40,7 @@
       <div><label for="waste">Waste (%)</label><input id="waste" value="10"></div>
       <div><label for="doors">Doors (3 x 6 ft 8 in)</label><input id="doors" type="number" min="0" value="1"></div>
       <div><label for="wins">Windows (3 x 4 ft)</label><input id="wins" type="number" min="0" value="2"></div>
+      <div><label for="joints">Butt joints</label><select id="joints"><option value="anywhere">Anywhere (vinyl)</option><option value="16">On studs, 16 in centres</option><option value="24">On studs, 24 in centres</option></select></div>
     </div>
   </form>
   <pre id="out" aria-live="polite"></pre>
@@ -51,6 +52,7 @@
   <ol>
     <li><strong>Courses.</strong> The wall height divided by the exposure, rounded up.</li>
     <li><strong>Runs.</strong> Each course is as long as the wall, cut where a door or window crosses it.</li>
+    <li><strong>Joints.</strong> With "on studs", a run longer than a board is cut so each butt joint lands on a stud and not on the same stud as a joint in the course below; with "anywhere", a board ends wherever it runs out.</li>
     <li><strong>Boards.</strong> All the runs are packed into stock boards by first fit decreasing, so the offcut of one course starts another; waste is added on top.</li>
     <li><strong>House wrap.</strong> Wall area less openings plus a lap allowance, in rolls of 1,350 sq ft.</li>
     <li><strong>Corners.</strong> Two corner boards per outside corner, full height.</li>
@@ -87,7 +89,7 @@
       const plan = { studLength: H - 4.5, defaultHeaderHeight: 80, walls: [wall("A", L, ops), wall("B", W), wall("C", L), wall("D", W)] };
       const ok = L >= 96 && W >= 96 && H >= 72 && H <= 192 && ops.length * 100 + 160 <= L;
       if (!ok) { $("out").textContent = "Check the numbers: sides of at least 8 ft, walls 6 to 16 ft high, and the doors and windows have to fit along the first wall."; return; }
-      const d = layoutSiding({ exposure: +$("exp").value, stock: +$("stock").value, waste: (+$("waste").value || 0) / 100, height: H }, plan);
+      const d = layoutSiding({ exposure: +$("exp").value, stock: +$("stock").value, waste: (+$("waste").value || 0) / 100, height: H, ...($("joints").value === "anywhere" ? {} : { joints: "studs", studSpacing: +$("joints").value }) }, plan);
       $("out").textContent = d.ok === false ? d.errors.join("\n") : sidingText(d).join("\n");
     };
     $("f").addEventListener("input", run);

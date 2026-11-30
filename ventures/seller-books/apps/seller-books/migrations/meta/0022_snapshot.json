@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2c4b30c4-8e04-4341-92c1-56d49f029185",
+  "id": "7b64e9f5-65ca-4600-ad88-38626a6305a0",
   "prevId": "07274c06-1a98-4966-88a7-66870bc3466a",
   "tables": {
     "account": {
@@ -2248,22 +2248,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "materials_cents": {
-          "name": "materials_cents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "other_costs_cents": {
-          "name": "other_costs_cents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
         "source": {
           "name": "source",
           "type": "text",
@@ -2281,6 +2265,13 @@
         },
         "estimated_value_cents": {
           "name": "estimated_value_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "receipt_price_cents": {
+          "name": "receipt_price_cents",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
