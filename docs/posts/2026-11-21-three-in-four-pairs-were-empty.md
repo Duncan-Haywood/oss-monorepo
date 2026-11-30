@@ -4,6 +4,7 @@ seo_title: "Faster IFC quantity takeoff in the browser, byte-identical output"
 date: 2026-11-21
 tags: [ifc-quantity-takeoff, performance, bim, geometry]
 description: "Our in-browser IFC takeoff ran 17.5% faster over 28 public models, with byte-identical results, after we stopped clipping polyhedra that could not meet."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The [IFC quantity takeoff](/ifc-quantity-takeoff/) reads a building model in
