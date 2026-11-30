@@ -4,6 +4,7 @@
 
 import type {
   InvoiceBatchDto,
+  QuickBooksFileExportDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteDetailDto,
@@ -278,11 +279,15 @@ export function QuoteQuickBooksCard({
       }),
     onSuccess: (d) => queryClient.setQueryData(quoteKey(orgId, quote.id), d),
   });
+  // A download is recorded on the server: refresh this card and the quote log's batch card.
+  const recorded = () => queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
   const download = useMutation({
     mutationFn: (body: ImportBody) => downloadInvoiceFile(orgId, quote.id, "csv", body),
+    onSuccess: recorded,
   });
   const desktop = useMutation({
     mutationFn: (body: ImportBody) => downloadInvoiceFile(orgId, quote.id, "iif", body),
+    onSuccess: recorded,
   });
   const [names, setNames] = useState({ customerName: "", itemName: "", incomeAccount: "" });
   const d = info.data;
@@ -382,6 +387,7 @@ export function QuoteQuickBooksCard({
           {canPush ? "Or download it for QuickBooks import" : "Download for QuickBooks import"}
         </summary>
         <div className="mt-2 flex flex-col gap-2">
+          {d.inFile && <FileExportNote file={d.inFile} />}
           <Field
             label="Due"
             hint="QuickBooks' import needs a due date. The default reads “Net N” from your quote terms."
@@ -467,7 +473,7 @@ export function QuoteQuickBooksCard({
               In QuickBooks Desktop: back up the company file, then File, Utilities, Import, IIF
               Files, and choose this file. Any customer, item or account name your lists lack is
               added as new, so type the names exactly as your books have them. Same invoice number,
-              due date and parts as above; nothing is recorded here.
+              due date and parts as above.
             </p>
             <ErrorText error={desktop.error} />
           </div>
@@ -491,19 +497,28 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   const [ticked, setTicked] = useState<Set<string> | null>(null);
   const [dueDays, setDueDays] = useState<number | null>(null);
   const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  // The download is recorded on the server: reload the list (now marked) and reset the ticks to
+  // the new default, so the next week's file starts without these quotes.
+  const recorded = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
+    setTicked(null);
+  };
   const csv = useMutation({
     mutationFn: (body: { quoteIds: string[]; dueDays: number }) =>
       downloadPost(orgId, "/quotes/quickbooks-batch.csv", body, "invoices-quickbooks.csv"),
+    onSuccess: recorded,
   });
   const iif = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
       downloadPost(orgId, "/quotes/quickbooks-batch.iif", body, "invoices-quickbooks-desktop.iif"),
+    onSuccess: recorded,
   });
   const d = list.data;
   if (!d || d.items.length === 0) return null;
   const ready = d.items.filter((i) => i.problem === null);
-  // Default: every ready quote, up to the file's limit.
-  const chosen = ticked ?? new Set(ready.slice(0, d.maxInvoices).map((i) => i.quoteId));
+  // Default: every ready quote not already in a file, up to the file's limit.
+  const fresh = ready.filter((i) => i.inFile === null);
+  const chosen = ticked ?? new Set(fresh.slice(0, d.maxInvoices).map((i) => i.quoteId));
   const picked = d.items.filter((i) => chosen.has(i.quoteId) && i.problem === null);
   const rows = picked.reduce((n, i) => n + i.lineCount, 0);
   const total = picked.reduce((s, i) => s + (i.totalCents ?? 0), 0);
@@ -522,8 +537,8 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
       <p className="mb-2 text-sm text-stone-600">
         Tick the won quotes to invoice and download one file for QuickBooks&apos; own import: one
         invoice per quote, numbered as on its quote page, each part at the quantity the customer
-        accepted online or its only quoted quantity. Quotes are not marked invoiced here, so untick
-        any you already imported.
+        accepted online or its only quoted quantity. A quote that already went into a file says when
+        and starts unticked; tick it again if that import did not go through.
       </p>
       <div className="max-h-80 overflow-y-auto">
         <table className="w-full text-sm">
@@ -553,6 +568,11 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
                 <td className="py-1.5">
                   {i.docNumber}
                   {i.problem && <div className="text-xs text-stone-500">{i.problem}</div>}
+                  {!i.problem && i.inFile && (
+                    <div className="text-xs text-amber-800">
+                      In a {formatName(i.inFile.format)} file {i.inFile.exportedAt.slice(0, 10)}
+                    </div>
+                  )}
                 </td>
                 <td>{i.customerCompany}</td>
                 <td className="text-right">{i.totalCents === null ? "—" : money(i.totalCents)}</td>
@@ -643,9 +663,23 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
         </details>
         <p className="text-stone-600">
           Online: Settings, Import data, Invoices, MM/DD/YYYY dates. Desktop: back up, then File,
-          Utilities, Import, IIF Files. Nothing is recorded here.
+          Utilities, Import, IIF Files. Each download is remembered here, never sent anywhere.
         </p>
       </div>
     </Card>
+  );
+}
+
+const formatName = (f: "csv" | "iif") => (f === "iif" ? "QuickBooks Desktop" : "QuickBooks Online");
+
+/** On a quote's QuickBooks card: when it last went into an import file, so it is not billed twice. */
+function FileExportNote({ file }: { file: QuickBooksFileExportDto }) {
+  return (
+    <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" role="status">
+      Already downloaded as invoice {file.docNumber} ({money(file.totalCents)}) in a{" "}
+      {formatName(file.format)} file on {file.exportedAt.slice(0, 10)}
+      {file.exportedByName ? ` by ${file.exportedByName}` : ""}. If that file was imported, a second
+      import bills the customer twice.
+    </p>
   );
 }
