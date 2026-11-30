@@ -32,6 +32,7 @@ import {
   SOURCES,
   STATUS_CHECKED,
 } from "./site.mjs";
+import { buildSspDocx, SSP_FILE } from "./ssp-template.mjs";
 import { buildSupplierListWorkbook, SUPPLIER_LIST_FILE } from "./supplier-list.mjs";
 import { buildTrainingRecordsWorkbook, TRAINING_FILE } from "./training-records.mjs";
 import { buildVisitorLogWorkbook, VISITOR_LOG_FILE } from "./visitor-log.mjs";
@@ -395,6 +396,7 @@ export function build({
   if (launch.open)
     for (const s of Object.values(SHOTS)) files[s.file] = readFileSync(join(APP, "assets", s.file));
   files[TEMPLATE_FILE] = buildPoamWorkbook();
+  files[SSP_FILE] = buildSspDocx();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();

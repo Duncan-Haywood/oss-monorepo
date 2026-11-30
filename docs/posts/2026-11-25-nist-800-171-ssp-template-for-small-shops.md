@@ -37,6 +37,21 @@ It also keeps the score with the same arithmetic as the calculator: 110 minus 5,
 
 Nothing is uploaded. The draft stays in your browser only if you tick the box, and the box is off by default, since an SSP describes your network and a shop PC is often shared. Everything you type is escaped in the downloads, and a test feeds the generator `<script>` and `<img onerror>` in every field to prove it.
 
+## When the prime wants it in Word
+
+Some primes and assessors ask for the plan as a Word document they can mark up. The [CMMC SSP template (.docx)](https://marisstella.app/cmmc/cmmc-ssp-template) is that file, free and with no sign-up. It isn't 110 empty headings. Each requirement comes with:
+
+- its official NIST SP 800-171 Rev. 2 text;
+- the SP 800-171A assessment objectives, numbered the way an assessor numbers them (3.1.1[a] to [f]), 320 in all;
+- the points it costs if not met;
+- whether it may sit on a POA&M, and why;
+- a status line with partial credit offered only where the methodology allows it (3.5.3 and 3.13.11);
+- grey bracketed fields for the owner, the evidence, the provider and how it is done.
+
+The sections come in the same order as the plan the Compliance Workspace writes: identification, baseline, system description, boundary with the asset categories of 32 CFR 170.19 and the external service providers, environment, connections, self-assessment summary, the 110 requirements, open POA&M items, the security policy in force per family, and a revision history. The last page maps each of the eight 3.12.4 objectives to the section that answers it. Two of them are easy to miss: the requirements marked not applicable have to be identified, and the plan has to say how often it is updated and then be updated that often. Word's navigation pane lists every family and requirement, and our tests open the file in LibreOffice on every build and check every requirement, objective, point value and POA&M verdict against the same data the SPRS calculator uses.
+
+The browser builder above is still the faster way to find gaps, because it checks as you type. The Word file is for when the format is not your choice.
+
 ## Before the SSP: deciding what is in scope
 
 Scope starts one step earlier, with a question a shop answers file by file: is this drawing CUI? The marking is meant to say, but RFQ packages arrive with every kind of marking. A banner such as `CUI//SP-CTI//FEDCON` is the clear case: the [CUI markings page](https://marisstella.app/machine-shop-guides/cui-markings.html) splits it into the control marking, the category (CTI, Controlled Technical Information, with SP- for CUI Specified) and the dissemination control (FEDCON: federal employees and contractors, "so long as dissemination is in furtherance of that contractual purpose"), and says what each asks of the shop. The harder cases are the ones without a banner. An old drawing marked FOUO carries a legacy marking, and 32 CFR 2002.20 says "the legacy markings are void". The same section says "The lack of a CUI marking on information that qualifies as CUI does not exempt the authorized holder", so the right move is to ask the buyer. A drawing with only Distribution Statement B to F is the one shops most often get wrong. DFARS 252.204-7012 defines controlled technical information as information that "would meet the criteria, if disseminated, for distribution statements B through F", so the page treats it as CUI until the buyer says otherwise. Paste the text of a drawing, RFQ or purchase order (or open the PDF) and it lists each marking with the rule's own words, plus the questions to send back as one email. The 28 quotations were read on 28 November 2026 from the eCFR and the National Archives' CUI Registry, and are pinned by test. It reads markings. It does not decide whether a file is CUI; the designating agency and the contract do that.
