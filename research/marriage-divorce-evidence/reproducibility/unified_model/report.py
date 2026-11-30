@@ -34,7 +34,7 @@ LABEL = dict(duration_only='Duration only (survey baseline)', single_glm='Single
 
 
 def load_task(vd, name):
-    z = np.load(vd / f'{name}.npz', allow_pickle=True)
+    z = np.load(vd / f'{name}.npz')
     sp = pd.read_parquet(vd / f'{name}_spells.parquet')
     d = pd.DataFrame(dict(uid=z['uid'], survey=z['survey'], cluster=z['cluster'], weight=z['weight']))
     E, Y, iv = followup(d, sp)
