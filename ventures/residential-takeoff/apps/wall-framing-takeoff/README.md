@@ -523,6 +523,24 @@ apply, a takeoff on the repriced plan, the CLI, the bench's direction) and
 it yet; the description reader was written from common formats, so expect rows it names as not
 read, and send a key column for those.
 
+**Which yard is cheaper** (2026-11-30, `yards.mjs`; CLI `--compare-yards=north.csv,south.csv`, up to
+8 lists, plus `--csv` or `--json`). Builders send the same house to two or three yards, and the
+yards price different products: the lowest grand total is often the yard that priced least. The
+plan is priced by each list in turn (so each yard's lumber order is optimised on its own board
+prices, as with `--price-list`), then:
+
+- only lines every yard priced are compared, lumber by size (the lengths each yard's order uses
+  differ, which is the point) and other lines by section and item, with a same-scope total per
+  yard and the gap to the cheapest;
+- a line some yards priced is listed with "not priced" for the others, never netted or filled
+  with another yard's price; lumber sizes no list priced (still at the placeholder) are named;
+- the split order sums the cheapest yard for each compared line. Delivery charges, minimum
+  orders and account discounts are not in a price list, so its saving is an upper bound.
+
+Tests: `yards.test.mjs` (hand sums, refusals, a 300-case seeded check that the split never costs
+more than the cheapest yard, and the CLI's lumber lines equal each list's own `--price-list`
+budget). Run on invented lists only; no page yet.
+
 ## Verification
 
 `node --test '*.test.mjs'` (1,245 tests across 149 files on 2026-11-24, about 20 s; one, the footer link to `../cut-list-optimizer/`, fails here because that venture was not imported; bare `node --test` is refused by Node 22). What they check:
