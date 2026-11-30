@@ -94,6 +94,7 @@ export function OpDonePage() {
   return shell(
     <div className="flex flex-col gap-3 text-sm">
       <p className="text-stone-600">
+        {q.workOrderNumber ? `WO ${q.workOrderNumber} · ` : ""}
         {quoteLabel(q.quoteNumber, q.revNumber)} · {q.customerCompany}
         {q.poNumber ? ` · PO ${q.poNumber}` : ""}
         {job.data.shippedOn ? ` · shipped ${job.data.shippedOn}` : ""}

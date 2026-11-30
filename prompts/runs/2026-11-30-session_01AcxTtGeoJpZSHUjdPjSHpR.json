@@ -1,0 +1,309 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtGeoJpZSHUjdPjSHpR",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:07:08Z",
+  "ended": "2026-11-30T22:08:55Z",
+  "wall_minutes": 10.75,
+  "tokens_in": 3167817,
+  "tokens_out": 24961,
+  "cost_usd": 1.8446,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20821",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 4b asks for a guard that runs without a red-team run; for a single venture reader the guard is its own unit tests, which ventures-tests.yml already runs, so 4b had no separate work here."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the change hardens an input reader, and a post about it would be thin for SEO. Recorded in the venture README section and llms.txt instead.",
+      "did": "README + llms.txt updated",
+      "result": "docs match the code"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/README.md (Supplier price lists, hardened 2026-11-30)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (one alert claimed by another run), IDEAS empty, routed redteam by draw. Target pricelist.mjs (bet #6, landed this week). Catch 4/10 -> 10/10 after six gap tests. Five real defects fixed with failing tests first. Verification: pricelist + materiallist-prices + page + cli tests 235/235; run_venture_tests.py residential-takeoff ok (1652 tests, 50 s), site checks and unwired tree checks ok. Guard added: the tests themselves, in the suite ventures-tests.yml runs.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs  (in .)",
+        "seed": 831574232,
+        "commit": "b589d0ec7",
+        "sites": 153,
+        "baseline_seconds": 12.6,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 115,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "if (c === \"\\r\" && s[i + 1] === \"\\n\") i++;",
+            "after": "if (c === \"\\r\" && s[i + 2] === \"\\n\") i++;",
+            "line_text": "      if (c === \"\\r\" && s[i + 1] === \"\\n\") i++;",
+            "caught": false,
+            "seconds": 12.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "lone CR line ending: s[i+2] skipped the next line's first character; parseCsv('h\\rX\\nY') test added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 119,
+            "col": 11,
+            "operator": "neq-flip",
+            "before": "if (cell !== \"\" || row.length) { row.push(cell); rows.push(row); }",
+            "after": "if (cell === \"\" || row.length) { row.push(cell); rows.push(row); }",
+            "line_text": "  if (cell !== \"\" || row.length) { row.push(cell); rows.push(row); }",
+            "caught": false,
+            "seconds": 12.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a one-cell last line with no trailing newline was dropped; parseCsv('a\\nX') test added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 146,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "if (m) { const v = Number(m[1]); return m[2] ? v : v <= 24 ? v * 12 : v; }",
+            "after": "if (m) { const v = Number(m[2]); return m[2] ? v : v <= 24 ? v * 12 : v; }",
+            "line_text": "  if (m) { const v = Number(m[1]); return m[2] ? v : v <= 24 ? v * 12 : v; }",
+            "caught": true,
+            "seconds": 12.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 146,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "if (m) { const v = Number(m[1]); return m[2] ? v : v <= 24 ? v * 12 : v; }",
+            "after": "if (m) { const v = Number(m[1]); return m[2] ? v : v <= 25 ? v * 12 : v; }",
+            "line_text": "  if (m) { const v = Number(m[1]); return m[2] ? v : v <= 24 ? v * 12 : v; }",
+            "caught": false,
+            "seconds": 12.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "24/25 bare-number feet/inches boundary untested; yardLength('25') test added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 176,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "if (!(length > 0 && length <= 1200)) return null;",
+            "after": "if (!(length > 0 && length <= 1201)) return null;",
+            "line_text": "  if (!(length > 0 && length <= 1200)) return null;",
+            "caught": false,
+            "seconds": 12.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "100 ft board ceiling untested; 1200 in / 1200.5 in test added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 196,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "if (rows.length - hi - 1 > 5000) { out.errors.push(\"The price list has over 5,000 rows; keep only the products this job uses.\"); return out; }",
+            "after": "if (rows.length - hi - 1 > 5001) { out.errors.push(\"The price list has over 5,000 rows; keep only the products this job uses.\"); return out; }",
+            "line_text": "  if (rows.length - hi - 1 > 5000) { out.errors.push(\"The price list has over 5,000 rows; keep only the products this job uses.\"); return out; }",
+            "caught": false,
+            "seconds": 13.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "5,000-row cap untested; 5,000 and 5,001 row test added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 238,
+            "col": 61,
+            "operator": "and-to-or",
+            "before": "const keys = soffit && !siding ? [\"jChannel\"] : siding && !soffit ? [\"sidingJChannel\"] : [\"sidingJChannel\", \"jChannel\"];",
+            "after": "const keys = soffit && !siding ? [\"jChannel\"] : siding || !soffit ? [\"sidingJChannel\"] : [\"sidingJChannel\", \"jChannel\"];",
+            "line_text": "      const keys = soffit && !siding ? [\"jChannel\"] : siding && !soffit ? [\"sidingJChannel\"] : [\"sidingJChannel\", \"jChannel\"];",
+            "caught": true,
+            "seconds": 12.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 242,
+            "col": 74,
+            "operator": "and-to-or",
+            "before": "const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not && not.test(desc)));",
+            "after": "const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not || not.test(desc)));",
+            "line_text": "    const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not && not.test(desc)));",
+            "caught": true,
+            "seconds": 12.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 267,
+            "col": 27,
+            "operator": "neq-flip",
+            "before": "if (!list || typeof list !== \"object\" || !Array.isArray(list.boards) || !Array.isArray(list.prices) || !Array.isArray(list.skipped)) throw new Error(\"applyPriceList needs a price list read by readPriceList\");",
+            "after": "if (!list || typeof list === \"object\" || !Array.isArray(list.boards) || !Array.isArray(list.prices) || !Array.isArray(list.skipped)) throw new Error(\"applyPriceList needs a price list read by readPriceList\");",
+            "line_text": "  if (!list || typeof list !== \"object\" || !Array.isArray(list.boards) || !Array.isArray(list.prices) || !Array.isArray(list.skipped)) throw new Error(\"applyPriceList needs a price list read by readPriceList\");",
+            "caught": true,
+            "seconds": 12.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+            "line": 279,
+            "col": 112,
+            "operator": "lt-to-le",
+            "before": "const hit = stock.find((/** @type {any} */ s) => s.size === b.size && Math.abs(Number(s.length) - b.length) < 0.0625 && (b.precut ? s.label === \"precut stud\" : !s.label));",
+            "after": "const hit = stock.find((/** @type {any} */ s) => s.size === b.size && Math.abs(Number(s.length) - b.length) <= 0.0625 && (b.precut ? s.label === \"precut stud\" : !s.label));",
+            "line_text": "    const hit = stock.find((/** @type {any} */ s) => s.size === b.size && Math.abs(Number(s.length) - b.length) < 0.0625 && (b.precut ? s.label === \"precut stud\" : !s.label));",
+            "caught": false,
+            "seconds": 11.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "1/16 in stock match tolerance untested; applyPriceList test at exactly 1/16 in and 0.06 in added"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "issue": "A unit written with a slash or 'per' ('/SQ', 'per sq', '$/sf', 'per LF') escaped the per-area refusal, so a shingle price per square was read as a price per bundle (budget about 3x high) and underlayment at 0.12/sf as a roll price; lumber 'per lf' and '/MBF' were refused as unknown units.",
+        "patched": true
+      },
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "issue": "A price of 0 was read as a real price: a 0 board steers the cutting-stock order to it and a 0 sheet prices the roof at nothing.",
+        "patched": true
+      },
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "issue": "A sized trim row ('1x6x16 primed fascia', '1x4x16 corner board') was read as framing lumber: a 1x6/1x4 stock entry was added and the fasciaBoard/cornerBoard prices stayed unfilled.",
+        "patched": true
+      },
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "issue": "'2x4 SPF stud 92-5/8' (a whole-and-fraction length after other words, no inch mark) was not read as a board; only lengths right after the size or with a unit were.",
+        "patched": true
+      },
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.mjs",
+        "issue": "A title line above a tab- or semicolon-separated header fixed the separator to a comma, so the list was refused with 'No header row'.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2829ef5f-e19b-5f49-be19-2de45d766206",
+    "transcripts": 1,
+    "first": "2026-11-30T22:07:08Z",
+    "last": "2026-11-30T22:17:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 69,
+        "output": 24961,
+        "thinking": 10408,
+        "cache_read": 3076522,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91226,
+        "api_equivalent_usd": 1.8446,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 69,
+      "output": 24961,
+      "thinking": 10408,
+      "cache_read": 3076522,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91226,
+      "api_equivalent_usd": 1.8446,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 38,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.75,
+      "active_minutes": 10.75,
+      "model_minutes": 4.89,
+      "tool_minutes": 5.86,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "mutation triage, 5 parser fixes with tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 162.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

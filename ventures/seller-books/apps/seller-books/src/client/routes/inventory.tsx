@@ -46,6 +46,8 @@ interface Item {
   receiptPriceCents: number | null;
   /** Set when a written-off item was donated: its value that day. */
   donatedValueCents: number | null;
+  /** Set when it went back to the store in a later year than it was bought: the refund. */
+  storeRefundCents?: number | null;
   lotId: string | null;
   /** Set on a copy a refund brought back into stock. */
   returnSaleId: string | null;
@@ -346,14 +348,26 @@ export function InventoryPage() {
   });
 
   // "Returned to the store": the item leaves and its lot's total drops by the refund (tax included), in one
-  // step; the rest of the lot is split again (POST .../return-to-store).
+  // step; the rest of the lot is split again (POST .../return-to-store). A return in a later year than the
+  // lot leaves the lot alone: the item is written off that day and the refund lowers that year's purchases.
   const returnToStore = useMutation({
     mutationFn: (v: { id: string; refundCents: number; date: string }) =>
-      api<{ keptInLotCents: number; totalCostCents: number }>(
-        orgPath(orgId, `/inventory/items/${v.id}/return-to-store`),
-        { method: "POST", body: { refundCents: v.refundCents, date: v.date } },
-      ),
-    onSuccess: () => qc.invalidateQueries(),
+      api<{
+        keptInLotCents: number;
+        totalCostCents: number;
+        laterYear?: boolean;
+        purchasesLoweredInYear?: number;
+      }>(orgPath(orgId, `/inventory/items/${v.id}/return-to-store`), {
+        method: "POST",
+        body: { refundCents: v.refundCents, date: v.date },
+      }),
+    onSuccess: (r, v) => {
+      qc.invalidateQueries();
+      if (r.laterYear)
+        alert(
+          `Recorded as a return in ${r.purchasesLoweredInYear}: the lot's year stays as it was, and ${usd(v.refundCents)} comes off ${r.purchasesLoweredInYear}'s purchases (Schedule C line 36).`,
+        );
+    },
   });
   const askReturn = (i: Item) => {
     const date = prompt(`Day "${i.title}" went back to the store (YYYY-MM-DD)`, today());
@@ -736,7 +750,16 @@ export function InventoryPage() {
                     </div>
                   </td>
                   <td data-label="Status">
-                    {i.donatedValueCents != null ? "donated" : i.status.replace("_", " ")}
+                    {i.storeRefundCents != null
+                      ? "returned to store"
+                      : i.donatedValueCents != null
+                        ? "donated"
+                        : i.status.replace("_", " ")}
+                    {i.storeRefundCents != null && (
+                      <span className="ml-1 text-xs text-stone-500">
+                        {usd(i.storeRefundCents)} back
+                      </span>
+                    )}
                     {i.donatedValueCents != null && (
                       <span className="ml-1 text-xs text-stone-500">
                         worth {usd(i.donatedValueCents)}
@@ -821,7 +844,8 @@ export function InventoryPage() {
                           Returned to the store
                         </button>
                       )}
-                    {(i.status === "in_stock" || i.status === "written_off") && (
+                    {(i.status === "in_stock" ||
+                      (i.status === "written_off" && i.storeRefundCents == null)) && (
                       <button type="button" className="underline" onClick={() => markDonated(i)}>
                         {i.donatedValueCents != null ? "Donation value" : "Donated"}
                       </button>

@@ -33,6 +33,23 @@ describe("SampleOffer", () => {
   });
 });
 
+describe("SampleOffer, Level 2", () => {
+  it("asks for the Level 2 sample, and offers only the samples the account lacks", async () => {
+    const fetch = stubFetch({ orgId: "org_l2" }, 201);
+    const onOpened = vi.fn();
+    wrap(<SampleOffer levels={[2]} onOpened={onOpened} />);
+    expect(screen.queryByRole("button", { name: "Open the sample shop" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open the Level 2 sample" }));
+    await waitFor(() => expect(onOpened).toHaveBeenCalledWith("org_l2"));
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({ level: 2 });
+  });
+
+  it("shows nothing once both samples are open", () => {
+    const { container } = wrap(<SampleOffer levels={[]} />);
+    expect(container.textContent).toBe("");
+  });
+});
+
 describe("SampleBanner", () => {
   it("says it is made up and offers the way to a real organization", () => {
     const onCreate = vi.fn();
@@ -41,6 +58,22 @@ describe("SampleBanner", () => {
     expect(screen.queryByRole("button", { name: "Remove the sample" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Create your own organization" }));
     expect(onCreate).toHaveBeenCalled();
+  });
+
+  it("says a Level 2 sample is read only on a plan without Level 2", () => {
+    wrap(
+      <SampleBanner
+        orgId="org_s"
+        isOwner
+        level={2}
+        readOnlyLevel2
+        onCreate={vi.fn()}
+        onRemoved={vi.fn()}
+      />,
+    );
+    const text = screen.getByRole("note").textContent ?? "";
+    expect(text).toMatch(/SPRS score of\s+98/);
+    expect(text).toMatch(/read only on your plan/);
   });
 
   it("removes the sample for its owner after confirming", async () => {

@@ -69,7 +69,7 @@ token allows), migrates, syncs the Paddle catalog and smoke-tests `/api/health`
 
 - `GET /api/health` (`billing`, `email`), `ALL /api/auth/*` (Better Auth email+password, email verification and password reset: [docs/EMAIL.md](docs/EMAIL.md)), `GET /api/me` (with `legal`), `POST /api/me/legal/accept {version}`, `GET|POST /api/orgs` (POST needs the current legal version accepted)
 - Public: `GET /api/legal`, `GET /api/legal/:key` (terms, privacy, refunds, acceptable-use)
-- `POST /api/me/sample-workspace` opens the made-up sample shop as its own organization (one per account, `src/shared/sample-workspace.ts`)
+- `POST /api/me/sample-workspace` (`{level: 1|2}`, default 1) opens the made-up sample shop as its own organization, one of each level per account (`src/shared/sample-workspace.ts`; Level 2, all 110 requirements, an SPRS score of 98 and a POA&M, in `src/shared/sample-workspace-level2.ts`, read only on the free plan)
 - `GET /` (org with `sample`, role, profile and the plan whose limits apply) · `PATCH /profile` (admin) · `DELETE /` (owner; the sample workspace only)
 - `GET /members` · `POST /members {email, role}` · `PATCH|DELETE /members/:memberId` (admin)
 - `GET /controls?level=1|2` · `GET /controls/:controlId` · `PATCH /controls/:controlId` (editor)
