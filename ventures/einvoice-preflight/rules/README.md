@@ -13,7 +13,7 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 100 of the
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 132 of the
 EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
 get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
@@ -54,6 +54,22 @@ preceding invoice number passes BR-55 in UBL and fails it in CII; an allowance c
 BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 instead of BR-64 or
 BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
 R120 does).
+
+VAT categories (added 2026-11-30, `data/en16931-e.json`, all four languages): the 32 rules that tie a VAT
+category to the file's numbers, for E (exempt, which German Kleinunternehmer use under § 19 UStG), AE
+(reverse charge), K (intra-community supply, BR-IC), G (export), O (not subject to VAT) and Z (zero
+rated): BR-AE-01, -08, -09; BR-E-02, -05, -08, -09; BR-G-01, -02, -05, -08, -09, -10; BR-IC-01, -05,
+-08, -09, -10; BR-O-01, -02, -05, -08 to -12; BR-Z-01, -02, -05, -08, -09; and BR-S-10. The last test
+in `rules.test.mjs` builds a one-line invoice in each category from `../examples/ubl-invoice.xml` and
+`../examples/cii-invoice.xml`, checks it is clean, puts in each mistake and asserts exactly what fires,
+and that every snippet makes the file clean. Writing them turned up what the messages do not say: a
+tax number (BT-32, scheme FC) satisfies BR-E-02 and BR-Z-02 but then BR-CO-26 wants BT-29 or BT-30,
+while BR-G-02 and BR-IC-02 accept only a VAT number; an O line with rate 0 fails BR-O-05 (the rate must
+be absent) and BR-O-02 also refuses the buyer's VAT number; the -08 sums are exact in UBL and allow under
+1.00 in CII, except BR-O-08, exact in both; a breakdown entry with no line of its category fails -01 in
+CII but only -08 in UBL; in CII BR-O-11 and BR-O-12 run the same test and fire together; an empty
+exemption reason passes BR-IC-10, BR-G-10 and BR-O-10 in both syntaxes, while BR-S-10 fails even an
+empty one; a non-zero -09 tax amount also fails BR-CO-17 and BR-CO-14 or BR-CO-15.
 
 France (added 2026-11-29, `data/br-fr.json`): 13 of FNFE-MPE's BR-FR rules, the ones the
 approved platforms apply since the 2026 reform, in English and French only (`SOURCES.brfr.required`):
