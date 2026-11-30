@@ -66,7 +66,7 @@ export function parseMt940(text) {
     const line = i + 1;
     if (!ln.trim()) return;
     if (/^\{\d:.*\}?$/.test(ln.trim()) && !/^:\d/.test(ln)) return; // SWIFT block headers {1:...}{2:...}{4:
-    if (/^-\}?$/.test(ln.trim())) { if (st) st.terminated = line; tag = null; return; }
+    if (/^-(\}(\{5:.*)?)?$/.test(ln.trim())) { if (st) st.terminated = line; tag = null; return; }
     const m = /^:(\d{2}[A-Z]?):(.*)$/.exec(ln);
     if (m) {
       if (m[1] === "20") { st = { line, tags: [], terminated: 0 }; statements.push(st); }
