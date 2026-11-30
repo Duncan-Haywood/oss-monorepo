@@ -40,6 +40,13 @@ export const SAMPLE_MACHINES: readonly SampleMachine[] = [
   { name: "CNC lathe", kind: "lathe", hourlyRateCents: 90_00, defaultSetupMinutes: 45 },
 ];
 
+/**
+ * Hours a day each sample machine runs on the shop load (one 8-hour shift, Monday to Friday), so a
+ * quote from the sample RFQ shows a lead time instead of "set its hours per day". Made up like the
+ * rates; the shop changes it on the shop load page.
+ */
+export const SAMPLE_MACHINE_HOURS_PER_DAY = 8;
+
 export const SAMPLE_MATERIALS: readonly SampleMaterial[] = [
   {
     name: "6061-T6 aluminum plate",
