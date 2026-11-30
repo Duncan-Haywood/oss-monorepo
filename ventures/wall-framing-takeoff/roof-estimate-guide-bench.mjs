@@ -37,7 +37,7 @@ const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100;
 
 export function takeoff() {
   const plan = samplePlan();
-  plan.stock = [...plan.stock, ...["2x8", "2x10", "2x12"].flatMap((size) => [18, 20, 22, 24].map((f) => ({ size, length: f * 12 })))];
+  plan.stock = /** @type {any} */ ([...plan.stock, ...["2x8", "2x10", "2x12"].flatMap((size) => [18, 20, 22, 24].map((f) => ({ size, length: f * 12 })))]);
   /** @type {any} */
   const l = layoutRoof(ROOF, plan);
   if (!l.ok) throw new Error(`roof does not lay out: ${l.errors?.[0]}`);
