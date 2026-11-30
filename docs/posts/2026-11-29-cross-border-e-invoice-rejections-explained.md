@@ -145,3 +145,43 @@ Try it: drop an invoice into the
 [checker](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/), tick "Also run the
 official EN 16931 Schematron", and each official finding links to its page.
 It runs in the browser; the file stays on your machine.
+
+## Update, 2026-11-30: the VAT category rules
+
+Thirty-two more pages in all four languages, for the rules that tie an
+invoice's VAT category to its numbers: exempt (`E`, the category German
+Kleinunternehmer use under § 19 UStG), reverse charge (`AE`),
+intra-community supply (`K`, the `BR-IC` rules), export outside the EU
+(`G`), not subject to VAT (`O`) and zero rated (`Z`), plus `BR-S-10`. Each
+category has the same handful of checks: exactly one breakdown entry
+(`-01`), the seller's tax number (`-02`), a line rate of 0 (`-05`), a
+taxable amount that matches the lines (`-08`), a tax amount of 0 (`-09`)
+and an exemption reason (`-10`). That makes 132 EN 16931 and Peppol rules
+with a page. The test builds a one-line invoice in each category, in UBL
+and CII, checks it is clean, puts in each mistake and asserts exactly which
+rules fire. What it turned up:
+
+- **A Kleinunternehmer's Steuernummer is enough for `BR-E-02`, but not on
+  its own.** The rule accepts the tax number (BT-32) in place of a VAT
+  number; the same file then fails `BR-CO-26` until it also carries a
+  seller identifier or a commercial register number. An exporter has no
+  such way out: `BR-G-02` wants the VAT number itself.
+- **"Not subject to VAT" is the strict one.** An `O` line must have no
+  rate at all (0 fails `BR-O-05`), the invoice must carry no VAT number on
+  either side, the buyer's included (`BR-O-02`), and no other category may
+  appear on the same invoice (`BR-O-11`, `BR-O-12`).
+- **UBL and CII disagree on the sums.** In UBL the taxable amount of an
+  `E`, `AE`, `K`, `G`, `O` or `Z` entry must match its lines to the cent;
+  CII lets a difference under 1.00 pass, except for `O`, which is exact in
+  both. (For standard rate, `BR-S-08`, it is the other way round.)
+- **A breakdown entry with no line behind it** fails `-01` in CII but only
+  the sum rule `-08` in UBL.
+- **An empty exemption reason passes.** `BR-IC-10`, `BR-G-10` and
+  `BR-O-10` only check that the element exists, in both syntaxes, while on
+  a standard-rate entry even an empty one fails `BR-S-10`.
+- **A forgotten tax amount fails three rules.** A non-zero tax amount in
+  any of these categories fails its `-09`, `BR-CO-17`, and `BR-CO-14` or
+  `BR-CO-15`, depending on whether the totals were raised to match.
+
+Which category a sale belongs in is a question for the seller and their
+tax adviser; the pages say what the rules check once the file names one.
