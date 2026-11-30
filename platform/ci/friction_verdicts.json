@@ -543,6 +543,22 @@
    "by": "process friction-doc-edit-hints PR",
    "at": "2026-11-29T23:02:48Z",
    "note": "README now says the CTA links cmmc.marisstella.app/signup, as cta.mjs does"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "codec can't decode",
+   "verdict": "fixed",
+   "by": "platform/ci/edition_drift.py",
+   "at": "2026-11-30T16:46:21Z",
+   "note": "git() reads with errors=replace since 2026-11-30; --bets printed no edition_drift skipped line in this run"
+  },
+  {
+   "file": "prompts/process/prompt-2.md",
+   "match": "open PR",
+   "verdict": "fixed",
+   "by": "prompts/promptctl.py",
+   "at": "2026-11-30T16:46:22Z",
+   "note": "promptctl backlog marks rows an open PR names (backlog-open-prs); a run that has not pushed yet is covered by the claim-before-build rule (roadmap_claim.py process --slug)"
   }
  ]
 }

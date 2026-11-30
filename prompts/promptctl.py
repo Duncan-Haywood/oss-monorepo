@@ -703,32 +703,65 @@ def backlog_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
             "next": [f"{i['id']} {i['title']}" for i in backlog_rank(items)[:3]]}
 
 
-def print_backlog(root: Path = ROOT, title: str | None = None) -> None:
+def backlog_open_prs(items: list[dict[str, Any]], prs: list[tuple[int, str]] | None) -> dict[str, list[int]]:
+    """{id: [open PR numbers whose title names it]}; empty when the PR list is unknown."""
+    out: dict[str, list[int]] = {}
+    for i in items if prs else []:
+        pat = re.compile(rf"(?<![\w-]){re.escape(str(i['id']))}(?![\w-])")
+        hits = [n for n, t in prs if pat.search(t)]
+        if hits:
+            out[i["id"]] = hits
+    return out
+
+
+def fetch_open_prs() -> list[tuple[int, str]] | None:
+    """Open same-repo PRs from the last 48 h (friction_rank.open_prs), or None offline."""
+    try:
+        sys.path.insert(0, str(ROOT.parent / "platform" / "ci"))
+        import friction_rank  # noqa: PLC0415
+        return friction_rank.open_prs()
+    except Exception:  # noqa: BLE001 - a hint only; unknown means "search open PRs yourself"
+        return None
+
+
+def print_backlog(root: Path = ROOT, title: str | None = None,
+                  prs: list[tuple[int, str]] | None = None) -> None:
+    """`prs` ([(number, title)] of open PRs) marks rows another run is already fixing
+    (process runs 2026-11-27 and 28: the one workable row, P095, already had PR #19681)."""
     items = [item for _, item in load_backlog(root)]
+    taken = backlog_open_prs(items, prs)
+
+    def workable(i: dict[str, Any]) -> bool:
+        return i["owner"] == "agent" and not backlog_blocked(i) and i["id"] not in taken
+
     if title:
         # One line for a track's own rows (perf runs, 2026-11-20 to 25: 30+ friction
         # reports re-reading owner-only perf rows before moving on).
         rows = [i for i in backlog_rank(items) if str(i["title"]).lower().startswith(title.lower())]
-        free = [i for i in rows if i["owner"] == "agent" and not backlog_blocked(i)]
+        free = [i for i in rows if workable(i)]
         for i in free:
             print(f"{i['id']} {i['effect']}/{i['cost']} {i['status']}: {i['title']}")
         if not free:
             held = ", ".join(i["id"] for i in rows) or "none"
-            print(f"No agent-workable '{title}' item (owner-owned or blocked: {held}); move on.")
+            print(f"No agent-workable '{title}' item (owner-owned, blocked or in an open PR: {held}); move on.")
         return
     ranked = backlog_rank(items)
     s = backlog_summary(items)
     c = s["counts"]
     print(f"# Process backlog: {c['open']} open, {c['in_progress']} in progress, "
           f"{c['done']} done ({len(s['done_unverified'])} not yet verified), {c['dropped']} dropped\n")
-    print("Ranked by effect/cost, agent-owned first. Before taking one, search open PRs for its id.\n")
+    hint = ("rows marked (open PR #N) are taken" if prs is not None
+            else "open PRs unreadable here, so search them for its id first")
+    print(f"Ranked by effect/cost, agent-owned first; {hint}.\n")
     print("| id | owner | effect/cost | status | title |")
     print("|---|---|---|---|---|")
     for i in ranked:
         tag = " (blocked)" if backlog_blocked(i) else ""
+        if i["id"] in taken:
+            tag += " (open PR " + ", ".join(f"#{n}" for n in taken[i["id"]]) + ")"
         print(f"| {i['id']} | {i['owner']} | {i['effect']}/{i['cost']} | {i['status']} | {i['title']}{tag} |")
-    if ranked and not [i for i in ranked if i["owner"] == "agent" and not backlog_blocked(i)]:
-        print("\nNo agent-owned item can be worked now (owner rows or blocked ones only): "
+    if ranked and not [i for i in ranked if workable(i)]:
+        print("\nNo agent-owned item can be worked now (owner rows, blocked ones or rows in an open PR): "
               "use Critique mode (process prompt, \"What to do\"); a Verify-only run usually ends partial.")
     started = [i for i in ranked if i["status"] == "in_progress" and i.get("history")]
     if started:
@@ -1697,7 +1730,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(found)} record(s) {'would get' if args.dry_run else 'got'} a pr number")
         return 0
     if args.cmd == "backlog":
-        print_backlog(ROOT, args.title)
+        print_backlog(ROOT, args.title, fetch_open_prs())
         return 0
     if args.cmd == "map":
         print_map(ROOT, args.track)
