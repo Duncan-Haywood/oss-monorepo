@@ -556,6 +556,17 @@ Ticked items are on `main`.
   balanced option is not met. Tests ported with them (`shallowheaders.test.mjs`,
   `hostile-nested-lists.test.mjs` new). Left: the free edition's guide-page links in `more-tools.mjs`
   (those pages live only in the free edition) and its `layerPattern`-less CLI (the paid one is ahead).
+- Guide pages ported and licence wording fixed (2026-11-30, port-more-tools): the free edition's ten
+  measured guides (framing takeoff from plans, the Excel template, bidding a framing job, lumber waste,
+  roof and wall sheathing sheets, roof sheathing waste, shingle bundles, siding, underlayment rolls)
+  copied here with their benches and tests, so the paid engine is now checked against every figure
+  those guides quote (all pass unchanged: 1,566 tests); the served app page's more-tools block links
+  them (rewritten to `/wall-framing-takeoff/` by the build, which still serves only the paid edition's
+  own pages). `edition_drift.py --slug wall-framing-takeoff` reads 0. The 44 calculator copies here,
+  the bid-package page, `README.md` and `llms.txt` said "MIT" under this folder's all-rights-reserved
+  `LICENSE`; they now say all rights reserved, and the served page no longer says the free edition
+  "stays MIT" (its folder is all rights reserved since PR #19560; the version frozen at `cf0b6311f`
+  was MIT, which the page now says).
 
 ## Known gaps (quality audit 2026-11-19)
 

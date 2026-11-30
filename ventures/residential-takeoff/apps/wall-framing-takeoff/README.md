@@ -791,7 +791,7 @@ your last plan there so it is back when you return; the footer has a switch to
 turn counting off.
 
 Not affiliated with any lumberyard, builder, code body or software company.
-MIT licence ([LICENSE](LICENSE)). [Support](https://github.com/sponsors/Duncan-Haywood)
+All rights reserved, source visible ([LICENSE](LICENSE)). [Support](https://github.com/sponsors/Duncan-Haywood)
 is optional and never changes what the tool does.
 
 ## Gable walls

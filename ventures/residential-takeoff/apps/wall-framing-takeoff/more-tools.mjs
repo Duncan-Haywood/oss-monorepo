@@ -21,6 +21,8 @@ export const GROUPS = [
   ["Walls and framing", [
     ["index.html", "Wall framing takeoff"],
     ["how-many-studs-for-a-wall.html", "How many studs for a wall"],
+    ["how-to-do-a-framing-takeoff.html", "How to do a framing takeoff"],
+    ["framing-takeoff-template.html", "Framing takeoff template (Excel)"],
     ["header-calculator.html", "Header size checker"],
     ["opening-schedule-calculator.html", "Door and window schedule"],
     ["sheathing-calculator.html", "Wall sheathing calculator"],
@@ -77,10 +79,18 @@ export const GROUPS = [
     ["change-order-calculator.html", "Change order calculator"],
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
+    ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
   ]],
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
     ["vs-ordering-lumber-by-hand.html", "Takeoff vs. ordering lumber by hand"],
+    ["lumber-waste-factor.html", "Framing lumber waste factor, measured"],
+    ["roof-sheathing-sheets.html", "Roof sheathing sheets, counted"],
+    ["wall-sheathing-sheets.html", "Wall sheathing sheets, counted"],
+    ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
+    ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
+    ["how-much-siding.html", "Siding boards and waste, counted"],
+    ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
   ]],
 ];
 
