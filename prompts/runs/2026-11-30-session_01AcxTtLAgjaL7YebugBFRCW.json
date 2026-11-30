@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLAgjaL7YebugBFRCW",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T02:07:05Z",
+  "ended": "2026-11-30T02:14:45Z",
+  "wall_minutes": 7.86,
+  "tokens_in": 6069128,
+  "tokens_out": 27438,
+  "cost_usd": 2.875,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20542",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/pages/venture-preflight.mjs",
+      "issue": "Stopped before its own checks on a repository-wide failure (check_site_fresh: live site 6.5 h stale because the site Worker is at 20,175 of 20,000 files). It is not this venture's fault and blocks every run's preflight; a flag to continue past main-health failures that name no venture would save a re-run."
+    },
+    {
+      "file": "platform/pages/fold-candidates.mjs",
+      "issue": "Lists only 3 thin posts for wall-framing-takeoff, but the bid-leveling notes (tagged wall-framing-takeoff, under 500 words, not folded) were not grouped. Found them by grepping titles instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Bet #6's front-door default is a new search page; the page titled for 'bid leveling' already existed, so I extended it with the worked guide instead of adding a near-duplicate page that would compete for the same search.",
+      "did": "Worked example, step-by-step and limits added to bid-leveling-calculator.html; no new page or nav entry.",
+      "result": "One page per search; bench test pins the figures."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-how-to-level-subcontractor-bids-short-quantities-exclusions-and-lump-sums.md (new for-customers post; folds 3 thin posts)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed ventures/1; bet #6 had the fewest front-door PRs. Local checks: ventures/wall-framing-takeoff `node --test '*.test.mjs'` 1423 tests, 1422 pass, 0 fail. venture-preflight stopped at main_health check_site_fresh (repo-wide: deploy-cloudflare fails on main, 'site: 20175 files, over the free plan's 20000'; open PR #20533 by another run moves ~3,160 files to the shard but its risk-review check was cancelled and changed-ventures is red). risk_review.py: nothing triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f48eca15-2f6b-574c-a01b-adc2e50430da",
+    "transcripts": 1,
+    "first": "2026-11-30T02:07:05Z",
+    "last": "2026-11-30T02:14:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 102,
+        "output": 27438,
+        "thinking": 6782,
+        "cache_read": 5926463,
+        "cache_write_5m": 0,
+        "cache_write_1h": 142563,
+        "api_equivalent_usd": 2.875,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 102,
+      "output": 27438,
+      "thinking": 6782,
+      "cache_read": 5926463,
+      "cache_write_5m": 0,
+      "cache_write_1h": 142563,
+      "api_equivalent_usd": 2.875,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 44,
+      "ToolSearch": 3,
+      "mcp__github__actions_list": 3,
+      "mcp__github__create_pull_request": 1,
+      "mcp__github__get_job_logs": 1,
+      "mcp__github__pull_request_read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.86,
+      "active_minutes": 7.86,
+      "model_minutes": 4.97,
+      "tool_minutes": 2.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "estimator writing a worked bid-leveling guide with checked figures and a blog post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 139.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
