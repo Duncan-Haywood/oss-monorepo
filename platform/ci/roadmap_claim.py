@@ -781,7 +781,8 @@ def app_home(app: str, repo: str) -> tuple[str, Path]:
     """(git repo to claim in, app directory) for `app`.
 
     A track name (`process --slug X`) is claimed in this repository too: two runs on
-    2026-11-29 found it looked for a private-monorepo clone unless given --repo .
+    2026-11-29 found it looked for a private-monorepo clone unless given --repo . So is a
+    top-level `ventures/<app>` that the private clone has no `apps/<app>` for.
 
     PayApps moved from private-monorepo to ventures/payapps on 2026-11-27; its private copy
     is due for removal, so a run that read the private ROADMAP and claimed there would build
@@ -794,6 +795,12 @@ def app_home(app: str, repo: str) -> tuple[str, Path]:
             return str(root), hits[0]
         if app in track_names():
             return str(root), root / "prompts" / app
+        # A venture with no apps/ layer (hearth-and-horizon, the free tools) is claimed here
+        # too, unless the private clone has an app of that name: a creative run on 2026-11-30
+        # got "no git clone at /home/user/private-monorepo" for `hearth-and-horizon --slug X`.
+        top = root / "ventures" / app
+        if top.is_dir() and not (Path(repo) / "apps" / app).is_dir():
+            return str(root), top
     return repo, Path(repo) / "apps" / app
 
 
@@ -1448,13 +1455,17 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> 
     return ranks
 
 
-def print_edition_drift(bets: list[tuple[int, str, str]]) -> None:
+def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = None,
+                        now: float = 0.0, stale_s: float = 0.0, tag: str | None = None) -> None:
     """Name the bets whose paid edition lacks changes its frozen free edition got.
 
     Every Next item was gated while the paid einvoice checker lacked three rules and the paid
     takeoff two red-team fixes that the free copies had (2026-11-30, edition_drift.py): porting
-    them is free, ungated work on the product a customer pays for.
+    them is free, ungated work on the product a customer pays for. A port another run holds
+    a fresh claim on is printed as claimed, not as "Port first": seven friction reports
+    (2026-11-27..30) followed the suggestion into a live rival claim.
     """
+    growth = growth or {}
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import edition_drift  # noqa: PLC0415
@@ -1465,7 +1476,16 @@ def print_edition_drift(bets: list[tuple[int, str, str]]) -> None:
                 continue
             rep = edition_drift.report(root, app, *by_slug[app])
             ids, files = rep["rule_ids_free_only"], rep["files"]
-            if ids or files:
+            info, merged = growth.get(app, ({}, {}))
+            rivals = [(sl, ts) for sl, (ts, m) in info.items()
+                      if is_port(sl) and sl not in merged and ts and now - ts < stale_s
+                      and not is_mine(m, tag)]
+            if (ids or files) and rivals:
+                sl, ts = rivals[0]
+                print(f"Port claimed: bet #{rank} {app}: its paid edition still lacks {len(ids)} rule "
+                      f"id(s) and changes to {len(files)} file(s), but {sl} was claimed {age(ts, now)} "
+                      f"by another run; pick other work.")
+            elif ids or files:
                 print(f"Port first: bet #{rank} {app}: its paid edition ({rep['paid']}) lacks {len(ids)} rule "
                       f"id(s) and changes to {len(files)} file(s) from the free edition "
                       f"(`edition_drift.py --slug {app}`); a port is free, ungated work "
@@ -1562,7 +1582,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if open_now and start is None:
             start = (rank, app, open_now)
         growth[app] = (info, merged)
-    print_edition_drift(bets)
+    print_edition_drift(bets, growth, now, stale_s, tag)
     if launch_start and (start is None or launch_start[0] <= start[0]):
         # The launch list comes before Next: it is what stands between the bet and revenue.
         rank, app, free_launch = launch_start
