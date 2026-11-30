@@ -117,7 +117,10 @@ describe("won quotes for one QuickBooks file", () => {
     expect(res.headers.get("Content-Disposition")).toMatch(
       /invoices-2-\d{4}-\d{2}-\d{2}-quickbooks\.csv/,
     );
-    const rows = (await res.text()).replace(/^﻿/, "").trim().split("\r\n");
+    const rows = (await res.text())
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
     expect(rows[0]).toBe(
       "Invoice No,Customer,Invoice Date,Due Date,Product/Service,Description,Qty,Rate,Amount,Message on invoice",
     );
