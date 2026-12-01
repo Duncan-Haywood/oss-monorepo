@@ -493,6 +493,18 @@ class ChangesSinceTest(unittest.TestCase):
         self.assertEqual(m.changes_since("ventures/x", "2026-11-19", git=git)["status"], "untouched")
         self.assertEqual(m.deepen_for("2026-11-19", m.dt.date(2026, 11, 25), git=git, git_run=lambda c: self.fail("fetched")), "")
 
+    def test_boundary_dates_are_read_once_per_boundary_set(self):
+        # 2026-12-01: 51 boundaries x two git calls x every queue row was 32 of 48 s
+        calls = []
+        f = Path(self.shallow_file("main0")); f.write_text("main0\nother0\n")
+        git = self.fake("", shallow=f, calls=calls, dates={"main0": "2026-11-17", "other0": "2026-11-18"})
+        for _ in range(5):
+            m.changes_since("ventures/x", "2026-11-19", git=git)
+        self.assertEqual(sum(1 for c in calls if c[0] == "merge-base"), 2)
+        f.write_text("main0\n")  # a deepen rewrites .git/shallow: read afresh
+        m.changes_since("ventures/x", "2026-11-19", git=git)
+        self.assertEqual(sum(1 for c in calls if c[0] == "merge-base"), 3)
+
     def test_repo_wide_sweeps_do_not_count_as_changes(self):
         # 2026-11-25: the relicense and the CodeQL bulk fix made nearly every queue row read "changed"
         log = "s1\ts1short\tRelicense\nf1\tf1short\tventures/x: fix the rate\n"
