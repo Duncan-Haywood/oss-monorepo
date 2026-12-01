@@ -1,0 +1,350 @@
+{
+ "id": "SH-177",
+ "name": "Blush ballet flat with cord bow and block heel",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "work",
+  "travel"
+ ],
+ "description": "Round-toe ballet pump in blush-ivory nappa on a low 2.5 cm block heel. A twisted leather-cord bow with knotted tails sits at the throat, and a turned topline binding with a draw-cord holds the shoe on. The sole edge and heel lift are painted black for a fine contrast line.",
+ "design_details": [
+  "Soft round toe, one-piece vamp and quarters in blush-ivory nappa with a single back seam",
+  "Topline bound with 8 mm self-leather binding, 1.5 mm draw-cord inside, gathering softly at the throat",
+  "Bow of 3 mm twisted nappa cord: two 3.5 cm loops, wrapped centre knot, 3 cm tails finished with a small knot",
+  "2.5 cm stacked or covered block heel, 3.5 cm wide at the top-piece, upper-colour cover with black-painted edge and black rubber top-piece",
+  "Leather sole 3 mm with black edge paint; padded pale-pink leather insock"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 38 C196 38 214 80 214 132 C214 190 206 240 198 290 C190 340 176 370 150 370 C124 370 110 340 102 290 C94 240 86 190 86 132 C86 80 104 38 150 38 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M112 172 C122 150 178 150 188 172 C196 240 192 312 182 352 C170 362 130 362 118 352 C108 312 104 240 112 172 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M117 175 C126 158 174 158 183 175 C190 240 187 308 178 345 C166 352 134 352 122 345 C113 308 110 240 117 175 Z\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M150 356 L150 370\" stroke-width=\"1.0\"/><path d=\"M150 160 C134 140 108 140 108 152 C108 164 136 164 150 160 C164 164 192 164 192 152 C192 140 166 140 150 160\" stroke-width=\"2.6\"/><path d=\"M150 160 C134 140 108 140 108 152 C108 164 136 164 150 160 C164 164 192 164 192 152 C192 140 166 140 150 160\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><circle cx=\"150\" cy=\"160\" r=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M147 163 C140 176 132 186 124 194\" stroke-width=\"2.4\"/><path d=\"M147 163 C140 176 132 186 124 194\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><path d=\"M153 163 C160 176 168 186 176 194\" stroke-width=\"2.4\"/><path d=\"M153 163 C160 176 168 186 176 194\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><circle cx=\"124\" cy=\"195\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"176\" cy=\"195\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 326 C34 312 44 296 70 292 C100 288 126 290 138 294 C170 292 220 280 254 262 C260 280 260 296 256 304 C232 306 200 318 170 326 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M140 299 C172 297 220 286 250 270\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M140 294 C170 292 220 280 254 262\" stroke-width=\"2.2\"/><path d=\"M196 290 C192 300 190 312 190 320\" stroke-width=\"1.1\"/><path d=\"M38 326 L170 326 C200 318 232 306 258 304 L258 309 C232 311 202 322 172 331 L40 331 C35 330 35 327 38 326 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M216 309 L258 306 L258 336 L220 336 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M219 330 L258 330\" stroke-width=\"1.1\"/><path d=\"M138 292 C128 280 116 282 120 290 C124 296 134 294 138 292 C142 282 154 280 152 288 C150 296 142 296 138 292\" stroke-width=\"2.2\"/><path d=\"M138 292 C128 280 116 282 120 290 C124 296 134 294 138 292 C142 282 154 280 152 288 C150 296 142 296 138 292\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><path d=\"M138 294 L130 306 M138 294 L144 306\" stroke-width=\"2.0\"/><path d=\"M138 294 L130 306 M138 294 L144 306\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 190 C110 120 40 120 40 170 C40 220 120 210 150 190 C180 210 260 220 260 170 C260 120 190 120 150 190\" stroke-width=\"5\"/><path d=\"M150 190 C110 120 40 120 40 170 C40 220 120 210 150 190 C180 210 260 220 260 170 C260 120 190 120 150 190\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><circle cx=\"150\" cy=\"192\" r=\"12\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M142 202 C130 250 112 300 92 340\" stroke-width=\"5\"/><path d=\"M142 202 C130 250 112 300 92 340\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><path d=\"M158 202 C170 250 188 300 208 340\" stroke-width=\"5\"/><path d=\"M158 202 C170 250 188 300 208 340\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 3\"/><circle cx=\"92\" cy=\"344\" r=\"6\" fill=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"208\" cy=\"344\" r=\"6\" fill=\"#fff\" stroke-width=\"1.6\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Nappa lamb, blush ivory",
+   "composition": "Ovine nappa, chrome tanned",
+   "consumption": 1.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "weight": "0.8-1.0 mm",
+   "alternatives": [
+    "Calf nappa (more structure)",
+    "Satin-backed microfibre for a vegan version"
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Kid or lamb lining, pale pink",
+   "composition": "Ovine leather",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "weight": "0.6 mm"
+  },
+  {
+   "role": "sole",
+   "name": "Leather sole 3 mm with 2.5 cm covered block heel and rubber top-piece",
+   "composition": "Bovine leather; ABS or stacked leather heel; rubber",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    10,
+    25
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Cord bows",
+   "spec": "Twisted nappa cord 3 mm, made from two 1.5 mm upper-leather thongs, tied and stitched",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    4
+   ],
+   "placement": "Throat"
+  },
+  {
+   "name": "Draw-cord",
+   "spec": "1.5 mm elastic cord inside binding",
+   "qty": 2,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ],
+   "placement": "Topline"
+  },
+  {
+   "name": "Insock padding",
+   "spec": "3 mm latex foam full length, pale-pink leather topped",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Counter",
+   "spec": "Light thermoplastic heel stiffener",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Thread, edge paint and adhesive",
+   "spec": "Polyester thread Tex 40 ivory; black edge paint; neoprene cement",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Round-toe ballet last for a 2.5 cm heel; EU 35-42 run."
+  },
+  {
+   "area": "Upper",
+   "spec": "Upper and lining cut; back seam closed and taped; lining stitched to upper at the topline and trimmed."
+  },
+  {
+   "area": "Topline",
+   "spec": "Self-leather binding turned over the edge with the draw-cord inside, cord pulled to fit on the last and secured at the throat under the bow."
+  },
+  {
+   "area": "Bow",
+   "spec": "Two 1.5 mm thongs twisted into cord, formed into two loops, centre wrapped and hand-stitched through the binding; tail ends knotted and glued."
+  },
+  {
+   "area": "Lasting and bottom",
+   "spec": "Cement-lasted; leather sole cemented, edge trimmed and painted black; heel covered in upper leather, attached by nails from inside, black top-piece."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Insole length",
+   "how": "Heel to toe along insole centre line",
+   "base": 24.8,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Ball girth",
+   "how": "Around last at ball",
+   "base": 22.5,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "C",
+   "name": "Throat depth",
+   "how": "Toe tip to topline at CF",
+   "base": 11.5,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "D",
+   "name": "Back height",
+   "how": "Seat to topline at back seam",
+   "base": 5,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "E",
+   "name": "Heel height",
+   "how": "Floor to seat at back",
+   "base": 2.5,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Bow width",
+   "how": "Loop tip to loop tip",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel",
+   "default": "block",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "1 cm stacked heel",
+     "instructions": "Flat last; stacked leather heel.",
+     "pom_delta": {
+      "E": -1.5,
+      "D": -0.2
+     },
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "block",
+     "label": "2.5 cm block heel (base)"
+    },
+    {
+     "id": "kitten",
+     "label": "4 cm block heel",
+     "instructions": "Higher-pitch last; heel cover in upper leather.",
+     "pom_delta": {
+      "E": 1.5,
+      "D": 0.3
+     },
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bow",
+   "label": "Bow",
+   "default": "cord",
+   "choices": [
+    {
+     "id": "cord",
+     "label": "Twisted cord bow (base)"
+    },
+    {
+     "id": "flat",
+     "label": "Flat leather bow",
+     "instructions": "Replace the cord with a 1 cm folded leather strip bow.",
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "none",
+     "label": "No bow",
+     "instructions": "Close binding with a small tie under the topline.",
+     "pom_delta": {
+      "F": -7
+     },
+     "labour_delta_minutes": -20
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No strap (base)"
+    },
+    {
+     "id": "mary_jane",
+     "label": "Mary Jane strap",
+     "instructions": "1 cm instep strap with a covered button, set 1 cm behind the throat.",
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toe",
+   "label": "Toe shape",
+   "default": "round",
+   "choices": [
+    {
+     "id": "round",
+     "label": "Round (base)"
+    },
+    {
+     "id": "almond",
+     "label": "Soft almond",
+     "instructions": "Almond-toe last; throat depth unchanged.",
+     "pom_delta": {
+      "A": 0.3
+     }
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Blush ivory",
+  "Black",
+  "Pale pink",
+  "Butter yellow",
+  "Silver metallic"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Heel width",
+  "Usual size in a heeled shoe",
+  "Any bunion, width or arch notes"
+ ],
+ "labour_minutes": [
+  300,
+  450
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Bespoke or small-batch shoemaker; one leather mock-up to check throat depth and heel grip on the client's foot."
+  },
+  "mtm_factory": {
+   "notes": "Ballet-flat factory with cemented lines; the cord bow is hand work, ask for a sample."
+  },
+  "bulk_factory": {
+   "notes": "Covered block heel mould and last run needed; bow tying is the bottleneck.",
+   "moq": [
+    200,
+    500
+   ]
+  }
+ },
+ "qc": [
+  "Nappa smooth on the last with no lasting wrinkles at the toe",
+  "Binding even width; draw-cord grips without gaping",
+  "Bows centred within 0.2 cm, loops equal size, cord twist even",
+  "Black edge paint clean, no bleed onto the upper",
+  "Heel straight and square to the seat; no toe cap or mark resembling any brand's signature flat",
+  "Measurements within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a damp cloth and condition with a neutral leather cream; keep away from denim dye transfer; store stuffed with tissue in dust bags.",
+ "labels": "Size and content printed on the insock heel; maker's blind stamp on the lining.",
+ "packaging": "Pair in a box with tissue, each shoe in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwuw2wCHYw3Vu_JF3jjxZ1z7hpNIDUX_UcqQieM75oaZgHz/ (shoes-09.jpg)",
+  "ip_notes": "Pin shows an unbranded pale ballet flat with a cord bow on a low block heel, a generic archetype. Followed closely; no toe cap, no logo or insole print."
+ },
+ "open_questions": [
+  "Confirm heel height from the client; the pin suggests roughly 2.5-3 cm."
+ ]
+}

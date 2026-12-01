@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Owner dashboard | Petal &amp; Wing</title>
+  <meta name="description" content="Petal &amp; Wing owner dashboard: order pipeline, estimated revenue, cost, margin and capacity from order files, kept in this browser.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    [hidden] { display: none !important; }
+    .adm-drop { border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: var(--s-4); background: var(--surface); }
+    .adm-drop.is-over { border-color: var(--accent); background: var(--accent-soft); }
+    .adm-drop p { margin: 0 0 var(--s-3); }
+    .adm-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .adm-file:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .adm-section { margin-top: var(--s-6); }
+    .adm-section h2 { font-size: var(--fs-xl); margin: 0 0 var(--s-2); }
+    .adm-section > p { margin-top: 0; }
+    .adm-kpis { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+    .adm-kpi { margin: 0; }
+    .adm-kpi p { margin: 0; }
+    .adm-kpi__label { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .adm-kpi__value { font: 500 1.3rem/1.25 var(--font-display); color: var(--ink); margin: var(--s-1) 0 !important; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .adm-kpi__note { font-size: var(--fs-xs); color: var(--muted); }
+    .adm-pipe { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+    .adm-pipe__stage { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+      padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+    .adm-pipe__stage:hover { border-color: var(--line-strong); }
+    .adm-pipe__stage.is-active { border-color: var(--accent); background: var(--accent-soft); }
+    .adm-pipe__stage.is-empty { opacity: 0.65; }
+    .adm-pipe__stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .adm-pipe__label { font-size: var(--fs-sm); color: var(--muted); }
+    .adm-pipe__count { font: 500 1.5rem/1.1 var(--font-display); }
+    .adm-pipe__meta { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .adm-table td { overflow-wrap: anywhere; }
+    .adm-cap { width: 6.5em; min-height: 40px; }
+    .adm-assumptions { margin: 0; padding-left: 1.2em; font-size: var(--fs-sm); display: grid; gap: var(--s-1); }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body data-page="admin">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Owner dashboard</p>
+      <h1>Orders, money and capacity</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Open the order files clients send you (several at once is fine) to see the pipeline,
+        estimated revenue, cost and margin, and how full each workroom is. Orders opened here stay in this
+        browser only; nothing is uploaded.</p>
+    </header>
+
+    <section class="container">
+      <p class="notice notice--estimate"><span><strong>Every figure on this page is an estimate.</strong>
+        <span id="adm-note">Prices are planning estimates until a maker quotes in writing.</span>
+        Costs come from planning rates, not supplier quotes, and payment states are inferred from order status, not
+        read from your payment provider.</span></p>
+
+      <div class="split" style="margin-top: var(--s-4)">
+        <div class="adm-drop" id="adm-drop">
+          <p><strong>Open order files</strong> (<code>petal-and-wing-PW-….json</code>, or a dashboard export). You can also drop them here.</p>
+          <input class="adm-file" type="file" id="adm-file" accept=".json,application/json" multiple>
+          <label class="btn btn--primary" for="adm-file">Choose order files</label>
+          <p class="field__error" id="adm-errors" role="alert" hidden></p>
+        </div>
+        <div class="card card--panel">
+          <h2 style="margin-top:0; font-size: var(--fs-lg)">Data</h2>
+          <div class="cluster">
+            <button type="button" class="btn btn--soft btn--sm" id="adm-local">Add orders from this browser's tracking page</button>
+            <button type="button" class="btn btn--soft btn--sm" id="adm-export">Export CSV (estimates)</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="adm-json">Save all as JSON</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="adm-clear">Clear dashboard</button>
+          </div>
+          <p class="field__hint" style="margin-bottom:0">Order files hold client names, contact details and measurements.
+            Keep exports somewhere private and delete them when you no longer need them.</p>
+        </div>
+      </div>
+
+      <p id="adm-status" role="status" aria-live="polite" style="margin-top: var(--s-4)">Loading…</p>
+      <p class="notice notice--danger" id="adm-unpriced" hidden></p>
+
+      <section class="adm-section" aria-labelledby="adm-money-title">
+        <h2 id="adm-money-title">Money <span class="badge badge--estimate">Estimate</span></h2>
+        <p class="muted">Ranges run from the low to the high planning rates. Quotes awaiting a deposit are pipeline, not revenue.</p>
+        <div id="adm-kpis"></div>
+      </section>
+
+      <section class="adm-section" aria-labelledby="adm-pipe-title">
+        <h2 id="adm-pipe-title">Pipeline by status</h2>
+        <p class="muted">Select a stage to filter the orders below (and the CSV export).</p>
+        <div id="adm-pipe"></div>
+        <p class="field__hint" id="adm-filter" aria-live="polite"></p>
+      </section>
+
+      <section class="adm-section" aria-labelledby="adm-orders-title">
+        <h2 id="adm-orders-title">Orders: price, cost and margin <span class="badge badge--estimate">Estimate</span></h2>
+        <p class="muted">Recomputed from the catalogue at each order's own markup. Margin is estimated price minus estimated cost.</p>
+        <div id="adm-orders"></div>
+      </section>
+
+      <section class="adm-section" aria-labelledby="adm-cap-title">
+        <h2 id="adm-cap-title">Capacity and lead time by route <span class="badge badge--estimate">Estimate</span></h2>
+        <p class="muted">Enter how many units each route can finish per week; it is saved in this browser. Active units are
+          orders from deposit to finishing.</p>
+        <div id="adm-capacity"></div>
+      </section>
+
+      <section class="adm-section" aria-labelledby="adm-assume-title">
+        <h2 id="adm-assume-title">How the estimates are made</h2>
+        <ul class="adm-assumptions" id="adm-assumptions"></ul>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

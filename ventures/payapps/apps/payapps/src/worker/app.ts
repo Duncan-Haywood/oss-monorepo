@@ -34,6 +34,7 @@ import jobCostRoutes from "./routes/org/job-cost";
 import jobCostQboRoutes from "./routes/org/job-cost-qbo";
 import lowerTierWaiverRoutes from "./routes/org/lower-tier-waivers";
 import memberRoutes from "./routes/org/members";
+import oshaLogRoutes from "./routes/org/osha-log";
 import payAppRoutes from "./routes/org/pay-apps";
 import priceListRoutes from "./routes/org/price-list";
 import projectRoutes from "./routes/org/projects";
@@ -108,6 +109,7 @@ export function createApp() {
   org.route("/calendar", orgCalendarRoutes);
   org.route("/insurance", insuranceRoutes);
   org.route("/documents", companyDocumentRoutes);
+  org.route("/osha-log", oshaLogRoutes);
   org.route("/sub-certificates", subCertificateRoutes);
   org.route("/estimates", estimateRoutes);
   org.route("/price-list", priceListRoutes);

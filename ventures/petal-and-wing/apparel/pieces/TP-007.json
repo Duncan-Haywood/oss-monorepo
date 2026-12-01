@@ -1,0 +1,461 @@
+{
+  "id": "TP-007",
+  "name": "Boned evening corset top",
+  "category": "top",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Strapless evening corset top with a sweetheart neckline and a shallow point at centre front waist, ending at the high hip. Built as a true structured bodice: silk duchess satin shell flat-lined to cotton coutil, eight steel-boned panels, a waist stay and back lacing over a modesty panel. Worn alone with trousers or skirts; holds itself up without straps.",
+  "design_details": [
+    "Sweetheart neckline, top edge finished with a bias facing and invisible understitching; no visible binding",
+    "Six-panel front (CF, side-front, side) with curved princess seams shaped through bust and waist",
+    "Spiral steel boning on every seam allowance channel, flat steel at CF and either side of the back lacing",
+    "Shallow 1.5 cm point at CF waist; straight back hem at high hip",
+    "Back lacing through 2 x 12 nickel-free brass eyelets, with a boned 6 cm modesty panel behind",
+    "25 mm grosgrain waist stay inside, hooked at CB, takes the strain off the outer seams",
+    "Fully lined in silk habotai, hand-felled at top and hem edges"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 118 C100 98 130 96 150 116 C170 96 200 98 210 118 L208 150 C204 190 196 214 196 235 C198 255 202 270 204 286 L150 304 L96 286 C98 270 102 255 104 235 C104 214 96 190 92 150 Z\" fill=\"#fff\"/><path d=\"M95 123 C104 106 130 104 150 122 C170 104 196 106 205 123\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M101 283 L150 298 L199 283\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 116 L150 304\" stroke-width=\"1\"/><path d=\"M124 104 C126 150 124 200 124 235 L126 294 M176 104 C174 150 176 200 176 235 L174 294\" stroke-width=\"1\"/><path d=\"M104 126 C108 170 114 205 114 235 L114 290 M196 126 C192 170 186 205 186 235 L186 290\" stroke-width=\"1\"/><path d=\"M147 120 L147 300 M153 120 L153 300 M121 106 L121 293 M127 106 L129 295 M173 106 L171 295 M179 106 L179 293\" stroke-dasharray=\"2 2\" stroke-width=\"0.6\"/><path d=\"M111 128 L111 289 M117 126 L117 291 M183 126 L183 291 M189 128 L189 289\" stroke-dasharray=\"2 2\" stroke-width=\"0.6\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 118 L208 118 L208 150 C204 190 196 214 196 235 C198 255 202 270 204 286 C170 291 130 291 96 286 C98 270 102 255 104 235 C104 214 96 190 92 150 Z\" fill=\"#fff\"/><path d=\"M94 123 L206 123\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M99 281 C130 286 170 286 201 281\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M138 118 L138 289 M162 118 L162 289\" stroke-width=\"1\"/><path d=\"M118 118 C118 160 120 200 120 235 L122 289 M182 118 C182 160 180 200 180 235 L178 289\" stroke-width=\"1\"/><path d=\"M115 120 L119 288 M121 120 L125 288 M179 120 L175 288 M185 120 L181 288\" stroke-dasharray=\"2 2\" stroke-width=\"0.6\"/><path d=\"M144 130 L156 144 M156 130 L144 144 M144 144 L156 158 M156 144 L144 158 M144 158 L156 172 M156 158 L144 172 M144 172 L156 186 M156 172 L144 186 M144 186 L156 200 M156 186 L144 200 M144 200 L156 214 M156 200 L144 214 M144 214 L156 228 M156 214 L144 228 M144 228 L156 242 M156 228 L144 242 M144 242 L156 256 M156 242 L144 256 M144 256 L156 270 M156 256 L144 270 \" stroke-width=\"0.8\"/><circle cx=\"144\" cy=\"130\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"144\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"158\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"172\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"186\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"200\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"214\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"228\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"242\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"256\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"144\" cy=\"270\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"130\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"144\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"158\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"172\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"186\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"200\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"214\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"228\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"242\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"256\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"270\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><rect x=\"60\" y=\"60\" width=\"180\" height=\"280\" fill=\"#fff\"/><path d=\"M110 60 L110 340 M190 60 L190 340\" stroke-width=\"1\"/><path d=\"M100 60 L100 340 M120 60 L120 340 M180 60 L180 340 M200 60 L200 340\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"104\" y=\"72\" width=\"12\" height=\"256\" rx=\"6\" stroke-width=\"1\"/><rect x=\"184\" y=\"72\" width=\"12\" height=\"256\" rx=\"6\" stroke-width=\"1\"/><path d=\"M60 90 L240 90\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M60 330 L240 330\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk duchess satin",
+      "composition": "100% silk",
+      "weight": "~180-220 gsm",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        45,
+        85
+      ],
+      "alternatives": [
+        "Silk faille or silk taffeta (crisper, cheaper)",
+        "Wool-silk crepe for a matte day version",
+        "Acetate duchess satin for a lower-cost version"
+      ],
+      "notes": "Includes ~25% waste for matching satin direction across panels; all panels cut in one nap direction."
+    },
+    {
+      "role": "foundation (flat-lining)",
+      "name": "Corset coutil, herringbone",
+      "composition": "100% cotton",
+      "weight": "~300 gsm",
+      "width_cm": 150,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ],
+      "notes": "Low-stretch foundation layer that carries the boning; cut on straight grain with grain vertical."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai",
+      "composition": "100% silk",
+      "weight": "8 momme (~35 gsm)",
+      "width_cm": 114,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        22
+      ],
+      "alternatives": [
+        "Cupro twill lining"
+      ]
+    },
+    {
+      "role": "interlining",
+      "name": "Cotton flannelette (bump)",
+      "composition": "100% cotton",
+      "weight": "~150 gsm",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        15
+      ],
+      "notes": "Between shell and coutil so bone channels do not show through the satin."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm spiral steel, cut to length with tipped ends; ~14 pieces, 18-26 cm",
+      "qty": 14,
+      "placement": "Seam channels",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Flat steel boning",
+      "spec": "6 mm white-coated flat steel with tipped ends, 24-30 cm",
+      "qty": 5,
+      "placement": "CF, either side of back lacing, modesty panel",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Boning channel tape",
+      "spec": "Cotton twill tape 12 mm",
+      "qty": 6,
+      "placement": "Channels (metres)",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Eyelets",
+      "spec": "5 mm two-part brass eyelets with washers, set with a hand press",
+      "qty": 24,
+      "placement": "CB lacing edges",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Lacing",
+      "spec": "Flat silk or polyester satin ribbon 6 mm, 3.5 m",
+      "qty": 1,
+      "placement": "Back",
+      "est_cost_each": [
+        3,
+        9
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "25 mm rayon/cotton petersham with 2 hook-and-bar sets",
+      "qty": 1,
+      "placement": "Inside at waist",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24-27, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Shell, bump, coutil and lining cut separately; shell panels all one nap direction. Mark seam and channel lines on coutil with tailor's chalk."
+    },
+    {
+      "area": "Flat-lining",
+      "spec": "Shell, bump and coutil hand-basted together per panel and treated as one layer from here on."
+    },
+    {
+      "area": "Panel seams",
+      "spec": "1.5 cm seams, 2.5 mm stitch; clip curves at bust, press open over a tailor's ham."
+    },
+    {
+      "area": "Boning channels",
+      "spec": "Seam allowances pressed open and covered with twill tape stitched both sides to form two channels per seam; additional channels at CF (flat steel) and 1 cm in from lacing edges."
+    },
+    {
+      "area": "Back lacing",
+      "spec": "CB edges turned and faced with coutil; flat steel either side; eyelets set 2.5 cm apart, 1.2 cm from edge, through all layers. Separate boned modesty panel attached to left back."
+    },
+    {
+      "area": "Waist stay",
+      "spec": "Petersham tacked at each seam at natural waist, hooks at CB, 1-2 cm tighter than finished waist."
+    },
+    {
+      "area": "Top edge and hem",
+      "spec": "Bones stop 1 cm short of edges. Top edge faced with bias silk, understitched and hand-catchstitched; lining hand-felled over at top and hem."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12 SPI, 80/12 microtex needle on shell; check satin for needle marks before stitching through all layers."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across fullest point of bust cups, laced closed to 5 cm gap, doubled",
+      "base": 88,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, laced to 5 cm gap, doubled",
+      "base": 68,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem / high hip",
+      "how": "Along bottom edge, laced to 5 cm gap",
+      "base": 86,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CF length",
+      "how": "Top of CF sweetheart dip to point at waist",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "E",
+      "name": "Side length",
+      "how": "Underarm top edge to hem at side seam",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "CB length",
+      "how": "Top edge to hem at lacing edge",
+      "base": 25,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Lacing gap",
+      "how": "Between eyelet edges at waist when fitted to client",
+      "base": 5,
+      "tol": 1,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "sweetheart",
+      "choices": [
+        {
+          "id": "sweetheart",
+          "label": "Sweetheart (base)"
+        },
+        {
+          "id": "straight",
+          "label": "Straight across",
+          "instructions": "Redraw top edge straight across at bust apex level + 3 cm; CF bone shortened to match.",
+          "pom_delta": {
+            "D": 2
+          },
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "plunge",
+          "label": "Shallow plunge V",
+          "instructions": "Drop CF 8 cm into a V, add flat bone along each V edge and a hidden bridge at the base.",
+          "pom_delta": {
+            "D": -8
+          },
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Strapless (base)"
+        },
+        {
+          "id": "thin",
+          "label": "Thin self-fabric straps",
+          "instructions": "1 cm turned straps, sewn in at front top edge, adjusted at the fitting and hand-stitched at back.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 30
+        },
+        {
+          "id": "off_shoulder",
+          "label": "Off-shoulder band sleeves",
+          "instructions": "Fitted 6 cm band sleeves joined to side panels, lined, with a small elastic grip inside.",
+          "material_delta": 0.25,
+          "labour_delta_minutes": 75,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "high_hip",
+      "choices": [
+        {
+          "id": "waist",
+          "label": "Waist length",
+          "instructions": "Shorten all panels to 2 cm below waist; keep CF point.",
+          "pom_delta": {
+            "D": -4,
+            "E": -5,
+            "F": -5,
+            "C": -14
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "high_hip",
+          "label": "High hip (base)"
+        },
+        {
+          "id": "long_line",
+          "label": "Long-line to hip",
+          "instructions": "Extend 8 cm; add hip gores at side seams so hem clears the hip; lengthen all bones.",
+          "pom_delta": {
+            "D": 8,
+            "E": 8,
+            "F": 8,
+            "C": 10
+          },
+          "material_delta": 0.2,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            3,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "lacing",
+      "choices": [
+        {
+          "id": "lacing",
+          "label": "Back lacing with modesty panel (base)"
+        },
+        {
+          "id": "zip",
+          "label": "CB invisible zip + hook-and-eye",
+          "instructions": "Close CB, insert heavy-duty invisible zip with a boned guard behind; remove eyelets and modesty panel. Fit must be exact as there is no adjustment. Saves eyelets and lacing (~USD 3-5 in trims).",
+          "pom_delta": {
+            "G": -5
+          },
+          "labour_delta_minutes": -40
+        },
+        {
+          "id": "busk",
+          "label": "Front steel busk + back lacing",
+          "instructions": "Split CF, insert 25 cm steel busk instead of CF flat bone; client can dress unaided.",
+          "labour_delta_minutes": 50,
+          "cost_delta": [
+            6,
+            14
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Oxblood",
+    "Midnight navy",
+    "Champagne"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Natural waist",
+    "High hip (where the hem will sit)",
+    "Bust point to bust point",
+    "Underbust to waist at CF",
+    "Waist to high hip at side",
+    "Underarm to waist at side",
+    "Back width at shoulder blades",
+    "Preferred waist reduction (comfortable, cm)"
+  ],
+  "labour_minutes": [
+    420,
+    660
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route. Two toiles in coutil: the first to fit bust and waist reduction, the second boned, worn for 20 minutes to check comfort and bone lengths. Final fitting before eyelets are set."
+    },
+    "mtm_factory": {
+      "notes": "Only factories with a corsetry or bridal line; ask for samples of boned bodices. Send client's toile measurements, not just body measurements, because waist reduction is personal."
+    },
+    "bulk_factory": {
+      "notes": "Possible with a bridal/eveningwear factory, but lacing covers fit variance poorly for large bust differences; offer cup-size variants if bulked.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "No bone tips felt through shell or pushing through top edge or hem",
+    "Satin face free of needle marks, pressing shine and channel show-through",
+    "Panel seams match left to right within 0.3 cm at top edge and hem",
+    "Eyelets evenly spaced (2.5 cm +/- 0.1), all washers seated, none spinning",
+    "Top edge sits flat to body on the stand with no gape at the sweetheart",
+    "Waist stay hooks close without strain; measurements within tolerance on POM A-G"
+  ],
+  "care": "Dry clean only by a specialist who handles boned garments; do not fold across the bones; store flat or hung from loops.",
+  "labels": "Main woven label on the modesty panel; care/content label (shell, lining, foundation, steel boning) at inside left side seam.",
+  "packaging": "Stored flat in a box with tissue in the bust, or hung on a padded hanger by internal hanging loops; lacing loosened.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Boned bodice with sweetheart neckline and back lacing is a centuries-old public-domain corsetry form. No branded hardware, lace patterns, logos or a specific designer's seam layout or trims."
+  },
+  "open_questions": [
+    "Client's preferred waist reduction (none, 2-4 cm, more) sets bone weight and coutil layers.",
+    "Whether eyelets are visible brass or black/antique finish to suit the colourway."
+  ]
+}

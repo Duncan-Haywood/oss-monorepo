@@ -158,8 +158,8 @@ Without the token, `ports/billing.ts` keeps Paddle checkout off. The app never s
 ## Turning it on (owner steps)
 
 1. Paddle account verified (needs live pricing, terms, privacy and refund pages: the marketing site
-   `apps/jobshop-site` has the pricing page; the legal pages are still to come with the deploy,
-   ROADMAP item 3).
+   `apps/jobshop-site` has all four at https://marisstella.app/jobshop/{pricing,terms,privacy,refunds}
+   since 2026-12-01, the legal ones rendered from `docs/legal/*.md` by `pnpm sync:legal`).
 2. Everything else is the deploy's (`.github/workflows/priv-jobshop-quote-deploy.yml`, 2026-11-28),
    with the owner's one Paddle key: `JOBSHOP_BILLING_API_KEY` if set, else the shared
    `BILLING_API_KEY` / `PADDLE_API_KEY` that PayApps and Seller Books read. On every deploy it
