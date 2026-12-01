@@ -21,7 +21,7 @@
   "baseline": "10 run records on 2026-12-01 (one day)",
   "opened": "2026-12-01",
   "source": null,
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21066",
   "result": null,
   "history": []
 }
