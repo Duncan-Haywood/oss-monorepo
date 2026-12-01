@@ -278,7 +278,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-gear-hobbing",
       label: "How to quote gear hobbing",
-      title: `How to quote gear hobbing: time, approach and stacking · ${SITE_NAME}`,
+      title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
       description:
         "Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.",
       changefreq: "monthly",
