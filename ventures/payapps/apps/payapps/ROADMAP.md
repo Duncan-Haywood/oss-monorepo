@@ -23,6 +23,30 @@ nothing to copy. No customers yet. Paid plans are dark
   responses of 1, 2 and 5 lines, with and without a change order, and checks the answered line, the
   change order line and the response's last line share a page above the footer band; all six cases
   fail on the previous printer (first at a 26 to 30 line question).
+- OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
+  osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
+  company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
+  keeps one company log with every job's cases on it (29 CFR 1904.30(b)(1): short-term sites may
+  share one): case number per year (next free by default), name, job title, date, job and place,
+  description, the most serious outcome, days away and days of transfer or restriction (0 to 180,
+  § 1904.7(b)(3)(vii)'s cap), type (Form 300's six columns) and, for a privacy concern case, which of
+  § 1904.29(b)(7)'s six kinds; the log and its CSV print "Privacy case" in place of the name, which stays
+  in the row as the confidential list. A case is refused when its outcome disagrees with its days
+  (days away outrank a transfer, § 1904.7(b)(4)) or an injury is made private "on request" (illnesses
+  only). The year's 300A totals, the posting dates (Feb 1 to Apr 30), the five-year keep date, and
+  the year's facts (establishment, NAICS, peak and average employees, hours, the executive's
+  certification) saved per year, with what is still missing; who keeps (more than ten employees last
+  year, § 1904.1) and who files electronically by March 2 (§ 1904.41: 300A at 20-249 in NAICS 23, or
+  250+; 300 and 301 at 100+ in 2381 only), construction codes only, other codes sent to the
+  appendices. Every rule is quoted from part 1904 as read from the eCFR (`docs/sources/29-cfr-1904-excerpts.txt`,
+  checked word for word by `src/shared/osha-log.test.ts`). Editors only, since the rows are employee
+  health information; nothing is filed with OSHA and recordability stays the employer's call, which the
+  page says. `src/shared/osha-log.ts`, `services/payapps/osha-log.ts`, `routes/org/osha-log.ts`, migration
+  0120; tests `src/shared/osha-log.test.ts`, `test/worker/osha-log.test.ts` (numbering, refusals, totals,
+  CSV without the private name, coverage, viewer 403, tenant isolation, another company's job refused).
+  Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
+  Application's upload format, one log per establishment for a company with a site lasting a year or more.
+
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
   keep rules checked against the change order, RFI and pay application printers, which lay out by

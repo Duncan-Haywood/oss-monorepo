@@ -506,3 +506,28 @@ export function sizeChoices(labels, none) {
   if (labels.micro) out.push({ value: "micro", label: labels.micro });
   return out;
 }
+
+/**
+ * A client list's bytes as text for `POST /v1/clients/import`: UTF-8 (with or without a byte
+ * order mark) when the bytes are valid UTF-8, otherwise Windows-1252, which German and French
+ * Excel and older accounting exports still write (so "Müller" is not read as "M�ller").
+ * @param {Uint8Array} bytes @returns {string}
+ */
+export function decodeCsvBytes(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/** Key of the workspace string for each import problem and skip reason (`POST /v1/clients/import`). */
+export const IMPORT_TEXT = /** @type {const} */ ({
+  no_name: "impNoName",
+  country: "impCountry",
+  size: "impSize",
+  exists: "impExists",
+  duplicate: "impDuplicate",
+  limit: "impLimit",
+  unchanged: "impUnchanged",
+});

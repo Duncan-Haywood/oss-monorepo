@@ -6,8 +6,12 @@
 // in the browser's IndexedDB after the first read. The same build reads the fixture in receipt-ocr.test.ts.
 import { appPath } from "./base-path";
 
-/** Where vite.config.ts puts the engine's files in the built app. */
-export const OCR_PATH = "ocr";
+/**
+ * Where vite.config.ts puts the engine's files in the built app: a directory named for the tesseract.js and
+ * model versions (vite.config.ts, OCR_DIR), so the files under it never change and are cached for a year
+ * (public/_headers). Plain "ocr" where Vite's define has not run (unit tests).
+ */
+export const OCR_PATH: string = import.meta.env.OCR_DIR ?? "ocr";
 
 /** The photo types the engine reads. HEIC is not one: iPhones hand the page a JPEG when asked for an image. */
 export const OCR_ACCEPT = "image/jpeg,image/png,image/webp";
