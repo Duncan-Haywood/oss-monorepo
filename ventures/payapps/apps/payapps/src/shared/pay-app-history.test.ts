@@ -13,6 +13,10 @@ describe("describePayAppEvent", () => {
     expect(describePayAppEvent("owner_payment_recorded", 2, { ...d, together: [1, 3, 4] })).toBe(
       "Owner's payment to the GC for application #2 recorded as 2026-03-05, together with applications #1, #3 and #4",
     );
+    // Two others take "and" with no comma (red team 2026-12-01: `<= 2` printed "#1#3").
+    expect(describePayAppEvent("owner_payment_recorded", 2, { ...d, together: [1, 3] })).toBe(
+      "Owner's payment to the GC for application #2 recorded as 2026-03-05, together with applications #1 and #3",
+    );
   });
   it("names the money, dates and references an event carries", () => {
     expect(describePayAppEvent("submitted", 3, { amountCents: 4_500_000 })).toBe(

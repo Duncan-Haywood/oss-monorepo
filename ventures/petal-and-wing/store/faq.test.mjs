@@ -21,7 +21,7 @@ const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]
 const faq = ldBlocks.find((b) => b['@type'] === 'FAQPage');
 const visible = [...html.matchAll(/<details class="faq-item" id="(q\d+)">\s*<summary><h3>([\s\S]*?)<\/h3><\/summary>\s*<div class="faq-answer">([\s\S]*?)<\/div>\s*<\/details>/g)]
   .map((m) => ({ id: m[1], q: text(m[2]), a: text(m[3]) }));
-const dropScripts = (h) => { let prev; do { prev = h; h = h.replace(/<script\b[\s\S]*?<\/script\s*>/gi, ''); } while (h !== prev); return h; };
+const dropScripts = (h) => { let prev; do { prev = h; h = h.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ''); } while (h !== prev); return h; };
 const body = text(dropScripts(html.split('<body')[1]));
 
 test('FAQPage JSON-LD with 15-20 questions', () => {

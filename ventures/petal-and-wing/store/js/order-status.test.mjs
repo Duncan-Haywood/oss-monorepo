@@ -148,10 +148,16 @@ test('apparel lines show names, options and per-line estimates from the snapshot
   assert.ok(html.includes('Bo &lt;b&gt;'));
   assert.ok(!html.includes('<b>'));
   assert.match(linesHTML(order, cat), /Estimate/);
-  assert.match(timelineHTML(order), /Pattern and toile/);
+  assert.match(timelineHTML(order), /Fit block and patterns/);
   // The cart's apparel download wraps the order; it still opens.
   const file = { ...toWardrobeOrder(order), order };
   assert.equal(parseOrderFile(JSON.stringify(file)).order.number, order.number);
   const dep = transition(order, 'deposit_paid', { now: '2026-12-02T00:00:00Z' });
   assert.equal(nextAction(dep).action.href, 'measure.html');
+  // pattern_toile and fitting read as the fit block, not a toile per piece.
+  const pt = transition(dep, 'pattern_toile', { now: '2026-12-03T00:00:00Z' });
+  assert.match(nextAction(pt).title, /fit block/);
+  assert.match(nextAction(pt).text, /no toile per piece/);
+  const ft = transition(pt, 'fitting', { now: '2026-12-04T00:00:00Z' });
+  assert.match(nextAction(ft).text, /fit block/);
 });
