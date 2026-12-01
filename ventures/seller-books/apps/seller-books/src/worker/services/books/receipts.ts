@@ -3,6 +3,11 @@
 // Metadata goes through Drizzle; the bytes go through D1 prepared statements so each chunk is bound as a
 // plain Uint8Array (no Buffer). A receipt and its chunks are written in one batch, which D1 runs as one
 // transaction: a reader never sees half a file, and a failed upload leaves nothing behind.
+//
+// Rebuilt records (2026-12-01, expense-receipt-rebuilt, migration 0028): as on purchase receipts, a file marked
+// `rebuilt` is a record put together after the fact (a statement line, an order confirmation, a dated note),
+// not the vendor's receipt. It still counts as the expense's receipt; the year-end ZIP names it as a
+// reconstruction and lists it in the README.
 import {
   checkReceipt,
   cleanReceiptName,
@@ -24,6 +29,7 @@ export interface ReceiptRow {
   fileName: string;
   contentType: string;
   size: number;
+  rebuilt: boolean;
   createdAt: Date;
 }
 
@@ -33,6 +39,7 @@ const receiptColumns = {
   fileName: expenseReceipt.fileName,
   contentType: expenseReceipt.contentType,
   size: expenseReceipt.size,
+  rebuilt: expenseReceipt.rebuilt,
   createdAt: expenseReceipt.createdAt,
 };
 
@@ -118,7 +125,13 @@ export async function addReceipt(
   ctx: AppContext,
   orgId: string,
   expenseId: string,
-  input: { fileName: string; bytes: Uint8Array<ArrayBuffer>; userId: string | null },
+  input: {
+    fileName: string;
+    bytes: Uint8Array<ArrayBuffer>;
+    userId: string | null;
+    /** A record put together after the fact, not the vendor's own receipt. */
+    rebuilt?: boolean;
+  },
 ): Promise<ReceiptRow> {
   await assertExpense(ctx, orgId, expenseId);
   const fileName = cleanReceiptName(input.fileName);
@@ -143,6 +156,7 @@ export async function addReceipt(
     fileName,
     contentType: check.contentType,
     size,
+    rebuilt: input.rebuilt === true,
     createdAt: new Date(),
   };
   const sha256 = await sha256HexBytes(input.bytes);
@@ -150,7 +164,7 @@ export async function addReceipt(
   await db.batch([
     db
       .prepare(
-        "INSERT INTO expense_receipt (id, org_id, expense_id, file_name, content_type, size, sha256, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO expense_receipt (id, org_id, expense_id, file_name, content_type, size, sha256, rebuilt, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         row.id,
@@ -160,6 +174,7 @@ export async function addReceipt(
         row.contentType,
         size,
         sha256,
+        row.rebuilt ? 1 : 0,
         input.userId,
         row.createdAt.getTime(),
       ),
@@ -192,6 +207,29 @@ export async function readReceipt(
     .get();
   if (!meta) throw notFound("Receipt");
   return { ...meta, bytes: await receiptBytes(ctx, meta.id, meta.size) };
+}
+
+/** Mark an expense's receipt as a rebuilt record, or as the vendor's own receipt again. */
+export async function setReceiptRebuilt(
+  ctx: AppContext,
+  orgId: string,
+  expenseId: string,
+  receiptId: string,
+  rebuilt: boolean,
+): Promise<ReceiptRow> {
+  const [row] = await ctx.db
+    .update(expenseReceipt)
+    .set({ rebuilt })
+    .where(
+      and(
+        eq(expenseReceipt.id, receiptId),
+        eq(expenseReceipt.orgId, orgId),
+        eq(expenseReceipt.expenseId, expenseId),
+      ),
+    )
+    .returning(receiptColumns);
+  if (!row) throw notFound("Receipt");
+  return row;
 }
 
 export async function receiptBytes(
@@ -270,7 +308,8 @@ export async function yearReceipts(ctx: AppContext, orgId: string, year: number)
 
 /**
  * The receipt's name inside the year-end ZIP: receipts/2026-03-04 Uline 42.17 rct_xxxx.pdf. The date and
- * vendor sort and name it for a preparer; the id keeps two receipts on one expense apart.
+ * vendor sort and name it for a preparer; the id keeps two receipts on one expense apart. A rebuilt record
+ * says so in its name ("... 42.17 REBUILT rct_xxxx.pdf"), as purchase receipts do.
  */
 export function receiptZipName(r: {
   id: string;
@@ -278,6 +317,7 @@ export function receiptZipName(r: {
   vendor: string | null;
   amountCents: number;
   fileName: string;
+  rebuilt?: boolean;
 }): string {
   const ext = /\.([A-Za-z0-9]+)$/.exec(r.fileName)?.[1]?.toLowerCase() ?? "bin";
   const vendor = (r.vendor ?? "")
@@ -286,5 +326,5 @@ export function receiptZipName(r: {
     .trim()
     .slice(0, 40);
   const amount = (r.amountCents / 100).toFixed(2);
-  return `receipts/${[r.date, vendor, amount, r.id].filter(Boolean).join(" ")}.${ext}`;
+  return `receipts/${[r.date, vendor, amount, r.rebuilt ? "REBUILT" : "", r.id].filter(Boolean).join(" ")}.${ext}`;
 }
