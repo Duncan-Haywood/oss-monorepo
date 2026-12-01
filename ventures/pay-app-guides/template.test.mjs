@@ -6,6 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OUTPUTS, buildWorkbook, EXAMPLE, FIRST, LAST, TOTAL } from "./template.mjs";
 
+// Each test file gets its own LibreOffice profile: node --test runs files in parallel, and two
+// soffice processes on one profile make the second conversion fail.
+const SOFFICE_PROFILE = `-env:UserInstallation=file://${mkdtempSync(join(tmpdir(), "soffice-profile-"))}`;
+
 // Read the stored entries back out of our own zip.
 function unzip(buf) {
   const out = {};
@@ -51,7 +55,7 @@ function soffice() {
 function recalc(buf) {
   const dir = mkdtempSync(join(tmpdir(), "sov-"));
   writeFileSync(join(dir, "in.xlsx"), buf);
-  execFileSync("soffice", ["--headless", "--convert-to", "csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1", "--outdir", dir, join(dir, "in.xlsx")], { stdio: "ignore", timeout: 120000 });
+  execFileSync("soffice", [SOFFICE_PROFILE, "--headless", "--convert-to", "csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1", "--outdir", dir, join(dir, "in.xlsx")], { stdio: "ignore", timeout: 120000 });
   const read = (sheet) => readFileSync(join(dir, readdirSync(dir).find((f) => f.endsWith(`${sheet}.csv`))), "utf8");
   return { cs: read("Continuation sheet"), summary: read("Summary") };
 }

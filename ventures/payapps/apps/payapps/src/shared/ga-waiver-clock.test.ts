@@ -341,7 +341,9 @@ describe("cash report: Georgia waivers near or past their 90 days", () => {
     expect(r?.gaWaiverDeadlines.map((d) => [d.stage, d.filing?.copyDueOn])).toEqual([
       ["filed", "2026-03-22"],
     ]);
-    expect(r?.actions.join(" ")).toMatch(/Send a copy .* by 2026-03-22, in 5 days/);
+    // The seventh day is a Sunday: mail by the Friday before.
+    expect(r?.actions.join(" ")).toMatch(/Send a copy .* by 2026-03-20, in 3 days/);
+    expect(r?.actions.join(" ")).toMatch(/The seventh day, 2026-03-22, is a Sunday/);
     w.gaAffidavit = { filedOn: "2026-03-15", county: "Fulton", copySentOn: "2026-03-16" };
     r = cashReport([p], "2026-04-20").projects[0];
     // The contractor's copy is not answered yet: still named.
@@ -355,5 +357,82 @@ describe("cash report: Georgia waivers near or past their 90 days", () => {
     r = cashReport([p], "2026-04-20").projects[0];
     expect(r?.gaWaiverDeadlines).toEqual([]);
     expect(r?.actions.join(" ")).not.toMatch(/Georgia/);
+  });
+});
+
+describe("Georgia's file-by day when the 90th day is not a business day", () => {
+  const clock = (sentOn: string, today: string, over: Partial<GaClockWaiver> = {}) => {
+    const [c] = gaWaiverClocks(app, 0, [sent({ sentOn, ...over })], today);
+    if (!c) throw new Error("fixture");
+    return c;
+  };
+
+  it("names the Friday before a Saturday 90th day, and keeps the 90th day itself", () => {
+    const c = clock("2026-09-06", "2026-11-20");
+    expect(c.endsOn).toBe("2026-12-05");
+    expect(c.daysLeft).toBe(15);
+    expect(c.fileBy).toEqual({ on: "2026-12-04", daysLeft: 14, because: "a Saturday" });
+    expect(c.lastDay).toBeUndefined();
+    const text = gaClockText(c);
+    expect(text).toMatch(/the 90 days end on 2026-12-05, in 15 days/);
+    expect(text).toMatch(/The 90th day is a Saturday, .*so file by 2026-12-04, in 14 days\./);
+    expect(text).toMatch(
+      /does not count on Georgia's time-computation rule \(O\.C\.G\.A\. § 1-3-1\)/,
+    );
+  });
+
+  it("steps back past a Sunday, and past a federal holiday and the weekend before it", () => {
+    // 2027-07-04 is a Sunday; Independence Day is observed Monday 2027-07-05.
+    const sun = clock("2027-04-05", "2027-06-20");
+    expect([sun.endsOn, sun.fileBy?.on, sun.fileBy?.because]).toEqual([
+      "2027-07-04",
+      "2027-07-02",
+      "a Sunday",
+    ]);
+    const mon = clock("2027-04-06", "2027-06-20");
+    expect([mon.endsOn, mon.fileBy?.on, mon.fileBy?.because]).toEqual([
+      "2027-07-05",
+      "2027-07-02",
+      "Independence Day, a federal holiday",
+    ]);
+    const thanks = clock("2027-08-27", "2027-11-01");
+    expect([thanks.endsOn, thanks.fileBy?.on]).toEqual(["2027-11-25", "2027-11-24"]);
+    expect(gaClockText(thanks)).toMatch(/Thanksgiving Day, a federal holiday/);
+  });
+
+  it("has no file-by day on a business day, and none in Mississippi (§ 1-3-67 moves it later)", () => {
+    expect(clock("2026-02-05", "2026-04-20").fileBy).toBeUndefined();
+    const ms = clock("2026-10-06", "2026-11-20", { state: "MS" });
+    expect(ms.fileBy).toBeUndefined();
+    expect(ms.lastDay?.on).toBe("2026-12-07");
+  });
+
+  it("says so when the file-by day has passed but the 90th day has not", () => {
+    const c = clock("2026-09-06", "2026-12-05");
+    expect(c.daysLeft).toBe(0);
+    expect(c.fileBy?.daysLeft).toBe(-1);
+    expect(gaClockText(c)).toMatch(
+      /the business day before it, 2026-12-04, has passed\. Ask the clerk/,
+    );
+  });
+
+  it("moves the owner's copy off a Saturday seventh day, and says why", () => {
+    const filed = clock("2026-09-06", "2026-11-30", {
+      gaAffidavit: { filedOn: "2026-11-28", county: "Fulton" },
+    });
+    expect(filed.filing?.copyDueOn).toBe("2026-12-05");
+    expect(filed.filing?.copySendBy).toEqual({
+      on: "2026-12-04",
+      daysLeft: 4,
+      because: "a Saturday",
+    });
+    const text = gaClockText(filed);
+    expect(text).toMatch(/to the property's owner by 2026-12-04, in 4 days/);
+    expect(text).toMatch(/The seventh day, 2026-12-05, is a Saturday/);
+    const weekday = clock("2026-09-06", "2026-12-04", {
+      gaAffidavit: { filedOn: "2026-12-04", county: "Fulton" },
+    });
+    expect(weekday.filing?.copySendBy).toBeUndefined();
+    expect(gaClockText(weekday)).toMatch(/by 2026-12-11, in 7 days/);
   });
 });

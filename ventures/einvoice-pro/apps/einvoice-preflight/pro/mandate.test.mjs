@@ -7,11 +7,12 @@ import { after, before, describe, test } from "node:test";
 import { COUNTRIES } from "../whichapplies.mjs";
 import { buildDashboard, dashboardCsv, summarizeClient } from "./dashboard.mjs";
 import { digestMessage } from "./digest.mjs";
-import { BY_SIZE, daysUntil, FOR_ALL, mandateFor, needsSize } from "./mandate.mjs";
+import { BY_SIZE, clientSize, daysUntil, FOR_ALL, hasMicro, mandateFor, needsSize } from "./mandate.mjs";
 import { createProHandler } from "./server.mjs";
 import { openSqliteStore } from "./sql-store.mjs";
 import { MemoryStore } from "./store.mjs";
-import { SIZE_THRESHOLDS, sizeLabels } from "./web/workspace-lib.mjs";
+import { readFileSync } from "node:fs";
+import { MICRO_LIMITS, SIZE_THRESHOLDS, sizeChoices, sizeLabels } from "./web/workspace-lib.mjs";
 
 const NOW = new Date("2026-12-01T09:00:00Z");
 const client = (id, country, size = "") => ({ id, accountId: "a", name: `C ${id}`, country, vatId: "", reference: "", size, createdAt: "2026-01-01T00:00:00Z" });
@@ -49,6 +50,33 @@ test("mandateFor: size countries, one-date countries, unknown and missing size",
   assert.equal(needsSize("BE"), false);
 });
 
+test("Poland's micro class: the KSeF's last wave, matching the free tool's note and the Poland page", () => {
+  const pl = BY_SIZE.PL;
+  assert.equal(pl.micro, "2027-01-01");
+  assert.deepEqual(pl.microLimit, { currency: "PLN", amount: 10000 });
+  // the free tool names the wave in its note; its date and limit must be the ones there
+  assert.match(COUNTRIES.PL.note, /monthly invoiced sales up to PLN 10,000/);
+  assert.match(COUNTRIES.PL.note, /1 January 2027/);
+  const page = readFileSync(new URL(`../${pl.page}`, import.meta.url), "utf8");
+  assert.match(page, /<td>1 Jan 2027<\/td><td>The smallest businesses \(monthly invoiced sales up to PLN 10,000/);
+  // only Poland has the class of its own, and the page's labels mirror it
+  assert.deepEqual(Object.keys(BY_SIZE).filter(hasMicro), ["PL"]);
+  assert.deepEqual(Object.keys(MICRO_LIMITS), ["PL"]);
+  assert.deepEqual(MICRO_LIMITS.PL, pl.microLimit);
+  assert.equal(hasMicro("pl"), true);
+  assert.equal(hasMicro("constructor"), false);
+});
+
+test("mandateFor: micro is Poland's last wave, and a small business elsewhere", () => {
+  assert.equal(clientSize("micro"), "micro");
+  assert.deepEqual(mandateFor("pl", "micro"), { date: "2027-01-01", basis: "size", size: "micro", page: "poland-ksef-e-invoice-mandate.html" });
+  assert.equal(mandateFor("PL", "small").date, "2026-04-01");
+  assert.deepEqual(mandateFor("DE", "micro"), { date: "2028-01-01", basis: "size", size: "small", page: "germany-e-invoice-mandate.html" });
+  assert.equal(mandateFor("FR", "micro").date, BY_SIZE.FR.small);
+  assert.equal(mandateFor("BE", "micro").basis, "all");
+  assert.equal(mandateFor("NL", "micro"), null);
+});
+
 test("daysUntil counts calendar days in UTC", () => {
   assert.equal(daysUntil("2026-12-01", NOW), 0);
   assert.equal(daysUntil("2027-01-01", NOW), 31);
@@ -63,10 +91,31 @@ test("sizeLabels: the cut-off formatted in the page's language; France by class"
   assert.deepEqual(sizeLabels("FR", t, "fr"), { large: "GE/ETI", small: "PME/TPE" });
   assert.equal(sizeLabels("BE", t, "en"), null);
   assert.equal(sizeLabels("", t, "en"), null);
+  // a micro label only where the country has the class, and only when the language has the template
+  const tm = { ...t, sizeMicro: "{t} a month or less" };
+  const en = sizeLabels("PL", tm, "en");
+  assert.match(en.large, /^above PLN\s200,000,000$/);
+  assert.match(en.micro, /^PLN\s10,000 a month or less$/);
+  assert.match(sizeLabels("pl", tm, "pl").micro, /^10\s000\szł a month or less$/);
+  assert.equal(sizeLabels("DE", tm, "en").micro, undefined);
+  assert.equal(sizeLabels("PL", t, "en").micro, undefined);
+});
+
+test("sizeChoices: not set, large, small, then micro where the country has it", () => {
+  assert.deepEqual(sizeChoices({ large: "L", small: "S" }, "-").map((o) => o.value), ["", "large", "small"]);
+  assert.deepEqual(sizeChoices({ large: "L", small: "S", micro: "M" }, "-"), [
+    { value: "", label: "-" }, { value: "large", label: "L" }, { value: "small", label: "S" }, { value: "micro", label: "M" }]);
+});
+
+test("every workspace language has the micro label, with the limit's placeholder", () => {
+  const app = readFileSync(new URL("./web/app.js", import.meta.url), "utf8");
+  const found = [...app.matchAll(/sizeMicro: "([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(found.length, 5, "en, de, fr, pl, nl");
+  for (const label of found) assert.ok(label.includes("{t}"), label);
 });
 
 describe("the dashboard, the CSV and the email", () => {
-  const clients = [client("de1", "DE", "large"), client("de2", "DE"), client("fr1", "FR", "large"), client("be1", "BE"), client("nl1", "NL"), client("pl1", "PL", "small")];
+  const clients = [client("de1", "DE", "large"), client("de2", "DE"), client("fr1", "FR", "large"), client("be1", "BE"), client("nl1", "NL"), client("pl1", "PL", "small"), client("pl2", "PL", "micro")];
   const d = buildDashboard({ clients, runsByClient: new Map(), lastByClient: new Map(), now: NOW, days: 30 });
   const by = Object.fromEntries(d.clients.map((c) => [c.id, c]));
 
@@ -80,11 +129,14 @@ describe("the dashboard, the CSV and the email", () => {
     assert.equal(by.nl1.mandate, null);
     assert.equal(by.nl1.sizeMissing, false, "nothing to ask for a country the table does not cover");
     assert.equal(by.pl1.mandate.date, "2026-04-01");
+    assert.equal(by.pl2.mandate.date, "2027-01-01");
+    assert.equal(by.pl2.mandateInDays, 31);
+    assert.equal(by.pl2.size, "micro");
   });
 
   test("totals: started, starting within 180 days (with the first date), size missing", () => {
     assert.equal(d.totals.issuing, 3, "FR large, BE and PL small have started");
-    assert.equal(d.totals.issuingSoon, 1);
+    assert.equal(d.totals.issuingSoon, 2, "DE large and the Polish micro business, both on 2027-01-01");
     assert.equal(d.totals.nextIssuingDate, "2027-01-01");
     assert.equal(d.totals.sizeMissing, 1);
   });
@@ -113,7 +165,7 @@ describe("the dashboard, the CSV and the email", () => {
       for (const c of clients) assert.ok(!m.text.includes(c.name), `${lang} names no client`);
     }
     const en = digestMessage(d, { lang: "en", firm: "K", link: "l", frequency: "weekly" }).text;
-    assert.match(en, /starts in the next 180 days: 1 \(the first on 2027-01-01\)/);
+    assert.match(en, /starts in the next 180 days: 2 \(the first on 2027-01-01\)/);
     assert.match(en, /no size class set, so no e-invoicing start date: 1\./);
     const quiet = buildDashboard({ clients: [client("nl", "NL")], runsByClient: new Map(), lastByClient: new Map(), now: NOW, days: 30 });
     const q = digestMessage(quiet, { lang: "en", firm: "K", link: "l", frequency: "weekly" }).text;
@@ -208,6 +260,11 @@ describe("the route", () => {
     const d = (await call("GET", "/v1/dashboard", { key })).json;
     assert.equal(d.clients[0].mandate.date, "2028-01-01");
     assert.equal(d.clients[0].mandateInDays, 396);
+    const pl = await call("POST", "/v1/clients", { key, body: { name: "Sklep", country: "PL", size: "micro" } });
+    assert.equal(pl.status, 201, pl.text);
+    assert.equal(pl.json.size, "micro");
+    const dp = (await call("GET", "/v1/dashboard", { key })).json.clients.find((x) => x.id === pl.json.id);
+    assert.equal(dp.mandate.date, "2027-01-01");
     const cleared = await call("PATCH", `/v1/clients/${c.json.id}`, { key, body: { size: "" } });
     assert.equal(cleared.json.size, "");
   });

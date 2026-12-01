@@ -432,6 +432,21 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertNotIn("ALSO CLAIMED", out)
 
+    def test_track_claim_lists_the_tracks_other_live_claims(self):
+        # 2026-12-01: tool-friction-fixes and wait-for-dash-marker-own-claim, 7 min apart,
+        # shared no word and built the same fix (PRs #20882, #20887).
+        code, out = self.main(self.a, "--slug", "tool friction fixes", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+        code, out = self.main(self.b, "--slug", "wait for dash marker own claim", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ALSO LIVE on process", out)
+        self.assertIn("tool-friction-fixes (", out)
+        # Product apps keep their Next-list output; the track listing is for track claims only.
+        code, out = self.main(self.b, "--slug", "unrelated page", app="payapps")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+
     def test_same_part_under_a_near_slug_is_refused(self):
         # 2026-11-26: jobshop-quote #10 claimed twice a minute apart under these two slugs.
         code, _ = self.main(self.a, "--claim", "2", "--slug", "page dates shop time zone")
@@ -1019,7 +1034,7 @@ class ClaimRaceTest(unittest.TestCase):
                      "payapps (bet #1) front door: invoice template [invoice-template]"):
             run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
                 "--allow-empty", "-m", subj)
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: None):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertEqual(code, 0, out)
         self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form); #2 0. Open PRs unchecked", out)
@@ -1031,7 +1046,7 @@ class ClaimRaceTest(unittest.TestCase):
                   "quotes-site (bet #2) front door: tolerance page [tol-b]",
                   "jobshop-quote (bet #2): STEP import [step]",
                   "payapps (bet #1): retainage [ret]"]
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertIn("#1 2 (invoice-template, lien-waiver-form); #2 0 + 2 open (rfq-a, tol-b).", out)
         self.assertRegex(out, r"Fewest front-door PRs \(merged and open\): bet #[12]\.")
@@ -1039,7 +1054,7 @@ class ClaimRaceTest(unittest.TestCase):
         # every one taking the same front door (2026-11-28 friction, seller-books pile-up).
         picks = set()
         for run_id in ("s0", "s1", "s2", "s3", "s4", "s5"):
-            with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+            with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), \
                     mock.patch.object(rc, "open_pr_titles", lambda r: opened):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None, run=run_id)
             picks.add(re.search(r"Fewest front-door PRs \(merged and open\): bet #(\d)", out).group(1))
@@ -1047,6 +1062,16 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertEqual(out.count("Start here"), 1, out)
             self.assertIn("  Or a new product item: fewest live claims: bet #", out)
         self.assertEqual(picks, {"1", "2"})
+        # 2026-12-01: a bet still built in private-monorepo lands its front doors there, so
+        # this log read it as 0 and least worked; it is named, not counted or picked.
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+                mock.patch.object(rc, "bet_venture", lambda a, r: a if a == "payapps" else None), \
+                mock.patch.object(rc, "open_pr_titles", lambda r: None):
+            _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
+        self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form). Open PRs unchecked", out)
+        self.assertIn("Fewest front-door PRs: bet #1.", out)
+        self.assertIn("Not counted (built outside this repository; search that repository's PRs): "
+                      "#2 jobshop-quote.", out)
 
     def test_not_done_notes_come_from_done_entries_newest_first(self):
         # 2026-11-29 to 30: with every Next item waiting on demand, runs found their work in the
@@ -1079,6 +1104,38 @@ class ClaimRaceTest(unittest.TestCase):
         # Topic words keep "New Jersey" (payroll, not bond claims) and the RFI files match out.
         self.assertEqual(notes, {4: "a refund above the lot", 9: "New Jersey, files attached to a notice"})
 
+    def test_not_done_notes_drop_items_a_fresh_claims_note_or_slug_names(self):
+        # 2026-12-01: one run was sent to three "Not done:" notes in a row that fresh claims held,
+        # each named in words the claim's slug alone lacked (the note had them, or the entry title).
+        roadmap = ("## Done\n\n"
+                   "- A state picker and the job's street address (2026-12-01, new-job-state-picker-address):\n"
+                   "  a list. Not done: the waiver and notice panels' own \"Job's state\" boxes (`waivers.tsx`,\n"
+                   "  `lien-notices.tsx`) are still two-letter inputs; the address does not yet prefill the\n"
+                   "  state forms' property-description blanks.\n"
+                   "- Work order series (2026-12-01, work-order-prefix): a prefix. Not done: a preview of the\n"
+                   "  next number beside the fields (the hint names the first one only), and the series in the\n"
+                   "  settings CSV import and export.\n"
+                   "- Lien waivers: Georgia part 2, the 90 days (2026-11-26): a clock.\n"
+                   "  Not done: weekends and holidays (90 calendar days are counted).\n"
+                   "- Joint checks (2026-11-25, joint-checks): a record. Not done: a joint check agreement form.\n")
+        everything = {n: note for n, _, note in rc.not_done_notes(roadmap, ["new-job-state-picker-address"])}
+        self.assertEqual(sorted(everything), [3, 7, 10, 12])  # the entry's own merged slug closes nothing
+        live = [("waiver-notice-state-picker", "state picker in waiver and notice panels"),
+                ("work-order-series-csv", "work order prefix/start in settings CSV import+export; next-number preview"),
+                ("waiver-clock-holidays", "Georgia/Mississippi waiver clock: 90/60-day end and copy deadline step "
+                                          "back past weekends and federal holidays"),
+                ("lien-deadline-more-states", "Iowa and Kansas lien deadlines")]
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap, ["new-job-state-picker-address"], live)}
+        self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
+                                 12: "a joint check agreement form"})
+
+    def test_claimed_by_slug_needs_the_items_own_words(self):
+        topic = rc._note_keys("A state picker and the job's street address")
+        self.assertTrue(rc._claimed_by_slug("the waiver and notice panels' state boxes", "waiver-notice-state-picker", topic))
+        # Only the entry's title matches: its own slug does not close its notes.
+        self.assertFalse(rc._claimed_by_slug("a preview of the next number", "new-job-state-picker-address", topic))
+        self.assertFalse(rc._claimed_by_slug("state boxes", "state-picker", topic))  # under three words
+
     def test_bets_overview_names_not_done_gaps_when_front_doors_are_crowded(self):
         t = Path(self.tmp.name)
         bets = t / "bets.md"
@@ -1091,7 +1148,7 @@ class ClaimRaceTest(unittest.TestCase):
         run(t, "init", "-q", "-b", "main", str(pub))
         run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
             "--allow-empty", "-m", "payapps (bet #1) front door: invoice template [invoice-template]")
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: None):
             _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
             self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
                           "#1 payapps 1.", out)

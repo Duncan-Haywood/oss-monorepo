@@ -51,6 +51,15 @@ import {
   priceRouting,
 } from "./five-axis-example";
 import {
+  CARBON_STEEL_LB_PER_IN3,
+  EXAMPLE as GEAR_EXAMPLE,
+  type GearBreak,
+  type GearQuote,
+  quoteRoute as gearQuoteRoute,
+  priceGearHobbingExample,
+  stackingFrom,
+} from "./gear-hobbing-example";
+import {
   A2_LB_PER_IN3,
   doubleStockVariant,
   EXAMPLE as GRIND_EXAMPLE,
@@ -4630,6 +4639,234 @@ ${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The E
 }
 
 /**
+ * A guide aimed at the searches gear shops and machine shops that cut gears make ("how to quote gear
+ * hobbing", "gear hobbing time calculation", "gear cutting cost", "how much does it cost to make a
+ * gear"). Method plus one made-up 1045 spur gear hobbed one blank at a time and five to a stack: the
+ * hob's approach from the whole depth and the hob diameter, the travel at the axial feed, the hob rpm
+ * from its surface speed and the work rpm from the teeth, a longer setup and load for the stack, a
+ * last stack that is not full, the hob's regrinds as a cost per gear, priced in ./gear-hobbing-example
+ * to the cent the app's costing engine gives (apps/jobshop-quote/test/unit/site-gear-hobbing-example.test.ts),
+ * with the quantity where stacking becomes the cheaper quote. No industry figures are quoted.
+ */
+export function gearHobbingGuidePage(ctx: RenderContext): Html {
+  const e = GEAR_EXAMPLE;
+  const r = priceGearHobbingExample(e);
+  const s = r.sizes;
+  const h = e.hobbing;
+  const from = stackingFrom(e);
+  const [oSmall, oMid, oLarge] = r.single;
+  const [sSmall, sMid, sLarge] = r.stacked;
+  if (!oSmall || !oMid || !oLarge || !sSmall || !sMid || !sLarge || from === null || from < 2)
+    throw new Error("the gear hobbing guide example quotes three quantities both ways");
+  const oBefore = gearQuoteRoute(e, from - 1, false).break;
+  const sBefore = gearQuoteRoute(e, from - 1, true).break;
+  const oAt = gearQuoteRoute(e, from, false).break;
+  const sAt = gearQuoteRoute(e, from, true).break;
+  const odd = gearQuoteRoute(e, h.stackSize + 1, true);
+  const full = gearQuoteRoute(e, h.stackSize, true);
+  const oneCycle = r.single[0]?.plan.cycles[0];
+  const stackCycle = sMid.plan.cycles[0];
+  if (!oneCycle || !stackCycle) throw new Error("the gear hobbing guide times a cycle both ways");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const hobRateCents = e.machines[h.machine]?.hourlyRateCents ?? 0;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const approachShare = Math.round((s.approachIn / oneCycle.travelIn) * 100);
+  const savedMinutes = oLarge.plan.hobMinutesPerGear - sLarge.plan.hobMinutesPerGear;
+  const savedCents = Math.round((savedMinutes / 60) * hobRateCents);
+  const lines: [string, (b: GearBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Black oxide (outside)", (b) => usdCents(b.finishingCents)],
+    ["Hob regrinds", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly GearQuote[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Hob minutes a gear</th>${quotes.map((q) => html`<td>${q.plan.hobMinutesPerGear.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote gear hobbing</h1>
+    <p class="lead">A hobbing quote is a length of travel at a feed: the hob runs in until it cuts full
+    depth, along the face, and out past it, once for each cycle. On a narrow gear the run-in can be
+    nearly as long as the face, which is why stacking blanks on the arbor matters. Here is the method,
+    one worked spur gear quoted one blank at a time and ${h.stackSize} to a stack at
+    ${qty(oSmall.break.quantity)}, ${qty(oMid.break.quantity)} and ${qty(oLarge.break.quantity)}
+    ${plural(oLarge.break.quantity)}, the quantity where stacking starts to pay, and the mistakes that
+    lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the gear data off the drawing.</strong> The number of teeth, the diametral pitch
+      (or module), the pressure angle, the face width, the quality class and how the size is checked
+      (measurement over pins or wires, or a span). The pitch gives the sizes: pitch diameter = teeth ÷
+      pitch, outside diameter = (teeth + 2) ÷ pitch, and a full-depth tooth is 2.25 ÷ pitch deep.</li>
+      <li><strong>Work out the hob's approach.</strong> A hob of diameter D reaches full depth h only
+      after it has travelled √(h × (D − h)) along the axis. That run-in, plus an overtravel past the
+      far face, is travel the hob makes on every cycle however wide the face is.</li>
+      <li><strong>Time a cycle.</strong> The hob turns at surface speed × 12 ÷ (π × hob diameter) rpm.
+      The work turns once for every teeth ÷ starts turns of the hob, and the hob moves the axial feed
+      along the face for each turn of the work, so a cycle takes (face + approach + overtravel) ×
+      teeth ÷ (hob rpm × starts × feed) minutes. Two cuts (rough and finish) are two cycles.</li>
+      <li><strong>Decide how many blanks go on the arbor.</strong> Stacked blanks share one approach and
+      one overtravel; the stack takes a longer arbor and spacers to set up and longer to load. A last
+      stack that is not full still pays the whole approach.</li>
+      <li><strong>Add the work around the hobber.</strong> The blank turned and bored on the lathe, the
+      keyway broached, the teeth deburred and measured over pins, any heat treat or finish with its
+      lot minimum, and the hob itself: a regrind every so many gears is a cost on each one.</li>
+      <li><strong>Quote every quantity both ways.</strong> The setups are paid once per run and the
+      finisher's minimum covers a lot, so repeat the sum at each break, and quote the cheaper way of
+      running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A spur gear in ${e.materialName}: ${e.teeth} teeth, ${e.diametralPitch} diametral pitch,
+    ${e.pressureAngleDeg}° pressure angle, ${e.faceWidthIn} in face, a ${e.boreIn.toFixed(3)} in bore
+    with a keyway, black oxided by a vendor. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical speeds, feeds, hob sizes, prices or rates for any
+    hobber, hob, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Sizes:</strong> pitch diameter ${e.teeth} ÷ ${e.diametralPitch} =
+      ${s.pitchDiaIn.toFixed(3)} in, outside diameter ${e.teeth + 2} ÷ ${e.diametralPitch} =
+      ${s.outsideDiaIn.toFixed(3)} in, whole depth 2.25 ÷ ${e.diametralPitch} = ${s.wholeDepthIn.toFixed(4)}
+      in.</li>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${CARBON_STEEL_LB_PER_IN3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a blank to face, turn
+      the outside diameter, bore, chamfer and part off.</li>
+      <li><strong>${machineName(e.keyway.machine)}:</strong> ${rateOf(e.keyway.machine)} an hour,
+      ${e.keyway.setupMinutes} min setup and ${e.keyway.cycleMinutesPerPart} min a gear for the
+      keyway. <strong>${machineName(e.deburr.machine)}:</strong> ${rateOf(e.deburr.machine)} an hour,
+      ${e.deburr.cycleMinutesPerPart} min a gear to deburr the teeth, measure over pins and pack.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a gear, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>The hob:</strong> ${h.hobDiaIn} in across, ${h.hobStarts === 1 ? "single start" : `${h.hobStarts} starts`};
+      a ${usdCents(e.regrindCents)} regrind every ${qty(e.gearsPerRegrind)} gears is
+      ${usdCents(r.regrindPerGearCents)} a gear, a bought cost on the quote.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and the regrinds,
+      ${pctBps(e.outsideServiceMarkupBps)} on the black oxide, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Timing the hob</h3>
+    <ul>
+      <li><strong>Speeds:</strong> ${h.hobSfm} surface ft/min on a ${h.hobDiaIn} in hob is
+      ${s.hobRpm.toFixed(1)} rpm; with ${e.teeth} teeth the gear turns ${s.workRpm.toFixed(3)} rpm, and at
+      ${h.feedPerWorkRevIn} in a turn of the gear the hob moves ${s.axialInPerMin.toFixed(4)} in a minute
+      along the face, in one full-depth cut.</li>
+      <li><strong>Approach:</strong> √(${s.wholeDepthIn.toFixed(4)} × (${h.hobDiaIn} −
+      ${s.wholeDepthIn.toFixed(4)})) = ${s.approachIn.toFixed(3)} in, plus ${h.overtravelIn} in of
+      overtravel.</li>
+      <li><strong>One blank at a time:</strong> ${e.faceWidthIn} + ${s.approachIn.toFixed(3)} +
+      ${h.overtravelIn} = ${oneCycle.travelIn.toFixed(3)} in of travel, ${oneCycle.hobMinutes.toFixed(3)}
+      min a gear, typed as ${oSmall.plan.hobMinutesPerGear.toFixed(2)}. The approach is
+      ${approachShare}% of the travel. ${h.singleSetupMinutes} min to set up and ${h.singleLoadMinutes} min a
+      gear to load, clamp and unload.</li>
+      <li><strong>${h.stackSize} to a stack:</strong> ${h.stackSize} × ${e.faceWidthIn} +
+      ${s.approachIn.toFixed(3)} + ${h.overtravelIn} = ${stackCycle.travelIn.toFixed(3)} in,
+      ${stackCycle.hobMinutes.toFixed(3)} min a stack, ${sMid.plan.hobMinutesPerGear.toFixed(2)} min a
+      gear. ${h.stackSetupMinutes} min to set up with the stack arbor and spacers, ${h.stackLoadMinutes} min
+      to load and unload a stack (${sMid.plan.loadMinutesPerGear.toFixed(2)} min a gear).</li>
+      <li><strong>A stack that is not full:</strong> ${qty(h.stackSize + 1)} gears are one full stack
+      and one gear on its own, which pays the whole approach alone: ${odd.plan.hobMinutesPerGear.toFixed(2)}
+      min a gear against ${full.plan.hobMinutesPerGear.toFixed(2)} for ${qty(h.stackSize)}.</li>
+    </ul>
+    ${table("The made-up gear hobbed one blank at a time. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.single)}
+    ${table(`The same gear hobbed ${h.stackSize} to a stack. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.`, r.stacked)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The hob is the job.</strong> At ${qty(oLarge.break.quantity)} gears one at a time the
+      run time is ${usdCents(oLarge.break.runCents)} of a ${usdCents(oLarge.break.costCents)} cost, and
+      most of it is the hobber.</li>
+      <li><strong>Stacking saves the approach, not the cutting.</strong> Each gear still needs its own
+      ${e.faceWidthIn} in of face; what the stack shares is the ${s.approachIn.toFixed(3)} in run-in and
+      the overtravel. That is ${savedMinutes.toFixed(2)} min of hobber a gear, about
+      ${usdCents(savedCents)} at ${usdCents(hobRateCents)} an hour.</li>
+      <li><strong>Stacking pays from ${qty(from)} gears.</strong> At ${qty(from - 1)} the longer stack
+      setup still costs more (${usdCents(sBefore.totalCents)} stacked against
+      ${usdCents(oBefore.totalCents)} one at a time); from ${qty(from)} gears stacked is cheaper
+      (${usdCents(sAt.totalCents)} against ${usdCents(oAt.totalCents)}).</li>
+      <li><strong>At volume the gap is the run time.</strong> At ${qty(oMid.break.quantity)} gears
+      stacked is ${usdCents(sMid.break.unitPriceCents)} each against
+      ${usdCents(oMid.break.unitPriceCents)}; at ${qty(oLarge.break.quantity)},
+      ${usdCents(sLarge.break.unitPriceCents)} against ${usdCents(oLarge.break.unitPriceCents)}. Material,
+      the finish and the regrinds are the same either way.</li>
+      <li><strong>Minimums bind the short run.</strong> At ${qty(oSmall.break.quantity)} gears the
+      ${usdCents(e.materialMinimumCents)} material minimum and the ${usdCents(e.finishingLotChargeCents)}
+      black oxide minimum are
+      ${Math.round(((oSmall.break.materialCents + oSmall.break.finishingCents) / oSmall.break.costCents) * 100)}%
+      of the one-at-a-time cost.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing the face and forgetting the approach.</strong> On a narrow gear the hob's
+      run-in is a large part of every cycle; leave it out and the hob time comes up short.</li>
+      <li><strong>Hob speed read as work speed.</strong> The gear turns once for every teeth ÷ starts
+      turns of the hob, and the feed is per turn of the gear. Multiply the feed by the hob rpm and the
+      time comes out ${e.teeth} times too short.</li>
+      <li><strong>Quoting a stack price on a quantity that does not fill the stacks.</strong> A last
+      short stack pays the whole approach; price the quantity you will actually run.</li>
+      <li><strong>Leaving out the hob.</strong> Regrinds, and the hob itself on a pitch or pressure angle
+      you do not stock, are costs on this job. A special hob is tooling to quote on its own line.</li>
+      <li><strong>Pricing every gear at one feed.</strong> Two cuts for a better quality class, harder
+      material, a helix angle or a wider face all change the cycle; time them from your own jobs.</li>
+      <li><strong>Missing the operations around the teeth.</strong> The bore and its tolerance, the
+      keyway, deburring, measurement over pins and the heat treat are each their own line.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out hobbing times, approaches or stacks: you type the minutes a gear
+    as operations on your hobber, as above, and can quote the gear twice to compare. What it does:
+    each quote line carries the bar from your rate card priced by the pound with its minimum, the
+    lathe, hobber, broach and bench each at its own rate, the black oxide as an outside service with
+    its lot minimum, and the regrinds as a bought cost a gear. Every quantity break follows, every
+    figure showing the rate it came from, and a line missing a time or a material is blocked rather
+    than priced as if it were free. Both routes above are priced to the cent the app gives for the
+    same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The blank before the hob:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; a
+    hardened gear and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
+    a special hob:
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and
+    NRE</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, hob sizes, prices, times and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next gear job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches laser shops make ("how to quote laser cutting", "laser cutting cost
  * per part", "fiber laser pricing", "nitrogen vs oxygen cutting cost"). Method plus one made-up
  * 10 ga mild steel mounting plate: path length per profile with a lead-in at each pierce, the holes
@@ -5688,7 +5925,8 @@ export function turningGuidePage(ctx: RenderContext): Html {
     ${shotFigure(ctx, SHOTS.quoteLineTurned, "A turned part priced in the app: a made-up stainless valve stem from a round bar blank, the bar priced by the foot with the parts per bar and whole bars charged, one operation on the lathe at its own rate, and the price at 50, 200 and 500 pieces with the rate behind each figure listed under the table. Made-up shop and part.")}
     <p>Diameters ground after the lathe:
     <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
-    and centerless grinding</a>.</p>
+    and centerless grinding</a>; gears cut from a turned blank:
+    <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -8377,6 +8615,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-cylindrical-grinding": cylindricalGrindingGuidePage,
+  "/how-to-quote-gear-hobbing": gearHobbingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

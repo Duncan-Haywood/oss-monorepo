@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { monthlyDates, retainageDates, draftNotice, holidays, deadline, parseDate, isoDate, FORMS, HOMESTEAD_STATEMENT, DELIVERY } from "./txnotice.mjs";
+import { monthlyDates, retainageDates, draftNotice, holidays, deadline, parseDate, parseMonth, isoDate, FORMS, HOMESTEAD_STATEMENT, DELIVERY } from "./txnotice.mjs";
 
 const SRC = readFileSync(new URL("./sources/tx-53.txt", import.meta.url), "utf8");
 const statute = SRC.split("\n").filter((l) => !l.startsWith("#")).join("\n");
@@ -157,4 +157,15 @@ test("page: inputs labelled, wired to txnotice.mjs, sources linked with a read d
   assert.match(PAGE, /read <strong>2026-11-27<\/strong>/);
   assert.match(PAGE, /No warranty/);
   assert.equal(isoDate(parseDate("2026-11-27")), "2026-11-27");
+});
+
+test("a month with a two-digit year is refused, not read as the 1900s (red team 2026-12-01)", () => {
+  // Chrome's month box keeps "26" typed for the year as 0026, and Date.UTC reads 0026 as 1926:
+  // "0026-03" work came out with a notice due 15 June 1926. parseDate already refused such years.
+  assert.ok(Number.isNaN(parseMonth("0026-03")));
+  assert.ok(Number.isNaN(parseMonth("1899-12")));
+  assert.equal(parseMonth("1900-01"), 1900 * 12);
+  const r = monthlyDates({ fromMonth: "0026-03" });
+  assert.deepEqual(r.errors, ["Enter the first month of unpaid work as YYYY-MM."]);
+  assert.ok(monthlyDates({ fromMonth: "2026-03", lastMonth: "0026-09" }).errors.length > 0);
 });

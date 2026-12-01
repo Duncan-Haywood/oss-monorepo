@@ -210,6 +210,7 @@ describe("planNcrImport stages", () => {
       reinspectedBy: "Lee",
       closedOn: "2026-06-05",
       correctiveActionRef: "",
+      costCents: 125050,
     };
     const plan = planNcrImport(ncrCsv([n]), TODAY);
     expect(plan.issues).toEqual([]);
@@ -365,5 +366,37 @@ describe("planNcrImport edges (second red team run, 2026-11-29)", () => {
     expect(parseDisposition("Scrap #12")).toBe("scrap");
     expect(parseNcrSource("CNC2")).toBe("in_process");
     expect(parseNcrSource("Mill 3")).toBe("in_process");
+  });
+});
+
+describe("planNcrImport cost column", () => {
+  it("reads a cost column and notes a cell that is not an amount", () => {
+    const plan = planNcrImport(
+      [
+        "NCR,Found on,Part number,Qty,Description,Scrap cost ($)",
+        'A1,2026-05-01,P1,2,Bad bore,"$1,200.00"',
+        "A2,2026-05-02,P2,1,Bad thread,about 300",
+        "A3,2026-05-03,P3,1,Burr,",
+        "A4,2026-05-04,P4,1,Scratch,n/a",
+      ].join("\n"),
+      TODAY,
+    );
+    expect(plan.columns.cost).toBe("Scrap cost ($)");
+    expect(plan.rows.map((r) => r.fields.costCents)).toEqual([120000, null, null, null]);
+    expect(plan.issues.filter((i) => i.line !== null)).toEqual([
+      expect.objectContaining({
+        line: 3,
+        message: expect.stringMatching(/A2: "about 300" in cost/),
+      }),
+    ]);
+  });
+
+  it("does not read a cost centre as a cost", () => {
+    const plan = planNcrImport(
+      "NCR,Found on,Part number,Qty,Description,Cost center\nA1,2026-05-01,P1,2,Bad,4410",
+      TODAY,
+    );
+    expect(plan.columns.cost).toBeNull();
+    expect(plan.rows[0]?.fields.costCents).toBeNull();
   });
 });

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b51'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free 3-Week Lookahead Schedule Template (Excel)</title>
+  <meta name="description" content="Free three-week lookahead schedule template for Excel and Google Sheets: activities, crews, workday finish dates that skip holidays, constraints and a bar grid.">
+  <meta property="og:title" content="Free three-week lookahead schedule template (Excel) for subcontractors">
+  <meta property="og:description" content="A free .xlsx lookahead with the formulas in: finish dates counted in workdays, holidays skipped, 15 days of bars, constraints marked ready or not, and a check on every row.">
+  <link rel="canonical" href="./three-week-lookahead-template.html">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Free three-week lookahead schedule template (Excel) for subcontractors", "datePublished": "2026-12-01", "dateModified": "2026-12-01"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a three-week lookahead schedule?", "acceptedAnswer": {"@type": "Answer", "text": "A short-range plan of the work a crew will do in the next three weeks, broken into activities smaller than the GC's master schedule shows: each with its area, crew, start, duration and what must be ready first. It is usually updated weekly and brought to the GC's coordination meeting, so the trades can see each other's next moves and clear constraints before they stop work."}}, {"@type": "Question", "name": "Who makes the lookahead, the GC or the subcontractor?", "acceptedAnswer": {"@type": "Answer", "text": "Both, in practice. The GC's superintendent keeps the project lookahead, and many GCs ask each trade foreman or PM to bring their own for their scope each week. This template is for a subcontractor's own crews inside the GC's dates."}}, {"@type": "Question", "name": "Why three weeks?", "acceptedAnswer": {"@type": "Answer", "text": "It is long enough to order material, line up crews and raise a constraint (a missing inspection, an RFI, a late delivery) in time to fix it, and short enough that the dates are still believable. Some jobs run a two-week or six-week lookahead instead; the idea is the same."}}, {"@type": "Question", "name": "How does the template count the finish date?", "acceptedAnswer": {"@type": "Answer", "text": "Finish is the start date plus the workdays, counted Monday to Friday and skipping the holidays you type in row 7, with the start day as day one (Excel's WORKDAY function). A 3-workday activity starting Monday finishes Wednesday."}}, {"@type": "Question", "name": "What goes in the constraint column?", "acceptedAnswer": {"@type": "Answer", "text": "The one thing that has to be true before the activity can start: an inspection passed, a delivery on site, the trade before you out of the area, an RFI answered, a submittal approved. Mark Ready as Y once it has cleared and N while it has not; an N on work that starts in week 1 is flagged, because that is the conversation to have at this week's meeting."}}, {"@type": "Question", "name": "Does the template work in Google Sheets?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Upload the .xlsx to Google Drive and open it with Google Sheets, or open it in Excel or LibreOffice Calc. It uses only ordinary formulas (WORKDAY, COUNTIF) and one formatting rule that paints the bars: no macros, no links to other files and no add-ins."}}]}]}</script>
+</head>
+<body>
+<header>
+  <p class="kicker">Pay app guides · <a href="./">schedule of values calculator</a></p>
+  <h1>Free three-week lookahead schedule template</h1>
+  <p>A free Excel three-week lookahead for a subcontractor's foreman or PM: one row per activity with its <strong>area, crew, start and workdays</strong>, the <strong>finish date counted in workdays</strong> (Monday to Friday, skipping the holidays you list), the <strong>constraint</strong> that must clear first and whether it has, and a <strong>15-day bar grid</strong> that starts on the Monday of the week you type. A check on every row catches what the superintendent would ask about at the coordination meeting.</p>
+  <nav class="guides" aria-label="Guides">
+    <a href="daily-report-template.html">Daily report template</a>
+    <a href="how-to-write-an-rfi.html">How to write an RFI</a>
+    <a href="submittal-log-template.html">Submittal log</a>
+    <a href="punch-list.html">Punch list</a>
+    <a href="change-order-template.html">Change order form</a>
+  </nav>
+</header>
+<main>
+<section class="card" id="download">
+  <h2>Download</h2>
+  <p><a href="three-week-lookahead-template.xlsx" download data-event="lookahead_template_downloaded"><strong>Blank three-week lookahead (.xlsx)</strong></a>: 25 activity rows, five holiday cells, the grid empty until you type a week.</p>
+  <p><a href="three-week-lookahead-example.xlsx" download data-event="lookahead_example_downloaded"><strong>Filled-in example (.xlsx)</strong></a>: a drywall subcontractor's lookahead for the three weeks from Monday 4 January 2027, with Martin Luther King Jr. Day (Monday 18 January) typed as the one holiday. Six activities, three of them flagged; the worked example below walks through each.</p>
+  <p class="note">Opens in Excel, Google Sheets (upload to Drive, then open with Sheets) and LibreOffice Calc. Ordinary formulas only: no macros, no links to other files, no add-ins. Prints landscape on one page. Built by <a href="https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/pay-app-guides/lookahead-template.mjs">open-source code</a>, and a test recalculates the example in LibreOffice and checks it against the dates on this page.</p>
+</section>
+
+<section class="card">
+  <h2>What each column does</h2>
+  <div class="scroll"><table class="stack" role="table">
+    <thead><tr role="row"><th role="columnheader" scope="col">Column</th><th role="columnheader" scope="col">What goes in it</th><th role="columnheader" scope="col">Why it matters</th></tr></thead>
+    <tbody>
+      <tr role="row"><td role="cell" data-label="Column">Activity and area</td><td role="cell" data-label="What goes in it">Work small enough to finish in days, by area: "frame walls, level 2", not "drywall"</td><td role="cell" data-label="Why it matters">The GC's master schedule is too coarse to run crews from; the lookahead is where it gets broken down.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Crew</td><td role="cell" data-label="What goes in it">How many people (or which crew) the activity needs</td><td role="cell" data-label="Why it matters">Two activities in the same week with the same crew is a clash you can see before Monday.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Start and workdays</td><td role="cell" data-label="What goes in it">The planned first day and how many working days it takes</td><td role="cell" data-label="Why it matters">Finish fills itself in, skipping weekends and your holidays.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Constraint</td><td role="cell" data-label="What goes in it">The one thing that must be true first: inspection, delivery, area handed over, RFI answered</td><td role="cell" data-label="Why it matters">Most lost days come from work that was scheduled but not ready to start.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Ready? Y/N</td><td role="cell" data-label="What goes in it">Y once the constraint has cleared, N while it has not</td><td role="cell" data-label="Why it matters">The N rows are the list to raise at this week's meeting.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Check</td><td role="cell" data-label="What goes in it">Filled by the sheet</td><td role="cell" data-label="Why it matters">Flags a missing start or workdays, a start on a weekend or holiday, an N starting in week 1, work already finished and work running past week 3.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Type any date in "Week of" and the grid starts on that week's Monday, with 15 working days across three weeks. A day gets a bar when it falls between an activity's start and finish and is not one of the holidays in row 7. Two totals at the foot count the rows with a check and the rows marked N.</p>
+</section>
+
+<section class="card">
+  <h2>Worked example: a drywall sub's three weeks</h2>
+  <p>The example file plans Example Drywall LLC's work from Monday 4 January 2027, with Monday 18 January as a holiday. Finish counts the start day as day one:</p>
+  <ul>
+    <li><strong>Layout and top track, level 2:</strong> starts Monday 4 January, 3 workdays, finishes <strong>Wednesday 6 January</strong>.</li>
+    <li><strong>Frame walls, level 2:</strong> starts Wednesday 6 January, 8 workdays, finishes <strong>Friday 15 January</strong>.</li>
+    <li><strong>Shaft wall, stair 2:</strong> starts Tuesday 5 January, 2 workdays, finishes Wednesday 6 January, but the shaft wall liner is not on site (Ready N). It starts in week 1, so the check reads <strong>Not ready, starts week 1</strong>: the delivery to chase before Monday's meeting.</li>
+    <li><strong>Hang board, level 1:</strong> starts Monday 11 January, 6 workdays. The holiday on the 18th is skipped, so it finishes <strong>Tuesday 19 January</strong> and the grid shows no bar on the 18th. It waits on the above-ceiling inspection (Ready N), but starts in week 2, so there is still a week to clear it and no flag yet.</li>
+    <li><strong>Ceiling grid, level 1 corridor:</strong> typed to start Monday 18 January, the holiday, so the check reads <strong>Starts on a non-working day</strong>. Its 3 workdays run 19 and 20 January, finishing <strong>Wednesday 20 January</strong>; move the start to the 19th and it ends on the 21st.</li>
+    <li><strong>Tape and finish, level 1:</strong> starts Wednesday 20 January, 6 workdays, finishes <strong>Wednesday 27 January</strong>, after the window ends on Friday 22 January, so the check reads <strong>Runs past week 3</strong>: next week's lookahead picks it up.</li>
+  </ul>
+  <p>The foot of the sheet counts 3 activities with a check and 2 marked not ready.</p>
+</section>
+
+<section class="card">
+  <h2>Running it week to week</h2>
+  <p><strong>Roll it every week.</strong> Change "Week of" to next Monday, delete the finished rows and add the new week 3. The finish dates and bars move by themselves. Keep last week's file: it is the record of what you planned against what the <a href="daily-report-template.html">daily reports</a> say happened, which is the backup a delay claim or a <a href="change-order-template.html">change order</a> for time needs.</p>
+  <p><strong>Work inside the GC's dates.</strong> Your lookahead plans your crews; the GC's master schedule and your subcontract set the dates you owe. If your plan shows a finish later than the GC's activity, raise it at the meeting rather than letting the sheet decide.</p>
+  <p><strong>Turn constraints into paper.</strong> A question behind an N belongs in an <a href="how-to-write-an-rfi.html">RFI</a>; material waiting on approval belongs in the <a href="submittal-log-template.html">submittal log</a>; a constraint the GC owns (an area not handed over) is worth writing down in the meeting minutes or your daily report the day you raise it.</p>
+  <p class="note">This is general information, not legal or scheduling advice. Your subcontract's schedule and notice clauses decide what you owe and when a delay must be reported; they can be short.</p>
+</section>
+
+<section class="card" id="faq">
+  <h2>Common questions</h2>
+  <h3>What is a three-week lookahead schedule?</h3>
+  <p>A short-range plan of the work a crew will do in the next three weeks, broken into activities smaller than the GC's master schedule shows: each with its area, crew, start, duration and what must be ready first. It is usually updated weekly and brought to the GC's coordination meeting, so the trades can see each other's next moves and clear constraints before they stop work.</p>
+  <h3>Who makes the lookahead, the GC or the subcontractor?</h3>
+  <p>Both, in practice. The GC's superintendent keeps the project lookahead, and many GCs ask each trade foreman or PM to bring their own for their scope each week. This template is for a subcontractor's own crews inside the GC's dates.</p>
+  <h3>Why three weeks?</h3>
+  <p>It is long enough to order material, line up crews and raise a constraint (a missing inspection, an RFI, a late delivery) in time to fix it, and short enough that the dates are still believable. Some jobs run a two-week or six-week lookahead instead; the idea is the same.</p>
+  <h3>How does the template count the finish date?</h3>
+  <p>Finish is the start date plus the workdays, counted Monday to Friday and skipping the holidays you type in row 7, with the start day as day one (Excel's WORKDAY function). A 3-workday activity starting Monday finishes Wednesday.</p>
+  <h3>What goes in the constraint column?</h3>
+  <p>The one thing that has to be true before the activity can start: an inspection passed, a delivery on site, the trade before you out of the area, an RFI answered, a submittal approved. Mark Ready as Y once it has cleared and N while it has not; an N on work that starts in week 1 is flagged, because that is the conversation to have at this week's meeting.</p>
+  <h3>Does the template work in Google Sheets?</h3>
+  <p>Yes. Upload the .xlsx to Google Drive and open it with Google Sheets, or open it in Excel or LibreOffice Calc. It uses only ordinary formulas (WORKDAY, COUNTIF) and one formatting rule that paints the bars: no macros, no links to other files and no add-ins.</p>
+</section>
+
+<section class="card cta" id="early-access">
+  <h2>A lookahead on every job?</h2>
+  <p>PayApps is hosted pay-app billing for specialty subcontractors that also keeps each job's activities with crews, dates and what each waits for, prints the three-week lookahead PDF for the GC's meeting and shows every crew across every job (<a href="https://marisstella.app/payapps/subcontractor-scheduling-software">scheduling in PayApps</a>). <!-- cta-status: generated by cta.mjs, do not edit by hand -->It is <strong>open now</strong>: pay applications with retainage and change orders, free on one job, no card. Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet. <a href="https://payapps.marisstella.app/?signup&amp;from=pay-app-guides%2Fthree-week-lookahead-template">Start free in PayApps</a>.<!-- /cta-status --></p>
+</section>
+</main>
+<!-- all-guides: generated by nav.mjs, do not edit by hand -->
+<nav class="all-guides" id="all-guides" aria-label="All pay app tools and guides">
+    <div>
+      <h2>Tools</h2>
+      <ul>
+      <li><a href="./">Schedule of values calculator</a></li>
+      <li><a href="pay-application-checker.html">Pay app checker (this month vs last)</a></li>
+      <li><a href="change-order-log.html">Change order log</a></li>
+      <li><a href="tm-tickets.html">T&amp;M ticket log and CO request</a></li>
+      <li><a href="schedule-of-values-template.html">Free Excel SOV template</a></li>
+      <li><a href="construction-invoice-template.html">Free contractor invoice template (Excel)</a></li>
+      <li><a href="change-order-template.html">Free change order form (Excel)</a></li>
+      <li><a href="wip-schedule-template.html">Free WIP schedule template (Excel)</a></li>
+      <li><a href="three-week-lookahead-template.html" aria-current="page">Free 3-week lookahead template (Excel)</a></li>
+      <li><a href="front-loading-schedule-of-values.html">Front-loading check (balanced SOV)</a></li>
+      <li><a href="pay-if-paid-clauses.html">Pay-if-paid clause reader</a></li>
+      <li><a href="how-to-write-an-rfi.html">RFI drafter and how to write an RFI</a></li>
+      <li><a href="punch-list.html">Punch list tracker and back-check email</a></li>
+      <li><a href="daily-report-template.html">Daily report template (print, email, CSV)</a></li>
+      <li><a href="submittal-log-template.html">Submittal log template and tracker</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing guides</h2>
+      <ul>
+      <li><a href="how-to-fill-out-a-pay-application.html">How to fill out a pay application</a></li>
+      <li><a href="change-orders-schedule-of-values.html">Change orders and the SOV</a></li>
+      <li><a href="stored-materials-billing.html">Billing stored materials</a></li>
+      <li><a href="progress-billing.html">Progress billing and draw schedules</a></li>
+      <li><a href="overbilling-underbilling.html">Overbilling and underbilling</a></li>
+      <li><a href="retainage-explained.html">Retainage explained, with state caps</a></li>
+      <li><a href="retainage-release.html">Getting retainage released</a></li>
+      <li><a href="retainage-in-quickbooks.html">Retainage in QuickBooks</a></li>
+      <li><a href="retainage-tracker.html">Retainage tracker (every job)</a></li>
+      <li><a href="gc-portal-billing.html">Billing in Procore, Textura and GCPay</a></li>
+      <li><a href="pay-application-software-compared.html">Pay app software compared</a></li>
+      <li><a href="coconstruct-alternatives.html">CoConstruct closing: your options</a></li>
+      <li><a href="levelset-alternatives.html">Levelset alternative: service or software</a></li>
+      <li><a href="knowify-alternatives.html">Knowify alternative: billing-only for subs</a></li>
+      <li><a href="buildertrend-alternatives.html">Buildertrend alternative: subs who bill GCs</a></li>
+      <li><a href="siteline-alternatives.html">Siteline alternative: count your pay app volume</a></li>
+      <li><a href="procore-alternatives.html">Procore alternative for subs: Procore Pay fees</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Getting paid and lien waivers</h2>
+      <ul>
+      <li><a href="prompt-payment-laws.html">Prompt payment laws by state</a></li>
+      <li><a href="conditional-vs-unconditional-lien-waivers.html">Conditional vs unconditional lien waivers</a></li>
+      <li><a href="lien-waiver-forms-by-state.html">Lien waiver forms by state</a></li>
+      <li><a href="lien-waiver-form.html">Free lien waiver form (general, fill in and print)</a></li>
+      <li><a href="california-preliminary-notice.html">California 20-day preliminary notice</a></li>
+      <li><a href="arizona-preliminary-notice.html">Arizona 20-day preliminary notice</a></li>
+      <li><a href="florida-notice-to-owner.html">Florida Notice to Owner (45 days)</a></li>
+      <li><a href="michigan-notice-of-furnishing.html">Michigan notice of furnishing (20 days)</a></li>
+      <li><a href="ohio-notice-of-furnishing.html">Ohio notice of furnishing (21 days)</a></li>
+      <li><a href="utah-preliminary-notice.html">Utah preliminary notice (20 days, registry)</a></li>
+      <li><a href="washington-notice-to-owner.html">Washington notice to owner (60-day reach-back)</a></li>
+      <li><a href="oregon-notice-of-right-to-lien.html">Oregon notice of right to a lien (8 business days)</a></li>
+      <li><a href="texas-lien-notice.html">Texas monthly lien notice deadlines</a></li>
+      <li><a href="north-carolina-notice-to-lien-agent.html">North Carolina notice to lien agent (15 days)</a></li>
+      <li><a href="notice-of-intent-to-lien.html">Notice of intent to lien (CO, MO, ND, WY)</a></li>
+      <li><a href="lien-waiver-log.html">Lien waiver log (given and collected)</a></li>
+      <li><a href="sworn-statement.html">Contractor's sworn statement builder</a></li>
+      <li><a href="final-payment-affidavit.html">Final payment affidavit (G706) exceptions</a></li>
+      <li><a href="paid-short.html">Paid short? Reconcile the check</a></li>
+      <li><a href="construction-backcharges.html">Backcharges: check, answer, dispute</a></li>
+      <li><a href="joint-checks.html">Joint check splitter and split letter</a></li>
+      <li><a href="miller-act-payment-bond-claims.html">Miller Act bond claim deadlines (federal jobs)</a></li>
+      <li><a href="state-payment-bond-claims.html">State public job bond claims (little Miller Acts)</a></li>
+      <li><a href="pay-app-cash-forecast.html">When will I get paid? Cash forecast</a></li>
+      <li><a href="certificate-of-insurance-for-subcontractors.html">Certificates of insurance (COI)</a></li>
+      <li><a href="subcontractor-prequalification.html">Subcontractor prequalification check (TRIR, EMR, bonding)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing by trade</h2>
+      <ul>
+      <li><a href="electrical-contractor-billing.html">Electrical contractors</a></li>
+      <li><a href="mechanical-contractor-billing.html">HVAC, plumbing and mechanical</a></li>
+      <li><a href="drywall-contractor-billing.html">Drywall and framing</a></li>
+      <li><a href="concrete-contractor-billing.html">Concrete (unit-price billing)</a></li>
+      <li><a href="site-work-contractor-billing.html">Site work and excavation (unit prices)</a></li>
+      <li><a href="roofing-contractor-billing.html">Commercial roofing</a></li>
+      <li><a href="masonry-contractor-billing.html">Masonry</a></li>
+      <li><a href="painting-contractor-billing.html">Commercial painting</a></li>
+      <li><a href="finish-carpentry-contractor-billing.html">Millwork and finish carpentry</a></li>
+      <li><a href="flooring-contractor-billing.html">Commercial flooring and tile</a></li>
+      <li><a href="glazing-contractor-billing.html">Glass, glazing and curtain wall</a></li>
+      <li><a href="steel-contractor-billing.html">Structural steel and misc metals</a></li>
+      <li><a href="fire-protection-contractor-billing.html">Fire sprinkler and fire protection</a></li>
+      <li><a href="low-voltage-contractor-billing.html">Low voltage and structured cabling</a></li>
+      <li><a href="framing-contractor-billing.html">Framing (wood and light-gauge)</a></li>
+      <li><a href="plumbing-contractor-billing.html">Plumbing (underground, rough-in, trim)</a></li>
+      <li><a href="insulation-contractor-billing.html">Insulation and firestopping</a></li>
+      <li><a href="landscaping-contractor-billing.html">Landscaping and irrigation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Statutory lien waiver forms</h2>
+      <ul>
+      <li><a href="arizona-lien-waiver-forms.html">Arizona</a></li>
+      <li><a href="california-lien-waiver-forms.html">California</a></li>
+      <li><a href="florida-lien-waiver-forms.html">Florida</a></li>
+      <li><a href="georgia-lien-waiver-forms.html">Georgia</a></li>
+      <li><a href="massachusetts-lien-waiver-forms.html">Massachusetts</a></li>
+      <li><a href="michigan-lien-waiver-forms.html">Michigan</a></li>
+      <li><a href="mississippi-lien-waiver-forms.html">Mississippi</a></li>
+      <li><a href="missouri-lien-waiver-forms.html">Missouri</a></li>
+      <li><a href="nevada-lien-waiver-forms.html">Nevada</a></li>
+      <li><a href="texas-lien-waiver-forms.html">Texas</a></li>
+      <li><a href="utah-lien-waiver-forms.html">Utah</a></li>
+      <li><a href="wyoming-lien-waiver-forms.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Public job bond claims by state</h2>
+      <ul>
+      <li><a href="alabama-payment-bond-claims.html">Alabama</a></li>
+      <li><a href="alaska-payment-bond-claims.html">Alaska</a></li>
+      <li><a href="arizona-payment-bond-claims.html">Arizona</a></li>
+      <li><a href="california-payment-bond-claims.html">California</a></li>
+      <li><a href="colorado-payment-bond-claims.html">Colorado</a></li>
+      <li><a href="delaware-payment-bond-claims.html">Delaware</a></li>
+      <li><a href="district-of-columbia-payment-bond-claims.html">District of Columbia</a></li>
+      <li><a href="florida-payment-bond-claims.html">Florida</a></li>
+      <li><a href="hawaii-payment-bond-claims.html">Hawaii</a></li>
+      <li><a href="idaho-payment-bond-claims.html">Idaho</a></li>
+      <li><a href="iowa-payment-bond-claims.html">Iowa</a></li>
+      <li><a href="kansas-payment-bond-claims.html">Kansas</a></li>
+      <li><a href="kentucky-public-job-lien-on-funds.html">Kentucky</a></li>
+      <li><a href="louisiana-payment-bond-claims.html">Louisiana</a></li>
+      <li><a href="maine-payment-bond-claims.html">Maine</a></li>
+      <li><a href="maryland-payment-bond-claims.html">Maryland</a></li>
+      <li><a href="massachusetts-payment-bond-claims.html">Massachusetts</a></li>
+      <li><a href="michigan-payment-bond-claims.html">Michigan</a></li>
+      <li><a href="minnesota-payment-bond-claims.html">Minnesota</a></li>
+      <li><a href="missouri-payment-bond-claims.html">Missouri</a></li>
+      <li><a href="montana-payment-bond-claims.html">Montana</a></li>
+      <li><a href="nebraska-payment-bond-claims.html">Nebraska</a></li>
+      <li><a href="nevada-payment-bond-claims.html">Nevada</a></li>
+      <li><a href="new-jersey-payment-bond-claims.html">New Jersey</a></li>
+      <li><a href="new-mexico-payment-bond-claims.html">New Mexico</a></li>
+      <li><a href="new-york-payment-bond-claims.html">New York</a></li>
+      <li><a href="north-carolina-payment-bond-claims.html">North Carolina</a></li>
+      <li><a href="north-dakota-payment-bond-claims.html">North Dakota</a></li>
+      <li><a href="ohio-payment-bond-claims.html">Ohio</a></li>
+      <li><a href="oklahoma-payment-bond-claims.html">Oklahoma</a></li>
+      <li><a href="oregon-payment-bond-claims.html">Oregon</a></li>
+      <li><a href="pennsylvania-payment-bond-claims.html">Pennsylvania</a></li>
+      <li><a href="rhode-island-payment-bond-claims.html">Rhode Island</a></li>
+      <li><a href="south-carolina-payment-bond-claims.html">South Carolina</a></li>
+      <li><a href="south-dakota-payment-bond-claims.html">South Dakota</a></li>
+      <li><a href="texas-payment-bond-claims.html">Texas</a></li>
+      <li><a href="utah-payment-bond-claims.html">Utah</a></li>
+      <li><a href="virginia-payment-bond-claims.html">Virginia</a></li>
+      <li><a href="washington-payment-bond-claims.html">Washington</a></li>
+      <li><a href="wyoming-payment-bond-claims.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>En español</h2>
+      <ul>
+      <li><a href="es-como-llenar-una-solicitud-de-pago.html">Cómo llenar una solicitud de pago</a></li>
+      <li><a href="es-renuncia-de-gravamen-condicional-e-incondicional.html">Renuncia de gravamen condicional e incondicional</a></li>
+      </ul>
+    </div>
+</nav>
+<!-- /all-guides -->
+<footer>
+  <p><strong>No warranty.</strong> This template and guide are provided free and as-is, without warranty of any kind, express or implied. They are not legal, tax, accounting, or financial advice, and they do not replace your contract, your accountant, or an attorney. You are responsible for verifying anything you submit. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from their use.</p>
+  <p><strong>Privacy.</strong> No accounts, cookies or analytics vendors. Anonymous counters (<code>guide_lookahead_template_viewed</code>, <code>lookahead_template_downloaded</code>, <code>lookahead_example_downloaded</code>) are kept in local storage on your device only, and Do Not Track switches them off. <button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
+  <p>Free to use and source available under the <a href="LICENSE">FSL-1.1-MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional.</p>
+</footer>
+<script type="module">
+  import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
+  record("guide_lookahead_template_viewed");
+  for (const a of document.querySelectorAll("a[data-event]")) a.addEventListener("click", () => record(a.dataset.event));
+  const b = document.getElementById("optout");
+  b.addEventListener("click", () => { setUsageOptOut(true); b.textContent = "Usage counting is off"; b.disabled = true; });
+  if (usageOptedOut()) { b.textContent = "Usage counting is off"; b.disabled = true; }
+</script>
+</body>
+</html>

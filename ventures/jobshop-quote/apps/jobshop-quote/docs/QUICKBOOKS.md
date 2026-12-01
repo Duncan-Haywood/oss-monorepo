@@ -179,9 +179,10 @@ an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
   written, and the card says to untick some.
 - **Desktop IIF:** the `!TRNS`/`!SPL`/`!ENDTRNS` header once, then one `TRNS ... SPL ...
   ENDTRNS` block per invoice, each balanced on its own. Like the single file, not yet imported into
-  a real Desktop company file; back the file up first. The customer is each quote's customer company; one over Desktop's 41 characters is
-  refused by name, since the batch has no per-quote name field: download that quote alone and
-  type the name there. The 100-invoice cap is kept for Desktop too.
+  a real Desktop company file; back the file up first. The customer is each quote's books name
+  (next-but-one section), else its customer company; one still over Desktop's 41 characters is
+  refused by quote, and the card opens its customer-name list with the count too long. The
+  100-invoice cap is kept for Desktop too.
 - The list reads quotes, lines, acceptances and sent invoices in a fixed handful of D1 statements
   (ids in slices of 90, `db/in-chunks.ts`), never one per quote, inside the free plan's 50 queries
   a request.
@@ -218,6 +219,34 @@ who and when, one row per quote, a newer download replacing it.
 Tests: `test/worker/quickbooks-batch.test.ts` ("remembers which quotes went into a file", "records a
 single-quote file too", "forgets a file record on 'not imported'").
 
+## Customer names as your books spell them
+
+QuickBooks, Online and Desktop alike, matches an imported invoice's customer by exact name and adds
+any name it lacks as a new customer. A quote typed for "Example Robotics" imported into books that
+call it "Example Robotics, LLC" makes a second customer with one invoice on it, and the bookkeeper
+merges them by hand. And a customer company over Desktop's 41 characters could not go in a batch
+file at all. So the name is typed once and remembered per customer (`qbo_customer_names`, migration
+0059; `src/worker/services/quickbooks-customers.ts`):
+
+- Keyed by the quote's customer company with spaces collapsed and case folded
+  (`customerKey`, `src/shared/qbo-customer.ts`), so "ACME  Inc" and "Acme Inc" are one customer.
+  The books name is kept as typed (spaces collapsed), up to 41 characters; `Customer:Job` works.
+- Where it is typed: on a quote's QuickBooks card ("Customer, as in your QuickBooks", now above
+  both download buttons and used by both), and on the batch card's **Customer names in your
+  QuickBooks** list, one row per customer in the ticked quotes, filled with the remembered name.
+  The list opens by itself when a customer is over 41 characters.
+- The API: `customerName` on `POST /quotes/:id/quickbooks.csv` and `.iif` (omitted: the
+  remembered name, else the company; blank: the company, and the remembered name is forgotten);
+  `customerNames: [{ customer, name }]` on both batch downloads (names for customers not in the
+  file are ignored). `GET /quotes/:id/quickbooks` and the batch list carry `booksCustomer`.
+- Saved after the file is built, so a refused download changes nothing; a name equal to the
+  company, or blank, deletes the entry. Upserts go 16 rows a statement in one D1 batch.
+- Not yet: the one-click send through the connection still finds or creates the customer by the
+  quote's company (`sendQuoteInvoice`); reading the connected company's customer list to pick from.
+
+Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
+long name typed on the batch card, blank forgets, a refused download saves nothing, per shop).
+
 ## Turning it on (owner)
 
 1. Create an app at developer.intuit.com with the `com.intuit.quickbooks.accounting` scope and the
@@ -234,8 +263,7 @@ Locally and in tests (`APP_ENV=test` or `FAKE_EXTERNALS=true`, never production)
 
 ## Not yet
 
-- Several quotes in one file do not remember which were imported (QuickBooks says when a number is
-  already used); a per-quote customer name in the several-quote Desktop file.
+- The send through the connection does not use the remembered customer name yet (above).
 - An item per part or part family (the shop-level item is done, above).
 - Sales tax: QuickBooks applies the customer's tax settings to the invoice as for any invoice
   created there; the quote itself carries no tax. Check the first real invoices.

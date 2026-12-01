@@ -440,6 +440,10 @@ export const MODULE_PAGES: readonly ModulePage[] = [
       plan: EVERY_PLAN,
       guides: [
         {
+          label: "Free three-week lookahead template (Excel)",
+          path: "/pay-app-guides/three-week-lookahead-template.html",
+        },
+        {
           label: "Free construction daily report template",
           path: "/pay-app-guides/daily-report-template.html",
         },
