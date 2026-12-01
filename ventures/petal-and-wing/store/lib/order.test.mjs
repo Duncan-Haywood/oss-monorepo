@@ -183,7 +183,7 @@ import wardrobe as W
 o = json.loads(sys.stdin.read())
 ps = {p["id"]: p for p in W.load()}
 for ln in o["lines"]:
-    r = ln.get("route", o.get("route", "atelier_one_off"))
+    r = ln.get("route", o.get("route", "mtm_factory"))
     c = W.cost(ps[ln["piece"]], r, qty=ln.get("qty", 1), selected=ln.get("options"))
     W.price(c, o.get("markup"))
 print("ok", len(o["lines"]))

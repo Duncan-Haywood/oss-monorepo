@@ -38,3 +38,17 @@ test('check flags an undated llms.txt only where dates are available', async () 
   assert.deepEqual(llmsTxtMissingDate(new Map([['a', '# A\n'], ['b', '# B\n']])), []);
   assert.deepEqual(llmsTxtMissingDate(new Map()), []);
 });
+
+test('generated llms.txt states the product\'s own licence, not FSL for every product (quality audit 2026-12-01)', async () => {
+  const { productLicenceLabel, licenceLabelFromText } = await import('./build.mjs');
+  const { fileURLToPath } = await import('node:url');
+  const path = await import('node:path');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  // print-atelier serves ventures/print-atelier/site; its LICENSE (at the venture root) reserves all rights.
+  assert.match(productLicenceLabel(path.join(root, 'ventures/print-atelier/site')), /all rights reserved/);
+  assert.equal(productLicenceLabel(path.join(root, 'ventures/babysitting-business-kit')), 'FSL-1.1-MIT-licensed');
+  assert.equal(licenceLabelFromText('MIT License\n\nPermission is hereby granted, free of charge, ...'), 'MIT-licensed');
+  const p = { slug: 'x', title: 'X', description: 'd' };
+  assert.match(renderProductLlmsTxt({ ...p, licence: 'source-available (all rights reserved, not open source)' }, 'https://h/'), /all rights reserved, not open source\) code/);
+  assert.doesNotMatch(renderProductLlmsTxt({ ...p, licence: null }, 'https://h/'), /FSL/);
+});

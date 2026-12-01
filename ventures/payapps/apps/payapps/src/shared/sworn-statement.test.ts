@@ -3,6 +3,7 @@ import {
   compareWithPrevious,
   computeSwornStatement,
   OWN_FORCES_NAME,
+  swornDraftSchema,
   swornHasErrors,
   swornHeaderFromProject,
   swornRowsFromCommitments,
@@ -130,6 +131,59 @@ describe("computeSwornStatement", () => {
     expect(msgs).toMatch(/signer's name/);
   });
 
+  // Red team 2026-12-01: each guard below failed a seeded mutant that the suite let through.
+  it("sorts an error found after a warning ahead of it", () => {
+    const s = computeSwornStatement(
+      swornStatementSchema.parse({
+        ...base,
+        rows: [
+          {
+            name: "B Sub",
+            address: "y",
+            contractCents: 1_000,
+            paidCents: 500,
+            billedToDateCents: 700,
+          },
+          { name: "A Supply", address: "x", contractCents: 1_000, paidCents: 900, owingCents: 200 },
+        ],
+        affiantName: "J",
+      }),
+    );
+    expect(s.issues.map((i) => [i.level, i.where])).toEqual([
+      ["error", "Row 2 (A Supply)"],
+      ["warning", "Row 1 (B Sub)"],
+    ]);
+  });
+
+  it("notes unpaid fringe benefits of a single cent with no wages", () => {
+    const s = computeSwornStatement(
+      swornStatementSchema.parse({
+        ...base,
+        rows: [{ name: "Crew", address: "x", contractCents: 1_000, fringeCents: 1 }],
+        affiantName: "J",
+      }),
+    );
+    expect(s.issues.map((i) => i.message).join(" ")).toMatch(
+      /Unpaid wages \$0\.00, fringe benefits and withholdings \$0\.01/,
+    );
+  });
+
+  it("caps the project name at 200 characters", () => {
+    const row = { name: "A", contractCents: 1 };
+    const ok = swornStatementSchema.safeParse({
+      ...base,
+      projectName: "x".repeat(200),
+      rows: [row],
+    });
+    expect(ok.success).toBe(true);
+    const long = swornStatementSchema.safeParse({
+      ...base,
+      projectName: "x".repeat(201),
+      rows: [row],
+    });
+    expect(long.success).toBe(false);
+  });
+
   it("notes a party listed twice", () => {
     const s = computeSwornStatement(
       swornStatementSchema.parse({
@@ -147,6 +201,26 @@ describe("computeSwornStatement", () => {
 });
 
 describe("swornRowsFromCommitments", () => {
+  it("a vendor name as long as job costing allows (200) still saves and prints", () => {
+    // Red team 2026-12-01: commitments take a 200-character vendor, but sworn rows capped names at
+    // 160, so prefilling from such a commitment made both the draft save and the print fail.
+    const vendor = "V".repeat(200);
+    const rows = swornRowsFromCommitments(
+      [
+        {
+          vendor,
+          description: "Wire",
+          kind: "purchase_order",
+          amountCents: 1_000,
+          invoicedCents: 0,
+          afterAsOf: false,
+        },
+      ],
+      null,
+    );
+    expect(swornDraftSchema.safeParse({ ...base, rows }).success).toBe(true);
+    expect(swornStatementSchema.safeParse({ ...base, rows }).success).toBe(true);
+  });
   it("one row per vendor, invoiced to date as the cross-check, own forces for the rest", () => {
     const rows = swornRowsFromCommitments(
       [
@@ -322,5 +396,10 @@ describe("compareWithPrevious", () => {
     const issues = compareWithPrevious(split, october);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.where).toBe("Statement date");
+  });
+
+  it("a statement dated the same day as the last (a corrected copy) is not called earlier", () => {
+    const same = stmt("2026-10-25", october.rows);
+    expect(compareWithPrevious(same, october)).toEqual([]);
   });
 });

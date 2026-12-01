@@ -41,7 +41,8 @@ export const SWORN_STATE_LABELS: Record<SwornState, string> = {
 };
 
 export const swornRowSchema = z.object({
-  name: text(160).min(1, "Enter each party's name"),
+  /** Up to 200, the same as a job-costing vendor, so rows prefilled from commitments always save. */
+  name: text(200).min(1, "Enter each party's name"),
   address: text(300).default(""),
   phone: text(40).default(""),
   /** Type of improvement or work furnished. */
@@ -99,7 +100,7 @@ export const swornDraftSchema = swornStatementSchema.extend({
   projectName: text(200).default(""),
   contractorName: text(200).default(""),
   statementDate: text(10).default(""),
-  rows: z.array(swornRowSchema.extend({ name: text(160).default("") })).max(MAX_SWORN_ROWS),
+  rows: z.array(swornRowSchema.extend({ name: text(200).default("") })).max(MAX_SWORN_ROWS),
 });
 export type SwornDraftInput = z.input<typeof swornDraftSchema>;
 export type SwornDraft = z.output<typeof swornDraftSchema>;
