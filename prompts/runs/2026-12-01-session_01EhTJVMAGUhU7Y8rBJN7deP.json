@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First worker test used a TN conditional waiver with empty fields; TN has a generic form with required fields (400). Switched to UT unconditional-final (tracked only)."
+    "First worker test used a TN conditional waiver with empty fields; TN has a generic form with required fields (400). Switched to UT unconditional-final (tracked only).",
+    "CI payapps typecheck failed on test/unit/state-select-lead.test.tsx (HTMLElement -> HTMLSelectElement cast, TS2352): my local tsc ran before that file was written. Fixed with `as unknown as`; local tsc and biome ci clean."
   ],
   "integrity_issues": [],
   "doc_friction": [
