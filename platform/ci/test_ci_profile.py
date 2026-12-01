@@ -126,7 +126,83 @@ class Fetch(unittest.TestCase):
                                      "repos/o/r/actions/runs/1/jobs?per_page=100"])
 
 
+class OwnerTier(unittest.TestCase):
+    def test_names_come_from_priv_workflows_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in (("priv-gate.yml", "name: Security gate\non: push\n"),
+                               ("priv-bare.yml", "on: push\n"),
+                               ("pages-ci.yml", "name: Pages\n")):
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as handle:
+                    handle.write(body)
+            self.assertEqual(cp.owner_tier_names(tmp),
+                             {"Security gate", ".github/workflows/priv-bare.yml"})
+
+    def test_render_lists_agent_rows_and_summarises_the_owner_tier(self):
+        rows, owner = cp.split_owner_tier(
+            cp.summarise([job(workflow="CI policy"), job(workflow="CI policy"), job()]),
+            frozenset({"CI policy"}))
+        out = cp.render(rows, top=5, window="test", owner_rows=owner)
+        table = out.split("\n\n")[1]
+        self.assertIn("Research", table)
+        self.assertNotIn("CI policy", table)
+        self.assertIn("Owner tier, not listed: 1 priv-* workflows", out)
+        self.assertIn("67% of the pool", out)
+        self.assertIn("3 jobs", out)  # the totals still cover the whole pool
+
+
+class Cache(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patcher = unittest.mock.patch.dict(os.environ, {"CI_PROFILE_CACHE": self.tmp.name})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.calls = []
+
+    def api(self, path):
+        self.calls.append(path)
+        if "/actions/runs?" in path:
+            return {"workflow_runs": [{"id": 1, "created_at": "2026-10-21T01:01:00Z"}]
+                    if "page=1" in path else []}
+        return {"jobs": [job()]}
+
+    def run_main(self, *argv):
+        with unittest.mock.patch("sys.stdout", io.StringIO()), \
+                unittest.mock.patch("sys.stderr", io.StringIO()) as err:
+            self.assertEqual(cp.main(["--runs", "1", *argv], api=self.api), 0)
+        return err.getvalue()
+
+    def test_a_second_call_reuses_the_reading(self):
+        self.run_main()
+        first = len(self.calls)
+        err = self.run_main("--steps", "3")
+        self.assertEqual(len(self.calls), first)
+        self.assertIn("reusing the reading", err)
+
+    def test_fresh_reads_again(self):
+        self.run_main()
+        first = len(self.calls)
+        self.run_main("--fresh")
+        self.assertEqual(len(self.calls), 2 * first)
+
+    def test_a_stale_reading_is_not_used(self):
+        path = cp.cache_path("o/r", 1)
+        cp.write_cache(path, {"window": "w", "jobs": []})
+        payload, _ = cp.read_cache(path, now=path.stat().st_mtime + cp.CACHE_TTL + 1)
+        self.assertIsNone(payload)
+        payload, age = cp.read_cache(path, now=path.stat().st_mtime + 60)
+        self.assertEqual(payload["window"], "w")
+        self.assertEqual(age, 60)
+
+
 class Main(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = unittest.mock.patch.dict(os.environ, {"CI_PROFILE_CACHE": tmp.name})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_from_json_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "runs.json")

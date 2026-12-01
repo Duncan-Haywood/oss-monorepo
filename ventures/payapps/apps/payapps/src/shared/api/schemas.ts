@@ -1282,6 +1282,9 @@ const subCertificateFields = {
   notes: optText(2000),
   additionalInsured: z.boolean().optional(),
   waiverOfSubrogation: z.boolean().optional(),
+  primaryNoncontributory: z.boolean().optional(),
+  eachOccurrenceCents: limitCents.nullish(),
+  aggregateCents: limitCents.nullish(),
 };
 export const subCertificateSchema = z
   .object({
@@ -1347,6 +1350,7 @@ export const insuranceRequirementsSchema = z
             waiverOfSubrogation: z.boolean().optional(),
             primaryNoncontributory: z.boolean().optional(),
             umbrellaCounts: z.boolean().optional(),
+            flowsDown: z.boolean().optional(),
           })
           .strict(),
       )

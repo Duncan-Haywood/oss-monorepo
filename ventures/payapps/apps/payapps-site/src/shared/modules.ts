@@ -523,7 +523,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Certificates of insurance, tracked with your pay apps",
       intro:
-        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate, and a request email is drafted for each sub that lacks one. Each sub's certificate keeps its ACORD 25 PDF and endorsements with it, ready when your insurer's premium audit asks for them.",
+        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate, a requirement you mark as flowing down to your subs is checked against the limits and endorsements on their certificates, and a request email is drafted for each sub that falls short. Each sub's certificate keeps its ACORD 25 PDF and endorsements with it, ready when your insurer's premium audit asks for them.",
       plan: EVERY_PLAN,
       guides: [
         {
@@ -543,7 +543,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Contractor's licenses and compliance documents, kept with your pay apps",
       intro:
-        "Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has.",
+        "Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has. The OSHA 300A itself comes from the injury log PayApps keeps: the log's totals, your establishment and the executive's certification on one page to sign and post from February 1 to April 30, marked as a draft while anything it needs is missing.",
       plan: EVERY_PLAN,
       guides: [
         {
