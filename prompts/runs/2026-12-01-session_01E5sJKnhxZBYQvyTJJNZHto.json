@@ -55,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: jobshop-quote rate-card-workbook.ts (8 mutants, 5 caught) and quote-change-summary.ts (8, 7 caught). 3 gaps guarded, 1 equivalent. rerun: catch_rate_after_fix 1.0. Local checks: vitest src/shared 945/945, tsc clean, biome clean.",
+  "notes": "Targets: jobshop-quote rate-card-workbook.ts (8 mutants, 5 caught) and quote-change-summary.ts (8, 7 caught). 3 gaps guarded, 1 equivalent. rerun: catch_rate_after_fix 1.0. Local checks: vitest src/shared 945/945, tsc clean, biome clean. run_workflow_locally --for-changes found jobshop-site red on main (biome + stale catalogue-export from #20933); fixed in this PR, site 268/268 and biome ci clean after.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -310,6 +310,12 @@
       {
         "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
         "issue": "readMoneyCell(\"4,250\", \"EUR\") read 4250.00 with no warning; for a decimal-comma currency shop (EUR/SEK/NOK/DKK/PLN) a three-decimal price is plausible, a silent 1000x misread on rate-card import. Now warns with the decimal-point alternative.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20980"
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts",
+        "issue": "Red on main after PR #20933 (legal pages): biome organizeImports error in pages.ts and 5 stale catalogue-export pages (the served copy lacked the Terms/Refunds footer links), so jobshop-site lint and unit tests failed for every later PR touching jobshop-quote. Fixed with biome --write and pnpm export:catalogue.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20980"
       }
