@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyeczXc2jfrDzN5hLfr",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T01:38:06Z",
+  "ended": "2026-12-01T01:42:45Z",
+  "wall_minutes": 4.95,
+  "tokens_in": 3789060,
+  "tokens_out": 15892,
+  "cost_usd": 1.7644,
+  "tool_calls": 43,
+  "task": "grants (bet #7) front door: evaluation plan guide for grant proposals",
+  "projects": [
+    "private-monorepo/apps/grants"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/596",
+  "repo": "Duncan-Haywood/private-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "issue": "The explore track points at the North star but gives no route to the bets' current needs; roadmap_claim.py --bets ('Start here') was what actually picked the task, and it is only named in prompt.md/CLAUDE.md, not in the explore prompt."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md (writeups)",
+      "why": "The deliverable is itself a customer-facing guide for the paid product, so no separate blog post or agent doc was written.",
+      "did": "Recorded sources and verification in the PR body and this record.",
+      "result": "private-monorepo PR 596."
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/evaluation-plan.ts (customer guide, /grants/resources/evaluation-plan-for-grant-proposals)"
+  ],
+  "goal": null,
+  "notes": "Idea: a grant evaluation plan guide as a Grant Autopilot (bet #7) front door; explore track used for a paid-bet front door per its North-star note. Security queue: nothing to claim (exit 3). Ideas inbox empty. roadmap_claim.py --bets: no bet has a free ungated Next item; Start here named bet #7 (0 front-door PRs on main). Claimed claim/grants/grants-evaluation-plan-guide. Sources fetched 2026-12-01: CDC Program Evaluation Framework page and Action Guide steps 3 and 4; eCFR 200.301, 200.329, 200.413, 200.334 (versioner API needs --compressed). Local checks: resources unit tests 17 passed, typecheck 0, build 27/27 prerendered, check:seo 27 pages OK, biome clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0c017091-da3c-5482-a7ce-a4e208d865d0",
+    "transcripts": 1,
+    "first": "2026-12-01T01:38:06Z",
+    "last": "2026-12-01T01:43:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 79,
+        "output": 15892,
+        "thinking": 2322,
+        "cache_read": 3700721,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88260,
+        "api_equivalent_usd": 1.7644,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 79,
+      "output": 15892,
+      "thinking": 2322,
+      "cache_read": 3700721,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88260,
+      "api_equivalent_usd": 1.7644,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 42,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.95,
+      "active_minutes": 4.95,
+      "model_minutes": 2.54,
+      "tool_minutes": 2.42,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a grant writer researching CDC and eCFR sources and drafting a 1,300-word sourced guide",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 170.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
