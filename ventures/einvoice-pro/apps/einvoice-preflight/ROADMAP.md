@@ -471,8 +471,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   routes left out. `pro/openapi.test.mjs` fails when a `/v1` route in server.mjs is undocumented,
   when a documented operation is not routed, or when a real check's answer has keys the schema
   lacks. einvoice-site's API page says so in EN/DE/FR/NL, and llms.txt names it (pro/README.md
-  "The OpenAPI document"). Not done: field-by-field schemas for the dashboard, plans, usage
-  statement and convert draft; native reads of the new DE/FR/NL paragraph.
+  "The OpenAPI document"). Field-by-field response schemas done 2026-12-01
+  (openapi-response-schemas): plans, account, usage statement, keys, clients, runs, dashboard, the
+  PDF converter's draft and the build result, checked against real answers by a strict validator
+  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. Not done:
+  the batch's `jobs` and `/v1/legal` schemas; native reads of the DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;
