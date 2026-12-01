@@ -142,8 +142,38 @@ COMPLAINT = re.compile(r"\b(but|however|though|although|worth|should|could|would
                        r"|\b(does|did)(n't| not) (say|mention|cover|name|list)", re.I)
 
 
+# "security_next.py --claim reported 1 alert already claimed; exit 3 as documented, no
+# friction beyond ~20 s" / "15 alerts all claimed, 0 workable; the step cost ~2 min and is
+# fine as is": a step that found nothing to do and said so. CAVEAT reads "beyond", "cost"
+# and "but" as complaints, so 49 such entries (2026-11-28..12-01) made step 0 the top three
+# live clusters, and the by-design verdicts on them reopened at each newly worded copy.
+# Here an entry saying the outcome was expected counts as a confirmation unless it contrasts
+# ("fine, but no document says ...") or asks for something; "beyond" a time or a call is
+# not a contrast. 55 of 14,220 surviving entries match (2026-12-01).
+EXPECTED = re.compile(r"\b(as designed|as (documented|intended)|behaved correctly|worked correctly"
+                      r"|no fix needed|nothing to fix|fine as it is|no (real |material )?friction"
+                      r"|handled it cleanly|quick and clear|said so clearly|nothing more\b)"
+                      r"|(^|[;:,(]\s*|\b(is|was|it's|but) )fine\b", re.I)
+CONTRAST = re.compile(r"\b(but|though|however|although|except|otherwise|beyond|unremarked|undocumented"
+                      r"|unstated|surprising|easy to miss|minor)\b", re.I)
+ASKS = re.compile(r"n't\b|\b(could|should|would|worth|suggest\w*|missing|wrong|stale|fail\w*|refus\w*"
+                  r"|block\w*|denied|instead|no longer|needs?|lacks?|hint|confus\w*|misle\w*|read as"
+                  r"|broke\w*|noisy|hard to|no way|stray|false positives?|not run|overcount\w*)\b", re.I)
+TRIVIAL_BEYOND = re.compile(r"\bbeyond (a |an |the |this |that |its )?(extra |one )?(~?\d+(\.\d+)? ?"
+                            r"(s|sec\w*|min\w*)\b[^,.;]{0,12}|the race( itself)?|noting( it)?|that"
+                            r"|a (single )?call)(?=\s*[).;,]|$)", re.I)
+
+
+def is_expected(issue):
+    """True for an entry that only says a step found nothing to do, as designed."""
+    rest = TRIVIAL_BEYOND.sub("", issue)
+    return bool(EXPECTED.search(rest)) and not ASKS.search(rest) and not CONTRAST.search(rest)
+
+
 def is_confirmation(issue):
     """True for an entry that only says the docs held ("worked as documented")."""
+    if is_expected(issue):
+        return True
     if AFFIRMS.search(issue):
         return not COMPLAINT.search(issue)
     return bool(CONFIRMS.search(issue)) and not CAVEAT.search(issue.replace("nothing wrong", ""))

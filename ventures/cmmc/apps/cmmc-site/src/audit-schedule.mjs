@@ -98,7 +98,7 @@ export const COLUMNS = [
     width: 20,
     imported: "clauses",
     about:
-      'Clause or section numbers, separated by ";" or ",": "8.4; 8.5.1", "7.1.5", "9" (every clause in section 9) or "All". The workspace also reads ranges such as 4.1-4.4; this sheet\'s Summary counts only numbers and "All".',
+      'Clause or section numbers, separated by ";" or ",": "8.4; 8.5.1", "7.1.5", "9" (every clause in section 9) or "All". Ranges such as "4-6" or "8.5 to 9.1" count every section they reach, in the Summary as in the workspace\'s import.',
   },
   {
     key: "planned",
@@ -217,14 +217,112 @@ function scheduleSheet(audits, cached) {
 const rng = (k) => `'${SCHEDULE_SHEET}'!$${COL[k]}$${FIRST}:$${COL[k]}$${LAST}`;
 const countChecks = (list) => list.map((t) => `COUNTIF(${rng("check")},"${t}")`).join("+");
 
+// ---- the hidden "Clause reading" sheet ----
+
+/** The hidden sheet that splits each row's clauses cell into parts, row for row with the schedule. */
+export const READING_SHEET = "Clause reading";
+/** Parts read per clauses cell ("8.4; 8.5.1; 9" is three). Parts past this are not counted. */
+export const PARTS = 8;
+
 /**
- * 1 where a row's clauses cell names section `n`: a number in it ("8", "8.5.1") or "All". The cell is
- * read with spaces dropped and "," or "/" as ";", so "8.4, 8.5" and "8.4;8.5" both count.
+ * The clauses cell as the import reads it, as far as a formula can: lower case, spaces dropped,
+ * "ISO 9001", "AS9100", "clause", "section", "cl." and "§" dropped, "whole system" (and the like) as
+ * "all", "to", "through", "thru" and dashes as "-", and ",", "/", "&", "+", "and" and line breaks as
+ * ";", wrapped in ";" so each part sits between two.
+ */
+export function normalFormula(r) {
+  let f = `LOWER('${SCHEDULE_SHEET}'!${COL.clauses}${r})`;
+  const sub = (from, to) => {
+    f = `SUBSTITUTE(${f},${from},"${to}")`;
+  };
+  for (const w of [`" "`, "CHAR(160)", `"iso9001:2015"`, `"iso9001"`, `"as9100d"`, `"as9100"`])
+    sub(w, "");
+  for (const w of ["clauses", "clause", "sections", "section", "elements", "element", "cl.", "§"])
+    sub(`"${w}"`, "");
+  for (const w of ["wholesystem", "wholeqms", "entiresystem", "entireqms", "fullsystem", "fullqms"])
+    sub(`"${w}"`, "all");
+  for (const w of [`"through"`, `"thru"`, `"to"`, `"–"`, `"—"`]) sub(w, "-");
+  for (const w of [`","`, `"/"`, `"&"`, `"+"`, `"and"`, "CHAR(10)"]) sub(w, ";");
+  return `";"&${f}&";"`;
+}
+
+/** Column of part i (1-based) on the reading sheet, and of the section it starts and ends in. */
+export const PART_COL = (i) => letter(i);
+export const FROM_COL = (i) => letter(PARTS + i);
+export const TO_COL = (i) => letter(2 * PARTS + i);
+
+/**
+ * The section a part starts in and the one it ends in: "8.5.1" is 8 to 8, "4-6" 4 to 6, "8.5-9.1"
+ * 8 to 9; anything else (a word, "All", a blank) is 0 to 0, which no section counts.
+ */
+export function partFormulas(r, i) {
+  const t = `${PART_COL(i)}${r}`;
+  const lead = (x) => `VALUE(LEFT(${x},FIND(".",SUBSTITUTE(${x},"-",".")&".")-1))`;
+  const end = `IF(ISNUMBER(FIND("-",${t})),MID(${t},FIND("-",${t})+1,99),${t})`;
+  return {
+    part: `TRIM(MID(SUBSTITUTE($A${r},";",REPT(" ",99)),${i}*99+1,99))`,
+    from: `IFERROR(${lead(t)},0)`,
+    to: `IF(${FROM_COL(i)}${r}=0,0,IFERROR(${lead(end)},0))`,
+  };
+}
+
+function readingSheet(cached) {
+  const head = ["Clauses as read"];
+  for (let i = 1; i <= PARTS; i++) head.push(`Part ${i}`);
+  for (let i = 1; i <= PARTS; i++) head.push(`From ${i}`);
+  for (let i = 1; i <= PARTS; i++) head.push(`To ${i}`);
+  const rows = [
+    row(
+      1,
+      head.map((h, i) => cell(`${letter(i)}1`, h, S.head)),
+    ),
+  ];
+  for (let r = FIRST; r <= LAST; r++) {
+    const cells = [fcell(`A${r}`, normalFormula(r), S.text, cached)];
+    for (let i = 1; i <= PARTS; i++)
+      cells.push(fcell(`${PART_COL(i)}${r}`, partFormulas(r, i).part, S.text, cached));
+    for (let i = 1; i <= PARTS; i++)
+      cells.push(fcell(`${FROM_COL(i)}${r}`, partFormulas(r, i).from, S.text, cached));
+    for (let i = 1; i <= PARTS; i++)
+      cells.push(fcell(`${TO_COL(i)}${r}`, partFormulas(r, i).to, S.text, cached));
+    rows.push(row(r, cells));
+  }
+  return sheetXml(rows, `<col min="1" max="1" width="30" customWidth="1"/>`, "", {});
+}
+
+const rd = (c) => `'${READING_SHEET}'!$${c}$${FIRST}:$${c}$${LAST}`;
+
+/**
+ * 1 where a row's clauses cell names section `n`, as the import reads it: a number in it ("8",
+ * "8.5.1"), a range that reaches it ("4-6", "8.5 to 9.1", "Clauses 4.1-4.4") or "All".
  */
 function sectionHit(n) {
-  const t = `";"&SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(${rng("clauses")}," ",""),",",";"),"/",";")&";"`;
-  return `((ISNUMBER(SEARCH(";${n}.",${t}))+ISNUMBER(SEARCH(";${n};",${t}))+ISNUMBER(SEARCH(";all;",${t})))>0)`;
+  const parts = [];
+  for (let i = 1; i <= PARTS; i++)
+    parts.push(`(${rd(FROM_COL(i))}<=${n})*(${rd(TO_COL(i))}>=${n})`);
+  return `((${parts.join("+")}+ISNUMBER(SEARCH(";all;",${rd("A")})))>0)`;
 }
+
+/**
+ * Clauses cells and the sections the import reads them to (apps/cmmc parseAuditClauses). The sheet's
+ * LibreOffice test and the app's unit test both check these, so the Summary and the import agree.
+ */
+export const CLAUSE_EXAMPLES = [
+  ["8.4; 8.5.1", [8]],
+  ["7.1.5, 9.2", [7, 9]],
+  ["6", [6]],
+  ["4.1-4.4", [4]],
+  ["4-6", [4, 5, 6]],
+  ["Clauses 4-6", [4, 5, 6]],
+  ["8.5 to 9.1", [8, 9]],
+  ["7.5 – 10.2", [7, 8, 9, 10]],
+  ["4 to 10", [4, 5, 6, 7, 8, 9, 10]],
+  ["ISO 9001 9.2", [9]],
+  ["5.1 and 6.2 / 10", [5, 6, 10]],
+  ["Section 7; Clause 8.3", [7, 8]],
+  ["6-4", []],
+  ["purchasing", []],
+];
 
 /** The first row of the section table (under its heading row). */
 export const SECTION_FIRST_ROW = 13;
@@ -344,13 +442,13 @@ function readMeSheet() {
   return sheetXml(rows, `<col min="1" max="1" width="140" customWidth="1"/>`, "", {});
 }
 
-export const SHEETS = [SCHEDULE_SHEET, "Summary", "Read me"];
+export const SHEETS = [SCHEDULE_SHEET, "Summary", "Read me", READING_SHEET];
 const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${SHEETS.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
 const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
 const WORKBOOK = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${SHEETS.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${xml(`'${SCHEDULE_SHEET}'!$A$1:$${letter(COLUMNS.length - 1)}$${LAST}`)}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${SHEETS.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}"${n === READING_SHEET ? ' state="hidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${xml(`'${SCHEDULE_SHEET}'!$A$1:$${letter(COLUMNS.length - 1)}$${LAST}`)}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
 const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${SHEETS.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${SHEETS.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
 
@@ -371,6 +469,7 @@ export function buildAuditScheduleWorkbook({ audits = [], cached = true } = {}) 
     ["xl/worksheets/sheet1.xml", scheduleSheet(audits, cached)],
     ["xl/worksheets/sheet2.xml", summarySheet()],
     ["xl/worksheets/sheet3.xml", readMeSheet()],
+    ["xl/worksheets/sheet4.xml", readingSheet(cached)],
   ]);
 }
 
@@ -405,7 +504,7 @@ export function auditSchedulePage({ cite, sourcesList, cta, paidOn }) {
     },
     {
       q: "Does it work in Google Sheets and LibreOffice?",
-      a: "It is a plain .xlsx with ordinary formulas (IF, COUNTIF, COUNTIFS, SUMPRODUCT, SEARCH, SUBSTITUTE, EDATE, TODAY), so it opens in Excel, Google Sheets, LibreOffice and Numbers. Our tests recalculate it in LibreOffice.",
+      a: "It is a plain .xlsx with ordinary formulas (IF, IFERROR, COUNTIF, COUNTIFS, SUMPRODUCT, SEARCH, FIND, MID, SUBSTITUTE, VALUE, EDATE, TODAY), so it opens in Excel, Google Sheets, LibreOffice and Numbers. Our tests recalculate it in LibreOffice.",
     },
   ];
   return {

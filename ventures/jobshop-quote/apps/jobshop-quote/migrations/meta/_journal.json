@@ -435,6 +435,13 @@
       "when": 1796145079897,
       "tag": "0061_follow_up_template",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1796150000000,
+      "tag": "0062_customer_addresses",
+      "breakpoints": true
     }
   ]
 }
