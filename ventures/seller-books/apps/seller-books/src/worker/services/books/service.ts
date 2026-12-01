@@ -3,7 +3,7 @@
 import type { ExpenseCategory } from "@shared/enums";
 import { PERIODS } from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
-import { and, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   expense,
@@ -80,8 +80,17 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
     rows.filter((r) => r.kind === "refund").map((r) => r.id),
   );
   // Orders the buyer got all their money back on (a crosslisted item sold twice, the second cancelled): nothing
-  // sold, so no cost is missing (refunded.ts).
-  const fullyRefunded = fullyRefundedOrderIds(rows);
+  // sold, so no cost is missing (refunded.ts). A refund dated after `to` still counts for that (an order on
+  // December 30 cancelled on January 2), though it stays out of these rows and so out of this period's figures.
+  const fullyRefunded = fullyRefundedOrderIds(
+    rows,
+    await loadLaterRefunds(
+      ctx,
+      orgId,
+      to,
+      rows.filter((r) => r.kind === "order" && r.orderId),
+    ),
+  );
   return rows.map((r) => {
     const sold = itemsBySale.get(r.id) ?? [];
     const refundedInFull = r.kind === "order" && fullyRefunded.has(r.id);
@@ -98,6 +107,52 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
       refundedInFull,
     };
   });
+}
+
+/**
+ * Refunds dated after `to` on the given orders' order ids, for `fullyRefundedOrderIds` only. Matched by order
+ * id here and by platform and order id there, as for the refunds inside the period.
+ */
+async function loadLaterRefunds(
+  ctx: AppContext,
+  orgId: string,
+  to: string,
+  orders: { orderId: string | null }[],
+) {
+  const ids = [...new Set(orders.map((o) => o.orderId as string))];
+  const out: {
+    id: string;
+    platform: string;
+    kind: string;
+    orderId: string | null;
+    itemCents: number;
+    shippingChargedCents: number;
+    refundCents: number;
+  }[] = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    out.push(
+      ...(await ctx.db
+        .select({
+          id: sale.id,
+          platform: sale.platform,
+          kind: sale.kind,
+          orderId: sale.orderId,
+          itemCents: sale.itemCents,
+          shippingChargedCents: sale.shippingChargedCents,
+          refundCents: sale.refundCents,
+        })
+        .from(sale)
+        .where(
+          and(
+            eq(sale.orgId, orgId),
+            eq(sale.kind, "refund"),
+            gt(sale.date, to),
+            inArray(sale.orderId, ids.slice(i, i + 50)),
+          ),
+        )),
+    );
+  }
+  return out;
 }
 
 /**
@@ -330,7 +385,7 @@ export async function salesLedger(ctx: AppContext, orgId: string, from: string, 
   ]);
   return buildSalesLedger(from, to, {
     sales: sales.map(
-      ({ row: r, fees, items, returned, unitsWithoutItem }): LedgerSaleInput => ({
+      ({ row: r, fees, items, returned, unitsWithoutItem, refundedInFull }): LedgerSaleInput => ({
         platform: r.platform,
         kind: r.kind === "refund" ? "refund" : "order",
         date: r.date,
@@ -347,6 +402,7 @@ export async function salesLedger(ctx: AppContext, orgId: string, from: string, 
         fees,
         item: itemsLabel(items),
         unitsWithoutItem,
+        refundedInFull,
         returned: itemsLabel(returned),
       }),
     ),
