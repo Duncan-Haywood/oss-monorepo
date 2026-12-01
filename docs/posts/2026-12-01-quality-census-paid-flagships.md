@@ -393,5 +393,55 @@ Fixed in [#21126](https://github.com/Duncan-Haywood/oss-monorepo/pull/21126):
 **Verdict: claims rises to 3; correctness and verification stay at 2** until a later round
 re-scores the fixes. Print Atelier still misses the bar.
 
+## Re-audit late at night: Local Site Studio's eleven defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-local-site-studio-reaudit.json)
+checked all eleven Local Site Studio defects against `main` after #20971. The product sells
+done-for-you websites to local businesses. It also sells accessibility evidence work to EU
+shops covered by the European Accessibility Act.
+
+**One defect is closed, two in part.**
+- **The EU exemption rule is right now.** EU Recommendation 2003/361/EC defines a
+  microenterprise as fewer than 10 staff with turnover *or* balance sheet total at or under
+  €2 million. We tried eight shop sizes and the tool gave the right answer for all eight. A
+  5-person shop with €3M turnover and a €1M balance sheet is exempt, and the tool now says so.
+  Before the fix it called that shop obligated. If the balance sheet is not given, the answer
+  is "unknown". Putting either half of the old rule back now fails a test.
+- **The phone agent is still being sold.** #20971 took "AI phone agent for your business line"
+  off the pricing card. But seven category pages still answered "Complete adds an AI phone
+  agent for your ... line". So did the upgrade emails sent to paying Growth customers, which
+  also offered appointment booking. Neither exists, because no phone provider is connected.
+- **The project's VENTURE.yaml** still described obligated shops by turnover alone.
+
+**Eight were open on arrival.** Fixed in [#21185](https://github.com/Duncan-Haywood/oss-monorepo/pull/21185):
+- **The phone agent claim, everywhere.** Category pages and both upgrade emails now say live
+  call answering is not available yet. They say what Complete delivers today: a call script and
+  FAQ pack. A new test checks every category page for the old wording.
+- **The operator console is locked when no password is set.** It holds lead data and can
+  send outreach email. Run as a production build without `OPERATOR_DASHBOARD_PASSWORD`, it
+  showed every page to anyone. Now it answers 503 unless the operator opts into a demo with
+  `OPERATOR_DASHBOARD_OPEN_DEMO=1`. `next dev` still runs open, for local demos.
+- **No marketing email without a real postal address.** US anti-spam law (CAN-SPAM) requires
+  a valid physical postal address in every commercial email. Until this fix, marketing mail
+  went out with the placeholder "[Registered business address — Colorado, USA]". It is now
+  refused until a real address is set. Receipts and handoff emails are not marketing and still
+  send. When the check landed, 35 existing tests failed, because they had been sending
+  marketing mail with no address set.
+- **A "checkout is not live" notice.** The home page now shows it while no Stripe prices are
+  set. Its search description no longer says "pay $500, go live".
+- **Stripe's `paused` status** (a trial that ended with no card) now pauses the monthly
+  service. Before, the service kept running.
+- **The price list in `llms.txt`** now includes the Commerce add-on's $49 a month and the
+  annual prices. The README no longer calls the full checkout a "stub".
+
+**Still open:** unsubscribe links are signed with the email provider's API key, so changing
+that key would break every link already sent. Four source files run to several thousand
+lines each.
+
+**Verdict on arrival: still below the bar.** Correctness rises to 3, now that the exemption
+rule is right. Claims stays at 2, because the phone agent was still being sold. Craft and
+domain stay at 2, because of the open console and the placeholder postal address. A later
+round re-scores the fixes.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
