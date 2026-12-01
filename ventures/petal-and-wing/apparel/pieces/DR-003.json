@@ -1,0 +1,509 @@
+{
+  "id": "DR-003",
+  "name": "Strapless boned corset-bodice ball gown with full gathered skirt",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Strapless ball gown with a fully boned, structured corset bodice in a sweetheart neckline with a pointed front waist, over a full gathered floor-length skirt. Shell in silk faille, bodice built on a cotton coutil foundation with spiral steel boning and a grosgrain waist stay so the gown holds itself up. Tulle petticoat layer is built in for volume.",
+  "design_details": [
+    "Sweetheart neckline with 2 cm higher dip at CF; straight back neckline",
+    "Princess-seamed bodice, eight boning channels plus CF and side seams; pointed basque at CF waist (1.5 cm below natural waist)",
+    "Internal coutil corset foundation with spiral steel bones and a 3.8 cm grosgrain waist stay with hooks",
+    "Full skirt gathered (approx. 3.5:1) into the waist seam, floor-length with a slight sweep at CB",
+    "Built-in petticoat: two layers of soft nylon tulle plus a crinoline-net ruffle at the lower skirt",
+    "Centre-back invisible zip with hook and eye; option for lace-up back"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M124 146 C80 200 40 300 18 384 C100 394 200 394 282 384 C260 300 220 200 176 146 Z\" fill=\"#fff\"/><path d=\"M128 152 C120 175 112 200 104 230\" stroke-width=\"0.8\"/><path d=\"M138 158 C134 185 130 210 126 240\" stroke-width=\"0.8\"/><path d=\"M162 158 C166 185 170 210 174 240\" stroke-width=\"0.8\"/><path d=\"M172 152 C180 175 188 200 196 230\" stroke-width=\"0.8\"/><path d=\"M86 250 C74 300 62 345 52 388\" stroke-width=\"0.8\"/><path d=\"M118 260 C112 310 106 350 102 391\" stroke-width=\"0.8\"/><path d=\"M182 260 C188 310 194 350 198 391\" stroke-width=\"0.8\"/><path d=\"M214 250 C226 300 238 345 248 388\" stroke-width=\"0.8\"/><path d=\"M22 378 C100 388 200 388 278 378\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 166 L150 250\" stroke-width=\"0.8\"/><path d=\"M108 66 C118 56 140 56 150 72 C160 56 182 56 192 66 C190 100 180 126 178 146 L150 162 L122 146 C120 126 110 100 108 66 Z\" fill=\"#fff\"/><path d=\"M130 60 C132 90 134 120 136 154\" stroke-width=\"0.8\"/><path d=\"M170 60 C168 90 166 120 164 154\" stroke-width=\"0.8\"/><path d=\"M150 73 L150 161\" stroke-width=\"0.8\"/><path d=\"M119 62 C120 95 124 120 127 149\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M181 62 C180 95 176 120 173 149\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 70 C121 62 140 62 150 78 C160 62 179 62 188 70\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M124 146 C80 200 40 300 18 384 C100 394 200 394 282 384 C260 300 220 200 176 146 Z\" fill=\"#fff\"/><path d=\"M128 152 C120 175 112 200 104 230\" stroke-width=\"0.8\"/><path d=\"M138 158 C134 185 130 210 126 240\" stroke-width=\"0.8\"/><path d=\"M162 158 C166 185 170 210 174 240\" stroke-width=\"0.8\"/><path d=\"M172 152 C180 175 188 200 196 230\" stroke-width=\"0.8\"/><path d=\"M86 250 C74 300 62 345 52 388\" stroke-width=\"0.8\"/><path d=\"M118 260 C112 310 106 350 102 391\" stroke-width=\"0.8\"/><path d=\"M182 260 C188 310 194 350 198 391\" stroke-width=\"0.8\"/><path d=\"M214 250 C226 300 238 345 248 388\" stroke-width=\"0.8\"/><path d=\"M22 378 C100 388 200 388 278 378\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 146 L150 391\" stroke-width=\"0.8\"/><path d=\"M108 66 C130 71 170 71 192 66 C190 100 180 126 178 146 L122 146 C120 126 110 100 108 66 Z\" fill=\"#fff\"/><path d=\"M128 69 C130 100 132 120 134 146\" stroke-width=\"0.8\"/><path d=\"M172 69 C170 100 168 120 166 146\" stroke-width=\"0.8\"/><path d=\"M150 70 L150 146\" stroke-width=\"0.8\"/><path d=\"M153 72 L153 200\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M148 200 L156 200\" stroke-width=\"1\"/><path d=\"M146 74 L154 74 M146 80 L154 80\" stroke-width=\"1\"/><path d=\"M111 72 C130 76 170 76 189 72\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 120 C80 90 130 95 150 130 C170 95 220 90 260 120 C255 200 240 260 232 300 L150 330 L68 300 C60 260 45 200 40 120 Z\" fill=\"#fff\"/><path d=\"M95 104 L100 312\" stroke-width=\"0.8\"/><path d=\"M205 104 L200 312\" stroke-width=\"0.8\"/><path d=\"M150 130 L150 330\" stroke-width=\"0.8\"/><path d=\"M64 116 L76 302\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M72 112 L84 304\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M118 104 L122 320\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M126 106 L130 323\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M236 116 L224 302\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M228 112 L216 304\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M182 104 L178 320\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M174 106 L170 323\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M146 134 L146 326\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M154 134 L154 326\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M58 268 L242 268 L242 282 L58 282 Z\" fill=\"#fff\"/><path d=\"M232 270 L238 270 M232 276 L238 276\" stroke-width=\"1\"/><path d=\"M62 270 L68 270 M62 276 L68 276\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk faille",
+      "composition": "100% silk",
+      "weight": "~170 gsm",
+      "width_cm": 140,
+      "consumption": 7.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        40,
+        80
+      ],
+      "alternatives": [
+        "Silk taffeta (crisper, lighter)",
+        "Silk duchess satin (heavier, higher cost)",
+        "Polyester faille for a lower-cost version"
+      ],
+      "notes": "Skirt panels approx. 5.5 m at 3.5:1 gather; bodice 0.6 m; allowance for matching and waste."
+    },
+    {
+      "role": "bodice foundation",
+      "name": "Corset coutil",
+      "composition": "100% cotton herringbone",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        28
+      ],
+      "notes": "Two layers on the bodice; bones sit in channels sewn through both."
+    },
+    {
+      "role": "underlining",
+      "name": "Cotton batiste",
+      "composition": "100% cotton",
+      "weight": "~70 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 4.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        18
+      ],
+      "alternatives": [
+        "Acetate twill"
+      ],
+      "notes": "Bodice and full skirt lining."
+    },
+    {
+      "role": "petticoat",
+      "name": "Soft nylon tulle",
+      "composition": "100% polyamide",
+      "weight": "fine mesh",
+      "width_cm": 300,
+      "consumption": 6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        3,
+        8
+      ],
+      "notes": "Two gathered layers attached at the waist seam."
+    },
+    {
+      "role": "hem ruffle",
+      "name": "Crinoline net (stiff)",
+      "composition": "100% polyester",
+      "width_cm": 150,
+      "consumption": 3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        3,
+        6
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm spiral steel, cut and capped, lengths 18-30 cm",
+      "qty": 10,
+      "placement": "Princess seams, CF, side seams, CB",
+      "est_cost_each": [
+        0.6,
+        1.5
+      ]
+    },
+    {
+      "name": "Flat steel boning",
+      "spec": "6 mm white flat steel, 25 cm",
+      "qty": 2,
+      "placement": "Either side of CB zip",
+      "est_cost_each": [
+        0.6,
+        1.2
+      ]
+    },
+    {
+      "name": "Grosgrain waist stay",
+      "spec": "38 mm petersham/grosgrain, 80 cm, with two hooks and bars",
+      "qty": 1,
+      "placement": "Waist, inside foundation",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "Concealed coil #5, 45 cm, colour matched",
+      "qty": 1,
+      "placement": "Centre back",
+      "est_cost_each": [
+        2.5,
+        6
+      ]
+    },
+    {
+      "name": "Hooks and eyes",
+      "spec": "Size 2, hand sewn",
+      "qty": 2,
+      "placement": "Top of CB zip",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Bone casing",
+      "spec": "13 mm cotton twill bone casing",
+      "qty": 3,
+      "placement": "Metres; channels where not sewn through coutil",
+      "est_cost_each": [
+        0.4,
+        1
+      ]
+    },
+    {
+      "name": "Horsehair braid",
+      "spec": "50 mm polyester horsehair braid, ~5 m",
+      "qty": 1,
+      "placement": "Skirt hem",
+      "est_cost_each": [
+        4,
+        9
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Foundation",
+      "spec": "Two layers of coutil, princess-seamed, seams pressed open and channelled through both layers (9 mm channels). Spiral bones in princess seams, CF and sides; flat steels beside CB zip. Bones end 1 cm short of the top edge and waist seam, tips capped and padded with felt."
+    },
+    {
+      "area": "Waist stay",
+      "spec": "Grosgrain stay tacked to the foundation at CF, side and princess seams, closing with hooks slightly behind the zip, 1-2 cm smaller than the bodice waist to carry the skirt weight."
+    },
+    {
+      "area": "Bodice shell",
+      "spec": "Silk faille underlined with batiste, princess seams 1.5 cm pressed open, then mounted over the foundation and stitched at the neckline. Neckline edge clean-finished with the lining, understitched and hand-catchstitched to the foundation; 2 mm rolled-in so the lining does not show."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Panels joined with 1.5 cm seams, overlocked; two rows of gathering stitches, gathers distributed between notches and caught to the pointed basque, with a 1 cm twill tape in the waist seam. Tulle layers and lining gathered separately and stitched to the same seam; seam allowances bound in bias silk."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip set through shell and underlining; foundation closes behind it with flat steels each side; hooks and eyes at top."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hem levelled on the stand with petticoat in. 50 mm horsehair braid stitched to the hem edge, turned and hand slip-stitched; crinoline net ruffle attached to petticoat at 30 cm above floor. Lining hem 3 cm shorter, free-hanging, French tacks at seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12 SPI, size 80/12 needle on foundation, 70/10 microtex on faille; press with a press cloth, low steam to avoid water marks on faille."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 88,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At waist seam (natural waist at sides), doubled",
+      "base": 68,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Bodice front length",
+      "how": "Top of sweetheart peak to basque point at CF",
+      "base": 34,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Bodice side length",
+      "how": "Underarm level at side seam to waist",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "E",
+      "name": "Skirt length",
+      "how": "Waist at CF to hem",
+      "base": 108,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 420,
+      "tol": 6,
+      "grade": 8
+    },
+    {
+      "code": "G",
+      "name": "Waist stay",
+      "how": "Hook to bar, closed",
+      "base": 66,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "H",
+      "name": "Upper edge",
+      "how": "Along top edge all round, closed",
+      "base": 84,
+      "tol": 1,
+      "grade": 4
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "closure",
+      "label": "Back closure",
+      "default": "zip",
+      "choices": [
+        {
+          "id": "zip",
+          "label": "Invisible zip (base)"
+        },
+        {
+          "id": "lace_up",
+          "label": "Lace-up back with modesty panel",
+          "instructions": "Replace zip with 2 x 14 metal eyelets per side set 2.5 cm apart into a flat-steel-boned back; add 12 cm boned modesty panel and a 4 m silk rouleau or ribbon lace. Allows 4-6 cm of adjustment.",
+          "pom_delta": {
+            "G": 0
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": 120,
+          "cost_delta": [
+            6,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirt_volume",
+      "label": "Skirt volume",
+      "default": "full",
+      "choices": [
+        {
+          "id": "soft",
+          "label": "Soft (one tulle layer, 2.5:1 gather)",
+          "instructions": "Reduce skirt panels and remove the crinoline ruffle.",
+          "pom_delta": {
+            "F": -100
+          },
+          "material_delta": -1.5,
+          "labour_delta_minutes": -30
+        },
+        {
+          "id": "full",
+          "label": "Full (base)"
+        },
+        {
+          "id": "extra_full",
+          "label": "Extra full with hoop petticoat",
+          "instructions": "Add a separate 3-hoop petticoat and increase gather to 4:1.",
+          "pom_delta": {
+            "F": 80
+          },
+          "material_delta": 1.2,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            35,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "sweetheart",
+      "choices": [
+        {
+          "id": "sweetheart",
+          "label": "Sweetheart (base)"
+        },
+        {
+          "id": "straight",
+          "label": "Straight across",
+          "instructions": "Draft straight top edge; bones unchanged.",
+          "pom_delta": {
+            "C": -2
+          }
+        },
+        {
+          "id": "off_shoulder_band",
+          "label": "Off-shoulder folded band",
+          "instructions": "Add a 9 cm folded self band across the upper arms, interfaced with sew-in canvas and attached at the top edge with an elastic stay.",
+          "material_delta": 0.4,
+          "labour_delta_minutes": 70,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Train",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No train (base)"
+        },
+        {
+          "id": "sweep",
+          "label": "Sweep train",
+          "instructions": "Extend CB skirt panels 30 cm into a sweep; add a bustle loop and button under the CB waist.",
+          "pom_delta": {
+            "F": 60
+          },
+          "material_delta": 1.0,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Bodice compression",
+      "default": "comfort",
+      "choices": [
+        {
+          "id": "comfort",
+          "label": "Comfort fit (base, 2 cm negative ease at waist)"
+        },
+        {
+          "id": "cinched",
+          "label": "Cinched (4-5 cm reduction at waist)",
+          "instructions": "Reduce waist on foundation and shell by 4 cm, distributed across princess and side seams; add second waist stay.",
+          "pom_delta": {
+            "B": -4,
+            "G": -4
+          },
+          "material_delta": 0,
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Ballet pink",
+    "Deep emerald",
+    "Sapphire"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across back at underarm",
+    "Underarm to waist (side)",
+    "CF neck to waist",
+    "Bust point to bust point",
+    "Waist to floor (with chosen shoes)",
+    "Desired top edge position (cm above bust point)"
+  ],
+  "labour_minutes": [
+    900,
+    1300
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Recommended. Requires corsetry experience. Coutil mock-up of the foundation with bones in, then at least two fittings (foundation, then full gown with petticoat in for the hem)."
+    },
+    "mtm_factory": {
+      "notes": "Only with a factory that has bridal/corsetry lines; foundation can be graded but needs a fitted toile per client. Ship petticoat and gown together, hem finalised on the factory's form at client floor length."
+    },
+    "bulk_factory": {
+      "notes": "Bridal-style factory only. Boning cut-to-length per size; slow line with high hand work. Skirt bulk makes shipping volume a cost driver.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Bodice stands on its own without straps on a size-correct form; top edge does not gape more than 0.3 cm",
+    "No bone tips felt through the shell; all tips capped and padded",
+    "Gathers evenly distributed between notches; basque point centred within 0.3 cm",
+    "Hem level within 1 cm with petticoat in; horsehair braid not visible from outside",
+    "Zip concealed and runs smoothly over bones; waist stay hooks secure",
+    "No water or press marks on faille",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Specialist dry clean only. Store flat-padded or hung by internal waist hanging loops; never hang by the bodice.",
+  "labels": "Main woven label on the lining at CB; care/content label (silk shell, cotton foundation, polyester/polyamide petticoat, steel boning, country of origin) in the left side seam of the skirt lining.",
+  "packaging": "Bodice stuffed with acid-free tissue, gown hung by waist loops in an oversized breathable bridal bag; petticoat folded inside.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Boned bodice with full gathered skirt is a 19th- and mid-20th-century evening silhouette in the public domain. No branded embroidery, signature bow, logo hardware or proprietary corset construction is copied."
+  },
+  "open_questions": [
+    "Shell fabric choice between faille, taffeta and duchess satin (cost and weight differ significantly).",
+    "Whether the client wants the petticoat detachable for travel and storage."
+  ]
+}

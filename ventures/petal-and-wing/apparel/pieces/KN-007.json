@@ -1,0 +1,344 @@
+{
+  "id": "KN-007",
+  "name": "Rib-knit silk-blend tank",
+  "category": "knit",
+  "occasion": [
+    "day",
+    "work",
+    "evening",
+    "resort"
+  ],
+  "description": "Close-fitting tank in a fine 1x1 rib knitted from a silk and cotton blend, with a scoop front neck, 4 cm shoulder straps and narrow self-bound edges. The rib gives stretch and recovery so it fits close without darts; wear alone or under tailoring.",
+  "design_details": [
+    "16 gg 1x1 rib all over, knitted to shape (fully fashioned) at armholes and neck",
+    "Scoop front neck dropping 18 cm from HPS; back neck a shallow scoop 6 cm",
+    "4 cm straps; neck and armholes finished with a 6 mm self-fabric tubular binding linked on",
+    "Fitted through the waist by the rib's natural recovery plus 1 cm side shaping",
+    "Tubular rib start at hem, no separate hem band",
+    "Side seams linked; no overlock seams on show"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 40 L130 40 Q150 122 170 40 L188 40 C190 80 196 108 200 120 Q194 170 194 210 Q196 270 196 330 L104 330 Q104 270 106 210 Q106 170 100 120 C104 108 110 80 112 40 Z\" fill=\"#fff\"/><path d=\"M135 40 Q150 110 165 40\" stroke-width=\"1\"/><path d=\"M117 40 C115 80 110 104 104 118 M183 40 C185 80 190 104 196 118\" stroke-width=\"1\"/><path d=\"M112 40 L130 40 M170 40 L188 40\" stroke-width=\"2\"/><path d=\"M115 128 L115 322 M122 128 L122 322 M129 128 L129 322 M136 128 L136 322 M143 128 L143 322 M150 128 L150 322 M157 128 L157 322 M164 128 L164 322 M171 128 L171 322 M178 128 L178 322 M185 128 L185 322\" stroke-width=\"0.5\"/><path d=\"M105 324 L195 324\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 40 L130 40 Q150 74 170 40 L188 40 C190 80 196 108 200 120 Q194 170 194 210 Q196 270 196 330 L104 330 Q104 270 106 210 Q106 170 100 120 C104 108 110 80 112 40 Z\" fill=\"#fff\"/><path d=\"M135 40 Q150 66 165 40\" stroke-width=\"1\"/><path d=\"M117 40 C115 80 110 104 104 118 M183 40 C185 80 190 104 196 118\" stroke-width=\"1\"/><path d=\"M112 40 L130 40 M170 40 L188 40\" stroke-width=\"2\"/><path d=\"M115 128 L115 322 M122 128 L122 322 M129 128 L129 322 M136 128 L136 322 M143 128 L143 322 M150 128 L150 322 M157 128 L157 322 M164 128 L164 322 M171 128 L171 322 M178 128 L178 322 M185 128 L185 322\" stroke-width=\"0.5\"/><path d=\"M105 324 L195 324\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell yarn",
+      "name": "Silk-cotton blend yarn, 2/60 Nm",
+      "composition": "60% mulberry silk, 40% long-staple cotton",
+      "weight": "2/60 Nm, knitted 16 gg 1x1 rib ~230 gsm relaxed",
+      "consumption": 0.18,
+      "unit": "kg",
+      "est_cost_per_unit": [
+        75,
+        140
+      ],
+      "alternatives": [
+        "Silk/cashmere 70/30 2/48 Nm for a warmer, softer hand (higher cost)",
+        "Silk/viscose blend for a heavier drape at lower cost",
+        "Extra-fine merino 2/60 for a washable cold-weather version"
+      ],
+      "notes": "Finished weight ~150 g at M; consumption includes ~15% waste (fine rib, sampling). Rib relaxes narrower off-machine: program widths are set from a washed swatch, not from flat-knit tension."
+    },
+    {
+      "role": "binding stabiliser",
+      "name": "Clear elastic tape",
+      "composition": "Polyurethane",
+      "weight": "6 mm",
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        0.3,
+        1
+      ],
+      "notes": "Caught inside neck binding only, to stop a scoop neck in rib from gaping."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Linking thread",
+      "spec": "Spun silk or 2/80 Nm matching cotton",
+      "qty": 1,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Printed heat-transfer or soft printed label at CB neck (no stiff woven label on a close-fitting tank); care/content at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        1
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Knitting",
+      "spec": "16 gg flat V-bed, 1x1 rib, front and back knitted to shape with fully fashioned decreases at armhole and neck; tubular rib start at hem."
+    },
+    {
+      "area": "Binding",
+      "spec": "6 mm tubular binding knitted on the same machine as a separate strip, linked to neck and armhole edges right side out; clear elastic caught inside front neck binding, eased 5%."
+    },
+    {
+      "area": "Shoulders",
+      "spec": "4 cm straps linked at shoulder, seam turned to inside and secured by hand."
+    },
+    {
+      "area": "Side seams",
+      "spec": "Linked loop for loop; 1 cm side shaping by decreases/increases, not by seam allowance."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Gentle wash with silk-safe detergent, dry flat, steam lightly on a size board; do not over-stretch the rib when boarding."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest (relaxed)",
+      "how": "Across front 2.5 cm below underarm, relaxed, doubled",
+      "base": 78,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist (relaxed)",
+      "how": "Narrowest point, relaxed, doubled",
+      "base": 68,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width (relaxed)",
+      "how": "Across hem relaxed, doubled",
+      "base": 80,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Body length",
+      "how": "HPS to hem",
+      "base": 58,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Strap width",
+      "how": "Across strap at shoulder seam including binding",
+      "base": 4,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Front neck drop",
+      "how": "HPS level to CF neck edge",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Back neck drop",
+      "how": "HPS level to CB neck edge",
+      "base": 6,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Armhole depth",
+      "how": "HPS straight down to underarm",
+      "base": 21,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "J",
+      "name": "Neck width",
+      "how": "Strap inner edge to strap inner edge at HPS",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "neck",
+      "label": "Front neckline",
+      "default": "scoop",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High crew, 8 cm drop",
+          "pom_delta": {
+            "F": -10,
+            "J": -3
+          }
+        },
+        {
+          "id": "scoop",
+          "label": "Scoop, 18 cm (base)"
+        },
+        {
+          "id": "square",
+          "label": "Square, 15 cm",
+          "instructions": "Bind off flat at neck base; mitre binding at corners by hand.",
+          "pom_delta": {
+            "F": -3,
+            "J": 2
+          },
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "label": "Straps and armhole",
+      "default": "wide",
+      "choices": [
+        {
+          "id": "wide",
+          "label": "4 cm straps (base)"
+        },
+        {
+          "id": "racer",
+          "label": "Racer back",
+          "instructions": "Cut armholes in to a racer back, straps narrowing to 3 cm at CB neck.",
+          "pom_delta": {
+            "E": -1,
+            "H": 2
+          },
+          "labour_delta_minutes": 8
+        },
+        {
+          "id": "fine",
+          "label": "1 cm tubular straps",
+          "instructions": "Replace straps with 1 cm tubular cords linked at front and back neck corners; straight neckline front and back.",
+          "pom_delta": {
+            "E": -3
+          },
+          "labour_delta_minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped to waist",
+          "pom_delta": {
+            "D": -14
+          },
+          "material_delta": -0.03
+        },
+        {
+          "id": "hip",
+          "label": "High hip (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long, to tuck in",
+          "pom_delta": {
+            "D": 8
+          },
+          "material_delta": 0.02
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "close",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Close (base, ~5 cm negative ease relaxed)"
+        },
+        {
+          "id": "easy",
+          "label": "Easy fit (+8 cm)",
+          "instructions": "Add 8 cm relaxed width; remove side shaping.",
+          "pom_delta": {
+            "A": 8,
+            "B": 10,
+            "C": 8
+          },
+          "material_delta": 0.02
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Pale grey",
+    "Navy",
+    "Sand"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "HPS to bust point",
+    "HPS to desired hem",
+    "Shoulder width (for strap placement)",
+    "Preferred neckline depth"
+  ],
+  "labour_minutes": [
+    45,
+    75
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Needs a fine-gauge knitter (16 gg is beyond most hand-frame studios; 12 gg on a domestic fine-gauge machine is the realistic one-off alternative). One fitting of a sample in stock size; rib fit is forgiving."
+    },
+    "mtm_factory": {
+      "notes": "Fine-gauge knitwear factory with 16 gg machines; confirm binding is knitted and linked, not cut-and-sewn jersey tape."
+    },
+    "bulk_factory": {
+      "notes": "Simple fine-gauge style. Silk-cotton yarn varies lot to lot; knit a wash-test swatch per lot. Expect 3-5% reject for holes at fine gauge.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Front neck binding flat with no gaping; scoop symmetric within 0.3 cm",
+    "Straps equal width and length within 0.3 cm",
+    "Rib recovers to relaxed measurements after a 30% stretch",
+    "No holes, laddering or tension lines; linking loop for loop",
+    "Measurements within tolerance on POM A-J after finishing wash"
+  ],
+  "care": "Hand wash cold with silk or wool detergent, roll in a towel, dry flat; cool iron on reverse if needed.",
+  "labels": "Printed label at CB neck; printed care/content (fibre percentages, country of origin, RN/CA no. where required) at left side seam 6 cm above hem.",
+  "packaging": "Folded flat in tissue in a paper sleeve.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Rib-knit tank is a generic basic. Plain self-colour rib with no logo tape, embroidered marks, branded label on the outside or signature trims."
+  },
+  "open_questions": [
+    "16 gg versus 12 gg: 16 gg is finer and dressier but limits the makers who can do a one-off"
+  ]
+}

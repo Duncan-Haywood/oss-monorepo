@@ -1,0 +1,425 @@
+{
+ "id": "OW-009",
+ "name": "Suede shirt-jacket",
+ "category": "outerwear",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Hip-length shirt-jacket in soft goat suede with a point collar, a full button placket, two flap chest pockets, a back yoke with a box pleat and buttoned barrel cuffs. Cut boxy with a slightly dropped shoulder to layer over a shirt or fine knit. Unlined, with yoke and seams finished in cupro tape so the inside is clean.",
+ "design_details": [
+  "Point collar on a 3 cm stand, collar fall 6.5 cm",
+  "3.5 cm front placket, six 20 mm horn buttons, topstitched 6 mm",
+  "Two chest patch pockets 12 x 15 cm with buttoned flaps",
+  "Back yoke with 4 cm CB box pleat for reach",
+  "Two-piece-look shirt sleeve with sleeve placket and 6 cm barrel cuff, one button",
+  "Straight hem, turned and topstitched 2.5 cm; slightly dropped shoulder (+2 cm)"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 38 L88 56 L58 290 L86 296 L102 138 L94 312 L206 312 L198 138 L214 296 L242 290 L212 56 L170 38 Z\" fill=\"#fff\"/><path d=\"M88 56 C96 90 100 115 102 138 M212 56 C204 90 200 115 198 138\" stroke-width=\"0.9\"/><path d=\"M144 52 L144 312 M156 52 L156 312\" stroke-width=\"1\"/><path d=\"M147 52 L147 312\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><path d=\"M150 52 L130 38 L118 70 L144 60 Z\" fill=\"#fff\"/><path d=\"M150 52 L170 38 L182 70 L156 60 Z\" fill=\"#fff\"/><path d=\"M130 38 Q150 32 170 38\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"78\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"118\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"158\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"198\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"238\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"278\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M104 98 L136 98 L136 140 L104 140 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M102 96 L138 96 L138 110 L102 110 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M196 98 L164 98 L164 140 L196 140 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M198 96 L162 96 L162 110 L198 110 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"120\" cy=\"105\" r=\"2\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"180\" cy=\"105\" r=\"2\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M107 112 L107 137 L133 137 L133 112 M193 112 L193 137 L167 137 L167 112\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M60 272 L58 290 L86 296 L88 278 Z\" fill=\"#fff\"/><path d=\"M240 272 L242 290 L214 296 L212 278 Z\" fill=\"#fff\"/><circle cx=\"80\" cy=\"287\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"220\" cy=\"287\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M96 306 L204 306\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 38 L88 56 L58 290 L86 296 L102 138 L94 312 L206 312 L198 138 L214 296 L242 290 L212 56 L170 38 Z\" fill=\"#fff\"/><path d=\"M88 56 C96 90 100 115 102 138 M212 56 C204 90 200 115 198 138\" stroke-width=\"0.9\"/><path d=\"M97 92 Q150 98 203 92\" stroke-width=\"1.2\"/><path d=\"M97 96 Q150 102 203 96\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><path d=\"M130 38 Q150 34 170 38 L172 50 Q150 46 128 50 Z\" fill=\"#fff\"/><path d=\"M144 97 L144 118 M156 97 L156 118\" stroke-width=\"1\"/><path d=\"M60 272 L58 290 L86 296 L88 278 Z\" fill=\"#fff\"/><path d=\"M240 272 L242 290 L214 296 L212 278 Z\" fill=\"#fff\"/><path d=\"M96 306 L204 306\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Goat suede, soft finish",
+   "composition": "Goatskin, chrome tanned, suede (flesh-side) finish",
+   "weight": "0.8-0.9 mm",
+   "consumption": 34,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "alternatives": [
+    "Lamb suede 0.6-0.7 mm (softer, drapier, more fragile)",
+    "Calf suede 1.0 mm (firmer, costlier)"
+   ],
+   "notes": "~25 sq ft net at M plus ~35% waste; goat skins are small (5-7 sq ft) so expect panel joins only at yoke/side seams, never mid-panel. One dye lot."
+  },
+  {
+   "role": "facing/yoke lining",
+   "name": "Cupro twill",
+   "composition": "100% cupro",
+   "weight": "~90 gsm",
+   "width_cm": 140,
+   "consumption": 0.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    15
+   ],
+   "notes": "Yoke lining and seam binding tape."
+  },
+  {
+   "role": "interfacing",
+   "name": "Fusible leather interfacing (knit, low-temp)",
+   "composition": "Polyester/cotton",
+   "weight": "~50 gsm",
+   "width_cm": 100,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Collar, stand, placket, cuffs, pocket flaps. Fuse below 120 C, test first."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Front buttons",
+   "spec": "20 mm (32L) four-hole horn or corozo",
+   "qty": 6,
+   "placement": "Placket",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Small buttons",
+   "spec": "15 mm (24L), matching",
+   "qty": 5,
+   "placement": "Pocket flaps (2), cuffs (2), spare (1)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon Tex 40 construction, Tex 70 topstitch; leather point needles 100/16",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Seam tape",
+   "spec": "Cupro bias binding 1.2 cm, cut from lining",
+   "qty": 1,
+   "est_cost_each": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at yoke, care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Hand cut single skin, nap direction down on all panels, mirror pieces from the same skin. Mark with silver pencil on flesh side only; no pins."
+  },
+  {
+   "area": "Seams",
+   "spec": "1 cm plain seams, edges bound in cupro bias, pressed to one side with a cool iron through paper, then topstitched 6 mm with a walking foot or roller foot at 8 SPI. Leather tape at shoulders."
+  },
+  {
+   "area": "Collar and placket",
+   "spec": "Collar and stand fused, edges glued and turned 0.6 cm, topstitched 3 mm. Placket folded and topstitched; buttonholes keyhole-free straight, cut with a chisel after stitching."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Patch pockets with 2 cm turned top glued and topstitched; flaps lined with thin suede, fused, buttonhole and button."
+  },
+  {
+   "area": "Yoke and pleat",
+   "spec": "Back box pleat 4 cm stitched 2 cm under yoke; yoke lined in cupro, burrito method, topstitched 6 mm."
+  },
+  {
+   "area": "Sleeves and cuffs",
+   "spec": "Sleeve placket 12 cm with tower facing; flat-set sleeve before side seams; cuff fused, edge turned and topstitched."
+  },
+  {
+   "area": "Hem",
+   "spec": "2.5 cm turned hem, glued with flexible leather adhesive and topstitched 2 cm from edge."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across 2.5 cm below armhole, buttoned, doubled",
+   "base": 116,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hem width",
+   "how": "Along hem, buttoned, doubled",
+   "base": 114,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Back length",
+   "how": "CB collar seam to hem",
+   "base": 72,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point",
+   "base": 44,
+   "tol": 1,
+   "grade": 1.2
+  },
+  {
+   "code": "E",
+   "name": "Sleeve length",
+   "how": "Shoulder point to cuff edge",
+   "base": 58,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "F",
+   "name": "Bicep",
+   "how": "Across 2.5 cm below underarm, doubled",
+   "base": 40,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "G",
+   "name": "Cuff circumference",
+   "how": "Buttoned, inside edge",
+   "base": 24,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Collar point",
+   "how": "Collar point to stand seam",
+   "base": 7.5,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "I",
+   "name": "Neck",
+   "how": "Collar stand, buttoned, centre of button to far end of buttonhole",
+   "base": 40,
+   "tol": 0.5,
+   "grade": 1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to waist",
+     "instructions": "Shorten 12 cm; 5 buttons; pockets kept at chest.",
+     "pom_delta": {
+      "C": -12
+     },
+     "material_delta": -4,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long overshirt, upper thigh",
+     "instructions": "Lengthen 10 cm; add 8 cm side vents; add lower patch pockets.",
+     "pom_delta": {
+      "C": 10,
+      "B": 4
+     },
+     "material_delta": 5,
+     "labour_delta_minutes": 50,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "boxy",
+   "choices": [
+    {
+     "id": "close",
+     "label": "Shirt fit, worn over a T-shirt",
+     "instructions": "Remove dropped shoulder; -8 cm chest; back darts instead of box pleat.",
+     "pom_delta": {
+      "A": -8,
+      "B": -8,
+      "D": -3,
+      "F": -3
+     },
+     "material_delta": -3
+    },
+    {
+     "id": "boxy",
+     "label": "Boxy (base)"
+    },
+    {
+     "id": "oversized",
+     "label": "Oversized",
+     "instructions": "+10 cm chest, +4 cm shoulder drop, wider sleeve.",
+     "pom_delta": {
+      "A": 10,
+      "B": 10,
+      "D": 4,
+      "F": 4
+     },
+     "material_delta": 4,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "buttons",
+   "choices": [
+    {
+     "id": "buttons",
+     "label": "Horn buttons (base)"
+    },
+    {
+     "id": "snaps",
+     "label": "Ring snaps, antique brass",
+     "instructions": "Replace placket buttons and cuff buttons with 15 mm ring snaps set through a leather reinforcement.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      2,
+      8
+     ]
+    },
+    {
+     "id": "concealed",
+     "label": "Concealed fly placket",
+     "instructions": "Double-layer fly placket hiding buttons; no topstitch on buttons.",
+     "material_delta": 1.5,
+     "labour_delta_minutes": 35
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "unlined",
+   "choices": [
+    {
+     "id": "unlined",
+     "label": "Unlined, bound seams (base)"
+    },
+    {
+     "id": "half",
+     "label": "Half-lined body + lined sleeves (cupro)",
+     "instructions": "Bag a cupro lining in body to below the yoke plus sleeves; seams then plain, not bound.",
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      18,
+      35
+     ]
+    },
+    {
+     "id": "quilted",
+     "label": "Quilted cupro lining for winter",
+     "instructions": "Full lining in diamond-quilted cupro with 60 gsm wadding; add 3 cm chest ease.",
+     "pom_delta": {
+      "A": 3,
+      "B": 3
+     },
+     "labour_delta_minutes": 70,
+     "cost_delta": [
+      30,
+      55
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Tobacco",
+  "Sand",
+  "Olive",
+  "Chocolate",
+  "Navy"
+ ],
+ "mtm_measurements": [
+  "Chest",
+  "Waist",
+  "Seat",
+  "Neck",
+  "Across back shoulder",
+  "Shoulder point to wrist",
+  "Bicep",
+  "Wrist",
+  "Nape to desired hem",
+  "Height"
+ ],
+ "labour_minutes": [
+  320,
+  480
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather workshop rather than tailor. Toile in calico or cheap split suede for fit; no letting out once cut, since needle holes stay."
+  },
+  "mtm_factory": {
+   "notes": "Leather garment factories often take single MTM units; specify one dye lot and nap down. Ask for suede seam samples."
+  },
+  "bulk_factory": {
+   "notes": "Standard leather-garment construction; skin yield risk as with all skins, specify allowed flaws.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Nap direction and shade consistent across panels in daylight",
+  "Topstitching straight, 8 SPI, no wavy seams or skipped stitches; no stray needle holes",
+  "Collar points mirror within 0.3 cm, stand sits flat at neck",
+  "Pockets level and symmetrical within 0.3 cm",
+  "Buttonholes clean-cut, buttons shanked",
+  "Inside: all seams bound, no exposed raw flesh-side edges at yoke",
+  "Measurements within tolerance on POM A-I"
+ ],
+ "care": "Specialist leather clean only. Brush with a suede brush; treat with a suede protector spray before first wear; keep away from rain.",
+ "labels": "Main woven label on yoke lining; care/content label (genuine leather, goat, country of origin) at left side seam.",
+ "packaging": "Hung on a wide wooden hanger in a breathable cotton bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Suede overshirt/shirt-jacket is a generic menswear-derived form. No branded snaps, logo patches, signature pocket shapes or monogrammed buttons."
+ },
+ "open_questions": [
+  "Goat (base) or lamb suede: lamb drapes more but marks and stretches more easily."
+ ]
+}

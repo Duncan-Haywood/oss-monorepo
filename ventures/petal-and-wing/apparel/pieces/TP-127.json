@@ -1,0 +1,333 @@
+{
+  "id": "TP-127",
+  "name": "Scoop-neck fitted jersey tank",
+  "category": "top",
+  "occasion": [
+    "day",
+    "travel",
+    "lounge"
+  ],
+  "description": "Close-fitting, hip-length tank in a fine stretch rib jersey with a deep U-scoop front neckline, a shallower back scoop and 2.5 cm shoulder straps. Neck and armholes are finished with a narrow self binding; the body is shaped through the waist by side seams only. A wardrobe base layer cut to the client's torso length so it never rides up or bunches.",
+  "design_details": [
+    "Deep U-scoop front neck, ~20 cm below the shoulder-strap top at base size",
+    "Back neck a shallower U, ~9 cm deep",
+    "2.5 cm wide straps, set in so the outer armhole sits close to the body",
+    "1 cm self-fabric binding at neck and armholes, coverstitched",
+    "Side seams shaped 3-4 cm in at the waist; length to high hip (cut to client torso, base 62 cm from HPS)",
+    "Hem turned 2 cm and twin-needle coverstitched"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 30 L126 30 C128 80 138 120 150 122 C162 120 172 80 174 30 L194 30 C196 70 206 100 218 112 C214 160 210 200 212 240 C214 290 218 330 220 368 C180 374 120 374 80 368 C82 330 86 290 88 240 C90 200 86 160 82 112 C94 100 104 70 106 30 Z\" fill=\"#fff\"/><path d=\"M110 30 C112 78 128 124 150 127 C172 124 188 78 190 30\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M110 30 C108 72 96 102 87 114 M190 30 C192 72 204 102 213 114\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M80 360 C120 366 180 366 220 360\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 30 L126 30 M174 30 L194 30\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 30 L126 30 C128 52 138 66 150 67 C162 66 172 52 174 30 L194 30 C196 70 206 100 218 112 C214 160 210 200 212 240 C214 290 218 330 220 368 C180 374 120 374 80 368 C82 330 86 290 88 240 C90 200 86 160 82 112 C94 100 104 70 106 30 Z\" fill=\"#fff\"/><path d=\"M110 30 C112 54 128 71 150 72 C172 71 188 54 190 30\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M110 30 C108 72 96 102 87 114 M190 30 C192 72 204 102 213 114\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M80 360 C120 366 180 366 220 360\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Fine 1x1 rib or interlock jersey with elastane",
+      "composition": "92-95% cotton or modal, 5-8% elastane",
+      "weight": "~180-220 gsm",
+      "width_cm": 150,
+      "consumption": 0.65,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        22
+      ],
+      "alternatives": [
+        "Supima cotton/elastane jersey",
+        "Tencel/elastane rib"
+      ],
+      "notes": "Relax the fabric 24 h off the roll before cutting; check length shrinkage on a washed swatch and adjust the pattern."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Thread",
+      "spec": "Texturised polyester (woolly nylon) for loopers, Tex 24 needle thread",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm clear polyurethane",
+      "qty": 1,
+      "placement": "Shoulder seams, ~12 cm total",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Printed neck label (no scratchy woven label), care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Cut on lengthwise grain, rib running vertically; binding strips cut crossgrain at 3.5 cm wide."
+    },
+    {
+      "area": "Shoulders",
+      "spec": "4-thread overlock with 6 mm clear elastic captured to stop stretch."
+    },
+    {
+      "area": "Neck and armholes",
+      "spec": "Binding cut 8-10% shorter than the edge, folded, overlocked on and turned; coverstitch 3 mm wide from the right side."
+    },
+    {
+      "area": "Side seams",
+      "spec": "4-thread overlock, 0.7 cm."
+    },
+    {
+      "area": "Hem",
+      "spec": "2 cm turn, twin-needle coverstitch 6 mm."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Ballpoint/stretch needle 75/11; differential feed set to avoid fluting."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, doubled",
+      "base": 80,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 68,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem",
+      "how": "Along hem, doubled",
+      "base": 86,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Body length",
+      "how": "HPS to hem",
+      "base": 62,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Front neck drop",
+      "how": "Top of strap (HPS) to CF neck",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "Back neck drop",
+      "how": "HPS to CB neck",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Strap width",
+      "how": "Across strap at shoulder seam",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Armhole depth",
+      "how": "HPS straight down to underarm level",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0.7
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "hip",
+          "label": "High hip (base)"
+        },
+        {
+          "id": "waist",
+          "label": "Waist length for high-rise trousers",
+          "instructions": "Shorten 12 cm; hem follows waist shaping.",
+          "pom_delta": {
+            "D": -12,
+            "C": -10
+          },
+          "material_delta": -0.1
+        },
+        {
+          "id": "long",
+          "label": "Long layering length",
+          "instructions": "Lengthen 8 cm; widen hem 6 cm.",
+          "pom_delta": {
+            "D": 8,
+            "C": 6
+          },
+          "material_delta": 0.1
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Front neckline",
+      "default": "scoop",
+      "choices": [
+        {
+          "id": "scoop",
+          "label": "Deep U-scoop (base)"
+        },
+        {
+          "id": "high",
+          "label": "High scoop",
+          "instructions": "Raise CF neck 8 cm; recut binding.",
+          "pom_delta": {
+            "E": -8
+          }
+        },
+        {
+          "id": "square",
+          "label": "Square neck",
+          "instructions": "Square front neck at 16 cm drop; mitre binding at corners.",
+          "pom_delta": {
+            "E": -4
+          },
+          "labour_delta_minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "label": "Strap width",
+      "default": "std",
+      "choices": [
+        {
+          "id": "std",
+          "label": "2.5 cm (base)"
+        },
+        {
+          "id": "wide",
+          "label": "4 cm (covers bra straps)",
+          "pom_delta": {
+            "G": 1.5
+          }
+        },
+        {
+          "id": "thin",
+          "label": "1 cm spaghetti",
+          "instructions": "Cut armhole/neck as one bound edge; 1 cm turned rouleau straps.",
+          "pom_delta": {
+            "G": -1.5
+          },
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "label": "Fabric",
+      "default": "rib",
+      "choices": [
+        {
+          "id": "rib",
+          "label": "Cotton/elastane rib (base)"
+        },
+        {
+          "id": "silk",
+          "label": "Silk jersey",
+          "instructions": "Silk/elastane jersey; hand-finish binding; extra care cutting.",
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            15,
+            40
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White",
+    "Black",
+    "Ecru",
+    "Heather grey"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Shoulder (HPS) to waist, front",
+    "HPS to desired hem",
+    "Shoulder width"
+  ],
+  "labour_minutes": [
+    25,
+    40
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Simple make; cost is dominated by pattern work. Worth ordering 2-4 at once in different colours from one fitted pattern."
+    },
+    "mtm_factory": {
+      "notes": "Straightforward knit line; confirm they have coverstitch and binders. Wash test before cutting to lock length."
+    },
+    "bulk_factory": {
+      "notes": "Commodity construction; quality differences are fabric weight, recovery and binding neatness.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Neck binding lies flat with no gaping or rippling; scoop symmetrical within 0.5 cm",
+    "Straps equal width and length within 0.3 cm",
+    "Coverstitch unbroken, no skipped stitches when stretched",
+    "Hem level, no flare or twist in side seams after one wash",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Machine wash 30 C inside out, dry flat or low tumble; cool iron.",
+  "labels": "Printed neck label at CB; care/content label at left side seam 8 cm above hem.",
+  "packaging": "Folded in thirds with tissue, in a recyclable polybag or cotton pouch.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzMPRNSn18_j_A86WfaXSiZ9OTTTzTQ-OH0fkMp-nqJiy_s/ (cloths-04.jpg)",
+    "ip_notes": "The pin is a styling video frame with a text overlay; the garment shown is a plain scoop-neck tank, a generic basic. No logo or branded detail carried over; the overlay text and video branding were ignored."
+  },
+  "open_questions": [
+    "Confirm whether the client wants the length cut exactly to a high-rise waistband (the problem the pin addresses) or to high hip."
+  ]
+}
