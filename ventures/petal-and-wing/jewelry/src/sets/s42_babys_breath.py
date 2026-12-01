@@ -267,10 +267,11 @@ def build_s42_chain_bracelet(size=None):
 def build_s42_pendant(size=None):
     def lay(L):
         s42_oval(L, 0, 0, 0, d=(8, 6))
-        s42_spray(L, 2.6, 2.6, 50, length=5.0, tips=3, spread=80, buds=1, sub=1.5)
-        s42_spray(L, -2.6, 2.6, 130, length=5.0, tips=3, spread=80, buds=1, sub=1.5, colors=('pink', 'blush'))
-        s42_spray(L, 0, -4.0, -90, length=4.4, tips=3, spread=90, buds=2)
-        L.put(plate(s42_floret_poly(0, 5.4), PT, refine=None)); L.seats.append(s42_floret_seat(0, 5.4, 'pink'))
+        s42_spray(L, 1.9, 2.2, 50, length=5.6, tips=3, spread=80, buds=1, sub=1.5)
+        s42_spray(L, -1.9, 2.2, 130, length=5.6, tips=3, spread=80, buds=1, sub=1.5, colors=('pink', 'blush'))
+        s42_spray(L, 0, -2.6, -90, length=5.2, tips=3, spread=90, buds=2)
+        s42_stem(L, [(0, 2.6), (0, 5.8)])
+        L.put(plate(s42_floret_poly(0, 5.8), PT, refine=None)); L.seats.append(s42_floret_seat(0, 5.8, 'pink'))
         s42_backs(L)
     return pendant('s42-pendant', lay)
 
@@ -299,7 +300,7 @@ def build_s42_studs(size=None):
 def build_s42_drops(size=None):
     def lay(L):
         s42_oval(L, 0, -4.6, 0, d=(6, 4))
-        s42_spray(L, 0, -1.6, 90, length=4.6, tips=3, spread=90, buds=2)
+        s42_spray(L, 0, -2.6, 90, length=5.4, tips=3, spread=90, buds=2)
         s42_backs(L)
     return earring('s42-drops', lay, 'drop')
 
