@@ -2146,3 +2146,7 @@ subscription, should a scheduled venture run default to launch work
 - Metric: redteam-track friction reports that `targets` rejects
   `--target` (1 today); compare at the next review.
 - Result: (next review)
+
+## E134: Review 2026-12-01 (reduced pass)
+
+- In progress.
