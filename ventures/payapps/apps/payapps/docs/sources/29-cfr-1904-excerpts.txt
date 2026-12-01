@@ -53,3 +53,13 @@ Tags stripped and whitespace collapsed; nothing else changed. Non-Mandatory Appe
 [Appendix B to Subpart E] Appendix B to Subpart E of Part 1904—Designated Industries for § 1904.41(a)(2) Annual Electronic Submission of Information From OSHA Form 300 Log of Work-Related Injuries and Illnesses and OSHA Form 301 Injury and Illness Incident Report by Establishments With 100 or More Employees in Designated Industries NAICS Industry
 
 [Appendix B to Subpart E (construction entry)] 2381 Foundation, Structure, and Building Exterior Contractors.
+
+Added 2026-12-01 (osha-300a-pdf), read the same day from the same eCFR URL (fetched with Accept-Encoding: gzip, which the API now requires):
+
+[§ 1904.29(a)] (a) Basic requirement. You must use OSHA 300, 300-A, and 301 forms, or equivalent forms, for recordable injuries and illnesses. The OSHA 300 form is called the Log of Work-Related Injuries and Illnesses, the 300-A is the Summary of Work-Related Injuries and Illnesses, and the OSHA 301 form is called the Injury and Illness Incident Report.
+
+[§ 1904.29(b)(4)] (4) What is an equivalent form? An equivalent form is one that has the same information, is as readable and understandable, and is completed using the same instructions as the OSHA form it replaces. Many employers use an insurance form instead of the OSHA 301 Incident Report, or supplement an insurance form by adding any additional information required by OSHA.
+
+[§ 1904.32(b)(4)] (4) Who is considered a company executive? The company executive who certifies the log must be one of the following persons: (i) An owner of the company (only if the company is a sole proprietorship or partnership); (ii) An officer of the corporation; (iii) The highest ranking company official working at the establishment; or (iv) The immediate supervisor of the highest ranking company official working at the establishment.
+
+[§ 1904.32(b)(5)] (5) How do I post the annual summary? You must post a copy of the annual summary in each establishment in a conspicuous place or places where notices to employees are customarily posted. You must ensure that the posted annual summary is not altered, defaced or covered by other material.

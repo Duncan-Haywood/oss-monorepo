@@ -17,6 +17,7 @@ import {
   MAX_DRILLED_DIAMETER_IN,
   type RateCard,
   type SheetMetalMachine,
+  setupText,
   startsFor,
   suggestBendingOperation,
   suggestCuttingOperation,
@@ -506,6 +507,18 @@ describe("computeCost", () => {
           ],
         }),
       ).toEqual(["operation_needs_cycle_time"]);
+    });
+    it("blocks an operation whose Setup box was cleared, but prices a typed 0 setup", () => {
+      // quality re-audit 2026-12-01: a cleared box used to arrive as 0 and price no setup silently.
+      const op = { machineId: "vmc", label: "Mill", setupMinutes: null, cycleMinutesPerPart: 12 };
+      expect(codes({ ...bracket, operations: [op] })).toEqual(["operation_needs_setup_time"]);
+      expect(
+        codes({ ...bracket, operations: [{ ...op, cycleMinutesPerPart: null }] }).sort(),
+      ).toEqual(["operation_needs_cycle_time", "operation_needs_setup_time"]);
+      // A second operation on a machine already set up legitimately has 0 setup.
+      expect(codes({ ...bracket, operations: [{ ...op, setupMinutes: 0 }] })).toEqual([]);
+      expect(setupText(null)).toBe("setup not entered");
+      expect(setupText(45)).toBe("setup 45 min");
     });
     it("blocks an operation with no setup and no cycle time, but allows a setup-only one", () => {
       const op = { machineId: "vmc", label: "Program", setupMinutes: 0, cycleMinutesPerPart: 0 };
