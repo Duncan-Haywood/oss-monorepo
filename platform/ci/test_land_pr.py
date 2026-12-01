@@ -71,6 +71,13 @@ class GhTest(unittest.TestCase):
         runner = lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="boom")
         self.assertIn("rerun this command after the reset", lp.rate_limit_hint(runner))
 
+    def test_rate_limit_hint_after_the_window_reset_says_rerun_now(self):
+        runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 15000, "reset": 1764594000}',
+                                                 stderr="")
+        hint = lp.rate_limit_hint(runner)
+        self.assertIn("has just reset (15000 left): rerun this command now", hint)
+        self.assertNotIn("wait_for.py", hint)
+
     def test_other_errors_do_not_query_rate_limit(self):
         calls = []
 

@@ -82,6 +82,11 @@ def rate_limit_hint(runner=subprocess.run):
     except (ValueError, TypeError, KeyError):
         return ("\nThe shared GitHub token's hourly REST budget is spent; it resets within the hour. "
                 "Your branch is pushed: rerun this command after the reset.")
+    if remaining > 100:
+        # The window rolled over between the failed call and this read: 14:15 UTC on 2026-12-01
+        # printed "spent (15000 left) ... in 60 min" and sent a run to wait an hour for nothing.
+        return (f"\nThe shared GitHub token's hourly REST budget has just reset ({remaining} left): "
+                "rerun this command now.")
     secs = max(0, reset - int(time.time())) + 60
     at = time.strftime("%H:%M UTC", time.gmtime(reset))
     return (f"\nThe shared GitHub token's hourly REST budget is spent ({remaining} left); it resets at {at} "
