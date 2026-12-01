@@ -23,7 +23,8 @@ import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { gaugeLogPage } from "./gauge-log.mjs";
 import { IR_PLAN_PATH, incidentPlanPage } from "./incident-plan.mjs";
 import { itarPage } from "./itar-cmmc.mjs";
-import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { legalPages } from "./legal.mjs";
 import { level1RequirementPages } from "./level1-requirement-pages.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
@@ -442,7 +443,7 @@ copy there too and use the workspace for drafting with the CUI details left out.
   <li><strong>AI drafting.</strong> Draft wording is generated only from your own answers and is marked as a draft for you to
   check. Your documents are not used to train AI models.</li>
   <li><strong>Export and deletion.</strong> You can export everything at any time. When you close the account, your documents
-  and evidence files are deleted; provider backups and logs roll off on their normal schedules${open ? ` (<a href="${appLegalUrl(launch, "privacy")}">privacy policy</a>, "Retention")` : ""}.</li>
+  and evidence files are deleted; provider backups and logs roll off on their normal schedules${open ? ` (<a href="/privacy-policy">privacy policy</a>, "Retention")` : ""}.</li>
   <li><strong>Logs.</strong> Request logs record what happened (who, which record, when), not the content of your documents.</li>
 </ul>
 <h2>What this site stores today</h2>
@@ -618,6 +619,7 @@ feedback on what the workspace gets wrong.</p>
 <p class="muted">We store what you enter here as described in the <a href="/privacy">privacy notice</a>. No testimonials,
 no sales calls unless you ask for one.</p>`,
     },
+    ...(open ? legalPages() : []),
     open
       ? privacyPage(launch)
       : {
@@ -747,7 +749,7 @@ ${plans.map(card).join("\n")}
 </ul>
 <p>AI statement drafts are counted per organization per calendar month and are always saved as drafts for you to check.
 Drafting is switched on separately from sign-up; until it is, you write each statement yourself and nothing else changes.
-No plan certifies your shop or guarantees a score. Refunds and cancellation: the <a href="${appLegalUrl(launch, "refunds")}">refund policy</a>.</p>
+No plan certifies your shop or guarantees a score. Refunds and cancellation: the <a href="/refunds">refund policy</a> (a full refund within 30 days of your first payment) and the <a href="/terms">terms</a>.</p>
 <h2>How this compares</h2>
 <div class="table-wrap"><table>
   <caption>Published prices, checked ${humanDate(STATUS_CHECKED)}</caption>
@@ -796,8 +798,9 @@ from <code>static.cloudflareinsights.com</code> stops it and the pages still wor
 <a href="https://marisstella.app/privacy/">privacy policy</a> has the details.</p>
 <h2>The workspace</h2>
 <p>Signing up happens in the workspace at <a href="${app}">${new URL(app).host}</a>, under its own
-<a href="${appLegalUrl(launch, "privacy")}">privacy policy</a> (what it stores, the services it uses, how long, and how to
-close your account) and <a href="${appLegalUrl(launch, "terms")}">terms</a>.</p>`,
+<a href="/privacy-policy">privacy policy</a> (what it stores, the services it uses, how long, and how to
+close your account), its <a href="/terms">terms</a>, <a href="/refunds">refund policy</a> and
+<a href="/acceptable-use">acceptable use policy</a>.</p>`,
   };
 }
 

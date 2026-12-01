@@ -243,7 +243,7 @@ ${page.body}
 <p><strong>${launch.open ? "Free Level 1 plan." : "Early access."}</strong> Not a C3PAO or assessor; not affiliated with or endorsed by the DoD or the Cyber AB.
 Using this workspace does not certify your shop or guarantee any score or assessment result.
 This site is general information, not legal advice, and comes with no warranty.</p>
-<p>Also for machine shops: <a href="${JOBSHOP.url}">${JOBSHOP.name}</a> · <a href="/privacy">Privacy</a> · <a href="/llms.txt">llms.txt</a></p>
+<p>Also for machine shops: <a href="${JOBSHOP.url}">${JOBSHOP.name}</a> · <a href="/privacy">Privacy</a>${launch.open ? ' · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/acceptable-use">Acceptable use</a>' : ""} · <a href="/llms.txt">llms.txt</a></p>
 </footer>
 </body>
 </html>

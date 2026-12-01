@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
+  `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant's
+  domain, and that review is what stands between the Level 2 plans and a paying shop. Before this,
+  https://marisstella.app/cmmc/terms and `/refunds` answered 404, and the app's `/legal/*` pages are a
+  single-page app a reviewer without JavaScript sees as an empty shell. `apps/cmmc-site/src/legal.mjs` now
+  renders this app's own `docs/legal/{terms,refunds,privacy,acceptable-use}.md` (the text the app asks users
+  to accept, so there is one source) to static `/terms`, `/refunds`, `/privacy-policy` and `/acceptable-use`
+  on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
+  the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
+  and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
+
 - Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
   readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
   An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
