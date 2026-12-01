@@ -28,12 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 10,
   "outcome": "success",
   "errors": [
-    "check_csv_formula_guard.py flagged mobilization.mjs before the guard comment was added; fixed in the same commit"
+    "check_csv_formula_guard.py flagged mobilization.mjs before the guard comment was added; fixed in the same commit",
+    "changed-ventures failed once after the first merge of main: a page main added later (demolition-contractor-billing.html) was missing the regenerated nav block. Merged main again and reran nav.mjs."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "ventures/pay-app-guides/nav.mjs",
       "issue": "Adding a page means touching nav.mjs GROUPS, industry-construction.mjs, sitemap.xml, the hand-written llms.txt entry, the README table and two literal lists in page.test.mjs (the no-network module list and FAQ_PAGES). Only the first two are named in nav.mjs's header comment."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "The shared GitHub REST rate limit (15000/h for the user) ran out three times in this run (12:20, 13:01, 14:19 UTC), so each poll of the PR's checks failed with 403 for up to 19 minutes. One poll script read the 403 body as 'nothing pending' and stopped early. Polling every 3-5 minutes and checking the rate_limit endpoint (which doesn't count against the limit) helped."
     }
   ],
   "deviations": [
@@ -65,7 +70,7 @@
     "ventures/pay-app-guides/README.md row"
   ],
   "goal": "$10k MRR: traffic to PayApps from searches subcontractors make",
-  "notes": "Security queue empty (15 claimed). No ideas pending. Route: ventures/1 by draw. Local verification: mobilization + page + cta + doc-counts tests 58 pass; run_venture_tests pay-app-guides pass; unwired_checks 341/344 (3 skipped: missing npm packages); platform/pages industry*.test 73 pass; Playwright phone smoke on the example ($19,200.00 allowed, $1,200.00 this period, $4,800.00 left, 54.82% earned), no page errors, no horizontal scroll. The example's steps are labelled made up; no agency schedule is quoted, because none was read this session.",
+  "notes": "Security queue empty (15 claimed). No ideas pending. Route: ventures/1 by draw. Local verification: mobilization + page + cta + doc-counts tests 58 pass; run_venture_tests pay-app-guides pass; unwired_checks 341/344 (3 skipped: missing npm packages); platform/pages industry*.test 73 pass; Playwright phone smoke on the example ($19,200.00 allowed, $1,200.00 this period, $4,800.00 left, 54.82% earned), no page errors, no horizontal scroll. The example's steps are labelled made up; no agency schedule is quoted, because none was read this session. Runners were starved for about 20 minutes after the PR was readied. Main moved twice during CI, both times with other pay-app-guides pages (unit-price-billing, demolition-contractor-billing); the generated nav and the page.test lists were merged by hand. Full pay-app-guides suite after the second merge: 605 pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
