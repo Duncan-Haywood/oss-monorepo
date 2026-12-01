@@ -53,6 +53,20 @@ From the auditor's side of the table, three things come up again and again:
 - **Decisions have owners and dates.** "Improve on-time delivery" is a wish. "Dana adds a Friday
   schedule review, starting 15 January" is an action.
 
+## A free template for the minutes (added 2026-12-01)
+
+If you are not ready for software, the [free ISO 9001 management review
+template](https://marisstella.app/cmmc/iso-9001-management-review-template) is an Excel workbook with
+the same twelve inputs and three decisions as the table above, in the same words. Each input has a
+column for the period's figures and one for what was discussed; the Actions sheet keeps one owner,
+a due date and a done date per action, and works out which are open or past due. The Summary sheet
+checks the three things above, in the order the workspace checks them before it lets you finalise a
+review: the dates in order, the meeting held, who was present, every input with a figure or a note,
+every decision written ("none" counts), and every action owned and dated. It names the first thing
+still missing, and sets the next review twelve months on unless you give another date. Its tests
+recalculate it in LibreOffice with complete minutes, gaps, dates out of order, a meeting still to come
+and a blank file.
+
 ## Starting the review with the figures filled in
 
 The [CMMC and ISO 9001 workspace](https://cmmc.marisstella.app) now has a **Mgmt review** tab. Most of
