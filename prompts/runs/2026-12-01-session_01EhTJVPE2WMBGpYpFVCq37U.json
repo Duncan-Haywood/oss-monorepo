@@ -29,7 +29,10 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Shared GitHub REST budget ran out during the CI wait (reset 10 min later)",
+    "changed-ventures red from a flaky test_roadmap_claim, which this PR fixes"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -47,7 +50,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (exit 3). Ideas and requests: none. Backlog: no agent-owned open items, so I worked in Critique mode from friction_rank --live clusters 14 (wait_for --marker 8091 not matched inside a line) and 19 (quality_mutate --occurrence picked the wrong twin). Fixes: in wait_for.py, a marker with a digit or space matches anywhere in a line, and the timeout message says when the marker is inside a line. In quality_mutate.py, the ambiguous --old error gives each match's line. Tests: unittest test_wait_for + test_quality_mutate, 92 OK. promptctl validate ok. main_health on main: 367/368 pass (1 skipped because pytest is missing). Claim: process --slug wait-for-substring-marker. No backlog ids touched.",
+  "notes": "Security queue: none to take (exit 3). Ideas and requests: none. Backlog: no agent-owned open items, so I worked in Critique mode from friction_rank --live clusters 14 (wait_for --marker 8091 not matched inside a line) and 19 (quality_mutate --occurrence picked the wrong twin). Fixes: in wait_for.py, a marker with a digit or space matches anywhere in a line, and the timeout message says when the marker is inside a line. In quality_mutate.py, the ambiguous --old error gives each match's line. Tests: unittest test_wait_for + test_quality_mutate, 92 OK. promptctl validate ok. main_health on main: 367/368 pass (1 skipped because pytest is missing). Claim: process --slug wait-for-substring-marker. No backlog ids touched. CI's changed-ventures job hit a flaky test_roadmap_claim (FileNotFoundError on shallow.lock: the test's patched time.sleep unlinks the lock, and a second sleep call raised). Fixed with unlink(missing_ok=True).",
   "corrections": [],
   "redteam": null,
   "usage": {
