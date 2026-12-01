@@ -17,6 +17,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tagUrl } from './attribution.mjs';
+import { readVenturePage } from './venture-page.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -112,7 +113,7 @@ async function api(fetchImpl, method, pathname, { token, body, query } = {}) {
 
 export async function run({ env = process.env, fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
   const launched = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'platform/pages/launched.json'), 'utf8')).launched;
-  const readPage = (slug) => fs.readFile(path.join(REPO_ROOT, 'ventures', slug, 'index.html'), 'utf8').catch(() => null);
+  const readPage = (slug) => readVenturePage(fs, REPO_ROOT, slug);
   const today = now.toISOString().slice(0, 10);
   const live = env.DISTRIBUTE_BLUESKY === 'true' && env.BSKY_HANDLE && env.BSKY_APP_PASSWORD;
 

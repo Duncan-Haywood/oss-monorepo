@@ -1,0 +1,378 @@
+{
+ "id": "SK-001",
+ "name": "Bias-cut silk midi skirt",
+ "category": "skirt",
+ "occasion": [
+  "evening",
+  "cocktail",
+  "day",
+  "work"
+ ],
+ "description": "Four-panel midi skirt cut on the true bias in heavy silk satin, so it slides over the hip and flares softly at the hem without gathers or darts. Faced waist with an invisible side zip, French seams throughout and a hand-rolled hem levelled after hanging. Pairs with knitwear by day and silk tops at night.",
+ "design_details": [
+  "Four bias panels: CF and CB seams plus side seams, chevroning neatly at centre",
+  "Narrow faced waist (no waistband) sitting at natural waist, facing interfaced with silk organza and understitched",
+  "18 cm invisible zip in left side seam with hook-and-eye at top",
+  "Soft bias flare from hip to a hem sweep of about 180 cm",
+  "3 mm hand-rolled hem, levelled after a 24 h hang",
+  "Satin face out; reversible to crepe face as a client choice"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 44 L200 44 C204 70 214 100 220 124 C232 220 248 300 260 362 C200 376 100 376 40 362 C52 300 68 220 80 124 C86 100 96 70 100 44 Z\" fill=\"#fff\"/><path d=\"M100.5 52 L199.5 52\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 44 L150 373\" stroke-width=\"0.8\"/><path d=\"M100 44 L96 76\" stroke-width=\"1\"/><rect x=\"95.5\" y=\"44\" width=\"3\" height=\"7\" rx=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M44 356 C100 368 200 368 256 356\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M90 300 C96 330 98 350 98 370 M210 300 C204 330 202 350 202 370 M118 250 C120 300 122 340 122 372 M182 250 C180 300 178 340 178 372\" stroke-width=\"0.5\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 44 L200 44 C204 70 214 100 220 124 C232 220 248 300 260 362 C200 376 100 376 40 362 C52 300 68 220 80 124 C86 100 96 70 100 44 Z\" fill=\"#fff\"/><path d=\"M100.5 52 L199.5 52\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 44 L150 373\" stroke-width=\"0.8\"/><path d=\"M200 44 L204 76\" stroke-width=\"1\"/><path d=\"M44 356 C100 368 200 368 256 356\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M90 300 C96 330 98 350 98 370 M210 300 C204 330 202 350 202 370 M118 250 C120 300 122 340 122 372 M182 250 C180 300 178 340 178 372\" stroke-width=\"0.5\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 80 L260 80 L268 330 L32 330 Z\" fill=\"#fff\"/><path d=\"M40 80 L44 140 M260 80 L256 140\" stroke-width=\"0.8\"/><path d=\"M42 110 L258 110\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 80 L150 330\" stroke-width=\"1.2\"/><path d=\"M146 80 L146 300 M154 80 L154 300\" stroke-width=\"0.6\" stroke-dasharray=\"1 2\"/><rect x=\"145\" y=\"296\" width=\"10\" height=\"16\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 312 L150 322\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk crepe-back satin",
+   "composition": "100% mulberry silk",
+   "weight": "~20-22 momme (~90-95 gsm)",
+   "width_cm": 114,
+   "consumption": 2.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    28,
+    55
+   ],
+   "alternatives": [
+    "Silk charmeuse 19 momme (lighter, cheaper)",
+    "Heavy sand-washed silk for a matte look",
+    "Triacetate satin for a washable option"
+   ],
+   "notes": "Four bias panels at 114 cm width need about 2.2 m at base midi length; wider 140 cm silk can save 0.3 m. Cut single ply, weights not pins."
+  },
+  {
+   "role": "facing interfacing",
+   "name": "Silk organza",
+   "composition": "100% silk",
+   "weight": "~35 gsm",
+   "width_cm": 140,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    25
+   ],
+   "notes": "Waist facing and zip stay."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "20 cm #3 invisible coil zip, lightweight tape, colour matched",
+   "qty": 1,
+   "placement": "Left side seam",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Hook and eye",
+   "spec": "Small (size 1) hook and thread or metal eye",
+   "qty": 1,
+   "placement": "Top of zip",
+   "est_cost_each": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "Stay tape",
+   "spec": "6 mm silk organza or cotton stay tape, straight grain",
+   "qty": 1,
+   "placement": "Waist seam to stop bias growth",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Hanging loops",
+   "spec": "Rayon ribbon 6 mm",
+   "qty": 2,
+   "placement": "Side seams at facing",
+   "est_cost_each": [
+    0.1,
+    0.3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or fine polyester Tex 18-24",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB facing; printed care/content at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "True bias, single ply on paper, panels mirrored so grain chevrons at CF and CB. Hang cut panels 24 h before sewing."
+  },
+  {
+   "area": "CF / CB seams",
+   "spec": "1 cm French seam, sewn with a slight stretch and tissue underlay to avoid puckers."
+  },
+  {
+   "area": "Side seams",
+   "spec": "Right side 1 cm French seam; left side 1.5 cm allowance with invisible zip, organza strip under zip, below zip French seam bound to blend."
+  },
+  {
+   "area": "Waist",
+   "spec": "Waist stay-taped on the seam line to body measurement. Shaped 5 cm facing backed with silk organza, understitched, hand tacked at seams."
+  },
+  {
+   "area": "Hem",
+   "spec": "After 24 h hang on a form, level hem then 3 mm hand-rolled hem (atelier) or machine rolled (factory)."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12-14 SPI, 60/8-70/10 microtex needle, walking foot or tissue to stop slippage."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge, zip closed, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "20 cm below waist, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Length CF",
+   "how": "Waist at CF to hem",
+   "base": 78,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Length CB",
+   "how": "Waist at CB to hem",
+   "base": 79,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round",
+   "base": 180,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Zip length",
+   "how": "Top of waist to zip stop",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Facing depth",
+   "how": "Waist edge to facing edge at CF",
+   "base": 5,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten 18 cm at lengthen/shorten line; re-true flare.",
+     "pom_delta": {
+      "C": -18,
+      "D": -18,
+      "E": -25
+     },
+     "material_delta": -0.5
+    },
+    {
+     "id": "midi",
+     "label": "Midi (base, mid-calf)"
+    },
+    {
+     "id": "maxi",
+     "label": "Ankle",
+     "instructions": "Lengthen 15 cm with 1.5 cm extra flare per panel edge below hip.",
+     "pom_delta": {
+      "C": 15,
+      "D": 15,
+      "E": 30
+     },
+     "material_delta": 0.5,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist finish",
+   "default": "faced",
+   "choices": [
+    {
+     "id": "faced",
+     "label": "Faced waist with side zip (base)"
+    },
+    {
+     "id": "elastic",
+     "label": "Pull-on, covered elastic waist",
+     "instructions": "Omit zip; waist cut to hip plus 4 cm; 2.5 cm self-covered channel with soft elastic.",
+     "pom_delta": {
+      "A": 0,
+      "F": -18
+     },
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "band",
+     "label": "3 cm straight waistband",
+     "instructions": "Straight-grain band interfaced with organza; button and loop at zip.",
+     "labour_delta_minutes": 20,
+     "material_delta": 0.1,
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit over hip",
+   "default": "skim",
+   "choices": [
+    {
+     "id": "skim",
+     "label": "Skims hip (base, ~6 cm ease)"
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed (+6 cm ease)",
+     "pom_delta": {
+      "B": 6,
+      "E": 12
+     },
+     "material_delta": 0.2
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "Unlined (base)"
+    },
+    {
+     "id": "slip",
+     "label": "Bias silk habotai lining",
+     "instructions": "Bias lining 3 cm shorter than shell, joined at waist, French-seamed, narrow hem.",
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      20,
+      40
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Champagne",
+  "Ink navy",
+  "Chocolate",
+  "Sage",
+  "Oyster"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Waist to desired hem at CF, with shoes",
+  "Waist to desired hem at CB",
+  "Height with shoes"
+ ],
+ "labour_minutes": [
+  80,
+  130
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route. Toile in a slippery polyester satin cut on the bias to check drape; second fitting to level hem after hanging."
+  },
+  "mtm_factory": {
+   "notes": "Only with a factory that has bias silk experience; ask for proof. Hanging and levelling adds a day."
+  },
+  "bulk_factory": {
+   "notes": "Bias silk is slow with higher rejects (allow 5-8%). Skirt grades simply, but hem levelling cannot be skipped.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Hem level within 0.5 cm all round after 24 h hang on a size-correct form",
+  "CF/CB chevron symmetric; seams not rippled or puckered",
+  "Invisible zip fully concealed, no dimple at waist; hook and eye aligned",
+  "Waist measures within 1 cm of spec (bias has not grown)",
+  "No needle holes or water marks on satin face",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Dry clean or gentle hand wash cold with silk detergent; do not wring; cool iron on reverse. Store hung by loops.",
+ "labels": "Main woven label on CB facing; care/content label (100% silk, origin) in left side seam below zip.",
+ "packaging": "Hung by ribbon loops on a padded hanger in a breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Bias-cut skirts are a 1930s public-domain silhouette. No branded hardware, prints or signature trims."
+ },
+ "open_questions": [
+  "Satin face or crepe face out: decide with the client from a swatch."
+ ]
+}

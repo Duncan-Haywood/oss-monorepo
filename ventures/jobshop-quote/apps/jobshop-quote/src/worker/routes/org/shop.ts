@@ -22,6 +22,7 @@ import {
   rateCardImportSchema,
   removalRateInputSchema,
   shopSettingsPatchSchema,
+  workOrderPreviewQuerySchema,
 } from "@shared/api";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -55,6 +56,7 @@ import {
   saveQuoteExpiryEmails,
 } from "../../services/quotes/expiry-reminders";
 import { quoteFollowUpEmailsFor, saveQuoteFollowUpEmails } from "../../services/quotes/follow-ups";
+import { previewWorkOrder } from "../../services/quotes/work-order";
 import {
   confirmMaterialPrices,
   createFinishingOp,
@@ -109,6 +111,11 @@ export const orgRootRoutes = new Hono<AppEnv>()
       await updateSettings(c.var.ctx, orgId, c.req.valid("json"));
       return c.json((await getRateCardDto(c.var.ctx, orgId)).settings);
     },
+  )
+  // The next work order number under the series typed on the rate card (saved or not); read-only,
+  // so any member may ask, and nothing is reserved.
+  .get("/settings/work-order-preview", validate("query", workOrderPreviewQuerySchema), async (c) =>
+    c.json({ next: await previewWorkOrder(c.var.ctx, c.var.tenant.orgId, c.req.valid("query")) }),
   )
   // The logo on the quote PDF (services/ratecard/logo.ts): any member sees it, admins change it.
   .get("/settings/logo", async (c) => {

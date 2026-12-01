@@ -1,0 +1,417 @@
+{
+ "id": "SH-176",
+ "name": "Two-tone double-buckle wedge ankle boot",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Round-toe ankle boot on an 11 cm wrapped wedge with a 1.5 cm platform. The vamp and shaft are black suede; a cognac smooth-leather heel quarter sweeps from the back of the shaft down to the midfoot and matches the wrapped wedge. Two cognac straps with round studs wrap the ankle and close with gold-tone roller buckles on the outside; an inside zip gets the foot in.",
+ "design_details": [
+  "Round toe, 6 cm toe-box height; black cow suede vamp and front shaft",
+  "Cognac calf heel quarter cut on a long curve from the shaft top (about 4.5 cm forward of the back seam) to the sole at midfoot, edge-turned and topstitched 2 mm",
+  "Two 1.6 cm cognac calf ankle straps, set 3 cm apart (top strap 2.5 cm below the shaft top), fixed in the back seam and closing with plain gold-tone roller buckles on the lateral front",
+  "Four 6 mm domed gold-tone studs per strap, evenly spaced from the back seam forward",
+  "Wedge 11 cm at the back with 1.5 cm forefoot platform, wrapped in the same cognac calf; 4 mm black rubber outsole with a fine tread",
+  "18 cm inside-ankle YKK-type metal zip in black, with a suede zip guard",
+  "Shaft height 14 cm from the seat at the back seam; topline bound with turned suede edge"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M36 360 L238 360 L254 262 C220 270 170 300 130 336 C100 344 60 346 30 346 C25 350 27 358 36 360 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M32 353 L239 353\" stroke-width=\"1.1\"/><path d=\"M38 349 C70 349 100 346 128 340 C168 306 214 276 250 268\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M30 346 C24 330 34 300 66 292 C100 284 130 272 150 245 C160 230 164 200 164 146 L254 140 C256 180 262 225 254 263 C220 270 170 300 130 336 C100 344 60 346 30 346 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M210 143 C204 192 184 252 150 318 C170 300 220 270 254 263 C262 225 256 180 254 140 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M216 143 C210 194 190 252 160 310\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M167 151 L252 146\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M40 342 C60 343 100 340 126 333\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M146 170 L259 164 L260 178 L147 184 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M150 172.5 L257 166.5\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M151 181.5 L258 175.5\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M148 172 L134 173 C129 175 129 179 134 181 L148 182\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"144\" y=\"166\" width=\"16\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.6\"/><rect x=\"147\" y=\"169\" width=\"10\" height=\"16\" rx=\"2\" stroke-width=\"1.0\"/><path d=\"M144 177 L160 177\" stroke-width=\"1.3\"/><circle cx=\"186\" cy=\"174.9\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"206\" cy=\"173.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"226\" cy=\"172.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"246\" cy=\"171.7\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M146 198 L259 192 L260 206 L147 212 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M150 200.5 L257 194.5\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M151 209.5 L258 203.5\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M148 200 L134 201 C129 203 129 207 134 209 L148 210\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"144\" y=\"194\" width=\"16\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.6\"/><rect x=\"147\" y=\"197\" width=\"10\" height=\"16\" rx=\"2\" stroke-width=\"1.0\"/><path d=\"M144 205 L160 205\" stroke-width=\"1.3\"/><circle cx=\"186\" cy=\"202.9\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"206\" cy=\"201.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"226\" cy=\"200.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"246\" cy=\"199.7\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M114 228 L186 228 L192 360 L108 360 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M108 352 L192 352\" stroke-width=\"1.1\"/><path d=\"M104 58 L196 58 C199 120 195 186 186 230 L114 230 C105 186 101 120 104 58 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M150 58 L150 230\" stroke-width=\"1.0\"/><path d=\"M146 60 L146 228\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M154 60 L154 228\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M107 66 L193 66\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M102 106 L198 102 L198 117 L102 121 Z\" fill=\"#fff\"/><path d=\"M101 136 L198 132 L198 147 L101 151 Z\" fill=\"#fff\"/><path d=\"M105 109 L195 105\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M105 118 L195 114\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M104 139 L195 135\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M104 148 L195 144\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><circle cx=\"122\" cy=\"112.6\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"142\" cy=\"111.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"162\" cy=\"111.0\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"182\" cy=\"110.2\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"122\" cy=\"142.6\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"142\" cy=\"141.8\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"162\" cy=\"141.0\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"182\" cy=\"140.2\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"94\" y=\"102\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.5\"/><rect x=\"93\" y=\"132\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.5\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 170 L270 160 L270 220 L40 230 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M46 178 L264 168\" stroke-width=\"1.0\" stroke-dasharray=\"3 3\"/><path d=\"M46 222 L264 212\" stroke-width=\"1.0\" stroke-dasharray=\"3 3\"/><path d=\"M60 182 L20 184 C8 190 8 210 20 216 L60 218\" fill=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"28\" cy=\"200\" r=\"3.2\" stroke-width=\"1.2\"/><circle cx=\"40\" cy=\"200\" r=\"3.2\" stroke-width=\"1.2\"/><rect x=\"48\" y=\"164\" width=\"44\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke-width=\"2.2\"/><rect x=\"58\" y=\"174\" width=\"24\" height=\"52\" rx=\"6\" stroke-width=\"1.4\"/><path d=\"M48 200 L94 200\" stroke-width=\"2.2\"/><circle cx=\"130\" cy=\"192.1\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"130\" cy=\"192.1\" r=\"2.5\" stroke-width=\"0.9\"/><circle cx=\"175\" cy=\"190.1\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"175\" cy=\"190.1\" r=\"2.5\" stroke-width=\"0.9\"/><circle cx=\"220\" cy=\"188.2\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"220\" cy=\"188.2\" r=\"2.5\" stroke-width=\"0.9\"/><circle cx=\"255\" cy=\"186.7\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"255\" cy=\"186.7\" r=\"2.5\" stroke-width=\"0.9\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Cow suede, black",
+   "composition": "Bovine suede, chrome tanned",
+   "consumption": 3.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "weight": "1.2-1.4 mm",
+   "alternatives": [
+    "Goat suede (softer, more expensive)",
+    "Microfibre suede for a vegan version"
+   ],
+   "notes": "Check nap direction is consistent across vamp and shaft; brush before cutting."
+  },
+  {
+   "role": "heel quarter, straps and wedge cover",
+   "name": "Smooth calf, cognac",
+   "composition": "Bovine calf, semi-aniline",
+   "consumption": 3.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "weight": "1.0-1.2 mm",
+   "notes": "Straps cut along the backbone for least stretch; wedge cover skived to 0.6 mm at the turn."
+  },
+  {
+   "role": "lining",
+   "name": "Leather lining, tan",
+   "composition": "Bovine or goat lining leather",
+   "consumption": 3.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "weight": "0.7 mm"
+  },
+  {
+   "role": "bottom",
+   "name": "Wedge, platform and outsole set",
+   "composition": "Moulded EVA or cork-composite wedge, 1.5 cm platform, 4 mm rubber outsole",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    15,
+    40
+   ],
+   "alternatives": [
+    "Hand-carved cork wedge (lighter, atelier route)"
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Roller buckles",
+   "spec": "18 mm inner width, solid brass or zinc alloy, gold-tone, plain frame, no marks",
+   "qty": 4,
+   "est_cost_each": [
+    0.8,
+    3
+   ],
+   "placement": "Ankle straps"
+  },
+  {
+   "name": "Domed studs",
+   "spec": "6 mm round domed, two-prong or screw-back, gold-tone",
+   "qty": 16,
+   "est_cost_each": [
+    0.08,
+    0.4
+   ],
+   "placement": "Four per strap"
+  },
+  {
+   "name": "Zip",
+   "spec": "No.5 metal zip, 18 cm, black tape, antique-brass or black puller",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ],
+   "placement": "Inside ankle"
+  },
+  {
+   "name": "Toe puff and counter",
+   "spec": "Thermoplastic toe puff and heel counter",
+   "qty": 2,
+   "est_cost_each": [
+    0.6,
+    2
+   ]
+  },
+  {
+   "name": "Shank",
+   "spec": "Steel shank for wedge",
+   "qty": 2,
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Insock",
+   "spec": "Full-length 4 mm latex foam insock, tan leather topped",
+   "qty": 2,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Thread and adhesive",
+   "spec": "Bonded nylon Tex 70 black and cognac; PU/neoprene cement",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    6
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Round-toe ankle-boot last for an 11 cm wedge with 1.5 cm platform (9.5 cm pitch); EU 35-42 run."
+  },
+  {
+   "area": "Upper",
+   "spec": "Suede vamp/shaft and calf heel quarter cut, edges of the quarter skived and turned, lapped over the suede and topstitched 2 mm at 10 SPI; back seam closed and taped."
+  },
+  {
+   "area": "Straps",
+   "spec": "Each strap two layers of calf, cemented and edge-stitched, edges painted cognac; studs set before closing; back ends stitched into the back seam between upper and lining, buckle ends on the lateral side, tongue end free with 5 holes at 1 cm spacing."
+  },
+  {
+   "area": "Zip",
+   "spec": "Inside zip set between upper and lining with a suede guard behind the teeth."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Toe puff and counter set, upper cement-lasted to the insole with steel shank."
+  },
+  {
+   "area": "Bottom",
+   "spec": "Wedge and platform wrapped in cognac calf (seam at inside back), cemented to the lasted upper and pressed; rubber outsole cemented and edge-trimmed flush."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Suede brushed and steamed; pair matched for strap height and stud spacing; insock set."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Insole length",
+   "how": "Heel to toe along insole centre line",
+   "base": 24.8,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Ball girth",
+   "how": "Around last at ball",
+   "base": 22.8,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "C",
+   "name": "Shaft height",
+   "how": "Seat to topline at back seam",
+   "base": 14,
+   "tol": 0.3,
+   "grade": 0.3
+  },
+  {
+   "code": "D",
+   "name": "Shaft opening circumference",
+   "how": "Around the topline, zip closed",
+   "base": 27,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "E",
+   "name": "Heel (wedge) height",
+   "how": "Floor to seat at back, including outsole",
+   "base": 11,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Platform height",
+   "how": "Floor to insole top at ball",
+   "base": 1.5,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Strap width",
+   "how": "Across one strap",
+   "base": 1.6,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "H",
+   "name": "Strap spacing",
+   "how": "Top edge of upper strap to top edge of lower strap at back seam",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "wedge",
+   "label": "Wedge height",
+   "default": "high",
+   "choices": [
+    {
+     "id": "mid",
+     "label": "8 cm wedge, 1 cm platform",
+     "instructions": "Lower-pitch last; re-cut wedge cover.",
+     "pom_delta": {
+      "E": -3,
+      "F": -0.5
+     },
+     "labour_delta_minutes": 0,
+     "cost_delta": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "high",
+     "label": "11 cm wedge (base)"
+    }
+   ]
+  },
+  {
+   "id": "shaft",
+   "label": "Shaft height",
+   "default": "ankle",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "14 cm ankle (base)"
+    },
+    {
+     "id": "bootie",
+     "label": "11 cm shorter bootie, one strap",
+     "instructions": "Shorten shaft 3 cm, drop the lower strap, keep the top strap 2.5 cm below topline.",
+     "pom_delta": {
+      "C": -3,
+      "D": 1
+     },
+     "material_delta": -0.4,
+     "labour_delta_minutes": -30
+    },
+    {
+     "id": "calf_wide",
+     "label": "Wider calf opening",
+     "instructions": "Add 2 cm to topline circumference, extend strap tongues by 2 cm.",
+     "pom_delta": {
+      "D": 2
+     },
+     "material_delta": 0.2
+    }
+   ]
+  },
+  {
+   "id": "colour",
+   "label": "Colour blocking",
+   "default": "two_tone",
+   "choices": [
+    {
+     "id": "two_tone",
+     "label": "Black suede / cognac calf (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "All black: black calf quarter, straps and wedge",
+     "instructions": "Cut quarter, straps and wedge cover in black calf; black studs and buckles optional."
+    },
+    {
+     "id": "reverse",
+     "label": "Cognac suede / black calf",
+     "instructions": "Swap the two leathers; dark-brown thread."
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Gold-tone (base)"
+    },
+    {
+     "id": "antique",
+     "label": "Antique brass",
+     "cost_delta": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "none",
+     "label": "No studs, buckles only",
+     "instructions": "Omit studs; keep strap edge-stitching.",
+     "labour_delta_minutes": -20
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black suede / cognac calf",
+  "Black / black",
+  "Taupe suede / chocolate calf",
+  "Cognac suede / black calf"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Heel width",
+  "Usual size in a heeled shoe",
+  "Any bunion, width or arch notes",
+  "Ankle circumference",
+  "Lower-calf circumference 14 cm above the floor"
+ ],
+ "labour_minutes": [
+  600,
+  900
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Bespoke bootmaker with wedge experience; fit a leather mock-up shaft first to set ankle-strap height and opening on the client's leg."
+  },
+  "mtm_factory": {
+   "notes": "Boot factory with cemented lines and wedge wrapping; supply pinned hardware and confirm suede shade between pair halves."
+  },
+  "bulk_factory": {
+   "notes": "Wedge mould and size run of lasts needed; stud setting and strap matching are the main QC points.",
+   "moq": [
+    150,
+    400
+   ]
+  }
+ },
+ "qc": [
+  "Wedge cover smooth, no wrinkles or lifting at the turn, seam at inside back only",
+  "Suede nap even, no glue stains or bald patches",
+  "Straps level and parallel on both shoes within 0.2 cm; studs evenly spaced and secure (pull test)",
+  "Buckles operate freely, tongue holes aligned with buckle prong",
+  "Zip runs smoothly full length, guard does not catch",
+  "Heel quarter curve matches on left and right shoe",
+  "Measurements within tolerance on POM A-H"
+ ],
+ "care": "Brush suede with a suede brush and protect with spray before first wear; wipe calf with a damp cloth and condition; stuff with paper to dry; store upright in dust bags.",
+ "labels": "Size and content printed on the insock heel; maker's blind stamp on the lining by the zip.",
+ "packaging": "Pair in a boot box with tissue and boot shapers, each boot in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShzp4j9my3eHcubLjP6tsXCX-dBV4OXiqC0MfakcyLz6J2iB/ (shoes-08.jpg)",
+  "ip_notes": "Pin shows an unbranded two-tone wedge ankle boot with double studded buckle straps, a generic archetype. Followed closely; plain roller buckles and round studs with no marks; no logo anywhere."
+ },
+ "open_questions": [
+  "Client preference on wedge material (EVA vs cork) for weight.",
+  "Exact cognac shade to match against a swatch under daylight."
+ ]
+}

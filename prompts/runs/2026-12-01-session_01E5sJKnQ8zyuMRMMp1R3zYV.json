@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnQ8zyuMRMMp1R3zYV",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T04:28:25Z",
+  "ended": "2026-12-01T04:37:20Z",
+  "wall_minutes": 9.1,
+  "tokens_in": 3547811,
+  "tokens_out": 36927,
+  "cost_usd": 2.3194,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20920",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First BIBLE timeline insert used an anchor ('| 2065 |') that does not exist; the script raised before writing, rerun anchored on the table header (bible_done.mjs sorts rows)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "overlap.mjs --unused offered 'Campbell's law' visits-get-shorter as unused, but Ninety-Seven Visits already tells that story (visits 64->97, minutes 3,330->1,840); the term check misses it because the story names Goodhart. Added four new construction-leaning candidates instead."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Story pages trip risk_review's 'personal data' legal check on the word 'phone' in story text; harmless but noisy for every creative PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB), so text only, as the prompt directs; no blog post written because the deliverable is a story, which carries its own page, feed entry and llms.txt line.",
+      "did": "Landed text, pages and feeds without audio.",
+      "result": "Story live on the Stories shelf on next deploy."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/the-lowest-of-five.md (new For Other Minds story)"
+  ],
+  "goal": null,
+  "notes": "Creative track; shelf for-other-minds (creative_due draw); piece slug the-lowest-of-five (winner's curse in construction tendering, Warwick QLD, 2064; ~3,100 words). Security queue: nothing to claim (exit 3). Ideas inbox empty. Numbers from a 1M-tender normal-error simulation (in the story's closing note); weekdays checked with datetime; Easter 2064 = 6 Apr computed. Local checks: hearth-and-horizon node --test 22/22, run_venture_tests --changed 4 suites ok, site page checks ok, risk_review: nothing blocked. Construction setting chosen to sit next to the construction bet's audience.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "26750ce4-6e54-58b4-bf5e-cbf8773995ef",
+    "transcripts": 1,
+    "first": "2026-12-01T04:28:25Z",
+    "last": "2026-12-01T04:37:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 66,
+        "output": 36927,
+        "thinking": 18997,
+        "cache_read": 3436077,
+        "cache_write_5m": 0,
+        "cache_write_1h": 111668,
+        "api_equivalent_usd": 2.3194,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 66,
+      "output": 36927,
+      "thinking": 18997,
+      "cache_read": 3436077,
+      "cache_write_5m": 0,
+      "cache_write_1h": 111668,
+      "api_equivalent_usd": 2.3194,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 34,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.1,
+      "active_minutes": 9.1,
+      "model_minutes": 6.54,
+      "tool_minutes": 2.56,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

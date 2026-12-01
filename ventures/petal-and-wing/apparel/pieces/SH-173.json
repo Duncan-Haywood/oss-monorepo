@@ -1,0 +1,538 @@
+{
+ "id": "SH-173",
+ "name": "Beaded sheer-mesh ankle boot, dove grey",
+ "category": "shoe",
+ "occasion": [
+  "evening",
+  "cocktail"
+ ],
+ "description": "A sheer ankle boot for weddings and evenings: nude-backed grey tulle-mesh shaft hand-embroidered with a silver and pearl beaded botanical spray, edged and toe-backed in dove grey kid suede. Almond toe, 85 mm tapered block heel covered in suede with a natural top lift, full-length back zip. The embroidery motif is an original design: a single open wild-rose blossom on an arching branch of olive leaves, with seed-grass sprays and scattered dew-drop beads.",
+ "design_details": [
+  "Shaft and quarters in stabilised sheer stretch tulle-mesh (soft grey-nude), cut so the shaft finishes about 3 cm above the ankle bone (shaft height 14 cm at back)",
+  "Dove grey kid suede: 8 mm binding along topline and all mesh edges, a suede-lined almond toe cap visible through the front of the vamp, and suede heel counter cover",
+  "Original hand-beaded motif on the lateral side of each boot (mirrored on the medial side, smaller): one five-petal wild-rose blossom with a pearl-cluster centre, an olive branch of 9-11 bugle-and-seed bead leaves, two seed-grass sprays in 2 mm silver-lined seed beads, and 40-60 scattered single crystal beads",
+  "Embellishment palette: silver-lined clear and white seed beads, 3 mm bugles, 3-4 mm cream glass pearls, a few 2 mm crystal rondelles, couched silver-grey cotton outline thread",
+  "85 mm tapered block heel, about 3.4 x 3.2 cm at the top lift, covered in grey suede, natural tan top lift",
+  "Full-length 3 mm coil zip at centre back, metal pull, suede zip guard inside"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M24 318 C46 302 86 290 116 276 C138 264 150 238 152 206 L156 110 L234 104 C232 160 236 208 246 248 L246 262 L212 268 C180 292 132 330 100 338 L50 338 C32 338 24 330 24 318 Z\" fill=\"#fff\"/><path d=\"M156 116 L234 110\" stroke-width=\"1\"/><path d=\"M155 120 L233 114\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M30 316 C50 304 88 293 118 280 C144 266 154 240 156 206\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M212 268 C178 292 132 330 100 334\" stroke-width=\"0.8\"/><path d=\"M234 104 C232 160 236 208 246 248\" stroke-width=\"1\"/><path d=\"M238 112 L240 112 M238 124 L240 124 M238 136 L240 136 M238 148 L240 148 M238 160 L240 160 M239 172 L241 172 M240 184 L242 184 M241 196 L243 196 M242 208 L244 208\" stroke-width=\"1\"/><path d=\"M236 104 L246 92 L250 96 L240 108\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M24 318 C30 300 52 292 74 290 C80 300 84 312 86 322\" stroke-width=\"0.8\"/><path d=\"M212 268 C214 294 214 316 212 346 L238 346 C240 316 244 290 246 262 Z\" fill=\"#fff\"/><path d=\"M212 340 L238 340\" stroke-width=\"1\"/><path d=\"M150 278 C160 250 172 228 194 208 M170 238 C162 226 156 220 146 218 M184 220 C190 206 198 198 208 196 M194 208 C204 214 214 212 222 204 M160 258 C168 248 178 246 188 248\" stroke-width=\"0.8\"/><path d=\"M194 208 C188 196 196 188 202 196 C204 186 214 188 210 198 C220 196 220 208 210 208 C214 218 204 220 200 212 C196 220 186 214 194 208 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"201\" cy=\"204\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M146 218 C142 214 138 214 136 218 C138 222 142 222 146 218 Z M170 238 C168 232 162 232 160 236 C162 240 168 240 170 238 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"290\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"126\" cy=\"272\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"176\" cy=\"180\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"170\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"160\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"230\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"172\" cy=\"268\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"250\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"262\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"164\" cy=\"254\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"248\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"246\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 110 C104 170 106 230 112 282 C130 292 170 292 188 282 C194 230 196 170 194 110 C170 116 130 116 106 110 Z\" fill=\"#fff\"/><path d=\"M108 118 C130 124 170 124 192 118\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M150 114 L150 286\" stroke-width=\"1\"/><path d=\"M146 122 L154 122 M146 134 L154 134 M146 146 L154 146 M146 158 L154 158 M146 170 L154 170 M146 182 L154 182 M146 194 L154 194 M146 206 L154 206 M146 218 L154 218 M146 230 L154 230 M146 242 L154 242 M146 254 L154 254\" stroke-width=\"0.8\"/><path d=\"M146 104 L154 104 L156 124 L144 124 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M128 284 C130 310 132 336 132 360 L168 360 C168 336 170 310 172 284 Z\" fill=\"#fff\"/><path d=\"M132 354 L168 354\" stroke-width=\"1\"/><path d=\"M112 270 C126 266 134 254 136 240 M188 270 C174 266 166 254 164 240\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"160\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"176\" cy=\"180\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"210\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"172\" cy=\"230\" r=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 330 C90 300 120 250 150 200 C170 166 200 130 236 100\" stroke-width=\"1\"/><path d=\"M110 270 C96 258 84 258 74 266 C86 276 98 278 110 270 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M126 246 C140 232 156 232 166 240 C154 252 140 254 126 246 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M150 200 C140 186 128 182 116 186 M180 152 C196 146 210 148 222 156\" stroke-width=\"0.8\"/><path d=\"M150 200 C136 176 152 160 162 178 C164 156 188 158 180 182 C202 176 208 200 186 204 C198 222 178 232 168 214 C162 234 138 228 150 200 Z\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"166\" cy=\"196\" r=\"3\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"192\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"172\" cy=\"192\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"203\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"116\" cy=\"186\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"180\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"104\" cy=\"176\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"222\" cy=\"156\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"228\" cy=\"150\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"234\" cy=\"146\" r=\"2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"300\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"290\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"312\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"206\" cy=\"124\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"218\" cy=\"112\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"60\" cy=\"200\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"150\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"240\" cy=\"230\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"280\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"120\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"260\" cy=\"180\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"300\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"40\" cy=\"260\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper shaft",
+   "name": "Stretch tulle-mesh, soft grey-nude",
+   "composition": "Nylon/elastane power tulle",
+   "weight": "~60 gsm",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    25
+   ],
+   "notes": "Per pair; mounted on a sheer non-stretch stabiliser for embroidery, then the stabiliser is trimmed back to the seams. Two layers at the vamp."
+  },
+  {
+   "role": "upper trims",
+   "name": "Kid suede, dove grey",
+   "composition": "Goat suede, chrome-tanned",
+   "weight": "0.9-1.0 mm",
+   "consumption": 1.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "notes": "Toe cap backing, bindings, counter cover and heel cover."
+  },
+  {
+   "role": "embroidery stabiliser",
+   "name": "Wash-away / tear-away stabiliser and sheer organza backing",
+   "composition": "PVA film and silk or nylon organza",
+   "width_cm": 110,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    16
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Nude kid lining leather (foot area only)",
+   "composition": "Goat, chrome-tanned",
+   "weight": "0.6 mm",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ],
+   "notes": "Lining only under the vamp toe and counter so the shaft stays sheer."
+  },
+  {
+   "role": "outsole",
+   "name": "Vegetable-tanned sole leather, pre-cut pair",
+   "composition": "Bovine bend, vegetable tanned",
+   "weight": "4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "alternatives": [
+    "Leather sole with 2 mm rubber half-sole (grip)"
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board with fibreboard heel section",
+   "composition": "Cellulose/latex board, 2 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "heel",
+   "name": "Tapered block heel, 85 mm",
+   "composition": "ABS or beech block, suede-covered",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    4,
+    12
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Toe puff and heel counter",
+   "composition": "Thermoplastic toe puff 0.6 mm; counter 1.4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Seed beads",
+   "spec": "Size 11/0 and 15/0 glass, silver-lined clear and opaque white",
+   "qty": 30,
+   "placement": "Motif and grass sprays (grams per pair)",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Bugle beads",
+   "spec": "3 mm glass, silver-lined",
+   "qty": 10,
+   "placement": "Olive leaves (grams per pair)",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Glass pearls",
+   "spec": "3-4 mm cream glass pearls",
+   "qty": 40,
+   "placement": "Blossom centres and pearl drops",
+   "est_cost_each": [
+    0.03,
+    0.15
+   ]
+  },
+  {
+   "name": "Crystal rondelles",
+   "spec": "2 mm faceted glass",
+   "qty": 140,
+   "placement": "Scattered dew drops",
+   "est_cost_each": [
+    0.02,
+    0.1
+   ]
+  },
+  {
+   "name": "Beading thread and outline thread",
+   "spec": "Nylon beading thread (pre-waxed) plus silver-grey cotton coton a broder for couched outlines",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Back zips",
+   "spec": "3 mm coil, 16 cm, grey tape, metal pull and lock slider",
+   "qty": 2,
+   "placement": "Centre back",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Steel shank",
+   "spec": "Tempered steel, ~100 mm, matched to heel height and last pitch",
+   "qty": 1,
+   "placement": "Between insole and outsole (pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Top lifts",
+   "spec": "PU or rubber with pin, cut to heel footprint",
+   "qty": 1,
+   "placement": "Heel tips (pair)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Padded sock lining",
+   "spec": "Full-length kid sock over 3 mm latex/PU foam, extra 3 mm at forefoot",
+   "qty": 1,
+   "placement": "Insole (pair)",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind heat-stamp on sock with size; no logo copy of any brand",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bags (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Almond-toe boot last pitched for 85 mm, with ankle cone; toe spring 10 mm. For one-off: stock last adjusted with build-ups; ankle and lower calf girth taken from client."
+  },
+  {
+   "area": "Embroidery",
+   "spec": "Mesh cut oversize, basted to organza and framed. Motif transferred by pricking pattern or water-soluble print. Outlines couched in silver-grey cotton, leaves in bugles and seed beads, blossom petals edged in 15/0 seed beads with a pearl cluster centre, grass sprays as lazy-stitch seed beads, scattered single crystals each tied off separately (no float threads behind sheer areas). Mirror the motif left vs right. Finished panels pressed face down on a towel; beads kept out of the 6 mm seam and lasting margin."
+  },
+  {
+   "area": "Closing",
+   "spec": "Embroidered mesh panels joined with narrow suede-bound seams; topline and edge bindings in 8 mm suede, stitched 12 SPI. Back zip set with a suede guard and suede facing. Toe cap suede and nude kid lining under vamp; mesh shaft left unlined."
+  },
+  {
+   "area": "Stiffeners and lasting",
+   "spec": "Toe puff and counter between suede and lining only (never under mesh). Cement-lasted with minimal cement on mesh; heat-set on last 48 h."
+  },
+  {
+   "area": "Soling and heel",
+   "spec": "Shank, leather outsole cemented and pressed, edges inked grey and burnished. Heel suede-covered and attached by screws plus cement; natural top lift."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Check every bead is secure, clean suede with crepe brush, insert padded sock, zip lubricated and tested."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 8.5,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 26.5,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 22.5,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 5.8,
+   "tol": 0.2,
+   "grade": 0.15
+  },
+  {
+   "code": "SHH",
+   "name": "Shaft height at back",
+   "how": "Insole at back to topline at centre back",
+   "base": 14.0,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "TG",
+   "name": "Topline girth",
+   "how": "Around the top opening, zip closed",
+   "base": 25.0,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "IG",
+   "name": "Instep girth",
+   "how": "Round shoe over the instep",
+   "base": 24.0,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "MW",
+   "name": "Motif width",
+   "how": "Widest horizontal extent of beaded motif, lateral side",
+   "base": 12.0,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "embroidery",
+   "label": "Embellishment density",
+   "default": "full",
+   "choices": [
+    {
+     "id": "light",
+     "label": "Light: scattered dew drops and one grass spray",
+     "instructions": "Omit blossom and olive branch; one grass spray per side and 60 scattered crystals.",
+     "pom_delta": {
+      "MW": -6
+     },
+     "labour_delta_minutes": -900
+    },
+    {
+     "id": "full",
+     "label": "Full motif (base)"
+    },
+    {
+     "id": "rich",
+     "label": "Rich: motif continues round heel and over toe",
+     "instructions": "Extend olive branch round the counter onto the medial side and add a small bud spray over the toe cap mesh; double scattered crystals.",
+     "pom_delta": {
+      "MW": 6
+     },
+     "labour_delta_minutes": 720,
+     "cost_delta": [
+      6,
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heel",
+   "label": "Heel height",
+   "default": "h85",
+   "choices": [
+    {
+     "id": "h60",
+     "label": "60 mm block",
+     "instructions": "Use last pitched for 60 mm; 60 mm block heel.",
+     "pom_delta": {
+      "HH": -2.5
+     }
+    },
+    {
+     "id": "h85",
+     "label": "85 mm (base)"
+    },
+    {
+     "id": "h100",
+     "label": "100 mm block",
+     "instructions": "Last pitched for 100 mm; longer shank; extra forefoot padding.",
+     "pom_delta": {
+      "HH": 1.5
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shaft",
+   "label": "Shaft height",
+   "default": "ankle",
+   "choices": [
+    {
+     "id": "low",
+     "label": "Shoe boot (just below ankle bone)",
+     "instructions": "Cut shaft to 10 cm; shorter zip.",
+     "pom_delta": {
+      "SHH": -4,
+      "TG": 1
+     },
+     "material_delta": -0.05
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle (base)"
+    },
+    {
+     "id": "mid",
+     "label": "Mid calf",
+     "instructions": "Shaft to 22 cm; lower calf girth from client, longer zip.",
+     "pom_delta": {
+      "SHH": 8,
+      "TG": 6
+     },
+     "material_delta": 0.15,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or leather build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Dove grey suede, silver and pearl beads",
+  "Ivory suede, ivory and pearl beads (bridal)",
+  "Blush suede, rose gold beads",
+  "Black suede, jet and silver beads"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits well",
+  "Notes on bunions, high instep, narrow heel or orthotics",
+  "Ankle circumference at the ankle bone",
+  "Leg circumference 14 cm above the floor"
+ ],
+ "labour_minutes": [
+  1500,
+  2600
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Two specialists: a hand embroiderer/bead worker (about 20-35 hours per pair for the full motif) and a made-to-order shoemaker. Embroider flat panels first, then send to the shoemaker; agree seam and lasting margins in advance and send a stitched sample panel for lasting trials."
+  },
+  "mtm_factory": {
+   "notes": "Bridal shoe factories with in-house hand beading can do this; check sample beading quality and that crystals are individually knotted. Expect long lead time for the embroidery."
+  },
+  "bulk_factory": {
+   "notes": "Hand beading scales poorly; for bulk, consider machine-embroidered outlines with hand-set pearls and crystals only. Tooling per size dominates setup.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Beads secure: run a fingernail over every area, no loose bead or float thread longer than 8 mm on the back",
+  "Motif mirrored left vs right and placed within 5 mm of the marked position",
+  "Mesh not distorted, laddered or puckered around beading; sheer areas clean of glue",
+  "Zip runs smoothly full length, no catching of mesh or bead",
+  "Heel height identical, heel vertical, natural top lift flush",
+  "Measurements within tolerance on POM HH-MW"
+ ],
+ "care": "Store flat in dust bags, motif not compressed. Brush suede with a soft crepe brush; do not spray protector on beads or mesh. Keep dry. Have loose beads re-sewn by an embroiderer rather than glued.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by the destination market (e.g. EU footwear labelling).",
+ "packaging": "Each boot wrapped in acid-free tissue with a tissue pad over the beading, in a cotton dust bag, in a rigid box with a spare bead pack.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShznOPjqP8Orp0rOZK2SYvQjktrbaf1dpTPwKBngV7h8fDOt/ (shoes-05.jpg)",
+  "ip_notes": "Sheer beaded ankle boot with suede trims and block heel is a generic bridal shoe type; silhouette, palette and bead types follow the pin. The pin's specific embroidery artwork (lily and wheat sprays) is not copied: the motif here is an original wild-rose blossom on an olive branch with seed-grass sprays, at a similar density and placement. No logos or branded hardware. Caption text treated as data only."
+ },
+ "open_questions": [
+  "Which hand embroiderer to use and whether they can work to a shoemaker's pattern margins; request a priced sample panel.",
+  "Whether the client wants the motif on both sides or the lateral side only."
+ ]
+}

@@ -11,6 +11,7 @@ import type {
   RateCardDto,
   RemovalRateDto,
   ShopSettingsDto,
+  WorkOrderPreviewDto,
 } from "@shared/api";
 import { defaultFalloutBpsFromText } from "@shared/costing";
 import { CURRENCY_NAMES, SHOP_CURRENCIES } from "@shared/currency";
@@ -36,7 +37,7 @@ import { knownTimeZones } from "@shared/time-zone";
 import { FIRST_WORK_ORDER } from "@shared/work-order";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select, Textarea } from "../components/ui";
 import {
   api,
@@ -377,6 +378,15 @@ function SettingsCard({
             placeholder={String(FIRST_WORK_ORDER)}
             value={f.woStart}
             onChange={set("woStart")}
+          />
+          <NextWorkOrder
+            orgId={orgId}
+            prefix={f.woPrefix}
+            start={f.woStart}
+            saved={
+              f.woPrefix.trim() === (settings.workOrderPrefix ?? "") &&
+              f.woStart.trim() === (settings.workOrderStart ?? "")
+            }
           />
         </Field>
         <Field label="Default lead time">
@@ -1653,6 +1663,43 @@ const SOURCE_TEXT = {
   baseline: "on the card when price history began",
   confirm: "confirmed still good",
 } as const;
+
+/**
+ * The number the next won job will get under the series as typed (ROADMAP "work-order-preview"),
+ * so a shop moving over from an ERP sees "WO-4411" before it saves, not after its first win. The
+ * server counts from the shop's own work orders; nothing is reserved. Asked once typing pauses.
+ */
+function NextWorkOrder({
+  orgId,
+  prefix,
+  start,
+  saved,
+}: {
+  orgId: string;
+  prefix: string;
+  start: string;
+  saved: boolean;
+}) {
+  const typed = `prefix=${encodeURIComponent(prefix.trim())}&start=${encodeURIComponent(start.trim())}`;
+  const [asked, setAsked] = useState(typed);
+  useEffect(() => {
+    const t = setTimeout(() => setAsked(typed), 300);
+    return () => clearTimeout(t);
+  }, [typed]);
+  const r = useQuery({
+    queryKey: ["rate-card", orgId, "work-order-preview", asked],
+    queryFn: () => api<WorkOrderPreviewDto>(orgApi(orgId, `/settings/work-order-preview?${asked}`)),
+    retry: false,
+  });
+  if (r.error) return <ErrorText error={r.error} />;
+  if (!r.data) return null;
+  return (
+    <p className="mt-1 text-sm text-stone-600" data-testid="work-order-preview">
+      Next won job: <strong>{r.data.next}</strong>
+      {saved ? "" : " (once saved)"}
+    </p>
+  );
+}
 
 /**
  * Material price lists, part 2: open quotes (drafts and sent quotes not yet decided) with a line
