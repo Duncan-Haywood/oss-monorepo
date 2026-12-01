@@ -6,7 +6,7 @@ curled antennae. One motif at a ladder of scales so every piece reads as the sam
   XL  pear 8x5 upper, pear 6x4 lower, marquise 6x3 body    (pendant, tiara centre)
   L   pear 7x5 upper, pear 5x3 lower, marquise 5x2.5 body  (statement ring, cuff centre, drops, tiara)
   M   pear 6x4 upper, marquise 4x2 lower, 1.8+1.5 body     (toi et moi, studs, stations, cuff)
-  S   pear 5x3 upper, round 2 lower, 1.5 body              (stacker, bangle, anklet)
+  S   pear 5x3 upper, round 2.5 lower, 1.5 body              (stacker, bangle, anklet)
   XS  marquise 4x2 wings only, 1.5 body                    (half-eternity, accents)
 Every stone is a stocked size and colour. Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of
 earrings, 1 anklet, 1 tiara.
@@ -25,7 +25,7 @@ SCALE = dict(
            rim=0.7, ant=3.8, curl=0.9, wire=0.45, mil=0.37),
     M=dict(up=('pear', 6, 4), lo=('marquise', 4, 2), body=('rounds', [1.8, 1.5]), ua=24, la=-46, gap=0.45,
            rim=0.65, ant=3.0, curl=0.8, wire=0.43, mil=0.36),
-    S=dict(up=('pear', 5, 3), lo=('round', 2.0), body=('rounds', [1.5]), ua=24, la=-48, gap=0.45,
+    S=dict(up=('pear', 5, 3), lo=('round', 2.5), body=('rounds', [1.5]), ua=24, la=-48, gap=0.45,
            rim=0.6, ant=2.4, curl=0.7, wire=0.42, mil=0.35),
     XS=dict(up=('marquise', 4, 2), lo=None, body=('rounds', [1.5]), ua=20, la=0, gap=0.4,
             rim=0.55, ant=1.8, curl=0.0, wire=0.42, mil=0.0),
@@ -36,6 +36,21 @@ def _outline(spec):
     if spec[0] == 'round':
         return sg.Point(0, 0).buffer(spec[1] / 2, 48)
     return fancy_outline(spec[0], spec[1], spec[2])
+
+
+def _pad(spec, x, y, rot):
+    """solid collar under a stone's head. The stock head's base ring hangs ~0.7-0.9 mm below a 0.95 mm
+    plate and, once the light hole is cut, is a thin tube (12% thin surface on flat pieces). This pad
+    fills round it so the back is a sound ~0.9 mm wall."""
+    if spec[0] == 'round':
+        d = spec[1]
+        r = 0.32 * d + 0.8 * prong_radius(d) + 0.5 if d >= SMALL_STONE else 0.3 * d + 0.75
+        g = sg.Point(0, 0).buffer(r, 32)
+    else:
+        m = min(spec[1], spec[2])
+        g = sa.scale(fancy_outline(spec[0], spec[1], spec[2]), 0.45, 0.45, origin=(0, 0)).buffer(prong_radius(m) + 0.5)
+    g = sa.translate(sa.rotate(g, rot, origin=(0, 0)), x, y)
+    return plate(g, 1.25, -1.0, refine=None)
 
 
 def _seat(spec, x, y, rot, color):
@@ -83,17 +98,19 @@ def jwing(size='M', colors=('pink', 'lavender'), body_color='white', milgrain=Tr
         bw, bl = body[2], body[1]
     else:
         bw, bl = max(body[1]), sum(body[1]) + 0.35 * (len(body[1]) - 1)
-    seats, shapes = [], []
+    seats, shapes, pads = [], [], []
     # body
     if body[0] == 'marquise':
         seats.append(dict(kind='prong', shape='marquise', d=(body[1], body[2]), pos=(0, -0.2, PLATE_T + fz(body[2]) - 0.2),
                           rot=90, color=body_color))
+        pads.append(_pad(('marquise', body[1], body[2]), 0, -0.2, 90))
         shapes.append(sa.translate(sa.rotate(fancy_outline('marquise', body[1], body[2]), 90, origin=(0, 0)), 0, -0.2))
         top = -0.2 + body[1] / 2
     else:
         y = bl / 2 - body[1][0] / 2
         for d in body[1]:
             seats.append(dict(kind='prong4', d=d, pos=(0, y, PLATE_T + fz(d) - 0.2), color=body_color))
+            pads.append(_pad(('round', d), 0, y, 0))
             shapes.append(sg.Point(0, y).buffer(d / 2, 32))
             y -= d + 0.35 if d is not body[1][-1] else 0
         top = bl / 2
@@ -109,11 +126,12 @@ def jwing(size='M', colors=('pink', 'lavender'), body_color='white', milgrain=Tr
             px, py = side * dist * math.cos(a), dist * math.sin(a)
             rot = math.degrees(math.atan2(py, px)) + (180 if spec[0] == 'pear' else 0)
             seats.append(_seat(spec, px, py, rot, col))
+            pads.append(_pad(spec, px, py, rot))
             shapes.append(sa.translate(sa.rotate(_outline(spec), rot, origin=(0, 0)), px, py))
     wing_plate = so.unary_union([s.buffer(S['rim'], 32) for s in shapes]).buffer(0.6).buffer(-0.6)
     if wing_plate.geom_type != 'Polygon':
         wing_plate = max(wing_plate.geoms, key=lambda g: g.area)
-    metal = [plate(wing_plate, PLATE_T, refine=None)]
+    metal = [plate(wing_plate, PLATE_T, refine=None)] + pads
     # milgrain: a row of grains just inside the plate edge
     if milgrain and S['mil']:
         r = S['mil']
@@ -141,6 +159,7 @@ def gem(L, d, x, y, color='pink'):
     """a lone round accent on its own little plate (bead set below 2.3 mm)."""
     L.put(M.cylinder(PLATE_T, d / 2 + 0.35, d / 2 + 0.35, 24), x=x, y=y)
     L.seat('prong4', d, x, y, PLATE_T + fz(d) - 0.2, color)
+    L.put(_pad(('round', d), x, y, 0))
 
 
 # ------------------------------------------------------------------ rings (6)
@@ -171,7 +190,7 @@ def build_s02_ring_half_eternity(size=6.0):
 
 
 @set_piece('s02-ring-stacker', 'Jewel-wing Stacker', 'ring', SET,
-           'Dainty band with one small butterfly: 5x3 pink pear wings, 2 mm lavender lower wings.')
+           'Dainty band with one small butterfly: 5x3 pink pear wings, 2.5 mm lavender lower wings.')
 def build_s02_ring_stacker(size=6.0):
     return ring('s02-ring-stacker', lambda L: fly(L, 'S', 0, -0.3), size, 'slim', w_bot=1.6, w_top=1.9, t_bot=1.4, t_top=1.5)
 
@@ -259,20 +278,21 @@ def build_s02_station_necklace(size=None):
 
 # ------------------------------------------------------------------ earrings (2 pairs)
 
-@set_piece('s02-studs', 'Jewel-wing Studs', 'earrings', SET, 'Butterfly studs (pair): pink pear and lavender marquise wings.',
+@set_piece('s02-studs', 'Jewel-wing Studs', 'earrings', SET, 'Small butterfly studs (pair): pink 5x3 pear and lavender 2.5 mm lower wings.',
            bom=BOM['stud'], qty=2)
 def build_s02_studs(size=None):
-    return earring('s02-studs', lambda L: fly(L, 'M'), 'stud')
+    return earring('s02-studs', lambda L: fly(L, 'S'), 'stud')
 
 
 @set_piece('s02-drops', 'Jewel-wing Drops', 'earrings', SET,
-           'Large butterflies on ear wires (pair), with a lavender pear dewdrop hanging beneath.', bom=BOM['drop'], qty=2)
+           'Butterflies on ear wires (pair), each with a lavender pear dewdrop hanging beneath.', bom=BOM['drop'], qty=2)
 def build_s02_drops(size=None):
     def lay(L):
-        fly(L, 'L', 0, 0)
-        L.put(plate(sg.box(-0.5, -6.8, 0.5, -2.6), PLATE_T, refine=None))
-        L.put(plate(fancy_outline('pear', 5, 3).buffer(0.55), PLATE_T, refine=None), rot=-90, y=-8.8)
-        L.seats.append(_seat(('pear', 5, 3), 0, -8.8, 90, 'lavender'))
+        fly(L, 'M', 0, 0)
+        L.put(plate(sg.box(-0.5, -5.6, 0.5, -1.8), PLATE_T, refine=None))
+        L.put(plate(fancy_outline('pear', 5, 3).buffer(0.55), PLATE_T, refine=None), rot=-90, y=-7.6)
+        L.seats.append(_seat(('pear', 5, 3), 0, -7.6, 90, 'lavender'))
+        L.put(_pad(('pear', 5, 3), 0, -7.6, 90))
     return earring('s02-drops', lay, 'drop')
 
 

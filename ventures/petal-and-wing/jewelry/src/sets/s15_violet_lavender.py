@@ -59,29 +59,32 @@ def vleaf(L, x, y, rot, length=4.0):
     L.put(leaf(length, length * 0.62), x=x, y=y, rot=rot)
 
 
-SPIKE_T, SPIKE_Z, SPIKE_DY, SPIKE_R, SPIKE_DX = 1.2, -0.05, 1.35, 0.6, 0.8
+SPIKE_T, SPIKE_Z, SPIKE_DY = 1.2, -0.05, 1.75
 
 
 def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
-    """Lavender sprig along +y from (0,0): stem wire, then a zigzag spike of n small stones narrowing to a tip."""
+    """Lavender sprig along +y from (0,0): a stem wire, then a spike of whorls, each a small stone in the
+    middle with a cast bud either side, narrowing to a bud tip. n ~ spike length in 1.35 mm steps."""
     t = SPIKE_T
-    seats, discs = [], []
+    levels = max(2, int(round(n * 1.35 / SPIKE_DY)))
+    seats, discs, buds = [], [], []
     zs = t + SPIKE_Z
-    for i in range(n):
-        last = (i == n - 1)
-        frac = i / max(1, n - 1)
-        xo = 0.0 if last else (SPIKE_DX - 0.1 * frac) * (1 if i % 2 else -1)
+    for i in range(levels):
+        frac = i / max(1, levels - 1)
         yi = stem + 0.9 + i * SPIKE_DY
-        seats.append(dict(kind='bezel', d=d, pos=(xo, yi, zs), color=colors[i % len(colors)]))
-        discs.append(sg.Point(xo, yi).buffer(d / 2 + SPIKE_R - 0.12 * frac, 24))
-    top_y = stem + 0.9 + (n - 1) * SPIKE_DY
+        seats.append(dict(kind='bezel', d=d, pos=(0, yi, zs), color=colors[i % len(colors)]))
+        discs.append(sg.Point(0, yi).buffer(d / 2 + 0.55, 24))
+        bx, br = 1.2 - 0.25 * frac, 0.62 - 0.08 * frac
+        for sgn in (-1, 1):
+            discs.append(sg.Point(sgn * bx, yi + 0.45).buffer(br, 16))
+            buds.append(M.sphere(br, 14).scale([1, 1, 0.8]).translate([sgn * bx, yi + 0.45, t]))
+    top_y = stem + 0.9 + (levels - 1) * SPIKE_DY
     if tip:
-        discs.append(sg.Point(0, top_y + 1.25).buffer(0.62, 16))
-    body = so.unary_union(discs).buffer(0.35).buffer(-0.35)
+        discs.append(sg.Point(0, top_y + 1.35).buffer(0.6, 16))
+        buds.append(M.sphere(0.6, 14).scale([1, 1, 0.8]).translate([0, top_y + 1.35, t]))
+    body = so.unary_union(discs).buffer(0.3).buffer(-0.3)
     metal = [plate(body, t, refine=None),
-             capsule_chain([[0, 0, 0.45], [0, stem + 1.2, 0.45]], 0.45, 10)]
-    if tip:
-        metal.append(M.sphere(0.6, 14).scale([1, 1, 0.75]).translate([0, top_y + 1.25, t]))
+             capsule_chain([[0, 0, 0.45], [0, stem + 1.2, 0.45]], 0.45, 10)] + buds
     return union(metal), seats
 
 

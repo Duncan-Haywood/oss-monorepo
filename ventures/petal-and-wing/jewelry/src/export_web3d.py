@@ -246,7 +246,7 @@ def weld(m, cell=0.04):
 
 def decimate(m, target, cell=0.04):
     """quadric edge collapse (fast-simplification) to about `target` triangles. Each pass welds first; when
-    the collapse stalls above target (needle triangles again), the weld cell doubles, up to 0.32 mm."""
+    the collapse stalls above target (needle triangles again), the weld cell doubles, up to 1.28 mm (only non-manifold sources need that)."""
     if len(m.faces) <= target:
         return m
     import fast_simplification as fs
@@ -257,7 +257,7 @@ def decimate(m, target, cell=0.04):
             v, f = fs.simplify(out.vertices, out.faces, target_count=int(target), agg=7)
             out = trimesh.Trimesh(v, f, process=True)
             out.remove_unreferenced_vertices()
-        if len(out.faces) <= target * 1.05 or cell >= 0.32:
+        if len(out.faces) <= target * 1.05 or cell >= 1.28:
             return out
         cell *= 2
 

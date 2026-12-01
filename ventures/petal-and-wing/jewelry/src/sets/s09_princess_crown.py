@@ -31,16 +31,33 @@ CROWN = dict(
            tips=[('round', 2.0, 'white'), ('pear', (5, 3), 'pink')],
            valley=('round', 1.5, 'white'), heart=2.4, bead=0.42),
     M=dict(W=8.6, n=3, band=3.4, hc=7.0, he=5.0, conc=0.95,
-           tips=[('fin', 0.6, None), ('pear', (5, 3), 'pink')],
+           tips=[('fin', 0.6, None), ('pearb', (5, 3), 'pink')],
            valley=None, heart=1.9, bead=0.4),
     S=dict(W=6.0, n=3, band=2.3, hc=4.8, he=3.8, conc=0.95,
            tips=[('fin', 0.55, None), ('fin', 0.6, None)],
            valley=None, heart=0, bead=0.38, rail_stone=('round', 1.5, 'pink')),
+    # one-off crowns for the band ring and the cuff (same language, more points)
+    _band=dict(W=19.0, n=7, band=2.9, hc=8.0, he=4.2, conc=0.95,
+               tips=[('fin', 0.55, None), ('round', 1.5, 'pink'), ('round', 2.0, 'white'), ('pearb', (5, 3), 'pink')],
+               valley=None, heart=0, bead=0.38),
+    _cuff=dict(W=58.0, n=11, band=4.0, hc=9.4, he=5.4, conc=0.95,
+               tips=[('fin', 0.6, None), ('fin', 0.6, None), ('round', 1.8, 'white'), ('round', 2.0, 'pink'),
+                     ('pear', (5, 3), 'white'), ('pear', (6, 4), 'pink')],
+               valley=('round', 1.5, 'white'), heart=2.4, bead=0.42),
 )
 
 
 def _pear_outline(l, w, x, y, rot):
     return sa.translate(sa.rotate(fancy_outline('pear', l, w), rot, origin=(0, 0)), x, y)
+
+
+def pear_bezel(l, w, x, y, rot, color, plate_t=PT):
+    """pear bezel seat plus a straight collar 0.65 mm thick from the plate up to the lip (as in b04: the
+    library fancy bezel thins at the long ends of small pears)."""
+    m = min(l, w)
+    top = plate_t + 0.43 * m + 0.1 * m + 0.35
+    collar = plate(_pear_outline(l, w, x, y, rot).buffer(0.65, 32), top - plate_t + 0.3, plate_t - 0.3, refine=None)
+    return collar, dict(kind='bezel', shape='pear', d=(l, w), pos=(x, y, plate_t + 0.43 * m), rot=rot, color=color)
 
 
 def _spike(xc, hw, y0, yt, conc, n=40):
@@ -100,6 +117,13 @@ def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
             pad = _pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.25)
             seats.append(dict(kind='prong', shape='pear', d=(l, w), pos=(xc, cy, plate_t + 0.43 * w + 0.45), rot=90,
                               color=col))
+        elif kind == 'pearb':  # pear in a bezel with a straight 0.65 mm collar (sturdier at small sizes)
+            l, w = d
+            cy = yt + l / 2 - w * 0.55
+            pad = _pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.25)
+            m_, s_ = pear_bezel(l, w, xc, cy, 90, col, plate_t)
+            extra.append(m_)
+            seats.append(s_)
         elif kind == 'round':
             pad = sg.Point(xc, yt).buffer(d / 2 + 0.45, 32)
             z = plate_t + 0.25 if d < 2.3 else plate_t + 0.43 * d + 0.45
@@ -231,12 +255,8 @@ def build_s09_ring_bypass(size=6.0):
            'centre, white rounds stepping down, pierced hearts.')
 def build_s09_ring_tiara_band(size=6.0):
     def lay(L):
-        CROWN['_band'] = dict(W=19.0, n=7, hc=8.2, he=3.4, rh=1.9, conc=1.25,
-                              tips=[('fin', 0.6, None), ('round', 1.5, 'pink'), ('round', 2.0, 'white'),
-                                    ('pear', (5, 3), 'pink')],
-                              valley=None, hearts=True, bead=0.42)
         m, s, H = crown_parts('_band')
-        L.put(m.translate([0, -3.2, 0]), [dict(q, pos=(q['pos'][0], q['pos'][1] - 3.2, q['pos'][2])) for q in s])
+        L.put(m.translate([0, -3.0, 0]), [dict(q, pos=(q['pos'][0], q['pos'][1] - 3.0, q['pos'][2])) for q in s])
     return ring('s09-ring-tiara-band', lay, size, 'slim', w_top=2.4)
 
 
@@ -247,10 +267,10 @@ def build_s09_ring_tiara_band(size=6.0):
            'crowns stepping down each side.')
 def build_s09_cuff_crowns(size=None):
     def lay(L):
-        for s_, x in [('S', -26.0), ('M', -18.4), ('L', -8.6), ('L', 8.6), ('M', 18.4), ('S', 26.0)]:
-            put_centred(L, s_, x=x, y=0.0)
-        put_centred(L, 'M', x=0.0, y=0.0, tips=[('round', 1.8, 'white'), ('pear', (5, 3), 'pink')])
-    return cuff('s09-cuff-crowns', lay, w=4.2, t=1.7)
+        m, s, H = crown_parts('_cuff')
+        dy = -2.6
+        L.put(m.translate([0, dy, 0]), [dict(q, pos=(q['pos'][0], q['pos'][1] + dy, q['pos'][2])) for q in s])
+    return cuff('s09-cuff-crowns', lay, w=5.0, t=1.7)
 
 
 @set_piece('s09-bangle-crowns', 'Crown Bangle', 'bracelet', SET,

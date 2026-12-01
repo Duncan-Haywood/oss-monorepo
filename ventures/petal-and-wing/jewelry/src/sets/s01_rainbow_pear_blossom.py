@@ -21,13 +21,22 @@ THEME = 'Rainbow Pear Blossom'
 RAINBOW = ['pink', 'lavender', 'aqua', 'yellow', 'mint', 'peach']
 # size: (pear L, pear W, petals, petal-centre radius, centre d, dewdrop r)
 SCALE = dict(XL=(7, 5, 5, 4.55, 4.0, 0.85), L=(6, 4, 5, 3.75, 3.0, 0.75),
-             M=(5, 3, 5, 3.0, 2.5, 0.62), S=(5, 3, 4, 2.75, 2.0, 0.6))
+             M=(5, 3, 5, 3.4, 2.5, 0.62), S=(5, 3, 4, 2.75, 2.0, 0.6))
 PLATE_T = 0.95
 DROP = 0.65  # seat pears lower so each prong head's base sits inside the plate (no thin tube round the light hole)
 
 
 def rb(i, k=0):
     return RAINBOW[(i + k) % len(RAINBOW)]
+
+
+def collar(pl, pw, gz):
+    """Solid pear-shaped collar round the lower part of a pear head (library heads have a wall only
+    about one prong radius thick round the light hole, which reads as thin metal on 5x3 stones)."""
+    m = min(pl, pw)
+    z0 = gz - (0.43 * m + 0.6) - 1.8
+    g = sa.scale(fancy_outline('pear', pl, pw), 0.42, 0.42, origin=(0, 0)).convex_hull.buffer(0.95)
+    return plate(g, PLATE_T - z0, z0, refine=None)
 
 
 def bloom_parts(size='M', k=0, center='white', dew=True):
@@ -39,8 +48,9 @@ def bloom_parts(size='M', k=0, center='white', dew=True):
         ca, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
         x, y = r * ca, r * sn
         rot = a + 180  # pear point toward the centre
-        seats.append(dict(kind='prong', shape='pear', d=(pl, pw), pos=(x, y, PLATE_T + fz(pw) - DROP), rot=rot,
-                          color=rb(i, k)))
+        gz = PLATE_T + fz(pw) - DROP
+        seats.append(dict(kind='prong', shape='pear', d=(pl, pw), pos=(x, y, gz), rot=rot, color=rb(i, k)))
+        dews.append(collar(pl, pw, gz).rotate([0, 0, rot]).translate([x, y, 0]))
         out = sa.rotate(sa.scale(fancy_outline('pear', pl, pw), 0.55, 0.55, origin=(0, 0)), rot, origin=(0, 0))
         discs.append(sa.translate(out, x, y).buffer(0.6))
         if dew:
@@ -65,9 +75,10 @@ def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, k=0, center='white', dew=True):
 def petal(L, x=0.0, y=0.0, rot=0.0, color='pink', d=(5, 3), dew=True):
     """A single 'fallen petal': one pear stone (point toward +x before rot) with a dewdrop at its tip."""
     pl, pw = d
-    seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, PLATE_T + fz(pw) - DROP), rot=0, color=color)]
+    gz = PLATE_T + fz(pw) - DROP
+    seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, gz), rot=0, color=color)]
     g = sa.scale(fancy_outline('pear', pl, pw), 0.7, 0.7, origin=(0, 0)).buffer(0.7)
-    parts = []
+    parts = [collar(pl, pw, gz)]
     if dew:
         g = g.union(sg.LineString([(0, 0), (pl / 2 + 0.9, 0)]).buffer(0.55)).union(sg.Point(pl / 2 + 0.9, 0).buffer(0.65))
         parts.append(M.sphere(0.55, 20).scale([1, 1, 0.85]).translate([pl / 2 + 0.9, 0, PLATE_T + 0.3]))

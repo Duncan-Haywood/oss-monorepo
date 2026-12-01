@@ -160,7 +160,7 @@ def marq(L, x, y, rot=0.0, color='pink', size=(4, 2), plate_t=0.95):
            'A two-tier starburst: six rainbow 6x3 marquises below, six white 4x2 marquises raised between them, '
            'around a 3.5 mm aqua centre, on a milgrain plate.')
 def build_s14_ring_statement(size=6.0):
-    return ring('s14-ring-statement', lambda L: star(L, 'XL'), size, 'taper', w_top=3.2, t_top=1.8)
+    return ring('s14-ring-statement', lambda L: star(L, 'XL'), size, 'taper', w_bot=1.8, w_top=2.8, t_bot=1.4, t_top=1.7)
 
 
 @set_piece('s14-ring-toi-et-moi', 'Rainbow Starburst Toi et Moi', 'ring', SET,
