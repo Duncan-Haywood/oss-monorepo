@@ -113,7 +113,7 @@ it("saves the state and last day through the job's PATCH", async () => {
 
 it("offers every state in a picker, counted states first, and keeps an unlisted saved code", () => {
   show(project({ lienState: "PR" }));
-  const select = screen.getByLabelText("State the property is in") as HTMLSelectElement;
+  const select = screen.getByLabelText("State the property is in") as unknown as HTMLSelectElement;
   expect(select.value).toBe("PR");
   const groups = [...select.querySelectorAll("optgroup")].map((g) => g.label);
   expect(groups).toEqual(["Lien deadline counted", "No lien deadline in PayApps yet"]);
