@@ -22,7 +22,7 @@
   "baseline": "at least 5 failed first attempts across 2026-11-30 to 12-01 in the last 100 payapps-ci runs",
   "opened": "2026-12-01",
   "source": "run record 2026-12-01-session_01EhTJVMAGUhU7Y8rBJN7deP (PR #20878)",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20996",
   "result": null,
   "history": [
     {
