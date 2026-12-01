@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "42659bb4-432c-4089-bb19-83487f8396ee",
+  "id": "c3a61aa6-0b5a-4f04-820b-9ce5318f213d",
   "prevId": "2952d31b-e51f-4350-ad8c-7cb66f19857b",
   "tables": {
     "account": {
@@ -1702,6 +1702,116 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "control_evidence_link": {
+      "name": "control_evidence_link",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "control_id": {
+          "name": "control_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "evidence_id": {
+          "name": "evidence_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "linked_by": {
+          "name": "linked_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "control_link_org_control_evidence_uq": {
+          "name": "control_link_org_control_evidence_uq",
+          "columns": [
+            "org_id",
+            "control_id",
+            "evidence_id"
+          ],
+          "isUnique": true
+        },
+        "control_link_org_evidence_idx": {
+          "name": "control_link_org_evidence_idx",
+          "columns": [
+            "org_id",
+            "evidence_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "control_evidence_link_org_id_organization_id_fk": {
+          "name": "control_evidence_link_org_id_organization_id_fk",
+          "tableFrom": "control_evidence_link",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "control_evidence_link_evidence_id_evidence_id_fk": {
+          "name": "control_evidence_link_evidence_id_evidence_id_fk",
+          "tableFrom": "control_evidence_link",
+          "tableTo": "evidence",
+          "columnsFrom": [
+            "evidence_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "control_evidence_link_linked_by_user_id_fk": {
+          "name": "control_evidence_link_linked_by_user_id_fk",
+          "tableFrom": "control_evidence_link",
+          "tableTo": "user",
+          "columnsFrom": [
+            "linked_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -5073,14 +5183,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "feed": {
-          "name": "feed",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'manual'"
         },
         "results": {
           "name": "results",

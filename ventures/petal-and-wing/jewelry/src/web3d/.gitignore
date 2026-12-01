@@ -1,0 +1,3 @@
+# build output of export_web3d.py (ship as release/store assets, not in git)
+*
+!.gitignore

@@ -649,7 +649,7 @@ def main(argv=None, execv=os.execv):
     # 2026-11-07: two overlapping calls made the second wait for nothing).
     py = next((c for c in cands if imports(c, modules)), None)
     if py:
-        return report(py, command, execv)
+        return report(py, command, execv, modules)
     # One install at a time: a second call waits here, then finds the first's
     # result importable instead of starting a duplicate pip.
     lock = open(os.path.join(os.path.dirname(venv_dir) or ".", ".pyenv.lock"), "w") if os.path.isdir(os.path.dirname(venv_dir)) else None
@@ -666,10 +666,10 @@ def main(argv=None, execv=os.execv):
         print(f"pyenv: no interpreter imports {', '.join(modules)} after pip and apt; "
               f"tried {cands}", file=sys.stderr)
         return 1
-    return report(py, command, execv)
+    return report(py, command, execv, modules)
 
 
-def report(py, command=None, execv=os.execv):
+def report(py, command=None, execv=os.execv, modules=(), check=imports):
     if command is not None:
         # Run it now: no path to capture, so no shell variable to lose.
         print(f"pyenv: running {py} {' '.join(command)}", file=sys.stderr)
@@ -681,6 +681,15 @@ def report(py, command=None, execv=os.execv):
     if default and os.path.realpath(default) == os.path.realpath(py):
         print(f"pyenv: interpreter {py} (also the default python3, so plain python3 imports them too); "
               "stdout carries this path, capture it with PY=$(...)", file=sys.stderr)
+    elif default and modules and not check(default, modules):
+        # The path on stdout is right, but runs kept typing a bare python3 in
+        # the next call and got the PATH one without the modules: a pytest
+        # import error, a numpy-gated test quietly skipped, or a pip install
+        # landing in the wrong interpreter (doc_friction 2026-11-28 to 30,
+        # four run records). Say so where the run is already looking.
+        print(f"pyenv: WARNING: bare `python3` here is {default}, which cannot import "
+              f"{', '.join(modules)}. Call {py} by its full path (and `{py} -m pip` to install), "
+              "never a bare python3, for this work", file=sys.stderr)
     # Worded as a tip after an "ok": the old question ("shell variables not kept
     # between commands?") read like an error on every successful PY=$(...) call
     # (doc_friction 2026-11-15, four run records).

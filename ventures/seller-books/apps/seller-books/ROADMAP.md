@@ -7,6 +7,35 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Form 8829, part 2a: last year's carryover filled in (2026-12-01, form-8829-carryover-from-last-year). Lines 25
+  and 31 were typed in from last year's printed form, even when last year's Form 8829 was in the app. Now the
+  worksheet works out the earlier year's Form 8829 from that year's own books (its line 29 is its line 8 limit)
+  and returns its lines 43 and 44 as `priorForm8829`. The rules (`services/books/form-8829-carryover.ts`, pure):
+  the latest earlier year with a Form 8829, stepping back over simplified-method years, which cannot use a
+  carryover and hold it for the next Form 8829 year (Instructions for Form 8829; Pub. 587); a year with no home
+  office entry stops the search, and so does a five-year lookback. The home office form starts a new Form 8829
+  entry with those figures, says where they came from, and offers "Use 2025's lines 43 and 44" when the typed
+  ones differ; the worksheet warns when they differ, or when a simplified year cannot use them. Tests:
+  `test/unit/form-8829-carryover.test.ts`, `test/worker/form-8829-carryover.test.ts` (carry, differ, match,
+  simplified hold into the next year, no entry, nothing carried, tenant isolation). Not done: additions and
+  improvements after business use began (still in Next); the earlier year's mileage is priced at the IRS
+  table's rates, not a rate typed on that year's page.
+- Crosslisting taxes page and the double sale (2026-12-01, crosslisting-taxes): the site's `/crosslisting-taxes` is
+  the front door for multi-platform sellers, the bet's own buyer. It works one invented four-platform year: each
+  platform counts its own 1099-K threshold (the IRS sentence the PayPal page quotes), so one federal form for
+  $24,155 against $54,715 of sales; one item with one cost wherever it is listed; the by-platform P&L (which
+  platform keeps the most per dollar); and the crosslister's double sale. Building it found a product gap: an
+  order cancelled and refunded in full (an item that sold on two platforms at once) had no item to link, so the
+  P&L counted it as an order without cost and the Schedule C worksheet named it among the sales that "may have
+  sold" stock in line 41. Now `services/books/refunded.ts` reads an order whose refunds on the same platform and
+  order id give back its item and shipping as nothing sold (cost 0, no unit missing), in the P&L, the ledger and
+  the worksheet; `test/unit/refunded-in-full.test.ts` and a worker test importing an eBay order and its
+  cancellation refund. The eBay fixture's jeans order (returned, refunded in full) is no longer counted as missing
+  cost, which is right. `test/crosslisting-taxes.test.mjs` runs the page's year through `fullyRefundedOrderIds`,
+  `buildScheduleC`, `buildPnl` and `reconcile1099k`. Not done: a refund dated in the next year is not seen, so an
+  order cancelled across December 31 stays flagged (the worksheet only warns); no platform's fee rate is stated
+  on the page (every amount is invented).
+
 - Walmart taxes page (2026-12-01, walmart-taxes): the site's `/walmart-taxes` is the front door for the Walmart
   importer that landed 2026-11-30. It works the importer's own sample reconciliation report (19 rows, five
   entries: two sales, a return, WFS storage and a lost-stock reimbursement) to Schedule C lines 1, 2 and 10, says
@@ -273,8 +302,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
-- Form 8829, part 2: next year's lines 25 and 31 filled from this year's saved Form 8829 (now typed in), and
-  additions and improvements to the home after business use began (their own depreciation line), if sellers ask
+- Form 8829, part 2b: additions and improvements to the home after business use began (their own depreciation
+  line), if sellers ask (lines 25 and 31 from last year's Form 8829 done 2026-12-01)
 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
   sellers ask ("Returned to the store" done 2026-11-30)

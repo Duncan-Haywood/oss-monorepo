@@ -49,6 +49,14 @@ def top_height(metal, piece):
     return round(float(np.hypot(V[:, 0], V[:, 2]).max() - piece.Ri), 2)
 
 
+def effective_setting(seat):
+    import jlib
+    k = seat.kind
+    if not getattr(seat, 'shape_name', None) and seat.d < jlib.SMALL_STONE and k in ('cup', 'bezel', 'prong4', 'prong6'):
+        return 'bead'
+    return 'prong' if k.startswith('prong') else k
+
+
 def build_one(args):
     idx, entry_slug = args
     import catalog
@@ -70,6 +78,7 @@ def build_one(args):
             bb = metal.bounding_box()
             out['gems' if gems else 'nogems'] = dict(
                 file=name, grams_925=round(metal.volume() * 10.36 / 1000, 2), volume_mm3=round(metal.volume(), 1),
+                area_mm2=round(metal.surface_area(), 1),
                 bbox_mm=[round(bb[i + 3] - bb[i], 1) for i in range(3)], triangles=metal.num_tri(),
                 parts=len(metal.decompose()), top_height_mm=top_height(metal, piece), bridges_mm=getattr(piece,'bridges',[]), thin_p1_p5_mm=thin_check(metal))
             if gems:
@@ -78,7 +87,7 @@ def build_one(args):
                 by_color = {}
                 for st, seat in stones:
                     key = (seat.shape_name if getattr(seat, 'shape_name', None) else 'round', seat.size_label(), seat.color,
-                           'prong' if seat.kind.startswith('prong') else seat.kind)
+                           effective_setting(seat))
                     stone_list[key] += 1
                     by_color.setdefault(seat.color, []).append(st)
                 if stones:
@@ -92,6 +101,7 @@ def build_one(args):
             else:
                 export(metal, os.path.join(RJ, f"{tag}_metal_n.stl"))
         spec = dict(id=tag, source=e.get('source'), title=e['title'], kind=e['kind'], description=e['blurb'],
+                    set=e.get('set'), bom=e.get('bom', []), cast_qty=e.get('cast_qty', 1),
                     ring_size_us=6.0 if e['kind'] == 'ring' else None,
                     inner_d_mm=round(11.63 + 0.8128 * 6, 2) if e['kind'] == 'ring' else None,
                     units='mm', metal='sterling silver 925', **out, build_s=round(time.time() - t0, 1))

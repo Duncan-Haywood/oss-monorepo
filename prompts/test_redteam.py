@@ -421,6 +421,27 @@ class CampaignTest(unittest.TestCase):
                 redteam.campaign(self.target, 2, seed=1, repo=self.repo, timeout=5)
 
 
+class RerunPendingTest(unittest.TestCase):
+    def test_lists_unsettled_escapes_with_their_reason(self):
+        mutants = [
+            {"file": "a.py", "line": 3, "operator": "flip", "caught": True, "note": ""},
+            {"file": "b.py", "line": 4, "operator": "flip", "caught": False,
+             "triage": "equivalent", "caught_after_fix": None, "note": ""},
+            {"file": "c.py", "line": 5, "operator": "neg", "caught": False,
+             "caught_after_fix": True, "note": ""},
+            {"file": "d.py", "line": 6, "operator": "neg", "caught": False,
+             "caught_after_fix": None, "note": "gap [rerun: line changed; triage by hand]"},
+            {"file": "e.py", "line": 7, "operator": "off", "caught": False,
+             "caught_after_fix": None, "note": ""},
+        ]
+        rows = redteam.rerun_pending({"redteam": {"campaigns": [{"mutants": mutants}]}})
+        self.assertEqual(rows, ["d.py:6 neg: line changed; triage by hand",
+                                "e.py:7 off: not re-run"])
+
+    def test_no_redteam_block(self):
+        self.assertEqual(redteam.rerun_pending({}), [])
+
+
 class FreshTest(unittest.TestCase):
     def test_mutated_before_reads_campaign_targets_and_skips_bad_records(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -118,8 +118,8 @@ yet.
 
 `rerun` finds each mutated line by its text, and follows one that a fix only
 re-indented or moved (a try block, a helper), so run it before any refactor
-that rewrites those lines. A line it reports as `line changed` is triaged by
-hand: re-apply the mutant to the new code, set `caught_after_fix` from what
+that rewrites those lines. Each mutant it could not settle is printed as a
+`TRIAGE BY HAND` line (`line changed`, say), and is triaged by hand: re-apply the mutant to the new code, set `caught_after_fix` from what
 the suite did, and say so in `note`.
 
 Fix what you find even when it reaches past the target: a sweep across many
