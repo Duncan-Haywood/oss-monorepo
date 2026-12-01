@@ -103,7 +103,7 @@ class T(unittest.TestCase):
     def test_default_window_is_14_days(self):
         seen = []
         orig = slug_dupe.check
-        slug_dupe.check = lambda slug, days, remote: seen.append((days, remote)) or (False, [], [])
+        slug_dupe.check = lambda slug, days, remote, own=None: seen.append((days, remote)) or (False, [], [])
         try:
             slug_dupe.main(["x"])
         finally:
@@ -148,8 +148,17 @@ class T(unittest.TestCase):
             self.assertNotIn("roadmap_claim.py", out.getvalue())
             mine2 = run(self.clone, "commit-tree", tree, "-m", f"claim y {{run {tag}}} (3)")
             run(self.clone, "push", "-f", "origin", f"{mine2}:refs/heads/claim/app/zed-gizmo")
-            _, _, branches = slug_dupe.check("zed-gizmo")
+            mine = []
+            _, _, branches = slug_dupe.check("zed-gizmo", own=mine)
             self.assertEqual(branches, ["claim/app/zed-gizmo--2"])
+            self.assertEqual(mine, ["claim/app/zed-gizmo"])
+            # This session's claim is confirmed, not hinted at as missing.
+            run(self.clone, "push", "origin", "--delete", "claim/app/zed-gizmo--2")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                slug_dupe.main(["zed-gizmo", "--no-fetch", "--no-search"])
+            self.assertIn("claimed by this session: claim/app/zed-gizmo", out.getvalue())
+            self.assertNotIn("unless you have claimed it", out.getvalue())
         finally:
             del os.environ["ROADMAP_CLAIM_RUN"]
 

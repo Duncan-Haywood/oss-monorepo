@@ -286,6 +286,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-gear-hobbing",
+      label: "How to quote gear hobbing",
+      title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
+      description:
+        "Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plasma-cutting",
       label: "How to quote plasma cutting",
       title: `How to quote plasma cutting · ${SITE_NAME}`,

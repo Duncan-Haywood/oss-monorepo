@@ -211,3 +211,72 @@ export function certificateRequestEmail(v: CertificateRequestInput): {
     ].join("\n"),
   };
 }
+
+/** One lower-tier sub with insurance gaps, as the weekly email lists it. */
+export interface SubToChase {
+  vendor: string;
+  /** This sub's gaps, in subCertificateGaps order (missing, expired, expiring). */
+  gaps: SubCertificateGap[];
+  /** The worst problem among them. */
+  problem: SubGapProblem;
+}
+
+/** Phrases listed per sub in the email before the rest are counted. */
+export const MAX_SUB_GAP_PHRASES = 4;
+
+/**
+ * The gaps grouped one row a sub (names matched as vendorKey does), the subs with a missing
+ * certificate first, then expired, then expiring, then by name: the page's "Subs to chase" list.
+ */
+export function subsToChase(gaps: SubCertificateGap[]): SubToChase[] {
+  const byKey = new Map<string, SubToChase>();
+  for (const g of gaps) {
+    const key = vendorKey(g.vendor);
+    const row = byKey.get(key);
+    if (row) {
+      row.gaps.push(g);
+      if (PROBLEM_RANK[g.problem] < PROBLEM_RANK[row.problem]) row.problem = g.problem;
+    } else {
+      byKey.set(key, { vendor: g.vendor, gaps: [g], problem: g.problem });
+    }
+  }
+  return [...byKey.values()].sort(
+    (a, b) => PROBLEM_RANK[a.problem] - PROBLEM_RANK[b.problem] || a.vendor.localeCompare(b.vendor),
+  );
+}
+
+/**
+ * One phrase per coverage, problem and date, naming every job it applies to: a blanket certificate
+ * that lapsed is one line, not one per job.
+ */
+function gapPhrases(gaps: SubCertificateGap[]): string[] {
+  const groups = new Map<string, { gap: SubCertificateGap; jobs: string[] }>();
+  for (const g of gaps) {
+    const key = `${g.kind}\u0000${g.problem}\u0000${g.expiresOn ?? ""}`;
+    const job = g.projectName.trim();
+    const group = groups.get(key);
+    if (!group) groups.set(key, { gap: g, jobs: [job] });
+    else if (!group.jobs.includes(job)) group.jobs.push(job);
+  }
+  return [...groups.values()].map(({ gap: g, jobs }) => {
+    const label = INSURANCE_KIND_LABELS[g.kind].toLowerCase();
+    const where = jobs.join(", ");
+    if (g.problem === "missing") return `no ${label} certificate for ${where}`;
+    if (g.problem === "expired") return `${label} expired ${g.expiresOn} (${where})`;
+    const days = g.daysLeft ?? 0;
+    const when = days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`;
+    return `${label} expires ${g.expiresOn}, ${when} (${where})`;
+  });
+}
+
+/**
+ * "Ace Drywall: no workers' compensation certificate for Main St; general liability expired
+ * 2026-11-20 (Oak Ave, Main St)." At most MAX_SUB_GAP_PHRASES phrases a sub, then "and N more".
+ */
+export function subToChaseText(s: SubToChase): string {
+  const all = gapPhrases(s.gaps);
+  const shown = all.slice(0, MAX_SUB_GAP_PHRASES);
+  const rest = all.length - shown.length;
+  const more = rest > 0 ? `; and ${rest} more` : "";
+  return `${s.vendor.trim()}: ${shown.join("; ")}${more}.`;
+}

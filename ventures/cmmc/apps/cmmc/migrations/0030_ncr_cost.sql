@@ -1,0 +1,1 @@
+ALTER TABLE `nonconforming_report` ADD `cost_cents` integer;

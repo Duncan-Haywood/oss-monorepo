@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#226955" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)">
+    <title>How to quote gear hobbing: cycle time and stacking · Job Shop Quote</title>
+    <meta name="description" content="Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.">
+    <link rel="canonical" href="https://marisstella.app/jobshop/how-to-quote-gear-hobbing">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Job Shop Quote">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://marisstella.app/jobshop/how-to-quote-gear-hobbing">
+    <meta property="og:title" content="How to quote gear hobbing: cycle time and stacking · Job Shop Quote">
+    <meta property="og:description" content="Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.">
+    <meta property="og:image" content="https://marisstella.app/jobshop/og.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Job Shop Quote: RFQ-to-quote for CNC and fabrication job shops">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to quote gear hobbing: cycle time and stacking · Job Shop Quote">
+    <meta name="twitter:description" content="Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.">
+    <meta name="twitter:image" content="https://marisstella.app/jobshop/og.png">
+    <link rel="icon" href="/jobshop/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/jobshop/styles.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://marisstella.app/jobshop/how-to-quote-gear-hobbing#webpage","url":"https://marisstella.app/jobshop/how-to-quote-gear-hobbing","name":"How to quote gear hobbing: cycle time and stacking · Job Shop Quote","description":"Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.","inLanguage":"en-US","isPartOf":{"@id":"https://marisstella.app/jobshop/#website"},"publisher":{"@id":"https://marisstella.app/jobshop/#organization"},"dateModified":"2026-11-27","breadcrumb":{"@id":"https://marisstella.app/jobshop/how-to-quote-gear-hobbing#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://marisstella.app/jobshop/how-to-quote-gear-hobbing#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://marisstella.app/jobshop/"},{"@type":"ListItem","position":2,"name":"How to quote gear hobbing","item":"https://marisstella.app/jobshop/how-to-quote-gear-hobbing"}]}]}</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="/jobshop/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M9 10h14M9 16h9M9 22h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22.5" cy="21.5" r="3.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg><span>Job Shop Quote</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/jobshop/how-it-works">How it works</a></li><li><a href="/jobshop/pricing">Pricing</a></li><li><a href="/jobshop/for-cmmc-shops">Defense shops</a></li><li><a href="/jobshop/compare">Compare</a></li><li><a href="/jobshop/faq">FAQ</a></li>
+            <li><a href="https://jobshop-quote.marisstella.app/sign-in">Sign in</a></li>
+            <li><a class="btn btn-primary btn-sm" href="https://jobshop-quote.marisstella.app/sign-up?from=jobshop-site%2Fhow-to-quote-gear-hobbing">Start free</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <p class="status-strip">Open · free Early access plan, no card · paid plans not on sale yet</p>
+    <main id="main">
+<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote gear hobbing</h1>
+    <p class="lead">A hobbing quote is a length of travel at a feed: the hob runs in until it cuts full
+    depth, along the face, and out past it, once for each cycle. On a narrow gear the run-in can be
+    nearly as long as the face, which is why stacking blanks on the arbor matters. Here is the method,
+    one worked spur gear quoted one blank at a time and 5 to a stack at
+    10, 50 and 250
+    gears, the quantity where stacking starts to pay, and the mistakes that
+    lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the gear data off the drawing.</strong> The number of teeth, the diametral pitch
+      (or module), the pressure angle, the face width, the quality class and how the size is checked
+      (measurement over pins or wires, or a span). The pitch gives the sizes: pitch diameter = teeth ÷
+      pitch, outside diameter = (teeth + 2) ÷ pitch, and a full-depth tooth is 2.25 ÷ pitch deep.</li>
+      <li><strong>Work out the hob's approach.</strong> A hob of diameter D reaches full depth h only
+      after it has travelled √(h × (D − h)) along the axis. That run-in, plus an overtravel past the
+      far face, is travel the hob makes on every cycle however wide the face is.</li>
+      <li><strong>Time a cycle.</strong> The hob turns at surface speed × 12 ÷ (π × hob diameter) rpm.
+      The work turns once for every teeth ÷ starts turns of the hob, and the hob moves the axial feed
+      along the face for each turn of the work, so a cycle takes (face + approach + overtravel) ×
+      teeth ÷ (hob rpm × starts × feed) minutes. Two cuts (rough and finish) are two cycles.</li>
+      <li><strong>Decide how many blanks go on the arbor.</strong> Stacked blanks share one approach and
+      one overtravel; the stack takes a longer arbor and spacers to set up and longer to load. A last
+      stack that is not full still pays the whole approach.</li>
+      <li><strong>Add the work around the hobber.</strong> The blank turned and bored on the lathe, the
+      keyway broached, the teeth deburred and measured over pins, any heat treat or finish with its
+      lot minimum, and the hob itself: a regrind every so many gears is a cost on each one.</li>
+      <li><strong>Quote every quantity both ways.</strong> The setups are paid once per run and the
+      finisher's minimum covers a lot, so repeat the sum at each break, and quote the cheaper way of
+      running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A spur gear in 1045 steel round bar: 36 teeth, 12 diametral pitch,
+    20° pressure angle, 0.75 in face, a 1.000 in bore
+    with a keyway, black oxided by a vendor. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical speeds, feeds, hob sizes, prices or rates for any
+    hobber, hob, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Sizes:</strong> pitch diameter 36 ÷ 12 =
+      3.000 in, outside diameter 38 ÷ 12 =
+      3.167 in, whole depth 2.25 ÷ 12 = 0.1875
+      in.</li>
+      <li><strong>Material:</strong> the bar blank, 3.25 in across × 0.875
+      in at 0.284 lb/cu in, is 2.061 lb, at
+      $1.80 a lb plus 10% for the cut-off and bar ends, with
+      a $75.00 supplier minimum per line.</li>
+      <li><strong>CNC lathe:</strong> $95.00 an hour,
+      45 min setup and 4.5 min a blank to face, turn
+      the outside diameter, bore, chamfer and part off.</li>
+      <li><strong>Arbor press and broach:</strong> $60.00 an hour,
+      10 min setup and 1 min a gear for the
+      keyway. <strong>Bench:</strong> $60.00 an hour,
+      2 min a gear to deburr the teeth, measure over pins and pack.</li>
+      <li><strong>Black oxide (outside vendor):</strong> $0.60 a gear, minimum
+      $75.00 a lot.</li>
+      <li><strong>The hob:</strong> 2.5 in across, single start;
+      a $60.00 regrind every 300 gears is
+      $0.20 a gear, a bought cost on the quote.</li>
+      <li><strong>Markup:</strong> 20% on material and the regrinds,
+      15% on the black oxide, none on labor (the shop rates are taken to
+      hold the margin already); a $200.00 minimum per line.</li>
+    </ul>
+
+    <h3>Timing the hob</h3>
+    <ul>
+      <li><strong>Speeds:</strong> 100 surface ft/min on a 2.5 in hob is
+      152.8 rpm; with 36 teeth the gear turns 4.244 rpm, and at
+      0.04 in a turn of the gear the hob moves 0.1698 in a minute
+      along the face, in one full-depth cut.</li>
+      <li><strong>Approach:</strong> √(0.1875 × (2.5 −
+      0.1875)) = 0.658 in, plus 0.1 in of
+      overtravel.</li>
+      <li><strong>One blank at a time:</strong> 0.75 + 0.658 +
+      0.1 = 1.508 in of travel, 8.886
+      min a gear, typed as 8.89. The approach is
+      44% of the travel. 40 min to set up and 1 min a
+      gear to load, clamp and unload.</li>
+      <li><strong>5 to a stack:</strong> 5 × 0.75 +
+      0.658 + 0.1 = 4.508 in,
+      26.557 min a stack, 5.32 min a
+      gear. 60 min to set up with the stack arbor and spacers, 2.5 min
+      to load and unload a stack (0.50 min a gear).</li>
+      <li><strong>A stack that is not full:</strong> 6 gears are one full stack
+      and one gear on its own, which pays the whole approach alone: 5.91
+      min a gear against 5.32 for 5.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up gear hobbed one blank at a time. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th><th scope="col">10 gears</th><th scope="col">50 gears</th><th scope="col">250 gears</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hob minutes a gear</th><td>8.89</td><td>8.89</td><td>8.89</td></tr>
+          <tr><th scope="row">Material (bar)</th><td>$75.00</td><td>$204.09</td><td>$1,020.44</td></tr><tr><th scope="row">Setups</th><td>$137.92</td><td>$137.92</td><td>$137.92</td></tr><tr><th scope="row">Run time</th><td>$241.36</td><td>$1,206.79</td><td>$6,033.96</td></tr><tr><th scope="row">Black oxide (outside)</th><td>$75.00</td><td>$75.00</td><td>$150.00</td></tr><tr><th scope="row">Hob regrinds</th><td>$2.00</td><td>$10.00</td><td>$50.00</td></tr><tr><th scope="row">Cost</th><td>$531.28</td><td>$1,633.80</td><td>$7,392.32</td></tr><tr><th scope="row">Markup</th><td>$26.65</td><td>$54.07</td><td>$236.59</td></tr><tr><th scope="row">Price each</th><td>$55.80</td><td>$33.76</td><td>$30.52</td></tr><tr><th scope="row">Line total</th><td>$558.00</td><td>$1,688.00</td><td>$7,630.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The same gear hobbed 5 to a stack. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th><th scope="col">10 gears</th><th scope="col">50 gears</th><th scope="col">250 gears</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hob minutes a gear</th><td>5.32</td><td>5.32</td><td>5.32</td></tr>
+          <tr><th scope="row">Material (bar)</th><td>$75.00</td><td>$204.09</td><td>$1,020.44</td></tr><tr><th scope="row">Setups</th><td>$166.25</td><td>$166.25</td><td>$166.25</td></tr><tr><th scope="row">Run time</th><td>$183.70</td><td>$918.50</td><td>$4,592.50</td></tr><tr><th scope="row">Black oxide (outside)</th><td>$75.00</td><td>$75.00</td><td>$150.00</td></tr><tr><th scope="row">Hob regrinds</th><td>$2.00</td><td>$10.00</td><td>$50.00</td></tr><tr><th scope="row">Cost</th><td>$501.95</td><td>$1,373.84</td><td>$5,979.19</td></tr><tr><th scope="row">Markup</th><td>$26.65</td><td>$54.07</td><td>$236.59</td></tr><tr><th scope="row">Price each</th><td>$52.86</td><td>$28.56</td><td>$24.87</td></tr><tr><th scope="row">Line total</th><td>$528.60</td><td>$1,428.00</td><td>$6,217.50</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The hob is the job.</strong> At 250 gears one at a time the
+      run time is $6,033.96 of a $7,392.32 cost, and
+      most of it is the hobber.</li>
+      <li><strong>Stacking saves the approach, not the cutting.</strong> Each gear still needs its own
+      0.75 in of face; what the stack shares is the 0.658 in run-in and
+      the overtravel. That is 3.57 min of hobber a gear, about
+      $5.06 at $85.00 an hour.</li>
+      <li><strong>Stacking pays from 5 gears.</strong> At 4 the longer stack
+      setup still costs more ($418.20 stacked against
+      $411.68 one at a time); from 5 gears stacked is cheaper
+      ($435.55 against $436.05).</li>
+      <li><strong>At volume the gap is the run time.</strong> At 50 gears
+      stacked is $28.56 each against
+      $33.76; at 250,
+      $24.87 against $30.52. Material,
+      the finish and the regrinds are the same either way.</li>
+      <li><strong>Minimums bind the short run.</strong> At 10 gears the
+      $75.00 material minimum and the $75.00
+      black oxide minimum are
+      28%
+      of the one-at-a-time cost.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing the face and forgetting the approach.</strong> On a narrow gear the hob's
+      run-in is a large part of every cycle; leave it out and the hob time comes up short.</li>
+      <li><strong>Hob speed read as work speed.</strong> The gear turns once for every teeth ÷ starts
+      turns of the hob, and the feed is per turn of the gear. Multiply the feed by the hob rpm and the
+      time comes out 36 times too short.</li>
+      <li><strong>Quoting a stack price on a quantity that does not fill the stacks.</strong> A last
+      short stack pays the whole approach; price the quantity you will actually run.</li>
+      <li><strong>Leaving out the hob.</strong> Regrinds, and the hob itself on a pitch or pressure angle
+      you do not stock, are costs on this job. A special hob is tooling to quote on its own line.</li>
+      <li><strong>Pricing every gear at one feed.</strong> Two cuts for a better quality class, harder
+      material, a helix angle or a wider face all change the cycle; time them from your own jobs.</li>
+      <li><strong>Missing the operations around the teeth.</strong> The bore and its tolerance, the
+      keyway, deburring, measurement over pins and the heat treat are each their own line.</li>
+    </ul>
+
+    <h2>Doing it in Job Shop Quote</h2>
+    <p>Job Shop Quote does not work out hobbing times, approaches or stacks: you type the minutes a gear
+    as operations on your hobber, as above, and can quote the gear twice to compare. What it does:
+    each quote line carries the bar from your rate card priced by the pound with its minimum, the
+    lathe, hobber, broach and bench each at its own rate, the black oxide as an outside service with
+    its lot minimum, and the regrinds as a bought cost a gear. Every quantity break follows, every
+    figure showing the rate it came from, and a line missing a time or a material is blocked rather
+    than priced as if it were free. Both routes above are priced to the cent the app gives for the
+    same inputs, checked by a test in its code. You can
+    <a class="link" href="/jobshop/how-it-works">see how a quote is built</a>.</p>
+    <p>The blank before the hob:
+    <a class="link" href="/jobshop/how-to-quote-cnc-turning">how to quote CNC turning</a>; a
+    hardened gear and its minimum:
+    <a class="link" href="/jobshop/how-to-quote-heat-treating">how to quote heat treating</a>;
+    a special hob:
+    <a class="link" href="/jobshop/how-to-quote-tooling-and-nre">how to quote tooling and
+    NRE</a>; where the setup is spread:
+    <a class="link" href="/jobshop/quantity-price-breaks">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, hob sizes, prices, times and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+<section class="band band-cta" aria-labelledby="cta-heading">
+  <div class="container narrow">
+    <h2 id="cta-heading">Quote your next gear job this way</h2>
+    <p>The Early access plan is free and needs no card.</p>
+    <p class="actions"><a class="btn btn-primary" href="https://jobshop-quote.marisstella.app/sign-up?from=jobshop-site%2Fhow-to-quote-gear-hobbing">Start free</a></p>
+  </div>
+</section>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <p class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M9 10h14M9 16h9M9 22h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22.5" cy="21.5" r="3.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg><span>Job Shop Quote</span></p>
+          <p class="fineprint">RFQ-to-quote for CNC and fabrication job shops.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul>
+            <li><a href="/jobshop/how-it-works">How it works</a></li><li><a href="/jobshop/pricing">Pricing</a></li><li><a href="/jobshop/for-cmmc-shops">Defense shops</a></li><li><a href="/jobshop/compare">Compare</a></li><li><a href="/jobshop/faq">FAQ</a></li>
+            <li><a href="https://jobshop-quote.marisstella.app/sign-up?from=jobshop-site%2Fhow-to-quote-gear-hobbing">Start free</a></li>
+            <li><a href="https://jobshop-quote.marisstella.app/legal/terms">Terms</a></li>
+            <li><a href="/jobshop/machine-shop-hourly-rate">Machine shop hourly rate</a></li>
+            <li><a href="/jobshop/machine-shop-markup">Markup and margin</a></li>
+            <li><a href="/jobshop/how-to-quote-cnc-machining">How to quote a machining job</a></li>
+            <li><a href="/jobshop/how-to-quote-sheet-metal">How to quote sheet metal</a></li>
+            <li><a href="/jobshop/how-to-quote-welding">How to quote welding</a></li>
+            <li><a href="/jobshop/how-to-quote-powder-coating">How to quote powder coating</a></li>
+            <li><a href="/jobshop/how-to-quote-heat-treating">How to quote heat treating</a></li>
+            <li><a href="/jobshop/how-to-quote-anodizing">How to quote anodizing</a></li>
+            <li><a href="/jobshop/how-to-quote-tube-bending">How to quote tube bending</a></li>
+            <li><a href="/jobshop/how-to-quote-metal-stamping">How to quote metal stamping</a></li>
+            <li><a href="/jobshop/how-to-quote-hardware-insertion">How to quote hardware insertion</a></li>
+            <li><a href="/jobshop/how-to-quote-assembly">How to quote an assembly</a></li>
+            <li><a href="/jobshop/how-to-quote-wire-edm">How to quote wire EDM</a></li>
+            <li><a href="/jobshop/how-to-quote-sinker-edm">How to quote sinker EDM</a></li>
+            <li><a href="/jobshop/how-to-quote-waterjet-cutting">How to quote waterjet cutting</a></li>
+            <li><a href="/jobshop/how-to-quote-surface-grinding">How to quote surface grinding</a></li>
+            <li><a href="/jobshop/how-to-quote-cylindrical-grinding">How to quote cylindrical grinding</a></li>
+            <li><a href="/jobshop/how-to-quote-deburring">How to quote deburring</a></li>
+            <li><a href="/jobshop/how-to-quote-gear-hobbing">How to quote gear hobbing</a></li>
+            <li><a href="/jobshop/how-to-quote-plasma-cutting">How to quote plasma cutting</a></li>
+            <li><a href="/jobshop/how-to-quote-laser-cutting">How to quote laser cutting</a></li>
+            <li><a href="/jobshop/how-to-quote-cnc-routing">How to quote CNC routing</a></li>
+            <li><a href="/jobshop/how-to-quote-5-axis-machining">How to quote 5-axis machining</a></li>
+            <li><a href="/jobshop/how-to-quote-tooling-and-nre">How to quote tooling and NRE</a></li>
+            <li><a href="/jobshop/how-to-quote-castings">How to quote machining castings</a></li>
+            <li><a href="/jobshop/quantity-price-breaks">Quantity price breaks</a></li>
+            <li><a href="/jobshop/how-to-quote-cnc-turning">How to quote turned parts</a></li>
+            <li><a href="/jobshop/how-to-quote-swiss-machining">How to quote Swiss machining</a></li>
+            <li><a href="/jobshop/how-to-quote-outside-processing">How to quote outside processing</a></li>
+            <li><a href="/jobshop/how-to-estimate-cnc-machining-time">Estimating machining time</a></li>
+            <li><a href="/jobshop/machining-material-cost">Material cost</a></li>
+            <li><a href="/jobshop/how-to-quote-first-article-inspection">First article inspection</a></li>
+            <li><a href="/jobshop/machining-tolerances">Tolerances and cost</a></li>
+            <li><a href="/jobshop/machine-shop-quote-template">Quote template</a></li>
+            <li><a href="/jobshop/rfq-review-checklist">RFQ review checklist</a></li>
+            <li><a href="/jobshop/how-to-price-a-rush-job">Pricing a rush job</a></li>
+            <li><a href="/jobshop/how-to-quote-a-blanket-order">Quoting a blanket order</a></li>
+            <li><a href="/jobshop/machine-shop-minimum-charge">Minimum charges</a></li>
+            <li><a href="/jobshop/privacy">Privacy</a></li>
+            <li><a href="https://marisstella.app/cmmc/">CMMC Workspace</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p><a href="mailto:hello@marisstella.app">hello@marisstella.app</a></p>
+          <p class="fineprint">© 2026 Maris Stella Labs LLC</p>
+        </div>
+      </div>
+      <div class="container">
+        <p class="fineprint">Job Shop Quote is provided as is, with no warranty: check every price,
+        time and quantity before you send a quote. Nothing on this site is engineering, legal or tax
+        advice. Use of the app is governed by its Terms of Service.</p>
+      </div>
+    </footer>
+  </body>
+</html>

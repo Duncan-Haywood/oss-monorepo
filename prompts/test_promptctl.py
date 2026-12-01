@@ -112,6 +112,18 @@ class RouteTest(PromptTestCase):
         self.assertTrue(promptctl.live_review_claim(
             [{"title": "Prompts: Review", "updated_at": "garbled"}], now=now))
 
+    def test_a_review_merged_hours_ago_holds_the_claim(self):
+        # A stale clone counts runs since an older review; a review that
+        # merged minutes ago must still stop the draw (2026-11-30).
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+        just = {"title": "prompts: review 2026-12-01", "state": "closed",
+                "updated_at": "2026-12-01T11:00:00Z", "merged_at": "2026-12-01T11:00:00Z"}
+        old = dict(just, merged_at="2026-12-01T06:00:00Z")
+        dropped = dict(just, merged_at=None)
+        self.assertEqual(promptctl.live_review_claim([just], now=now), just)
+        self.assertIsNone(promptctl.live_review_claim([old, dropped], now=now))
+
     def test_forced_track_uses_its_champion(self):
         r = promptctl.route(self.fx.root, track="research", rng=random.Random(0))
         self.assertEqual((r["track"], r["version"], r["role"]), ("research", 0, "champion"))
