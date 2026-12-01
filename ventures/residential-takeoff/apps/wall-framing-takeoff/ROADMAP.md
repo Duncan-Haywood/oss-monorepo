@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
+   bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
+   with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
+   gable on the same footprint, and 3 of 4 hips missed the 1/300 option's 40% high; a full-length ridge vent took
+   12 to 20 soffit vents to stay balanced; sizing on sloped roof area ran 21 to 63% over (`roof-vents-bench.mjs`,
+   pinned by its test). Not done: box vents are bench arithmetic only (ventilation.mjs does not count them), no
+   gable or power vents, no outline (L or T) roofs.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
@@ -112,6 +119,10 @@ in order:
    schedule of values. The material list's rows become estimate lines; the suite's own
    prices (not the 1-per-foot placeholder) price them; the estimate feeds the pay-app
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
+   **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
+   material list against the bid and turns the priced difference into the open bid's lines or a won
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). Still to do: the plan
+   kept on the job itself, so the re-run happens there without a file.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.

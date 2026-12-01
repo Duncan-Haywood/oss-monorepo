@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKFadCrHDNNc13Gcnm",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T16:06:38Z",
+  "ended": "2026-12-01T16:16:05Z",
+  "wall_minutes": 9.72,
+  "tokens_in": 5408060,
+  "tokens_out": 25615,
+  "cost_usd": 2.4485,
+  "tool_calls": 57,
+  "task": "Critique: run_venture_tests named runs now run the pnpm bets' own-workflow vitest/typecheck steps (venture-tests-run-js-steps)",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21100",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "The seller-books 'site node suite not run' report (2026-12-01) was mistaken: commands('seller-books') already passes the 43 apps/seller-books-site/test files to node --test. The real gap behind the cluster was the unrun vitest steps, so I had to check before trusting the report."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The top non-security friction cluster ('Not done' gaps stale, 8x) names a function patched three times today (#21040 and others); I left it alone because the matching heuristics are already dense and another patch looked like low marginal value."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "The backlog had no agent-owned open item, so I used Critique mode as the prompt suggests and filed no backlog row: the fix shipped in the same PR, so a row would only be bookkeeping.",
+      "did": "shipped the fix directly",
+      "result": "one PR, with tests and a real run on two bets"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Every run should carry a post or a write-up. This one is an internal CI tool change with nothing to tell a reader or customer.",
+      "did": "documented it in the module docstring and verify-and-merge.md instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog ids touched: none (critique from the friction_rank cluster on run_venture_tests.py). Verification: platform/ci test_run_venture_tests passed 66 tests, plus 6 new JsSteps tests (one assertion fixed after the first full run). A real run of seller-books and cmmc took 1m39s: ok, 1336 and 1733 tests, with 4 pnpm steps each; cmmc was installed from scratch. No post: this is a process tool change that customers never see; the module docstring and the verify-and-merge line say what changed for agents.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "52df11bf-7832-5758-92d4-701e9f5c17c2",
+    "transcripts": 1,
+    "first": "2026-12-01T16:06:38Z",
+    "last": "2026-12-01T16:16:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 98,
+        "output": 25615,
+        "thinking": 6896,
+        "cache_read": 5298444,
+        "cache_write_5m": 0,
+        "cache_write_1h": 109518,
+        "api_equivalent_usd": 2.4485,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 98,
+      "output": 25615,
+      "thinking": 6896,
+      "cache_read": 5298444,
+      "cache_write_5m": 0,
+      "cache_write_1h": 109518,
+      "api_equivalent_usd": 2.4485,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 57
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.72,
+      "active_minutes": 9.72,
+      "model_minutes": 5.17,
+      "tool_minutes": 4.55,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer reading the runner, writing the step runner and install handling, tests and a real run",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 122.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
