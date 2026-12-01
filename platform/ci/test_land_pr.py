@@ -78,6 +78,12 @@ class GhTest(unittest.TestCase):
         runs.append({"id": 4, "name": "lint", "status": "completed", "conclusion": "failure"})
         self.assertEqual(lp.summarize_checks(runs)[0], "red")
 
+    def test_a_burst_limit_with_budget_left_is_not_called_spent(self):
+        runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 15000, "reset": 1764590400}', stderr="")
+        hint = lp.rate_limit_hint(runner)
+        self.assertIn("secondary (burst)", hint)
+        self.assertNotIn("is spent", hint)
+
     def test_rate_limit_hint_survives_unreadable_rate_limit(self):
         runner = lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="boom")
         self.assertIn("rerun this command after the reset", lp.rate_limit_hint(runner))

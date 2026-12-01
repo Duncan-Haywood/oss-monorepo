@@ -9,12 +9,13 @@
   "evidence": [
     "doc_friction on platform/ci/stalled_prs.py, three live reports 2026-12-01 (07:05, 07:07, 12:24): 'on a 403 it says list open PRs by hand, but the 403 was the account-wide REST rate limit'; promptctl.py measure, Doc friction by file"
   ],
-  "change": "owner_held_prs.unreadable_hint: a 403/429 or 'rate limit' error prints land_pr.rate_limit_hint (reset time and a wait_for.py command; pushed=False drops the 'your branch is pushed' line); other errors keep the by-hand hint. Tests: UnreadableHintTest in test_stalled_prs.py.",
+  "change": "owner_held_prs.unreadable_hint: a 403/429 or 'rate limit' error prints land_pr.rate_limit_hint (reset time and a wait_for.py command; pushed=False drops the 'your branch is pushed' line); other errors keep the by-hand hint. Tests: UnreadableHintTest in test_stalled_prs.py. Same PR: when rate_limit shows budget left (15000 on 2026-12-01, #21055) the hint now names GitHub's secondary burst limit and a 5-minute wait instead of calling the budget spent (test_a_burst_limit_with_budget_left_is_not_called_spent).",
   "touches": [
     "platform/ci/owner_held_prs.py",
     "platform/ci/stalled_prs.py",
     "platform/ci/land_pr.py",
-    "platform/ci/test_stalled_prs.py"
+    "platform/ci/test_stalled_prs.py",
+    "platform/ci/test_land_pr.py"
   ],
   "metric": "friction reports on stalled_prs.py or owner_held_prs.py naming a 403 or rate limit after this merges",
   "baseline": "3 such reports on 2026-12-01",

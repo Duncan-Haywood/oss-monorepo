@@ -84,6 +84,13 @@ def rate_limit_hint(runner=subprocess.run, pushed=True):
     except (ValueError, TypeError, KeyError):
         return ("\nThe shared GitHub token's hourly REST budget is spent; it resets within the hour. "
                 + ("Your branch is pushed: " if pushed else "") + "rerun this command after the reset.")
+    if remaining > 100:
+        # 2026-12-01 (#21055): "rate limit exceeded for user ID" with 15000 left is GitHub's
+        # secondary (burst) limit, not the hourly budget; it clears in minutes, not at the reset.
+        return (f"\nThis is GitHub's secondary (burst) rate limit, not the hourly budget ({remaining} left): "
+                "it usually clears within a few minutes. Wait about 5 minutes (in the background: "
+                f"python3 platform/ci/wait_for.py --timeout 360 --until 'test $(date +%s) -ge {int(time.time()) + 300}') "
+                "and rerun this command.")
     secs = max(0, reset - int(time.time())) + 60
     at = time.strftime("%H:%M UTC", time.gmtime(reset))
     return (f"\nThe shared GitHub token's hourly REST budget is spent ({remaining} left); it resets at {at} "

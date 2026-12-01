@@ -30,7 +30,8 @@
  "tests_added": null,
  "outcome": "success",
  "errors": [
-  "First unittest attempt from the repo root (python3 -m unittest platform.ci.test_...) errored on imports; platform/ci tests run from platform/ci."
+  "First unittest attempt from the repo root (python3 -m unittest platform.ci.test_...) errored on imports; platform/ci tests run from platform/ci.",
+  "land_pr.py checks --wait 1800 in the background outlived the 30-min default background timeout while runners were starved; re-read the checks directly."
  ],
  "integrity_issues": [],
  "doc_friction": [
@@ -45,6 +46,10 @@
   {
    "file": "platform/ci/land_pr.py",
    "issue": "checks --ready --wait 1800 exited RED within a minute on the cancelled pre-ready risk-review run while its rerun was queued; fixed here (P124)."
+  },
+  {
+   "file": "platform/ci/land_pr.py",
+   "issue": "A 'rate limit exceeded for user ID' 403 printed 'hourly REST budget is spent (15000 left)', which contradicts itself; it was the secondary burst limit. Fixed here (P123)."
   }
  ],
  "deviations": [
