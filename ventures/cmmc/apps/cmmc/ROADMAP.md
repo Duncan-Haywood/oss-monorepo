@@ -13,6 +13,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free management review template (2026-12-01, management-review-template, front door for the Level 2 + Quality
+  plan): the marketing site's `/iso-9001-management-review-template` serves a free .xlsx of the minutes, with this
+  app's twelve inputs and three decisions in its order and words (`apps/cmmc-site/src/management-review.mjs`;
+  `test/unit/management-review-template.test.ts` fails if `REVIEW_INPUTS`/`REVIEW_OUTPUTS`, the 12-month interval
+  or the 100-action limit drift), an Actions sheet, and a Summary that names the first gap in `finaliseProblems`'
+  order (dates, held, present, inputs, decisions, actions), recalculated in LibreOffice in seven cases. Linked
+  from home, what it does and the 2026-11-28 management review post. Not done: an import of past reviews from
+  the file into the Mgmt review tab (no shop has asked), and AS9100's on-time delivery input as its own row.
+
 - Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
   counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,
   the getting-started checklist counted across organizations (reached and stalled per step, all and created in the
