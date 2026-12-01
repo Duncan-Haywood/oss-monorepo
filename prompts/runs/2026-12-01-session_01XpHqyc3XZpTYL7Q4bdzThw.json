@@ -28,7 +28,7 @@
   ],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
@@ -63,7 +63,7 @@
     "private-monorepo apps/grants/src/client/content/resources/how-to-write-a-grant-proposal.ts (customer guide, prerendered with llms.txt, feed and sitemap)"
   ],
   "goal": null,
-  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS empty. Payapps deploy red is owned by open PR #20995 (updated 09:40, not stalled 2h, blocked on required checks still running); left to it. Verification in private-monorepo apps/grants: vitest unit resources 27 passed; pnpm typecheck exit 0; pnpm build prerendered 33/33 pages; scripts/check-seo.mjs 33 pages OK incl. /resources/how-to-write-a-grant-proposal; llms.txt and sitemap carry the new path. Sources fetched 2026-12-01: ruralhealth.und.edu Elements of a grant proposal; eCFR 2 CFR 200 Appendix I (versioner API needs --compressed).",
+  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS empty. Payapps deploy red is owned by open PR #20995 (updated 09:40, not stalled 2h, blocked on required checks still running); left to it. Verification in private-monorepo apps/grants: vitest unit resources 27 passed; pnpm typecheck exit 0; pnpm build prerendered 33/33 pages; scripts/check-seo.mjs 33 pages OK incl. /resources/how-to-write-a-grant-proposal; llms.txt and sitemap carry the new path. Sources fetched 2026-12-01: ruralhealth.und.edu Elements of a grant proposal; eCFR 2 CFR 200 Appendix I (versioner API needs --compressed). PR #684 CI: all private-monorepo jobs starved (ci_starvation.py: 4 of 4 jobs never got a runner), merged on the local checks above; worker integration and e2e suites not run locally (content-only change).",
   "corrections": [],
   "redteam": null,
   "usage": {
