@@ -443,7 +443,7 @@ describe("work order series", () => {
     const set = { ...current, workOrderPrefix: "WO-", workOrderStart: "0001" };
     const csv = exportSettingsCsv(set);
     expect(csv).toContain("Work order prefix,WO-\r\nCount work orders from,0001");
-    const back = readSettingsSheet(parseCsv(csv.replace(/^﻿/, "")));
+    const back = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(back.errors).toEqual([]);
     expect(planSettingsImport(back.rows, set).patch).toEqual({});
     expect(exportSettingsCsv(current)).toContain(
