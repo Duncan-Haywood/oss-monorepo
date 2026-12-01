@@ -296,11 +296,36 @@ class Seat:
         return f"{self.d:g}"
 
 
+SMALL_STONE = 2.3  # below this a stone is bead (pave) set: drilled seat + 4 grains, no collar or prongs
+
+
+def prong_radius(d):
+    """Prong radius proportional to the stone, as a bench jeweller sizes them: diameter 0.16*d + 0.3 mm,
+    kept between 0.75 mm (castable in sterling, short and supported) and 1.3 mm."""
+    return min(0.65, max(0.375, 0.08 * d + 0.15))
+
+
+def bezel_wall(d):
+    return 0.5 if d < 4 else 0.6
+
+
+def head_bead(d):
+    """Bead (pave) setting for small stones: a slim post whose top holds the drilled seat,
+    and 4 grains that the setter pushes over the girdle. Outer diameter about d + 0.6."""
+    r_top = d / 2 + 0.35
+    base_z = -(0.43 * d + 1.6)
+    post = M.cylinder(-base_z, 0.3 * d + 0.3, r_top, 32).translate([0, 0, base_z])  # top flush with the girdle
+    gr = max(0.28, 0.13 * d)
+    grains = [M.sphere(gr, 12).translate([(d / 2 + 0.12) * math.cos(a), (d / 2 + 0.12) * math.sin(a), 0.1])
+              for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
+    return union([post] + grains)
+
+
 def head_prong(d, n=4, pr=None, height=None, base_z=None):
-    pr = max(0.5, 0.09 * d) if pr is None else pr
+    pr = prong_radius(d) if pr is None else pr
     base_z = -(0.43 * d + 0.6) if base_z is None else base_z
     top_z = 0.1 * d + 0.15  # sphere centre; tip ~0.4 mm over the crown edge for the setter to fold
-    rt = d / 2 + pr - 0.22
+    rt = d / 2 + pr - 0.18
     rb = 0.32 * d
     parts = []
     for i in range(n):
@@ -312,15 +337,17 @@ def head_prong(d, n=4, pr=None, height=None, base_z=None):
     # gallery ring
     zg = -0.24 * d
     rg = d / 2 - 0.24 * d * 0.5
-    gal = CS([superellipse(rg, 0, 0.42, 0.42, 2, 16)]).revolve(48).translate([0, 0, zg])
+    gw = min(0.42, max(0.3, 0.06 * d + 0.15))
+    gal = CS([superellipse(rg, 0, gw, gw, 2, 16)]).revolve(48).translate([0, 0, zg])
     parts.append(gal)
     parts.append(M.cylinder(2.4, rb + pr * 0.8, rb + pr * 0.8, 32).translate([0, 0, base_z - 1.8]))
     return union(parts)
 
 
-def head_bezel(d, wall=0.6, base_z=None):
+def head_bezel(d, wall=None, base_z=None):
+    wall = bezel_wall(d) if wall is None else wall
     base_z = -(0.43 * d + 0.35) if base_z is None else base_z
-    top = 0.1 * d + 0.35
+    top = 0.08 * d + 0.12  # lip reaches the crown edge, ready to burnish over; not above the stone
     r_top = d / 2 + 0.03 + wall
     zs = -0.2 * d  # straight full-thickness wall from below the girdle to the top; taper only underneath
     straight = M.cylinder(top - zs, r_top, r_top, 48).translate([0, 0, zs])
@@ -333,12 +360,16 @@ def seat_parts(seat):
     if seat.shape_name:
         return fancy_parts(seat)
     d, k = seat.d, seat.kind
-    if k.startswith('prong'):
+    if d < SMALL_STONE and k in ('cup', 'bezel', 'prong4', 'prong6'):
+        k = 'bead'
+    if k == 'bead':
+        metal = head_bead(d)
+    elif k.startswith('prong'):
         metal = head_prong(d, 6 if k == 'prong6' else 4)
     elif k == 'bezel':
         metal = head_bezel(d)
     elif k == 'cup':  # small accent bezel cup
-        metal = head_bezel(d, wall=0.62, base_z=-(0.43 * d + 0.25))
+        metal = head_bezel(d, base_z=-(0.43 * d + 0.25))
     elif k == 'flush':
         metal = None
     else:
@@ -827,13 +858,13 @@ def _prong_points(name, poly, L, W):
 def fancy_head(name, L, W, pr=None):
     poly = fancy_outline(name, L, W, 64)
     m = min(L, W)
-    pr = max(0.5, 0.085 * m) if pr is None else pr
+    pr = prong_radius(m) if pr is None else pr
     base_z = -(0.43 * m + 0.6)
     top_z = 0.1 * m + 0.15
     parts = []
     for q in _prong_points(name, poly, L, W):
         nrm = q / (np.linalg.norm(q) + 1e-9)
-        top = q + nrm * (pr - 0.22)
+        top = q + nrm * (pr - 0.18)
         bot = q * 0.45
         knee = M.sphere(pr, 14).translate([top[0], top[1], -0.25 * m])
         parts.append(M.batch_hull([M.sphere(pr, 14).translate([bot[0], bot[1], base_z]), knee]))
@@ -853,7 +884,7 @@ def fancy_parts(seat):
     if seat.kind == 'bezel':
         poly = fancy_outline(name, L, W, 64)
         m = min(L, W)
-        outer = poly.buffer(0.6)
+        outer = poly.buffer(bezel_wall(m))
         parts = [M.hull_points(np.concatenate([_poly_pts(pc, 0.1 * m + 0.35), _poly_pts(pc, -0.2 * m),  # straight wall through the girdle zone
                                               _poly_pts(sa.scale(pc, 0.75, 0.75, origin=(0, 0)), -(0.43 * m + 0.35))]))
                  for pc in _halves(name, outer)]

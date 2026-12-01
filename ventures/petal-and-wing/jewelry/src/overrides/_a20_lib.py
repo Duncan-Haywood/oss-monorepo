@@ -33,7 +33,7 @@ def _heart_head(L, W, pr=None):
     V-prong in the cleft and leaves the point bare. Here: V-prong on the point, one prong on each lobe."""
     poly = fancy_outline('heart', L, W, 64)
     m = min(L, W)
-    pr = max(0.5, 0.085 * m) if pr is None else pr
+    pr = prong_radius(m) if pr is None else pr
     base_z = -(0.43 * m + 0.6)
     top_z = 0.12 * m + 0.3
     parts = []
