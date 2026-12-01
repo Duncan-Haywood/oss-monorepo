@@ -183,9 +183,10 @@ export const CUSTOM_DEV_DIR = 'custom-development';
 // linked from the footer, not a tool.
 export const HARDWARE_DIR = 'hardware';
 
-// The Privacy Policy, Terms of Use and Cookie Policy (`legal-pages.mjs`):
-// about the site, linked from every footer, not tools.
-export const LEGAL_DIRS = ['privacy', 'terms', 'cookies'];
+// The Privacy Policy, Terms of Use and Cookie Policy (`legal-pages.mjs`), and the
+// site-wide Refund Policy and Pricing pages (`paid-products-legal.mjs`): about the
+// site, linked from every footer, not tools.
+export const LEGAL_DIRS = ['privacy', 'terms', 'cookies', 'refunds', 'pricing'];
 
 // PayApps' own marketing site, copied in whole by payapps-site.mjs: a site page, not a free tool.
 export const PAYAPPS_SITE_DIR = 'payapps';

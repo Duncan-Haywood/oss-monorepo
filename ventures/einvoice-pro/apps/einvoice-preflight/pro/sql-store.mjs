@@ -7,7 +7,7 @@
 //
 // Tenant rule (as store.mjs): every tenant query has `account_id = ?` in its WHERE clause; a
 // lookup by id that belongs to another account returns null. The cross-tenant reads are the
-// API-key lookup by hash, because the hash is the credential, and the three lookups a verified
+// API-key and client upload-link lookups by hash, because the hash is the credential, and the three lookups a verified
 // billing webhook makes by provider subscription id or signed checkout id (billing.mjs).
 //
 // Quotas: tryConsume is a single conditional UPDATE ... RETURNING, so two processes (or two
@@ -15,7 +15,7 @@
 // store can only promise inside one process.
 //
 // Invoice contents are never stored: a run keeps file names, hashes, rule ids and fix ids.
-import { newId, subscriptionRecord } from "./store.mjs";
+import { newId, subscriptionRecord, uploadLinkInfo } from "./store.mjs";
 
 /**
  * The port a driver implements. Parameters are positional (`?`).
@@ -149,6 +149,14 @@ CREATE TABLE IF NOT EXISTS usage_charges (
   created_at TEXT NOT NULL,
   finished_at TEXT,
   PRIMARY KEY (account_id, period)
+);
+CREATE TABLE IF NOT EXISTS upload_links (
+  client_id TEXT PRIMARY KEY REFERENCES clients(id),
+  account_id TEXT NOT NULL REFERENCES accounts(id),
+  hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  last_used_at TEXT
 );
 CREATE TABLE IF NOT EXISTS digest_sends (
   account_id TEXT NOT NULL REFERENCES accounts(id),
@@ -303,6 +311,15 @@ const toCheckout = (r) => ({
   expiresAt: r.expires_at,
   consumedAt: r.consumed_at ?? null,
   providerSubscriptionId: r.provider_subscription_id ?? null,
+});
+/** @param {Record<string, any>} r @returns {import("./store.mjs").UploadLink} */
+const toUploadLink = (r) => ({
+  accountId: r.account_id,
+  clientId: r.client_id,
+  hash: r.hash,
+  createdAt: r.created_at,
+  expiresAt: r.expires_at,
+  lastUsedAt: r.last_used_at ?? null,
 });
 /** @param {Record<string, any>} r @returns {import("./store.mjs").Run} */
 const toRun = (r) => ({
@@ -555,9 +572,46 @@ export class SqlStore {
     if (!(await this.getClient(accountId, id))) return false;
     await this.db.batch([
       { sql: "DELETE FROM runs WHERE account_id = ? AND client_id = ?", params: [accountId, id] },
+      { sql: "DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", params: [accountId, id] },
       { sql: "DELETE FROM clients WHERE account_id = ? AND id = ?", params: [accountId, id] },
     ]);
     return true;
+  }
+
+  // --- client upload links (same contract as MemoryStore) ---
+  /** @param {string} accountId @param {string} clientId @param {{ hash: string, expiresAt: string }} input */
+  async setUploadLink(accountId, clientId, input) {
+    if (!(await this.getClient(accountId, clientId))) return null;
+    const link = { accountId, clientId, hash: input.hash, createdAt: this.now().toISOString(), expiresAt: input.expiresAt, lastUsedAt: null };
+    await this.db.batch([
+      { sql: "DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", params: [accountId, clientId] },
+      {
+        sql: "INSERT INTO upload_links (client_id, account_id, hash, created_at, expires_at, last_used_at) VALUES (?, ?, ?, ?, ?, NULL)",
+        params: [clientId, accountId, link.hash, link.createdAt, link.expiresAt],
+      },
+    ]);
+    return uploadLinkInfo(link);
+  }
+
+  /** @param {string} accountId @param {string} clientId */
+  async getUploadLink(accountId, clientId) {
+    const [r] = await this.db.all("SELECT * FROM upload_links WHERE account_id = ? AND client_id = ?", [accountId, clientId]);
+    return r ? uploadLinkInfo(toUploadLink(r)) : null;
+  }
+
+  /** @param {string} accountId @param {string} clientId */
+  async deleteUploadLink(accountId, clientId) {
+    const r = await this.db.run("DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", [accountId, clientId]);
+    return r.changes > 0;
+  }
+
+  /** Cross-account by design: the hash is the credential. @param {string} hash */
+  async findUploadLinkByHash(hash) {
+    const t = this.now().toISOString();
+    const [r] = await this.db.all("SELECT * FROM upload_links WHERE hash = ? AND expires_at > ?", [hash, t]);
+    if (!r) return null;
+    await this.db.run("UPDATE upload_links SET last_used_at = ? WHERE hash = ?", [t, hash]);
+    return { accountId: r.account_id, clientId: r.client_id, expiresAt: r.expires_at };
   }
 
   // --- runs ---

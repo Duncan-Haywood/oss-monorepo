@@ -8,6 +8,7 @@ import {
   hasStopMark,
   scanControlledData,
 } from "@shared/controlled-data";
+import { drawingSizesFromText } from "@shared/drawing-sizes";
 import {
   llmExtractionSchema,
   matchFinishingOps,
@@ -518,6 +519,10 @@ export async function getRfq(ctx: AppContext, orgId: string, rfqId: string): Pro
       pageCount: f.pageCount,
       conversionError: f.conversionError,
       geometry: f.geometry ?? null,
+      drawingSizes:
+        f.mimeType === "application/pdf" && f.extractedText
+          ? drawingSizesFromText(f.extractedText)
+          : [],
       geometryPending: geometryPending(f),
       createdAt: f.createdAt.toISOString(),
     })),
