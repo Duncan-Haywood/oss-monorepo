@@ -397,7 +397,7 @@ export function auditSchedulePage({ cite, sourcesList, cta, paidOn }) {
     },
     {
       q: "My audit schedule is a grid of months with an X in each. Can I import it?",
-      a: "Yes. Many shops keep the programme as one row per process or clause group and a column per month, with an X (or P, or the date) in each month it is audited. The workspace's import reads that layout as well as one audit per row: each mark becomes one planned audit on the month's last day, or on the day when the cell holds a full date in that month. It needs an Auditor column beside the months and the year, either in the month headings (\"Jan 2026\") or once in the title above them. A grid running July to June with no years in the headings is refused rather than guessed, and a tick or \"C\" comes in planned with a note, because the grid does not say when the audit was done.",
+      a: 'Yes. Many shops keep the programme as one row per process or clause group and a column per month, with an X (or P, or the date) in each month it is audited. The workspace\'s import reads that layout as well as one audit per row: each mark becomes one planned audit on the month\'s last day, or on the day when the cell holds a full date in that month. It needs an Auditor column beside the months and the year, either in the month headings ("Jan 2026") or once in the title above them. A grid running July to June with no years in the headings is refused rather than guessed, and a tick or "C" comes in planned with a note, because the grid does not say when the audit was done.',
     },
     {
       q: "Who can do internal audits in a small shop?",
