@@ -1,0 +1,405 @@
+{
+ "id": "BG-167",
+ "name": "Ivory and blush drawstring bucket bag",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Soft-structured bucket bag in ivory pebbled calf with a blush-pink calf lining that shows at the turned-back rim. A blush leather drawstring runs through eight light-gold eyelets and cinches with a sliding leather bead toggle finished with knotted ends. A wide blush calf shoulder strap hangs from D-rings on side tabs; oval stiffened base with blush piping. No print, no monogram.",
+ "design_details": [
+  "Body 25 x 26 x 17 cm, slightly tapering to an oval base; one-piece body with a single back seam",
+  "Top rim turned back 1.5 cm to show blush calf facing; 8 light-gold 12 mm eyelets 4 cm below the rim",
+  "Blush round-sewn leather drawstring (5 mm) through the eyelets, cinched by an egg-shaped leather-covered bead toggle; ends knotted twice",
+  "Oval base 25 x 17 cm with leatherboard insert and 3 mm blush piping on the base seam; four 10 mm feet",
+  "Side tabs with 20 mm light-gold D-rings; detachable 3.8 cm blush calf strap, buckle-adjustable 95-120 cm, plain (no print)",
+  "Inside: blush microsuede lining, one zip pocket, detachable zip pouch on a short leash"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M64 196 C52 110 92 30 150 24 C208 30 248 110 236 196\" stroke-width=\"1.5\"/><path d=\"M84 196 C74 120 104 48 150 44 C196 48 226 120 216 196\" stroke-width=\"1.5\"/><path d=\"M70 196 C60 114 98 36 150 32 C202 36 240 114 230 196\" stroke-dasharray=\"3 3\" stroke-width=\"0.7\"/><path d=\"M78 196 C68 118 102 44 150 40 C198 44 232 118 222 196\" stroke-dasharray=\"3 3\" stroke-width=\"0.7\"/><path d=\"M74 344 C72 280 66 220 64 164 L236 164 C234 220 228 280 226 344 C190 352 110 352 74 344 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M64 164 C100 154 200 154 236 164\" stroke-width=\"1.5\"/><path d=\"M65 178 L235 178\" stroke-width=\"1\"/><path d=\"M65 182 L235 182\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M76 336 C112 344 188 344 224 336\" stroke-width=\"2.5\"/><path d=\"M76 330 C112 338 188 338 224 330\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"58\" y=\"186\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"230\" y=\"186\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M60 196 L60 186 C60 180 70 180 70 186 L70 196\" stroke-width=\"1.4\"/><path d=\"M230 196 L230 186 C230 180 240 180 240 186 L240 196\" stroke-width=\"1.4\"/><circle cx=\"96\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"96\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"128\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"128\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"172\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"172\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"204\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"204\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><path d=\"M128 196 C134 210 142 226 146 246 M172 196 C166 210 158 226 154 246\" stroke-width=\"2.2\"/><path d=\"M96 196 C104 186 120 186 128 196 M172 196 C180 186 196 186 204 196\" stroke-width=\"2.2\"/><ellipse cx=\"150\" cy=\"254\" rx=\"8\" ry=\"11\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M146 264 C144 280 142 296 140 310 M154 264 C156 280 158 296 160 310\" stroke-width=\"2.2\"/><circle cx=\"140\" cy=\"314\" r=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"160\" cy=\"314\" r=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M64 196 C52 110 92 30 150 24 C208 30 248 110 236 196\" stroke-width=\"1.5\"/><path d=\"M84 196 C74 120 104 48 150 44 C196 48 226 120 216 196\" stroke-width=\"1.5\"/><path d=\"M70 196 C60 114 98 36 150 32 C202 36 240 114 230 196\" stroke-dasharray=\"3 3\" stroke-width=\"0.7\"/><path d=\"M78 196 C68 118 102 44 150 40 C198 44 232 118 222 196\" stroke-dasharray=\"3 3\" stroke-width=\"0.7\"/><path d=\"M74 344 C72 280 66 220 64 164 L236 164 C234 220 228 280 226 344 C190 352 110 352 74 344 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M64 164 C100 154 200 154 236 164\" stroke-width=\"1.5\"/><path d=\"M65 178 L235 178\" stroke-width=\"1\"/><path d=\"M65 182 L235 182\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M76 336 C112 344 188 344 224 336\" stroke-width=\"2.5\"/><path d=\"M76 330 C112 338 188 338 224 330\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"58\" y=\"186\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"230\" y=\"186\" width=\"12\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M60 196 L60 186 C60 180 70 180 70 186 L70 196\" stroke-width=\"1.4\"/><path d=\"M230 196 L230 186 C230 180 240 180 240 186 L240 196\" stroke-width=\"1.4\"/><circle cx=\"96\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"96\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"128\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"128\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"172\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"172\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"204\" cy=\"196\" r=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"204\" cy=\"196\" r=\"2.2\" stroke-width=\"0.8\"/><path d=\"M96 196 C112 202 188 202 204 196\" stroke-width=\"2.2\"/><path d=\"M110 226 L190 226 L190 292 L110 292 Z\" stroke-width=\"1\"/><path d=\"M110 232 L190 232\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"150\" cy=\"120\" rx=\"110\" ry=\"62\" fill=\"#fff\" stroke-width=\"2\"/><ellipse cx=\"150\" cy=\"120\" rx=\"102\" ry=\"55\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M40 120 L260 120\" stroke-dasharray=\"5 3\" stroke-width=\"0.6\"/><ellipse cx=\"150\" cy=\"290\" rx=\"26\" ry=\"36\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M150 254 L150 326\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M142 240 L146 256 M158 240 L154 256\" stroke-width=\"2.4\"/><path d=\"M144 326 L138 368 M156 326 L162 368\" stroke-width=\"2.4\"/><circle cx=\"137\" cy=\"374\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"163\" cy=\"374\" r=\"6\" fill=\"#fff\" stroke-width=\"1.4\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Pebbled calf, ivory",
+   "composition": "Bovine leather, chrome tan, milled grain",
+   "weight": "1.2-1.4 mm",
+   "consumption": 6.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "alternatives": [
+    "Coated cotton canvas, ivory, with leather trims (more structured, cheaper)",
+    "Smooth vachetta-type veg-tan in natural (patinas)"
+   ],
+   "notes": "Includes ~25% waste. Pale hides: sort for even colour and no scars."
+  },
+  {
+   "role": "trim leather",
+   "name": "Smooth calf, blush pink",
+   "composition": "Bovine leather, chrome tan",
+   "weight": "1.0-1.2 mm",
+   "consumption": 4.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "notes": "Rim facing, drawstring, side tabs, piping, strap (faced both sides), toggle cover."
+  },
+  {
+   "role": "lining",
+   "name": "Microsuede, blush",
+   "composition": "Polyester microfibre",
+   "width_cm": 145,
+   "consumption": 0.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Leatherboard base insert; light fusible on body",
+   "composition": "Cellulose/latex board; non-woven",
+   "consumption": 2.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1.5,
+    5
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Eyelets",
+   "spec": "12 mm light-gold brass eyelets with washers",
+   "qty": 8,
+   "placement": "Rim",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "D-rings",
+   "spec": "20 mm light-gold D-rings",
+   "qty": 2,
+   "placement": "Side tabs",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Swivel clips",
+   "spec": "20 mm light-gold swivel clips",
+   "qty": 2,
+   "placement": "Strap ends",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Strap buckle",
+   "spec": "38 mm rectangular buckle, light gold, plain",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Toggle bead",
+   "spec": "Wooden egg bead 16 x 22 mm, 7 mm bore, to be leather-covered",
+   "qty": 1,
+   "placement": "Drawstring",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "10 mm domed feet, light gold",
+   "qty": 4,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Zip",
+   "spec": "No. 3 metal zip, 18 cm, light gold",
+   "qty": 2,
+   "placement": "Inner pocket and pouch",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Edge paint and thread",
+   "spec": "Ivory and blush edge paint; bonded nylon Tex 70 in ivory and blush",
+   "qty": 1,
+   "est_cost_each": [
+    4,
+    9
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Body cut in one piece from a pale, matched area; blush pieces hand-cut. Skive turned edges to 0.6 mm."
+  },
+  {
+   "area": "Body",
+   "spec": "Back seam turned and taped; blush rim facing bonded and stitched 1.2 cm from the edge so 1.5 cm of blush shows as a turnback; eyelets set through body, facing and a reinforcement strip."
+  },
+  {
+   "area": "Base",
+   "spec": "Oval leatherboard base inside a shell base piece; body joined to base with blush piping in a turned seam; feet set before lining."
+  },
+  {
+   "area": "Tabs and strap",
+   "spec": "Side tabs folded through D-rings and stitched into the side through a backer at 4 cm below the rim. Strap: blush calf faced back-to-back over a nylon tape core, edges painted, 3.5 mm topstitch, buckle and holes at 2.5 cm spacing."
+  },
+  {
+   "area": "Drawstring",
+   "spec": "Blush calf strip folded and sewn round to 5 mm; leather-covered bead with the drawstring passing through; ends double-knotted and the cut ends painted."
+  },
+  {
+   "area": "Lining",
+   "spec": "Microsuede lining with zip pocket dropped in and stitched under the rim facing; pouch on a 15 cm leash clipped inside."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the top, side to side, bag flat",
+   "base": 25,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base seam to rim at CF",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Base depth",
+   "how": "Short axis of oval base",
+   "base": 17,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Strap width",
+   "how": "Across strap",
+   "base": 3.8,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap length",
+   "how": "Clip to clip on the middle hole",
+   "base": 108,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Eyelet drop",
+   "how": "Rim to eyelet centre",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "base",
+   "choices": [
+    {
+     "id": "small",
+     "label": "Small 20 x 21 x 13 cm",
+     "instructions": "Scale 80%; 6 eyelets.",
+     "pom_delta": {
+      "A": -5,
+      "B": -5,
+      "C": -4,
+      "D": -0.8
+     },
+     "material_delta": -1.8,
+     "labour_delta_minutes": -40
+    },
+    {
+     "id": "base",
+     "label": "Medium 25 x 26 x 17 cm (base)"
+    },
+    {
+     "id": "large",
+     "label": "Large 30 x 31 x 20 cm",
+     "instructions": "Scale 120%; 10 eyelets; strap 4 cm.",
+     "pom_delta": {
+      "A": 5,
+      "B": 5,
+      "C": 3,
+      "D": 0.2
+     },
+     "material_delta": 2.0,
+     "labour_delta_minutes": 40
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "wide",
+   "choices": [
+    {
+     "id": "wide",
+     "label": "3.8 cm adjustable strap (base)"
+    },
+    {
+     "id": "thin",
+     "label": "Thin 1.5 cm strap",
+     "instructions": "Make a 1.5 cm strap with 15 mm buckle and clips; D-rings 15 mm.",
+     "pom_delta": {
+      "D": -2.3
+     },
+     "material_delta": -0.5,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "two",
+     "label": "Wide strap plus a short 45 cm handle strap",
+     "instructions": "Add a second strap, fixed length, on the same clips.",
+     "material_delta": 0.6,
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      4,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast leather",
+   "default": "blush",
+   "choices": [
+    {
+     "id": "blush",
+     "label": "Blush (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "Tonal ivory",
+     "instructions": "All trim pieces in ivory; strap in ivory."
+    },
+    {
+     "id": "tan",
+     "label": "Natural tan veg-tan",
+     "instructions": "Trims in natural veg-tan that darkens with use.",
+     "cost_delta": [
+      5,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Light gold (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Polished silver",
+     "instructions": "Eyelets, D-rings, clips, buckle, feet in silver.",
+     "cost_delta": [
+      0,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory / blush",
+  "Ivory / tan",
+  "Black / black",
+  "Sand / chocolate"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Shoulder-to-hip drop wanted",
+  "Carry style (shoulder or cross-body)",
+  "Items to fit (laptop/tablet size)"
+ ],
+ "labour_minutes": [
+  480,
+  720
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather workshop; mock up in a cheap leather or canvas to check the cinch and how the turnback rim sits when closed."
+  },
+  "mtm_factory": {
+   "notes": "Handbag factory with eyelet and piping experience; supply the blush shade as a physical swatch."
+  },
+  "bulk_factory": {
+   "notes": "Pale leather soils in handling: require gloves and covered tables. Budget 5% leather reject.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Drawstring cinches the top closed fully and the toggle holds position",
+  "Eyelets evenly spaced within 0.2 cm, no leather tearing around them",
+  "Base sits flat without rocking; piping straight and continuous",
+  "Strap and tabs pass a 15 kg pull test",
+  "No marks or dye transfer on ivory leather",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a soft dry cloth; treat ivory leather with a colourless protector before first use; keep away from denim; store stuffed in a dust bag.",
+ "labels": "Blind-embossed maker's stamp on the inner rim facing; content tag in lining seam.",
+ "packaging": "Stuffed with tissue, strap rolled separately, cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShw0wpK5off_TkdDURREuo0ZB__6Fg35Me8gZZyYJ7XB8TIR/ (purses-20.jpg)",
+  "ip_notes": "The pin shows a branded drawstring bucket bag in the brand's monogram canvas with pink trim, a leather slider collar on the drawstring and a monogram-printed strap lining. This design keeps the mood (ivory body, blush pink trim, gold hardware, drawstring bucket, wide strap, similar size) but changes: plain ivory pebbled calf with no monogram or print; a leather-covered bead toggle instead of the slider collar; 8 eyelets below a visible turned-back blush rim; oval base with blush piping; plain blush strap with no printed underside; side tabs with D-rings; no logo or brand name."
+ },
+ "open_questions": [
+  "Exact blush shade from the client's swatch.",
+  "Whether the client wants a magnetic snap under the cinch for security."
+ ]
+}

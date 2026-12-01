@@ -1,0 +1,409 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVM9NuUcLqHWGBrjMeL",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:56:24Z",
+  "ended": "2026-12-01T05:57:50Z",
+  "wall_minutes": 24.55,
+  "tokens_in": 5920079,
+  "tokens_out": 23872,
+  "cost_usd": 2.3776,
+  "tool_calls": 64,
+  "task": "redteam: payapps late-interest, job-history, SOV import",
+  "projects": [
+    "ventures/payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST rate limit (15000/hr, shared) hit at 06:02 UTC while checking other redteam PRs; waited for reset",
+      "impact": "~18 min delay before opening the PR"
+    },
+    {
+      "what": "codeql (python) red on the first push: NotADirectoryError from the fast-lane anchor (platform/security/codeql_scope.py)",
+      "impact": "fixed in this PR; this PR is no longer venture-only, so it takes the full CodeQL run"
+    },
+    {
+      "what": "main red in ventures/pay-app-guides page.test.mjs: PR #20906 (Nevada notice of right to lien) landed without rerunning node nav.mjs, so three pages lacked the current all-guides block",
+      "impact": "fixed here by running node nav.mjs (3 pages, +2 lines each)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "three PayApps red-team claims landed on 2026-12-01 within 90 min with generic slugs (redteam-payapps-2026-12-01); the slug says nothing about the file targeted, so a later run cannot tell overlap without the GitHub API. Suggest the redteam prompt ask for the target file in the slug."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 4b asks for a guard that runs without a red-team run; the only defect was a parsing ambiguity specific to the SOV importer, so the guard is its regression test in the suite ventures-tests already runs, not a new lint",
+      "did": "regression test plus fix",
+      "result": "test fails before, passes after"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no blog post: a red-team run on test gaps and one importer fix has nothing a PayApps customer would search for",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Campaigns: late-interest.ts 8 mutants, 5 caught (3 escaped: monthly cap boundary, source-length limit, one equivalent regex width); job-history.ts 8 mutants, 3 caught (5 escaped: retainage rate wording, single SOV line wording, renumber-only and redate-only T&M edits, signature re-dated by the same signer). All 7 gaps now caught (rerun). Catch rate 0.533 -> 1.0 after fix (equivalent excluded). Hunted CSV exports for formula-injection gaps (both csvCell helpers route through formulaSafe; none found), lateInterest accrual (sound), and SOV import money parsing (defect above). Verification: payapps unit suite 204 files / 2100 tests pass; tsc --noEmit clean; biome clean. Second real defect: CI breakage from PR #20918's CodeQL fast lane (python anchor was a file), found when this PR's codeql (python) went red; fixed here with an anchor folder and a tightened test_anchors_exist (step 4b: tightened a check that already runs).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/late-interest.test.ts src/shared/late-interest-parity.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 77985152,
+        "commit": "20bbfe645",
+        "sites": 91,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 27,
+            "col": 79,
+            "operator": "const-plus-one",
+            "before": "export const MAX_LATE_INTEREST_BPS: Record<LateInterestPer, number> = { month: 500, year: 6000 };",
+            "after": "export const MAX_LATE_INTEREST_BPS: Record<LateInterestPer, number> = { month: 501, year: 6000 };",
+            "line_text": "export const MAX_LATE_INTEREST_BPS: Record<LateInterestPer, number> = { month: 500, year: 6000 };",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no test pinned the monthly cap boundary; added parseRatePct 5 / 5.01 month cases"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 29,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "export const MAX_LATE_INTEREST_SOURCE = 200;",
+            "after": "export const MAX_LATE_INTEREST_SOURCE = 201;",
+            "line_text": "export const MAX_LATE_INTEREST_SOURCE = 200;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "nothing checked the saved source length; added updateProjectSchema 200/201-char cases"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 160,
+            "col": 69,
+            "operator": "const-plus-one",
+            "before": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "after": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(6, 7) - 1, +iso.slice(8, 10));",
+            "line_text": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 193,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "let from = 0;",
+            "after": "let from = 1;",
+            "line_text": "  let from = 0;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 206,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "let raw = 0;",
+            "after": "let raw = 1;",
+            "line_text": "  let raw = 0;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 214,
+            "col": 18,
+            "operator": "times-to-div",
+            "before": "raw += high * rate;",
+            "after": "raw += high / rate;",
+            "line_text": "      raw += high * rate;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 237,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "if (!/^\\d{1,3}(\\.\\d{1,2})?$/.test(t)) return undefined;",
+            "after": "if (!/^\\d{1,4}(\\.\\d{1,2})?$/.test(t)) return undefined;",
+            "line_text": "  if (!/^\\d{1,3}(\\.\\d{1,2})?$/.test(t)) return undefined;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "\\d{1,4} only admits extra 4-digit integers: every one >= 1000 is >= 100000 bps, over both caps; the only inputs that change outcome are zero-padded ones like '0005', which the mutant reads as 5% instead of refusing. No wrong rate can be saved either way, so no test pins the refusal of zero padding."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 238,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "const bps = Math.round(Number(t) * 100);",
+            "after": "const bps = Math.round(Number(t) * 101);",
+            "line_text": "  const bps = Math.round(Number(t) * 100);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/job-history-core.test.ts src/shared/job-history-daily.test.ts src/shared/job-history-rfi.test.ts src/shared/job-history-tm.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 945118720,
+        "commit": "20bbfe645",
+        "sites": 81,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 240,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "const trimPct = (bps: number) => (bps / 100).toFixed(2).replace(/\\.?0+$/, \"\");",
+            "after": "const trimPct = (bps: number) => (bps / 101).toFixed(2).replace(/\\.?0+$/, \"\");",
+            "line_text": "const trimPct = (bps: number) => (bps / 100).toFixed(2).replace(/\\.?0+$/, \"\");",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no test read a retainage rate change as a sentence; added sov_line_changed 10% -> 5.5% case"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 383,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "return d.count === 1",
+            "after": "return d.count === 2",
+            "line_text": "      return d.count === 1",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "sov_lines_added single-line wording untested; added count 1 and 2 cases"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 390,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (f === \"retainagePctBps\")",
+            "after": "if (f !== \"retainagePctBps\")",
+            "line_text": "        if (f === \"retainagePctBps\")",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "covered by the same sov_line_changed test (retainage plus a labelled field)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 605,
+            "col": 63,
+            "operator": "eq-flip",
+            "before": "const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);",
+            "after": "const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);",
+            "line_text": "const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 671,
+            "col": 35,
+            "operator": "neq-flip",
+            "before": "const renumbered = before.number !== after.number;",
+            "after": "const renumbered = before.number === after.number;",
+            "line_text": "  const renumbered = before.number !== after.number;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 673,
+            "col": 17,
+            "operator": "or-to-and",
+            "before": "if (renumbered || moved || fields.length > 0) {",
+            "after": "if (renumbered && moved || fields.length > 0) {",
+            "line_text": "  if (renumbered || moved || fields.length > 0) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a renumbering alone and a moved date alone were untested; added both"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 689,
+            "col": 15,
+            "operator": "or-to-and",
+            "before": "(!isSigned || before.signedOn !== after.signedOn || before.signedName !== after.signedName)",
+            "after": "(!isSigned && before.signedOn !== after.signedOn || before.signedName !== after.signedName)",
+            "line_text": "    (!isSigned || before.signedOn !== after.signedOn || before.signedName !== after.signedName)",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a signature re-dated by the same signer was untested; added a case expecting the taken-off row"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-history.ts",
+            "line": 689,
+            "col": 53,
+            "operator": "or-to-and",
+            "before": "(!isSigned || before.signedOn !== after.signedOn || before.signedName !== after.signedName)",
+            "after": "(!isSigned || before.signedOn !== after.signedOn && before.signedName !== after.signedName)",
+            "line_text": "    (!isSigned || before.signedOn !== after.signedOn || before.signedName !== after.signedName)",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "issue": "readMoney read a whole amount written with a dot thousands separator (12.500, 2.000.000 fails loudly but 12.500 does not) as $12.50 even in a semicolon CSV whose other amounts use a decimal comma (1.234,50), so an imported schedule-of-values line was off by 1000x; with no totals row the import was silent, and with one the check blamed the SUM. Fixed: findSov detects a decimal-comma sheet from its money columns (usesDecimalComma) and readMoney then reads dot-grouped thousands.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943"
+      },
+      {
+        "file": "platform/security/codeql_scope.py",
+        "issue": "The venture fast lane (PR #20918, merged 05:55 UTC) wrote the Python anchor as a file entry in `paths:`; the CodeQL Python extractor reads each entry as a directory and failed with NotADirectoryError, so `codeql (python)` went red on every venture-only PR (first hit: this PR's first push). Fixed: one anchor folder platform/security/codeql-anchor/ (anchor.mjs + anchor.py) for both languages; test_anchors_exist now requires a directory holding a file of the language.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "97b0ac44-aad2-5fe8-930a-cc479cdcc896",
+    "transcripts": 1,
+    "first": "2026-12-01T05:56:24Z",
+    "last": "2026-12-01T06:20:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 123,
+        "output": 23872,
+        "thinking": 6177,
+        "cache_read": 5828199,
+        "cache_write_5m": 0,
+        "cache_write_1h": 91757,
+        "api_equivalent_usd": 2.3776,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 123,
+      "output": 23872,
+      "thinking": 6177,
+      "cache_read": 5828199,
+      "cache_write_5m": 0,
+      "cache_write_1h": 91757,
+      "api_equivalent_usd": 2.3776,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 64,
+    "tools": {
+      "Bash": 64
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 24.55,
+      "active_minutes": 24.55,
+      "model_minutes": 4.8,
+      "tool_minutes": 19.75,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage, 8 tests, locale money-parsing fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 126.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

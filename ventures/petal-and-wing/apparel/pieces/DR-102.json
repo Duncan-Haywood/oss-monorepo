@@ -1,0 +1,481 @@
+{
+  "id": "DR-102",
+  "name": "Embellished basque-bodice chiffon gown with scalloped cap sleeves",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length gown in deep burgundy with a fitted, boned bodice in velvet-finish crepe heavily embroidered in silver bugle beads, pearls and crystals, a sweetheart neckline and short scalloped cap sleeves. The bodice drops to a V-pointed basque just below the hip line, edged with pearls, and releases into a very full knife-pleated silk chiffon skirt with a small sweep at the back.",
+  "design_details": [
+    "Sweetheart neckline set in a wide, slightly open shoulder line, edged with a single row of 4 mm pearls",
+    "Short cap sleeves with a 5-scallop beaded edge, set into armhole",
+    "Bodice: original embellishment of a crystal-set diamond trellis across the midriff (diagonal rows of silver bugles, 3 mm crystal at each crossing) with mirrored acanthus-scroll panels at bust and a pendant fern drop at the basque point; fill density approx. 70% coverage",
+    "Dropped V basque seam, point at CF approx. 16 cm below natural waist, outlined with pearls",
+    "Skirt: silk chiffon double layer over silk crepe, unpressed knife pleats about 1.5 cm, 3.5-4x fullness, floor length front and 15 cm sweep train at back",
+    "CB invisible zip with hook and eye; internally boned bodice on coutil"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 172 L150 188 L190 172 C220 240 250 320 262 384 C210 394 90 394 38 384 C50 320 80 240 110 172 Z\" fill=\"#fff\"/><path d=\"M118 175 L70 388\" stroke-width=\"0.7\"/><path d=\"M126 178 L88 388\" stroke-width=\"0.7\"/><path d=\"M134 181 L106 388\" stroke-width=\"0.7\"/><path d=\"M142 184 L124 388\" stroke-width=\"0.7\"/><path d=\"M150 188 L150 388\" stroke-width=\"0.7\"/><path d=\"M158 184 L176 388\" stroke-width=\"0.7\"/><path d=\"M166 181 L194 388\" stroke-width=\"0.7\"/><path d=\"M174 178 L212 388\" stroke-width=\"0.7\"/><path d=\"M182 175 L230 388\" stroke-width=\"0.7\"/><path d=\"M108 40 C98 44 90 50 84 60 Q85.8 66.2 87.6 64.4 Q89.4 70.6 91.2 68.8 Q93.0 75.0 94.8 73.2 Q96.6 79.4 98.4 77.6 Q100.2 83.8 102.0 82.0 L112 80\" fill=\"#fff\"/><path d=\"M192 40 C202 44 210 50 216 60 Q214.2 66.2 212.4 64.4 Q210.6 70.6 208.8 68.8 Q207.0 75.0 205.2 73.2 Q203.4 79.4 201.6 77.6 Q199.8 83.8 198.0 82.0 L188 80\" fill=\"#fff\"/><path d=\"M108 40 L120 56 C128 66 142 70 150 80 C158 70 172 66 180 56 L192 40 C192 60 190 72 188 80 C186 110 184 130 184 146 C188 158 190 166 190 172 L150 188 L110 172 C110 166 112 158 116 146 C116 130 114 110 112 80 C110 72 108 60 108 40 Z\" fill=\"#fff\"/><path d=\"M126 44 L118 44 M174 44 L182 44\" stroke-width=\"0\"/><path d=\"M113 46 L123 59 C131 69 143 73 150 84 C157 73 169 69 177 59 L187 46\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M132 80 C134 110 136 140 136 180 M168 80 C166 110 164 140 164 180\" stroke-width=\"0.7\"/><clipPath id=\"dr102m\"><path d=\"M118 110 L182 110 L184 150 L150 166 L116 150 Z\"/></clipPath><g clip-path=\"url(#dr102m)\"><path d=\"M98 108 L130 164 M130 108 L98 164\" stroke-width=\"0.5\"/><path d=\"M107 108 L139 164 M139 108 L107 164\" stroke-width=\"0.5\"/><path d=\"M116 108 L148 164 M148 108 L116 164\" stroke-width=\"0.5\"/><path d=\"M125 108 L157 164 M157 108 L125 164\" stroke-width=\"0.5\"/><path d=\"M134 108 L166 164 M166 108 L134 164\" stroke-width=\"0.5\"/><path d=\"M143 108 L175 164 M175 108 L143 164\" stroke-width=\"0.5\"/><path d=\"M152 108 L184 164 M184 108 L152 164\" stroke-width=\"0.5\"/><path d=\"M161 108 L193 164 M193 108 L161 164\" stroke-width=\"0.5\"/><path d=\"M170 108 L202 164 M202 108 L170 164\" stroke-width=\"0.5\"/></g><path d=\"M128 92 c6 -8 14 -2 10 4 c-3 4 -8 0 -5 -3 M172 92 c-6 -8 -14 -2 -10 4 c3 4 8 0 5 -3 M140 104 C146 98 154 98 160 104 M150 100 L150 108 M136 170 c6 -6 10 0 14 6 c4 -6 8 -12 14 -6 M150 176 L150 192 M146 188 L150 194 L154 188\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"172.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"114\" cy=\"173.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"175.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"122\" cy=\"176.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"126\" cy=\"178.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"180.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"181.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"138\" cy=\"183.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"142\" cy=\"184.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"186.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"186.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"184.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"162\" cy=\"183.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"181.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"180.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"174\" cy=\"178.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"178\" cy=\"176.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"175.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"173.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"172.0\" r=\"1.2\" stroke-width=\"0.8\"/><path d=\"M40 380 C90 390 210 390 260 380\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 172 L150 180 L190 172 C224 240 258 320 276 394 C214 400 86 400 24 394 C42 320 76 240 110 172 Z\" fill=\"#fff\"/><path d=\"M118 174 L60 396\" stroke-width=\"0.7\"/><path d=\"M128 176 L84 396\" stroke-width=\"0.7\"/><path d=\"M138 178 L110 396\" stroke-width=\"0.7\"/><path d=\"M150 180 L150 396\" stroke-width=\"0.7\"/><path d=\"M162 178 L190 396\" stroke-width=\"0.7\"/><path d=\"M172 176 L216 396\" stroke-width=\"0.7\"/><path d=\"M182 174 L240 396\" stroke-width=\"0.7\"/><path d=\"M108 40 C98 44 90 50 84 60 Q85.8 66.2 87.6 64.4 Q89.4 70.6 91.2 68.8 Q93.0 75.0 94.8 73.2 Q96.6 79.4 98.4 77.6 Q100.2 83.8 102.0 82.0 L112 80\" fill=\"#fff\"/><path d=\"M192 40 C202 44 210 50 216 60 Q214.2 66.2 212.4 64.4 Q210.6 70.6 208.8 68.8 Q207.0 75.0 205.2 73.2 Q203.4 79.4 201.6 77.6 Q199.8 83.8 198.0 82.0 L188 80\" fill=\"#fff\"/><path d=\"M108 40 L130 52 C140 56 160 56 170 52 L192 40 C192 60 190 72 188 80 C186 110 184 130 184 146 C188 158 190 166 190 172 L150 180 L110 172 C110 166 112 158 116 146 C116 130 114 110 112 80 C110 72 108 60 108 40 Z\" fill=\"#fff\"/><path d=\"M150 56 L150 250\" stroke-width=\"0.8\"/><path d=\"M152 58 L152 248\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M128 56 C130 100 132 140 132 176 M172 56 C170 100 168 140 168 176\" stroke-width=\"0.7\"/><circle cx=\"110\" cy=\"172.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"114\" cy=\"172.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"173.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"122\" cy=\"174.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"126\" cy=\"175.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"176.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"176.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"138\" cy=\"177.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"142\" cy=\"178.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"179.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"179.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"178.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"162\" cy=\"177.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"176.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"176.0\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"174\" cy=\"175.2\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"178\" cy=\"174.4\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"173.6\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"172.8\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"172.0\" r=\"1.2\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 60 L90 90 C110 110 136 116 150 136 C164 116 190 110 210 90 L240 60 L236 280 L150 320 L64 280 Z\" fill=\"#fff\"/><clipPath id=\"dr102d\"><path d=\"M70 170 L230 170 L232 270 L150 306 L68 270 Z\"/></clipPath><g clip-path=\"url(#dr102d)\"><path d=\"M14 170 L94 290 M94 170 L14 290\" stroke-width=\"0.6\"/><path d=\"M30 170 L110 290 M110 170 L30 290\" stroke-width=\"0.6\"/><path d=\"M46 170 L126 290 M126 170 L46 290\" stroke-width=\"0.6\"/><path d=\"M62 170 L142 290 M142 170 L62 290\" stroke-width=\"0.6\"/><path d=\"M78 170 L158 290 M158 170 L78 290\" stroke-width=\"0.6\"/><path d=\"M94 170 L174 290 M174 170 L94 290\" stroke-width=\"0.6\"/><path d=\"M110 170 L190 290 M190 170 L110 290\" stroke-width=\"0.6\"/><path d=\"M126 170 L206 290 M206 170 L126 290\" stroke-width=\"0.6\"/><path d=\"M142 170 L222 290 M222 170 L142 290\" stroke-width=\"0.6\"/><path d=\"M158 170 L238 290 M238 170 L158 290\" stroke-width=\"0.6\"/><path d=\"M174 170 L254 290 M254 170 L174 290\" stroke-width=\"0.6\"/><path d=\"M190 170 L270 290 M270 170 L190 290\" stroke-width=\"0.6\"/><path d=\"M206 170 L286 290 M286 170 L206 290\" stroke-width=\"0.6\"/><circle cx=\"70\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"70\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"70\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"70\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"70\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"170\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"194\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"218\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"242\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"266\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"102\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"102\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"102\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"102\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"102\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"170\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"194\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"218\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"242\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"266\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"134\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"170\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"194\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"218\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"242\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"266\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"166\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"170\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"194\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"218\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"242\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"266\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"198\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"198\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"198\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"198\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"198\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"170\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"194\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"218\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"242\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"266\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"206\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"230\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"254\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"278\" r=\"1.6\" stroke-width=\"0.8\"/></g><path d=\"M70 170 L230 170\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M96 110 c14 -18 34 -4 24 8 c-8 8 -18 0 -10 -6 M204 110 c-14 -18 -34 -4 -24 8 c8 8 18 0 10 -6 M120 150 C134 136 166 136 180 150 M150 140 L150 160 M110 256 c14 -12 26 0 40 16 c14 -16 26 -28 40 -16 M150 272 L150 330 M142 318 L150 334 L158 318\" stroke-width=\"1\"/><circle cx=\"64.0\" cy=\"280\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"72.6\" cy=\"284\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"81.2\" cy=\"288\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"89.8\" cy=\"292\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"98.4\" cy=\"296\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"107.0\" cy=\"300\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"115.6\" cy=\"304\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"124.19999999999999\" cy=\"308\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"132.8\" cy=\"312\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"141.39999999999998\" cy=\"316\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"158.6\" cy=\"316\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"167.2\" cy=\"312\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"175.8\" cy=\"308\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"184.4\" cy=\"304\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"193.0\" cy=\"300\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"201.6\" cy=\"296\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"210.2\" cy=\"292\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"218.8\" cy=\"288\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"227.39999999999998\" cy=\"284\" r=\"2.2\" stroke-width=\"0.8\"/><circle cx=\"236.0\" cy=\"280\" r=\"2.2\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "bodice shell",
+      "name": "Silk/viscose velvet-finish crepe or silk crepe-back satin, burgundy",
+      "composition": "Silk or silk/viscose",
+      "weight": "~180-220 gsm",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        70
+      ],
+      "notes": "Frame-embroider oversize bodice pieces before cutting."
+    },
+    {
+      "role": "skirt",
+      "name": "Silk chiffon, burgundy",
+      "composition": "100% silk",
+      "weight": "~40 gsm (8 momme)",
+      "width_cm": 140,
+      "consumption": 7.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        35
+      ],
+      "alternatives": [
+        "Polyester chiffon (holds pleats better, much cheaper)"
+      ],
+      "notes": "Two layers at 3.5-4x hem fullness; cut on straight grain with selvedge joins at pleat folds."
+    },
+    {
+      "role": "skirt underlayer",
+      "name": "Silk crepe de chine, burgundy",
+      "composition": "100% silk",
+      "weight": "14 momme",
+      "width_cm": 114,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ]
+    },
+    {
+      "role": "corselette",
+      "name": "Cotton coutil",
+      "composition": "100% cotton",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "bodice interlining",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai, burgundy",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        20
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Silver bugle beads",
+      "spec": "6 mm and 9 mm, silver-lined glass, per 10 g",
+      "qty": 30,
+      "placement": "Trellis and scrolls",
+      "est_cost_each": [
+        0.6,
+        2.5
+      ]
+    },
+    {
+      "name": "Silver seed beads",
+      "spec": "11/0 silver-lined, per 10 g",
+      "qty": 20,
+      "placement": "Scroll outlines and fill",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Glass pearls",
+      "spec": "4 mm and 6 mm, white",
+      "qty": 450,
+      "placement": "Neckline, sleeve scallops, basque seam, scroll centres",
+      "est_cost_each": [
+        0.02,
+        0.1
+      ]
+    },
+    {
+      "name": "Crystal rhinestones",
+      "spec": "3-4 mm sew-on, clear, in metal settings for trellis crossings",
+      "qty": 400,
+      "placement": "Trellis crossings, scroll highlights",
+      "est_cost_each": [
+        0.03,
+        0.2
+      ]
+    },
+    {
+      "name": "Spiral and flat steel boning",
+      "spec": "7 mm spiral at seams, 6 mm flat at CB either side of zip",
+      "qty": 12,
+      "placement": "Corselette",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "25 mm petersham with hooks",
+      "qty": 1,
+      "placement": "Natural waist",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "60 cm, #3 coil, burgundy",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon size D or waxed polyester, silver-grey and burgundy",
+      "qty": 3,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester or silk (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining, printed care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Embellishment",
+      "spec": "Bodice pieces traced oversize on crepe backed with organza in a frame. Trellis laid first with bugles on a 2.5 cm diamond grid, crystals in settings at crossings; scrolls in seed-bead outline with bugle fill; pearls last. Keep seam allowances clear; re-bead over seams after assembly. Approx. 40-80 hours."
+    },
+    {
+      "area": "Bodice",
+      "spec": "6-panel princess bodice flatlined with organza and mounted on boned coutil corselette; bones at CF, princess, side seams and either side of CB zip. Waist stay at natural waist."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Cap sleeve cut double (self + lining), scalloped edge bagged out, beaded, set into armhole with ease and a sleeve head of organza bias."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Chiffon double layer French-seamed, knife-pleated by hand into the basque V (pleats meeting at CF point), over a crepe underskirt gathered to the same seam. Seam bound with silk bias and pressed up into bodice."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hang 24 h, level on stand, 3 mm hand-rolled hem on chiffon layers, 1 cm narrow hem on underlayer 2 cm shorter."
+    },
+    {
+      "area": "Closure and lining",
+      "spec": "Invisible zip hand-pickstitched through beaded area; lining bagged to neckline and hand-felled at zip and basque seam."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Fullest bust, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Natural waist at stay, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "High hip at basque",
+      "how": "At side seam basque height, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Basque drop",
+      "how": "Natural waist to basque point at CF",
+      "base": 16,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "E",
+      "name": "Front length",
+      "how": "High point shoulder to hem at CF",
+      "base": 152,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Back train length",
+      "how": "CB neck to hem at CB",
+      "base": 160,
+      "tol": 2,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Hem sweep",
+      "how": "Along chiffon hem, all round",
+      "base": 520,
+      "tol": 10,
+      "grade": 10
+    },
+    {
+      "code": "H",
+      "name": "Cap sleeve length",
+      "how": "Shoulder point to lowest scallop",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0.3
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "sleeve",
+      "label": "Sleeves",
+      "default": "cap",
+      "choices": [
+        {
+          "id": "cap",
+          "label": "Scalloped cap sleeve (base)"
+        },
+        {
+          "id": "off",
+          "label": "Off-shoulder scalloped band",
+          "instructions": "Drop sleeve to sit off the shoulder on a boned neckline; add elastic stay inside band.",
+          "pom_delta": {
+            "H": -2
+          },
+          "labour_delta_minutes": 45
+        },
+        {
+          "id": "none",
+          "label": "Sleeveless with wide straps",
+          "instructions": "Omit sleeves; 3 cm beaded straps set to shoulder.",
+          "pom_delta": {
+            "H": -9
+          },
+          "labour_delta_minutes": -60
+        }
+      ]
+    },
+    {
+      "id": "embellish",
+      "label": "Embellishment density",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full trellis and scrolls (base)"
+        },
+        {
+          "id": "light",
+          "label": "Scrolls and pearl edges only, no trellis",
+          "instructions": "Omit midriff trellis; keep bust and basque scrolls.",
+          "labour_delta_minutes": -1200,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "skirt",
+          "label": "Add scattered crystals on skirt",
+          "instructions": "Sew ~300 crystals scattered on top chiffon layer, denser near waist.",
+          "labour_delta_minutes": 600,
+          "cost_delta": [
+            15,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Back length",
+      "default": "sweep",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor length all round",
+          "instructions": "Level CB to front length.",
+          "pom_delta": {
+            "F": -8
+          },
+          "material_delta": -0.3
+        },
+        {
+          "id": "sweep",
+          "label": "15 cm sweep (base)"
+        },
+        {
+          "id": "court",
+          "label": "Court train 50 cm",
+          "instructions": "Extend back pleats into a 50 cm train; add bustle loops.",
+          "pom_delta": {
+            "F": 35,
+            "G": 60
+          },
+          "material_delta": 1.5,
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waist",
+      "label": "Waistline",
+      "default": "basque",
+      "choices": [
+        {
+          "id": "basque",
+          "label": "Dropped V basque (base)"
+        },
+        {
+          "id": "natural",
+          "label": "Natural waist V",
+          "instructions": "Raise basque point to 6 cm below waist.",
+          "pom_delta": {
+            "D": -10
+          },
+          "labour_delta_minutes": -30
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Burgundy with silver",
+    "Midnight navy with silver",
+    "Black with gold",
+    "Emerald with silver"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder point to bust point",
+    "Bust point to bust point",
+    "Centre front neck to waist",
+    "Waist to floor (with shoes worn)",
+    "Height (with shoes worn)",
+    "Shoulder width",
+    "Upper arm circumference"
+  ],
+  "labour_minutes": [
+    3000,
+    5600
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Good route. Calico toile including basque point and sleeve, fitting before embroidery so beaded pieces are cut to final shape. Embroidery may be subcontracted to a hand-embroidery studio; skirt pleating by hand on the stand."
+    },
+    "mtm_factory": {
+      "notes": "Needs in-house hand embroidery; supply a full-size placement drawing of trellis and scrolls and approve a strike-off of the midriff."
+    },
+    "bulk_factory": {
+      "notes": "Embroidery done as panels in an embroidery house per size; approve a size-set. Chiffon pleating can be done on a pleating machine for consistency.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Trellis lines straight and symmetric about CF; crossings land on the same grid each side",
+    "Basque point exactly at CF; pleats meet symmetrically at the point",
+    "Bodice stays in place with no gaping at the sweetheart when seated",
+    "No loose beads after brush test; all crystals secure in settings",
+    "Hem level after 24 h hang, sweep correct at CB",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Specialist dry clean only. Hang by waist loops; do not press beaded areas.",
+  "labels": "Main label on lining at CB; care/content label at left side seam of lining.",
+  "packaging": "Garment bag with waist hanging loops; tissue padding in bodice.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShxxLH-_UTmSjeY2fg85u66wrqkYHyKdCZ16mekTSgl49qTx/ (fancy-dresses-02.jpg)",
+    "ip_notes": "Silhouette (sweetheart, cap sleeves, basque bodice, pleated chiffon skirt) is generic. The pin's specific embroidery artwork is not copied: this spec uses an original diamond trellis plus acanthus-scroll and fern-drop motif in the same technique (silver bugles, pearls, crystals), placement and palette. No logo or branded hardware."
+  },
+  "open_questions": [
+    "Embroidery studio choice and strike-off approval of the scroll drawing.",
+    "Bodice ground: velvet-finish crepe as pin vs satin; check client preference under lighting."
+  ]
+}

@@ -1,0 +1,443 @@
+{
+ "id": "TR-005",
+ "name": "High-rise flare jean",
+ "category": "trouser",
+ "occasion": [
+  "day",
+  "travel",
+  "cocktail"
+ ],
+ "description": "High-rise five-pocket jean, fitted through hip and thigh to the knee and then flaring to a 56 cm leg opening that covers most of the shoe. Cut in a comfort-stretch cotton denim so the fitted top holds its shape, with a zip fly and plain back pockets set slightly lower and closer to lift the seat visually. Designed to be worn with a heel; length is cut to the client's shoe.",
+ "design_details": [
+  "High rise: 30 cm front rise, waistband sits at the natural waist",
+  "Fitted through hip and thigh, narrowest at the knee (~36 cm), flaring to a 56 cm leg opening",
+  "Zip fly with metal zip, single unbranded tack button",
+  "Scoop front pockets, coin pocket, deep back yoke, plain double-stitched back patch pockets angled slightly inward",
+  "Flat-felled inseam, overlocked and topstitched outseam, 1.5 cm double-turned hem",
+  "Unbranded rivets at front pocket corners"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M208 26 L227 66 233 96 232 124 220 180 210 236 213 270 223 310 246 380 152 380 157 300 160 236 156 180 150 124 144 180 140 236 143 300 148 380 54 380 77 310 87 270 90 236 80 180 68 124 67 96 73 66 92 26 Z\" fill=\"#fff\"/><path d=\"M86.3 38 L213.7 38\"/><path d=\"M92.8 28.5 L207.2 28.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M89.5 35.5 L210.5 35.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 38 L150 124\" stroke-width=\"1\"/><path d=\"M138 38 L138 98 Q138 110 150 114\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M142 38 L142 98 Q142 107 150 110\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M112 38 Q110 76 70.2 80\" stroke-width=\"1.2\"/><path d=\"M116 38 Q114 80 69.4 84\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"73.2\" cy=\"79\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><circle cx=\"112\" cy=\"41\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><path d=\"M188 38 Q190 76 229.8 80\" stroke-width=\"1.2\"/><path d=\"M184 38 Q186 80 230.6 84\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"226.8\" cy=\"79\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><circle cx=\"188\" cy=\"41\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><path d=\"M93.3 38 L93.3 58 L113.3 58 L115.3 44\" stroke-width=\"1\"/><path d=\"M93.3 41 L114.3 41\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"107.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"187.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"95.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"199.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"149\" cy=\"32\" r=\"3.4\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M56.3 373 L147.6 373\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M243.7 373 L152.4 373\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M208 26 L228 66 234 96 233 126 221 180 211 236 214 270 224 310 247 380 152 380 157 300 160 236 156 180 150 126 144 180 140 236 143 300 148 380 53 380 76 310 86 270 89 236 79 180 67 126 66 96 72 66 92 26 Z\" fill=\"#fff\"/><path d=\"M86 38 L214 38\"/><path d=\"M92.8 28.5 L207.2 28.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M89.2 35.5 L210.8 35.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M77 56 L150 70\" stroke-width=\"1.2\"/><path d=\"M75 60 L150 74\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M134 76 L96 73 L97 109 L115 120 L133 112 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M131 82 L99 79 L100 108 L115 117 L130 111 Z\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M134 79 L96 76\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M223 56 L150 70\" stroke-width=\"1.2\"/><path d=\"M225 60 L150 74\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M166 76 L204 73 L203 109 L185 120 L167 112 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M169 82 L201 79 L200 108 L185 117 L170 111 Z\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M166 79 L204 76\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 38 L150 126\" stroke-width=\"1.2\"/><path d=\"M153 70 L153 122\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"99.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"195.5\" y=\"24\" width=\"5\" height=\"17\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M55.3 373 L147.6 373\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M244.7 373 L152.4 373\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "28 (waist size; fits UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "30",
+  "31",
+  "32"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Comfort-stretch denim, indigo",
+   "composition": "98% cotton, 2% elastane (or 92% cotton, 6% polyester, 2% elastane for better recovery)",
+   "weight": "10.5-11.5 oz/sq yd (~355-390 gsm)",
+   "width_cm": 150,
+   "consumption": 1.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    9,
+    20
+   ],
+   "alternatives": [
+    "Rigid 12 oz non-stretch denim (size up 1 at waist; vintage look)",
+    "Organic cotton/elastane stretch denim",
+    "Cotton-lyocell stretch denim (softer drape at the flare)"
+   ],
+   "notes": "Stretch must be checked across the weft: aim for 15-20% stretch with at least 90% recovery. Includes 10% waste; flares nest less efficiently than straight legs."
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton twill pocketing",
+   "composition": "100% cotton",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "fly / waistband interfacing",
+   "name": "Light woven fusible",
+   "composition": "Polyester/cotton woven",
+   "weight": "~70 gsm",
+   "width_cm": 112,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "notes": "Stretch denim waistband needs a fused, non-stretch interfacing so it does not grow."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "Metal #4.5 brass or antique-copper teeth, 15 cm, auto-lock unbranded pull",
+   "qty": 1,
+   "placement": "Front fly",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Tack button",
+   "spec": "17 mm unbranded, plain domed face",
+   "qty": 1,
+   "placement": "Waistband",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Rivets",
+   "spec": "9 mm unbranded plain cap",
+   "qty": 4,
+   "placement": "Front pocket corners",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Cotton-wrapped poly core Tex 60-70 topstitch; Tex 40 construction; woolly nylon in overlock",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    6
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label inside back waistband; care/content label inside left pocket bag",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Lengthwise grain down the leg centre, stretch across. Check shading between rolls and cut both legs from the same roll section. Relax stretch fabric 24 h off the roll before cutting."
+  },
+  {
+   "area": "Front",
+   "spec": "Scoop pockets with stay-stitched pocket bags anchored into the fly to flatten the stomach. Zip fly with fused fly facing, J-stitch double row 6 mm. Coin pocket on wearer's right."
+  },
+  {
+   "area": "Back",
+   "spec": "Deep curved yoke (6 cm at side, 9 cm at CB) felled. Patch pockets 13.5 x 14.5 cm, placed 1.5 cm below yoke at CB tapering to 3 cm at side, angled 4 degrees toward CB, double topstitched, bar-tacked."
+  },
+  {
+   "area": "Seams",
+   "spec": "Inseam flat-felled. Outseam 5-thread safety stitch, pressed toward back and topstitched single row from waistband to 10 cm below the hip. CB felled."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Contoured two-piece waistband 4 cm finished, interfaced with woven fusible, CB seam for alteration. Five belt loops bar-tacked."
+  },
+  {
+   "area": "Hem",
+   "spec": "1.5 cm double-turned hem, lockstitched 8-9 SPI, or chain stitch on request. Hem length set with the client's heel so the front of the flare just clears the floor."
+  },
+  {
+   "area": "Stitching",
+   "spec": "Topstitch 8-9 SPI, construction 10-12 SPI, 100/16 jeans or stretch needle; reduce presser foot pressure on stretch to avoid wavy seams."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, buttoned, doubled",
+   "base": 70,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "B",
+   "name": "High hip",
+   "how": "10 cm below waistband top, doubled",
+   "base": 84,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waistband top, doubled",
+   "base": 94,
+   "tol": 1.5,
+   "grade": 2.5
+  },
+  {
+   "code": "D",
+   "name": "Front rise",
+   "how": "Waistband top at CF to crotch junction",
+   "base": 30,
+   "tol": 0.5,
+   "grade": 0.4
+  },
+  {
+   "code": "E",
+   "name": "Back rise",
+   "how": "Waistband top at CB to crotch junction",
+   "base": 39,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Thigh",
+   "how": "2.5 cm below crotch junction, doubled",
+   "base": 52,
+   "tol": 1,
+   "grade": 1.6
+  },
+  {
+   "code": "G",
+   "name": "Knee",
+   "how": "33 cm below crotch junction, doubled",
+   "base": 36,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Leg opening",
+   "how": "Across hem, doubled",
+   "base": 56,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "I",
+   "name": "Inseam",
+   "how": "Crotch junction to hem",
+   "base": 86,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Outseam",
+   "how": "Waistband top to hem along side seam",
+   "base": 114,
+   "tol": 1,
+   "grade": 0.4
+  },
+  {
+   "code": "K",
+   "name": "Zip length",
+   "how": "Fly opening, waistband seam to bottom stop",
+   "base": 13,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "L",
+   "name": "Waistband height",
+   "how": "At CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length (set to heel height)",
+   "default": "heel",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "For flat shoes",
+     "instructions": "Shorten 7 cm; reduce leg opening 2 cm so the flare does not drag.",
+     "pom_delta": {
+      "I": -7,
+      "J": -7,
+      "H": -2
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "heel",
+     "label": "For a 7-9 cm heel (base)"
+    },
+    {
+     "id": "platform",
+     "label": "For a platform or 10 cm+ heel",
+     "instructions": "Lengthen 4 cm; keep knee level and extend the flare angle.",
+     "pom_delta": {
+      "I": 4,
+      "J": 4,
+      "H": 2
+     },
+     "material_delta": 0.08
+    }
+   ]
+  },
+  {
+   "id": "flare",
+   "label": "Flare",
+   "default": "classic",
+   "choices": [
+    {
+     "id": "kick",
+     "label": "Kick flare, cropped (46 cm opening)",
+     "instructions": "Narrow flare from knee; crop 8 cm above ankle-length; move knee point 5 cm lower.",
+     "pom_delta": {
+      "H": -10,
+      "I": -12,
+      "J": -12
+     },
+     "material_delta": -0.15
+    },
+    {
+     "id": "classic",
+     "label": "Classic flare (base, 56 cm opening)"
+    },
+    {
+     "id": "wide",
+     "label": "Full bell (66 cm opening)",
+     "instructions": "Add 2.5 cm each side at hem, blending to the knee; check marker for nesting.",
+     "pom_delta": {
+      "H": 10
+     },
+     "material_delta": 0.15
+    }
+   ]
+  },
+  {
+   "id": "rise",
+   "label": "Rise",
+   "default": "high",
+   "choices": [
+    {
+     "id": "super_high",
+     "label": "Super-high (+3 cm)",
+     "instructions": "Raise waistline 3 cm; deepen front scoop to keep pocket reach.",
+     "pom_delta": {
+      "D": 3,
+      "E": 3,
+      "A": -2
+     },
+     "material_delta": 0.04
+    },
+    {
+     "id": "high",
+     "label": "High rise (base)"
+    },
+    {
+     "id": "mid",
+     "label": "Mid rise (-4 cm)",
+     "instructions": "Lower waistline 4 cm; recut waistband to hip curve.",
+     "pom_delta": {
+      "D": -4,
+      "E": -4,
+      "A": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "fabric",
+   "label": "Denim",
+   "default": "stretch",
+   "choices": [
+    {
+     "id": "stretch",
+     "label": "Comfort stretch (base)"
+    },
+    {
+     "id": "rigid",
+     "label": "Rigid 12 oz cotton",
+     "instructions": "Add 2 cm hip ease and 1.5 cm thigh ease to the block; button fly optional.",
+     "pom_delta": {
+      "C": 2,
+      "F": 1.5
+     },
+     "cost_delta": [
+      3,
+      10
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Mid indigo",
+  "Dark rinse",
+  "Washed black",
+  "Ecru"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Waist at intended rise (measured where the waistband will sit)",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Upper thigh (2.5 cm below crotch)",
+  "Knee",
+  "Calf",
+  "Ankle",
+  "Seated crotch depth (side waist to chair seat)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outseam from waist to desired hem, with intended shoes on",
+  "Inseam",
+  "Height",
+  "Heel height of the shoes usually worn with this piece"
+ ],
+ "labour_minutes": [
+  130,
+  190
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs feller, bar-tack and rivet setting; a jeans workshop rather than a dressmaker. One fit in the actual stretch denim (not calico, which fits differently) with the client's shoes."
+  },
+  "mtm_factory": {
+   "notes": "Good fit for a jeans MTM line. Send heel height and a photo of the shoe. Any washing (rinse, enzyme) must be agreed before cutting since it shrinks 2-4%."
+  },
+  "bulk_factory": {
+   "notes": "Standard denim line. Garment wash adds cost and shrinkage; request a wash test and a shrinkage report on the fabric before marker making.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Flare symmetric: leg openings within 0.5 cm of each other; side seams do not twist more than 1 cm at hem",
+  "Waistband does not stretch out: waist within tolerance after 10 open/close cycles",
+  "Zip runs smoothly, auto-lock holds, fly lies flat with no bubbling",
+  "Back pockets symmetric within 0.3 cm in placement and angle",
+  "No wavy outseams or popped stretch stitches",
+  "Measurements within tolerance on POM A-L after any agreed wash"
+ ],
+ "care": "Wash inside out at 30C with like colours; line dry; avoid tumble drying to protect the elastane.",
+ "labels": "Woven main label inside back waistband; care/content label (fibre content, country of origin, RN/CA no. where required) inside left front pocket bag.",
+ "packaging": "Folded with tissue in a cotton bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The high-rise flare jean is a generic 1970s silhouette. Avoided: decorative back-pocket stitching, coloured tabs, branded patches, rivets and buttons, and signature pocket shapes. Pockets are plain pentagons with double topstitch."
+ },
+ "open_questions": [
+  "Wash level (raw, rinse, light enzyme) for the client; it changes shrinkage allowance.",
+  "Whether the client wants the flare cut for one specific shoe height or a compromise length."
+ ]
+}
