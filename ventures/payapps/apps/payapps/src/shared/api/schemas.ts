@@ -1688,6 +1688,18 @@ export const oshaYearSchema = z
   .object({
     establishmentName: optText(200),
     establishmentAddress: optText(300),
+    establishmentStreet: optText(100),
+    establishmentCity: optText(100),
+    establishmentState: z
+      .string()
+      .trim()
+      .regex(/^([A-Za-z]{2})?$/, "The state is a two-letter postal code")
+      .nullish(),
+    establishmentZip: z
+      .string()
+      .trim()
+      .regex(/^(\d{5}(-?\d{4})?)?$/, "A ZIP code is five or nine digits")
+      .nullish(),
     naics: z
       .string()
       .trim()

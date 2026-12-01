@@ -3,7 +3,7 @@ title: "The OSHA 300 log for subcontractors: who keeps it, what the 300A totals,
 seo_title: "OSHA 300 log and 300A for subcontractors: rules and dates"
 date: 2026-12-01
 tags: [payapps, for-customers, construction, subcontractors, osha, safety]
-description: "29 CFR 1904 for a trade contractor: more than ten employees means a 300 log, 20 or more means filing the 300A by March 2, and every case needs a 301."
+description: "29 CFR 1904 for a trade contractor: who keeps the 300 log, the 300A by March 2 with the ITA upload file, and the 301 behind every case."
 ---
 
 A GC's prequalification form asks for your OSHA 300A. The 300A is the year-end summary of a log you
@@ -69,9 +69,37 @@ only, since the rows are health information about your employees:
   dates, and whether you keep and file, from your headcount and NAICS code.
 
 It does not decide whether an injury is recordable. That's your call under §§ 1904.4 to 1904.7, and
-the page says so. It files nothing with OSHA either: you copy the totals into the 300A or OSHA's
-Injury Tracking Application. Every rule the app applies is quoted from part 1904 and tested word for
-word against the eCFR text we saved (`ventures/payapps/apps/payapps/docs/sources/29-cfr-1904-excerpts.txt`).
+the page says so. Every rule the app applies is quoted from part 1904 and tested word for word
+against the eCFR text we saved (`ventures/payapps/apps/payapps/docs/sources/29-cfr-1904-excerpts.txt`).
+
+## Filing the 300A: the upload file
+
+OSHA takes the 300A through its Injury Tracking Application (ITA), either typed into two web forms
+or as a CSV upload in the format of its "Establishment and Form 300A" data dictionary. PayApps now
+builds that CSV from the log: OSHA's 28 columns in OSHA's order, the size class from your peak
+headcount (1 under 20, 21 for 20 to 99, 22 for 100 to 249, 3 for 250 and up), and the year's totals.
+You sign in to ITA and upload it yourself; PayApps still files nothing for you.
+
+The dictionary's checks run before the button turns on, so OSHA's rejection email doesn't arrive
+three hours later (OSHA processes uploaded files "every three hours"). The ones that trip people up:
+
+- **EIN**: nine digits, no dash. PayApps never stores an EIN, so you type it next to the button; the
+  file is built in your browser and the number never reaches our server.
+- **Street address**: "Should not contain a PO Box address". The establishment is where the work is
+  run from.
+- **NAICS**: "Must be a number and be 6 digits in length", so 238220, not 2382.
+- **Hours**: total hours divided by the annual average must be under 8,760, the hours in a year.
+  Under 500 hours per employee is allowed but flagged, so it shows as a warning.
+- **Days and cases agree**: days away need a days-away case and the other way round. A death with
+  days typed against it breaks this, and the page says which case to fix.
+- **Leading zeros**: "if you open the file again with Excel, it will strip the zeros again", which turns a
+  ZIP like 02139 into 2139 and gets the row rejected. Upload the file as downloaded.
+
+OSHA also runs a test site (preview.osha.gov/injuryreporting/ita) that takes the same file without
+counting as filing, a good first run. The format and checks are from OSHA's data dictionary as we
+read it on 2026-12-01 (`ventures/payapps/apps/payapps/docs/sources/osha-ita-300a-csv-dictionary.txt`),
+and the app's tests check its column list against it. Still to come: a 300A PDF laid out like OSHA's
+form.
 
 ## The 301 incident report
 
@@ -107,8 +135,8 @@ save). The download comes in two copies: the whole report, and the case section 
 representative, with the name and every other field left out. Both the form's text and the
 regulation's are saved next to the code (`docs/sources/osha-form-301.txt`) and tested word for word.
 
-Next on the list: a 300A PDF laid out like OSHA's form and an upload file for the Injury Tracking
-Application (both in progress in other changes), and a 301 started from the case form itself.
+Next for the 301: starting it from the case form in one step, and its data in the case-data upload
+that NAICS 2381 contractors with 100 or more employees file.
 
 *Not legal advice. State-plan states may add their own rules. Check part 1904 and your state's rules
 for your company.*

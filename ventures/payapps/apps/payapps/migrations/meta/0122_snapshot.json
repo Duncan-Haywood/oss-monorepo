@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ca0dfc1c-bd15-455e-a81b-aa1c878442e6",
+  "id": "4b79c934-69c5-49c6-acbf-027143ef386b",
   "prevId": "4c4ca839-a716-4186-8ad7-064308fd78b6",
   "tables": {
     "account": {
@@ -3700,6 +3700,34 @@
           "notNull": false,
           "autoincrement": false
         },
+        "establishment_street": {
+          "name": "establishment_street",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "establishment_city": {
+          "name": "establishment_city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "establishment_state": {
+          "name": "establishment_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "establishment_zip": {
+          "name": "establishment_zip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "naics": {
           "name": "naics",
           "type": "text",
@@ -3782,78 +3810,6 @@
           "name": "osha_years_org_id_year_pk"
         }
       },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "osha_incident_reports": {
-      "name": "osha_incident_reports",
-      "columns": {
-        "case_id": {
-          "name": "case_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "fields": {
-          "name": "fields",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "osha_incident_reports_case_id_osha_cases_id_fk": {
-          "name": "osha_incident_reports_case_id_osha_cases_id_fk",
-          "tableFrom": "osha_incident_reports",
-          "tableTo": "osha_cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "osha_incident_reports_org_id_organization_id_fk": {
-          "name": "osha_incident_reports_org_id_organization_id_fk",
-          "tableFrom": "osha_incident_reports",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     },

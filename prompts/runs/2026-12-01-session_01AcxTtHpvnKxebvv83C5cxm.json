@@ -34,7 +34,11 @@
   "errors": [
     "osha.gov answers 403 (CloudFront) to curl's default user agent; a browser user agent fetched the forms package.",
     "The eCFR versioner API answered 406 until curl sent --compressed.",
-    "First push blocked by the post front-matter hook: the extended description was 202 characters (cap 160); shortened in its own commit."
+    "First push blocked by the post front-matter hook: the extended description was 202 characters (cap 160); shortened in its own commit.",
+    "The first risk-review run was starved (no runner); re-ran the failed job, which passed. A duplicate run was cancelled and left a stale red check.",
+    "Main went red from PR #21043 (pay-app-guides nav not regenerated); ran nav.mjs in this PR, and main later fixed it the same way.",
+    "Two merge-conflict rounds with main: PR #20966 took migration 0122 first, so this one was regenerated as 0123; the post, ROADMAP, pages.ts and osha-log.tsx kept both sides.",
+    "The shared GitHub REST budget ran out twice while waiting on CI (about 70 minutes lost)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -64,7 +68,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (Done entry)"
   ],
   "goal": "North star: deepen the paid PayApps contractor suite (safety records a GC's prequalification asks for)",
-  "notes": "Explore idea: finish the OSHA records module of PayApps (bet #1) with the 301 incident report. Form text from OSHA's forms package (PDF 2025-08-05) and part 1904 via eCFR saved to docs/sources/osha-form-301.txt and tested word for word. Local: typecheck clean; unit 2213 passed/4 skipped; worker 778 passed; payapps-site unit 58 passed; biome ci 0 errors. Privacy policy updated (POLICY_VERSION 2026-12-01.3). Seller-books deploy red was already owned by open PR #21023 (left alone).",
+  "notes": "Explore idea: finish the OSHA records module of PayApps (bet #1) with the 301 incident report. Form text from OSHA's forms package (PDF 2025-08-05) and part 1904 via eCFR saved to docs/sources/osha-form-301.txt and tested word for word. Local: typecheck clean; unit 2213 passed/4 skipped; worker 778 passed; payapps-site unit 58 passed; biome ci 0 errors. Privacy policy updated (POLICY_VERSION 2026-12-01.3). Seller-books deploy red was already owned by open PR #21023 (left alone). After the final merge with main: unit 2247 passed/4 skipped; worker 785 passed; site 58; biome clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

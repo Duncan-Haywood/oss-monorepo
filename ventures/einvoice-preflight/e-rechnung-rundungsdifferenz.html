@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rundungsdifferenz in der E-Rechnung: was abgewiesen wird</title>
+<meta name="description" content="Rundungsdifferenzen in XRechnung und ZUGFeRD: 15 Rundungsfehler gemessen. Acht weisen die offiziellen Regeln ab, ein 50-Cent-Fehler bei der Steuer kommt durch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-rundungsdifferenz.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rundungsdifferenz in der E-Rechnung: was abgewiesen wird">
+<meta property="og:description" content="Rundungsdifferenzen in XRechnung und ZUGFeRD: 15 Rundungsfehler gemessen. Acht weisen die offiziellen Regeln ab, ein 50-Cent-Fehler bei der Steuer kommt durch.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-rundungsdifferenz.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Warum hat meine E-Rechnung eine Rundungsdifferenz?", "acceptedAnswer": {"@type": "Answer", "text": "Meist rechnet das Rechnungsprogramm anders als die Norm EN 16931. Die Norm rechnet die Umsatzsteuer je Steuersatz aus der Summe der Nettobeträge und rundet einmal auf zwei Nachkommastellen. Programme, die die Steuer je Zeile runden und addieren, die Steuer abschneiden statt runden oder Bruttopreise in Nettopreise zurückrechnen, landen oft einen Cent daneben. Die Summen müssen außerdem genau zusammenpassen: Nettosumme gleich Summe der Zeilen, Bruttosumme gleich Netto plus Steuer, Zahlbetrag gleich Bruttosumme plus Rundungsbetrag."}}, {"@type": "Question", "name": "Was bedeuten BR-CO-10, BR-CO-15 und BR-CO-16?", "acceptedAnswer": {"@type": "Answer", "text": "Es sind Rechenregeln der EN 16931. BR-CO-10: Die Summe der Nettobeträge (BT-106) muss genau die Summe der Positionen sein. BR-CO-15: Der Bruttobetrag (BT-112) muss Nettosumme plus Steuersumme sein. BR-CO-16: Der Zahlbetrag (BT-115) muss Bruttobetrag minus Anzahlung plus Rundungsbetrag (BT-114) sein. In unserer Messung reichte bei jeder dieser Regeln ein einziger Cent, und die Datei wurde abgewiesen."}}, {"@type": "Question", "name": "Wird die Umsatzsteuer in der E-Rechnung je Zeile oder je Steuersatz gerundet?", "acceptedAnswer": {"@type": "Answer", "text": "Die EN 16931 rechnet sie je Steuersatz: Steuerbetrag (BT-117) gleich Bemessungsgrundlage (BT-116) mal Steuersatz, auf zwei Nachkommastellen gerundet (BR-CO-17). Eine Steuer, die je Zeile gerundet und addiert wurde und deshalb einen Cent abweicht, bestand in unserer Messung trotzdem alle offiziellen Regeln, weil BR-CO-17 eine Abweichung von weniger als einer Währungseinheit duldet. Dieses Werkzeug warnt in dem Fall (INV-038) und nennt den Betrag, den die Norm erwartet."}}, {"@type": "Question", "name": "Wie runde ich den Zahlbetrag auf 5 Cent in einer XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Mit dem Rundungsbetrag (BT-114): In UBL steht er in cbc:PayableRoundingAmount, in CII in ram:RoundingAmount. Bruttobetrag 219,93, Rundungsbetrag 0,02, Zahlbetrag 219,95 bestand in UBL und CII alle offiziellen Regeln. Derselbe Zahlbetrag ohne Rundungsbetrag wurde mit BR-CO-16 abgewiesen."}}, {"@type": "Question", "name": "Darf der Einzelpreis mehr als zwei Nachkommastellen haben?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Der Preis (BT-146) hat in der EN 16931 keine Begrenzung der Nachkommastellen, die Beträge der Positionen und der Summen dagegen höchstens zwei (BR-DEC-23, BR-DEC-20 und weitere). Wer Bruttopreise in Nettopreise umrechnet, schreibt den Nettopreis am besten mit vier Nachkommastellen und rundet erst den Betrag der Position. Wer den Preis auf Cent rundet, muss den Betrag der Position aus dem gerundeten Preis neu rechnen."}}, {"@type": "Question", "name": "Prüfen die offiziellen Regeln, ob Menge mal Preis den Betrag der Position ergibt?", "acceptedAnswer": {"@type": "Answer", "text": "In unserer Messung nicht. Einzelpreise auf Cent gerundet, die Beträge der Positionen aber unverändert: Diese Datei bestand alle offiziellen Regeln der EN 16931 und der XRechnung. Dieses Werkzeug weist sie ab (INV-012), weil Menge mal Preis den Betrag der Position nicht mehr ergibt."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a></p>
+<header>
+<h1>Rundungsdifferenz in der E-Rechnung: welcher Cent abgewiesen wird</h1>
+<p class="lede">Auf Papier fällt ein Cent Rundungsdifferenz niemandem auf. In der XRechnung und in ZUGFeRD rechnet die Prüfung nach. Wir haben eine Handwerkerrechnung mit Bruttopreisen 15-mal anders gerundet, in UBL und in CII: Acht Varianten weisen die offiziellen Regeln ab, schon bei einem Cent in einer Summe. Vier Abweichungen von der Norm kommen dagegen durch, darunter eine Umsatzsteuer, die um 50 Cent zu hoch ist.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung auf Rundungsfehler prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+<p class="fine">Der Knopf öffnet die Prüfung mit den XRechnung-Regeln und den offiziellen EN-16931-Regeln. Die Datei bleibt auf Ihrem Rechner.</p>
+</header>
+<section>
+<h2>So rechnet die Norm</h2>
+<p>Die EN 16931, auf der XRechnung und ZUGFeRD beruhen, gibt die Reihenfolge vor:</p>
+<ol>
+<li><strong>Position:</strong> Menge mal Nettopreis, auf zwei Nachkommastellen gerundet (BT-131). Der Preis selbst (BT-146) darf mehr Nachkommastellen haben.</li>
+<li><strong>Nettosumme:</strong> die Summe der gerundeten Positionen, ohne neue Rundung (BT-106, <a href="rules/de/br-co-10.html">BR-CO-10</a>).</li>
+<li><strong>Umsatzsteuer je Steuersatz:</strong> Bemessungsgrundlage (BT-116) mal Steuersatz, einmal gerundet (BT-117, <a href="rules/de/br-co-17.html">BR-CO-17</a>). Nicht jede Zeile einzeln.</li>
+<li><strong>Steuersumme:</strong> die Summe der Steuerbeträge je Satz (BT-110, <a href="rules/de/br-co-14.html">BR-CO-14</a>).</li>
+<li><strong>Bruttobetrag:</strong> Nettosumme plus Steuersumme (BT-112, <a href="rules/de/br-co-15.html">BR-CO-15</a>).</li>
+<li><strong>Zahlbetrag:</strong> Bruttobetrag minus Anzahlung plus Rundungsbetrag (BT-115, <a href="rules/de/br-co-16.html">BR-CO-16</a>). Wer auf 5 Cent rundet, schreibt die Differenz in den Rundungsbetrag (BT-114).</li>
+</ol>
+<p>Alle Beträge außer dem Preis haben höchstens zwei Nachkommastellen (BR-DEC-Regeln).</p>
+</section>
+<section>
+<h2>Gemessen: welche Rundung abgewiesen wird</h2>
+<p>Die Rechnung eines Sanitärbetriebs mit vier Positionen, die der Kunde zu Bruttopreisen kennt: 2,5 Stunden zu 66,00, dreimal Dichtband zu 4,99, dreimal Silikon zu 8,99 (alle 19 %) und ein Fachbuch zu 12,99 (7 %). Der kostenlose <a href="xrechnung-erstellen.html">XRechnung-Ersteller</a> hat daraus die richtige Datei geschrieben, mit Nettopreisen auf vier Nachkommastellen (55,4622, 4,1933, 7,5546 und 12,1402): Nettosumme 186,04, Steuer 33,04 und 0,85, Bruttobetrag 219,93, genau die Summe der Bruttopreise. Dann haben wir jeweils eine Rundungsgewohnheit eingebaut und jede Datei durch die eigenen Regeln dieses Werkzeugs und durch die offiziellen Regeln (EN 16931 und XRechnung der KoSIT) geschickt. UBL und CII ergaben dasselbe, außer wo die Zelle beide nennt.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Rundungsgewohnheit</th><th scope="col">Eigene Regeln</th><th scope="col">Offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>richtig: Steuer je Steuersatz einmal gerundet</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Steuer je Zeile gerundet und addiert</td><td>Warnung INV-038</td><td>keine Meldung</td></tr>
+<tr><td>Steuer abgeschnitten statt gerundet</td><td>Warnung INV-038</td><td>keine Meldung</td></tr>
+<tr><td>Zeilenbeträge mit vier Nachkommastellen</td><td>keine Meldung</td><td>UBL abgewiesen: <a href="rules/de/br-dec-23.html">BR-DEC-23</a>, UBL-DT-01; CII abgewiesen: <a href="rules/de/br-dec-23.html">BR-DEC-23</a></td></tr>
+<tr><td>Steuer 19 % um 0,50 EUR zu hoch (Tippfehler)</td><td>Warnung INV-038</td><td>keine Meldung</td></tr>
+<tr><td>Steuer 19 % um genau 1,00 EUR zu hoch</td><td>abgewiesen: INV-038, INV-018</td><td>UBL abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-09.html">BR-S-09</a>; CII abgewiesen: <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Steuer 19 % um 1,50 EUR zu hoch (Tippfehler)</td><td>abgewiesen: INV-038, INV-018</td><td>abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Einzelpreis auf Cent gerundet, Zeilenbetrag nicht neu gerechnet</td><td>abgewiesen: INV-012</td><td>keine Meldung</td></tr>
+<tr><td>Einzelpreis auf Cent gerundet, alles neu gerechnet</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Nettosumme einen Cent daneben</td><td>keine Meldung</td><td>abgewiesen: <a href="rules/de/br-co-10.html">BR-CO-10</a>, <a href="rules/de/br-co-13.html">BR-CO-13</a></td></tr>
+<tr><td>Steuersumme passt nicht zur Aufschlüsselung</td><td>abgewiesen: INV-018, INV-017</td><td>abgewiesen: <a href="rules/de/br-co-14.html">BR-CO-14</a>, <a href="rules/de/br-co-15.html">BR-CO-15</a></td></tr>
+<tr><td>Bruttosumme einen Cent daneben</td><td>abgewiesen: INV-017</td><td>abgewiesen: <a href="rules/de/br-co-15.html">BR-CO-15</a></td></tr>
+<tr><td>Zahlbetrag auf 5 Cent gerundet, ohne Rundungsbetrag</td><td>abgewiesen: INV-029</td><td>abgewiesen: <a href="rules/de/br-co-16.html">BR-CO-16</a></td></tr>
+<tr><td>Zahlbetrag auf 5 Cent gerundet, mit Rundungsbetrag (BT-114)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Steuerbetrag mit drei Nachkommastellen</td><td>keine Meldung</td><td>UBL abgewiesen: BR-DEC-20, UBL-DT-01; CII abgewiesen: BR-DEC-20</td></tr>
+</tbody>
+</table>
+</div>
+<p>Was das zeigt:</p>
+<ul>
+<li><strong>Ein Cent in einer Summe genügt.</strong> Nettosumme, Steuersumme, Bruttobetrag oder Zahlbetrag einen Cent daneben: Jede dieser Dateien weisen die offiziellen Regeln ab.</li>
+<li><strong>Bei der Steuer je Steuersatz sind die offiziellen Regeln großzügig.</strong> <a href="rules/de/br-co-17.html">BR-CO-17</a> duldet eine Abweichung von weniger als einer Währungseinheit. Die Steuer je Zeile gerundet (33,05 statt 33,04), abgeschnitten (0,84 statt 0,85) und sogar ein Tippfehler von 50 Cent kamen ohne Meldung durch. Bei genau 1,00 EUR unterscheiden sich die beiden Syntaxen: Die UBL-Fassung der Regel weist ab, die CII-Fassung nicht. Dieses Werkzeug warnt bei jeder Abweichung (INV-038) und weist ab einer Währungseinheit ab.</li>
+<li><strong>Menge mal Preis prüft keine offizielle Regel.</strong> Einzelpreise auf Cent gerundet, Positionen unverändert: Die offiziellen Regeln merken nichts, dieses Werkzeug weist ab (INV-012). Rechnet man nach dem Runden alles neu, besteht die Datei jede Prüfung, aber der Kunde zahlt 219,90 statt der 219,93, die er aus den Bruttopreisen kennt.</li>
+<li><strong>Zu viele Nachkommastellen sehen nur die offiziellen Regeln.</strong> Positionen mit vier und Steuerbeträge mit drei Nachkommastellen meldet dieses Werkzeug in seinen eigenen Regeln nicht. Deshalb schaltet der Knopf oben die offiziellen Regeln immer mit ein.</li>
+</ul>
+<p class="fine">Gemessen am 1. Dezember 2026 mit <code>rundung-bench.mjs</code> (im Quellcode dieser Seite; <code>node rundung-bench.mjs</code> gibt die Tabelle aus); der Test der Seite wiederholt die Messung. Geprüft wurden die Schematron-Regeln, nicht das XML-Schema; UBL-DT-01 ist die UBL-Regel gegen zu viele Nachkommastellen. Bei dieser Messung fiel ein Fehler dieses Werkzeugs auf: Die CII-Datei mit Rundungsbetrag meldete es fälschlich unter BR-CO-16, weil die Rechnung im Browser mit Gleitkommazahlen 219,93 plus 0,02 nicht genau 219,95 ergab. Das ist seit dem 1. Dezember 2026 behoben. Eine Beobachtung an erzeugten Dateien, keine Aussage über die Gültigkeit einer Rechnung.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Steuer je Steuersatz rechnen:</strong> Stellt Ihr Programm auf „Steuer je Position“, kann jede Rechnung mit vielen Zeilen einen Cent abweichen. Die offiziellen Regeln lassen das durch, der Empfänger bucht dann aber eine andere Steuer, als die Norm ergibt.</li>
+<li><strong>Bruttopreise mit genug Nachkommastellen umrechnen:</strong> Nettopreis auf vier Nachkommastellen, dann Menge mal Preis und erst die Position runden. So bleibt der Bruttobetrag bei den Preisen, die der Kunde kennt.</li>
+<li><strong>Summen nie von Hand korrigieren:</strong> Wer den Bruttobetrag auf den Betrag des Angebots „hinbiegt“, ohne Netto oder Steuer zu ändern, verletzt BR-CO-15.</li>
+<li><strong>Bargeldrundung nur mit Rundungsbetrag:</strong> Ein auf 5 Cent gerundeter Zahlbetrag braucht BT-114, sonst greift BR-CO-16.</li>
+<li><strong>Die Tabelle gilt für Rechnungen ohne Nachlässe und Zuschläge:</strong> Mit Rabatten auf Rechnungsebene kommen <a href="rules/de/br-co-13.html">BR-CO-13</a> und die Bemessungsgrundlage je Satz (<a href="rules/de/br-s-08.html">BR-S-08</a>) hinzu.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, falsche Summen nachrechnet und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Warum hat meine E-Rechnung eine Rundungsdifferenz?</h3>
+<p>Meist rechnet das Rechnungsprogramm anders als die Norm EN 16931. Die Norm rechnet die Umsatzsteuer je Steuersatz aus der Summe der Nettobeträge und rundet einmal auf zwei Nachkommastellen. Programme, die die Steuer je Zeile runden und addieren, die Steuer abschneiden statt runden oder Bruttopreise in Nettopreise zurückrechnen, landen oft einen Cent daneben. Die Summen müssen außerdem genau zusammenpassen: Nettosumme gleich Summe der Zeilen, Bruttosumme gleich Netto plus Steuer, Zahlbetrag gleich Bruttosumme plus Rundungsbetrag.</p>
+<h3>Was bedeuten BR-CO-10, BR-CO-15 und BR-CO-16?</h3>
+<p>Es sind Rechenregeln der EN 16931. BR-CO-10: Die Summe der Nettobeträge (BT-106) muss genau die Summe der Positionen sein. BR-CO-15: Der Bruttobetrag (BT-112) muss Nettosumme plus Steuersumme sein. BR-CO-16: Der Zahlbetrag (BT-115) muss Bruttobetrag minus Anzahlung plus Rundungsbetrag (BT-114) sein. In unserer Messung reichte bei jeder dieser Regeln ein einziger Cent, und die Datei wurde abgewiesen.</p>
+<h3>Wird die Umsatzsteuer in der E-Rechnung je Zeile oder je Steuersatz gerundet?</h3>
+<p>Die EN 16931 rechnet sie je Steuersatz: Steuerbetrag (BT-117) gleich Bemessungsgrundlage (BT-116) mal Steuersatz, auf zwei Nachkommastellen gerundet (BR-CO-17). Eine Steuer, die je Zeile gerundet und addiert wurde und deshalb einen Cent abweicht, bestand in unserer Messung trotzdem alle offiziellen Regeln, weil BR-CO-17 eine Abweichung von weniger als einer Währungseinheit duldet. Dieses Werkzeug warnt in dem Fall (INV-038) und nennt den Betrag, den die Norm erwartet.</p>
+<h3>Wie runde ich den Zahlbetrag auf 5 Cent in einer XRechnung?</h3>
+<p>Mit dem Rundungsbetrag (BT-114): In UBL steht er in cbc:PayableRoundingAmount, in CII in ram:RoundingAmount. Bruttobetrag 219,93, Rundungsbetrag 0,02, Zahlbetrag 219,95 bestand in UBL und CII alle offiziellen Regeln. Derselbe Zahlbetrag ohne Rundungsbetrag wurde mit BR-CO-16 abgewiesen.</p>
+<h3>Darf der Einzelpreis mehr als zwei Nachkommastellen haben?</h3>
+<p>Ja. Der Preis (BT-146) hat in der EN 16931 keine Begrenzung der Nachkommastellen, die Beträge der Positionen und der Summen dagegen höchstens zwei (BR-DEC-23, BR-DEC-20 und weitere). Wer Bruttopreise in Nettopreise umrechnet, schreibt den Nettopreis am besten mit vier Nachkommastellen und rundet erst den Betrag der Position. Wer den Preis auf Cent rundet, muss den Betrag der Position aus dem gerundeten Preis neu rechnen.</p>
+<h3>Prüfen die offiziellen Regeln, ob Menge mal Preis den Betrag der Position ergibt?</h3>
+<p>In unserer Messung nicht. Einzelpreise auf Cent gerundet, die Beträge der Positionen aber unverändert: Diese Datei bestand alle offiziellen Regeln der EN 16931 und der XRechnung. Dieses Werkzeug weist sie ab (INV-012), weil Menge mal Preis den Betrag der Position nicht mehr ergibt.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
