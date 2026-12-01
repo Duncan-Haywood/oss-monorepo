@@ -215,6 +215,15 @@ function allowanceCharges(parent, name) {
     }
     const reason = textOf(child, "Reason");
     if (reason) row.reason = reason;
+    // BT-98 / BT-105 (a code such as 95, Discount, stands in for the text under BR-33), and the
+    // percentage and base (BT-94/93, BT-101/100), so INV-051 can check amount = base x percent as
+    // it does for UBL. Direct children only: CategoryTradeTax has no such fields, but be exact.
+    const code = firstChild(child, "ReasonCode")?.text.trim();
+    if (code) row.reason_code = code;
+    const base = firstChild(child, "BasisAmount")?.text.trim();
+    if (base) row.base = parseDecimal(base) ?? base;
+    const percent = firstChild(child, "CalculationPercent")?.text.trim();
+    if (percent) row.percent = parseDecimal(percent) ?? percent;
     rows.push(row);
   }
   return rows;

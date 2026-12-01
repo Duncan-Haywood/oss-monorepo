@@ -8,6 +8,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
+  `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
+  creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
+  four correct forms and a discount line with quantity -1 pass; the official rules refuse eight (BR-33/BR-CO-21,
+  BR-CL-19, BR-32, BR-CO-11, BR-CO-13/15, BR-S-08/09/BR-CO-17, BR-27); a percentage that does not match the amount
+  passes them all and only INV-051 sees it. Fix found by the bench: the CII reader (both editions' `cii.mjs`) dropped
+  ReasonCode, BasisAmount and CalculationPercent, so a CII allowance with only code 95 got a false INV-052 and a
+  wrong percentage went unflagged; it now reads them as `ubl.mjs` does. The page's test binds every row. Linked from
+  the German checker and the Skonto page, sitemap, llms.txt/llms-answers.txt; the customer rules post gained a
+  section. Not done: the built-in rules still miss a word in the code field (BR-CL-19), an allowance with no VAT
+  category (BR-32) and a missing allowance total (BR-CO-11), which only the official rules catch; line-level
+  discounts (BG-27) are not measured; the Python reader already merged ReasonCode into the reason but has no
+  base/percent check for CII either (not checked).
 - Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
   the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
   may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves

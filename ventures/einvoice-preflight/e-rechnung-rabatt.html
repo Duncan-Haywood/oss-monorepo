@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabatt in der E-Rechnung: Nachlass und Zuschlag in XRechnung</title>
+<meta name="description" content="Rabatt in XRechnung und ZUGFeRD richtig angeben: als Nachlass (BG-20) mit Grund, Steuersatz und gekürzten Summen. 14 Schreibweisen gemessen: acht weisen die offiziellen Regeln ab, eine rutscht durch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-rabatt.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rabatt in der E-Rechnung: Nachlass und Zuschlag in XRechnung">
+<meta property="og:description" content="Rabatt in XRechnung und ZUGFeRD richtig angeben: als Nachlass (BG-20) mit Grund, Steuersatz und gekürzten Summen. 14 Schreibweisen gemessen: acht weisen die offiziellen Regeln ab, eine rutscht durch.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-rabatt.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie gebe ich einen Rabatt in einer XRechnung an?", "acceptedAnswer": {"@type": "Answer", "text": "Als Nachlass auf Rechnungsebene (BG-20): ein Betrag (BT-92), ein Grund als Text (BT-97) oder Code (BT-98, etwa 95 für Rabatt), und die Umsatzsteuerkategorie mit Steuersatz (BT-95, BT-96) der Positionen, auf die er sich bezieht. Dazu müssen drei Summen stimmen: die Summe der Nachlässe (BT-107), die Nettosumme (BT-109) und in der Umsatzsteueraufschlüsselung die Bemessungsgrundlage des betroffenen Steuersatzes (BT-116)."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-33?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Nachlass auf Rechnungsebene hat weder einen Grund als Text (BT-97) noch einen Grund-Code (BT-98). Einer von beiden genügt; in unserer Messung bestand ein Nachlass nur mit dem Code 95 alle Regeln. Fehlen beide, melden die offiziellen Regeln BR-33 und BR-CO-21."}}, {"@type": "Question", "name": "Was bedeutet BR-32 bei einem Rabatt?", "acceptedAnswer": {"@type": "Answer", "text": "Dem Nachlass fehlt die Umsatzsteuerkategorie (BT-95). Ohne sie weiß die Software des Empfängers nicht, welche Bemessungsgrundlage der Nachlass mindert. In unserer Messung kam BR-S-08 dazu, weil die Aufschlüsselung den Nachlass beim Steuersatz 19 % abgezogen hatte, er aber keinem Steuersatz mehr zugeordnet war."}}, {"@type": "Question", "name": "Darf ich den Rabatt als eigene Position mit Minusbetrag schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Mit negativer Menge ja: Eine Position „Rabatt“, Menge −1, Preis 20,00, bestand in unserer Messung alle offiziellen Regeln. Mit negativem Preis nein: Menge 1, Preis −20,00 weist die Regel BR-27 ab, weil der Nettopreis einer Position (BT-146) nicht negativ sein darf. Für einen Nachlass auf die ganze Rechnung ist der Nachlass auf Rechnungsebene die vorgesehene Form."}}, {"@type": "Question", "name": "Prüfen die offiziellen Regeln, ob Prozentsatz und Betrag zusammenpassen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Ein Nachlass mit 15 % auf eine Basis von 200,00 Euro und einem Betrag von 20,00 Euro bestand in unserer Messung jede offizielle Regel der XRechnung, in UBL und in CII. Dieses Werkzeug meldet ihn (INV-051) und nennt den Betrag, der zum Prozentsatz passt: 30,00 Euro."}}, {"@type": "Question", "name": "Ist Skonto ein Rabatt?", "acceptedAnswer": {"@type": "Answer", "text": "In der XRechnung nicht: Skonto hängt von der Zahlung ab und steht in den Zahlungsbedingungen (BT-20) als Zeile #SKONTO#TAGE=10#PROZENT=2.00#. Ein Rabatt, der sofort gilt, wird als Nachlass angegeben und mindert die Summen schon auf der Rechnung."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a></p>
+<header>
+<h1>Rabatt in der E-Rechnung: Nachlass und Zuschlag richtig angeben</h1>
+<p class="lede">Auf der Papierrechnung steht „abzüglich 10 % Rabatt“, und die Summe darunter stimmt. In der XRechnung und in ZUGFeRD ist ein Rabatt ein eigener Datensatz mit Grund und Steuersatz, und drei Summen müssen ihn schon enthalten. Wir haben 14 Schreibweisen gemessen, in UBL und in CII: Acht weisen die offiziellen Regeln ab, darunter ein fehlender Steuersatz und eine vergessene Summe der Nachlässe. Eine kommt durch alle offiziellen Prüfungen, obwohl Prozentsatz und Betrag nicht zusammenpassen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit Rabatt prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was ein Nachlass in der E-Rechnung braucht</h2>
+<p>Ein Rabatt auf die ganze Rechnung ist in der Norm EN 16931 ein Nachlass auf Rechnungsebene (BG-20; in UBL <code>cac:AllowanceCharge</code> mit <code>ChargeIndicator</code> false, in CII <code>ram:SpecifiedTradeAllowanceCharge</code>). Ein Zuschlag, etwa für Versand oder Verpackung, ist dasselbe mit umgekehrtem Vorzeichen (BG-21, <code>ChargeIndicator</code> true).</p>
+<ul>
+<li><strong>Betrag</strong> (BT-92), positiv. Ob es ein Nachlass ist, sagt der Indikator, nicht ein Minuszeichen.</li>
+<li><strong>Grund</strong> als Text (BT-97, etwa „Rabatt“) oder als Code (BT-98, etwa <code>95</code> für Rabatt), oder beides.</li>
+<li><strong>Umsatzsteuerkategorie und Steuersatz</strong> (BT-95, BT-96) der Positionen, die der Rabatt betrifft. Gilt er für Positionen mit 19 % und mit 7 %, sind es zwei Nachlässe, einer je Steuersatz.</li>
+<li><strong>Prozentsatz und Basis</strong> (BT-94, BT-93) sind freiwillig. Stehen sie da, sollte der Betrag genau Basis mal Prozentsatz sein.</li>
+<li><strong>Die Summen:</strong> Summe der Nachlässe (BT-107), Nettosumme (BT-109 = Positionen − Nachlässe + Zuschläge) und die Bemessungsgrundlage des betroffenen Steuersatzes in der Umsatzsteueraufschlüsselung (BT-116).</li>
+</ul>
+<p class="fine">Quelle: die Geschäftsregeln der EN 16931 und die XRechnung-Regeln der KoSIT, wie sie dieses Werkzeug mitliefert, etwa <a href="rules/de/br-32.html">BR-32</a> (Steuerkategorie), <a href="rules/de/br-33.html">BR-33</a> (Grund), <a href="rules/de/br-co-11.html">BR-CO-11</a> (Summe der Nachlässe), <a href="rules/de/br-co-13.html">BR-CO-13</a> (Nettosumme) und <a href="rules/de/br-s-08.html">BR-S-08</a> (Bemessungsgrundlage je Steuersatz). Ein Rabatt auf eine einzelne Position (BG-27) wird anders geschrieben und ist hier nicht gemessen.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt: 200,00 Euro Beratung zu 19 %, 150,00 Euro Handbücher zu 7 %, darauf ein Nachlass von 20,00 Euro beim Steuersatz 19 %. Danach wurde jeweils eine Sache an der Datei geändert. Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die eigenen Prüfungen dieses Werkzeugs. Die Spalte „offizielle Regeln“ nennt nur, was die eigenen Prüfungen nicht schon melden. UBL und CII ergaben in jeder Zeile dasselbe Ergebnis.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: Nachlass mit Text, 19 %</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: Code 95, Prozent und Basis</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: nur Code 95, ohne Text</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Versandkosten als Zuschlag</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>ohne Text und ohne Code</td><td>abgewiesen: BR-33, BR-CO-21</td><td>abgewiesen: INV-052</td></tr>
+<tr><td>Text im Code-Feld</td><td>abgewiesen: BR-CL-19</td><td>keine Meldung</td></tr>
+<tr><td>ohne Steuerkategorie</td><td>abgewiesen: BR-32, BR-S-08</td><td>keine Meldung</td></tr>
+<tr><td>Prozent passt nicht zum Betrag (15 % von 200, Betrag 20)</td><td>keine Meldung</td><td>abgewiesen: INV-051</td></tr>
+<tr><td>Summe der Nachlässe fehlt</td><td>abgewiesen: BR-CO-11, BR-CO-13</td><td>keine Meldung</td></tr>
+<tr><td>Nettosumme nicht gekürzt (350 statt 330)</td><td>abgewiesen: BR-CO-13, BR-CO-15</td><td>abgewiesen: INV-014, INV-017</td></tr>
+<tr><td>USt-Aufschlüsselung nicht gekürzt (200 statt 180)</td><td>abgewiesen: BR-CO-17, BR-S-08, BR-S-09</td><td>abgewiesen: INV-038</td></tr>
+<tr><td>Nachlass mit 7 % statt 19 %</td><td>abgewiesen: BR-S-08</td><td>abgewiesen: INV-018, INV-038</td></tr>
+<tr><td>als eigene Position, Menge −1</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>als eigene Position, Preis −20</td><td>abgewiesen: BR-27</td><td>abgewiesen: INV-010, INV-014</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 1. Dezember 2026 mit <code>rabatt-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Rabatt so vereinbart ist oder vom Kunden so verbucht wird.</p>
+<p><strong>Was abgewiesen wird:</strong> ein Nachlass ohne Grund oder ohne Steuerkategorie, ein Wort statt eines Codes im Code-Feld, und vor allem Summen, die den Nachlass nicht enthalten. Die häufigste Ursache sind Rechnungsprogramme, die den Rabatt nur als Textzeile unter die Positionen schreiben: Dann fehlen Summe der Nachlässe, gekürzte Nettosumme oder gekürzte Bemessungsgrundlage, und mehrere Summenregeln schlagen zugleich an. Ein Nachlass zum falschen Steuersatz fällt über BR-S-08 auf, weil die Aufschlüsselung dann bei beiden Steuersätzen nicht mehr aufgeht.</p>
+<p><strong>Was keine offizielle Regel sieht:</strong> einen Prozentsatz, der nicht zum Betrag passt. 15 % von 200,00 Euro sind 30,00 Euro; der Nachlass von 20,00 Euro bestand trotzdem jede offizielle Prüfung. Dieses Werkzeug meldet ihn (INV-051) und nennt den passenden Betrag. Bis zu dieser Messung las es Prozentsatz, Basis und Grund-Code nur aus UBL-Dateien; in CII übersah es den falschen Prozentsatz und meldete einen Nachlass nur mit Code 95 zu Unrecht als „ohne Grund“. Beides ist behoben.</p>
+<p><strong>Was dieses Werkzeug selbst nicht meldet:</strong> ein Wort im Code-Feld, einen Nachlass ohne Steuerkategorie und eine fehlende Summe der Nachlässe. Diese drei findet nur das offizielle Regelwerk, das bei der Prüfung im Browser mitläuft.</p>
+<p><strong>Rabatt als eigene Position:</strong> Mit negativer Menge (−1 × 20,00 Euro) bestand die Datei alle Regeln; mit negativem Preis (1 × −20,00 Euro) weist BR-27 sie ab. Die eigene Position ändert die Nettosumme der Positionen; das ist zulässig, zeigt dem Empfänger aber keinen Nachlass, sondern eine Leistung mit Minusmenge.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Vorlage im Rechnungsprogramm prüfen:</strong> Wird der Rabatt nur als Text gedruckt, fehlt er in den Summen der XML-Datei. Eine Rechnung mit Rabatt durch die Prüfung schicken zeigt das sofort.</li>
+<li><strong>Ein Nachlass je Steuersatz:</strong> 10 % auf eine Rechnung mit 19 % und 7 % sind zwei Nachlässe, jeder mit seinem Steuersatz.</li>
+<li><strong>Code oder Text, nicht ein Wort im Code-Feld:</strong> <code>95</code> ist ein Code der Liste UNTDID 5189, „Rabatt“ ist ein Text und gehört in BT-97.</li>
+<li><strong>Prozentsatz nur, wenn er stimmt:</strong> Kein offizielles Regelwerk rechnet ihn nach; der Kunde vielleicht schon.</li>
+<li><strong>Skonto ist kein Rabatt:</strong> Ein Abzug, der von der Zahlungsfrist abhängt, gehört in die Zahlungsbedingungen, siehe <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>.</li>
+<li><strong>Abschläge sind kein Rabatt:</strong> Bereits gezahlte Beträge stehen als vorausbezahlter Betrag (BT-113), siehe <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, Summen nach einem Nachlass nachrechnet und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie gebe ich einen Rabatt in einer XRechnung an?</h3>
+<p>Als Nachlass auf Rechnungsebene (BG-20): ein Betrag (BT-92), ein Grund als Text (BT-97) oder Code (BT-98, etwa 95 für Rabatt), und die Umsatzsteuerkategorie mit Steuersatz (BT-95, BT-96) der Positionen, auf die er sich bezieht. Dazu müssen drei Summen stimmen: die Summe der Nachlässe (BT-107), die Nettosumme (BT-109) und in der Umsatzsteueraufschlüsselung die Bemessungsgrundlage des betroffenen Steuersatzes (BT-116).</p>
+<h3>Was bedeutet der Fehler BR-33?</h3>
+<p>Ein Nachlass auf Rechnungsebene hat weder einen Grund als Text (BT-97) noch einen Grund-Code (BT-98). Einer von beiden genügt; in unserer Messung bestand ein Nachlass nur mit dem Code 95 alle Regeln. Fehlen beide, melden die offiziellen Regeln BR-33 und BR-CO-21.</p>
+<h3>Was bedeutet BR-32 bei einem Rabatt?</h3>
+<p>Dem Nachlass fehlt die Umsatzsteuerkategorie (BT-95). Ohne sie weiß die Software des Empfängers nicht, welche Bemessungsgrundlage der Nachlass mindert. In unserer Messung kam BR-S-08 dazu, weil die Aufschlüsselung den Nachlass beim Steuersatz 19 % abgezogen hatte, er aber keinem Steuersatz mehr zugeordnet war.</p>
+<h3>Darf ich den Rabatt als eigene Position mit Minusbetrag schreiben?</h3>
+<p>Mit negativer Menge ja: Eine Position „Rabatt“, Menge −1, Preis 20,00, bestand in unserer Messung alle offiziellen Regeln. Mit negativem Preis nein: Menge 1, Preis −20,00 weist die Regel BR-27 ab, weil der Nettopreis einer Position (BT-146) nicht negativ sein darf. Für einen Nachlass auf die ganze Rechnung ist der Nachlass auf Rechnungsebene die vorgesehene Form.</p>
+<h3>Prüfen die offiziellen Regeln, ob Prozentsatz und Betrag zusammenpassen?</h3>
+<p>Nein. Ein Nachlass mit 15 % auf eine Basis von 200,00 Euro und einem Betrag von 20,00 Euro bestand in unserer Messung jede offizielle Regel der XRechnung, in UBL und in CII. Dieses Werkzeug meldet ihn (INV-051) und nennt den Betrag, der zum Prozentsatz passt: 30,00 Euro.</p>
+<h3>Ist Skonto ein Rabatt?</h3>
+<p>In der XRechnung nicht: Skonto hängt von der Zahlung ab und steht in den Zahlungsbedingungen (BT-20) als Zeile #SKONTO#TAGE=10#PROZENT=2.00#. Ein Rabatt, der sofort gilt, wird als Nachlass angegeben und mindert die Summen schon auf der Rechnung.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
