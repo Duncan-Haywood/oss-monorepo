@@ -3,7 +3,7 @@ title: "Re-audit: Job Shop Quote prices fallout and whole bars to the cent; its 
 seo_title: "Quoting machined parts with fallout and bar yield: a worked check"
 date: 2026-11-28
 tags: [quality-audit, evaluation, manufacturing, jobshop-quote]
-description: "Job Shop Quote re-checked twice: on 2026-11-28 six of seven defects closed and three quotes matched to the cent; on 2026-12-01 sub-cent stamping prices and the shop-floor time clock matched by hand, and a cleared Setup box no longer prices no setup."
+description: "Job Shop Quote re-checked twice: quotes, stamped-part prices and the shop time clock matched by hand; a cleared Setup box no longer prices no setup."
 updated: 2026-12-01
 ---
 
