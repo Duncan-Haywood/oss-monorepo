@@ -76,6 +76,38 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIsNone(qc.live_claims(self.tmp.name + "/nowhere"))
 
 
+class ShallowCloneTest(unittest.TestCase):
+    """Reading claims in a shallow clone fetches the claim commits, not the history under them.
+
+    2026-12-01: without --depth=1 the claim fetch pulled every ancestor of an old claim the
+    clone lacked; one `queue` took 413 s and grew a 1,251-commit clone to 25,968 commits.
+    """
+
+    def test_live_claims_fetch_no_history_and_keep_main(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            bare, a, shallow = t / "origin.git", t / "a", t / "s"
+            run(t, "init", "-q", "--bare", "-b", "main", str(bare))
+            run(t, "clone", "-q", str(bare), str(a))
+            ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            for i in range(12):
+                (a / "f.txt").write_text(f"{i}\n")
+                run(a, "add", "-A")
+                run(a, *ident, "commit", "-q", "-m", f"c{i}")
+            run(a, "push", "-q", "origin", "HEAD:refs/heads/main")
+            # an old claim, cut from the third commit, as stale claims are
+            old = run(a, "rev-parse", "HEAD~9").stdout.strip()
+            made = run(a, *ident, "commit-tree", f"{old}^{{tree}}", "-p", old, "-m", "claim quality fix x").stdout.strip()
+            run(a, "push", "-q", "origin", f"{made}:refs/heads/claim/quality-fix/x")
+            run(t, "clone", "-q", "--depth=2", "--no-tags", f"file://{bare}", str(shallow))
+            before = run(shallow, "rev-list", "--count", "HEAD").stdout.strip()
+            live = qc.live_claims(str(shallow))
+            self.assertEqual(sorted(live), ["x"])
+            self.assertEqual(run(shallow, "rev-list", "--count", "HEAD").stdout.strip(), before)
+            # main's 2 commits plus the claim commit alone, not the 3 below it
+            self.assertEqual(run(shallow, "rev-list", "--count", "--all").stdout.strip(), "3")
+
+
 class QueueMarksClaimsTest(unittest.TestCase):
     def test_claimed_row_goes_last_and_is_marked(self):
         # ventures/, not research/: the queue drops paused research subjects (quality_metrics.PAUSED_PREFIXES).

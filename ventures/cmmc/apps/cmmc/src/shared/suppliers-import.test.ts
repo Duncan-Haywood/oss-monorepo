@@ -163,4 +163,50 @@ describe("planSupplierImport", () => {
     expect(p.rows).toEqual([]);
     expect(p.issues[0]?.message).toContain("formula saved without its result");
   });
+
+  // Red team 2026-12-01: these pin the edges the mutation campaign found unguarded.
+  it("refuses a UID list over the stored limit with its own message, and keeps one that fits", () => {
+    const uid = (i: number) => `ABCDE${String(i).padStart(5, "0")}`;
+    const list = (n: number) => Array.from({ length: n }, (_, i) => uid(i)).join(", ");
+    // 36 UIDs are 395 characters saved with one space between them (430 as typed here): they fit.
+    const fits = planSupplierImport(`Supplier,CMMC UIDs\nAcme,"${list(36)}"`, TODAY);
+    expect(fits.rows[0]?.fields.cmmcUids?.length).toBe(395);
+    expect(fits.issues).toEqual([]);
+    const over = planSupplierImport(`Supplier,CMMC UIDs\nAcme,"${list(37)}"`, TODAY);
+    expect(over.rows[0]?.fields.cmmcUids).toBeUndefined();
+    expect(over.issues.map((i) => i.message)).toEqual([
+      "Acme: The 37 CMMC UIDs come to over 400 characters, more than the register holds; the UIDs are left blank.",
+    ]);
+    const bad = planSupplierImport(`Supplier,CMMC UIDs\nAcme,"${uid(1)}, NOTAUID"`, TODAY);
+    expect(bad.issues[0]?.message).toContain('"NOTAUID" is not a CMMC UID');
+  });
+
+  it("finds the header in the top 20 rows only", () => {
+    const title = (n: number) => Array.from({ length: n }, (_, i) => `Title line ${i + 1}`);
+    const at20 = planSupplierImport([...title(19), "Supplier", "Acme"].join("\n"), TODAY);
+    expect(at20.rows.map((r) => [r.line, r.name])).toEqual([[21, "Acme"]]);
+    const at21 = planSupplierImport([...title(20), "Supplier", "Acme"].join("\n"), TODAY);
+    expect(at21.rows).toEqual([]);
+    expect(at21.issues[0]?.message).toContain("No header row with a supplier name");
+  });
+
+  it("reads the date order from the rows under the header only, and names the line that shows it", () => {
+    // A day-first date in the title block above the header says nothing about the rows.
+    const csv = ["Supplier list,31/12/2025", "Supplier,Checked on", "A,03/04/2026"].join("\n");
+    const p = planSupplierImport(csv, TODAY);
+    expect(p.dates).toMatchObject({ order: "mdy", source: "default" });
+    expect(p.rows[0]?.fields.checkedOn).toBe("2026-03-04");
+    const q = planSupplierImport(
+      ["Supplier,Checked on", "A,03/04/2026", "B,31/10/2026"].join("\n"),
+      TODAY,
+    );
+    expect(q.dates).toMatchObject({ order: "dmy", source: "detected", evidenceLine: 3 });
+  });
+
+  it("clips an over-long name to its first 200 characters", () => {
+    const long = `Z${"a".repeat(250)}`;
+    const p = planSupplierImport(`Supplier\n${long}`, TODAY);
+    expect(p.rows[0]?.name).toBe(long.slice(0, 200));
+    expect(p.issues[0]?.message).toContain("over 200 characters; the first 200 are imported");
+  });
 });

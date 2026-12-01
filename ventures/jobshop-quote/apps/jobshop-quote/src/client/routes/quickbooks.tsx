@@ -12,6 +12,7 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { formatUnitPrice } from "@shared/currency";
+import { suggestedTermsName } from "@shared/qbd-iif";
 import { collapseSpaces, customerKey, matchBooksName } from "@shared/qbo-customer";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -286,6 +287,7 @@ type ImportBody = {
   customerName?: string;
   itemName?: string;
   incomeAccount?: string;
+  terms?: string;
 };
 
 /**
@@ -382,7 +384,7 @@ export function QuoteQuickBooksCard({
     mutationFn: () => clearFileRecord(orgId, quote.id),
     onSuccess: recorded,
   });
-  const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  const [names, setNames] = useState({ itemName: "", incomeAccount: "", terms: "" });
   // null until typed: the remembered books name (or the quote's company) is used and kept.
   const [customerName, setCustomerName] = useState<string | null>(null);
   const d = info.data;
@@ -576,6 +578,17 @@ export function QuoteQuickBooksCard({
                 onChange={(e) => setNames({ ...names, incomeAccount: e.target.value })}
               />
             </Field>
+            <Field
+              label="Terms"
+              hint="As your Terms list names them; blank writes none. The due date is set either way."
+            >
+              <Input
+                value={names.terms}
+                maxLength={31}
+                placeholder={`e.g. ${suggestedTermsName(due)}`}
+                onChange={(e) => setNames({ ...names, terms: e.target.value })}
+              />
+            </Field>
             <div>
               <Button
                 variant="secondary"
@@ -623,7 +636,7 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   });
   const [ticked, setTicked] = useState<Set<string> | null>(null);
   const [dueDays, setDueDays] = useState<number | null>(null);
-  const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  const [names, setNames] = useState({ itemName: "", incomeAccount: "", terms: "" });
   // Customer names typed on this card, by customer key; saved on the server with the download.
   const [typed, setTyped] = useState<Record<string, string>>({});
   // The download is recorded on the server: reload the list (now marked) and reset the ticks to
@@ -828,6 +841,17 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
                 maxLength={31}
                 placeholder="Sales"
                 onChange={(e) => setNames({ ...names, incomeAccount: e.target.value })}
+              />
+            </Field>
+            <Field
+              label="Terms"
+              hint="As your Terms list names them; blank writes none. The due date is set either way."
+            >
+              <Input
+                value={names.terms}
+                maxLength={31}
+                placeholder={`e.g. ${suggestedTermsName(due)}`}
+                onChange={(e) => setNames({ ...names, terms: e.target.value })}
               />
             </Field>
             <div>
