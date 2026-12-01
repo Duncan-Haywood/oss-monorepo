@@ -22,6 +22,7 @@ import {
   listForms,
   normalizeState,
   render,
+  STATUTORY_STATES,
   type ValidationError,
   type WaiverData,
 } from "@lien-waivers";
@@ -59,6 +60,19 @@ function parseState(state: string) {
     throw badRequest(`Unknown US state code: ${state}`);
   }
 }
+
+/** The job's saved property state, when it is one the package knows (else null, never a 400). */
+function savedState(code: string | null | undefined): string | null {
+  if (!code) return null;
+  try {
+    return normalizeState(code);
+  } catch {
+    return null;
+  }
+}
+
+/** States whose statutory waiver text is encoded: the waiver panel's picker lists them first. */
+const STATUTORY_CODES: readonly string[] = STATUTORY_STATES.map((s) => s.state);
 
 /** The state's usual form of `kind`, or the one named by `formId` (it must be of that kind). */
 const formFor = (state: string, kind: WaiverKind, formId?: string | null): FormDefinition => {
@@ -388,7 +402,10 @@ export async function waiverOverview(
       .orderBy(desc(lienWaivers.createdAt))
       .all(),
   ]);
-  const state = stateQuery ? parseState(stateQuery) : (onJob[0]?.state ?? null);
+  // The query's state, else the last waiver's on this job, else the job's property state.
+  const state = stateQuery
+    ? parseState(stateQuery)
+    : (onJob[0]?.state ?? savedState(b.project.lienState));
   const forms = state ? listForms(state) : [];
   const { app, computed } = findPayApp(b, payAppId);
   const paidCents = paidAmountOf(app, computed);
@@ -421,6 +438,7 @@ export async function waiverOverview(
       ...priorUnpaidConditional(b, payAppId, onJob, state),
     },
     state,
+    statutoryStates: [...STATUTORY_CODES],
     forms: forms.map(formDto),
     alternatives: state ? alternativeForms(state).map(formDto) : [],
     gaNoc: { filed: b.project.gaNocFiled, contractor: b.project.gaNocContractor },

@@ -36,6 +36,19 @@ nothing to copy. No customers yet. Paid plans are dark
   Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
   Application's upload format, one log per establishment for a company with a site lasting a year or more.
 
+- The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
+  every plan, the panels Crew and up, waiver-notice-state-picker; closes the first "Not done" note
+  of new-job-state-picker-address below). Both panels asked the job's state again in a two-letter
+  box, so a sub who had set the state on the job typed it a second time, and a typo printed nothing.
+  Now each uses the same picker (`state-select.tsx`, new `lead` prop) led by the states the panel
+  covers: "Statutory waiver form in PayApps" (the package's `STATUTORY_STATES`, sent as
+  `statutoryStates` on the waiver overview) and "Statutory notice in PayApps" (the notice
+  overview's `states`). Both overviews now fall back to the job's `lienState` when no `?state=` is
+  given (the waiver panel still prefers the last waiver's state on the job); a saved code the
+  package does not know is ignored, not a 400. Tests: `src/shared/us-states.test.ts`
+  (`stateOptionGroupsLedBy`), `test/unit/state-select-lead.test.tsx`,
+  `test/worker/job-state-default.test.ts`. Not done: the address still does not prefill the state
+  forms' property-description blanks.
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
   keep rules checked against the change order, RFI and pay application printers, which lay out by
