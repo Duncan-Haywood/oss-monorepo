@@ -244,7 +244,8 @@ def build_s13_drops(size=None):
 @set_piece('s13-anklet', 'Stardust Confetti Anklet', 'anklet', SET,
            'Anklet chain with one small scattered station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
 def build_s13_anklet(size=None):
-    return station('s13-anklet', 'anklet', lambda L: scatter(L, [2.5, 2.0, 1.8, 1.5], 4, 2.2, 100, flat=True))
+    return station('s13-anklet', 'anklet', lambda L: scatter(L, [2.5, 2.0, 1.8, 1.5], 4, 2.2, 100, flat=True,
+                                                      colors=['aqua', 'pink', 'lavender', 'yellow']))
 
 
 @set_piece('s13-tiara', 'Stardust Confetti Tiara', 'tiara', SET,

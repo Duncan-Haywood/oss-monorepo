@@ -241,6 +241,15 @@ def curl(L, x, y, r=1.6, a0=0.0, sweep=-320, ball=0.55):
     L.put(m, x=x, y=y)
 
 
+def knot(L, x, y, d=1.5, color='white'):
+    """lace knot: a small bezel stone between two mirrored C-scrolls (the bow of the lace)."""
+    ls = [s08_spiral((1.75, 0.35), 1.05, 0.45, 200, -300), s08_spiral((-1.75, 0.35), 1.05, 0.45, -20, 300)]
+    pad = sg.Point(0, 0).buffer(d / 2 + 0.68, 40)
+    lat = s08_lattice(ls, solids=[pad, sg.box(-1.6, -0.45, 1.6, 0.45)])
+    m = union([plate(lat, T8, refine=None), s08_wire(ls, T8 - 0.12, ball=0.5)])
+    L.put(m, [dict(kind='bezel', d=d, pos=(0, 0, T8 + 0.08), color=color)], x=x, y=y)
+
+
 def scroll_link(L, pts):
     """a plain filigree wire (lattice + half-round top) along a polyline, joining motifs."""
     lat = s08_lattice([pts])
@@ -344,7 +353,7 @@ def build_s08_cuff_lace(size=None):
     def lay(L):
         x0, y0, x1, y1 = fly_bounds('L')
         for sgn in (1, -1):
-            m, s = lace_strip(0, 19.0, h=4.4, stones=3, stone_d=1.5, color='white')
+            m, s = lace_strip(0, 19.0, h=5.0, stones=2, stone_d=1.5, color='white')
             L.put(m, s, x=sgn * (x1 - 1.0) if sgn > 0 else -(x1 - 1.0) - 19.0)
         fly(L, 'L', y=-(y0 + y1) / 2)
     return cuff('s08-cuff-lace', lay, w=4.0, t=1.6)
@@ -398,13 +407,13 @@ def build_s08_studs(size=None):
 
 
 @set_piece('s08-drops', 'Lace Butterfly Drops', 'earrings', SET,
-           'Filigree butterflies hanging from a short ribbon of C-scroll lace (pair) on ear wires.',
+           'Filigree butterflies hanging from a little lace knot (a white stone between two C-scrolls), pair, on ear wires.',
            bom=BOM['drop'], qty=2)
 def build_s08_drops(size=None):
     def lay(L):
         fly(L, 'M')
-        m, s = lace_strip(0, 6.0, h=2.8, stones=None, milgrain=False)
-        L.put(m, s, x=0, y=3.4, rot=90)
+        x0, y0, x1, y1 = fly_bounds('M')
+        knot(L, 0, y1 + 0.6)
     return earring('s08-drops', lay, 'drop')
 
 
@@ -423,14 +432,19 @@ def build_s08_anklet(size=None):
 
 
 @set_piece('s08-tiara', 'Lace Butterfly Tiara', 'tiara', SET,
-           'A band of vintage C-scroll lace with white stones, with filigree butterflies rising from it, largest at '
-           'the centre; for a stock tiara band.', bom=BOM['tiara'])
+           'A band of vintage C-scroll lace with white stones; filigree butterflies rise from it, the three middle ones '
+           'perched on lace rosettes so the outline peaks at a large butterfly; for a stock tiara band.', bom=BOM['tiara'])
 def build_s08_tiara(size=None):
     def lay(L):
         top = 6.4
         m, s = lace_strip(-62, 62, h=4.4, stones=4, stone_d=1.5)
         L.put(m, s, y=top - 2.2)
-        for sz, xs in (('XL', (0,)), ('L', (-19.5, 19.5)), ('M', (-36.5, 36.5)), ('S', (-51.5, 51.5))):
+        # rosettes lift the centre and the two L butterflies, so the outline peaks at the middle
+        for x, r, d, sz in ((0, 5.2, 4.0, 'XL'), (-19.5, 3.7, 2.5, 'L'), (19.5, 3.7, 2.5, 'L')):
+            rosette(L, r, d, 'blush' if sz == 'XL' else 'lavender', x, top + r - 1.0)
+            x0, y0, x1, y1 = fly_bounds(sz)
+            fly(L, sz, x, top + 2 * r - 2.4 - y0)
+        for sz, xs in (('M', (-36.5, 36.5)), ('S', (-51.5, 51.5))):
             x0, y0, x1, y1 = fly_bounds(sz)
             for x in xs:
                 fly(L, sz, x, top - 0.9 - y0, up_col='aqua' if sz == 'M' else 'blush')
