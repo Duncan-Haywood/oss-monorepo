@@ -1958,3 +1958,29 @@ all three routes with the app's costing engine as customer-supplied parts,
 checks every figure to the cent and checks both crossovers either side. The
 app does not time marks or plan fixtures, so that arithmetic is the
 estimator's, and the guide says so.
+
+## Update, 1 December 2026: a rolled shell, pre-bent or trimmed
+
+A three-roll plate roll cannot bend the last few inches of a plate, so a
+rolled shell comes out with a flat at each end. A new guide,
+[how to quote plate rolling](https://marisstella.app/jobshop/how-to-quote-plate-rolling),
+works a made-up A36 shell (30 in inside diameter, 3/8 in plate, 36 in long,
+one seam in three passes) two ways at 1, 4 and 12 shells:
+
+- **Cut the blank to the mean diameter.** π × (30 + 0.375) = 95.426 in; less
+  a 1/16 in root gap, a 95.375 in blank. π × the inside diameter would be
+  1.178 in short, and π × the outside diameter 1.178 in long.
+- **Pre-bend the ends on the press brake**, with 90 minutes to find and prove
+  a die for the radius, or **roll with a 5 in flat at each end and trim them**
+  with a track torch: 38.3 lb more plate and two cuts on every shell.
+- **Pre-bending pays from 5 shells.** At 4 trimming is $1,780.96 against
+  $1,784.64 pre-bent; at 5 pre-bending is $2,168.65 against $2,196.30. One
+  shell is $534.92 trimmed against $632.71 pre-bent; at 12, pre-bent is
+  $404.71 each against $425.31.
+
+Every speed, pass count, allowance, time and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine (the
+plate by the pound from the blank's size, wire and gas as a bought cost a
+shell), checks every figure to the cent and checks the crossover at 4 and 5.
+The app has no rolling model, so the developed length, passes and weld times
+are the estimator's arithmetic, and the guide says so.
