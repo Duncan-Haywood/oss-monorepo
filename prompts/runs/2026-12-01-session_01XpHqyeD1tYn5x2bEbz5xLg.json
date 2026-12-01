@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyeD1tYn5x2bEbz5xLg",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T18:38:43Z",
+  "ended": "2026-12-01T18:44:45Z",
+  "wall_minutes": 6.18,
+  "tokens_in": 3776305,
+  "tokens_out": 17860,
+  "cost_usd": 1.9781,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21135",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/friction_verdicts.json",
+      "issue": "By-design verdicts are widened with the literal opening words of earlier reports, so each newly worded copy of an expected outcome reopened the step-0 clusters; a filter on the report's meaning (is_expected, this PR) held where the regexes did not."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "Queue lists claimed Dockerfile:1 alerts whose fix PRs merged (#21081-#21084) until the next scan; harmless since claimed alerts are not offered, but it reads as a backlog."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: this is an internal tool fix; a blog post on friction filtering would not serve the paid products' readers.",
+      "did": "Explained the reasoning in the commit, the PR and the code comment instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Critique mode (no agent-owned backlog rows). Lens: friction_rank's top clusters. 49 of the top-cluster reports were step-0 'nothing to take, fine'. Added is_expected() to friction_rank (55 of 14,220 entries newly hidden, all 55 read by hand); prompt.md step 0 now says exit 3 is not friction. Step-0 clusters went from 22x+18x+9x to 11x+9x. Checks: test_friction_rank 38 passed; prompts unittest 200 OK; promptctl validate ok; main_health 368/368. Backlog ids: none touched.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e30eba10-6986-5986-8b5c-6603960627ee",
+    "transcripts": 1,
+    "first": "2026-12-01T18:38:43Z",
+    "last": "2026-12-01T18:44:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 70,
+        "output": 17860,
+        "thinking": 5683,
+        "cache_read": 3665287,
+        "cache_write_5m": 0,
+        "cache_write_1h": 110948,
+        "api_equivalent_usd": 1.9781,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 70,
+      "output": 17860,
+      "thinking": 5683,
+      "cache_read": 3665287,
+      "cache_write_5m": 0,
+      "cache_write_1h": 110948,
+      "api_equivalent_usd": 1.9781,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 39,
+      "Edit": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.18,
+      "active_minutes": 6.18,
+      "model_minutes": 3.02,
+      "tool_minutes": 3.16,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "read 87 reports, write and tune a regex filter with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 101.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

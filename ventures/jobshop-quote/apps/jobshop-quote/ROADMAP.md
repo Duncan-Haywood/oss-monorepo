@@ -27,12 +27,31 @@ checks the pair. No customers yet.
   it, or on a closed day (the plan then starts at the next working day's start). A machine's booked days are the
   work on it from now, not the hours already gone. `shiftHoursGone`, `dayGone`, `normalShiftStart` in
   `src/shared/shop-load.ts`; `zonedMinutesOfDay` in `src/shared/time-zone.ts`; `shop_settings.shift_start`
-  (migration 0062); `PUT /shop-load/shift-start` (admin). The site's shop load module page lists it. Tests:
+  (migration 0063); `PUT /shop-load/shift-start` (admin). The site's shop load module page lists it. Tests:
   `src/shared/shop-load.test.ts` ("the hours of today already past": parsing, the shop's clock, per machine,
   past the shift, closed days, running clocks, lead times) and `test/worker/shop-load.test.ts` ("shift start":
   round trip, refusals, estimator 403, another shop, cleared). Not done: one start for the whole shop (a machine
   on a second shift starting at 15:00 is read as starting at the first shift's time); breaks inside the shift are
   not taken out; the settings CSV import and export do not carry it.
+- Clocked cycle times on the next quote of the part (2026-12-01, every plan, claim
+  `use-clocked-cycle-time`; the time clock entry's "Not done: a 'use the clocked cycle time' button on
+  the next quote of the same part"; bets.md wedge "learning each shop's rates"). Why: the time clock
+  showed an estimator which cycle times were wrong on a won job, but the next quote of that part
+  still copied the guess. A won quote in a line's "Quoted before" list now shows, per operation,
+  "ran at 7.8 min a part (clocked 4 h 15 min for 25)", or why it has no figure (not clocked, a clock
+  still running, not marked done, no quantity saved, a blank setup, or clocked less than its quoted setup), and a
+  "Use clocked cycle times" button beside "Use these inputs" when at least one operation has one.
+  The figure is (clocked minutes - quoted setup) / parts started, to 0.01 min: one job's clock cannot
+  split a long setup from slow cycles, so the setup stays as quoted. Only a finished operation
+  counts (marked done on the traveler, no clock running), so a half-run job never halves a cycle
+  time; the others copy as quoted. `POST .../copy-from` takes `cycleTimes: "quoted" | "clocked"`
+  (409 when no operation has a clocked figure). No migration. `clockedCycle`, `withClockedCycles`,
+  `clockedCount` in `src/shared/op-time.ts`; `clockedCycles` in `services/quotes/op-time.ts`. Tests:
+  `src/shared/op-time.test.ts` (hand-worked figures, every gap, the copy), and
+  `test/worker/clocked-cycle-times.test.ts` (won and clocked, running, not done, both copies,
+  viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
+  parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
+  saved routings, and several won jobs of the part are not averaged (the button takes one job).
 - An operation in the machine now goes on it first (2026-12-01, every plan, claim
   `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
   placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
@@ -59,6 +78,26 @@ checks the pair. No customers yet.
   third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
   in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
+- Customer addresses (2026-12-01, every plan, claim `customer-address`; the Desktop terms entry's
+  "Not done: the bill-to address (quotes keep no customer address ...)"). Why: quotes kept only a
+  company, contact and email, so the ship-to was retyped on every packing slip and the quote PDF had
+  no bill-to, which a buyer's purchasing desk expects and every quoting tool shops compare us with
+  keeps. Every quote page now has a "<customer>: address" card with **Bill to** and **Ship to**
+  (street, city, state, ZIP; up to 5 lines of 70 characters, refused rather than cut; ship-to blank
+  means the bill-to), saved per customer in `customer_addresses` (migration 0063), keyed like the
+  QuickBooks names (company, spaces collapsed, case folded), so a second quote to "example robotics
+  llc" shows it already filled; both blank forgets it. The quote PDF prints the bill-to under the
+  company and contact in "Prepared for" (a sent quote keeps the PDF it went out with); the packing
+  slip ships to the company, "Attn:" contact and the saved ship-to (else bill-to) when nothing is
+  typed on the slip, and its hint shows the saved address. `GET/PUT
+  /api/orgs/:orgId/quotes/:quoteId/customer-address` (any member reads; estimators save; scoped by
+  org through the quote). Logic in `src/shared/customer-address.ts`, service
+  `services/customer-addresses.ts`, card `src/client/routes/customer-address.tsx`; the site's CoC
+  module page says it. Tests: `src/shared/customer-address.test.ts`,
+  `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
+  ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
+  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements
@@ -189,8 +228,8 @@ checks the pair. No customers yet.
   minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
   trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
   once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
-  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
-  same part), and there is no clock on
+  rate card or the routing templates (the next quote of the same part: done 2026-12-01,
+  `use-clocked-cycle-time`, above), and there is no clock on
   finishing steps or on the page without a scan.
 - Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
   `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an
@@ -1444,6 +1483,25 @@ checks the pair. No customers yet.
   `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
   done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
   part's, not a claim that the print leaves that dimension untoleranced.
+- Tolerance check, ISO 2768 at the drawing's own dimensions (2026-12-01, every plan, claim
+  `iso-2768-drawing-dims`; the entry above's "Not done"). Why: the title block's class governs the
+  dimensions the print leaves untoleranced, and the CAD file's box and holes are the part's sizes,
+  not those dimensions; a drawing PDF with a text layer names them. `drawingSizesFromText`
+  (`src/shared/drawing-sizes.ts`) reads a metric drawing's untoleranced linear dimensions: a number
+  counts only on a line that holds nothing but dimensions once the first article reader's
+  characteristics (toleranced dimensions, threads, GD&T, finishes) are taken out, so title blocks,
+  notes, dates, scales and part numbers never count. Left out and said so: inch drawings, radii and
+  chamfers (ISO 2768-1 table 2, not table 1), angles, reference dimensions in brackets, repeats
+  (4X 10), a border's zone numbers, bare whole numbers below 3 and 1900-2100. The RFQ detail carries
+  each PDF's `drawingSizes`; the RFQ review and the quote line read a class with no size at them
+  (the drawing named for the part, or the only drawing on a one-part RFQ, the CAD file rule), ahead
+  of the CAD sizes: "ISO 2768-m, a 0.0079 in (0.20 mm) zone, at the drawing's 1.5 mm dimension (text
+  line 11) (0.5-3 mm, ISO 2768-1); ±0.3 mm at its 80 mm dimension (text line 3)". Reads only. Tests:
+  `src/shared/drawing-sizes.test.ts` (values by hand from table 1), `test/worker/drawing-sizes.test.ts`
+  (the RFQ detail: metric drawing, inch drawing, CAD file). Not done: basic dimensions (their box is
+  not in the text, so a print full of them is read as untoleranced; every size names its text line
+  for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
+  chamfers; the angular table.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
@@ -1942,7 +2000,8 @@ checks the pair. No customers yet.
 
 16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
     callout's size, limit dimensions; ISO 2768 at the size written with the class done 2026-12-01,
-    iso-2768-at-size): the tolerances read from a drawing PDF's dimension text (not only the labelled
+    iso-2768-at-size; at the drawing's untoleranced dimensions done 2026-12-01,
+    iso-2768-drawing-dims): the tolerances read from a drawing PDF's dimension text (not only the labelled
     tolerance line; `fai-characteristics.ts` already finds them), and band limits an admin can set per
     shop, if shops ask.
 
