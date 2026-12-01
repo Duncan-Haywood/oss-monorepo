@@ -51,7 +51,11 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    instead and paste its results into the PR.
 5. **Merge it yourself.** Squash-merge (a merge answers 405 on a draft;
    `land_pr.py merge` readies one, but then the gates rerun and the merge
-   waits for them: ready it in step 4). A research
+   waits for them: ready it in step 4). It also refuses a head whose newest
+   run of any check is red, required or not: PR #20992 merged with its
+   venture check red, and the production deploy, which runs the same lint,
+   failed on every merge after it. Fix the check, or pass `--allow-red NAME`
+   for one shown unrelated and say why in `deviations`. A research
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:
