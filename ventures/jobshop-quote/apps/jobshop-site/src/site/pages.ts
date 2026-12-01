@@ -146,7 +146,6 @@ import {
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
-import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
 import {
   largestQuantityInLoads,
   EXAMPLE as PASS_EXAMPLE,
@@ -190,6 +189,7 @@ import {
   type PowderColourResult,
   pricePowderCoatingExample,
 } from "./powder-coating-example";
+import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
