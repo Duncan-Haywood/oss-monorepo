@@ -22,6 +22,8 @@ interface Saved {
     priorYearAgi: number | null;
     mileageRate: number | null;
     qbiLossCarryforward: number | null;
+    seHealthInsurance: number;
+    seRetirement: number;
     paid: number[];
     updatedAt: string;
   } | null;
@@ -37,6 +39,8 @@ const FIGURES = {
   priorYearAgi: 162500.75,
   mileageRate: 70,
   qbiLossCarryforward: 1250.5,
+  seHealthInsurance: 7210.4,
+  seRetirement: 0,
   paid: [1200, 1200.33, 0, 0],
 };
 

@@ -164,6 +164,8 @@ export async function yearEstimate(
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
     qbiLossCarryforward: carry.cents,
+    seHealthInsurance: cents(s.seHealthInsurance ?? 0),
+    seRetirement: cents(s.seRetirement ?? 0),
   });
 }
 

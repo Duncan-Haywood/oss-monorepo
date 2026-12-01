@@ -509,6 +509,10 @@ export const estimateSettings = sqliteTable(
      * it; null = worked out from the shop's earlier books (services/books/qbi-carryforward.ts).
      */
     qbiLossCarryforwardCents: cents("qbi_loss_carryforward_cents"),
+    /** Self-employed health insurance premiums for the year (Form 7206 line 3); null = none entered. */
+    seHealthInsuranceCents: cents("se_health_insurance_cents"),
+    /** SEP, SIMPLE or solo 401(k) contributions for the seller (Schedule 1 line 16); null = none entered. */
+    seRetirementCents: cents("se_retirement_cents"),
     /** Estimated payments sent toward the April, June, September and January due dates. */
     paidQ1Cents: cents("paid_q1_cents").notNull(),
     paidQ2Cents: cents("paid_q2_cents").notNull(),

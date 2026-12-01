@@ -410,6 +410,10 @@ const etBody = z.object({
   priorYearAgi: dollarsIn.nullable().optional(),
   /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
   qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
+  /** Self-employed health insurance premiums (Form 7206 line 3), dollars. */
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  /** SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16), dollars. */
+  seRetirement: dollarsIn.min(0).default(0),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -436,6 +440,8 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
     qbiLossCarryforward: carry.cents,
+    seHealthInsurance: cents(q.seHealthInsurance),
+    seRetirement: cents(q.seRetirement),
   });
   return c.json({
     ...est,
@@ -460,6 +466,8 @@ const estimateSettingsBody = z.object({
   priorYearAgi: dollarsIn.nullable().default(null),
   mileageRate: z.number().min(0).max(500).nullable(),
   qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  seRetirement: dollarsIn.min(0).default(0),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 

@@ -7,6 +7,25 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Self-employed health insurance and retirement contributions (2026-12-01, se-health-insurance-retirement),
+  closing qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which
+  reduce line 2) are still not modelled". A reseller who buys their own health plan or puts money in a SEP or
+  solo 401(k) deducts both on Schedule 1 (lines 17 and 16), and both also come off QBI (Form 8995
+  instructions); the estimate ignored them, so it overstated the tax and the QBI deduction. Two new boxes on the
+  Estimated tax page, saved per year with the other figures (migration 0031, owner and admin only, like wages).
+  `selfEmployedAdjustments` (`src/shared/estimated-tax.ts`) holds the premiums to Form 7206 (2026, read from
+  irs.gov this day): line 31 less the deductible half of SE tax less the retirement contributions; the
+  contributions are held to the same earned income, and the plans' own limits are not checked (the page says
+  so). `yearTax` takes both off AGI and QBI (not off SE tax), in each Schedule AI period at the year's amount;
+  the projection table shows them as lines; the reminder email and calendar feed use them. The worksheet's Form
+  8995 line 2 (and the QBI carry chain from earlier years) uses each year's saved figures through `businessQbi`
+  (`services/books/service.ts`), with a note naming them; a viewer still sees the books alone. `/qbi-deduction`
+  on the site says the app does this. Tests: `test/unit/se-adjustments.test.ts` (hand-worked: $40,000 profit
+  with $4,000 SEP and $6,000 premiums is $6,537.75 of tax, not $7,426.93; the 7206 cap at a $10,000 profit; a
+  loss; QBI when the income cap does not bind) and `test/worker/se-adjustments.test.ts` (saved and read back,
+  older figures read as none, the estimate, line 2 for the owner and not a viewer, the CSV, another shop's
+  figures never read). Built without a seller asking. Not done: the premium tax credit (Form 8962) interaction
+  for marketplace plans, long-term care premium age limits (Form 7206 line 2) and the plans' contribution limits.
 - Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
   gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
   `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
