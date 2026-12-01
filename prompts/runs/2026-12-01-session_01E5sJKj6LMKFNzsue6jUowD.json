@@ -33,7 +33,8 @@
   "outcome": "success",
   "errors": [
     "GitHub REST rate limit (core 0 remaining) hit when opening the PR at 10:16 UTC; waited for the 10:20 reset",
-    "PR merge returned 405 for a ROADMAP.md conflict with the parallel cross-year-refund entry; merged main in and kept both entries"
+    "PR merge returned 405 for a ROADMAP.md conflict with the parallel cross-year-refund entry; merged main in and kept both entries",
+    "Three rounds of green-then-conflicted: each CI cycle took about 1.5-2 h of runner queueing, and in that time parallel runs landed seller-books ROADMAP entries at the top of the Done list. Moved this entry next to the one it closes so top-of-list inserts no longer collide with it."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "prompt.md",
       "issue": "The security queue reported 16 alerts, all claimed: correct, but each run pays a ~5 s fetch to learn it."
+    },
+    {
+      "file": "ventures/*/ROADMAP.md",
+      "issue": "Every run inserts its Done entry right under '## Done (recent)', so on a busy app any PR open longer than one CI cycle (1.5-2 h under runner starvation today) conflicts on merge. Appending, or placing each entry next to the one it closes, would avoid most of these."
     }
   ],
   "deviations": [
@@ -64,7 +69,7 @@
     "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-no-receipts, extended)"
   ],
   "goal": null,
-  "notes": "Verified locally: tsc clean; biome clean apart from 5 warnings already on main; app unit tests 587/587, worker tests 222/222; site tests 319/319. The Playwright e2e was not run, and no spec clicks the new checkbox yet (ROADMAP 'Not done'). Bet #1 deploy red: left to PR #20995 (open, checks queued at 10:10 UTC). run_workflow_locally.py seller-books-ci.yml: 18/18 run steps passed (build and 'D1 migrations in sync with schema' included; the 9 uses: setup steps were not run). GitHub CI: every required check green on 3c2669c21 after about 55 min of runner queueing. The merge then hit a ROADMAP conflict with cross-year-refund; both entries kept. Re-tested after merging main: unit 590, worker 223, site 319, all pass.",
+  "notes": "Verified locally: tsc clean; biome clean apart from 5 warnings already on main; app unit tests 587/587, worker tests 222/222; site tests 319/319. The Playwright e2e was not run, and no spec clicks the new checkbox yet (ROADMAP 'Not done'). Bet #1 deploy red: left to PR #20995 (open, checks queued at 10:10 UTC). run_workflow_locally.py seller-books-ci.yml: 18/18 run steps passed (build and 'D1 migrations in sync with schema' included; the 9 uses: setup steps were not run). GitHub CI: every required check green on 3c2669c21 after about 55 min of runner queueing. The merge then hit a ROADMAP conflict with cross-year-refund; both entries kept. Re-tested after merging main: unit 590, worker 223, site 319, all pass. Fixed two main-red breakages on the way, each from two PRs merged in parallel: seller-books lot-lines.ts formatting (PR #20992) and pay-app-guides nav (PRs #20994/#21043). Main later fixed the second and the QBI test itself; this branch took main's versions.",
   "corrections": [],
   "redteam": null,
   "usage": {
