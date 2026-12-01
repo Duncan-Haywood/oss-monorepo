@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVLUJf82JyMJUoaWDZb",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-01T13:01:42Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "payapps opening-release-fill: fill per-line retainage released before the move from the last continuation sheet's retainage column",
+  "projects": [
+    "payapps"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit hit (0 remaining) when opening the PR; waited for the reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets flagged DEPLOY RED for seller-books and pointed at PR #21023, which was all green except adversarial-llm queued for over an hour behind 182 queued runs (runner starvation); the required adversarial-gate cannot post until it runs, so 'land it if ready or stalled' was not possible from here. The hint could say when the blocker is a queued upstream job rather than the PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' line pointed at front-door pages for bet #1, but the candidate topics I checked (retainage on change orders, continuation sheet) were already covered and consolidation is preferred over thin pages; took a concrete 'Not done' product gap on bet #1 instead (a listed alternative).",
+      "did": "Built the per-line release fill in the mid-job opening balance, plus the marketing bullet.",
+      "result": "Shipped with tests; ROADMAP Not done closed."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new customer post: the change is a refinement inside an existing feature; the marketing page bullet and llms-full.txt were updated instead of a post.",
+      "did": "Updated payapps-site pages.ts and re-exported the catalogue.",
+      "result": "Marketing copy matches the feature."
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps-site/src/site/pages.ts (SOV feature bullet)",
+    "ventures/payapps/apps/payapps/ROADMAP.md (Mid-job start part 3 entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 15 alerts all claimed (exit 3). Ideas inbox empty. Tried to land PR #21023 (seller-books deploy red fix): merge refused, required adversarial-gate not posted because adversarial-llm is queued behind runner starvation; left to it. Verification: payapps pnpm test:unit 214 files / 2205 passed / 4 skipped; tsc clean; biome clean; payapps-site unit 58 passed.",
+  "corrections": [],
+  "redteam": null
+}
