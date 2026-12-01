@@ -60,7 +60,17 @@ export async function saveQuoteCustomerAddress(
   userId: string | null,
   input: { billTo: string; shipTo: string },
 ): Promise<CustomerAddressDto> {
-  const company = await quoteCompany(ctx, orgId, quoteId);
+  return saveCustomerAddress(ctx, orgId, await quoteCompany(ctx, orgId, quoteId), userId, input);
+}
+
+/** Save (or, both blank, forget) the address for `company`; the caller checks the shop quoted it. */
+export async function saveCustomerAddress(
+  ctx: AppContext,
+  orgId: string,
+  company: string,
+  userId: string | null,
+  input: { billTo: string; shipTo: string },
+): Promise<CustomerAddressDto> {
   const key = customerKey(company);
   if (!key) throw badRequest("Name the customer on the quote first");
   let billTo: string[];
