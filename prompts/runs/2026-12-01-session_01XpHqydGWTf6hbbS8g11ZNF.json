@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqydGWTf6hbbS8g11ZNF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T20:39:26Z",
+  "ended": "2026-12-01T20:42:15Z",
+  "wall_minutes": 3.11,
+  "tokens_in": 1720581,
+  "tokens_out": 6888,
+  "cost_usd": 0.8964,
+  "tool_calls": 25,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21170",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags the French word 'ses' as email/outreach and 'garantie' (incl. 'retenue de garantie', a construction term, and the disclaimer) as a marketing claim on every French page; each French PR re-answers the same false positives."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took the --bets 'Finish first' item (stalled green PR #21134, conflicted on ROADMAP.md) instead of new bet work, and wrote no new post: the shipped deliverable is that session's finished front-door page.",
+      "did": "Merged its branch onto main from this session's branch, resolved the ROADMAP Done conflict keeping both entries, reran the 7 affected page tests, re-opened as #21170.",
+      "result": "70/70 page tests pass with official rules on; finished bet #3 work lands instead of rotting."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/facture-electronique-expert-comptable.html (re-landed from PR #21134; no new post this run)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 12 queued, all claimed (exit 3). IDEAS/requests empty. Route: ventures/1. Verification: npm i --no-save slimdom fontoxpath; node --test facture-electronique-expert-comptable + avoir + facture-acompte + micro-entrepreneur + rejetee-refusee + nouvelles-mentions-2026 + verifier-facture-electronique test files: 70 pass, 0 fail. risk_review.py: Blocked nothing; two flagged checks are false positives (answered in PR body).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "de18086e-9c4a-5755-a43f-7a21025ed8cd",
+    "transcripts": 1,
+    "first": "2026-12-01T20:39:26Z",
+    "last": "2026-12-01T20:42:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 24,
+        "input": 47,
+        "output": 6888,
+        "thinking": 690,
+        "cache_read": 1667417,
+        "cache_write_5m": 0,
+        "cache_write_1h": 53117,
+        "api_equivalent_usd": 0.8964,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 24,
+      "input": 47,
+      "output": 6888,
+      "thinking": 690,
+      "cache_read": 1667417,
+      "cache_write_5m": 0,
+      "cache_write_1h": 53117,
+      "api_equivalent_usd": 0.8964,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 25,
+    "tools": {
+      "Bash": 25
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.11,
+      "active_minutes": 3.11,
+      "model_minutes": 1.18,
+      "tool_minutes": 1.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "merge a stalled branch, resolve one ROADMAP conflict, rerun page tests, open PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 83.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
