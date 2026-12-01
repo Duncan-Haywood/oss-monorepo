@@ -22,7 +22,7 @@ import { estimateReminders, member, organization, user } from "../../db/schema";
 import { unsubscribeQuery, unsubscribeSecret } from "../../lib/unsubscribe-token";
 import { escapeHtml } from "../auth/emails";
 import { getEstimateSettings } from "./estimate-settings";
-import { profitToDateByPeriod } from "./service";
+import { profitToDateByPeriod, qbiCarryIn } from "./service";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const appUrl = (env: { APP_URL: string }) => env.APP_URL.replace(/\/+$/, "");
@@ -146,7 +146,10 @@ export async function yearEstimate(
   const s = await getEstimateSettings(ctx, orgId, year);
   if (!s) return null;
   const cents = (d: number) => Math.round(d * 100);
-  const books = await profitToDateByPeriod(ctx, orgId, year, today, s.mileageRate);
+  const [books, carry] = await Promise.all([
+    profitToDateByPeriod(ctx, orgId, year, today, s.mileageRate),
+    qbiCarryIn(ctx, orgId, year, s.qbiLossCarryforward),
+  ]);
   return estimate({
     year,
     asOf: today,
@@ -159,6 +162,7 @@ export async function yearEstimate(
     paid: s.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
+    qbiLossCarryforward: carry.cents,
   });
 }
 

@@ -475,6 +475,10 @@ Parts and Job Shop Quote side by side, from each product's own pages.
 Weighing JobBOSS²? JobBOSS² and
 Job Shop Quote side by side, from ECI's own pages, and when an ERP is the better buy.
 
+Weighing ProShop? ProShop and
+Job Shop Quote side by side, from ProShop's own pages, and when its ERP and quality system is the
+better buy.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -697,6 +701,131 @@ rate.
 
 JobBOSS² and ECI are trademarks of their owner. Maris Stella Labs LLC is not affiliated with
 ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
+given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## ProShop alternative
+
+Source: https://marisstella.app/jobshop/proshop-alternative
+
+Compare
+
+## A ProShop alternative for shops that mainly need quoting
+
+ProShop is an ERP, quality system and shop-floor system in one, built for aerospace,
+defense and medical machine shops and rolled out over a 16 to 18 week implementation. It does not
+publish a price. Job Shop Quote does one part of that, quoting, and carries a won quote onto the floor
+with a traveler and shipping papers. If quoting is where your hours go, here is how they differ, from
+each product's own pages.
+
+### Side by side
+
+ProShop's column is from its public pages, read 2026-12-01; each row
+names the page. Vendors change what they offer, so check with them before you decide.
+
+ProShopJob Shop Quote
+
+What it is
+A manufacturing ERP with a built-in quality system and shop-floor execution: “from quoting to shipping”, job tracking, quality, inventory, tooling and more in one paperless system, for AS9100, ISO 13485 and ITAR work.(its ERP page, read 2026-12-01)
+Quoting software that carries a won quote onto the floor: a work order number, a job traveler with operations signed off, the shop's load and quoted lead times, a packing slip and certificate of conformance, and an AS9102 Form 3 draft. No inventory, purchasing, scheduling board, tooling or calibration records.
+
+Price
+No price published. The pricing page says pricing “is customized to match the unique needs of your shop”, is based on users, with a standard or a Government option, and asks you to fill out a form for a proposal.(its pricing page, read 2026-12-01)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+
+Getting started
+An implementation of 16 to 18 weeks: discovery, workflow design, configuration, role-based training, two weeks of soft launch and two weeks of hypercare, with a project manager. Asked whether ProShop has a learning curve, the page answers “Yes.”(its implementation page, read 2026-12-01)
+Sign up, then load your machines, rates, materials and markups from a spreadsheet (or start from a sample rate card) and quote. No implementation project.
+
+Estimating
+Templates pre-loaded with the shop's labor, material and vendor costs; profit guards and quantity breaks, with estimates under the target margin flagged; an awarded quote becomes a customer purchase order and work orders carrying BOMs, raw stock and QC requirements.(its estimating and quoting page, read 2026-12-01)
+Your rate card's machine and labor rates, set-up and cycle times, quantity breaks, outside services, material, minimums and markups, every price shown line by line. A won quote gets a work order number and a traveler. Follow-up reminders and a win/loss page.
+
+AI
+Chip, its AI, “remembers what every job actually costs”, keeps setup notes and routing decisions from past runs, and flags problems before they reach the floor; the page says your data never leaves your environment.(ProShop's home page, read 2026-12-01)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+CUI and ITAR drawings
+Deployed in what it calls a FedRAMP Moderate equivalent cloud on FedCloud and AWS GovCloud; the page says shops can offload about 41 of the 110 NIST 800-171 controls, and it has SAFE+ CUI file management.(its CMMC and cybersecurity page, read 2026-12-01)
+Not for CUI or export-controlled drawings. Quote your commercial work in it and keep controlled drawings where they are.
+
+Connections
+8 named on the page: Sage 50, Paperless Parts, Datanomix, Mastercam, Net-Inspect, QuickBooks, HIGHQA and GroundControl.(its integrations page, read 2026-12-01)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No ERP connection.
+
+### When ProShop is the better choice
+
+- You need a quality system as much as quotes. AS9100, ISO 13485 and ITAR records,
+calibration, inspection and non-conformances live in ProShop next to the work orders. Job Shop Quote has
+a certificate of conformance and an AS9102 Form 3 draft, not a quality system.
+
+- You quote or make CUI or ITAR parts. ProShop's CMMC page describes a hosted
+environment built for controlled unclassified information. Job Shop Quote is not for CUI or
+export-controlled drawings.
+
+- You want one system for the whole shop. Inventory, purchasing, scheduling, tooling
+and job costing are ProShop's job. Job Shop Quote has none of those.
+
+- You want a vendor with years of shops behind it. ProShop's implementation page
+says over 600 shops have been implemented on it. Job Shop Quote is new, and we won't pretend
+otherwise.
+
+### When Job Shop Quote may fit better
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without a
+four-month project.
+
+- You want to know the price before a call. Plans and their limits are on the
+pricing page, priced by RFQs rather than users, and
+the free plan takes 40 RFQs a month with no card.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+up.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance, a first
+article draft and a QuickBooks
+invoice file.
+
+- You run ProShop already and only want faster estimates. Price in Job Shop Quote and
+key the won job into ProShop. There is no ProShop connection, so that step is by hand; say so before
+you count on it.
+
+### Questions to ask before buying any shop ERP
+
+- What will it cost for our users, including implementation, training and the yearly fee after the
+first year, and is a Government option priced differently?
+
+- Who on our side does the work during the implementation weeks, and how much of their time does it
+take?
+
+- Which of our problems does it fix in the first month, and which wait until after go-live?
+
+- Can we export our parts, routings, rates, quality records and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart and JobBOSS² among them, with their
+published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+ProShop is a trademark of its owner. Maris Stella Labs LLC is not affiliated with ProShop,
+and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
 given and may be out of date; tell us at
 hello@marisstella.app if anything is wrong and we will
 fix it.
@@ -9419,6 +9548,7 @@ Start free
 ### What it does
 
 - A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked
+- Each customer's bill-to and ship-to address saved once on any quote to them: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF
 - A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter
 - A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them
 - Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed
@@ -9727,7 +9857,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at the part's own sizes measured from its CAD file (the box's sides and hole diameters, naming the tightest and loosest), else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 

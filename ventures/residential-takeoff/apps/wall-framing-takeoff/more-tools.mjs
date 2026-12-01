@@ -109,6 +109,7 @@ export const GROUPS = [
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
     ["how-much-j-channel.html", "J-channel round openings and rakes, counted"],
     ["how-many-roof-vents.html", "Roof vents (ridge, soffit, box), hip vs. gable"],
+    ["how-many-nails-to-frame-a-house.html", "Framing nails for a whole house, counted"],
   ]],
 ];
 
