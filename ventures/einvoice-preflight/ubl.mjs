@@ -686,7 +686,7 @@ export function parseUblInvoice(source) {
   const delivery = root.children.find((child) => child.name === "Delivery");
   const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
   if (deliveryDate) invoice.delivery_date = deliveryDate;
-  // BT-80, the deliver-to country, read for INV-075 (an intra-EU supply needs it, BR-IC-12; 2026-12-01).
+  // BT-80, the deliver-to country, read for INV-076 (an intra-EU supply needs it, BR-IC-12; 2026-12-01).
   const location = delivery ? delivery.children.find((child) => child.name === "DeliveryLocation") : null;
   const deliveryCountry = location ? textOf(location, "IdentificationCode", false) : "";
   if (deliveryCountry) invoice.delivery_country = deliveryCountry;

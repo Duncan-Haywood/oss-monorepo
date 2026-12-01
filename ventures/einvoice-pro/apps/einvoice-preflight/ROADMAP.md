@@ -14,7 +14,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   XRechnung to a Linz buyer and fifteen variants; the official rules reject a missing VAT ID on either side even
   with a register or tax number (BR-IC-02, stricter than AE's BR-AE-02), no delivery date (BR-IC-11), no deliver-to
   country (BR-IC-12), K at 20 % (BR-IC-05) and no reason (BR-IC-10), and pass a buyer VAT ID from the seller's own
-  country, K written as E (even with VATEX-EU-IC) and German VAT at 19 %. New rule INV-075 in both editions
+  country, K written as E (even with VATEX-EU-IC) and German VAT at 19 %. New rule INV-076 in both editions
   catches the rejections (before, the built-in checks were silent on all but BR-IC-10/-05) and warns on the first
   two passes; the creator refuses K without both VAT IDs; UBL and CII parsers now read BT-80 (`delivery_country`).
   Explained in EN/DE/FR/NL in `pro/explain-catalog*.mjs`. The German statute quotes (§ 14 Abs. 2, § 14a Abs. 3,

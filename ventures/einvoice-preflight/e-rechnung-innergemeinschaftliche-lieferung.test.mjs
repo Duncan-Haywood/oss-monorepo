@@ -63,7 +63,7 @@ test("the official column names exactly the official rules measured", { skip: !o
   assert.equal(refused, 7);
 });
 
-test("INV-075 by itself: K needs both VAT ids, the date and the country; it warns on DE to DE and on E with VATEX-EU-IC", () => {
+test("INV-076 by itself: K needs both VAT ids, the date and the country; it warns on DE to DE and on E with VATEX-EU-IC", () => {
   const k = { lines: [{ tax_category: "K", tax_percent: 0 }] };
   const full = { ...k, supplier: { vat_id: "DE136695976" }, customer: { vat_id: "ATU12345675" }, delivery_date: "2026-11-24", delivery_country: "AT" };
   assert.deepEqual(inspectIntraCommunitySupply(full), []);

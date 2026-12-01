@@ -194,15 +194,15 @@ test("INV-070 trusts VATEX-EU-IC in UBL and CII files", async () => {
   const { preflightDocuments } = await import("./report.mjs");
   for (const format of ["ubl", "cii"]) {
     for (const [reason, code, want] of [["Intra-community supply - reverse charge", "VATEX-EU-IC", []], ["Reverse charge", "", ["INV-070 warning"]]]) {
-      // Both parties are in France here, so INV-075 (2026-12-01) also warns that a K supply
+      // Both parties are in France here, so INV-076 (2026-12-01) also warns that a K supply
       // carries the buyer's VAT ID from the seller's own country; this test is about INV-070.
       const d = draft();
       d.lines = d.lines.map((l) => ({ ...l, tax_category: "K", tax_percent: 0, tax_reason: reason, tax_reason_code: code }));
       const g = generateInvoice(d, { format, profile: "france" });
       assert.ok(g.ok, JSON.stringify(g.errors));
       const rep = (await preflightDocuments([{ name: "x.xml", source: g.xml }], { profile: "france" })).reports[0];
-      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`).filter((r) => r !== "INV-075 warning"), want, `${format} ${reason}`);
-      assert.ok(rep.errors.some((e) => e.rule === "INV-075" && e.severity === "warning" && /own country prefix \(FR\)/.test(e.message)), `${format} ${reason}`);
+      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`).filter((r) => r !== "INV-076 warning"), want, `${format} ${reason}`);
+      assert.ok(rep.errors.some((e) => e.rule === "INV-076" && e.severity === "warning" && /own country prefix \(FR\)/.test(e.message)), `${format} ${reason}`);
     }
   }
 });

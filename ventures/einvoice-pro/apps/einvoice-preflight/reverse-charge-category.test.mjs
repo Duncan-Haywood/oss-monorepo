@@ -58,10 +58,10 @@ test("INV-070 trusts VATEX-EU-IC in UBL and CII files", async () => {
       const g = generateInvoice(d, { format });
       assert.ok(g.ok, JSON.stringify(g.errors));
       const rep = (await preflightDocuments([{ name: "x.xml", source: g.xml }], {})).reports[0];
-      // Both parties share a country prefix in this fixture, so INV-075 (2026-12-01) also warns that
+      // Both parties share a country prefix in this fixture, so INV-076 (2026-12-01) also warns that
       // a K supply carries the buyer's VAT ID from the seller's own country; this test is about INV-070.
-      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`).filter((r) => r !== "INV-075 warning"), want, `${format} ${reason}`);
-      assert.ok(rep.errors.some((e) => e.rule === "INV-075" && e.severity === "warning" && /own country prefix/.test(e.message)), `${format} ${reason}`);
+      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`).filter((r) => r !== "INV-076 warning"), want, `${format} ${reason}`);
+      assert.ok(rep.errors.some((e) => e.rule === "INV-076" && e.severity === "warning" && /own country prefix/.test(e.message)), `${format} ${reason}`);
     }
   }
 });

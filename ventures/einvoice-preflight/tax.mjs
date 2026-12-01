@@ -125,7 +125,7 @@ export function inspectReverseChargeParties(invoice) {
   return findings;
 }
 
-// INV-075 (2026-12-01): an intra-community supply (category K; in Germany § 4 Nr. 1 Buchst. b
+// INV-076 (2026-12-01): an intra-community supply (category K; in Germany § 4 Nr. 1 Buchst. b
 // and § 6a UStG). EN 16931 BR-IC-02 asks for the seller's VAT id (BT-31) or tax representative's
 // (BT-63) and the buyer's VAT id (BT-48): a tax number or a company register number does not
 // count, unlike for AE. BR-IC-11 asks for the delivery date (BT-72) or the invoicing period
@@ -173,7 +173,7 @@ export function inspectIntraCommunitySupply(invoice) {
     const lineCount = Array.isArray(invoice.lines) ? invoice.lines.filter((l) => l && typeof l === "object" && !Array.isArray(l)).length : 0;
     const path = documentLevel ? "/tax_exemption_reason" : index < lineCount ? `/lines/${index}/tax_category` : `/tax_breakdown/${index - lineCount}/tax_category`;
     return [{
-      rule: "INV-075",
+      rule: "INV-076",
       message: `The tax exemption reason says intra-community supply (VATEX-EU-IC, § 4 Nr. 1b or § 6a UStG), but no line or VAT breakdown row has category K (categories here: ${categories.join(", ") || "none"}). The official EN 16931 and XRechnung rules do not compare the two, so the file passes with the wrong category.`,
       fix: "If the goods were shipped to a business in another EU member state, set the category to K at 0 % on those lines and in the VAT breakdown, with the code VATEX-EU-IC and both VAT IDs. If the supply is exempt for another reason, change the reason so it says which.",
       path,
@@ -187,7 +187,7 @@ export function inspectIntraCommunitySupply(invoice) {
   const representative = party("tax_representative");
   if (!present(seller.vat_id) && !present(representative.vat_id)) {
     findings.push(finding(
-      "INV-075",
+      "INV-076",
       "An intra-community supply (category K) is missing the seller's VAT ID (EN 16931 BR-IC-02); a tax number or company register number does not count here, and the official rules reject the file.",
       "Add the seller's VAT ID (in Germany the USt-IdNr. from the Bundeszentralamt für Steuern), or the tax representative's VAT ID.",
       "/supplier/vat_id",
@@ -195,7 +195,7 @@ export function inspectIntraCommunitySupply(invoice) {
   }
   if (!present(buyer.vat_id)) {
     findings.push(finding(
-      "INV-075",
+      "INV-076",
       "An intra-community supply (category K) is missing the buyer's VAT ID (EN 16931 BR-IC-02); a company register number does not count here, and the official rules reject the file.",
       "Add the buyer's VAT ID from their member state (e.g. ATU..., FR..., NL...B01). Without one the supply is usually not tax-free as intra-community: check with your tax adviser.",
       "/customer/vat_id",
@@ -204,7 +204,7 @@ export function inspectIntraCommunitySupply(invoice) {
   const hasPeriod = invoice.period && typeof invoice.period === "object" && (invoice.period.start || invoice.period.end);
   if (!idText(invoice.delivery_date) && !hasPeriod) {
     findings.push(finding(
-      "INV-075",
+      "INV-076",
       "An intra-community supply (category K) has neither the actual delivery date (BT-72) nor an invoicing period (BG-14) (EN 16931 BR-IC-11); the official rules reject the file.",
       "Add the date the goods were delivered, or the invoicing period the supply falls in.",
       "/delivery_date",
@@ -212,7 +212,7 @@ export function inspectIntraCommunitySupply(invoice) {
   }
   if (!idText(invoice.delivery_country)) {
     findings.push(finding(
-      "INV-075",
+      "INV-076",
       "An intra-community supply (category K) has no deliver-to country (BT-80) (EN 16931 BR-IC-12); the official rules reject the file.",
       "Add the deliver-to address with its country: the member state the goods were transported to.",
       "/delivery_country",
@@ -222,7 +222,7 @@ export function inspectIntraCommunitySupply(invoice) {
   const buyerPrefix = vatPrefix(buyer.vat_id);
   if (sellerPrefix && buyerPrefix && sellerPrefix === buyerPrefix) {
     findings.push({
-      rule: "INV-075",
+      rule: "INV-076",
       message: `The buyer's VAT ID has the seller's own country prefix (${buyerPrefix}) on an intra-community supply (category K). The official rules do not compare the two, so the file passes; a tax-free intra-community supply usually needs the buyer's VAT ID from another member state.`,
       fix: "Use the VAT ID the buyer holds in the member state the goods go to, or, if the supply stays in the country, invoice it with VAT (category S) instead. Check with your tax adviser.",
       path: "/customer/vat_id",
