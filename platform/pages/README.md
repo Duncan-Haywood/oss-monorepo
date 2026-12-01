@@ -476,6 +476,22 @@ advice, the 1099-K threshold cited to irs.gov and no scare copy. When
 `business.mjs` (home, `/products/`, the `industries/` index) lands, the
 product data should come from there.
 
+### The product box under customer posts (`writing/<slug>/`)
+
+A post filed under "For your business" ends with a box for the product it is
+about, between the article and the related posts (`renderProductBox` in
+`writing.mjs`). The line comes from the post's tags (`lineForTags` in
+`business.mjs`): the first tag that is a line's id, one of its free tools, or
+one of its `aliases` (the venture's slug, such as `payapps` or `cmmc`). An
+open app gets "Start free in <app>" with `from=blog` in the sign-up link; a
+line still being built gets its first free tool and an early-access email; the
+live one opens on this site. The text is the line's `product` sentence and its
+`STATUS` note, so the box says nothing `/products/` does not. A customer post
+that names no line, and any post about how a thing was built (not filed under
+"For your business"), gets no box. Tests: `product-box.test.mjs`. Before
+2026-12-01 a post page ended with related posts only, and of the 277 customer
+posts, a reader reached the paid product only where its writer linked it.
+
 ### The contents index
 
 Grouping alone does not shorten the page. The hub is **36,400px — 43 screens —
