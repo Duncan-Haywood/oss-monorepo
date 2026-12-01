@@ -594,6 +594,7 @@ export function parseUblInvoice(source) {
       ...(adjustments.length ? { adjustments } : {}),
       ...taxCategoryFields(category),
       ...lineSchemeIds(line),
+      ...linePeriod(line),
     };
   });
 
@@ -841,12 +842,26 @@ function commercialReferences(root) {
   return extras;
 }
 
+// BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-075 (2026-12-01).
+function linePeriod(line) {
+  const node = line.children.find((child) => child.name === "InvoicePeriod");
+  if (!node) return {};
+  const start = textOf(node, "StartDate", false);
+  const end = textOf(node, "EndDate", false);
+  return { period: { ...(start ? { start } : {}), ...(end ? { end } : {}) } };
+}
+
 function invoicePeriod(root) {
   for (const child of root.children) {
     if (child.name !== "InvoicePeriod") continue;
     const start = textOf(child, "StartDate", false);
     const end = textOf(child, "EndDate", false);
-    if (!start && !end) continue;
+    // BG-14 with only the VAT point date code (BT-8) is allowed; with nothing at all BR-CO-19
+    // refuses it, and an empty object makes it INV-042 (2026-12-01).
+    if (!start && !end) {
+      if (child.children.some((c) => c.name === "DescriptionCode")) continue;
+      return {};
+    }
     const period = {};
     if (start) period.start = start;
     if (end) period.end = end;
