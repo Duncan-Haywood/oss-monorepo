@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plating",
+      label: "How to quote plating",
+      title: `How to quote plating jobs · ${SITE_NAME}`,
+      description:
+        "Quote barrel zinc plating: price per hundred, barrel loads by weight and amps, plating time from the thickness, relief bakes, lot charges and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-anodizing",
       label: "How to quote anodizing",
       title: `How to quote anodizing jobs · ${SITE_NAME}`,
@@ -271,6 +281,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote cylindrical and centerless grinding · ${SITE_NAME}`,
       description:
         "Quote OD grinding between centers and centerless: stock per side, passes, work rpm and traverse, throughfeed rate, dressing, setups and where centerless wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-gear-hobbing",
+      label: "How to quote gear hobbing",
+      title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
+      description:
+        "Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

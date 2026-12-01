@@ -1,4 +1,6 @@
-# Petal & Wing
+# Für Leya
+
+The brand (a play on *Für Elise*), always written with the umlaut. Its first collection is **Petal & Wing**; the repo folder keeps the `petal-and-wing` slug for now.
 
 A girly, made-to-order line: flowers, butterflies, hearts and bows, made for
 one person and priced in the open at cost plus 40-60%.

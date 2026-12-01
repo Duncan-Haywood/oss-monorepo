@@ -120,6 +120,47 @@ describe("nonconforming parts", () => {
     expect((await csv.text()).trim().split("\r\n")).toHaveLength(3);
   });
 
+  it("keeps a cost per NCR, totals it for the year and the review, and writes it in the CSV", async () => {
+    const t = await setupTenant();
+    const a = await json<Ncr & { costCents: number | null }>(
+      create(t, body({ costCents: 48000 })),
+      201,
+    );
+    expect(a.costCents).toBe(48000);
+    const b = await json<Ncr & { costCents: number | null }>(create(t, body()), 201);
+    expect(b.costCents).toBeNull();
+    // Adding a disposition leaves the cost alone; a PATCH sets it and null clears it.
+    const disp = await json<Ncr & { costCents: number | null }>(
+      patch(t, a.id, { disposition: "scrap", dispositionBy: "QA", dispositionOn: day(-1) }),
+    );
+    expect(disp.costCents).toBe(48000);
+    await json(patch(t, b.id, { costCents: 2550 }));
+    expect((await patch(t, b.id, { costCents: -1 })).status).toBe(400);
+    expect((await patch(t, b.id, { costCents: 1.5 })).status).toBe(400);
+    expect((await create(t, body({ costCents: "480" }))).status).toBe(400);
+
+    const got = await json<{
+      cost: { ncrs: number; costed: number; totalCents: number; byMonth: { cents: number }[] };
+    }>(api(path(t, "/ncrs"), { as: t.userId }));
+    expect(got.cost).toMatchObject({ ncrs: 2, costed: 2, totalCents: 50550 });
+    expect(got.cost.byMonth.length).toBeGreaterThanOrEqual(12);
+    expect(got.cost.byMonth.reduce((s, m) => s + m.cents, 0)).toBe(50550);
+
+    const review = await json<{ facts: Record<string, string[]> }>(
+      api(path(t, "/reviews"), { method: "POST", as: t.userId, json: { heldOn: day(0) } }),
+      201,
+    );
+    expect(review.facts.nonconformities).toContain(
+      "Cost of nonconforming parts recorded on 2 of 2 NCRs: 505.50 in all (scrap 480.00, not decided 25.50). Costliest parts: BRKT-114 505.50.",
+    );
+
+    await json(patch(t, b.id, { costCents: null }));
+    const csv = await (await api(path(t, "/ncrs/export.csv"), { as: t.userId })).text();
+    const rows = csv.trim().split("\r\n");
+    expect(rows[0]).toContain(",Cost,");
+    expect(rows.some((r) => r.includes(",480.00,"))).toBe(true);
+  });
+
   it("validates the body", async () => {
     const t = await setupTenant();
     expect((await create(t, body({ quantity: 0 }))).status).toBe(400);

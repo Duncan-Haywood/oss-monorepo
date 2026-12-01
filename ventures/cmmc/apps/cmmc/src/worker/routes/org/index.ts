@@ -115,7 +115,13 @@ import {
   REVIEW_SHORT_MAX,
   REVIEW_TEXT_MAX,
 } from "@shared/management-review";
-import { DISPOSITIONS, NCR_SHORT_MAX, NCR_SOURCES, NCR_TEXT_MAX } from "@shared/nonconforming";
+import {
+  DISPOSITIONS,
+  NCR_COST_MAX_CENTS,
+  NCR_SHORT_MAX,
+  NCR_SOURCES,
+  NCR_TEXT_MAX,
+} from "@shared/nonconforming";
 import {
   DEPARTURE_KINDS,
   DEPARTURE_LABEL,
@@ -2574,6 +2580,7 @@ const ncrBody = z.object({
   reinspectedOn: date.nullable().optional(),
   reinspectedBy: text(NCR_SHORT_MAX).optional(),
   closedOn: date.nullable().optional(),
+  costCents: z.number().int().gte(0).lte(NCR_COST_MAX_CENTS).nullable().optional(),
 });
 
 routes.get("/ncrs", async (c) => c.json(await ncrList(c.var.ctx, c.var.tenant.orgId)));

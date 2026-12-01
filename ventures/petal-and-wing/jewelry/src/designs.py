@@ -1102,7 +1102,7 @@ mk_fancy('aqua-marquise-starflower', 'Aqua Marquise Starflower', 'rope',
          None, 'Six marquise petals alternating aqua and white on a rope shank.')
 
 
-def stone_butterfly(L, upper=('pear', 7, 5), lower=('pear', 5, 3.2), colors=('pink', 'lavender'), body='marquise',
+def stone_butterfly(L, upper=('pear', 7, 5), lower=('pear', 5, 3), colors=('pink', 'lavender'), body='marquise',
                     x=0.0, y=0.0, rot=0.0, scale=1.0, plate_t=0.9):
     """wings of four fancy stones, marquise or round-row body, metal antennae."""
     seats = []
@@ -1121,7 +1121,7 @@ def stone_butterfly(L, upper=('pear', 7, 5), lower=('pear', 5, 3.2), colors=('pi
     discs.append(sg.box(-1.0, -4.0 * scale, 1.0, 3.0 * scale))
     metal = [plate(so.unary_union(discs).buffer(0.4).buffer(-0.4), plate_t, refine=None)]
     if body == 'marquise':
-        seats.append(dict(kind='prong', shape='marquise', d=(round(6 * scale, 1), round(2.5 * scale, 1)),
+        seats.append(dict(kind='prong', shape='marquise', d=(round(6 * scale, 1), round(3 * scale, 1)),
                           pos=(0, -0.4, plate_t + fz(2.5 * scale) - 0.3), rot=90, color='white'))
     else:
         for i, yy in enumerate(np.linspace(1.6, -3.0, 3) * scale):

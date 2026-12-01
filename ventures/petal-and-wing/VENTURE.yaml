@@ -1,14 +1,15 @@
 name: petal-and-wing
 description: >-
-  Petal & Wing: a girly, made-to-order line (flowers, butterflies, hearts and
-  bows) sold through a custom-order storefront at cost plus 40-60%.
-  jewelry/ holds 138 original parametric sterling silver jewellery designs
-  (mostly rings, some cuffs and bangles), each code that builds casting-ready
-  STL files for one-off lost-wax casting. apparel/ holds 189 made-to-measure
-  piece specs (a 100-piece base wardrobe plus designs adapted from the owner's
-  inspiration boards) with tech packs, graded measurements, costing by
-  production route and client order packs. store/ is the storefront: shop,
-  configure, measure from a phone, plan a 100-piece wardrobe, request a quote.
+  Für Leya (brand; first collection Petal & Wing): a girly, made-to-order line
+  (flowers, butterflies, hearts and bows) sold through a custom-order
+  storefront at cost plus 40-60%. jewelry/ holds 138 original parametric
+  sterling silver jewellery designs (mostly rings, some cuffs and bangles), each
+  code that builds casting-ready STL files for one-off lost-wax casting. apparel/
+  holds 189 made-to-measure piece specs (a 100-piece base wardrobe plus designs
+  adapted from the owner's inspiration boards) with tech packs, graded
+  measurements, costing by production route and client order packs. store/ is
+  the storefront: shop, configure, measure from a phone, plan a 100-piece
+  wardrobe, request a quote.
 stage: prototype
 owner: duncan
 

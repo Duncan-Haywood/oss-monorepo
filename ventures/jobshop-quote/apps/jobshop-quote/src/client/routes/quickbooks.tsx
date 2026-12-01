@@ -11,6 +11,7 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { formatUnitPrice } from "@shared/currency";
+import { collapseSpaces, customerKey } from "@shared/qbo-customer";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
@@ -293,7 +294,9 @@ export function QuoteQuickBooksCard({
     mutationFn: () => clearFileRecord(orgId, quote.id),
     onSuccess: recorded,
   });
-  const [names, setNames] = useState({ customerName: "", itemName: "", incomeAccount: "" });
+  const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  // null until typed: the remembered books name (or the quote's company) is used and kept.
+  const [customerName, setCustomerName] = useState<string | null>(null);
   const d = info.data;
   if (!d) return null;
   if (d.invoice) {
@@ -413,11 +416,28 @@ export function QuoteQuickBooksCard({
                 ))}
             </Select>
           </Field>
+          <Field
+            label="Customer, as in your QuickBooks"
+            hint="QuickBooks matches the name exactly and adds a new customer if it has none by that name. Typed once, it is used for this customer's later files too; blank is the quote's company. Up to 41 characters; Customer:Job works."
+          >
+            <Input
+              value={customerName ?? d.booksCustomer ?? ""}
+              maxLength={41}
+              placeholder={quote.customerCompany.slice(0, 41)}
+              onChange={(e) => setCustomerName(e.target.value)}
+            />
+          </Field>
           <div>
             <Button
               variant="secondary"
               disabled={download.isPending || !ready}
-              onClick={() => download.mutate({ choices, dueDays: due })}
+              onClick={() =>
+                download.mutate({
+                  choices,
+                  dueDays: due,
+                  ...(customerName !== null ? { customerName: customerName.trim() } : {}),
+                })
+              }
             >
               Download invoice CSV
             </Button>
@@ -435,17 +455,6 @@ export function QuoteQuickBooksCard({
           <ErrorText error={download.error} />
           <div className="mt-2 flex flex-col gap-2 border-t border-stone-200 pt-3">
             <p className="font-medium">QuickBooks Desktop</p>
-            <Field
-              label="Customer, as in your QuickBooks"
-              hint="QuickBooks Desktop matches the name exactly and adds a new customer if it has none by that name. Up to 41 characters; Customer:Job works."
-            >
-              <Input
-                value={names.customerName}
-                maxLength={41}
-                placeholder={quote.customerCompany.slice(0, 41)}
-                onChange={(e) => setNames({ ...names, customerName: e.target.value })}
-              />
-            </Field>
             <Field label="Item" hint="Your item for machined parts; blank is “Machined parts”.">
               <Input
                 value={names.itemName}
@@ -470,6 +479,7 @@ export function QuoteQuickBooksCard({
                   desktop.mutate({
                     choices,
                     dueDays: due,
+                    ...(customerName !== null ? { customerName: customerName.trim() } : {}),
                     ...Object.fromEntries(
                       Object.entries(names)
                         .map(([k, v]) => [k, v.trim()])
@@ -484,8 +494,8 @@ export function QuoteQuickBooksCard({
             <p className="text-stone-600">
               In QuickBooks Desktop: back up the company file, then File, Utilities, Import, IIF
               Files, and choose this file. Any customer, item or account name your lists lack is
-              added as new, so type the names exactly as your books have them. Same invoice number,
-              due date and parts as above.
+              added as new, so type the names exactly as your books have them. Same customer,
+              invoice number, due date and parts as above.
             </p>
             <ErrorText error={desktop.error} />
           </div>
@@ -509,14 +519,17 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   const [ticked, setTicked] = useState<Set<string> | null>(null);
   const [dueDays, setDueDays] = useState<number | null>(null);
   const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  // Customer names typed on this card, by customer key; saved on the server with the download.
+  const [typed, setTyped] = useState<Record<string, string>>({});
   // The download is recorded on the server: reload the list (now marked) and reset the ticks to
   // the new default, so the next week's file starts without these quotes.
   const recorded = async () => {
     await queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
     setTicked(null);
+    setTyped({});
   };
   const csv = useMutation({
-    mutationFn: (body: { quoteIds: string[]; dueDays: number }) =>
+    mutationFn: (body: Record<string, unknown>) =>
       downloadPost(orgId, "/quotes/quickbooks-batch.csv", body, "invoices-quickbooks.csv"),
     onSuccess: recorded,
   });
@@ -549,6 +562,20 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   };
   const quoteIds = picked.map((i) => i.quoteId);
   const can = quoteIds.length > 0 && !tooMany;
+  // One row per customer in the file, with the name its invoices will carry.
+  const customers = [
+    ...new Map(picked.map((i) => [customerKey(i.customerCompany), i] as const)).entries(),
+  ].map(([key, i]) => {
+    const value = typed[key] ?? i.booksCustomer ?? "";
+    const name = collapseSpaces(value) || collapseSpaces(i.customerCompany);
+    return { key, company: i.customerCompany, value, tooLong: name.length > 41 };
+  });
+  const customerNames = customers
+    .filter((c) => typed[c.key] !== undefined)
+    .map((c) => ({ customer: c.company, name: c.value.trim() }));
+  const longNames = customers.filter((c) => c.tooLong).length;
+  const named = (body: Record<string, unknown>) =>
+    customerNames.length > 0 ? { ...body, customerNames } : body;
   return (
     <Card title="Won quotes into QuickBooks, in one file">
       <p className="mb-2 text-sm text-stone-600">
@@ -630,11 +657,49 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
               ))}
           </Select>
         </Field>
+        {customers.length > 0 && (
+          <details open={longNames > 0}>
+            <summary className="cursor-pointer">
+              Customer names in your QuickBooks
+              {longNames > 0 && (
+                <span className="ml-2 text-red-700">
+                  {longNames} too long for QuickBooks Desktop
+                </span>
+              )}
+            </summary>
+            <p className="mt-1 text-stone-600">
+              QuickBooks matches each invoice&apos;s customer by exact name and adds a new customer
+              for a name it lacks. Where your books spell a customer differently from the quote,
+              type it once: it is remembered for later files. Blank is the quote&apos;s company.
+            </p>
+            <div className="mt-2 flex flex-col gap-2">
+              {customers.map((c) => (
+                <Field
+                  key={c.key}
+                  label={c.company}
+                  hint={
+                    c.tooLong
+                      ? "Over 41 characters: QuickBooks Desktop needs a shorter name."
+                      : undefined
+                  }
+                >
+                  <Input
+                    value={c.value}
+                    maxLength={41}
+                    placeholder={c.company.slice(0, 41)}
+                    aria-label={`QuickBooks name for ${c.company}`}
+                    onChange={(e) => setTyped({ ...typed, [c.key]: e.target.value })}
+                  />
+                </Field>
+              ))}
+            </div>
+          </details>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
             disabled={!can || csv.isPending}
-            onClick={() => csv.mutate({ quoteIds, dueDays: due })}
+            onClick={() => csv.mutate(named({ quoteIds, dueDays: due }))}
           >
             Download for QuickBooks Online (.csv)
           </Button>
@@ -665,25 +730,26 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
                 variant="secondary"
                 disabled={!can || iif.isPending}
                 onClick={() =>
-                  iif.mutate({
-                    quoteIds,
-                    dueDays: due,
-                    ...Object.fromEntries(
-                      Object.entries(names)
-                        .map(([k, v]) => [k, v.trim()])
-                        .filter(([, v]) => v !== ""),
-                    ),
-                  })
+                  iif.mutate(
+                    named({
+                      quoteIds,
+                      dueDays: due,
+                      ...Object.fromEntries(
+                        Object.entries(names)
+                          .map(([k, v]) => [k, v.trim()])
+                          .filter(([, v]) => v !== ""),
+                      ),
+                    }),
+                  )
                 }
               >
                 Download for QuickBooks Desktop (.iif)
               </Button>
             </div>
             <p className="text-stone-600">
-              Each invoice&apos;s customer is the quote&apos;s customer company, matched exactly by
-              QuickBooks Desktop (a name it lacks is added as a new customer). Where your books
-              spell a customer differently, download that quote alone from its page and type the
-              name there.
+              Each invoice&apos;s customer is its name under &ldquo;Customer names in your
+              QuickBooks&rdquo; above, else the quote&apos;s customer company, matched exactly by
+              QuickBooks Desktop (a name it lacks is added as a new customer).
             </p>
             <ErrorText error={iif.error} />
           </div>
