@@ -444,3 +444,38 @@ export function withDiscount(line, discount, reason) {
   const kept = typeof list[0]?.reason === "string" && list[0].reason.trim() ? list[0].reason : reason;
   return [{ reason: kept, ...discount }, ...rest];
 }
+
+/**
+ * The first e-invoicing wave's cut-off per country, for the client size picker's labels; null
+ * where the law uses size classes (France). Mirrors pro/mandate.mjs BY_SIZE (the page cannot
+ * import server modules); pro/mandate.test.mjs fails if the two differ.
+ * @type {Record<string, { currency: string, amount: number } | null>}
+ */
+export const SIZE_THRESHOLDS = {
+  DE: { currency: "EUR", amount: 800000 },
+  FR: null,
+  ES: { currency: "EUR", amount: 8000000 },
+  PL: { currency: "PLN", amount: 200000000 },
+  AE: { currency: "AED", amount: 50000000 },
+  OM: { currency: "OMR", amount: 5000000 },
+};
+
+/** True when the client's issuing start depends on a size class. @param {string} country */
+export const sizeMatters = (country) => Object.hasOwn(SIZE_THRESHOLDS, String(country ?? "").trim().toUpperCase());
+
+/**
+ * The two size labels for a country, from the language's templates ("{t}" is the formatted
+ * cut-off), or null when the country's start date does not depend on size.
+ * @param {string} country
+ * @param {{ sizeLarge: string, sizeSmall: string, sizeLargeFR: string, sizeSmallFR: string }} t
+ * @param {string} lang a BCP 47 tag for the number format
+ * @returns {{ large: string, small: string } | null}
+ */
+export function sizeLabels(country, t, lang) {
+  const c = String(country ?? "").trim().toUpperCase();
+  if (!Object.hasOwn(SIZE_THRESHOLDS, c)) return null;
+  const th = SIZE_THRESHOLDS[c];
+  if (!th) return { large: t.sizeLargeFR, small: t.sizeSmallFR };
+  const amount = new Intl.NumberFormat(lang, { style: "currency", currency: th.currency, maximumFractionDigits: 0 }).format(th.amount);
+  return { large: t.sizeLarge.replace("{t}", amount), small: t.sizeSmall.replace("{t}", amount) };
+}

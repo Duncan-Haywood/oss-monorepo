@@ -191,6 +191,8 @@ export const ADDED_COLUMNS = /** @type {const} */ ([
   // a batch's final invoices read against its progress invoices (pro/progress.mjs RunJob): file
   // names, statuses and rule ids as JSON, null for a run with none (added 2026-11-30)
   ["runs", "jobs", "TEXT"],
+  // the client's size class for its e-invoicing start date (pro/mandate.mjs), "" when not set (added 2026-12-01)
+  ["clients", "size", "TEXT NOT NULL DEFAULT ''"],
 ]);
 
 /** D1 binds at most 100 parameters per statement; three per metered row stays under it. */
@@ -265,6 +267,7 @@ const toClient = (r) => ({
   country: r.country,
   vatId: r.vat_id,
   reference: r.reference,
+  size: r.size ?? "",
   createdAt: r.created_at,
 });
 /** @param {Record<string, any>} r @returns {import("./store.mjs").Subscription} */
@@ -489,7 +492,7 @@ export class SqlStore {
   }
 
   // --- clients ---
-  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string }} input */
+  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string, size?: string }} input */
   async createClient(accountId, input) {
     const client = {
       id: newId("cli"),
@@ -498,18 +501,35 @@ export class SqlStore {
       country: input.country ?? "",
       vatId: input.vatId ?? "",
       reference: input.reference ?? "",
+      size: input.size ?? "",
       createdAt: this.now().toISOString(),
     };
-    await this.db.run("INSERT INTO clients (id, account_id, name, country, vat_id, reference, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+    await this.db.run("INSERT INTO clients (id, account_id, name, country, vat_id, reference, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
       client.id,
       accountId,
       client.name,
       client.country,
       client.vatId,
       client.reference,
+      client.size,
       client.createdAt,
     ]);
     return client;
+  }
+
+  /** Same contract as MemoryStore.updateClient. @param {string} accountId @param {string} id @param {{ name?: string, country?: string, vatId?: string, reference?: string, size?: string }} patch */
+  async updateClient(accountId, id, patch) {
+    const cols = /** @type {const} */ ([["name", "name"], ["country", "country"], ["vatId", "vat_id"], ["reference", "reference"], ["size", "size"]]);
+    const set = cols.filter(([k]) => patch[k] !== undefined);
+    if (set.length) {
+      const r = await this.db.run(`UPDATE clients SET ${set.map(([, c]) => `${c} = ?`).join(", ")} WHERE account_id = ? AND id = ?`, [
+        ...set.map(([k]) => patch[k]),
+        accountId,
+        id,
+      ]);
+      if (!r.changes) return null;
+    }
+    return this.getClient(accountId, id);
   }
 
   /** @param {string} accountId */

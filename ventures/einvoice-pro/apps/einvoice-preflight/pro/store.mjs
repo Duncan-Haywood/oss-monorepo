@@ -31,7 +31,8 @@ import path from "node:path";
  *   One-time link token: only its SHA-256 is stored. "verify" proves an inbox for `email`;
  *   "signin" signs in to the account whose verified address it was sent to.
  * @typedef {{ id: string, accountId: string, name: string, prefix: string, hash: string, createdAt: string, lastUsedAt: string | null, revokedAt: string | null }} ApiKey
- * @typedef {{ id: string, accountId: string, name: string, country: string, vatId: string, reference: string, createdAt: string }} Client
+ * `size`: the client's size class for its e-invoicing start date (pro/mandate.mjs), "" when not set.
+ * @typedef {{ id: string, accountId: string, name: string, country: string, vatId: string, reference: string, size: string, createdAt: string }} Client
  * @typedef {{ file: string, sha256: string, bytes: number, status: string, rules: string[], blocking: number,
  *   fixesApplied: string[], fixedSha256: string | null, fixedStatus: string | null }} RunFile
  * @typedef {{ id: string, accountId: string, clientId: string, createdAt: string, lang: string, profile: string,
@@ -267,7 +268,7 @@ export class MemoryStore {
   }
 
   // --- clients (the accountant's customers) ---
-  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string }} input @returns {Promise<Client>} */
+  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string, size?: string }} input @returns {Promise<Client>} */
   async createClient(accountId, input) {
     const client = {
       id: newId("cli"),
@@ -276,6 +277,7 @@ export class MemoryStore {
       country: input.country ?? "",
       vatId: input.vatId ?? "",
       reference: input.reference ?? "",
+      size: input.size ?? "",
       createdAt: this.now().toISOString(),
     };
     this.data.clients.push(client);
@@ -283,9 +285,24 @@ export class MemoryStore {
     return client;
   }
 
+  /**
+   * Changes the given fields of one client; null when it is not this account's.
+   * @param {string} accountId @param {string} id
+   * @param {{ name?: string, country?: string, vatId?: string, reference?: string, size?: string }} patch
+   * @returns {Promise<Client | null>}
+   */
+  async updateClient(accountId, id, patch) {
+    const client = this.data.clients.find((c) => c.accountId === accountId && c.id === id);
+    if (!client) return null;
+    for (const k of /** @type {const} */ (["name", "country", "vatId", "reference", "size"])) if (patch[k] !== undefined) client[k] = patch[k];
+    this.persist();
+    return { ...client, size: client.size ?? "" };
+  }
+
   /** @param {string} accountId */
   async listClients(accountId) {
-    return this.data.clients.filter((c) => c.accountId === accountId);
+    // clients saved before the size field (2026-12-01) read as ""
+    return this.data.clients.filter((c) => c.accountId === accountId).map((c) => ({ ...c, size: c.size ?? "" }));
   }
 
   /** @param {string} accountId */
@@ -295,7 +312,8 @@ export class MemoryStore {
 
   /** @param {string} accountId @param {string} id */
   async getClient(accountId, id) {
-    return this.data.clients.find((c) => c.accountId === accountId && c.id === id) ?? null;
+    const c = this.data.clients.find((c) => c.accountId === accountId && c.id === id);
+    return c ? { ...c, size: c.size ?? "" } : null;
   }
 
   /** Deletes the client and its history. @param {string} accountId @param {string} id */
