@@ -3,7 +3,7 @@
 Theme: a moon-shaped sweep of tiny florets and leaves curving round one focal bloom. The sweep is
 fullest at its back and tapers to two fine horns of leaves, like a crescent moon, and a fine wire runs
 under it along the arc so every floret and leaf holds to the next.
-Palette: white focal stones (moonlight), lavender and blush florets, champagne accents.
+Palette: white focal stones (moonlight), lavender and blush florets.
 Scale ladder (the same motif at every size):
   XL  six-petal blossom 5.0 mm petals, 4 mm white centre   (statement ring, pendant, tiara, cuff centre)
   L   six-petal blossom 4.0 mm petals, 3 mm centre         (cluster, bypass, drops, station centre)
