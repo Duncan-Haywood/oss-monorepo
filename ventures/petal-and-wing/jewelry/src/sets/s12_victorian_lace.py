@@ -180,3 +180,169 @@ def build_s12_ring_statement(size=6.0):
     def lay(L):
         put_medallion(L, 'XL', color='blush', shape='octagon', lyres='lyre')
     return ring('s12-ring-statement', lay, size, 'taper', w_bot=1.8, w_top=2.6, t_top=1.6)
+
+
+@set_piece('s12-ring-cocktail', 'Victorian Lace Cocktail Ring', 'ring', SET,
+           'A blush 6x4 oval in a white halo between two champagne medallions, all milgrain-edged, on a split shank.')
+def build_s12_ring_cocktail(size=6.0):
+    def lay(L):
+        put_medallion(L, 'L', color='blush')
+        for sgn in (1, -1):
+            put_medallion(L, 'M', x=sgn * 7.0, y=0, color='champagne')
+    return ring('s12-ring-cocktail', lay, size, 'split', gap_top=4.0)
+
+
+@set_piece('s12-ring-half-eternity', 'Victorian Lace Half Eternity', 'ring', SET,
+           'Seven little milgrain-collared medallions across the top, blush, champagne and white.')
+def build_s12_ring_half_eternity(size=6.0):
+    def lay(L):
+        cols = ['white', 'champagne', 'blush', 'white', 'blush', 'champagne', 'white']
+        for i, c in enumerate(cols):
+            put_medallion(L, 'S', x=(i - 3) * 4.2, color=c)
+    return ring('s12-ring-half-eternity', lay, size, 'slim', w_bot=1.7, w_top=2.2)
+
+
+@set_piece('s12-ring-stacker', 'Victorian Lace Stacker', 'ring', SET,
+           'Dainty band with one blush medallion and a little filigree scroll each side.')
+def build_s12_ring_stacker(size=6.0):
+    def lay(L):
+        put_medallion(L, 'S', color='blush', lyres='scroll')
+    return ring('s12-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+
+
+@set_piece('s12-ring-bypass', 'Victorian Lace Bypass Ring', 'ring', SET,
+           'Open bypass ending in a champagne oval medallion and a blush round medallion.')
+def build_s12_ring_bypass(size=6.0):
+    def end_a():
+        L = Layout(); put_medallion(L, 'L', color='champagne'); return union(L.parts), L.seats
+    def end_b():
+        L = Layout(); put_medallion(L, 'M', color='blush'); return union(L.parts), L.seats
+    return bypass('s12-ring-bypass', size, end_a, end_b, leaves=False)
+
+
+@set_piece('s12-ring-toi-et-moi', 'Victorian Lace Toi et Moi', 'ring', SET,
+           'Two haloed medallions side by side on the diagonal: a blush oval and a champagne octagon.')
+def build_s12_ring_toi_et_moi(size=6.0):
+    def lay(L):
+        put_medallion(L, 'L', x=-3.4, y=1.3, color='blush', spin=-25)
+        put_medallion(L, 'L', x=3.4, y=-1.3, color='champagne', shape='octagon', spin=-25)
+    return ring('s12-ring-toi-et-moi', lay, size, 'taper', w_bot=1.8, w_top=2.6, t_top=1.6)
+
+
+# ------------------------------------------------------------------ bracelets (3)
+
+@set_piece('s12-cuff-lace', 'Victorian Lace Cuff', 'bracelet', SET,
+           'Cuff with a large blush oval medallion and filigree lyres, trailing champagne and blush medallions.')
+def build_s12_cuff_lace(size=None):
+    def lay(L):
+        put_medallion(L, 'XL', color='blush', lyres='lyre')
+        for sgn in (1, -1):
+            put_medallion(L, 'M', x=sgn * 19.0, color='champagne')
+            put_medallion(L, 'S', x=sgn * 24.4, color='blush')
+    return cuff('s12-cuff-lace', lay, w=4.0, t=1.7)
+
+
+@set_piece('s12-bangle-medallions', 'Victorian Lace Bangle', 'bracelet', SET,
+           'Slim closed bangle with ten little milgrain medallions spaced round it.')
+def build_s12_bangle_medallions(size=None):
+    def lay(L):
+        R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
+        n = 10
+        for i in range(n):
+            x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
+            put_medallion(L, 'S', x=x, color='blush' if i % 2 else 'champagne')
+    return bangle('s12-bangle-medallions', lay, w=2.6, t=1.6)
+
+
+@set_piece('s12-chain-bracelet', 'Victorian Lace Chain Bracelet', 'bracelet', SET,
+           'Fine chain bracelet with one champagne medallion station with filigree scrolls (7 in chain).',
+           bom=BOM['chain_bracelet'])
+def build_s12_chain_bracelet(size=None):
+    return station('s12-chain-bracelet', 'bracelet', lambda L: put_medallion(L, 'M', color='champagne', lyres='scroll'))
+
+
+# ------------------------------------------------------------------ necklaces (2)
+
+@set_piece('s12-pendant', 'Victorian Lace Pendant', 'necklace', SET,
+           'Blush 8x6 oval in a white halo and milgrain collar with filigree lyres above and below, on an 18 in chain.',
+           bom=BOM['necklace18'])
+def build_s12_pendant(size=None):
+    return pendant('s12-pendant', lambda L: put_medallion(L, 'XL', color='blush', rot=0, lyres='lyre', spin=90))
+
+
+@set_piece('s12-station-necklace', 'Victorian Lace Station Necklace', 'necklace', SET,
+           'Champagne oval medallion with scrolls between two blush medallions, a bar on a 16 in chain.',
+           bom=BOM['necklace16'])
+def build_s12_station_necklace(size=None):
+    def lay(L):
+        put_medallion(L, 'L', color='champagne', rot=0, lyres='scroll')
+        for sgn in (1, -1):
+            put_medallion(L, 'S', x=sgn * 8.6, color='blush')
+    return station('s12-station-necklace', 'necklace', lay)
+
+
+# ------------------------------------------------------------------ earrings (2 pairs)
+
+@set_piece('s12-studs', 'Victorian Lace Studs', 'earrings', SET,
+           'Blush medallion studs (pair): a 3 mm stone in a white halo and milgrain.', bom=BOM['stud'], qty=2)
+def build_s12_studs(size=None):
+    return earring('s12-studs', lambda L: put_medallion(L, 'M', color='blush'), 'stud')
+
+
+@set_piece('s12-drops', 'Victorian Lace Drops', 'earrings', SET,
+           'A champagne medallion over filigree scrolls and a blush oval in a halo (pair, on ear wires).',
+           bom=BOM['drop'], qty=2)
+def build_s12_drops(size=None):
+    def lay(L):
+        put_medallion(L, 'L', color='blush', rot=0, lyres='scroll', spin=90)
+        put_medallion(L, 'S', y=8.6, color='champagne')
+    return earring('s12-drops', lay, 'drop')
+
+
+# ------------------------------------------------------------------ anklet + tiara
+
+@set_piece('s12-anklet', 'Victorian Lace Anklet', 'anklet', SET,
+           'Anklet chain with one blush medallion station and filigree scrolls (9 in chain for a 7.5 in ankle).',
+           bom=BOM['anklet'])
+def build_s12_anklet(size=None):
+    return station('s12-anklet', 'anklet', lambda L: put_medallion(L, 'S', color='blush', lyres='scroll'))
+
+
+def s12_column(L, x, y0, y1):
+    """a vertical filigree lyre (or a plain stem when short) from the rail (y0) up to a medallion (y1)."""
+    g = y1 - y0
+    if g > 5.0:
+        R = min(2.3, g / 2.7)
+        ls, pad, _ = s12_lyre(y0, y1, R, 0, 0.75)
+        ls = [[(x - v, u) for u, v in l] for l in ls]
+        solids = [sg.box(x - 1.2, y0 - 1.0, x + 1.2, y0 + 0.6), sg.Point(x, y1).buffer(0.9)]
+        L.put(s12_filigree(ls, solids))
+    else:
+        L.put(capsule_chain([[x, y0 - 0.6, 0.5], [x, y1 + 0.4, 0.5]], 0.55, 10))
+
+
+@set_piece('s12-tiara', 'Victorian Lace Tiara', 'tiara', SET,
+           'Graduated lace medallions on filigree lyres rising to a blush oval centre, linked by a milgrain swag, '
+           'for a stock tiara band.', bom=BOM['tiara'])
+def build_s12_tiara(size=None):
+    def lay(L):
+        cols = [(0, 'XL', 'blush', 'oval', 17.0), (14.5, 'L', 'champagne', 'octagon', 13.0),
+                (27.5, 'M', 'blush', None, 10.0), (38.5, 'M', 'champagne', None, 8.0),
+                (48.5, 'S', 'blush', None, 6.2), (57.5, 'S', 'champagne', None, 5.0)]
+        tops = []
+        for x, sz, col, shape, h in cols:
+            for sgn in ((1, -1) if x else (1,)):
+                c = put_medallion(L, sz, x=sgn * x, y=h, color=col, shape=shape or 'oval')
+                s12_column(L, sgn * x, 2.0, h + c.bounds[1] + 0.5)
+                tops.append((sgn * x, h))
+        tops.sort()
+        # a beaded swag linking neighbouring medallions, sagging between them
+        for (xa, ha), (xb, hb) in zip(tops, tops[1:]):
+            pts = []
+            for i in range(13):
+                u = i / 12
+                pts.append([xa + (xb - xa) * u, ha + (hb - ha) * u - 2.2 * math.sin(math.pi * u) - 1.5, 0.55])
+            L.put(capsule_chain(pts, 0.5, 10))
+            for p in pts[2:-2:2]:
+                L.put(M.sphere(0.6, 12).translate([p[0], p[1], 0.75]))
+    return tiara('s12-tiara', lay)
