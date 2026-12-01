@@ -189,6 +189,18 @@ export type MaterialRateImportBody = z.infer<typeof materialRateImportSchema>;
 
 /** POST /rate-card/materials/confirm-prices (admins): "Still good", dated now, prices unchanged. */
 /** ?minPct= on GET /rate-card/materials/price-impact: blank or absent is 0 (every change). */
+/**
+ * The rate card's preview of the next work order number: the series as typed (blank is the
+ * default), read the same way the settings save reads it, so a refused prefix or start is a 400
+ * with the save's own message.
+ */
+export const workOrderPreviewQuerySchema = z.object({
+  prefix: z.string().nullable().default(null).pipe(workOrderPrefixInput),
+  start: z.string().nullable().default(null).pipe(workOrderStartInput),
+});
+export interface WorkOrderPreviewDto {
+  next: string;
+}
 export const materialPriceImpactQuerySchema = z.object({
   minPct: z.coerce.number().min(0).max(1000).default(0),
 });

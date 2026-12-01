@@ -1,0 +1,444 @@
+{
+ "id": "OW-006",
+ "name": "Quilted down gilet",
+ "category": "outerwear",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Hip-length sleeveless gilet with a 4.5 cm stand collar, two-way metal zip and stitch-through horizontal channel quilting filled with responsibly sourced goose down. Close enough to layer under a coat, with room for a fine knit underneath. Bound armholes and hem, two slanted welt hand pockets lined in brushed cotton.",
+ "design_details": [
+  "Stand collar 4.5 cm high at CB, two channels, down-filled, chin guard at zip top",
+  "Two-way separating metal zip at CF, inner down-filled draught flap behind the zip",
+  "Stitch-through horizontal channels, 6.5 cm finished spacing below the armhole, stepped to follow the armhole above",
+  "Slanted welt hand pockets 16 cm opening, bags in brushed cotton, set between channels so no down is cut",
+  "Armholes and hem bound with 1 cm self-fabric binding, edge-stitched",
+  "Back hem 2 cm longer than front for cover when seated"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 40 L92 56 C106 80 112 120 90 142 L86 300 Q150 308 214 300 L210 142 C188 120 194 80 208 56 L175 40 Q150 50 125 40 Z\" fill=\"#fff\"/><path d=\"M125 40 L127 20 Q150 16 173 20 L175 40 Q150 50 125 40 Z\" fill=\"#fff\"/><path d=\"M101 74 L199 74\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M105 100 L195 100\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M102 124 L198 124\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M91 150 L209 150\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M90 176 L210 176\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M89 202 L211 202\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M89 228 L211 228\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M88 254 L212 254\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M88 280 L212 280\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M106 66 C114 92 116 120 98 140\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M194 66 C186 92 184 120 202 140\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M90 294 Q150 302 210 294\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M98 212 L104 210 L120 246 L114 248 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M202 212 L196 210 L180 246 L186 248 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M148 18 L148 304 M152 18 L152 304\" stroke-width=\"1\"/><rect x=\"146.5\" y=\"24\" width=\"7\" height=\"12\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 40 L92 56 C106 80 112 120 90 142 L86 300 Q150 308 214 300 L210 142 C188 120 194 80 208 56 L175 40 Q150 44 125 40 Z\" fill=\"#fff\"/><path d=\"M125 40 L127 20 Q150 17 173 20 L175 40 Q150 44 125 40 Z\" fill=\"#fff\"/><path d=\"M101 74 L199 74\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M105 100 L195 100\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M102 124 L198 124\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M91 150 L209 150\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M90 176 L210 176\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M89 202 L211 202\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M89 228 L211 228\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M88 254 L212 254\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M88 280 L212 280\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M106 66 C114 92 116 120 98 140\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M194 66 C186 92 184 120 202 140\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M90 294 Q150 302 210 294\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path d=\"M128 28 Q150 25 172 28\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L260 60 L260 300 L40 300 Z\" fill=\"#fff\"/><path d=\"M40 110 L260 110 M40 170 L260 170 M40 230 L260 230 M40 290 L260 290\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><path d=\"M100 120 L122 112 L190 258 L168 266 Z\" fill=\"#fff\"/><path d=\"M108 124 L120 120 L182 252 L170 256\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M40 340 Q72 318 104 340 Q136 318 168 340 Q200 318 232 340 L260 340 M40 340 Q72 362 104 340 Q136 362 168 340 Q200 362 232 340 L260 340\" fill=\"#fff\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Down-proof polyamide taffeta, matt finish",
+   "composition": "100% polyamide, calendered, DWR finish (PFC-free)",
+   "weight": "40-50 gsm",
+   "width_cm": 145,
+   "consumption": 1.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "alternatives": [
+    "Wool flannel or cotton gabardine shell over a separate down-proof inner ticking (warmer look, +0.9 m inner ticking, +60 min)",
+    "Silk-polyamide blend taffeta for a softer hand"
+   ],
+   "notes": "Must pass a down-proof test; confirm with the mill's test report. Cut on a single direction to avoid sheen shift."
+  },
+  {
+   "role": "lining",
+   "name": "Down-proof polyamide taffeta, lighter",
+   "composition": "100% polyamide, calendered",
+   "weight": "35-40 gsm",
+   "width_cm": 145,
+   "consumption": 1.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ]
+  },
+  {
+   "role": "fill",
+   "name": "White goose down 90/10",
+   "composition": "90% down cluster, 10% feather, certified to a responsible down standard",
+   "weight": "700+ fill power (cuin/oz)",
+   "consumption": 0.13,
+   "unit": "kg",
+   "est_cost_per_unit": [
+    90,
+    170
+   ],
+   "alternatives": [
+    "Duck down 90/10, 650 fp (cheaper)",
+    "Recycled polyester wadding 100 gsm for a down-free version"
+   ],
+   "notes": "~110 g net fill at M plus ~15% filling loss. Weigh fill per channel from the fill chart."
+  },
+  {
+   "role": "pocket bag",
+   "name": "Brushed cotton twill",
+   "composition": "100% cotton",
+   "weight": "~200 gsm",
+   "width_cm": 150,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Lightweight fusible woven",
+   "composition": "Polyester/viscose",
+   "weight": "~40 gsm",
+   "width_cm": 100,
+   "consumption": 0.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "notes": "Pocket welts and zip edges only; low-temp fuse suitable for polyamide."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Two-way separating zip",
+   "spec": "#5 metal teeth, antique brass or gunmetal, tape colour matched, length to CF + collar (~64 cm at M)",
+   "qty": 1,
+   "placement": "CF",
+   "est_cost_each": [
+    5,
+    12
+   ]
+  },
+  {
+   "name": "Zip garage / chin guard",
+   "spec": "Self-fabric, 3 x 4 cm, at collar top",
+   "qty": 1,
+   "placement": "Top of CF zip",
+   "est_cost_each": [
+    0,
+    0.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 27, colour matched; down-proof needle size 70/10",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    3
+   ]
+  },
+  {
+   "name": "Hanger loop",
+   "spec": "Self-fabric rouleau 6 cm",
+   "qty": 1,
+   "placement": "Inside CB neck",
+   "est_cost_each": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, care/content label including fill content and down certification",
+   "qty": 3,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Shell and lining cut together, notched at every channel line. Use fine 70/10 needles and short stitch to keep down in."
+  },
+  {
+   "area": "Quilting",
+   "spec": "Stitch-through channels shell to lining at 3 mm stitch (9 SPI), channel lines marked from pattern. Leave one side of each channel open for filling."
+  },
+  {
+   "area": "Filling",
+   "spec": "Blow down per channel by weight from the fill chart (tolerance +/-0.5 g per channel), close channel with stitch on seam allowance. Stand collar filled separately."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Slanted single welt 1.5 cm, fused, cut through a channel that is left unfilled across the pocket mouth; pocket bag in brushed cotton enclosed between shell and lining."
+  },
+  {
+   "area": "Seams",
+   "spec": "Shoulder and side seams 1 cm plain seam, sewn after filling, overlocked and covered with self tape so no down leaks."
+  },
+  {
+   "area": "CF and draught flap",
+   "spec": "Zip set between shell and facing, edge-stitched 2 mm. Down-filled inner flap 3.5 cm wide behind zip, left side."
+  },
+  {
+   "area": "Binding",
+   "spec": "Armholes and hem bound with 1 cm finished self binding cut on bias, edge-stitched 1.5 mm. Armhole binding stretched 3% at underarm to hug the body."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across 2.5 cm below armhole, zip closed, doubled",
+   "base": 102,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hem width",
+   "how": "Along hem edge, zip closed, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front length",
+   "how": "HPS to front hem",
+   "base": 64,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Back length",
+   "how": "CB neck seam to hem",
+   "base": 64,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point, straight",
+   "base": 36,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "F",
+   "name": "Armhole depth",
+   "how": "HPS straight down to underarm level",
+   "base": 25,
+   "tol": 0.8,
+   "grade": 0.8
+  },
+  {
+   "code": "G",
+   "name": "Collar height",
+   "how": "At CB, neck seam to top edge",
+   "base": 4.5,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "H",
+   "name": "Channel spacing",
+   "how": "Stitch line to stitch line, body below armhole",
+   "base": 6.5,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "waist",
+     "label": "Cropped to waist",
+     "instructions": "Remove two lower channels (13 cm); rebalance pocket position to sit 4 cm above hem.",
+     "pom_delta": {
+      "C": -13,
+      "D": -13
+     },
+     "material_delta": -0.25,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, mid-thigh",
+     "instructions": "Add three channels (19.5 cm); add 10 cm side vents bound to match hem; widen hem 6 cm for stride.",
+     "pom_delta": {
+      "C": 19.5,
+      "D": 19.5,
+      "B": 6
+     },
+     "material_delta": 0.45,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      4,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "warmth",
+   "label": "Fill weight",
+   "default": "mid",
+   "choices": [
+    {
+     "id": "light",
+     "label": "Light (layering under a coat)",
+     "instructions": "Reduce fill 35% per channel; narrow channels to 5 cm. Saves roughly $4-8 in materials/trims (not modelled as a negative delta).",
+     "pom_delta": {
+      "H": -1.5,
+      "A": -2
+     },
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "mid",
+     "label": "Mid (base)"
+    },
+    {
+     "id": "warm",
+     "label": "Warm (standalone in cold weather)",
+     "instructions": "Increase fill 40%, 800 fp down; add 2 cm ease at chest for loft.",
+     "pom_delta": {
+      "A": 2,
+      "B": 2
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      8,
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "id": "collar",
+   "label": "Neckline",
+   "default": "stand",
+   "choices": [
+    {
+     "id": "stand",
+     "label": "Stand collar (base)"
+    },
+    {
+     "id": "vneck",
+     "label": "Collarless V-neck with snaps",
+     "instructions": "Remove collar; cut V to 12 cm below HPS; replace zip with 6 snaps on a bound front edge.",
+     "pom_delta": {
+      "G": -4.5
+     },
+     "material_delta": -0.1,
+     "labour_delta_minutes": 5,
+     "cost_delta": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "hood",
+     "label": "Detachable down hood",
+     "instructions": "Add 3-piece channel-quilted hood on a separating zip under the collar.",
+     "material_delta": 0.5,
+     "labour_delta_minutes": 75,
+     "cost_delta": [
+      12,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shell",
+   "label": "Shell fabric",
+   "default": "taffeta",
+   "choices": [
+    {
+     "id": "taffeta",
+     "label": "Matt polyamide taffeta (base)"
+    },
+    {
+     "id": "wool",
+     "label": "Wool flannel shell with inner down-proof ticking",
+     "instructions": "Quilt the ticking and lining as the down shell; shell floats over it, joined at seams and edges only, so the wool face stays unstitched.",
+     "material_delta": 0.1,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      25,
+      55
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Navy",
+  "Dark olive",
+  "Stone",
+  "Camel"
+ ],
+ "mtm_measurements": [
+  "Chest",
+  "Waist",
+  "High hip",
+  "Across back shoulder",
+  "Neck base",
+  "HPS to desired hem (front)",
+  "Armhole depth (HPS to underarm)",
+  "Height",
+  "What will be worn under it (shirt / fine knit / chunky knit)"
+ ],
+ "labour_minutes": [
+  180,
+  270
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Few ateliers have down-filling equipment; hand filling by weight is possible but slow and messy. Better route is an outerwear workshop with a blower. Toile in calico without fill, one fitting over the client's usual layer."
+  },
+  "mtm_factory": {
+   "notes": "Best route: technical outerwear factories with down rooms do single units from a graded pattern. Ask for the down-proof and fill-power test certificates."
+  },
+  "bulk_factory": {
+   "notes": "Standard down factory product; fill chart per size must be part of the tech pack.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "No down leakage at seams or needle holes after a 5 min rub/shake test",
+  "Fill weight per channel within +/-0.5 g of chart; loft even, no cold spots",
+  "Zip runs smoothly both ways, sits flat without wave; chin guard covers zip top",
+  "Channels parallel and level across CF within 0.3 cm",
+  "Bindings even width, no twisting at armhole",
+  "Measurements within tolerance on POM A-H"
+ ],
+ "care": "Machine wash 30 C on a gentle cycle with down detergent, or professional clean; tumble dry low with dryer balls until fully dry to restore loft.",
+ "labels": "Main label at CB neck facing; care/content label with shell, lining and fill content (down/feather ratio, fill power, certification) at left inside side seam.",
+ "packaging": "Folded loosely in a breathable cotton bag; do not vacuum-compress for storage.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Horizontal channel-quilted down vest is a long-standing generic outerwear form. No brand badge, logo patch, signature tricolour trim, branded zip pulls or proprietary quilt pattern."
+ },
+ "open_questions": [
+  "Down or a down-free synthetic fill (client preference on animal products)?",
+  "Exact fill-power and certification depend on what the chosen down supplier can document; confirm before costing."
+ ]
+}

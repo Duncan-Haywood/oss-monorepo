@@ -1,0 +1,410 @@
+{
+ "id": "TR-007",
+ "name": "Linen drawstring trouser",
+ "category": "trouser",
+ "occasion": [
+  "resort",
+  "day",
+  "travel",
+  "lounge"
+ ],
+ "description": "Pull-on straight-leg trouser in mid-weight washed linen with a fully elasticated, gathered waistband and a flat linen drawstring through two metal eyelets at centre front. Slanted front side pockets, one back patch pocket, relaxed seat and a 3.5 cm turned hem. Built with flat-felled and French seams so the inside is as clean as the outside, because linen frays.",
+ "design_details": [
+  "4 cm channel waistband, cut in one with a folded edge, with 3.5 cm soft knitted elastic stitched in three channels so the gathers stay even",
+  "Flat 1.5 cm self-fabric drawstring exiting through two 8 mm metal eyelets at CF, with knotted or tipped ends",
+  "Slanted front pockets, 16 cm mouth, edge- and 0.6 cm topstitched, cotton-linen pocket bags French-seamed",
+  "Single back patch pocket on right back with pointed base, double topstitched",
+  "Mock fly is omitted: clean CF seam for a resort-wear look",
+  "Straight leg with 3.5 cm double-turned blind or topstitched hem"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M88 58 L212 58 Q226 82 232 112 L236 382 L156 382 L151 142 L150 138 L149 142 L144 382 L64 382 L68 112 Q74 82 88 58 Z\" fill=\"#fff\"/><path d=\"M86 38 L214 38 L214 58 L86 58 Z\" fill=\"#fff\"/><path d=\"M94 42 L94 56 M101 42 L101 56 M108 42 L108 56 M115 42 L115 56 M122 42 L122 56 M129 42 L129 56 M136 42 L136 56 M164 42 L164 56 M171 42 L171 56 M178 42 L178 56 M185 42 L185 56 M192 42 L192 56 M199 42 L199 56 M206 42 L206 56 \" stroke-width=\"0.6\"/><path d=\"M86 41.5 L214 41.5 M86 54.5 L214 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><circle cx=\"144\" cy=\"48\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"48\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M144 48 C140 62 138 80 136 100 M156 48 C160 62 162 80 164 100\" stroke-width=\"1.2\"/><path d=\"M133 100 L139 100 L138 106 L134 106 Z M161 100 L167 100 L166 106 L162 106 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 58 L150 138\" stroke-width=\"1\"/><path d=\"M100 58 L71 116 M200 58 L229 116\"/><path d=\"M104 58 L75 117 M196 58 L225 117\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M65 368 L144 368 M156 368 L235 368\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M88 58 L212 58 Q226 82 232 112 L236 382 L156 382 L151 150 L150 146 L149 150 L144 382 L64 382 L68 112 Q74 82 88 58 Z\" fill=\"#fff\"/><path d=\"M86 38 L214 38 L214 58 L86 58 Z\" fill=\"#fff\"/><path d=\"M94 42 L94 56 M101 42 L101 56 M108 42 L108 56 M115 42 L115 56 M122 42 L122 56 M129 42 L129 56 M136 42 L136 56 M143 42 L143 56 M150 42 L150 56 M157 42 L157 56 M164 42 L164 56 M171 42 L171 56 M178 42 L178 56 M185 42 L185 56 M192 42 L192 56 M199 42 L199 56 M206 42 L206 56 \" stroke-width=\"0.6\"/><path d=\"M86 41.5 L214 41.5 M86 54.5 L214 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M150 38 L150 146\" stroke-width=\"1\"/><path d=\"M166 84 L206 84 L206 126 L186 132 L166 126 Z\" fill=\"#fff\"/><path d=\"M169 88 L203 88 L203 123.5 L186 129 L169 123.5 Z\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M65 368 L144 368 M156 368 L235 368\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M20 120 L280 120 L280 200 L20 200 Z\" fill=\"#fff\"/><path d=\"M30 128 L30 192 M42 128 L42 192 M54 128 L54 192 M66 128 L66 192 M78 128 L78 192 M90 128 L90 192 M102 128 L102 192 M114 128 L114 192 M186 128 L186 192 M198 128 L198 192 M210 128 L210 192 M222 128 L222 192 M234 128 L234 192 M246 128 L246 192 M258 128 L258 192 M270 128 L270 192 \" stroke-width=\"0.6\"/><path d=\"M20 132 L280 132 M20 188 L280 188\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"128\" cy=\"160\" r=\"7\" fill=\"#fff\"/><circle cx=\"128\" cy=\"160\" r=\"3.5\"/><circle cx=\"172\" cy=\"160\" r=\"7\" fill=\"#fff\"/><circle cx=\"172\" cy=\"160\" r=\"3.5\"/><path d=\"M150 120 L150 200\" stroke-width=\"1\"/><path d=\"M128 160 C122 210 116 260 112 310 M172 160 C178 210 184 260 188 310\" stroke-width=\"3\"/><path d=\"M106 310 L118 310 L116 326 L108 326 Z M182 310 L194 310 L192 326 L184 326 Z\" fill=\"#fff\"/><path d=\"M20 200 L16 300 M280 200 L284 300\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), relaxed waist 74 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Washed mid-weight linen",
+   "composition": "100% linen (flax)",
+   "weight": "~200 gsm",
+   "width_cm": 145,
+   "consumption": 1.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    14,
+    32
+   ],
+   "alternatives": [
+    "Linen-cotton 55/45 (less creasing)",
+    "Heavier 250 gsm linen for autumn",
+    "Linen-silk blend for an evening version"
+   ],
+   "notes": "Pre-wash or buy garment-washed linen: raw linen can shrink 3-5% in length. Add 0.1 m for shrinkage testing and straightening grain."
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton-linen pocketing",
+   "composition": "Cotton/linen blend or self fabric",
+   "weight": "~140 gsm",
+   "width_cm": 145,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    14
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Lightweight woven fusible",
+   "composition": "Cotton woven",
+   "width_cm": 90,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "notes": "Behind eyelets and pocket mouths only."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Elastic",
+   "spec": "35 mm soft knitted (non-roll) waistband elastic, cut to client waist minus 8%",
+   "qty": 1,
+   "placement": "Waistband channel",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Eyelets",
+   "spec": "8 mm brass eyelets with washers, matte antique or blackened finish",
+   "qty": 2,
+   "placement": "Waistband CF, either side of centre",
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  },
+  {
+   "name": "Cord ends (optional)",
+   "spec": "Self-fabric knot, or plain metal tips with no marking",
+   "qty": 2,
+   "placement": "Drawstring ends",
+   "est_cost_each": [
+    0,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 30, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label inside CB waistband; printed care/content at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Shell pre-washed and pressed, cut on straight grain single ply or with nap-free lay; check grain is straight (linen skews)."
+  },
+  {
+   "area": "Inseam and side seams",
+   "spec": "1 cm flat-felled inseam; 1.5 cm French side seam below pocket, pocket bags French-seamed."
+  },
+  {
+   "area": "Crotch seam",
+   "spec": "Flat-felled 1 cm, double stitched through the crotch curve."
+  },
+  {
+   "area": "Front pockets",
+   "spec": "Slanted pocket mouth stay-taped with 6 mm cotton tape, faced in self, edge-stitched and 0.6 cm topstitched; bartack top and bottom of mouth."
+  },
+  {
+   "area": "Back pocket",
+   "spec": "Patch pocket, top hem 3 cm double-turned, edges pressed over template, double topstitched 0.15 / 0.6 cm, bartacked at top corners."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Folded channel 4 cm finished. Eyelets set through face and interfacing before folding. Elastic inserted, ends overlapped 2 cm and box-stitched, then three rows of stitching through elastic to form channels; drawstring threaded in the top channel only."
+  },
+  {
+   "area": "Hem",
+   "spec": "3.5 cm double-turned, edge-stitched (base) or hand-blind-stitched."
+  },
+  {
+   "area": "Stitching",
+   "spec": "10-12 SPI; size 80/12 needle."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist relaxed",
+   "how": "Along top of waistband, relaxed, doubled",
+   "base": 74,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "A2",
+   "name": "Waist extended",
+   "how": "Along top of waistband, fully stretched, doubled",
+   "base": 104,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "Across 20 cm below top of waistband, doubled",
+   "base": 108,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front rise",
+   "how": "Top of waistband at CF to crotch point",
+   "base": 31,
+   "tol": 0.8,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Back rise",
+   "how": "Top of waistband at CB to crotch point",
+   "base": 40,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Thigh",
+   "how": "Across leg 2.5 cm below crotch, doubled",
+   "base": 68,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "G",
+   "name": "Hem width",
+   "how": "Across leg opening, doubled",
+   "base": 50,
+   "tol": 1,
+   "grade": 1.2
+  },
+  {
+   "code": "H",
+   "name": "Inseam",
+   "how": "Crotch point to hem along inseam",
+   "base": 76,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Leg length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped (ankle bone)",
+     "instructions": "Shorten 7 cm at the lengthen/shorten line; keep hem width.",
+     "pom_delta": {
+      "H": -7
+     },
+     "material_delta": -0.15
+    },
+    {
+     "id": "full",
+     "label": "Full length (base, to top of foot)"
+    },
+    {
+     "id": "long",
+     "label": "Long (to floor with flats)",
+     "instructions": "Lengthen 5 cm; widen hem 2 cm so it falls over the foot.",
+     "pom_delta": {
+      "H": 5,
+      "G": 2
+     },
+     "material_delta": 0.1
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "label": "Leg shape",
+   "default": "straight",
+   "choices": [
+    {
+     "id": "tapered",
+     "label": "Tapered",
+     "instructions": "Take 3 cm off hem width per leg, blending from 10 cm below crotch.",
+     "pom_delta": {
+      "G": -6
+     }
+    },
+    {
+     "id": "straight",
+     "label": "Straight (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide leg",
+     "instructions": "Add 4 cm at thigh and 12 cm at hem per pair, spread through side and inseam.",
+     "pom_delta": {
+      "E": 4,
+      "G": 12
+     },
+     "material_delta": 0.3
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist finish",
+   "default": "full_elastic",
+   "choices": [
+    {
+     "id": "full_elastic",
+     "label": "Fully elasticated with drawstring (base)"
+    },
+    {
+     "id": "flat_front",
+     "label": "Flat front band, elastic at back only",
+     "instructions": "Interfaced flat front band joined at side seams to elasticated back band; add 18 cm invisible side zip or keep pull-on with 12% stretch-allowance at back.",
+     "pom_delta": {
+      "A2": -12
+     },
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      1.5,
+      4
+     ]
+    },
+    {
+     "id": "tie_only",
+     "label": "Drawstring only, no elastic",
+     "instructions": "Open channel, wider drawstring 2 cm; waist cut to hip plus 4 cm ease.",
+     "pom_delta": {
+      "A": 30,
+      "A2": 0
+     },
+     "labour_delta_minutes": -10
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Back pocket",
+   "default": "one_patch",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No back pocket",
+     "labour_delta_minutes": -12
+    },
+    {
+     "id": "one_patch",
+     "label": "One patch pocket (base)"
+    },
+    {
+     "id": "two_patch",
+     "label": "Two patch pockets",
+     "labour_delta_minutes": 12,
+     "material_delta": 0.05
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Natural flax",
+  "Optic white",
+  "Sand",
+  "Olive",
+  "Navy",
+  "Black"
+ ],
+ "mtm_measurements": [
+  "Natural waist (where the band should sit)",
+  "Full hip",
+  "Thigh circumference",
+  "Front rise (waist to crotch, front)",
+  "Back rise (waist to crotch, back)",
+  "Inseam to desired hem, with intended shoes",
+  "Ankle circumference",
+  "Preferred leg width at hem"
+ ],
+ "labour_minutes": [
+  85,
+  135
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Straightforward for any dressmaker; one fitting in the cloth before the hem is set is enough. Pre-wash the client's linen in the atelier to avoid shrinkage after delivery."
+  },
+  "mtm_factory": {
+   "notes": "Good fit for MTM: rise, seat and leg width as block adjustments. Ask the factory to confirm it can flat-fell inseams (needs a felling machine or a careful two-pass method)."
+  },
+  "bulk_factory": {
+   "notes": "Simple garment for bulk; confirm shrinkage test on each fabric lot and request garment-washed finish if a softer hand is wanted.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Fabric shrinkage test on lot <= 2% after one wash at 40 C",
+  "Waistband gathers even all round; no twisted elastic; channel rows parallel within 2 mm",
+  "Eyelets set flat with washers, no fraying around holes; drawstring slides freely",
+  "Flat-felled seams flat, no raw edges anywhere inside",
+  "Pocket mouths stay-taped and not stretched; bartacks present",
+  "Measurements within tolerance on POM A-K"
+ ],
+ "care": "Machine wash 30-40 C gentle, inside out; line dry; warm iron while slightly damp. Linen softens with washing.",
+ "labels": "Main woven label at CB inside waistband; care/content label (100% linen, country of origin) in left side seam.",
+ "packaging": "Folded in thirds over tissue; linen creases are expected, so a steam before handover.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Drawstring linen trousers are a generic resort and workwear staple. Plain eyelets and self drawstring, no branded cord tips, toggles, tabs or logo patches."
+ },
+ "open_questions": [
+  "Elastic preference: some clients find full elastic too casual; confirm full elastic vs flat-front band at the first fitting."
+ ]
+}

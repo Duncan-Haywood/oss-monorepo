@@ -114,3 +114,14 @@ These are control-plane changes, so each needs its own small PR.
 The sampled share went from 41 of 455 to 42 of 454. None of this round's three samples met the bar, and claims was the gate that bound in all three.
 
 PayApps joins IFC quantity takeoff and the IDS model check as construction flagships that clear the bar. The pattern from round 119 holds: arithmetic pinned by tests is usually right. Prose written around the arithmetic is where the wrong numbers survive, because no test reads it. Both venture fixes in this round add a test that runs the engine and requires the figure the page prints.
+
+## PayApps re-audit (added 2026-12-01)
+
+A day after this round, a re-audit checked every PayApps defect listed above against `main` as it stood then. The evidence is [`2026-12-01-payapps-reaudit.json`](../../portfolio/quality/audits/2026-12-01-payapps-reaudit.json). PayApps still meets the bar, and the main fix holds.
+
+- **Line 7 now counts the GC's certificates (closed).** In a hand case, a $36,000 application is certified at $30,000. The next application's line 7 is $30,000 and its line 8 is $24,000: $18,000 of new work plus the $6,000 cut, billed again. A certificate recorded *after* the next application was sent leaves that application unchanged, and the cut moves to the one after it. The QuickBooks invoice puts the cut on its own line. A credit memo of the same $6,000 on the earlier invoice means the cut is never open twice. PR #20567 made this fix. The audit file above named a different PR as the fix, so the record pointed at the wrong change for its only medium defect. That record is now corrected.
+- **A job that moves to PayApps mid-way keeps the retainage the GC already accepted (closed, PR #20572).** In the test case the old application held $3,000, where 10% of the work would be $4,000. The $1,000 difference counts as already released and is split $500 / $500 across the lines. A higher old figure is not carried over: the current rate applies, and a warning tells the user to check it with the GC.
+- **A change order with additions and deductions is shown by its net amount (not changed).** This is by design, and I agree with it. A change order changes the contract sum by one net amount, and line 2 comes out the same either way.
+- **Very large modules (still open, and bigger).** `services/quickbooks.ts` grew from 1,694 to 2,183 lines.
+
+One new gap turned up. I added +1 to the weights that split the carried difference across lines, and no test caught it. With that bug, a line whose retainage was all released before the move could be given part of the carry, which can leave that line with negative retainage. This PR adds the test that fails on that bug. The other four seeded bugs in the fixed code were caught. Test runs: 2,087 unit and 755 worker tests pass, and the typecheck is clean.

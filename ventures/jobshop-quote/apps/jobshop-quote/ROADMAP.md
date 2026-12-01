@@ -29,6 +29,16 @@ checks the pair. No customers yet.
   names as your books spell them"; tests: `test/worker/quickbooks.test.ts` ("the send's customer, as
   the books name it"). Not done: picking from the connected company's customer list; a browser test.
 
+- Terms, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim `jobshop-site-legal`).
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant
+  domain, and verification is the only step between the plans and a paying shop. Before this,
+  https://marisstella.app/jobshop/terms and `/refunds` answered 404 and the app's `/legal/*` pages are
+  a single-page app a reviewer without JavaScript sees as a shell. `apps/jobshop-site` now builds
+  `/terms`, `/refunds` and `/acceptable-use` from `docs/legal/*.md` (same approach as payapps-site,
+  PR #19791), links them from every footer and the pricing page ("Cancelling and refunds"), and lists
+  them in the sitemap and llms.txt. `apps/jobshop-site/test/unit/legal.test.ts`. Not done: Seller
+  Books' and CMMC's marketing sites have the same gap (`/seller-books/terms`, `/cmmc/refunds` 404 on
+  2026-12-01).
 - Work order series in the settings sheet (2026-12-01, every plan, claim `work-order-series-csv`; the
   series entry's "Not done: the series in the settings CSV import and export"). Why: a shop moving
   from an ERP sets its rate card up from a spreadsheet, and its job numbering is part of that setup;
@@ -41,6 +51,16 @@ checks the pair. No customers yet.
   without its leading zeros keeps the shop's width and says so, rather than changing the series to
   1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
   of the next number beside the fields.
+
+- Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
+  series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
+  only the series' first number, so a shop moving over from an ERP learned what its next job would
+  be called only after the first win. Under "Count work orders from" the rate card now says "Next
+  won job: WO-0741", counted from the shop's own work orders under the prefix and start as typed,
+  marked "(once saved)" until they are, and asked once typing pauses. A prefix or start the save
+  would refuse shows the save's message instead. `GET /api/orgs/:orgId/settings/work-order-preview
+  ?prefix=&start=` (any member; it reserves nothing, so a win in between moves it on by one).
+  Tests: `test/worker/work-order.test.ts` ("previews the next number for a series as typed").
 
 - Work order series (2026-12-01, every plan, claim `work-order-prefix`; the work order entry's first
   "Not done: a shop setting for the first number or a prefix"). Why: a shop moving over from an ERP or a
@@ -56,8 +76,8 @@ checks the pair. No customers yet.
   number). A prefix starts with a letter or digit and is at most 16 characters, so the longest number
   it can produce still fits the 32-character limit. Tests: `src/shared/work-order.test.ts` ("a shop's
   series"), `test/worker/work-order.test.ts` ("numbers from the shop's prefix and start"). jobshop-site's
-  traveler page says so. Not done: a preview of the next number beside the fields (the hint names the
-  first one only), and the series in the settings CSV import and export.
+  traveler page says so. Not done (both done since: the series in the settings CSV import and export, above, and
+  the preview of the next number, "Next work order preview").
 
 - Work order on the QuickBooks invoice (2026-11-30, every plan, claim `work-order-on-qbo-invoice`;
   the work order entry's "Not done"). Why: the job's number is on the traveler and the packing slip

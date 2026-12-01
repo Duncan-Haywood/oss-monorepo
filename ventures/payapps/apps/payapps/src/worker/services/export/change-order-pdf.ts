@@ -104,8 +104,9 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
   // The RFIs it prices: each answer is why the work changed, so the GC sees it next to the scope.
   // A long answer is cut at RFI_ANSWER_LINES; the RFI itself goes with the backup in full.
   if (data.rfis.length > 0) {
+    // The heading stays with the first RFI's subject and answer date (the 16 and 30 below).
     y += 26;
-    ensure(40);
+    ensure(16 + 30);
     page.text(M, y, data.rfis.length === 1 ? "Based on RFI" : "Based on RFIs", {
       size: 11,
       font: "bold",
@@ -152,8 +153,10 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     page.text(cols.amount, y, "Add (deduct)", { size: 8, font: "bold", align: "right" });
   };
   tableHead();
-  for (const line of data.lines) {
-    if (y + 15 > FOOTER_TOP - 10) {
+  // The last line keeps room for the total under it, so the total never runs into the footer band.
+  data.lines.forEach((line, li) => {
+    const room = li === data.lines.length - 1 ? 15 + 17 : 15;
+    if (y + room > FOOTER_TOP - 10) {
       newPage();
       tableHead();
     }
@@ -163,7 +166,8 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     page.text(cols.kind, y, line.newLine ? "New line" : "Existing line", { size: 9 });
     page.text(cols.amount, y, fmtAmount(line.amountCents), { size: 9, align: "right" });
     page.line(M, y + 5, W - M, y + 5, 0.2);
-  }
+  });
+  if (data.lines.length === 0) ensure(17);
   y += 17;
   page.text(cols.desc, y, "Total of this change order", { size: 9.5, font: "bold" });
   page.text(cols.amount, y, usd(data.totalCents), { size: 9.5, font: "bold", align: "right" });

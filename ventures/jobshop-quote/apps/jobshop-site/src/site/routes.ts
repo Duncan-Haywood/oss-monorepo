@@ -6,6 +6,7 @@
 
 import { EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
 import { CONTENT_DATE, LAUNCH, type Launch, SITE_NAME } from "./config";
+import { legalDoc } from "./legal";
 import { MODULES, MODULES_DATE } from "./module-data";
 
 export type StructuredData =
@@ -296,6 +297,26 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-broaching",
+      label: "How to quote broaching",
+      title: `How to quote broaching: push broach vs single point · ${SITE_NAME}`,
+      description:
+        "Quote keyway broaching: push broach passes and shims, single-point strokes on the lathe, a broach bought for the job, and the quantity where it pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-laser-marking",
+      label: "How to quote laser marking",
+      title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
+      description:
+        "Quote laser marking and engraving: mark time from a test mark, handling one at a time or on a fixture plate, serials and code checks, and where a plate pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plasma-cutting",
       label: "How to quote plasma cutting",
       title: `How to quote plasma cutting · ${SITE_NAME}`,
@@ -529,6 +550,34 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "yearly",
       priority: 0.3,
       lastmod: CONTENT_DATE,
+    },
+    // The app's own legal documents (./legal), for customers and a payment provider's website review.
+    {
+      path: "/terms",
+      label: "Terms of Service",
+      title: `Terms of Service · ${SITE_NAME}`,
+      description: `The terms a shop accepts to use ${SITE_NAME}: you check each quote, plans and billing, your content, confidentiality, liability and the law.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("terms").version,
+    },
+    {
+      path: "/refunds",
+      label: "Refund Policy",
+      title: `Refund Policy · ${SITE_NAME}`,
+      description: `${SITE_NAME}'s refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("refunds").version,
+    },
+    {
+      path: "/acceptable-use",
+      label: "Acceptable Use Policy",
+      title: `Acceptable Use Policy · ${SITE_NAME}`,
+      description: `What ${SITE_NAME} may not be used for: unchecked quotes, drawings you may not share, CUI or ITAR data, spam, or getting round its limits.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("acceptable-use").version,
     },
   ];
 }

@@ -11,6 +11,7 @@ import {
   jobFromEstimate,
   lineProblems,
   lineVendor,
+  purchaseOrdersFromEstimate,
   subcontractsFromEstimate,
   winProblems,
 } from "./estimate";
@@ -304,10 +305,129 @@ describe("subcontractsFromEstimate", () => {
     expect(out[0]?.description).toHaveLength(300);
   });
 
-  it("reads the sub only on a subcontract line", () => {
+  it("reads the vendor on subcontract, material and equipment lines only", () => {
     expect(lineVendor({ category: "subcontract", vendor: "  A  B " })).toBe("A B");
     expect(lineVendor({ category: "subcontract", vendor: " " })).toBeNull();
-    expect(lineVendor({ category: "material", vendor: "Supply House" })).toBeNull();
+    expect(lineVendor({ category: "material", vendor: "Supply House" })).toBe("Supply House");
+    expect(lineVendor({ category: "equipment", vendor: "Rentals" })).toBe("Rentals");
+    expect(lineVendor({ category: "labor", vendor: "Crew" })).toBeNull();
+    expect(lineVendor({ category: "other", vendor: "Permit office" })).toBeNull();
     expect(lineVendor({ category: "subcontract" })).toBeNull();
+  });
+});
+
+describe("purchaseOrdersFromEstimate", () => {
+  const buy = (
+    bidItem: string,
+    category: "material" | "equipment" | "subcontract",
+    vendor: string | null,
+    qty: number,
+    unitCost: number,
+    description = "quote",
+  ) => ({ ...line(bidItem, category, qty, unitCost), description, vendor });
+
+  // Worked by hand. Ductwork's material: 1,250.00 + 33.33 (ABC) + 416.67 (Ferguson) + 100.00 (no
+  // supplier) = 1,800.00, taxed 7.5% = 135.00. ABC's share: 135.00 × 1,283.33 / 1,800.00 = 96.249..,
+  // down to 96.24; Ferguson's: 135.00 × 416.67 / 1,800.00 = 31.250.., down to 31.25. Equipment is not
+  // taxed. The 7.49 of tax left is the unsupplied line's and the rounding.
+  it("makes one order per supplier, job line and cost type, at cost with the tax share", () => {
+    const lines = [
+      line("Ductwork", "labor", 10, 50), // labor names no supplier
+      buy("Ductwork", "material", "ABC Supply", 100, 12.5, "Galvanized sheet"),
+      buy("Ductwork", "material", " abc  supply ", 10, 3.333, "Screws"), // same supplier
+      buy("Ductwork", "material", "Ferguson", 1, 416.67, "Registers"),
+      buy("Ductwork", "material", null, 1, 100), // no supplier named
+      buy("Ductwork", "equipment", "Sunbelt Rentals", 2, 150, "Scissor lift"),
+      buy("Ductwork", "subcontract", "Acme Insulation", 1, 4200), // a subcontract, not an order
+      buy("Controls", "equipment", "abc supply", 1, 50, "Lift"), // other item: its own order
+    ];
+    const r = computeEstimate(lines, rates);
+    expect(r.bidItems[0]?.taxCents).toBe(13_500);
+    expect(purchaseOrdersFromEstimate(lines, r)).toEqual([
+      {
+        jobLine: 0,
+        vendor: "ABC Supply",
+        category: "material",
+        amountCents: 128_333 + 9_624,
+        taxCents: 9_624,
+        description: "Galvanized sheet; Screws",
+      },
+      {
+        jobLine: 0,
+        vendor: "Ferguson",
+        category: "material",
+        amountCents: 41_667 + 3_125,
+        taxCents: 3_125,
+        description: "Registers",
+      },
+      {
+        jobLine: 0,
+        vendor: "Sunbelt Rentals",
+        category: "equipment",
+        amountCents: 30_000,
+        taxCents: 0,
+        description: "Scissor lift",
+      },
+      {
+        jobLine: 1,
+        vendor: "abc supply",
+        category: "equipment",
+        amountCents: 5_000,
+        taxCents: 0,
+        description: "Lift",
+      },
+    ]);
+    // The subcontract is still made from its own line, and only it.
+    expect(subcontractsFromEstimate(lines, r).map((s) => s.vendor)).toEqual(["Acme Insulation"]);
+  });
+
+  it("gives a supplier of all an item's material exactly the item's tax", () => {
+    const lines = [
+      buy("Framing", "material", "Yard", 37, 7.19),
+      buy("Framing", "material", "yard", 3, 41.5),
+    ];
+    const r = computeEstimate(lines, rates);
+    const [po] = purchaseOrdersFromEstimate(lines, r);
+    expect(po?.taxCents).toBe(r.bidItems[0]?.taxCents);
+    expect(po?.amountCents).toBe((r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0));
+  });
+
+  it("never passes an item's tax across random suppliers", () => {
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed / 2_147_483_648;
+    };
+    const names = ["A", "B", "C", null];
+    for (let t = 0; t < 200; t++) {
+      const lines = Array.from({ length: 1 + Math.floor(rnd() * 8) }, () =>
+        buy("X", "material", names[Math.floor(rnd() * 4)] ?? null, 1 + rnd() * 50, rnd() * 900),
+      );
+      const r = computeEstimate(lines, { ...rates, materialTaxBps: Math.floor(rnd() * 1500) });
+      const pos = purchaseOrdersFromEstimate(lines, r);
+      const tax = pos.reduce((s, p) => s + p.taxCents, 0);
+      expect(tax).toBeLessThanOrEqual(r.bidItems[0]?.taxCents ?? 0);
+      expect(pos.reduce((s, p) => s + p.amountCents, 0)).toBeLessThanOrEqual(
+        (r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0),
+      );
+    }
+  });
+
+  it("follows the accepted alternates and skips $0 quotes", () => {
+    const lines = [
+      buy("Base", "material", "Base Yard", 1, 100),
+      buy("Canopy", "material", "Canopy Steel", 1, 900),
+      buy("Base", "material", "Free Co", 1, 0),
+    ];
+    const r = computeEstimate(lines, rates, { canopy: "add" });
+    expect(purchaseOrdersFromEstimate(lines, r).map((p) => [p.vendor, p.jobLine])).toEqual([
+      ["Base Yard", 0],
+    ]);
+    expect(
+      purchaseOrdersFromEstimate(lines, r, ["Canopy"]).map((p) => [p.vendor, p.jobLine]),
+    ).toEqual([
+      ["Base Yard", 0],
+      ["Canopy Steel", 1],
+    ]);
   });
 });

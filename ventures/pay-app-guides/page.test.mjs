@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "backcharge.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "backcharge.mjs", "pencil.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -65,7 +65,7 @@ test("the retainage table covers 31 states, each linked to an official legislatu
   const src = page("sources/retainage-caps.txt");
   for (const words of ["The percentage retained shall be 5% of the value of the work completed", "any amount exceeding five percent (5%) of the total amount payable", "not more than three percent", "Retainage shall not exceed 5% of the value of the contract or subcontract", "the State shall withhold 5% of the money due", "shall not exceed five percent of the value of the contract or subcontract", "not less than ninety-six per cent", "ninety-two per cent of the invoice costs", "After the contract is fifty per cent complete, no further funds shall be retained", "after 50 percent completion has been accomplished, no further retainage shall be withheld", "must be no more than three and one-half percent", "ten percent of each estimate until the project is fifty percent completed with no further retainage", "more than ten percent of the contract price on projects of less than five hundred thousand dollars, and five percent of the contract price on projects of five hundred thousand dollars or more", "may not exceed 5% of the total amount", "shall pay at least ninety-five percent of the calculated value of completed work", "may retain no more than five percent (5%) of the calculated value of any work completed", "2% of the amount due on each partial payment shall be withheld by the contracting unit"]) assert.ok(src.includes(words), words);
   // Ohio's §153.13 dropped its "no further retainage after 50% complete" rule on 2025-09-30: the row says so.
-  const ohio = table.slice(table.indexOf(">Ohio<"), table.indexOf("</tr>", table.indexOf(">Ohio<")));
+  const ohio = table.slice(table.indexOf('data-label="State">Ohio<'), table.indexOf("</tr>", table.indexOf('data-label="State">Ohio<')));
   assert.match(ohio, /no longer says retainage stops at 50% complete/);
 });
 
@@ -93,7 +93,7 @@ test("robots and sitemap list every page", () => {
 // show bare values on a phone, so every cell must carry its own column's header, in order.
 test("guide tables stack on a phone, every cell labelled with its column header", () => {
   // change-order-log.html fills its rows from script; its own test below checks the labels.
-  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "construction-backcharges.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
+  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "construction-backcharges.html" && name !== "pencil-draw.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
   for (const name of guides) {
     const html = page(name);
     const at = html.indexOf("<main>");
@@ -282,6 +282,24 @@ test("sworn statement page: inputs labelled, both statutes linked to the officia
 });
 
 
+test("pencil draw page: inputs labelled, phone labels match the header row, linked from the pay application guide", () => {
+  const html = page("pencil-draw.html");
+  for (const id of ["project", "gc", "period", "retainage", "lines"]) assert.match(html, new RegExp(`<label for="${id}">`));
+  const table = html.slice(html.indexOf("<table"), html.indexOf("</table>"));
+  const heads = [...table.matchAll(/<th role="columnheader" scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1].trim().replace(/&#x27;/g, "'"));
+  const labels = JSON.parse(/const HEADS = (\[[^\]]*\])/.exec(html)[1]);
+  assert.deepEqual(labels, heads);
+  const at = html.indexOf("What GCs mark down on a pencil");
+  const ref = html.slice(html.indexOf("<table", at), html.indexOf("</table>", at));
+  const rheads = [...ref.matchAll(/<th role="columnheader" scope="col">([^<]*)<\/th>/g)].map((m) => m[1]);
+  for (const row of ref.split("</thead>")[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g)) {
+    assert.deepEqual([...row.matchAll(/data-label="([^"]*)"/g)].map((m) => m[1]), rheads);
+  }
+  // The pencil is a draft: never told to sign or notarize it.
+  assert.doesNotMatch(html, /sign the pencil|notarize the pencil/i);
+  assert.match(page("how-to-fill-out-a-pay-application.html"), /href="pencil-draw\.html"/);
+});
+
 test("backcharges page: inputs labelled, phone labels match the header row, linked from paid short", () => {
   const html = page("construction-backcharges.html");
   for (const id of ["project", "gc", "reference", "received", "days", "notice", "cure", "backup", "items"]) assert.match(html, new RegExp(`<label for="${id}">`));
@@ -355,7 +373,7 @@ test("Miller Act page: inputs labelled, statute and FAR linked with a read date,
 // so in a form an answer engine can lift. Each question must also be an h3 in
 // the page's visible "Common questions" section.
 const FAQ_PAGES = [
-  "california-preliminary-notice.html", "arizona-preliminary-notice.html", "florida-notice-to-owner.html", "michigan-notice-of-furnishing.html", "ohio-notice-of-furnishing.html", "notice-of-intent-to-lien.html", "utah-preliminary-notice.html", "washington-notice-to-owner.html", "oregon-notice-of-right-to-lien.html", "texas-lien-notice.html", "north-carolina-notice-to-lien-agent.html", "certificate-of-insurance-for-subcontractors.html", "change-order-log.html", "change-orders-schedule-of-values.html",
+  "california-preliminary-notice.html", "arizona-preliminary-notice.html", "florida-notice-to-owner.html", "michigan-notice-of-furnishing.html", "ohio-notice-of-furnishing.html", "notice-of-intent-to-lien.html", "utah-preliminary-notice.html", "washington-notice-to-owner.html", "oregon-notice-of-right-to-lien.html", "nevada-notice-of-right-to-lien.html", "texas-lien-notice.html", "north-carolina-notice-to-lien-agent.html", "certificate-of-insurance-for-subcontractors.html", "change-order-log.html", "change-orders-schedule-of-values.html",
   "conditional-vs-unconditional-lien-waivers.html", "gc-portal-billing.html",
   "electrical-contractor-billing.html", "mechanical-contractor-billing.html", "drywall-contractor-billing.html", "concrete-contractor-billing.html",
   "site-work-contractor-billing.html", "roofing-contractor-billing.html", "masonry-contractor-billing.html", "painting-contractor-billing.html",
@@ -364,7 +382,7 @@ const FAQ_PAGES = [
   "front-loading-schedule-of-values.html", "how-to-fill-out-a-pay-application.html", "progress-billing.html",
   "how-to-write-an-rfi.html", "index.html", "joint-checks.html", "lien-waiver-forms-by-state.html",
   "lien-waiver-log.html", "lien-waiver-form.html", "miller-act-payment-bond-claims.html", "state-payment-bond-claims.html",
-  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pay-app-cash-forecast.html",
+  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pencil-draw.html", "pay-app-cash-forecast.html",
   "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "buildertrend-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
   "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
   "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",
