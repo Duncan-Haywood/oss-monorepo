@@ -23,10 +23,12 @@
   ],
   "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/600",
   "repo": "Duncan-Haywood/private-monorepo",
-  "commits": [],
+  "commits": [
+    "c95e4b138 (private-monorepo, squash of PR 600)"
+  ],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 1,
@@ -59,7 +61,7 @@
       "file": "CLAUDE.md",
       "why": "merge with two pre-existing red checks (e2e 04-draft-submit, tofu provider checksums) that are red identically on main and on every grants PR since 2026-11-27; this PR fixes the other two causes",
       "did": "documented both in the PR body and here and merged",
-      "result": null
+      "result": "merged; lint/types/tests and Postgres+Lambda smoke green on the PR, e2e and tofu red as on main"
     }
   ],
   "writeups": [
