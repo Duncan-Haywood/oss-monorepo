@@ -241,7 +241,7 @@ def build_s11_ring_posy(size=6.0):
         for (sx, yaw, s) in ((-2.4, -132, 'M'), (0.0, -90, 'L'), (2.4, -48, 'M')):
             sp = [sx, 1.8 if sx else 2.0, 0.5]
             stem(L, [k, [sx * 0.5, 2.5, 0.55], sp], 0.45)
-            hang(L, B, sp, s, yaw, 26, drop=0.9)
+            hang(L, B, sp, s, yaw, 22, drop=0.9)
         blade(L, -0.6, 3.2, 168, 7.5, 2.2)
         blade(L, 0.6, 3.2, 12, 7.5, 2.2)
         L.parts.append(M.sphere(0.9, 20).scale([1.2, 1.0, 0.8]).translate([0, 3.1, 0.7]))
@@ -286,8 +286,8 @@ def build_s11_ring_twin(size=6.0):
     def body(L, B):
         pts = arc((-3.4, 1.8), (3.4, 1.8), 1.4, 14)
         stem(L, pts, 0.5)
-        hang(L, B, pts[2], 'L', -125, 26, drop=1.0)
-        hang(L, B, pts[-3], 'L', -55, 26, drop=1.0)
+        hang(L, B, pts[2], 'L', -125, 22, drop=1.0)
+        hang(L, B, pts[-3], 'L', -55, 22, drop=1.0)
         L.parts.append(M.sphere(0.85, 20).scale([1.0, 1.15, 0.8]).translate([0, 3.4, 0.7]))
         blade(L, -2.8, 2.4, 176, 7.5, 2.0)
         blade(L, 2.8, 2.4, 4, 7.5, 2.0)
@@ -316,7 +316,7 @@ def build_s11_ring_bypass(size=6.0):
             else:
                 pts = arc((1.6, -1.4), (-1.6, -1.2), 0.6, 8)
                 stem(L, pts, 0.5)
-                hang(L, B, pts[4], 'S', 85, 24, drop=0.7)
+                hang(L, B, pts[4], 'M', 85, 24, drop=0.7)
                 bud(L, pts[-1], 150, 0.7, 0.8)
                 blade(L, 1.4, -1.4, -15, 4.5, 1.6)
             holds.append(B)
@@ -377,7 +377,7 @@ def build_s11_bangle(size=None):
 def build_s11_chain_bracelet(size=None):
     def body(L, B):
         pts = arc((-5.0, 0.4), (4.8, 0.2), 1.0, 14)
-        raceme(L, B, pts, [(-2.4, 'M'), (2.0, 'S')])
+        raceme(L, B, pts, [(-2.4, 'M'), (2.2, 'M')])
         blade(L, -4.6, 1.0, 8, 6.5, 1.8)
     lay, hold = bells_layout(body)
     return finish(station('s11-chain-bracelet', 'bracelet', lay), hold, IDENT)
@@ -390,11 +390,11 @@ def build_s11_chain_bracelet(size=None):
            'sweeping from the top, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s11_pendant(size=None):
     def body(L, B):
-        pts = quad((0.0, 5.0), (8.5, 4.0), (8.0, -9.0), 22)
+        pts = quad((0.0, 5.0), (6.0, 4.0), (4.0, -10.0), 22)
         stem(L, pts, 0.55)
-        for i, s, yaw in ((5, 'XL', -100), (10, 'L', -120), (15, 'M', -140), (19, 'S', -150)):
+        for i, s, yaw in ((4, 'XL', -62), (10, 'L', -40), (15, 'M', -28), (19, 'S', -20)):
             hang(L, B, pts[i], s, yaw, 28, drop=1.1)
-        bud(L, pts[-1], -100, 0.8, 0.9)
+        bud(L, pts[-1], -110, 0.8, 0.9)
         blade(L, -0.2, 4.6, 215, 10.0, 2.5)
         blade(L, 0.2, 4.4, 250, 8.0, 2.1)
     lay, hold = bells_layout(body)
@@ -406,10 +406,10 @@ def build_s11_pendant(size=None):
            bom=BOM['necklace16'])
 def build_s11_station_necklace(size=None):
     def body(L, B):
-        pts = arc((-12.0, 0.0), (12.0, 0.0), 1.6, 28)
+        pts = arc((-12.0, -0.6), (12.0, -0.6), 2.6, 28)
         stem(L, pts, 0.55)
-        for x, s in ((-8.6, 'M'), (-4.0, 'L'), (1.0, 'L'), (5.8, 'M'), (9.6, 'S')):
-            hang(L, B, at(pts, x), s, -90, 26, drop=1.0)
+        for x, s, yaw in ((-8.6, 'M', -100), (-4.0, 'L', -94), (1.0, 'L', -86), (5.8, 'M', -80), (9.6, 'S', -74)):
+            hang(L, B, at(pts, x), s, yaw, 26, drop=1.0)
         blade(L, -11.6, 0.6, 10, 9.0, 2.0)
     lay, hold = bells_layout(body)
     return finish(station('s11-station-necklace', 'necklace', lay), hold, IDENT)

@@ -172,13 +172,13 @@ def build_s17_ring_toi_et_moi(size=6.0):
            'Slim cuff with a woven vine across the top, leaves trailing both ways from a spray of blossoms.')
 def build_s17_cuff_vine(size=None):
     def lay(L):
-        flat_vine(L, -30, 30, 0, amp=0.9, pitch=5.0, wr=0.6, z0=0.3)
-        vine_leaves(L, [-27, -23, -19, -15, -11, 11, 15, 19, 23, 27], 'L', ang=24)
-        for x, s, c in [(-7.4, 'M', 'white'), (0, 'L', 'mint'), (7.4, 'M', 'white')]:
+        flat_vine(L, -38, 38, 0, amp=0.9, pitch=5.0, wr=0.62, z0=0.3)
+        vine_leaves(L, [-35, -31, -27, -23, -19, -15, -11.5, 11.5, 15, 19, 23, 27, 31, 35], 'L', ang=24)
+        for x, s, c in [(-7.6, 'M', 'white'), (0, 'XL', 'mint'), (7.6, 'M', 'white')]:
             bloom(L, s, x, 0, x * 11, c)
         for sg_ in (-1, 1):
-            ivy(L, 'M', sg_ * 3.2, -sg_ * 1.2, (0 if sg_ > 0 else 180) - 30 * sg_)
-    return cuff('s17-cuff-vine', lay, w=2.6, t=1.6)
+            ivy(L, 'M', sg_ * 3.8, -sg_ * 1.4, (0 if sg_ > 0 else 180) - 30 * sg_)
+    return cuff('s17-cuff-vine', lay, w=3.0, t=1.8)
 
 
 @set_piece('s17-bangle-vine', 'Ivy Vine Bangle', 'bracelet', SET,
@@ -198,13 +198,13 @@ def build_s17_bangle_vine(size=None):
         th = np.pi / 2 + (i + 0.25) * 2 * np.pi / n
         x = (np.pi / 2 - th) * R
         x = (x + circ / 2) % circ - circ / 2
-        if min(abs(x - f) for f in fl_x) < 3.6:
+        if min(abs(x - f) for f in fl_x) < 4.0:
             continue
         y = amp * np.sin(waves * th)
         side = 1 if y >= 0 else -1
-        ivy(L, 'M', x, y, side * 28, z=-0.2)
+        ivy(L, 'L', x, y, side * 26, z=0.0)
     for j, x in enumerate(fl_x):
-        bloom(L, 'M', x, 0, j * 40, 'mint' if j % 2 == 0 else 'white')
+        bloom(L, 'M', x, 0, j * 40, 'mint' if j % 2 == 0 else 'white', z=0.25)
     L.apply(p, Wrap(R - 0.5))
     return p
 

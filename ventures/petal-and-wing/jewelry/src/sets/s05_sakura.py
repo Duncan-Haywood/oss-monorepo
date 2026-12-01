@@ -440,14 +440,15 @@ def build_s05_drops(size=None):
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s05-anklet', 'Sakura Anklet', 'anklet', SET,
-           'Anklet chain with a little cherry twig station: two small blossoms and a bud (9 in chain for a 7.5 in ankle).',
+           'Anklet chain with a little cherry twig station: two small blossoms and two leaves (9 in chain for a 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s05_anklet(size=None):
     def lay(L):
         twig(L, [(-6.0, 0.0), (-3.0, 0.3), (0, 0.0), (3.0, -0.3), (6.0, 0.0)], 0.55, 0.47)
         bloom(L, 'S', -3.2, 0.3, 0, 'blush')
         bloom(L, 'S', 3.0, -0.3, 36, 'pink')
-        bud(L, 0.0, -2.9, 1.8, 'pink', back=90)
+        sprig(L, 0.2, -2.0, -80, 3.0)
+        sprig(L, -0.2, 2.0, 100, 2.6)
     return station('s05-anklet', 'anklet', lay)
 
 

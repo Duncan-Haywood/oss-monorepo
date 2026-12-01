@@ -50,6 +50,38 @@ def _milgrain(poly, z, r=0.4, pitch=1.05):
     return out
 
 
+def _boss(seat):
+    """Solid boss under one stone, enclosing the stub of its setting head that would otherwise hang
+    below the plate (pieces.py heads reach ~0.43*m + 2.4 mm under the girdle; with the light hole
+    drilled through it the stub is a paper-thin tube). Returns a manifold in the motif frame, or None."""
+    x, y, z = seat['pos']
+    d = seat['d']
+    top = 0.4
+    if isinstance(d, (tuple, list)):
+        m = min(d)
+        pr = prong_radius(m)
+        bottom = z - (0.43 * m + 0.6) - 1.8
+        foot = sa.translate(sa.rotate(sa.scale(fancy_outline(seat['shape'], *d), 0.45, 0.45, origin=(0, 0)),
+                                      seat.get('rot', 0.0), origin=(0, 0)), x, y).buffer(pr + 0.55)
+        # small fancy heads: the gallery plate (0.72 x outline) is left 0.3 mm thin by the light hole,
+        # so the boss rises to the gallery top and swallows it (a solid collet under the stone)
+        top = max(top, z - 0.95)
+    elif d < 2.3:                                   # bead set: drilled post
+        bottom = z - (0.43 * d + 1.6)
+        foot = sg.Point(x, y).buffer(d / 2 + 0.35 + 0.45, 32)
+    else:                                           # round prong head
+        pr = prong_radius(d)
+        bottom = z - (0.43 * d + 0.6) - 1.8
+        foot = sg.Point(x, y).buffer(0.32 * d + 0.8 * pr + 0.55, 32)
+    if bottom >= -0.05 and top <= 0.4:
+        return None
+    return plate(foot, top - bottom + 0.25, bottom - 0.25, refine=None)
+
+
+def _bosses(seats):
+    return [b for b in (_boss(st) for st in seats) if b is not None]
+
+
 def _starburst(n, outer, outer_colors, center, inner=None, inner_colors=('white',),
                plate_t=0.95, step=0.7, rim=0.7, gap=0.75, rot0=90.0):
     """(metal, seats) of a marquise starburst at the origin. inner=None gives one tier."""
@@ -83,6 +115,7 @@ def _starburst(n, outer, outer_colors, center, inner=None, inner_colors=('white'
         metal.append(plate(top, step + 0.15, refine=None).translate([0, 0, plate_t - 0.15]))
     metal += _milgrain(base.buffer(-0.15), plate_t - 0.05)
     metal.append(M.cylinder(0.9, cd * 0.4 + 0.5, cd * 0.35, 32).translate([0, 0, z2 - 0.1]))
+    metal += _bosses(seats)
     return union(metal), seats
 
 
@@ -108,16 +141,17 @@ def star(L, size='M', x=0.0, y=0.0, rot=0.0, center=None, k=0, z=0.0):
 def dot(L, x, y, d=2.0, color='white', plate_t=0.95):
     """A milgrain-ringed round accent (bead set under 2.3 mm)."""
     disc = sg.Point(0, 0).buffer(d / 2 + 0.75, 32)
-    m = union([plate(disc, plate_t, refine=None)] + _milgrain(disc.buffer(-0.15), plate_t - 0.05, 0.35, 0.95))
-    L.put(m, [dict(kind='bezel', d=d, pos=(0, 0, plate_t + 0.43 * d + 0.45), color=color)], x=x, y=y)
+    st = [dict(kind='bezel', d=d, pos=(0, 0, plate_t + 0.43 * d + 0.45), color=color)]
+    m = union([plate(disc, plate_t, refine=None)] + _milgrain(disc.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st))
+    L.put(m, st, x=x, y=y)
 
 
 def marq(L, x, y, rot=0.0, color='pink', size=(4, 2), plate_t=0.95):
     """A single marquise on a milgrain plate (eternity / bar links)."""
     o = fancy_outline('marquise', *size).buffer(0.6)
-    m = union([plate(o, plate_t, refine=None)] + _milgrain(o.buffer(-0.15), plate_t - 0.05, 0.35, 0.95))
-    L.put(m, [dict(kind='prong', shape='marquise', d=size, pos=(0, 0, plate_t + fz(size[1])), rot=0, color=color)],
-          x=x, y=y, rot=rot)
+    st = [dict(kind='prong', shape='marquise', d=size, pos=(0, 0, plate_t + fz(size[1])), rot=0, color=color)]
+    m = union([plate(o, plate_t, refine=None)] + _milgrain(o.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st))
+    L.put(m, st, x=x, y=y, rot=rot)
 
 
 # ------------------------------------------------------------------ rings (6)

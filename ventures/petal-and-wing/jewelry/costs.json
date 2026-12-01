@@ -10,9 +10,10 @@
   "sprue_loss_fraction": 0.12
  },
  "casting": {
-  "per_casting_usd": 24.0,
-  "per_casting_note": "print + cast + clip per piece; trade list prices seen Dec 2026 from about $10 + metal (Specialty Casting) to $31.50 per printed piece (Hoover & Strong); consumer upload services about $35-120 per ring all-in",
-  "finishing_per_casting_usd": 8.0
+  "per_casting_usd": 12.0,
+  "per_casting_note": "split of the ~$24 single-piece trade price into a per-order tree/flask setup (shared by every casting in the same metal and order) and a per-piece print/clip/clean part; assumption until vendor quotes arrive (MANUFACTURING.md)",
+  "finishing_per_casting_usd": 8.0,
+  "order_setup_usd": 12.0
  },
  "setting_usd": {
   "bead": 3.0,
@@ -78,8 +79,9 @@
   "spot_usd_per_oz": 3900.0,
   "spot_source": "Nov 2026 range about $3,850-4,150/oz (Khaleej Times/Reuters 2026-11-12: $3,881; Nation Thailand 2026-11-05: $4,147); check a live quote",
   "caster_gold_premium": 1.15,
-  "casting_per_casting_usd": 38.0,
-  "_note": "solid gold castings: metal by weight of alloy x purity, plus a higher per-casting fee than silver (assumption)"
+  "casting_per_casting_usd": 22.0,
+  "_note": "solid gold castings: metal by weight of alloy x purity, plus a higher per-casting fee than silver (assumption)",
+  "order_setup_usd": 16.0
  },
  "metals": {
   "silver": {

@@ -71,10 +71,15 @@ def main():
         set_price = {}
         for mk in metals:
             tot = 0.0
+            n_cast = sum(s.get('cast_qty', 1) for s, _ in members)
+            single = 0.0
             for s, _ in members:
-                tot += costs.breakdown(s, True, mk, pieces_in_order=n)['subtotal']
+                tot += costs.breakdown(s, True, mk, pieces_in_order=n, castings_in_order=n_cast)['subtotal']
+                single += costs.price(costs.breakdown(s, True, mk))['price']
             b = dict(subtotal=round(tot, 2))
-            set_price[mk] = dict(subtotal=b['subtotal'], at_cost=costs.price(b, 0)['price'], price=costs.price(b)['price'])
+            p = costs.price(b)['price']
+            set_price[mk] = dict(subtotal=b['subtotal'], at_cost=costs.price(b, 0)['price'], price=p,
+                                 bought_separately=int(single), saving=int(single - p))
         sets.append(dict(id=sid, theme=th.get(sid, {}).get('theme', sid), description=th.get(sid, {}).get('description', ''),
                          pieces=[i['id'] for _, i in members], piece_count=n, set_price=set_price))
     out = dict(schema=2, brand='Für Leya', collection='Petal & Wing', currency='USD',

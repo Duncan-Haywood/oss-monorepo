@@ -193,13 +193,13 @@ def build_s13_cuff(size=None):
 
 
 @set_piece('s13-bangle', 'Stardust Confetti Bangle', 'bracelet', SET,
-           'Slim closed bangle with eight tiny confetti clusters spaced round it.')
+           'Slim closed bangle with eight small confetti clusters spaced round it, each led by a different pastel.')
 def build_s13_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
         for i in range(8):
             x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            cl(L, 'S', x, 0, 0, seed=40 + i, aspect=1.7, lead=LEADS[i % 6])
+            cl(L, 'M', x, 0, 0, seed=40 + i, aspect=1.6, lead=LEADS[i % 6])
     return bangle('s13-bangle', lay, w=3.0, t=1.6)
 
 
@@ -213,9 +213,9 @@ def build_s13_chain_bracelet(size=None):
 # ------------------------------------------------------------------ necklaces (2)
 
 @set_piece('s13-pendant', 'Stardust Confetti Pendant', 'necklace', SET,
-           'Large confetti cluster pendant on an 18 in chain.', bom=BOM['necklace18'])
+           'Big confetti cluster pendant, thirteen pastel stones and silver dots, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s13_pendant(size=None):
-    return pendant('s13-pendant', lambda L: cl(L, 'L', seed=60, aspect=0.9, flat=True))
+    return pendant('s13-pendant', lambda L: cl(L, 'XL', seed=61, aspect=0.85, flat=True))
 
 
 @set_piece('s13-station-necklace', 'Stardust Confetti Bar Necklace', 'necklace', SET,

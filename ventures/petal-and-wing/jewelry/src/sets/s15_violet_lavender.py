@@ -59,7 +59,7 @@ def vleaf(L, x, y, rot, length=4.0):
     L.put(leaf(length, length * 0.62), x=x, y=y, rot=rot)
 
 
-SPIKE_T, SPIKE_Z, SPIKE_DY, SPIKE_R = 1.2, 0.35, 1.3, 0.6
+SPIKE_T, SPIKE_Z, SPIKE_DY, SPIKE_R, SPIKE_DX = 1.2, -0.05, 1.35, 0.6, 0.8
 
 
 def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
@@ -70,7 +70,7 @@ def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
     for i in range(n):
         last = (i == n - 1)
         frac = i / max(1, n - 1)
-        xo = 0.0 if last else (0.74 - 0.12 * frac) * (1 if i % 2 else -1)
+        xo = 0.0 if last else (SPIKE_DX - 0.1 * frac) * (1 if i % 2 else -1)
         yi = stem + 0.9 + i * SPIKE_DY
         seats.append(dict(kind='bezel', d=d, pos=(xo, yi, zs), color=colors[i % len(colors)]))
         discs.append(sg.Point(xo, yi).buffer(d / 2 + SPIKE_R - 0.12 * frac, 24))
