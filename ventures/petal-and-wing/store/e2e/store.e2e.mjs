@@ -167,12 +167,19 @@ for (const vp of VIEWPORTS) {
         const note = await page.locator('#pd-price-note').innerText();
         assert.match(`${note} ${await page.locator('#pd-body').innerText()}`, /estimate/i, 'price says it is an estimate');
         // pick a non-default tailoring option, if the piece has one
-        const unchecked = page.locator('#pd-options input[type="radio"]:not(:checked)');
-        if (await unchecked.count()) {
-          await unchecked.first().check({ force: true });
-        }
-        const colours = page.locator('#pd-colours input[type="radio"]:not(:checked)');
-        if (await colours.count()) await colours.first().check({ force: true });
+        // (the options re-render on change, so target one input by name+value)
+        const pick = async (scope) => {
+          const target = await page.locator(`${scope} input[type="radio"]:not(:checked)`).first()
+            .evaluate((el) => ({ name: el.name, value: el.value })).catch(() => null);
+          if (!target) return null;
+          const sel = `${scope} input[name="${target.name}"][value="${target.value}"]`;
+          // inputs are visually hidden; click the visible label like a shopper would
+          await page.locator(sel).locator('xpath=ancestor::label[1]').click();
+          assert.ok(await page.locator(sel).isChecked(), `${scope}: ${target.name}=${target.value} stays selected`);
+          return target;
+        };
+        await pick('#pd-options');
+        await pick('#pd-colours');
         await page.locator('#pd-qty-plus').click();
         assert.equal(await page.locator('#pd-qty').inputValue(), '2', 'quantity steps to 2');
         await assertNoHScroll(page, 'product');
