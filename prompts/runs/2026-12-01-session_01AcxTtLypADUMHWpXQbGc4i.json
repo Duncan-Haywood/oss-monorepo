@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First component test navigated happy-dom to a blob: URL; stubbed HTMLAnchorElement.click as the setup's message says."
+    "First component test navigated happy-dom to a blob: URL; stubbed HTMLAnchorElement.click as the setup's message says.",
+    "adversarial-gate blocked new-outbound-host on a quoted https://preview.osha.gov string (an ITA_QUOTES entry, never fetched); removed the constant rather than allowlisting."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -45,6 +46,10 @@
     {
       "file": "osha.gov",
       "issue": "curl through the proxy gets 403 from osha.gov; WebFetch saved the PDF to tool-results and pdftotext read it. Worth a line in cloud-session.md 'Outbound hosts'."
+    },
+    {
+      "file": "platform/ci/adversarial_gate/gate.py",
+      "issue": "new-outbound-host fires on a URL inside a quote constant that no code fetches; risk_review.py flagged the same string locally, so the lesson is: drop https:// URLs from source-quote constants before pushing."
     }
   ],
   "deviations": [
@@ -59,7 +64,7 @@
     "docs/posts/2026-12-01-osha-300-log-for-subcontractors.md (extended with 'Filing the 300A: the upload file')"
   ],
   "goal": null,
-  "notes": "Idea: PayApps OSHA 300A as the Injury Tracking Application CSV upload (osha-ita-csv), from the osha-300-log entry's Not done list. Source: OSHA's Establishment and Form 300A data dictionary, saved to docs/sources and checked by tests (quotes word for word, column list from its table). EIN never stored: file built client-side. Local verification: typecheck, test:unit 2146 passed, test:worker 762 passed, drizzle-kit check, biome ci, payapps-site unit 58 passed.",
+  "notes": "Idea: PayApps OSHA 300A as the Injury Tracking Application CSV upload (osha-ita-csv), from the osha-300-log entry's Not done list. Source: OSHA's Establishment and Form 300A data dictionary, saved to docs/sources and checked by tests (quotes word for word, column list from its table). EIN never stored: file built client-side. Local verification: typecheck, test:unit 2146 passed, test:worker 762 passed, drizzle-kit check, biome ci, payapps-site unit 58 passed. CI runners were starved ~40 min; local run_workflow_locally --for-changes: 12/12 workflows passed (payapps e2e included), CodeQL/security-gate no local verdict; GitHub's own runs later went green except adversarial-gate (fixed).",
   "corrections": [],
   "redteam": null,
   "usage": {

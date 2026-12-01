@@ -89,7 +89,6 @@ export const ITA_QUOTES = {
     "Days away from work (Form 300A Field K) must be equal to or greater than cases with days away from work (Form 300A Field H).",
   transferNeedsDays:
     "If there are cases with job transfer or restriction (Form 300A Field I), there must be days with job transfer or restriction (Form 300A Field",
-  sandbox: "https://preview.osha.gov/injuryreporting/ita",
 } as const;
 
 /** Postal codes ITA takes: the states, DC and the territories ("U.S. State or Territory"). */
