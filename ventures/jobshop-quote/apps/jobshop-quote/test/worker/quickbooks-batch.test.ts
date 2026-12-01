@@ -3,7 +3,8 @@
 // and the Online CSV and Desktop IIF carry one invoice per chosen quote, each exactly as the
 // single-quote file would plan it. Refused: a quote needing a pick, one already sent through the
 // connection, one not won, another shop's, the same quote twice, a customer name Desktop would cut.
-import type { InvoiceBatchDto, QuoteDetailDto } from "@shared/api";
+// Each download is remembered per quote (services/quickbooks-exports.ts), never refused.
+import type { InvoiceBatchDto, QuoteDetailDto, QuoteQuickBooksDto } from "@shared/api";
 import type { CostInputs } from "@shared/costing";
 import { describe, expect, it } from "vitest";
 import { addMember, api, BASE, json, seedRateCard, setupTenant } from "./helpers";
@@ -101,6 +102,7 @@ describe("won quotes for one QuickBooks file", () => {
       lineCount: 2,
       problem: null,
       inQuickBooks: null,
+      inFile: null,
       poNumber: "PO-7781",
     });
     expect(by.get(b.id)?.problem).toBeNull();
@@ -245,5 +247,53 @@ describe("won quotes for one QuickBooks file", () => {
     const text = await res.text();
     expect(text).toContain("a chosen quote is not in this shop");
     expect(text).not.toContain("Example Robotics");
+  });
+
+  it("remembers which quotes went into a file, newest download winning, without refusing them", async () => {
+    const { t, a, b, picky } = await shop();
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await batch(t, "csv", { quoteIds: [a.id], dueDays: 30 }, viewer)).status).toBe(200);
+    let by = new Map((await list(t)).items.map((i) => [i.quoteId, i]));
+    expect(by.get(a.id)?.inFile).toMatchObject({
+      format: "csv",
+      docNumber: `Q${a.quoteNumber}`,
+      totalCents: total(a),
+    });
+    expect(by.get(a.id)?.inFile?.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    // Still ready: a download is not proof of an import.
+    expect(by.get(a.id)?.problem).toBeNull();
+    expect(by.get(b.id)?.inFile).toBeNull();
+    expect(by.get(picky.id)?.inFile).toBeNull();
+
+    // Desktop, both quotes: the newer download replaces a's record.
+    expect((await batch(t, "iif", { quoteIds: [a.id, b.id], dueDays: 30 })).status).toBe(200);
+    by = new Map((await list(t)).items.map((i) => [i.quoteId, i]));
+    expect(by.get(a.id)?.inFile?.format).toBe("iif");
+    expect(by.get(b.id)?.inFile).toMatchObject({ format: "iif", docNumber: `Q${b.quoteNumber}` });
+
+    // The quote page shows the same record.
+    const qb = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${b.id}/quickbooks`), { as: t.userId }),
+    );
+    expect(qb.inFile?.format).toBe("iif");
+    expect(qb.inFile?.exportedByName).not.toBeNull();
+  });
+
+  it("records a single-quote file too, and nothing for a refused download", async () => {
+    const { t, a, b, picky } = await shop();
+    const one = await api(t.path(`/quotes/${b.id}/quickbooks.csv`), {
+      method: "POST",
+      as: t.userId,
+      json: { choices: [], dueDays: 30 },
+    });
+    expect(one.status).toBe(200);
+    expect((await batch(t, "csv", { quoteIds: [a.id, picky.id], dueDays: 30 })).status).toBe(400);
+    const by = new Map((await list(t)).items.map((i) => [i.quoteId, i]));
+    expect(by.get(b.id)?.inFile).toMatchObject({ format: "csv", totalCents: total(b) });
+    expect(by.get(a.id)?.inFile).toBeNull();
+    const qb = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${a.id}/quickbooks`), { as: t.userId }),
+    );
+    expect(qb.inFile).toBeNull();
   });
 });

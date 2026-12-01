@@ -397,7 +397,7 @@ def test_real_verdicts_file_is_well_formed_and_each_matches_a_report():
     reports = list(fr.load())
     for v in loaded:
         assert v["verdict"] in fr.VERDICT_KINDS and v.get("by")
-        assert any(f == v["file"] and v["re"].search(i) for _, _, f, i, _ in reports), v["match"]
+        assert any(f == v["file"] and v["re"].search(i) for _, _, f, i, *_ in reports), v["match"]
 
 
 def test_fix_hints_need_a_fix_track_commit_on_the_reported_file_after_the_report():
@@ -507,3 +507,27 @@ def test_edit_hints_flag_any_later_edit_of_a_doc_only_cluster_file():
 def test_norm_file_drops_a_trailing_flag():
     assert fr.norm_file("platform/ci/roadmap_claim.py --bets") == "platform/ci/roadmap_claim.py"
     assert fr.norm_file("prompts/x.md (step 2)") == "prompts/x.md"
+
+
+def test_norm_file_splits_joined_files_and_keeps_their_code_names(tmp_path):
+    assert fr.norm_file("portfolio/monetization/bets.md / roadmap_claim.py") == "portfolio/monetization/bets.md"
+    assert fr.norm_file("ventures/a vs ventures/b/apps/a") == "ventures/a"
+    assert fr.norm_file("x.md + y.md") == "x.md" and fr.norm_file("x.md; y.md") == "x.md"
+    assert fr.norm_file("platform/ci/a-b/c.py") == "platform/ci/a-b/c.py"  # a path's own slashes stay
+    write(tmp_path, "r1.json", "2026-11-28", [{"file": "p/bets.md / roadmap_claim.py", "issue": "every bet gated"}])
+    write(tmp_path, "r2.json", "2026-11-29", [{"file": "p/bets.md", "issue": "every bet gated so nothing free"}])
+    out = fr.rank(fr.load(tmp_path), min_sessions=1)
+    assert len(out) == 1 and out[0]["sessions"] == 2  # the joined report clusters with the plain one
+    assert "roadmap_claim.py" in out[0]["names"]  # and the tool after the slash still counts
+
+
+def test_hints_match_a_directory_cluster_by_any_file_under_it():
+    commits = [("2026-11-29T12:00:00+00:00", "aaa", "process: drift check", ["ventures/a/README.md"]),
+               ("2026-11-29T11:00:00+00:00", "bbb", "other", ["ventures/ab/x.md"])]
+    c = {"file": "ventures/a", "last_at": "2026-11-29T06:00:00Z", "names": []}
+    fr.edit_hints([c], commits)
+    fr.fix_hints([c], commits)
+    assert c["edited"][1] == "aaa" and [f[1] for f in c["fixes"]] == ["aaa"]
+    sibling = {"file": "ventures/a", "last_at": "2026-11-29T11:30:00Z", "names": []}
+    fr.edit_hints([sibling], commits[1:])
+    assert sibling["edited"] is None  # ventures/ab is not under ventures/a

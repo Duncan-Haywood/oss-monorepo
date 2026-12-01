@@ -164,7 +164,7 @@ an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
   connection (`inQuickBooks`: importing it too would bill it twice).
 - `POST /quotes/quickbooks-batch.csv` `{ quoteIds, dueDays }` and `POST
   /quotes/quickbooks-batch.iif` `{ quoteIds, dueDays, itemName?, incomeAccount? }`: any member, as
-  for the single files; nothing is recorded. Every quote must be ready, or the answer is a 400
+  for the single files; each download is recorded (next section). Every quote must be ready, or the answer is a 400
   naming each one that is not and why; nothing partial is written. The same quote twice is refused.
 - Each invoice is planned exactly as the single-quote file plans it with no picks (the accepted
   online quantities, else each line's only break), so a quote's invoice in the batch equals its
@@ -186,6 +186,29 @@ an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
 Tests: `src/shared/qbo-invoice.test.ts` and `src/shared/qbd-iif.test.ts` ("several invoices"),
 `test/worker/quickbooks-batch.test.ts` (the list and its reasons, both files in the order chosen,
 the refusals, a sent quote flagged, another shop's quote).
+
+## Which quotes went into a file
+
+Without the connection, nothing told the bookkeeper which wins were already in last week's file,
+and the batch card ticked every ready quote by default, so the easy mistake was importing a quote
+twice and billing the customer twice. Now every import-file download, Online CSV or Desktop IIF,
+from the quote page or the batch card, records each quote it carried in `qbo_file_exports`
+(migration 0057; `src/worker/services/quickbooks-exports.ts`): format, invoice number, total,
+who and when, one row per quote, a newer download replacing it.
+
+- The batch list's items carry `inFile` (null, or that record). The card leaves those quotes
+  unticked by default and says "In a QuickBooks Online file 2026-11-30" under the invoice number;
+  after a download it reloads and resets the ticks, so the next file starts without them.
+- The quote's own QuickBooks card (`GET /quotes/:id/quickbooks`, `inFile`) says the quote was
+  already downloaded as which invoice, for how much, when and by whom, above the download buttons.
+- A reminder, never a refusal: a download is not proof of an import (the file may never reach
+  QuickBooks, or the import may fail), so a recorded quote can be ticked and downloaded again.
+  QuickBooks Online also warns on a duplicate invoice number; Desktop does not.
+- Written after the file is built, so a refused download (a quote not ready, a name too long)
+  records nothing. Rows go 12 a statement (8 columns, under D1's 100 bound parameters) in one batch.
+
+Tests: `test/worker/quickbooks-batch.test.ts` ("remembers which quotes went into a file", "records a
+single-quote file too").
 
 ## Turning it on (owner)
 

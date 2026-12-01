@@ -53,6 +53,7 @@ import { AppError, badRequest, conflict } from "../lib/errors";
 import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
+import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
 import { assertNotSampleQuote } from "./rfq";
@@ -299,11 +300,12 @@ export async function quoteQuickBooks(
   quoteId: string,
 ): Promise<QuoteQuickBooksDto> {
   const q = await getQuote(ctx, orgId, quoteId);
-  const [conn, sent, accepted, settings] = await Promise.all([
+  const [conn, sent, accepted, settings, files] = await Promise.all([
     connectionRow(ctx, orgId),
     sentRow(ctx, orgId, quoteId),
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
+    fileExportsFor(ctx, orgId, [quoteId]),
   ]);
   return {
     available: ctx.qbo !== null,
@@ -322,14 +324,16 @@ export async function quoteQuickBooks(
     docNumber: qboDocNumber(q.quoteNumber, q.revNumber),
     memo: invoiceMemo(q),
     defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
+    inFile: files.get(quoteId) ?? null,
   };
 }
 
 /**
  * A won quote as a QuickBooks Online invoice-import CSV (docs/QUICKBOOKS.md, "Without the
  * connection"): the same plan, number, memo and item name as the send, for a shop whose QuickBooks
- * is not connected (or whose server has no Intuit keys). Records nothing: importing is the
- * bookkeeper's step, and QuickBooks itself says whether the number is already used.
+ * is not connected (or whose server has no Intuit keys). Importing is the bookkeeper's
+ * step and QuickBooks itself says whether the number is already used; the download is recorded
+ * (services/quickbooks-exports.ts) so the batch card can say the quote already went into a file.
  */
 export async function quoteInvoiceCsv(
   ctx: AppContext,
@@ -337,6 +341,7 @@ export async function quoteInvoiceCsv(
   quoteId: string,
   choices: InvoiceChoice[],
   dueDays: number,
+  userId: string | null = null,
 ): Promise<{ csv: string; docNumber: string }> {
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
@@ -360,13 +365,17 @@ export async function quoteInvoiceCsv(
     lines: plan.lines,
   });
   ctx.logger.info("quickbooks.quote_invoice_csv", { orgId, quoteId, lines: plan.lines.length });
+  await recordFileExports(ctx, orgId, userId, "csv", "single", [
+    { quoteId, docNumber, totalCents: plan.totalCents },
+  ]);
   return { csv, docNumber };
 }
 
 /**
  * A won quote as a QuickBooks Desktop IIF file (docs/QUICKBOOKS.md, "QuickBooks Desktop"): the same
  * plan, number and memo as the Online send and CSV, with the customer, item and income account
- * named as the shop's Desktop lists name them. Records nothing, like the CSV.
+ * named as the shop's Desktop lists name them. Recorded like the CSV
+ * (services/quickbooks-exports.ts).
  */
 export async function quoteInvoiceIif(
   ctx: AppContext,
@@ -379,6 +388,7 @@ export async function quoteInvoiceIif(
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
   },
+  userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; docNumber: string }> {
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
@@ -408,6 +418,9 @@ export async function quoteInvoiceIif(
     throw badRequest(e instanceof Error ? e.message : "This invoice cannot be written as IIF");
   }
   ctx.logger.info("quickbooks.quote_invoice_iif", { orgId, quoteId, lines: plan.lines.length });
+  await recordFileExports(ctx, orgId, userId, "iif", "single", [
+    { quoteId, docNumber, totalCents: plan.totalCents },
+  ]);
   return { bytes: toWindows1252(iif), docNumber };
 }
 

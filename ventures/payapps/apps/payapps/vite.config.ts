@@ -82,5 +82,27 @@ export default defineConfig({
   // browser bundle gets none: dist/client is served as public assets, and its .map files would
   // publish this proprietary app's source (sourcesContent). Guarded by scripts/check-no-client-maps.mjs.
   build: { sourcemap: true },
-  environments: { client: { build: { sourcemap: false } } },
+  environments: {
+    client: {
+      build: {
+        sourcemap: false,
+        // Every page needs lib/api and TanStack Router, so they ship as one shared chunk. Without
+        // this group, a lazy chunk that needs only `api` (the project page's lien deadline panel)
+        // made Rolldown split the router into a second chunk: +490 bytes gz and one more request
+        // on every page (docs/history/payapps-project-page-lien-panel-perf-2026-11-30.md).
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                {
+                  name: "api",
+                  test: /src[\\/]client[\\/]lib[\\/]api\.ts|@tanstack[\\/](react-router|router-core|history)[\\/]/,
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  },
 });

@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
+  counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,
+  the getting-started checklist counted across organizations (reached and stalled per step, all and created in the
+  window; assets and colleague optional because only some checklists have them), each org decided by
+  `gettingStartedSteps()` from grouped counts with the plan resolved by the new pure `planFor()`, and the profile's
+  text tested for "filled" inside SQL so it never leaves the database; and `sampleWorkspace`, counted by account:
+  opened (all, in the window), still open, a real organization after, before or not at all, and real-org accounts
+  that never opened it. The opening is kept in a new `sample_opening` table (migration 0029, backfilled from the
+  samples that exist), because removing a sample deletes its organization and audit rows. Code
+  `services/admin/activation.ts`; test `test/worker/admin-activation.test.ts` (three orgs at three stages, a sample
+  left out, a wrong-level affirmation, no tenant text in the body, an opening that survives removal and reopening).
+  Not done: showing both in the operator console, which is not in this repository; the opening is per account
+  (the first sample of either level), so Level 1 and Level 2 openings are not told apart, and "opened before
+  upgrading" (the Level 2 sample's note) needs the paid plans on to mean anything.
+
 - Getting-started reminder emails (2026-11-30, cmmc-getting-started-emails): the getting-started checklist's other
   "Next, if sign-ups stall", the two emails Job Shop Quote and PayApps send. From the daily cron after the
   affirmation reminders: "Start the Level n self-assessment" once, 3 to 30 days after an organization is created,
@@ -25,7 +40,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   one. Privacy Policy says so (POLICY_VERSION 2026-11-30.1). `src/shared/onboarding-email.ts`,
   `services/getting-started/reminders.ts`; tests `src/shared/onboarding-email.test.ts`,
   `test/worker/getting-started-reminders.test.ts`; rules in docs/EMAIL.md. Not done: counting which step shops
-  stall on, once sign-ups are counted.
+  stall on, once sign-ups are counted (the counting is in the owner's metrics, done the same day,
+  sample-workspace-funnel, above).
 
 - Level 2 sample workspace (2026-11-30, cmmc-level2-sample, every plan; closes the sample workspace's first "not
   done"): "Open the Level 2 sample" beside "Open the sample shop" (`POST /api/me/sample-workspace` with
@@ -55,7 +71,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   it is, with "Create your own organization" and, for its owner, "Remove the sample" (`DELETE /api/orgs/:orgId`,
   owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
   organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
-  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (done the same day, cmmc-level2-sample, above), and counting how many sign-ups open the sample before their own.
+  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (done the same day, cmmc-level2-sample, above), and counting how many sign-ups open the sample before their own (done the same day, sample-workspace-funnel, above).
 
 - Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
   CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,

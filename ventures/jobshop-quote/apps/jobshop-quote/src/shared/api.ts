@@ -1152,8 +1152,20 @@ export interface InvoiceBatchItemDto {
   lineCount: number;
   /** Set when the quote was already sent through the QuickBooks connection. */
   inQuickBooks: string | null;
+  /** The latest import file the quote went into, if any: unticked by default, never refused. */
+  inFile: QuickBooksFileExportDto | null;
   /** Why the quote cannot go in a file (null: ready). */
   problem: string | null;
+}
+
+/** A QuickBooks import file a quote went into (docs/QUICKBOOKS.md, "Which quotes went into a file"). */
+export interface QuickBooksFileExportDto {
+  /** "csv": QuickBooks Online; "iif": QuickBooks Desktop. */
+  format: "csv" | "iif";
+  docNumber: string;
+  totalCents: number;
+  exportedAt: string;
+  exportedByName: string | null;
 }
 
 /** GET /quotes/invoice-batch: recently won quotes, newest win first. */
@@ -1224,6 +1236,8 @@ export interface QuoteQuickBooksDto {
   memo: string;
   /** Days until due for the import file: "Net N" from the quote terms, 0 for due on receipt or COD, else 30. */
   defaultDueDays: number;
+  /** The latest import file this quote went into, if any. */
+  inFile: QuickBooksFileExportDto | null;
 }
 
 // ---- Billing (docs/BILLING.md) --------------------------------------------------------------------

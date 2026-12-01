@@ -545,7 +545,8 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
     const nailerPieces = [];
     for (const n of found.nailers) {
       const hdr = w.members.filter((m) => m.kind === "header" && m.x - EPS <= n && n <= m.x + m.length + EPS).sort((a, b) => b.y + b.h - (a.y + a.h))[0];
-      const plateY = base + (n <= mid ? slopeL * n : slopeR * (L - n)); // underside of the top plate at the joint
+      // underside of the top plate at the joint: the level top plate on a platform-framed gable, else the sloped one
+      const plateY = w.gable.framing === "platform" ? base : base + (n <= mid ? slopeL * n : slopeR * (L - n));
       const len = hdr ? Math.round((plateY - (hdr.y + hdr.h)) * 16) / 16 : 0;
       nailerPieces.push({ wall: w.id, x: n, size: w.stud, length: len > EPS ? len : null });
       notes.push(`${w.id}: a gable panel joint at ${formatInches(n)} falls over an opening with no cripple under it; fit a ${w.stud} nailer${len > EPS ? ` about ${formatInches(len)} long` : ""} on end between the header and the sloped top plate there (added to the lumber order).`);
