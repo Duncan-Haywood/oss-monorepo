@@ -71,7 +71,7 @@ import { textNumberErrors } from "./numfields.mjs";
 export function validateSiding(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["Siding settings are an object."];
-  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'insideCornerPrice', 'insideCornerStock', 'insideCorners', 'jChannelExtend', 'jChannelPrice', 'jChannelStock', 'rakeHeel', 'starterPrice', 'stock', 'studSpacing', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'undersillPrice', 'undersillStock', 'waste', 'wrapBelow', 'wrapLap', 'wrapPrice', 'wrapRollSqFt', 'wrapRollWidth']));
+  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'insideCornerPrice', 'insideCornerStock', 'insideCorners', 'jChannelExtend', 'jChannelPrice', 'jChannelStock', 'nailBoxPrice', 'rakeHeel', 'starterPrice', 'stock', 'studSpacing', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'undersillPrice', 'undersillStock', 'waste', 'wrapBelow', 'wrapLap', 'wrapPrice', 'wrapRollSqFt', 'wrapRollWidth']));
   if (e.length) return e;
   if (d.exposure != null && !(d.exposure >= 2 && d.exposure <= 16)) e.push("Siding exposure must be between 2 and 16 inches.");
   if (d.stock != null && !(d.stock >= 48 && d.stock <= 240)) e.push("Siding board length must be between 48 and 240 inches.");
@@ -309,6 +309,14 @@ export function layoutSiding(d, plan) {
       const top = o.headerHeight ?? plan.defaultHeaderHeight;
       return { x0: Math.max(0, o.offset), x1: Math.min(w.length, o.offset + o.width), y0: Math.max(0, top - o.height), y1: Math.min(wh + gRise, top) };
     });
+    // A vent or window framed in a platform gable triangle (`gable.openings`, its sill `bottom` above the gable
+    // bottom plate, which sits on the wall's cap plate at the eave line `height`) cuts the courses and the wrap
+    // like a wall opening (2026-12-01, gable-vent-area-sheathing-siding). Its trim, tape and caulk are not counted.
+    const gv = /** @type {any} */ (w.gable);
+    if (gv?.framing === "platform" && Array.isArray(gv.openings)) for (const o of gv.openings) {
+      const y0 = height + THICK + (o.bottom ?? THICK);
+      ops.push({ x0: Math.max(0, o.offset), x1: Math.min(w.length, o.offset + o.width), y0, y1: Math.min(wh + gRise, y0 + o.height) });
+    }
     if (d.openingTape) for (const o of w.openings || []) { tapeOpenings++; tapeIn += o.width + 2 * flashExt + 2 * (o.height + flashExt); }
     if (d.caulk) for (const o of w.openings || []) caulkIn += 2 * o.width + 2 * o.height;
     if (d.headFlashing) for (const o of w.openings || []) flashPieces.push(o.width + 2 * flashExt);
@@ -431,7 +439,7 @@ export function layoutSiding(d, plan) {
     jChannel: jp ? { openings: jOpenings, rakeFeet: jRakeIn / 12, feet: jp.usedIn / 12, stock: jStock, extend: jExt, splices: jp.splices, pieces: jChannelPieces, price: d.jChannelPrice ?? null } : null,
     undersill: usp ? { windows: usPieces.length, feet: usp.usedIn / 12, stock: usStock, pieces: undersillPieces, price: d.undersillPrice ?? null } : null,
     insideCorners: icp ? { corners: insideCorners, stock: icStock, posts: insideCornerPosts, price: d.insideCornerPrice ?? null } : null,
-    cost: (jp && d.jChannelPrice != null) || (usp && d.undersillPrice != null) || (icp && d.insideCornerPrice != null) || d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) + money(jp ? d.jChannelPrice : undefined, jChannelPieces) + money(usp ? d.undersillPrice : undefined, undersillPieces) + money(icp ? d.insideCornerPrice : undefined, insideCornerPosts) : null,
+    cost: (jp && d.jChannelPrice != null) || (usp && d.undersillPrice != null) || (icp && d.insideCornerPrice != null) || d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) || (d.nails && d.nailBoxPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) + money(d.nails ? d.nailBoxPrice : undefined, nailBoxes) + money(jp ? d.jChannelPrice : undefined, jChannelPieces) + money(usp ? d.undersillPrice : undefined, undersillPieces) + money(icp ? d.insideCornerPrice : undefined, insideCornerPosts) : null,
     boardPrice: d.boardPrice ?? null, wrapPrice: d.wrapPrice ?? null, cornerPrice: d.cornerPrice ?? null,
   };
 }

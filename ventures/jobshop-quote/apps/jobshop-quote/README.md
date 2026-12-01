@@ -36,7 +36,7 @@ emails the sent quote (recorded, not delivered, offline), revises it and reads t
 `05-team-and-import` pastes a machine sheet, re-imports it as an update, then invites an estimator
 who joins by the link and finds the rate card and team read-only, in the page and the API. The
 offline server measures CAD files with the real parser (only the worker tests use the fake). Pass a spec or `-g` to run part of it; `E2E_BASE_URL=http://localhost:5199` points it
-at a running demo instead. CI runs it on every PR that touches the app (`jobshop-quote-ci`, job `e2e`).
+at a running demo instead. (`jobshop-quote-ci` has no `e2e` job as of 2026-12-01: run it locally before merging a UI change).
 
 AI extraction needs `ANTHROPIC_API_KEY` (secret) and Workers AI; the model is `LLM_MODEL`
 (`claude-haiku-5-5`). Without the key, "Extract" reads the RFQ with the rule reader

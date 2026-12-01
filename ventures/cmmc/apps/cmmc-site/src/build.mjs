@@ -19,6 +19,7 @@ import { AUDIT_LOG_FILE, buildAuditLogWorkbook } from "./audit-log.mjs";
 import { AUTH_FILE, buildAuthWorkbook } from "./authentication.mjs";
 import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
+import { buildCounterfeitWorkbook, COUNTERFEIT_FILE } from "./counterfeit-parts.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
 import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
@@ -411,6 +412,7 @@ export function build({
   files[SSP_FILE] = buildSspDocx();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
+  files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();

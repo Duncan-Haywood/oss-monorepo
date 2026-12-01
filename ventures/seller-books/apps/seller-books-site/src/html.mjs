@@ -163,6 +163,7 @@ ${stackTables(page.body)}
       <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
       <a href="${href("/vinted-taxes")}">Vinted taxes</a>
       <a href="${href("/amazon-taxes")}">Amazon taxes</a>
+      <a href="${href("/walmart-taxes")}">Walmart taxes</a>
       <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>
       <a href="${href("/paypal-taxes")}">PayPal taxes</a>
       <a href="${href("/venmo-taxes")}">Venmo taxes</a>
@@ -183,6 +184,7 @@ ${stackTables(page.body)}
       <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
       <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>
+      <a href="${href("/crosslisting-taxes")}">Crosslisting taxes</a>
       <a href="${href("/shipping-costs")}">Shipping costs</a>
       <a href="${href("/reseller-fees-compared")}">Reseller fees compared</a>
       <a href="${href("/year-end-inventory-count")}">Year-end inventory count</a>

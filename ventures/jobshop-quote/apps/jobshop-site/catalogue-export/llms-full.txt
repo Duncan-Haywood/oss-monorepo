@@ -1583,6 +1583,235 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote plating
+
+Source: https://marisstella.app/jobshop/how-to-quote-plating
+
+Guide
+
+## How to quote plating
+
+Small parts are plated in a barrel by the pound, so a plating quote is set by the
+barrel load: how many parts its weight limit and the rectifier let in, the minutes under current
+the coating thickness takes, and the lot charge that pays for a barrel you run half full. Here is the
+method, a worked zinc plating example at 1,000, 10,000 and
+100,000 pins, as plated and with a relief bake, and why the price is per hundred, not
+per part.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The metal (zinc, zinc-nickel,
+nickel, tin...), the thickness and where it is measured, the chromate or passivate colour and any
+sealer or topcoat, the base material and its hardness (hardened steel may need a bake after
+plating), threads or bores that must stay in gauge, whether the parts can tumble in a barrel or
+must hang on a rack, and the specification and certification the customer wants. A missing
+thickness, colour or bake requirement is a question to the customer, not a guess.
+
+- Choose barrel or rack. Small, sturdy parts that will not tangle, nest or
+scratch go in a barrel and are quoted by weight or per hundred; large or delicate parts hang on a
+rack and are quoted per part, the way an
+anodize load is.
+
+- Work out a unit's area and weight. Quote a hundred (or a thousand, or a
+pound) as the unit: a part's area × the parts in the unit, in square feet (square inches ÷ 144);
+its weight from the drawing, the customer's count by weight, or a sample on your scale.
+
+- Find the units per barrel load. The barrel takes at most its weight limit,
+and the rectifier drives at most its amps ÷ (area × your current density). The load is the lesser
+of the two.
+
+- Time the plating from the thickness. Faraday's law gives the coating built a
+minute at your current density and your bath's efficiency; the thickness ÷ that rate is the
+minutes under current. Add the cleaning, pickling, rinses, chromate and drying around it for the
+load's cycle, and divide by the units in the load. Do the same for a bake oven by its capacity.
+
+- Charge the once-per-job work once. The bath analysis before the job, the
+first-piece thickness check and loading the bake oven are setups: the same at
+1,000 pins or 100,000.
+
+- Add an allowance for rework and loss, a lot charge, and quote every quantity.
+Parts that come out thin are stripped and plated again, and a few small parts are lost in every
+barrel, so plan the units started, not just the units shipped. Then repeat the sum at each break
+and count the barrel and oven loads the starts need.
+
+### A worked example
+
+Customer-supplied plain steel pins, 0.25 in diameter ×
+1.5 in long, barrel zinc plated to 0.0003 in with a clear chromate, quoted per
+hundred. Every number here is made up to show the arithmetic; they are not typical
+currents, efficiencies, thicknesses, bake times, prices, rates or allowances for any metal,
+specification, line, region or trade. Use your own. The only physics is Faraday's law and the
+densities of steel and zinc.
+
+- Area and weight: a pin's side π × 0.25 × 1.5 plus
+its two ends is 1.2763 sq in; a hundred are 0.8863
+sq ft. Its volume × 0.284 lb per cubic inch for steel is
+0.0209 lb; a hundred weigh 2.091 lb.
+
+- Hundreds per barrel load: the 40 lb barrel takes
+19 hundreds. At 8 amps per sq ft a hundred draws
+7.09 A, so the 150 A rectifier could drive 21.
+A load is 19 hundreds (1,900 pins):
+the barrel's weight limit, not the rectifier, sets it.
+
+- Minutes under current: zinc builds
+(current density × efficiency × 65.38 g/mol) ÷ (2 × 96,485.33 C/mol ×
+7.14 g/cm³). At 8 ASF and a made-up 75%
+cathode efficiency that is 7.24 millionths of an inch a minute, so
+0.0003 in takes 41.4 min, called 42. Barrel
+parts tumble in and out of the current, so check the real rate on your own first loads.
+
+- Weigh, count and load at the Bench at
+$55.00 an hour: 0.5 min a hundred.
+
+- Clean, pickle, plate and chromate on the Barrel line at
+$85.00 an hour: 42 min plating and 30 min of
+the other steps is a 72 min load of 19 hundreds,
+3.7895 min a hundred, rounded up to 3.79;
+20 min to analyse the bath once for the job.
+
+- Relief bake, when the purchase order calls for one, in the
+Bake oven at $30.00 an hour: the trays take
+400 lb, 191 hundreds, for a made-up 4 h cycle,
+1.26 min a hundred, and 10 min to load the oven and record the
+cycle once.
+
+- Unload, inspect, count by weight and pack at the
+Bench: 1 min a hundred, and a
+15 min first-piece thickness check once per job.
+
+- Zinc, power, chemistry and chromate: 0.8863 sq ft ×
+0.0003 in of zinc at 7.14 g/cm³ is 4.48 g a
+hundred, $0.02 at $1.80 a pound of anode.
+7.09 A × 9 V × 42 min is
+0.0447 kWh, $0.01 at $0.14 a kWh.
+Chemistry at $0.25 a sq ft is $0.22, the
+chromate at $0.20 a sq ft $0.18.
+
+- Rework and loss: 2% of the hundreds started are expected
+to be stripped and plated again or lost, so 10, 100 and
+1,000 hundreds are priced on 11, 103 and
+1,021 started.
+
+- Markup and lot charge: 20% on zinc, power, chemistry
+and chromate, none on labor (the shop rates are taken to hold the margin already); a
+$250.00 minimum per line as the lot charge.
+
+As plated, per hundred pins at three quantities. Each component is rounded to the cent, then summed; the price per hundred is rounded up to the cent.
+Line1,000 pins10,000 pins100,000 pins
+
+Setup (bath check, first piece, oven)$42.08$42.08$42.08Run time$74.18$694.65$6,885.80Zinc, power, chemistry and chromate$4.30$43.00$430.00Cost$120.56$779.73$7,357.88Markup$0.86$8.60$86.00Lot charge (line minimum)$128.58$0.00$0.00Price per hundred$25.00$7.89$7.45Price per pound$11.96$3.77$3.56Line total$250.00$789.00$7,450.00
+
+The same pins plated and baked: a relief bake after plating, with the oven loaded once per job.
+Line1,000 pins10,000 pins100,000 pins
+
+Setup (bath check, first piece, oven)$47.08$47.08$47.08Run time$81.11$759.54$7,529.03Zinc, power, chemistry and chromate$4.30$43.00$430.00Cost$132.49$849.62$8,006.11Markup$0.86$8.60$86.00Lot charge (line minimum)$116.65$0.00$0.00Price per hundred$25.00$8.59$8.10Price per pound$11.96$4.11$3.87Line total$250.00$859.00$8,100.00
+
+Then count the barrel loads the starts need, against the line minutes the per-hundred share
+charges, and the same for the oven:
+
+The barrel line at each break: loads of 19 hundreds, 72 min each, at $85.00 an hour.
+PinsHundreds startedLoadsMinutes runMinutes chargedNot recovered
+1,000111 (last 11)7241.69$42.9410,0001036 (last 8)432390.37$58.98100,000102154 (last 14)38883869.59$26.08
+
+The bake oven at each break: loads of 191 hundreds, 240 min each, at $30.00 an hour.
+PinsHundreds startedLoadsMinutes runMinutes chargedNot recovered
+1,000111 (last 11)24013.86$113.0710,0001031 (last 103)240129.78$55.11100,00010216 (last 66)14401286.46$76.77
+
+What the tables show:
+
+- Price per hundred, not per pin. Worked per pin, the line's share is
+0.0379 min, which typed to the hundredth of a minute becomes
+0.04: 5.6% more line time than ran. And at
+100,000 pins the price is 7.45¢ a pin; rounded up to a
+whole cent it would be 8¢, 7.4% more. Quoting the hundred as the unit keeps
+both roundings small.
+
+- The lot charge pays for the small barrel. 1,000 pins are
+11 hundreds in one load the line runs for 72 min, while the shares
+charge 41.69: $42.94 of line time the pins do not pay
+for. The $250.00 minimum adds $128.58 as
+plated and $116.65 baked, so both come to
+$250.00: at this size the bake costs the customer nothing extra, and the
+oven's 240 min cycle for 11 hundreds is paid only by the minimum.
+
+- A bake is a lot of its own. 10,000 pins fill the oven a fraction
+(103 of 191 hundreds), but it runs the whole 240 min cycle:
+$55.11 of oven time the per-hundred share does not charge. Put the full cycle
+on the quote as the bake's own setup, or bake several customers' work together and say so.
+
+- Weight sets the barrel, so quote by weight too. The barrel fills by pounds
+before the rectifier runs out of amps, so a heavier part of the same area costs more per square
+foot. The same pins come out at $11.96 a pound at 1,000,
+$3.77 at 10,000 and $3.56 at
+100,000 as plated. A flat rate per pound either loses the small order or prices the
+long run out of the work.
+
+- Zinc and power are pennies; the line's time is the cost. Zinc is
+$0.02 a hundred and power $0.01, against
+$6.74 of station time a hundred at
+100,000. The thickness is what moves the price: it sets the minutes under current,
+and so the loads a day.
+
+- The bake costs its oven time. At 100,000 pins baked is
+$0.65 a hundred more than plated.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting per part at a rounded price. On parts worth a few cents each, a
+price rounded up or down to the cent is a large share of the job.
+
+- Counting the rectifier and forgetting the barrel's weight limit, or the other
+way round. The load is the lesser of the two.
+
+- Leaving the thickness to the operator. Twice the thickness is about twice the
+minutes under current; read it on the purchase order and time it.
+
+- Missing the bake. Hardened steel parts may need a bake soon after plating; a
+purchase order that calls one out and a quote that leaves it off is a job you lose money on, or
+parts that fail in service. Ask about hardness when the order does not say.
+
+- No lot charge. A barrel of a thousand pins runs the same minutes as a full
+one.
+
+- Assuming barrel works for the part. Long thin parts tangle, flat parts nest,
+and threads can be damaged tumbling; those go on a rack and are priced per part.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, work out a plating rate or count barrel loads: you work
+out the area and weight, the units per load and each station's share, and type them in, with the
+quote's quantity in hundreds. Each quote line then carries the customer's parts as
+customer-supplied material (no material charge), one operation per station at that station's rate
+(bench, barrel line, bake oven), the bath check, the first-piece check and the oven loading as
+setups charged once per quantity break, zinc, power, chemistry and chromate as extras per hundred,
+the rework allowance as fallout, so the station shares are priced on the hundreds started, and the
+line minimum as the lot charge. Every quantity break then follows, every figure showing the rate it
+came from. Both tables are priced to the cent the app gives for the same inputs, checked by a test in
+its code. The load count is yours: the app charges each hundred its share. You can
+see how a quote is built.
+
+For plating sent out to a vendor with a lot minimum rather than done in house, see
+how to quote outside
+processing; for aluminum parts on your own anodize line,
+how to quote anodizing; for
+hardening before plating, how to
+quote heat treating; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a
+shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a plating specification requires or whether a
+part needs a bake, and the currents, efficiencies, thicknesses, bake times, prices and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next plating job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote anodizing
 
 Source: https://marisstella.app/jobshop/how-to-quote-anodizing
@@ -1762,7 +1991,8 @@ For anodizing sent out to a vendor with a lot minimum rather than done in house,
 how to quote outside
 processing; for the parts before they are anodized,
 how to quote a CNC machining
-job; for coating in your own powder line,
+job; for small parts plated in a barrel and priced per hundred,
+how to quote plating; for coating in your own powder line,
 how to quote powder coating;
 for lot charges in general, machine
 shop minimum charges; for your rates, how
@@ -3494,6 +3724,208 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote gear hobbing
+
+Source: https://marisstella.app/jobshop/how-to-quote-gear-hobbing
+
+Guide
+
+## How to quote gear hobbing
+
+A hobbing quote is a length of travel at a feed: the hob runs in until it cuts full
+depth, along the face, and out past it, once for each cycle. On a narrow gear the run-in can be
+nearly as long as the face, which is why stacking blanks on the arbor matters. Here is the method,
+one worked spur gear quoted one blank at a time and 5 to a stack at
+10, 50 and 250
+gears, the quantity where stacking starts to pay, and the mistakes that
+lose money on jobs you win.
+
+### The method in six steps
+
+- Read the gear data off the drawing. The number of teeth, the diametral pitch
+(or module), the pressure angle, the face width, the quality class and how the size is checked
+(measurement over pins or wires, or a span). The pitch gives the sizes: pitch diameter = teeth ÷
+pitch, outside diameter = (teeth + 2) ÷ pitch, and a full-depth tooth is 2.25 ÷ pitch deep.
+
+- Work out the hob's approach. A hob of diameter D reaches full depth h only
+after it has travelled √(h × (D − h)) along the axis. That run-in, plus an overtravel past the
+far face, is travel the hob makes on every cycle however wide the face is.
+
+- Time a cycle. The hob turns at surface speed × 12 ÷ (π × hob diameter) rpm.
+The work turns once for every teeth ÷ starts turns of the hob, and the hob moves the axial feed
+along the face for each turn of the work, so a cycle takes (face + approach + overtravel) ×
+teeth ÷ (hob rpm × starts × feed) minutes. Two cuts (rough and finish) are two cycles.
+
+- Decide how many blanks go on the arbor. Stacked blanks share one approach and
+one overtravel; the stack takes a longer arbor and spacers to set up and longer to load. A last
+stack that is not full still pays the whole approach.
+
+- Add the work around the hobber. The blank turned and bored on the lathe, the
+keyway broached, the teeth deburred and measured over pins, any heat treat or finish with its
+lot minimum, and the hob itself: a regrind every so many gears is a cost on each one.
+
+- Quote every quantity both ways. The setups are paid once per run and the
+finisher's minimum covers a lot, so repeat the sum at each break, and quote the cheaper way of
+running it.
+
+### A worked example
+
+A spur gear in 1045 steel round bar: 36 teeth, 12 diametral pitch,
+20° pressure angle, 0.75 in face, a 1.000 in bore
+with a keyway, black oxided by a vendor. Every number here is made up to show the
+arithmetic; they are not typical speeds, feeds, hob sizes, prices or rates for any
+hobber, hob, material or region. Use your own.
+
+- Sizes: pitch diameter 36 ÷ 12 =
+3.000 in, outside diameter 38 ÷ 12 =
+3.167 in, whole depth 2.25 ÷ 12 = 0.1875
+in.
+
+- Material: the bar blank, 3.25 in across × 0.875
+in at 0.284 lb/cu in, is 2.061 lb, at
+$1.80 a lb plus 10% for the cut-off and bar ends, with
+a $75.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+45 min setup and 4.5 min a blank to face, turn
+the outside diameter, bore, chamfer and part off.
+
+- Arbor press and broach: $60.00 an hour,
+10 min setup and 1 min a gear for the
+keyway. Bench: $60.00 an hour,
+2 min a gear to deburr the teeth, measure over pins and pack.
+
+- Black oxide (outside vendor): $0.60 a gear, minimum
+$75.00 a lot.
+
+- The hob: 2.5 in across, single start;
+a $60.00 regrind every 300 gears is
+$0.20 a gear, a bought cost on the quote.
+
+- Markup: 20% on material and the regrinds,
+15% on the black oxide, none on labor (the shop rates are taken to
+hold the margin already); a $200.00 minimum per line.
+
+#### Timing the hob
+
+- Speeds: 100 surface ft/min on a 2.5 in hob is
+152.8 rpm; with 36 teeth the gear turns 4.244 rpm, and at
+0.04 in a turn of the gear the hob moves 0.1698 in a minute
+along the face, in one full-depth cut.
+
+- Approach: √(0.1875 × (2.5 −
+0.1875)) = 0.658 in, plus 0.1 in of
+overtravel.
+
+- One blank at a time: 0.75 + 0.658 +
+0.1 = 1.508 in of travel, 8.886
+min a gear, typed as 8.89. The approach is
+44% of the travel. 40 min to set up and 1 min a
+gear to load, clamp and unload.
+
+- 5 to a stack: 5 × 0.75 +
+0.658 + 0.1 = 4.508 in,
+26.557 min a stack, 5.32 min a
+gear. 60 min to set up with the stack arbor and spacers, 2.5 min
+to load and unload a stack (0.50 min a gear).
+
+- A stack that is not full: 6 gears are one full stack
+and one gear on its own, which pays the whole approach alone: 5.91
+min a gear against 5.32 for 5.
+
+The made-up gear hobbed one blank at a time. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 gears50 gears250 gears
+
+Hob minutes a gear8.898.898.89
+Material (bar)$75.00$204.09$1,020.44Setups$137.92$137.92$137.92Run time$241.36$1,206.79$6,033.96Black oxide (outside)$75.00$75.00$150.00Hob regrinds$2.00$10.00$50.00Cost$531.28$1,633.80$7,392.32Markup$26.65$54.07$236.59Price each$55.80$33.76$30.52Line total$558.00$1,688.00$7,630.00
+
+The same gear hobbed 5 to a stack. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 gears50 gears250 gears
+
+Hob minutes a gear5.325.325.32
+Material (bar)$75.00$204.09$1,020.44Setups$166.25$166.25$166.25Run time$183.70$918.50$4,592.50Black oxide (outside)$75.00$75.00$150.00Hob regrinds$2.00$10.00$50.00Cost$501.95$1,373.84$5,979.19Markup$26.65$54.07$236.59Price each$52.86$28.56$24.87Line total$528.60$1,428.00$6,217.50
+
+What the tables show:
+
+- The hob is the job. At 250 gears one at a time the
+run time is $6,033.96 of a $7,392.32 cost, and
+most of it is the hobber.
+
+- Stacking saves the approach, not the cutting. Each gear still needs its own
+0.75 in of face; what the stack shares is the 0.658 in run-in and
+the overtravel. That is 3.57 min of hobber a gear, about
+$5.06 at $85.00 an hour.
+
+- Stacking pays from 5 gears. At 4 the longer stack
+setup still costs more ($418.20 stacked against
+$411.68 one at a time); from 5 gears stacked is cheaper
+($435.55 against $436.05).
+
+- At volume the gap is the run time. At 50 gears
+stacked is $28.56 each against
+$33.76; at 250,
+$24.87 against $30.52. Material,
+the finish and the regrinds are the same either way.
+
+- Minimums bind the short run. At 10 gears the
+$75.00 material minimum and the $75.00
+black oxide minimum are
+28%
+of the one-at-a-time cost.
+
+### Mistakes that lose money on jobs you win
+
+- Timing the face and forgetting the approach. On a narrow gear the hob's
+run-in is a large part of every cycle; leave it out and the hob time comes up short.
+
+- Hob speed read as work speed. The gear turns once for every teeth ÷ starts
+turns of the hob, and the feed is per turn of the gear. Multiply the feed by the hob rpm and the
+time comes out 36 times too short.
+
+- Quoting a stack price on a quantity that does not fill the stacks. A last
+short stack pays the whole approach; price the quantity you will actually run.
+
+- Leaving out the hob. Regrinds, and the hob itself on a pitch or pressure angle
+you do not stock, are costs on this job. A special hob is tooling to quote on its own line.
+
+- Pricing every gear at one feed. Two cuts for a better quality class, harder
+material, a helix angle or a wider face all change the cycle; time them from your own jobs.
+
+- Missing the operations around the teeth. The bore and its tolerance, the
+keyway, deburring, measurement over pins and the heat treat are each their own line.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out hobbing times, approaches or stacks: you type the minutes a gear
+as operations on your hobber, as above, and can quote the gear twice to compare. What it does:
+each quote line carries the bar from your rate card priced by the pound with its minimum, the
+lathe, hobber, broach and bench each at its own rate, the black oxide as an outside service with
+its lot minimum, and the regrinds as a bought cost a gear. Every quantity break follows, every
+figure showing the rate it came from, and a line missing a time or a material is blocked rather
+than priced as if it were free. Both routes above are priced to the cent the app gives for the
+same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The blank before the hob:
+how to quote CNC turning; a
+hardened gear and its minimum:
+how to quote heat treating;
+a special hob:
+how to quote tooling and
+NRE; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, feeds, hob sizes, prices, times and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next gear job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plasma cutting
 
 Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
@@ -4422,7 +4854,8 @@ material price tracking.
 
 Diameters ground after the lathe:
 how to quote cylindrical
-and centerless grinding.
+and centerless grinding; gears cut from a turned blank:
+how to quote gear hobbing.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -4836,7 +5269,9 @@ metal; for your shop rate, how to
 work out a machine shop hourly rate; for heat treating in your own furnace, or
 as a heat treater: how to quote heat
 treating; for anodizing on your own line, or as an anodizer:
-how to quote anodizing; for what goes on the quote you send, the
+how to quote anodizing; for zinc
+plating in your own barrel line, or as a plater:
+how to quote plating; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -6686,7 +7121,9 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote outside processing (heat treat, plating)
 - How to quote heat treating
 - How to quote anodizing
+- How to quote plating
 - How to quote cylindrical grinding
+- How to quote gear hobbing
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
@@ -7499,6 +7936,7 @@ Start free
 - For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
 - A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines
 - Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice
+- Remembers how your books spell each customer ("Example Robotics, LLC" for the quote's "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer
 
 ### What it does not do yet
 
@@ -7521,7 +7959,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Does it work with QuickBooks Desktop?
 
-Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them (blank means the quote's customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.
+Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them, and the customer name is remembered for that customer's later files (blank means the quote's customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.
 
 ### Is Job Shop Quote new?
 

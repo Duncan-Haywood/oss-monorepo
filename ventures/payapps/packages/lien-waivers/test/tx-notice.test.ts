@@ -453,3 +453,24 @@ test("TX dates: § 53.158(a) suit to foreclose, the anniversary of the last day 
   // A 29 February last day: the anniversary is 1 March (Thursday in 2029).
   assert.equal(txForeclosureSuitDue("2028-02-29").statutory, "2029-03-01");
 });
+
+test("TX legal holidays: Presidents' Day in a leap year (third Monday in February, not March)", () => {
+  // Red-team 2026-12-01: in a common year February and March start on the same weekday, so a
+  // rule that used March's third Monday passed every non-leap date above. 2028 is a leap year:
+  // the third Monday in February is the 21st, March's the 20th.
+  assert.equal(txLegalHoliday("2028-02-21"), "Presidents' Day");
+  assert.equal(txLegalHoliday("2028-02-28"), null);
+  assert.equal(txNextBusinessDay("2028-02-21"), "2028-02-22");
+});
+
+test("TX dates: a month with a two-digit year is refused, not read as the 1900s", () => {
+  // Red-team 2026-12-01: a browser month field gives "0026-03" when someone types "26" for the
+  // year, and Date.UTC maps years 0-99 to 1900-1999, so the notice came out due 15 June 1926 and
+  // the schedule labelled "0099-11" work as November 1999. Dates (YYYY-MM-DD) were already refused.
+  assert.throws(() => txMonthlyNoticeDue("0026-03", false), RangeError);
+  assert.throws(() => txNoticeSchedule("0099-11", "0100-02", false), RangeError);
+  assert.throws(() => txLienAffidavitDue("0026-03", true), RangeError);
+  assert.throws(() => txRetainageAffidavitDue("0001-01"), RangeError);
+  // From year 100 on, Date.UTC reads the year as written.
+  assert.equal(txMonthlyNoticeDue("0100-03", false).statutory, "0100-06-15");
+});

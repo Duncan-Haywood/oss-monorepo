@@ -34,7 +34,8 @@ export function parseDate(v) {
 // "2026-03" -> index months since year 0 (year * 12 + month0), or NaN.
 export function parseMonth(v) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(v ?? "").trim());
-  if (!m || +m[2] < 1 || +m[2] > 12) return NaN;
+  // From 1900 on, as parseDate: "0026-03" is a two-digit typo that Date.UTC would date in 1926.
+  if (!m || +m[1] < 1900 || +m[2] < 1 || +m[2] > 12) return NaN;
   return +m[1] * 12 + (+m[2] - 1);
 }
 const monthLabel = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
@@ -129,10 +130,12 @@ export function monthlyDates({ type = "commercial", contract, fromMonth, toMonth
   const c = opt(contract, "the original contract date");
   const from = parseMonth(fromMonth);
   if (Number.isNaN(from)) errors.push("Enter the first month of unpaid work as YYYY-MM.");
-  const to = toMonth && String(toMonth).trim() ? parseMonth(toMonth) : from;
-  if (Number.isNaN(to)) errors.push("Enter the last month of unpaid work as YYYY-MM, or leave it blank.");
-  const last = lastMonth && String(lastMonth).trim() ? parseMonth(lastMonth) : to;
-  if (Number.isNaN(last)) errors.push("Enter the last month you provided labor or materials as YYYY-MM, or leave it blank.");
+  const typed = (v) => Boolean(v && String(v).trim());
+  const to = typed(toMonth) ? parseMonth(toMonth) : from;
+  // A blank field takes the one before it; only a typed one gets its own error.
+  if (typed(toMonth) && Number.isNaN(to)) errors.push("Enter the last month of unpaid work as YYYY-MM, or leave it blank.");
+  const last = typed(lastMonth) ? parseMonth(lastMonth) : to;
+  if (typed(lastMonth) && Number.isNaN(last)) errors.push("Enter the last month you provided labor or materials as YYYY-MM, or leave it blank.");
   if (errors.length) return { errors };
   if (to < from) return { errors: ["The last month of unpaid work is before the first; check both months."] };
   if (last < to) return { errors: ["The last month you provided work is before the last unpaid month; check both months."] };

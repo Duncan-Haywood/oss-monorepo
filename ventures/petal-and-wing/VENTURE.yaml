@@ -1,0 +1,40 @@
+name: petal-and-wing
+description: >-
+  Für Leya (brand; first collection Petal & Wing): a collection of 138 original, parametric sterling silver
+  jewellery designs (mostly rings, some cuffs and bangles) in a girly
+  floral, butterfly, heart and bow style with pastel fancy-cut stones.
+  Jewelry lives in jewelry/ (each design is code that builds casting-ready STL files, with and without
+  stone settings, for one-off lost-wax casting by an outside caster); an apparel line joins in apparel/.
+stage: prototype
+owner: duncan
+
+# Origin (2026-12-01): the owner's own request in a cloud session: about 70
+# custom designs to hand-pick from and send to casting houses for one-offs at
+# a fraction of retail. Built by one session plus two batches of 20 design
+# agents (refiners and creators). slug_dupe.py found no duplicate.
+#
+# Shape: $0 to run. The STLs are generated offline by src/build.py (Python,
+# manifold3d) and published as GitHub Release assets, not committed (2.9 GB).
+# Nothing in this folder is served by the site: only .py and .md sources.
+hypotheses:
+  - claim: At least a few of the designs cast cleanly as one-offs in sterling at a consumer or small casting service on the first try, with the files as generated.
+    status: untested
+    checked: null
+    evidence: customer-contact
+  - claim: A one-off cast ring with CZ stones can be had for well under retail (roughly $40-150 including setting for the simpler designs).
+    status: untested
+    checked: null
+    evidence: customer-contact
+economics:
+  currency: USD
+  mrr: null
+  monthly_cost: 0
+  customers: null
+budget:
+  monthly_cap: 1
+  protected: true
+kill_criteria:
+  - Two test casts fail for reasons in the files (porosity from thin walls, broken prongs) and a fix to the generator does not cure it.
+links:
+  production: null
+  analytics: null

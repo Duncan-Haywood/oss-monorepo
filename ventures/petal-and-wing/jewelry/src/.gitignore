@@ -1,0 +1,11 @@
+out/
+render/
+node_modules
+package*.json
+deliverable/
+gallery/
+*.zip
+ranked.json
+.locks/
+__pycache__/
+web3d/

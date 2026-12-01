@@ -274,6 +274,7 @@ const TAX_PAGE_LINKS = {
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
+  walmart: `Taxes on Walmart Marketplace sales, commission and WFS fees, the 1099-K and the tax Walmart withholds, with one reconciliation report worked through: <a href="${href("/walmart-taxes")}">Walmart taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -484,6 +485,7 @@ function form1099k() {
   </div>
   <h2>Who gets one</h2>
   <p>For federal reporting, a payment platform files a 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions. Some states set lower thresholds, so a form can arrive below the federal line. Either way it is a report of payments, not a tax bill. See <a href="${IRS_1099K}">the IRS page on Form 1099-K</a>.</p>
+  <p>Sell on several platforms? Each counts its own threshold, so the forms can add up to far less than your sales, and an item sold on two at once leaves a refund that box 1a still counts: <a href="${href("/crosslisting-taxes")}">crosslisting taxes</a> works a four-platform year.</p>
   <p>Sold some of your own things in the same account? Personal items sold at a loss are in box 1a too, and are not income: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>. Selling locally on Facebook Marketplace? Who reports those sales depends on how the buyer paid: see <a href="${href("/facebook-marketplace-taxes")}">Facebook Marketplace taxes</a>.</p>
   <h2>When the months don't match</h2>
   <p>The form also has a box for each month (5a for January through 5l for December). Laid beside your books month by month, the gap usually has one of a few causes:</p>
@@ -4091,6 +4093,217 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Amazon taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /walmart-taxes: the search Walmart Marketplace sellers make ("Walmart seller taxes", "Walmart Marketplace
+// 1099-K", "WFS fees taxes"). The worked example is the app's own Walmart fixture
+// (apps/seller-books/test/fixtures/walmart-recon-report.csv, an invented reconciliation report written to the
+// column names of Walmart's Recon Report JSON sample; not a real export) taken through the importer's rules
+// (importers/walmart.ts, docs/IMPORTERS.md "Walmart Marketplace"): the rows of one order line are put back
+// together as one sale, Product Price is the item and Shipping the shipping charged (both line 1), Product Tax
+// and its "Withheld" twin net out (the buyer's tax, never income), each Commission and any WFS fee is line 10,
+// a Refund is line 2 with the commission it credits back lowering line 10, an ADJMNT row is a charge (WFS
+// storage on line 10, a Fee/Reimbursement credit lowering it, with a warning), and a PaymentSummary row or an
+// Amount Type the importer does not know is skipped and named. The worksheet adds every non-advertising fee
+// and charge to line 10 (services/books/schedule-c.ts). test/walmart-taxes.test.mjs re-reads the fixture.
+// No Walmart fee rate is stated, and no Walmart page is quoted: none was readable from this session, so the
+// page says only what the report itself shows.
+/** The fixture's sales and charges as the importer books them, in date order (cents). */
+export const WALMART_EXAMPLE = [
+  {
+    date: "2026-03-03",
+    type: "Sale",
+    what: "Invented vintage building set, shipped yourself",
+    rows: 6,
+    totalCents: 2498 + 599 - 375 - 90,
+    line1: 2498 + 599,
+    line10: 375 + 90,
+    taxCents: 206,
+  },
+  {
+    date: "2026-03-05",
+    type: "Sale",
+    what: "Invented stoneware mug pair, sent in to WFS",
+    rows: 5,
+    totalCents: 4000 - 600 - 710,
+    line1: 4000,
+    line10: 600 + 710,
+    taxCents: 290,
+  },
+  {
+    date: "2026-03-09",
+    type: "Refund",
+    what: "Invented vintage building set, returned",
+    rows: 4,
+    totalCents: -2498 + 375,
+    line2: 2498,
+    line10: -375,
+  },
+  {
+    date: "2026-03-12",
+    type: "ADJMNT",
+    what: "WFS storage",
+    rows: 1,
+    totalCents: -425,
+    line10: 425,
+  },
+  {
+    date: "2026-03-13",
+    type: "ADJMNT",
+    what: "Lost inventory (Fee/Reimbursement)",
+    rows: 1,
+    totalCents: 1200,
+    line10: -1200,
+  },
+];
+/** The rows the importer skips, and why, as the page names them. */
+export const WALMART_SKIPPED = [
+  {
+    type: "PaymentSummary",
+    what: "Total Payable",
+    why: "the statement's total: money moving to your bank, not income",
+  },
+  {
+    type: "Sale",
+    what: 'an Amount Type of "Brand New Amount"',
+    why: "a type the importer does not read yet, named on import rather than guessed at",
+  },
+];
+/** The example's Schedule C lines as the worksheet adds them. */
+export function walmartLines(rows = WALMART_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + (r[f] ?? 0), 0);
+  return {
+    line1: sum("line1"),
+    line2: sum("line2"),
+    line10: sum("line10"),
+    tax: sum("taxCents"),
+    net: sum("totalCents"),
+  };
+}
+
+function walmartTaxes() {
+  const path = "/walmart-taxes";
+  const title = "Walmart Marketplace seller taxes";
+  const description =
+    "Taxes on Walmart Marketplace sales: why the recon report's many rows per order are one sale, where commission and WFS fees go on Schedule C, and the 1099-K.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = walmartLines();
+  const rowCount = WALMART_EXAMPLE.reduce((a, r) => a + r.rows, 0) + WALMART_SKIPPED.length;
+  const reimbursement = WALMART_EXAMPLE[4];
+  const where = (r) =>
+    [
+      r.line1 && `line 1 ${cents(r.line1)}`,
+      r.line2 && `line 2 ${cents(r.line2)}`,
+      r.line10 && `line 10 ${cents(r.line10)}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Walmart Marketplace sales?",
+      a: "On profit from things you bought to resell, yes: online and retail arbitrage, wholesale and liquidation stock are business income, whether or not Walmart sends you a form. What is taxed is the profit, after Walmart's fees, returns, the items' cost and your other business expenses, not the sales or the deposits.",
+    },
+    {
+      q: "Does Walmart send a 1099-K?",
+      a: "For federal reporting, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions. Some states require one at lower amounts. Business income is reportable either way, form or no form.",
+    },
+    {
+      q: "Why are there so many rows for one order?",
+      a: `Walmart's reconciliation report gives each amount of an order line its own row: the item price, the shipping, the tax, the tax withheld, each commission, any WFS fee. ${SITE_NAME} groups the rows that share an order, line, type and day back into one sale, so the sample's ${rowCount} rows become ${WALMART_EXAMPLE.length} entries in the books.`,
+    },
+    {
+      q: "Is the sales tax on the report my income?",
+      a: "No. On every sale in the sample the tax row is matched by a “withheld” row for the same amount: Walmart keeps the buyer's tax back from your payout, so it never reaches you and is not on any Schedule C line. If a sale shows more tax than Walmart withheld, the import warns you to check it before you treat any of it as yours to file.",
+    },
+    {
+      q: "Is a WFS reimbursement for lost stock income?",
+      a: `It is money Walmart paid you for stock it lost or damaged. ${SITE_NAME} books it as a credit against fees, so your profit is right, and the import says how many there were, because your preparer may want it on line 6 (other income) instead, with the lost items marked written off so their cost isn't counted twice. Ask them which.`,
+    },
+    {
+      q: "Where do commission and WFS fees go?",
+      a: `${SITE_NAME} puts Walmart's commission on the item and on the shipping, WFS fulfillment fees and WFS storage on line 10, commissions and fees. A fee whose description says advertising goes on line 8. It is a worksheet to check with your preparer, not a return.`,
+    },
+  ];
+  const exRows = WALMART_EXAMPLE.map(
+    (r) =>
+      `        <tr><td>${esc(r.date)}</td><th scope="row">${esc(r.type)}: ${esc(r.what)}</th><td>${r.rows}</td><td>${cents(r.totalCents)}</td><td>${esc(where(r))}</td></tr>`,
+  ).join("\n");
+  const skipRows = WALMART_SKIPPED.map(
+    (r) => `<li>${esc(r.type)}, ${esc(r.what)}: ${esc(r.why)}.</li>`,
+  ).join("");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Walmart pays you net of its commission and any WFS fees, and its reconciliation report spreads one order over half a dozen rows. Here is what is taxable, where each amount goes, and one statement period worked from the report to Schedule C lines that add back up to the money that moved.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying to resell on Walmart, whether online arbitrage, retail arbitrage, wholesale or liquidation stock, is a business, and its profit is taxable whatever the forms say (see <a href="${href("/personal-items-or-business")}">personal items or a business</a> for the rare case it is not). A business reports its gross sales on Schedule C and deducts what made them: Walmart's commission, WFS fees, labels, <a href="${href("/cost-of-goods-sold")}">the cost of the items</a> that sold, and <a href="${href("/mileage-deduction")}">the miles</a> driven to source them. Buying from store shelves to list online? <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a> puts the sales tax on your receipt into each item's cost.</p>
+  <h2>The 1099-K, and why deposits don't match it</h2>
+  <p>Under the <a href="${IRS_1099K_FAQ_GENERAL}">IRS general FAQs</a>, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions; some states are lower. No form does not mean no income.</p>
+  <p>The <a href="${IRS_1099K_INSTRUCTIONS}">IRS instructions</a> say box 1a is figured &ldquo;${esc(BOX_1A_QUOTE)}.&rdquo; So a sale that was later refunded is still in it, and so is the shipping the buyer paid. Your deposits go the other way: they are what is left after commission, WFS fees, refunds and adjustments. Neither is your income. The reconciliation report sits between the two, with every amount on its own row, and that is what your books are built from. More on reading the form in <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One statement period, worked to the worksheet</h2>
+  <p>In Seller Center, Payments, then Statements, download the reconciliation report (the detailed version) as CSV. Each row is one amount with an Amount Type: Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, Commission on Shipping, a WFS fee. ${esc(SITE_NAME)} reads what each amount is from its type, never from a rate, and puts the rows of one order line back together.</p>
+  <div class="worked">
+    <p class="muted">Invented sales: the sample reconciliation report ${esc(SITE_NAME)}'s Walmart importer is tested on, as the entries it books:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Report rows</th><th scope="col">Net</th><th scope="col">On the worksheet</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>Two more rows are left out, and the import names each:</p>
+    <ul>${skipRows}</ul>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (two items and the ${cents(599)} of shipping the first buyer paid); line 2, returns, <strong>${cents(L.line2)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (commission on both sales and on the shipping, the WFS fulfillment fee and a month of WFS storage, less the ${cents(-WALMART_EXAMPLE[2].line10)} of commission the return credited back and the ${cents(reimbursement.totalCents)} reimbursement for lost stock).</p>
+    <p>Line 1 less lines 2 and 10 is ${cents(L.line1 - L.line2 - L.line10)}, exactly the five nets added up. The ${cents(L.tax)} of buyers' sales tax on the two sales is in none of these lines: each tax row has a withheld row beside it for the same amount.</p>
+    <p>Without the reimbursement, line 10 would be ${cents(L.line10 - reimbursement.line10)}. That ${cents(reimbursement.totalCents)} is why the import warns you: if your preparer moves it to line 6, line 10 goes back up by the same amount and profit doesn't change, but the lost items must leave your inventory so their cost is counted once.</p>
+    <p class="muted">We state no Walmart commission or WFS rate: they vary by category, size and date, and the charged amounts on your report are what count. Walmart's pages don't say whether amounts are written as positive or negative, so the importer reads each one's size and type, and gives the same books either way. The sample is written to the column names Walmart publishes; it is not a real export.</p>
+  </div>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Import each statement period's reconciliation report and every sale, return, WFS fee and reimbursement lands in its place; importing the same statement twice adds nothing. Link items to your stock and their cost moves to cost of goods sold. Sell on <a href="${href("/amazon-taxes")}">Amazon</a>, <a href="${href("/ebay-taxes")}">eBay</a> or your own <a href="${href("/shopify-taxes")}">Shopify</a> store too? They go in the same books (see the <a href="${href("/platforms/walmart")}">Walmart page</a> and the others), and the worksheet adds them up.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "walmart-tax" })}</div>`;
+  const text = `# ${title}
+
+Walmart's deposits are not your income, and neither is its 1099-K.
+
+## Is it taxable?
+
+Items bought to resell (online or retail arbitrage, wholesale, liquidation) are business income. A business reports gross sales on Schedule C and deducts Walmart's commission, WFS fees, labels, cost of goods and mileage.
+
+## The 1099-K
+
+Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_GENERAL}); some states are lower. Box 1a is figured "${BOX_1A_QUOTE}" (${IRS_1099K_INSTRUCTIONS}). Deposits are after commission, fees, refunds and adjustments. Neither is income; the books are built from the reconciliation report.
+
+## One statement period, worked
+
+Invented example (the importer's sample reconciliation report, ${rowCount} rows, booked as ${WALMART_EXAMPLE.length} entries): ${WALMART_EXAMPLE.map((r) => `${r.date} ${r.type}: ${r.what} (${r.rows} rows), net ${cents(r.totalCents)} -> ${where(r)}`).join("; ")}. Skipped and named: ${WALMART_SKIPPED.map((r) => `${r.type} (${r.what}): ${r.why}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}; together ${cents(L.net)}, the sum of the entries' nets. Buyers' sales tax (${cents(L.tax)}) is withheld by Walmart on its own rows. A WFS reimbursement is booked against fees with a warning; a preparer may put it on line 6. No Walmart fee rate is stated.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Walmart taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -12084,6 +12297,342 @@ function guidePages() {
   ];
 }
 
+// /crosslisting-taxes: the searches crosslisters make ("crosslisting taxes", "selling on multiple platforms taxes",
+// "do I get a 1099-K from each platform", "which platform makes me the most money"). What sets them apart: one
+// stock of items is listed on several marketplaces at once, each marketplace counts its own 1099-K threshold, so
+// the forms that arrive add up to less than the year's sales, the fees differ by platform, and now and then one
+// item sells on two platforms within the hour and the second order is cancelled and refunded. No new outside
+// source: the 1099-K threshold is the IRS sentence already quoted on the PayPal page (IRS_1099K_THRESHOLD_QUOTE)
+// and box 1a's definition the one on the 1099-K page (BOX_1A_QUOTE). No platform's fee rate is stated: every
+// amount is invented. test/crosslisting-taxes.test.mjs runs the year through the app's own fullyRefundedOrderIds,
+// buildScheduleC, buildPnl and reconcile1099k.
+export const CROSSLIST_YEAR = 2026;
+/**
+ * One invented crosslister's 2026, by platform: what buyers paid for items and shipping, the orders, the fees
+ * and labels each report showed, and the cost of the items each platform sold. eBay's figures include the
+ * cancelled double sale (`doubleSale`), refunded in full.
+ */
+export const CROSSLIST_EXAMPLE = {
+  platforms: [
+    {
+      id: "ebay",
+      name: "eBay",
+      orders: 238,
+      itemCents: 2184000,
+      shippingChargedCents: 231500,
+      feeCents: 301900,
+      labelCents: 228600,
+      cogsCents: 652000,
+    },
+    {
+      id: "poshmark",
+      name: "Poshmark",
+      orders: 291,
+      itemCents: 1746000,
+      shippingChargedCents: 0,
+      feeCents: 349200,
+      labelCents: 0,
+      cogsCents: 541000,
+    },
+    {
+      id: "mercari",
+      name: "Mercari",
+      orders: 132,
+      itemCents: 873000,
+      shippingChargedCents: 0,
+      feeCents: 87300,
+      labelCents: 61200,
+      cogsCents: 289000,
+    },
+    {
+      id: "depop",
+      name: "Depop",
+      orders: 47,
+      itemCents: 396000,
+      shippingChargedCents: 41000,
+      feeCents: 15840,
+      labelCents: 0,
+      cogsCents: 134000,
+    },
+  ],
+  /** Inventory: on hand Jan 1 (last year's line 41), bought in 2026, on hand Dec 31. */
+  openingCents: 412000,
+  purchasesCents: 1690000,
+  closingCents: 486000,
+  /** The crosslisting tool, $29.99 a month (an invented price). */
+  toolMonthlyCents: 2999,
+  /** Mailers, tape, tissue. */
+  suppliesCents: 48500,
+  /** One coat listed on three platforms, sold on one. */
+  coat: {
+    title: "Wool coat",
+    costCents: 1400,
+    listedOn: ["eBay", "Poshmark", "Mercari"],
+    soldOn: "Mercari",
+    soldCents: 6800,
+  },
+  /** Leather boots sold on Poshmark and on eBay the same hour; the eBay order was cancelled and refunded. */
+  doubleSale: {
+    title: "Leather boots",
+    costCents: 2200,
+    keptBy: "Poshmark",
+    cancelledOn: "eBay",
+    date: "2026-04-18",
+    itemCents: 8500,
+    shippingChargedCents: 900,
+  },
+};
+
+/** Federal 1099-K reporting, per platform: over $20,000 and more than 200 transactions (IRS_1099K_THRESHOLD_QUOTE). */
+export function crosslistFederalForm(p) {
+  return p.itemCents + p.shippingChargedCents > 2000000 && p.orders > 200;
+}
+
+/** The year's figures, worked here; the test checks them against the app's own P&L, worksheet and 1099-K check. */
+export function crosslistYear(ex = CROSSLIST_EXAMPLE) {
+  const ds = ex.doubleSale;
+  const refundCents = ds.itemCents + ds.shippingChargedCents;
+  const platforms = ex.platforms.map((p) => {
+    const grossCents = p.itemCents + p.shippingChargedCents;
+    const refunds = p.name === ds.cancelledOn ? refundCents : 0;
+    const netCents = grossCents - refunds - p.feeCents - p.labelCents - p.cogsCents;
+    return {
+      ...p,
+      grossCents,
+      refundCents: refunds,
+      federalForm: crosslistFederalForm(p),
+      netCents,
+      /** Cents kept per dollar of sales, after fees, labels and what the items cost. */
+      keptPerDollar: Math.round((netCents / (grossCents - refunds)) * 100),
+    };
+  });
+  const sum = (k) => platforms.reduce((s, p) => s + p[k], 0);
+  const line1 = sum("grossCents");
+  const line2 = refundCents;
+  const line3 = line1 - line2;
+  const line42 = ex.openingCents + ex.purchasesCents - ex.closingCents;
+  const line5 = line3 - line42;
+  const toolCents = ex.toolMonthlyCents * 12;
+  const line10 = sum("feeCents");
+  const line27a = sum("labelCents") + toolCents;
+  const line28 = line10 + ex.suppliesCents + line27a;
+  const withForm = platforms.filter((p) => p.federalForm);
+  return {
+    platforms,
+    toolCents,
+    formsCents: withForm.reduce((s, p) => s + p.grossCents, 0),
+    formsCount: withForm.length,
+    orders: sum("orders"),
+    lines: {
+      1: line1,
+      2: line2,
+      3: line3,
+      4: line42,
+      5: line5,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": line27a,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: {
+      35: ex.openingCents,
+      36: ex.purchasesCents,
+      40: ex.openingCents + ex.purchasesCents,
+      41: ex.closingCents,
+      42: line42,
+    },
+  };
+}
+
+function crosslistingTaxes() {
+  const path = "/crosslisting-taxes";
+  const title = "Crosslisting taxes: one stock, several platforms";
+  const description =
+    "Selling on several platforms? Each counts its own 1099-K threshold, one item sells once, a double sale is refunded: a crosslister's year worked to Schedule C.";
+  const ex = CROSSLIST_EXAMPLE;
+  const y = crosslistYear(ex);
+  const L = y.lines;
+  const P = y.partIII;
+  const ds = ex.doubleSale;
+  const coat = ex.coat;
+  const pct = (n) => `${n}¢`;
+  const best = [...y.platforms].sort((a, b) => b.keptPerDollar - a.keptPerDollar)[0];
+  const formRows = y.platforms
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.name)}</th><td>${dollars(p.grossCents)}</td><td>${num(p.orders)}</td><td>${p.federalForm ? "Yes" : "No (federal); a state may be lower"}</td></tr>`,
+    )
+    .join("\n");
+  const platformRows = y.platforms
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.name)}</th><td>${dollars(p.grossCents - p.refundCents)}</td><td>${dollars(p.feeCents)}</td><td>${dollars(p.labelCents)}</td><td>${dollars(p.cogsCents)}</td><td>${dollars(p.netCents)}</td><td>${pct(p.keptPerDollar)}</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (last year's line 41)", P[35]],
+    ["36", "Purchases", P[36]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year, every platform's listings together", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts, all four platforms (items and shipping buyers paid)", L[1]],
+    ["2", "Returns and allowances (the cancelled double sale)", L[2]],
+    ["3", "Subtract line 2 from line 1", L[3]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["10", "Commissions and fees, every platform's", L[10]],
+    ["22", "Supplies (mailers, tape, tissue)", L[22]],
+    ["27a", "Other expenses (labels and the crosslisting tool)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I get a 1099-K from every platform I sell on?",
+      a: `Only from a platform whose own payments to you cross the line. The IRS: “${IRS_1099K_THRESHOLD_QUOTE}” Each platform counts only what went through it, so a crosslister can sell well over $20,000 in a year and get one form or none. Some states set lower thresholds, and a platform may send a form below the line anyway.`,
+    },
+    {
+      q: "My 1099-Ks add up to less than my sales. What do I report?",
+      a: `All of your sales, from every platform, with or without a form. The forms are reports of payments, not the limit of what is taxable. In the year on this page the one federal form is ${dollars(y.formsCents)}, and line 1 is ${dollars(L[1])}.`,
+    },
+    {
+      q: "Do I need a separate Schedule C for each platform?",
+      a: `${SITE_NAME} keeps every platform in one set of books and builds one Schedule C worksheet from all of them, with each platform's figures shown beside it. Whether something you do is a separate business needing its own Schedule C is a question for your preparer; selling the same stock through more than one marketplace is what this page treats as one reselling business.`,
+    },
+    {
+      q: "An item sold on two platforms at once. What do I do with the second order?",
+      a: `Cancel it and refund the buyer, and keep both rows in your books: the order and its refund. The platform's 1099-K counts the payment before the refund (box 1a is figured “${BOX_1A_QUOTE}”), so deleting the order would leave the books short of the form. On Schedule C the order is in line 1 and the refund in line 2, and they cancel. Link the item to the sale that kept it, not to the cancelled one.`,
+    },
+    {
+      q: "Is a crosslisting tool's subscription deductible?",
+      a: `It is a cost of running the business, and ${SITE_NAME} puts software and platform subscriptions on line 27a, other expenses, with the item listed in Part V. Where it goes is a convention your preparer may change; what matters is that it is counted once.`,
+    },
+    {
+      q: "When I list an item on three platforms, which cost goes where?",
+      a: `Nowhere until it sells. An item is bought once, so its cost is counted once: in inventory while it is listed anywhere, and in cost of goods sold the year it sells, on whichever platform that was. Listing it on more platforms changes nothing on Schedule C.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Crosslisting puts one stock of items in front of buyers on several marketplaces at once. For taxes it is still one stock and one set of books: every item is bought once and sold once, every sale counts wherever it happened, and the year ends with one Schedule C. Three things trip crosslisters up: each platform counts its own 1099-K threshold, so the forms add up to less than the sales; an item that sells on two platforms at once leaves a cancelled order and a refund behind; and the fees differ by platform, so which platform pays best is not the one with the most sales. This page works one invented year through all three.</p>
+  <h2>A 1099-K per platform, counted per platform</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). The test is through <em>the</em> platform: eBay counts only eBay's payments, Poshmark only Poshmark's. A seller who spreads ${dollars(L[1])} of sales over four marketplaces, as below, crosses the federal line on one of them. Some states set lower thresholds, and a platform may send a form below the line; either way the form reports payments, and every sale is income whether a form counts it or not. If a marketplace pays you through PayPal, the same sales can show on two forms; see <a href="${href("/paypal-taxes")}">PayPal taxes</a> so nothing is counted twice.</p>
+  <div class="table-scroll"><table>
+    <caption>Which platforms cross the federal reporting line in this invented year</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">Items and shipping buyers paid</th><th scope="col">Orders</th><th scope="col">Federal form?</th></tr></thead>
+    <tbody>
+${formRows}
+    </tbody>
+  </table></div>
+  <p>${y.formsCount === 1 ? "One form" : `${y.formsCount} forms`}, ${dollars(y.formsCents)}; line 1, ${dollars(L[1])}. Poshmark has more than 200 orders but stays under $20,000, and both conditions have to be met. Whether a marketplace's box 1a also counts the sales tax it collected is not something we could find stated on a page we could check; the amounts above are items and shipping only, and none of the platforms here is near enough the line for tax to change the answer. More on matching a form to your books: <a href="${href("/1099-k")}">why your 1099-K is higher than your sales</a>.</p>
+  <h2>One item, one cost, wherever it sells</h2>
+  <p>An item listed on three platforms is still one item with one cost. The ${esc(coat.title.toLowerCase())} below cost ${dollars(coat.costCents)} and was listed on ${esc(coat.listedOn.join(", "))}; it sold on ${esc(coat.soldOn)} for ${dollars(coat.soldCents)}. Its ${dollars(coat.costCents)} sat in inventory while the listings were up, and moves to <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> once, when that sale is linked to it. Unsold stock on December 31 is closing inventory (line 41) however many places it is listed: one count of the shelf, not one per platform. See <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>The double sale</h2>
+  <p>Crosslisting's own accident: the ${esc(ds.title.toLowerCase())} sold on ${esc(ds.keptBy)} and on ${esc(ds.cancelledOn)} within the hour. The ${esc(ds.keptBy)} buyer got them; the ${esc(ds.cancelledOn)} order (${dollars(ds.itemCents)} and ${dollars(ds.shippingChargedCents)} shipping) was cancelled and the buyer refunded ${dollars(ds.itemCents + ds.shippingChargedCents)}. Keep both rows. The IRS figures box 1a &ldquo;${esc(BOX_1A_QUOTE)}&rdquo; (<a href="${IRS_1099K_INSTRUCTIONS}">Form 1099-K instructions</a>), so a payment taken and then refunded can still be in the form's total; delete the order and your books fall short of the form. Kept, the order is in line 1 and the refund in line 2, and they cancel. The boots' ${dollars(ds.costCents)} goes to the ${esc(ds.keptBy)} sale. Whatever fee a platform keeps on a cancelled order stays on line 10 as its report shows it.</p>
+  <p>${esc(SITE_NAME)} reads it the same way: an order whose refunds on the same platform and order number give back the item and shipping in full is treated as nothing sold, so it is not flagged as a sale missing its item, and the boots stay linked to the sale that kept them.</p>
+  <h2>Which platform pays best</h2>
+  <p>Fees and postage differ by platform, and so does what sells where, so the one with the most sales need not be the one that keeps you the most. The by-platform view of the profit and loss answers it from your own reports: each platform's sales, less its refunds, fees, labels and the cost of the items it sold. Rates and how each platform charges shipping are on its own page (<a href="${href("/platforms")}">by platform</a>) and side by side on <a href="${href("/reseller-fees-compared")}">reseller fees compared</a>; every amount here is invented.</p>
+  <div class="table-scroll"><table>
+    <caption>The invented year by platform, as the profit and loss shows it</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">Sales less refunds</th><th scope="col">Fees</th><th scope="col">Labels</th><th scope="col">Cost of the items sold</th><th scope="col">Kept</th><th scope="col">Per $1 of sales</th></tr></thead>
+    <tbody>
+${platformRows}
+    </tbody>
+  </table></div>
+  <p>In this invented year ${esc(best.name)} keeps the most per dollar of sales, ${pct(best.keptPerDollar)}. The figures before Schedule C's shared costs (supplies, the crosslisting tool, mileage) are the ones to compare platforms on, since those costs do not change with where an item sells.</p>
+  <h2>The year on Schedule C</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: four platforms' year-end totals, the crosslisting tool at an invented $${(ex.toolMonthlyCents / 100).toFixed(2)} a month, and inventory carried in from last year.</p>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>${num(y.orders)} orders on four platforms make one line 1 and one line 10. The crosslisting tool (${dollars(y.toolCents)} for the year) sits beside the labels on line 27a, where ${esc(SITE_NAME)} puts software subscriptions. Driving to source stock or to the post office is <a href="${href("/mileage-deduction")}">mileage</a> on line 9; this year leaves it out.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's report (eBay's Transaction report, Poshmark's sales report, Mercari's Gross Sales Report, Depop's sales export, and the others on the <a href="${href("/platforms")}">platforms page</a>); a re-imported file adds nothing twice. Add your stock once on the Inventory page, wherever it is listed, and link each item to the sale that sold it. Type a platform's box 1a into the 1099-K check and it adds up that platform's books three ways to show the gap. The profit and loss splits by platform, and the Schedule C worksheet adds them all up. <code>test/crosslisting-taxes.test.mjs</code> runs this year through the app's own profit and loss, worksheet and 1099-K check.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are the IRS's general page on Form 1099-K and the Instructions for Form 1099-K, as quoted elsewhere on this site; the platforms' figures, the crosslisting tool's price and every amount here are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "crosslist" })}</div>`;
+  const text = `# ${title}
+
+Crosslisting is one stock and one set of books: every item bought once and sold once, every sale counted wherever it happened, one Schedule C.
+
+## A 1099-K per platform
+
+IRS (${IRS_1099K}): "${IRS_1099K_THRESHOLD_QUOTE}" Each platform counts only its own payments. Some states are lower; every sale is income either way. A marketplace paying through PayPal can put the same sales on two forms.
+
+${mdList(y.platforms.map((p) => `${p.name}: ${dollars(p.grossCents)}, ${num(p.orders)} orders, federal form: ${p.federalForm ? "yes" : "no"}`))}
+
+Forms: ${dollars(y.formsCents)}. Line 1: ${dollars(L[1])}.
+
+## One item, one cost
+
+${coat.title}, cost ${dollars(coat.costCents)}, listed on ${coat.listedOn.join(", ")}, sold on ${coat.soldOn} for ${dollars(coat.soldCents)}: its cost moves to cost of goods sold once. Closing inventory is one count of the shelf.
+
+## The double sale
+
+${ds.title} sold on ${ds.keptBy} and ${ds.cancelledOn} the same hour; the ${ds.cancelledOn} order was cancelled and ${dollars(ds.itemCents + ds.shippingChargedCents)} refunded. Keep the order and the refund: box 1a is figured "${BOX_1A_QUOTE}" (${IRS_1099K_INSTRUCTIONS}). Line 1 and line 2 cancel. ${SITE_NAME} treats an order refunded in full as nothing sold, so it is not flagged as missing its item.
+
+## Which platform pays best (invented)
+
+${mdList(y.platforms.map((p) => `${p.name}: sales less refunds ${dollars(p.grossCents - p.refundCents)}, fees ${dollars(p.feeCents)}, labels ${dollars(p.labelCents)}, cost of items ${dollars(p.cogsCents)}, kept ${dollars(p.netCents)} (${p.keptPerDollar}¢ per $1)`))}
+
+## Schedule C (invented 2026)
+
+Part III: line 35 ${dollars(P[35])}, line 36 ${dollars(P[36])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}.
+Lines: 1 ${dollars(L[1])}, 2 ${dollars(L[2])}, 3 ${dollars(L[3])}, 5 ${dollars(L[5])}, 10 ${dollars(L[10])}, 22 ${dollars(L[22])}, 27a ${dollars(L["27a"])} (labels and the crosslisting tool, ${dollars(y.toolCents)}), 28 ${dollars(L[28])}, 31 ${dollars(L[31])}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Crosslisting taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 /** Every page, in sitemap order. */
 // /sneaker-reselling-taxes: the searches sneaker resellers make ("sneaker reselling taxes", "do I pay taxes on
 // reselling shoes", "is a pair I wore and sold taxable"). What sets them apart: a sneakerhead is often a collector
@@ -12763,6 +13312,7 @@ export function allPages() {
     offerupTaxes(),
     vintedTaxes(),
     amazonTaxes(),
+    walmartTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),
     venmoTaxes(),
@@ -12783,6 +13333,7 @@ export function allPages() {
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
+    crosslistingTaxes(),
     shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),

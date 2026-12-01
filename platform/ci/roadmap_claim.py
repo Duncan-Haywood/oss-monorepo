@@ -696,6 +696,20 @@ def sibling_claims(app: str, num: int | None, slug: str, info: dict[str, tuple[i
     return sorted(out, key=lambda x: -x[1][0])
 
 
+def track_rivals(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s: float,
+                 merged: dict[str, str], tag: str | None) -> list[tuple[str, tuple[int, str]]]:
+    """Fresh, unmerged claims by other runs on the same track, newest first.
+
+    Track work (`process --slug X`) is free-form, so two runs can fix the same thing under
+    slugs that share no word: tool-friction-fixes and wait-for-dash-marker-own-claim, 7 min
+    apart on 2026-12-01, both shipped the same slug_dupe and wait_for fixes (PRs #20882,
+    #20887). near_claims cannot see that, so the claim lists the track's live claims instead.
+    """
+    out = [(s, (ts, m)) for s, (ts, m) in info.items()
+           if s != slug and s not in merged and ts and now - ts < stale_s and not is_mine(m, tag)]
+    return sorted(out, key=lambda x: -x[1][0])
+
+
 FILLER = {"part", "a", "an", "the", "and", "of", "to", "for", "on", "in", "with"}
 
 
@@ -1027,7 +1041,38 @@ def _covered(item: str, heads: list[set[str]], topic: set[str] = frozenset()) ->
                for h in heads)
 
 
-def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = ()) -> list[tuple[int, str, str]]:
+def _claimed_by_slug(item: str, slug: str, topic: set[str]) -> bool:
+    """True when a live claim's slug (three or more content words) names the item from its side.
+
+    `_covered` asks the claim to hold two thirds of the item's words, which a short slug for a
+    long note cannot: payapps' "the waiver and notice panels' own "Job's state" boxes
+    (`waivers.tsx`, `lien-notices.tsx`) are still two-letter inputs" has ten content words, and
+    the live claim waiver-notice-state-picker (an open PR, 2026-12-01) holds four, so --bets
+    offered it as free. Here at least three quarters of the slug's words are in the item or its
+    entry's title ("A state picker and the job's street address" gives "picker"), at least two
+    of them in the item itself, so the entry's own merged slug cannot close every note under it.
+    """
+    mine = _note_keys(slug)
+    if len(mine) < 3:
+        return False
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    return len(mine & keys) >= 2 and 4 * len(mine & (keys | topic)) >= 3 * len(mine)
+
+
+def _claimed_by_note(item: str, claim: set[str], topic: set[str]) -> bool:
+    """True when a live claim's slug and note hold three of the item's words and one of its topic's.
+
+    A note names the part it takes in a few words ("next-number preview" for "a preview of the
+    next number beside the fields"), fewer than `_covered`'s two thirds of a long item. A topic
+    word is required as well (the claim's own "work order"), since "files" or "notice" alone
+    recur across features.
+    """
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    return len(keys & claim) >= min(3, len(keys)) >= 2 and bool((topic - keys) & claim or topic <= keys)
+
+
+def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
+                   live: tuple[tuple[str, str], ...] | list[tuple[str, str]] = ()) -> list[tuple[int, str, str]]:
     """(line, entry lead, note) for each "Not done: ..." a Done entry records, newest entry first.
 
     Runs that ship a slice of a feature write what they left out into its Done entry ("Not done:
@@ -1041,6 +1086,10 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = ()) -> l
     slugs) names. 2026-11-30: five runs took notes a newer entry had already shipped ("a return in
     a later year" under '"Returned to the store" in a later year (..., return-later-year)') or an
     open PR held (jobshop's getting-started checklist), and claimed and released them.
+    `live` is (slug, note) for each fresh unmerged claim: its note's words count with its slug's,
+    and its slug may name the item from its own side (`_claimed_by_slug`). 2026-12-01: one run
+    was sent to three notes in a row that fresh claims held (waiver-notice-state-picker,
+    waiver-clock-holidays, work-order-series-csv), each named in words the slug alone lacked.
     """
     entries: list[tuple[int, list[str]]] = []
     skip = False
@@ -1062,7 +1111,8 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = ()) -> l
             text = " ".join(parts)
             dated = _ISO_DAY.search(text)
             heads.append((dated.group(1) if dated else "", n, _note_keys(text.split(")", 1)[0])))
-    claims = [_note_keys(c) for c in claimed]
+    live_keys = [_note_keys(f"{s} {note}") for s, note in live]
+    claims = [_note_keys(c) for c in claimed] + live_keys
     out = []
     for n, parts in entries:
         if not parts:
@@ -1075,7 +1125,9 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = ()) -> l
         topic = _note_keys(re.split(r"\s\(|:", text, maxsplit=1)[0])
         for m in _NOT_DONE.finditer(text):
             items = [i for i in _note_items(m.group(1).strip())
-                     if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)]
+                     if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)
+                     and not any(_claimed_by_slug(i, s, topic) or _claimed_by_note(i, k, topic)
+                                 for (s, _), k in zip(live, live_keys))]
             note = ", ".join(items)
             if len(note) > 3:
                 out.append((day, n, lead, note))
@@ -1783,7 +1835,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         roadmap_text = roadmap.read_text(encoding="utf-8")
         done_lists[app] = roadmap_done(roadmap_text)
         held = [s for s, (ts, _) in info.items() if s in merged or (ts and now - ts < stale_s)]
-        gaps[app] = (rank, roadmap, not_done_notes(roadmap_text, held))
+        fresh = [(GEN.sub(r"\g<base>", s), (CLAIM_NOTE.match(m) or [None, ""])[1]) for s, (ts, m) in info.items()
+                 if s not in merged and ts and now - ts < stale_s and not is_mine(m, tag)]
+        gaps[app] = (rank, roadmap, not_done_notes(roadmap_text, held, fresh))
         items = next_items(roadmap_text)
         reach = probe_hosts(h for _, t in items for h in hosts_in(t)) if probe else None
         rows, open_now = item_marks(app, items, claims, info, merged, now, stale_s, tag, reach)
@@ -1843,7 +1897,12 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         # records). Two "start here" signals (fewest claims, fewest front doors) then pointed at
         # different bets (2026-11-28 friction), so the front door leads and the product item is
         # the "or".
-        pick = front_door_pick(sorted(r for _, r, _ in present), PUBLIC_ROOT, tag) if demand else None
+        # A bet still built in private-monorepo lands its front-door PRs there, which this
+        # repository's log cannot see: counted here it read "0 front-door PRs" and looked least
+        # worked (friction 2026-12-01 00:43, bet #7 grants after private-monorepo PR #492).
+        public = sorted(r for _, r, a in present if bet_venture(a, repo))
+        elsewhere = sorted((r, a) for _, r, a in present if not bet_venture(a, repo))
+        pick = front_door_pick(public, PUBLIC_ROOT, tag) if demand and public else None
         new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
                     f"(check its ROADMAP's Done list first)")
         if pick:
@@ -1855,6 +1914,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
                   + (f" (next least worked: {rest})" if rest else "")
                   + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
             print(tally)
+            if elsewhere:
+                print("  Not counted (built outside this repository; search that repository's PRs): "
+                      + "; ".join(f"#{r} {a}" for r, a in elsewhere) + ".")
             print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
                   f"Open one from its wedge with {new_item}.")
             print_not_done(gaps, least, tag)
@@ -2043,6 +2105,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ALSO CLAIMED on item {a.claim} (fresh, other slugs). If one covers what you "
                   f"are building, `--release {slug}` and pick another:")
             for s, (ts, m) in siblings:
+                print(f"  - {s} ({age(ts, now)}): {RUN.sub('', m)[:140].rstrip()}")
+        rivals = track_rivals(slug, info, now, stale_s, merged, tag) if a.app in track_names() else []
+        if rivals:
+            print(f"ALSO LIVE on {a.app} (other runs, fresh). A slug can hide the same fix: read "
+                  f"any whose PR or note might touch your files; if one covers it, `--release {slug}`:")
+            for s, (ts, m) in rivals[:8]:
                 print(f"  - {s} ({age(ts, now)}): {RUN.sub('', m)[:140].rstrip()}")
         return 0
 

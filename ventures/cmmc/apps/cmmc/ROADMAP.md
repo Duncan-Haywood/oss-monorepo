@@ -13,6 +13,35 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
+  "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
+  a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the
+  shop's own currency (`nonconforming_report.cost_cents`, migration 0030; `costCents` on POST/PATCH, null clears;
+  shown with no currency sign and never converted). `ncrCostSummary` totals the NCRs found in a window by
+  disposition, costliest part (case-insensitive part number) and calendar month, counting only costed NCRs and
+  saying how many are not; `GET /ncrs` returns it for the twelve months from the first of the month a year ago,
+  shown as a card on the NCRs tab whose monthly figures go straight into a scrap-cost objective; the management
+  review's nonconformities input gains one line for its period. The CSV gains a Cost column, and the import reads
+  a cost column ("Cost", "Scrap cost ($)", "COPQ", not "Cost center"), noting a cell that is not an amount and
+  importing the NCR without it. `parseMoney` reads "1,250.50", "$1,250", "80 USD" and refuses "80,50" (a comma
+  is a thousands mark here). Unit tests in `src/shared/nonconforming.test.ts`, `ncr-import.test.ts`,
+  `views/Ncrs.test.tsx`; worker test in `test/worker/nonconforming.test.ts`. Not done: a Cost column in the
+  site's free NCR log template (its formula columns sit after the imported ones, so it needs the LibreOffice
+  recalculation test redone); a cost objective that fills its months from the log by itself rather than by
+  copying; a per-org currency label.
+
+- Counterfeit parts front door (2026-12-01, counterfeit-parts-prevention, marketing site): the "counterfeit-parts register
+  on the 8.1.4 row" from ISO 9001 part 3's Next item, started as a free page and workbook rather than an app feature nobody
+  has asked for yet. `/counterfeit-parts-prevention` says which rules reach a small shop (FAR 52.246-26 for any item, bar
+  stock and fasteners included, flowed down for higher-level quality and critical items and not for commercial products;
+  DFARS 252.246-7008 and -7007 for electronic parts, 7007 only from CAS-covered primes and never in small business
+  set-asides), the 60-day notice and GIDEP report, and the twelve 7007(c) areas as an outline for a small shop's
+  procedure, all quoted from eCFR text saved in `apps/cmmc-site/fixtures/counterfeit/` (hash-pinned). The free
+  `counterfeit-parts-register.xlsx` keeps suspect items with their report-by date and a check, sources in the 7008 order,
+  and alert screening. `apps/cmmc-site/src/counterfeit-parts.mjs`, `test/counterfeit-parts.test.mjs` (LibreOffice
+  recalculation). Not done: a register inside the app (the 8.1.4 row takes the file as evidence today), if aerospace
+  shops ask; the GIDEP report itself stays with the shop.
+
 - Free management review template (2026-12-01, management-review-template, front door for the Level 2 + Quality
   plan): the marketing site's `/iso-9001-management-review-template` serves a free .xlsx of the minutes, with this
   app's twelve inputs and three decisions in its order and words (`apps/cmmc-site/src/management-review.mjs`;
@@ -333,7 +362,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
   format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
   free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
-  never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+  never come here. Hashing files that live only in the shop's systems from inside the app: done 2026-11-30, kept artifacts (artifact-hash-only-records, above).
 - Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
   requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
   count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1
@@ -1075,8 +1104,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 - Nonconforming parts, part 2 (part 1, the NCR log, done 2026-11-29; the NCR log import and the free
   template, done 2026-11-29, ncr-log-import): check the import's header words against real NCR logs once
   shops send theirs; photos and inspection reports as
-  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, a printable red
-  tag, and scrap cost per NCR for the quality objectives, if shops ask
+  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, and a printable red
+  tag, if shops ask (cost per NCR done 2026-12-01, ncr-cost)
 - ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
   sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
   clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
