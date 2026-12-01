@@ -35,6 +35,10 @@
     {
       "what": "Re-ran the browser walk after editing worker code; the e2e dev server kept serving the old worker, so the first check showed the old message",
       "fix": "Restarted the server (E2E_KEEP_STATE=1)"
+    },
+    {
+      "what": "Polling CI with land_pr.py through wait_for --until spent the account's shared GitHub rate limit (5,000/h) twice",
+      "fix": "Waited for the reset, polled every 2 to 5 minutes after that, and turned on auto-merge"
     }
   ],
   "integrity_issues": [],
@@ -50,6 +54,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books/test/e2e/01-books-to-schedule-c.spec.ts",
       "issue": "Failed on main: it asserted a 'Line 44a business miles' sentence that mileage-log-part-iv had replaced. The e2e suite seems not to gate merges, so the stale spec landed unnoticed. Fixed in this PR."
+    },
+    {
+      "file": "ventures/seller-books (main)",
+      "issue": "Main went red for every seller-books PR. PR #20950 changed estimated-tax.ts's QBI table to every filing status while PR #20985's site test still matched the old one-line shape, and src/shared/lot-lines.ts landed unformatted. Fixed forward in PR #20981. The ROADMAP's top-of-Done entries also conflicted twice in 3 hours because parallel runs all insert at the same line."
     }
   ],
   "deviations": [
@@ -71,7 +79,7 @@
     "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Idea: a 'first-run walkthrough', i.e. drive a paid product's sign-up-to-first-value path in Chromium as a new customer would. On Seller Books it found: (1) a Cash App activity CSV imported under the default eBay report became 1 eBay sale + 10 charges, silently; (2) other platforms' files under eBay got 'This doesn't look like a eBay Transaction report: missing required columns'. Fixed with header-fit detection (each fixture fits its own report with 8-25 known columns, any other with at most 5; threshold 6). Checks: unit 622/622, worker 224/224, e2e 33/33, tsc clean, biome no errors. Also seen and left alone: empty P&L tables show bare headers. Next: the same walk on payapps and jobshop-quote.",
+  "notes": "Idea: a 'first-run walkthrough', i.e. drive a paid product's sign-up-to-first-value path in Chromium as a new customer would. On Seller Books it found: (1) a Cash App activity CSV imported under the default eBay report became 1 eBay sale + 10 charges, silently; (2) other platforms' files under eBay got 'This doesn't look like a eBay Transaction report: missing required columns'. Fixed with header-fit detection (each fixture fits its own report with 8-25 known columns, any other with at most 5; threshold 6). Checks: unit 622/622, worker 224/224, e2e 33/33, tsc clean, biome no errors. Also seen and left alone: empty P&L tables show bare headers. Next: the same walk on payapps and jobshop-quote. After two merges of main: unit 631, worker 227, site 324/324, run_venture_tests seller-books ok.",
   "corrections": [],
   "redteam": null,
   "usage": {
