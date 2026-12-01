@@ -13518,6 +13518,7 @@ export const QB_ACCOUNTS = {
   clearing: "{platform} Clearing",
 };
 const QB_LABELS = { ebay: "eBay", poshmark: "Poshmark" };
+const qbLabel = (p) => (Object.hasOwn(QB_LABELS, p) ? QB_LABELS[p] : p);
 
 /** What a row moves through the platform's balance: everything but cost of goods. */
 const qbNet = (r) =>
@@ -13546,7 +13547,7 @@ export function qbJournal(rows = QB_MONTH.rows, { includeCogs = false } = {}) {
   const entries = [];
   for (const [key, list] of groups) {
     const [platform, month] = key.split("|");
-    const label = QB_LABELS[platform] ?? platform;
+    const label = qbLabel(platform);
     const desc = (what) => `${label} ${month}: ${what} (Seller Books)`;
     const cogs = sum(list, (r) => r.cogsCents);
     const lines = [
@@ -13664,7 +13665,7 @@ export function qbFigures(ex = QB_MONTH) {
       payouts.filter((p) => p.platform === platform),
       (p) => p.cents,
     );
-    return { platform, label: QB_LABELS[platform], net, paid, held: net - paid };
+    return { platform, label: qbLabel(platform), net, paid, held: net - paid };
   });
   return {
     payouts,
@@ -13695,13 +13696,13 @@ function quickbooksForResellers() {
   const rowsTable = ex.rows
     .map(
       (r) =>
-        `        <tr><th scope="row">${esc(rateDate(r.date))}</th><td>${esc(QB_LABELS[r.platform])}</td><td>${esc(r.what)}</td><td>${dollars(r.itemSalesCents + r.shippingChargedCents)}</td><td>${dollars(r.refundCents)}</td><td>${dollars(r.feesCents)}</td><td>${dollars(r.postageCents + r.subscriptionCents)}</td><td>${dollars(r.cogsCents)}</td></tr>`,
+        `        <tr><th scope="row">${esc(rateDate(r.date))}</th><td>${esc(qbLabel(r.platform))}</td><td>${esc(r.what)}</td><td>${dollars(r.itemSalesCents + r.shippingChargedCents)}</td><td>${dollars(r.refundCents)}</td><td>${dollars(r.feesCents)}</td><td>${dollars(r.postageCents + r.subscriptionCents)}</td><td>${dollars(r.cogsCents)}</td></tr>`,
     )
     .join("\n");
   const payoutRows = f.payouts
     .map(
       (p) =>
-        `        <tr><th scope="row">${esc(rateDate(p.date))}</th><td>${esc(QB_LABELS[p.platform])} payout</td><td>${dollars(p.cents)}</td></tr>`,
+        `        <tr><th scope="row">${esc(rateDate(p.date))}</th><td>${esc(qbLabel(p.platform))} payout</td><td>${dollars(p.cents)}</td></tr>`,
     )
     .join("\n");
   const csvTable = csv
@@ -13809,9 +13810,9 @@ One summary journal entry per platform per month: item sales and buyer-paid ship
 
 ## One invented March (eBay and Poshmark; every amount invented)
 
-${mdList(ex.rows.map((r) => `${r.date}, ${QB_LABELS[r.platform]}, ${r.what}: sale and shipping ${dollars(r.itemSalesCents + r.shippingChargedCents)}, refund ${dollars(r.refundCents)}, fees ${dollars(r.feesCents)}, labels and subscription ${dollars(r.postageCents + r.subscriptionCents)}, cost ${dollars(r.cogsCents)}.`))}
+${mdList(ex.rows.map((r) => `${r.date}, ${qbLabel(r.platform)}, ${r.what}: sale and shipping ${dollars(r.itemSalesCents + r.shippingChargedCents)}, refund ${dollars(r.refundCents)}, fees ${dollars(r.feesCents)}, labels and subscription ${dollars(r.postageCents + r.subscriptionCents)}, cost ${dollars(r.cogsCents)}.`))}
 
-Deposits: ${f.payouts.map((p) => `${p.date} ${QB_LABELS[p.platform]} ${dollars(p.cents)}`).join("; ")}; ${dollars(f.deposits)} in all, against ${dollars(f.gross)} of sales and buyer-paid shipping.
+Deposits: ${f.payouts.map((p) => `${p.date} ${qbLabel(p.platform)} ${dollars(p.cents)}`).join("; ")}; ${dollars(f.deposits)} in all, against ${dollars(f.gross)} of sales and buyer-paid shipping.
 
 The CSV ${SITE_NAME} writes for QuickBooks Online's journal-entry import:
 
