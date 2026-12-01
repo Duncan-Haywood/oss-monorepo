@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardrobe Builder</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1a1a1a;--mute:#6b6560;--line:#e4dfd8;--acc:#7a5c3e;--acc2:#f1e9df}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161412;--card:#1f1c19;--ink:#f1ece6;--mute:#a69e95;--line:#38322c;--acc:#d2a77c;--acc2:#2b241e}}
+:root[data-theme="dark"]{--bg:#161412;--card:#1f1c19;--ink:#f1ece6;--mute:#a69e95;--line:#38322c;--acc:#d2a77c;--acc2:#2b241e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,'Times New Roman',serif}
+header{padding:20px 16px 8px;max-width:1280px;margin:auto}h1{font-weight:400;font-size:28px;margin:0}
+.sub{color:var(--mute);font:13px/1.4 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:0 16px 120px;display:grid;grid-template-columns:1fr 360px;gap:20px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font-family:system-ui,sans-serif}
+.filters button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:13px system-ui,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card .flat{background:#fff;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.card .flat svg{width:88%;height:auto}
+.card .meta{padding:8px 10px;font:13px/1.35 system-ui,sans-serif}.card .meta b{font:15px Georgia,serif;display:block}
+.card .meta span{color:var(--mute)}.card.in{outline:2px solid var(--acc)}
+.panel{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:system-ui,sans-serif;font-size:13px;max-height:calc(100vh - 24px);overflow:auto}
+.panel h2{font:400 19px Georgia,serif;margin:0 0 6px}
+.line{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:4px}
+.line .x{color:var(--mute);cursor:pointer;border:0;background:none;font-size:15px}
+.tot{font:20px Georgia,serif;margin:8px 0}.mute{color:var(--mute)}
+label{display:block;margin:6px 0 2px;color:var(--mute);font-size:12px}
+select,input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:720px;width:calc(100% - 32px);padding:0}
+dialog .in{display:grid;grid-template-columns:240px 1fr;gap:16px;padding:16px;font-family:system-ui,sans-serif;font-size:13px}
+@media (max-width:640px){dialog .in{grid-template-columns:1fr}}
+dialog .flat{background:#fff;border-radius:8px}dialog h3{font:400 22px Georgia,serif;margin:0}
+.row{display:flex;gap:8px}.row>*{flex:1}.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style></head><body>
+<header><h1>Wardrobe Builder</h1>
+<div class="sub">Choose pieces, tailor each one, and see the made-to-measure price at cost plus <span id="mk"></span>. Prices are planning estimates until the maker quotes.</div></header>
+<main>
+<section><div class="filters" id="filters"></div><div class="grid" id="grid"></div></section>
+<aside class="panel">
+<h2>Your wardrobe</h2>
+<label>Client name</label><input id="client" placeholder="Client name">
+<div class="row"><div><label>Route</label><select id="route"></select></div><div><label>Markup on cost</label><select id="markup"><option value="0.4">+40%</option><option value="0.5" selected>+50%</option><option value="0.6">+60%</option></select></div></div>
+<div id="lines"></div>
+<div class="tot" id="tot"></div><div class="mute" id="count"></div>
+<p><button class="btn" id="measure">Measurements <span id="mcount" class="mute"></span></button></p>
+<p><button class="btn acc" id="export">Download order (JSON)</button></p>
+<p class="mute">Send the file to your atelier workflow: <code>wardrobe.py order order.json</code> produces a tech pack for every line with the client's options and measurements applied.</p>
+</aside></main>
+<dialog id="mdlg"><div style="padding:16px;font-family:system-ui,sans-serif;font-size:13px">
+<h3 style="font:400 22px Georgia,serif;margin:0">Your measurements</h3>
+<p class="mute">Only what your chosen pieces need. Use a soft tape and a helper; wear light underwear; stand relaxed. Centimetres.</p>
+<div class="row"><div><label>Usual size (optional)</label><select id="msize"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></div><div><label>Units</label><select id="munit"><option value="cm">cm</option><option value="in">inches</option></select></div></div>
+<div id="mfields"></div><div id="mwarn" style="color:#b3541e"></div>
+<p class="row"><button class="btn" id="mclose">Done</button></p></div></dialog>
+<dialog id="dlg"><div class="in"><div class="flat" id="dflat"></div><div id="dbody"></div></div></dialog>
+<script>
+const DATA = __CATALOG__;
+const E = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ENV = DATA.env.environments, ORDER = ['atelier_one_off','mtm_factory','bulk_factory'];
+const CATS = ['all',...new Set(DATA.pieces.map(p=>p.category))];
+let cat='all', lines=[];
+try{ lines = JSON.parse(localStorage.getItem('wardrobe-lines')||'[]') }catch(e){}
+const save=()=>{try{localStorage.setItem('wardrobe-lines',JSON.stringify(lines))}catch(e){}};
+document.getElementById('route').innerHTML = ORDER.map(k=>`<option value="${k}">${E(ENV[k].label)}</option>`).join('');
+const markupEl=document.getElementById('markup'), routeEl=document.getElementById('route');
+document.getElementById('mk').textContent='40–60%';
+function cost(p, sel, route, qty){
+  const e=ENV[route]; let dm=0, dl=0, dc=[0,0];
+  for(const o of p.tailoring_options){const c=o.choices.find(c=>c.id===(sel[o.id]||o.default))||{};dm+=c.material_delta||0;dl+=c.labour_delta_minutes||0;const cd=c.cost_delta||[0,0];dc=[dc[0]+cd[0],dc[1]+cd[1]];}
+  return [0,1].map(i=>{let mat=0;p.materials.forEach((m,k)=>{mat+=Math.max(m.consumption+(k===0?dm:0),0)*m.est_cost_per_unit[i]});
+    const tr=p.trims.reduce((s,t)=>s+t.qty*t.est_cost_each[i],0)+dc[i];
+    const lab=(p.labour_minutes[i]+dl)*e.efficiency*e.labour_rate_per_min[i];
+    const run=route==='bulk_factory'?Math.max(qty,e.default_run_qty||1):qty;
+    return (mat+tr+lab)*(1+e.overhead_pct)+e.setup_per_style[i]/run;});
+}
+const $=n=>'$'+Math.round(n).toLocaleString();
+function renderFilters(){document.getElementById('filters').innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c==='all'?'All':c[0].toUpperCase()+c.slice(1)}</button>`).join('');}
+function renderGrid(){
+  const ids=new Set(lines.map(l=>l.piece));
+  document.getElementById('grid').innerHTML=DATA.pieces.filter(p=>cat==='all'||p.category===cat).map(p=>{
+    const c=cost(p,{},routeEl.value,1),m=+markupEl.value;
+    return `<div class="card ${ids.has(p.id)?'in':''}" data-id="${p.id}"><div class="flat">${p.flat}</div><div class="meta"><b>${E(p.name)}</b><span>${p.id} · from ${$(c[0]*(1+m))}</span></div></div>`}).join('');
+}
+var renderLines=function(){
+  const m=+markupEl.value; let lo=0,hi=0,n=0;
+  document.getElementById('lines').innerHTML=lines.map((l,i)=>{const p=DATA.pieces.find(p=>p.id===l.piece);if(!p)return'';
+    const c=cost(p,l.options,routeEl.value,l.qty);lo+=c[0]*(1+m)*l.qty;hi+=c[1]*(1+m)*l.qty;n+=l.qty;
+    const opts=p.tailoring_options.map(o=>{const ch=o.choices.find(c=>c.id===(l.options[o.id]||o.default));return ch&&ch.id!==o.default?ch.label:null}).filter(Boolean);
+    return `<div class="line"><div><b>${E(p.name)}</b> ×${l.qty}<br><span class="mute">${E(l.colour||'')}${opts.length?' · '+E(opts.join(', ')):''}</span><br>${$(c[0]*(1+m))}–${$(c[1]*(1+m))} each</div><button class="x" data-i="${i}" aria-label="Remove">✕</button></div>`}).join('');
+  document.getElementById('tot').textContent=lines.length?`${$(lo)} – ${$(hi)}`:'No pieces yet';
+  document.getElementById('count').textContent=`${lines.length} pieces · ${n} units`;
+  save(); renderGrid();
+};
+function open(id){
+  const p=DATA.pieces.find(p=>p.id===id); const sel={};
+  document.getElementById('dflat').innerHTML=p.flat;
+  const body=document.getElementById('dbody');
+  body.innerHTML=`<h3>${E(p.name)}</h3><p class="mute">${E(p.description)}</p>
+   ${p.tailoring_options.map(o=>`<label>${E(o.label)}</label><select data-o="${o.id}">${o.choices.map(c=>`<option value="${c.id}" ${c.id===o.default?'selected':''}>${E(c.label)}</option>`).join('')}</select>`).join('')}
+   <div class="row"><div><label>Colour</label><select id="dcol">${(p.colourways.length?p.colourways:['TBC']).map(c=>`<option>${E(c)}</option>`).join('')}</select></div><div><label>Quantity</label><input id="dqty" type="number" min="1" value="1"></div></div>
+   <p class="tot" id="dprice"></p><p class="mute">Main material: ${E(p.materials[0].name)} (${E(p.materials[0].composition)}). Measurements needed: ${E(p.mtm_measurements.join(', '))}.</p>
+   <div class="row"><button class="btn" id="dcancel">Close</button><button class="btn acc" id="dadd">Add to wardrobe</button></div>`;
+  const upd=()=>{body.querySelectorAll('select[data-o]').forEach(s=>sel[s.dataset.o]=s.value);const q=Math.max(1,+document.getElementById('dqty').value||1);const c=cost(p,sel,routeEl.value,q),m=+markupEl.value;document.getElementById('dprice').textContent=`${$(c[0]*(1+m))} – ${$(c[1]*(1+m))} each`;};
+  body.addEventListener('change',upd);body.addEventListener('input',upd);upd();
+  document.getElementById('dcancel').onclick=()=>dlg.close();
+  document.getElementById('dadd').onclick=()=>{lines.push({piece:p.id,options:{...sel},colour:document.getElementById('dcol').value,qty:Math.max(1,+document.getElementById('dqty').value||1)});dlg.close();renderLines();};
+  dlg.showModal();
+}
+const dlg=document.getElementById('dlg');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.getElementById('filters').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;renderFilters();renderGrid();}};
+document.getElementById('grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
+document.getElementById('lines').onclick=e=>{if(e.target.dataset.i){lines.splice(+e.target.dataset.i,1);renderLines();}};
+markupEl.onchange=routeEl.onchange=renderLines;
+document.getElementById('export').onclick=()=>{
+  const o={client:{name:document.getElementById('client').value||'Client',measurements:{}},route:routeEl.value,markup:+markupEl.value,lines:lines.map(l=>({...l,route:routeEl.value}))};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='order.json';a.click();
+};
+// ---------- measurements ----------
+const M = DATA.measure; let meas={}, msize='';
+try{ meas=JSON.parse(localStorage.getItem('wardrobe-meas')||'{}'); msize=localStorage.getItem('wardrobe-size')||'' }catch(e){}
+const saveM=()=>{try{localStorage.setItem('wardrobe-meas',JSON.stringify(meas));localStorage.setItem('wardrobe-size',msize)}catch(e){}};
+function neededItems(){
+  const cats=new Set(lines.map(l=>(DATA.pieces.find(p=>p.id===l.piece)||{}).category));
+  const groups=new Set(['always']);
+  for(const [g,cs] of Object.entries(M.groups)) if(cs.some(c=>cats.has(c))) groups.add(g);
+  if(groups.has('upper')||groups.has('lower')) groups.add('both');
+  return M.items.filter(i=>groups.has(i.group));
+}
+const munitEl=()=>document.getElementById('munit');
+function renderMeasure(){
+  const k=munitEl().value==='in'?2.54:1, items=neededItems();
+  document.getElementById('mfields').innerHTML=items.map(i=>`<label for="m_${i.id}">${E(i.label)}</label><input id="m_${i.id}" data-m="${i.id}" type="number" step="0.5" inputmode="decimal" value="${meas[i.id]!=null?+(meas[i.id]/k).toFixed(1):''}"><div class="mute" style="font-size:12px">${E(i.how)}</div>`).join('');
+  checkMeasure();
+}
+function checkMeasure(){
+  const warn=[], items=neededItems();
+  for(const i of items){const v=meas[i.id]; if(v!=null&&(v<i.min||v>i.max)) warn.push(`${i.label}: ${v} cm is outside the usual ${i.min}–${i.max} cm; please re-check.`);}
+  for(const c of M.checks){ if(c.if.every(x=>meas[x]!=null)){ const ok=Function(...c.if,`return ${c.rule}`)(...c.if.map(x=>meas[x])); if(!ok) warn.push(c.msg);} }
+  document.getElementById('mwarn').innerHTML=warn.map(w=>`<p>⚠ ${E(w)}</p>`).join('');
+  const have=items.filter(i=>meas[i.id]!=null).length;
+  document.getElementById('mcount').textContent=lines.length?`(${have}/${items.length})`:'';
+}
+const mdlg=document.getElementById('mdlg');
+document.getElementById('measure').onclick=()=>{document.getElementById('msize').value=msize;renderMeasure();mdlg.showModal();};
+document.getElementById('mclose').onclick=()=>mdlg.close();
+mdlg.addEventListener('click',e=>{if(e.target===mdlg)mdlg.close()});
+munitEl().onchange=renderMeasure;
+document.getElementById('msize').onchange=e=>{msize=e.target.value;saveM();};
+document.getElementById('mfields').addEventListener('input',e=>{const id=e.target.dataset.m;if(!id)return;const k=munitEl().value==='in'?2.54:1;const v=parseFloat(e.target.value);if(isNaN(v))delete meas[id];else meas[id]=Math.round(v*k*10)/10;saveM();checkMeasure();});
+const _rl=renderLines; renderLines=function(){_rl();checkMeasure();};
+document.getElementById('export').onclick=()=>{
+  const lab=Object.fromEntries(M.items.filter(i=>meas[i.id]!=null).map(i=>[i.label,meas[i.id]]));
+  const o={client:{name:document.getElementById('client').value||'Client',size:msize||undefined,measurements:lab},route:routeEl.value,markup:+markupEl.value,lines:lines.map(l=>({...l,route:routeEl.value}))};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='order.json';a.click();
+};
+renderFilters();renderLines();
+</script></body></html>

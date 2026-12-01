@@ -1,0 +1,29 @@
+name: petal-and-wing
+description: >-
+  Private made-to-measure wardrobe service: a client chooses about 100 pieces
+  from a base library (plus designs adapted from her own inspiration boards),
+  tailors each one, gives her measurements, and gets factory-ready tech packs
+  priced at cost plus 40-60%. Tools: piece specs with graded measurements,
+  tech-pack PDFs per production route (atelier one-off, made-to-measure
+  factory, bulk factory), a Wardrobe Builder page with guided measurements,
+  client order packs, and AI lookbook / virtual try-on images via Amazon
+  Bedrock (Nova Canvas) run from CI.
+stage: prototype
+owner: duncan
+
+# Started 2026-12-01 on the owner's direction: "customized 100 piece
+# wardrobes for people with the money to afford it ... at cost plus rather
+# than crazy margins ... 40-60% ... excellent quality", from four Pinterest
+# inspiration boards, with "cad designs ... for outsource manufacturing",
+# measurements "from iphone", and "ai generated models for the clothing
+# items"; images "managed through cicd", hosting on AWS.
+#
+# Liability boundary: costs are planning estimates, labelled as such on every
+# tech pack and price, until a maker quotes. AI images are labelled as AI
+# visualisations. Pin-derived designs keep generic silhouettes; logos,
+# monograms, signature hardware, protected shapes and copyrighted artwork are
+# replaced with original designs, recorded per piece in inspiration.ip_notes.
+# Pinterest images are not stored in this repository, only pin links.
+#
+# Unverified: no maker has quoted any piece; no client has used the builder;
+# Nova Canvas output has not been run (needs the CI role).
