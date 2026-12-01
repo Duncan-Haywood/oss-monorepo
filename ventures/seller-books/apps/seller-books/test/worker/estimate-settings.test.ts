@@ -154,4 +154,40 @@ describe("saved estimated-tax figures", () => {
     expect((await api(path(t), { as: other.userId })).status).toBe(404);
     expect((await json<Saved>(await api(path(other), { as: other.userId }))).settings).toBeNull();
   });
+
+  it("the saved mileage rate alone is readable by every member, for the Schedule C page", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant();
+    const rate = (as: string, year = 2026, shop = t) =>
+      api(`/api/orgs/${shop.orgId}/reports/mileage-rate/${year}`, { as });
+
+    // Nothing saved: null for anyone in the shop.
+    expect(await json(await rate(t.userId))).toEqual({ year: 2026, mileageRate: null });
+
+    await api(path(t), { method: "PUT", as: t.userId, json: FIGURES });
+    for (const role of ["admin", "editor", "viewer"] as const) {
+      const id = await addMember(t, role);
+      const res = await rate(id);
+      expect(res.status).toBe(200);
+      // The rate and nothing else: no wages, withholding or last year's tax.
+      expect(await json(res)).toEqual({ year: 2026, mileageRate: 70 });
+      // Another year saved nothing.
+      expect(await json(await rate(id, 2025))).toEqual({ year: 2025, mileageRate: null });
+    }
+
+    // Saved figures without a rate read as null.
+    await api(path(t, 2027), {
+      method: "PUT",
+      as: t.userId,
+      json: { ...FIGURES, mileageRate: null },
+    });
+    expect(await json(await rate(t.userId, 2027))).toEqual({ year: 2027, mileageRate: null });
+
+    // Another shop's member gets 404, and sees only its own (empty) rate.
+    expect((await rate(other.userId)).status).toBe(404);
+    expect(await json(await rate(other.userId, 2026, other))).toEqual({
+      year: 2026,
+      mileageRate: null,
+    });
+  });
 });

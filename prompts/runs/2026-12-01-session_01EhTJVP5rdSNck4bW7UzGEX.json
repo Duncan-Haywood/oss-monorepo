@@ -32,7 +32,7 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
@@ -47,6 +47,10 @@
     {
       "file": "alerts/<n>.md (security-alerts branch)",
       "issue": "api.osv.dev is unreachable through the proxy; the fixed version came from osv-vulnerabilities.storage.googleapis.com/npm/<id>.json, which works. Worth naming in the alert template."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` stops on the cancelled risk-review run that readying supersedes and reports it RED, so the wait ends at once; and wait_for --until with a gh api command burned the shared 5000/h limit during a ~45 min runner backlog. A cancelled run superseded by a newer one of the same name should not count as red."
     }
   ],
   "deviations": [
@@ -65,7 +69,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Verification: vendor-watch npm ci --ignore-scripts resolves cross-spawn 7.1.2; retail-pilot-intel pnpm install --frozen-lockfile, typecheck, build, test exit 0. #1838 (local-site-studio) held by another run. Unintentionally claimed #1848/#1849 (trivy-image, cross-spawn inside npm bundled in node:22-alpine; both Dockerfiles already delete npm): baseline entries go in a separate PR as baseline changes require.",
+  "notes": "Verification: vendor-watch npm ci --ignore-scripts resolves cross-spawn 7.1.2; retail-pilot-intel pnpm install --frozen-lockfile, typecheck, build, test exit 0. #1838 (local-site-studio) held by another run. Unintentionally claimed #1848/#1849 (trivy-image, cross-spawn inside npm bundled in node:22-alpine; both Dockerfiles already delete npm): baseline entries go in a separate PR as baseline changes require. PR #20988 merged (CI green; risk-review's first run was cancelled by the ready-rerun, and land_pr reported it red). Second PR #21022 adds baseline entries for #1848/#1849. The session's polling hit the shared GitHub API rate limit twice; wait_for --until with gh api polls too often for a 40-minute CI wait.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -33,8 +33,10 @@ has been written for seven days, otherwise a draw seeded by the date (sample
 30%, census 15%, fix 25%, reaudit 20%, reflect 10% from 2026-11-24, when
 [reflection 3](reflections/2026-11-24-the-blanket-rule-is-mostly-wrong.md)
 doubled `reaudit`; `fix` doubles while
-high-severity defects are open, and `reaudit` drops out when no fix awaits a
-re-check). Software decides the routine; the session's time goes to
+high-severity defects are open, `reaudit` drops out when no fix awaits a
+re-check, and `reflect` drops out for three days after a reflection, since
+2026-12-01, when the date-seeded draw sent a session to write a second
+reflection the day one had landed). Software decides the routine; the session's time goes to
 the audit.
 
 | mode | what it does | command |

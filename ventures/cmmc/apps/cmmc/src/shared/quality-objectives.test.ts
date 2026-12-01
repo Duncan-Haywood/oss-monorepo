@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { reviewFacts } from "./management-review";
 import {
+  calibrationsDue,
   correctiveActionFromObjective,
   FACTS_LISTED,
   feedMonth,
   feedResults,
   figure,
+  gaugeFeedMonth,
   isMonth,
   meetsTarget,
   missedRun,
@@ -301,7 +303,7 @@ describe("objectives fed from the NCR log", () => {
       retiredOn: null,
       results: [{ month: "2026-10", value: 9, note: "typed", correctiveActionRef: "CA-0002" }],
     };
-    const r = feedResults(o, "ncr_count", ncrs, "2026-12-01");
+    const r = feedResults(o, "ncr_count", { ncrs }, "2026-12-01");
     expect(r.map((x) => [x.month, x.value])).toEqual([
       ["2026-08", 0],
       ["2026-09", 2],
@@ -311,14 +313,82 @@ describe("objectives fed from the NCR log", () => {
     expect(r[2]?.correctiveActionRef).toBe("CA-0002");
     expect(r[1]?.correctiveActionRef).toBeUndefined();
     expect(
-      feedResults({ ...o, retiredOn: "2026-09-15" }, "ncr_count", ncrs, "2026-12-01").map(
+      feedResults({ ...o, retiredOn: "2026-09-15" }, "ncr_count", { ncrs }, "2026-12-01").map(
         (x) => x.month,
       ),
     ).toEqual(["2026-08", "2026-09"]);
-    expect(feedResults({ ...o, startMonth: "2026-12" }, "ncr_count", ncrs, "2026-12-01")).toEqual(
-      [],
+    expect(
+      feedResults({ ...o, startMonth: "2026-12" }, "ncr_count", { ncrs }, "2026-12-01"),
+    ).toEqual([]);
+    expect(sameResults(r, feedResults(o, "ncr_count", { ncrs }, "2026-12-01"))).toBe(true);
+    expect(sameResults(r, feedResults(o, "ncr_pieces", { ncrs }, "2026-12-01"))).toBe(false);
+  });
+});
+
+describe("objectives fed from the gauge list", () => {
+  const cal = (
+    gaugeId: string,
+    calibratedOn: string,
+    dueOn: string | null,
+    asFound: "in_tolerance" | "out_of_tolerance" = "in_tolerance",
+    inUse = true,
+  ) => ({ gaugeId, tag: gaugeId.toUpperCase(), inUse, calibratedOn, dueOn, asFound });
+  const cals = [
+    // G1: due 2026-09-15, calibrated 2026-09-10 (on time); due again 2027-03-10.
+    cal("g1", "2026-03-15", "2026-09-15"),
+    cal("g1", "2026-09-10", "2027-03-10"),
+    // G2: due 2026-09-20, calibrated 2026-10-02 (late), found out of tolerance.
+    cal("g2", "2025-09-20", "2026-09-20"),
+    cal("g2", "2026-10-02", "2027-10-02", "out_of_tolerance"),
+    // G3: due 2026-09-30, never calibrated again and still in use (late).
+    cal("g3", "2026-03-30", "2026-09-30"),
+    // G4: due 2026-09-05, never calibrated again but since retired (left out).
+    cal("g4", "2026-03-05", "2026-09-05", "in_tolerance", false),
+    // G5: calibrated on its due date (on time).
+    cal("g5", "2026-08-09", "2026-10-09"),
+    cal("g5", "2026-10-09", null, "out_of_tolerance"),
+  ];
+
+  it("checks each due date in the month against the gauge's next calibration", () => {
+    expect(calibrationsDue(cals, "2026-09")).toEqual([
+      { tag: "G1", dueOn: "2026-09-15", onTime: true },
+      { tag: "G2", dueOn: "2026-09-20", onTime: false },
+      { tag: "G3", dueOn: "2026-09-30", onTime: false },
+    ]);
+    expect(calibrationsDue(cals, "2026-10")).toEqual([
+      { tag: "G5", dueOn: "2026-10-09", onTime: true },
+    ]);
+  });
+
+  it("gives the share done on time, naming the late ones", () => {
+    expect(gaugeFeedMonth("cal_on_time", cals, "2026-09")).toEqual({
+      value: 33.3,
+      note: "From the gauge list: 1 of 3 calibrations due done on time; late: G2 (due 2026-09-20), G3 (due 2026-09-30).",
+    });
+    expect(gaugeFeedMonth("cal_on_time", cals, "2026-10").value).toBe(100);
+    expect(gaugeFeedMonth("cal_on_time", cals, "2026-07")).toEqual({
+      value: 100,
+      note: "From the gauge list: no calibrations fell due this month.",
+    });
+  });
+
+  it("counts gauges found out of tolerance by the day they were calibrated", () => {
+    expect(gaugeFeedMonth("cal_out_of_tolerance", cals, "2026-10")).toEqual({
+      value: 2,
+      note: "From the gauge list: 2 of 2 calibrations found out of tolerance (G2, G5).",
+    });
+    expect(gaugeFeedMonth("cal_out_of_tolerance", cals, "2026-09").note).toBe(
+      "From the gauge list: 1 calibration, none found out of tolerance.",
     );
-    expect(sameResults(r, feedResults(o, "ncr_count", ncrs, "2026-12-01"))).toBe(true);
-    expect(sameResults(r, feedResults(o, "ncr_pieces", ncrs, "2026-12-01"))).toBe(false);
+    expect(gaugeFeedMonth("cal_out_of_tolerance", cals, "2026-06").value).toBe(0);
+  });
+
+  it("fills ended months like the NCR feeds", () => {
+    const o = { startMonth: "2026-09", retiredOn: null, results: [] };
+    const r = feedResults(o, "cal_on_time", { calibrations: cals }, "2026-11-20");
+    expect(r.map((x) => [x.month, x.value])).toEqual([
+      ["2026-09", 33.3],
+      ["2026-10", 100],
+    ]);
   });
 });
