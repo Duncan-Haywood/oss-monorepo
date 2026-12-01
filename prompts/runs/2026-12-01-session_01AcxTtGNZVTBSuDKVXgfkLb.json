@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtGNZVTBSuDKVXgfkLb",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:37:49Z",
+  "ended": "2026-12-01T15:42:44Z",
+  "wall_minutes": 5.07,
+  "tokens_in": 1465589,
+  "tokens_out": 5826,
+  "cost_usd": 0.7939,
+  "tool_calls": 22,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21087",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No new post or agent doc: this run re-lands another session's finished bet #2 feature (PR #21000), whose docs/QUICKBOOKS.md section and ROADMAP entry already carry the write-up.",
+      "did": "Followed roadmap_claim --bets 'Finish first' and re-landed the stalled PR instead of starting new work.",
+      "result": "Feature reaches main; no duplicate write-up."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets listed PR #21000 (jobshop-quote QuickBooks customer picker) as green but conflicted, quiet 2 h. Merged origin/main into its branch on this session's branch; conflicts in ROADMAP.md (kept both Done entries) and routes/quickbooks.tsx (merged imports). Local verification after the merge: jobshop-quote `pnpm typecheck` clean, `test:unit` passed, `test:worker` 67 files / 434 tests passed. risk_review.py: blocked on nothing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cf2f5bcd-e4df-56b6-a3dd-3ac68d81ba4f",
+    "transcripts": 1,
+    "first": "2026-12-01T15:37:49Z",
+    "last": "2026-12-01T15:42:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 22,
+        "input": 42,
+        "output": 5826,
+        "thinking": 641,
+        "cache_read": 1416304,
+        "cache_write_5m": 0,
+        "cache_write_1h": 49243,
+        "api_equivalent_usd": 0.7939,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 22,
+      "input": 42,
+      "output": 5826,
+      "thinking": 641,
+      "cache_read": 1416304,
+      "cache_write_5m": 0,
+      "cache_write_1h": 49243,
+      "api_equivalent_usd": 0.7939,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 22,
+    "tools": {
+      "Bash": 22
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.07,
+      "active_minutes": 5.07,
+      "model_minutes": 1.48,
+      "tool_minutes": 3.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "merge main, resolve two conflicts, rerun the app's test suite, review the diff",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 94.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
