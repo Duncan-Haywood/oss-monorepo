@@ -116,11 +116,12 @@ Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 
 ## Known gaps
 
-From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) (all seven dimensions scored 2; below the bar). Open:
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) and its [re-audit](../../portfolio/quality/audits/2026-12-01-print-atelier-reaudit.json) (below the bar: correctness and verification 2). Open:
 
-- Three order-economics paths disagree on the card fee: `marketplace.ts` and `checkout.ts` take a flat 3%, `stripe-connect.ts` takes 2.9% + $0.30, so one $45 order pays the artist $7.59 in one place and $7.51 in another. A loss-making order gives a negative artist share.
-- The money-path tests miss real bugs: dropping shipping from the tax base, dropping Stripe's fixed fee, or charging the fee on the subtotal all leave the suite green.
-- The preflight's web-export filename check matches "web" anywhere, so `spiderweb-8x10.jpg` gets a blocking finding; TIFF masters are refused; there is no bleed or colour-profile check.
+- Two card-fee models: `marketplace.ts` and `checkout.ts` pay the artist from a flat 3%, `stripe-connect.ts` takes 2.9% + $0.30, so one $45 order pays the artist $7.59 in one place and $7.51 in another.
+- TIFF masters are refused; there is no bleed or colour-profile check; 11x17, 20x30, 24x30 and A-series sizes are not recognised.
 - No paid tier or checkout a customer can reach is deployed.
+
+Fixed in PR #21126: whole-word web-export tokens (`spiderweb-8x10.jpg` is no longer blocked), a 149.9 DPI file shown as 149.9 rather than 150, checkout and Stripe totals pinned to hand-computed values (the three money-path mutants now fail the suite), no negative artist share on a loss-making order, and the Printful comparison's "sharp enough" and "connected store" wording.
 
 Fixed in PR #20971: portrait files measured sideways at a named size (2400x3000 at 11x14 showed 171 DPI, 214 by hand), the resolution guide's "a quarter at 24x30" (a third), the served `llms.txt` licence line, and this README's demo-page and Next.js version claims.

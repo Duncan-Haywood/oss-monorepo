@@ -122,6 +122,15 @@ describe("planRetainageRelease", () => {
     );
     expect(p.issues).toEqual([]);
     expect(p.lines.map((l) => [l.sovLineId, l.releaseCents])).toEqual([["C", 1]]);
+    // Red team 2026-12-01: `scheduledValueCents > 0` -> `> 1` and `bps <= 0` -> `<= 1` escaped.
+    expect(lineIsComplete(cl("P", 1, 1, 0))).toBe(true);
+    const tiny = planRetainageRelease(
+      [cl("B", 1_000_000, 1_000_000, 100_000)],
+      { kind: "all" },
+      { kind: "percent", bps: 1 },
+    );
+    expect(tiny.issues).toEqual([]);
+    expect(tiny.releaseCents).toBe(10);
   });
 
   it("refuses a dollar amount of zero, below zero or not a whole number of cents", () => {
@@ -141,6 +150,18 @@ describe("planRetainageRelease", () => {
       planRetainageRelease(none, { kind: "complete" }, { kind: "percent", bps: 10_000 }).issues[0]
         ?.code,
     ).toBe("nothing_in_scope");
+    // Red team 2026-12-01: flipping the scope test in the message escaped; the words differ by scope.
+    expect(
+      planRetainageRelease(none, { kind: "complete" }, { kind: "percent", bps: 10_000 }).issues[0]
+        ?.message,
+    ).toMatch(/^No line is complete yet/);
+    expect(
+      planRetainageRelease(
+        none,
+        { kind: "selected", sovLineIds: [] },
+        { kind: "percent", bps: 10_000 },
+      ).issues[0]?.message,
+    ).toBe("No lines selected.");
     expect(
       planRetainageRelease(none, { kind: "all" }, { kind: "percent", bps: 10_000 }).issues[0]?.code,
     ).toBe("nothing_held");

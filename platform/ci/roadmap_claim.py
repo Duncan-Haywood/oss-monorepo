@@ -906,19 +906,29 @@ def bet_apps(bets_md: str) -> list[tuple[int, str, str]]:
     return out
 
 
+# "topic (built: evidence)" in a Growth path: the topic and its note, up to the separator before it.
+BUILT_TOPIC = re.compile(r"[^;,()]*\(\s*built\b[^)]*\)", re.I)
+
+
 def growth_paths(bets_md: str) -> dict[int, list[str]]:
     """{rank: [topic, ...]} from each `### N.` bet section's `**Growth path:**` bullet.
 
     "Open a new item from the bet's growth path" pointed at bets.md, where only bet #1 had
     one (inside its Wedge line), so runs read ROADMAPs by hand to invent an item and three
     picked the same payapps idea within 15 minutes (six friction reports, 2026-11-26).
+
+    A topic followed by "(built: <evidence>)" is left out: grants' 'deadline reminders' stayed
+    the least-worked topic after four runs on 2026-12-01 each spent 5 to 10 minutes learning it
+    had shipped long ago (reminder emails, digest, calendar feed), since claims and file names
+    could not show it. The run that finds a topic built marks it, and no later run reads it again.
     """
     out: dict[int, list[str]] = {}
     rank, buf = None, None
     for line in bets_md.splitlines() + [""]:
         head = re.match(r"^###\s+(\d+)\.", line)
         if buf is not None and (not line.startswith("  ") or head):
-            text = re.sub(r"\([^)]*\)", "", " ".join(buf))
+            text = BUILT_TOPIC.sub("", " ".join(buf))
+            text = re.sub(r"\([^)]*\)", "", text)
             topics = [t.strip(" .") for t in re.split(r"[;,]|\band\b", text)]
             out[rank] = [t for t in topics if t]
             buf = None
@@ -1357,7 +1367,8 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
     work too, since claims made before a move between repositories are not visible here.
     """
     if not topics:
-        print(f"  (bets.md has no **Growth path:** line for bet #{rank}: add one in your PR)")
+        print(f"  (bets.md has no open **Growth path:** topic for bet #{rank} (none, or all marked "
+              "built): add the next ones in your PR)")
         return
     info, merged = claims or ({}, {})
     untouched, free, cells = [], [], []
@@ -1390,6 +1401,8 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
         raw = [w for w in re.findall(r"[a-z0-9]+", pick.lower()) if w not in FILLER and not w.isdigit()]
         slug = "-".join(dict.fromkeys(raw))[:40].rstrip("-") or "item"
         print(f"  {label}: '{pick}': `roadmap_claim.py {app} --slug {slug}-<part> --note ...`")
+        print("  If you find it already built, write `(built: <where>)` after it in the bet's "
+              "**Growth path:** in bets.md, in your PR, so --bets stops naming it.")
     else:
         print(f"  Every topic has a live claim: take a part none names (`roadmap_claim.py {app} --all`).")
 
