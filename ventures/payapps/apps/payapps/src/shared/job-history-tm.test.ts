@@ -101,6 +101,17 @@ describe("tmTicketEvents", () => {
     ]);
   });
 
+  it("a half-filled signature block (a name with no date, or a date with no name) is not a signature", () => {
+    // A T&M ticket is the sub's evidence that the GC directed the extra work, so the history
+    // records it as signed only once it carries both who signed and when.
+    expect(tmTicketEvents(ticket(), ticket({ signedName: "Dana Ortiz" }))).toEqual([]);
+    expect(tmTicketEvents(ticket(), ticket({ signedOn: "2026-11-24" }))).toEqual([]);
+    // Dropping the date from a signed ticket takes the signature off.
+    expect(texts(signed(), signed({ signedOn: null }))).toEqual([
+      "T&M 7: signature by Dana Ortiz (Superintendent) dated 2026-11-24 taken off",
+    ]);
+  });
+
   it("billing and files read as sentences", () => {
     expect(
       describeJobEvent("tm_ticket_billed", {

@@ -1,0 +1,24 @@
+{
+  "id": "P124",
+  "title": "land_pr.py checks counted a superseded cancelled run as red",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Marking a draft ready reruns the required gates in a new check suite, and the old suite's run of the same name ends cancelled. summarize_checks counted every run, so `checks --ready --wait 1800`, the command CLAUDE.md prescribes, returned RED risk-review at once while the rerun was still queued.",
+  "evidence": [
+    "process run 2026-12-01, PR #21055 head 8e5e03693: two consecutive `land_pr.py checks --wait 1800` calls exited 1 within a minute on risk-review job 142678667464 (completed/cancelled; ci_starvation.py: never got a runner) while job 142678705671 of the same name was queued"
+  ],
+  "change": "summarize_checks keeps the newest run (highest id) per check name. Test: test_a_superseded_cancelled_run_does_not_count in test_land_pr.py.",
+  "touches": [
+    "platform/ci/land_pr.py",
+    "platform/ci/test_land_pr.py"
+  ],
+  "metric": "friction reports on land_pr.py naming a cancelled or superseded check after this merges",
+  "baseline": "this run's two false RED exits; earlier reports not counted",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21055",
+  "result": null,
+  "history": []
+}

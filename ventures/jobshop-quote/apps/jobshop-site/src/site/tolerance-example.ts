@@ -118,6 +118,14 @@ export const CALLOUTS: CalloutRow[] = [
     sizeAssumed: true,
   },
   {
+    callout: "Ø80 ISO 2768-f",
+    means:
+      "The class 'fine' with the size written beside it: ±0.15 mm on a dimension over 30 up to 120 mm",
+    zoneIn: 0.011811,
+    band: "standard",
+    sizeAssumed: false,
+  },
+  {
     callout: "H7",
     means:
       "An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given",
@@ -158,12 +166,21 @@ export const IT_ROWS: { grade: number; um: number[] }[] = [
 ];
 
 /** ISO 2768-1 table 1: the class's ± value for each size range of a linear dimension, mm. */
-export const ISO2768_RANGES = ["0.5–3", "3–6", "6–30", "30–120", "120–400"] as const;
+export const ISO2768_RANGES = [
+  "0.5–3",
+  "3–6",
+  "6–30",
+  "30–120",
+  "120–400",
+  "400–1000",
+  "1000–2000",
+  "2000–4000",
+] as const;
 export const ISO2768_ROWS: { cls: string; name: string; plusMinusMm: (number | null)[] }[] = [
-  { cls: "f", name: "fine", plusMinusMm: [0.05, 0.05, 0.1, 0.15, 0.2] },
-  { cls: "m", name: "medium", plusMinusMm: [0.1, 0.1, 0.2, 0.3, 0.5] },
-  { cls: "c", name: "coarse", plusMinusMm: [0.2, 0.3, 0.5, 0.8, 1.2] },
-  { cls: "v", name: "very coarse", plusMinusMm: [null, 0.5, 1, 1.5, 2.5] },
+  { cls: "f", name: "fine", plusMinusMm: [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, null] },
+  { cls: "m", name: "medium", plusMinusMm: [0.1, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2] },
+  { cls: "c", name: "coarse", plusMinusMm: [0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4] },
+  { cls: "v", name: "very coarse", plusMinusMm: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8] },
 ];
 
 /** "0.0010": a zone in inches, to four places (five under .001). */

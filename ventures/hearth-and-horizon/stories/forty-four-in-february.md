@@ -56,7 +56,7 @@ Rota drew up the February rota that night and sent it out on Sunday morning, aft
 
 It had done what it was told. Sixty names, two hours and forty-seven minutes each, spread over twenty-eight days. It had matched people to tasks by when they said they were free, not by what they could do, because that was the rule Catherine had given it, and it had added a note at the bottom of the message that most people did not read: *Where a task needs a skill, the person named should ask for help from someone who has done it before.*
 
-Brian Muriuki, who was twenty-two and drove a boda-boda between Karuthi and Othaya town, found he had the weekly pump check on Friday the fourteenth and on Friday the twenty-eighth. He had never opened the steel cabinet in his life. Gitau, who had opened it a few hundred times, found that he had the kiosk meter readings for the first week of the month and nothing else at all.
+Brian Muriuki, who was twenty-two and drove a boda-boda between Karuthi and Othaya town, found he had the weekly pump check on Friday the fifteenth and on Friday the twenty-second. He had never opened the steel cabinet in his life. Gitau, who had opened it a few hundred times, found that he had the kiosk meter readings for the first week of the month and nothing else at all.
 
 "It is a good rota," Gitau said to Njeri, his neighbour's daughter, who had come to borrow a jembe and stayed to read it to him off his phone, because his eyes were not what they had been. "Very fair. I will read meters."
 
@@ -74,7 +74,7 @@ On Thursday the fourteenth, at ten minutes past three in the afternoon, under a 
 
 The controller noticed before anyone else did. A solar pump drive watches the power its motor draws, and a pump that is running in air instead of water draws much less, because there is nothing for it to push. The drive called it a dry run and stopped the motor to save it, then waited half an hour and tried again. The motor ran for eleven minutes and the drive stopped it again. It waited and tried once more, and within minutes the water fell away beneath the pump again, and at twenty-five past four, after the third stop, the drive did what it had been set up to do on the day it was installed. It stopped trying, lit a red light, and wrote *E-07 DRY RUN LOCKOUT* on its little screen, where nobody could see it, behind a locked steel door.
 
-Rota saw it, because the drive sent its status to the parish over the phone network every ten minutes. It sent a message to the person named for the pump on the rota, who was Brian, for Friday. It sent the same message to the committee's chair. Catherine was at a parents' meeting at the school and saw it at seven, after dark, and read it as a thing to sort out in the morning, which was not wrong. Brian saw it at eleven, between fares, and sent back a thumbs-up.
+Rota saw it, because the drive sent its status to the parish over the phone network every ten minutes. It sent a message to the person named for the pump on the rota, who was Brian, for Friday. It sent the same message to the committee's chair. Catherine was at a parents' meeting at the school and saw it at half past seven, after dark, and read it as a thing to sort out in the morning, which was not wrong. Brian saw it at eleven, between fares, and sent back a thumbs-up.
 
 The tank had been about a third full when the pump stopped. It held through Thursday evening's queue and Friday's early one, and at about eleven on Friday morning, with the sun high and the panels putting out all the power anyone could want into a pump that was not allowed to use it, the lowest kiosk coughed, spat and ran dry, and then the others did, one by one, up the hill.
 
@@ -216,15 +216,15 @@ He did not answer that either, for a while.
 
 Gitau laughed, a short, surprised laugh, and wiped his eyes with the back of his wrist as though there was dust.
 
-"Saturdays," he said to Njeri. "Seven o'clock, when it is cool, before the sun is on the panels. You bring the tea."
+"Mornings," he said to Njeri. "Seven o'clock, when it is cool, before the sun is on the panels. You bring the tea."
 
 * * *
 
-They did four Saturdays.
+They did four mornings, the last of them a Saturday.
 
 On the first, Gitau showed her the red switch and made her say aloud, every time, before she touched anything in the cabinet, *panels off, wait one minute*, until she said it in her sleep, her mother reported. On the second he showed her the drive's menus, all of them, including the ones he had never used, and told her honestly which ones he did not understand. On the third they went through the log together with Rota, every entry of Gitau's for three years, and Njeri wrote the rules out by hand in a school exercise book and then typed them, and Rota found two that Gitau had not known were rules: he always cleaned the panels on the first Saturday after the short rains, and he always tightened the cable clamp at the borehole head after the first big storm of the long rains, because the wind worked it loose.
 
-On the fourth Saturday, the sixteenth of March, it had rained all week. Real rain, the long rains come early, grey and steady, the red paths running. Gitau stood at the cabinet in his coat and looked at the sky and said, "Fifty," and changed the number himself, and Njeri wrote it down in the book with the date and the words *after six days of rain*, and Gitau said, "That is too many words," and she left them in.
+On the fourth, Saturday the sixteenth of March, it had rained all week. Real rain, the long rains come early, grey and steady, the red paths running. Gitau stood at the cabinet in his coat and looked at the sky and said, "Fifty," and changed the number himself, and Njeri wrote it down in the book with the date and the words *after six days of rain*, and Gitau said, "That is too many words," and she left them in.
 
 Gitau wrote the installer's code on a card. Father Kariuki put the card in an envelope, sealed it, signed across the flap and locked it in the parish safe, with a note on the outside of the envelope listing the four people who could ask for it. Njeri was the fourth.
 
@@ -244,11 +244,11 @@ The tank ran dry at about half past three. Njeri heard it go from the cabinet, o
 
 "It will be on soon," she said to each of them, and to herself. "Not yet. Soon."
 
-She thought about doing it without the code. There was a way; Gitau had shown her, on the second Saturday, that you could reset the lockout without the settings menu. It would start the pump at fifty again. It would run for an hour and trip. Some water was better than none. She stood with her hand on the switch and thought about it, and then she took out her phone instead and asked Rota.
+She thought about doing it without the code. There was a way; Gitau had shown her, on the second morning, that you could reset the lockout without the settings menu. It would start the pump at fifty again. It would run for an hour and trip. Some water was better than none. She stood with her hand on the switch and thought about it, and then she took out her phone instead and asked Rota.
 
 "If I reset it at fifty, how much do we get before it trips again?"
 
-"From the last three days," said Rota, "between forty minutes and an hour and ten. Perhaps three to five cubic metres. Then it locks out again, and the next reset is three tries later. Father Kariuki will be here in about an hour."
+"From the last three days," said Rota, "between forty minutes and an hour and ten. Perhaps three to five cubic metres. Then it locks out again, and the next reset is three tries later. Father Kariuki will be here in about half an hour."
 
 "And if I wait for him and set forty-four?"
 
