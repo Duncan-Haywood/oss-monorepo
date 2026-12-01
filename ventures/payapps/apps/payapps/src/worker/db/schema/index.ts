@@ -11,6 +11,7 @@ export * from "./job-cost-qbo";
 export * from "./lower-tier-waivers";
 export * from "./onboarding";
 export * from "./osha";
+export * from "./osha-301";
 export * from "./payapps";
 export * from "./punch-list";
 export * from "./quickbooks";

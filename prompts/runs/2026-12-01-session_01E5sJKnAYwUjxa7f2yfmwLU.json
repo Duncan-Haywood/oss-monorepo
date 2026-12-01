@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnAYwUjxa7f2yfmwLU",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T21:33:36Z",
+  "ended": "2026-12-01T21:52:08Z",
+  "wall_minutes": 18.69,
+  "tokens_in": 5799688,
+  "tokens_out": 28475,
+  "cost_usd": 2.5613,
+  "tool_calls": 62,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21187",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "time_unwired.py piped through head -1 raised BrokenPipeError after printing the needed line; harmless, the per-item JSON for the bench runs was not written"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "'Where to look' item 2 ranks workflows by job-minutes, but the ventures-tests step name ('node --test in each touched venture') hides that the unwired pool, not the venture suites, sets its length; only reading a job log showed it (45 s of suites, 3 min of unwired). A line saying so would save the next run the log read."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "pyenv.py picked python3.13 without pytest and pip refuses system installs (PEP 668); a scratch venv with python3.12 (the runner's version) was the quick way to match CI"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts/: an internal CI speed-up does not interest a customer reader, and the 2026-11-24 direction puts posts toward paid-product customers",
+      "did": "wrote docs/history/ci-perf-2026-12-01-unwired-covered-checks.md only",
+      "result": "agent doc carries the numbers and the ranked next steps"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-01-unwired-covered-checks.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of the whole unwired tree-check pool (unwired_checks.run_everything, 344 items, 6 threads, 4 cores, Python 3.12 venv with pytest+pyyaml). Before 102.1/97.7 s (mean 99.9), after 92.7/84.9 s (mean 88.8), -11%; serial 591.6 -> 526.2 s. Interleaved runs on one container, before = change reversed with git apply -R. Runner reading: ventures tests 54.0 job-min of 255.9 in ci_profile --runs 600; on run 46747927337 the unwired pass took ~225 s. test_roadmap_claim alone 20.4 -> 19.8 s (hermeticity fix). 222 tests in changed suites OK; 13 newly covered checks print identical output from root and platform/ci.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9dc40c06-a6a7-5a04-baa0-9111580b868f",
+    "transcripts": 1,
+    "first": "2026-12-01T21:33:36Z",
+    "last": "2026-12-01T21:52:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 115,
+        "output": 28475,
+        "thinking": 8191,
+        "cache_read": 5692979,
+        "cache_write_5m": 0,
+        "cache_write_1h": 106594,
+        "api_equivalent_usd": 2.5613,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 115,
+      "output": 28475,
+      "thinking": 8191,
+      "cache_read": 5692979,
+      "cache_write_5m": 0,
+      "cache_write_1h": 106594,
+      "api_equivalent_usd": 2.5613,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 61,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.69,
+      "active_minutes": 18.69,
+      "model_minutes": 4.25,
+      "tool_minutes": 14.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: profile the pool, vet 13 check mains, edit tests, benchmark",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 117.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

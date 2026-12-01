@@ -1,6 +1,7 @@
 // Offline 0% / exemption-category tax-reason observations.
 // Shape check only — not a tax-law determination.
 import { parseDecimal } from "./numbers.mjs";
+import { VATEX_CODES } from "./vatex-codes.mjs";
 
 const EXEMPT_CATEGORIES = new Set(["E", "AE", "K", "G", "O", "Z"]);
 
@@ -287,4 +288,41 @@ export function inspectReverseChargeCategory(invoice) {
     path,
     severity: "warning",
   }];
+}
+
+// INV-075 (2026-12-01): a VAT exemption reason code (BT-121) that looks like a VATEX code but is
+// not on the list EN 16931 accepts (BR-CL-22, vatex-codes.mjs). Software and people make up
+// national-looking codes ("VATEX-DE-4-14" for § 4 Nr. 14 UStG); the official rules reject the file,
+// and before this the built-in checks said nothing (steuerfrei-bench.mjs). Only VATEX-prefixed
+// values are judged, so a national format's own reason codes are left alone. One finding per code.
+export function inspectExemptionReasonCodes(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const seen = new Set();
+  const findings = [];
+  const look = (value, path) => {
+    if (typeof value !== "string") return;
+    const code = value.trim();
+    if (!/^VATEX-/i.test(code) || VATEX_CODES.has(code) || seen.has(code)) return;
+    seen.add(code);
+    const upper = code.toUpperCase().replace(/\s+/g, "");
+    const near = VATEX_CODES.has(upper) ? ` Did you mean ${upper}? The list is case-sensitive and allows no spaces.` : "";
+    findings.push(finding(
+      "INV-075",
+      `The VAT exemption reason code "${code}" is not on the VATEX list EN 16931 accepts (BR-CL-22); the official rules reject the file.${near}`,
+      "Use a code from the CEF VATEX list (for an exemption under EU VAT Directive Art. 132, e.g. VATEX-EU-132-1C for medical care by the medical professions), or leave the code out and give the reason as text (BT-120).",
+      path,
+    ));
+  };
+  if (Array.isArray(invoice.lines)) {
+    invoice.lines.forEach((line, i) => { if (line && typeof line === "object") look(line.tax_reason_code, `/lines/${i}/tax_reason_code`); });
+  }
+  if (Array.isArray(invoice.tax_breakdown)) {
+    invoice.tax_breakdown.forEach((row, i) => {
+      if (!row || typeof row !== "object") return;
+      look(row.tax_reason_code, `/tax_breakdown/${i}/tax_reason_code`);
+      look(row.exemption_reason_code, `/tax_breakdown/${i}/exemption_reason_code`);
+    });
+  }
+  look(invoice.tax_exemption_reason_code, "/tax_exemption_reason_code");
+  return findings;
 }
