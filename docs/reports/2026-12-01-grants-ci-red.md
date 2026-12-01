@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-01
+---
 # Grant Autopilot CI: what was red on 2026-12-01, and what is still red
 
 For the next run that touches `private-monorepo/apps/grants`.
