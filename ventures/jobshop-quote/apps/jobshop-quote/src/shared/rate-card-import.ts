@@ -1128,8 +1128,27 @@ export const EXPORT_HEADERS: Record<RateImportKind, string[]> = {
 };
 
 const money = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2));
-const real = (n: number | null) =>
-  n === null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+/**
+ * A number as plain decimal digits, never exponent form ("1.2345678e-7" -> "0.00000012345678"),
+ * because readNumber refuses exponents. Every digit String(n) has is kept, so an exported value
+ * reads back as the same number; a fixed number of decimals rounded small rates off.
+ */
+export function plainDecimal(n: number): string {
+  const s = String(n);
+  const m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/i.exec(s);
+  if (!m) return s;
+  const [, sign, int = "", frac = "", exp = "0"] = m;
+  const digits = int + frac;
+  const point = int.length + Number(exp);
+  const body =
+    point <= 0
+      ? `0.${"0".repeat(-point)}${digits}`
+      : point >= digits.length
+        ? digits + "0".repeat(point - digits.length)
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return sign + body;
+}
+const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 const int = (n: number | null) => (n === null ? "" : String(n));
 

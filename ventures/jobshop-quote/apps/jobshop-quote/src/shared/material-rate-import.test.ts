@@ -5,6 +5,7 @@ import {
   isDrillMachine,
   isRoughingMachine,
   type MaterialRateCard,
+  materialRateCount,
   materialRateExportHeaders,
   materialRateTemplateCsv,
   planMaterialRateImport,
@@ -330,5 +331,46 @@ describe("export", () => {
     expect(fp.errors).toEqual([]);
     expect(fp.rows).toHaveLength(1);
     expect(fp.rows[0]?.changes).toEqual([]);
+  });
+});
+
+describe("export edge cases", () => {
+  it("writes a tiny rate in full, so it reads back as no change", () => {
+    // 1.2345678e-7 prints in exponent form, which the importer refuses; 12 fixed decimals
+    // rounded it to 0.000000123457 and the round trip showed a change nobody made.
+    const tiny: MaterialRateCard = {
+      ...card,
+      removalRates: [mrr({ id: "mrr_1", removalRateIn3PerMin: 1.2345678e-7 })],
+      drillFeeds: [],
+    };
+    const grid = parseCsv(exportMaterialRateCsv("removal-rates", tiny).slice(1));
+    expect(grid[1]?.[2]).toBe("0.00000012345678");
+    const plan = planMaterialRateImport(
+      "removal-rates",
+      readMaterialRateSheet("removal-rates", grid).rows,
+      tiny,
+    );
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows.map((r) => r.changes)).toEqual([[]]);
+  });
+
+  it("leaves out a rate whose machine or material is gone", () => {
+    const orphans: MaterialRateCard = {
+      ...card,
+      removalRates: [
+        mrr({ id: "mrr_1" }),
+        mrr({ id: "mrr_3", machineId: "mch_gone" }),
+        mrr({ id: "mrr_4", materialId: "mat_gone" }),
+      ],
+    };
+    const rows = parseCsv(exportMaterialRateCsv("removal-rates", orphans).slice(1))
+      .slice(1)
+      .filter((r) => r.some((c) => c));
+    expect(rows.map((r) => r[0])).toEqual(["Haas VF-2"]);
+  });
+
+  it("counts the rows of the kind asked for", () => {
+    expect(materialRateCount("removal-rates", card)).toBe(2);
+    expect(materialRateCount("drill-feeds", card)).toBe(1);
   });
 });
