@@ -635,7 +635,7 @@ errors, no horizontal scroll.
 `.xlsx` file. The page reads the workbook's first visible sheet (`readXlsxRows` in
 `web/workspace-lib.mjs`: the zip read in the page, parts inflated with the platform's
 `DecompressionStream`, no library) and hands its rows to the same `POST /v1/clients/import` as
-tab-separated CSV (`rowsToCsv`). Each line is the sheet's row, so "Row 6" is the row Excel shows. It
+tab-separated CSV (`rowsToImportText`). Each line is the sheet's row, so "Row 6" is the row Excel shows. It
 reads shared and inline strings (rich text joined), numbers as Excel stored them, TRUE/FALSE, a
 formula's cached result. An error cell reads as empty. The page names the sheet it read. Refused with a
 reason, in the page's language: an old `.xls` or a password-protected workbook (both in the OLE

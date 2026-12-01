@@ -10,7 +10,7 @@ import {
   isOle,
   isZip,
   readXlsxRows,
-  rowsToCsv,
+  rowsToImportText,
   XlsxError,
   IMPORT_TEXT,
   convertRows,
@@ -1932,7 +1932,7 @@ function importCard(msg) {
       // An Excel workbook: its first visible sheet becomes the CSV the import already reads.
       try {
         const x = await readXlsxRows(bytes);
-        csv = rowsToCsv(x.rows);
+        csv = rowsToImportText(x.rows);
         sheet = x.sheet;
       } catch (err) {
         csv = null;

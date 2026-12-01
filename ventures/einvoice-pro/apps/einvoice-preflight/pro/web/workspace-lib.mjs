@@ -738,9 +738,12 @@ export async function readXlsxRows(bytes) {
  * its "Row N" is the row Excel shows: tab-separated, every cell quoted, a tab or line break inside
  * a cell turned into a space. Commas and semicolons in the header are spaced out, so the importer's
  * separator guess sees only the tabs (header names are matched without punctuation anyway).
+ * This text is never a download: only `client-import.mjs` reads it, and cells go in unchanged (a
+ * leading apostrophe would be saved into the client's name). Spreadsheet formula injection is
+ * guarded where client names leave as a file, in `dashboard.mjs`'s CSV export.
  * @param {string[][]} rows @returns {string}
  */
-export function rowsToCsv(rows) {
+export function rowsToImportText(rows) {
   return rows
     .map((cells, i) =>
       cells

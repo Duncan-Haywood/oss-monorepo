@@ -1,11 +1,11 @@
 // Importing a firm's client list from an Excel workbook (pro/web/workspace-lib.mjs readXlsxRows,
-// rowsToCsv): the first visible sheet becomes the CSV that POST /v1/clients/import already reads.
+// rowsToImportText): the first visible sheet becomes the CSV that POST /v1/clients/import already reads.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { parseClientCsv } from "./client-import.mjs";
-import { readXlsxRows, rowsToCsv, XlsxError } from "./web/workspace-lib.mjs";
+import { readXlsxRows, rowsToImportText, XlsxError } from "./web/workspace-lib.mjs";
 
 /** A minimal zip writer (stored or deflated entries), so each test states its workbook's XML. */
 function zip(/** @type {Record<string, string | Uint8Array>} */ files, { deflate = true } = {}) {
@@ -80,7 +80,7 @@ test("a workbook LibreOffice wrote from a German client list reads row for row, 
   assert.equal(x.sheet, "mandanten");
   assert.deepEqual(x.rows[0], ["Mandantennummer", "Mandant", "USt-IdNr.", "Land", "Größe"]);
   assert.deepEqual(x.rows[4], [], "row 5 is blank in the sheet");
-  const r = parseClientCsv(rowsToCsv(x.rows));
+  const r = parseClientCsv(rowsToImportText(x.rows));
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.columns, { reference: "Mandantennummer", name: "Mandant", vatId: "USt-IdNr.", country: "Land", size: "Größe" });
   assert.deepEqual(r.rows, [
@@ -99,7 +99,7 @@ test("Excel's cell kinds: shared strings with rich runs, inline strings, numbers
     '<row r="4"><c r="A4" t="str"><f>A3&amp;" BV"</f><v>Bakkerij Peeters BV</v></c><c r="B4" t="e"><v>#N/A</v></c><c r="C4" t="b"><v>1</v></c><c r="D4"><v>45</v></c></row>';
   const x = await readXlsxRows(workbook([{ name: "Klanten", xml }], shared));
   assert.deepEqual(x.rows, [["Klantnaam", "BTW-nummer", "", "Klantnummer"], [], ["Bakkerij Peeters & Zn", "BE0123456789", "", "44"], ["Bakkerij Peeters BV", "", "TRUE", "45"]]);
-  const r = parseClientCsv(rowsToCsv(x.rows));
+  const r = parseClientCsv(rowsToImportText(x.rows));
   assert.deepEqual(r.rows[0], { line: 3, name: "Bakkerij Peeters & Zn", country: "BE", vatId: "BE0123456789", reference: "44", size: "" });
   assert.equal(r.rows[1].line, 4);
 });
@@ -110,7 +110,7 @@ test("the first visible sheet is read: a hidden sheet before it is passed over; 
   for (const deflate of [true, false]) {
     const x = await readXlsxRows(workbook([hidden, list], null, { deflate }));
     assert.equal(x.sheet, "Clients");
-    assert.deepEqual(parseClientCsv(rowsToCsv(x.rows)).rows.map((r) => r.name), ["Dach GmbH"]);
+    assert.deepEqual(parseClientCsv(rowsToImportText(x.rows)).rows.map((r) => r.name), ["Dach GmbH"]);
   }
 });
 
@@ -119,7 +119,7 @@ test("tabs, line breaks, quotes, commas and semicolons inside cells do not split
     '<row r="1"><c r="A1" t="inlineStr"><is><t>Name, firm</t></is></c><c r="B1" t="inlineStr"><is><t>Country;code</t></is></c></row>' +
     '<row r="2"><c r="A2" t="inlineStr"><is><t>"Dach"\tGmbH\nNord, Süd; Ost</t></is></c><c r="B2" t="inlineStr"><is><t>DE</t></is></c></row>' +
     '<row r="3"><c r="A3" t="inlineStr"><is><t>Zweite</t></is></c></row>';
-  const csv = rowsToCsv((await readXlsxRows(workbook([{ name: "S", xml }]))).rows);
+  const csv = rowsToImportText((await readXlsxRows(workbook([{ name: "S", xml }]))).rows);
   const r = parseClientCsv(csv);
   assert.equal(r.separator, "\t");
   // "Name, firm" is not a header the importer knows, so nothing is read as the name column.
