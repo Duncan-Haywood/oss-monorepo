@@ -1,8 +1,10 @@
 // @ts-check
 // Explain each finding in plain German, French, English, Dutch or (for the KSeF rules) Polish. Proprietary (see ../LICENSE, part 2).
 //
-// Order: (1) a deterministic template per rule id (explain-catalog.mjs); (2) for the long tail
-// (official BR-xx, national rules, anything without a template) the model, through the `llm`
+// Order: (1) a deterministic template per rule id (explain-catalog.mjs); (1b) for an official
+// CEN, KoSIT, Peppol or French rule id, the explanation from our public rule page
+// (explain-catalog-official.mjs, 194 rules, linked); (2) for the long tail (anything without a
+// template) the model, through the `llm`
 // port, clearly marked `source: "llm"`; (3) when no model is configured, the call fails, or the
 // output does not pass the guard, the checker's own English text, marked `source: "checker"`.
 //
@@ -10,13 +12,14 @@
 // the deterministic checker only. The guard rejects model output that introduces a number the
 // finding does not contain, or that tells the reader the invoice is valid.
 import { SEVERITY_TEMPLATES, TEMPLATES, extractParams, fill, normaliseLang } from "./explain-catalog.mjs";
+import { OFFICIAL_TEMPLATES } from "./explain-catalog-official.mjs";
 
 /** @typedef {import("./explain-catalog.mjs").Lang} Lang */
 /** @typedef {{ rule: string, message: string, fix?: string, path?: string, severity?: string }} Finding */
 /**
  * @typedef {{
  *   lang: Lang, source: "template" | "llm" | "checker", title: string, action: string,
- *   notice?: string
+ *   notice?: string, url?: string
  * }} Explanation
  */
 
@@ -35,6 +38,36 @@ export const CHECKER_NOTICE = {
   nl: "Voor deze regel is er nog geen uitleg in gewone taal; dit is de oorspronkelijke melding van het controleprogramma (in het Engels).",
   pl: "Dla tej reguły nie ma jeszcze prostego wyjaśnienia; to oryginalny komunikat programu sprawdzającego (po angielsku).",
 };
+
+/**
+ * For a checker message that is not in English: KoSIT's XRechnung rules (BR-DE-*, BR-DEX-*,
+ * BR-TMP-*) write theirs in German, so the notice does not say which language it is in.
+ */
+export const CHECKER_NOTICE_ORIGINAL = {
+  en: "No plain-language text for this rule yet; this is the checker's own message.",
+  de: "Für diese Regel gibt es noch keinen Klartext; dies ist die Originalmeldung des Prüfprogramms.",
+  fr: "Pas encore de texte simplifié pour cette règle ; voici le message d'origine du contrôleur.",
+  nl: "Voor deze regel is er nog geen uitleg in gewone taal; dit is de oorspronkelijke melding van het controleprogramma.",
+  pl: "Dla tej reguły nie ma jeszcze prostego wyjaśnienia; to oryginalny komunikat programu sprawdzającego.",
+};
+
+/** KoSIT's XRechnung rule ids, whose official messages are German. @param {string} rule */
+const germanMessage = (rule) => /^BR-(DE|DEX|TMP)-/.test(rule);
+
+/**
+ * An official rule explained from our public rule page: a general text, so any figures in it are
+ * worked examples, not this invoice's values (those are in the checker's message shown beside it).
+ */
+export const OFFICIAL_NOTICE = {
+  en: "General explanation of this rule from our public rule reference; any figures in it are examples. Your invoice's own values are in the checker's text.",
+  de: "Allgemeine Erklärung dieser Regel aus unserer öffentlichen Regelübersicht; Zahlen darin sind Beispiele. Die Werte Ihrer Rechnung stehen im Text des Prüfprogramms.",
+  fr: "Explication générale de cette règle, tirée de notre référence publique des règles ; les chiffres cités sont des exemples. Les valeurs de votre facture figurent dans le texte du contrôleur.",
+  nl: "Algemene uitleg van deze regel uit ons openbaar regeloverzicht; bedragen daarin zijn voorbeelden. De waarden van uw factuur staan in de tekst van de controle.",
+  pl: "Ogólne wyjaśnienie tej reguły z naszego publicznego opisu reguł; liczby w nim to przykłady. Wartości z Państwa faktury są w tekście walidatora.",
+};
+
+/** Where the public rule pages are served (the free edition's site). */
+export const RULE_PAGE_ORIGIN = "https://marisstella.app/einvoice-preflight/rules/";
 
 /** A request for a rule whose template has no text in that language gets the English template, marked. */
 export const ENGLISH_ONLY_NOTICE = {
@@ -87,8 +120,9 @@ export function guardLlmOutput(data, finding) {
 
 /** @param {Finding} finding @param {Lang} lang @returns {Explanation | null} */
 export function templateExplanation(finding, lang) {
-  const t = (finding.severity && SEVERITY_TEMPLATES[finding.rule]?.[finding.severity]) || TEMPLATES[finding.rule];
-  if (!t) return null;
+  const own = (/** @type {object} */ o, /** @type {string | undefined} */ k) => (k && Object.hasOwn(o, k) ? /** @type {any} */ (o)[k] : undefined);
+  const t = own(own(SEVERITY_TEMPLATES, finding.rule) ?? {}, finding.severity) || own(TEMPLATES, finding.rule);
+  if (!t) return officialExplanation(finding, lang);
   const params = extractParams(finding);
   const pair = t[lang];
   if (!pair) {
@@ -98,6 +132,25 @@ export function templateExplanation(finding, lang) {
   }
   const [title, action] = pair;
   return { lang, source: "template", title: fill(title, params, lang), action: fill(action, params, lang) };
+}
+
+/**
+ * An official rule's explanation from the public rule page's text, in the reader's language when
+ * the page exists in it, else in English with a notice; linked to the page in the language shown.
+ * The text is used as written (no placeholders), so nothing from the invoice is put into it.
+ * @param {Finding} finding @param {Lang} lang @returns {Explanation | null}
+ */
+export function officialExplanation(finding, lang) {
+  if (!Object.hasOwn(OFFICIAL_TEMPLATES, finding.rule)) return null;
+  const t = OFFICIAL_TEMPLATES[finding.rule];
+  const shown = lang === "pl" ? undefined : t[lang];
+  const pageLang = shown ? lang : "en";
+  const [title, action] = shown ?? t.en;
+  const notice = shown
+    ? OFFICIAL_NOTICE[lang]
+    : `${OFFICIAL_NOTICE[lang]} ${ENGLISH_ONLY_NOTICE[/** @type {Exclude<Lang, "en">} */ (lang)]}`;
+  const url = `${RULE_PAGE_ORIGIN}${pageLang}/${finding.rule.toLowerCase()}`;
+  return { lang, source: "template", title, action, notice, url };
 }
 
 /**
@@ -155,7 +208,7 @@ export async function explainFindings(findings, opts = {}) {
       source: "checker",
       title: finding.message,
       action: finding.fix ?? "",
-      ...(lang === "en" ? {} : { notice: CHECKER_NOTICE[lang] }),
+      ...(lang === "en" ? {} : { notice: (germanMessage(finding.rule) ? CHECKER_NOTICE_ORIGINAL : CHECKER_NOTICE)[lang] }),
     };
     out.push({ ...finding, explanation });
   }

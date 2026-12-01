@@ -121,8 +121,9 @@ const words = (s: string) =>
 /**
  * A first guess at which GC position each line sits under: all of them when the commitment has one
  * position (the usual case for a small subcontract); otherwise a line whose amount equals exactly one
- * position's amount, else the position whose description shares the most words with it. Lines with no
- * reasonable guess are left out for the user to place.
+ * position's amount, else the position whose description shares the most words with it (by share of
+ * the shorter description, then by count). Lines with no reasonable guess are left out for the user
+ * to place.
  */
 export function suggestPositions(t: SsovTemplate, lines: SsovLine[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -138,14 +139,20 @@ export function suggestPositions(t: SsovTemplate, lines: SsovLine[]): Record<str
       continue;
     }
     const lw = words(line.description);
-    let best: { pos: string; score: number } | null = null;
+    let best: { pos: string; score: number; shared: number } | null = null;
     for (const p of t.positions) {
       const pw = words(p.description);
       let shared = 0;
       for (const w of lw) if (pw.has(w)) shared++;
       const score = shared / Math.max(1, Math.min(lw.size, pw.size));
-      if (shared > 0 && score >= 0.5 && (!best || score > best.score))
-        best = { pos: p.position, score };
+      // On a tied score the position sharing more words wins: "Fire alarm" goes under "Fire alarm",
+      // not an earlier "Alarm" (red team, 2026-12-01).
+      if (
+        shared > 0 &&
+        score >= 0.5 &&
+        (!best || score > best.score || (score === best.score && shared > best.shared))
+      )
+        best = { pos: p.position, score, shared };
     }
     if (best) out[line.id] = best.pos;
   }

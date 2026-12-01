@@ -202,7 +202,8 @@
       "what": "The headline promise 'explains each failed rule in plain German, French, Dutch or English' (and the site's 'Your users see BR-CO-15 ... explanation in their language') holds only for in-house INV/XR/PP/FR/PDF/PRO ids: 0 of 154 templates cover an official BR-*/BR-DE-*/PEPPOL-* id, those fall to a model, and neither the deploy workflow nor DEPLOY.md/HOSTING.md configures a model key, so in the deployed product the exact rejection code an accountant was sent comes back in English with a 'no plain text yet' notice",
       "where": "ventures/einvoice-pro/README.md:5",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20956"
     },
     {
       "severity": "low",
@@ -239,7 +240,8 @@
       "what": "The German fallback notice says the checker's message is English ('Originalmeldung des Prüfprogramms (Englisch)'), but KoSIT's BR-DE messages are German, so the reader sees a German title, an English action and a notice calling both English",
       "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/explain.mjs:33",
       "category": "other",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20956"
     },
     {
       "severity": "low",

@@ -27,7 +27,8 @@ meters an API.
 | `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: every built-in INV/XR/PP/FR/PDF id (a test checks none is missing) plus the PRO rules. |
 | `explain-catalog-ksef.mjs` | Poland's KSeF FA(3) rules (PL-001..PL-025): EN/DE/FR and Polish templates, merged into the catalog. `lang=pl` explains these in Polish; any other rule in Polish gets the English template with a Polish notice (`pro/explain-ksef.test.mjs`). |
 | `explain-catalog-nl.mjs` | Dutch (`lang=nl`) text for every rule except the KSeF ones (111 ids), for Flemish and Dutch accountants: Belgium has required structured B2B e-invoices over Peppol since 1 January 2026. Codes, BT numbers, URNs and amounts are copied unchanged from the English text, and a test holds them to it (`pro/explain-nl.test.mjs`); a KSeF rule in Dutch gets the English template with a Dutch notice. Drafted by the agent, not yet read by a native speaker. |
-| `explain.mjs` | Template, else model (long tail, guarded, cached), else checker text. |
+| `explain-catalog-official.mjs` | Generated (`node pro/build-official-catalog.mjs`) from the free edition's rule-page data (`ventures/einvoice-preflight/rules/data/*.json`): 194 official rules (EN 16931 BR-*/BR-CO-*, XRechnung BR-DE-*, Peppol, French BR-FR-*), the page's title and fix steps as [title, action] in every language the page exists in (EN/FR always, DE but for BR-FR, NL for EN 16931 and Peppol). Shown without a model, with a notice that it is the general text (figures in it are examples) and a link to the full page in that language; Polish, and a language a page lacks, get English with the English-only notice. `pro/explain-official.test.mjs` fails when the committed module drifts from the data. Added 2026-12-01 after the quality audit found 0 of 154 templates covered an official id. |
+| `explain.mjs` | Template, else the official rule page's text, else model (long tail, guarded, cached), else checker text. |
 | `llm.mjs`, `fake-llm.mjs` | `llm.complete({ purpose, ... })` port. The real adapter wraps `@anthropic-ai/sdk` (loaded lazily, not a dependency of this folder); `FakeLlm` has a handler for every purpose (`explain.rule`). Model: `LLM_MODEL`, default `claude-haiku-5-5` (cheapest-model rule; the refusal fallback beta is sent only to models that offer it). |
 | `rules.mjs` | `PRO-DEC-001` amounts with more than 2 decimals (BR-DEC), `PRO-DATE-001` dates not in XSD form, `PRO-CUR-001` missing currency code, `PRO-SUM-001` totals exact to the cent (BR-CO-10/13/15/16; the built-in rules allow a tolerance).; `PRO-DE-001` a ZUGFeRD / Factur-X MINIMUM or BASIC WL file from a German seller (or under the XRechnung profile), which the BMF does not count as an e-invoice. Also `detectProfile` for `profile=auto`. |
 | `pdf-text.mjs` | The text layer of a PDF as positioned lines and table cells (text matrix x CTM, font widths, an em-sized gap splits cells). Zero-dependency, bounded loops; FlateDecode through `DecompressionStream`, so it runs in Node and on Workers. |
@@ -630,6 +631,21 @@ the list an accounting program or a spreadsheet exports (`client-import.mjs`, pu
 Tests: `pro/client-import.test.mjs` (10). Driven in Chromium at phone width with a Windows-1252
 DATEV-style file: 3 clients added, a missing name and an unknown size listed by row, no console
 errors, no horizontal scroll.
+
+**Excel workbooks** (2026-12-01, accountant-client-dashboard-xlsx-import). The same card takes an
+`.xlsx` file. The page reads the workbook's first visible sheet (`readXlsxRows` in
+`web/workspace-lib.mjs`: the zip read in the page, parts inflated with the platform's
+`DecompressionStream`, no library) and hands its rows to the same `POST /v1/clients/import` as
+tab-separated CSV (`rowsToImportText`). Each line is the sheet's row, so "Row 6" is the row Excel shows. It
+reads shared and inline strings (rich text joined), numbers as Excel stored them, TRUE/FALSE, a
+formula's cached result. An error cell reads as empty. The page names the sheet it read. Refused with a
+reason, in the page's language: an old `.xls` or a password-protected workbook (both in the OLE
+container: "save it as .xlsx or CSV"), a file that is not a workbook, an empty first sheet, and a
+file over 5 MB or a part that inflates past 16 MB (a zip bomb stops while inflating, whatever its
+header claims). The server is unchanged: the import still takes text, at most 512 KiB.
+Tests: `pro/client-import-xlsx.test.mjs` (6), including a workbook LibreOffice 24.2 wrote
+(`testdata/mandanten-libreoffice.xlsx`). Not tried on a file Microsoft Excel itself saved, nor on a
+DATEV `.xlsx` export. Dates are not converted, because no client field is a date.
 
 ## Paid path: dark
 

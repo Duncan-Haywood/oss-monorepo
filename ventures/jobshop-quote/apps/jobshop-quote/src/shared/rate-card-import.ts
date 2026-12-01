@@ -638,8 +638,22 @@ export function readMoneyCell(s: string, currency: string | null = null): Read<n
   const exact = n * 100;
   const cents = Math.round(exact);
   if (cents > 1_000_000_000) return bad("is too large for a rate");
-  return Math.abs(exact - cents) > 1e-6 ? ok(cents, `${t} rounded to the cent`) : ok(cents);
+  // "4,250" is 4250 by shape, but a shop whose currency writes a decimal comma may mean 4.25 (a
+  // steel price per kg to three places): keep the reading and say so, never silently 1000x.
+  const ambiguous =
+    DECIMAL_COMMA_CURRENCIES.has((currency ?? "").toUpperCase()) &&
+    /^\d{1,3},\d{3}$/.test(clean(x).replace(/\s/g, ""));
+  const notes = [
+    ambiguous
+      ? `"${t}" read as ${n}; if the comma is a decimal point, write ${x.replace(",", ".")}`
+      : "",
+    Math.abs(exact - cents) > 1e-6 ? `${t} rounded to the cent` : "",
+  ].filter(Boolean);
+  return notes.length ? ok(cents, notes.join("; ")) : ok(cents);
 }
+
+/** Shop currencies whose home convention writes a decimal comma (EUR mostly; CHF writes a dot). */
+const DECIMAL_COMMA_CURRENCIES = new Set(["EUR", "SEK", "NOK", "DKK", "PLN"]);
 
 /** Percent to basis points. "5%" or "5" is five percent; a bare 0.05 is refused (ambiguous). */
 export function readPercentCell(s: string): Read<number> {
@@ -1128,8 +1142,27 @@ export const EXPORT_HEADERS: Record<RateImportKind, string[]> = {
 };
 
 const money = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2));
-const real = (n: number | null) =>
-  n === null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+/**
+ * A number as plain decimal digits, never exponent form ("1.2345678e-7" -> "0.00000012345678"),
+ * because readNumber refuses exponents. Every digit String(n) has is kept, so an exported value
+ * reads back as the same number; a fixed number of decimals rounded small rates off.
+ */
+export function plainDecimal(n: number): string {
+  const s = String(n);
+  const m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/i.exec(s);
+  if (!m) return s;
+  const [, sign, int = "", frac = "", exp = "0"] = m;
+  const digits = int + frac;
+  const point = int.length + Number(exp);
+  const body =
+    point <= 0
+      ? `0.${"0".repeat(-point)}${digits}`
+      : point >= digits.length
+        ? digits + "0".repeat(point - digits.length)
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return sign + body;
+}
+const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 const int = (n: number | null) => (n === null ? "" : String(n));
 

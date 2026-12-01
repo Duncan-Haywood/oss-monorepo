@@ -7,6 +7,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
+  crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
+  the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
+  counted), so a double sale ordered on December 30 and refunded on January 2 is no longer a sale missing its
+  item in the first year's P&L or Schedule C worksheet. The figures stay on the cash method: the order in the
+  first year's line 1, the refund in the next year's line 2. The sales ledger now carries the refunded-in-full
+  flag too: such an order reads "Refunded in full: nothing sold" instead of "No inventory item linked" and no
+  longer counts in the ledger's orders without cost (the 2026-12-01 entry below said the ledger did this; it
+  did not). Tests: a unit case in `test/unit/refunded-in-full.test.ts` and a worker test in
+  `test/worker/unlinked-sales.test.ts` importing the order and its January refund, checking both years'
+  worksheets, the P&L and the ledger CSV. `/crosslisting-taxes` gained the cross-year paragraph and a FAQ.
+  Not done: a refund dated in the next year before that year's report is imported is still unseen (import the
+  January report before filing); a partial refund across the year end is unchanged (nothing to flag).
 - "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
   the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
   purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),
