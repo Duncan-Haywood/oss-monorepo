@@ -5,7 +5,13 @@
 // optimistic. Everything is scoped by orgId; quantities follow the traveler (shop-load.ts's rule).
 import type { OpTimeClockInput } from "@shared/api";
 import { startsFor } from "@shared/costing";
-import { MAX_OP_TIME_ENTRIES, type OpTimeEntry, opTimeSummary } from "@shared/op-time";
+import {
+  type ClockedCycle,
+  clockedCycle,
+  MAX_OP_TIME_ENTRIES,
+  type OpTimeEntry,
+  opTimeSummary,
+} from "@shared/op-time";
 import { planQuantities } from "@shared/traveler";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -62,11 +68,8 @@ async function runningFor(ctx: AppContext, orgId: string, userId: string) {
     .all();
 }
 
-/**
- * GET /quotes/:id/job/op-time: every clocked stretch on the job (newest first), each operation's
- * clocked minutes beside its quoted minutes, and the caller's own running clock (on any job).
- */
-export async function getOpTime(ctx: AppContext, orgId: string, userId: string, quoteId: string) {
+/** The job's clocked stretches and each operation's clocked minutes beside its quoted minutes. */
+async function jobSummary(ctx: AppContext, orgId: string, quoteId: string) {
   const [q, job] = await Promise.all([
     getQuote(ctx, orgId, quoteId),
     getQuoteJob(ctx, orgId, quoteId),
@@ -98,6 +101,45 @@ export async function getOpTime(ctx: AppContext, orgId: string, userId: string, 
     entries,
     now,
   );
+  return { q, job, starts, entries, now, summary };
+}
+
+/**
+ * The cycle time each operation of each line of a won job actually ran at (shared/op-time.ts,
+ * `clockedCycle`), by line id, in the operations' order. Empty for a quote that is not won: only
+ * a won job is clocked. The part history and "Use clocked cycle times" read it.
+ */
+export async function clockedCycles(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+): Promise<Map<string, ClockedCycle[]>> {
+  const out = new Map<string, ClockedCycle[]>();
+  const { q, job, starts, summary } = await jobSummary(ctx, orgId, quoteId);
+  if (q.status !== "won") return out;
+  for (const l of q.lines) {
+    const done = Math.min(job.opsDone[l.id] ?? 0, l.inputs.operations.length);
+    out.set(
+      l.id,
+      l.inputs.operations.map((o, i) =>
+        clockedCycle(
+          o,
+          summary.rows.find((r) => r.lineId === l.id && r.op === i + 1),
+          starts.get(l.id) ?? null,
+          i < done,
+        ),
+      ),
+    );
+  }
+  return out;
+}
+
+/**
+ * GET /quotes/:id/job/op-time: every clocked stretch on the job (newest first), each operation's
+ * clocked minutes beside its quoted minutes, and the caller's own running clock (on any job).
+ */
+export async function getOpTime(ctx: AppContext, orgId: string, userId: string, quoteId: string) {
+  const { entries, now, summary } = await jobSummary(ctx, orgId, quoteId);
   const mine = (await runningFor(ctx, orgId, userId))[0];
   return {
     now,

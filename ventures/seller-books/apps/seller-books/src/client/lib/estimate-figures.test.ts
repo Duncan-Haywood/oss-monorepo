@@ -9,6 +9,7 @@ const SAVED: Saved = {
   priorYearTax: 0,
   priorAgiOver150k: true,
   mileageRate: 0,
+  qbiLossCarryforward: 0,
   paid: [900, 0, 900.25, 0],
 };
 
@@ -18,6 +19,8 @@ describe("estimated-tax figures", () => {
     expect(typed.withholding).toBe("");
     expect(typed.priorYearTax).toBe("0");
     expect(typed.mileageRate).toBe("0");
+    // A typed zero QBI loss (the return showed none) stays zero, not "from the books".
+    expect(typed.qbiLossCarryforward).toBe("0");
     expect(typed.paid).toEqual(["900", "", "900.25", ""]);
     expect(toSaved(typed)).toEqual(SAVED);
   });
@@ -33,6 +36,7 @@ describe("estimated-tax figures", () => {
     expect(s.wages).toBe(52000.5);
     expect(s.priorYearTax).toBeNull();
     expect(s.mileageRate).toBeNull();
+    expect(s.qbiLossCarryforward).toBeNull();
     expect(s.paid).toEqual([1200, 0, 0, 0]);
   });
 

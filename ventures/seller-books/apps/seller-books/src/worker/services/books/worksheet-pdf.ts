@@ -4,12 +4,13 @@
 // every page say so. No timestamp in the file, so the copy in the year-end ZIP is byte for byte this one.
 import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
 import { f8829Text } from "./form-8829";
+import type { Form8995Figures } from "./qbi-carryforward";
 import type { ScLine, ScWorksheet } from "./schedule-c";
 import type { PartIV } from "./vehicle";
 
 export interface WorksheetPdfInput {
   /** `partIV` given = every Part IV line; omitted = line 44a alone. */
-  worksheet: ScWorksheet & { businessMiles: number; partIV?: PartIV };
+  worksheet: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures };
   /** The shop's name, printed under the title. */
   shopName: string;
   /** Cents per mile the seller chose; null when line 9 uses the IRS rate on each trip's date. */
@@ -161,6 +162,21 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
       label: "Simplified method for the same space, for comparison",
       amount: pdfAmount(ws.form8829.simplifiedCents),
     });
+  }
+  if (ws.form8995) {
+    y += 8;
+    section("Form 8995  Qualified business income, this business");
+    for (const l of ws.form8995.lines) {
+      row(
+        {
+          line: l.line,
+          label: l.label,
+          amount: pdfAmount(l.amountCents),
+          ...(l.note ? { note: l.note } : {}),
+        },
+        l.line === "4",
+      );
+    }
   }
   if (ws.donations) {
     y += 8;

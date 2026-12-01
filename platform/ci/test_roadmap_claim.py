@@ -395,6 +395,28 @@ class ClaimRaceTest(unittest.TestCase):
         run(self.a, "fetch", "-q", "origin", sha)
         self.assertEqual(run(self.a, "ls-tree", sha).stdout, "")
 
+    def test_locked_fetch_never_reads_a_live_claim_as_stale(self):
+        # 2026-12-01: `promptctl.py measure` held shallow.lock, the claim fetch failed
+        # silently, and every claim read as time 0: --bets said "0 live claim(s)" everywhere.
+        self.assertEqual(self.main(self.a, "--claim", "2")[0], 0)
+        lock = self.b / ".git" / "shallow.lock"
+        lock.write_text("")
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 2, out)
+        self.assertIn("CLAIMS UNREADABLE", out)
+        ls = run(self.a, "ls-remote", "origin", "refs/heads/claim/payapps/*").stdout
+        self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
+        # A lock that clears while the command waits: the retry reads the claim as taken.
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        self.assertIn("retrying in", err.getvalue())
+
     def test_listing_marks_gated_items_and_sums_up(self):
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
         roadmap.write_text(ROADMAP.replace("Notarization block / state-specific forms; GC portal export formats",
@@ -830,6 +852,24 @@ class ClaimRaceTest(unittest.TestCase):
         _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None, run="r1")
         want = rc.spread(["RFIs", "estimating"], rc.hashlib.sha256(b"r1").hexdigest()[:10])[0]
         self.assertIn(f"Untouched topic: '{want}'", out)
+
+    def test_growth_topic_marked_built_is_left_out(self):
+        # 2026-12-01, four runs: grants' 'deadline reminders' stayed least-worked though it had
+        # shipped (reminder emails, digest, calendar feed). "(built: ...)" now drops the topic.
+        md = ("### 7. Grants\n\n- **Growth path:** checkout and plan limits, deadline reminders\n"
+              "  (built: 14/7/3/1-day emails, digest; runs 2026-12-01), report drafting.\n"
+              "### 8. Other\n\n- **Growth path:** a (Built: x), b (from the GC side).\n"
+              "### 9. Done\n\n- **Growth path:** a (built: x).\n")
+        paths = rc.growth_paths(md)
+        self.assertEqual(paths[7], ["checkout", "plan limits", "report drafting"])
+        self.assertEqual(paths[8], ["b"])
+        self.assertEqual(paths[9], [])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc.growth_topics(9, "x", paths[9], None, 0.0, 3600.0)
+            rc.growth_topics(7, "grants", paths[7], None, 0.0, 3600.0)
+        self.assertIn("no open **Growth path:** topic for bet #9", buf.getvalue())
+        self.assertIn("write `(built: <where>)` after it", buf.getvalue())
 
     def test_roadmap_done_counts_as_worked(self):
         # 2026-11-27 explore run: payapps moved from private-monorepo without its claim branches,
