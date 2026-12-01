@@ -6,9 +6,11 @@ import {
   exportRateCsv,
   type MaterialImportValues,
   normHeader,
+  plainDecimal,
   planRateImport,
   readMachineKind,
   readMoneyCell,
+  readNumber,
   readPercentCell,
   readRateSheet,
   TEMPLATE_HEADERS,
@@ -1031,6 +1033,21 @@ describe("sheet size and nest gap on materials", () => {
         undefined,
         undefined,
       ]);
+    }
+  });
+});
+
+describe("plainDecimal", () => {
+  it("writes exponent-form numbers as plain digits the importer reads back unchanged", () => {
+    expect(plainDecimal(1.2345678e-7)).toBe("0.00000012345678");
+    expect(plainDecimal(1e-7)).toBe("0.0000001");
+    expect(plainDecimal(5e-324)).toMatch(/^0\.0+5$/);
+    expect(plainDecimal(1.5e21)).toBe("1500000000000000000000");
+    expect(plainDecimal(-2.5e-9)).toBe("-0.0000000025");
+    expect(plainDecimal(0.6)).toBe("0.6");
+    expect(plainDecimal(4.5)).toBe("4.5");
+    for (const n of [1e-7, 1.2345678e-7, 3.000001e-8, 9.99999999e-7, 0.000123, 12.5, 1000]) {
+      expect(readNumber(plainDecimal(n))).toBe(n);
     }
   });
 });
