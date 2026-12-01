@@ -20,7 +20,7 @@ VD = dict(XL=3.0, L=2.5, M=2.0, S=1.5)           # centre stone
 VIOLET_LEAF = dict(a=0.5, b=0.5, notch=0.0)
 
 
-def violet_motif(size='M', color='lavender'):
+def violet_motif(size='M', color='lavender', back=False):
     """One sweet violet, flower 'up' = +y. Returns (metal, seats) in a flat local frame."""
     k, d = VK[size], VD[size]
     flat = size in ('M', 'S')
@@ -46,12 +46,14 @@ def violet_motif(size='M', color='lavender'):
     else:
         zc = 0.7 * k + 0.43 * d + 0.25
         kind = 'prong4'
-    parts.append(M.cylinder(zc, 0.36 * d + 0.4, 0.36 * d + 0.4, 32))
+    zb = -(0.43 * d + 1.6 - zc) - 0.12 if (back and d < 2.3) else 0.0  # cover the bead post on flat pieces
+    zb = min(zb, 0.0)
+    parts.append(M.cylinder(zc - zb, 0.36 * d + 0.4, 0.36 * d + 0.4, 32).translate([0, 0, zb]))
     return union(parts), [dict(kind=kind, d=d, pos=(0, 0, zc), color=color)]
 
 
-def violet(L, size='M', x=0.0, y=0.0, rot=0.0, color='lavender', z=0.0):
-    m, s = violet_motif(size, color)
+def violet(L, size='M', x=0.0, y=0.0, rot=0.0, color='lavender', z=0.0, back=False):
+    m, s = violet_motif(size, color, back)
     L.put(m, s, x=x, y=y, z=z, rot=rot)
 
 
@@ -62,7 +64,7 @@ def vleaf(L, x, y, rot, length=4.0):
 SPIKE_T, SPIKE_Z, SPIKE_DY = 1.2, -0.05, 1.75
 
 
-def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
+def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True, back=False):
     """Lavender sprig along +y from (0,0): a stem wire, then a spike of whorls, each a small stone in the
     middle with a cast bud either side, narrowing to a bud tip. n ~ spike length in 1.35 mm steps."""
     t = SPIKE_T
@@ -85,12 +87,15 @@ def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
     body = so.unary_union(discs).buffer(0.3).buffer(-0.3)
     metal = [plate(body, t, refine=None),
              capsule_chain([[0, 0, 0.45], [0, stem + 1.2, 0.45]], 0.45, 10)] + buds
+    if back:  # flat pieces: a backing under the spike so the bead posts don't poke out the back as thin tubes
+        zb = zs - (0.43 * d + 1.6) - 0.12
+        metal.append(plate(body.buffer(-0.2), -zb + 0.1, z0=zb, refine=None))
     return union(metal), seats
 
 
-def lavender(L, x=0.0, y=0.0, rot=0.0, n=6, stem=2.5, colors=('lavender',), tip=True):
+def lavender(L, x=0.0, y=0.0, rot=0.0, n=6, stem=2.5, colors=('lavender',), tip=True, back=False):
     """Place a sprig; rot=0 points the spike to +y, rot=-90 to +x."""
-    m, s = spike_motif(n, stem, 1.5, colors, tip)
+    m, s = spike_motif(n, stem, 1.5, colors, tip, back)
     L.put(m, s, x=x, y=y, rot=rot)
 
 
@@ -186,8 +191,8 @@ def build_s15_bangle(size=None):
            bom=BOM['chain_bracelet'])
 def build_s15_chain_bracelet(size=None):
     def lay(L):
-        violet(L, 'M', -3.0, 0)
-        lavender(L, -1.0, 0, -90, n=4, stem=0.0)
+        violet(L, 'M', -3.0, 0, back=True)
+        lavender(L, -1.0, 0, -90, n=4, stem=0.0, back=True)
     return station('s15-chain-bracelet', 'bracelet', lay)
 
 
@@ -197,9 +202,9 @@ def build_s15_chain_bracelet(size=None):
            'A large violet over two crossed lavender sprigs, a posy on an 18 in chain.', bom=BOM['necklace18'])
 def build_s15_pendant(size=None):
     def lay(L):
-        lavender(L, 2.2, -9.0, 16, n=6, stem=2.0)
-        lavender(L, -2.2, -9.0, -16, n=6, stem=2.0)
-        violet(L, 'XL', 0, -1.0, 0, 'lavender', z=0.3)
+        lavender(L, 2.2, -9.0, 16, n=6, stem=2.0, back=True)
+        lavender(L, -2.2, -9.0, -16, n=6, stem=2.0, back=True)
+        violet(L, 'XL', 0, -1.0, 0, 'lavender', z=0.3, back=True)
     return pendant('s15-pendant', lay)
 
 
@@ -207,9 +212,9 @@ def build_s15_pendant(size=None):
            'Bar of two lavender sprigs meeting at a violet, on a 16 in chain.', bom=BOM['necklace16'])
 def build_s15_station_necklace(size=None):
     def lay(L):
-        lavender(L, 2.2, 0, -90, n=5, stem=0.2)
-        lavender(L, -2.2, 0, 90, n=5, stem=0.2)
-        violet(L, 'M', 0, 0, 0, 'lavender')
+        lavender(L, 2.2, 0, -90, n=5, stem=0.2, back=True)
+        lavender(L, -2.2, 0, 90, n=5, stem=0.2, back=True)
+        violet(L, 'M', 0, 0, 0, 'lavender', back=True)
     return station('s15-station-necklace', 'necklace', lay)
 
 
@@ -218,15 +223,15 @@ def build_s15_station_necklace(size=None):
 @set_piece('s15-studs', 'Violet Studs', 'earrings', SET, 'Sweet-violet studs (pair) with lavender centres.',
            bom=BOM['stud'], qty=2)
 def build_s15_studs(size=None):
-    return earring('s15-studs', lambda L: violet(L, 'L'), 'stud')
+    return earring('s15-studs', lambda L: violet(L, 'L', back=True), 'stud')
 
 
 @set_piece('s15-drops', 'Lavender & Violet Drops', 'earrings', SET,
            'A small violet with a lavender sprig hanging below it (pair) on ear wires.', bom=BOM['drop'], qty=2)
 def build_s15_drops(size=None):
     def lay(L):
-        lavender(L, 0, 0.5, 180, n=6, stem=1.0)
-        violet(L, 'M', 0, 1.6, 0, 'lavender')
+        lavender(L, 0, 0.5, 180, n=6, stem=1.0, back=True)
+        violet(L, 'M', 0, 1.6, 0, 'lavender', back=True)
     return earring('s15-drops', lay, 'drop')
 
 
@@ -237,8 +242,8 @@ def build_s15_drops(size=None):
            bom=BOM['anklet'])
 def build_s15_anklet(size=None):
     def lay(L):
-        violet(L, 'S', -2.6, 0, 0, 'white')
-        lavender(L, -1.2, 0, -90, n=4, stem=0.0)
+        violet(L, 'S', -2.6, 0, 0, 'white', back=True)
+        lavender(L, -1.2, 0, -90, n=4, stem=0.0, back=True)
     return station('s15-anklet', 'anklet', lay)
 
 
@@ -254,11 +259,11 @@ def build_s15_tiara(size=None):
                 continue
             n = 8 if ax <= 8 else 7 if ax <= 24 else 6 if ax <= 40 else 4
             lean = -x * 0.35
-            lavender(L, x + 4, 1.2, lean, n=n, stem=4.5 + max(0, 4 - ax / 14.0))
+            lavender(L, x + 4, 1.2, lean, n=n, stem=4.5 + max(0, 4 - ax / 14.0), back=True)
         for x in xs:
             ax = abs(x)
             s = 'XL' if ax == 0 else 'L' if ax <= 16 else 'M' if ax <= 40 else 'S'
             h = {'XL': 6.0, 'L': 4.4, 'M': 3.6, 'S': 3.0}[s]
-            violet(L, s, x, h, 0, 'lavender' if s in ('XL', 'L') or (ax // 8) % 2 == 0 else 'white')
+            violet(L, s, x, h, 0, 'lavender' if s in ('XL', 'L') or (ax // 8) % 2 == 0 else 'white', back=True)
             L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - 1.0), 0.5]], 0.55, 10))
     return tiara('s15-tiara', lay)

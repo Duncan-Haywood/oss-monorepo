@@ -276,8 +276,8 @@ def build_s16_ring_bypass(size=6.0):
 def build_s16_ring_garland(size=6.0):
     def lay(L, G):
         G.put(L, 'M', 0, 0, 0, 'pink')
-        G.put(L, 'S', -6.6, 0, 10, 'blush'); G.put(L, 'S', 6.6, 0, 40, 'blush')
-        G.put(L, 'M', -13.0, 0, 18, 'white', petal_color='blush'); G.put(L, 'M', 13.0, 0, -18, 'white', petal_color='blush')
+        G.put(L, 'S', -6.2, 0, 10, 'blush'); G.put(L, 'S', 6.2, 0, 40, 'blush')
+        G.put(L, 'M', -12.2, 0, 18, 'white', petal_color='blush'); G.put(L, 'M', 12.2, 0, -18, 'white', petal_color='blush')
     return jring('s16-ring-garland', lay, size, 'slim', w_top=2.4)
 
 

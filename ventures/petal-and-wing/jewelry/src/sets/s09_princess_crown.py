@@ -314,14 +314,14 @@ def build_s09_cuff_crowns(size=None):
 
 
 @set_piece('s09-bangle-crowns', 'Crown Bangle', 'bracelet', SET,
-           'Slim closed bangle with eight tiny crowns spaced round it, each with a pink stone in its rail.')
+           'Slim closed bangle with twelve tiny crowns spaced round it, each with a pink stone in its rail.')
 def build_s09_bangle_crowns(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        for i in range(8):
-            x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
+        for i in range(12):
+            x = (i * 2 * math.pi * R / 12 + math.pi * R) % (2 * math.pi * R) - math.pi * R
             put_centred(L, 'S', x=x)
-    return bangle('s09-bangle-crowns', lay, w=2.6, t=1.6)
+    return bangle('s09-bangle-crowns', lay, w=3.0, t=1.6)
 
 
 @set_piece('s09-chain-bracelet', 'Crown Chain Bracelet', 'bracelet', SET,
@@ -369,11 +369,11 @@ def build_s09_studs(size=None):
 
 
 @set_piece('s09-drops', 'Crown and Pear Drops', 'earrings', SET,
-           'Crown drops (pair) on ear wires: a medium crown with a pink 6x4 pear hanging point down below it.',
+           'Crown drops (pair) on ear wires: a medium crown tipped with a white round, a pink 6x4 pear hanging point down below it.',
            bom=BOM['drop'], qty=2)
 def build_s09_drops(size=None):
     def lay(L):
-        put_centred(L, 'M')
+        put_centred(L, 'M', tips=[('fin', 0.6, None), ('round', 1.8, 'white')])
         # pear below the rail, point down
         py = -3.8 - 3.0
         L.put(plate(_pear_outline(6, 4, 0, py, -90).buffer(-0.6).buffer(0.3).union(sg.box(-0.6, py, 0.6, -3.4)),

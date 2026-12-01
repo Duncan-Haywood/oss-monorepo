@@ -49,7 +49,7 @@ def flat_vine(L, x0, x1, y0=0.0, amp=0.6, pitch=4.4, wr=0.5, curve=None, z0=None
         L.put(capsule_chain(pts, wr, 10))
 
 
-def vine_leaves(L, xs, size, y0=0.0, curve=None, centre=0.0, z=0.05, ang=26):
+def vine_leaves(L, xs, size, y0=0.0, curve=None, centre=0.0, z=0.05, ang=20):
     """leaves on a flat vine, alternate sides, each trailing away from `centre` along the vine."""
     for i, x in enumerate(xs):
         y = y0 + (curve(x) if curve else 0.0)
@@ -173,7 +173,7 @@ def build_s17_ring_toi_et_moi(size=6.0):
 def build_s17_cuff_vine(size=None):
     def lay(L):
         flat_vine(L, -38, 38, 0, amp=0.9, pitch=5.0, wr=0.62, z0=0.3)
-        vine_leaves(L, [-35, -31, -27, -23, -19, -15, -11.5, 11.5, 15, 19, 23, 27, 31, 35], 'L', ang=24)
+        vine_leaves(L, [-35, -31, -27, -23, -19, -15, -11.5, 11.5, 15, 19, 23, 27, 31, 35], 'L', ang=18)
         for x, s, c in [(-7.6, 'M', 'white'), (0, 'XL', 'mint'), (7.6, 'M', 'white')]:
             bloom(L, s, x, 0, x * 11, c)
         for sg_ in (-1, 1):
@@ -202,7 +202,7 @@ def build_s17_bangle_vine(size=None):
             continue
         y = amp * np.sin(waves * th)
         side = 1 if y >= 0 else -1
-        ivy(L, 'L', x, y, side * 26, z=0.0)
+        ivy(L, 'M', x, y * 0.6, side * 14, z=0.0)
     for j, x in enumerate(fl_x):
         bloom(L, 'M', x, 0, j * 40, 'mint' if j % 2 == 0 else 'white', z=0.25)
     L.apply(p, Wrap(R - 0.5))
@@ -231,8 +231,8 @@ def build_s17_pendant(size=None):
         S = Layout()
         cv = lambda x: 0.05 * (x - 2.0) ** 2 * 0.25
         flat_vine(S, 0.0, 12.0, 0, amp=0.5, pitch=3.8, wr=0.48, curve=cv)
-        vine_leaves(S, [4.0, 6.6, 9.2, 11.6], 'M', curve=cv, centre=-1.0, ang=26)
-        bloom(S, 'S', 12.6, cv(12.6), 15, 'white')
+        vine_leaves(S, [3.8, 6.8, 9.8], 'L', curve=cv, centre=-1.0, ang=22)
+        bloom(S, 'M', 13.4, cv(13.4), 15, 'white')
         L.put(union(S.parts), S.seats, x=0.0, y=-2.0, rot=-90)
         bloom(L, 'XL', rot=10)
     return pendant('s17-pendant', lay)
