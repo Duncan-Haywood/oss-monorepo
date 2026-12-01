@@ -290,6 +290,15 @@ class RegenTest(unittest.TestCase):
         self.assertEqual(cmds[4][:2], ["git", "push"])
         self.assertEqual(cmds[3][-1], "portfolio/monetization/verticals.json")
 
+    def test_stripped_status_keeps_the_whole_path(self):
+        # the real git() strips output, so the first porcelain line arrives as "M path"
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
+        git = self.fake_git("ventures/a/VENTURE.yaml",
+                            "M portfolio/monetization/transition.json\n M portfolio/monetization/verticals.json")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(lp.regen_indexes(run, git), ["portfolio/monetization/transition.json",
+                                                          "portfolio/monetization/verticals.json"])
+
     def test_fresh_indexes_commit_nothing(self):
         run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
         self.assertEqual(lp.regen_indexes(run, self.fake_git("ventures/a/VENTURE.yaml", "")), [])
