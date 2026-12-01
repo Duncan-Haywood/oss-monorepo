@@ -10,6 +10,8 @@ const cat = loadCatalog(raw);
 const env = cat.env;
 const config = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
 
+const stripTags = (h) => { let prev; do { prev = h; h = h.replace(/<[^>]*>/g, ''); } while (h !== prev); return h; };
+
 test('margin and multiple', () => {
   assert.equal(pp.marginOf(0.5).toFixed(4), '0.3333');
   assert.equal(pp.marginOf(0.4).toFixed(4), '0.2857');
@@ -117,5 +119,5 @@ test('page carries the estimate wording, no competitor figures, and the ids the 
   assert.ok(!/<script[^>]+src="https?:/.test(html), 'no CDN scripts');
   // No numeric claims about other retailers: the comparison section has no digits.
   const retail = html.split('id="pp-retail-h"')[1].split('</section>')[0];
-  assert.ok(!/\d/.test(retail.replace(/<[^>]*>/g, '').replace(/40 to 60%/, '')), 'retail comparison must stay in general words');
+  assert.ok(!/\d/.test(stripTags(retail).replace(/40 to 60%/, '')), 'retail comparison must stay in general words');
 });

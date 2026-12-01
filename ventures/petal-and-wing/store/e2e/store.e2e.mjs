@@ -53,7 +53,7 @@ function serve(root) {
       res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(body);
     } catch (err) {
-      res.writeHead(500); res.end(String(err && err.message));
+      res.writeHead(500, { 'content-type': 'text/plain' }); res.end('server error');
     }
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));

@@ -10,14 +10,19 @@ const html = readFileSync(new URL('faq.html', here), 'utf8');
 const config = JSON.parse(readFileSync(new URL('config.json', here), 'utf8'));
 const envs = JSON.parse(readFileSync(new URL('../apparel/environments.json', here), 'utf8'));
 
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-const text = (h) => decode(h.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+// Test-only text extraction from our own static page. &amp; is decoded last so
+// "&amp;lt;" stays "&lt;"; tags are stripped until none are left.
+const ENTITIES = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&amp;': '&' };
+const decode = (s) => s.replace(/&(?:lt|gt|quot|#39|amp);/g, (e) => ENTITIES[e]);
+const stripTags = (h) => { let prev; do { prev = h; h = h.replace(/<[^>]*>/g, ''); } while (h !== prev); return h; };
+const text = (h) => decode(stripTags(h)).replace(/\s+/g, ' ').trim();
 
 const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const faq = ldBlocks.find((b) => b['@type'] === 'FAQPage');
 const visible = [...html.matchAll(/<details class="faq-item" id="(q\d+)">\s*<summary><h3>([\s\S]*?)<\/h3><\/summary>\s*<div class="faq-answer">([\s\S]*?)<\/div>\s*<\/details>/g)]
   .map((m) => ({ id: m[1], q: text(m[2]), a: text(m[3]) }));
-const body = text(html.split('<body')[1].replace(/<script[\s\S]*?<\/script>/g, ''));
+const dropScripts = (h) => { let prev; do { prev = h; h = h.replace(/<script\b[\s\S]*?<\/script\s*>/gi, ''); } while (h !== prev); return h; };
+const body = text(dropScripts(html.split('<body')[1]));
 
 test('FAQPage JSON-LD with 15-20 questions', () => {
   assert.ok(faq, 'FAQPage block present');

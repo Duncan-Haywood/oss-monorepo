@@ -216,7 +216,7 @@
           const span = $('[data-pv-contact]');
           span.textContent = 'Write to ';
           const a = document.createElement('a');
-          a.href = `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
+          a.href = `mailto:${encodeURIComponent(email).replaceAll('%40', '@')}`;
           a.textContent = email;
           span.append(a, '.');
         }

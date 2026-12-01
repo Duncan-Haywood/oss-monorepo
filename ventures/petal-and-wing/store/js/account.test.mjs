@@ -92,7 +92,7 @@ test('orderView summarises an order with piece names and an estimate', { skip },
 
 test('ordersHTML escapes stored text', () => {
   const html = ordersHTML([{ number: '<b>', date: 'x', status: '<i>', units: 1, names: ['<script>alert(1)</script>'], price: '', filename: 'f' }]);
-  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<script/i);
   assert.doesNotMatch(html, /<b>/);
 });
 
