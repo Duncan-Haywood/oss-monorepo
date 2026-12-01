@@ -136,11 +136,13 @@ def strip_costing(page_html):
     Makers quote blind: our numbers would anchor their price, and the markup is ours.
     Route notes, MOQ notes and open questions are kept in a replacement page.
     """
-    parts = page_html.split("<section class='page'>")
+    head, sep, rest = page_html.partition("<body>")
+    body = rest.rsplit("</body>", 1)[0]
+    parts = body.split("<section class='page'>")
     kept = [s for s in parts[1:] if "Production routes &amp; costing" not in s]
-    if len(kept) == len(parts) - 1:
+    if not sep or len(kept) == len(parts) - 1:
         raise RFQError("tech pack layout changed: costing page not found (update rfq.strip_costing)")
-    return parts[0] + "".join("<section class='page'>" + s for s in kept), kept
+    return head + sep + "".join("<section class='page'>" + s for s in kept), kept
 
 
 def route_page(p, ln):
@@ -160,7 +162,7 @@ def techpack_for_maker(ln, client):
     p = ln["piece"]
     full = W.render_piece(p, ln["options"] or None, client, ln["qty"], ln["route"], ln["colour"] or None)
     stripped, _ = strip_costing(full)
-    return stripped.replace("</body>", route_page(p, ln) + "</body>")
+    return stripped + route_page(p, ln) + "</body></html>"
 
 
 def opt_text(ln):
