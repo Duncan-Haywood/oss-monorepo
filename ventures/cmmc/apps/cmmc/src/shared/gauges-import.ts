@@ -204,7 +204,8 @@ const IN_HOUSE = /^(in house|inhouse|internal|self|qc|qa|quality|inspection|metr
 
 /**
  * A calibration interval in months. `unit` is what the header says the numbers are in. Days read as
- * months only at the counts calibration labs use for them (30, 90, 180, 365, 730), and the note says so.
+ * months only at the counts calibration labs use for them (30, 90, 180, 365, 730, and 52 or 104
+ * weeks), and the note says so.
  */
 export function parseIntervalMonths(
   cell: string,
@@ -254,7 +255,10 @@ export function parseIntervalMonths(
     180: 6,
     182: 6,
     183: 6,
+    // 52 and 104 weeks: how a list kept in weeks writes a year and two.
+    364: 12,
     365: 12,
+    728: 24,
     730: 24,
   };
   const months = byDays[days];
