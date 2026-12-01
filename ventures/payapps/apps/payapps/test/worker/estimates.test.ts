@@ -330,6 +330,66 @@ describe("estimates", () => {
     });
   });
 
+  it("writes a won bid's subs and suppliers as they are already spelled on the company's jobs", async () => {
+    const { base, as, orgId } = await tenant("crew");
+    // A first job already orders from "ABC Supply" and subcontracts "Summit Rigging, LLC".
+    const first = await call<EstimateDetailDto>(base, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: body,
+    });
+    await call(`${base}/${first.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "ABC Supply" },
+          { ...lines[2], vendor: "Summit Rigging, LLC" },
+        ],
+      },
+    });
+    await call(`${base}/${first.id}/win`, { method: "POST", as, expect: 201, json: {} });
+    // The second bid types them another way, twice over for the supplier.
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    const saved = await call<EstimateDetailDto>(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "abc supply, inc." },
+          { ...lines[1], description: "Hangers", vendor: "A.B.C. Supply Co" },
+          { ...lines[2], vendor: "summit rigging" },
+        ],
+      },
+    });
+    expect(saved.knownVendors).toEqual(
+      expect.arrayContaining(["ABC Supply", "Summit Rigging, LLC"]),
+    );
+    const won = await call<{
+      project: { id: string };
+      subcontractsAdded: number;
+      purchaseOrdersAdded: number;
+    }>(`${base}/${e.id}/win`, { method: "POST", as, expect: 201, json: {} });
+    expect(won.purchaseOrdersAdded).toBe(1);
+    expect(won.subcontractsAdded).toBe(1);
+    const rows = await testDb()
+      .select()
+      .from(jobCostCommitments)
+      .where(eq(jobCostCommitments.projectId, won.project.id));
+    expect(rows.map((r) => r.vendor).sort()).toEqual(["ABC Supply", "Summit Rigging, LLC"]);
+    // Another company's vendors are never offered.
+    const other = await tenant("crew");
+    const theirs = await call<EstimateDetailDto>(other.base, {
+      method: "POST",
+      as: other.as,
+      expect: 201,
+      json: body,
+    });
+    expect(theirs.knownVendors).toEqual([]);
+    expect(orgId).not.toBe(other.orgId);
+  });
+
   it("adds no purchase orders when asked not to", async () => {
     const { base, as } = await tenant("crew");
     const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });

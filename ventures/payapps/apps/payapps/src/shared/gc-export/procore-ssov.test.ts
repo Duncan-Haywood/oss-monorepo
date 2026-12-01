@@ -130,3 +130,24 @@ describe("fillSsov", () => {
     );
   });
 });
+
+// Red team 2026-12-01: guards for mutants that escaped this suite.
+describe("readSsovTemplate, amounts it cannot read", () => {
+  it("gives a null GC amount for a non-number cell and for a template with no SOV Amount column", () => {
+    const t = template(`${HEADER}\n1,,Work,TBD,,0.00\n`);
+    expect(t.positions[0]?.amountCents).toBeNull();
+    const noAmount = template(
+      "SOV Position Number,SOV Description,Subcontractor SOV Description,Subcontractor SOV Amount\n1,Work,,0.00\n",
+    );
+    expect(noAmount.positions[0]?.amountCents).toBeNull();
+  });
+});
+
+describe("suggestPositions, word ties", () => {
+  it("prefers the position sharing more words when the scores tie", () => {
+    const t = template(`${HEADER}\n1,,Alarm,1000,,0\n2,,Fire alarm,2000,,0\n`);
+    expect(suggestPositions(t, [{ id: "x", description: "Fire alarm", cents: 5 }])).toEqual({
+      x: "2",
+    });
+  });
+});

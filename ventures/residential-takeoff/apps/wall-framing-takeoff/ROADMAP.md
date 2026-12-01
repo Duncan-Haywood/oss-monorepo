@@ -83,6 +83,14 @@ in order:
    the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
    `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
    or without the kerf; other roof shapes are not checked.
+   Soffit hung across the overhang: **done 2026-12-01** (how-much-soffit-and-fascia). `eaves.mjs` (both
+   editions) laid soffit only in courses parallel to the wall, so a 16 to 20 in overhang took two full
+   courses of 12 in panel: up to 50% over the pieces-across count on the bench's 36 houses. `panelRun:
+   "across"` cuts one piece the overhang deep per panel width of eave and packs them into stock panels; the
+   calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
+   test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
+   fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
+   moves pinned totals: a later run should flip it and re-pin), no channel allowance off the piece length.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
