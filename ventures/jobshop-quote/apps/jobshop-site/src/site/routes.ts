@@ -116,6 +116,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/jobboss-alternative",
+      label: "JobBOSS\u00b2 alternative",
+      title: `JobBOSS\u00b2 alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `JobBOSS\u00b2 and ${SITE_NAME} side by side from each product's own pages: what each is, price, getting started, estimating, RFQ reading and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,

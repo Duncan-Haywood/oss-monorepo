@@ -29,7 +29,7 @@ export const SAMPLE_LANGS = ["de", "fr", "en", "nl"];
 export const MISTAKES = [
   { id: "date", from: 'format="102">20260902</udt:DateTimeString>', to: 'format="102">02.09.2026</udt:DateTimeString>' },
   { id: "currency", from: "<ram:InvoiceCurrencyCode>EUR<", to: "<ram:InvoiceCurrencyCode>eur<" },
-  { id: "leitweg", from: "<ram:BuyerReference>04011000-12345-34<", to: "<ram:BuyerReference>04011000-12345-35<" },
+  { id: "leitweg", from: "<ram:BuyerReference>04011000-12345-03<", to: "<ram:BuyerReference>04011000-12345-04<" },
   {
     id: "phone",
     from: "<ram:TelephoneUniversalCommunication><ram:CompleteNumber>+49 30 1234567</ram:CompleteNumber></ram:TelephoneUniversalCommunication>\n",

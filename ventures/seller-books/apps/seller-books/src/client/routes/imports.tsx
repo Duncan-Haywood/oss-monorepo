@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
-import { api, dollarsToCents, orgPath, today, usd } from "../lib/api";
+import { ApiError, api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { count } from "../lib/count";
 import { useOrgId } from "./org";
 import { ErrorText } from "./public";
@@ -45,6 +45,14 @@ interface Batch {
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
+/** The report the server says the file is, from a refused import's details. */
+function suggestedReport(error: unknown): { key: string; label: string } | null {
+  if (!(error instanceof ApiError)) return null;
+  const d = error.details as { suggestedReport?: unknown; suggestedLabel?: unknown } | undefined;
+  if (typeof d?.suggestedReport !== "string" || typeof d.suggestedLabel !== "string") return null;
+  return { key: d.suggestedReport, label: d.suggestedLabel };
+}
+
 export function ImportsPage() {
   const orgId = useOrgId();
   const qc = useQueryClient();
@@ -62,18 +70,27 @@ export function ImportsPage() {
   const [report, setReport] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const upload = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (opts: { report?: string; keepReport?: boolean } = {}) => {
       if (!file) throw new Error("Choose a CSV file");
       if (file.size > MAX_BYTES)
         throw new Error("File is larger than 5 MB: split it by date range.");
       const csv = await file.text();
       return api<Summary>(orgPath(orgId, "/imports"), {
         method: "POST",
-        body: { report: report || reports.data?.items[0]?.key, fileName: file.name, csv },
+        body: {
+          report: opts.report ?? (report || reports.data?.items[0]?.key),
+          fileName: file.name,
+          csv,
+          ...(opts.keepReport ? { keepReport: true } : {}),
+        },
       });
     },
     onSuccess: () => qc.invalidateQueries(),
   });
+  // The server names the report a file plainly is when another one was chosen (importers/store.ts).
+  const suggestion = suggestedReport(upload.error);
+  const chosenKey = report || reports.data?.items[0]?.key;
+  const chosenLabel = reports.data?.items.find((r) => r.key === chosenKey)?.label;
   const remove = useMutation({
     mutationFn: (id: string) => api(orgPath(orgId, `/imports/${id}`), { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries(),
@@ -112,11 +129,32 @@ export function ImportsPage() {
           type="button"
           className="btn"
           disabled={!file || upload.isPending}
-          onClick={() => upload.mutate()}
+          onClick={() => upload.mutate({})}
         >
           {upload.isPending ? "Importing…" : "Import"}
         </button>
         <ErrorText error={upload.error} />
+        {suggestion && !upload.isPending && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setReport(suggestion.key);
+                upload.mutate({ report: suggestion.key });
+              }}
+            >
+              Import as {suggestion.label}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => upload.mutate({ keepReport: true })}
+            >
+              Import as {chosenLabel ?? "the chosen report"} anyway
+            </button>
+          </div>
+        )}
         {s && (
           <div className="rounded-md bg-brand-50 p-3 text-sm">
             <p>

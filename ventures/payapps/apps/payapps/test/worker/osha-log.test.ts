@@ -183,6 +183,17 @@ describe("OSHA 300 log", () => {
     expect(log.missing).toEqual([]);
     expect(log.coverage).toMatchObject({ mustKeep: true, file300A: true, file300And301: false });
 
+    // The 300A to post: the saved facts, no draft band once nothing is missing.
+    const pdfRes = await api(`${base}/2026-300a.pdf`, { as });
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get("Content-Type")).toBe("application/pdf");
+    expect(pdfRes.headers.get("Content-Disposition")).toContain("osha-300a-2026.pdf");
+    const pdf = await pdfRes.text();
+    expect(pdf.startsWith("%PDF-")).toBe(true);
+    expect(pdf).toContain("(Test Mechanical, field crews)");
+    expect(pdf).toContain("(49,920)");
+    expect(pdf).not.toContain("DRAFT");
+
     await call(`${base}/years/2026`, {
       method: "PUT",
       as,
@@ -262,6 +273,7 @@ describe("OSHA 300 log", () => {
     await addToOrg(a.orgId, viewer.id, "viewer");
     await call(`${a.base}?year=2026`, { as: viewer.id, expect: 403 });
     await call(`${a.base}/2026.csv`, { as: viewer.id, expect: 403 });
+    await call(`${a.base}/2026-300a.pdf`, { as: viewer.id, expect: 403 });
     await call(`${a.base}/cases`, { method: "POST", as: viewer.id, expect: 403, json: cut });
 
     const b = await tenant();
@@ -274,6 +286,10 @@ describe("OSHA 300 log", () => {
     expect((await call<OshaLogDto>(`${b.base}?year=2026`, { as: b.as })).cases).toEqual([]);
     const bCsv = await (await api(`${b.base}/2026.csv`, { as: b.as })).text();
     expect(bCsv).not.toContain("Sam Rivera");
+    // B's 300A counts none of A's cases and is a draft (nothing of B's year is entered).
+    const bPdf = await (await api(`${b.base}/2026-300a.pdf`, { as: b.as })).text();
+    expect(bPdf).toContain("DRAFT - not ready to post");
+    expect(bPdf.match(/\(0\) Tj/g)?.length).toBe(12);
     // A's job cannot be put on B's case.
     const project = await call<ProjectDto>(`/api/orgs/${a.orgId}/projects`, {
       method: "POST",

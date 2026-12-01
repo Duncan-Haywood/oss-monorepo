@@ -27,6 +27,7 @@ import {
   purchaseProofForYear,
   purchaseReceiptCounts,
   readPurchaseReceipt,
+  setPurchaseReceiptRebuilt,
 } from "../../services/books/purchase-receipts";
 import { reallocateLot } from "../../services/books/service";
 import { importInventorySheet } from "../../services/importers/inventory-store";
@@ -913,7 +914,14 @@ for (const kind of ["lot", "item"] as const) {
   routes.post(
     base,
     requireRole("editor"),
-    validate("query", z.object({ name: z.string().trim().min(1).max(255) })),
+    validate(
+      "query",
+      z.object({
+        name: z.string().trim().min(1).max(255),
+        // A record put together after the fact (rebuilt-receipt-label), not the seller's own receipt.
+        rebuilt: z.enum(["0", "1"]).optional(),
+      }),
+    ),
     async (c) => {
       const declared = Number(c.req.header("Content-Length") ?? "0");
       if (declared > MAX_RECEIPT_BYTES) {
@@ -928,6 +936,7 @@ for (const kind of ["lot", "item"] as const) {
           fileName: c.req.valid("query").name,
           bytes: body,
           userId: c.var.tenant.userId,
+          rebuilt: c.req.valid("query").rebuilt === "1",
         },
       );
       return c.json(row, 201);
@@ -949,6 +958,21 @@ for (const kind of ["lot", "item"] as const) {
       },
     });
   });
+  routes.patch(
+    `${base}/:receiptId`,
+    requireRole("editor"),
+    validate("json", z.object({ rebuilt: z.boolean() }).strict()),
+    async (c) => {
+      const row = await setPurchaseReceiptRebuilt(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        target(String(c.req.param("id"))),
+        String(c.req.param("receiptId")),
+        c.req.valid("json").rebuilt,
+      );
+      return c.json(row);
+    },
+  );
   routes.delete(`${base}/:receiptId`, requireRole("editor"), async (c) => {
     await deletePurchaseReceipt(
       c.var.ctx,
