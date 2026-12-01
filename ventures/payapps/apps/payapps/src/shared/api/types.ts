@@ -1566,6 +1566,12 @@ export interface JobCostDto {
   /** The saved split per line (sovLineId to cents by type), for the edit form. */
   costTypeSplits: Record<string, CostTypeSplit>;
   /**
+   * This job's lower-tier subs with a general liability or workers' compensation certificate
+   * missing, expired or expiring (src/shared/sub-certificates.ts, jobSubCertificateGaps): warned
+   * about on their subcontracts and before a cost is entered for them. Empty on a closed job.
+   */
+  subInsuranceGaps: SubCertificateGap[];
+  /**
    * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
    * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
    */
