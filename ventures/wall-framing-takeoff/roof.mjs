@@ -13,6 +13,7 @@
 // rafters and end joints on rafter centres, alternate courses staggered.
 // Lumber goes out as cut rows that `takeoff(plan, roofCuts(...))` pools with the
 // walls and floor; sheets, felt, drip edge and shingles are their own order.
+import { sheetSettingErrors } from "./numfields.mjs";
 import { THICK, EPS, DEPTH, optimizeStock, formatLength, formatInches } from "./engine.mjs";
 
 export const SHEET = { width: 48, length: 96 };
@@ -109,6 +110,12 @@ export function validateRoof(r, plan) {
   if (!(((r.gableOverhang ?? 12) >= 0) && ((r.gableOverhang ?? 12) <= 48))) errors.push("Gable (rake) overhang must be between 0 and 48 inches.");
   if (!(((r.spacing ?? 16) >= 4) && ((r.spacing ?? 16) <= 48))) errors.push("Rafter spacing must be between 4 and 48 inches.");
   errors.push(...roofingSettingErrors(r));
+  errors.push(...sheetSettingErrors(r.sheet, "Roof"));
+  if (r.trusses != null && (typeof r.trusses !== "object" || Array.isArray(r.trusses))) errors.push("Roof trusses settings are an object.");
+  else if (r.trusses) {
+    if (r.trusses.spacing != null && !(typeof r.trusses.spacing === "number" && r.trusses.spacing >= 4 && r.trusses.spacing <= 48)) errors.push("Truss spacing (trusses.spacing) must be a number from 4 to 48 inches.");
+    if (r.trusses.price != null && !(typeof r.trusses.price === "number" && Number.isFinite(r.trusses.price) && r.trusses.price >= 0 && r.trusses.price <= 1e9)) errors.push("Truss price (trusses.price) must be a number from 0 to 1,000,000,000.");
+  }
   errors.push(...upliftSettingErrors(r));
   if (r.wing2 && !r.wing) errors.push("`wing2` is the second cross wing; set `wing` first.");
   for (const w of [r.wing, r.wing2]) if (w) {

@@ -454,3 +454,24 @@ test("joints on studs in a layout: opt-in, lap only, never fewer boards, adjacen
   assert.equal(validateSiding({ studSpacing: 4 }).length, 1);
   assert.equal(/** @type {any} */ (layoutSiding({ joints: "studs", stock: 48, studSpacing: 40 }, { ...plan, walls: [{ id: "a", length: 600 }] })).ok, false);
 });
+
+test("red team 2026-12-01: nail boxes are priced in the total, their price is checked, and range edges hold", () => {
+  const p = plan([{ id: "A", length: 144 }]);
+  // nailBoxPrice alone gave cost null, and with boardPrice the nails were left out of the total
+  const n = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30 }, p);
+  assert.equal(n.nails.boxes, 1);
+  assert.equal(n.cost, 30);
+  const nb = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30, boardPrice: 10 }, p);
+  assert.equal(nb.cost, nb.boards * 10 + 30);
+  // a nail price with nails off adds nothing
+  assert.equal(layoutSiding({ waste: 0, exposure: 8, stock: 144, nailBoxPrice: 30, boardPrice: 10 }, p).cost, nb.boards * 10);
+  // a negative, text or non-finite nail box price was accepted and printed "NaN at abc each"
+  for (const bad of [-1, "abc", NaN, Infinity]) assert.equal(validateSiding({ nails: true, nailBoxPrice: /** @type {any} */ (bad) }).length, 1, String(bad));
+  // the tape roll range is inclusive at 10 ft
+  assert.deepEqual(validateSiding({ openingTape: true, tapeRollFeet: 10 }), []);
+  assert.equal(validateSiding({ openingTape: true, tapeRollFeet: 9.99 }).length, 1);
+  // inside corner posts print their cost to the cent
+  const i = layoutSiding({ waste: 0, insideCorners: 1, insideCornerPrice: 12.5 }, p);
+  assert.match(sidingText(i).join("\n"), new RegExp(`Inside corner posts: .*, ${(i.insideCorners.posts * 12.5).toFixed(2)} at 12.5 each`));
+  assert.doesNotMatch(sidingText(i).join("\n"), /\d\.\d{3} at 12\.5 each/);
+});

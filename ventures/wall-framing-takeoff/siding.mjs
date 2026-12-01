@@ -46,7 +46,7 @@ import { textNumberErrors } from "./numfields.mjs";
 export function validateSiding(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["Siding settings are an object."];
-  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'starterPrice', 'stock', 'studSpacing', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'waste', 'wrapBelow', 'wrapLap', 'wrapPrice', 'wrapRollSqFt', 'wrapRollWidth']));
+  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'nailBoxPrice', 'starterPrice', 'stock', 'studSpacing', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'waste', 'wrapBelow', 'wrapLap', 'wrapPrice', 'wrapRollSqFt', 'wrapRollWidth']));
   if (e.length) return e;
   if (d.exposure != null && !(d.exposure >= 2 && d.exposure <= 16)) e.push("Siding exposure must be between 2 and 16 inches.");
   if (d.stock != null && !(d.stock >= 48 && d.stock <= 240)) e.push("Siding board length must be between 48 and 240 inches.");
@@ -305,7 +305,7 @@ export function layoutSiding(d, plan) {
     caulk: d.caulk ? { feet: caulkTotalIn / 12, bead: caulkLegIn, tubeOz: caulkOz, feetPerTube: caulkFtPerTube, tubes: caulkTubes, price: d.caulkPrice ?? null } : null,
     nails: d.nails ? { count: nailCount, lb: nailLb, spacing: nailSpacing, rows: nailRows, perLb: nailsPerLb, boxLb: nailBoxLb, boxes: nailBoxes, price: d.nailBoxPrice ?? null } : null,
     starter: sp ? { walls: starterPieces.length, feet: sp.usedIn / 12, stock, boards: starterBoards, price: d.starterPrice ?? null } : null,
-    cost: d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) : null,
+    cost: d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) || (d.nails && d.nailBoxPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) + money(d.nails ? d.nailBoxPrice : undefined, nailBoxes) : null,
     boardPrice: d.boardPrice ?? null, wrapPrice: d.wrapPrice ?? null, cornerPrice: d.cornerPrice ?? null,
   };
 }
