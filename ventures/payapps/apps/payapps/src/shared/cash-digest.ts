@@ -59,8 +59,16 @@
 //   holds the retainage until the warranty, O&M manuals, as-builts and the rest are in, so a late
 //   document keeps money unpaid and is enough on its own to send the email. Documents sent and
 //   waiting on the GC, waived ones and ones with no due date never count; nor do closed jobs.
+// - Lower-tier subs whose general liability or workers' compensation certificate is missing,
+//   expired or expiring for a subcontract on an open job (src/shared/sub-certificates.ts,
+//   subCertificateGaps, grouped a sub by subsToChase), missing first, capped at
+//   MAX_DIGEST_SUBS. The contractor answers for an uninsured sub at its premium audit and on its
+//   own workers' comp policy, so an expired or expiring one sends the email on its own. A missing
+//   one is listed (and sends it) only once the company keeps any sub certificate in PayApps:
+//   subcontracts are typed for job costing by companies that track subs' insurance elsewhere, and
+//   a weekly list of every sub they never entered would teach them to ignore the email.
 // - No next step anywhere, no certificate or document to renew, no overdue RFI, no submittal to
-//   chase, no signed T&M ticket to bill, no lower-tier waiver out, no overdue punch item and no overdue close-out document: no email (null). An email that says "nothing
+//   chase, no signed T&M ticket to bill, no lower-tier waiver out, no overdue punch item, no overdue close-out document and no sub's insurance to chase: no email (null). An email that says "nothing
 //   to do" teaches people to ignore the next one.
 // - Jobs are in the report's order (most money owed first) and capped at MAX_DIGEST_JOBS; the rest
 //   are counted and the email links to the page that lists them all.
@@ -94,6 +102,13 @@ import { formatCents } from "./money";
 import { type CompanyPunchInput, type PunchJobOverdue, punchOverdueByJob } from "./punch-list";
 import { type CompanyRfiInput, type OverdueRfi, overdueRfis } from "./rfi";
 import type { HolidayCalendar } from "./schedule";
+import {
+  type SubCertificateInput,
+  type SubcontractInput,
+  type SubToChase,
+  subCertificateGaps,
+  subsToChase,
+} from "./sub-certificates";
 import { type CompanySubmittalInput, type SubmittalToChase, submittalsToChase } from "./submittals";
 import { type CompanyTmTicketInput, type TmJobToBill, ticketsToBill } from "./tm-tickets";
 
@@ -116,6 +131,14 @@ export const MAX_DIGEST_DAILY_GAPS = 10;
 export const MAX_DIGEST_PUNCH_JOBS = 10;
 /** Jobs with overdue close-out documents, listed one by one; any more are counted. */
 export const MAX_DIGEST_CLOSEOUT_JOBS = 10;
+/** Lower-tier subs with insurance gaps, listed one by one; any more are counted. */
+export const MAX_DIGEST_SUBS = 10;
+
+/** The lower-tier subcontracts on open jobs and the company's sub certificates (archived too). */
+export interface CompanySubInsuranceInput {
+  subcontracts: SubcontractInput[];
+  certificates: SubCertificateInput[];
+}
 
 /** One certificate to renew, as the email lists it. */
 export interface CashDigestCertificate {
@@ -210,6 +233,10 @@ export interface CashDigest {
   closeoutJobs: CloseoutJobOverdue[];
   /** Jobs with overdue close-out documents left out by the cap. */
   moreCloseoutJobs: number;
+  /** Lower-tier subs with a missing, expired or expiring certificate, missing first, capped. */
+  subs: SubToChase[];
+  /** Subs to chase left out by the cap. */
+  moreSubs: number;
 }
 
 export function cashDigest(
@@ -225,6 +252,7 @@ export function cashDigest(
   holidays: HolidayCalendar = new Map(),
   punchItems: CompanyPunchInput[] = [],
   closeoutItems: CompanyCloseoutInput[] = [],
+  subInsurance: CompanySubInsuranceInput = { subcontracts: [], certificates: [] },
 ): CashDigest | null {
   const withSteps = report.projects.filter((p) => p.actions.length > 0);
   const renew = certificatesNeedingRenewal(certificates, report.asOf);
@@ -236,6 +264,13 @@ export function cashDigest(
   const retainageByJob = new Map(report.projects.map((p) => [p.id, p.retainageHeldCents]));
   const punch = punchOverdueByJob(punchItems, report.asOf, retainageByJob);
   const closeout = closeoutOverdueByJob(closeoutItems, report.asOf, retainageByJob);
+  const keepsSubCertificates = subInsurance.certificates.length > 0;
+  const subs = subsToChase(
+    subCertificateGaps(subInsurance.subcontracts, subInsurance.certificates, report.asOf).filter(
+      (g) => g.problem !== "missing" || keepsSubCertificates,
+    ),
+  );
+  const subsSend = subs.length > 0;
   if (
     withSteps.length === 0 &&
     renew.length === 0 &&
@@ -245,7 +280,8 @@ export function cashDigest(
     toBill.length === 0 &&
     ltOut.length === 0 &&
     punch.length === 0 &&
-    closeout.length === 0
+    closeout.length === 0 &&
+    !subsSend
   )
     return null;
   const gaps = dailyReportGaps(dailyReportJobs, report.asOf, holidays);
@@ -348,6 +384,18 @@ export function cashDigest(
     const jobsText = closeout.length === 1 ? "1 job" : `${closeout.length} jobs`;
     summary.push(`Close-out documents past due and not sent: ${n} on ${jobsText}.`);
   }
+  if (subs.length > 0) {
+    const expired = subs.filter((v) => v.gaps.some((g) => g.problem === "expired")).length;
+    const missing = subs.filter((v) => v.gaps.some((g) => g.problem === "missing")).length;
+    const subsText = subs.length === 1 ? "1 sub" : `${subs.length} subs`;
+    const detail = [
+      ...(missing > 0 ? [`${missing} missing a certificate`] : []),
+      ...(expired > 0 ? [`${expired} with one expired`] : []),
+    ];
+    summary.push(
+      `Lower-tier subs' insurance to chase: ${subsText}${detail.length ? `, ${detail.join(" and ")}` : ", certificates expiring soon"}.`,
+    );
+  }
   if (gaps.length > 0) {
     const days = gaps.reduce((n, g) => n + g.days.length, 0);
     const jobsText = gaps.length === 1 ? "1 job" : `${gaps.length} jobs`;
@@ -409,6 +457,8 @@ export function cashDigest(
     morePunchJobs: Math.max(0, punch.length - MAX_DIGEST_PUNCH_JOBS),
     closeoutJobs: closeout.slice(0, MAX_DIGEST_CLOSEOUT_JOBS),
     moreCloseoutJobs: Math.max(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),
+    subs: subs.slice(0, MAX_DIGEST_SUBS),
+    moreSubs: Math.max(0, subs.length - MAX_DIGEST_SUBS),
   };
 }
 

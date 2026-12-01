@@ -3639,7 +3639,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (migration 0111; in the company export by its `org_id`). Privacy policy version 2026-11-30.2 names
   the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
   email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
-  companies). Not done, if people ask: the subs' gaps in the weekly email, a warning on a
+  companies). Not done, if people ask: the subs' gaps in the weekly email (done 2026-12-01, part 3), a warning on a
   commitment's cost entry when its sub has a gap, limits checked against what the GC's contract flows
   down, subs' W-9s and licenses (files kept with each certificate done 2026-11-30, next entry).
 - Subcontractors' insurance, part 2, files per certificate (2026-11-30, every plan,
@@ -3661,6 +3661,26 @@ nothing to copy. No customers yet. Paid plans are dark
   storage total, certificate delete, job delete keeping a blanket certificate's file, viewer and
   editor gates, tenant isolation). Not done, if people ask: reading the typed fields from the
   uploaded ACORD 25 (the company certificates' exhibit reader reads requirements, not certificates).
+- Subcontractors' insurance, part 3, in the weekly email (2026-12-01, every plan,
+  sub-insurance-weekly-email): the first "Not done" of part 1. The weekly "money to chase" email
+  lists the lower-tier subs whose general liability or workers' compensation certificate is
+  missing, expired or expiring for a subcontract on an open job, one line a sub ("Ace Drywall:
+  general liability expired 2026-11-20 (Mesa Clinic, Oak Ave); no workers' compensation
+  certificate for Mesa Clinic."), a lapsed blanket certificate once with every job it covers, at
+  most four phrases a sub, missing first, then expired, then expiring, capped at 10 subs with the
+  rest counted, a summary line and a link to `/sub-insurance`; the cash page's preview counts them.
+  An expired or expiring one sends the email on its own. A missing one is listed (and sends it)
+  only once the company keeps any sub certificate (archived included): subcontracts are typed for
+  job costing by companies that track subs' insurance elsewhere, and a weekly list of every sub
+  they never entered would teach them to ignore the email. The sample job is left out. Rules in
+  `src/shared/cash-digest.ts` (`subs`, `MAX_DIGEST_SUBS`) and `src/shared/sub-certificates.ts`
+  (`subsToChase`, `subToChaseText`); inputs `companySubInsuranceInputs` in
+  `services/sub-certificates.ts`. No new data, so no privacy policy change. Tests:
+  `src/shared/cash-digest.test.ts` ("cashDigest subs' insurance": sends alone, quiet when current,
+  missing only with a certificate on file, order and cap), `src/shared/sub-certificates.test.ts`
+  (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
+  subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
+  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
 
 ## Must do before a public launch
 

@@ -4,8 +4,11 @@
 import { describe, expect, it } from "vitest";
 import {
   certificateRequestEmail,
+  type SubCertificateGap,
   type SubCertificateInput,
   subCertificateGaps,
+  subsToChase,
+  subToChaseText,
   vendorKey,
 } from "./sub-certificates";
 
@@ -184,5 +187,45 @@ describe("certificateRequestEmail", () => {
     expect(body).toContain("- Workers' compensation\n");
     expect(body).toContain("Big Builder and Test Mechanical as additional insured");
     expect(body.endsWith("Test Mechanical")).toBe(true);
+  });
+});
+
+describe("subsToChase and subToChaseText", () => {
+  const gap = (over: Partial<SubCertificateGap>): SubCertificateGap => ({
+    vendor: "Ace Drywall",
+    projectId: "p1",
+    projectName: "Job 1",
+    kind: "general_liability",
+    problem: "missing",
+    certificateId: null,
+    expiresOn: null,
+    daysLeft: null,
+    message: "",
+    ...over,
+  });
+
+  it("groups by sub with names matched loosely, worst problem first", () => {
+    const rows = subsToChase([
+      gap({ vendor: "Zed Roofing", problem: "expiring", expiresOn: "2026-12-01", daysLeft: 0 }),
+      gap({ vendor: "Ace Drywall, Inc.", problem: "expired", expiresOn: "2026-11-01" }),
+      gap({ vendor: "ACE DRYWALL LLC", projectId: "p2", projectName: "Job 2" }),
+    ]);
+    expect(rows.map((r) => [r.vendor, r.problem, r.gaps.length])).toEqual([
+      ["Ace Drywall, Inc.", "missing", 2],
+      ["Zed Roofing", "expiring", 1],
+    ]);
+    expect(subToChaseText(rows[1] as (typeof rows)[number])).toBe(
+      "Zed Roofing: general liability expires 2026-12-01, today (Job 1).",
+    );
+  });
+
+  it("lists at most four phrases a sub and counts the rest", () => {
+    const gaps = [1, 2, 3, 4, 5].map((n) =>
+      gap({ problem: "expired", expiresOn: `2026-11-0${n}`, projectName: `Job ${n}` }),
+    );
+    const [row] = subsToChase(gaps);
+    expect(subToChaseText(row as NonNullable<typeof row>)).toBe(
+      "Ace Drywall: general liability expired 2026-11-01 (Job 1); general liability expired 2026-11-02 (Job 2); general liability expired 2026-11-03 (Job 3); general liability expired 2026-11-04 (Job 4); and 1 more.",
+    );
   });
 });
