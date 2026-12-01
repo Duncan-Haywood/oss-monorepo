@@ -231,3 +231,29 @@ describe("planPoamImport", () => {
     ]);
   });
 });
+
+// Red team 2026-12-01: the edges the mutation campaign found unguarded.
+describe("poam import edges", () => {
+  it("accepts Excel date numbers up to 2199-12-31 and none after", () => {
+    expect(parsePoamDate("109574")).toBe("2199-12-31");
+    expect(parsePoamDate("109575")).toBeNull();
+    expect(parsePoamDate("32874")).toBe("1990-01-01");
+    expect(parsePoamDate("32873")).toBeNull();
+  });
+
+  it("reads a time of day after a numeric date, but not a three-digit hour", () => {
+    expect(parsePoamDate("12/31/2026 11:30 PM")).toBe("2026-12-31");
+    expect(numericDateOrder("31/12/2026 23:59")).toBe("dmy");
+    expect(parsePoamDate("12/31/2026 123:00")).toBeNull();
+    expect(numericDateOrder("31/12/2026 123:00")).toBeNull();
+  });
+
+  it("refuses a file over 3000 rows and reads one of exactly 3000", () => {
+    const rows = (n: number) =>
+      ["Weakness,Status", ...Array.from({ length: n - 1 }, (_, i) => `Gap ${i},Open`)].join("\n");
+    const over = (csv: string) =>
+      planPoamImport(csv, 2).issues.some((i) => i.message.includes("over 3000 rows"));
+    expect(over(rows(3000))).toBe(false);
+    expect(over(rows(3001))).toBe(true);
+  });
+});

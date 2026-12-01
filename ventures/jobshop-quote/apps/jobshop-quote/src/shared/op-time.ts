@@ -1,0 +1,156 @@
+// Time clock per operation: the minutes the floor actually spent on each operation of a won job,
+// beside the minutes the estimate planned for it (setup + cycle x parts started, the same figure
+// shop load books). A machinist starts the clock from the traveler's QR code page and stops it
+// when the operation (or the shift) ends; starting another operation stops the one running, as a
+// punch clock does. The comparison is what an estimator needs to correct the next quote's cycle
+// times: "Op 20 quoted 3.0 h, took 4.2 h, +40%".
+//
+// Pure arithmetic, no I/O, so the worker and the page agree and the tests can work it by hand.
+import type { CostInputs } from "./costing";
+import { operationMinutes } from "./shop-load";
+
+/** One clocked stretch on one operation. `endedAt` null: the clock is still running. */
+export interface OpTimeEntry {
+  id: string;
+  lineId: string;
+  /** 1-based operation in the estimate's order (Op 10 is 1). */
+  op: number;
+  userId: string | null;
+  userName: string | null;
+  /** Epoch ms. */
+  startedAt: number;
+  endedAt: number | null;
+}
+
+export interface OpTimeLine {
+  id: string;
+  partNumber: string;
+  operations: ReadonlyArray<CostInputs["operations"][number]>;
+  /** Parts started (the quantity ordered plus expected fallout); null when the quantity is unknown. */
+  starts: number | null;
+}
+
+export interface OpTimeRow {
+  lineId: string;
+  partNumber: string;
+  op: number;
+  label: string;
+  machineId: string;
+  /** Planned minutes (setup + cycle x starts); null when the cycle time or quantity is unknown. */
+  quotedMinutes: number | null;
+  /** Clocked minutes, running clocks counted up to now. */
+  actualMinutes: number;
+  /** actual / quoted - 1, rounded to a whole percent; null without both figures. */
+  overPercent: number | null;
+  entries: number;
+  running: number;
+}
+
+export interface OpTimeSummary {
+  rows: OpTimeRow[];
+  /** Over the rows that have both figures (so a blank cycle time does not skew the total). */
+  quotedMinutes: number;
+  actualMinutes: number;
+  overPercent: number | null;
+  /** Entries whose line or operation the estimate no longer has (an edited quote). */
+  orphanEntries: number;
+  /** Running clocks started more than LONG_RUNNING_HOURS ago: probably forgotten. */
+  longRunning: number;
+}
+
+/** A clock running longer than this is flagged as probably left on. */
+export const LONG_RUNNING_HOURS = 12;
+/** Clocked stretches kept per job: far beyond a real job, a guard against a runaway client. */
+export const MAX_OP_TIME_ENTRIES = 2_000;
+
+const MIN = 60_000;
+
+/** Minutes in one entry, a running one counted to `now`; never negative. */
+export function entryMinutes(e: Pick<OpTimeEntry, "startedAt" | "endedAt">, now: number): number {
+  const end = e.endedAt ?? now;
+  return Math.max(0, end - e.startedAt) / MIN;
+}
+
+export function overPercent(actual: number, quoted: number | null): number | null {
+  if (quoted === null || quoted <= 0 || actual <= 0) return null;
+  // (actual - quoted) x 100 / quoted, not (actual / quoted - 1) x 100: 215 / 200 - 1 is 0.07499... in
+  // floating point and would round a true 7.5% down.
+  return Math.round(((actual - quoted) * 100) / quoted);
+}
+
+/**
+ * One row per operation of every line (in the estimate's order), whether or not anyone clocked it,
+ * so an operation nobody timed shows as 0 beside its quoted minutes.
+ */
+export function opTimeSummary(
+  lines: ReadonlyArray<OpTimeLine>,
+  entries: ReadonlyArray<OpTimeEntry>,
+  now: number,
+): OpTimeSummary {
+  const rows: OpTimeRow[] = [];
+  const index = new Map<string, OpTimeRow>();
+  for (const l of lines) {
+    l.operations.forEach((o, i) => {
+      const quoted = l.starts === null ? null : operationMinutes(o, l.starts);
+      const row: OpTimeRow = {
+        lineId: l.id,
+        partNumber: l.partNumber,
+        op: i + 1,
+        label: o.label,
+        machineId: o.machineId,
+        quotedMinutes: quoted,
+        actualMinutes: 0,
+        overPercent: null,
+        entries: 0,
+        running: 0,
+      };
+      rows.push(row);
+      index.set(`${l.id}#${i + 1}`, row);
+    });
+  }
+  let orphanEntries = 0;
+  let longRunning = 0;
+  for (const e of entries) {
+    if (e.endedAt === null && now - e.startedAt > LONG_RUNNING_HOURS * 60 * MIN) longRunning++;
+    const row = index.get(`${e.lineId}#${e.op}`);
+    if (!row) {
+      orphanEntries++;
+      continue;
+    }
+    row.actualMinutes += entryMinutes(e, now);
+    row.entries++;
+    if (e.endedAt === null) row.running++;
+  }
+  let quotedMinutes = 0;
+  let actualMinutes = 0;
+  for (const r of rows) {
+    r.actualMinutes = round1(r.actualMinutes);
+    r.overPercent = overPercent(r.actualMinutes, r.quotedMinutes);
+    // The total compares like with like: operations both quoted and clocked.
+    if (r.quotedMinutes !== null && r.actualMinutes > 0) {
+      quotedMinutes += r.quotedMinutes;
+      actualMinutes += r.actualMinutes;
+    }
+  }
+  quotedMinutes = round1(quotedMinutes);
+  actualMinutes = round1(actualMinutes);
+  return {
+    rows,
+    quotedMinutes,
+    actualMinutes,
+    overPercent: overPercent(actualMinutes, quotedMinutes),
+    orphanEntries,
+    longRunning,
+  };
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** "2 h 05 min", "45 min", "0 min": the floor reads hours and minutes, not decimals. */
+export function hoursText(minutes: number): string {
+  const m = Math.round(minutes);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r === 0 ? `${h} h` : `${h} h ${String(r).padStart(2, "0")} min`;
+}

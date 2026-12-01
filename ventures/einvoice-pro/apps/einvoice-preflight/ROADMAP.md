@@ -8,6 +8,28 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Rundungsdifferenz in der E-Rechnung (2026-12-01, e-rechnung-rundung): a German front-door page in the free
+  edition, `e-rechnung-rundungsdifferenz.html`, for the rounding errors a gross-priced trade invoice runs into.
+  `rundung-bench.mjs` writes one correct XRechnung (UBL and CII) and fifteen rounding habits: one cent off in any
+  total fails BR-CO-10/14/15/16; BR-CO-17 tolerates per-line, truncated and even a 0.50 VAT typo (at exactly 1.00
+  UBL refuses, CII does not); unit prices rounded without recomputing lines pass every official rule (INV-012 only);
+  cash rounding passes with BT-114. The page's test binds every row and figure. The bench found a false BR-CO-16 on a
+  correct CII file with a rounding amount (fontoxpath doubles: 219.93 + 0.02 != 219.95): `slackTest` now loosens
+  equalities inside bare brackets too (`unwrapBrackets`), in both editions' `plain-schematron.mjs`, with tests.
+  Linked from the German checker, XRechnung-Fehler (via its builder), Skonto page, sitemap, llms.txt; the customer
+  rules post gained a section. Not done: the built-in rules do not count decimals (BR-DEC) or compare BT-106 with
+  the lines (BR-CO-10); the official rules, which the page's button turns on, catch both.
+- Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
+  beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
+  (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
+  scheme, payment means, VAT category, VATEX, attachment MIME, electronic-address scheme) gained free rule pages in
+  EN/DE/FR/NL (`ventures/einvoice-preflight/rules/data/en16931-cl.json`), and `pro/build-official-catalog.mjs`
+  carries them into `pro/explain-catalog-official.mjs` (206 official rules, was 194), so a deployed paid edition
+  with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
+  rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
+  16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
+  BR-CL-07, -08, -13, -15, -19, -20, -21, -26 have no page; native reads of the DE/FR/NL texts.
+
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
   an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an
@@ -443,6 +465,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   the minimum once as a Paddle one-time charge (packages/billing `chargeUsage`, fake and Paddle,
   contract-tested); margin per unit tested at the minimum and the caps (pro/README.md "The metered
   API plan", docs/BILLING.md).
+- Metered validation API, the OpenAPI document (2026-12-01, metered-validation-api-openapi): vendors on
+  the `api` plan get `GET /v1/openapi.json`, an OpenAPI 3.1 description of every customer route
+  (public, no key, CORS open), to generate a client or import into Postman; operator and webhook
+  routes left out. `pro/openapi.test.mjs` fails when a `/v1` route in server.mjs is undocumented,
+  when a documented operation is not routed, or when a real check's answer has keys the schema
+  lacks. einvoice-site's API page says so in EN/DE/FR/NL, and llms.txt names it (pro/README.md
+  "The OpenAPI document"). Not done: field-by-field schemas for the dashboard, plans, usage
+  statement and convert draft; native reads of the new DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;
@@ -651,6 +681,15 @@ the first audit of the paid edition (claims 2, the only gate it missed):
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
+- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
+  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
+  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
+  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
+  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
+  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
+  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
+  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
+  (needs the rules installed at build time); a Factur-X / French example.
 
 ## Next (by what stands between the bet and a paying accountant)
 
