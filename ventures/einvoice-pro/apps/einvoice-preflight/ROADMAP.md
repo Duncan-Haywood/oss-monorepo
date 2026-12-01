@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
+  is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
+  PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,
+  its CSV and the summary email count those clients as starting within 180 days (31 days on 2026-12-01).
+  `pro/mandate.mjs` (`micro`, `microLimit`, `hasMicro`; `micro` reads as `small` outside Poland),
+  `PATCH`/`POST /v1/clients` accept it, the workspace picker offers it for PL only, labelled in
+  EN/DE/FR/PL/NL (`web/workspace-lib.mjs` `MICRO_LIMITS`, `sizeChoices`). 5 new tests and 3 extended
+  (`pro/mandate.test.mjs`, which ties the date and limit to `whichapplies.mjs`'s note and the Poland page).
+  Not done: native reads of the new DE/FR/PL/NL labels; the PLN 450 single-invoice rule is not a client
+  class and is not placed.
+
 - Each client's e-invoicing start date (2026-12-01, accountant-client-dashboard-mandate-dates): the firm
   sets a size class per client (`large`/`small`, never a turnover figure) and the dashboard, its CSV and the
   summary email show when each client must start issuing e-invoices (DE, FR, ES, PL, AE, OM by size; BE one
