@@ -33,6 +33,7 @@ import { buildPages, SHOTS } from "../src/pages.mjs";
 import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
 import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
+import { QO_FILE } from "../src/quality-objectives.mjs";
 import { REMOTE_FILE } from "../src/remote-access.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
@@ -178,6 +179,7 @@ for (const [mode, launch] of MODES) {
       `/${AUDIT_SCHEDULE_FILE}`,
       `/${COUNTERFEIT_FILE}`,
       `/${MR_FILE}`,
+      `/${QO_FILE}`,
       `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
