@@ -183,7 +183,9 @@ def build_s03_ring_bypass(size=6.0):
     def end_a():
         return halo_heart_parts('M', 'pink')
     def end_b():
-        return open_heart_parts('OM', 'point', 'pink')
+        # turned to lie along the band with its point (and stone) toward the halo heart, not standing out to the side
+        m, s = open_heart_parts('OM', 'point', 'pink')
+        return m.rotate([0, 0, -90]), [dict(q, pos=_xf(0, 0, -90, q['pos'][0], q['pos'][1]) + (q['pos'][2],)) for q in s]
     return bypass('s03-ring-bypass', size, end_a, end_b, leaves=False, color='white')
 
 
@@ -293,16 +295,28 @@ def build_s03_tiara(size=None):
     def lay(L):
         spec = [(0, 'XL', 15.5), (12.5, 'L', 12.0), (24, 'M', 9.2), (34, 'S', 7.2),
                 (43, 'OM', 6.6), (51, 'OS', 5.4), (58, 'OS', 4.6)]
+        sides = []
         for ax, s, h in spec:
             for x in ((0,) if ax == 0 else (-ax, ax)):
                 if s.startswith('O'):
                     open_heart(L, s, x, h, 0)
                     hh = open_half(s)
+                    hw = OPEN[s][0] / 2 + OPEN[s][1] - 0.4
                 else:
                     halo_heart(L, s, x, h, 0, 'pink' if s in ('XL', 'L') else 'blush')
                     hh = HALO[s][0] / 2 + 1.0
+                    hw = HALO[s][0] / 2 + HALO[s][1] + 0.7
+                sides.append((x, h + 0.6, hw))
                 # stem from the rail into the bottom of the motif
                 L.put(capsule_chain([[x, 1.0, 0.5], [x, h - hh + 0.6, 0.5]], 0.55, 10))
+        # swags: a fine wire garland drooping from each heart to the next, so the front reads as one piece
+        sides.sort()
+        for (x1, y1, w1), (x2, y2, w2) in zip(sides, sides[1:]):
+            a, b = (x1 + w1, y1), (x2 - w2, y2)
+            c = ((a[0] + b[0]) / 2, min(a[1], b[1]) - 2.2)
+            pts = [[(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0],
+                    (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1], 0.5] for u in np.linspace(0, 1, 14)]
+            L.put(capsule_chain(pts, 0.5, 10))
         # little white stones on the rail between the motifs
         for ax in (6.2, 18.2, 29, 38.5, 47, 54.5):
             for x in (-ax, ax):
