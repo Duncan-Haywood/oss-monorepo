@@ -26,6 +26,24 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/worker/ca-notice-files.test.ts` (two receipts and a signed copy uploaded; the PDF lists the
   two in order, not the signed one). Not done: Code Civ. Proc. § 2015.5's perjury sentence (its
   official text is still not in the snapshot).
+- The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
+  Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
+  and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
+  Florida Notice to Owner (`lienorAddress`), the Arizona, Michigan and Ohio notices, Wyoming's
+  "Name, address and telephone number" (`claimantContact`), California's "Your company: name,
+  address" (`claimant`), the Miller Act notice and the Texas lien affidavit (§ 53.054(a)(7), "the
+  claimant's name, mailing address"). PayApps filled only the name, so a sub typed its own address
+  on every form. Now `organization.mailing_address` and `organization.phone` (migration 0121) are set
+  by an admin under People and company → Company details (`GET`/`PATCH /api/orgs/:orgId/company`,
+  any member reads, admins write; a blank clears, a field left out is kept, 300 and 40 characters)
+  and fill those blanks (`src/shared/company-contact.ts`: the address blanks, and name then address
+  one per line in the one-blank fields). Forms that ask the name only (Texas notices of claim,
+  `claimantName`) keep the name. A form with an address blank and no saved address links to where to
+  save it (`CompanyAddressHint`). Tests: `src/shared/company-contact.test.ts` (each key is still a
+  field on some state's form, so a renamed field fails here), `test/worker/company-address.test.ts`
+  (MI, MO, FL, WY, CA, TX waivers, notices, affidavit and Miller prefills; editor refused; another
+  company refused). Not done: the sworn statement's "From" address and the G702's contractor block
+  do not read it yet; a separate physical address (Texas affidavit) is the user's to add.
 - The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
   closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
   line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
@@ -3939,6 +3957,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
+- **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
 
 ## Next (suite, by promise)
 

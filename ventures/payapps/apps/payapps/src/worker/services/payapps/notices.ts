@@ -36,6 +36,7 @@ import type {
   NoticeFormDto,
   NoticeOverviewDto,
 } from "@shared/api/types";
+import { companyContactPrefill, nameAddressPhone, nameAndAddress } from "@shared/company-contact";
 import { formatCents } from "@shared/money";
 import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import { and, asc, eq } from "drizzle-orm";
@@ -46,7 +47,7 @@ import { assertLienWaivers, orgPlan } from "../billing";
 import { flNoticeLog } from "./fl-notices";
 import { noticeFileCounts, noticeFilesKept, purgeNoticeFiles } from "./notice-files";
 import { txNoticeLog } from "./tx-notices";
-import { fieldErrors, orgName } from "./waivers";
+import { fieldErrors, orgContact, orgName } from "./waivers";
 
 function parseState(state: string) {
   try {
@@ -127,15 +128,20 @@ export async function noticeOverview(
   projectId: string,
   stateQuery?: string,
 ): Promise<NoticeOverviewDto> {
-  const [p, { plan }, claimant] = await Promise.all([
+  const [p, { plan }, contact] = await Promise.all([
     loadProject(ctx, orgId, projectId),
     orgPlan(ctx, orgId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
   ]);
+  const claimant = contact.name;
   // The query's state, else the job's property state (set on the new-job form or the lien panel).
   const state = stateQuery ? parseState(stateQuery) : savedState(p.lienState);
   const prefill: Record<string, string> = {
-    claimantContact: claimant,
+    // Wyoming's "Name, address and telephone number ... and contact person": the company's own,
+    // saved once (migration 0121); the contact person is the user's to add.
+    claimantContact: nameAddressPhone(contact),
+    // The address and telephone blanks of Arizona's, Florida's, Michigan's and Ohio's notices.
+    ...companyContactPrefill(contact),
     propertyDescription: p.name,
     signedDate: ctx.now().toISOString().slice(0, 10),
   };
@@ -148,7 +154,8 @@ export async function noticeOverview(
   prefill.directContractor = [p.gcName, p.gcAddress].filter(Boolean).join("\n");
   prefill.hiredBy = p.gcName;
   prefill.siteDescription = [p.name, address].filter(Boolean).join(", ");
-  prefill.claimant = claimant;
+  // California's "Your company: name, address and relationship to the parties".
+  prefill.claimant = nameAndAddress(contact);
   // Florida's Notice to Owner (§ 713.06(2)(c)): the lienor's name, and the contractor as the first
   // copy (§ 713.06(2)(a) requires it from a sub-subcontractor or a supplier to a subcontractor).
   prefill.lienorName = claimant;

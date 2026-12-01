@@ -173,6 +173,18 @@ describe("rate card workbook", () => {
     const sheet = rateCardWorkbookSheets(card).find((t) => t.name === "Finishing");
     const header = sheet?.grid[0] ?? [];
     expect(sheet?.textColumns).toContain(header.indexOf("Supplier code"));
+    // Number columns stay numbers in Excel (a text cell would not add up or sort).
+    for (const h of ["Per-part charge", "Lot charge", "Lead days"]) {
+      const i = header.findIndex((x) => x.trim().toLowerCase() === h.toLowerCase());
+      if (i >= 0) expect(sheet?.textColumns).not.toContain(i);
+    }
+    const machines = rateCardWorkbookSheets(card).find((t) => t.name === "Machines");
+    const numeric = (machines?.grid[0] ?? []).flatMap((h, i) =>
+      /rate|minutes|seconds|feed|speed/i.test(h) ? [i] : [],
+    );
+    expect(numeric.length).toBeGreaterThan(0);
+    for (const i of numeric) expect(machines?.textColumns).not.toContain(i);
+    expect(machines?.textColumns).toContain(0);
   });
 
   it.each(["machines", "materials", "finishing-ops"] as const)(
@@ -257,5 +269,8 @@ describe("rate card workbook", () => {
     expect(sheetKindFor(" machines ")).toBe("machines");
     expect(sheetKindFor("Outside services")).toBe("finishing-ops");
     expect(sheetKindFor("Sheet1")).toBeNull();
+    // Digits are part of the name: "Settings 2024" is not the settings tab.
+    expect(sheetKindFor("Settings2024")).toBeNull();
+    expect(sheetKindFor("Machines9")).toBeNull();
   });
 });
