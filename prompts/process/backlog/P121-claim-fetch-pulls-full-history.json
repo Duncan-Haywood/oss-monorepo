@@ -1,0 +1,27 @@
+{
+  "id": "P121",
+  "title": "Reading claim branches pulled the repository's full history into shallow clones",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "roadmap_claim.claim_info fetched every claim branch of an app with no depth. Each claim commit is a child of the main commit it was cut from, and stale claims sit on main commits older than a cloud clone's shallow boundary, so git fetched every missing ancestor down to the root. quality_audit.py queue reads the 49 quality-fix claims this way, and roadmap_claim.py --bets and --claim read the venture claims the same way.",
+  "evidence": [
+    "doc_friction on platform/ci/quality_audit.py, 3 sessions on 2026-12-01: '`queue --severity high --paid` took over 2 minutes (past the tool timeout) with no progress output' (friction_rank.py --live --ungated --days 3, cluster 13)",
+    "process run 2026-12-01, cProfile of `quality_audit.py queue --severity high --paid`: 416 s total, 413 s in quality_claim.live_claims -> roadmap_claim.claim_info; the queue had 0 rows to mark",
+    "after that run the clone held 25,968 commits (git rev-list --count --all) against main's 1,251, and 6.45 GiB of packs"
+  ],
+  "change": "Fetch claim refs with --depth=1 (claim_info and release_ref's fallback fetch); the new shallow boundaries are the claim commits, which main does not reach, so main's history is untouched. queue skips the open-PR search and claim read when no row is left to mark. Regression test: ShallowCloneTest in test_quality_claim.py (fails without the fix: 6 commits instead of 3).",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/quality_metrics.py",
+    "platform/ci/test_quality_claim.py"
+  ],
+  "metric": "wall time of the first `quality_audit.py queue --severity high --paid` and `roadmap_claim.py --bets` in a fresh cloud clone, and its `git rev-list --count --all` after; friction reports on quality_audit.py or roadmap_claim.py naming slowness after this merges",
+  "baseline": "416 s and 1,251 -> 25,968 commits for the queue call (2026-12-01); a fresh depth-30 local clone fetching the same 49 claims with --depth=1 took 7 s, +49 commits, +30 MB of packs, main unchanged",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21049",
+  "result": null,
+  "history": []
+}

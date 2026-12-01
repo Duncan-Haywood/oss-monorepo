@@ -1271,9 +1271,12 @@ test("the soffit and fascia page: FAQ matches its data and the stated figures ar
   assert.equal(g.eaveFeet, 84); assert.equal(g.soffitSqFt, 84); assert.equal(g.panels, 8); assert.equal(g.fascia, 11); assert.equal(g.channel, 8);
   const b = layoutEaves({ rakeSoffit: true, frieze: true }, roof("gable", 12));
   assert.equal(Math.round(b.soffitSqFt), 142); assert.equal(b.panels, 14); assert.equal(b.channel, 14); assert.equal(b.frieze.boards, 11);
-  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels
-  const h = layoutEaves({}, roof("hip", 18));
+  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels along the wall
+  const h = layoutEaves({ panelRun: "along" }, roof("hip", 18));
   assert.equal(h.eaveFeet, 140); assert.equal(h.eaveCourses, 2); assert.equal(h.soffitSqFt, 210); assert.equal(h.panels, 27); assert.equal(h.fascia, 11); assert.equal(h.channel, 14);
+  // hung across (the default): 140 pieces 18 in long, 8 to a 12 ft panel = 18, +10% = 20
+  const ha = layoutEaves({}, roof("hip", 18));
+  assert.equal(ha.soffitPieces, 140); assert.equal(ha.panels, 20);
 });
 
 test("the wall sheathing page: FAQ matches its data and the stated figures are what the engine gives", async () => {
