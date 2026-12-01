@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
+  `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
+  letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
+  `vermietung-bench.mjs`: a commercial rent XRechnung written 8 ways. A start-only period passes every official rule
+  (BR-CO-19), end before start is BR-29, an exempt line without reason BR-E-10, no period only BR-DE-TMP-32. Fix in
+  both editions: INV-042 refused a start-only (or end-only) period the official rules accept; it is now a warning,
+  and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
+  summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
+  check that a Dauerrechnung says it is one.
+
 - Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
   beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
   (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
