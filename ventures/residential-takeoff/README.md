@@ -16,7 +16,7 @@ the buildingSMART test models keep CC BY 4.0
 
 | Edition | Where | Licence | What |
 | --- | --- | --- | --- |
-| Free | [`ventures/wall-framing-takeoff`](../wall-framing-takeoff/), live at https://marisstella.app/wall-framing-takeoff/ | MIT | layout, order, cut list, drawings, PDF, CSV, every calculator page; frozen 2026-11-24 for lead-magnet upkeep only |
+| Free | [`ventures/wall-framing-takeoff`](../wall-framing-takeoff/), live at https://marisstella.app/wall-framing-takeoff/ | all rights reserved (its 2026-11-24 copy stays MIT at that commit) | layout, order, cut list, drawings, PDF, CSV, every calculator page; frozen 2026-11-24 for lead-magnet upkeep only |
 | Paid | this directory, `apps/wall-framing-takeoff` | all rights reserved (changes after the MIT import) | the free edition plus the supplier material list, outline and hip roofs (`roofoutline.mjs`, `hiproof.mjs`, `hipframe.mjs`), roof DXF and roof plans, outline sheathing, the branded bid package, and the dark paid path |
 
 The paid edition started as a copy of the free one at oss-monorepo commit `c0b3321c4` on 2026-11-24
@@ -26,7 +26,7 @@ The paid edition started as a copy of the free one at oss-monorepo commit `c0b33
 
 A remodeler or framer orders lumber today from an allowance ("one stud per foot plus 10%") or pays
 for takeoff: Togal.AI $249.99–299.99 a month, Handoff from $149 a month, Buildxact about $199 a month,
-roof reports about $13–38 each (sources and dates in `bets.md`, bet #6). This one counts members from a
+roof reports about $13–38 each (sources in `bets.md`, bet #6). This one counts members from a
 laid-out wall instead of estimating them, reports how close its board order is to the cheapest possible
 (an LP lower bound), and sells one house at a time: a $29 **Job report** (the material list and the bid
 package), with the subscription kept for the contractor suite ([`docs/PRICING.md`](apps/wall-framing-takeoff/docs/PRICING.md)).

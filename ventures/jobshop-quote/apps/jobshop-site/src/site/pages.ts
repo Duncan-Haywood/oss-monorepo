@@ -28,6 +28,14 @@ import {
   compareBlanket,
 } from "./blanket-example";
 import {
+  EXAMPLE as BROACH_EXAMPLE,
+  type BroachBreak,
+  type BroachQuote,
+  broachPaysFrom,
+  quoteRoute as broachQuoteRoute,
+  priceBroachingExample,
+} from "./broaching-example";
+import {
   absorbedFalloutBps,
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
@@ -5139,6 +5147,228 @@ ${ctaBand(ctx, "Quote your next gear job this way", ctx.launch.open ? "The Early
 }
 
 /**
+ * A guide aimed at the searches machine shops make about keyways ("how to quote broaching", "keyway
+ * broaching cost", "push broach vs single point broaching", "how long does it take to broach a
+ * keyway"). Method plus one made-up 1018 hub whose keyway is cut two ways: push broached on the arbor
+ * press with a broach bought for the job (passes from the depth a pass, a load, a setup, the broach as
+ * a cost on the order) and single-point broached on the CNC lathe (strokes from the depth a stroke and
+ * spring strokes, each stroke's travel at a cut and a return feed plus a reversal, the insert's wear a
+ * hub), priced in ./broaching-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-broaching-example.test.ts), with the quantity where buying the
+ * broach becomes the cheaper quote. No industry figures are quoted.
+ */
+export function broachingGuidePage(ctx: RenderContext): Html {
+  const e = BROACH_EXAMPLE;
+  const r = priceBroachingExample(e);
+  const p = e.push;
+  const s = e.singlePoint;
+  const from = broachPaysFrom(e);
+  const [pSmall, pMid, pLarge] = r.pushed;
+  const [lSmall, lMid, lLarge] = r.lathe;
+  if (!pSmall || !pMid || !pLarge || !lSmall || !lMid || !lLarge || from === null || from < 2)
+    throw new Error("the broaching guide example quotes three quantities both ways");
+  const pBefore = broachQuoteRoute(e, from - 1, true).break;
+  const lBefore = broachQuoteRoute(e, from - 1, false).break;
+  const pAt = broachQuoteRoute(e, from, true).break;
+  const lAt = broachQuoteRoute(e, from, false).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const latheRate = e.machines[s.machine]?.hourlyRateCents ?? 0;
+  const pressRate = e.machines[p.machine]?.hourlyRateCents ?? 0;
+  const latheKeywayCents = (r.singlePoint.minutesPerHub / 60) * latheRate;
+  const pressKeywayCents = (r.push.minutesPerHub / 60) * pressRate;
+  const broachWithMarkup = Math.round(p.broachCents * (1 + e.materialMarkupBps / 10_000));
+  const lines: [string, (b: BroachBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (broach or insert wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly BroachQuote[],
+    minutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Keyway minutes a hub</th>${quotes.map(() => html`<td>${minutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote broaching</h1>
+    <p class="lead">A keyway is a small feature with a big choice behind it: push it through with a
+    broach on the arbor press in a couple of passes, or stroke it out with a single-point tool on the
+    lathe that already made the part, a few thousandths at a time. The press is fast and cheap per
+    hour but needs the broach; the lathe needs nothing new but spends its own rate on every stroke.
+    Here is the method, one worked hub quoted both ways at ${qty(pSmall.break.quantity)},
+    ${qty(pMid.break.quantity)} and ${qty(pLarge.break.quantity)} ${plural(pLarge.break.quantity)}, the
+    quantity where buying the broach starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the keyway off the drawing.</strong> Its width, its depth (and whether it is
+      given from the bore or as a dimension across the bore and keyway), the hub length it runs
+      through, the material and hardness, and how it is checked: a gauge key, a pin or a measurement
+      across.</li>
+      <li><strong>Decide what tool you have.</strong> A push broach of the right width and a bushing
+      for the bore, already on the shelf, cost this job nothing but wear. One bought for this job is a
+      cost on the order, or tooling on its own line. Single-point broaching on a lathe or mill with a
+      locked spindle needs only a holder and an insert.</li>
+      <li><strong>Time the push broach.</strong> Passes = keyway depth ÷ the depth a pass cuts (the
+      broach's rise, with one more shim behind it each pass), rounded up. Each pass is handling: seat
+      the hub on the bushing, oil, push the broach through, catch it, add the shim. Add a load per
+      hub.</li>
+      <li><strong>Time the single-point route.</strong> Strokes = keyway depth ÷ the depth a stroke,
+      rounded up, plus spring strokes at full depth. Each stroke travels the hub length plus a
+      clearance in front and an overtravel past the far face, cutting at the cut feed, back at the
+      return feed, plus a reversal at each end. Strokes × stroke time is the keyway, at the lathe's
+      rate.</li>
+      <li><strong>Add the rest of the part.</strong> The turning and boring both routes share, the
+      deburring and gauging, the material with its minimum, the insert's wear a hub on the lathe, and
+      the broach on the press route.</li>
+      <li><strong>Quote every quantity both ways.</strong> The bought broach is paid once whatever
+      the quantity, and the lathe's strokes are paid on every hub, so the cheaper route changes with
+      the quantity. Repeat the sum at each break and quote the cheaper way of running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A hub in ${e.materialName}: ${e.blank.diameterIn} in across, ${e.hubLengthIn} in long, a
+    ${e.boreIn.toFixed(3)} in bore with a ${e.keywayWidthIn} in keyway ${e.keywayDepthIn} in deep
+    through it. <strong>Every number here is made up to show the arithmetic</strong>; they are not
+    typical depths, feeds, times, broach prices or rates for any press, lathe, tool, material or region,
+    and the keyway is not taken from a keyway standard. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${e.densityLbPerIn3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a hub to face, turn,
+      drill and bore, chamfer and part off. Both routes.</li>
+      <li><strong>${machineName(e.deburr.machine)}:</strong> ${rateOf(e.deburr.machine)} an hour,
+      ${e.deburr.cycleMinutesPerPart} min a hub to deburr the keyway, check it with a gauge key and pack.
+      Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought
+      (the broach, the inserts), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: push broach on the arbor press</h3>
+    <ul>
+      <li><strong>Passes:</strong> ${e.keywayDepthIn} ÷ ${p.depthPerPassIn} in a pass =
+      ${r.push.passes} passes, the second with a shim behind the broach.</li>
+      <li><strong>Time:</strong> ${p.loadMinutes} min to load and unload plus ${r.push.passes} ×
+      ${p.minutesPerPass} min a pass = ${r.push.minutesPerHub.toFixed(2)} min a hub on the
+      ${machineName(p.machine).toLowerCase()} at ${rateOf(p.machine)} an hour, about
+      ${usdCents(Math.round(pressKeywayCents))} a hub. ${p.setupMinutes} min to set up.</li>
+      <li><strong>The broach:</strong> the shop has no ${e.keywayWidthIn} in broach and bushing for this
+      bore, so it buys one for ${usdCents(p.broachCents)}, a cost on this order:
+      ${usdCents(broachWithMarkup)} with the markup on purchases.</li>
+    </ul>
+
+    <h3>Route 2: single-point broach on the lathe</h3>
+    <ul>
+      <li><strong>Strokes:</strong> ${e.keywayDepthIn} ÷ ${s.depthPerStrokeIn} in a stroke =
+      ${r.singlePoint.feedStrokes} strokes, plus ${s.springStrokes} spring strokes = ${r.singlePoint.strokes} strokes.</li>
+      <li><strong>A stroke:</strong> ${s.clearanceIn} + ${e.hubLengthIn} + ${s.overtravelIn} =
+      ${r.singlePoint.strokeLengthIn.toFixed(2)} in, cut at ${s.cutInPerMin} in/min and back at
+      ${s.returnInPerMin} in/min, plus ${s.reversalMinutes} min to lift, step in and reverse:
+      ${r.singlePoint.strokeMinutes.toFixed(4)} min a stroke.</li>
+      <li><strong>Time:</strong> ${r.singlePoint.strokes} × ${r.singlePoint.strokeMinutes.toFixed(4)} =
+      ${r.singlePoint.minutesExact.toFixed(3)} min, typed as ${r.singlePoint.minutesPerHub.toFixed(2)} min
+      a hub at ${rateOf(s.machine)} an hour, about ${usdCents(Math.round(latheKeywayCents))} a hub.
+      ${s.setupMinutes} min to load the tool, touch it off and prove a first keyway.</li>
+      <li><strong>The insert:</strong> a ${usdCents(s.insertCents)} edge lasting ${qty(s.keywaysPerInsert)}
+      keyways is ${usdCents(r.insertPerHubCents)} a hub.</li>
+    </ul>
+    ${table("The made-up hub with its keyway push broached, the broach bought for the job. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.pushed, r.push.minutesPerHub)}
+    ${table("The same hub with its keyway single-point broached on the lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.lathe, r.singlePoint.minutesPerHub)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The broach is the short run's price.</strong> At ${qty(pSmall.break.quantity)} hubs
+      the bought broach is ${usdCents(pSmall.break.extrasCents)} of a ${usdCents(pSmall.break.costCents)}
+      cost on the press route, and the hub is ${usdCents(pSmall.break.unitPriceCents)} each against
+      ${usdCents(lSmall.break.unitPriceCents)} on the lathe.</li>
+      <li><strong>The lathe pays its rate on every stroke.</strong> The keyway is
+      ${r.singlePoint.minutesPerHub.toFixed(2)} min of lathe against ${r.push.minutesPerHub.toFixed(2)} min of
+      press, about ${usdCents(Math.round(latheKeywayCents - pressKeywayCents))} more a hub, so the broach
+      earns itself back as the quantity grows.</li>
+      <li><strong>Buying the broach pays from ${qty(from)} hubs.</strong> At ${qty(from - 1)} the
+      lathe is still cheaper (${usdCents(lBefore.totalCents)} against ${usdCents(pBefore.totalCents)}
+      pushed); from ${qty(from)} hubs push broaching is cheaper (${usdCents(pAt.totalCents)} against
+      ${usdCents(lAt.totalCents)}).</li>
+      <li><strong>Either way, quote the right one.</strong> At ${qty(pMid.break.quantity)} hubs the
+      lathe is ${usdCents(lMid.break.unitPriceCents)} each against ${usdCents(pMid.break.unitPriceCents)};
+      at ${qty(pLarge.break.quantity)}, the press is ${usdCents(pLarge.break.unitPriceCents)} against
+      ${usdCents(lLarge.break.unitPriceCents)}. A broach already on the shelf moves the crossover
+      down to the first few hubs.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing the cut and not the strokes.</strong> On a lathe the keyway is dozens of
+      strokes, each with a return and a reversal; time one stroke from a real job and multiply.</li>
+      <li><strong>Leaving out the spring strokes and the deburr.</strong> Strokes at full depth to clean
+      up, and a burr on both ends of the keyway, are on every hub.</li>
+      <li><strong>Pricing a broach you do not own as free.</strong> A width or bushing you do not stock
+      is a cost on this job, or tooling on its own line. Spread it over the customer's forecast only
+      if the forecast is real.</li>
+      <li><strong>Forgetting the depth reference.</strong> A keyway given across the bore and keyway is
+      deeper from the bore than it looks if you read it as from the surface; read the drawing twice.</li>
+      <li><strong>One quote for every material.</strong> Harder material, a blind keyway or a long hub
+      change the depth a pass or a stroke and the number of them; time them from your own jobs.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover the lathe is cheaper; above it
+      the press is. Quote the route you will run at that quantity.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out broaching passes, strokes or crossovers: you type the minutes a
+    hub as an operation on your press or lathe, as above, and can quote the hub twice to compare. What
+    it does: each quote line carries the bar from your rate card priced by the pound with its minimum,
+    the lathe, press and bench each at its own rate, the broach as a bought cost per lot and the insert
+    wear as a bought cost a part. Every quantity break follows, every figure showing the rate it came
+    from, and a line missing a time or a material is blocked rather than priced as if it were free.
+    Both routes above are priced to the cent the app gives for the same inputs, checked by a test in
+    its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>The hub before the keyway:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; a
+    gear with a broached keyway:
+    <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>; a
+    broach bought for one job:
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and
+    NRE</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the depths, feeds, times, prices and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next keyway job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches laser shops make ("how to quote laser cutting", "laser cutting cost
  * per part", "fiber laser pricing", "nitrogen vs oxygen cutting cost"). Method plus one made-up
  * 10 ga mild steel mounting plate: path length per profile with a lead-in at each pierce, the holes
@@ -6198,7 +6428,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <p>Diameters ground after the lathe:
     <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
     and centerless grinding</a>; gears cut from a turned blank:
-    <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>;
+    a keyway through the bore:
+    <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -8891,6 +9123,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-cylindrical-grinding": cylindricalGrindingGuidePage,
   "/how-to-quote-gear-hobbing": gearHobbingGuidePage,
+  "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

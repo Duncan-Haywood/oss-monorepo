@@ -10,6 +10,7 @@ import {
   Form8829Lines,
   type Form8829Result,
   inputFrom,
+  type PriorForm8829,
 } from "../components/form-8829";
 import {
   type PartIVLine,
@@ -51,6 +52,7 @@ interface Worksheet {
   } | null;
   homeOffice: HomeOffice | null;
   form8829?: Form8829Result | null;
+  priorForm8829?: PriorForm8829 | null;
   vehicle: Vehicle | null;
   partIV: { lines: PartIVLine[] };
   openingInventory: { booksCents: number; filedCents: number | null };
@@ -288,16 +290,18 @@ function HomeOfficeCard({
   year,
   saved,
   result,
+  prior,
 }: {
   orgId: string;
   year: number;
   saved: HomeOffice | null;
   result: Form8829Result | null;
+  prior: PriorForm8829 | null;
 }) {
   const [method, setMethod] = useState<"simplified" | "regular">(
     saved?.regular ? "regular" : "simplified",
   );
-  const [draft, setDraft] = useState(() => draftFrom(saved?.regular));
+  const [draft, setDraft] = useState(() => draftFrom(saved?.regular, prior));
   const qc = useQueryClient();
   const [office, setOffice] = useState(saved ? String(saved.officeSqft) : "");
   const [home, setHome] = useState(saved?.homeSqft != null ? String(saved.homeSqft) : "");
@@ -397,7 +401,7 @@ function HomeOfficeCard({
             onChange={(e) => setHome(e.target.value)}
           />
         </label>
-        {method === "regular" && <Form8829Fields draft={draft} onChange={setDraft} />}
+        {method === "regular" && <Form8829Fields draft={draft} onChange={setDraft} prior={prior} />}
         {method === "simplified" && (
           <fieldset className="w-full">
             <legend className="label">
@@ -754,6 +758,7 @@ export function ScheduleCPage() {
             year={year}
             saved={ws.homeOffice}
             result={ws.form8829 ?? null}
+            prior={ws.priorForm8829 ?? null}
           />
           {ws.otherExpenses.length > 0 && (
             <section className="card">
