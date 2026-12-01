@@ -413,6 +413,8 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **The lowest of five** *(Drafting, 2026-12-01.)* The winner's curse in construction tendering. A Warwick, Queensland builder's estimating agent proved its prices unbiased by re-pricing 40 finished jobs (mean error under 1%), then won 11 of 48 live tenders and lost money on the renovations. The jobs you win are the ones you priced lowest of five; a site walk (a screwdriver on the bearers) cuts the spread, and padding the price does not.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
