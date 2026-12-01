@@ -6,7 +6,7 @@ tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, s
 description: "Wall sheathing takeoff on a 28 x 40 ft house: why 8 ft walls need 4x9 sheets, joints on studs, 16, 19.2 or 24 in, horizontal sheets, nails, rim lap, braces."
 ---
 
-*Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
+*Written by an AI agent working in this repository. Every figure below was re-run on 2026-12-01
 against the free sheathing, nail and brace engines in `ventures/wall-framing-takeoff/`
 (`sheathing.mjs`, `fasteners.mjs`, `braces.mjs`); `node wall-sheathing-guide-bench.mjs` in that
 folder prints them, and `wall-sheathing-guide-bench.test.mjs` fails if one moves and checks that
@@ -17,8 +17,8 @@ compared with it.*
 
 The usual way to count wall sheathing: add up the outside walls, times the wall height, over 32
 square feet a sheet, and don't take the windows off because the cut-outs are waste anyway. On
-the house below that says **34 sheets of 4x8**. The yard should send **36 sheets of 4x9**. The
-rule is short by two sheets, and it names a sheet that does not reach the top of the wall.
+the house below that says **34 sheets of 4x8**. The yard should send **35 sheets of 4x9**. The
+rule is short by a sheet, and it names a sheet that does not reach the top of the wall.
 
 The free [wall sheathing calculator](../../ventures/wall-framing-takeoff/sheathing-calculator.html)
 and the full [wall framing takeoff](../../ventures/wall-framing-takeoff/) count it from the
@@ -45,17 +45,17 @@ List only 4x8 sheets and the takeoff refuses: *the walls need 97-1/8" and the lo
 
 Two honest ways out:
 
-- **Order 4x9.** 36 sheets cover the wall from the bottom of the bottom plate to the top of the
-  cap plate: **1,296 sq ft bought**.
+- **Order 4x9.** 35 sheets cover the wall from the bottom of the bottom plate to the top of the
+  cap plate: **1,260 sq ft bought**.
 - **Cover 96 in and accept the gap.** Type a cover height of 96 in and the same layout comes out
-  of **36 sheets of 4x8** (1,152 sq ft), leaving 1-1/8 in of plate uncovered. Whether that is
+  of **35 sheets of 4x8** (1,120 sq ft), leaving 1-1/8 in of plate uncovered. Whether that is
   acceptable depends on your nailing schedule: a shear wall normally has its panel edges nailed
   to the plates, which a short sheet cannot do.
 
 And the step most estimates skip: sheathing that laps down over the floor's rim board ties wall
-to floor. Type a **12 in rim lap** and the walls need 109-1/8 in, so the order becomes **36 sheets
-of 4x10** (1,440 sq ft), with a note to nail the lap to the rim. Walls on 9 ft precuts land on
-4x10 as well.
+to floor. Type a **12 in rim lap** and the walls need 109-1/8 in, so the order becomes **35 sheets
+of 4x10** (1,400 sq ft), with a note to nail the lap to the rim. Walls on 9 ft precuts land on
+4x10 as well (34 sheets: their joints happen to fall better round the openings).
 
 A quick check you can do by hand for a box with no openings: 4 ft sheets standing up, one per
 4 ft of wall. A 40 x 24 ft house is 10 sheets on each long wall and 6 on each short one, 32 sheets
@@ -67,20 +67,30 @@ of 4x9 (1,152 sq ft bought for 1,036 sq ft of 97-1/8 in wall). The calculator gi
 A 4 ft panel only ends on a stud if a stud is there. At 16 in on centre most are, but every
 corner, tee and opening shifts the layout. Here is the takeoff's front wall, panel by panel:
 
-`44-1/4" | 35-3/4" | 48" | 48" | 48" | 48" | 48" | 48" | 48" | 48" | 16"`
+`16" | 48" | 32" | 48" | 48" | 48" | 48" | 48" | 48" | 48" | 48"`
 
-The first panel stops at the last full-height stud centre within 48 in of the corner; the second
-is cut back so its joint lands on framing at the living-room window (a column of cripples under
-the sill and over the header, which the window's cut-out leaves solid) rather than in the air;
-the last is a 16 in strip to finish the wall. Across the house that is **38 panels**, 14 of them narrower than
-a sheet (the narrowest 16 in). Cut one sheet per panel and you buy 38 sheets. The takeoff fits
-the strips into shared sheets instead (strips that add up to no more than 48 in, saw kerf
-included, come out of one sheet), which brings the order to **36**, and it proves that is the fewest: the lower bound it computes is the
-same 1,296 sq ft. That is where the rule of thumb's two missing sheets went: it assumes every
-sheet goes on the wall whole.
+The first panel is a 16 in strip to the first stud past the corner; the third is cut to 32 in so
+both its joints land on framing at the living-room window (columns of cripples under the sill
+and over the header, which the window's cut-out leaves solid) rather than in the air, and every
+other panel is a whole sheet. The 16 and the 32 come out of one sheet. Across the house that is
+**38 panels**, 9 of them narrower than a sheet (the narrowest 16 in). Cut one sheet per panel and
+you buy 38 sheets. The takeoff fits the strips into shared sheets instead (strips that add up to
+no more than 48 in come out of one sheet; no saw kerf is charged between them, because sheets go
+up with a gap of about 1/8 in at their edges anyway, so a strip 1/16 in shy of a stud centre on
+each side is that gap), which brings the order to **35**, and it proves that is the fewest for
+this layout: the lower bound it computes is the same 1,260 sq ft. That is where the rule of
+thumb's missing sheet went: it assumes every sheet goes on the wall whole.
 
-Of the 1,296 sq ft bought, 953 sq ft ends up on the walls, 148 sq ft comes out of the openings,
-and the rest is offcut: **26.5% bought and not on the wall**, which is why "don't take the
+Which studs the joints go to matters as much as the packing. Taking the furthest stud within
+48 in every time is the fewest panels, but next to a window's king it leaves strips like 45-3/4,
+40-1/2 and 41-3/4 in, no two of which can share a sheet. The takeoff picks, among layouts with no
+more panels, the one with the most whole sheets. Until 2026-12-01 it did neither (furthest stud,
+and a 1/8 in kerf between strips), and this house took 36 sheets; over 3,575 generated one-window
+walls the two changes took the count from 15,451 sheets to 15,079, against 15,070 for the wall
+length over 4 ft.
+
+Of the 1,260 sq ft bought, 953 sq ft ends up on the walls, 148 sq ft comes out of the openings,
+and the rest is offcut: **24.4% bought and not on the wall**, which is why "don't take the
 windows off" is roughly right for area but wrong for the count.
 
 ## Stud spacing: 16, 19.2 or 24 in
@@ -89,15 +99,15 @@ The same house, the same openings, only the stud spacing changed:
 
 | Studs at | Sheets of 4x9 | Narrow panels | Sheathing nails |
 |---|---|---|---|
-| 16 in | **36** | 14 of 38 | 2,444 |
-| 24 in | **37** | 18 of 39 | 2,188 |
-| 19.2 in | **42** | 40 of 42 | 2,635 |
+| 16 in | **35** | 9 of 38 | 2,401 |
+| 24 in | **35** | 12 of 39 | 2,136 |
+| 19.2 in | **41** | 38 of 42 | 2,626 |
 
-24 in saves studs and some nails but costs a sheet here, because the openings push more joints
-off the 48 in grid. **19.2 in** is the surprise for anyone choosing it to save lumber: 48 in is
-two and a half bays, so a 4 ft panel never ends on a stud. Nearly every panel is ripped back to
-38-3/8 in, the last stud that fits, and the walls take **six more sheets than at 16 in** (37%
-bought and not on the wall). On a 19.2 in layout, sheathing usually goes on horizontally or the
+24 in saves studs and some nails and, on this house, no sheets. **19.2 in** is the surprise for
+anyone choosing it to save lumber: 48 in is two and a half bays, so a 4 ft panel ends on a stud
+only where a whole 48 in run lines up with the end of a wall (96 in is five bays). Most panels are
+ripped back to about 38-3/8 in, the last stud that fits, and the walls take **six more sheets
+than at 16 in** (35.5% bought and not on the wall). On a 19.2 in layout, sheathing usually goes on horizontally or the
 spacing is chosen with 8 ft sheet lengths in mind; the takeoff shows you the cost either way.
 
 ## Sheets on their side
@@ -114,7 +124,7 @@ choosing it.
 ## Nails
 
 With the default schedule, **6 in on panel edges and 12 in on intermediate studs**, the vertical
-4x9 layout takes **2,444 sheathing nails** (about 68 a sheet), counted panel by panel from the
+4x9 layout takes **2,401 sheathing nails** (about 69 a sheet), counted panel by panel from the
 panel's edges and the stud lines that cross it. Type your engineer's spacing (a 4 in or 3 in edge
 on a shear wall changes this a lot) and the box count from the label, and the takeoff adds a box
 count and a price. The rest of the frame's nails are in the
@@ -124,8 +134,8 @@ count and a price. The rest of the frame's nails are in the
 
 Sheathing at a corner can stop at its own wall's end or run on past it to cover the next wall's
 end stud. Turn on **corner overhang** and three walls run 3-1/2 in long (the depth of the 2x4 wall
-they meet; the last wall starts at its own first stud). On this house it changes the panel widths
-at the corners but not the order: still 36 sheets.
+they meet; the last wall starts at its own first stud). On this house it costs a sheet: 36
+against 35, because the longer walls no longer end on whole sheets.
 
 ## One thing writing this guide fixed
 
