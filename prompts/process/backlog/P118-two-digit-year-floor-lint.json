@@ -1,7 +1,7 @@
 {
   "id": "P118",
   "title": "Lint YYYY-MM / YYYY-MM-DD parsers that feed Date.UTC with no year floor",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 2,
   "cost": 2,
@@ -19,7 +19,12 @@
   "baseline": "3 parsers fixed by hand, 2026-11-28 to 2026-12-01",
   "opened": "2026-12-01",
   "source": "prompts/runs/2026-12-01-session_01AcxTtGTyRxYmsgMBycEBTU.json",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20908",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-01",
+      "note": "check_year_floor.py shipped (runs via unwired_checks.py). 157 raw hits -> 125 month-name formatters exempted by rule, 2 bet-product parsers fixed (Facturae parseTime x2 copies, pay-application-generator nextPeriodEnd), 28 allowlisted with reasons. Result pending: count two-digit-year defects red-team runs find after this date."
+    }
+  ]
 }
