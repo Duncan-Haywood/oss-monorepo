@@ -2,8 +2,8 @@
 // (its due date, the quantity ordered per line, and the day it shipped). Kept beside the rate card
 // and quote rows rather than in them, so the rate-card import, export and workbook (which carry
 // every machine column) and the frozen quote rows are untouched.
-import { primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { createdAt, json, updatedAt } from "./_columns";
+import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { createdAt, json, ts, updatedAt } from "./_columns";
 import { organization, user } from "./auth";
 import { quotes } from "./quotes";
 import { machines } from "./shop";
@@ -60,4 +60,34 @@ export const shopClosedDays = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.day] })],
+);
+
+/**
+ * Time clock per operation (shared/op-time.ts): one row per clocked stretch on one operation of a
+ * won job's part. `endedAt` null: the clock is running. A user has at most one running clock in a
+ * shop; starting another stops it. The line id is kept as text (not a foreign key) so a part removed
+ * from the quote leaves its history readable as "no longer on the estimate".
+ */
+export const opTimeEntries = sqliteTable(
+  "op_time_entries",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    quoteId: text("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    lineId: text("line_id").notNull(),
+    /** 1-based operation in the estimate's order (Op 10 is 1). */
+    op: integer("op").notNull(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    startedAt: ts("started_at").notNull(),
+    endedAt: ts("ended_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("op_time_entries_quote_idx").on(t.orgId, t.quoteId),
+    index("op_time_entries_user_idx").on(t.orgId, t.userId, t.endedAt),
+  ],
 );
