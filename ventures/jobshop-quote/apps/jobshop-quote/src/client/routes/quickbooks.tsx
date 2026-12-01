@@ -273,12 +273,19 @@ export function QuoteQuickBooksCard({
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [dueDays, setDueDays] = useState<number | null>(null);
   const send = useMutation({
-    mutationFn: (choices: { lineId: string; quantity: number }[]) =>
+    mutationFn: (body: {
+      choices: { lineId: string; quantity: number }[];
+      customerName?: string;
+    }) =>
       api<QuoteQuickBooksDto>(orgApi(orgId, `/quotes/${quote.id}/quickbooks`), {
         method: "POST",
-        body: { choices },
+        body,
       }),
-    onSuccess: (d) => queryClient.setQueryData(quoteKey(orgId, quote.id), d),
+    // The name is remembered on the server: the batch card's list reads it too.
+    onSuccess: (d) => {
+      queryClient.setQueryData(quoteKey(orgId, quote.id), d);
+      void queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
+    },
   });
   // A download is recorded on the server: refresh this card and the quote log's batch card.
   const recorded = () => queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
@@ -370,11 +377,30 @@ export function QuoteQuickBooksCard({
             </Select>
           </Field>
         ))}
+        <Field
+          label="Customer, as in your QuickBooks"
+          hint={`QuickBooks matches the name exactly and adds a new customer if it has none by that name. Typed once, it is used for this customer's later invoices too${canPush ? ", sent or downloaded" : ""}; blank is the quote's company. Up to 41 characters; Customer:Job works${canPush ? " (the send needs the job in QuickBooks already)" : ""}.`}
+        >
+          <Input
+            value={customerName ?? d.booksCustomer ?? ""}
+            maxLength={41}
+            placeholder={quote.customerCompany.slice(0, 41)}
+            onChange={(e) => setCustomerName(e.target.value)}
+          />
+        </Field>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {canPush &&
           (canSend ? (
-            <Button disabled={send.isPending || !ready} onClick={() => send.mutate(choices)}>
+            <Button
+              disabled={send.isPending || !ready}
+              onClick={() =>
+                send.mutate({
+                  choices,
+                  ...(customerName !== null ? { customerName: customerName.trim() } : {}),
+                })
+              }
+            >
               Send to QuickBooks
             </Button>
           ) : (
@@ -415,17 +441,6 @@ export function QuoteQuickBooksCard({
                   </option>
                 ))}
             </Select>
-          </Field>
-          <Field
-            label="Customer, as in your QuickBooks"
-            hint="QuickBooks matches the name exactly and adds a new customer if it has none by that name. Typed once, it is used for this customer's later files too; blank is the quote's company. Up to 41 characters; Customer:Job works."
-          >
-            <Input
-              value={customerName ?? d.booksCustomer ?? ""}
-              maxLength={41}
-              placeholder={quote.customerCompany.slice(0, 41)}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
           </Field>
           <div>
             <Button

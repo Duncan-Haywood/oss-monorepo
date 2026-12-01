@@ -33,6 +33,7 @@ export const GROUPS = [
     ["pencil-draw.html", "Pencil draw: compare the GC's markup"],
     ["change-orders-schedule-of-values.html", "Change orders and the SOV"],
     ["stored-materials-billing.html", "Billing stored materials"],
+    ["allowance-billing.html", "Allowances: bill and reconcile"],
     ["progress-billing.html", "Progress billing and draw schedules"],
     ["overbilling-underbilling.html", "Overbilling and underbilling"],
     ["retainage-explained.html", "Retainage explained, with state caps"],

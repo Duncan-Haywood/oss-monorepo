@@ -84,6 +84,24 @@ export function stateOptionGroups(current?: string | null): StateOptionGroups {
   };
 }
 
+/**
+ * Option groups led by `codes` (the states a panel covers) instead of the lien-deadline states:
+ * the waiver panel leads with the states whose statutory waiver text is encoded, the notice panel
+ * with those whose preliminary notice is. Unknown codes in `codes` are ignored.
+ */
+export function stateOptionGroupsLedBy(
+  codes: readonly string[],
+  current?: string | null,
+): StateOptionGroups {
+  const lead = new Set(codes.map((c) => c.trim().toUpperCase()));
+  const base = stateOptionGroups(current);
+  return {
+    counted: US_STATES.filter((s) => lead.has(s.code)),
+    other: US_STATES.filter((s) => !lead.has(s.code)),
+    saved: base.saved,
+  };
+}
+
 /** "GA" -> "Georgia"; an unknown code comes back as given. */
 export function stateName(code: string): string {
   return US_STATES.find((s) => s.code === code.toUpperCase())?.name ?? code;

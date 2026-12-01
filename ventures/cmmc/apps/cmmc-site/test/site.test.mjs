@@ -32,6 +32,7 @@ import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
+import { SC_FILE } from "../src/sc-protection.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SSP_FILE } from "../src/ssp-template.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
@@ -187,6 +188,7 @@ for (const [mode, launch] of MODES) {
       `/${SANITIZATION_FILE}`,
       `/${MEDIA_LOG_FILE}`,
       `/${MOBILE_FILE}`,
+      `/${SC_FILE}`,
       `/${IR_PLAN_FILE}`,
       `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,

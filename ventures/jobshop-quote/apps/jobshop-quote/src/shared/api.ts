@@ -1108,6 +1108,12 @@ export const sendQuoteInvoiceSchema = z
       )
       .max(200)
       .default([]),
+    /**
+     * The customer as the shop's QuickBooks names it, with the CSV's rule (below): omitted, the
+     * remembered name, else the quote's company; blank, the quote's company and the remembered name
+     * is forgotten. Remembered once the invoice is in QuickBooks.
+     */
+    customerName: z.string().trim().max(41).optional(),
   })
   .strict();
 
