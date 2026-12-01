@@ -13,7 +13,7 @@ import { inspectPaymentBic } from "./bic.mjs";
 import { inspectTaxBreakdown } from "./breakdown.mjs";
 import { inspectDocumentType } from "./document.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
-import { inspectPaymentIban } from "./iban.mjs";
+import { inspectDirectDebit, inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
 import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
@@ -183,6 +183,10 @@ export function checkInvoice(invoice) {
   }
   for (const finding of inspectPaymentIban(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  // INV-075 (2026-12-01): direct-debit creditor ID (BT-90) and payer IBAN (BT-91) check digits.
+  for (const finding of inspectDirectDebit(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectPaymentMeans(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);

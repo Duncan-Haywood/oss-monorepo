@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- SEPA direct debit (2026-12-01, e-rechnung-lastschrift): the creator writes payment means 59 with BG-19 (mandate
+  reference BT-89, creditor identifier BT-90, customer IBAN BT-91) in UBL and CII and leaves the seller's IBAN out
+  (BR-DE-25-b); both readers read BG-19; INV-075 refuses a creditor ID (ISO 7064 mod 97-10) or debited IBAN with bad
+  check digits and warns on a 59 without the three details; explain catalog entries in en/de/fr/nl. Both editions
+  (`directdebit.test.mjs`). German front-door page `ventures/einvoice-preflight/e-rechnung-lastschrift.html`, bound to
+  `lastschrift-bench.mjs` (9 files): the official rules let through a missing mandate reference and a mistyped
+  creditor ID and only note a mistyped customer IBAN (BR-DE-20). Not done: the create form (`create-form.mjs`) has
+  no direct-debit fields yet (JSON and API drafts only), the CSV import has no columns for them, the Python CLI does
+  not run INV-075, and no repair in `pro/fixes.mjs` (a typo has no one right answer to repair to).
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to

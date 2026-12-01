@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung mit SEPA-Lastschrift: Mandat und Gläubiger-ID</title>
+<meta name="description" content="SEPA-Lastschrift in der XRechnung: Mandatsreferenz, Gläubiger-ID und Kunden-IBAN (Code 59). Neun Fälle mit den offiziellen Regeln gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-lastschrift.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung mit SEPA-Lastschrift: Mandat und Gläubiger-ID">
+<meta property="og:description" content="SEPA-Lastschrift in der XRechnung: Mandatsreferenz, Gläubiger-ID und Kunden-IBAN (Code 59). Neun Fälle mit den offiziellen Regeln gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-lastschrift.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie schreibe ich eine SEPA-Lastschrift in die XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Mit dem Zahlungsartcode 59 (BT-81) und der Gruppe Lastschrift (BG-19): Mandatsreferenz (BT-89), Ihre Gläubiger-Identifikationsnummer (BT-90) und die IBAN des Kunden, von der abgebucht wird (BT-91). In CII stehen sie in ram:DirectDebitMandateID, ram:CreditorReferenceID und ram:PayerPartyDebtorFinancialAccount, in UBL in cac:PaymentMandate und als Kennung des Verkäufers mit schemeID=\"SEPA\". Ihre eigene IBAN gehört bei einer Lastschrift nicht in die Rechnung: Die XRechnung weist eine Überweisungsangabe neben der Lastschrift ab (BR-DE-25-b)."}}, {"@type": "Question", "name": "Muss die Mandatsreferenz in der E-Rechnung stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Keine offizielle Regel verlangt sie: In unserer Messung bestand eine Lastschrift-XRechnung ohne Mandatsreferenz die EN 16931 und die XRechnung-Regeln ohne jede Meldung. Für Ihren Kunden ist sie trotzdem die Angabe, mit der er die Abbuchung einem Mandat und der Rechnung zuordnet; die Bundesbank beschreibt Gläubiger-ID und Mandatsreferenz als das Paar, das ein Mandat eindeutig kennzeichnet. Dieses Werkzeug warnt deshalb (INV-075)."}}, {"@type": "Question", "name": "Prüft ein Validator die Gläubiger-ID?", "acceptedAnswer": {"@type": "Answer", "text": "Er prüft, ob sie da ist, nicht, ob sie stimmt. Fehlte die Gläubiger-ID, wiesen die XRechnung-Regeln die Datei ab (BR-DE-30); eine Gläubiger-ID mit einer falschen Ziffer bestand dagegen jede offizielle Prüfung. Die Gläubiger-ID trägt zwei Prüfziffern nach demselben Verfahren wie die IBAN (Modulo 97), über die nationale Kennung und das Länderkennzeichen, ohne die Geschäftsbereichskennung (meist ZZZ). Dieses Werkzeug rechnet sie nach und weist einen Tippfehler ab (INV-075)."}}, {"@type": "Question", "name": "Was passiert, wenn die IBAN des Kunden in der E-Rechnung falsch ist?", "acceptedAnswer": {"@type": "Answer", "text": "Die XRechnung gibt dann nur einen Hinweis (BR-DE-20), die Rechnung wird angenommen. In unserer Messung bestand eine Kunden-IBAN mit einer falschen Ziffer jede Prüfung, die abweist. Dieses Werkzeug rechnet die Prüfsumme der IBAN nach und weist die Datei ab (INV-075), denn eine Abbuchung von dieser IBAN scheitert oder trifft ein anderes Konto. Das ist eine Prüfung auf Tippfehler, keine Abfrage bei der Bank."}}, {"@type": "Question", "name": "Reicht der Satz „Der Betrag wird per Lastschrift eingezogen“?", "acceptedAnswer": {"@type": "Answer", "text": "Für einen Menschen ja, für die Software des Kunden nicht. Steht die Lastschrift nur im Zahlungstext und als Zahlungsart der Code 58 (Überweisung) mit Ihrer IBAN, bestand die Datei in unserer Messung jede Prüfung ohne Meldung, aber die Buchhaltung des Kunden liest daraus eine Überweisung und kann die Rechnung zur Zahlung vorschlagen, obwohl Sie abbuchen. Schreiben Sie den Code 59 mit den Lastschriftangaben."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="skonto-e-rechnung.html">Skonto</a></p>
+<header>
+<h1>E-Rechnung mit SEPA-Lastschrift: Mandatsreferenz, Gläubiger-ID und IBAN des Kunden</h1>
+<p class="lede">Wer Wartungsverträge, Abos, Mieten oder Mitgliedsbeiträge per SEPA-Lastschrift einzieht, schreibt in die E-Rechnung nicht die eigene Bankverbindung, sondern die Angaben zum Mandat: den Zahlungsartcode 59, die Mandatsreferenz, die Gläubiger-Identifikationsnummer und die IBAN des Kunden. Wir haben eine solche Rechnung als XRechnung in neun Varianten geschrieben, vollständig, mit fehlenden Angaben, mit Tippfehlern und mit der Lastschrift nur im Text, und jede Datei durch die offiziellen Regeln geprüft. Zwei Tippfehler, die eine Abbuchung scheitern lassen, wies keine offizielle Regel ab.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Lastschrift-Rechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Welche Angaben eine Lastschrift in der E-Rechnung braucht</h2>
+<ul>
+<li><strong>Zahlungsart 59 (BT-81):</strong> der Code für die SEPA-Lastschrift aus der Liste UNTDID 4461. 58 ist die SEPA-Überweisung, 30 die Überweisung allgemein.</li>
+<li><strong>Mandatsreferenz (BT-89):</strong> die Kennung des Mandats, das Ihr Kunde unterschrieben hat, so wie Sie sie auch der Bank mit jeder Abbuchung übermitteln.</li>
+<li><strong>Gläubiger-Identifikationsnummer (BT-90):</strong> Ihre Gläubiger-ID, in Deutschland von der Bundesbank vergeben, 18 Zeichen lang: DE, zwei Prüfziffern, eine dreistellige Geschäftsbereichskennung (meist ZZZ) und eine elfstellige nationale Kennung.</li>
+<li><strong>IBAN des Kunden (BT-91):</strong> das Konto, von dem abgebucht wird, wie es im Mandat steht.</li>
+<li><strong>Nicht Ihre eigene IBAN:</strong> Die Gruppe für Überweisungen (BG-17) bleibt bei einer Lastschrift leer. Die XRechnung weist eine Rechnung ab, die beides enthält (BR-DE-25-b).</li>
+</ul>
+<p>So stehen die drei Angaben in einer XRechnung (CII), in der Abrechnung des Rechnungskopfs; die Werte sind Beispiele, die Gläubiger-ID ist die Testnummer der Bundesbank:</p>
+<pre><code>&lt;ram:CreditorReferenceID&gt;DE98ZZZ09999999999&lt;/ram:CreditorReferenceID&gt;
+...
+&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;59&lt;/ram:TypeCode&gt;
+  &lt;ram:PayerPartyDebtorFinancialAccount&gt;
+    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
+  &lt;/ram:PayerPartyDebtorFinancialAccount&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
+...
+&lt;ram:SpecifiedTradePaymentTerms&gt;
+  &lt;ram:DirectDebitMandateID&gt;WV4711-2025-01&lt;/ram:DirectDebitMandateID&gt;
+&lt;/ram:SpecifiedTradePaymentTerms&gt;</code></pre>
+<p>In UBL steht die Mandatsreferenz in <code>cac:PaymentMeans/cac:PaymentMandate/cbc:ID</code>, die IBAN des Kunden in <code>cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID</code> und die Gläubiger-ID als Kennung des Verkäufers: <code>cac:PartyIdentification/cbc:ID</code> mit <code>schemeID="SEPA"</code>. Der <a href="xrechnung-erstellen.html">Ersteller dieses Werkzeugs</a> schreibt beide Formate, wenn Sie bei der Zahlung die Felder <code>mandate_reference</code>, <code>creditor_id</code> und <code>debited_iban</code> angeben.</p>
+</section>
+<section>
+<h2>Gemessen: welche Lastschrift-Rechnung abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Monatsrechnung eines Wartungsvertrags: Wartungspauschale Heizungsanlage 89 Euro netto mit 19 Prozent, eingezogen per SEPA-Basislastschrift, erzeugt vom Ersteller dieses Werkzeugs als XRechnung (CII). Firmen, Mandat und Beträge sind erfunden, die Gläubiger-ID ist die Testnummer der Bundesbank. Jede Variante lief durch die zusätzlichen Prüfungen dieses Werkzeugs und durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT). Die Spalte „offizielle Regeln“ nennt nur, was über die Prüfungen dieses Werkzeugs hinaus gemeldet wurde.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">dieses Werkzeug</th><th scope="col">offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>Lastschrift (Code 59) mit Mandatsreferenz, Gläubiger-ID und Kunden-IBAN</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Mandatsreferenz fehlt (BT-89)</td><td>Warnung INV-075</td><td>keine Meldung</td></tr>
+<tr><td>Gläubiger-ID fehlt (BT-90)</td><td>Warnung INV-075</td><td>abgewiesen: <a href="rules/de/br-de-30.html">BR-DE-30</a></td></tr>
+<tr><td>IBAN des Kunden fehlt (BT-91)</td><td>Warnung INV-075</td><td>abgewiesen: <a href="rules/de/br-de-31.html">BR-DE-31</a>; nur Hinweis: <a href="rules/de/br-de-20.html">BR-DE-20</a></td></tr>
+<tr><td>nur Code 59, keine Lastschriftangaben</td><td>Warnung INV-075</td><td>abgewiesen: <a href="rules/de/br-de-25-a.html">BR-DE-25-a</a>; nur Hinweis: <a href="rules/de/br-de-20.html">BR-DE-20</a></td></tr>
+<tr><td>eigene IBAN zusätzlich angegeben (Überweisungskonto neben der Lastschrift)</td><td>Warnung INV-030</td><td>abgewiesen: <a href="rules/de/br-de-25-b.html">BR-DE-25-b</a></td></tr>
+<tr><td>Gläubiger-ID mit einer falschen Ziffer</td><td>abgewiesen: INV-075</td><td>keine Meldung</td></tr>
+<tr><td>IBAN des Kunden mit Tippfehler</td><td>abgewiesen: INV-075</td><td>nur Hinweis: <a href="rules/de/br-de-20.html">BR-DE-20</a></td></tr>
+<tr><td>Lastschrift nur im Zahlungstext, Code 58 mit eigener IBAN</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 1. Dezember 2026 mit <code>lastschrift-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie eine ordnungsgemäße Rechnung ist oder die Lastschrift gelingt.</p>
+<p><strong>Was abgewiesen wird:</strong> eine Lastschrift ohne Gläubiger-ID (BR-DE-30), ohne IBAN des Kunden (BR-DE-31), ein Code 59 ganz ohne Lastschriftangaben (BR-DE-25-a) und eine Lastschrift, neben der zusätzlich die eigene IBAN als Überweisungskonto steht (BR-DE-25-b). Das Letzte passiert leicht, wenn die Rechnungsvorlage die Bankverbindung fest in der Fußzeile und in den Zahlungsdaten führt.</p>
+<p><strong>Was durchgeht:</strong> eine Lastschrift ohne Mandatsreferenz, eine Gläubiger-ID mit einer falschen Ziffer und eine Kunden-IBAN mit einer falschen Ziffer (dafür gibt die XRechnung nur einen Hinweis, BR-DE-20). Die offiziellen Regeln prüfen, ob die Angaben da sind, nicht, ob ihre Prüfziffern stimmen. Ebenso unbemerkt bleibt eine Rechnung, die die Lastschrift nur im Zahlungstext ankündigt und als Zahlungsart eine Überweisung mit der eigenen IBAN nennt.</p>
+<p><strong>Was dieses Werkzeug vorher übersah:</strong> Vor dieser Messung meldeten die zusätzlichen Prüfungen bei keiner der neun Dateien etwas zur Lastschrift, und der Ersteller konnte gar keine Lastschrift schreiben. Seit dem 1. Dezember 2026 rechnet INV-075 die Prüfziffern der Gläubiger-ID und die Prüfsumme der Kunden-IBAN nach und weist einen Tippfehler ab; fehlen bei Code 59 Mandatsreferenz, Gläubiger-ID oder Kunden-IBAN, warnt es. Der Ersteller schreibt die Lastschrift in UBL und CII und lehnt eine Gläubiger-ID oder Kunden-IBAN mit falschen Prüfziffern ab.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Code 59, nicht 58:</strong> Mit dem Code für Überweisung liest die Software Ihres Kunden eine offene Rechnung, die er bezahlen soll.</li>
+<li><strong>Die drei Angaben aus dem Mandat übernehmen,</strong> nicht abtippen, wo es sich vermeiden lässt: Mandatsreferenz und Kunden-IBAN stehen im unterschriebenen Mandat, Ihre Gläubiger-ID im Schreiben der Bundesbank oder Ihrer Bank.</li>
+<li><strong>Die eigene IBAN aus den Zahlungsdaten nehmen,</strong> wenn die Vorlage sie fest einträgt. Auf dem Papier in der Fußzeile stört sie nicht, in den Zahlungsdaten der XRechnung schon (BR-DE-25-b).</li>
+<li><strong>Den Abbuchungstag nennen:</strong> etwa im Zahlungstext oder als Fälligkeitsdatum. Ob die Rechnung zugleich Ihre Vorabankündigung der Lastschrift ist und welche Frist dafür gilt, richtet sich nach Ihrer Vereinbarung mit dem Kunden und Ihrer Bank.</li>
+<li><strong>Bei Änderungen eine neue Rechnung:</strong> Ändert der Kunde sein Konto, bekommt er ein neues Mandat oder eine geänderte Mandatsreferenz, und die nächste Rechnung trägt die neuen Angaben.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Dateien vieler Mandanten gesammelt prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section>
+<h2>Quellen</h2>
+<p class="fine">Aufbau der Gläubiger-Identifikationsnummer, deutsche Länge von 18 Zeichen, Geschäftsbereichskennung ZZZ, Testnummer DE98ZZZ09999999999 und die Rolle von Gläubiger-ID und Mandatsreferenz: Deutsche Bundesbank, <a href="https://www.bundesbank.de/en/tasks/payment-systems/services/sepa/creditor-identifier/creditor-identifier-626704">Creditor Identifier</a>, am 1. Dezember 2026 gelesen. Regeln: EN 16931 (BT-81, BG-19, BT-89 bis BT-91) und XRechnung der KoSIT (BR-DE-20, BR-DE-25-a, BR-DE-25-b, BR-DE-30, BR-DE-31), wie sie in den Regelseiten dieses Werkzeugs stehen. Eine Zusammenfassung, keine Rechts-, Steuer- oder Bankberatung.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie schreibe ich eine SEPA-Lastschrift in die XRechnung?</h3>
+<p>Mit dem Zahlungsartcode 59 (BT-81) und der Gruppe Lastschrift (BG-19): Mandatsreferenz (BT-89), Ihre Gläubiger-Identifikationsnummer (BT-90) und die IBAN des Kunden, von der abgebucht wird (BT-91). In CII stehen sie in ram:DirectDebitMandateID, ram:CreditorReferenceID und ram:PayerPartyDebtorFinancialAccount, in UBL in cac:PaymentMandate und als Kennung des Verkäufers mit schemeID="SEPA". Ihre eigene IBAN gehört bei einer Lastschrift nicht in die Rechnung: Die XRechnung weist eine Überweisungsangabe neben der Lastschrift ab (BR-DE-25-b).</p>
+<h3>Muss die Mandatsreferenz in der E-Rechnung stehen?</h3>
+<p>Keine offizielle Regel verlangt sie: In unserer Messung bestand eine Lastschrift-XRechnung ohne Mandatsreferenz die EN 16931 und die XRechnung-Regeln ohne jede Meldung. Für Ihren Kunden ist sie trotzdem die Angabe, mit der er die Abbuchung einem Mandat und der Rechnung zuordnet; die Bundesbank beschreibt Gläubiger-ID und Mandatsreferenz als das Paar, das ein Mandat eindeutig kennzeichnet. Dieses Werkzeug warnt deshalb (INV-075).</p>
+<h3>Prüft ein Validator die Gläubiger-ID?</h3>
+<p>Er prüft, ob sie da ist, nicht, ob sie stimmt. Fehlte die Gläubiger-ID, wiesen die XRechnung-Regeln die Datei ab (BR-DE-30); eine Gläubiger-ID mit einer falschen Ziffer bestand dagegen jede offizielle Prüfung. Die Gläubiger-ID trägt zwei Prüfziffern nach demselben Verfahren wie die IBAN (Modulo 97), über die nationale Kennung und das Länderkennzeichen, ohne die Geschäftsbereichskennung (meist ZZZ). Dieses Werkzeug rechnet sie nach und weist einen Tippfehler ab (INV-075).</p>
+<h3>Was passiert, wenn die IBAN des Kunden in der E-Rechnung falsch ist?</h3>
+<p>Die XRechnung gibt dann nur einen Hinweis (BR-DE-20), die Rechnung wird angenommen. In unserer Messung bestand eine Kunden-IBAN mit einer falschen Ziffer jede Prüfung, die abweist. Dieses Werkzeug rechnet die Prüfsumme der IBAN nach und weist die Datei ab (INV-075), denn eine Abbuchung von dieser IBAN scheitert oder trifft ein anderes Konto. Das ist eine Prüfung auf Tippfehler, keine Abfrage bei der Bank.</p>
+<h3>Reicht der Satz „Der Betrag wird per Lastschrift eingezogen“?</h3>
+<p>Für einen Menschen ja, für die Software des Kunden nicht. Steht die Lastschrift nur im Zahlungstext und als Zahlungsart der Code 58 (Überweisung) mit Ihrer IBAN, bestand die Datei in unserer Messung jede Prüfung ohne Meldung, aber die Buchhaltung des Kunden liest daraus eine Überweisung und kann die Rechnung zur Zahlung vorschlagen, obwohl Sie abbuchen. Schreiben Sie den Code 59 mit den Lastschriftangaben.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV, die Schreiben des BMF in ihrer aktuellen Fassung und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
