@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   guessPayrollColumns,
+  MAX_PAYROLL_ROWS,
   type PayrollColumns,
   parseCsv,
   parseHours,
@@ -94,6 +95,14 @@ describe("values", () => {
     expect(parseHours("38.5")).toBe(3_850);
     expect(parseHours("7.25")).toBe(725);
     expect(parseHours("eight")).toBeNull();
+    // A reversed or corrected line keeps its sign.
+    expect(parseHours("-8")).toBe(-800);
+    expect(parseHours("-1.5")).toBe(-150);
+    // Commas only as thousands separators: "7,5" (a comma-decimal export) is refused, not 75 h.
+    expect(parseHours("1,234.5")).toBe(123_450);
+    expect(parseHours("7,5")).toBeNull();
+    expect(parseHours("40,00")).toBeNull();
+    expect(parseHours("1,5,0")).toBeNull();
   });
 });
 
@@ -222,5 +231,77 @@ describe("payrollCosts", () => {
     expect(
       payrollReference("2026-11-14", { itemNumber: "x".repeat(200), from: "item" }),
     ).toHaveLength(100);
+  });
+
+  it("skips subtotal lines in the date column instead of failing the import on them", () => {
+    const report = readPayrollReport(
+      [
+        "Date,Employee,Gross Pay",
+        "11/14/2026,Ann,100",
+        "Subtotal,,100",
+        "Sub-total,,100",
+        "Total,,100",
+      ].join("\n"),
+    );
+    if (!report) throw new Error("no header");
+    const r = payrollCosts(report, {
+      columns: guessPayrollColumns(report.headers),
+      jobValues: null,
+      burdenBps: null,
+      lineByItem: new Map(),
+      defaultLine: null,
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.skippedRows).toBe(3);
+    expect(r.costs.map((c) => c.amountCents)).toEqual([10_000]);
+  });
+
+  it("leaves out a date whose lines net to nothing (a check and its void)", () => {
+    const report = readPayrollReport(
+      [
+        "Date,Employee,Gross Pay",
+        "11/14/2026,Ann,100",
+        "11/14/2026,Ann,-100",
+        "11/21/2026,Ann,50",
+      ].join("\n"),
+    );
+    if (!report) throw new Error("no header");
+    const r = payrollCosts(report, {
+      columns: guessPayrollColumns(report.headers),
+      jobValues: null,
+      burdenBps: null,
+      lineByItem: new Map(),
+      defaultLine: null,
+    });
+    expect(r.costs.map((c) => [c.incurredOn, c.amountCents])).toEqual([["2026-11-21", 5_000]]);
+  });
+
+  it("orders lines on one date by item number as numbers (9 before 10)", () => {
+    const report = readPayrollReport(
+      ["Date,Cost Code,Gross Pay", "11/14/2026,10,100", "11/14/2026,9,100"].join("\n"),
+    );
+    if (!report) throw new Error("no header");
+    const r = payrollCosts(report, {
+      columns: guessPayrollColumns(report.headers),
+      jobValues: null,
+      burdenBps: null,
+      lineByItem: new Map([
+        ["9", "line-9"],
+        ["10", "line-10"],
+      ]),
+      defaultLine: null,
+    });
+    expect(r.costs.map((c) => c.itemNumber)).toEqual(["9", "10"]);
+  });
+});
+
+describe("the row cap", () => {
+  it("reads at most MAX_PAYROLL_ROWS rows under the header, and no more", () => {
+    const lines = ["Date,Gross Pay"];
+    for (let i = 0; i < MAX_PAYROLL_ROWS + 1; i++) lines.push(`11/14/2026,${i + 1}`);
+    const report = readPayrollReport(lines.join("\n"));
+    if (!report) throw new Error("no header");
+    expect(report.rows.length).toBe(MAX_PAYROLL_ROWS);
+    expect(report.rows.at(-1)?.cells[1]).toBe(String(MAX_PAYROLL_ROWS));
   });
 });
