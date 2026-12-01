@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVPnd4GcFrNrREYaL4F",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:56:13Z",
+  "ended": "2026-12-01T06:03:34Z",
+  "wall_minutes": 7.59,
+  "tokens_in": 5473245,
+  "tokens_out": 32792,
+  "cost_usd": 2.7725,
+  "tool_calls": 51,
+  "task": "cmmc (bet #4) front door: free employee offboarding checklist (.xlsx) and page for PS.L2-3.9.2 [offboarding-checklist-template]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20942",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST API rate limit (15000/h) exhausted at PR-open time; waited for the reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "`roadmap_claim.py --bets` already says every Next item waits on demand; I still spent time reading the payapps and einvoice-pro ROADMAPs before going to a front-door page. The 'Start here' line was right the first time."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "`npx biome` is blocked by a hook; `python3 platform/ci/venture_lint.py --fix` is the working command but the root guide does not name it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the work is a free template plus its own search page, which is itself the marketing page for bet #4's People module; a thin post about it would go against the 2026-11-24 consolidation direction.",
+      "did": "Shipped the page (sitemap, llms.txt and in-site links included) and a ROADMAP Done entry instead.",
+      "result": "page builds and passes the site's SEO checks"
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc-site/src/offboarding-checklist.mjs (the page /cmmc-offboarding-checklist)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md Done entry"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (1 claimed by another run). Ideas inbox empty. Routed ventures/1. payapps (#1) and einvoice (#3) Next items all wait on demand or the owner; picked a CMMC front door (bet #4 among least-worked by front-door PRs). Verification: node --test test/offboarding-checklist.test.mjs 6/6 (LibreOffice recalculates 17 rows + Summary); run_venture_tests.py cmmc: 312 tests pass, site page checks ok, biome ci ok; app cmmc-ci.yml steps not run (app code unchanged).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b3872883-4b72-53ea-b539-5b6a58628b9d",
+    "transcripts": 1,
+    "first": "2026-12-01T05:56:13Z",
+    "last": "2026-12-01T06:03:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 93,
+        "output": 32792,
+        "thinking": 5016,
+        "cache_read": 5342175,
+        "cache_write_5m": 0,
+        "cache_write_1h": 130977,
+        "api_equivalent_usd": 2.7725,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 93,
+      "output": 32792,
+      "thinking": 5016,
+      "cache_read": 5342175,
+      "cache_write_5m": 0,
+      "cache_write_1h": 130977,
+      "api_equivalent_usd": 2.7725,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 49,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.59,
+      "active_minutes": 7.59,
+      "model_minutes": 5.39,
+      "tool_minutes": 2.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a compliance consultant building and testing a formula-checked offboarding template and its page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 144.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

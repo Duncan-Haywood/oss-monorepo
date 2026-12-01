@@ -4,7 +4,7 @@
 // that long and takes floor(188.9375 / 24) + 1 = 8 blocks or lookouts at 24 in along the slope.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { takeoff, samplePlan } from "./engine.mjs";
+import { takeoff, samplePlan, EPS } from "./engine.mjs";
 import { layoutRoof, roofCuts, roofText, sampleRoof, validateRoof } from "./roof.mjs";
 
 const plan = () => ({ ...samplePlan(), walls: [] });
@@ -84,4 +84,51 @@ test("rakeFraming settings are checked", () => {
   assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: { size: "3x7" } }, p).some((e) => /Unknown rake lookout size/.test(e)));
   assert.ok(validateRoof({ ...sampleRoof(), rakeFraming: [] }, p).some((e) => /are an object/.test(e)));
   assert.deepEqual(validateRoof({ ...sampleRoof(), rakeFraming: { method: "lookouts", spacing: 24, size: "2x4" } }, p), []);
+});
+
+test("each gable end's lookouts reach its own rafter: a short last bay makes the far end's longer", () => {
+  // red team 2026-12-01: 470 in long at 16 in, rafters at 0.75, 16 ... 464 and 469.25. Near end: face 15-1/4 in in
+  // (short of 24), next 31-1/4 in. Far end: faces 470 - 464.75 = 5-1/4, 470 - 448.75 = 21-1/4 (both short of 24),
+  // then 470 - 432.75 = 37-1/4 in. Before the fix the far end's 16 lookouts were cut 53-3/4 in, 6 in short of that rafter.
+  const l = layoutRoof({ ...sampleRoof(), length: 470, gableOverhang: 24 }, plan());
+  assert.equal(l.ok, true);
+  assert.equal(l.rakeFraming.backTo, 31.25);
+  assert.equal(l.rakeFraming.backToFar, 37.25);
+  assert.deepEqual(rows(l, "rake lookout").map((r) => [r.length, r.qty]).sort((a, b) => a[0] - b[0]), [[22.5 + 31.25, 16], [22.5 + 37.25, 16]]);
+  assert.ok(l.notes.some((n) => /at the far gable, whose last bay is short, 37-1\/4"/.test(n)), l.notes.join("\n"));
+  // a length on the spacing keeps one length and no far-end figure
+  const even = layoutRoof({ ...sampleRoof(), gableOverhang: 24 }, plan());
+  assert.equal(even.rakeFraming.backToFar, undefined);
+});
+
+test("a wing flush with the far gable wall is inside the roof", () => {
+  assert.ok(!validateRoof({ ...sampleRoof(), wing: { width: 192, projection: 144, at: 480 - 96 } }, plan()).some((e) => /inside the main roof's length/.test(e)));
+  assert.ok(validateRoof({ ...sampleRoof(), wing: { width: 192, projection: 144, at: 480 - 95 } }, plan()).some((e) => /inside the main roof's length/.test(e)));
+});
+
+test("a rake at the tolerance is flush: no framing and no 'not in the takeoff' note", () => {
+  const l = layoutRoof({ ...sampleRoof(), gableOverhang: EPS, rakeFraming: { method: "none" } }, plan());
+  assert.equal(l.ok, true);
+  assert.ok(!l.notes.some((n) => /is not in the takeoff/.test(n)));
+});
+
+test("sweep: at both gable ends every lookout ends on the face of a rafter at least the rake in from that wall", () => {
+  // the class behind the 2026-12-01 far-end defect: a figure worked out at the first gable and assumed at the second
+  let checked = 0;
+  for (const spacing of [12, 16, 19.2, 24]) for (let length = 288; length <= 600; length += 7) for (const rake of [14, 18, 24]) {
+    const l = layoutRoof({ ...sampleRoof(), length, spacing, gableOverhang: rake, rakeFraming: { method: "lookouts" } }, { ...plan(), stock: [...plan().stock, { size: "2x4", length: 192 }] });
+    if (!l.ok) continue;
+    const faces = [...new Set(l.rafters.map((r) => r.x))]; // left face of each rafter, from the first gable wall
+    const half = l.rakeBlocks.length / 2;
+    l.rakeBlocks.forEach((b, i) => {
+      const back = b.length - rake + 1.5; // inches past the gable wall
+      const far = i >= half;
+      const hit = faces.some((x) => Math.abs((far ? length - (x + 1.5) : x) - back) < 1 / 16);
+      assert.ok(hit, `length ${length} at ${spacing}, rake ${rake}: ${far ? "far" : "near"} lookout reaches ${back} in, on no rafter face`);
+      const inner = faces.map((x) => (far ? length - (x + 1.5) : x)).filter((d) => d >= rake - 1e-9);
+      assert.ok(Math.abs(Math.min(...inner) - back) < 1 / 16, `length ${length}: lookout passes a nearer rafter`);
+    });
+    checked++;
+  }
+  assert.ok(checked > 400, `${checked} roofs checked`);
 });

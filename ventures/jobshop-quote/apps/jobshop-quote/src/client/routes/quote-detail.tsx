@@ -19,6 +19,7 @@ import { lineMaterialNotes } from "@shared/material-bar-setup";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
 import { isRevisable, quoteLabel } from "@shared/quote-label";
 import { isLookupablePartNumber, wonAtOtherRevision } from "@shared/repeat-parts";
+import { applyRouting } from "@shared/routing-apply";
 import {
   type RoutingSuggestion,
   type RoutingSuggestionsDto,
@@ -26,7 +27,6 @@ import {
 } from "@shared/routing-suggest";
 import {
   type ApplyMode,
-  applyRouting,
   lineMatchesRouting,
   type RoutingDto,
   recordedRoutings,

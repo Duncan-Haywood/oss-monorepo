@@ -4,8 +4,17 @@
 // never prices: the line is priced from today's rate card like any other edit, and a machine retired
 // since the routing was saved shows up as a blocking issue or flag, not an old rate. Material, blank
 // and extras stay with the part, so a routing never brings them.
-import { z } from "zod";
-import { type CostInputs, costInputsSchema } from "./costing";
+import type { CostInputs } from "./costing";
+import type { RoutingPatch } from "./routings-schema";
+
+// The request schemas live in routings-schema.ts so the Routings page, which imports this file for
+// its editor helpers, does not download zod; re-exported here for the worker and the tests.
+export {
+  type RoutingCreate,
+  type RoutingPatch,
+  routingCreateSchema,
+  routingPatchSchema,
+} from "./routings-schema";
 
 /** At most this many routings per shop. */
 export const MAX_ROUTINGS = 200;
@@ -13,40 +22,8 @@ export const MAX_ROUTINGS = 200;
 export const MAX_LINE_OPERATIONS = 30;
 export const MAX_LINE_FINISHING = 20;
 
-const operationsSchema = costInputsSchema.shape.operations;
-const finishingSchema = costInputsSchema.shape.finishing;
 export type RoutingOperation = CostInputs["operations"][number];
 export type RoutingFinishing = CostInputs["finishing"][number];
-
-const name = z.string().trim().min(1).max(80);
-const family = z.string().trim().max(80).nullable();
-
-/** POST /routings. A routing needs at least one operation; finishing is optional. */
-export const routingCreateSchema = z
-  .object({
-    name,
-    partFamily: family.default(null),
-    operations: operationsSchema.unwrap().min(1),
-    finishing: finishingSchema,
-  })
-  .strict();
-export type RoutingCreate = z.infer<typeof routingCreateSchema>;
-
-/**
- * PATCH /routings/:id: any of the create fields. `ifUpdatedAt` (the `updatedAt` the editor loaded)
- * makes the save refuse with 409 when someone else changed the routing in the meantime, instead of
- * silently overwriting their edit.
- */
-export const routingPatchSchema = z
-  .object({
-    name: name.optional(),
-    partFamily: family.optional(),
-    operations: operationsSchema.unwrap().min(1).optional(),
-    finishing: finishingSchema.unwrap().optional(),
-    ifUpdatedAt: z.iso.datetime().optional(),
-  })
-  .strict();
-export type RoutingPatch = z.infer<typeof routingPatchSchema>;
 
 export interface RoutingOperationDto extends RoutingOperation {
   /** The machine's name on today's rate card, or "Unknown machine" if it was deleted. */
@@ -81,49 +58,6 @@ export function routingFromInputs(inputs: CostInputs): {
 export type ApplyMode = "replace" | "append";
 
 export type ApplyResult = { ok: true; inputs: CostInputs } | { ok: false; message: string };
-
-/**
- * The line's inputs with a routing applied. "replace" swaps the line's operations and finishing for
- * the routing's; "append" adds the routing's operations after the line's and adds any finishing step
- * the line does not already have. Quantities, material, blank and extras are untouched. Fails
- * (rather than truncating) when the result would pass the engine's operation or finishing limits.
- */
-export function applyRouting(
-  inputs: CostInputs,
-  routing: { operations: readonly RoutingOperation[]; finishing: readonly RoutingFinishing[] },
-  mode: ApplyMode,
-): ApplyResult {
-  const ops = routing.operations.map(({ machineId, label, setupMinutes, cycleMinutesPerPart }) => ({
-    machineId,
-    label,
-    setupMinutes,
-    cycleMinutesPerPart,
-  }));
-  const fin = routing.finishing.map(({ opId }) => ({ opId }));
-  const operations = mode === "replace" ? ops : [...inputs.operations, ...ops];
-  const finishing =
-    mode === "replace"
-      ? dedupeFinishing(fin)
-      : dedupeFinishing([...inputs.finishing.map(({ opId }) => ({ opId })), ...fin]);
-  const next = structuredClone({ ...inputs, operations, finishing });
-  const parsed = costInputsSchema.safeParse(next);
-  if (!parsed.success) {
-    if (operations.length > MAX_LINE_OPERATIONS) {
-      return {
-        ok: false,
-        message: `A line can have at most ${MAX_LINE_OPERATIONS} operations; this would make ${operations.length}`,
-      };
-    }
-    if (finishing.length > MAX_LINE_FINISHING) {
-      return {
-        ok: false,
-        message: `A line can have at most ${MAX_LINE_FINISHING} finishing steps; this would make ${finishing.length}`,
-      };
-    }
-    return { ok: false, message: "The routing does not fit this line's inputs" };
-  }
-  return { ok: true, inputs: next };
-}
 
 /**
  * A line's routing record (the saved routings it is built from, win/loss by routing) after routing
@@ -184,7 +118,7 @@ export function sameRoutingRecord(
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }
 
-function dedupeFinishing(f: RoutingFinishing[]): RoutingFinishing[] {
+export function dedupeFinishing(f: RoutingFinishing[]): RoutingFinishing[] {
   return [...new Map(f.map((x) => [x.opId, x])).values()];
 }
 
