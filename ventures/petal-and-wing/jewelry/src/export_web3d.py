@@ -262,8 +262,17 @@ def decimate(m, target, cell=0.04):
         cell *= 2
 
 
+def clean(m):
+    """drop zero-area faces (decimation leaves a few; they would get zero normals)."""
+    m = m.copy()
+    m.update_faces(m.nondegenerate_faces(height=1e-7))
+    m.remove_unreferenced_vertices()
+    return m
+
+
 def shade(m, crease_deg):
     """vertex normals with hard edges above crease_deg (vertices split along creases)."""
+    m = clean(m)
     if crease_deg <= 0:
         return _flat(m)
     s = trimesh.graph.smooth_shade(m, angle=np.radians(crease_deg))
@@ -271,6 +280,7 @@ def shade(m, crease_deg):
 
 
 def _flat(m):
+    m = clean(m)
     V = m.vertices[m.faces].reshape(-1, 3)
     F = np.arange(len(V)).reshape(-1, 3)
     N = np.repeat(m.face_normals, 3, 0)
@@ -297,6 +307,9 @@ class GLB:
     def primitive(self, V_units, F, N, material):
         q = np.round(V_units).astype(np.int16)
         pos = np.zeros((len(q), 4), np.int16); pos[:, :3] = q
+        N = np.asarray(N, float)
+        L = np.linalg.norm(N, axis=1, keepdims=True)
+        N = np.where(L > 1e-6, N / np.maximum(L, 1e-12), [0.0, 1.0, 0.0])  # glTF wants unit normals
         nq = np.round(np.clip(N, -1, 1) * 127).astype(np.int8)
         nrm = np.zeros((len(nq), 4), np.int8); nrm[:, :3] = nq
         idx_t, ct = (np.uint16, 5123) if len(q) < 65535 else (np.uint32, 5125)

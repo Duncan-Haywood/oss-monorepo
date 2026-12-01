@@ -184,10 +184,10 @@ def dew(L, d, x, y, color='pink', z=None):
 def build_s07_ring_statement(size=6.0):
     def lay(L):
         rose(L, 'XL', rot=20)
-        rleaf(L, 6.4, 4.4, 1.6, 18, 2.0, 'pink', 0.62)
-        rleaf(L, 6.0, -4.4, -1.6, 198, 1.5, 'white', 0.62)
-        rleaf(L, 4.8, 4.4, -1.4, -24)
-        rleaf(L, 4.6, -4.4, 1.4, 156)
+        rleaf(L, 6.4, 5.4, 1.6, 18, 2.0, 'pink', 0.62)
+        rleaf(L, 6.0, -5.4, -1.6, 198, 1.5, 'white', 0.62)
+        rleaf(L, 4.8, 5.2, -1.4, -24)
+        rleaf(L, 4.6, -5.2, 1.4, 156)
     return ring('s07-ring-statement', lay, size, 'taper', w_top=3.2, t_top=1.8)
 
 

@@ -60,6 +60,45 @@ def pear_bezel(l, w, x, y, rot, color, plate_t=PT):
     return collar, dict(kind='bezel', shape='pear', d=(l, w), pos=(x, y, plate_t + 0.43 * m), rot=rot, color=color)
 
 
+def backing(L, plate_t=PT):
+    """Flat pieces: the library heads reach below the plate (prong heads ~1 mm, bead posts ~1 mm) as thin
+    tubes round the culet hole. Close each one with a solid backing pad down to the head's base, so the
+    back of a pendant, earring or station shows neat round/pear bosses instead of thin-walled tubes."""
+    out = []
+    for q in L.seats:
+        x, y, z = q['pos']
+        if 'shape' in q:
+            l, w = q['d']
+            m = min(l, w)
+            if q['kind'] == 'bezel':
+                continue
+            bot = z - (0.43 * m + 0.6) - 1.8
+            g = sa.translate(sa.rotate(sa.scale(fancy_outline(q['shape'], l, w), 0.6, 0.6, origin=(0, 0)),
+                                       q.get('rot', 0), origin=(0, 0)), x, y).buffer(0.6, 24)
+        else:
+            d = q['d']
+            if d < 2.3:
+                bot, r = z - (0.43 * d + 1.6), d / 2 + 0.45
+            elif q['kind'].startswith('prong'):
+                bot, r = z - (0.43 * d + 0.6) - 1.8, 0.32 * d + 0.9
+            else:
+                continue
+            g = sg.Point(x, y).buffer(r, 32)
+        if bot < -0.02:
+            out.append(plate(g, plate_t - 0.1 - bot + 0.05, bot - 0.05, refine=None))
+    for m_ in out:
+        L.put(m_)
+    return L
+
+
+def flat(layout):
+    """wrap a layout for a flat piece: lay it out, then add the backing pads."""
+    def f(L):
+        layout(L)
+        backing(L)
+    return f
+
+
 def _spike(xc, hw, y0, yt, conc, n=40):
     """crown point: concave sides from the rail top (y0) to a tip at (xc, yt)."""
     s = np.linspace(0, 1, n)
@@ -114,7 +153,7 @@ def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
         if kind == 'pear':
             l, w = d
             cy = yt + l / 2 - w * 0.55
-            pad = _pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.25)
+            pad = _pear_outline(l, w, xc, cy, 90).buffer(0.2)
             seats.append(dict(kind='prong', shape='pear', d=(l, w), pos=(xc, cy, plate_t + 0.43 * w + 0.45), rot=90,
                               color=col))
         elif kind == 'pearb':  # pear in a bezel with a straight 0.65 mm collar (sturdier at small sizes)
@@ -196,7 +235,7 @@ def build_s09_ring_heart_crown(size=6.0):
         # heart stone, point toward the hand (-y)
         hx, hy = 0.0, -2.2
         pad = [sg.Point(hx, hy).buffer(2.4, 32)]
-        seats = [dict(kind='prong', shape='heart', d=(6, 6), pos=(hx, hy, PT + 0.43 * 6 + 0.45), rot=-90, color='pink')]
+        seats = [dict(kind='prong', shape='heart', d=(6, 6), pos=(hx, hy, PT + 0.43 * 6 + 0.1), rot=-90, color='pink')]
         for sgn in (-1, 1):
             px, py = sgn * 5.4, -2.4
             pad.append(_pear_outline(5, 3, px, py, 90 - sgn * 90).buffer(-0.5).buffer(0.3))
@@ -288,7 +327,7 @@ def build_s09_bangle_crowns(size=None):
            'Fine chain bracelet with a single crown station (one casting on a 7 in chain).',
            bom=BOM['chain_bracelet'])
 def build_s09_chain_bracelet(size=None):
-    return station('s09-chain-bracelet', 'bracelet', lambda L: put_centred(L, 'M'))
+    return station('s09-chain-bracelet', 'bracelet', flat(lambda L: put_centred(L, 'M')))
 
 
 # ------------------------------------------------------------------ necklaces (2)
@@ -305,7 +344,7 @@ def build_s09_pendant(size=None):
         L.put(plate(ring_.union(sg.box(-1.2, -1.2, 1.2, 0.5)), PT, refine=None))
         L.seat('bezel', 2.0, 0, -4.2, PT + 0.25, 'pink')
         L.put(plate(sg.Point(0, -4.2).buffer(1.45, 32).union(sg.box(-0.5, -4.2, 0.5, 0.3)), PT, refine=None))
-    return pendant('s09-pendant', lay)
+    return pendant('s09-pendant', flat(lay))
 
 
 @set_piece('s09-station-necklace', 'Crown Station Necklace', 'necklace', SET,
@@ -316,7 +355,7 @@ def build_s09_station_necklace(size=None):
         put_centred(L, 'M')
         put_centred(L, 'S', x=7.4, y=-0.6)
         L.put(capsule_chain([[-9.8, -2.2, 0.5], [9.8, -2.2, 0.5]], 0.5, 10))
-    return station('s09-station-necklace', 'necklace', lay)
+    return station('s09-station-necklace', 'necklace', flat(lay))
 
 
 # ------------------------------------------------------------------ earrings (2 pairs)
@@ -325,7 +364,7 @@ def build_s09_station_necklace(size=None):
            'Small crown studs (pair): three points with polished tips and a pink stone in the beaded rail.',
            bom=BOM['stud'], qty=2)
 def build_s09_studs(size=None):
-    return earring('s09-studs', lambda L: put_centred(L, 'S'), 'stud')
+    return earring('s09-studs', flat(lambda L: put_centred(L, 'S')), 'stud')
 
 
 @set_piece('s09-drops', 'Crown and Pear Drops', 'earrings', SET,
@@ -339,7 +378,7 @@ def build_s09_drops(size=None):
         L.put(plate(_pear_outline(6, 4, 0, py, -90).buffer(-0.6).buffer(0.3).union(sg.box(-0.6, py, 0.6, -3.4)),
                     PT, refine=None),
               [dict(kind='prong', shape='pear', d=(6, 4), pos=(0, py, PT + 0.43 * 4 + 0.45), rot=-90, color='pink')])
-    return earring('s09-drops', lay, 'drop')
+    return earring('s09-drops', flat(lay), 'drop')
 
 
 # ------------------------------------------------------------------ anklet + tiara
@@ -347,7 +386,7 @@ def build_s09_drops(size=None):
 @set_piece('s09-anklet', 'Crown Anklet', 'anklet', SET,
            'Anklet chain with one small crown station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
 def build_s09_anklet(size=None):
-    return station('s09-anklet', 'anklet', lambda L: put_centred(L, 'S'))
+    return station('s09-anklet', 'anklet', flat(lambda L: put_centred(L, 'S')))
 
 
 def _tiara_parts(plate_t=1.2):

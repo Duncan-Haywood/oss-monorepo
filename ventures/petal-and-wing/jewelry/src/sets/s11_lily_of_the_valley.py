@@ -390,9 +390,9 @@ def build_s11_chain_bracelet(size=None):
            'sweeping from the top, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s11_pendant(size=None):
     def body(L, B):
-        pts = quad((0.0, 5.0), (6.0, 4.0), (4.0, -10.0), 22)
+        pts = quad((0.0, 5.0), (8.0, 5.0), (5.0, -15.0), 26)
         stem(L, pts, 0.55)
-        for i, s, yaw in ((4, 'XL', -62), (10, 'L', -40), (15, 'M', -28), (19, 'S', -20)):
+        for i, s, yaw in ((4, 'XL', -70), (10, 'L', -45), (16, 'M', -30), (21, 'S', -22)):
             hang(L, B, pts[i], s, yaw, 28, drop=1.1)
         bud(L, pts[-1], -110, 0.8, 0.9)
         blade(L, -0.2, 4.6, 215, 10.0, 2.5)
