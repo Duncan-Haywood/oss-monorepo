@@ -999,8 +999,9 @@ correct. UBL invoice-level `AllowanceCharge` maps into `adjustments`
 
 `period` is optional. When supplied it is `{ "start": "YYYY-MM-DD", "end":
 "YYYY-MM-DD" }` — the EN 16931 invoice period (BT-73 / BT-74). A period that
-is not an object, that names only one date, or that is not an ISO date is
-`INV-042`. An end earlier than the start is `INV-043`. Omitted periods stay
+is not an object, that names neither date, or that is not an ISO date is
+`INV-042`. One date alone (an open-ended Dauerrechnung's start) is allowed by
+EN 16931 (BR-CO-19), so it is `INV-042` as a warning, not a refusal. An end earlier than the start is `INV-043`. Omitted periods stay
 clean. Messages never repeat the dates. This is a date-shape check, not a
 Peppol profile determination and not a claim that the dates match the
 underlying contract. UBL invoice-level `InvoicePeriod/StartDate` and
