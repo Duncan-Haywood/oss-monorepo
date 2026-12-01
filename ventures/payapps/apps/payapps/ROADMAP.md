@@ -69,8 +69,18 @@ nothing to copy. No customers yet. Paid plans are dark
   history labels. Tests: `src/shared/property-place.test.ts`, `test/unit/lien-deadline-panel.test.tsx`
   (saved and shown), `test/worker/property-place.test.ts` (PATCH, the GA waiver, AZ notice and TX
   affidavit prefills, history, 400 on length, cross-tenant). Why: a sub on a Georgia job typed the
-  county three times per pay app (waiver heading, property county, affidavit). Not done: the county
-  on the new-job form (asked on the job page, where the state is).
+  county three times per pay app (waiver heading, property county, affidavit). The county on the
+  new-job form: done 2026-11-30 (new-job-place), next entry.
+- State, county and city or town on the new-job form (2026-11-30, every plan, new-job-place). The
+  "New project" form asks the property's state (two letters), county and city or town, all optional,
+  so a job starts with its lien deadline rules and the county and town blanks of every state form
+  already known instead of waiting for the lien panel on the job page. The create endpoint already
+  took them (`projectSchema`); the form now sends them through `newJobPlace`
+  (`src/shared/property-place.ts`: state upper-cased, a state that is not two letters refused in
+  words before the request, blanks as null), and the server keeps the county without "County".
+  Tests: `src/shared/property-place.test.ts` (the helper and the create schema),
+  `test/worker/property-place.test.ts` (POST saves all three). Not done: a state picker in place of
+  the two-letter box; the job's street address (`location`) on the form.
 - Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
   fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
   shipping" when it went to the last address in the notice of commencement (failing one, the building
@@ -1647,8 +1657,12 @@ nothing to copy. No customers yet. Paid plans are dark
   has no contract with the owner), not filed suggests "not owed". The user still clicks: privity is
   theirs to know, and nothing is answered for them. Once owed, the notice's address is shown where
   the copy is recorded. Job history records the change.
-  Not done: the fields on the job page itself (they are asked from the affidavit, where they
-  matter); weekends and holidays.
+  The fields on the job page itself done 2026-12-01 (ga-noc-on-job-page): the lien deadline panel
+  asks "Was a notice of commencement filed" on a private Georgia job, or once saved, with the
+  contractor's name and address shown only after a yes (cleared on a no or not known, as the
+  affidavit's question does), and sends them in the PATCH only while shown; saving the panel also
+  refreshes the waiver list, which carries the answer (`test/unit/lien-deadline-panel.test.tsx`).
+  Not done: weekends and holidays.
 
 - GC billing cutoff (2026-11-26, every plan): GCs commonly take pay applications by a day of the month
   ("by the 25th for that month's draw"), and one that arrives late can wait a whole cycle. Each job
@@ -3609,9 +3623,28 @@ nothing to copy. No customers yet. Paid plans are dark
   (migration 0111; in the company export by its `org_id`). Privacy policy version 2026-11-30.2 names
   the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
   email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
-  companies). Not done, if people ask: the subs' gaps in the weekly email, files kept with each
-  certificate, a warning on a commitment's cost entry when its sub has a gap, limits checked against
-  what the GC's contract flows down, subs' W-9s and licenses.
+  companies). Not done, if people ask: the subs' gaps in the weekly email, a warning on a
+  commitment's cost entry when its sub has a gap, limits checked against what the GC's contract flows
+  down, subs' W-9s and licenses (files kept with each certificate done 2026-11-30, next entry).
+- Subcontractors' insurance, part 2, files per certificate (2026-11-30, every plan,
+  sub-certificate-files): each certificate on `/orgs/:orgId/sub-insurance` keeps its own files, the
+  ACORD 25 PDF the sub's agent sent and the additional insured and waiver of subrogation
+  endorsements, through the same files panel as the company's own certificates ("Add the PDF", then
+  "Files (n)"; every member downloads, editors add and delete). Same type allow-list, nosniff
+  attachment downloads, 10 files per certificate and the company's one storage limit as every other
+  file. Deleting the certificate deletes its objects; deleting a job deletes the objects of the
+  certificates issued for that job (read before the job goes, purged after, so a failed delete keeps
+  them); a blanket certificate stays. `files` on each certificate in the list. Endpoints
+  `GET/POST /api/orgs/:orgId/sub-certificates/:id/attachments`, `GET/DELETE .../attachments/:fileId`;
+  service `services/sub-certificate-files.ts`, table `sub_certificate_files` (migration 0119; in the
+  company export by its `org_id`), keys under `orgs/{orgId}/sub-insurance/{certificateId}/`. Privacy
+  policy version 2026-11-30.3 names the files. Why: a typed record says what a certificate claims,
+  and the premium auditor, the GC and the company's own insurer each ask for the certificate itself;
+  every COI-tracking tool small GCs pay for keeps the PDF. Test: `test/worker/sub-certificate-files.test.ts`
+  (list, download headers, the files on the list and on an edit, type and kind refusals, the shared
+  storage total, certificate delete, job delete keeping a blanket certificate's file, viewer and
+  editor gates, tenant isolation). Not done, if people ask: reading the typed fields from the
+  uploaded ACORD 25 (the company certificates' exhibit reader reads requirements, not certificates).
 
 ## Must do before a public launch
 

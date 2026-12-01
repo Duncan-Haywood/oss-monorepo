@@ -271,4 +271,53 @@ describe("returned to the store in a later year", () => {
     });
     expect((await partIII(orgId, as, 2026))["36"]?.amountCents).toBe(5000);
   });
+
+  it("says so when the year's refunds are more than its purchases (line 36 below zero)", async () => {
+    const { userId: as, orgId } = await setupTenant();
+    const made = await api(`/api/orgs/${orgId}/inventory/lots`, {
+      method: "POST",
+      as,
+      json: {
+        name: "December haul",
+        acquiredDate: "2025-12-20",
+        vendor: "Outlet",
+        totalCostCents: 9000,
+        items: [{ title: "Lamp" }, { title: "Mixer" }, { title: "Rug" }],
+      },
+    });
+    expect(made.status).toBe(201);
+    const lotId = (await json<{ id: string }>(made)).id;
+    const lot = await json<LotDetail>(
+      await api(`/api/orgs/${orgId}/inventory/lots/${lotId}`, { as }),
+    );
+    const mixer = lot.items.find((i) => i.title === "Mixer") as ItemRow;
+    // Only $10 bought in 2026, so a $28 refund takes line 36 to -$18.
+    const small = await api(`/api/orgs/${orgId}/inventory/items`, {
+      method: "POST",
+      as,
+      json: { title: "Mug", costCents: 1000, acquiredDate: "2026-02-01" },
+    });
+    expect(small.status).toBe(201);
+    expect(
+      (await giveBack(orgId, as, mixer.id, { refundCents: 2800, date: "2026-01-05" })).status,
+    ).toBe(200);
+
+    const ws = await json<{ partIII: Line[]; warnings: string[] }>(
+      await api(`/api/orgs/${orgId}/reports/schedule-c?year=2026&mileageRate=70`, { as }),
+    );
+    const p = Object.fromEntries(ws.partIII.map((l) => [l.line, l]));
+    // $90 opening, -$18 purchases, $60 + $10 on hand: $2 (the restocking fee) in line 42.
+    expect(p["36"]?.amountCents).toBe(-1800);
+    expect(p["42"]?.amountCents).toBe(200);
+    const w = ws.warnings.find((x) => x.startsWith("Line 36 is below zero"));
+    expect(w).toContain("$28.00");
+    expect(w).toContain("$10.00 of purchases");
+    expect(w).toContain("$18.00 the refunds exceed purchases by");
+
+    // With enough purchases the warning is gone.
+    const y = await json<{ warnings: string[] }>(
+      await api(`/api/orgs/${orgId}/reports/schedule-c?year=2025&mileageRate=70`, { as }),
+    );
+    expect(y.warnings.some((x) => x.startsWith("Line 36 is below zero"))).toBe(false);
+  });
 });

@@ -60,7 +60,7 @@ import {
   resolveBooksName,
   typedByKey,
 } from "./quickbooks-customers";
-import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
+import { clearFileExport, fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
 import { assertNotSampleQuote } from "./rfq";
@@ -364,6 +364,22 @@ async function rememberTyped(
 ) {
   if (typed !== undefined)
     await rememberBooksNames(ctx, orgId, userId, [{ company, booksName: typed }]);
+}
+
+/**
+ * "Not imported": forgets that this quote went into a QuickBooks file (docs/QUICKBOOKS.md, "Which
+ * quotes went into a file"), for the bookkeeper whose import failed or who never used the file, so
+ * the quote log's batch card ticks it again. Any member, like the download it undoes; a quote of
+ * another shop is a 404 and nothing is touched. Returns the card's data, now without the note.
+ */
+export async function clearQuoteFileExport(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+): Promise<QuoteQuickBooksDto> {
+  await getQuote(ctx, orgId, quoteId);
+  await clearFileExport(ctx, orgId, quoteId);
+  return quoteQuickBooks(ctx, orgId, quoteId);
 }
 
 /**

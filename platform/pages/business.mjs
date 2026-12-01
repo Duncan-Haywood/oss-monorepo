@@ -38,6 +38,8 @@
 //   kind      'software' | 'hardware'
 //   tools     slugs of free tools on this site that do part of the job today
 //             (a page that renders them drops any the build did not publish)
+//   aliases   optional: other post tags that name this line (its venture's slug), so a
+//             blog post tagged `payapps` gets the line's product box (lineForTags)
 
 /** Where early-access requests go: the agent-managed inbox (platform/edge/inbox.mjs). */
 export const CONTACT_EMAIL = 'hello@marisstella.app';
@@ -247,7 +249,7 @@ export function buildFirstHref(ind) {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Build first for ${ind.name}`)}`;
 }
 
-const line = (o) => Object.freeze({ ...o, problems: Object.freeze([...o.problems]), tools: Object.freeze([...(o.tools ?? [])]) });
+const line = (o) => Object.freeze({ ...o, problems: Object.freeze([...o.problems]), tools: Object.freeze([...(o.tools ?? [])]), aliases: Object.freeze([...(o.aliases ?? [])]) });
 
 export const PRODUCT_LINES = Object.freeze([
   line({
@@ -270,6 +272,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'construction',
     kind: 'software',
     tools: ['pay-application-generator', 'retainage-cashflow-calculator', 'lien-waiver-checker', 'mechanics-lien-deadline-calculator'],
+    aliases: ['payapps', 'pay-app-guides'],
   }),
   line({
     id: 'jobshop-quoting',
@@ -290,6 +293,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'manufacturing',
     kind: 'software',
     tools: ['cnc-machining-quote-calculator', 'job-shop-scheduler'],
+    aliases: ['jobshop-quote'],
   }),
   line({
     id: 'einvoice-fix',
@@ -307,6 +311,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'eu-e-invoicing',
     kind: 'software',
     tools: ['einvoice-preflight'],
+    aliases: ['einvoice-pro'],
   }),
   line({
     id: 'cmmc-workspace',
@@ -328,6 +333,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'manufacturing',
     kind: 'software',
     tools: ['machine-shop-guides'],
+    aliases: ['cmmc'],
   }),
   line({
     id: 'seller-books',
@@ -381,6 +387,7 @@ export const PRODUCT_LINES = Object.freeze([
     industry: 'nonprofits',
     kind: 'software',
     tools: ['grant-deadline-tracker', 'grant-reporting-tracker', 'grant-indirect-cost-calculator'],
+    aliases: ['grants'],
   }),
   line({
     id: 'robot-mower',
@@ -468,6 +475,19 @@ export function usableSentence(lines = PRODUCT_LINES) {
   if (open.length) parts.push(`${joinNames(open)} ${open.length === 1 ? 'is' : 'are'} open on a free plan`);
   if (!parts.length) return 'Nothing is open yet.';
   return `${parts.join(', and ')}.`;
+}
+
+/**
+ * The software line a blog post is about, from its tags: the first tag (in the post's own order)
+ * that is a line's id, one of its free tools or one of its `aliases`. Null when none is. The blog
+ * puts that line's product box under a "For your business" post (writing.mjs, renderProductBox).
+ */
+export function lineForTags(tags = [], lines = softwareLines()) {
+  for (const t of tags) {
+    const l = lines.find((x) => x.id === t || x.tools.includes(t) || x.aliases.includes(t));
+    if (l) return l;
+  }
+  return null;
 }
 
 /** A mailto link asking for early access to a line. */

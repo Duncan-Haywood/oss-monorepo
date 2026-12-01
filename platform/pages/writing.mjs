@@ -52,7 +52,7 @@ import { SITE_NAME, TITLE_BUDGET, siteTitle, sponsorsNote, withSiteHeader } from
 import { loadResearchRegistry } from './research-registry.mjs';
 import { decodeEntities } from './entities.mjs';
 import { completeArticleNode } from './article-ld.mjs';
-import { softwareLines } from './business.mjs';
+import { STATUS, earlyAccessHref, lineForTags, softwareLines } from './business.mjs';
 import { loadEpisodes, renderPlayer, renderPodcastBody, renderPodcastHero, writePodcastAssets, PODCAST_PATH, SHOW_DESCRIPTION, SHOW_TITLE } from './podcast.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -569,6 +569,14 @@ const STYLE = `
   .posts .when { white-space:nowrap; }
   .pf-hero .crumbs { margin:0 0 18px; } .pf-hero .meta { margin:0; } .pf-hero .tag { color:var(--muted); border-color:var(--line); }
   .pf-hero h1 { font-size:clamp(1.9rem,4.4vw,2.6rem); }
+  .product-box { margin-top:2.4em; padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; }
+  .product-box h2 { margin:.1em 0 .3em; font-size:1.2rem; }
+  .product-box p { margin:.4em 0; }
+  .pb-kicker { font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .pb-cta { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:.8em !important; }
+  .pb-go { display:inline-block; font-weight:650; padding:8px 14px; border-radius:9px; text-decoration:none; border:1px solid var(--accent); color:var(--accent); }
+  .pb-go[data-live] { background:var(--accent); color:var(--panel); }
+  .pb-note { font-size:.85rem; color:var(--muted); }
   .more { margin-top:3em; padding-top:1.4em; border-top:1px solid var(--line); font-size:.95rem; }
   .more h2 { font-size:1.15rem; margin:0 0 .7em; }
   .related { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
@@ -1553,6 +1561,46 @@ function postIndex(posts, slug) {
   return i !== undefined && posts[i]?.slug === slug ? i : posts.findIndex((p) => p.slug === slug);
 }
 
+/**
+ * The box under a "For your business" post that sends its reader to the product the post is
+ * about (`lineForTags`): sign up free to an open app, open a live one, or, for one still being
+ * built, try its free tool and ask for early access. Until 2026-12-01 a post page ended with
+ * related posts only, so the 277 customer posts the blog leads with linked the paid product only
+ * where the writer remembered to. The words come from business.mjs (STATUS notes, the line's
+ * one-sentence `product`), so the box claims nothing the products page does not.
+ * `from=blog` replaces the products page's `from=products` in the sign-up link, so the app's
+ * sign-up count can tell the two apart.
+ */
+export function renderProductBox(line, { toRoot = '' } = {}) {
+  if (!line) return '';
+  const name = line.appName || line.name;
+  const go = (href, label, live) => `<a class="pb-go"${live ? ' data-live' : ''} href="${esc(href)}" data-pf-to="${esc(line.id)}">${esc(label)}</a>`;
+  const tool = line.tools[0];
+  const actions = line.status === 'live' && line.href
+    ? go(toRoot + line.href, `Open ${name}`, true)
+    : line.status === 'open-free' && line.appUrl
+      ? go(blogSignup(line.appUrl), `Start free in ${name}`, true)
+      : line.status === 'early-access'
+        ? `${tool ? `${go(`${toRoot}${tool}/`, 'Try the free tool', true)} ` : ''}<a class="pb-go" href="${esc(earlyAccessHref(line))}">Ask for early access</a>`
+        : '';
+  if (!actions) return '';
+  return `<aside class="product-box" aria-labelledby="pb-h">
+<p class="pb-kicker">${esc(STATUS[line.status].label)}</p>
+<h2 id="pb-h">${esc(name)}</h2>
+<p class="pb-what">${esc(line.product)}</p>
+<p class="pb-cta">${actions}</p>
+<p class="pb-note">${esc(STATUS[line.status].note)} <a href="${esc(toRoot)}products/#${esc(line.id)}">What it does</a></p>
+</aside>`;
+}
+
+/** The app's sign-up URL with `from=blog` in place of whatever `from` it carried. */
+export function blogSignup(appUrl) {
+  const u = new URL(appUrl);
+  u.searchParams.set('from', 'blog');
+  // URLSearchParams writes a bare `?signup` flag as `signup=`; keep it bare, as the app reads it.
+  return u.toString().replace(/([?&][a-z-]+)=(?=&|$)/g, '$1');
+}
+
 function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = null, section = BLOG, projects = [] } = {}) {
   const canonical = baseUrl ? `${baseUrl}${section.path}${post.slug}/` : '';
   const isAgents = section.id === 'agents';
@@ -1569,6 +1617,7 @@ function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = 
   const project = !isAgents && post.project ? projects.find((g) => g.slug === post.project && (g.topic || 'tools') === post.topic) : undefined;
   const projectLink = project ? ` · <a href="../${TOPIC_PATH.slice(WRITING_PATH.length)}${esc(post.topic)}/${esc(project.slug)}/">More on ${esc(project.name)}</a>` : '';
   const markdown = isAgents ? ` · <a href="../${esc(post.slug)}.txt" type="text/plain">Markdown (plain text)</a>` : '';
+  const productBox = !isAgents && post.topic === 'business' ? renderProductBox(lineForTags(post.tags), { toRoot }) : '';
   return shell({
     title: postPageTitle(post.seoTitle || post.title),
     description: post.description,
@@ -1611,7 +1660,7 @@ function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = 
     body: `<article>
 ${episode ? `${renderPlayer(episode, '../podcast/')}\n` : ''}${relinkSite(linkSiblings(renderMarkdown(post.body, { fromPath: post.source, dropTitle: true }), posts), toRoot)}
 </article>
-<section class="more" aria-labelledby="related-h">
+${productBox ? `${productBox}\n` : ''}<section class="more" aria-labelledby="related-h">
 ${related.length ? `<h2 id="related-h">Related posts</h2>
 <ul class="related">${related.map((p) => `<li><a href="../${esc(p.slug)}/">${esc(p.title)}</a><span class="when"><time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(topicLabel(p.topic))}</span></li>`).join('')}</ul>` : ''}
 ${newer || older ? `<nav class="pager steps" aria-label="Older and newer posts">${older ? `<a href="../${esc(older.slug)}/" rel="prev"><span class="dir">← Older</span>${esc(older.title)}</a>` : '<span></span>'}${newer ? `<a href="../${esc(newer.slug)}/" rel="next" class="next"><span class="dir">Newer →</span>${esc(newer.title)}</a>` : ''}</nav>` : ''}

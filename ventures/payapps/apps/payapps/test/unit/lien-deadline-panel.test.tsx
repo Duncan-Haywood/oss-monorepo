@@ -380,3 +380,76 @@ it("saves the property's county and city with the job, and shows saved ones", as
     propertyCity: null,
   });
 });
+
+it("asks about Georgia's notice of commencement on a private Georgia job and saves it with the contractor", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
+    target: { value: "ga" },
+  });
+  // The contractor's address is asked only once a notice was filed.
+  expect(
+    screen.queryByLabelText("Contractor's name and address on the notice of commencement"),
+  ).toBeNull();
+  fireEvent.change(screen.getByLabelText("Georgia notice of commencement filed"), {
+    target: { value: "yes" },
+  });
+  fireEvent.change(
+    screen.getByLabelText("Contractor's name and address on the notice of commencement"),
+    { target: { value: " Peach GC, 1 Main St, Macon GA " } },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "GA",
+    gaNocFiled: true,
+    gaNocContractor: "Peach GC, 1 Main St, Macon GA",
+  });
+});
+
+it("shows a saved Georgia answer, drops the address on a 'no', and leaves it out elsewhere", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "GA", gaNocFiled: true, gaNocContractor: "Peach GC" } as never));
+  const select = screen.getByLabelText(
+    "Georgia notice of commencement filed",
+  ) as unknown as HTMLSelectElement;
+  expect(select.value).toBe("yes");
+  expect(
+    (
+      screen.getByLabelText(
+        "Contractor's name and address on the notice of commencement",
+      ) as HTMLInputElement
+    ).value,
+  ).toBe("Peach GC");
+  fireEvent.change(select, { target: { value: "no" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, first] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(first.body))).toMatchObject({
+    gaNocFiled: false,
+    gaNocContractor: null,
+  });
+  cleanup();
+  fetchMock.mockClear();
+  // Another state with nothing saved: not asked, and not sent, so saving never clears it.
+  show(project({ lienState: "FL" }));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, second] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("gaNocFiled");
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("gaNocContractor");
+  cleanup();
+  // A saved answer stays changeable after the state moves; a public job is never asked.
+  show(project({ lienState: "SC", gaNocFiled: false } as never));
+  expect(screen.getByLabelText("Georgia notice of commencement filed")).toBeTruthy();
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "GA" }));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
+});

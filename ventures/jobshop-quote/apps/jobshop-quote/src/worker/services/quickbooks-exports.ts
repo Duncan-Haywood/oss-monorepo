@@ -114,3 +114,23 @@ export async function fileExportsFor(
     ]),
   );
 }
+
+/**
+ * Clears a quote's file record ("not imported"): the bookkeeper's import failed or the file was
+ * never used, so the batch card ticks the quote again by default. Only this shop's row; a quote
+ * with no record is a no-op, so a double click or a stale page does no harm. The quote itself is
+ * checked by the caller (a quote of another shop is a 404 before this runs).
+ */
+export async function clearFileExport(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+): Promise<boolean> {
+  const removed = await ctx.db
+    .delete(qboFileExports)
+    .where(and(eq(qboFileExports.orgId, orgId), eq(qboFileExports.quoteId, quoteId)))
+    .returning({ quoteId: qboFileExports.quoteId })
+    .all();
+  ctx.logger.info("quickbooks.file_export_cleared", { orgId, quoteId, removed: removed.length });
+  return removed.length > 0;
+}
