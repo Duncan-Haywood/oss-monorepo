@@ -45,8 +45,12 @@ export function monthCost(houses, monthlyUsd, perHouseUsd = REPORT_USD) {
   return { perHouse: (houses * cents(perHouseUsd)) / 100, monthly: monthlyUsd };
 }
 
-export const money = (/** @type {number} */ usd) =>
-  `$${usd.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(usd) ? 0 : 2, maximumFractionDigits: 2 })}`;
+export const money = (/** @type {number} */ usd) => {
+  const format = (/** @type {number} */ v) =>
+    `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
+  const text = format(Math.abs(usd));
+  return usd < 0 && /[1-9]/.test(text) ? `-${text}` : text;
+};
 
 /** Each monthly price point on the page, low ends then any distinct high end. */
 export function pricePoints() {

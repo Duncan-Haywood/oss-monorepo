@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI validate red on check_money_sign.py: the money() formatter signed a negative inside the $; fixed in a follow-up commit"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
       "issue": "Milestone 'One house model in the suite' lists 'the plan kept on the job itself, so the re-run happens there without a file' as still to do, but doing it means running the takeoff engine inside payapps, and payapps' deploy checks out ventures/payapps alone (takeoff-handoff-parity.test.ts), so it is blocked on item 2 'Engine as a package' (owner go-ahead). The item should say so; I claimed it, read around ~10 min, and released it."
+    },
+    {
+      "file": "platform/ci/fix_money_sign.mjs",
+      "issue": "check_money_sign.py flagged a one-expression arrow money() (template literal over toLocaleString); the fixer it recommends rewrote 0 definitions, so it had to be fixed by hand. Running check_money_sign.py locally before pushing would have caught it; it is not in the venture tests."
     }
   ],
   "deviations": [
