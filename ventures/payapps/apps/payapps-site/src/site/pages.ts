@@ -499,8 +499,20 @@ export const FEATURES: readonly Feature[] = [
       "A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to",
       '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
       "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
-      "The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
+      "The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below",
+    ],
+  },
+  {
+    id: "osha-log",
+    title: "OSHA recordkeeping",
+    status: "built",
+    body: "Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.",
+    bullets: [
+      "The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
       "The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)",
+      "The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing",
+      "Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only",
+      "It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call",
     ],
   },
   {

@@ -310,10 +310,23 @@ Keep the papers a GC asks for besides insurance in one place: contractor's licen
 - A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
 - "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
 - It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
-- The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
-- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below
 
 [More on licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+
+Built · in testing
+
+## OSHA recordkeeping
+
+Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.
+
+- The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
+- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing
+- Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only
+- It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call
+
+[More on osha 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 Built · in testing
 
@@ -946,6 +959,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1022,6 +1036,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1093,6 +1108,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1164,6 +1180,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1240,6 +1257,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1323,6 +1341,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1400,6 +1419,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1477,6 +1497,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1552,6 +1573,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1629,6 +1651,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1701,6 +1724,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1775,6 +1799,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1848,6 +1873,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1923,6 +1949,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1996,6 +2023,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2065,6 +2093,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2139,6 +2168,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2213,6 +2243,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2286,6 +2317,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2360,6 +2392,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2434,6 +2467,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2506,6 +2540,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2534,8 +2569,7 @@ Keep the papers a GC asks for besides insurance in one place: contractor's licen
 - A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
 - "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
 - It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
-- The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
-- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below
 
 ## Plans
 
@@ -2580,9 +2614,82 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
 PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
+
+---
+
+<!-- https://marisstella.app/payapps/osha-300-log-software -->
+Built · in testing
+
+# OSHA 300 log, 300A and 301 reports for construction contractors
+
+Keep one company injury and illness log with every job's cases on it, numbered by year, with privacy cases printed as "Privacy case". The year's 300A totals follow from the log, print as a page to sign and post from February 1 to April 30, and download as the CSV OSHA's Injury Tracking Application takes, checked before you file. Each case gets its 301 incident report, with a separate copy for an employee representative. When a GC's prequalification form asks for your 300A, keep the signed copy's file on the Licenses and documents page beside your EMR letter and safety program.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fosha-log)
+
+## What it does
+
+Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.
+
+- The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
+- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing
+- Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only
+- It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call
+
+## Plans
+
+Every plan, including Free on one job. Editors only, since the log holds employee health information. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Subcontractor prequalification](https://marisstella.app/pay-app-guides/subcontractor-prequalification.html)
+- [TRIR and DART rate calculator](https://marisstella.app/osha-trir-dart-calculator/)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. Editors only, since the log holds employee health information. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fosha-log)
