@@ -30,6 +30,28 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
   warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
   assessor).
+- On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
+  preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
+  left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
+  rather than a second shipping log, "Fill from a shipments file" on a typed objective reads the order-line export
+  the shop's ERP or shipping log already makes (.xlsx or CSV): each ended month gets lines shipped on or before
+  the promised date / lines shipped, with up to three late lines named in its note ("SO-1003/1 (promised
+  2026-10-20, shipped 2026-10-31, 11 days late)"). Header words pick the promised date (promise or commit
+  first, then due, then required or requested, then scheduled), the ship date (never a header naming a plan,
+  so "Requested ship date" is not when it shipped), the order, job or packing slip with its line number, and the
+  customer. Rules (`src/shared/shipments-import.ts`, pure): no ship date is not shipped (counted once, left out);
+  a ship date after today, a shipped line with no promise and an unreadable date are left out and named; the
+  month is the ship month and the current month waits until it ends; lines, not pieces; 0 to 30 days' grace the
+  shop chooses; one customer's figure on its own for a prime's scorecard. The preview lists each month with the
+  typed result it would replace (a confirm before replacing); months before the objective's first month or after
+  it was retired are left out and said so; a fed objective refuses (409). One update, one audit entry
+  (`quality_objective.results_import`). No migration. `POST /quality-objectives/:id/shipments-import`,
+  `importShipments` in `services/quality-objectives`, `src/client/views/ShipmentsImport.tsx`. Tests:
+  `src/shared/shipments-import.test.ts`, `test/worker/shipments-import.test.ts`,
+  `src/client/views/ShipmentsImport.test.tsx`. Not done: header words checked against real ERP exports once
+  shops send theirs; an early-shipment window (some primes count more than N days early as not on time);
+  pieces-weighted on-time (supplier on-time delivery now comes from the receiving log, supplier-receiving-log); a free on-time delivery
+  template on the marketing site whose columns the import reads.
 - Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
   every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
   receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
@@ -46,6 +68,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
   receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
   until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
 
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):

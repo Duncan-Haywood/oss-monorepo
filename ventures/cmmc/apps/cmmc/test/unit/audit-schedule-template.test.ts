@@ -9,14 +9,19 @@ import { describe, expect, it } from "vitest";
 import * as tpl from "../../../cmmc-site/src/audit-schedule.mjs";
 // @ts-expect-error: the site is plain ESM with no type declarations
 import { excelDate } from "../../../cmmc-site/src/poam-template.mjs";
-import { AUDIT_COLUMN_KINDS, auditRowsIn, planAuditImport } from "../../src/shared/audit-import";
+import {
+  AUDIT_COLUMN_KINDS,
+  auditRowsIn,
+  parseAuditClauses,
+  planAuditImport,
+} from "../../src/shared/audit-import";
 import { gridToCsv } from "../../src/shared/controls/sheet-import";
 import {
   AUDIT_COVERAGE_MONTHS,
   AUDIT_STATUS_LABEL,
   auditProgrammeCsv,
 } from "../../src/shared/internal-audits";
-import { ISO9001_SECTIONS } from "../../src/shared/quality/iso9001";
+import { ISO9001_SECTIONS, qualityClauseById } from "../../src/shared/quality/iso9001";
 import { readXlsx } from "../../src/shared/xlsx";
 
 const TODAY = "2026-12-01";
@@ -39,6 +44,17 @@ describe("the site's free internal audit schedule", () => {
     expect(tpl.STATUSES).toEqual(Object.values(AUDIT_STATUS_LABEL));
     expect(tpl.COVERAGE_MONTHS).toBe(AUDIT_COVERAGE_MONTHS);
     expect(Object.fromEntries(tpl.SECTIONS)).toEqual(ISO9001_SECTIONS);
+  });
+
+  it("reads each example clauses cell to the sections the sheet's Summary counts", () => {
+    for (const [cell, want] of tpl.CLAUSE_EXAMPLES as [string, number[]][]) {
+      const sections = [
+        ...new Set(
+          parseAuditClauses(cell).clauseIds.map((id) => Number(qualityClauseById(id)?.section)),
+        ),
+      ];
+      expect(sections, cell).toEqual(want);
+    }
   });
 
   it("has the export's headers, so the template and the export are one layout", () => {
