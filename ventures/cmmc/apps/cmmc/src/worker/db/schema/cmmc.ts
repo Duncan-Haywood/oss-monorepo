@@ -449,6 +449,37 @@ export const supplier = sqliteTable(
 );
 
 /**
+ * The receiving log (ISO 9001 8.4, @shared/supplier-receipts): one delivery from a supplier, with the
+ * date promised, the date received and the pieces rejected at receiving inspection. Deleting the
+ * supplier deletes its receipts (migration 0034).
+ */
+export const supplierReceipt = sqliteTable(
+  "supplier_receipt",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "cascade" }),
+    poRef: text("po_ref").notNull().default(""),
+    item: text("item").notNull().default(""),
+    dueOn: text("due_on"),
+    receivedOn: text("received_on").notNull(),
+    quantity: integer("quantity").notNull(),
+    rejectedQty: integer("rejected_qty").notNull().default(0),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("supplier_receipt_org_received_idx").on(t.orgId, t.receivedOn),
+    index("supplier_receipt_supplier_idx").on(t.supplierId),
+  ],
+);
+
+/**
  * A written security policy, one per NIST SP 800-171 family (services/security-policies). `body` is
  * the current text; editing an approved policy starts the next version as a draft while the last
  * approved text (in security_policy_event) stays in force. `reviewDue` comes from the last approval

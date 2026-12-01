@@ -294,6 +294,13 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   one was sent), the shop signature, and a footer: "Following up on quote Q-1001 from <shop>, sent
   <day>.", "Attached again: Q-1001.pdf." when the PDF is ticked (the same frozen file, checked
   against its SHA-256 like the quote email), valid-until, and who replies reach.
+- **The shop's template (2026-12-01):** when an admin has saved a follow-up template on the rate
+  card (`shop_settings.follow_up_template`, `src/shared/follow-up-template.ts`), the form starts
+  from it instead of the built-in draft, with `{contact}`, `{quote}`, `{sent}`, `{sender}` and
+  `{shop}` filled from the quote ("there" and "recently" when the contact or sent day is missing).
+  Any other `{...}` is refused when the template is saved (400, naming it). Admins can also save the
+  message on the form as the template: this quote's facts are turned back into placeholders. The
+  estimator always edits and sends; nothing goes out from the template alone.
 - **Threading:** a reply to the last email sent for the quote. Subject `Re: <that email's subject>`
   (`Following up: Quote Q-1001 from <shop>` when nothing was emailed from the app). References: the
   RFQ's thread when the follow-up goes back to the RFQ's sender (`quoteEmailThread`), then each

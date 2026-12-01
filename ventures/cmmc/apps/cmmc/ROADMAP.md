@@ -36,6 +36,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   README, the marketing site's what-it-does line and an FAQ on `/internal-audit-schedule-template` say so. Not done:
   a grid with one column per week or quarter; the free template stays one audit per row; checked against
   invented grids only, not a shop's real file.
+- Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
+  every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
+  receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
+  delivery, and the management review's "Supplier performance" input had only the CMMC flow-down gaps and
+  supplier CAs to say. The Suppliers tab gains a Receiving log card: each delivery's supplier, PO, item, promised
+  date (optional), received date, pieces and pieces rejected at receiving (and the NCR for them); per supplier over
+  the last 365 days, worst first, the on-time share (over deliveries with a promised date), late count and mean
+  days late, accepted share, and rejected deliveries with no NCR named. Two objective feeds, `sup_on_time` and
+  `sup_rejected` (no migration: `feed` is text), by the month each delivery arrived; the review's supplier input
+  gains the period's deliveries, on-time share, late deliveries by supplier and pieces rejected. CSV export.
+  `supplier_receipt` table (migration 0034, cascades with its supplier), `src/shared/supplier-receipts.ts`,
+  `services/suppliers/receipts.ts`, `client/views/Receipts.tsx`; tests in `supplier-receipts.test.ts` (unit, hand-
+  worked), `test/worker/supplier-receipts.test.ts` (D1 round trip, tenants, plan, roles, cascade, objective feed,
+  review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
+  receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
+  until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
 
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
@@ -108,7 +124,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
-  first), a per-org currency label.
+  first; done 2026-12-01, supplier-receiving-log, above), a per-org currency label.
 - Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
   files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
   requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than
@@ -1095,6 +1111,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
   AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
   banner field in the app's SSP for 3.1.9, if shops ask.
+- Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
+  `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant's
+  domain, and that review is what stands between the Level 2 plans and a paying shop. Before this,
+  https://marisstella.app/cmmc/terms and `/refunds` answered 404, and the app's `/legal/*` pages are a
+  single-page app a reviewer without JavaScript sees as an empty shell. `apps/cmmc-site/src/legal.mjs` now
+  renders this app's own `docs/legal/{terms,refunds,privacy,acceptable-use}.md` (the text the app asks users
+  to accept, so there is one source) to static `/terms`, `/refunds`, `/privacy-policy` and `/acceptable-use`
+  on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
+  the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
+  and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
 ## Must do before a public launch
 

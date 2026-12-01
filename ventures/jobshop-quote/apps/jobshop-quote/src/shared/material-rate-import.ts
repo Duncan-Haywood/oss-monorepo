@@ -26,6 +26,7 @@ import {
   clean,
   csvField,
   type Grid,
+  isBlankCell,
   nameKey,
   normHeader,
   plainDecimal,
@@ -209,7 +210,6 @@ function mapHeader(spec: KindSpec, cells: string[]) {
 // Sheet
 
 const TOTAL_ROW = /^(sub-?)?totals?\b|^grand total/i;
-const BLANK = new Set(["", "-", "–"]);
 const UNIT_TAIL =
   /\s*(in3\/min|in³\/min|cm3\/min|cm³\/min|cc\/min|mm3\/min|mm³\/min|ipm|in\/min|mm\/min)\.?$/i;
 
@@ -272,7 +272,7 @@ export function readMaterialRateSheet(kind: MaterialRateKind, grid: Grid): Mater
     };
     const warnings: string[] = [];
     const cell = clean(cells[valueCol] ?? "");
-    if (!BLANK.has(cell)) {
+    if (!isBlankCell(cell)) {
       const n = readNumber(cell.replace(UNIT_TAIL, ""));
       if (n === null) errs.push(`${value.label}: "${cell.slice(0, 30)}" is not a number`);
       else if (n === 0) errs.push(`${value.label}: 0 is not a ${spec.noun}`);
