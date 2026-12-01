@@ -1061,11 +1061,19 @@ def _claimed_by_slug(item: str, slug: str, topic: set[str]) -> bool:
     offered it as free. Here at least three quarters of the slug's words are in the item or its
     entry's title ("A state picker and the job's street address" gives "picker"), at least two
     of them in the item itself, so the entry's own merged slug cannot close every note under it.
+
+    A two-word slug names the item when both its words are the item's own and make at least half
+    of them: cmmc's live evidence-per-objective (2026-12-01) held "evidence per assessment
+    objective (a file tagged to 3.1.1[a] ...)", and --bets kept offering it, since the slug was
+    under three words. The item's own words are required (the entry's title does not count), so
+    "state-picker" still leaves "state boxes" free.
     """
     mine = _note_keys(slug)
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    if len(mine) == 2:
+        return mine <= keys and 2 * len(mine) >= len(keys)
     if len(mine) < 3:
         return False
-    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
     return len(mine & keys) >= 2 and 4 * len(mine & (keys | topic)) >= 3 * len(mine)
 
 
@@ -1708,16 +1716,55 @@ def deploy_fix_prs(rank: int, app: str, venture: str | None, rows: list[dict] | 
     return hits
 
 
+def deploy_fix_claims(since: str, info: dict[str, tuple[int, str]], merged: dict[str, str] = (),
+                      tag: str | None = None) -> list[tuple[str, int]]:
+    """[(slug, claimed at)] for other runs' unmerged claims naming a deploy, made since it went red.
+
+    The open-PR check (#20819) cannot see the minutes between a claim and its PR: two records
+    on 2026-12-01 (09:35, 09:38 UTC) diagnosed payapps' red deploy while
+    claim/payapps/payapps-deploy-red-dup-key already existed; its PR #20995 opened at 09:39.
+    Claims older than the red streak are fixes of an earlier failure (payapps-deploy-red-url-stub).
+    """
+    try:
+        start = calendar.timegm(time.strptime(since[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return []
+    return sorted(((s, ts) for s, (ts, msg) in info.items()
+                   if "deploy" in s.split("-") and ts >= start - 600 and s not in merged
+                   and not is_mine(msg, tag)), key=lambda x: x[1])
+
+
+def red_claim_slug(app: str, since: str) -> str:
+    """One shared slug per red streak, so the second run to claim the fix gets exit 4, not a duplicate."""
+    stamp = re.sub(r"\D", "", since[:13])  # 2026-12-01T09 -> 2026120109: a later streak gets its own
+    return f"{app}-deploy-red-{stamp}" if stamp else f"{app}-deploy-red"
+
+
+def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[str, str]]:
+    """(claim_info, merged_claims) for one app's claims, ({}, {}) when unreadable."""
+    ls = git(home, "ls-remote", "origin", f"refs/heads/{PREFIX}{app}/*")
+    if ls.returncode != 0:
+        return {}, {}
+    info = claim_info(home, app, parse_claims(ls.stdout, app))
+    return info, (merged_claims(home, info, app=app) if info else {})
+
+
 def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
-                      open_rows: list[dict] | None | bool = True) -> list[int]:
+                      open_rows: list[dict] | None | bool = True, claims=read_claims,
+                      tag: str | None = None, now: float | None = None) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
     runs built features into it, each sent there by this listing (run record
     2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg). Best effort (deploy_health.py, ~1 s).
     An open PR that names the bet and a deploy is printed as the fix in hand, so runs land
-    or skip it instead of each re-diagnosing (`open_rows`: True searches, None skips).
+    or skip it instead of each re-diagnosing (`open_rows`: True searches, None skips); so is
+    another run's deploy claim made since the streak began (`claims(home, app)` -> (info,
+    merged), None skips). With neither, the line names one claim slug per streak, to claim
+    before reading the log: 12 records (2026-11-30..12-01) diagnosed a red deploy that another
+    run was already fixing, and a shared slug settles that race at the claim push.
     """
+    now = time.time() if now is None else now
     if red is None:
         try:
             import deploy_health
@@ -1736,10 +1783,22 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             fixes = deploy_fix_prs(rank, app, venture, open_rows)
             line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
                     f"Nothing merged since then is live, so fixing it comes before any item below")
+            held = []
+            if not fixes and claims is not None:
+                info, merged = claims(app_home(app, repo)[0], app)
+                held = deploy_fix_claims(since, info, merged, tag)
             if fixes:
                 prs = ", ".join(f"#{x}" for x in fixes)
                 line += (f". Open PR {prs} names this deploy: read it first; land it if it is ready "
                          f"or stalled, else leave the deploy to it and go on below")
+            elif held:
+                names = ", ".join(f"{s} ({age(ts, now)})" for s, ts in held[:3])
+                line += (f". Another run claimed the fix ({names}) and has no PR yet: leave the deploy "
+                         f"to it and go on below, unless the claim is over an hour old")
+            else:
+                line += (f". Claim it before reading the log, so a parallel run sees it: "
+                         f"`roadmap_claim.py {app} --slug {red_claim_slug(app, since)}` "
+                         f"(exit 4: another run has it; go on below)")
             print(line + " (`deploy_health.py`; `ci_starvation.py --run <id>` first, "
                   "since a starved run is no failure).")
     return ranks
@@ -1816,7 +1875,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         closed = egress_line()
         if closed:
             print(closed)
-        print_red_deploys(bets, repo)
+        print_red_deploys(bets, repo, tag=tag)
         print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
     launch_start = None

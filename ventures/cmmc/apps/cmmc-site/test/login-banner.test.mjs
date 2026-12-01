@@ -95,7 +95,7 @@ test("the banner text follows the options and never carries a control character"
   assert.deepEqual(Object.keys(buildBanner()), ["title", "windows", "plain", "sshConfig"]);
 });
 
-test("the page shows every quotation, says what is ours, and is linked from home and 3.1.9", () => {
+test("the page shows every quotation, says what is ours, and is linked from the 3.1.9 page", () => {
   const pages = buildPages();
   const page = pages.find((p) => p.path === BANNER_PATH);
   assert.ok(page);
@@ -124,7 +124,6 @@ test("the page shows every quotation, says what is ours, and is linked from home
   assert.ok(page.body.includes(esc(windowsText())));
   assert.equal((page.body.match(/<tr><th scope="row">/g) ?? []).length, PLACES.length);
   assert.ok(page.faq.length >= 6);
-  assert.ok(pages.find((p) => p.path === "/").body.includes(`href="${BANNER_PATH}"`), "home");
   assert.ok(
     pages.find((p) => p.path === "/ac-l2-3-1-9").body.includes(`href="${BANNER_PATH}"`),
     "3.1.9",

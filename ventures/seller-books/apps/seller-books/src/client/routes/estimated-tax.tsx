@@ -4,6 +4,7 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
+import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, orgPath, usd } from "../lib/api";
@@ -169,6 +170,11 @@ export function EstimatedTaxPage() {
           body,
         });
         qc.setQueryData(["estimated-tax-settings", orgId, year], res);
+        // The Schedule C page's rate box reads the saved rate alone (routes/tax.tsx).
+        qc.setQueryData(["saved-mileage-rate", orgId, year], {
+          year,
+          mileageRate: res.settings?.mileageRate ?? null,
+        });
         forget(orgId, year);
         setSaveState("saved");
       } catch {
@@ -292,9 +298,11 @@ export function EstimatedTaxPage() {
               value={inputs.filing}
               onChange={(ev) => set("filing", ev.target.value as Filing)}
             >
-              <option value="single">Single</option>
-              <option value="mfj">Married filing jointly</option>
-              <option value="hoh">Head of household</option>
+              {FILINGS.map((f) => (
+                <option key={f} value={f}>
+                  {FILING_LABELS[f]}
+                </option>
+              ))}
             </select>
           </label>
           {field("W-2 wages this year", "wages", "Yours (and a spouse's on a joint return)")}
@@ -308,7 +316,10 @@ export function EstimatedTaxPage() {
               checked={inputs.priorAgiOver150k}
               onChange={(ev) => set("priorAgiOver150k", ev.target.checked)}
             />
-            Last year's AGI was over $150,000 ($75,000 married filing separately)
+            {/* IRC 6654(d)(1)(C): $75,000 for a separate return in the year being estimated. */}
+            {inputs.filing === "mfs"
+              ? "Last year's AGI was over $75,000 (the limit when filing separately this year)"
+              : "Last year's AGI was over $150,000 ($75,000 if filing separately this year)"}
           </label>
           <label>
             <span className="label">One mileage rate for every trip (¢/mile, optional)</span>

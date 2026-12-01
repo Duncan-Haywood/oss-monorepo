@@ -95,7 +95,7 @@ describe("saved estimated-tax figures", () => {
     for (const bad of [
       { ...FIGURES, paid: [1, 2, 3] },
       { ...FIGURES, wages: -1 },
-      { ...FIGURES, filing: "mfs" },
+      { ...FIGURES, filing: "separate" },
       { ...FIGURES, mileageRate: 900 },
       { ...FIGURES, withholding: undefined },
     ]) {
@@ -103,6 +103,36 @@ describe("saved estimated-tax figures", () => {
       expect(res.status).toBe(400);
     }
     expect((await api(path(t, 1999), { as: t.userId })).status).toBe(400);
+  });
+
+  it("saves every Form 1040 filing status and figures the estimate on it", async () => {
+    const t = await setupTenant();
+    for (const filing of ["mfs", "qss"]) {
+      const put = await api(path(t), { method: "PUT", as: t.userId, json: { ...FIGURES, filing } });
+      expect(put.status).toBe(200);
+      expect((await json<Saved>(put)).settings?.filing).toBe(filing);
+    }
+    expect(
+      (await api(path(t), { method: "PUT", as: t.userId, json: { ...FIGURES, filing: "widow" } }))
+        .status,
+    ).toBe(400);
+
+    // No sales in the books: the tax is on $60,000 of other income. A qualifying surviving spouse takes
+    // the joint standard deduction (32,200): 27,800 taxable at 10% / 12% = 2,480 + 12% x 3,000 = 2,840.
+    // A separate return takes 16,100: 43,900 taxable = 1,240 + 12% x 31,500 = 5,020.
+    const total = async (filing: string) => {
+      const r = await api(`/api/orgs/${t.orgId}/reports/estimated-tax`, {
+        method: "POST",
+        as: t.userId,
+        json: { year: 2026, asOf: "2026-12-31", filing, otherIncome: 60000 },
+      });
+      expect(r.status).toBe(200);
+      const e = await json<{ filing: string; projected: { incomeTax: number } | null }>(r);
+      expect(e.filing).toBe(filing);
+      return e.projected?.incomeTax;
+    };
+    expect(await total("qss")).toBe(284_000);
+    expect(await total("mfs")).toBe(502_000);
   });
 
   it("owner and admins only; another shop sees nothing", async () => {
@@ -123,5 +153,41 @@ describe("saved estimated-tax figures", () => {
     // A member of another shop gets 404 for this one, and its own shop has no figures.
     expect((await api(path(t), { as: other.userId })).status).toBe(404);
     expect((await json<Saved>(await api(path(other), { as: other.userId }))).settings).toBeNull();
+  });
+
+  it("the saved mileage rate alone is readable by every member, for the Schedule C page", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant();
+    const rate = (as: string, year = 2026, shop = t) =>
+      api(`/api/orgs/${shop.orgId}/reports/mileage-rate/${year}`, { as });
+
+    // Nothing saved: null for anyone in the shop.
+    expect(await json(await rate(t.userId))).toEqual({ year: 2026, mileageRate: null });
+
+    await api(path(t), { method: "PUT", as: t.userId, json: FIGURES });
+    for (const role of ["admin", "editor", "viewer"] as const) {
+      const id = await addMember(t, role);
+      const res = await rate(id);
+      expect(res.status).toBe(200);
+      // The rate and nothing else: no wages, withholding or last year's tax.
+      expect(await json(res)).toEqual({ year: 2026, mileageRate: 70 });
+      // Another year saved nothing.
+      expect(await json(await rate(id, 2025))).toEqual({ year: 2025, mileageRate: null });
+    }
+
+    // Saved figures without a rate read as null.
+    await api(path(t, 2027), {
+      method: "PUT",
+      as: t.userId,
+      json: { ...FIGURES, mileageRate: null },
+    });
+    expect(await json(await rate(t.userId, 2027))).toEqual({ year: 2027, mileageRate: null });
+
+    // Another shop's member gets 404, and sees only its own (empty) rate.
+    expect((await rate(other.userId)).status).toBe(404);
+    expect(await json(await rate(other.userId, 2026, other))).toEqual({
+      year: 2026,
+      mileageRate: null,
+    });
   });
 });

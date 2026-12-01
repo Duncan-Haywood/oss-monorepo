@@ -197,10 +197,13 @@ ${stackTables(page.body)}
       <a href="${href("/quarterly-estimated-tax")}">Quarterly estimated tax</a>
       <a href="${href("/reseller-tax-calendar")}">Reseller tax calendar</a>
       <a href="${href("/self-employment-tax")}">Self-employment tax</a>
+      <a href="${href("/qbi-deduction")}">QBI deduction</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>
       <a href="${href("/privacy")}">Privacy</a>
+      <a href="${href("/terms")}">Terms</a>
+      <a href="${href("/refunds")}">Refunds</a>
       <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
     </nav>
   </div>

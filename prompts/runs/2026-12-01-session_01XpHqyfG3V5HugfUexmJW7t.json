@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfG3V5HugfUexmJW7t",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:38:18Z",
+  "ended": "2026-12-01T09:43:18Z",
+  "wall_minutes": 5.22,
+  "tokens_in": 5737173,
+  "tokens_out": 21062,
+  "cost_usd": 2.3593,
+  "tool_calls": 61,
+  "task": "payapps commitment-po-number-edit (bet #1 Not done gap)",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20998",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    "pnpm typecheck fails on main's duplicate lienState key in notices.ts (pre-existing, fixed by PR #20995, not touched here)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED for payapps, but another session had opened the fix (PR #20995) a minute earlier; the line does not mention open PRs that already address the red deploy, so each run re-diagnoses it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Start here' pointed at bet #3 front-door pages, but that bet already has ~45 front-door pages and 14 PRs in two days; the count by PR does not reflect saturation. Took a payapps Not-done gap instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Followed a 'Not done' gap on bet #1 rather than the 'Start here' front-door page for bet #3, whose German/French search pages already cover most buyer searches.",
+      "did": "Closed the PO-number Not done of estimate-supplier-quote-purchase-orders on the job-cost page.",
+      "result": "Shipped with unit and worker tests; full unit suite green."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post written: a small in-app edit control has no reader-facing story worth a page, and posts are being consolidated (owner 2026-11-24).",
+      "did": "ROADMAP Done entry only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 16 alerts all claimed (exit 3). Ideas inbox empty. Verified: test/unit/commitment-edit.test.tsx 7 pass; test/worker/job-cost-commitments.test.ts 3 pass; pnpm test:unit 213 files / 2182 tests pass; biome clean; risk_review nothing triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b5c7a8f2-4c48-5526-a796-d619f7ba148c",
+    "transcripts": 1,
+    "first": "2026-12-01T09:38:18Z",
+    "last": "2026-12-01T09:43:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 114,
+        "output": 21062,
+        "thinking": 3254,
+        "cache_read": 5635753,
+        "cache_write_5m": 0,
+        "cache_write_1h": 101306,
+        "api_equivalent_usd": 2.3593,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 114,
+      "output": 21062,
+      "thinking": 3254,
+      "cache_read": 5635753,
+      "cache_write_5m": 0,
+      "cache_write_1h": 101306,
+      "api_equivalent_usd": 2.3593,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 61,
+    "tools": {
+      "Bash": 60,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.22,
+      "active_minutes": 5.22,
+      "model_minutes": 3.21,
+      "tool_minutes": 2.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "UI edit row, pure helper, unit+worker tests, roadmap entry",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 127.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

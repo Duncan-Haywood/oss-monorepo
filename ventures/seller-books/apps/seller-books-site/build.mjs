@@ -112,7 +112,7 @@ Facts to keep straight: federal Form 1099-K reporting applies when a platform's 
 
 ## Product
 
-${["/", "/schedule-c-worksheet", "/1099-k", "/personal-items-or-business", "/facebook-marketplace-taxes", "/poshmark-taxes", "/ebay-taxes", "/whatnot-taxes", "/mercari-taxes", "/stockx-taxes", "/reverb-taxes", "/discogs-taxes", "/grailed-taxes", "/offerup-taxes", "/vinted-taxes", "/amazon-taxes", "/walmart-taxes", "/tiktok-shop-taxes", "/paypal-taxes", "/venmo-taxes", "/cash-app-taxes", "/zelle-taxes", "/square-taxes", "/antique-mall-booth-taxes", "/shopify-taxes", "/etsy-taxes", "/depop-taxes", "/cost-of-goods-sold", "/storage-unit-taxes", "/trading-card-taxes", "/unsold-inventory", "/reseller-no-receipts", "/ticket-resale-taxes", "/thrift-flipping-taxes", "/book-flipping-taxes", "/furniture-flipping-taxes", "/retail-arbitrage-taxes", "/sneaker-reselling-taxes", "/crosslisting-taxes", "/shipping-costs", "/reseller-fees-compared", "/year-end-inventory-count", "/reseller-inventory-spreadsheet", "/reseller-sell-through-rate", "/reconcile-payouts", "/mileage-deduction", "/home-office-and-equipment", "/reseller-tax-deductions", "/reseller-sales-tax", "/quarterly-estimated-tax", "/reseller-tax-calendar", "/self-employment-tax", "/compare", "/seller-ledger-alternative", "/a2x-alternative", "/link-my-books-alternative", "/my-reseller-genie-alternative", "/pricing", "/faq", ...(launch().open ? [] : ["/early-access"])].map(link).join("\n")}
+${["/", "/schedule-c-worksheet", "/1099-k", "/personal-items-or-business", "/facebook-marketplace-taxes", "/poshmark-taxes", "/ebay-taxes", "/whatnot-taxes", "/mercari-taxes", "/stockx-taxes", "/reverb-taxes", "/discogs-taxes", "/grailed-taxes", "/offerup-taxes", "/vinted-taxes", "/amazon-taxes", "/walmart-taxes", "/tiktok-shop-taxes", "/paypal-taxes", "/venmo-taxes", "/cash-app-taxes", "/zelle-taxes", "/square-taxes", "/antique-mall-booth-taxes", "/shopify-taxes", "/etsy-taxes", "/depop-taxes", "/cost-of-goods-sold", "/storage-unit-taxes", "/trading-card-taxes", "/unsold-inventory", "/reseller-no-receipts", "/ticket-resale-taxes", "/thrift-flipping-taxes", "/book-flipping-taxes", "/furniture-flipping-taxes", "/retail-arbitrage-taxes", "/sneaker-reselling-taxes", "/crosslisting-taxes", "/shipping-costs", "/reseller-fees-compared", "/year-end-inventory-count", "/reseller-inventory-spreadsheet", "/reseller-sell-through-rate", "/reconcile-payouts", "/mileage-deduction", "/home-office-and-equipment", "/reseller-tax-deductions", "/reseller-sales-tax", "/quarterly-estimated-tax", "/reseller-tax-calendar", "/self-employment-tax", "/qbi-deduction", "/compare", "/seller-ledger-alternative", "/a2x-alternative", "/link-my-books-alternative", "/my-reseller-genie-alternative", "/pricing", "/faq", ...(launch().open ? [] : ["/early-access"])].map(link).join("\n")}
 
 ## Platforms
 
@@ -121,6 +121,9 @@ ${["/platforms", ...PLATFORMS.map((p) => `/platforms/${p.slug}`)].map(link).join
 ## Optional
 
 ${link("/privacy")}
+${link("/terms")}
+${link("/refunds")}
+${link("/acceptable-use")}
 - [Full text of these pages](${SITE_URL}/llms-full.txt)
 - Contact: ${CONTACT_EMAIL}
 `;

@@ -25,6 +25,7 @@ import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { buildLeastPrivilegeWorkbook, LP_FILE } from "./least-privilege.mjs";
 import { BANNER_PATH, BANNER_SCRIPT } from "./login-banner.mjs";
 import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mjs";
 import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs";
@@ -38,6 +39,7 @@ import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs
 import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
+import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
 import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
@@ -426,11 +428,13 @@ export function build({
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[PHYSICAL_FILE] = buildPhysicalAccessWorkbook();
+  files[REMOTE_FILE] = buildRemoteAccessWorkbook();
   files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
   files[BOUNDARY_FILE] = buildBoundaryWorkbook();
   files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[AUTH_FILE] = buildAuthWorkbook();
+  files[LP_FILE] = buildLeastPrivilegeWorkbook();
   files[AUDIT_LOG_FILE] = buildAuditLogWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();

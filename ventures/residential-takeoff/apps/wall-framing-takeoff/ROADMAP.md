@@ -70,6 +70,12 @@ in order:
    only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
    16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
    wall's top plate) is laid out since 2026-11-30 (platform-gable, below).
+   Gable overhang framing: **front door 2026-12-01** (gable-overhang-framing-page). `gable-overhang-framing.html`
+   (both editions): what a rake overhang takes (4 barges of the common's length, floor(barge / 24) + 1 blocks or
+   lookouts per barge), a 28 x 40 ft roof at 6:12 worked at 6 to 24 in rakes, and 12 gable roofs' orders with and
+   without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
+   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). Not done: the rake's nails
+   (claimed by rake-overhang-fasteners the same day); a real roof's rake order compared.
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -77,6 +83,21 @@ in order:
    the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
    `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
    or without the kerf; other roof shapes are not checked.
+   Soffit hung across the overhang: **done 2026-12-01** (how-much-soffit-and-fascia). `eaves.mjs` (both
+   editions) laid soffit only in courses parallel to the wall, so a 16 to 20 in overhang took two full
+   courses of 12 in panel: up to 50% over the pieces-across count on the bench's 36 houses. `panelRun:
+   "across"` cuts one piece the overhang deep per panel width of eave and packs them into stock panels; the
+   calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
+   test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
+   fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
+   moves pinned totals: a later run should flip it and re-pin; **done 2026-12-01**, soffit-across-default:
+   `layoutEaves` hangs panels across unless `panelRun: "along"`, so the CLI, the material list, the
+   priced list and the takeoff page all count across; the page gained a "Soffit panels hung" select,
+   saved with the plan; both editions), no channel allowance off the piece length. What moved: 12 in
+   overhangs within a panel (the Z outline 12 to 11 panels), 16 to 20 in overhangs up to a third fewer
+   (the 16 in example gable 14 to 10, the 18 in hip 27 to 20); pins re-derived by hand in
+   `eaves.test.mjs`, `page.test.mjs`, `materiallist.test.mjs`, `ventilation.test.mjs`, the bench's
+   "along" column now asks for it by name; `eval-material-list-click.mjs` clicks the select.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
@@ -673,8 +694,10 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
-  editions, hand arithmetic). Not done: the rake's nails and hangers in `fasteners.mjs`; the outline
-  (all-hip and mixed) roofs' gable ends (`hipframe.mjs`); no real roof's rake order compared.
+  editions, hand arithmetic). Not done: the rake's nails
+  and hangers in `fasteners.mjs`; no real roof's rake order compared. (An outline that frames as a gable goes
+  through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
+  2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
   more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
   **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between

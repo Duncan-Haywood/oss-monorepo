@@ -78,12 +78,37 @@ jobs:
           # 2.3 GB, identical output (docs/history/ci-perf-2026-11-25-page-sweeps-sparse.md).
           # A future check that reads a skipped path fails loudly here; add it
           # to the list rather than dropping the sparse checkout.
+          #
+          # Under ventures/ only the files the gate opens (traced with strace,
+          # 2026-12-01): each venture's entry page at the paths
+          # build.mjs's ENTRY_CANDIDATES and ENTRY_OVERRIDES name, the files
+          # surfaceKind() probes for categoryFor(), and the two ventures whose
+          # modules build.mjs imports through stories.mjs. 5.2k files instead
+          # of 45.6k; checkout 6 s instead of 35 s, with the full survey map
+          # byte-identical (docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
+          # If ENTRY_CANDIDATES, ENTRY_OVERRIDES or surfaceKind() gain a path,
+          # add it here: a missing entry page would drop that tool silently.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/research/
             !/docs/
             !/prompts/
+            !/ventures/
+            /ventures/*/index.html
+            /ventures/*/site/index.html
+            /ventures/*/tools/index.html
+            /ventures/*/store/index.html
+            /ventures/*/Dockerfile
+            /ventures/*/render.yaml
+            /ventures/*/fly.toml
+            /ventures/*/docker-compose.yml
+            /ventures/*/compose.yaml
+            /ventures/*/cli.mjs
+            /ventures/*/cli.py
+            /ventures/*/cli.js
+            /ventures/hearth-and-horizon/*.mjs
+            /ventures/saints-by-candlelight/*.mjs
             !*.mp3
             !*.mp4
             !*.gz

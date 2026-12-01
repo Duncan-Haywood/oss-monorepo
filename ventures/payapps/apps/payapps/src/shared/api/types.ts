@@ -79,6 +79,7 @@ import type {
   TmTicketStage,
   TmTicketSummary,
 } from "../tm-tickets";
+import type { VendorGroup } from "../vendor-spellings";
 import type { WaiverToSend } from "../waiver-followup";
 
 export interface MeDto {
@@ -516,6 +517,12 @@ export interface EstimateDetailDto extends EstimateSummaryDto {
   alternates: Alternates;
   /** Won: the keys of the alternates the GC accepted; [] otherwise. */
   acceptedAlternates: string[];
+  /**
+   * The subs and suppliers already on the company's jobs' commitments, most used first (at most
+   * 500): the spellings a won bid's subcontracts and purchase orders take, and the editor's
+   * suggestions for a line's supplier or sub.
+   */
+  knownVendors: string[];
 }
 
 export interface EstimateListDto {
@@ -2069,4 +2076,22 @@ export interface OshaLogDto {
   /** What the 300A still lacks before it can be certified and posted. */
   missing: string[];
   today: string;
+}
+
+/** GET /api/orgs/:orgId/vendors: the company's subs and suppliers, grouped by company. */
+export interface VendorDirectoryDto {
+  groups: VendorGroup[];
+  /** Companies saved under two or more spellings. */
+  duplicates: number;
+  /** Merging is in the Crew plan and up (with job costing); every member reads. */
+  canEdit: boolean;
+}
+
+/** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */
+export interface VendorMergeResultDto {
+  into: string;
+  merged: string[];
+  commitments: number;
+  costs: number;
+  certificates: number;
 }

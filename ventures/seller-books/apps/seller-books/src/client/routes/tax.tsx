@@ -2,7 +2,7 @@
 import { PLATFORM_LABELS, PLATFORMS, type Platform } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   draftFrom,
   Form8829Fields,
@@ -547,6 +547,23 @@ export function ScheduleCPage() {
   const orgId = useOrgId();
   const [year, setYear] = useState(new Date().getFullYear());
   const [rate, setRate] = useState("");
+  // The one rate saved with the year's estimated-tax figures (owner and admins save them; every member
+  // reads the rate alone), filled in until the seller types their own, so this year's line 9 matches the
+  // one an earlier-year carryover into a later Form 8829 is priced at (services/books/service.ts,
+  // `priorForm8829Carryover`), whatever the member's role.
+  const [rateTyped, setRateTyped] = useState(false);
+  const savedRate = useQuery({
+    queryKey: ["saved-mileage-rate", orgId, year],
+    queryFn: () =>
+      api<{ year: number; mileageRate: number | null }>(
+        orgPath(orgId, `/reports/mileage-rate/${year}`),
+      ),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const savedMileageRate = savedRate.data?.mileageRate ?? null;
+  useEffect(() => {
+    if (!rateTyped) setRate(savedMileageRate == null ? "" : String(savedMileageRate));
+  }, [rateTyped, savedMileageRate]);
   const rateParam =
     rate.trim() && Number.isFinite(Number(rate)) ? `&mileageRate=${Number(rate)}` : "";
   const q = useQuery({
@@ -574,8 +591,16 @@ export function ScheduleCPage() {
             inputMode="decimal"
             placeholder="IRS by date"
             value={rate}
-            onChange={(e) => setRate(e.target.value)}
+            onChange={(e) => {
+              setRateTyped(true);
+              setRate(e.target.value);
+            }}
           />
+          {!rateTyped && savedMileageRate != null && (
+            <span className="block text-xs text-stone-500" data-testid="saved-mileage-rate">
+              Saved with your {year} estimated-tax figures
+            </span>
+          )}
         </label>
         <a
           className="btn-secondary"

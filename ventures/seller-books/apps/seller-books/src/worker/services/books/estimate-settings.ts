@@ -1,11 +1,13 @@
 // The seller's own figures for the quarterly estimated-tax page, saved per shop and tax year: filing
 // status, wages, withholding, other income, last year's tax, the mileage rate and the estimated payments
 // sent toward each due date. Dollars at the API, integer cents in D1. Every query filters by orgId.
+
+import type { Filing } from "@shared/estimated-tax";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { estimateSettings } from "../../db/schema";
 
-export type Filing = "single" | "mfj" | "hoh";
+export type { Filing };
 
 /** As the page and the API carry them: dollars, `paid` one per due date (April, June, September, January). */
 export interface EstimateSettings {
