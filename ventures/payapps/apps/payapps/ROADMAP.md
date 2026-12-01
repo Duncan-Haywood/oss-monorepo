@@ -2908,6 +2908,24 @@ nothing to copy. No customers yet. Paid plans are dark
   by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
   names PO-88213.
 
+- Lower-tier waivers and sub certificates, a typed name matched to the company's own spelling
+  (2026-12-01, every plan that has the page, known-vendor-waivers): the commitment-vendor-match Not done.
+  The pay application's lower-tier waiver list now suggests the company's subs and suppliers in its
+  "Supplier or sub-subcontractor" box (`JobCostDto.knownVendors`, which the panel already fetched,
+  plus the parties on the last application's list), and a typed spelling of one ("A.B.C. Supply Co"
+  for "ABC Supply") shows "On your jobs as ABC Supply. Use that name". This one matters more than the
+  job-cost box did: the waiver rows match parties on `lowerTierPartyKey`, which keeps "Inc." and "Co",
+  so a typed "ABC Supply Inc" did not match the "ABC Supply" purchase order (the order stayed offered as
+  a party still to add) or the address saved under the other spelling. The subs' certificate form
+  offers the open subcontracts' own spelling ("On your subcontracts as ..."); its gaps already match on
+  `vendorKey`, so there the hint keeps the certificate list and the "Subs to chase" names consistent.
+  Nothing is rewritten without the click. `KnownVendorsList` takes a datalist id and `KnownVendorHint` a
+  lead-in (`src/client/components/known-vendor.tsx`); no API or migration change. Tests:
+  `test/unit/lower-tier-waivers-ui.test.tsx` (the list, the exact and unknown names unhinted, the click,
+  a last-application party matched, a name sent as typed), `test/unit/sub-certificate-known-vendor.test.tsx`.
+  Features page re-exported. Not done: matching the waiver list's own `lowerTierPartyKey` to `vendorKey`
+  (it would merge rows already saved under two spellings, so it needs the merge tool's review step).
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
@@ -2926,8 +2944,8 @@ nothing to copy. No customers yet. Paid plans are dark
   job-cost section of the marketing site says so (catalogue re-exported). Why: lower-tier waivers,
   certificate gaps and the job-cost totals group by the commitment's vendor, and the commitments typed
   on this page bypassed the matching the won bid gets. Merging two spellings already saved landed in
-  parallel (vendor-spellings-merge, PR #21041). Not done: the same hint on the lower-tier waiver and
-  certificate pages.
+  parallel (vendor-spellings-merge, PR #21041). The same hint on the lower-tier waiver and certificate
+  pages done 2026-12-01 (known-vendor-waivers).
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
