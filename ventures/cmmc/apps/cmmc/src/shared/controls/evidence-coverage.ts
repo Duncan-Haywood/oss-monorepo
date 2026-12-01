@@ -12,6 +12,9 @@
 // and artifacts kept on the shop's own systems with only their hash recorded. For a Level 2
 // requirement, a file on a Level 1 requirement mapped to the same NIST number counts too, so a
 // shop that started on Level 1 is not told to upload the same file twice.
+// A service provider's customer responsibility matrix, linked as a file on the Providers tab,
+// counts for each requirement it gives wholly to the provider (not a shared one, where the shop's
+// own part needs its own evidence).
 //
 // Pure: the Worker passes per-requirement counts and the recorded states.
 
