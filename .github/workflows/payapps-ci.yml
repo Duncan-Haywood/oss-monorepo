@@ -16,6 +16,7 @@ on:
       - "ventures/pay-app-guides/calc.mjs"
       - "ventures/pay-app-guides/retainage-explained.html"
       - "ventures/residential-takeoff/apps/wall-framing-takeoff/*.mjs"
+      - "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html"
       - ".github/workflows/payapps-ci.yml"
   push:
     branches: [main]
@@ -25,6 +26,7 @@ on:
       - "ventures/pay-app-guides/calc.mjs"
       - "ventures/pay-app-guides/retainage-explained.html"
       - "ventures/residential-takeoff/apps/wall-framing-takeoff/*.mjs"
+      - "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html"
       - ".github/workflows/payapps-ci.yml"
   workflow_dispatch:
 
@@ -53,8 +55,9 @@ jobs:
           # The lien calculator is checked out for src/shared/lien-deadline-parity.test.ts, which
           # holds the app's lien clock to the free tool it was ported from; pay-app-guides for
           # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula) and
-          # src/shared/retainage-cap-parity.test.ts (the guide's retainage table); the residential
-          # takeoff for src/shared/takeoff-vendor-parity.test.ts (src/client/vendor/takeoff/ is a copy).
+          # src/shared/retainage-cap-parity.test.ts (the guide's retainage table); the framing takeoff
+          # for src/shared/takeoff-handoff-parity.test.ts (its material list into an estimate) and
+          # src/shared/takeoff-vendor-parity.test.ts (src/client/vendor/takeoff/ is a copy).
           sparse-checkout: |
             .github
             ventures/payapps

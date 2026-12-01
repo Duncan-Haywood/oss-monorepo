@@ -12,6 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
   address and phone saved under People and company → Company details filled the state forms only; the
@@ -2957,15 +2958,14 @@ nothing to copy. No customers yet. Paid plans are dark
   `walls` list, at most 512 KB). The copy is `node apps/payapps/scripts/sync-takeoff.mjs` from
   `ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.mjs` and what it imports (the deploy
   checks out this venture alone, so it cannot import across ventures); `src/shared/takeoff-vendor-parity.test.ts`
-  fails in `payapps CI` when the copy and its source differ. Found on the way: the estimate import read
-  the takeoff list's "Members cut from those boards" rows (studs and plates the boards are cut into, a
-  check on the order) as $0 material lines beside the boards; they are now skipped with a reason.
+  fails in `payapps CI` when the copy and its source differ. (The import's skipping of the list's
+  "Members cut from those boards" and measurement rows, landed the same day by takeoff-to-estimate,
+  applies to the re-run too.)
   Tests: `test/worker/estimate-takeoff-plan.test.ts` (keep, replace, remove; not a plan, over the size,
   an extra key refused; viewers read and cannot write; another company's route 404; deleted with the
   estimate), `test/unit/takeoff-plan-rerun.test.ts` (re-run equals the exported CSV's lines, a longer
   wall moves the comparison, a refused plan says why, the file check), `test/unit/kept-takeoff-plan-ui.test.tsx`
-  (keep, re-run into the comparison, replace, remove, a CSV refused before sending),
-  `src/shared/estimate-import.test.ts` (members skipped). Not done: the plan kept on the won job's own
+  (keep, re-run into the comparison, replace, remove, a CSV refused before sending). Not done: the plan kept on the won job's own
   page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
   and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
@@ -4120,7 +4120,8 @@ nothing to copy. No customers yet. Paid plans are dark
   missing only with a certificate on file, order and cap), `src/shared/sub-certificates.test.ts`
   (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
   subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
-  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
+  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap (done
+  2026-12-01, part 5).
 - Subcontractors' insurance, part 4, flow-down limits (2026-12-01, every plan,
   sub-insurance-flow-down-limits): the "limits checked against what the GC's contract flows down"
   Not done of part 1. A job's insurance requirement line (Insurance the subcontract requires) gains
@@ -4148,8 +4149,29 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/worker/sub-certificates.test.ts` (a requirement not flowed down is quiet, flowed down is
   short, the renewal clears it, a negative limit refused), `test/worker/insurance-requirements.test.ts`.
   The insurance section of the marketing site says so (catalogue re-exported). Not done, if people
-  ask: the warning on a commitment's cost entry when its sub has a gap (claimed by another run),
+  ask: the warning on a commitment's cost entry when its sub has a gap (done 2026-12-01, part 5),
   reading limits from the sub's uploaded ACORD 25.
+- Subcontractors' insurance, part 5, on the job-cost page (2026-12-01, every plan,
+  sub-insurance-gap-on-cost-entry): the "Not done" of parts 3 and 4. `GET .../job-cost` carries
+  `subInsuranceGaps`, the job's own lower-tier subs with a general liability or workers'
+  compensation certificate (or a flowed-down coverage, part 4) missing, expired, short of the job's
+  requirements or expiring (`jobSubCertificateGaps`: the weekly
+  email's rule, so a missing one counts only once the company keeps any sub certificate; a closed
+  job has none). Each subcontract on the job-cost page whose sub has a gap says so under its name
+  ("Ace Drywall: workers' compensation expired 2026-11-20. Get a current certificate before paying
+  them."), and the "Add cost" form says it again for the vendor picked or typed, matched by
+  `vendorKey` (any spelling), before the cost is saved; an expiring-only gap asks for the renewal
+  before the next payment instead. Both link to `/sub-insurance`. It warns and never blocks: the
+  contractor may have the renewal in hand or a reason to pay. Rules `jobSubCertificateGaps`,
+  `gapsForVendor`, `payWarningText` in `src/shared/sub-certificates.ts`; component
+  `SubInsuranceWarning` in `src/client/pages/job-cost.tsx`. No new data, so no privacy policy
+  change. Marketing site features bullet and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/sub-certificates.test.ts`, `test/unit/commitment-edit.test.tsx`,
+  `test/worker/sub-certificates.test.ts` (the job's gaps, other job, closed job). Why: the
+  insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
+  contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
+  tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
+  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
 
 ## Must do before a public launch
 

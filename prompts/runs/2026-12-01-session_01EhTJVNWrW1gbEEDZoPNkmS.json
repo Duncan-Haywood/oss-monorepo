@@ -49,6 +49,10 @@
     {
       "file": "ventures/payapps/apps/payapps/migrations",
       "issue": "three open PRs (21150, 21095, 21044) also take migration 0124; nothing reserves a number, so whichever lands second renumbers by hand."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "two runs fixed the same estimate-import bug (members rows) in parallel: claims cover the slug, not a bug found on the way; the merge took main's fix."
     }
   ],
   "deviations": [
@@ -77,7 +81,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md and README.md"
   ],
   "goal": "$10k MRR: the takeoff (bet #6) as the suite's (bet #1) estimating module",
-  "notes": "Local checks: payapps biome ci clean (29 pre-existing warnings), typecheck clean, test:unit 228 files/2302 tests pass, worker estimates + estimate-takeoff-plan 17 pass, build ok (planlist chunk 315.9 KB / 106 KB gz). residential-takeoff run_venture_tests 1785 tests pass plus site page checks. Fixed a pre-existing import bug: the takeoff list's 'Members cut from those boards' rows came into estimates as $0 material lines.",
+  "notes": "Local checks: payapps biome ci clean (29 pre-existing warnings), typecheck clean, test:unit 228 files/2302 tests pass, worker estimates + estimate-takeoff-plan 17 pass, build ok (planlist chunk 315.9 KB / 106 KB gz). residential-takeoff run_venture_tests 1785 tests pass plus site page checks. I also found the takeoff list's 'Members cut from those boards' rows coming into estimates as $0 material lines, but takeoff-to-estimate landed the same fix (plus measurement rows) on main during this run, so the merge took main's version and dropped mine.",
   "corrections": [],
   "redteam": null,
   "usage": {
