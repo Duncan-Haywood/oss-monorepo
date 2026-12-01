@@ -704,3 +704,48 @@ a.card:hover, .card--link:hover, .card:has(> a:hover) {
   :root:not([data-theme="light"]) { --pw-petal: #5a2b40; --pw-cream-deep: #231a20; --pw-blush-50: #22181e; }
 }
 :root[data-theme="dark"] { --pw-petal: #5a2b40; --pw-cream-deep: #231a20; --pw-blush-50: #22181e; }
+
+/* ---------- Für Leya: jewelry cards and bundles ---------- */
+.jw-soon {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3; padding: var(--s-3);
+  background: linear-gradient(135deg, var(--pw-blush-50), var(--surface));
+  color: var(--muted); font-size: var(--fs-xs); font-weight: 500;
+  letter-spacing: var(--tracking-caps); text-transform: uppercase; text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+article.card { overflow: hidden; }
+
+/* Bundle page: big image beside the summary, stacked on phones. */
+.bundle-hero { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .bundle-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-7); } }
+.bundle-hero img { width: 100%; border-radius: var(--r-lg); box-shadow: var(--shadow-2); background: var(--surface); }
+
+/* Full bundle / Jewelry only / Outfit only: a segmented pill control.
+   Works with buttons or radio labels: .bundle-toggle > button|label. */
+.bundle-toggle {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+}
+.bundle-toggle > button, .bundle-toggle > label {
+  min-height: 40px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--ink-soft); font: 500 var(--fs-sm)/1 var(--font-body);
+  display: inline-flex; align-items: center; cursor: pointer;
+}
+.bundle-toggle > label > input { position: absolute; opacity: 0; pointer-events: none; }
+.bundle-toggle > button:hover, .bundle-toggle > label:hover { color: var(--ink); background: var(--accent-soft); }
+.bundle-toggle > [aria-pressed="true"], .bundle-toggle > [aria-checked="true"], .bundle-toggle > label:has(> input:checked) {
+  background: var(--accent); color: var(--accent-ink);
+}
+.bundle-toggle > label:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* One included item: thumbnail, name and details, price; unticked items fade. */
+.bundle-line {
+  display: grid; grid-template-columns: auto 56px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center;
+  padding: var(--s-3) 0; border-bottom: 1px solid var(--line);
+}
+.bundle-line img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-md); background: var(--pw-blush-50); }
+.bundle-line input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+.bundle-line:has(input[type="checkbox"]:not(:checked)) > :not(:first-child) { opacity: 0.45; text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.bundle-line .price__amount { font-size: var(--fs-md); }
+@media (max-width: 480px) { .bundle-line { grid-template-columns: auto 44px minmax(0, 1fr); } .bundle-line > :last-child { grid-column: 3; } .bundle-line img { width: 44px; height: 44px; } }
