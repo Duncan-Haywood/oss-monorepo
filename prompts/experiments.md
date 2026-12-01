@@ -2207,3 +2207,7 @@ subscription, should a scheduled venture run default to launch work
 - Metric: friction reports of a raw rate-limit 403 from `land_pr.py` with
   no guidance (about 13 of the 31 above); compare at the next review.
 - Result: (next review)
+
+## E136: Review 2026-12-01 (third session, reduced pass)
+
+- In progress.
