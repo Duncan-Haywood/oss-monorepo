@@ -15,6 +15,7 @@ import type { Blank, CostInputs, CostOutcome } from "@shared/costing";
 import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
 import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
+import { drawingSizesForPart } from "@shared/drawing-sizes";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
 import { CLOCKED_GAP_TEXT, type ClockedCycle, hoursText } from "@shared/op-time";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
@@ -65,6 +66,7 @@ import {
   queryClient,
   toCents,
 } from "../lib/api";
+import { CustomerAddressCard } from "./customer-address";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
 import { QuoteQuickBooksCard } from "./quickbooks";
 import { ShipmentCard } from "./shipment";
@@ -242,6 +244,12 @@ export function QuoteDetailPage() {
         <QuoteQuickBooksCard orgId={orgId} quote={q} canSend={canEstimate(org.data?.role)} />
       )}
       <Header orgId={orgId} quote={q} editable={editable} onSaved={setData} />
+      <CustomerAddressCard
+        orgId={orgId}
+        quoteId={q.id}
+        company={q.customerCompany}
+        canEdit={canEstimate(org.data?.role)}
+      />
       {draft && <LeadTimeCard quote={q} editable={editable} onSaved={setData} />}
       {q.lines.map((l) => (
         <LineEditor
@@ -378,7 +386,9 @@ function LineEditor({
       if (!part) return null;
       // The part's measured CAD file: a general class with no size is read at the part's own sizes.
       const geometry = r.files.find((f) => f.id === part.geometryFileId)?.geometry ?? null;
-      return { ...part, geometry };
+      // Its drawing's untoleranced dimensions, read first where the drawing's text has them.
+      const drawingSizes = drawingSizesForPart(part.partNumber, r.files, r.parts.length);
+      return { ...part, geometry, drawingSizes };
     },
   });
   // The saved routings this line is built from (win/loss by routing): set when a routing is applied
@@ -708,6 +718,7 @@ function LineEditor({
                 <ToleranceCheck
                   text={rfqPart.data.tolerances}
                   geometry={rfqPart.data.geometry}
+                  drawingSizes={rfqPart.data.drawingSizes}
                   prefix="Part tolerance: "
                 />
               </div>

@@ -467,6 +467,30 @@ def test_doc_affirmations_are_not_friction():
         assert not fr.is_confirmation(real), real
 
 
+def test_expected_outcomes_are_not_friction():
+    # 2026-11-28..12-01: 49 step-0 entries saying the queue had nothing to take were the
+    # top three live clusters, since "beyond", "cost" and "but" read as caveats.
+    for ok in ["security_next.py --claim listed 1 alert, already claimed by another run: "
+               "exit 3 worked as documented, no friction beyond the extra ~30 s",
+               "--claim reported 1 queued alert already claimed; nothing to take, went to route "
+               "as documented (no friction beyond a 20 s run).",
+               "Security queue: 15 alerts all claimed by other runs, 0 workable; the step cost ~2 min "
+               "and is fine as is.",
+               "security_next.py --claim found 2 alerts both already claimed; fine, went to route as told.",
+               "security queue: 1 alert, already claimed; the claim step was quick and clear",
+               "--claim: 1 queued, 1 claimed, 0 workable; cost one call, nothing to fix."]:
+        assert fr.is_confirmation(ok), ok
+    for real in ["security_next.py --claim reported 1 alert, already claimed; fine, but it took ~40 s "
+                 "and gave nothing to do",
+                 "Next steps asked for P>1 RTL; fine, but no document says which python has numpy",
+                 "route output said candidate prompt; fine. Cwd drift after cd cost a stray branch checkout.",
+                 "Step 0's claim was clear enough as designed, but the first line read as if this run had claimed it",
+                 "The security queue had 16 alerts, all claimed: correct, but each run pays a ~5 s fetch",
+                 "header build runs make_figures.py; fine in-tree, broke a scratch-copy build.",
+                 "no friction beyond the audio cap: 577 MB, so text only again"]:
+        assert not fr.is_confirmation(real), real
+
+
 def test_load_skips_confirmations(tmp_path):
     (tmp_path / "r.json").write_text(json.dumps({"date": "2026-11-25", "doc_friction": [
         {"file": "a.md", "issue": "add_repo + one clone worked first time as documented; no friction"},

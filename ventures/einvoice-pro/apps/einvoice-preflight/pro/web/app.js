@@ -2090,7 +2090,7 @@ function runRow(run) {
     {},
     h("span", {}, when),
     h("span", { class: "small" }, ` · ${tt.files ?? 0} ${t("files")}: ${tt.passed ?? 0} ${t("passed")}, ${tt.failed ?? 0} ${t("failed")}, ${tt.fixable ?? 0} ${t("fixable")}`),
-    h("ul", { class: "small" }, ...(run.files ?? []).map((/** @type {any} */ f) => h("li", {}, `${f.status === "pass" ? "✓" : "✗"} ${f.file}${f.origin === "convert" ? ` · ${ct("fromConvert")}` : ""}${f.rules?.length ? ` · ${f.rules.join(", ")}` : ""}`))),
+    h("ul", { class: "small" }, ...(run.files ?? []).map((/** @type {any} */ f) => h("li", {}, `${f.status === "pass" ? "✓" : "✗"} ${f.file}${f.origin === "convert" ? ` · ${ct("fromConvert")}` : f.origin === "upload" ? ` · ${ut("fromUpload")}` : ""}${f.rules?.length ? ` · ${f.rules.join(", ")}` : ""}`))),
     // The batch's final invoices read against its progress invoices (Run.jobs, since 2026-11-30).
     run.jobs?.length
       ? h(
@@ -2222,10 +2222,173 @@ async function clientView() {
     ),
     msg,
     results,
+    uploadLinkCard(c),
     h("section", { class: "card" }, h("h2", {}, t("history")), historyList),
     footer(),
   );
   await loadHistory();
+}
+
+// ---------- Client upload links (pro/README.md, "Client upload links") ----------
+
+/** The upload-link card's texts. The Polish and Dutch are the agent's, not yet read by a native speaker. */
+const UT = {
+  en: {
+    h: "Upload link for this client",
+    p: "Send your client a private link. They drop their invoices there, without an account; each file is checked and appears in this client's history, counted against your plan like a batch. Only the built-in explanations are used, and no fixes are applied.",
+    none: "No link yet.",
+    active: "A link is active until {date}.",
+    lastUsed: "Last used {date}.",
+    expired: "The link expired on {date}.",
+    create: "Create link",
+    replace: "Replace link",
+    replaceNote: "Replacing the link stops the old one working.",
+    revoke: "Stop the link",
+    copy: "Copy",
+    copied: "Copied.",
+    shownOnce: "Copy the link now: it is shown only once. Anyone with it can send files to this client's history until it expires or you stop it.",
+    fromUpload: "sent by the client",
+  },
+  de: {
+    h: "Upload-Link für diesen Mandanten",
+    p: "Senden Sie Ihrem Mandanten einen privaten Link. Dort legt er seine Rechnungen ab, ohne Konto; jede Datei wird geprüft, erscheint im Verlauf dieses Mandanten und zählt wie ein Stapel zu Ihrem Tarif. Es werden nur die eingebauten Erläuterungen verwendet und keine Korrekturen angewendet.",
+    none: "Noch kein Link.",
+    active: "Ein Link gilt bis {date}.",
+    lastUsed: "Zuletzt genutzt am {date}.",
+    expired: "Der Link ist am {date} abgelaufen.",
+    create: "Link erstellen",
+    replace: "Link ersetzen",
+    replaceNote: "Wenn Sie den Link ersetzen, funktioniert der alte nicht mehr.",
+    revoke: "Link sperren",
+    copy: "Kopieren",
+    copied: "Kopiert.",
+    shownOnce: "Kopieren Sie den Link jetzt: Er wird nur einmal angezeigt. Wer ihn hat, kann Dateien in den Verlauf dieses Mandanten senden, bis er abläuft oder Sie ihn sperren.",
+    fromUpload: "vom Mandanten gesendet",
+  },
+  fr: {
+    h: "Lien de dépôt pour ce client",
+    p: "Envoyez à votre client un lien privé. Il y dépose ses factures, sans compte ; chaque fichier est contrôlé, apparaît dans l'historique de ce client et compte dans votre formule comme un lot. Seules les explications intégrées sont utilisées, sans correction automatique.",
+    none: "Pas encore de lien.",
+    active: "Un lien est actif jusqu'au {date}.",
+    lastUsed: "Dernière utilisation le {date}.",
+    expired: "Le lien a expiré le {date}.",
+    create: "Créer le lien",
+    replace: "Remplacer le lien",
+    replaceNote: "Remplacer le lien désactive l'ancien.",
+    revoke: "Désactiver le lien",
+    copy: "Copier",
+    copied: "Copié.",
+    shownOnce: "Copiez le lien maintenant : il n'est affiché qu'une fois. Toute personne qui l'a peut envoyer des fichiers dans l'historique de ce client jusqu'à son expiration ou sa désactivation.",
+    fromUpload: "envoyé par le client",
+  },
+  pl: {
+    h: "Link do przesyłania dla tego klienta",
+    p: "Wyślij klientowi prywatny link. Klient przesyła tam faktury bez zakładania konta; każdy plik jest sprawdzany, pojawia się w historii tego klienta i liczy się do Twojego planu jak partia. Używane są tylko wbudowane wyjaśnienia, bez automatycznych poprawek.",
+    none: "Brak linku.",
+    active: "Link jest aktywny do {date}.",
+    lastUsed: "Ostatnio użyty {date}.",
+    expired: "Link wygasł {date}.",
+    create: "Utwórz link",
+    replace: "Zastąp link",
+    replaceNote: "Zastąpienie linku wyłącza poprzedni.",
+    revoke: "Wyłącz link",
+    copy: "Kopiuj",
+    copied: "Skopiowano.",
+    shownOnce: "Skopiuj link teraz: jest pokazywany tylko raz. Każdy, kto go ma, może przesyłać pliki do historii tego klienta, dopóki link nie wygaśnie lub go nie wyłączysz.",
+    fromUpload: "przesłane przez klienta",
+  },
+  nl: {
+    h: "Uploadlink voor deze klant",
+    p: "Stuur uw klant een privélink. Daar zet de klant zijn facturen neer, zonder account; elk bestand wordt gecontroleerd, verschijnt in de geschiedenis van deze klant en telt mee in uw abonnement zoals een batch. Alleen de ingebouwde uitleg wordt gebruikt en er worden geen correcties toegepast.",
+    none: "Nog geen link.",
+    active: "Er is een link geldig tot {date}.",
+    lastUsed: "Laatst gebruikt op {date}.",
+    expired: "De link is verlopen op {date}.",
+    create: "Link maken",
+    replace: "Link vervangen",
+    replaceNote: "Als u de link vervangt, werkt de oude niet meer.",
+    revoke: "Link stoppen",
+    copy: "Kopiëren",
+    copied: "Gekopieerd.",
+    shownOnce: "Kopieer de link nu: hij wordt maar één keer getoond. Iedereen die hem heeft, kan bestanden naar de geschiedenis van deze klant sturen tot hij verloopt of u hem stopt.",
+    fromUpload: "verstuurd door de klant",
+  },
+};
+/** @param {keyof typeof UT.en} k @param {Record<string, string>} [vars] */
+const ut = (k, vars = {}) =>
+  ((Object.hasOwn(UT, state.lang) ? /** @type {any} */ (UT)[state.lang] : UT.en)[k] ?? UT.en[k]).replace(/\{(\w+)\}/g, (/** @type {string} */ _, /** @type {string} */ v) => vars[v] ?? "");
+
+/** @param {any} c the client */
+function uploadLinkCard(c) {
+  const base = `/v1/clients/${encodeURIComponent(c.id)}/upload-link`;
+  const body = h("div");
+  const msg = h("div");
+  const day = (/** @type {string} */ iso) => new Date(iso).toLocaleDateString(state.lang);
+
+  /** @param {any} link @param {{ url?: string | null, path?: string } | null} fresh */
+  function paint(link, fresh) {
+    const live = link && new Date(link.expiresAt).getTime() > Date.now();
+    const lines = [
+      h("p", {}, !link ? ut("none") : live ? ut("active", { date: day(link.expiresAt) }) : ut("expired", { date: day(link.expiresAt) })),
+      link?.lastUsedAt ? h("p", { class: "small" }, ut("lastUsed", { date: day(link.lastUsedAt) })) : null,
+    ];
+    if (fresh) {
+      const full = fresh.url ?? `${location.origin}${fresh.path}`;
+      const copyMsg = h("span", { class: "small", "aria-live": "polite" });
+      lines.push(
+        h("p", { class: "warn" }, ut("shownOnce")),
+        h("p", {}, h("code", { class: "key" }, full)),
+        h(
+          "p",
+          { class: "row" },
+          h(
+            "button",
+            {
+              type: "button",
+              onclick: async () => {
+                try {
+                  await navigator.clipboard.writeText(full);
+                  copyMsg.textContent = ut("copied");
+                } catch {
+                  /* the link stays selectable */
+                }
+              },
+            },
+            ut("copy"),
+          ),
+          copyMsg,
+        ),
+      );
+    }
+    const buttons = h(
+      "p",
+      { class: "row" },
+      h("button", { type: "button", class: link ? "secondary" : "", onclick: () => act("POST") }, link ? ut("replace") : ut("create")),
+      link ? h("button", { type: "button", class: "secondary", onclick: () => act("DELETE") }, ut("revoke")) : null,
+    );
+    body.replaceChildren(...lines.filter(Boolean), buttons, link ? h("p", { class: "small" }, ut("replaceNote")) : "");
+  }
+
+  /** @param {"POST" | "DELETE"} method */
+  async function act(method) {
+    msg.replaceChildren();
+    try {
+      if (method === "POST") {
+        const r = await api("POST", base, {});
+        paint(r.link, r);
+      } else {
+        await api("DELETE", base);
+        paint(null, null);
+      }
+    } catch (e) {
+      msg.replaceChildren(errorBox(e));
+    }
+  }
+
+  api("GET", base)
+    .then((r) => paint(r.link, null))
+    .catch((e) => msg.replaceChildren(errorBox(e)));
+  return h("section", { class: "card" }, h("h2", {}, ut("h")), h("p", { class: "small" }, ut("p")), body, msg);
 }
 
 // ---------- PDF to e-invoice (pro/README.md, "PDF to ZUGFeRD") ----------
