@@ -79,7 +79,9 @@ test("the IRIS CSV check reads the export as its template, and only the W-9 fiel
   assert.equal(r.summary.layout, "iris-template");
   assert.equal(r.summary.records, 2);
   const errors = new Set(r.findings.filter((f) => f.severity === "error").map((f) => f.code));
-  assert.deepEqual([...errors].sort(), ["address", "city", "recipient-tin", "state", "tin-type", "zip"], "only the fields a W-9 supplies");
+  assert.deepEqual([...errors].sort(), ["address", "city", "state", "zip"], "only the fields a W-9 supplies");
+  // The IRS template does not require a recipient TIN, so the blank one is a warning (backup withholding), not an error.
+  assert.ok(r.findings.some((f) => f.code === "recipient-tin-blank" && f.severity === "warning"));
   // With the W-9 fields filled in, it is clean.
   const rows = parse(nec1099IrisCsv(contractors1099(books2026(), { year: 2026 }), payer).csv);
   const col = (c) => IRIS_NEC_COLUMNS.indexOf(c);
@@ -181,5 +183,7 @@ test("the IRIS CSV check reads the MISC export as its template", { skip: !exists
   assert.equal(r.summary.layout, "iris-template");
   assert.equal(r.summary.records, 3);
   const errors = new Set(r.findings.filter((f) => f.severity === "error").map((f) => f.code));
-  assert.deepEqual([...errors].sort(), ["address", "city", "recipient-tin", "state", "tin-type", "zip"], "only the fields a W-9 supplies");
+  assert.deepEqual([...errors].sort(), ["address", "city", "state", "zip"], "only the fields a W-9 supplies");
+  // The IRS template does not require a recipient TIN, so the blank one is a warning (backup withholding), not an error.
+  assert.ok(r.findings.some((f) => f.code === "recipient-tin-blank" && f.severity === "warning"));
 });

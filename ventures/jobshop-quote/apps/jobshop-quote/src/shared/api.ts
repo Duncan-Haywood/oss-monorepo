@@ -35,6 +35,7 @@ import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
+import type { PartSize } from "./tolerance";
 import type { WinLossReport } from "./win-loss";
 import { workOrderInput, workOrderPrefixInput, workOrderStartInput } from "./work-order";
 
@@ -683,6 +684,11 @@ export interface RfqFileDto {
   pageCount: number | null;
   conversionError: string | null;
   geometry: GeometryFeatures | null;
+  /**
+   * A metric drawing PDF's untoleranced dimensions read from its text (shared/drawing-sizes.ts), so a
+   * general class (ISO 2768-m) with no size is read at each one; empty for other files.
+   */
+  drawingSizes: PartSize[];
   /**
    * A STEP or DXF file over 1 MB is stored without measuring it (the upload stays fast and cannot
    * run out of CPU); `POST .../files/:fileId/measure` measures it in a request of its own. Over 6 MB

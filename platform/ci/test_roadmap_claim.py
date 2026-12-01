@@ -1171,6 +1171,26 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
                                  12: "a joint check agreement form"})
 
+    def test_not_done_notes_skip_quoted_citations_and_honour_slug_citations(self):
+        # 2026-12-01: jobshop's ROADMAP quoted 15 closed notes ('the work order entry's first "Not
+        # done: a shop setting for the first number or a prefix"') and --bets listed each quote as
+        # a fresh gap under the entry that had closed it; payapps' "closes the first "Not done" note
+        # of new-job-state-picker-address" left that entry's first item offered (four sessions).
+        roadmap = ("## Done\n\n"
+                   "- Work order series (2026-12-01, work-order-prefix; the work order entry's first\n"
+                   '  "Not done: a shop setting for the first number or a prefix"). A prefix field.\n'
+                   "- Panels pick a state (2026-12-01, waiver-picker; closes the first \"Not done\" note\n"
+                   "  of new-job-state-picker-address below). A list.\n"
+                   "- A state picker and the job's street address (2026-11-30, new-job-state-picker-address):\n"
+                   "  a list. Not done: the waiver panels' own boxes are inputs; the address does not prefill\n"
+                   "  the property blanks.\n"
+                   "- Joint checks (2026-11-29, joint-checks; closes part of the \"Not done\" of work-orders).\n"
+                   "- Work orders (2026-11-28, work-orders): numbers. Not done: a shop setting for the first\n"
+                   "  number or a prefix; an invoice PDF.\n")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap)}
+        self.assertEqual(notes, {7: "the address does not prefill the property blanks",
+                                 11: "an invoice PDF"})
+
     def test_not_done_notes_strong_match_needs_no_topic_word(self):
         # 2026-12-01: --bets offered cmmc's "a Cost column in the site's free NCR log template" after
         # the entry above had shipped it, and "a cost objective that fills its months" while a fresh
@@ -1280,6 +1300,31 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIsNone(rc.superseded(rows[3], relands))
         # "#201610" must not match #20161.
         self.assertIsNone(rc.superseded(rows[1], rc.parse_pr_rows("20400\t2026-11-29T09:00:00Z\tfalse\tsee #201610\n")))
+
+    def test_a_reland_slug_and_a_reland_claim_hide_the_original(self):
+        # 2026-12-01: #21087 re-landed #21000 as [qbo-customer-picker-reland] while another run
+        # merged main into #21000 itself; neither was visible to the other.
+        rows = rc.parse_pr_rows(
+            "21000\t2026-12-01T13:00:00Z\tfalse\tjobshop-quote (bet #2): picker [qbo-customer-picker]\n"
+            "21001\t2026-12-01T13:00:00Z\tfalse\tpayapps (bet #1): lien page [lien-page]\n"
+            "21002\t2026-12-01T13:00:00Z\tfalse\tcmmc (bet #4): banner [login-banner]\n"
+            "21087\t2026-12-01T17:00:00Z\tfalse\tjobshop-quote (bet #2): re-land the picker [qbo-customer-picker-reland]\n")
+        self.assertEqual(rc.title_slug(rows[3]["title"]), "qbo-customer-picker")
+        self.assertEqual(rc.title_slug("x [reland-lien-page]"), "lien-page")
+        self.assertEqual(rc.title_slug("x [relander]"), "relander")
+        self.assertEqual(rc.superseded(rows[0], rows), 21087)
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed={21001}), 1)
+        out = buf.getvalue()
+        self.assertIn("Being re-landed by another run, not listed: #21001.", out)
+        self.assertIn("--slug reland-<N>", out)
+        self.assertIn("  - #21002", out)
+        self.assertNotIn("  - #21000", out)
+        self.assertNotIn("  - #21001", out)
+        self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
+        self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.

@@ -13,6 +13,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
+  evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
+  A requirement whose files are all tagged to other objectives passed the dashboard's check while its own page
+  warned "Marked met with no evidence", so a shop working from the dashboard never saw it. `evidenceCoverage`
+  (`src/shared/controls/evidence-coverage.ts`) takes per-requirement backing and returns
+  `objectivesWithoutEvidence` (requirement, NIST number, the met objectives no tagged file names) and
+  `objectivesMetWithoutEvidence`: any status but not applicable, left out when the requirement is already in
+  `withoutEvidence`; anything untagged (a file, a link, a kept artifact, a provider's CRM) backs every objective,
+  and for Level 2 a Level 1 file on the same NIST number counts whole or by its tags.
+  `evidenceBackingByControl` (services/evidence) replaces `evidenceCountsByControl` and returns count, whole and
+  tagged per requirement in one pass; `GET /score` passes it. The dashboard's missing-evidence note gains a second
+  list, and the requirements filter gains "Objective met, no evidence". The requirement page now counts a kept
+  artifact as backing the whole requirement, as the dashboard does (it warned before). Tests:
+  `evidence-coverage.test.ts` (unit and worker: tagged file, tagged and untagged link, kept artifact),
+  `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
+  warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
+  assessor).
 - On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
   preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
   left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
@@ -51,6 +68,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
   receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
   until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
 
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
