@@ -348,6 +348,34 @@ describe("mid-job start (opening application)", () => {
     expect(openingCarry(two, { ...held, retainageHeldCents: null }, p2)).toBeNull();
   });
 
+  it("gives no share of a carried difference to a line whose retainage was all released before the move", () => {
+    // Re-audit 2026-12-01: a seeded +1 on the pro-rata weights survived every test. Item A's 2c
+    // was released before the move, so it holds nothing and must take nothing; item B takes all 2c.
+    const tiny: SovLineInput[] = [
+      {
+        id: "A",
+        itemNumber: "A",
+        description: "A",
+        originalCents: 100,
+        sortOrder: 1,
+        openingCompletedCents: 20,
+        openingReleasedCents: 2,
+      },
+      {
+        id: "B",
+        itemNumber: "B",
+        description: "B",
+        originalCents: 100,
+        sortOrder: 2,
+        openingCompletedCents: 20,
+      },
+    ];
+    const carry = openingCarry(tiny, { ...opening, retainageHeldCents: 0 }, p2);
+    expect(carry?.totalCents).toBe(2);
+    expect(carry?.byLine.has("A")).toBe(false);
+    expect(carry?.byLine.get("B")).toBe(2);
+  });
+
   it("does not carry a higher old line 5a: the rate in force applies, and the warning says to check", () => {
     const higher = { ...opening, retainageHeldCents: 250_000 };
     const [a2] = computeApplications({ ...project, opening: higher }, openedSov, [co1], [p2]);
