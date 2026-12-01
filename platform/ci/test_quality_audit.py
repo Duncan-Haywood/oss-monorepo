@@ -295,14 +295,15 @@ class ModeNote(unittest.TestCase):
         import contextlib, io, sys
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_metrics as qm
-        real = qm.mode_for
+        real, real_fetch = qm.mode_for, q.fetch_main
         out = io.StringIO()
         try:
             qm.mode_for = lambda *a, **k: {"mode": mode, "why": "w"}
+            q.fetch_main = lambda *a, **k: True  # no network in tests
             with contextlib.redirect_stdout(out):
                 rc = q.main(argv)
         finally:
-            qm.mode_for = real
+            qm.mode_for, q.fetch_main = real, real_fetch
         return rc, out.getvalue()
 
     def test_every_other_mode_names_its_command_and_post(self):
