@@ -3926,6 +3926,198 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote broaching
+
+Source: https://marisstella.app/jobshop/how-to-quote-broaching
+
+Guide
+
+## How to quote broaching
+
+A keyway is a small feature with a big choice behind it: push it through with a
+broach on the arbor press in a couple of passes, or stroke it out with a single-point tool on the
+lathe that already made the part, a few thousandths at a time. The press is fast and cheap per
+hour but needs the broach; the lathe needs nothing new but spends its own rate on every stroke.
+Here is the method, one worked hub quoted both ways at 10,
+50 and 250 hubs, the
+quantity where buying the broach starts to pay, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the keyway off the drawing. Its width, its depth (and whether it is
+given from the bore or as a dimension across the bore and keyway), the hub length it runs
+through, the material and hardness, and how it is checked: a gauge key, a pin or a measurement
+across.
+
+- Decide what tool you have. A push broach of the right width and a bushing
+for the bore, already on the shelf, cost this job nothing but wear. One bought for this job is a
+cost on the order, or tooling on its own line. Single-point broaching on a lathe or mill with a
+locked spindle needs only a holder and an insert.
+
+- Time the push broach. Passes = keyway depth ÷ the depth a pass cuts (the
+broach's rise, with one more shim behind it each pass), rounded up. Each pass is handling: seat
+the hub on the bushing, oil, push the broach through, catch it, add the shim. Add a load per
+hub.
+
+- Time the single-point route. Strokes = keyway depth ÷ the depth a stroke,
+rounded up, plus spring strokes at full depth. Each stroke travels the hub length plus a
+clearance in front and an overtravel past the far face, cutting at the cut feed, back at the
+return feed, plus a reversal at each end. Strokes × stroke time is the keyway, at the lathe's
+rate.
+
+- Add the rest of the part. The turning and boring both routes share, the
+deburring and gauging, the material with its minimum, the insert's wear a hub on the lathe, and
+the broach on the press route.
+
+- Quote every quantity both ways. The bought broach is paid once whatever
+the quantity, and the lathe's strokes are paid on every hub, so the cheaper route changes with
+the quantity. Repeat the sum at each break and quote the cheaper way of running it.
+
+### A worked example
+
+A hub in 1018 steel round bar: 2.25 in across, 1.5 in long, a
+1.000 in bore with a 0.25 in keyway 0.125 in deep
+through it. Every number here is made up to show the arithmetic; they are not
+typical depths, feeds, times, broach prices or rates for any press, lathe, tool, material or region,
+and the keyway is not taken from a keyway standard. Use your own drawing and your own times.
+
+- Material: the bar blank, 2.25 in across × 1.625
+in at 0.284 lb/cu in, is 1.835 lb, at
+$1.50 a lb plus 10% for the cut-off and bar ends, with
+a $60.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+40 min setup and 5 min a hub to face, turn,
+drill and bore, chamfer and part off. Both routes.
+
+- Bench: $60.00 an hour,
+1.5 min a hub to deburr the keyway, check it with a gauge key and pack.
+Both routes.
+
+- Markup: 20% on material and on what is bought
+(the broach, the inserts), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+#### Route 1: push broach on the arbor press
+
+- Passes: 0.125 ÷ 0.0625 in a pass =
+2 passes, the second with a shim behind the broach.
+
+- Time: 0.5 min to load and unload plus 2 ×
+0.75 min a pass = 2.00 min a hub on the
+arbor press and broach at $60.00 an hour, about
+$2.00 a hub. 15 min to set up.
+
+- The broach: the shop has no 0.25 in broach and bushing for this
+bore, so it buys one for $260.00, a cost on this order:
+$312.00 with the markup on purchases.
+
+#### Route 2: single-point broach on the lathe
+
+- Strokes: 0.125 ÷ 0.0015 in a stroke =
+84 strokes, plus 2 spring strokes = 86 strokes.
+
+- A stroke: 0.1 + 1.5 + 0.1 =
+1.70 in, cut at 100 in/min and back at
+400 in/min, plus 0.02 min to lift, step in and reverse:
+0.0413 min a stroke.
+
+- Time: 86 × 0.0413 =
+3.548 min, typed as 3.55 min
+a hub at $95.00 an hour, about $5.62 a hub.
+20 min to load the tool, touch it off and prove a first keyway.
+
+- The insert: a $30.00 edge lasting 150
+keyways is $0.20 a hub.
+
+The made-up hub with its keyway push broached, the broach bought for the job. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 hubs50 hubs250 hubs
+
+Keyway minutes a hub2.002.002.00
+Material (bar)$60.00$151.38$756.92Setups$78.33$78.33$78.33Run time$114.17$570.83$2,854.17Bought (broach or insert wear)$260.00$260.00$260.00Cost$512.50$1,060.54$3,949.42Markup$64.00$82.28$203.38Price each$57.65$22.86$16.62Line total$576.50$1,143.00$4,155.00
+
+The same hub with its keyway single-point broached on the lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 hubs50 hubs250 hubs
+
+Keyway minutes a hub3.553.553.55
+Material (bar)$60.00$151.38$756.92Setups$95.00$95.00$95.00Run time$150.38$751.87$3,759.38Bought (broach or insert wear)$2.00$10.00$50.00Cost$307.38$1,008.25$4,661.30Markup$12.40$32.28$161.38Price each$31.98$20.82$19.30Line total$319.80$1,041.00$4,825.00
+
+What the tables show:
+
+- The broach is the short run's price. At 10 hubs
+the bought broach is $260.00 of a $512.50
+cost on the press route, and the hub is $57.65 each against
+$31.98 on the lathe.
+
+- The lathe pays its rate on every stroke. The keyway is
+3.55 min of lathe against 2.00 min of
+press, about $3.62 more a hub, so the broach
+earns itself back as the quantity grows.
+
+- Buying the broach pays from 77 hubs. At 76 the
+lathe is still cheaper ($1,532.92 against $1,534.44
+pushed); from 77 hubs push broaching is cheaper ($1,549.24 against
+$1,551.55).
+
+- Either way, quote the right one. At 50 hubs the
+lathe is $20.82 each against $22.86;
+at 250, the press is $16.62 against
+$19.30. A broach already on the shelf moves the crossover
+down to the first few hubs.
+
+### Mistakes that lose money on jobs you win
+
+- Timing the cut and not the strokes. On a lathe the keyway is dozens of
+strokes, each with a return and a reversal; time one stroke from a real job and multiply.
+
+- Leaving out the spring strokes and the deburr. Strokes at full depth to clean
+up, and a burr on both ends of the keyway, are on every hub.
+
+- Pricing a broach you do not own as free. A width or bushing you do not stock
+is a cost on this job, or tooling on its own line. Spread it over the customer's forecast only
+if the forecast is real.
+
+- Forgetting the depth reference. A keyway given across the bore and keyway is
+deeper from the bore than it looks if you read it as from the surface; read the drawing twice.
+
+- One quote for every material. Harder material, a blind keyway or a long hub
+change the depth a pass or a stroke and the number of them; time them from your own jobs.
+
+- Quoting only one route. Below the crossover the lathe is cheaper; above it
+the press is. Quote the route you will run at that quantity.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out broaching passes, strokes or crossovers: you type the minutes a
+hub as an operation on your press or lathe, as above, and can quote the hub twice to compare. What
+it does: each quote line carries the bar from your rate card priced by the pound with its minimum,
+the lathe, press and bench each at its own rate, the broach as a bought cost per lot and the insert
+wear as a bought cost a part. Every quantity break follows, every figure showing the rate it came
+from, and a line missing a time or a material is blocked rather than priced as if it were free.
+Both routes above are priced to the cent the app gives for the same inputs, checked by a test in
+its code. You can see how a quote is
+built.
+
+The hub before the keyway:
+how to quote CNC turning; a
+gear with a broached keyway:
+how to quote gear hobbing; a
+broach bought for one job:
+how to quote tooling and
+NRE; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the depths, feeds, times, prices and rates in it are made up.
+Check every quote before you send it.
+
+### Quote your next keyway job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote laser marking
 
 Source: https://marisstella.app/jobshop/how-to-quote-laser-marking
@@ -5056,7 +5248,9 @@ material price tracking.
 Diameters ground after the lathe:
 how to quote cylindrical
 and centerless grinding; gears cut from a turned blank:
-how to quote gear hobbing.
+how to quote gear hobbing;
+a keyway through the bore:
+how to quote broaching.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -7326,6 +7520,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote cylindrical grinding
 - How to quote gear hobbing
 - How to quote laser marking
+- How to quote broaching
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order

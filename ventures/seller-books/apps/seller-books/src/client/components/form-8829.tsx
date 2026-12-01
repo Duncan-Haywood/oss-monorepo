@@ -67,11 +67,33 @@ const toCents = (s: string) => {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
 };
 
-export function draftFrom(saved: Form8829Input | null | undefined): Form8829Draft {
+/**
+ * An earlier year's Form 8829 lines 43 and 44, worked out from that year's books in the app
+ * (services/books/form-8829-carryover.ts), for this year's lines 25 and 31.
+ */
+export interface PriorForm8829 {
+  fromYear: number;
+  operatingCents: number;
+  depreciationCents: number;
+  heldThrough: number[];
+}
+
+/**
+ * The form's fields from the saved entry. With none saved yet, lines 25 and 31 start from the earlier year's
+ * carryover, so a seller who used Form 8829 last year does not have to look it up.
+ */
+export function draftFrom(
+  saved: Form8829Input | null | undefined,
+  prior?: PriorForm8829 | null,
+): Form8829Draft {
   const d = Object.fromEntries(MONEY.map((m) => [m.key, toDollars(saved?.[m.key])])) as Record<
     (typeof MONEY)[number]["key"],
     string
   >;
+  if (!saved && prior) {
+    d.carryoverOperatingCents = toDollars(prior.operatingCents);
+    d.carryoverDepreciationCents = toDollars(prior.depreciationCents);
+  }
   return {
     ...d,
     itemizes: saved?.itemizes ?? false,
@@ -99,11 +121,19 @@ export function inputFrom(d: Form8829Draft): Form8829Input {
 export function Form8829Fields({
   draft,
   onChange,
+  prior,
 }: {
   draft: Form8829Draft;
   onChange: (d: Form8829Draft) => void;
+  prior?: PriorForm8829 | null;
 }) {
   const set = (patch: Partial<Form8829Draft>) => onChange({ ...draft, ...patch });
+  const priorOp = prior ? toDollars(prior.operatingCents) : "";
+  const priorDep = prior ? toDollars(prior.depreciationCents) : "";
+  const differs =
+    prior != null &&
+    (toCents(draft.carryoverOperatingCents) !== prior.operatingCents ||
+      toCents(draft.carryoverDepreciationCents) !== prior.depreciationCents);
   return (
     <div className="w-full space-y-3" data-testid="form-8829-fields">
       <p className="text-sm text-stone-600">
@@ -133,6 +163,27 @@ export function Form8829Fields({
           </label>
         ))}
       </div>
+      {prior && (
+        <p className="text-sm text-stone-600" data-testid="form-8829-prior">
+          Your {prior.fromYear} Form 8829 here carries {usd(prior.operatingCents)} (line 43) and{" "}
+          {usd(prior.depreciationCents)} (line 44) into this year
+          {prior.heldThrough.length
+            ? `, held through ${prior.heldThrough.join(", ")} by the simplified method`
+            : ""}
+          . If the return you filed shows other figures, type those in.{" "}
+          {differs && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                set({ carryoverOperatingCents: priorOp, carryoverDepreciationCents: priorDep })
+              }
+            >
+              Use {prior.fromYear}'s lines 43 and 44
+            </button>
+          )}
+        </p>
+      )}
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

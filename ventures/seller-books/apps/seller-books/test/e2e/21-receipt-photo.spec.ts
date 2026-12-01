@@ -36,3 +36,30 @@ test("a reseller fills a lot from a receipt photo and keeps the photo", async ({
   // Read on the device: nothing left localhost to read the photo.
   expect(external).toEqual([]);
 });
+
+test("opening the photo picker starts loading the OCR engine before a photo is chosen", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  // The engine and model are most of the first read's wait (2.4 s of 2.8 s at 20 Mbit/s, perf 2026-12-01),
+  // so they load while the seller picks or takes the photo.
+  const ocrFiles: string[] = [];
+  page.on("request", (r) => {
+    const p = new URL(r.url()).pathname;
+    if (p.includes("/ocr/")) ocrFiles.push(p);
+  });
+  await signUpWithShop(page, { tag: "receipt-warm", shop: "Early Finds" });
+  await nav(page, "Inventory");
+  const lotForm = page.locator("form").filter({ hasText: "Add a lot" });
+  expect(ocrFiles).toEqual([]); // nothing loads for a seller who never opens the picker
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    lotForm.getByText("Fill from a receipt photo").click(),
+  ]);
+  await expect.poll(() => ocrFiles.some((p) => p.endsWith("/ocr/worker.min.js"))).toBe(true);
+  await expect.poll(() => ocrFiles.some((p) => p.includes("/ocr/core/"))).toBe(true);
+  await chooser.setFiles({ name: "thrift.jpg", mimeType: "image/jpeg", buffer: PHOTO });
+  await expect(lotForm.getByPlaceholder(/Total cost/)).toHaveValue("21.41", { timeout: 90_000 });
+  // One engine: the read reused the one the picker started.
+  expect(ocrFiles.filter((p) => p.endsWith("/ocr/worker.min.js"))).toHaveLength(1);
+});

@@ -7,7 +7,7 @@
 //   PRO-DATE-001 a date is not in the XSD form (UBL xs:date YYYY-MM-DD; CII format 102 YYYYMMDD).
 //   PRO-CUR-001  the document currency code is missing (BT-5, mandatory; BR-05).
 //   PRO-SUM-001  totals are not exact to the cent (BR-CO-10, -13, -15, -16), see exactSums().
-import { blockRanges, dateIsWellFormed, dateLeaves, decimalsOf, inside, leaves, restrictedAmounts, syntaxOf } from "./xml-scan.mjs";
+import { blockRanges, dateIsWellFormed, dateLeaves, decimalsOf, inside, leaves, maskComments, restrictedAmounts, syntaxOf } from "./xml-scan.mjs";
 
 /** @typedef {{ rule: string, message: string, fix: string, path: string }} ProFinding */
 
@@ -25,6 +25,7 @@ export function roundToCents(value) {
 
 /** @param {string} xml @param {{ readErrors?: string[] }} [ctx] @returns {ProFinding[]} */
 export function proRules(xml, ctx = {}) {
+  xml = maskComments(xml);
   /** @type {ProFinding[]} */
   const out = [];
   if (!syntaxOf(xml)) return out;
@@ -89,6 +90,7 @@ function leafIn(xml, name, [a, b], skip = []) {
 
 /** @param {string} xml @returns {ProFinding[]} */
 export function exactSums(xml) {
+  xml = maskComments(xml);
   const syntax = syntaxOf(xml);
   /** @type {Record<string, string | undefined>} */
   const t = {};

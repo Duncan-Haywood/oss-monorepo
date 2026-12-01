@@ -296,6 +296,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-broaching",
+      label: "How to quote broaching",
+      title: `How to quote broaching: push broach vs single point · ${SITE_NAME}`,
+      description:
+        "Quote keyway broaching: push broach passes and shims, single-point strokes on the lathe, a broach bought for the job, and the quantity where it pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
