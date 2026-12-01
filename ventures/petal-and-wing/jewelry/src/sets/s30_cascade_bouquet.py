@@ -91,7 +91,7 @@ def band_x(i, n, size, t=1.5, off=0.0):
            'leaves trailing round the finger to a champagne pear bud.')
 def build_s30_ring_statement(size=6.0):
     def lay(L):
-        trail(L, [(1.5, 0.0), (6.0, 1.0), (9.5, -0.4), (12.0, 0.4)], leaves=[(0.35, 1), (0.62, -1)])
+        trail(L, [(1.5, 0.0), (5.5, 0.9), (8.6, -0.3)], leaves=[(0.5, 1, 3.0)])
         bloom(L, 'XL', 0, 0)
         bloom(L, 'M', -5.4, 1.4, 20, 'blush')
         L.put(leaf(3.0, 1.5), x=-4.6, y=-1.6, rot=200)
@@ -146,7 +146,7 @@ def build_s30_ring_bypass(size=6.0):
         trail(L, [(-2.2, 0.6), (0.0, -0.2), (1.6, 0.0)], leaves=[(0.3, 1, 2.6)], bud_d=(6, 4))
         bloom(L, 'S', -2.4, 0.6, 0, 'blush')
         return union(L.parts), L.seats
-    return bypass('s30-ring-bypass', size, end_a, end_b, leaves=False)
+    return bypass('s30-ring-bypass', size, end_a, end_b, color='blush', leaves=False)
 
 
 @set_piece('s30-ring-cascade', 'Cascade Bouquet Trailing Band', 'ring', SET,
@@ -154,7 +154,7 @@ def build_s30_ring_bypass(size=6.0):
            'away in leaves to a pear bud.')
 def build_s30_ring_cascade(size=6.0):
     def lay(L):
-        trail(L, [(-6.5, 0.0), (-10.5, 0.8), (-14.0, -0.3), (-16.5, 0.2)], leaves=[(0.3, -1, 2.8), (0.65, 1, 2.8)],
+        trail(L, [(-6.5, 0.0), (-9.5, 0.7), (-12.0, -0.2)], leaves=[(0.5, -1, 2.8)],
               bud_d=(6, 4), bud_color='blush')
         L.put(capsule_chain([[x, 0, WIRE_R] for x in (-7.0, 7.0)], WIRE_R, 10))
         bloom(L, 'L', 0, 0, 0, 'white')
@@ -219,8 +219,8 @@ def build_s30_pendant(size=None):
     def lay(L):
         trail(L, [(0, -3), (0.6, -8), (-0.6, -13), (0, -16.5)], leaves=[(0.3, 1), (0.55, -1), (0.8, 1, 2.8)],
               bud_d=(6, 4), bud_color='white')
-        trail(L, [(-3, -3), (-4.6, -8), (-4.4, -11.5)], leaves=[(0.4, -1, 2.8)], bud_d=(6, 4), bud_color='champagne')
-        trail(L, [(3, -3), (4.6, -8), (4.4, -11.5)], leaves=[(0.4, 1, 2.8)], bud_d=(6, 4), bud_color='champagne')
+        trail(L, [(-3, -3), (-5.4, -7.2), (-6.4, -10.4)], leaves=[(0.4, -1, 2.8)], bud_d=(6, 4), bud_color='champagne')
+        trail(L, [(3, -3), (5.4, -7.2), (6.4, -10.4)], leaves=[(0.4, 1, 2.8)], bud_d=(6, 4), bud_color='champagne')
         bloom(L, 'XL', 0, 0)
         bloom(L, 'L', -6.6, -1.2, 20); bloom(L, 'L', 6.6, -1.2, -20)
         bloom(L, 'M', -3.4, 5.2, 0, 'blush'); bloom(L, 'M', 3.4, 5.2, 30, 'blush')
@@ -249,8 +249,8 @@ def build_s30_station_necklace(size=None):
            'Little posy studs (pair): a floret with two leaves tucked beneath.', bom=BOM['stud'], qty=2)
 def build_s30_studs(size=None):
     def lay(L):
-        L.put(leaf(2.6, 1.3), x=1.3, y=-2.3, rot=-55)
-        L.put(leaf(2.6, 1.3), x=-1.3, y=-2.3, rot=-125)
+        for sgn in (-1, 1):  # flat leaves: tilted ones under a floret this small cast thin (8% of surface)
+            L.put(plate(petal_outline(2.8, 1.5, a=0.6, b=0.9), 0.95, refine=None), x=sgn * 1.4, y=-2.4, rot=-90 + sgn * 35)
         bloom(L, 'M', 0, 0, 0, 'white')
     return earring('s30-studs', lay, 'stud')
 
@@ -285,15 +285,17 @@ def build_s30_anklet(size=None):
 def build_s30_tiara(size=None):
     def lay(L):
         # centre bouquet
-        bloom(L, 'XL', 0, 15.0)
-        bloom(L, 'L', -7.0, 12.0, 20); bloom(L, 'L', 7.0, 12.0, -20)
-        bloom(L, 'M', -4.0, 20.0, 0, 'blush'); bloom(L, 'M', 4.0, 20.0, 30, 'blush')
-        bloom(L, 'M', 0, 8.0, 10, 'white')
+        bloom(L, 'XL', 0, 19.0)
+        bloom(L, 'L', -7.2, 15.5, 20); bloom(L, 'L', 7.2, 15.5, -20)
+        bloom(L, 'M', -4.2, 24.6, 0, 'blush'); bloom(L, 'M', 4.2, 24.6, 30, 'blush')
+        bloom(L, 'S', 0, 27.2, 18, 'white')
+        bloom(L, 'M', 0, 11.6, 10, 'white')
+        L.put(capsule_chain([[0, 1.0, WIRE_R], [0, 10.0, WIRE_R]], WIRE_R, 10))
         for sgn in (-1, 1):
             # stems from the bouquet down to the rail
-            L.put(capsule_chain([[sgn * 1.5, 1.0, WIRE_R], [sgn * 2.5, 8.0, WIRE_R], [sgn * 5.0, 12.0, WIRE_R]], WIRE_R, 10))
+            L.put(capsule_chain([[sgn * 2.0, 1.0, WIRE_R], [sgn * 3.6, 9.0, WIRE_R], [sgn * 6.2, 14.0, WIRE_R]], WIRE_R, 10))
             # trailing garland out along the band
-            trail(L, [(sgn * 10, 10.5), (sgn * 20, 8.0), (sgn * 32, 6.5), (sgn * 44, 4.6), (sgn * 56, 3.2)],
+            trail(L, [(sgn * 10, 13.5), (sgn * 20, 8.6), (sgn * 32, 6.5), (sgn * 44, 4.6), (sgn * 56, 3.2)],
                   leaves=[(0.1, -sgn), (0.3, sgn), (0.52, -sgn), (0.74, sgn), (0.9, -sgn, 2.8)],
                   bud_d=(6, 4), bud_color='champagne')
             for x, h, s, c in ((16, 9.2, 'L', 'white'), (27, 7.2, 'M', 'blush'), (38, 5.6, 'M', 'white'),
@@ -301,5 +303,5 @@ def build_s30_tiara(size=None):
                 bloom(L, s, sgn * x, h + 0.6, x * 7, c)
                 L.put(capsule_chain([[sgn * x, 0.8, WIRE_R], [sgn * x, max(1.0, h - 1.0), WIRE_R]], WIRE_R, 10))
             # hanging bud under the side bouquet blossoms
-            trail(L, [(sgn * 7.5, 9.0), (sgn * 8.5, 5.5)], leaves=(), bud_d=(6, 4), bud_color='white')
+            trail(L, [(sgn * 8.0, 12.5), (sgn * 9.2, 8.0)], leaves=(), bud_d=(6, 4), bud_color='white')
     return tiara('s30-tiara', lay)
