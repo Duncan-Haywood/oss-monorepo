@@ -13,6 +13,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
+  every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
+  receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
+  delivery, and the management review's "Supplier performance" input had only the CMMC flow-down gaps and
+  supplier CAs to say. The Suppliers tab gains a Receiving log card: each delivery's supplier, PO, item, promised
+  date (optional), received date, pieces and pieces rejected at receiving (and the NCR for them); per supplier over
+  the last 365 days, worst first, the on-time share (over deliveries with a promised date), late count and mean
+  days late, accepted share, and rejected deliveries with no NCR named. Two objective feeds, `sup_on_time` and
+  `sup_rejected` (no migration: `feed` is text), by the month each delivery arrived; the review's supplier input
+  gains the period's deliveries, on-time share, late deliveries by supplier and pieces rejected. CSV export.
+  `supplier_receipt` table (migration 0034, cascades with its supplier), `src/shared/supplier-receipts.ts`,
+  `services/suppliers/receipts.ts`, `client/views/Receipts.tsx`; tests in `supplier-receipts.test.ts` (unit, hand-
+  worked), `test/worker/supplier-receipts.test.ts` (D1 round trip, tenants, plan, roles, cascade, objective feed,
+  review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
+  receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
+  until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
 - Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
   template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
   on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
@@ -59,7 +76,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
-  first), a per-org currency label.
+  first; done 2026-12-01, supplier-receiving-log, above), a per-org currency label.
 - Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
   files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
   requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than
