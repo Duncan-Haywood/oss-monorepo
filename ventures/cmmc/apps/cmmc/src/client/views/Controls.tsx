@@ -19,6 +19,7 @@ import type {
   Member,
   OrgInfo,
   PoamItem,
+  ScoreResponse,
 } from "../lib/types";
 import { Badge, btnCls, btnGhostCls, Card, ErrorText, Field, inputCls, STATUS_LABEL } from "../ui";
 import { ControlImport } from "./ControlImport";
@@ -37,6 +38,9 @@ function providerLine(providers: ControlView["providers"]): string {
   return parts.join("; ");
 }
 
+/** Status filter value: implemented with no file or kept artifact (the dashboard's evidence check). */
+const NO_EVIDENCE = "no_evidence";
+
 export function ControlsView({
   orgId,
   info,
@@ -47,7 +51,7 @@ export function ControlsView({
   onUpgrade: () => void;
 }) {
   const [level, setLevel] = useState<1 | 2>(info.profile.targetLevel === 1 ? 1 : 2);
-  const [filter, setFilter] = useState<ImplementationStatus | "all">("all");
+  const [filter, setFilter] = useState<ImplementationStatus | "all" | typeof NO_EVIDENCE>("all");
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -55,16 +59,25 @@ export function ControlsView({
     queryKey: ["controls", orgId, level],
     queryFn: () => api<{ items: ControlView[] }>(`/api/orgs/${orgId}/controls?level=${level}`),
   });
+  // The same query the dashboard reads; it carries the evidence coverage check.
+  const score = useQuery({
+    queryKey: ["score", orgId, level],
+    queryFn: () => api<ScoreResponse>(`/api/orgs/${orgId}/score?level=${level}`),
+    enabled: filter === NO_EVIDENCE,
+  });
   const items = useMemo(() => {
     const needle = q.trim().toLowerCase();
+    const missing = new Set((score.data?.evidenceCoverage?.withoutEvidence ?? []).map((m) => m.id));
     return (list.data?.items ?? []).filter((c) => {
       const status = c.record?.status ?? "not_assessed";
-      if (filter !== "all" && status !== filter) return false;
+      if (filter === NO_EVIDENCE) {
+        if (!missing.has(c.id)) return false;
+      } else if (filter !== "all" && status !== filter) return false;
       return (
         !needle || c.id.toLowerCase().includes(needle) || c.text.toLowerCase().includes(needle)
       );
     });
-  }, [list.data, filter, q]);
+  }, [list.data, score.data, filter, q]);
   // On a plan without Level 2 (the free Level 1 plan, or a lapsed subscription) Level 2 is read only:
   // the requirements, objectives and anything already recorded stay visible, the forms do not show.
   const readOnlyLevel2 = level === 2 && !info.plan.level2;
@@ -129,7 +142,9 @@ export function ControlsView({
             <select
               className="rounded border border-stone-300 px-2 text-sm"
               value={filter}
-              onChange={(e) => setFilter(e.target.value as ImplementationStatus | "all")}
+              onChange={(e) =>
+                setFilter(e.target.value as ImplementationStatus | "all" | typeof NO_EVIDENCE)
+              }
               aria-label="Status filter"
             >
               <option value="all">All</option>
@@ -138,6 +153,7 @@ export function ControlsView({
                   {STATUS_LABEL[s]}
                 </option>
               ))}
+              <option value={NO_EVIDENCE}>Implemented, no evidence</option>
             </select>
           </div>
           <ErrorText error={list.error} />

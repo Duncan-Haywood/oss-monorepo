@@ -13,6 +13,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Implemented with no evidence (2026-12-01, evidence-per-control-implemented-without-evidence, every plan): the
+  "evidence per control" growth topic, started where the ISO side already was. The clause checklist has flagged
+  "in place with no evidence file" since 2026-11-25; the CMMC requirements, the wedge, had no such check, so a shop
+  could mark all 110 implemented, see a score, and meet the gap at the assessment. `evidenceCoverage` (pure,
+  `src/shared/controls/evidence-coverage.ts`) lists the requirements whose status is "implemented" with no
+  uploaded file and no kept artifact (not applicable needs a reason, not a file, so it is left out); for Level 2
+  a file on the Level 1 requirement mapped to the same NIST number counts, so a shop that started on Level 1 is
+  not told to upload twice. `evidenceCountsByControl` (services/evidence) counts per requirement in SQL, no names
+  leave the query. `GET /score` returns `evidenceCoverage` beside the score (which it never changes); the
+  dashboard shows the first eight with a link to the requirements, and the requirements list gains an
+  "Implemented, no evidence" filter. Marketing site's features list says so. Tests:
+  `src/shared/controls/evidence-coverage.test.ts`, `test/worker/evidence-coverage.test.ts` (uploads, kept
+  artifacts, another org's files never counted), `views/Dashboard.test.tsx`. Not done: evidence per assessment
+  objective (a file tagged to 3.1.1[a] rather than the requirement), files attached through other tabs (a
+  policy's or provider's file counts only when it carries the requirement's id), and the line in the SSP's
+  self-assessment summary, left out because the SSP goes to the assessor.
+
 - Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
   "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
   a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the
