@@ -274,6 +274,7 @@ const TAX_PAGE_LINKS = {
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
+  walmart: `Taxes on Walmart Marketplace sales, commission and WFS fees, the 1099-K and the tax Walmart withholds, with one reconciliation report worked through: <a href="${href("/walmart-taxes")}">Walmart taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -4091,6 +4092,217 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Amazon taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /walmart-taxes: the search Walmart Marketplace sellers make ("Walmart seller taxes", "Walmart Marketplace
+// 1099-K", "WFS fees taxes"). The worked example is the app's own Walmart fixture
+// (apps/seller-books/test/fixtures/walmart-recon-report.csv, an invented reconciliation report written to the
+// column names of Walmart's Recon Report JSON sample; not a real export) taken through the importer's rules
+// (importers/walmart.ts, docs/IMPORTERS.md "Walmart Marketplace"): the rows of one order line are put back
+// together as one sale, Product Price is the item and Shipping the shipping charged (both line 1), Product Tax
+// and its "Withheld" twin net out (the buyer's tax, never income), each Commission and any WFS fee is line 10,
+// a Refund is line 2 with the commission it credits back lowering line 10, an ADJMNT row is a charge (WFS
+// storage on line 10, a Fee/Reimbursement credit lowering it, with a warning), and a PaymentSummary row or an
+// Amount Type the importer does not know is skipped and named. The worksheet adds every non-advertising fee
+// and charge to line 10 (services/books/schedule-c.ts). test/walmart-taxes.test.mjs re-reads the fixture.
+// No Walmart fee rate is stated, and no Walmart page is quoted: none was readable from this session, so the
+// page says only what the report itself shows.
+/** The fixture's sales and charges as the importer books them, in date order (cents). */
+export const WALMART_EXAMPLE = [
+  {
+    date: "2026-03-03",
+    type: "Sale",
+    what: "Invented vintage building set, shipped yourself",
+    rows: 6,
+    totalCents: 2498 + 599 - 375 - 90,
+    line1: 2498 + 599,
+    line10: 375 + 90,
+    taxCents: 206,
+  },
+  {
+    date: "2026-03-05",
+    type: "Sale",
+    what: "Invented stoneware mug pair, sent in to WFS",
+    rows: 5,
+    totalCents: 4000 - 600 - 710,
+    line1: 4000,
+    line10: 600 + 710,
+    taxCents: 290,
+  },
+  {
+    date: "2026-03-09",
+    type: "Refund",
+    what: "Invented vintage building set, returned",
+    rows: 4,
+    totalCents: -2498 + 375,
+    line2: 2498,
+    line10: -375,
+  },
+  {
+    date: "2026-03-12",
+    type: "ADJMNT",
+    what: "WFS storage",
+    rows: 1,
+    totalCents: -425,
+    line10: 425,
+  },
+  {
+    date: "2026-03-13",
+    type: "ADJMNT",
+    what: "Lost inventory (Fee/Reimbursement)",
+    rows: 1,
+    totalCents: 1200,
+    line10: -1200,
+  },
+];
+/** The rows the importer skips, and why, as the page names them. */
+export const WALMART_SKIPPED = [
+  {
+    type: "PaymentSummary",
+    what: "Total Payable",
+    why: "the statement's total: money moving to your bank, not income",
+  },
+  {
+    type: "Sale",
+    what: 'an Amount Type of "Brand New Amount"',
+    why: "a type the importer does not read yet, named on import rather than guessed at",
+  },
+];
+/** The example's Schedule C lines as the worksheet adds them. */
+export function walmartLines(rows = WALMART_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + (r[f] ?? 0), 0);
+  return {
+    line1: sum("line1"),
+    line2: sum("line2"),
+    line10: sum("line10"),
+    tax: sum("taxCents"),
+    net: sum("totalCents"),
+  };
+}
+
+function walmartTaxes() {
+  const path = "/walmart-taxes";
+  const title = "Walmart Marketplace seller taxes";
+  const description =
+    "Taxes on Walmart Marketplace sales: why the recon report's many rows per order are one sale, where commission and WFS fees go on Schedule C, and the 1099-K.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = walmartLines();
+  const rowCount = WALMART_EXAMPLE.reduce((a, r) => a + r.rows, 0) + WALMART_SKIPPED.length;
+  const reimbursement = WALMART_EXAMPLE[4];
+  const where = (r) =>
+    [
+      r.line1 && `line 1 ${cents(r.line1)}`,
+      r.line2 && `line 2 ${cents(r.line2)}`,
+      r.line10 && `line 10 ${cents(r.line10)}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Walmart Marketplace sales?",
+      a: "On profit from things you bought to resell, yes: online and retail arbitrage, wholesale and liquidation stock are business income, whether or not Walmart sends you a form. What is taxed is the profit, after Walmart's fees, returns, the items' cost and your other business expenses, not the sales or the deposits.",
+    },
+    {
+      q: "Does Walmart send a 1099-K?",
+      a: "For federal reporting, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions. Some states require one at lower amounts. Business income is reportable either way, form or no form.",
+    },
+    {
+      q: "Why are there so many rows for one order?",
+      a: `Walmart's reconciliation report gives each amount of an order line its own row: the item price, the shipping, the tax, the tax withheld, each commission, any WFS fee. ${SITE_NAME} groups the rows that share an order, line, type and day back into one sale, so the sample's ${rowCount} rows become ${WALMART_EXAMPLE.length} entries in the books.`,
+    },
+    {
+      q: "Is the sales tax on the report my income?",
+      a: "No. On every sale in the sample the tax row is matched by a “withheld” row for the same amount: Walmart keeps the buyer's tax back from your payout, so it never reaches you and is not on any Schedule C line. If a sale shows more tax than Walmart withheld, the import warns you to check it before you treat any of it as yours to file.",
+    },
+    {
+      q: "Is a WFS reimbursement for lost stock income?",
+      a: `It is money Walmart paid you for stock it lost or damaged. ${SITE_NAME} books it as a credit against fees, so your profit is right, and the import says how many there were, because your preparer may want it on line 6 (other income) instead, with the lost items marked written off so their cost isn't counted twice. Ask them which.`,
+    },
+    {
+      q: "Where do commission and WFS fees go?",
+      a: `${SITE_NAME} puts Walmart's commission on the item and on the shipping, WFS fulfillment fees and WFS storage on line 10, commissions and fees. A fee whose description says advertising goes on line 8. It is a worksheet to check with your preparer, not a return.`,
+    },
+  ];
+  const exRows = WALMART_EXAMPLE.map(
+    (r) =>
+      `        <tr><td>${esc(r.date)}</td><th scope="row">${esc(r.type)}: ${esc(r.what)}</th><td>${r.rows}</td><td>${cents(r.totalCents)}</td><td>${esc(where(r))}</td></tr>`,
+  ).join("\n");
+  const skipRows = WALMART_SKIPPED.map(
+    (r) => `<li>${esc(r.type)}, ${esc(r.what)}: ${esc(r.why)}.</li>`,
+  ).join("");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Walmart pays you net of its commission and any WFS fees, and its reconciliation report spreads one order over half a dozen rows. Here is what is taxable, where each amount goes, and one statement period worked from the report to Schedule C lines that add back up to the money that moved.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying to resell on Walmart, whether online arbitrage, retail arbitrage, wholesale or liquidation stock, is a business, and its profit is taxable whatever the forms say (see <a href="${href("/personal-items-or-business")}">personal items or a business</a> for the rare case it is not). A business reports its gross sales on Schedule C and deducts what made them: Walmart's commission, WFS fees, labels, <a href="${href("/cost-of-goods-sold")}">the cost of the items</a> that sold, and <a href="${href("/mileage-deduction")}">the miles</a> driven to source them. Buying from store shelves to list online? <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a> puts the sales tax on your receipt into each item's cost.</p>
+  <h2>The 1099-K, and why deposits don't match it</h2>
+  <p>Under the <a href="${IRS_1099K_FAQ_GENERAL}">IRS general FAQs</a>, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions; some states are lower. No form does not mean no income.</p>
+  <p>The <a href="${IRS_1099K_INSTRUCTIONS}">IRS instructions</a> say box 1a is figured &ldquo;${esc(BOX_1A_QUOTE)}.&rdquo; So a sale that was later refunded is still in it, and so is the shipping the buyer paid. Your deposits go the other way: they are what is left after commission, WFS fees, refunds and adjustments. Neither is your income. The reconciliation report sits between the two, with every amount on its own row, and that is what your books are built from. More on reading the form in <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One statement period, worked to the worksheet</h2>
+  <p>In Seller Center, Payments, then Statements, download the reconciliation report (the detailed version) as CSV. Each row is one amount with an Amount Type: Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, Commission on Shipping, a WFS fee. ${esc(SITE_NAME)} reads what each amount is from its type, never from a rate, and puts the rows of one order line back together.</p>
+  <div class="worked">
+    <p class="muted">Invented sales: the sample reconciliation report ${esc(SITE_NAME)}'s Walmart importer is tested on, as the entries it books:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Entry</th><th scope="col">Report rows</th><th scope="col">Net</th><th scope="col">On the worksheet</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>Two more rows are left out, and the import names each:</p>
+    <ul>${skipRows}</ul>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (two items and the ${cents(599)} of shipping the first buyer paid); line 2, returns, <strong>${cents(L.line2)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (commission on both sales and on the shipping, the WFS fulfillment fee and a month of WFS storage, less the ${cents(-WALMART_EXAMPLE[2].line10)} of commission the return credited back and the ${cents(reimbursement.totalCents)} reimbursement for lost stock).</p>
+    <p>Line 1 less lines 2 and 10 is ${cents(L.line1 - L.line2 - L.line10)}, exactly the five nets added up. The ${cents(L.tax)} of buyers' sales tax on the two sales is in none of these lines: each tax row has a withheld row beside it for the same amount.</p>
+    <p>Without the reimbursement, line 10 would be ${cents(L.line10 - reimbursement.line10)}. That ${cents(reimbursement.totalCents)} is why the import warns you: if your preparer moves it to line 6, line 10 goes back up by the same amount and profit doesn't change, but the lost items must leave your inventory so their cost is counted once.</p>
+    <p class="muted">We state no Walmart commission or WFS rate: they vary by category, size and date, and the charged amounts on your report are what count. Walmart's pages don't say whether amounts are written as positive or negative, so the importer reads each one's size and type, and gives the same books either way. The sample is written to the column names Walmart publishes; it is not a real export.</p>
+  </div>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Import each statement period's reconciliation report and every sale, return, WFS fee and reimbursement lands in its place; importing the same statement twice adds nothing. Link items to your stock and their cost moves to cost of goods sold. Sell on <a href="${href("/amazon-taxes")}">Amazon</a>, <a href="${href("/ebay-taxes")}">eBay</a> or your own <a href="${href("/shopify-taxes")}">Shopify</a> store too? They go in the same books (see the <a href="${href("/platforms/walmart")}">Walmart page</a> and the others), and the worksheet adds them up.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "walmart-tax" })}</div>`;
+  const text = `# ${title}
+
+Walmart's deposits are not your income, and neither is its 1099-K.
+
+## Is it taxable?
+
+Items bought to resell (online or retail arbitrage, wholesale, liquidation) are business income. A business reports gross sales on Schedule C and deducts Walmart's commission, WFS fees, labels, cost of goods and mileage.
+
+## The 1099-K
+
+Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_GENERAL}); some states are lower. Box 1a is figured "${BOX_1A_QUOTE}" (${IRS_1099K_INSTRUCTIONS}). Deposits are after commission, fees, refunds and adjustments. Neither is income; the books are built from the reconciliation report.
+
+## One statement period, worked
+
+Invented example (the importer's sample reconciliation report, ${rowCount} rows, booked as ${WALMART_EXAMPLE.length} entries): ${WALMART_EXAMPLE.map((r) => `${r.date} ${r.type}: ${r.what} (${r.rows} rows), net ${cents(r.totalCents)} -> ${where(r)}`).join("; ")}. Skipped and named: ${WALMART_SKIPPED.map((r) => `${r.type} (${r.what}): ${r.why}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}; together ${cents(L.net)}, the sum of the entries' nets. Buyers' sales tax (${cents(L.tax)}) is withheld by Walmart on its own rows. A WFS reimbursement is booked against fees with a warning; a preparer may put it on line 6. No Walmart fee rate is stated.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Walmart taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -12763,6 +12975,7 @@ export function allPages() {
     offerupTaxes(),
     vintedTaxes(),
     amazonTaxes(),
+    walmartTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),
     venmoTaxes(),
