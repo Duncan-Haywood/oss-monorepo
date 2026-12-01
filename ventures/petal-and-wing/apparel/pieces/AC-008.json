@@ -1,0 +1,304 @@
+{
+  "id": "AC-008",
+  "name": "Cashmere knit bonnet hood with ribbon ties",
+  "category": "accessory",
+  "occasion": [
+    "day",
+    "travel"
+  ],
+  "description": "Close-fitting knitted bonnet in pure cashmere that covers the head and ears and frames the face, closing under the chin with long satin ribbon ties tied in a bow. The face edge is a soft folded rib, the back is shaped with fully fashioned decreases into a linked centre-back seam, and a rib band finishes the nape.",
+  "design_details": [
+    "Fully fashioned bonnet: one panel from the face edge back over the crown, shaped with decreases and linked at CB",
+    "3 cm folded 1x1 rib around the face edge, linked on so there is no seam ridge against the cheek",
+    "Covers the ears and stops at the nape with a 2.5 cm rib band",
+    "25 mm double-faced satin ribbon ties, 55 cm each, stitched inside the lower front corners and tied in a bow under the chin",
+    "Knitted in 2/26 Nm cashmere at 12 gauge for a light, warm, close fit"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M70 330 C60 250 62 140 100 92 C124 64 176 64 200 92 C238 140 240 250 230 330 L200 324 C206 230 196 116 150 114 C104 116 94 230 100 324 Z\" fill=\"#fff\"/><path d=\"M208 327 C214 226 204 104 150 104 C96 104 86 226 92 327\" stroke-width=\"0.9\"/><path d=\"M97 300 l-6 1 M96 260 l-7 0 M98 220 l-7 -1 M104 180 l-7 -2 M114 146 l-6 -4 M130 122 l-4 -6 M150 114 l0 -9 M170 122 l4 -6 M186 146 l6 -4 M196 180 l7 -2 M202 220 l7 -1 M204 260 l7 0 M203 300 l6 1\" stroke-width=\"0.5\"/><path d=\"M66 300 Q64 200 102 108\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M234 300 Q236 200 198 108\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M94 326 C112 340 128 348 144 354 L146 359 C128 354 110 346 92 332 Z\" fill=\"#fff\" stroke-width=\"1\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M94 326 C112 340 128 348 144 354 L146 359 C128 354 110 346 92 332 Z\" fill=\"#fff\" stroke-width=\"1\"/></g><path d=\"M147 360 L140 392 L145 389 L148 394 L151 362 Z M153 360 L160 392 L155 389 L152 394 L149 362 Z\" fill=\"#fff\" stroke-width=\"1\"/><g transform=\"translate(150 357) scale(0.8)\"><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.7\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.6\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M70 330 C60 250 62 140 100 92 C124 64 176 64 200 92 C238 140 240 250 230 330 Q150 350 70 330 Z\" fill=\"#fff\"/><path d=\"M70 312 Q150 332 230 312\" stroke-width=\"1\"/><path d=\"M80 315.7 l0 12.2 M88 319 l0 12.8 M96 321.9 l0 13.5 M104 324.4 l0 14.2 M112 326.5 l0 14.8 M120 328.2 l0 15.5 M128 329.5 l0 16.2 M136 330.4 l0 16.8 M144 330.9 l0 17.5 M152 331 l0 17.8 M160 330.7 l0 17.2 M168 330 l0 16.5 M176 328.9 l0 15.8 M184 327.4 l0 15.2 M192 325.5 l0 14.5 M200 323.2 l0 13.8 M208 320.5 l0 13.2 M216 317.4 l0 12.5\" stroke-width=\"0.5\"/><path d=\"M150 72 L150 318\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M130 96 l4 8 M170 96 l-4 8 M116 120 l5 7 M184 120 l-5 7\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "M (head 56-57 cm)",
+  "size_range": [
+    "S",
+    "M",
+    "L"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cashmere yarn",
+      "composition": "100% cashmere, 2/26 Nm",
+      "weight": "2/26 Nm, knitted 12 gauge",
+      "consumption": 0.09,
+      "unit": "kg",
+      "est_cost_per_unit": [
+        110,
+        220
+      ],
+      "alternatives": [
+        "Cashmere-silk 70/30",
+        "Merino-cashmere 90/10 (about half the cost)"
+      ],
+      "notes": "Includes the face rib, nape rib and ~10% knitting and wash loss."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Satin ribbon ties",
+      "spec": "25 mm double-faced satin ribbon, colour matched (qty in metres)",
+      "qty": 1.2,
+      "placement": "Lower front corners",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Ribbon stay",
+      "spec": "Small 2 x 3 cm silk organza patch behind each tie anchor",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Small printed size/content label at the nape",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Swing tag",
+      "spec": "Card tag on cotton string",
+      "qty": 1,
+      "est_cost_each": [
+        0.2,
+        0.5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Knitting",
+      "spec": "Fully fashioned panel on a 12 gauge flat machine: knit from the face edge back, decreasing to shape the crown; nape rib knitted on. Atelier route: hand-frame or hand-knit to the same shape."
+    },
+    {
+      "area": "Face rib",
+      "spec": "3 cm double (folded) 1x1 rib knitted separately and linked to the face edge stitch for stitch, folded inside and linked again."
+    },
+    {
+      "area": "Back seam",
+      "spec": "CB seam linked on a linking machine; no overlocked seams."
+    },
+    {
+      "area": "Ties",
+      "spec": "Ribbon ends sealed; each tie stitched 2 cm inside the lower front corner through an organza stay so the knit does not stretch when tied."
+    },
+    {
+      "area": "Washing and boarding",
+      "spec": "Washed with a cashmere scour, lightly milled, dried on a head-shaped board for the size."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Face edge length",
+      "how": "Lower front corner to corner over the crown, along the face edge, relaxed",
+      "base": 52,
+      "tol": 1,
+      "grade": 2
+    },
+    {
+      "code": "B",
+      "name": "Crown depth",
+      "how": "Face edge to CB seam over the top of the head, relaxed",
+      "base": 20,
+      "tol": 0.6,
+      "grade": 0.6
+    },
+    {
+      "code": "C",
+      "name": "Nape width",
+      "how": "Across the lower back edge, relaxed",
+      "base": 34,
+      "tol": 0.8,
+      "grade": 1.5
+    },
+    {
+      "code": "D",
+      "name": "Side height",
+      "how": "Lower front corner to crown line at the side",
+      "base": 24,
+      "tol": 0.6,
+      "grade": 0.6
+    },
+    {
+      "code": "E",
+      "name": "Face rib depth",
+      "how": "Folded rib width",
+      "base": 3,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Tie length",
+      "how": "Corner to tie tip, each tie",
+      "base": 55,
+      "tol": 1,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "face",
+      "label": "Face edge",
+      "default": "rib",
+      "choices": [
+        {
+          "id": "rib",
+          "label": "Folded rib (base)"
+        },
+        {
+          "id": "ruffle",
+          "label": "Knitted ruffle",
+          "instructions": "Replace the rib with a 4 cm knitted ruffle (double stitch count gathered into the edge).",
+          "pom_delta": {
+            "E": 1
+          },
+          "material_delta": 0.02,
+          "labour_delta_minutes": 15
+        },
+        {
+          "id": "scallop",
+          "label": "Crocheted scallop edge",
+          "instructions": "Add a hand-crocheted scallop row over the rib.",
+          "material_delta": 0.005,
+          "labour_delta_minutes": 25
+        }
+      ]
+    },
+    {
+      "id": "ties",
+      "label": "Ties",
+      "default": "satin",
+      "choices": [
+        {
+          "id": "satin",
+          "label": "Satin ribbon ties (base)"
+        },
+        {
+          "id": "knit",
+          "label": "Knitted cord ties",
+          "instructions": "Two 55 cm knitted cords in the same yarn instead of ribbon.",
+          "material_delta": 0.008,
+          "labour_delta_minutes": 6
+        },
+        {
+          "id": "velvet",
+          "label": "Velvet ribbon ties",
+          "instructions": "25 mm silk-viscose velvet ribbon.",
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "nape",
+      "choices": [
+        {
+          "id": "nape",
+          "label": "To the nape (base)"
+        },
+        {
+          "id": "neck_cape",
+          "label": "With a short neck cape",
+          "instructions": "Extend the lower edge 8 cm into a flared rib cape that covers the neck.",
+          "pom_delta": {
+            "D": 8,
+            "C": 12
+          },
+          "material_delta": 0.03,
+          "labour_delta_minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "single",
+      "choices": [
+        {
+          "id": "single",
+          "label": "Single layer (base)"
+        },
+        {
+          "id": "silk",
+          "label": "Silk jersey lined",
+          "instructions": "Silk jersey lining cut to the bonnet shape, hand-slipped to the face rib and nape.",
+          "labour_delta_minutes": 25,
+          "cost_delta": [
+            6,
+            12
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush",
+    "Ivory",
+    "Sage"
+  ],
+  "mtm_measurements": [
+    "Head circumference (across the forehead, just above the ears, around the fullest part of the back of the head)",
+    "Ear to ear over the top of the head",
+    "Face length (hairline to under the chin)",
+    "Neck circumference at base"
+  ],
+  "labour_minutes": [
+    35,
+    65
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A hand-frame or hand knitter can make this to the client's head circumference and ear-to-ear measurement; allow a sample swatch for gauge."
+    },
+    "mtm_factory": {
+      "notes": "A knitwear factory with fully fashioned machines picks the nearest size programme and adjusts depth from the client's ear-to-ear measurement. Yarn minimums per colour are the main constraint."
+    },
+    "bulk_factory": {
+      "notes": "Simple for a knitwear mill; the ties are a hand step. Check that tie anchors do not distort the knit.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Linking clean and even on the face rib and CB seam; no dropped stitches",
+    "Bonnet symmetric; both ties the same length and anchored firmly (pull test 3 kg)",
+    "Face rib lies flat and recovers after stretching",
+    "Colour and handle even after washing",
+    "Measurements within tolerance on POM A-F"
+  ],
+  "care": "Hand wash cool with cashmere detergent, press out water in a towel and dry flat over a rounded bowl. Ribbon ties can be pressed with a cool iron through a cloth.",
+  "labels": "Small printed size/content label at the nape inside; care label in the CB seam.",
+  "packaging": "Folded flat with the ties wrapped in tissue, in a flat box or envelope.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Knitted bonnets with ribbon ties are a traditional generic form. No logo, jacquard motif or signature trim is used."
+  },
+  "open_questions": [
+    "Sage cashmere may need dye-to-match: confirm stock-service colours with the yarn supplier"
+  ]
+}
