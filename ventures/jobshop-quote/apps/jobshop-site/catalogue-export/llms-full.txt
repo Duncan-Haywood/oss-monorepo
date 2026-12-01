@@ -4630,6 +4630,217 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote thread rolling
+
+Source: https://marisstella.app/jobshop/how-to-quote-thread-rolling
+
+Guide
+
+## How to quote thread rolling
+
+An external thread can be cut on the lathe, one pass at a time, or rolled between
+hardened dies in a fraction of a second. Cutting needs no extra setup; rolling needs a long one and
+then runs far faster. Here is the method for both, one worked example quoted both ways at
+25, 250 and 2,500 studs,
+the quantity where the cheaper route changes, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the thread callout and the part. The size, pitch and class (here
+3/8-16 UNC-2A), the thread length, how close it runs to a shoulder, the material and its
+hardness. Rolling forms the thread by moving metal, so it suits ductile steels, stainless and
+aluminum, not hardened or brittle stock, and the dies cannot reach the last few pitches against
+a shoulder: if the drawing wants full thread there, it is cut, or needs an undercut.
+
+- Turn the right diameter. A cut thread starts from the major diameter. A
+rolled thread starts from the rolling blank diameter, near the pitch diameter, because the dies
+push metal up into the crests; take it from the die maker's chart and hold it close, since the
+blank sets the finished size.
+
+- Single-point: count the passes and time them. Infeed passes = the thread's
+depth ÷ the infeed per pass, plus the spring passes. The spindle turns at surface speed × 12 ÷
+(π × major diameter) rpm and the tool moves one pitch a revolution, so a pass is (thread length
++ approach) ÷ (rpm × pitch) minutes, plus the retract and return.
+
+- Rolled: time the dies. The dies turn the stud at die rpm × die diameter ÷
+blank diameter. The roll takes the stud's revolutions to full depth plus the dwell, divided by
+that rpm; add the dies closing and opening and loading and unloading the part.
+
+- Add what wears and what is set once. The threading insert's edges, or the
+die set's life, as a cost per part. The threading tool's setup on the lathe is short; the
+roller's (dies matched and timed, the rest blade, the infeed, first pieces gauged) is long.
+
+- Quote every quantity both ways. Setups are paid once per run, so repeat the
+sum at each break and quote the route that is cheaper at that quantity, or send the rolling to
+a thread-rolling vendor as an outside service with its own lot minimum.
+
+### A worked example
+
+A stud in 1018 steel, cold drawn round bar, with a 3/8-16 UNC-2A thread 1 in long
+on one end, turned from bar and zinc plated by a vendor. Every number here is made up to
+show the arithmetic; they are not typical speeds, depths, infeeds, die settings, tool
+lives, prices or rates for any lathe, roller, material or region. Use your own.
+
+- Material: the bar blank, 0.5625 in across × 2.625
+in at 0.284 lb/cu in, is 0.185 lb, at
+$1.60 a lb plus 10% for the cut-off and bar ends, with
+a $50.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+40 min setup and 1.4 min a stud to
+turn the shoulder and the threaded end (to 0.375 in for cutting, to 0.334 in
+for rolling: the same minutes either way), chamfer and part off.
+
+- Zinc plate (outside vendor): $0.12 a part, minimum
+$95.00 a lot.
+
+- Bench: $60.00 an
+hour, 0.3 min a stud to check the thread with go and no-go
+ring gauges and pack.
+
+- Markup: 20% on material and on bought inserts
+and dies, 15% on the plating, none on labor (the shop rates are
+taken to hold the margin already); a $150.00 minimum per line.
+
+#### Single-point on the lathe
+
+- Passes: a 0.0383 in thread depth at 0.004 in a pass on
+average is 10 infeed passes, plus 2 spring passes:
+12 in all.
+
+- Each pass: 200 surface ft/min on a 0.375 in diameter is
+2037.2 rpm; at 16 threads an inch the tool moves
+0.0625 in a revolution, 127.3 in/min. 1 in of
+thread plus 0.2 in of approach is 0.0094 min cutting, and
+the retract and return 0.05 min: 0.0594 min a
+pass.
+
+- Each stud: 12 × 0.0594 =
+0.713 min, rounded up to 0.72 min on the
+CNC lathe, after 10 min more setup for the threading tool.
+
+- Insert: $14.00 for 3 edges at
+150 studs an edge is $0.04 a
+stud, rounded up.
+
+The made-up stud with the thread single-pointed. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 studs250 studs2,500 studs
+
+Material (bar)$50.00$81.51$815.15Setups$79.16$79.16$79.16Run time$91.42$914.17$9,141.67Zinc plate (outside)$95.00$95.00$300.00Inserts or dies$1.00$10.00$100.00Cost$316.58$1,179.84$10,435.98Markup$24.45$32.55$228.03Price each$13.65$4.85$4.27Line total$341.25$1,212.50$10,675.00
+
+#### Rolled on a two-die machine
+
+- Stud speed: 6 in dies at 60 rpm turn a
+0.334 in blank at 60 × 6 ÷ 0.334 =
+1077.8 rpm.
+
+- Each stud: 12 revolutions while the dies close to
+full depth and 3 at depth is 15 ÷ 1077.8 =
+0.0139 min rolling; the dies closing and opening, 0.05
+min; loading and unloading, 0.12 min: 0.1839 min, rounded up
+to 0.19 min.
+
+- Thread roller: $80.00 an hour, 60
+min to fit, match and time the dies, set the rest blade and the infeed, and gauge the first
+pieces.
+
+- Dies: a $900.00 set that rolls
+60,000 studs is $0.02 a
+stud, rounded up.
+
+The same stud with the thread rolled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 studs250 studs2,500 studs
+
+Material (bar)$50.00$81.51$815.15Setups$143.33$143.33$143.33Run time$69.25$692.50$6,925.00Zinc plate (outside)$95.00$95.00$300.00Inserts or dies$0.50$5.00$50.00Cost$358.08$1,017.34$8,233.48Markup$24.35$31.55$218.03Price each$15.30$4.20$3.39Line total$382.50$1,050.00$8,475.00
+
+What the tables show:
+
+- Single-point time is the returns, not the cut. The tool cuts for
+0.0094 min a pass, but the retract and return take
+0.05 min every pass: 84% of the 0.71 min.
+Count the passes; a quote that times one pass at the feed misses most of the thread.
+
+- Rolling time is the handling. The dies form the thread in
+0.0139 min, 8% of the stud's 0.18 min on the
+roller; the rest is the dies opening and the part going in and out. A stud costs
+$0.25 of roller time against $1.14 of
+lathe threading, and the lathe is free for turning.
+
+- The setup decides the short run. Rolling adds $64.17 of
+setup over single-pointing. At 25 studs the line is
+$382.50 rolled against $341.25 cut.
+At 70 studs cutting is still cheaper ($508.20 against
+$508.20); from 71 studs rolling is
+($511.20 against $511.91).
+
+- At volume the gap is the run time. At 250 studs rolled is
+$4.20 each against $4.85; at
+2,500, $3.39 against
+$4.27. Material, turning and the plating are the same either way.
+
+- Minimums still bind the short run. At 25 studs the
+$95.00 plating minimum and the
+$50.00 material minimum are
+46% of the
+single-point cost.
+
+### Mistakes that lose money on jobs you win
+
+- Turning a rolled thread to the major diameter. The dies push metal up, so a
+full-size blank overfills the thread and loads the dies; turn the rolling blank diameter, and
+hold it, because the blank sets the pitch diameter.
+
+- Timing one pass. A thread is many passes, each with a retract and return,
+plus spring passes; on a short thread the returns are most of the time.
+
+- Quoting rolling on a part it cannot do. Hardened or brittle material, a
+full thread right up to a shoulder, or a thin wall that collapses under the dies usually mean
+cutting, or a change agreed with the customer.
+
+- Single-pointing a run rolling would win. In the hundreds the long rolling
+setup pays for itself, and the lathe minutes it frees are worth more than the roller's; check
+both, as above.
+
+- Leaving out the tooling. Inserts and dies wear out. A die set is expensive
+and lasts a long time, so its share per part is small but not zero; put it on the line.
+
+- Forgetting the gauges. A class 2A or 3A thread is checked with ring gauges
+or a thread micrometer; the time, and the gauge itself on a new size, belong on the quote.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out threading or rolling times or choose between them: you type each
+route's minutes as operations on your lathe and roller, as above, and can quote the part twice to
+compare (it times tapped holes from a CAD model, not external threads). Each quote line carries the
+bar from your rate card priced by the pound with its minimum, the lathe, roller and bench each at
+its own rate, the inserts or dies as a bought item per part with your material markup, and the
+plating as an outside service with its lot minimum. Every quantity break follows, every figure
+showing the rate it came from, and a line missing a time or a material is blocked rather than
+priced as if it were free. Both routes above are priced to the cent the app gives for the same
+inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The turning before the thread:
+how to quote CNC turning; small
+turned parts at volume:
+how to quote Swiss
+machining; the plating and its minimum:
+how to quote plating; rolling sent to
+a vendor: how to quote
+outside processing; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, depths, infeeds, die settings, tool lives, prices,
+times and rates in it are made up. Check every quote before you send it.
+
+### Quote your next threaded part this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote broaching
 
 Source: https://marisstella.app/jobshop/how-to-quote-broaching
@@ -6140,6 +6351,8 @@ Diameters ground after the lathe:
 how to quote cylindrical
 and centerless grinding; gears cut from a turned blank:
 how to quote gear hobbing;
+external threads cut or rolled:
+how to quote thread rolling;
 a keyway through the bore:
 how to quote broaching;
 a bore honed to size:
@@ -6366,7 +6579,9 @@ cent the app gives for the same inputs, both ways, and its crossover is checked,
 code. You can see how a quote is built.
 
 For lathe work in general, see how to
-quote CNC turning and lathe parts; for choosing between machines on a milled part,
+quote CNC turning and lathe parts; for external threads cut or rolled,
+how to quote thread rolling;
+for choosing between machines on a milled part,
 how to quote 5-axis machining;
 for the breaks themselves, quantity price
 breaks; for passivation and plating lots,
@@ -8419,6 +8634,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote cylindrical grinding
 - How to quote deburring
 - How to quote gear hobbing
+- How to quote thread rolling
 - How to quote laser marking
 - How to quote broaching
 - How to quote honing
