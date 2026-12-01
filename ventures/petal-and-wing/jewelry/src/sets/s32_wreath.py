@@ -9,10 +9,11 @@ Two arrangements of the same wreath:
 Scale ladder (wreath radius to the wire, leaf length x width, wire radius, leaves, blossom size):
   XL  r 5.8 mm, leaf 3.3 x 1.75, 14 leaves, M blossoms   (statement, pendant, tiara centre)
   L   r 4.6 mm, leaf 2.9 x 1.55, 12 leaves, S blossoms   (toi et moi, drops, cuff, tiara)
-  M   r 3.5 mm, leaf 2.5 x 1.35, 10 leaves, XS blossoms  (studs, stations, bypass, tiara)
+  M   r 3.5 mm, leaf 2.4 x 1.2,  12 leaves, XS blossoms  (studs, stations, bypass, tiara)
   S   r 2.6 mm, leaf 2.1 x 1.15,  8 leaves, XS blossoms  (stacker, anklet, station ends)
 Blossoms (petal length, petal width, centre stone): L 4.0/3.6/3 mm, M 3.0/2.7/2 mm, S 2.3/2.1/1.5 mm,
-XS 1.9/1.8/1.5 mm; flat florets below 3.5 mm petals so they cast cleanly.
+XS 1.9/1.8/1.5 mm; flat florets below 3.5 mm petals, and flat leaves under 3 mm and on free-hanging
+pieces (curled leaves overlapping there cast in thin wedges).
 Palette: green and blush: mint stones as berries and leaf-green accents, blush and pink blossom centres,
 white sparkle only on the centre stones of the statement pieces.
 """
@@ -268,7 +269,7 @@ def build_s32_tiara(size=None):
         spec = [(0, 'XL'), (13.6, 'L'), (25.4, 'L'), (36.2, 'M'), (45.0, 'M'), (53.0, 'S'), (59.4, 'S')]
         for x, s in spec:
             r = W[s]['r']
-            yc = 1.6 + r + (2.5 if s == 'XL' else 1.4 if s == 'L' else 0.8)
+            yc = 1.6 + r + (2.5 if s == 'XL' else 1.4 if s == 'L' else 0.8) + max(0.0, 6.0 - 0.12 * x)  # rises to the centre
             for sg_ in ((1,) if x == 0 else (-1, 1)):
                 xx = sg_ * x
                 if s == 'XL':
@@ -278,4 +279,7 @@ def build_s32_tiara(size=None):
                     col = 'blush' if s in ('L', 'S') else 'mint'
                     wreath(L, s, xx, yc, centre=(W[s]['bloom'], col), spin=xx * 3)
                 L.put(capsule_chain([[xx, 0.8, 0.5], [xx, yc - r + 0.3, 0.5]], 0.55, 10))
+                if yc - r > 5.0:   # a pair of leaves on the longer stems
+                    ys = 2.4 + 0.45 * (yc - r - 2.4)
+                    sprig(L, xx + 0.3, ys, 40, 2.8); sprig(L, xx - 0.3, ys, 140, 2.8)
     return tiara('s32-tiara', lay)
