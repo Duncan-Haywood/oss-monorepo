@@ -46,6 +46,9 @@ export function sampleRoof() {
   return { id: "Main roof", width: 336, length: 480, pitch: 4, overhang: 12, gableOverhang: 12, rafter: "2x8", spacing: 16, ridge: "2x10", ceilingJoist: "2x6", collarTies: true };
 }
 
+/** The rafter or truss spacing a roof is laid at: `trusses.spacing` (default 24 in) when it has trusses, else `spacing` (default 16 in). Every reader of a roof's spacing uses this, so the nail, clip and baffle counts match the framing (red team 2026-12-01: three readers had three different defaults). @param {{ spacing?: number, trusses?: { spacing?: number } }} r */
+export const roofSpacing = (r) => (r.trusses ? r.trusses.spacing ?? 24 : r.spacing ?? 16);
+
 /** Slope length per inch of run: sqrt(1 + (pitch/12)^2). */
 export const slopeFactor = (/** @type {number} */ pitch) => Math.sqrt(1 + (pitch / 12) ** 2);
 
@@ -319,7 +322,7 @@ function layoutHip(r, plan) {
 function sheathingNails(l, r) {
   if (!l || l.ok === false || !l.sheets?.count) return l;
   const sh = r.sheet || {}, W = sh.width ?? SHEET.width, L = sh.length ?? SHEET.length;
-  const edge = sh.edgeNailSpacing ?? 6, field = sh.fieldNailSpacing ?? 12, sp = r.spacing ?? r.trusses?.spacing ?? 24;
+  const edge = sh.edgeNailSpacing ?? 6, field = sh.fieldNailSpacing ?? 12, sp = l.spacing ?? roofSpacing(r); // the spacing the roof was laid at: before 2026-12-01 an untyped rafter spacing (laid at 16) counted at 24, and trusses at 24 with a leftover `spacing: 16` counted at 16
   const lines = Math.max(0, Math.ceil(W / sp - 1e-9) - 1);
   const perSheet = Math.ceil(2 * (W + L) / edge - 1e-9) + lines * Math.ceil(L / field - 1e-9);
   const nails = Math.ceil(perSheet * l.sheets.count * 1.1 - 1e-9);
@@ -489,7 +492,7 @@ function layoutRoofCore(r, plan) {
   const slope = (r.width / 2 + overhang) * k; // eave to ridge, along the roof
   const rise = (r.width / 2) * r.pitch / 12;
   // rafter (or truss) centres from the first gable wall: one at each end, others on multiples of the spacing
-  const sp = truss ? (r.trusses?.spacing ?? 24) : spacing;
+  const sp = roofSpacing(r);
   const centres = [THICK / 2];
   for (let c = sp; c < r.length - THICK / 2 - THICK - 3; c += sp) centres.push(Math.round(c * 16) / 16);
   centres.push(r.length - THICK / 2);

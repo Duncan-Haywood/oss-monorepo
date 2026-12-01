@@ -138,9 +138,16 @@ describe("imports", () => {
     const { userId, orgId } = await setupTenant();
     const res = await upload(userId, orgId, "mercari_sales_report", poshCsv);
     expect(res.status).toBe(400);
-    const body = await json<{ error: { message: string; details: { field: string }[] } }>(res);
-    expect(body.error.message).toMatch(/Mercari Gross Sales Report/);
-    expect(body.error.details.map((d) => d.field)).toContain("itemId");
+    const body = await json<{
+      error: {
+        message: string;
+        details: { suggestedReport: string; missing: { field: string }[] };
+      };
+    }>(res);
+    // It names the report the file is (test/worker/wrong-report.test.ts), and keeps what was missing.
+    expect(body.error.message).toMatch(/not “Mercari: Gross Sales Report”/);
+    expect(body.error.details.suggestedReport).toBe("poshmark_my_sales_report");
+    expect(body.error.details.missing.map((d) => d.field)).toContain("itemId");
   });
 
   it("viewers cannot import", async () => {
