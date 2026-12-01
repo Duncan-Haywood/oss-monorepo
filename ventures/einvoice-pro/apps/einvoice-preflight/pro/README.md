@@ -647,6 +647,45 @@ Tests: `pro/client-import-xlsx.test.mjs` (6), including a workbook LibreOffice 2
 (`testdata/mandanten-libreoffice.xlsx`). Not tried on a file Microsoft Excel itself saved, nor on a
 DATEV `.xlsx` export. Dates are not converted, because no client field is a date.
 
+## Client upload links (2026-12-01, accountant-client-dashboard-client-upload-link)
+
+The firm gives each client a private link, and the client drops its invoices there instead of
+emailing them. There is no account for the client: the link is the credential. Each file is
+checked like a batch and lands in that client's history, marked "sent by the client", so the
+dashboard, its CSV and the summary email count it with no extra step.
+
+- **Making a link:** the client's screen in the workspace has an "Upload link for this client"
+  card (create, replace, stop), or `POST /v1/clients/:id/upload-link {days?}` (1 to 365, 90 by
+  default). The link is `/app/upload#t=<secret>` (with `APP_URL` in front when it is set) and is
+  shown once: the store keeps its SHA-256 only, one link per client, and a new one stops the old.
+  `GET` shows when it expires and was last used; `DELETE` stops it; deleting the client deletes it.
+- **The client's page** (`pro/web/upload.html`, `upload.js`; DE, FR, EN, NL by `?lang=` or the
+  browser): it shows the firm's name and the client's, so the client sees it is the right link,
+  then takes files by drop or picker, five per request (the API takes up to 20, 1 MB each). The
+  secret stays in the URL fragment, which browsers never send to a server or a Referer; the page
+  posts it in the JSON body. The client sees each file's verdict, error count and rule ids, never
+  the firm's usage, other clients or history.
+- **What it costs the firm:** each new invoice is one unit of the firm's plan, once a month by
+  hash, as for a batch. Uploads use the built-in explanation texts only, never the model budget,
+  and apply no fixes (the accountant does that). When the plan's month is used up the client is
+  told to ask the accountant, without the firm's numbers.
+- **Abuse limits:** public requests are capped per client IP (`UPLOAD_PER_IP_PER_HOUR`, 60) and
+  per process per day (`UPLOAD_PER_DAY`, 20,000); an unknown, revoked, expired or malformed link
+  always gets the same 404 `link_invalid`. Tokens are 256 random bits, so guessing is not a
+  practical attack; the cap stops a scripted flood.
+- **Privacy:** the Privacy Policy (EN, DE, FR) lists the link's hash and timestamps and the IP
+  cap; invoice contents are not stored, as for every batch.
+
+Tests: `pro/upload-link.test.mjs` (memory and SQLite: create, upload, history, replace, revoke,
+expiry, deletion, the quota message, the IP cap, the page's headers and strings) and the store
+contract (`pro/store-contract.test.mjs`, all four backends including the D1 driver). Not done:
+native reads of the new DE/FR/NL/PL strings; a client choosing a period or adding a note; the
+link sent by email from the workspace (it is copied and sent by the firm today). Driven in
+Chromium on 2026-12-01 (Playwright, the Node server, memory store): the German page at phone width
+(390 px, no horizontal scroll, no console errors) sent a clean and a defective UBL file, both landed
+in the history as "upload"; a dead link showed the "not valid" message; the workspace card made,
+showed and replaced a link and the history showed "sent by the client".
+
 ## Paid path: dark
 
 Paid plans (Firm S/M/L at €19/€29/€49 a month, the tiers the marketing site publishes) are

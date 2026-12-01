@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Client upload links (2026-12-01, accountant-client-dashboard-client-upload-link): the firm gives each client a
+  private link (`/app/upload#t=...`, 1 to 365 days, 90 by default, one per client, stored as SHA-256, shown once)
+  and the client drops its invoices there without an account, instead of emailing them; each file is checked with
+  the built-in texts (no model, no fixes), metered to the firm's plan like a batch and saved to the client's history
+  marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
+  stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
+  Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
+  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
+  workspace (copied by the firm today). Both pages driven in Chromium (README).
+
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
   an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an
