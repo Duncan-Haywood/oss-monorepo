@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyg15MUuVYHu4yjwFGF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T22:37:50Z",
+  "ended": "2026-12-01T22:49:34Z",
+  "wall_minutes": 12.18,
+  "tokens_in": 11414276,
+  "tokens_out": 59319,
+  "cost_usd": 4.8607,
+  "tool_calls": 89,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21202",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/einvoice-preflight/vermietung-bench.mjs",
+      "issue": "rowHtml prints 'abgewiesen (dieselben Regeln)' in the official column whenever the built-in check blocks and no other official id fires; official rules never emit INV-* ids, so for a typo only INV-075 catches this would have claimed the official rules refused it. lastschrift-bench.mjs prints 'keine Meldung' instead; the copied pattern in other benches may carry the same wording."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says einvoice-preflight lives in ventures/einvoice-pro/apps/einvoice-preflight, but its front-door pages live in ventures/einvoice-preflight (free edition); took a few minutes to learn which tree gets pages and which gets both."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/einvoice-preflight/README.md",
+      "why": "The free edition is 'frozen, lead-magnet maintenance only, not new depth', but the creator could not write a direct-debit invoice at all and the front-door page needed it measured; recent front-door PRs (INV-073/074) added checker depth to both editions the same way.",
+      "did": "Added the 59 creator path and INV-075 to both editions in the same PR (edition_drift clean).",
+      "result": "Both suites green; the page's claims are measured on the shipped code."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-lastschrift.html (customer-facing German page for bet #3; no separate blog post, since consolidated posts are preferred and this is a product SEO page)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Route: ventures/1. Claimed slug e-rechnung-lastschrift. Verification: free edition node --test 2879 tests 0 fail, paid edition node --test '*.test.mjs' 'pro/*.test.mjs' 2963 tests 0 fail, both with slimdom 4.3.5 + fontoxpath 3.34.0 so the official-rule rows ran. Creditor-ID algorithm checked against the Bundesbank test number DE98ZZZ09999999999 (bundesbank.de creditor-identifier page, read 2026-12-01).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "73edfc85-b06c-5755-b6dd-5ccf310732af",
+    "transcripts": 1,
+    "first": "2026-12-01T22:37:50Z",
+    "last": "2026-12-01T22:50:01Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 85,
+        "input": 162,
+        "output": 59319,
+        "thinking": 12297,
+        "cache_read": 11235794,
+        "cache_write_5m": 0,
+        "cache_write_1h": 178320,
+        "api_equivalent_usd": 4.8607,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 85,
+      "input": 162,
+      "output": 59319,
+      "thinking": 12297,
+      "cache_read": 11235794,
+      "cache_write_5m": 0,
+      "cache_write_1h": 178320,
+      "api_equivalent_usd": 4.8607,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 89,
+    "tools": {
+      "Bash": 87,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.18,
+      "active_minutes": 12.18,
+      "model_minutes": 8.29,
+      "tool_minutes": 3.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "engineer: SEPA BG-19 in UBL+CII, check-digit rule, 9-case bench, German page, tests in two editions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 123.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
