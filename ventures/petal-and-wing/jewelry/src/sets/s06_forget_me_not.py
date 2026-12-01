@@ -96,7 +96,7 @@ def build_s06_ring_stacker(size=6.0):
     def lay(L):
         flo(L, 'M', eye='aqua')
         sprig(L, 2.6, 0.2, 8, 3.0); sprig(L, -2.6, -0.2, 188, 3.0)
-    return ring('s06-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+    return ring('s06-ring-stacker', lay, size, 'slim', w_bot=1.8, w_top=1.9, t_bot=1.5, t_top=1.5)
 
 
 @set_piece('s06-ring-bypass', 'Forget-me-not Bypass Ring', 'ring', SET,
@@ -142,7 +142,7 @@ def build_s06_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
         circ = 2 * math.pi * R
-        n = 10
+        n = 14
         for i in range(n):
             x = (i * circ / n + math.pi * R) % circ - math.pi * R
             flo(L, 'M', x, 0, i * 37, 'aqua' if i % 2 else 'yellow')
