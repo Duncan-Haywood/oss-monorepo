@@ -1,0 +1,301 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHLLKp42QDymDrnCNg",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:06:47Z",
+  "ended": "2026-12-01T10:09:28Z",
+  "wall_minutes": 14.07,
+  "tokens_in": 5140926,
+  "tokens_out": 23666,
+  "cost_usd": 2.2637,
+  "tool_calls": 54,
+  "task": "redteam: residential-takeoff roof.mjs (rake overhang framing, bet #6)",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21010",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "land_pr.py open hit the GitHub REST rate limit (15000/h used up by concurrent sessions); waited for the reset"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`redteam.py rerun` reported caught_after_fix false for a mutant (roof.mjs:364 hip-start initial fills) that a 21,164-roof differential fuzz showed is observably equivalent; the prompt could suggest a quick differential sweep (original vs mutant over a parameter grid) as the way to justify `equivalent` strictly."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Landing steps assume gh api is available; when the shared token is rate-limited (15000/h exhausted) there is no guidance beyond waiting."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: a red-team fix of one takeoff figure is not a reader-facing story; the llms.txt of both editions was updated instead.",
+      "did": "updated llms.txt in both editions",
+      "result": "docs match the code"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/llms.txt",
+    "ventures/wall-framing-takeoff/llms.txt"
+  ],
+  "goal": "bet #6 residential-takeoff: correct roof lumber order for paying framers",
+  "notes": "Target roof.mjs (rake framing landed in #20986 hours earlier). Real defect: far-gable rake lookouts sized from the near gable, 6 in short of a rafter when length is not a whole number of spacings; fixed in paid and free editions. Guard added: sweep test over 540 roofs checking each lookout at both ends lands on the nearest qualifying rafter face (fails on old code, verified). Catch rate 5/8 -> 8/8 (2 equivalent). Verification: run_venture_tests.py wall-framing-takeoff residential-takeoff -> wall-framing-takeoff ok (1505 tests), residential-takeoff ok (1721 tests), site page checks ok, typecheck ok, unwired tree checks 90/90; risk_review.py: nothing triggered.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/angled-offcut-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hiproof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-roof-floor.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-framing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofoutline.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofplan.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sheet-settings.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/text-numbers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/validators-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 616177568,
+        "commit": "edace3254",
+        "sites": 1493,
+        "baseline_seconds": 13.4,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 28,
+            "col": 81,
+            "operator": "minus-to-plus",
+            "before": "for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "after": "for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 + hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "line_text": "  for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "caught": true,
+            "seconds": 13.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 138,
+            "col": 52,
+            "operator": "le-to-lt",
+            "before": "if (!(at - w.width / 2 >= 0 && at + w.width / 2 <= r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "after": "if (!(at - w.width / 2 >= 0 && at + w.width / 2 < r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "line_text": "    if (!(at - w.width / 2 >= 0 && at + w.width / 2 <= r.length)) errors.push(\"The wing must sit inside the main roof's length: `at` (its centre, from the first gable wall) +- half its width.\");",
+            "caught": false,
+            "seconds": 13.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "rake-framing.test.mjs: a wing flush with the far gable wall is valid, one inch past is not"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 264,
+            "col": 95,
+            "operator": "const-plus-one",
+            "before": "drafts.push({ plane: p.name, count: p.count, y, width, band: width / k, bottom: p.eave - 2 * (y / k), fillL: false, fillR: false });",
+            "after": "drafts.push({ plane: p.name, count: p.count, y, width, band: width / k, bottom: p.eave - 3 * (y / k), fillL: false, fillR: false });",
+            "line_text": "      drafts.push({ plane: p.name, count: p.count, y, width, band: width / k, bottom: p.eave - 2 * (y / k), fillL: false, fillR: false });",
+            "caught": true,
+            "seconds": 13.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 364,
+            "col": 75,
+            "operator": "false-to-true",
+            "before": "let best = { ...noReuse, fills: drafts.map(() => ({ fillL: false, fillR: false, srcL: undefined, srcR: undefined })) };",
+            "after": "let best = { ...noReuse, fills: drafts.map(() => ({ fillL: false, fillR: true, srcL: undefined, srcR: undefined })) };",
+            "line_text": "  let best = { ...noReuse, fills: drafts.map(() => ({ fillL: false, fillR: false, srcL: undefined, srcR: undefined })) };",
+            "caught": false,
+            "seconds": 12.8,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Observed equivalent: the drop loop and the final assign() reset any start the initial fills leave without a triangle; original and mutant give identical sheets on 21,164 hip roofs (W 96-336, L W..W+240, pitch 3-12, overhang 0-18, hipStarts/crossBands both ways). roof.test.mjs still pins hipStarts:false -> 0 starts."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 433,
+            "col": 80,
+            "operator": "minus-to-plus",
+            "before": "dripEdgePieces: Math.ceil(eaveFeet * 12 / (g.dripEdgePiece - g.dripEdgeLap) - 1e-9),",
+            "after": "dripEdgePieces: Math.ceil(eaveFeet * 12 / (g.dripEdgePiece - g.dripEdgeLap) + 1e-9),",
+            "line_text": "    dripEdgePieces: Math.ceil(eaveFeet * 12 / (g.dripEdgePiece - g.dripEdgeLap) - 1e-9),",
+            "caught": true,
+            "seconds": 13.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 448,
+            "col": 94,
+            "operator": "const-plus-one",
+            "before": "ok: true, shape: \"hip\", id, width: W, length: L, pitch: r.pitch, overhang, gableOverhang: 0, spacing, rafterSize: size, hipSize,",
+            "after": "ok: true, shape: \"hip\", id, width: W, length: L, pitch: r.pitch, overhang, gableOverhang: 1, spacing, rafterSize: size, hipSize,",
+            "line_text": "    ok: true, shape: \"hip\", id, width: W, length: L, pitch: r.pitch, overhang, gableOverhang: 0, spacing, rafterSize: size, hipSize,",
+            "caught": false,
+            "seconds": 12.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: a hip layout reports gableOverhang 0"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 585,
+            "col": 35,
+            "operator": "const-plus-one",
+            "before": "const longest = (sz) => Math.max(0, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));",
+            "after": "const longest = (sz) => Math.max(1, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));",
+            "line_text": "  const longest = (sz) => Math.max(0, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));",
+            "caught": false,
+            "seconds": 13.2,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "longest() feeds only `len > longest + EPS`; a lookout is at least rake(>=3) - 1.5 + backTo(>0) > 1.5 in, so a floor of 0 or 1 gives the same error/no error"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 721,
+            "col": 26,
+            "operator": "gt-to-ge",
+            "before": "else if (!truss && rake > EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff (rakeFraming.method is \"none\"); add it to the order.`);",
+            "after": "else if (!truss && rake >= EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff (rakeFraming.method is \"none\"); add it to the order.`);",
+            "line_text": "  else if (!truss && rake > EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff (rakeFraming.method is \"none\"); add it to the order.`);",
+            "caught": false,
+            "seconds": 13.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "rake-framing.test.mjs: a rake of exactly EPS is flush, no not-in-takeoff note"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 878,
+            "col": 131,
+            "operator": "and-to-or",
+            "before": "const notes = base.notes.filter((n) => !/ignore valleys, hips/.test(n) && !/^Shingle, felt, drip edge, ridge and valley/.test(n) && !/^Wing sheathing counts/.test(n));",
+            "after": "const notes = base.notes.filter((n) => !/ignore valleys, hips/.test(n) && !/^Shingle, felt, drip edge, ridge and valley/.test(n) || !/^Wing sheathing counts/.test(n));",
+            "line_text": "  const notes = base.notes.filter((n) => !/ignore valleys, hips/.test(n) && !/^Shingle, felt, drip edge, ridge and valley/.test(n) && !/^Wing sheathing counts/.test(n));",
+            "caught": true,
+            "seconds": 13.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 901,
+            "col": 58,
+            "operator": "or-to-and",
+            "before": "for (const x of l.rafters) add(x.size, x.length, x.kind || \"rafter\");",
+            "after": "for (const x of l.rafters) add(x.size, x.length, x.kind && \"rafter\");",
+            "line_text": "  for (const x of l.rafters) add(x.size, x.length, x.kind || \"rafter\");",
+            "caught": true,
+            "seconds": 12.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+        "issue": "rakeFramingRows sized every rake lookout from the near gable's rafter layout; the far gable's last bay is short when the length is not a whole number of spacings, so its lookouts were cut too short to reach a rafter (470 in roof, 16 in o.c., 24 in rake: 53-3/4 in lookouts where 59-3/4 in are needed, 16 of 32 pieces).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "418aa32f-dc70-516c-9b30-5ae8697b2d6f",
+    "transcripts": 1,
+    "first": "2026-12-01T10:06:47Z",
+    "last": "2026-12-01T10:20:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 100,
+        "output": 23666,
+        "thinking": 4978,
+        "cache_read": 5043154,
+        "cache_write_5m": 0,
+        "cache_write_1h": 97672,
+        "api_equivalent_usd": 2.2637,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 100,
+      "output": 23666,
+      "thinking": 4978,
+      "cache_read": 5043154,
+      "cache_write_5m": 0,
+      "cache_write_1h": 97672,
+      "api_equivalent_usd": 2.2637,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 52,
+      "Read": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.07,
+      "active_minutes": 14.07,
+      "model_minutes": 5.06,
+      "tool_minutes": 9.01,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "find, reproduce and fix a takeoff geometry bug in two editions plus mutation guards",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 176.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

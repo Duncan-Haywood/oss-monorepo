@@ -40,3 +40,10 @@ test("header checks match house-framing, and sizing returns the first passing he
   assert.ok(headerCheck(h.size, 75, 600, h.plies, h.jacks) <= 1);
   assert.equal(sizeHeader(400, 2000), null, "a 33 ft opening needs an engineered beam");
 });
+
+test("structure.mjs stays the same engine as open-house-plans' copy, apart from the header comment", () => {
+  // Quality audit 2026-12-01, defect 6: only a comment asked to fix both copies together.
+  const other = readFileSync(new URL("../open-house-plans/structure.mjs", import.meta.url), "utf8");
+  const body = (src) => src.slice(src.search(/^(import|export|const|function)\b/m));
+  assert.equal(body(readFileSync(new URL("./structure.mjs", import.meta.url), "utf8")), body(other));
+});

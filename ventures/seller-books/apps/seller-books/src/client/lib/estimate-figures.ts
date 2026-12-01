@@ -1,6 +1,8 @@
 // The estimated-tax page's own figures: as typed (strings, so a half-typed "1,2" survives) and as the
 // settings API stores them (dollars). Shared by the page and its unit test.
-export type Filing = "single" | "mfj" | "hoh";
+import type { Filing } from "@shared/estimated-tax";
+
+export type { Filing };
 
 export interface Inputs {
   filing: Filing;
