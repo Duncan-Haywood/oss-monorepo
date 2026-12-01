@@ -1,0 +1,28 @@
+{
+  "id": "P118",
+  "title": "payapps e2e 03-phone-width loses typed form input mid-test in CI (flake)",
+  "status": "open",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 2,
+  "problem": "payapps (browser e2e) fails both tries of test/e2e/03-phone-width.spec.ts on CI first attempts, then passes on re-run. Every failure looks the same: after filling the RFI form (line 81) or the punch item form (line 86) and clicking Add, the section stays empty, with the form open but its typed values apparently gone (required fields, so nothing is posted and no error shows). That fits a full page reload or a remount between fill and click. It does not reproduce locally: 6 repeats plus 3 full-suite runs, warm and cold Vite cache, all pass, with the RFI step at 118 ms.",
+  "evidence": [
+    "main run 46501804360 attempt 1 (2026-11-30): lines 81/81",
+    "run 46550721488 attempt 1 (claude/ecstatic-volta-5uk6u0): 81/81",
+    "run 46526434995 attempt 1 (claude/friendly-cray-c5jyjs): 86/86",
+    "runs 46558994873 and 46561593733 (PR #20878, which does not touch RFIs or punch lists): 81/81 and 81/86",
+    "each failing try takes about 17.5 s, which is the 15 s expect timeout plus setup"
+  ],
+  "change": "Upload playwright-report and test-results as an artifact on failure in payapps-ci.yml (the error-context.md and screenshots are already written but thrown away), then find the cause: a Vite dev reload (the e2e server is `vite dev`), or a refetch that remounts the job page. After each fill, wait for the field to hold its value before clicking.",
+  "touches": [
+    ".github/workflows/payapps-ci.yml",
+    "ventures/payapps/apps/payapps/test/e2e/03-phone-width.spec.ts"
+  ],
+  "metric": "share of payapps-ci first attempts whose e2e job fails on 03-phone-width",
+  "baseline": "at least 5 failed first attempts across 2026-11-30 to 12-01 in the last 100 payapps-ci runs",
+  "opened": "2026-12-01",
+  "source": "run record 2026-12-01-session_01EhTJVMAGUhU7Y8rBJN7deP (PR #20878)",
+  "pr": null,
+  "result": null,
+  "history": []
+}
