@@ -39,6 +39,10 @@
     {
       "what": "codeql (python) red on the first push: NotADirectoryError from the fast-lane anchor (platform/security/codeql_scope.py)",
       "impact": "fixed in this PR; this PR is no longer venture-only, so it takes the full CodeQL run"
+    },
+    {
+      "what": "main red in ventures/pay-app-guides page.test.mjs: PR #20906 (Nevada notice of right to lien) landed without rerunning node nav.mjs, so three pages lacked the current all-guides block",
+      "impact": "fixed here by running node nav.mjs (3 pages, +2 lines each)"
     }
   ],
   "integrity_issues": [],
