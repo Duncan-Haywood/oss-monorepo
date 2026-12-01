@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Crosslisting taxes page and the double sale (2026-12-01, crosslisting-taxes): the site's `/crosslisting-taxes` is
+  the front door for multi-platform sellers, the bet's own buyer. It works one invented four-platform year: each
+  platform counts its own 1099-K threshold (the IRS sentence the PayPal page quotes), so one federal form for
+  $24,155 against $54,715 of sales; one item with one cost wherever it is listed; the by-platform P&L (which
+  platform keeps the most per dollar); and the crosslister's double sale. Building it found a product gap: an
+  order cancelled and refunded in full (an item that sold on two platforms at once) had no item to link, so the
+  P&L counted it as an order without cost and the Schedule C worksheet named it among the sales that "may have
+  sold" stock in line 41. Now `services/books/refunded.ts` reads an order whose refunds on the same platform and
+  order id give back its item and shipping as nothing sold (cost 0, no unit missing), in the P&L, the ledger and
+  the worksheet; `test/unit/refunded-in-full.test.ts` and a worker test importing an eBay order and its
+  cancellation refund. The eBay fixture's jeans order (returned, refunded in full) is no longer counted as missing
+  cost, which is right. `test/crosslisting-taxes.test.mjs` runs the page's year through `fullyRefundedOrderIds`,
+  `buildScheduleC`, `buildPnl` and `reconcile1099k`. Not done: a refund dated in the next year is not seen, so an
+  order cancelled across December 31 stays flagged (the worksheet only warns); no platform's fee rate is stated
+  on the page (every amount is invented).
+
 - Walmart taxes page (2026-12-01, walmart-taxes): the site's `/walmart-taxes` is the front door for the Walmart
   importer that landed 2026-11-30. It works the importer's own sample reconciliation report (19 rows, five
   entries: two sales, a return, WFS storage and a lost-stock reimbursement) to Schedule C lines 1, 2 and 10, says

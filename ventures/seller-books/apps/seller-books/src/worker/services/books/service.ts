@@ -24,6 +24,7 @@ import { type Form8829Input, form8829Through } from "./form-8829";
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
 import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
+import { fullyRefundedOrderIds } from "./refunded";
 import {
   buildScheduleC,
   type CostAddition,
@@ -78,8 +79,12 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
     orgId,
     rows.filter((r) => r.kind === "refund").map((r) => r.id),
   );
+  // Orders the buyer got all their money back on (a crosslisted item sold twice, the second cancelled): nothing
+  // sold, so no cost is missing (refunded.ts).
+  const fullyRefunded = fullyRefundedOrderIds(rows);
   return rows.map((r) => {
     const sold = itemsBySale.get(r.id) ?? [];
+    const refundedInFull = r.kind === "order" && fullyRefunded.has(r.id);
     return {
       row: r,
       fees: feesBySale.get(r.id) ?? [],
@@ -87,7 +92,10 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
       /** Refunds: the items the buyer sent back, now in stock again (their cost comes back on the refund). */
       returned: returnedBySale.get(r.id) ?? [],
       /** Units the order sold that no item is linked to (their cost is missing). */
-      unitsWithoutItem: r.kind === "order" ? Math.max(0, r.quantity - sold.length) : 0,
+      unitsWithoutItem:
+        r.kind === "order" && !refundedInFull ? Math.max(0, r.quantity - sold.length) : 0,
+      /** An order refunded in full: no cost belongs to it, and none is missing. */
+      refundedInFull,
     };
   });
 }
@@ -192,7 +200,7 @@ async function loadSoldItems(
 
 async function loadSales(ctx: AppContext, orgId: string, from: string, to: string) {
   return (await loadSaleRows(ctx, orgId, from, to)).map(
-    ({ row: r, fees, items, returned, unitsWithoutItem }): PnlSaleInput => ({
+    ({ row: r, fees, items, returned, unitsWithoutItem, refundedInFull }): PnlSaleInput => ({
       platform: r.platform,
       kind: r.kind === "refund" ? "refund" : "order",
       date: r.date,
@@ -209,7 +217,9 @@ async function loadSales(ctx: AppContext, orgId: string, from: string, to: strin
             : null
           : items.length > 0
             ? sumCost(items)
-            : null,
+            : refundedInFull
+              ? 0
+              : null,
       unitsWithoutCost: items.length > 0 ? unitsWithoutItem : 0,
     }),
   );
