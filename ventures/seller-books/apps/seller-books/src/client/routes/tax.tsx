@@ -1,8 +1,15 @@
 // Schedule C worksheet, 1099-K threshold notes (with sources), a 1099-K checked against the books, and members.
-import { PLATFORM_LABELS, PLATFORMS, type Platform } from "@shared/enums";
+import {
+  type MemberRole,
+  PLATFORM_LABELS,
+  PLATFORMS,
+  type Platform,
+  ROLE_RANK,
+} from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { EmptyRangeHint, useBooksSpan } from "../components/empty-range";
 import {
   draftFrom,
   Form8829Fields,
@@ -21,7 +28,7 @@ import {
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ScLine {
   line: string;
@@ -546,6 +553,9 @@ function Lines({ lines }: { lines: ScLine[] }) {
 export function ScheduleCPage() {
   const orgId = useOrgId();
   const [year, setYear] = useState(new Date().getFullYear());
+  const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
+  const span = useBooksSpan(orgId);
   const [rate, setRate] = useState("");
   // The one rate saved with the year's estimated-tax figures (owner and admins save them; every member
   // reads the rate alone), filled in until the seller types their own, so this year's line 9 matches the
@@ -656,6 +666,15 @@ export function ScheduleCPage() {
           Everything for your preparer (ZIP)
         </a>
       </div>
+      <EmptyRangeHint
+        orgId={orgId}
+        from={`${year}-01-01`}
+        to={`${year}-12-31`}
+        rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
+        canEdit={canEdit}
+        what="sales, charges, expenses or trips"
+        onShowYear={setYear}
+      />
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
         {ws?.disclaimer ?? "Worksheet only: not a tax return and not tax advice."} Line 9 prices
         each trip at the IRS standard mileage rate for business in force on the day it was driven
