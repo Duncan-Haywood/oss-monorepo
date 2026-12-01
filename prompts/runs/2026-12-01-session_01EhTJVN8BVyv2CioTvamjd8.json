@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVN8BVyv2CioTvamjd8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:55:49Z",
+  "ended": "2026-12-01T07:05:38Z",
+  "wall_minutes": 25.3,
+  "tokens_in": 9305743,
+  "tokens_out": 49136,
+  "cost_usd": 4.0947,
+  "tool_calls": 76,
+  "task": "cmmc (bet #4) front door: free remote access and wireless template for AC.L2-3.1.12 to 3.1.17 and SC.L2-3.13.7 [remote-access-register]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20958",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST rate limit exhausted (0/15000) at 06:57 UTC; stalled_prs.py returned 403, so the 'Finish first' PR #20875 could not be inspected and the PR waited until the 07:20 reset",
+      "fix": "built and verified locally first, waited with wait_for.py --until for the reset"
+    },
+    {
+      "what": "site copy guard (test/site.test.mjs) rejected the column header 'Authorized by' as an endorsement-style claim",
+      "fix": "renamed to 'Who authorized it'; 301/301 site tests pass"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said 'Start here: bet #4 front-door pages' but most obvious CMMC template topics (internal audit, offboarding, personnel security, login banner, mobile devices) were already merged or claimed; finding an unclaimed topic took about ten slug_dupe/ls-remote probes across four bets. A list of the 110 requirements with no free template linked (computable from requirement-pages.mjs) would point straight at the gap."
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "on a 403 it says 'list open PRs by hand', but the 403 was the account-wide REST rate limit, so by hand fails too; it could print the reset time from /rate_limit."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md / .github/prompts/land-your-work.md",
+      "why": "'Finish first' PR #20875 (another session's run record) not re-landed: the GitHub API was rate limited when it was checked",
+      "did": "shipped own bet work, left #20875 for a later run",
+      "result": "own PR opened after the reset"
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "no blog post: the deliverable is itself a customer-facing search page on the product's marketing site, and the CMMC posts are consolidated there",
+      "did": "page + ROADMAP and README entries",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc-site/src/remote-access.mjs (page /cmmc/cmmc-remote-access-wireless-template)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry)"
+  ],
+  "goal": "North star $10k MRR: front door for the CMMC Level 2 plan (bet #4)",
+  "notes": "Verification: apps/cmmc-site node --test 'test/*.test.mjs' 301/301 (LibreOffice recalculation of every Check branch and Summary line in test/remote-access.test.mjs); venture-preflight cmmc clean; biome clean. cmmc-ci (the app's vitest suite) not run: apps/cmmc is untouched apart from ROADMAP.md.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2487cca1-550b-594b-a731-a0cf2c840ed9",
+    "transcripts": 1,
+    "first": "2026-12-01T06:55:49Z",
+    "last": "2026-12-01T07:21:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 75,
+        "input": 145,
+        "output": 49136,
+        "thinking": 9090,
+        "cache_read": 9145303,
+        "cache_write_5m": 0,
+        "cache_write_1h": 160295,
+        "api_equivalent_usd": 4.0947,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 75,
+      "input": 145,
+      "output": 49136,
+      "thinking": 9090,
+      "cache_read": 9145303,
+      "cache_write_5m": 0,
+      "cache_write_1h": 160295,
+      "api_equivalent_usd": 4.0947,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 72,
+      "Write": 3,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 25.3,
+      "active_minutes": 25.3,
+      "model_minutes": 8.17,
+      "tool_minutes": 17.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a compliance engineer drafting a two-sheet register with formulas, objective mapping and a landing page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 146.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
