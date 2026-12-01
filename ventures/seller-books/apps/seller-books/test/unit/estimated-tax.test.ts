@@ -3,9 +3,12 @@
 import {
   annualizedSeTax,
   BRACKETS,
+  bracketTax,
   type EstimateInput,
   estimate,
   estimatedDueDates,
+  FILING_LABELS,
+  FILINGS,
   SS_WAGE_BASE,
   selfEmploymentTax,
   yearTax,
@@ -85,14 +88,34 @@ describe("bracket tables", () => {
       2025: {
         single: t(15750, [11925, 48475, 103350, 197300, 250525, 626350]),
         mfj: t(31500, [23850, 96950, 206700, 394600, 501050, 751600]),
+        mfs: t(15750, [11925, 48475, 103350, 197300, 250525, 375800]),
         hoh: t(23625, [17000, 64850, 103350, 197300, 250500, 626350]),
+        qss: t(31500, [23850, 96950, 206700, 394600, 501050, 751600]),
       },
       2026: {
         single: t(16100, [12400, 50400, 105700, 201775, 256225, 640600]),
         mfj: t(32200, [24800, 100800, 211400, 403550, 512450, 768700]),
+        mfs: t(16100, [12400, 50400, 105700, 201775, 256225, 384350]),
         hoh: t(24150, [17700, 67450, 105700, 201750, 256200, 640600]),
+        qss: t(32200, [24800, 100800, 211400, 403550, 512450, 768700]),
       },
     });
+  });
+  it("adds up to the tax each revenue procedure prints at the top of the separate-return table", () => {
+    // Table 4: "Over $375,800: $101,077.25 plus 37%" (2025); "Over $384,350: $103,291.75 plus 37%" (2026).
+    expect(bracketTax(37_580_000, BRACKETS[2025]?.mfs.b ?? [])).toBe(10_107_725);
+    expect(bracketTax(38_435_000, BRACKETS[2026]?.mfs.b ?? [])).toBe(10_329_175);
+    // "Over $105,700 but not over $201,775: $17,966 plus 24%" (2026).
+    expect(bracketTax(10_570_000, BRACKETS[2026]?.mfs.b ?? [])).toBe(1_796_600);
+  });
+  it("labels every filing status the page offers", () => {
+    expect(FILINGS.map((f) => FILING_LABELS[f])).toEqual([
+      "Single",
+      "Married filing jointly",
+      "Married filing separately",
+      "Head of household",
+      "Qualifying surviving spouse",
+    ]);
   });
 });
 
@@ -129,6 +152,40 @@ describe("yearTax", () => {
     const ctx = { filing: "single", wages: 0, otherIncome: 2_000_000 } as const;
     expect(yearTax(200_000, { ...ctx, year: 2026 })?.qbiDeduction).toBe(40_000);
     expect(yearTax(200_000, { ...ctx, year: 2025 })?.qbiDeduction).toBe(37_174);
+  });
+  it("starts the Additional Medicare Tax at $125,000 on a separate return", () => {
+    // $160,000 profit: 147,760 net earnings; SS 18,322.24 + Medicare 4,285.04 = 22,607.28; half 11,303.64.
+    // AGI 148,696.36; less 16,100 = 132,596.36 before QBI (under the 201,775 separate-return threshold).
+    // QBI: 20% x 132,596.36 = 26,519.27. Taxable 106,077.09: 17,966 + 24% x 377.09 = 18,056.50.
+    // Additional Medicare: 0.9% x (147,760 - 125,000) = 204.84. Total 40,868.62.
+    const ctx = { year: 2026, wages: 0, otherIncome: 0 } as const;
+    expect(yearTax(16_000_000, { ...ctx, filing: "mfs" })).toMatchObject({
+      agi: 14_869_636,
+      standardDeduction: 1_610_000,
+      qbiDeduction: 2_651_927,
+      taxable: 10_607_709,
+      incomeTax: 1_805_650,
+      addlMedicare: 20_484,
+      total: 4_086_862,
+    });
+    // The same year for a single filer: the same brackets this far up, under the $200,000 threshold.
+    expect(yearTax(16_000_000, { ...ctx, filing: "single" })?.addlMedicare).toBe(0);
+  });
+  it("gives a qualifying surviving spouse the joint table but the single QBI threshold", () => {
+    // $40,000 profit: AGI 37,174.09 as above; less the 32,200 joint standard deduction = 4,974.09.
+    // QBI 20% x 4,974.09 = 994.82; taxable 3,979.27; 10% = 397.93; plus SE 5,651.82 = 6,049.75.
+    const ctx = { year: 2026, wages: 0, otherIncome: 0 } as const;
+    expect(yearTax(4_000_000, { ...ctx, filing: "qss" })).toMatchObject({
+      qbiDeduction: 99_482,
+      taxable: 397_927,
+      incomeTax: 39_793,
+      total: 604_975,
+    });
+    // 23,925,000 before QBI, as in the phase-out case above (other income raised by the 16,100 extra
+    // deduction): half phased out against the 201,750 threshold. A joint return keeps it all.
+    const high = { year: 2026, wages: 0, otherIncome: 23_427_591 } as const;
+    expect(yearTax(4_000_000, { ...high, filing: "qss" })?.qbiDeduction).toBe(371_741);
+    expect(yearTax(4_000_000, { ...high, filing: "mfj" })?.qbiDeduction).toBe(743_482);
   });
   it("has no table for a year the IRS has not published", () => {
     expect(

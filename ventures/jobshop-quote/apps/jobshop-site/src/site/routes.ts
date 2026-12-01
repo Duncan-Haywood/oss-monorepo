@@ -107,6 +107,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/paperless-parts-alternative",
+      label: "Paperless Parts alternative",
+      title: `Paperless Parts alternative for smaller job shops · ${SITE_NAME}`,
+      description: `Paperless Parts and ${SITE_NAME} side by side from each product's own pages: price, processes, ERP links, CUI and ITAR, and when each fits.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
