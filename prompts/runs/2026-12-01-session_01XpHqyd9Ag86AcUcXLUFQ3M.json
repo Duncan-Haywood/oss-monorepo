@@ -30,13 +30,13 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "land_pr.py open crashed: regen_indexes sliced porcelain lines [3:] after git() stripped the leading space, so 'git add ortfolio/monetization/transition.json' failed; fixed in this PR with a test"
+    "land_pr.py open crashed: regen_indexes sliced porcelain lines [3:] after git() stripped the leading space ('git add ortfolio/...'). Fixed here, but another session landed the same fix on main first; the merge took main's copy"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/land_pr.py",
-      "issue": "regen_indexes cut the first character off the stale index path whenever the first porcelain line was ' M ...' (git() strips output); any PR touching a VENTURE.yaml hit it. Fixed here."
+      "issue": "regen_indexes cut the first character off the stale index path (git() strips output); any PR touching a VENTURE.yaml hit it. Two sessions fixed it in parallel the same evening; main's copy kept."
     },
     {
       "file": "portfolio/quality/README.md",
@@ -54,7 +54,7 @@
       "file": "CLAUDE.md",
       "why": "land_pr.py fix is outside the subject but blocked opening the PR",
       "did": "one-line fix plus regression test in the same PR",
-      "result": "PR opened; 32/32 land_pr tests pass"
+      "result": "PR opened with the local fix; on merging main the identical upstream fix was kept and this PR's copy dropped"
     }
   ],
   "writeups": [

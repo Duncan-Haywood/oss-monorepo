@@ -203,8 +203,8 @@ def regen_indexes(run=subprocess.run, git=None):
         if r.returncode != 0:
             print(f"land_pr: {script} --write failed; run it by hand:\n{r.stderr}", file=sys.stderr)
             return []
-    # git() strips its output, which eats the leading space of the first " M path" line, so
-    # slicing [3:] cut "portfolio" to "ortfolio" (2026-12-01); split on the status field instead.
+    # git() strips its output, which eats the first line's leading space (" M path"), so a fixed
+    # [3:] slice cut the path's first letter ("ortfolio/...", 2026-12-01). Split on the status instead.
     stale = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--", *INDEX_FILES).splitlines() if ln.strip()]
     if not stale:
         return []

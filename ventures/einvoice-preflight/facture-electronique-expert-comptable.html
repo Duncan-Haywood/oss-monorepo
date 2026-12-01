@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture électronique : ce que l'expert-comptable doit relire</title>
+<meta name="description" content="42 erreurs de facture électronique mesurées : 28 rejetées par les règles officielles, 11 passent sans message. La liste de relecture pour le cabinet.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/facture-electronique-expert-comptable.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Facture électronique : ce que l'expert-comptable doit relire">
+<meta property="og:description" content="42 erreurs de facture électronique mesurées : 28 rejetées par les règles officielles, 11 passent sans message. La liste de relecture pour le cabinet.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/facture-electronique-expert-comptable.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Une facture acceptée par la plateforme agréée est-elle juste ?","acceptedAnswer":{"@type":"Answer","text":"Pas forcément. Les règles vérifient la forme du fichier et la cohérence des montants entre eux, pas l'opération. Sur 42 erreurs mesurées dans nos exemples, 28 sont rejetées par les règles officielles ; 11 passent sans aucun message, comme une TVA à 20 % sur un chantier en autoliquidation ou une facture de solde qui redemande l'acompte."}},{"@type":"Question","name":"Quelles erreurs le cabinet doit-il encore relire ?","acceptedAnswer":{"@type":"Answer","text":"Dans notre mesure : la catégorie de l'opération (B, S ou M), l'option pour la TVA sur les débits, l'adresse de livraison, l'annulation qui ne cite aucune facture, l'autoliquidation oubliée dans le BTP, la retenue de garantie saisie comme remise, et l'acompte non déduit ou déduit hors taxe sur la facture de solde. Aucune règle officielle ne les a signalées."}},{"@type":"Question","name":"Une facture de solde peut-elle redemander l'acompte sans être rejetée ?","acceptedAnswer":{"@type":"Answer","text":"Oui, dans notre mesure. Une facture de solde à 14 400,00 au lieu de 10 080,00, l'acompte de 4 320,00 ni déduit ni cité, a passé toutes les règles officielles. Seule l'incohérence entre « déjà payé » et « net à payer » est rejetée (BR-CO-16), car la facture d'acompte n'est pas dans le fichier."}},{"@type":"Question","name":"Le SIREN du client manquant est-il rejeté ?","acceptedAnswer":{"@type":"Answer","text":"Pas toujours. Dans notre mesure, une facture sans SIREN du client passe les règles officielles tant qu'elle ne porte pas la note de type de traitement BAR « B2B » ; avec cette note, la règle BR-FR-11 la rejette. Notre contrôle intégré la signale dans les deux cas (FR-004). Un SIRET de 14 chiffres à la place du SIREN est rejeté (BR-FR-32)."}},{"@type":"Question","name":"Rejetée ou refusée, quelle différence ?","acceptedAnswer":{"@type":"Answer","text":"Le statut 213 Rejetée vient d'une plateforme, le statut 210 Refusée vient du client. Notre page sur les factures rejetées ou refusées donne chaque code motif et dit lesquels se corrigent dans le fichier."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a></p>
+<header>
+<h1>Facture électronique : ce que l'expert-comptable doit encore relire</h1>
+<p class="lede">Les factures de vos clients passeront par une plateforme agréée, qui applique des règles. Nous avons rassemblé les 42 erreurs mesurées sur nos cinq pages françaises (nouvelles mentions, micro-entrepreneur, avoirs, BTP, acompte et solde) et regardé qui voit chacune. Les règles officielles en rejettent 28. Les 14 autres passent : 11 sans aucun message, dont une facture de solde qui redemande l'acompte déjà payé et une TVA à 20 % facturée sur un chantier en autoliquidation. Celles-là, seul un relecteur les voit.</p>
+<p><a class="cta" href="./?profil=france#drop">Vérifier une facture</a> <a class="cta alt" href="https://marisstella.app/industries/eu-e-invoicing/">Service pour cabinets : accès anticipé</a></p>
+<p class="fine">Le vérificateur est gratuit, sans compte, et le fichier ne quitte pas votre ordinateur. Son interface est en anglais ; les règles françaises sont expliquées en français.</p>
+</header>
+<section>
+<h2>Les 42 erreurs, et qui les voit</h2>
+<p>Chaque ligne est une facture fictive dans laquelle une seule chose a été retirée ou faussée, puis vérifiée avec le Schematron officiel EN 16931 et les règles BR-FR de FNFE-MPE, et avec le contrôle intégré de cet outil (profil France). La page de chaque situation décrit la facture, explique pourquoi le cas est une erreur et cite ses sources ; nous n'avons repris ici que les cas que cette page dit faux.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Situation</th><th scope="col">Erreur</th><th scope="col">Qui la voit</th><th scope="col">Règle</th></tr></thead>
+<tbody>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>SIREN du client absent (BT-47)</td><td>signalée par notre contrôle seulement</td><td>FR-004</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>SIREN du client absent, note BAR « B2B » présente</td><td>rejetée par les règles officielles</td><td>BR-FR-11_BT-47</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>SIRET du client (14 chiffres) au lieu du SIREN</td><td>rejetée par les règles officielles</td><td>BR-FR-32-LEGALID</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>cadre de facturation absent (BT-23)</td><td>rejetée par les règles officielles</td><td>BR-FR-08_BT-23</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>B1 (biens seuls) au lieu de M1 pour fourniture et pose</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>option pour les débits non codée (BT-8 absent)</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>BT-8 à 72 (encaissements) alors que l'entreprise a opté</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>BT-8 à 4 (code hors liste)</td><td>rejetée par les règles officielles</td><td>BR-CL-06</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>adresse de livraison absente (BT-75 à BT-80)</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>pays de livraison seul (BT-80, sans rue ni ville)</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions 2026</a></td><td>adresse de livraison sans pays</td><td>rejetée par les règles officielles</td><td>BR-57</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>sans numéro de TVA intracommunautaire</td><td>rejetée par les règles officielles</td><td>BR-E-02</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>sans SIREN du vendeur (BT-30)</td><td>rejetée par les règles officielles</td><td>BR-FR-10_BT-30</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>SIRET (14 chiffres) au lieu du SIREN</td><td>rejetée par les règles officielles</td><td>BR-FR-10_BT-30, BR-FR-32-LEGALID</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>mention « TVA non applicable » absente (catégorie E sans motif ni code)</td><td>rejetée par les règles officielles</td><td>BR-E-10</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>TVA à 0 % en catégorie S au lieu de E</td><td>rejetée par les règles officielles</td><td>BR-S-05</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>pénalités de retard non codées (PMD)</td><td>rejetée par les règles officielles</td><td>BR-FR-05_BT-22_PMD</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>indemnité de 40 euros absente (PMT)</td><td>rejetée par les règles officielles</td><td>BR-FR-05_BT-22_PMT</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>mode de facturation absent (BT-23)</td><td>rejetée par les règles officielles</td><td>BR-FR-08_BT-23</td></tr>
+<tr><td><a href="facture-electronique-micro-entrepreneur.html">Micro-entrepreneur</a></td><td>adresse électronique du client absente (BT-49)</td><td>rejetée par les règles officielles</td><td>BR-FR-12_BT-49</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Avoir (381) sans référence à la facture d'origine (BT-25 absent)</td><td>rejetée par les règles officielles</td><td>BR-FR-CO-05_BT-3</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Avoir (381) avec le numéro mais sans la date de la facture d'origine (BT-26 absente)</td><td>rejetée par les règles officielles</td><td>BR-FR-CO-05_BT-3</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Avoir (381) aux montants négatifs (double négatif)</td><td>avertissement seulement, le fichier passe</td><td>INV-066</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Annulation par une facture (380) aux montants négatifs, sans référence</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Facture rectificative (384) sans référence</td><td>rejetée par les règles officielles</td><td>BR-FR-CO-04_BT-4</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Fichier CreditNote en UBL avec le code 380</td><td>rejetée par les règles officielles</td><td>BR-CL-01</td></tr>
+<tr><td><a href="avoir-facture-electronique.html">Avoirs</a></td><td>Fichier Invoice en UBL avec le code 381</td><td>rejetée par les règles officielles</td><td>BR-CL-01</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>AE sans aucune mention (ni texte ni code)</td><td>rejetée par les règles officielles</td><td>BR-AE-10</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>entreprise principale sans n° de TVA ni SIREN</td><td>rejetée par les règles officielles</td><td>BR-AE-02</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>TVA à 20 % facturée quand même (catégorie S)</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>AE avec 20 % au lieu de 0 %</td><td>rejetée par les règles officielles</td><td>BR-CO-17, BR-AE-05</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>exonérée (E) au lieu de AE, mention « Autoliquidation »</td><td>avertissement seulement, le fichier passe</td><td>INV-070</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>heures écrites « h » au lieu de HUR</td><td>rejetée par les règles officielles</td><td>BR-CL-23</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>mètres linéaires écrits « ml » au lieu de MTR</td><td>rejetée par les règles officielles</td><td>BR-CL-23</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>fournitures écrites « forfait » au lieu de LS</td><td>rejetée par les règles officielles</td><td>BR-CL-23</td></tr>
+<tr><td><a href="facture-electronique-btp.html">BTP</a></td><td>retenue de garantie de 5 % saisie comme remise sur la facture</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>326, France, UBL</td><td>rejetée par les règles officielles</td><td>BR-FR-04_BT-3</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>875, France, UBL</td><td>rejetée par les règles officielles</td><td>BR-FR-04_BT-3</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>Acompte ni déduit ni cité : le prix total redemandé</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>Facture d'acompte citée, rien de déduit</td><td>passe toutes les règles</td><td>–</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>Déjà payé renseigné, mais net à payer (BT-115) non diminué</td><td>rejetée par les règles officielles</td><td>BR-CO-16</td></tr>
+<tr><td><a href="facture-acompte-electronique.html">Acompte et solde</a></td><td>Acompte déduit pour son montant HT seulement (3 600,00)</td><td>passe toutes les règles</td><td>–</td></tr>
+</tbody>
+</table>
+</div>
+<p>En chiffres : <strong>28 rejetées</strong> par les règles officielles ; <strong>1 signalée par notre contrôle seulement</strong> (le SIREN du client absent, que les règles officielles ne rejettent que si la facture porte la note BAR « B2B ») ; <strong>2 avec un simple avertissement</strong> de notre contrôle, le fichier passant quand même (un avoir aux montants négatifs, INV-066 ; une facture marquée exonérée avec la mention « Autoliquidation », INV-070) ; <strong>11 qui passent toutes les règles</strong>.</p>
+<p class="fine">Mesure du 1er décembre 2026, refaite à chaque modification par le test de cette page (<code>expert-comptable-bench.mjs</code>, dans le code source, qui relance les cinq mesures). Une observation sur des fichiers générés, pas une attestation de validité : c'est la plateforme agréée qui accepte ou rejette une facture. Entreprises, SIREN et numéros de TVA des exemples inventés.</p>
+</section>
+<section>
+<h2>Ce que les règles ne voient pas : la liste de relecture</h2>
+<p>Les règles vérifient la forme du fichier et la cohérence des montants entre eux. Elles ne savent rien de l'opération : ni ce qui a été livré, ni où, ni si le client a opté pour les débits, ni ce qui a déjà été payé. Dans notre mesure, ces 11 erreurs ont passé toutes les règles :</p>
+<ul>
+<li><strong>Catégorie de l'opération.</strong> Une fourniture avec pose codée B1 (biens seuls) au lieu de M1. <a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions</a></li>
+<li><strong>TVA sur les débits.</strong> L'option non codée (BT-8 absent), ou codée « encaissements » alors que l'entreprise a opté. <a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions</a></li>
+<li><strong>Adresse de livraison.</strong> Absente, ou réduite au pays, pour des biens livrés sur un chantier. <a href="nouvelles-mentions-obligatoires-facture-2026.html">Nouvelles mentions</a></li>
+<li><strong>Annulation sans référence.</strong> Une facture aux montants négatifs qui ne cite aucune facture d'origine. <a href="avoir-facture-electronique.html">Avoirs</a></li>
+<li><strong>Autoliquidation oubliée.</strong> Un sous-traitant du BTP qui facture 20 % de TVA à l'entreprise principale. <a href="facture-electronique-btp.html">BTP</a></li>
+<li><strong>Retenue de garantie en remise.</strong> Le montant HT diminué de la retenue, sans qu'aucune règle le voie. <a href="facture-electronique-btp.html">BTP</a></li>
+<li><strong>Acompte redemandé.</strong> Une facture de solde à 14 400,00 au lieu de 10 080,00 : l'acompte ni déduit ni cité, ou cité sans être déduit. <a href="facture-acompte-electronique.html">Acompte et solde</a></li>
+<li><strong>Acompte déduit hors taxe.</strong> 3 600,00 déduits au lieu des 4 320,00 payés : 720,00 de trop à payer. <a href="facture-acompte-electronique.html">Acompte et solde</a></li>
+</ul>
+<p>Ajoutez les deux cas où le fichier passe avec un simple avertissement : l'avoir aux montants négatifs, qui dit au client l'inverse de ce qu'on voulait, et la facture marquée exonérée (E) au lieu d'autoliquidée (AE). Une facture acceptée par la plateforme n'est donc pas une facture juste ; c'est ce que la relecture du cabinet apporte.</p>
+</section>
+<section>
+<h2>Ce que les règles rejettent, et où le corriger</h2>
+<p>Les 28 erreurs rejetées touchent surtout des données d'identification et des codes : SIREN et SIRET, numéro de TVA, cadre de facturation, mentions codées (pénalités PMD, indemnité de 40 euros PMT), adresse électronique du client, référence à la facture d'origine sur un avoir ou une facture rectificative, catégorie et motif de TVA, unités (« h », « ml », « forfait » au lieu des codes HUR, MTR, LS), codes de type de document refusés en France (326, 875). Elles se corrigent dans le logiciel de facturation du client, une fois pour toutes ses factures.</p>
+<p>Chaque code a sa page : <a href="rules/fr/index.html">les règles BR-FR expliquées en français</a>, et <a href="br-fr-error-codes.html" hreflang="en">tous les codes BR-FR et BR-FR-CDV</a>. Pour un statut renvoyé par la plateforme ou par le client : <a href="facture-electronique-rejetee-refusee.html">facture rejetée (213) ou refusée (210)</a>, ce que veut dire chaque code motif.</p>
+</section>
+<section>
+<h2>Pour le cabinet</h2>
+<p>Le vérificateur gratuit contrôle une facture à la fois. Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, avec un plan par dossier client, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>
+<p>Pour les clients qui n'ont pas encore de logiciel : le <a href="creer-facture-electronique.html">créateur de factures électroniques</a> gratuit écrit une facture UBL, CII ou Factur-X avec le profil France et la vérifie avant le téléchargement.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Une facture acceptée par la plateforme agréée est-elle juste ?</h3>
+<p>Pas forcément. Les règles vérifient la forme du fichier et la cohérence des montants entre eux, pas l'opération. Sur 42 erreurs mesurées dans nos exemples, 28 sont rejetées par les règles officielles ; 11 passent sans aucun message, comme une TVA à 20 % sur un chantier en autoliquidation ou une facture de solde qui redemande l'acompte.</p>
+<h3>Quelles erreurs le cabinet doit-il encore relire ?</h3>
+<p>Dans notre mesure : la catégorie de l'opération (B, S ou M), l'option pour la TVA sur les débits, l'adresse de livraison, l'annulation qui ne cite aucune facture, l'autoliquidation oubliée dans le BTP, la retenue de garantie saisie comme remise, et l'acompte non déduit ou déduit hors taxe sur la facture de solde. Aucune règle officielle ne les a signalées.</p>
+<h3>Une facture de solde peut-elle redemander l'acompte sans être rejetée ?</h3>
+<p>Oui, dans notre mesure. Une facture de solde à 14 400,00 au lieu de 10 080,00, l'acompte de 4 320,00 ni déduit ni cité, a passé toutes les règles officielles. Seule l'incohérence entre « déjà payé » et « net à payer » est rejetée (BR-CO-16), car la facture d'acompte n'est pas dans le fichier.</p>
+<h3>Le SIREN du client manquant est-il rejeté ?</h3>
+<p>Pas toujours. Dans notre mesure, une facture sans SIREN du client passe les règles officielles tant qu'elle ne porte pas la note de type de traitement BAR « B2B » ; avec cette note, la règle BR-FR-11 la rejette. Notre contrôle intégré la signale dans les deux cas (FR-004). Un SIRET de 14 chiffres à la place du SIREN est rejeté (BR-FR-32).</p>
+<h3>Rejetée ou refusée, quelle différence ?</h3>
+<p>Le statut 213 Rejetée vient d'une plateforme, le statut 210 Refusée vient du client. Notre page sur les factures rejetées ou refusées donne chaque code motif et dit lesquels se corrigent dans le fichier.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Les dates et les obligations peuvent changer ; seuls les textes publiés par la DGFiP font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>
