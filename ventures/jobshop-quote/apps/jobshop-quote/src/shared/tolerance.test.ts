@@ -154,3 +154,78 @@ describe("toleranceNote", () => {
     expect(formatZone(0.0005)).toBe("0.00050 in (0.013 mm)");
   });
 });
+
+describe("ISO 2768 at the size written with the class", () => {
+  const general = (text: string) => {
+    const t = readTolerances(text).reads.find((r) => r.kind === "general");
+    return t
+      ? {
+          text: t.text,
+          sizeMm: t.sizeMm,
+          assumed: t.sizeAssumed,
+          zoneMm: Math.round(t.zoneIn * 25.4 * 1000) / 1000,
+        }
+      : null;
+  };
+
+  it("reads a size before the class", () => {
+    expect(general("Ø40 ISO 2768-m")).toEqual({
+      text: "Ø40 ISO 2768-m",
+      sizeMm: 40,
+      assumed: false,
+      zoneMm: 0.6,
+    });
+    expect(general("120 mm per ISO 2768-f")).toMatchObject({ sizeMm: 120, zoneMm: 0.3 });
+    expect(general("DIA 2.5 ISO 2768-mK")).toMatchObject({ sizeMm: 2.5, zoneMm: 0.2 });
+    expect(general("450: ISO 2768-c")).toMatchObject({ sizeMm: 450, zoneMm: 4 });
+  });
+
+  it("reads a size after the class", () => {
+    expect(general("ISO 2768-m at 40")).toMatchObject({ sizeMm: 40, zoneMm: 0.6, assumed: false });
+    expect(general("ISO 2768-v @ Ø1500 mm")).toMatchObject({ sizeMm: 1500, zoneMm: 12 });
+    expect(general("ISO 2768-f for 3000 mm")).toMatchObject({
+      sizeMm: null,
+      assumed: true,
+      zoneMm: 0.2,
+    });
+  });
+
+  it("reads an inch size as inches", () => {
+    expect(general('2" ISO 2768-m')).toMatchObject({ sizeMm: 50.8, zoneMm: 0.6 });
+    expect(general("Ø1.500 ISO 2768-m, all dims in inches")).toMatchObject({
+      zoneMm: 0.6,
+      assumed: false,
+    });
+  });
+
+  it("falls back to the 6-30 mm value where the table has none", () => {
+    expect(general("Ø2 ISO 2768-v")).toMatchObject({ sizeMm: null, assumed: true, zoneMm: 2 });
+    expect(general("0.3 ISO 2768-m")).toMatchObject({ sizeMm: null, assumed: true, zoneMm: 0.4 });
+    expect(general("5000 ISO 2768-m")).toMatchObject({ sizeMm: null, assumed: true });
+  });
+
+  it("does not take another read's number, a scale, a thread or a temperature as the size", () => {
+    expect(general("±0.1 ISO 2768-m")).toEqual({
+      text: "ISO 2768-m",
+      sizeMm: null,
+      assumed: true,
+      zoneMm: 0.4,
+    });
+    expect(zones("±0.1 ISO 2768-m")).toHaveLength(2);
+    expect(general("SCALE 1:2 ISO 2768-m")).toMatchObject({ sizeMm: null, assumed: true });
+    expect(general("M40 ISO 2768-m")).toMatchObject({ sizeMm: null, assumed: true });
+    expect(general("ISO 2768-m at 20 °C")).toMatchObject({ sizeMm: null, assumed: true });
+    expect(general("General tolerances ISO 2768-mK")).toMatchObject({
+      sizeMm: null,
+      assumed: true,
+      zoneMm: 0.4,
+    });
+  });
+
+  it("names the size range in the note", () => {
+    expect(toleranceNote("Ø40 ISO 2768-f")?.line).toBe(
+      "Standard: Ø40 ISO 2768-f, a 0.0118 in (0.30 mm) zone, for 30-120 mm (ISO 2768-1).",
+    );
+    expect(toleranceNote("ISO 2768-f at 2")?.line).toContain("for 0.5-3 mm (ISO 2768-1)");
+  });
+});
