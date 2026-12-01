@@ -134,8 +134,13 @@ test("a Z outline the framing model cannot split: eight eave runs, by hand", asy
   assert.equal(e.eaveFeet, ro.eaveFeet);
   assert.equal(e.rakeFeet, 0);
   assert.equal(e.soffitSqFt, (1536 * 12) / 144);
-  // 144 in panels: 384 = 2 full + 96 (twice), the 144s one each, then 4 x 120 and 2 x 96 that cannot share
-  assert.equal(e.panels, 12);
+  // hung across (the default): ceil(run / 12) pieces 12 in deep per side, 32 + 12 + 4 x 10 + 12 + 32 = 128,
+  // twelve to a 144 in panel -> ceil(128 / 12) = 11 panels
+  assert.equal(e.panelRun, "across");
+  assert.equal(e.soffitPieces, 128);
+  assert.equal(e.panels, 11);
+  // along, one course: 384 = 2 full + 96 (twice), the 144s one each, then 4 x 120 and 2 x 96 that cannot share
+  assert.equal(layoutEaves({ waste: 0, panelRun: "along" }, ro).panels, 12);
   assert.match(eavesText(e).join("\n"), /eave on each of its 8 sides, no rakes/);
   // a rake soffit asks for nothing on a roof with no rakes
   assert.equal(layoutEaves({ waste: 0, rakeSoffit: true }, ro).soffitSqFt, e.soffitSqFt);
@@ -153,7 +158,9 @@ test("panels hung across the overhang: one piece the overhang deep per panel wid
   assert.equal(e.panels, 10);
   assert.equal(e.panelRun, "across");
   // along the wall the same overhang takes 2 courses of 12 in panel: 2 x 2 x 504 in -> 14 panels
-  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 14);
+  assert.equal(layoutEaves({ waste: 0, panelRun: "along" }, roof).panels, 14);
+  // across is the default (2026-12-01, soffit-across-default)
+  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 10);
   assert.match(eavesText(e)[0], /84 pieces of 12 in panel cut across the overhang -> 10 panels/);
   assert.equal(layoutEaves({ panelRun: "diagonal" }, roof).ok, false);
 });

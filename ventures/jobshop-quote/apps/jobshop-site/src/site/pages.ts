@@ -88,6 +88,14 @@ import {
   type LoadCheck,
   priceHeatTreatingExample,
 } from "./heat-treating-example";
+import {
+  finishBorePaysFrom,
+  EXAMPLE as HONE_EXAMPLE,
+  type HoneBreak,
+  type HoneQuote,
+  quoteRoute as honeQuoteRoute,
+  priceHoningExample,
+} from "./honing-example";
 import { type Html, html } from "./html";
 import {
   dxfMeasures as dxfLaserMeasures,
@@ -5496,7 +5504,8 @@ export function cylindricalGrindingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>Flat parts:
     <a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote surface
-    grinding</a>; the turning before the grinder:
+    grinding</a>; bores taken to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>; the turning before the grinder:
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; the
     heat treat and its minimum:
     <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
@@ -5961,6 +5970,229 @@ export function broachingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next keyway job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about honed bores ("how to quote honing", "honing
+ * cost per part", "how much stock to leave for honing", "how long does it take to hone a bore").
+ * Method plus one made-up 1045 sleeve whose bore is honed to size, the bore left for the hone two
+ * ways: bored with a generous stock for the hone, or finish-bored on the lathe first so the hone
+ * takes only a little (hone minutes from the stock on diameter at a removal rate plus a load and
+ * gauge and a spark-out, stone wear from the stock a set removes, the finish-bore pass from its length
+ * and feed), priced in ./honing-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-honing-example.test.ts), with the quantity where the finish-bore
+ * pass pays. No industry figures are quoted.
+ */
+export function honingGuidePage(ctx: RenderContext): Html {
+  const e = HONE_EXAMPLE;
+  const r = priceHoningExample(e);
+  const h = e.hone;
+  const f = e.finishBore;
+  const from = finishBorePaysFrom(e);
+  const [bSmall, bMid, bLarge] = r.bored;
+  const [fSmall, fMid, fLarge] = r.finishBored;
+  if (!bSmall || !bMid || !bLarge || !fSmall || !fMid || !fLarge || from === null || from < 2)
+    throw new Error("the honing guide example quotes three quantities both ways");
+  const bBefore = honeQuoteRoute(e, from - 1, false).break;
+  const fBefore = honeQuoteRoute(e, from - 1, true).break;
+  const bAt = honeQuoteRoute(e, from, false).break;
+  const fAt = honeQuoteRoute(e, from, true).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const honeRate = e.machines[h.machine]?.hourlyRateCents ?? 0;
+  const latheRate = e.machines[f.machine]?.hourlyRateCents ?? 0;
+  const honeCents = (minutes: number) => (minutes / 60) * honeRate;
+  const finishBoreCents = (r.finishBore.minutesPerPart / 60) * latheRate;
+  const boredEach = honeCents(r.honeBored.minutesPerPart) + r.honeBored.stonePerPartCents;
+  const finishedEach =
+    finishBoreCents +
+    honeCents(r.honeFinishBored.minutesPerPart) +
+    r.honeFinishBored.stonePerPartCents;
+  const extraSetupCents = (f.setupMinutes / 60) * latheRate;
+  const lines: [string, (b: HoneBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (stone wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly HoneQuote[],
+    honeMinutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Hone minutes a sleeve</th>${quotes.map(() => html`<td>${honeMinutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote honing</h1>
+    <p class="lead">A honed bore is priced by how much the hone has to take off. Leave it a lot and
+    every part spends minutes on the hone and wears the stones; finish-bore closer on the lathe and the
+    hone only cleans up, but the lathe pays for the extra pass and its setup. Here is the method, one
+    worked sleeve quoted both ways at ${qty(bSmall.break.quantity)}, ${qty(bMid.break.quantity)} and
+    ${qty(bLarge.break.quantity)} ${plural(bLarge.break.quantity)}, the quantity where the finish-bore
+    pass starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the bore off the drawing.</strong> Its size and tolerance, its length, whether
+      it is through or blind, the finish (Ra, and any crosshatch angle or plateau callout), the
+      roundness, straightness and taper callouts, the material and hardness, and how it is checked:
+      an air gauge, a bore gauge, a profilometer.</li>
+      <li><strong>Decide the stock you leave for the hone.</strong> Enough to clean up everything the
+      boring leaves behind: its taper, out-of-round, bellmouth at the ends and the feed marks, with
+      some to spare. More stock is safer for the bore and dearer on the hone.</li>
+      <li><strong>Time the hone.</strong> Minutes = load, unload and gauge + stock on diameter ÷ the
+      diameter your hone takes off a minute in this material with these stones + a spark-out at the end
+      for the finish. Take the removal rate from your own jobs, not a catalogue.</li>
+      <li><strong>Count the stones.</strong> A set of stones removes so much stock, summed over every
+      bore, before it is used up. Stone wear a part = the set's price × the stock this part removes ÷
+      the stock a set removes. It goes on the quote as a bought cost a part.</li>
+      <li><strong>Add the rest of the part.</strong> The turning and boring the routes share, a finish
+      boring pass and its setup if you leave the hone less, the wash after the honing oil, the material
+      with its minimum.</li>
+      <li><strong>Quote every quantity both ways.</strong> The finish-bore setup is paid once a lot,
+      and the hone minutes it saves are saved on every part, so the cheaper route changes with the
+      quantity. Repeat the sum at each break and quote the cheaper way of running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A sleeve in ${e.materialName}: ${e.blank.diameterIn} in across, ${e.boreLengthIn} in long, a
+    ${e.boreIn.toFixed(4)} in through bore honed to size within ${e.boreToleranceIn} in.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical stocks,
+    removal rates, feeds, times, stone prices or rates for any hone, lathe, stone, material or region.
+    Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${e.densityLbPerIn3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a sleeve to face,
+      turn, drill, rough and semi-finish bore, chamfer and part off. Both routes.</li>
+      <li><strong>${machineName(h.machine)}:</strong> ${rateOf(h.machine)} an hour, ${h.setupMinutes} min
+      setup to set the mandrel and stones, the stroke and the size, and hone and gauge a first bore;
+      ${h.loadGaugeMinutes} min a sleeve to load, unload and air gauge; it takes ${h.removalInPerMin} in
+      off the diameter a minute and spends ${h.sparkOutMinutes} min sparking out. A set of stones costs
+      ${usdCents(h.stoneSetCents)} and removes ${h.stockPerStoneSetIn} in of stock in all. Both
+      routes.</li>
+      <li><strong>${machineName(e.wash.machine)}:</strong> ${rateOf(e.wash.machine)} an hour,
+      ${e.wash.cycleMinutesPerPart} min a sleeve to wash out the honing oil, deburr the bore edges and
+      pack. Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      stones), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: bore, then hone off ${e.boredStockIn} in</h3>
+    <ul>
+      <li><strong>Hone time:</strong> ${h.loadGaugeMinutes} + ${e.boredStockIn} ÷ ${h.removalInPerMin} +
+      ${h.sparkOutMinutes} = ${r.honeBored.minutesPerPart.toFixed(2)} min a sleeve at
+      ${rateOf(h.machine)} an hour, about ${usdCents(Math.round(honeCents(r.honeBored.minutesPerPart)))}
+      a sleeve.</li>
+      <li><strong>Stones:</strong> ${usdCents(h.stoneSetCents)} × ${e.boredStockIn} ÷
+      ${h.stockPerStoneSetIn} = ${usdCents(r.honeBored.stonePerPartCents)} a sleeve.</li>
+    </ul>
+
+    <h3>Route 2: finish-bore, then hone off ${e.finishBoredStockIn} in</h3>
+    <ul>
+      <li><strong>Finish-bore pass:</strong> (${f.clearanceIn} + ${e.boreLengthIn}) in ÷ ${f.feedInPerMin}
+      in/min + ${f.retractMinutes} min to back out = ${r.finishBore.minutesExact.toFixed(3)} min, typed
+      as ${r.finishBore.minutesPerPart.toFixed(2)} min a sleeve on the lathe at
+      ${rateOf(f.machine)} an hour, about ${usdCents(Math.round(finishBoreCents))} a sleeve, plus
+      ${f.setupMinutes} min to load the finish bar, set its size and prove a first bore.</li>
+      <li><strong>Hone time:</strong> ${h.loadGaugeMinutes} + ${e.finishBoredStockIn} ÷
+      ${h.removalInPerMin} + ${h.sparkOutMinutes} = ${r.honeFinishBored.minutesPerPart.toFixed(2)} min
+      a sleeve, about ${usdCents(Math.round(honeCents(r.honeFinishBored.minutesPerPart)))}.</li>
+      <li><strong>Stones:</strong> ${usdCents(h.stoneSetCents)} × ${e.finishBoredStockIn} ÷
+      ${h.stockPerStoneSetIn} = ${usdCents(r.honeFinishBored.stonePerPartCents)} a sleeve.</li>
+    </ul>
+    ${table("The made-up sleeve bored and honed from the bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.bored, r.honeBored.minutesPerPart)}
+    ${table("The same sleeve finish-bored on the lathe, then honed from the finish-bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.finishBored, r.honeFinishBored.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The stock is the hone's price.</strong> Route 1 spends about
+      ${usdCents(Math.round(boredEach))} a sleeve on hone time and stones; route 2 spends about
+      ${usdCents(Math.round(finishedEach))} on the finish-bore pass, hone time and stones together,
+      about ${usdCents(Math.round(boredEach - finishedEach))} less a sleeve before markup.</li>
+      <li><strong>The pass has a setup.</strong> The ${f.setupMinutes} min to prove the finish bar is
+      about ${usdCents(Math.round(extraSetupCents))} a lot, so at ${qty(bSmall.break.quantity)} sleeves
+      route 1 is still cheaper: ${usdCents(bSmall.break.unitPriceCents)} each against
+      ${usdCents(fSmall.break.unitPriceCents)}.</li>
+      <li><strong>Finish boring pays from ${qty(from)} sleeves.</strong> At ${qty(from - 1)} the bored
+      route is still cheaper (${usdCents(bBefore.totalCents)} against ${usdCents(fBefore.totalCents)}
+      finish-bored); from ${qty(from)} sleeves the finish-bored route is cheaper
+      (${usdCents(fAt.totalCents)} against ${usdCents(bAt.totalCents)}).</li>
+      <li><strong>Quote the route you will run.</strong> At ${qty(bMid.break.quantity)} sleeves the
+      finish-bored route is ${usdCents(fMid.break.unitPriceCents)} each against
+      ${usdCents(bMid.break.unitPriceCents)}; at ${qty(bLarge.break.quantity)},
+      ${usdCents(fLarge.break.unitPriceCents)} against ${usdCents(bLarge.break.unitPriceCents)}. A
+      lathe dearer than this one, or a hone that removes faster, moves the crossover up or makes it
+      vanish: run your own numbers.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Leaving too little stock to save hone time.</strong> If the bore's taper, out-of-round
+      or feed marks are deeper than the stock, the hone reaches size before they clean up, and the part
+      is scrap. The saving in route 2 is only real if your finish boring holds the bore that well.</li>
+      <li><strong>Timing the hone from the stock alone.</strong> Load, gauge and the spark-out are on
+      every part, and on a short stock they are most of the time.</li>
+      <li><strong>Pricing the stones as free.</strong> Stones wear in proportion to the stock they take
+      off; a part that takes four times the stock uses four times the stone.</li>
+      <li><strong>Forgetting the wash.</strong> Honing oil and swarf have to come out of the bore before
+      the part is measured or packed, on every part.</li>
+      <li><strong>One removal rate for every job.</strong> Hardened steel, cast iron, bronze, a blind
+      bore or a fine finish change the rate and the stone; time them from your own jobs.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover the bored route is cheaper; above
+      it the finish-bored one is. Quote the route you will run at that quantity.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out stock, hone times, stone wear or crossovers: you type the minutes
+    a sleeve as an operation on your hone or lathe, as above, and can quote the sleeve twice to compare.
+    What it does: each quote line carries the bar from your rate card priced by the pound with its
+    minimum, the lathe, hone and bench each at its own rate, and the stone wear as a bought cost a part.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+    or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The sleeve before the hone:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>;
+    outside diameters ground to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
+    grinding</a>; how tight is tight:
+    <a class="link" href="${href(ctx, "/machining-tolerances")}">machining tolerances read as
+    zones</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the stocks, removal rates, feeds, times, prices and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next honed bore this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -7498,6 +7730,8 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>;
     a keyway through the bore:
     <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>;
+    a bore honed to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>;
     stainless parts passivated in house:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
@@ -10202,6 +10436,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-gear-hobbing": gearHobbingGuidePage,
   "/how-to-quote-laser-marking": laserMarkingGuidePage,
   "/how-to-quote-broaching": broachingGuidePage,
+  "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

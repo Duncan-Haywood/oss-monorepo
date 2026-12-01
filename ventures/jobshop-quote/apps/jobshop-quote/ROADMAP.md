@@ -16,6 +16,19 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
+  Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
+  "By follow-ups logged" (decided quotes by how many follow-ups were logged before the decision:
+  none, 1, 2, 3 or more, in that fixed order; follow-ups logged after the decision are not counted)
+  and the median whole days from sending to a win and to a loss. The rows stay hidden until the
+  window holds a decided quote with a follow-up, so a shop that never logs one sees only "Time to
+  decision"; quotes never sent, and decisions dated before the send, are left out of the medians.
+  The CSV gains "Follow-ups logged" and "Days sent to decision". One grouped count query with the
+  report's own filter (no IN list), no migration. `byFollowUps`, `decisionDays`, `daysToDecision`,
+  `followUpLabel` in `src/shared/win-loss.ts`; unit tests (buckets, hidden rows, medians, 23 hours
+  is 0 days, CSV) and a worker test (a note after the decision not counted, days, another shop).
+  The site's win/loss module page lists it. Not done: response time to the customer's first reply
+  (needs inbound email on), and whether a second follow-up changes the rate on real shops' data.
 - Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
   https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
   buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
@@ -60,6 +73,32 @@ checks the pair. No customers yet.
   1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
   of the next number beside the fields.
 
+- Time clock per operation (2026-12-01, every plan, claim `op-time-clock`; migration 0060; the traveler
+  QR codes' "Not done"; bets.md wedge "learning each shop's rates"). Why: the quote's cycle times are the
+  estimator's guess, and nothing told the shop which guesses were wrong, so the next quote of a similar
+  part repeated them. The traveler's QR code page now has a clock under "Mark done": "Start the clock on
+  Op 20", then "Stop the clock" (running since 9:14, 42 min). Starting another operation, on this job or
+  another, stops the one running, as a punch clock does, so a member has one clock at a time; two
+  members can clock the same operation at once. The won quote gets a "Time on the floor" card: every
+  operation with its quoted time (setup + cycle x parts started, the figure shop load books, from the
+  traveler's quantity rule) beside the clocked time and the percent over or under, a total over the
+  operations both quoted and clocked (so an unquoted or untimed one cannot skew it), clocks running
+  over 12 hours flagged as probably left on, stretches on an operation the estimate no longer has set
+  aside, and the list of stretches (who, when, how long) with Delete for corrections (estimators).
+  `op_time_entries` (one row a stretch, `ended_at` null while running); `GET /quotes/:id/job/op-time`
+  (any member), `POST` `{ lineId, op, action: "start" | "stop" }` and `DELETE .../op-time/:entryId`
+  (estimators): 409 on a quote not won, a shipped job (a running clock can still be stopped) or a stop
+  with no clock of the caller's running there; 400 past the part's operations, op 0, a fraction, an
+  unknown action or an extra field; 403 viewers; 404 other shops; at most 2,000 stretches a job. Privacy
+  policy 2026-12-01.1 names it; the site's job traveler and shop load pages say it. Arithmetic in
+  `src/shared/op-time.ts` (percent as (actual - quoted) x 100 / quoted: 215 / 200 - 1 is 0.07499... in
+  floating point and rounded a true 7.5% to 7). Tests: `src/shared/op-time.test.ts` (hand-worked
+  minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
+  trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
+  once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
+  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
+  same part), the shop load still counts an operation under way in full, and there is no clock on
+  finishing steps or on the page without a scan.
 - Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
   series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
   only the series' first number, so a shop moving over from an ERP learned what its next job would
@@ -1758,9 +1797,8 @@ checks the pair. No customers yet.
     Plus and Advanced companies, and an estimate at "Mark sent" for shops that keep quotes in
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
-    quote and sent threaded, done 2026-11-28): follow-up counts and response time on the Win/loss
-    page (does a second follow-up change the win rate?) once shops have a few months of logged
-    follow-ups; a shop-level follow-up template (like the signature) if estimators rewrite the
+    quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
+    the Win/loss page done 2026-12-01, win-rate-by-follow-ups): a shop-level follow-up template (like the signature) if estimators rewrite the
     draft the same way each time.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,

@@ -1081,13 +1081,13 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
             if note:
                 import sys
                 print(note, file=sys.stderr)
-        prs = None if getattr(args, "no_prs", False) else open_pr_titles()
-        if prs is None and not getattr(args, "no_prs", False):
+        prs = None if getattr(args, "no_prs", False) or not rows else open_pr_titles()
+        if prs is None and rows and not getattr(args, "no_prs", False):
             import sys
             print("(open-PR search failed: rows below may already have a PR in flight; search open PRs by subject)",
                   file=sys.stderr)
         claims: dict = {}
-        if not getattr(args, "no_prs", False):
+        if rows and not getattr(args, "no_prs", False):  # no rows: nothing for a claim to hold
             import quality_claim
             got = quality_claim.live_claims()
             if got is None:

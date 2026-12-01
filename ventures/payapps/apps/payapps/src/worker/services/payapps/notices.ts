@@ -45,7 +45,7 @@ import { changeOrderItems, changeOrders, lienNoticeSends, projects } from "../..
 import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers, orgPlan } from "../billing";
 import { flNoticeLog } from "./fl-notices";
-import { noticeFileCounts, purgeNoticeFiles } from "./notice-files";
+import { noticeFileCounts, noticeFilesKept, purgeNoticeFiles } from "./notice-files";
 import { txNoticeLog } from "./tx-notices";
 import { fieldErrors, orgContact, orgName } from "./waivers";
 
@@ -382,6 +382,8 @@ export async function caProofDocument(
     loadSend(ctx, orgId, projectId, sendId),
     orgName(ctx, orgId),
   ]);
+  // Read only after loadSend has checked the record is this org's and this job's.
+  const filesKept = await noticeFilesKept(ctx, orgId, r.id);
   const document = caProofOfNotice({
     recipient: r.recipient,
     recipientNameAddress: r.recipientNameAddress,
@@ -392,6 +394,7 @@ export async function caProofDocument(
     declarant: declarant.trim() || claimant,
     claimant,
     siteDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
+    filesKept,
   });
   return { document, sample: p.isSample, recipient: r.recipient };
 }
