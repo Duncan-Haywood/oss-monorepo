@@ -121,9 +121,9 @@ describe("SuspectPartsCard", () => {
     setup(false);
     fireEvent.click(await screen.findByRole("button", { name: "Record a suspect item" }));
     expect(screen.getByText(/part of the Level 2 \+ Quality plan/)).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Record item" }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(
+      (screen.getByRole("button", { name: "Record item" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it("shows viewers the register without the form or Delete", async () => {
