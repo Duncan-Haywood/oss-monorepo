@@ -33,7 +33,9 @@
   "outcome": "success",
   "errors": [
     "gh api core rate limit exhausted (0 remaining) when opening the PR; waited for the reset",
-    "first worker assertion matched text with parentheses, which the PDF writer escapes; narrowed the assertion"
+    "first worker assertion matched text with parentheses, which the PDF writer escapes; narrowed the assertion",
+    "main itself failed payapps tsc (TS1117: duplicate lienState key in notices.ts loadProject, left by two PRs merging the same line); fixed in this PR's merge of main",
+    "three merges of main needed: the ROADMAP Done list's top is a conflict hot spot with ~10 payapps PRs a day"
   ],
   "integrity_issues": [],
   "doc_friction": [

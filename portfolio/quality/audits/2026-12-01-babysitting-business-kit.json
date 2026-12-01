@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/babysitting-business-kit",
+  "stratum": "venture",
+  "seed": "2026-12-01-paid-census",
+  "drawn_by": "census",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "someone who has run a one-person babysitting / in-home childcare business for years (rate card, cancellation and late-night fees, families, references, getting paid), backed where the product touches tax by an enrolled agent or CPA who prepares Schedule C / SE returns for self-employed sitters, and where it touches child safety by a pediatric first-aid / CPR instructor. The owner checks first that a quote matches the rate card on the sits that cause disputes (extra child, past midnight, holidays, last-minute, late cancellation); the EA checks the 2026 constants (SE tax base, wage base, mileage, household-employee line, brackets, safe harbor, due dates); the safety instructor checks that allergy filtering errs safe and the medication log refuses to normalise an unauthorised dose.",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed against IRS primary sources fetched in this session (irs.gov answered 200 through the proxy): Rev. Proc. 2025-32 (rp-25-32.pdf, pdftotext; HoH table 2 and 199A thresholds $201,750 / $403,500), the 2026 inflation-adjustment newsroom page (single and MFJ brackets, standard deductions $16,100 / $24,150 / $32,200), the standard-mileage page (\"2026 mileage rates (July 1 - Dec. 31) ... 76 cents/mile\") and Pub 926 (\"$3,000 or more in cash wages in 2026\", wage base $184,500). Every constant in engine.mjs:27-30 and taxes.mjs BRACKETS/QBI_THRESHOLD matches. Script scratchpad/babysitting/chk/run.mjs drove the shipped engine.mjs and taxes.mjs: a 2026 sitter with $18,000 received, $600 supplies, 500 miles in March and 500 in August gives mileage $742.50 (500 x 0.725 + 500 x 0.76), net $16,657.50, SE tax $2,353.63 (15,383.20 x 12.4% = 1,907.52 + 2.9% = 446.11), identical to my hand calculation in python. Federal estimate with $40,000 W-2: AGI 55,480.68, QBI min(20% x 15,480.68, 20% x 39,380.68) = 3,096.14, taxable 36,284.54, tax 1,240 + 12% x 23,884.54 = 4,106.14: identical. With $180,000 W-2: SS part of SE limited to (184,500 - 180,000) x 12.4% = 558, no Additional Medicare (15,383 < 200,000 - 180,000), taxable 176,824.35, tax 35,035.84 by hand: identical. Safe harbor with prior tax $5,000, prior AGI $160,000, $2,000 withholding: required 5,500 (110%), 875 per quarter after 500 withholding each: identical. Quotes: 18:00-00:30, 2 kids at the default card = 6.5 h x $23 + 1.5 h x $5 = $157; New Year's Eve 20:00-01:00 = (100 + 10) x 1.5 = $165; cancellation 10 h before = 50% of $80 = $40: all match. Held at 3, not 4: a sit that starts after midnight (00:30-03:00) gets no late-night extra although engine.mjs:256 says the late window runs to 6am (defect 0), and quarterlyDueDates ignores holidays, so tax-year 2027 Q4 shows 2028-01-17 (MLK Day; due 01-18) and 2028 Q1 shows 2028-04-17 (DC Emancipation Day observed; due 04-18) (defect 3).",
+    "completeness": "README 'What it does' features checked: test suite covers each module (334 tests, all modules in the directory listing have a .test.mjs). Server walked by hand: `ADMIN_KEY=k123456 CAL_TOKEN=c1 STATE=scratchpad/desk.json PORT=18932 node server.mjs`; form POST /inquiry (name, contact, kids, schedule) -> 200; GET /api/today with the bearer key returned 'Reply to Ana Test (warm, 58)' with a drafted reply quoting $20/h + $3 per extra child, 3-hour minimum; /api/desk without key -> 401; /site/ -> 200; /book -> 200 'Book a sit with Your Name Babysitting'. Served site: https://marisstella.app/babysitting-business-kit/ 200 (103,664 bytes, same h2 sections as source plus the catalogue footer), all seven guide pages 307 -> clean URL 200, sitemap.xml and manifest.webmanifest 200. Counted claims: activities LIBRARY 108, content TOPICS 76, qr.fixtures.json 11 cases from qrcodegen 1.8: all as stated. No TODO/FIXME in non-test modules. Not walked: the browser UI tabs by hand (covered by page/e2e tests only), Twilio, Resend, Stripe paths (off without keys).",
+    "verification": "`node --test '*.test.mjs'`: 334 tests, 334 pass, 0 fail, 5.1 s. Eight hand-seeded mutants via quality_mutate.py: caught SE base 0.9235 -> 0.9 (taxes.mjs:76), 110% prior-AGI rule dropped (taxes.mjs:144), extra child (kids-1) -> kids (engine.mjs:251), late window to midnight instead of 6am (engine.mjs:257), Medicare 2.9% -> 2.8% (engine.mjs:421). Survived three boundary mutants: household-employee flag >= -> > (engine.mjs:444; Pub 926 says '$3,000 or more'), mileage step date >= -> > (engine.mjs:372; a 2026-07-01 trip priced at 72.5c), and cancellation hoursBefore >= -> > (engine.mjs:275). 5 of 8 caught; every survivor is an exact-threshold case a sitter or family would hit, so 2, not 3.",
+    "craft": "Read engine.mjs (constants, quote, cancellationFee, expandBookings, conflicts, mileageRate, quarterlyDueDates, taxSummary, payments, unpaid, familyStatement, leadFromForm), taxes.mjs (whole), activities.mjs allergen block, server.mjs auth and /inquiry. Strong: pure functions with `today` passed in, zero dependencies, admin key compared with timingSafeEqual (server.mjs:74), body caps, CSV formula-injection guard in taxes.mjs csvCell. Against: taxes.mjs is copied, not imported, from ai-bookkeeper/estimatedtax.mjs (documented, but two copies to keep in step), and SE tax is computed twice in the kit (engine.mjs:419-421 and taxes.mjs:75-83) with different wage handling; index.html carries a 552-line inline module with 23 lines over 400 characters (max 3,185); server.mjs:161 requires `contact` while leadFromForm (engine.mjs:683) accepts `email`/`phone`, so a JSON client sending `email` is refused with 400 (defect 4); README.md:34 and :36 repeat the 'References & testimonials' bullet.",
+    "claims": "Checked: 2026 tax facts in llms.txt and babysitting-taxes.html (SE 15.3% on 92.35%, wage base $184,500, $3,000 Pub 926 line, 1099-K $20,000/200, due dates, standard deductions) all match the IRS pages fetched; the guide's set-aside table recomputed by hand ($10,000 profit -> SE about $1,413; $5,000 -> $706 + $558 = 25%; $15,000 -> $2,119 + $1,673; $30,000 -> $4,239 + $3,346) matches. 108 activities, 76 topics, 11 QR fixtures: match. 'No warranty ... not legal, tax, or financial advice' on the served page; usage.mjs imported by index.html:460 with an opt-out. Agreements and medication forms say 'a template, not legal advice'. Stale, not over-claimed: llms.txt:27 and babysitting-taxes.html:55 still call the 76c July raise 'reported ... confirm on irs.gov', which irs.gov now states (defect 5). 'Free' is accurate today, but it sits beside a portfolio record classing the product as a subscription (defect 2). Self-host prices (Render ~$7.25, Fly ~$2.34 'as published October 2026') not re-checked. Served llms.txt URLs are rewritten to marisstella.app (8 links); source github.io links are source-only.",
+    "fitness": "Walked the sitter's routine job: an inquiry arrives through the website form, is scored and gets a reply draft; the sit is quoted from the rate card and checked for conflicts; payments recorded give income, mileage, SE tax, a set-aside and quarterly amounts; a family gets a Form 2441 statement; the website zip is built from the sitter's own words. That works in the browser alone with no account. Limits a real sitter hits: data lives in browser storage plus a JSON backup unless they self-host a Node server (Render/Fly account, env vars) to get /book, automations, links for references and agreements, and phone sync; for the student or parent this targets, self-hosting is a real barrier, and there is no hosted tier. As a for-profit product it has no paid tier or checkout at all (defect 2).",
+    "domain": "Tax method compared against Schedule SE (92.35%, $400 floor, wage base reduced by own W-2 wages in taxes.mjs), Form 8959 (threshold reduced by wages), IRC 199A (20% of QBI net of half-SE, capped at 20% of taxable income, $400 minimum from 2026, excluded above threshold with a warning), IRC 6654 safe harbor (90% / 100% / 110%, $1,000 floor, withholding spread evenly) and the cash-method Schedule C line map (mileage on line 9, standard-mileage caveat stated). The household-employee flag uses the control test, not a dollar rule alone, which is how Pub 926 frames it. The quick set-aside (engine.taxSummary) applies the sitter's rate without the standard deduction and caps SS at the wage base ignoring W-2 wages: conservative, and labelled rough. Departures: due dates move off weekends but not off federal/DC holidays (a day early, safe-sided); a post-midnight sit misses the late extra. Child safety: allergen parsing errs safe ('nuts' -> peanut and tree nut, 'no nuts please' still filtered, 'allergic to strawberries' raised as unknown, run via allergyKeys), small parts excluded under 3, emergency card with 911 first and Poison Help 1-800-222-1222, medication log warns on missing/expired authorization and dose or time mismatch."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Mileage, net profit and SE tax for a 2026 sitter ($18,000 received, $600 supplies, 500 mi March + 500 mi August)",
+      "method": "IRS standard-mileage page (72.5c, 76c from July 1 2026) and Schedule SE rules; hand calculation in python",
+      "command": "node scratchpad/babysitting/chk/run.mjs; python3 -c (hand calc)",
+      "expected": "mileage 742.50; net 16,657.50; SE 1,907.52 + 446.11 = 2,353.63",
+      "observed": "mileage 742.5; net 16657.5; seTax 2353.63 (taxSummary and federalEstimate agree)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Federal estimate, single, same Schedule C plus $40,000 W-2 wages",
+      "method": "2026 single brackets and $16,100 standard deduction from the IRS 2026 inflation-adjustment page; IRC 199A 20% QBI; hand calculation",
+      "command": "node scratchpad/babysitting/chk/run.mjs (fe2)",
+      "expected": "AGI 55,480.68; QBI 3,096.14; taxable 36,284.54; income tax 4,106.14",
+      "observed": "agi 55480.68, qbi 3096.14, taxable 36284.54, incomeTax 4106.14",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "SE Social Security limited by own W-2 wages ($180,000) and Additional Medicare threshold",
+      "method": "Schedule SE line 8-9 (wage base $184,500 per Pub 926 / SSA), Form 8959 Part II; hand calculation",
+      "command": "node scratchpad/babysitting/chk/run.mjs (fe3)",
+      "expected": "SS part 4,500 x 12.4% = 558; Medicare 446.11; addl Medicare 0; taxable 176,824.35; tax 35,035.84",
+      "observed": "ss 558, med 446.11, addl 0, taxable 176824.35, incomeTax 35035.84",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Safe-harbor plan: prior tax $5,000, prior AGI $160,000, $2,000 withholding",
+      "method": "IRC 6654(d)(1)(B)-(C), 6654(g); hand calculation",
+      "command": "node scratchpad/babysitting/chk/run.mjs (sh)",
+      "expected": "required 5,500 (110% of last year); each quarter needs 1,375 cumulative steps, pay 875 after 500 withholding",
+      "observed": "required 5500, basis '110% of last year's tax', toPay 875 x 4",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Quote for 18:00-00:30 with 2 children at the default rate card",
+      "method": "hand calculation from the rate card in DEFAULT_PROFILE ($20/h, +$3 per extra child, $5/h after 23:00)",
+      "command": "node scratchpad/babysitting/chk/run.mjs (q1)",
+      "expected": "6.5 h x $23 = 149.50 + 1.5 h x $5 = 7.50; total 157.00",
+      "observed": "total 157",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Quote for a sit entirely after midnight, 00:30-03:00, 1 child",
+      "method": "the engine's own stated rule (engine.mjs:256: late window from lateAfter until 6am), hand calculation",
+      "command": "node scratchpad/babysitting/chk/run.mjs (q3)",
+      "expected": "3 h minimum x $20 = 60 + 2.5 h x $5 = 12.50; total 72.50",
+      "observed": "total 60, no late line",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Estimated-tax due dates moved for weekends and legal holidays",
+      "method": "IRC 7503; calendar: 2028-01-17 is MLK Day, 2028-04-17 is DC Emancipation Day observed",
+      "command": "node scratchpad/babysitting/chk/run.mjs (due2026, due2027, due2028)",
+      "expected": "2026: 04-15, 06-15, 09-15, 2027-01-15; tax-year 2027 Q4 2028-01-18; tax-year 2028 Q1 2028-04-18",
+      "observed": "2026 correct; 2027 Q4 2028-01-17; 2028 Q1 2028-04-17",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2026 constants: brackets (all three statuses), standard deductions, QBI thresholds, wage base, household line, mileage",
+      "method": "Rev. Proc. 2025-32 (irs.gov/pub/irs-drop/rp-25-32.pdf, tables 1-3, s. 3.26), IRS 2026 newsroom page, Pub 926, IRS standard-mileage page",
+      "command": "curl irs.gov pages; pdftotext rp-25-32.pdf; grep vs taxes.mjs BRACKETS and engine.mjs:27-30",
+      "expected": "single 12,400/50,400/105,700/201,775/256,225/640,600; HoH 17,700/67,450/105,700/201,750/256,200/640,600; QBI 201,750/403,500; $184,500; $3,000; 72.5c then 76c from July 1",
+      "observed": "all identical in source",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Optional server: website inquiry -> scored lead -> Today list, auth on the API",
+      "method": "ran server.mjs locally and posted the form",
+      "command": "ADMIN_KEY=k123456 STATE=... PORT=18932 node server.mjs; curl -X POST /inquiry; curl /api/today; curl /api/desk",
+      "expected": "200, lead scored with a reply draft, 401 without key",
+      "observed": "200; 'Reply to Ana Test (warm, 58)' with rate draft; 401 without key; /site/ and /book 200",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Served product and guides at marisstella.app",
+      "method": "HTTP fetch of the served URLs",
+      "command": "curl -sL https://marisstella.app/babysitting-business-kit/<page>",
+      "expected": "app and 7 guides load",
+      "observed": "app 200; 7 guides 307 -> clean URL 200; sitemap and manifest 200",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Full test suite",
+      "method": "node test runner",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "334 tests, 334 pass, 0 fail, 5.1 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Counts on README/llms.txt: 108 activities, 76 topics, 11 QR reference symbols",
+      "method": "import the modules and count",
+      "command": "node -e (A.LIBRARY.length, C.TOPICS.length, qr.fixtures.json cases)",
+      "expected": "108, 76, 11",
+      "observed": "108, 76, 11",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Guide set-aside table (babysitting-taxes.html)",
+      "method": "hand calculation: profit x 0.9235 x 15.3%, plus 12% of (profit - half SE)",
+      "command": "sed/grep babysitting-taxes.html; python3 hand calc",
+      "expected": "$5,000: 706 + 558 (25%); $15,000: 2,119 + 1,673; $30,000: 4,239 + 3,346; $10,000 SE about 1,413",
+      "observed": "same figures on the page",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking on the served page",
+      "method": "grep the served HTML and index.html",
+      "command": "curl https://marisstella.app/babysitting-business-kit/ | grep -i 'not legal'; grep usage.mjs index.html",
+      "expected": "disclaimer present; usage tracking with opt-out",
+      "observed": "'No warranty ... not legal, tax, or financial advice'; usage.mjs imported at index.html:460 with setUsageOptOut",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Mid-year mileage raise described as 'reported; confirm on irs.gov'",
+      "method": "IRS standard-mileage page",
+      "command": "curl https://www.irs.gov/tax-professionals/standard-mileage-rates",
+      "expected": "irs.gov states 76c for July 1 - Dec 31 2026",
+      "observed": "irs.gov states it; llms.txt:27 and babysitting-taxes.html:55 still hedge it as only reported",
+      "result": "partial"
+    },
+    {
+      "dimension": "domain",
+      "what": "Allergy filter on activity plans errs safe",
+      "method": "pediatric first-aid practice: treat ambiguous nut wording as both peanut and tree nut; surface unrecognised allergies",
+      "command": "node -e allergyKeys('nuts'|'no nuts please'|'celiac'|'allergic to strawberries' ...)",
+      "expected": "nuts -> peanut+treenut; celiac -> wheat; strawberries -> unknown warning",
+      "observed": "as expected for all 12 inputs",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "taxes.mjs:76", "change": "SE net earnings profit x 0.9235 -> x 0.9", "caught": true, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "taxes.mjs:144", "change": "110% prior-year safe harbor above $150k AGI -> always 100%", "caught": true, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:251", "change": "extra-child rate (kids - 1) -> kids", "caught": true, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:257", "change": "late window ends at 6am (1440 + 360) -> midnight (1440)", "caught": true, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:421", "change": "Medicare 2.9% -> 2.8% in the set-aside SE tax", "caught": true, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:444", "change": "household-employee flag amt >= threshold -> amt > threshold", "caught": false, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:372", "change": "mileage step applies date >= 07-01 -> date > 07-01", "caught": false, "test_cmd": "node --test '*.test.mjs'"},
+    {"where": "engine.mjs:275", "change": "no cancellation fee when hoursBefore >= cancelHours -> > cancelHours", "caught": false, "test_cmd": "node --test '*.test.mjs'"}
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "A sit that starts after midnight (e.g. 00:30-03:00) gets no late-night extra: lateMin = min(e, 1440+360) - max(s, late) is negative when s < lateAfter on the same clock day, contradicting the comment that the late window runs until 6am. The quote and invoice under-charge such sits ($60 instead of $72.50 at the default card).",
+      "where": "ventures/babysitting-business-kit/engine.mjs:257",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
+    },
+    {
+      "severity": "medium",
+      "what": "Three exact-threshold rules are untested: the Pub 926 household-employee flag at exactly $3,000 (>= vs >), the 76c mileage step on 2026-07-01 itself, and the no-fee cancellation at exactly cancelHours. Each boundary mutant left all 334 tests green.",
+      "where": "ventures/babysitting-business-kit/engine.mjs:444",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
+    },
+    {
+      "severity": "medium",
+      "what": "Classed as a for-profit subscription product (transition.json: track proprietary, model subscription) but has no paid tier, hosted option, pricing or checkout; the page and JSON-LD say free (price 0), and every server feature requires the sitter to self-host Node on their own Render/Fly account.",
+      "where": "portfolio/monetization/transition.json:305",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "quarterlyDueDates moves dates off weekends only, not legal holidays (IRC 7503): tax-year 2027 Q4 shows 2028-01-17 (MLK Day; actual 2028-01-18) and tax-year 2028 Q1 shows 2028-04-17 (DC Emancipation Day observed; actual 2028-04-18). Early, so safe-sided; the comment admits it.",
+      "where": "ventures/babysitting-business-kit/engine.mjs:390",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "POST /inquiry rejects a submission without a `contact` field even though leadFromForm accepts `email` or `phone` as the contact; a JSON client or hand-built form using `email` gets a 400 'Almost' page.",
+      "where": "ventures/babysitting-business-kit/server.mjs:161",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The July 1 2026 mileage raise to 76c is still described as 'reported ... confirm on irs.gov'; irs.gov's standard-mileage page now states it (2026 rates July 1 - Dec 31: 76 cents/mile). Same hedge on the taxes guide.",
+      "where": "ventures/babysitting-business-kit/llms.txt:27",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "taxes.mjs is a documented copy of ai-bookkeeper/estimatedtax.mjs rather than an import, and SE tax is implemented twice inside the kit (engine taxSummary ignores own W-2 wages against the wage base; taxes.seTax does not), so the set-aside and the federal estimate can disagree for a sitter with a day job near the wage base.",
+      "where": "ventures/babysitting-business-kit/engine.mjs:421",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "README repeats the 'References & testimonials' bullet (the second is the longer, current one).",
+      "where": "ventures/babysitting-business-kit/README.md:34",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
+  "verdict": "Does not meet the bar, on verification alone. Every 2026 tax constant matches the IRS text fetched today (Rev. Proc. 2025-32, the 2026 newsroom page, Pub 926, the standard-mileage page), and seven of eight recomputed outputs (SE tax, two federal estimates, safe harbor, a multi-child late quote, the guide's set-aside table, constants) match hand calculations exactly; the server turns a website inquiry into a scored lead with a reply draft, and the served site and its seven guides load. Against: 3 of 8 seeded boundary mutants survive the 334-test suite (the $3,000 household-employee line, the July 1 mileage step, the cancellation cut-off), a sit starting after midnight loses its late-night extra, due dates ignore holidays from 2028, and, as a product the portfolio classes as a subscription, it has no paid tier or hosted option at all. Scores: correctness 3, completeness 3, verification 2, craft 3, claims 3, fitness 3, domain 3."
+}
