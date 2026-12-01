@@ -12,6 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
   closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
   line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the

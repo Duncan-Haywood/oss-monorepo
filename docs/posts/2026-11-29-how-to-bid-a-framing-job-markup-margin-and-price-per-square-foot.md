@@ -103,6 +103,20 @@ material list and a
 [branded bid package](../../ventures/wall-framing-takeoff/branded-bid-package-for-framers.html) on
 your letterhead; it is in early access and nothing is for sale yet.
 
+## After you win: the estimate and the schedule of values
+
+*Added 2026-12-01.* The same house's priced material list ($5,051.80) can go straight into an
+estimate in PayApps, the contractor billing app the takeoff is becoming the estimating module of,
+instead of being retyped. With the three labor lines above, 8% tax on materials and 21% markup (this
+guide's 10% then 10%, as one figure; no contingency or allowances), the estimate comes to
+$12,275.38, and winning it gives a three-line schedule of values: Framing lumber $5,091.03, Subfloor
+$1,510.66, Framing labor $5,673.69. Running that end to end found a bug in the hand-off: the list's
+15 "Members cut from those boards" rows, which are a check on the board order and not more to buy,
+came in as $0 lines with a prompt to price them, which would bill the lumber twice. The import now
+leaves them out and says so. The walk-through, with tables, is
+[how to turn a takeoff into an estimate](../../ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html);
+those figures are computed by PayApps' own code in its `takeoff-handoff-parity.test.ts`.
+
 ## How the figures are checked
 
 - `budget.mjs`'s tests check each line's quantity source, the tax and contingency stacking, the

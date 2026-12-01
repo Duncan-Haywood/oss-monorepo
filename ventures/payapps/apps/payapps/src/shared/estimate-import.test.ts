@@ -195,17 +195,56 @@ describe("the takeoff's material list", () => {
     expect(r.lines.map((l) => [l.bidItem, l.description, l.quantityMilli, l.unit])).toEqual([
       ["Walls", "stud 2x4 8' 0\"", 146_000, "pcs"],
       ["Walls", "plate 2x4 16' 0\"", 22_000, "pcs"],
-      ["Roof", "roof area", 24_600, "squares"],
     ]);
     // 598.60 / 146 = 4.10; 184.80 / 22 = 8.40.
-    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([4_100_000, 8_400_000, 0]);
+    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([4_100_000, 8_400_000]);
+  });
+
+  it("leaves out the roof area, a measurement and not something to buy", () => {
+    expect(r.skipped[1]).toEqual({
+      source: "row 5",
+      reason: "a measurement on the takeoff, not something to buy",
+    });
+    expect(r.notes).toContain(
+      "Read as the takeoff's material list: 1 measurement (areas and lengths, not purchases) left out.",
+    );
+  });
+
+  it("leaves out the member check under the boards, which would bill the lumber twice", () => {
+    const m = ok(
+      readEstimatePaste(
+        `${csv}\nMembers cut from those boards,2x4 stud,2x4,,130,pcs,,\nMembers cut from those boards,2x4 king,2x4,,35,pcs,,`,
+      ),
+    );
+    expect(m.lines).toHaveLength(2);
+    expect(m.skipped.map((x) => x.reason).slice(2)).toEqual([
+      "a member cut from the boards above (a check on the order), not more to buy",
+      "a member cut from the boards above (a check on the order), not more to buy",
+    ]);
+    expect(m.notes).toContain(
+      "Read as the takeoff's material list: 2 member rows (the pieces the boards are cut into, already paid for in the boards) and 1 measurement (areas and lengths, not purchases) left out.",
+    );
+    expect(m.notes.some((n) => /no unit cost/.test(n))).toBe(false);
+  });
+
+  it("keeps a priced measurement row, and keeps every row of a sheet that is not the takeoff's", () => {
+    const priced = ok(
+      readEstimatePaste(`${csv.split("\n")[0]}\nRoof,underlayment,,,24.6,squares,,246.00`),
+    );
+    expect(priced.lines.map((l) => [l.quantityMilli, l.unit])).toEqual([[24_600, "squares"]]);
+    const other = ok(
+      readEstimatePaste(
+        "Section,Item,Qty,Unit,Cost\nMembers cut from those boards,stud,130,pcs,\nRoof,roof area,24.6,squares,",
+      ),
+    );
+    expect(other.lines).toHaveLength(2);
   });
 
   it("carries the warning into the notes and leaves it off the lines", () => {
     expect(r.notes[0]).toBe(
       "The file warns: 1 wall not on this list: 1: walls: W3: opening wider than wall",
     );
-    expect(r.skipped).toEqual([{ source: "row 2", reason: "a warning row, not a cost" }]);
+    expect(r.skipped[0]).toEqual({ source: "row 2", reason: "a warning row, not a cost" });
   });
 
   it("skips the priced list's closing total row, so it is never a cost line", () => {
@@ -215,8 +254,8 @@ describe("the takeoff's material list", () => {
         `${csv}\nTotal,Total material cost (priced rows),,,,,1 row to buy has no price and is not in this total,783.40`,
       ),
     );
-    expect(t.lines).toHaveLength(3);
-    expect(t.skipped[1]).toEqual({
+    expect(t.lines).toHaveLength(2);
+    expect(t.skipped[2]).toEqual({
       source: "row 6",
       reason: "a total row (the estimate adds its own)",
     });
