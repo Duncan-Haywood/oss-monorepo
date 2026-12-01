@@ -856,7 +856,9 @@ how to quote waterjet
 cutting; plate on a plasma table:
 how to quote plasma
 cutting; welded frames and fabrications:
-how to quote welding jobs. What to put on the quote you send, with a template to
+how to quote welding jobs; the burrs
+the machining leaves: how to quote
+deburring. What to put on the quote you send, with a template to
 download: machine shop quote
 template. A customer who needs the parts sooner:
 how to price a rush job. Orders of
@@ -1762,7 +1764,8 @@ For anodizing sent out to a vendor with a lot minimum rather than done in house,
 how to quote outside
 processing; for the parts before they are anodized,
 how to quote a CNC machining
-job; for coating in your own powder line,
+job and how to quote
+deburring; for coating in your own powder line,
 how to quote powder coating;
 for lot charges in general, machine
 shop minimum charges; for your rates, how
@@ -3489,6 +3492,185 @@ engineering or financial advice, and the speeds, feeds, infeeds, wheel settings,
 rates in it are made up. Check every quote before you send it.
 
 ### Quote your next grinding job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote deburring
+
+Source: https://marisstella.app/jobshop/how-to-quote-deburring
+
+Guide
+
+## How to quote deburring
+
+Every machined, cut or stamped part has burrs, and "break all sharp edges" is on
+almost every drawing, so deburring is on almost every quote, often as a guessed minute. Here is how to
+time it by hand and in a vibratory bowl, a worked example at 10,
+100 and 1,000 parts, and the
+quantity where the bowl becomes the cheaper quote.
+
+### The method in six steps
+
+- Read the drawing for what it asks of the edges. A general note ("break all sharp
+edges", an edge break size), a chamfer or radius called out on a feature, "no burrs" inside a bore or
+a cross hole, a cosmetic face that the media must not mark, and any finish after it (an anodize or a
+plating shows every burr left on). A part that cannot go in a bowl (thin, delicate, a sealing face)
+is deburred by hand whatever the quantity.
+
+- Measure the edges. The length of every edge to break, from the CAD model or the
+drawing: the outer profile on both faces, pocket and slot rims. Count the hole edges separately
+(each end of each hole), and note the ones nothing but a hand tool can reach.
+
+- Time the hand route. Minutes = edge length ÷ your deburring speed in inches a
+minute, plus hole edges × minutes a hole edge, plus picking up, turning over and putting down the
+part. Time a few parts in your own shop; the speed depends on the tool, the material and the
+burr.
+
+- Time the bowl route. Parts a load = the bowl's working volume ÷ (1 + the media to
+parts ratio) ÷ the part's envelope. The cycle and the load handling (loading, then separating the
+parts from the media) are shared over the parts in a load; rinse, dry and look at each part; add the
+media worn and the compound used per load, and a hand touch-up of the edges the media cannot
+reach.
+
+- Price the partial load. Ten parts still run a whole cycle. Charge the first load
+in full (a setup), and each part its share of the rest.
+
+- Price both routes at every quantity. Hand deburring has no setup and a high time
+a part; the bowl has a setup and a low time a part. The quantity where they cross is worth knowing
+before you quote.
+
+### A worked example
+
+A bracket milled from 6061-T6 aluminium plate in two setups, 36 in of edge to break
+("Break all sharp edges 0.005–0.015"), 12 hole edges, 2 of them where a cross hole meets a
+bore, clear anodized by a vendor. Every number here is made up to show the arithmetic;
+they are not typical speeds, times, load sizes, prices or rates for any shop, region or process. Use
+your own.
+
+- Both routes: a 4.25 × 2.25 ×
+1.125 in blank (1.049 lb at 0.0975 lb/cu in)
+at $4.50 a lb plus 10%, minimum
+$50.00; the VMC at
+$110.00 an hour, 60 min of setup and
+6 min a part; Clear anodize (outside vendor), $1.50
+a part, minimum $150.00 a lot.
+
+- By hand at the bench, $60.00 an
+hour: 36 in ÷ 24 in/min = 1.50 min of
+edge, 12 hole edges × 0.15 min = 1.80 min,
+and 0.4 min of handling: 3.70 min, or
+$3.70 a part. No setup.
+
+- In the bowl: 5,184 cu in of working volume ÷
+(1 + 5) = 864 cu in of parts; ÷ 8 cu in a
+bracket = 108 brackets a load. A 120 min cycle ÷ 108 =
+1.12 bowl minutes a part at $25.00 an hour (it runs unattended).
+At the bench: 20 min to load and separate ÷ 108, plus
+0.25 min to rinse, dry and look, plus 2 hidden hole
+edges × 0.15 min touched up by hand: 0.74 min.
+Media and compound, $6.00 a load ÷ 108, rounded
+up: $0.06 a part. About $1.27 a part in all.
+
+- The bowl's setups: the first load's 120 min cycle on the bowl, and
+15 min to choose the media and run test parts plus the first load's
+20 min of handling at the bench: $85.00 once per quantity
+break.
+
+- Markup: 20% on material and media,
+15% on the anodize, none on labor (the shop rates are taken to hold
+the margin already); a $250.00 minimum per line.
+
+Deburred by hand. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 brackets100 brackets1,000 brackets
+
+Material (plate)$51.92$519.20$5,191.99Setup$110.00$110.00$110.00Run time$147.00$1,470.00$14,700.00Media and compound$0.00$0.00$0.00Anodize (outside)$150.00$150.00$1,500.00Cost$458.92$2,249.20$21,501.99Markup$32.88$126.34$1,263.40Price each$49.18$23.76$22.77Line total$491.80$2,376.00$22,770.00
+
+Deburred in a vibratory bowl, the first load as a setup. Same rounding.
+Line10 brackets100 brackets1,000 brackets
+
+Material (plate)$51.92$519.20$5,191.99Setup$195.00$195.00$195.00Run time$122.07$1,220.67$12,206.67Media and compound$0.60$6.00$60.00Anodize (outside)$150.00$150.00$1,500.00Cost$519.59$2,090.87$19,153.66Markup$33.00$127.54$1,275.40Price each$55.26$22.19$20.43Line total$552.60$2,219.00$20,430.00
+
+What the tables show:
+
+- The bowl is cheaper from 36 parts. At 10 brackets hand
+deburring is $491.80 and the bowl $552.60; at
+35 parts hand is still cheaper; from 36 parts the bowl is. At
+100 it is $22.19 each against
+$23.76, and at 1,000,
+$20.43 against $22.77.
+
+- Deburring is not a rounding error. By hand it is $3.70 a
+bracket against $11.00 of machining. A shop that types "1 min, deburr" on
+this part under-prices every bracket by $2.70, and
+at 1,000 parts that is
+$2,700.00 of work done for
+nothing.
+
+- The partial load is priced, not ignored. 10 and
+100 brackets are one load each; 1,000
+are 10 loads. Typing the first cycle as a setup charges 1,240
+bowl minutes at 1,000 parts against the 1,200
+the bowl runs, a little over; charging only each part's share would charge 10 parts
+11.2 minutes of a 120 min cycle.
+
+- Some edges stay hand work. The 2 hole edges inside the cross
+hole are 0.30 min a part at the bench in the bowl route too; media does not
+reach blind and intersecting holes well, and a part with many of them may never be cheaper in a
+bowl.
+
+### Mistakes that lose money on jobs you win
+
+- One guessed minute for every part. Deburring time follows the edge length and
+the hole count; a bracket with 36 in of edge and 12 hole edges is not a
+washer.
+
+- Pricing the bowl at its share alone. A small lot runs a whole cycle and a whole
+load and separation.
+
+- Leaving out separation, rinsing and drying. The bowl runs by itself; getting the
+parts out of the media, rinsed and dried does not.
+
+- Forgetting the burr the next process finds. An anodize, a plating or a
+customer's inspection shows every burr left in a hole; rework after a finish costs the finish
+again.
+
+- Mixing parts that damage each other. Heavy or sharp parts in one load, or a
+cosmetic face against hard media, mean scratched parts; fixtured or separate loads take more
+time.
+
+- Missing a burr-free callout. "No burrs" in an intersecting hole, a thread or a
+sealing face may need a different tool, a magnified inspection or a process you send out, which the
+edge length alone does not show.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure edges or model a bowl load: you work out the times above and type
+them in. Each quote line then carries the plate from your rate card by the pound with its scrap
+allowance and supplier minimum, one operation per station at that machine's rate (the mill, the
+bench, the bowl), the first load as a setup charged once per quantity break, media and compound as an
+extra per part, and the anodize as an outside service with its lot minimum. Every quantity break then
+follows, every figure showing the rate it came from, and a line missing a time or a material is
+blocked rather than priced as if it were free. Price one line each way to see where your own
+crossover falls. Both tables above are priced to the cent the app gives for the same inputs, checked
+by a test in its code. You can see how a quote is
+built.
+
+The machining itself: how to quote
+a CNC machining job; finishing after the burrs are off:
+how to quote anodizing and
+how to quote outside
+processing; stamped parts tumbled after the press:
+how to quote metal stamping;
+your bench and machine rates: how to
+work out a machine shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what an edge-break callout requires, and the speeds,
+times, load sizes, prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next machined part this way
 
 The Early access plan is free and needs no card.
 
@@ -6687,6 +6869,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote heat treating
 - How to quote anodizing
 - How to quote cylindrical grinding
+- How to quote deburring
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order

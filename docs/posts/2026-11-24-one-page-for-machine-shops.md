@@ -1847,3 +1847,30 @@ Job Shop Quote's code prices both routes with the app's costing engine, checks
 every figure to the cent and checks the crossover at 17 and 18. The app does
 not time grinding or pick the route, so that arithmetic is the estimator's,
 and the guide says so.
+
+## Update, 1 December 2026: deburring, by hand or by the bowl load
+
+"Break all sharp edges" is on most drawings, and deburring often goes on the
+quote as a guessed minute. A new guide, [how to quote
+deburring](https://marisstella.app/jobshop/how-to-quote-deburring), works a
+made-up 6061 bracket (36 in of edge, 12 hole edges, two of them inside a cross
+hole) both ways at 10, 100 and 1,000 brackets:
+
+- **By hand it is 3.70 min a part.** 36 in at 24 in/min, 12 hole edges at
+  0.15 min and 0.4 min of handling: $3.70 a bracket at the bench, against
+  $11.00 of machining. Typed as "1 min, deburr" it would under-price each
+  bracket by $2.70.
+- **In a vibratory bowl it is a share of a load.** A 5,184 cu in bowl at a
+  5:1 media ratio holds 108 brackets; the 120 min cycle, the 20 min of loading
+  and separating and $6.00 of media and compound are shared over them, the two
+  hidden hole edges are still touched up by hand, and the first load is typed
+  as a setup so ten parts pay for a whole cycle.
+- **The bowl is cheaper from 36 parts.** At 10 brackets hand is $491.80 and
+  the bowl $552.60; at 100, $22.19 each against $23.76; at 1,000, $20.43
+  against $22.77.
+
+Every speed, time, load size and rate in it is made up. A test in Job Shop
+Quote's code prices both routes with the app's costing engine, checks every
+figure to the cent and checks the crossover at 35 and 36. The app does not
+measure edges or model a bowl load, so that arithmetic is the estimator's,
+and the guide says so.

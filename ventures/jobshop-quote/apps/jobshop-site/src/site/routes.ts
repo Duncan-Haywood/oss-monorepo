@@ -276,6 +276,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-deburring",
+      label: "How to quote deburring",
+      title: `How to quote deburring: by hand or in a vibratory bowl · ${SITE_NAME}`,
+      description:
+        "Quote deburring from edge length and hole edges, or by the bowl load: parts per load, cycle and handling shared, media per load, and where the bowl wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plasma-cutting",
       label: "How to quote plasma cutting",
       title: `How to quote plasma cutting · ${SITE_NAME}`,
