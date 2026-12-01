@@ -7764,7 +7764,7 @@ ${lines.map(([l, t]) => `      <tr><th scope="row">${esc(l)}</th><td>${esc(t)}</
 ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
-  <p>Selling your own clothes or furniture for less than you paid is not a business, so there is no profit and no self-employment tax on it: see <a href="${href("/personal-items-or-business")}">personal items or a business</a>. Buying to resell is a business, part time or not.</p>
+  <p>Selling your own clothes or furniture for less than you paid is not a business, so there is no profit and no self-employment tax on it: see <a href="${href("/personal-items-or-business")}">personal items or a business</a>. Buying to resell is a business, part time or not, and a one-owner LLC pays it the same way: see <a href="${href("/reseller-llc")}">do I need an LLC to resell?</a></p>
   <h2>Paying it during the year</h2>
   <p>No tax is withheld from payouts, so self-employment tax is part of the quarterly estimated payments. The <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax page</a> has the 2026 dates, the safe harbours and Form 2210's annualized method, which figures self-employment tax period by period for a seller whose profit comes late.</p>
   <h2>Self-employment tax in ${esc(SITE_NAME)}</h2>
@@ -8003,7 +8003,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
   <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
-  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It does not fill in Form 8995, model the wage and property limit for a business with employees, or carry a loss forward for you; your tax preparer or tax software does that.</p>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -8035,7 +8035,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## In ${SITE_NAME}
 
-The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It does not fill in Form 8995, model the wage and property limit, or carry a loss forward.
+The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It takes a qualified business loss carried in (Form 8995 line 3) off the year's QBI, worked out from the books' earlier years or typed from last year's line 16. The Schedule C worksheet lists this business's Form 8995 lines 2, 3, 4 and 16. It does not fill in the rest of Form 8995 or model the wage and property limit.
 
 ## Questions
 
@@ -14741,7 +14741,7 @@ ${rows}
   <ul>
     <li>Make a receipt that looks like it came from the seller. Your own note, dated when you wrote it and saying it is a reconstruction, is a record; a document dressed up as theirs is not.</li>
     <li>Put a round number on a year's sourcing (&ldquo;about $3,000 at thrift stores&rdquo;) with nothing under it. Rebuild purchase by purchase, so each figure points at its evidence.</li>
-    <li>Rebuild your mileage from memory alone. A car is listed property (<a href="https://www.law.cornell.edu/uscode/text/26/280F">IRC 280F(d)(4)</a>: A car is listed property, and the tax codeldquo;any passenger automobileA car is listed property, and the tax coderdquo;), and the tax code allows its costs only with records or &ldquo;${esc(IRC_274D_QUOTE)}&rdquo; (<a href="${IRC_274_URL}">IRC 274(d)</a>). For incomplete records the IRS wants &ldquo;${esc(INCOMPLETE_QUOTE)}&rdquo; (<a href="${PUB_463_URL}">Publication 463</a>). Calendar entries, the estate sale listings and the statement lines for each stop are that evidence; more in <a href="${href("/mileage-deduction")}">the mileage deduction</a>.</li>
+    <li>Rebuild your mileage from memory alone. A car is listed property (<a href="https://www.law.cornell.edu/uscode/text/26/280F">IRC 280F(d)(4)</a>: &ldquo;any passenger automobile&rdquo;), and the tax code allows its costs only with records or &ldquo;${esc(IRC_274D_QUOTE)}&rdquo; (<a href="${IRC_274_URL}">IRC 274(d)</a>). For incomplete records the IRS wants &ldquo;${esc(INCOMPLETE_QUOTE)}&rdquo; (<a href="${PUB_463_URL}">Publication 463</a>). Calendar entries, the estate sale listings and the statement lines for each stop are that evidence; more in <a href="${href("/mileage-deduction")}">the mileage deduction</a>.</li>
   </ul>
   <h2>How long to keep them</h2>
   <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
@@ -15155,6 +15155,171 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-llc: the search a reseller makes once sales pick up ("do I need an LLC to resell", "LLC for
+// eBay seller", "reseller LLC taxes"). Every rule is quoted from a page read on LLC_CHECKED_ON: the IRS
+// pages "Single member limited liability companies", "Limited liability company (LLC)", "LLC filing as a
+// corporation or partnership" and "S corporation compensation and medical insurance issues", and the
+// California Franchise Tax Board's LLC page (the one state figure on the page, named as California's).
+// The worked profit is invented; test/reseller-llc.test.mjs runs it through the app's own Schedule SE
+// function (apps/seller-books src/shared/estimated-tax.ts) so the self-employment tax shown is the app's.
+export const LLC_CHECKED_ON = "2026-12-01";
+export const IRS_SMLLC_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies";
+export const IRS_LLC_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc";
+export const IRS_LLC_CORP_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/llc-filing-as-a-corporation-or-partnership";
+export const IRS_S_CORP_PAY_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues";
+export const FTB_LLC_URL =
+  "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html";
+export const LLC_STATE_QUOTE =
+  "Each state may use different regulations, you should check with your state if you are interested in starting a Limited Liability Company.";
+export const LLC_DISREGARDED_QUOTE =
+  "For income tax purposes, an LLC with only one member is treated as an entity disregarded as separate from its owner, unless it files Form 8832 and affirmatively elects to be treated as a corporation.";
+export const LLC_SE_QUOTE =
+  "An individual owner of a single-member LLC that operates a trade or business is subject to the tax on net earnings from self employment in the same manner as a sole proprietorship.";
+export const LLC_W9_QUOTE = "the W-9 should provide the owner’s SSN or EIN, not the LLC’s EIN.";
+export const LLC_NO_EIN_QUOTE =
+  "A single-member LLC that is a disregarded entity that does not have employees and does not have an excise tax liability does not need an EIN.";
+export const LLC_PARTNERSHIP_QUOTE =
+  "A domestic LLC with at least two members is classified as a partnership for federal income tax purposes unless it files Form 8832 and elects to be treated as a corporation.";
+export const LLC_SPOUSES_QUOTE =
+  "If an LLC is owned by husband and wife in a non-community property state, the LLC should file as a partnership.";
+export const S_CORP_PAY_QUOTE =
+  "S corporations must pay reasonable compensation to a shareholder-employee in return for services that the employee provides to the corporation before non-wage distributions may be made to the shareholder-employee.";
+export const FTB_ANNUAL_QUOTE =
+  "Every LLC that is doing business or organized in California must pay an annual tax of $800.";
+export const FTB_UNTIL_CANCEL_QUOTE =
+  "This yearly tax will be due, even if you are not conducting business, until you cancel your LLC.";
+/** One invented reseller: a $20,000 Schedule C profit, no W-2 job, the app's 2026 Schedule SE on it. */
+export const LLC_EXAMPLE = { profitCents: 2000000, seTaxCents: 282591, caAnnualTaxCents: 80000 };
+
+function resellerLlc() {
+  const path = "/reseller-llc";
+  const title = "Do I need an LLC to resell?";
+  const description =
+    "What a single-member LLC changes for an eBay, Poshmark or Whatnot seller's taxes (almost nothing federal), what it costs, and what it does not do.";
+  const ex = LLC_EXAMPLE;
+  const usd = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const share = ((ex.caAnnualTaxCents / ex.profitCents) * 100).toFixed(0);
+  const faqs = [
+    {
+      q: "Do I need an LLC to sell on eBay, Poshmark or Whatnot?",
+      a: "No federal tax rule asks for one. Selling stock as a sole proprietor, in your own name, is a business, and its profit goes on Schedule C either way. Whether an LLC is worth it is a question about liability, cost and your state's rules, not about being allowed to resell.",
+    },
+    {
+      q: "Does an LLC lower my taxes?",
+      a: `Not by itself. The IRS: “${LLC_DISREGARDED_QUOTE}” And: “${LLC_SE_QUOTE}” Same Schedule C, same self-employment tax. An election to be taxed as an S corporation is a separate step with its own costs and payroll rules.`,
+    },
+    {
+      q: "Which number goes on the marketplace's W-9 if I have an LLC?",
+      a: `For a single-member LLC that has made no election, the IRS says “${LLC_W9_QUOTE}” So the 1099-K comes to the same taxpayer number either way.`,
+    },
+    {
+      q: "Do I need an EIN?",
+      a: `Not for a single-member LLC with no employees and no excise tax: “${LLC_NO_EIN_QUOTE}” A bank may still ask for one to open the LLC's account, and the IRS allows getting one for that.`,
+    },
+    {
+      q: "My spouse and I resell together. Is a joint LLC still on Schedule C?",
+      a: `Usually not. “${LLC_PARTNERSHIP_QUOTE}” and “${LLC_SPOUSES_QUOTE}” A partnership files Form 1065 and gives each member a Schedule K-1. Community property states have their own rule (Rev. Proc. 2002-69), on the same IRS page.`,
+    },
+    {
+      q: "Can Seller Books keep the books for an LLC?",
+      a: `For a single-member LLC taxed the default way, yes: its return is Schedule C, which is what ${SITE_NAME}'s worksheet fills. For an LLC taxed as a partnership or an S corporation, the categorised books and cost of goods still apply, but the return is Form 1065 or 1120-S, which ${SITE_NAME} does not prepare.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Sales pick up, a 1099-K arrives, and every reseller forum says to &ldquo;get an LLC&rdquo;. For federal tax, a one-owner LLC changes almost nothing: the profit is on Schedule C and pays self-employment tax exactly as it did before. What an LLC changes is legal and state-level, and it costs money every year in some states. Here is what the IRS says it does and does not do.</p>
+  <h2>What the IRS does with a one-owner LLC</h2>
+  <p>An LLC is a state creation, and the IRS taxes it by its number of owners and the elections it makes (<a href="${IRS_LLC_URL}">IRS, limited liability company</a>). With one owner and no election: &ldquo;${esc(LLC_DISREGARDED_QUOTE)}&rdquo;</p>
+  <p>&ldquo;Disregarded&rdquo; means the LLC's sales, fees and cost of goods go on your own Form 1040, on <a href="${href("/schedule-c-worksheet")}">Schedule C</a>, line for line as before. Self-employment tax too: &ldquo;${esc(LLC_SE_QUOTE)}&rdquo; (<a href="${IRS_SMLLC_URL}">IRS, single member LLCs</a>).</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col"></th><th scope="col">In your own name</th><th scope="col">One-owner LLC, no election</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Federal return</th><td>Schedule C on Form 1040</td><td>Schedule C on Form 1040</td></tr>
+      <tr><th scope="row">Self-employment tax</th><td>Schedule SE</td><td>Schedule SE, the same way</td></tr>
+      <tr><th scope="row">On the marketplace's W-9</th><td>Your SSN or EIN</td><td>Your SSN or EIN, &ldquo;${esc(LLC_W9_QUOTE)}&rdquo;</td></tr>
+      <tr><th scope="row">EIN needed?</th><td>No</td><td>No, with no employees and no excise tax</td></tr>
+      <tr><th scope="row">State filing and fees</th><td>Usually none to exist</td><td>Formation and often a yearly report or tax: by state</td></tr>
+    </tbody>
+  </table></div>
+  <h2>One profit, worked</h2>
+  <p>An invented reseller makes ${usd(ex.profitCents)} of profit in 2026 with no W-2 job. In their own name, <a href="${href("/self-employment-tax")}">self-employment tax</a> on it is ${usd(ex.seTaxCents)}. As a one-owner LLC with no election it is ${usd(ex.seTaxCents)} again, and income tax is the same too, because the return is the same.</p>
+  <p>What can change is the state bill. California, for one: &ldquo;${esc(FTB_ANNUAL_QUOTE)}&rdquo; and &ldquo;${esc(FTB_UNTIL_CANCEL_QUOTE)}&rdquo; (<a href="${FTB_LLC_URL}">Franchise Tax Board</a>). For this seller in California that is ${usd(ex.caAnnualTaxCents)} a year, ${share}% of the profit, before the formation fee, for no change on the federal return. Other states charge less, some more, and the IRS's own advice is &ldquo;${esc(LLC_STATE_QUOTE)}&rdquo;</p>
+  <h2>What an LLC is for</h2>
+  <p>Mostly, separating the business's debts and claims from your own: the reason people form one is liability, not tax. How far that protection goes, and whether it is worth the cost for a reseller who ships secondhand clothes from a spare room, depends on state law and on how you run it (a business bank account, not mixing money, signing as the LLC). That is a question for a lawyer in your state; this page does not answer it.</p>
+  <h2>The S corporation question</h2>
+  <p>&ldquo;LLC to save tax&rdquo; usually means an LLC that elects to be taxed as an S corporation (Form 2553). Then the business files its own return, Form 1120-S, runs payroll for you, and: &ldquo;${esc(S_CORP_PAY_QUOTE)}&rdquo; (<a href="${IRS_S_CORP_PAY_URL}">IRS, S corporation compensation</a>). Self-employment tax is saved only on what is paid out above that reasonable wage, and payroll, a second return and the state's fees all cost money first. Whether it pays at your profit is a calculation to make with a tax professional, with your own numbers; this page does not make it.</p>
+  <h2>Two owners is a different return</h2>
+  <p>&ldquo;${esc(LLC_PARTNERSHIP_QUOTE)}&rdquo; A partnership files Form 1065 and each owner gets a Schedule K-1 (<a href="${IRS_LLC_CORP_URL}">IRS, LLC filing as a corporation or partnership</a>). That includes spouses: &ldquo;${esc(LLC_SPOUSES_QUOTE)}&rdquo; Community property states are the exception, on the <a href="${IRS_SMLLC_URL}">same IRS page</a>.</p>
+  <h2>What matters more than the LLC</h2>
+  <p>With or without one, the tax is figured from the books: sales after refunds, every marketplace fee, <a href="${href("/cost-of-goods-sold")}">cost of goods</a> as items sell, <a href="${href("/mileage-deduction")}">the miles</a>, and a <a href="${href("/1099-k")}">1099-K</a> reconciled rather than copied. A seller who forms an LLC and keeps mixing personal and business money has the cost without the separation.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>${esc(SITE_NAME)} keeps the books for a reseller filing Schedule C, in their own name or as a one-owner LLC: payout reports from each marketplace imported and split into fees, shipping and refunds, cost of goods tracked by item and lot, a mileage log, quarterly estimates and a Schedule C-ready year-end file. It needs no bank feed, so a new LLC bank account changes nothing in the app. It does not prepare Form 1065 or 1120-S.</p>
+  <p class="muted">IRS and Franchise Tax Board wording read ${esc(LLC_CHECKED_ON)} from the pages linked above. The reseller and the profit are invented; the self-employment tax is the app's own 2026 Schedule SE figure.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "llc" })}</div>`;
+  const text = `# ${title}
+
+For federal tax, a one-owner LLC changes almost nothing: the profit is on Schedule C and pays self-employment tax as before. What it changes is legal and state-level, and in some states it costs money every year.
+
+## What the IRS does with a one-owner LLC
+
+IRS (${IRS_SMLLC_URL}): "${LLC_DISREGARDED_QUOTE}" "${LLC_SE_QUOTE}" On a W-9: "${LLC_W9_QUOTE}" "${LLC_NO_EIN_QUOTE}"
+
+## One profit, worked (invented)
+
+${usd(ex.profitCents)} of 2026 profit, no W-2 job: self-employment tax ${usd(ex.seTaxCents)} in your own name and ${usd(ex.seTaxCents)} as a one-owner LLC. California (${FTB_LLC_URL}): "${FTB_ANNUAL_QUOTE}" "${FTB_UNTIL_CANCEL_QUOTE}" That is ${share}% of this profit. IRS: "${LLC_STATE_QUOTE}"
+
+## What an LLC is for
+
+Separating the business's debts and claims from your own, under state law. Ask a lawyer in your state.
+
+## The S corporation question
+
+An LLC taxed as an S corporation files Form 1120-S and runs payroll. IRS (${IRS_S_CORP_PAY_URL}): "${S_CORP_PAY_QUOTE}" Whether it pays is a calculation for a tax professional with your numbers.
+
+## Two owners
+
+"${LLC_PARTNERSHIP_QUOTE}" "${LLC_SPOUSES_QUOTE}" (${IRS_LLC_CORP_URL})
+
+## In ${SITE_NAME}
+
+Books for a reseller filing Schedule C, in their own name or as a one-owner LLC; it does not prepare Form 1065 or 1120-S. Wording read ${LLC_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller LLC", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -15214,6 +15379,7 @@ export function allPages() {
     resellerTaxCalendar(),
     selfEmploymentTaxPage(),
     qbiDeductionPage(),
+    resellerLlc(),
     compare(),
     sellerLedgerAlternative(),
     quickbooksForResellers(),

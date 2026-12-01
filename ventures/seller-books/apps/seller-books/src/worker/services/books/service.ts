@@ -1,7 +1,7 @@
 // Database side of the books: loads tenant rows for the pure P&L / Schedule C builders and keeps lot costs
 // allocated. Every query filters by orgId.
 import type { ExpenseCategory } from "@shared/enums";
-import { PERIODS } from "@shared/estimated-tax";
+import { PERIODS, qbiOf, SS_WAGE_BASE, selfEmploymentTax } from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
 import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -31,6 +31,12 @@ import {
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
 import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
+import {
+  findPriorQbiLoss,
+  form8995Figures,
+  type PriorQbiLoss,
+  priorQbiLossNote,
+} from "./qbi-carryforward";
 import { fullyRefundedOrderIds } from "./refunded";
 import {
   buildScheduleC,
@@ -551,13 +557,16 @@ export async function scheduleCWorksheet(
   orgId: string,
   year: number,
   mileageRateCents: number | null,
+  /** False below admin: the Form 8995 figures leave out the saved wages and typed carry-ins. */
+  { savedFigures = true }: { savedFigures?: boolean } = {},
 ) {
-  const [input, miles, home, vehicle, priorForm8829] = await Promise.all([
+  const [input, miles, home, vehicle, priorForm8829, settings] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
     getVehicle(ctx, orgId, year),
     priorForm8829Carryover(ctx, orgId, year),
+    savedFigures ? getEstimateSettings(ctx, orgId, year) : null,
   ]);
   const ws = buildScheduleC({
     ...input,
@@ -577,9 +586,25 @@ export async function scheduleCWorksheet(
     trips: miles.trips,
     firstTrip,
   });
+  // Form 8995 lines 2, 3, 4 and 16 for this business: this year's line 31 less the deductible half of
+  // self-employment tax (on the saved W-2 wages, for the Social Security wage base), and the loss carried in.
+  const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
+  const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
+  const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
+    savedFigures,
+  });
+  const form8995 = form8995Figures({
+    year,
+    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    carryInCents: carry.cents,
+    source: carry.source,
+    savedFigures,
+    carryNote: carry.warnings[0] ?? null,
+  });
   return {
     ...ws,
     warnings: [...ws.warnings, ...carryWarnings, ...partIV.warnings],
+    form8995,
     mileageRateCents,
     businessMiles: miles.miles,
     homeOffice: home,
@@ -626,6 +651,86 @@ export async function priorForm8829Carryover(
       mileageRateCents,
     };
   });
+}
+
+/**
+ * The qualified business loss carried into `year` from the shop's earlier books (qbi-carryforward.ts has the
+ * rules). Each earlier year's line 31 profit is worked out from its own books, its mileage priced at the rate
+ * saved with that year's estimated-tax figures (else the IRS table by date), and its self-employment tax
+ * from that year's saved wages.
+ */
+export async function priorQbiLoss(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+  { savedFigures = true }: { savedFigures?: boolean } = {},
+): Promise<PriorQbiLoss> {
+  return findPriorQbiLoss(year, async (y) => {
+    const saved = await getEstimateSettings(ctx, orgId, y);
+    const mileageRateCents = saved?.mileageRate ?? null;
+    // Below admin, the saved wages and typed carry-ins (the taxpayer's own figures) are not read: the
+    // mileage rate alone is shared with every member.
+    const settings = savedFigures ? saved : null;
+    const [input, miles, home] = await Promise.all([
+      loadScheduleCInput(ctx, orgId, y, mileageRateCents),
+      businessMiles(ctx, orgId, `${y}-01-01`, `${y}-12-31`),
+      getHomeOffice(ctx, orgId, y),
+    ]);
+    const ws = buildScheduleC({
+      ...input,
+      businessMiles: miles.miles,
+      mileage: miles.byTrip,
+      homeOffice: home,
+    });
+    const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
+    const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
+    const se = selfEmploymentTax(profit, SS_WAGE_BASE[y], wages);
+    return {
+      qbiCents: qbiOf(profit, se),
+      typedCarryInCents:
+        settings?.qbiLossCarryforward == null
+          ? null
+          : Math.max(0, Math.round(settings.qbiLossCarryforward * 100)),
+    };
+  });
+}
+
+export interface QbiCarryIn {
+  /** The loss carried into the year (positive cents; 0 = none). */
+  cents: number;
+  /** "typed": the seller's own figure for the year; "books": worked out from earlier years' books. */
+  source: "typed" | "books";
+  /** The earlier years rolled forward, oldest first (empty when typed). */
+  years: PriorQbiLoss["years"];
+  warnings: string[];
+}
+
+/**
+ * The QBI loss carried into `year` for the estimated-tax figures: the seller's typed figure (dollars) when
+ * given, else the one the shop's earlier books carry.
+ */
+export async function qbiCarryIn(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+  typedDollars: number | null,
+  { savedFigures = true }: { savedFigures?: boolean } = {},
+): Promise<QbiCarryIn> {
+  if (typedDollars != null)
+    return {
+      cents: Math.max(0, Math.round(typedDollars * 100)),
+      source: "typed",
+      years: [],
+      warnings: [],
+    };
+  const p = await priorQbiLoss(ctx, orgId, year, { savedFigures });
+  const note = priorQbiLossNote(year, p);
+  const warnings = note ? [note] : [];
+  if (!savedFigures && p.cents > 0)
+    warnings.push(
+      "This carry-in is from the books alone: the wages and carry-ins saved on this page are seen only by owners and admins, so theirs can differ.",
+    );
+  return { cents: p.cents, source: "books", years: p.years, warnings };
 }
 
 const fromTenths = (n: number | null) => (n == null ? null : n / 10);
