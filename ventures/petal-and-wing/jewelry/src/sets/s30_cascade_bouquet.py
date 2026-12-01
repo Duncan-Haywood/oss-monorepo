@@ -10,7 +10,7 @@ Scale ladder of one motif family:
   L   blossom 5 round petals 4.0 mm, 3 mm blush centre
   M   floret 5 flat petals 3.0 mm, 2 mm centre
   S   floret 5 flat petals 2.3 mm, 1.5 mm centre
-  bud pear 6x4 (large pieces) or 5x3 (small pieces) on the end of a trailing stem
+  bud pear 6x4 on the end of a trailing stem (5x3 pear heads cast thin: 18% of surface under 0.5 mm)
 """
 import math
 import shapely.geometry as sg
@@ -36,7 +36,7 @@ def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, color=None, double=True):
     L.put(b, bs, x=x, y=y, rot=rot)
 
 
-def bud(L, x, y, rot, d=(5, 3), color='champagne'):
+def bud(L, x, y, rot, d=(6, 4), color='champagne'):
     """teardrop bud: one pear stone, point along rot, on a pad whose round end takes the stem."""
     pl, pw = d
     seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, PLATE_T + fz(pw) - DROP), rot=0, color=color)]
@@ -59,7 +59,7 @@ def _smooth(pts, n=8):
     return out
 
 
-def trail(L, pts, leaves=(), bud_d=(5, 3), bud_color='champagne', leaf_len=3.2, r=WIRE_R):
+def trail(L, pts, leaves=(), bud_d=(6, 4), bud_color='champagne', leaf_len=3.2, r=WIRE_R):
     """trailing greenery: a stem wire through pts, leaves at path fractions f on side s (+1 left, -1 right),
     and a teardrop bud at the end pointing on along the stem. leaves: [(f, s), ...] or [(f, s, length), ...]."""
     path = _smooth(pts)
@@ -129,7 +129,7 @@ def build_s30_ring_half_eternity(size=6.0):
            'Dainty band: one small blossom with a short stem of two leaves trailing to a tiny pear bud.')
 def build_s30_ring_stacker(size=6.0):
     def lay(L):
-        trail(L, [(0.8, 0), (3.8, 0.5), (6.6, -0.2)], leaves=[(0.45, 1, 2.6)], bud_d=(5, 3), bud_color='white')
+        trail(L, [(0.8, 0), (3.8, 0.5), (6.6, -0.2)], leaves=[(0.45, 1, 2.6)], bud_d=(6, 4), bud_color='white')
         bloom(L, 'M', 0, 0, 0, 'blush')
     return ring('s30-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
 
@@ -143,7 +143,7 @@ def build_s30_ring_bypass(size=6.0):
 
     def end_b():
         L = Layout()
-        trail(L, [(-2.2, 0.6), (0.0, -0.2), (1.6, 0.0)], leaves=[(0.3, 1, 2.6)], bud_d=(5, 3))
+        trail(L, [(-2.2, 0.6), (0.0, -0.2), (1.6, 0.0)], leaves=[(0.3, 1, 2.6)], bud_d=(6, 4))
         bloom(L, 'S', -2.4, 0.6, 0, 'blush')
         return union(L.parts), L.seats
     return bypass('s30-ring-bypass', size, end_a, end_b, leaves=False)
@@ -155,7 +155,7 @@ def build_s30_ring_bypass(size=6.0):
 def build_s30_ring_cascade(size=6.0):
     def lay(L):
         trail(L, [(-6.5, 0.0), (-10.5, 0.8), (-14.0, -0.3), (-16.5, 0.2)], leaves=[(0.3, -1, 2.8), (0.65, 1, 2.8)],
-              bud_d=(5, 3), bud_color='blush')
+              bud_d=(6, 4), bud_color='blush')
         L.put(capsule_chain([[x, 0, WIRE_R] for x in (-7.0, 7.0)], WIRE_R, 10))
         bloom(L, 'L', 0, 0, 0, 'white')
         bloom(L, 'M', -5.0, 0.2, 20, 'blush'); bloom(L, 'M', 5.0, -0.2, 40, 'blush')
@@ -181,21 +181,21 @@ def build_s30_cuff(size=None):
 
 
 @set_piece('s30-bangle', 'Cascade Bouquet Bangle', 'bracelet', SET,
-           'Slim closed bangle (64 mm, slips over the hand): florets and pairs of leaves alternate all the way round.')
+           'Slim closed bangle (64 mm, slips over the hand): twelve florets with pairs of leaves trailing between them all the way round.')
 def build_s30_bangle(size=None):
     def lay(L):
         t = 1.6
         R = SIZES['bangle_inner_d'] / 2 + t - 0.35
         C = 2 * math.pi * R
-        n = 10
+        n = 12
         for i in range(n):
             x = (i * C / n + math.pi * R) % C - math.pi * R
             bloom(L, 'M', x, 0, i * 40, 'white' if i % 2 else 'blush')
             xl = x + C / n / 2
             if xl > math.pi * R:
                 xl -= C
-            L.put(leaf(2.8, 1.4), x=xl, y=0, rot=60)
-            L.put(leaf(2.8, 1.4), x=xl, y=0, rot=240)
+            L.put(leaf(3.4, 1.6), x=xl - 0.4, y=0.2, rot=168)   # a pair of leaves along the band, like a vine
+            L.put(leaf(3.4, 1.6), x=xl + 0.4, y=-0.2, rot=-12)
     return bangle('s30-bangle', lay, w=2.6, t=1.6)
 
 
@@ -204,7 +204,7 @@ def build_s30_bangle(size=None):
            bom=BOM['chain_bracelet'])
 def build_s30_chain_bracelet(size=None):
     def lay(L):
-        trail(L, [(1.0, 0), (4.0, 0.6), (6.6, -0.2)], leaves=[(0.45, 1, 2.6)], bud_d=(5, 3), bud_color='blush')
+        trail(L, [(1.0, 0), (4.0, 0.6), (6.6, -0.2)], leaves=[(0.45, 1, 2.6)], bud_d=(6, 4), bud_color='blush')
         bloom(L, 'M', -2.0, 0, 0, 'white')
         bloom(L, 'S', -5.6, 0, 20, 'blush')
     return station('s30-chain-bracelet', 'bracelet', lay)
@@ -219,8 +219,8 @@ def build_s30_pendant(size=None):
     def lay(L):
         trail(L, [(0, -3), (0.6, -8), (-0.6, -13), (0, -16.5)], leaves=[(0.3, 1), (0.55, -1), (0.8, 1, 2.8)],
               bud_d=(6, 4), bud_color='white')
-        trail(L, [(-3, -3), (-4.6, -8), (-4.4, -11.5)], leaves=[(0.4, -1, 2.8)], bud_d=(5, 3), bud_color='champagne')
-        trail(L, [(3, -3), (4.6, -8), (4.4, -11.5)], leaves=[(0.4, 1, 2.8)], bud_d=(5, 3), bud_color='champagne')
+        trail(L, [(-3, -3), (-4.6, -8), (-4.4, -11.5)], leaves=[(0.4, -1, 2.8)], bud_d=(6, 4), bud_color='champagne')
+        trail(L, [(3, -3), (4.6, -8), (4.4, -11.5)], leaves=[(0.4, 1, 2.8)], bud_d=(6, 4), bud_color='champagne')
         bloom(L, 'XL', 0, 0)
         bloom(L, 'L', -6.6, -1.2, 20); bloom(L, 'L', 6.6, -1.2, -20)
         bloom(L, 'M', -3.4, 5.2, 0, 'blush'); bloom(L, 'M', 3.4, 5.2, 30, 'blush')
@@ -236,10 +236,10 @@ def build_s30_station_necklace(size=None):
         L.put(capsule_chain([[-11.0, 0, WIRE_R], [11.0, 0, WIRE_R]], WIRE_R, 10))
         bloom(L, 'L', 0, 0, 0, 'white')
         bloom(L, 'M', -5.0, 0, 20, 'blush'); bloom(L, 'M', 5.0, 0, 40, 'blush')
-        bloom(L, 'S', -9.0, 0, 10, 'white'); bloom(L, 'S', 9.0, 0, 30, 'white')
+        bloom(L, 'S', -8.8, 0, 10, 'white'); bloom(L, 'S', 8.8, 0, 30, 'white')
         for sgn in (-1, 1):
-            L.put(leaf(2.6, 1.3), x=sgn * 10.4, y=0, rot=90 - sgn * 40)
-            L.put(leaf(2.6, 1.3), x=sgn * 10.4, y=0, rot=-90 + sgn * 40)
+            L.put(leaf(2.6, 1.3), x=sgn * 11.0, y=0, rot=90 - sgn * 50)
+            L.put(leaf(2.6, 1.3), x=sgn * 11.0, y=0, rot=-90 + sgn * 50)
     return station('s30-station-necklace', 'necklace', lay)
 
 
@@ -249,8 +249,8 @@ def build_s30_station_necklace(size=None):
            'Little posy studs (pair): a floret with two leaves tucked beneath.', bom=BOM['stud'], qty=2)
 def build_s30_studs(size=None):
     def lay(L):
-        L.put(leaf(2.8, 1.4), x=0.4, y=-1.4, rot=-60)
-        L.put(leaf(2.8, 1.4), x=-0.4, y=-1.4, rot=-120)
+        L.put(leaf(2.6, 1.3), x=1.3, y=-2.3, rot=-55)
+        L.put(leaf(2.6, 1.3), x=-1.3, y=-2.3, rot=-125)
         bloom(L, 'M', 0, 0, 0, 'white')
     return earring('s30-studs', lay, 'stud')
 
@@ -260,7 +260,7 @@ def build_s30_studs(size=None):
            bom=BOM['drop'], qty=2)
 def build_s30_drops(size=None):
     def lay(L):
-        trail(L, [(0, -2.0), (0.6, -5.2), (-0.3, -8.4)], leaves=[(0.35, 1, 2.8), (0.7, -1, 2.6)], bud_d=(5, 3),
+        trail(L, [(0, -2.0), (0.6, -5.2), (-0.3, -8.4)], leaves=[(0.35, 1, 2.8), (0.7, -1, 2.6)], bud_d=(6, 4),
               bud_color='white')
         bloom(L, 'L', 0, 0, 18, 'blush')
     return earring('s30-drops', lay, 'drop')
@@ -273,7 +273,7 @@ def build_s30_drops(size=None):
            bom=BOM['anklet'])
 def build_s30_anklet(size=None):
     def lay(L):
-        trail(L, [(-0.4, 0), (2.4, 0.5), (4.6, -0.1)], leaves=[(0.5, 1, 2.4)], bud_d=(5, 3), bud_color='blush')
+        trail(L, [(-0.4, 0), (2.4, 0.5), (4.6, -0.1)], leaves=[(0.5, 1, 2.4)], bud_d=(6, 4), bud_color='blush')
         bloom(L, 'S', -1.4, 0, 0, 'white')
         bloom(L, 'S', -4.8, 0, 36, 'blush')
     return station('s30-anklet', 'anklet', lay)
@@ -301,5 +301,5 @@ def build_s30_tiara(size=None):
                 bloom(L, s, sgn * x, h + 0.6, x * 7, c)
                 L.put(capsule_chain([[sgn * x, 0.8, WIRE_R], [sgn * x, max(1.0, h - 1.0), WIRE_R]], WIRE_R, 10))
             # hanging bud under the side bouquet blossoms
-            trail(L, [(sgn * 7.5, 9.0), (sgn * 8.5, 5.5)], leaves=(), bud_d=(5, 3), bud_color='white')
+            trail(L, [(sgn * 7.5, 9.0), (sgn * 8.5, 5.5)], leaves=(), bud_d=(6, 4), bud_color='white')
     return tiara('s30-tiara', lay)
