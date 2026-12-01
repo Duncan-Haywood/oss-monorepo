@@ -620,6 +620,18 @@ Ticked items are on `main`.
   is unchanged. Not done: a window or vent inside the triangle, the CLI's help text naming the key, and a check of the triangle's stud lengths against a framer's own
   gable cut list.
 
+- Gable vents and windows in a platform triangle (2026-12-01, platform-gable-vent): `gable.openings`
+  (offset, width, height, `bottom` above the gable bottom plate, default 1-1/2 in so the sill sits on it)
+  framed with a full gable stud each side as the king, a flat header and sill ("gable header", "gable
+  sill" in the cut list) and cripples on the layout above and below ("cripple"). Refused with a reason
+  when the header would hit the sloped plate, a king leaves the wall, two openings share a king, or the
+  gable is balloon framed. Page: a "Gable vent" column per wall (`18 x 24 @ 12`, centred under the peak),
+  driven in Chromium. The CLI help now names the gable keys (`framing`, `openings`). The 28 ft 6:12
+  platform gable with an 18 x 24 vent: 60 pieces from 36 boards (`rake-wall-studs.html`, pinned by
+  `platform-gable.test.mjs`). Not done: an off-centre or second vent on the page (the plan key takes
+  any number), the vent's area taken off the gable sheathing and siding, and the framer's cut-list check
+  above.
+
 ## Known gaps (quality audit 2026-11-19)
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
