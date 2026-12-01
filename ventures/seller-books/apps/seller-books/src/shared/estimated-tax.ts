@@ -365,7 +365,14 @@ export interface EstimateInput extends TaxContext {
   withholding: number;
   /** Last year's total tax (Form 1040 line 24), or null when not given. */
   priorYearTax: number | null;
+  /** The checkbox: last year's AGI was over the 110% line. Used only when `priorYearAgi` is not given. */
   priorAgiOver150k: boolean;
+  /**
+   * Last year's adjusted gross income (Form 1040, line 11), in cents, or null/omitted when not typed. When
+   * given it decides the 110% rule against the year's own line ({@link priorAgiLimit}), and the checkbox is
+   * ignored.
+   */
+  priorYearAgi?: number | null;
   /** Estimated payments already sent for each of the four dates. */
   paid: number[];
 }
@@ -398,7 +405,17 @@ export interface Estimate {
   /** This year's profit projected from the books so far (whole year once it is over). */
   projectedProfit: number | null;
   projected: YearTax | null;
-  safeHarbor: { current90: number | null; prior: number | null; required: number | null };
+  safeHarbor: {
+    current90: number | null;
+    prior: number | null;
+    required: number | null;
+    /** 100 or 110: the share of last year's tax the prior-year safe harbour asks for. */
+    priorPercent: 100 | 110;
+    /** Why that share: the AGI typed against its line, the checkbox, or neither. */
+    priorPercentFrom: "agi" | "checkbox" | "default";
+    /** The AGI line used for this filing status (cents): $150,000, or $75,000 on a separate return. */
+    agiLimit: number;
+  };
   /** Tax after withholding under $1,000: no estimated payments are required (IRC 6654(e)(1)). */
   exempt: boolean;
   rows: EstimateRow[];
@@ -421,6 +438,30 @@ export interface PenaltySoFar {
   /** Each due date that has passed: its underpayment (Section A line 17) and its penalty so far. */
   byDate: { due: string; underpayment: number; cents: number }[];
   warnings: string[];
+}
+
+/**
+ * The prior-year AGI above which the safe harbour is 110% of last year's tax rather than 100%: $150,000,
+ * or $75,000 for a married individual filing a separate return for the year being estimated (IRC
+ * 6654(d)(1)(C)(i) and (ii); the 1040-ES and Form 2210 instructions say the same). "More than": AGI of
+ * exactly $150,000 stays at 100%. In cents.
+ */
+export function priorAgiLimit(filing: Filing): number {
+  return filing === "mfs" ? D(75_000) : D(150_000);
+}
+
+/** Whether the 110% rule applies, and what decided it: a typed AGI wins over the checkbox. */
+export function priorYearPercent(input: {
+  filing: Filing;
+  priorAgiOver150k: boolean;
+  priorYearAgi?: number | null;
+}): { percent: 100 | 110; from: "agi" | "checkbox" | "default" } {
+  const agi = input.priorYearAgi;
+  if (agi != null && Number.isFinite(agi))
+    return { percent: agi > priorAgiLimit(input.filing) ? 110 : 100, from: "agi" };
+  return input.priorAgiOver150k
+    ? { percent: 110, from: "checkbox" }
+    : { percent: 100, from: "default" };
 }
 
 const DAY = 86_400_000;
@@ -468,10 +509,11 @@ export function estimate(input: EstimateInput): Estimate {
   const projected = projectedProfit == null ? null : yearTax(projectedProfit, ctx);
 
   const current90 = projected ? Math.round(projected.total * 0.9) : null;
+  const pct = priorYearPercent(input);
   const prior =
     input.priorYearTax == null || !Number.isFinite(input.priorYearTax)
       ? null
-      : Math.round(Math.max(0, input.priorYearTax) * (input.priorAgiOver150k ? 1.1 : 1));
+      : Math.round((Math.max(0, input.priorYearTax) * pct.percent) / 100);
   if (prior == null)
     warnings.push(
       "Enter last year's total tax (Form 1040, line 24) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
@@ -588,7 +630,14 @@ export function estimate(input: EstimateInput): Estimate {
     bracketsOnFile,
     projectedProfit,
     projected,
-    safeHarbor: { current90, prior, required },
+    safeHarbor: {
+      current90,
+      prior,
+      required,
+      priorPercent: pct.percent,
+      priorPercentFrom: pct.from,
+      agiLimit: priorAgiLimit(input.filing),
+    },
     exempt,
     rows,
     next,

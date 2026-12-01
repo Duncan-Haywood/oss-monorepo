@@ -389,6 +389,8 @@ const etBody = z.object({
   withholding: dollarsIn.min(0).default(0),
   priorYearTax: dollarsIn.min(0).nullable().optional(),
   priorAgiOver150k: z.boolean().default(false),
+  /** Last year's AGI, dollars (Form 1040 line 11); when given it decides the 110% rule, not the checkbox. */
+  priorYearAgi: dollarsIn.nullable().optional(),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -413,6 +415,7 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     withholding: cents(q.withholding),
     priorYearTax: q.priorYearTax == null ? null : cents(q.priorYearTax),
     priorAgiOver150k: q.priorAgiOver150k,
+    priorYearAgi: q.priorYearAgi == null ? null : cents(q.priorYearAgi),
     paid: q.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
@@ -436,6 +439,7 @@ const estimateSettingsBody = z.object({
   withholding: dollarsIn.min(0),
   priorYearTax: dollarsIn.min(0).nullable(),
   priorAgiOver150k: z.boolean(),
+  priorYearAgi: dollarsIn.nullable().default(null),
   mileageRate: z.number().min(0).max(500).nullable(),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });

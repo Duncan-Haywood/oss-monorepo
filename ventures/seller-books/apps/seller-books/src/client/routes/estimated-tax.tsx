@@ -51,7 +51,14 @@ interface Estimate {
     qbiDeduction: number;
     taxable: number;
   } | null;
-  safeHarbor: { current90: number | null; prior: number | null; required: number | null };
+  safeHarbor: {
+    current90: number | null;
+    prior: number | null;
+    required: number | null;
+    priorPercent: 100 | 110;
+    priorPercentFrom: "agi" | "checkbox" | "default";
+    agiLimit: number;
+  };
   exempt: boolean;
   rows: Row[];
   next: { due: string; stillToPay: number | null } | null;
@@ -199,6 +206,7 @@ export function EstimatedTaxPage() {
     withholding: num(inputs.withholding) ?? 0,
     priorYearTax: num(inputs.priorYearTax),
     priorAgiOver150k: inputs.priorAgiOver150k,
+    priorYearAgi: num(inputs.priorYearAgi),
     paid: inputs.paid.map((p) => Math.max(0, num(p) ?? 0)),
     ...(num(inputs.mileageRate) != null ? { mileageRate: num(inputs.mileageRate) } : {}),
   };
@@ -213,7 +221,7 @@ export function EstimatedTaxPage() {
 
   const field = (
     label: string,
-    k: "wages" | "otherIncome" | "withholding" | "priorYearTax",
+    k: "wages" | "otherIncome" | "withholding" | "priorYearTax" | "priorYearAgi",
     hint?: string,
   ) => (
     <label>
@@ -311,18 +319,26 @@ export function EstimatedTaxPage() {
           {field("Federal tax withheld", "withholding", "From those wages, for the year")}
           {field("Other taxable income", "otherIncome", "Interest, dividends, ...")}
           {field("Last year's total tax", "priorYearTax", "Form 1040, line 24")}
-          <label className="flex items-center gap-2 self-center text-sm">
-            <input
-              type="checkbox"
-              disabled={!ready}
-              checked={inputs.priorAgiOver150k}
-              onChange={(ev) => set("priorAgiOver150k", ev.target.checked)}
-            />
-            {/* IRC 6654(d)(1)(C): $75,000 for a separate return in the year being estimated. */}
-            {inputs.filing === "mfs"
-              ? "Last year's AGI was over $75,000 (the limit when filing separately this year)"
-              : "Last year's AGI was over $150,000 ($75,000 if filing separately this year)"}
-          </label>
+          {field(
+            "Last year's AGI",
+            "priorYearAgi",
+            "Form 1040, line 11: decides 100% or 110% of last year's tax",
+          )}
+          {/* Without an AGI typed, the older yes/no box still decides (figures saved before the box). */}
+          {num(inputs.priorYearAgi) == null && (
+            <label className="flex items-center gap-2 self-center text-sm">
+              <input
+                type="checkbox"
+                disabled={!ready}
+                checked={inputs.priorAgiOver150k}
+                onChange={(ev) => set("priorAgiOver150k", ev.target.checked)}
+              />
+              {/* IRC 6654(d)(1)(C): $75,000 for a separate return in the year being estimated. */}
+              {inputs.filing === "mfs"
+                ? "Or tick: last year's AGI was over $75,000 (the limit when filing separately this year)"
+                : "Or tick: last year's AGI was over $150,000 ($75,000 if filing separately this year)"}
+            </label>
+          )}
           <label>
             <span className="label">One mileage rate for every trip (¢/mile, optional)</span>
             <input
@@ -455,6 +471,17 @@ export function EstimatedTaxPage() {
                     <td>Total federal tax</td>
                     <td className="num">{usd(e.projected.total)}</td>
                   </tr>
+                  {e.safeHarbor.prior != null && (
+                    <tr>
+                      <td>
+                        {e.safeHarbor.priorPercent}% of last year's tax
+                        <span className="block text-xs text-stone-500">
+                          {priorPercentWhy(e.safeHarbor)}
+                        </span>
+                      </td>
+                      <td className="num">{usd(e.safeHarbor.prior)}</td>
+                    </tr>
+                  )}
                   <tr>
                     <td>Required this year (safe harbour)</td>
                     <td className="num">{usd(e.safeHarbor.required)}</td>
@@ -479,6 +506,17 @@ export function EstimatedTaxPage() {
       )}
     </div>
   );
+}
+
+/** One line under "N% of last year's tax" saying what set the share (IRC 6654(d)(1)(C)). */
+function priorPercentWhy(h: Estimate["safeHarbor"]): string {
+  const limit = usd(h.agiLimit);
+  if (h.priorPercentFrom === "agi")
+    return h.priorPercent === 110
+      ? `Last year's AGI was over ${limit}, so the prior-year figure is 110%.`
+      : `Last year's AGI was not over ${limit}, so 100% is enough.`;
+  if (h.priorPercentFrom === "checkbox") return `You ticked "AGI over ${limit}".`;
+  return `Enter last year's AGI to check it against the ${limit} line for 110%.`;
 }
 
 /**

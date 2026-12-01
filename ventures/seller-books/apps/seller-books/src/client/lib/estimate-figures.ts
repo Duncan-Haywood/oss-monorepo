@@ -11,6 +11,8 @@ export interface Inputs {
   withholding: string;
   priorYearTax: string;
   priorAgiOver150k: boolean;
+  /** Last year's AGI as typed; when filled it decides the 110% rule and the checkbox is not shown. */
+  priorYearAgi: string;
   mileageRate: string;
   paid: [string, string, string, string];
 }
@@ -22,6 +24,7 @@ export const EMPTY: Inputs = {
   withholding: "",
   priorYearTax: "",
   priorAgiOver150k: false,
+  priorYearAgi: "",
   mileageRate: "",
   paid: ["", "", "", ""],
 };
@@ -39,6 +42,8 @@ export interface Saved {
   withholding: number;
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
+  /** Absent in figures saved before the AGI box existed. */
+  priorYearAgi?: number | null;
   mileageRate: number | null;
   paid: [number, number, number, number];
 }
@@ -53,6 +58,7 @@ export function fromSaved(s: Saved): Inputs {
     withholding: text(s.withholding),
     priorYearTax: s.priorYearTax == null ? "" : String(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgi: s.priorYearAgi == null ? "" : String(s.priorYearAgi),
     mileageRate: s.mileageRate == null ? "" : String(s.mileageRate),
     paid: s.paid.map(text) as Inputs["paid"],
   };
@@ -66,6 +72,7 @@ export function toSaved(i: Inputs): Saved {
     withholding: num(i.withholding) ?? 0,
     priorYearTax: num(i.priorYearTax),
     priorAgiOver150k: i.priorAgiOver150k,
+    priorYearAgi: num(i.priorYearAgi),
     mileageRate: num(i.mileageRate),
     paid: i.paid.map((p) => Math.max(0, num(p) ?? 0)) as Saved["paid"],
   };

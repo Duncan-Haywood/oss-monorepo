@@ -156,6 +156,7 @@ export async function yearEstimate(
     withholding: cents(s.withholding),
     priorYearTax: s.priorYearTax == null ? null : cents(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgi: s.priorYearAgi == null ? null : cents(s.priorYearAgi),
     paid: s.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,

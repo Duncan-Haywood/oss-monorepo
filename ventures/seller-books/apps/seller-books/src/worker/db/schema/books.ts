@@ -500,6 +500,8 @@ export const estimateSettings = sqliteTable(
     /** Form 1040 line 24 for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
+    /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
+    priorYearAgiCents: cents("prior_year_agi_cents"),
     /** Cents per mile for every trip; null for the IRS rate on each trip's date. */
     mileageRate: real("mileage_rate"),
     /** Estimated payments sent toward the April, June, September and January due dates. */

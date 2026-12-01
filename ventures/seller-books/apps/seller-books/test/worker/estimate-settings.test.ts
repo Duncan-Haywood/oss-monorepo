@@ -19,6 +19,7 @@ interface Saved {
     withholding: number;
     priorYearTax: number | null;
     priorAgiOver150k: boolean;
+    priorYearAgi: number | null;
     mileageRate: number | null;
     paid: number[];
     updatedAt: string;
@@ -32,6 +33,7 @@ const FIGURES = {
   withholding: 4100,
   priorYearTax: 6800.1,
   priorAgiOver150k: false,
+  priorYearAgi: 162500.75,
   mileageRate: 70,
   paid: [1200, 1200.33, 0, 0],
 };
@@ -82,12 +84,41 @@ describe("saved estimated-tax figures", () => {
       year: 2026,
       wagesCents: 5200050,
       paidQ3Cents: 150000,
+      priorYearAgiCents: 16250075,
     });
     expect(exp.records.estimateSettings?.[0]).not.toHaveProperty("orgId");
 
     expect((await api(path(t), { method: "DELETE", as: t.userId })).status).toBe(200);
     expect((await json<Saved>(await api(path(t), { as: t.userId }))).settings).toBeNull();
     expect((await api(path(t), { method: "DELETE", as: t.userId })).status).toBe(404);
+  });
+
+  it("keeps last year's AGI blank when an older page saves without it, and figures 110% from it", async () => {
+    const t = await setupTenant();
+    const { priorYearAgi: _, ...older } = FIGURES;
+    const put = await api(path(t), { method: "PUT", as: t.userId, json: older });
+    expect(put.status).toBe(200);
+    expect((await json<Saved>(put)).settings?.priorYearAgi).toBeNull();
+
+    // Last year's tax $6,800.10. AGI $162,500.75 on a joint return is over $150,000: 110% = $7,480.11.
+    // The same AGI is under nothing lower, but $80,000 filing separately is over $75,000.
+    const prior = async (body: Record<string, unknown>) => {
+      const r = await api(`/api/orgs/${t.orgId}/reports/estimated-tax`, {
+        method: "POST",
+        as: t.userId,
+        json: { year: 2026, asOf: "2026-12-31", priorYearTax: 6800.1, ...body },
+      });
+      expect(r.status).toBe(200);
+      return (await json<{ safeHarbor: { prior: number; priorPercent: number } }>(r)).safeHarbor;
+    };
+    expect(await prior({ filing: "mfj", priorYearAgi: 162500.75 })).toMatchObject({
+      prior: 748011,
+      priorPercent: 110,
+    });
+    expect(await prior({ filing: "mfj", priorYearAgi: 80000 })).toMatchObject({ prior: 680010 });
+    expect(await prior({ filing: "mfs", priorYearAgi: 80000 })).toMatchObject({ prior: 748011 });
+    // No AGI: the checkbox still decides, as before.
+    expect(await prior({ priorAgiOver150k: true })).toMatchObject({ priorPercent: 110 });
   });
 
   it("refuses bad figures", async () => {

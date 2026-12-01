@@ -8,6 +8,7 @@ const SAVED: Saved = {
   withholding: 0,
   priorYearTax: 0,
   priorAgiOver150k: true,
+  priorYearAgi: -2500,
   mileageRate: 0,
   paid: [900, 0, 900.25, 0],
 };
@@ -18,6 +19,7 @@ describe("estimated-tax figures", () => {
     expect(typed.withholding).toBe("");
     expect(typed.priorYearTax).toBe("0");
     expect(typed.mileageRate).toBe("0");
+    expect(typed.priorYearAgi).toBe("-2500");
     expect(typed.paid).toEqual(["900", "", "900.25", ""]);
     expect(toSaved(typed)).toEqual(SAVED);
   });
@@ -34,6 +36,12 @@ describe("estimated-tax figures", () => {
     expect(s.priorYearTax).toBeNull();
     expect(s.mileageRate).toBeNull();
     expect(s.paid).toEqual([1200, 0, 0, 0]);
+  });
+
+  it("reads figures saved before the AGI box as no AGI typed", () => {
+    const { priorYearAgi: _, ...old } = SAVED;
+    expect(fromSaved(old).priorYearAgi).toBe("");
+    expect(toSaved(fromSaved(old)).priorYearAgi).toBeNull();
   });
 
   it("knows an untouched page", () => {

@@ -17,6 +17,8 @@ export interface EstimateSettings {
   withholding: number;
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
+  /** Last year's AGI (Form 1040 line 11), or null when not entered. Optional on input: older clients omit it. */
+  priorYearAgi?: number | null;
   mileageRate: number | null;
   paid: [number, number, number, number];
   updatedAt?: string;
@@ -42,6 +44,7 @@ export async function getEstimateSettings(
     withholding: toDollars(row.withholdingCents),
     priorYearTax: row.priorYearTaxCents == null ? null : toDollars(row.priorYearTaxCents),
     priorAgiOver150k: row.priorAgiOver150k,
+    priorYearAgi: row.priorYearAgiCents == null ? null : toDollars(row.priorYearAgiCents),
     mileageRate: row.mileageRate,
     paid: [
       toDollars(row.paidQ1Cents),
@@ -66,6 +69,7 @@ export async function putEstimateSettings(
     withholdingCents: toCents(s.withholding),
     priorYearTaxCents: s.priorYearTax == null ? null : toCents(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgiCents: s.priorYearAgi == null ? null : toCents(s.priorYearAgi),
     mileageRate: s.mileageRate,
     paidQ1Cents: toCents(s.paid[0]),
     paidQ2Cents: toCents(s.paid[1]),
