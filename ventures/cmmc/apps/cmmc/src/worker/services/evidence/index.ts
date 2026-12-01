@@ -6,7 +6,13 @@
 import { type ArtifactLine, artifactLines, SHA256_HEX } from "@shared/artifact-list";
 import { and, count, desc, eq, isNotNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { affirmation, controlEvidenceLink, evidence, keptArtifact } from "../../db/schema";
+import {
+  affirmation,
+  controlEvidenceLink,
+  evidence,
+  keptArtifact,
+  serviceProvider,
+} from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -338,14 +344,15 @@ export async function recordKeptArtifact(
 }
 
 /**
- * Files (uploaded on or linked to the requirement) plus kept artifacts per requirement id, for the evidence coverage check
+ * Files (uploaded on or linked to the requirement), kept artifacts, and providers' CRM files (for the
+ * requirements the CRM gives wholly to the provider) per requirement id, for the evidence coverage check
  * (`evidenceCoverage` in @shared/controls). Counts only; no names or contents leave the query.
  */
 export async function evidenceCountsByControl(
   ctx: AppContext,
   orgId: string,
 ): Promise<Map<string, number>> {
-  const [files, kept, linked] = await Promise.all([
+  const [files, kept, linked, crms] = await Promise.all([
     ctx.db
       .select({ controlId: evidence.controlId, n: count() })
       .from(evidence)
@@ -365,11 +372,28 @@ export async function evidenceCountsByControl(
       .where(eq(controlEvidenceLink.orgId, orgId))
       .groupBy(controlEvidenceLink.controlId)
       .all(),
+    // A provider's customer responsibility matrix, held as one of this org's files, backs the
+    // requirements it gives wholly to the provider (32 CFR 170.19(c)(2)(ii): the CRM "describes the
+    // responsibilities of the OSA and ESP"). A shared requirement is not counted: the shop's own part
+    // still needs its own evidence. The join keeps another org's file id from ever counting.
+    ctx.db
+      .select({ controls: serviceProvider.controls })
+      .from(serviceProvider)
+      .innerJoin(
+        evidence,
+        and(eq(evidence.id, serviceProvider.crmEvidenceId), eq(evidence.orgId, orgId)),
+      )
+      .where(eq(serviceProvider.orgId, orgId))
+      .all(),
   ]);
   const out = new Map<string, number>();
   for (const r of [...files, ...kept, ...linked]) {
     if (r.controlId) out.set(r.controlId, (out.get(r.controlId) ?? 0) + r.n);
   }
+  for (const p of crms)
+    for (const share of p.controls ?? [])
+      if (share.responsibility === "provider")
+        out.set(share.controlId, (out.get(share.controlId) ?? 0) + 1);
   return out;
 }
 

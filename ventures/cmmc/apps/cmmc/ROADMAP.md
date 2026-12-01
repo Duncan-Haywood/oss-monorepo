@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Provider CRM files count as evidence (2026-12-01, crm-evidence-coverage, every plan to read, Level 2 to record
+  providers): closes part of the evidence-per-control entry's "Not done: files attached through other tabs". A
+  provider's customer responsibility matrix linked as a file on the Providers tab now counts, in
+  `evidenceCountsByControl` (services/evidence), for each requirement the CRM gives wholly to the provider, so a
+  shop whose cloud email provider carries SC.L2-3.13.11 is not told to upload the same matrix to every requirement.
+  A shared requirement is not counted (the shop's own part still needs its own file), a provider marked with no
+  CRM file counts for nothing, and the join on `evidence.org_id` keeps another org's file id from counting.
+  Deleting the file clears the link (existing `unlinkProviderEvidence`) and the requirements are uncovered again.
+  Dashboard note and the marketing site's features line say so. Test: `test/worker/evidence-coverage.test.ts`
+  ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
+  service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
+  policy part of a requirement only); evidence per assessment objective.
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
