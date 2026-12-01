@@ -81,7 +81,7 @@ class GhTest(unittest.TestCase):
     def test_a_burst_limit_with_budget_left_is_not_called_spent(self):
         runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 15000, "reset": 1764590400}', stderr="")
         hint = lp.rate_limit_hint(runner)
-        self.assertIn("secondary (burst)", hint)
+        self.assertIn("does not describe the limit hit", hint)
         self.assertNotIn("is spent", hint)
 
     def test_rate_limit_hint_survives_unreadable_rate_limit(self):

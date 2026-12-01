@@ -49,7 +49,7 @@
   },
   {
    "file": "platform/ci/land_pr.py",
-   "issue": "A 'rate limit exceeded for user ID' 403 printed 'hourly REST budget is spent (15000 left)', which contradicts itself; it was the secondary burst limit. Fixed here (P123)."
+   "issue": "A 'rate limit exceeded for user ID' 403 printed 'hourly REST budget is spent (15000 left)', which contradicts itself; rate_limit read 0 then 15000 nine seconds apart, so waiting on it (the hint's own --until) passed at once. Fixed here (P123): a fixed wait when the reading disagrees."
   }
  ],
  "deviations": [
