@@ -1843,7 +1843,12 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         # records). Two "start here" signals (fewest claims, fewest front doors) then pointed at
         # different bets (2026-11-28 friction), so the front door leads and the product item is
         # the "or".
-        pick = front_door_pick(sorted(r for _, r, _ in present), PUBLIC_ROOT, tag) if demand else None
+        # A bet still built in private-monorepo lands its front-door PRs there, which this
+        # repository's log cannot see: counted here it read "0 front-door PRs" and looked least
+        # worked (friction 2026-12-01 00:43, bet #7 grants after private-monorepo PR #492).
+        public = sorted(r for _, r, a in present if bet_venture(a, repo))
+        elsewhere = sorted((r, a) for _, r, a in present if not bet_venture(a, repo))
+        pick = front_door_pick(public, PUBLIC_ROOT, tag) if demand and public else None
         new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
                     f"(check its ROADMAP's Done list first)")
         if pick:
@@ -1855,6 +1860,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
                   + (f" (next least worked: {rest})" if rest else "")
                   + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
             print(tally)
+            if elsewhere:
+                print("  Not counted (built outside this repository; search that repository's PRs): "
+                      + "; ".join(f"#{r} {a}" for r, a in elsewhere) + ".")
             print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
                   f"Open one from its wedge with {new_item}.")
             print_not_done(gaps, least, tag)
