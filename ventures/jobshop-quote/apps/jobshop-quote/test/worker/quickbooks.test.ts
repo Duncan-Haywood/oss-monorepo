@@ -320,6 +320,113 @@ describe("a won quote as a QuickBooks invoice", () => {
   });
 });
 
+// The send uses the customer's name as the shop's books spell it (docs/QUICKBOOKS.md, "Customer
+// names as your books spell them"), the same name the import files use: typed on the card or
+// remembered, else the quote's company.
+describe("the send's customer, as the books name it", () => {
+  const card = (t: Tenant, id: string) =>
+    json<QuoteQuickBooksDto>(api(t.path(`/quotes/${id}/quickbooks`), { as: t.userId }));
+  const sendAs = (t: Tenant, id: string, customerName: string) =>
+    api(t.path(`/quotes/${id}/quickbooks`), {
+      method: "POST",
+      as: t.userId,
+      json: { choices: [], customerName },
+    });
+  const customerOf = async (t: Tenant, sent: QuoteQuickBooksDto) => {
+    const books = await booksOf(t);
+    const inv = [...books.invoices.values()].find((i) => i.docNumber === sent.invoice?.docNumber);
+    return books.customers.get(inv?.customerId ?? "");
+  };
+  async function twoWon() {
+    const { t, one } = await setup();
+    const a = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([25]) }]);
+    const b = await quoteWith(t, [{ partNumber: "BRK-1002", inputs: one([25]) }]);
+    await win(t, a.id);
+    await win(t, b.id);
+    await connect(t);
+    return { t, a, b };
+  }
+
+  it("uses the name remembered from a file, and an existing customer as it is", async () => {
+    const { t, a, b } = await twoWon();
+    const books = await booksOf(t);
+    const existing = await books.upsertCustomer({
+      displayName: "Example Robotics, LLC",
+      companyName: "Example Robotics",
+      email: "ap@example.com",
+    });
+    // Typed once, on a download for the other quote.
+    const file = await api(t.path(`/quotes/${b.id}/quickbooks.csv`), {
+      method: "POST",
+      as: t.userId,
+      json: { choices: [], dueDays: 30, customerName: "Example Robotics, LLC" },
+    });
+    expect(file.status).toBe(200);
+    expect((await card(t, a.id)).booksCustomer).toBe("Example Robotics, LLC");
+
+    const upserts = books.calls.filter((c) => c.method === "upsertCustomer").length;
+    const sent = await json<QuoteQuickBooksDto>(send(t, a.id));
+    const customer = await customerOf(t, sent);
+    expect(customer?.id).toBe(existing.id);
+    // Found, not upserted: the shop's record keeps its own company name and email.
+    expect(books.calls.filter((c) => c.method === "upsertCustomer").length).toBe(upserts);
+    expect(customer).toMatchObject({ companyName: "Example Robotics", email: "ap@example.com" });
+    // No second customer under the quote's spelling.
+    expect([...books.customers.values()].map((c) => c.displayName)).toEqual([
+      "Example Robotics, LLC",
+    ]);
+  });
+
+  it("adds a name typed on the send, with the quote's company, and remembers it", async () => {
+    const { t, a, b } = await twoWon();
+    const sent = await json<QuoteQuickBooksDto>(sendAs(t, a.id, "  Example   Robotics West "));
+    expect(await customerOf(t, sent)).toMatchObject({
+      displayName: "Example Robotics West",
+      companyName: "Example Robotics LLC",
+    });
+    // Remembered for the customer's next quote, sent or downloaded.
+    expect((await card(t, b.id)).booksCustomer).toBe("Example Robotics West");
+    const next = await json<QuoteQuickBooksDto>(send(t, b.id));
+    expect((await customerOf(t, next))?.displayName).toBe("Example Robotics West");
+  });
+
+  it("goes back to the quote's company on a blank name, and forgets the remembered one", async () => {
+    const { t, a, b } = await twoWon();
+    await json(sendAs(t, a.id, "Example Robotics West"));
+    const sent = await json<QuoteQuickBooksDto>(sendAs(t, b.id, ""));
+    expect((await customerOf(t, sent))?.displayName).toBe("Example Robotics LLC");
+    expect((await card(t, a.id)).booksCustomer).toBeNull();
+  });
+
+  it("sends a Customer:Job name to the job QuickBooks has, and never creates one", async () => {
+    const { t, a } = await twoWon();
+    const books = await booksOf(t);
+    const missing = await sendAs(t, a.id, "Example Robotics:Line 4 retrofit");
+    expect(missing.status).toBe(409);
+    expect(await missing.text()).toContain('no customer or job named \\"Line 4 retrofit\\"');
+    expect(books.customers.size).toBe(0);
+    expect(books.invoices.size).toBe(0);
+    // A refused send remembers nothing.
+    expect((await card(t, a.id)).booksCustomer).toBeNull();
+
+    // QuickBooks Online keeps a job's own name unique; the fake stands one in by that name.
+    const job = await books.upsertCustomer({ displayName: "Line 4 retrofit" });
+    const sent = await json<QuoteQuickBooksDto>(
+      sendAs(t, a.id, "Example Robotics:Line 4 retrofit"),
+    );
+    expect((await customerOf(t, sent))?.id).toBe(job.id);
+    expect(books.customers.size).toBe(1);
+    expect((await card(t, a.id)).booksCustomer).toBe("Example Robotics:Line 4 retrofit");
+  });
+
+  it("refuses a name over 41 characters", async () => {
+    const { t, a } = await twoWon();
+    const res = await sendAs(t, a.id, "x".repeat(42));
+    expect(res.status).toBe(400);
+    expect((await booksOf(t)).invoices.size).toBe(0);
+  });
+});
+
 describe("the shop's own QuickBooks item and income account", () => {
   const setItem = (t: Tenant, itemId: string | null, as = t.userId) =>
     api(t.path("/quickbooks/item"), { method: "PUT", as, json: { itemId } });
