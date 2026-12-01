@@ -239,6 +239,13 @@
       "when": 1796126338237,
       "tag": "0033_evidence_objectives",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1796142203774,
+      "tag": "0034_supplier_receipts",
+      "breakpoints": true
     }
   ]
 }

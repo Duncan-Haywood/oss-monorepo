@@ -56,6 +56,26 @@ checks the pair. No customers yet.
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
 
+- Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
+  bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
+  message for every shop, so an estimator with their own way of chasing a quote retyped it on every
+  quote; QuotedPart- and CRM-style tools let a shop keep its own wording. The rate card has a
+  **Follow-up email template** box (admins; `shop_settings.follow_up_template`, migration 0061,
+  2,000 characters) with placeholders `{contact}`, `{quote}`, `{sent}`, `{sender}` and `{shop}`,
+  filled from the quote when the form opens (case and spaces inside the braces forgiven; no contact
+  reads "there", no sent day "recently"). A placeholder outside that list is refused on save with
+  its name, so a typo never reaches a customer. On the follow-up form, admins get **Save as the
+  shop's follow-up template**: the message as edited, with this quote's number, contact, sender,
+  sent day and shop name put back as placeholders (longest first, whole words only, facts under
+  three characters left as typed), and the form says when it started from the template. The
+  estimator still edits every message before it goes; the template is never sent unread.
+  `src/shared/follow-up-template.ts`; docs/EMAIL.md, "Follow-up emails to the customer"; tests:
+  `src/shared/follow-up-template.test.ts` (rendering, fallbacks, typos, the round trip),
+  `test/worker/follow-up-email.test.ts` (saved, refused, estimator 403, cleared). Not done: a
+  second template for the second and later follow-ups (the built-in draft says "checking in again";
+  a saved template is used for every one), the template in the settings spreadsheet import/export
+  (the signature is not there either), and no e2e spec for the save button.
+
 - Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
   Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
   "By follow-ups logged" (decided quotes by how many follow-ups were logged before the decision:
@@ -1885,8 +1905,9 @@ checks the pair. No customers yet.
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
-    the Win/loss page done 2026-12-01, win-rate-by-follow-ups): a shop-level follow-up template (like the signature) if estimators rewrite the
-    draft the same way each time.
+    the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
+    "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template): a second
+    template for later follow-ups, and the template in the settings spreadsheet, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the
