@@ -12,6 +12,7 @@ export * from "./csv-import";
 export * from "./evidence-coverage";
 export * from "./level1";
 export * from "./level2";
+export * from "./objective-evidence";
 export * from "./scoring";
 export * from "./sources";
 

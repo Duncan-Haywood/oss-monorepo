@@ -5,6 +5,8 @@ import {
   IMPLEMENTATION_STATUSES,
   MET_EXCEPTION_KINDS,
   MET_EXCEPTION_LABEL,
+  type Objective,
+  objectiveEvidence,
   PARTIAL_CREDIT_RULES,
 } from "@shared/controls";
 import type { ObjectiveResult } from "@shared/enums";
@@ -296,6 +298,8 @@ function ControlDetail({
     (r) => c.level === 2 && c.nistIds.includes(r.nistId),
   );
   const results = rec?.objectiveResults ?? {};
+  const backing = objectiveEvidence(c.objectives, results, c.evidence);
+  const backingById = new Map(backing.rows.map((r) => [r.objectiveId, r]));
 
   return (
     <div className="space-y-4">
@@ -431,12 +435,23 @@ function ControlDetail({
       </Card>
 
       <Card title={`Assessment objectives (${c.objectives.length})`}>
+        {backing.metWithoutEvidence.length > 0 && (
+          <p className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+            Marked met with no evidence: {backing.metWithoutEvidence.join(", ")}. An assessor asks
+            for the artifact behind each objective; upload or link one below and tag it, or tag an
+            existing file.
+          </p>
+        )}
         <ul className="space-y-2">
           {c.objectives.map((o) => (
             <li key={o.id} className="flex items-start justify-between gap-3 text-sm">
               <span>
                 <span className="font-mono text-xs text-stone-500">{o.id}</span> Determine if{" "}
                 {o.text}
+                <ObjectiveBacking
+                  row={backingById.get(o.id)}
+                  titles={new Map(c.evidence.map((e) => [e.id, e.title]))}
+                />
               </span>
               <select
                 className="rounded border border-stone-300 px-1 py-0.5 text-xs"
@@ -547,6 +562,7 @@ function ControlDetail({
         orgId={orgId}
         controlId={controlId}
         items={c.evidence}
+        objectives={c.objectives}
         canEdit={canEdit}
         onChange={refresh}
       />
@@ -561,16 +577,98 @@ function ControlDetail({
   );
 }
 
+/** Under an objective: the files tagged to it, else how many whole-requirement files back it. */
+function ObjectiveBacking({
+  row,
+  titles,
+}: {
+  row: ReturnType<typeof objectiveEvidence>["rows"][number] | undefined;
+  titles: ReadonlyMap<string, string>;
+}) {
+  if (!row) return null;
+  if (row.metWithoutEvidence)
+    return <span className="block text-xs text-amber-800">Met, no evidence on record</span>;
+  if (row.taggedFileIds.length > 0)
+    return (
+      <span className="block text-xs text-stone-500">
+        Evidence: {row.taggedFileIds.map((id) => titles.get(id) ?? id).join("; ")}
+      </span>
+    );
+  if (row.wholeRequirementFileIds.length > 0)
+    return (
+      <span className="block text-xs text-stone-500">
+        Backed by {row.wholeRequirementFileIds.length} file
+        {row.wholeRequirementFileIds.length === 1 ? "" : "s"} for the whole requirement
+      </span>
+    );
+  return null;
+}
+
+/** Which of the requirement's objectives one file backs; none ticked means all of them. */
+function ObjectiveTags({
+  orgId,
+  controlId,
+  file,
+  objectives,
+  canEdit,
+  onChange,
+}: {
+  orgId: string;
+  controlId: string;
+  file: Evidence;
+  objectives: Objective[];
+  canEdit: boolean;
+  onChange: () => void;
+}) {
+  const tagged = file.objectiveIds ?? [];
+  const save = useMutation({
+    mutationFn: (objectiveIds: string[]) =>
+      api(`/api/orgs/${orgId}/controls/${controlId}/evidence/${file.id}/objectives`, {
+        method: "PUT",
+        json: { objectiveIds },
+      }),
+    onSuccess: onChange,
+  });
+  if (objectives.length < 2) return null;
+  const summary = tagged.length ? tagged.join(", ") : "all objectives";
+  if (!canEdit) return <span className="block text-xs text-stone-500">Backs {summary}</span>;
+  return (
+    <details className="text-xs text-stone-600">
+      <summary className="cursor-pointer">Backs {summary}</summary>
+      <fieldset className="mt-1 flex flex-wrap gap-x-3 gap-y-1" disabled={save.isPending}>
+        <legend className="sr-only">Objectives {file.title} backs</legend>
+        {objectives.map((o) => (
+          <label key={o.id} className="flex items-center gap-1 font-mono">
+            <input
+              type="checkbox"
+              checked={tagged.includes(o.id)}
+              onChange={(e) =>
+                save.mutate(
+                  e.target.checked ? [...tagged, o.id] : tagged.filter((id) => id !== o.id),
+                )
+              }
+            />
+            {o.id}
+          </label>
+        ))}
+      </fieldset>
+      <ErrorText error={save.error} />
+    </details>
+  );
+}
+
 function EvidencePanel({
   orgId,
   controlId,
   items,
+  objectives,
   canEdit,
   onChange,
 }: {
   orgId: string;
   controlId: string;
   items: Evidence[];
+  objectives: Objective[];
   canEdit: boolean;
   onChange: () => void;
 }) {
@@ -632,12 +730,22 @@ function EvidencePanel({
       <ul className="mb-3 divide-y divide-stone-100 text-sm">
         {items.map((e) => (
           <li key={e.id} className="flex items-center justify-between gap-2 py-1.5">
-            <a
-              className="text-brand-600 underline"
-              href={`/api/orgs/${orgId}/evidence/${e.id}/download`}
-            >
-              {e.title}
-            </a>
+            <span className="min-w-0">
+              <a
+                className="text-brand-600 underline"
+                href={`/api/orgs/${orgId}/evidence/${e.id}/download`}
+              >
+                {e.title}
+              </a>
+              <ObjectiveTags
+                orgId={orgId}
+                controlId={controlId}
+                file={e}
+                objectives={objectives}
+                canEdit={canEdit}
+                onChange={onChange}
+              />
+            </span>
             <span className="text-xs text-stone-500">
               {e.linkId ? `linked from ${e.controlId ?? "the evidence list"} · ` : ""}
               {(e.sizeBytes / 1024).toFixed(0)} KB · sha256 {e.sha256.slice(0, 10)}…

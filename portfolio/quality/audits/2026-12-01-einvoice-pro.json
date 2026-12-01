@@ -251,6 +251,6 @@
       "origin": "maintenance"
     }
   ],
-  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927", "https://github.com/Duncan-Haywood/oss-monorepo/pull/20956"],
   "verdict": "The paid e-invoice checker gets the arithmetic and the German rules right: on 15 constructed XRechnung/CII invoices its verdict matched EN 16931 BR-CO-10/14/15/16, BR-E-10, BR-S-09's 1-unit tolerance and XRechnung BR-DE-15 as computed by hand, it runs CEN's and KoSIT's own Schematron, its Leitweg-ID, DE VAT and IBAN checks agree with independent implementations, and a mechanically fixed file passes the official rules. 3,500+ tests pass and 5 of 6 seeded mutants were caught. It misses the bar on claims (2): the promise that every failed rule is explained in the client's language holds only for in-house rule ids, because official BR-* codes need a model the deploy never configures, and the sample pack shows an XRechnung file as PASS that its own official rules fail. One false reject was found: an XML comment in the totals block fails a valid invoice."
 }

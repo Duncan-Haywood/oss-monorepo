@@ -67,6 +67,23 @@ class GhTest(unittest.TestCase):
         self.assertIn("wait_for.py --timeout 660 --until", msg)
         self.assertEqual(calls[1][:3], ["gh", "api", "rate_limit"])
 
+    def test_a_superseded_cancelled_run_does_not_count(self):
+        # #21055: readying the draft reran risk-review; the old suite's run ended cancelled
+        runs = [{"id": 1, "name": "risk-review", "status": "completed", "conclusion": "cancelled"},
+                {"id": 2, "name": "risk-review", "status": "queued", "conclusion": None},
+                {"id": 3, "name": "lint", "status": "completed", "conclusion": "success"}]
+        self.assertEqual(lp.summarize_checks(runs)[0], "pending")
+        runs[1].update(status="completed", conclusion="success")
+        self.assertEqual(lp.summarize_checks(runs)[0], "green")
+        runs.append({"id": 4, "name": "lint", "status": "completed", "conclusion": "failure"})
+        self.assertEqual(lp.summarize_checks(runs)[0], "red")
+
+    def test_a_burst_limit_with_budget_left_is_not_called_spent(self):
+        runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 15000, "reset": 1764590400}', stderr="")
+        hint = lp.rate_limit_hint(runner)
+        self.assertIn("does not describe the limit hit", hint)
+        self.assertNotIn("is spent", hint)
+
     def test_rate_limit_hint_survives_unreadable_rate_limit(self):
         runner = lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="boom")
         self.assertIn("rerun this command after the reset", lp.rate_limit_hint(runner))

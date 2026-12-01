@@ -26,7 +26,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 0,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
@@ -40,6 +40,14 @@
     {
       "file": "prompt.md",
       "issue": "Step 0 security queue: all 15 alerts already claimed. The check cost a minute and produced no work, which is fine and expected."
+    },
+    {
+      "file": "ventures/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Adding one page means `--write` rewrites the nav block in ~70 pages per edition. Any other bet #6 page that merges first makes all of them conflict, and with ~50 min CI on starved runners this happened twice. A nav block injected at build time (not committed into every page) would end the race."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks` counts a superseded, cancelled risk-review run as red and exits at once, even after its rerun passed (already backlog P124). The fleet also exhausted the shared 15k/h REST quota twice while I was polling."
     }
   ],
   "deviations": [
@@ -61,7 +69,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-sheets-of-drywall.html"
   ],
   "goal": "bet #6 demand: a search page for remodelers that funnels into the takeoff",
-  "notes": "Security queue: 15 queued, all claimed (exit 3). The seller-books deploy is red, but PR #21023 is actively fixing it, so I left it alone. Bench finding: area + 10% covered the packed hang on 14 of 16 cases and was 2 sheets short on the 32x48 house with 12 ft sheets (36 ceiling sheets for 32 sheets of area). Limit found: the packed hang never joins offcuts within a course, so on that house the joist-snapped hang buys 2 fewer sheets. This is noted as Not done in the ROADMAP. Targeted tests: 170 pass, 0 fail in each edition.",
+  "notes": "Security queue: 15 queued, all claimed (exit 3). The seller-books deploy is red, but PR #21023 is actively fixing it, so I left it alone. Bench finding: area + 10% covered the packed hang on 14 of 16 cases and was 2 sheets short on the 32x48 house with 12 ft sheets (36 ceiling sheets for 32 sheets of area). Limit found: the packed hang never joins offcuts within a course, so on that house the joist-snapped hang buys 2 fewer sheets. This is noted as Not done in the ROADMAP. Targeted tests: 170 pass, 0 fail in each edition. Merged main twice to resolve nav-block conflicts (took main's pages, re-ran more-tools --write, re-added the calculator link); targeted tests 172 pass, full suites 1522 and 1744 pass, preflight clean. Auto-merge enabled after the second resolution.",
   "corrections": [],
   "redteam": null
 }
