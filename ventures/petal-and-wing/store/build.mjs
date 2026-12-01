@@ -14,7 +14,31 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 // Spec inspiration (reference links, notes on others' trade dress) is for
 // makers and tech packs only. It is never copied into the public catalogue.
 
+// Environmental claims (organic, recycled, certified) need a supplier's
+// document before they can be made (FTC Green Guides, UK CMA Green Claims
+// Code). Until one is on file, the public catalogue states them as options
+// subject to documentation. URLs never reach the public catalogue.
+const CLAIM_RE = /\b(organic|recycled|regenerated|certified)\b/i;
+const CLAIM_NOTE = ' (only where the supplier documents it)';
+export function publicText(s) {
+  if (typeof s !== 'string') return s;
+  let t = s.replace(/\bhttps?:\/\/\S+/gi, '').replace(/\bOrganic certified\b/g, 'Organic cotton').replace(/\s{2,}/g, ' ').trim();
+  if (CLAIM_RE.test(t) && !t.includes(CLAIM_NOTE)) t += CLAIM_NOTE;
+  return t;
+}
+export function publicDeep(v) {
+  if (typeof v === 'string') return publicText(v);
+  if (Array.isArray(v)) return v.map(publicDeep);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, publicDeep(x)]));
+  return v;
+}
+
 export function toStorePiece(p) {
+  const flats = { front: p.flats?.front || '', back: p.flats?.back || '' };
+  return { ...publicDeep(storeFields(p)), flats };
+}
+
+function storeFields(p) {
   return {
     id: p.id,
     name: p.name,
@@ -28,7 +52,6 @@ export function toStorePiece(p) {
     materials: p.materials || [],
     trims: p.trims || [],
     labourMinutes: p.labour_minutes,
-    flats: { front: p.flats?.front || '', back: p.flats?.back || '' },
     mtmMeasurements: p.mtm_measurements || [],
   };
 }
