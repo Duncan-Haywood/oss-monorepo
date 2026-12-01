@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjn24B4yn2UDHqFWcj",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:28:42Z",
+  "ended": "2026-12-01T06:37:16Z",
+  "wall_minutes": 8.98,
+  "tokens_in": 6261438,
+  "tokens_out": 32265,
+  "cost_usd": 2.8469,
+  "tool_calls": 66,
+  "task": "seller-books (bet #5) front door: /reseller-returns page, worked year checked against the app's buildScheduleC",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": 20947,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "A heredoc that wrote the test file was refused by the Bash removal-safety check (the test code contains rmSync with recursive:true); I wrote the file with the Write tool instead.",
+    "The first test run failed because a const named PUB_334_RETURNS_QUOTE already existed in pages.mjs (the /retail-arbitrage-taxes page). I reused that existing quote, which an earlier run read on 2026-11-30, instead of declaring a shorter paraphrase."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "For seller-books it ran lint, the site page checks and the unwired checks, but not the seller-books-site node suite (test/*.test.mjs), so a 'DONE-EXIT 0' alone did not show the page's own tests passed. I ran node --test separately."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Step 0's claim printed 'Nothing claimed by this run' with exit 3 while one alert was claimed by another run. Clear enough, but the first line ('1 claimed ... 0 workable') read as if this run had claimed it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "The run re-ran a red adversarial gate on another session's PR #20875 (the analysis step crashed with no verdict) but did not land it. It is a run record for private-monorepo work, and landing my own bet work came first.",
+      "did": "POST rerun-failed-jobs on run 46572619509",
+      "result": "Unknown when this record was written; the PR stays in stalled_prs for the next run."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /reseller-returns (customer SEO page, extends the site rather than a dev-blog post)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
+  ],
+  "goal": "$10k MRR: demand for bet #5 through a search page buyers make",
+  "notes": "Picked from roadmap_claim.py --bets 'Start here': bet #5 had the fewest front-door PRs. Claimed claim/seller-books/reseller-returns. Verification: node --test test/reseller-returns.test.mjs 3/3 pass (lines 1,2,3,5,10,35,36,41,42 equal buildScheduleC's, no warnings); venture_lint.py biome ci ok; run_venture_tests.py seller-books exit 0; full site suite node --test 'test/*.test.mjs' 309/309 pass. No outside host is reachable from this session, so no platform return or fee policy is stated.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "eafbe71c-60d5-5a88-b407-ccae5d6fbd76",
+    "transcripts": 1,
+    "first": "2026-12-01T06:28:42Z",
+    "last": "2026-12-01T06:37:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 114,
+        "output": 32265,
+        "thinking": 6356,
+        "cache_read": 6139676,
+        "cache_write_5m": 0,
+        "cache_write_1h": 121648,
+        "api_equivalent_usd": 2.8469,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 114,
+      "output": 32265,
+      "thinking": 6356,
+      "cache_read": 6139676,
+      "cache_write_5m": 0,
+      "cache_write_1h": 121648,
+      "api_equivalent_usd": 2.8469,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 66,
+    "tools": {
+      "Bash": 64,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.98,
+      "active_minutes": 8.98,
+      "model_minutes": 4.78,
+      "tool_minutes": 4.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a bookkeeper-writer drafting a sourced explainer page with a worked example and a test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 105.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
