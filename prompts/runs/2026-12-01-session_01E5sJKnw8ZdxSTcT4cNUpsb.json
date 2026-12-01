@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnw8ZdxSTcT4cNUpsb",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:29:39Z",
+  "ended": "2026-12-01T23:32:56Z",
+  "wall_minutes": 3.44,
+  "tokens_in": 2674565,
+  "tokens_out": 9129,
+  "cost_usd": 1.3358,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21213",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "Next item 3's 'Still to do: the plan kept on the job' is already taken by open PR #21157 (takeoff-plan-on-job); roadmap_claim.py --bets' 'least-worked topic' pointed at it anyway. slug_dupe caught it."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "'Not done: the waiver and notice panels' own Job's state boxes are still two-letter inputs' is stale: waivers.tsx and lien-notices.tsx already use the state picker (ariaLabel=\"Job's state\"). --bets lists 45 such notes and some are closed elsewhere."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post or agent doc: the run re-landed another session's finished feature (#21161), whose site page edit is the write-up; a new post would be thin.",
+      "did": "Merged main into #21161's head, resolved the ROADMAP conflict, re-ran CI, merged as #21213.",
+      "result": "see pr"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Took --bets 'Finish first': PR #21161 (seller-books prior-year AGI) green but 2 h quiet; claimed reland-21161, merged origin/main (ROADMAP conflict only; both entries kept), diff reviewed as sensitive. Local tests not run (no node_modules in the clone); CI on the merged tree is the verification.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ecea770a-e60f-560f-8752-d6ad02400cb4",
+    "transcripts": 1,
+    "first": "2026-12-01T23:29:39Z",
+    "last": "2026-12-01T23:33:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 61,
+        "output": 9129,
+        "thinking": 2095,
+        "cache_read": 2595267,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79237,
+        "api_equivalent_usd": 1.3358,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 61,
+      "output": 9129,
+      "thinking": 2095,
+      "cache_read": 2595267,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79237,
+      "api_equivalent_usd": 1.3358,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 32
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.44,
+      "active_minutes": 3.44,
+      "model_minutes": 1.45,
+      "tool_minutes": 1.99,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "merge main into a stalled PR, resolve one doc conflict, review a 17-file diff",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 56.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
