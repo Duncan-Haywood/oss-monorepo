@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyckvTqPPZyRF2d78i3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T18:39:17Z",
+  "ended": "2026-12-01T18:54:29Z",
+  "wall_minutes": 15.43,
+  "tokens_in": 13400004,
+  "tokens_out": 53336,
+  "cost_usd": 5.2916,
+  "tool_calls": 92,
+  "task": "bet #3 front door: E-Rechnung bei steuerfreien Ums\u00e4tzen (category E), measured; INV-075 from the measurement",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21137",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 19,
+  "outcome": "success",
+  "errors": [
+    "einvoice-pro rule-reference-page.test.mjs failed once: a new INV id must also get a row on what-does-this-e-invoice-error-code-mean.html in both editions; fixed in a second commit.",
+    "The first version of the S-at-0% case measured a Z file: the creator writes a 0% line with no category as Z. Caught by printing the XML before writing the page; the case now always edits the correct XML."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/einvoice-preflight/README.md",
+      "issue": "Says to port engine fixes to the paid edition and names edition_drift.py, but not that a new INV id also needs a row on what-does-this-e-invoice-error-code-mean.html in both editions and entries in pro/explain-catalog*.mjs. I learned both from a failing test."
+    },
+    {
+      "file": "www.gesetze-im-internet.de",
+      "issue": "Unreachable through the proxy (tunnel closed, three tries) and WebFetch returned 503. dejure.org worked for \u00a7 14 UStG, and a mirror PDF of the BMF letter worked for UStAE 14.1."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (new section: tax-exempt lines)",
+    "ventures/einvoice-preflight/e-rechnung-steuerfrei.html"
+  ],
+  "goal": "$10k MRR: search traffic to bet #3's checker, the front door of the paid e-invoice service",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS empty. route: ventures/1, weighted draw. roadmap_claim --bets pointed at bet #3's front door as the least worked; claimed --slug e-rechnung-steuerfrei. Verification: steuerfrei.test.mjs 14/14 with the official rules installed (slimdom/fontoxpath --no-save); run_venture_tests --changed: einvoice-preflight ok (3324 tests), einvoice-pro failed on the reference page, then after the fix: einvoice-pro ok (3186 tests); site page checks ok; edition_drift clean. Found but not fixed: BR-Z-10 (Z with a reason) and O beside other categories are caught only by the official rules; a VATEX code that contradicts the reason text is caught by nothing (ROADMAP Not done).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "80021550-5c34-5918-b386-cdfce79497fd",
+    "transcripts": 1,
+    "first": "2026-12-01T18:39:17Z",
+    "last": "2026-12-01T18:54:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 88,
+        "input": 169,
+        "output": 53336,
+        "thinking": 10434,
+        "cache_read": 13201860,
+        "cache_write_5m": 0,
+        "cache_write_1h": 197975,
+        "api_equivalent_usd": 5.2916,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 88,
+      "input": 169,
+      "output": 53336,
+      "thinking": 10434,
+      "cache_read": 13201860,
+      "cache_write_5m": 0,
+      "cache_write_1h": 197975,
+      "api_equivalent_usd": 5.2916,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 92,
+    "tools": {
+      "Bash": 84,
+      "WebFetch": 5,
+      "ToolSearch": 1,
+      "WebSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.43,
+      "active_minutes": 15.43,
+      "model_minutes": 8.19,
+      "tool_minutes": 7.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior e-invoicing dev: statute research, 14-case bench, check + tests, DE page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 113.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

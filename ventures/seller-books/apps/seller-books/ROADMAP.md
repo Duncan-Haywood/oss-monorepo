@@ -40,6 +40,23 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   line), `src/client/lib/estimate-figures.test.ts` (round trip, figures saved before the box),
   `test/worker/estimate-settings.test.ts` (saved to the cent, older PUT, 110% joint vs separate on the route).
   Not done: no e2e spec types the AGI box; state estimated tax.
+- Empty report pages say why (2026-12-01, first-run-empty-states): closes first-run-walkthrough's "the empty
+  P&L tables show bare headers with no 'nothing imported yet' line". Both the P&L and the Schedule C worksheet
+  open on the current calendar year, so from January to April, when most sellers do last year's books, they
+  opened on an empty year: $0.00 tiles and bare table headers that read as a failed import. A new
+  `GET /api/orgs/:orgId/getting-started/years` returns the span of dated rows (sales, refunds, platform
+  charges, expenses, mileage trips: earliest, latest, the years with any), and `emptyHint`
+  (`src/shared/books-span.ts`) turns it into one card (`components/empty-range.tsx`): a shop with no dated
+  rows gets "Nothing imported yet" with a link to Imports (viewers are told an editor imports); a shop with
+  rows elsewhere gets "No sales, charges or expenses in 2027. Your books run from ... to ..." and a "Show
+  2026" button (the latest year before the range, else the earliest after, else the whole year a partial
+  range sits in). The P&L hides its tiles and tables when the range has no rows; the worksheet stays as it
+  is, with the card above it. Tests: `test/unit/books-span.test.ts`, the span case in
+  `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
+  non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
+  on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
+  such hint.
+
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
   worksheet (page, JSON, CSV, PDF and the year-end ZIP's copy) now carries this business's Form 8995 lines 2
