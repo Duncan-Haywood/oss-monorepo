@@ -11,12 +11,16 @@
 // panels by first fit decreasing. Fascia boards follow the eave and rake runs
 // and are packed the same way. J-channel is the length of wall the soffit meets.
 // Frieze board (2026-11-07, `frieze: true`, `friezeStock` length, default 192 in, `friezePrice`): one board along every wall the soffit meets, the same runs as the J-channel, packed into stock with the same waste; off by default so earlier totals do not move.
+// Panels hung across the overhang (2026-12-01, `panelRun: "across"`): the way vinyl and aluminium soffit is
+// usually hung, each piece cut to the overhang depth and running wall to fascia, one piece per panel width
+// of eave (ceil(run / panelWidth)), the pieces packed into stock panels; default "along" keeps the courses
+// above so earlier totals do not move.
 // Not counted: corner mitres, drip edge (the
 // roof's own count), nails, caulk and paint; a cross wing of a different pitch than the main roof (noted).
 import { packPieces } from "./trim.mjs";
 
 import { textNumberErrors } from "./numfields.mjs";
-/** @typedef {{ panelWidth?: number, panelStock?: number, fasciaStock?: number, channelStock?: number, waste?: number, rakeSoffit?: boolean, ventedPanelNfa?: number, panelPrice?: number, fasciaPrice?: number, channelPrice?: number, frieze?: boolean, friezeStock?: number, friezePrice?: number }} Eaves */
+/** @typedef {{ panelWidth?: number, panelStock?: number, fasciaStock?: number, channelStock?: number, waste?: number, rakeSoffit?: boolean, ventedPanelNfa?: number, panelPrice?: number, fasciaPrice?: number, channelPrice?: number, frieze?: boolean, friezeStock?: number, friezePrice?: number, panelRun?: "along" | "across" }} Eaves */
 
 /** @param {Eaves} d */
 export function validateEaves(d) {
@@ -29,6 +33,7 @@ export function validateEaves(d) {
     const v = d[k];
     if (v != null && !(v >= 48 && v <= 288)) e.push(`${n} length must be between 48 and 288 inches.`);
   }
+  if (d.panelRun != null && d.panelRun !== "along" && d.panelRun !== "across") e.push('Soffit panel run is "along" (parallel to the wall) or "across" (wall to fascia).');
   if (d.frieze != null && typeof d.frieze !== "boolean") e.push("Frieze board is true or false.");
   if (d.friezeStock != null && !(d.friezeStock >= 48 && d.friezeStock <= 288)) e.push("Frieze board length must be between 48 and 288 inches.");
   if (d.friezePrice != null && !(d.friezePrice >= 0)) e.push("Frieze board price cannot be negative.");
@@ -74,9 +79,17 @@ export function layoutEaves(d, roof, vent) {
   /** @type {number[]} */ const soffitRuns = [];
   for (const r of eaveRuns) for (let c = 0; c < eaveCourses; c++) soffitRuns.push(r);
   for (const r of rakeRuns) for (let c = 0; c < rakeCourses; c++) soffitRuns.push(r);
+  // across: one piece the overhang deep per panel width of each run, instead of courses along it
+  const across = d.panelRun === "across";
+  /** @type {number[]} */ const acrossPieces = [];
+  if (across) {
+    if (oh > 0) for (const r of eaveRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(oh);
+    if (rakeSoffit && rake > 0) for (const r of rakeRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(rake);
+  }
   const soffitSqFt = (eaveRuns.reduce((a, b) => a + b, 0) * oh + (rakeSoffit ? rakeRuns.reduce((a, b) => a + b, 0) * rake : 0)) / 144;
   const up = (/** @type {number} */ n) => Math.ceil(n * (1 + waste) - 1e-9);
-  const sp = soffitRuns.length ? packPieces(soffitRuns, panelStock) : { boards: 0, usedIn: 0 };
+  const sPieces = across ? acrossPieces : soffitRuns;
+  const sp = sPieces.length ? packPieces(sPieces, panelStock) : { boards: 0, usedIn: 0 };
   const fasciaRuns = [...eaveRuns, ...rakeRuns];
   const fp = packPieces(fasciaRuns, fasciaStock);
   const channelRuns = [...(oh > 0 ? eaveRuns : []), ...(rakeSoffit ? rakeRuns : [])];
@@ -95,7 +108,7 @@ export function layoutEaves(d, roof, vent) {
   }
   const priced = d.panelPrice != null || d.fasciaPrice != null || d.channelPrice != null || (d.frieze === true && d.friezePrice != null);
   return {
-    ok: true, errors: [], shape: hip ? "hip" : "gable", waste, panelWidth: pw, panelStock, fasciaStock, channelStock, rakeSoffit,
+    ok: true, errors: [], shape: hip ? "hip" : "gable", waste, panelRun: across ? "across" : "along", soffitPieces: across ? acrossPieces.length : null, panelWidth: pw, panelStock, fasciaStock, channelStock, rakeSoffit,
     eaveFeet: eaveRuns.reduce((a, b) => a + b, 0) / 12, rakeFeet: rakeRuns.reduce((a, b) => a + b, 0) / 12,
     wings: wingCount, wingNotes, ventedPanels: vented ? Math.min(vented.needed, panels) : null, solidPanels: vented ? vented.solid : null, ventedFits: vented ? vented.fits : null, ventedPanelNfa: d.ventedPanelNfa ?? null, soffitSqFt, eaveCourses, rakeCourses, panels, fascia, channel,
     cost: priced ? money(d.panelPrice, panels) + money(d.fasciaPrice, fascia) + money(d.channelPrice, channel) + money(d.friezePrice, frieze) : null,
@@ -108,7 +121,7 @@ export function layoutEaves(d, roof, vent) {
 export function eavesText(s) {
   const l = [];
   const m = (/** @type {number} */ q, /** @type {number | null} */ p) => (p != null ? `, ${(q * p).toFixed(2)} at ${p} each` : "");
-  l.push(`  Soffit: ${s.soffitSqFt.toFixed(0)} sq ft under ${s.eaveFeet.toFixed(0)} ft of eave${s.rakeSoffit ? ` and ${s.rakeFeet.toFixed(0)} ft of rake` : ""}, ${s.eaveCourses} course(s) of ${s.panelWidth} in panels -> ${s.panels} panels of ${s.panelStock / 12} ft (${(100 * s.waste).toFixed(0)}% waste added)${m(s.panels, s.panelPrice)}`);
+  l.push(`  Soffit: ${s.soffitSqFt.toFixed(0)} sq ft under ${s.eaveFeet.toFixed(0)} ft of eave${s.rakeSoffit ? ` and ${s.rakeFeet.toFixed(0)} ft of rake` : ""}, ${s.panelRun === "across" ? `${s.soffitPieces} pieces of ${s.panelWidth} in panel cut across the overhang` : `${s.eaveCourses} course(s) of ${s.panelWidth} in panels`} -> ${s.panels} panels of ${s.panelStock / 12} ft (${(100 * s.waste).toFixed(0)}% waste added)${m(s.panels, s.panelPrice)}`);
   if (s.ventedPanels != null) l.push(`  Vented soffit: ${s.ventedPanels} of the ${s.panels} panels vented (${s.ventedPanelNfa} sq in each) to give the intake area the ventilation sizing asks for, ${s.solidPanels} solid${s.ventedFits ? "" : "; the soffit has too few panels to carry it, so use a higher-NFA panel or continuous vent"}`);
   l.push(`  Fascia: ${(s.eaveFeet + s.rakeFeet).toFixed(0)} ft (eave${s.rakeFeet ? " and rake" : ""}) -> ${s.fascia} boards of ${s.fasciaStock / 12} ft${m(s.fascia, s.fasciaPrice)}`);
   l.push(`  J-channel: ${s.channel} pieces of ${s.channelStock / 12} ft along the wall${m(s.channel, s.channelPrice)}`);

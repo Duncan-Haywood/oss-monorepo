@@ -9,6 +9,7 @@ import {
 } from "./level2";
 
 export * from "./csv-import";
+export * from "./evidence-coverage";
 export * from "./level1";
 export * from "./level2";
 export * from "./scoring";

@@ -4,6 +4,7 @@ import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { esc } from "@site/html";
 import { statusLine } from "@site/layout";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
+import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
@@ -282,6 +283,40 @@ describe("/compare", () => {
   it("says what the app does not do, AI reading included while it is off", () => {
     expect(page).toContain("What it does not do");
     expect(page).toContain(esc(AI_OFF));
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/paperless-parts-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/paperless-parts-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("<h1>A Paperless Parts alternative for smaller job shops</h1>");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/paperless-parts-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/paperless-parts-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/paperless-parts-alternative"',
+    );
+  });
+  it("cites Paperless Parts' own page and the read date on every row", () => {
+    expect(PP_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of PP_ROWS) {
+      const src = PP_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/www\.paperlessparts\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${PP_READ}`);
+  });
+  it("counts the ERP list it cites and quotes no price for Paperless Parts", () => {
+    expect(page).toContain(`${PP_ERPS.length} ERPs listed`);
+    for (const r of PP_ROWS) expect(r.paperless, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where Paperless Parts fits better and what this app does not do", () => {
+    expect(page).toContain("When Paperless Parts is the better choice");
+    expect(page).toContain("Not for CUI or export-controlled drawings");
+    expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
     expect(page).toContain("not on sale yet");
   });
 });

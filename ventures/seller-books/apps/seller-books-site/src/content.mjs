@@ -462,7 +462,7 @@ export const FEATURES = [
       "What to have paid by each federal due date, figured two ways from the profit in your books.",
     guide: "/quarterly-estimated-tax",
     title: "Quarterly estimated tax from your own books",
-    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI), and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. An estimate to check with your tax preparer, not tax advice.",
+    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI, $75,000 married filing separately), on any of the five filing statuses, and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. An estimate to check with your tax preparer, not tax advice.",
   },
   {
     key: "1099k-check",
@@ -640,7 +640,7 @@ const FAQ = [
   },
   {
     q: "Do resellers have to pay quarterly estimated taxes?",
-    a: "Often, yes. No employer withholds tax from reselling profit, so the IRS generally expects payments on four dates (around April 15, June 15, September 15 and January 15) if you expect to owe $1,000 or more for the year after withholding and credits. Paying at least 100% of last year's tax (110% if last year's AGI was over $150,000), spread over the four dates, generally avoids the underpayment penalty, and sellers whose sales come late in the year can use the annualized method instead. Seller Books shows both from your books; what you pay is your decision or your tax professional's.",
+    a: "Often, yes. No employer withholds tax from reselling profit, so the IRS generally expects payments on four dates (around April 15, June 15, September 15 and January 15) if you expect to owe $1,000 or more for the year after withholding and credits. Paying at least 100% of last year's tax (110% if last year's AGI was over $150,000, or $75,000 married filing separately), spread over the four dates, generally avoids the underpayment penalty, and sellers whose sales come late in the year can use the annualized method instead. Seller Books shows both from your books; what you pay is your decision or your tax professional's.",
   },
   {
     q: "Will I get a Form 1099-K?",
