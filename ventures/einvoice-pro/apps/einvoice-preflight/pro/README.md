@@ -632,6 +632,21 @@ Tests: `pro/client-import.test.mjs` (10). Driven in Chromium at phone width with
 DATEV-style file: 3 clients added, a missing name and an unknown size listed by row, no console
 errors, no horizontal scroll.
 
+**Excel workbooks** (2026-12-01, accountant-client-dashboard-xlsx-import). The same card takes an
+`.xlsx` file. The page reads the workbook's first visible sheet (`readXlsxRows` in
+`web/workspace-lib.mjs`: the zip read in the page, parts inflated with the platform's
+`DecompressionStream`, no library) and hands its rows to the same `POST /v1/clients/import` as
+tab-separated CSV (`rowsToImportText`). Each line is the sheet's row, so "Row 6" is the row Excel shows. It
+reads shared and inline strings (rich text joined), numbers as Excel stored them, TRUE/FALSE, a
+formula's cached result. An error cell reads as empty. The page names the sheet it read. Refused with a
+reason, in the page's language: an old `.xls` or a password-protected workbook (both in the OLE
+container: "save it as .xlsx or CSV"), a file that is not a workbook, an empty first sheet, and a
+file over 5 MB or a part that inflates past 16 MB (a zip bomb stops while inflating, whatever its
+header claims). The server is unchanged: the import still takes text, at most 512 KiB.
+Tests: `pro/client-import-xlsx.test.mjs` (6), including a workbook LibreOffice 24.2 wrote
+(`testdata/mandanten-libreoffice.xlsx`). Not tried on a file Microsoft Excel itself saved, nor on a
+DATEV `.xlsx` export. Dates are not converted, because no client field is a date.
+
 ## Paid path: dark
 
 Paid plans (Firm S/M/L at €19/€29/€49 a month, the tiers the marketing site publishes) are

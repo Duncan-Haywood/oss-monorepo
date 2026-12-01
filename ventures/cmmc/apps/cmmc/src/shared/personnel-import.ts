@@ -15,7 +15,7 @@
 //   for the whole file (month/day/year by default, day/month/year when the file can only be that, or
 //   as chosen). A future date is refused.
 
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import type { DateOrder, DateOrderRead } from "./controls/poam-import";
 import { parsePoamDate, readDateOrder } from "./controls/poam-import";
 import { type DepartureKind, TRAINING_INFO, TRAININGS, type Training } from "./personnel";

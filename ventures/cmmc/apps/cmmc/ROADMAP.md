@@ -33,7 +33,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   monitoring, split tunneling and authorized admin work; a Wireless sheet lists every Wi-Fi network with its
   authorization date, authentication and encryption, and does not ask a guest network kept apart from the CUI systems
   for strong settings. The 17 SP 800-171A objectives come from `official-text.json`; points and POA&M verdicts from
-  `sprs.mjs`/`poam-rules.mjs`. Linked from home and the seven requirement pages. `apps/cmmc-site/src/remote-access.mjs`,
+  `sprs.mjs`/`poam-rules.mjs`. Linked from the seven requirement pages. `apps/cmmc-site/src/remote-access.mjs`,
   `test/remote-access.test.mjs` (LibreOffice recalculation of every Check branch and the Summary). Not done: a register
   inside the app (the file is evidence on 3.1.12 and linked to the others today), if shops ask; per-session remote
   logs stay in the maintenance log (3.7.5).
@@ -114,6 +114,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   order (dates, held, present, inputs, decisions, actions), recalculated in LibreOffice in seven cases. Linked
   from home, what it does and the 2026-11-28 management review post. Not done: an import of past reviews from
   the file into the Mgmt review tab (no shop has asked), and AS9100's on-time delivery input as its own row.
+
+- Implemented with no evidence (2026-12-01, evidence-per-control-implemented-without-evidence, every plan): the
+  "evidence per control" growth topic, started where the ISO side already was. The clause checklist has flagged
+  "in place with no evidence file" since 2026-11-25; the CMMC requirements, the wedge, had no such check, so a shop
+  could mark all 110 implemented, see a score, and meet the gap at the assessment. `evidenceCoverage` (pure,
+  `src/shared/controls/evidence-coverage.ts`) lists the requirements whose status is "implemented" with no
+  uploaded or linked file and no kept artifact (not applicable needs a reason, not a file, so it is left out); for Level 2
+  a file on the Level 1 requirement mapped to the same NIST number counts, so a shop that started on Level 1 is
+  not told to upload twice. `evidenceCountsByControl` (services/evidence) counts per requirement in SQL, no names
+  leave the query. `GET /score` returns `evidenceCoverage` beside the score (which it never changes); the
+  dashboard shows the first eight with a link to the requirements, and the requirements list gains an
+  "Implemented, no evidence" filter. Marketing site's features list says so. Tests:
+  `src/shared/controls/evidence-coverage.test.ts`, `test/worker/evidence-coverage.test.ts` (uploads, kept
+  artifacts, another org's files never counted), `views/Dashboard.test.tsx`. Not done: evidence per assessment
+  objective (a file tagged to 3.1.1[a] rather than the requirement), files attached through other tabs (a
+  policy's or provider's file counts only when it is on or linked to the requirement), and the line in the SSP's
+  self-assessment summary, left out because the SSP goes to the assessor.
 
 - Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
   counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,

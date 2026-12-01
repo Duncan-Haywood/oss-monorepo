@@ -20,6 +20,7 @@ import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
+import { LP_FILE } from "../src/least-privilege.mjs";
 import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
 import { MR_FILE } from "../src/management-review.mjs";
 import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
@@ -187,6 +188,7 @@ for (const [mode, launch] of MODES) {
       `/${REMOTE_FILE}`,
       `/${MAINTENANCE_FILE}`,
       `/${AUTH_FILE}`,
+      `/${LP_FILE}`,
       `/${AUDIT_LOG_FILE}`,
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,

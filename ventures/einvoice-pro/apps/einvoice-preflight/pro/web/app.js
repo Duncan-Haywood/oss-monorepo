@@ -7,6 +7,11 @@ import {
   canCreateKey,
   convertBlockers,
   decodeCsvBytes,
+  isOle,
+  isZip,
+  readXlsxRows,
+  rowsToImportText,
+  XlsxError,
   IMPORT_TEXT,
   convertRows,
   discountText,
@@ -102,9 +107,9 @@ const T = {
     topRules: "Most frequent rules",
     dashTotals: "{c} clients · {f} invoices · {o} still failing · {a} need attention",
     addClient: "Add client",
-    imp: "Import clients from a CSV file",
-    impP: "A list exported from your accounting program or a spreadsheet: the first row names the columns (name, country, VAT ID, reference, size). Commas, semicolons or tabs. Nothing is saved until you press Import.",
-    impChoose: "Choose CSV file",
+    imp: "Import clients from a CSV or Excel file",
+    impP: "A list exported from your accounting program or a spreadsheet: the first row names the columns (name, country, VAT ID, reference, size). CSV with commas, semicolons or tabs, or an Excel workbook (.xlsx, its first sheet). Nothing is saved until you press Import.",
+    impChoose: "Choose CSV or Excel file",
     impUpdate: "Update clients already in the list (an empty cell changes nothing)",
     impPreview: "{n} new · {u} to update · {s} skipped · {e} rows with a problem",
     impDone: "{n} added · {u} updated · {s} skipped",
@@ -118,6 +123,11 @@ const T = {
     impLimit: "over your plan's client limit",
     impUnchanged: "nothing to change",
     impCols: "Columns read: {c}",
+    impSheet: "Sheet read: {s}",
+    xlsx_old: "This is an old .xls file or a password-protected workbook. Save it in Excel as .xlsx (without a password) or as CSV, then choose it again.",
+    xlsx_bad: "This file could not be read as an Excel workbook (.xlsx). Save it as .xlsx or CSV and choose it again.",
+    xlsx_too_large: "The workbook is too large (over 5 MB). Save just the client list as .xlsx or CSV.",
+    xlsx_empty: "The workbook's first sheet is empty. Put the client list on the first sheet, or save it as CSV.",
     clientName: "Company name",
     country: "Country (DE, FR, …)",
     vatId: "VAT ID",
@@ -277,9 +287,9 @@ const T = {
     topRules: "Häufigste Regeln",
     dashTotals: "{c} Mandanten · {f} Rechnungen · {o} noch fehlerhaft · {a} mit Handlungsbedarf",
     addClient: "Mandant hinzufügen",
-    imp: "Mandanten aus einer CSV-Datei importieren",
-    impP: "Eine Liste aus Ihrem Kanzleiprogramm (etwa DATEV) oder einer Tabelle: Die erste Zeile benennt die Spalten (Mandant, Land, USt-IdNr., Mandantennummer, Größe). Komma, Semikolon oder Tabulator. Gespeichert wird erst, wenn Sie auf Importieren klicken.",
-    impChoose: "CSV-Datei wählen",
+    imp: "Mandanten aus einer CSV- oder Excel-Datei importieren",
+    impP: "Eine Liste aus Ihrem Kanzleiprogramm (etwa DATEV) oder einer Tabelle: Die erste Zeile benennt die Spalten (Mandant, Land, USt-IdNr., Mandantennummer, Größe). CSV mit Komma, Semikolon oder Tabulator oder eine Excel-Mappe (.xlsx, das erste Tabellenblatt). Gespeichert wird erst, wenn Sie auf Importieren klicken.",
+    impChoose: "CSV- oder Excel-Datei wählen",
     impUpdate: "Bereits vorhandene Mandanten aktualisieren (eine leere Zelle ändert nichts)",
     impPreview: "{n} neu · {u} zu aktualisieren · {s} übersprungen · {e} Zeilen mit Problem",
     impDone: "{n} hinzugefügt · {u} aktualisiert · {s} übersprungen",
@@ -293,6 +303,11 @@ const T = {
     impLimit: "über der Mandantenzahl Ihres Tarifs",
     impUnchanged: "nichts zu ändern",
     impCols: "Erkannte Spalten: {c}",
+    impSheet: "Gelesenes Tabellenblatt: {s}",
+    xlsx_old: "Das ist eine alte .xls-Datei oder eine kennwortgeschützte Mappe. Speichern Sie sie in Excel als .xlsx (ohne Kennwort) oder als CSV und wählen Sie sie erneut.",
+    xlsx_bad: "Diese Datei ließ sich nicht als Excel-Mappe (.xlsx) lesen. Speichern Sie sie als .xlsx oder CSV und wählen Sie sie erneut.",
+    xlsx_too_large: "Die Mappe ist zu groß (über 5 MB). Speichern Sie nur die Mandantenliste als .xlsx oder CSV.",
+    xlsx_empty: "Das erste Tabellenblatt der Mappe ist leer. Legen Sie die Mandantenliste auf das erste Blatt oder speichern Sie sie als CSV.",
     clientName: "Firmenname",
     country: "Land (DE, FR, …)",
     vatId: "USt-IdNr.",
@@ -452,9 +467,9 @@ const T = {
     topRules: "Règles les plus fréquentes",
     dashTotals: "{c} clients · {f} factures · {o} encore non conformes · {a} à traiter",
     addClient: "Ajouter un client",
-    imp: "Importer des clients depuis un fichier CSV",
-    impP: "Une liste exportée de votre logiciel comptable ou d'un tableur : la première ligne nomme les colonnes (raison sociale, pays, n° TVA, référence, taille). Virgules, points-virgules ou tabulations. Rien n'est enregistré avant que vous cliquiez sur Importer.",
-    impChoose: "Choisir le fichier CSV",
+    imp: "Importer des clients depuis un fichier CSV ou Excel",
+    impP: "Une liste exportée de votre logiciel comptable ou d'un tableur : la première ligne nomme les colonnes (raison sociale, pays, n° TVA, référence, taille). Un CSV avec virgules, points-virgules ou tabulations, ou un classeur Excel (.xlsx, sa première feuille). Rien n'est enregistré avant que vous cliquiez sur Importer.",
+    impChoose: "Choisir le fichier CSV ou Excel",
     impUpdate: "Mettre à jour les clients déjà présents (une cellule vide ne change rien)",
     impPreview: "{n} nouveaux · {u} à mettre à jour · {s} ignorés · {e} lignes avec un problème",
     impDone: "{n} ajoutés · {u} mis à jour · {s} ignorés",
@@ -468,6 +483,11 @@ const T = {
     impLimit: "au-delà du nombre de clients de votre offre",
     impUnchanged: "rien à modifier",
     impCols: "Colonnes lues : {c}",
+    impSheet: "Feuille lue : {s}",
+    xlsx_old: "C'est un ancien fichier .xls ou un classeur protégé par mot de passe. Enregistrez-le dans Excel au format .xlsx (sans mot de passe) ou CSV, puis choisissez-le à nouveau.",
+    xlsx_bad: "Ce fichier n'a pas pu être lu comme un classeur Excel (.xlsx). Enregistrez-le en .xlsx ou en CSV et choisissez-le à nouveau.",
+    xlsx_too_large: "Le classeur est trop volumineux (plus de 5 Mo). Enregistrez seulement la liste des clients en .xlsx ou en CSV.",
+    xlsx_empty: "La première feuille du classeur est vide. Placez la liste des clients sur la première feuille ou enregistrez-la en CSV.",
     clientName: "Raison sociale",
     country: "Pays (FR, DE, …)",
     vatId: "N° de TVA",
@@ -628,9 +648,9 @@ const T = {
     topRules: "Najczęstsze reguły",
     dashTotals: "Klienci: {c} · faktury: {f} · nadal błędne: {o} · wymaga uwagi: {a}",
     addClient: "Dodaj klienta",
-    imp: "Import klientów z pliku CSV",
-    impP: "Lista wyeksportowana z programu księgowego lub arkusza: pierwszy wiersz nazywa kolumny (nazwa, kraj, NIP / nr VAT, numer referencyjny, wielkość). Przecinki, średniki lub tabulatory. Nic nie zostanie zapisane, dopóki nie klikniesz Importuj.",
-    impChoose: "Wybierz plik CSV",
+    imp: "Import klientów z pliku CSV lub Excel",
+    impP: "Lista wyeksportowana z programu księgowego lub arkusza: pierwszy wiersz nazywa kolumny (nazwa, kraj, NIP / nr VAT, numer referencyjny, wielkość). CSV z przecinkami, średnikami lub tabulatorami albo skoroszyt Excel (.xlsx, jego pierwszy arkusz). Nic nie zostanie zapisane, dopóki nie klikniesz Importuj.",
+    impChoose: "Wybierz plik CSV lub Excel",
     impUpdate: "Aktualizuj klientów, którzy są już na liście (pusta komórka niczego nie zmienia)",
     impPreview: "Nowi: {n} · do aktualizacji: {u} · pominięci: {s} · wiersze z problemem: {e}",
     impDone: "Dodani: {n} · zaktualizowani: {u} · pominięci: {s}",
@@ -644,6 +664,11 @@ const T = {
     impLimit: "ponad limit klientów w Twoim planie",
     impUnchanged: "nic do zmiany",
     impCols: "Rozpoznane kolumny: {c}",
+    impSheet: "Odczytany arkusz: {s}",
+    xlsx_old: "To stary plik .xls lub skoroszyt chroniony hasłem. Zapisz go w Excelu jako .xlsx (bez hasła) lub CSV i wybierz ponownie.",
+    xlsx_bad: "Tego pliku nie udało się odczytać jako skoroszytu Excel (.xlsx). Zapisz go jako .xlsx lub CSV i wybierz ponownie.",
+    xlsx_too_large: "Skoroszyt jest za duży (ponad 5 MB). Zapisz samą listę klientów jako .xlsx lub CSV.",
+    xlsx_empty: "Pierwszy arkusz skoroszytu jest pusty. Umieść listę klientów w pierwszym arkuszu lub zapisz ją jako CSV.",
     clientName: "Nazwa firmy",
     country: "Kraj (PL, DE, FR, …)",
     vatId: "NIP / numer VAT",
@@ -803,9 +828,9 @@ const T = {
     topRules: "Meest voorkomende regels",
     dashTotals: "{c} klanten · {f} facturen · {o} nog afgekeurd · {a} met actie nodig",
     addClient: "Klant toevoegen",
-    imp: "Klanten importeren uit een CSV-bestand",
-    impP: "Een lijst uit uw boekhoudprogramma of een spreadsheet: de eerste rij noemt de kolommen (klantnaam, land, btw-nummer, klantnummer, grootte). Komma's, puntkomma's of tabs. Er wordt niets opgeslagen tot u op Importeren klikt.",
-    impChoose: "CSV-bestand kiezen",
+    imp: "Klanten importeren uit een CSV- of Excel-bestand",
+    impP: "Een lijst uit uw boekhoudprogramma of een spreadsheet: de eerste rij noemt de kolommen (klantnaam, land, btw-nummer, klantnummer, grootte). Een CSV met komma's, puntkomma's of tabs, of een Excel-werkmap (.xlsx, het eerste blad). Er wordt niets opgeslagen tot u op Importeren klikt.",
+    impChoose: "CSV- of Excel-bestand kiezen",
     impUpdate: "Klanten die al in de lijst staan bijwerken (een lege cel verandert niets)",
     impPreview: "{n} nieuw · {u} bij te werken · {s} overgeslagen · {e} rijen met een probleem",
     impDone: "{n} toegevoegd · {u} bijgewerkt · {s} overgeslagen",
@@ -819,6 +844,11 @@ const T = {
     impLimit: "boven het aantal klanten van uw abonnement",
     impUnchanged: "niets te wijzigen",
     impCols: "Gelezen kolommen: {c}",
+    impSheet: "Gelezen blad: {s}",
+    xlsx_old: "Dit is een oud .xls-bestand of een met een wachtwoord beveiligde werkmap. Sla het in Excel op als .xlsx (zonder wachtwoord) of als CSV en kies het opnieuw.",
+    xlsx_bad: "Dit bestand kon niet als Excel-werkmap (.xlsx) worden gelezen. Sla het op als .xlsx of CSV en kies het opnieuw.",
+    xlsx_too_large: "De werkmap is te groot (meer dan 5 MB). Sla alleen de klantenlijst op als .xlsx of CSV.",
+    xlsx_empty: "Het eerste blad van de werkmap is leeg. Zet de klantenlijst op het eerste blad of sla haar op als CSV.",
     clientName: "Bedrijfsnaam",
     country: "Land (NL, BE, …)",
     vatId: "Btw-nummer",
@@ -1849,9 +1879,11 @@ function importCard(msg) {
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
   const out = h("div", { "aria-live": "polite" });
   const update = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", id: "impupdate" }));
-  const input = /** @type {HTMLInputElement} */ (h("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain", class: "visually-hidden", id: "impfile" }));
+  const input = /** @type {HTMLInputElement} */ (h("input", { type: "file", accept: ".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", class: "visually-hidden", id: "impfile" }));
   /** @type {string | null} */
   let csv = null;
+  /** The Excel sheet the list came from, "" for a CSV. */
+  let sheet = "";
   /** @param {any} r */
   const problems = (r) => {
     const items = [
@@ -1866,7 +1898,7 @@ function importCard(msg) {
     const r = await api("POST", `/v1/clients/import${dryRun ? "?dryRun=1" : ""}`, { csv, update: update.checked });
     const cols = Object.values(r.columns ?? {}).join(", ");
     const counts = { n: r.created.length, u: r.updated.length, s: r.skipped.length, e: r.errors.length };
-    return { r, head: [cols ? h("p", { class: "muted" }, fill(t("impCols"), { c: cols })) : "", h("p", {}, h("strong", {}, fill(t(dryRun ? "impPreview" : "impDone"), counts)))] };
+    return { r, head: [sheet ? h("p", { class: "muted" }, fill(t("impSheet"), { s: sheet })) : "", cols ? h("p", { class: "muted" }, fill(t("impCols"), { c: cols })) : "", h("p", {}, h("strong", {}, fill(t(dryRun ? "impPreview" : "impDone"), counts)))] };
   }
   async function preview() {
     if (csv === null) return;
@@ -1899,7 +1931,20 @@ function importCard(msg) {
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
     if (!file) return;
-    csv = decodeCsvBytes(new Uint8Array(await file.arrayBuffer()));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    sheet = "";
+    if (isZip(bytes) || isOle(bytes)) {
+      // An Excel workbook: its first visible sheet becomes the CSV the import already reads.
+      try {
+        const x = await readXlsxRows(bytes);
+        csv = rowsToImportText(x.rows);
+        sheet = x.sheet;
+      } catch (err) {
+        csv = null;
+        out.replaceChildren(h("p", { class: "error", role: "alert" }, err instanceof XlsxError ? t(err.code) : String(err)));
+        return;
+      }
+    } else csv = decodeCsvBytes(bytes);
     await preview();
   });
   update.addEventListener("change", () => preview());

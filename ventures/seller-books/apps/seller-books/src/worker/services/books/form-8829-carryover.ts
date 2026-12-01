@@ -20,6 +20,11 @@ export interface PriorForm8829Carryover {
   depreciationCents: number;
   /** Simplified-method years between `fromYear` and the year being worked out, oldest first. */
   heldThrough: number[];
+  /**
+   * Cents a mile `fromYear`'s car expense (line 9, and so its line 8 limit) was priced at: the rate saved
+   * with that year's estimated-tax figures; null = the IRS table's rate on each trip's date.
+   */
+  mileageRateCents: number | null;
 }
 
 /** How far back the search goes. */
@@ -29,7 +34,13 @@ export const CARRYOVER_LOOKBACK_YEARS = 5;
 export type EarlierYear =
   | { kind: "none" }
   | { kind: "simplified" }
-  | { kind: "form8829"; line43Cents: number; line44Cents: number };
+  | {
+      kind: "form8829";
+      line43Cents: number;
+      line44Cents: number;
+      /** The one rate that year's car expense was priced at; null or left out = the IRS table by date. */
+      mileageRateCents?: number | null;
+    };
 
 /**
  * The carryover into `year`, given a reader for each earlier year (called newest first, at most
@@ -53,6 +64,7 @@ export async function findPriorCarryover(
       operatingCents: Math.max(0, e.line43Cents),
       depreciationCents: Math.max(0, e.line44Cents),
       heldThrough: held,
+      mileageRateCents: e.mileageRateCents ?? null,
     };
   }
   return null;
@@ -60,6 +72,16 @@ export async function findPriorCarryover(
 
 const usd = (cents: number) =>
   `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * How the earlier year's car expense was priced, which moves its line 8 limit and so its carryover. Said
+ * only when a saved rate was used; the IRS table by date is the app's default everywhere.
+ */
+export function priorRateNote(prior: PriorForm8829Carryover): string {
+  return prior.mileageRateCents == null
+    ? ""
+    : ` (its car expense at the ${prior.mileageRateCents} cents a mile saved with your ${prior.fromYear} estimated-tax figures)`;
+}
 
 /**
  * The worksheet's note on an earlier year's carryover against this year's entry: none when lines 25 and 31
@@ -72,7 +94,7 @@ export function carryoverWarnings(
   prior: PriorForm8829Carryover,
 ): string[] {
   if (!hasEntry) return [];
-  const from = `Your ${prior.fromYear} Form 8829 in the app carries ${usd(prior.operatingCents)} (line 43) and ${usd(prior.depreciationCents)} (line 44)`;
+  const from = `Your ${prior.fromYear} Form 8829 in the app carries ${usd(prior.operatingCents)} (line 43) and ${usd(prior.depreciationCents)} (line 44)${priorRateNote(prior)}`;
   const held = prior.heldThrough.length
     ? `, held through ${prior.heldThrough.join(", ")} by the simplified method`
     : "";

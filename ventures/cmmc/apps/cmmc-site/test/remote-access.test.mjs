@@ -1,6 +1,6 @@
 // The free CMMC remote access and wireless template: headers are unique, the objectives and points come
 // from apps/cmmc's official text and the scoring data, the build serves the workbook with its page and
-// links it from the seven requirement pages and home, and LibreOffice recalculates each row's Check and
+// links it from the seven requirement pages, and LibreOffice recalculates each row's Check and
 // the Summary.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -73,7 +73,7 @@ test("copy makes no rule up: interval is ours, Level 1 has none, no endorsement"
   assert.doesNotMatch(all, /endorsed by|certified by|guarantee/i);
 });
 
-test("the build serves the workbook next to its page, linked from the requirement pages and home", () => {
+test("the build serves the workbook next to its page, linked from the seven requirement pages", () => {
   const dir = mkdtempSync(join(tmpdir(), "cmmc-remote-build-"));
   try {
     const files = build({ outDir: dir, launch: launchState() });
@@ -103,7 +103,6 @@ test("the build serves the workbook next to its page, linked from the requiremen
     assert.ok(!files["ac-l2-3-1-18.html"].includes(slug), "not on 3.1.18");
     assert.ok(files["sitemap.xml"].includes(REMOTE_PATH));
     assert.ok(files["llms.txt"].includes(REMOTE_PATH));
-    assert.ok(files["index.html"].includes(slug), "linked from home");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
