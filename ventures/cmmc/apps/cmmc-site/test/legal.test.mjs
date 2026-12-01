@@ -24,9 +24,9 @@ const plain = (html) =>
   html
     .replace(/<\/?(?:strong|code|a)\b[^>]*>/g, "")
     .replace(/<[^>]+>/g, " ")
-    .replaceAll("&amp;", "&")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&")
     .replace(/\s+/g, " ");
 
 test("the four documents Paddle reads are served, each with its title and version", () => {
