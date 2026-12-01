@@ -8,14 +8,14 @@ Two arrangements of the same wreath:
            drops, statement ring, tiara centre): the classic wreath with its tie at the base
 Scale ladder (wreath radius to the wire, leaf length x width, wire radius, leaves, blossom size):
   XL  r 5.8 mm, leaf 3.3 x 1.75, 14 leaves, M blossoms   (statement, pendant, tiara centre)
-  L   r 4.6 mm, leaf 2.9 x 1.55, 12 leaves, S blossoms   (toi et moi, drops, cuff, tiara)
-  M   r 3.5 mm, leaf 2.4 x 1.2,  12 leaves, XS blossoms  (studs, stations, bypass, tiara)
+  L   r 4.6 mm, leaf 2.9 x 1.55, 12 leaves, S blossoms   (drops, cuff centre, tiara)
+  M   r 3.5 mm, leaf 2.4 x 1.2,  12 leaves, XS blossoms  (toi et moi, studs, stations, bypass, tiara)
   S   r 2.6 mm, leaf 2.1 x 1.15,  8 leaves, XS blossoms  (stacker, anklet, station ends)
 Blossoms (petal length, petal width, centre stone): L 4.0/3.6/3 mm, M 3.0/2.7/2 mm, S 2.3/2.1/1.5 mm,
 XS 1.9/1.8/1.5 mm; flat florets below 3.5 mm petals, and flat leaves under 3 mm and on free-hanging
 pieces (curled leaves overlapping there cast in thin wedges).
-Palette: green and blush: mint stones as berries and leaf-green accents, blush and pink blossom centres,
-white sparkle only on the centre stones of the statement pieces.
+Palette: green and blush: blush blossom centres (the 7x5 oval and 3 mm stones on the statement pieces),
+mint stones as leaf-green accents, a few pink florets on the cocktail ring and bangle.
 """
 from pieces import *  # noqa: F401,F403
 
