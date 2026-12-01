@@ -426,6 +426,7 @@ function upliftCheck(l, r) {
  * floor(barge / spacing) + 1 per barge.
  * @param {Roof} r @param {{stock: {size: string, length: number}[]}} plan
  * @param {{ rake: number, barge: number, size: string, centres: number[], ends: number, label: string }} g
+ * @returns {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }}
  */
 function rakeFramingRows(r, plan, g) {
   const o = r.rakeFraming ?? {};
@@ -445,10 +446,10 @@ function rakeFramingRows(r, plan, g) {
   } else {
     const size = o.size ?? "2x4";
     const j = g.centres.findIndex((c, i) => i > 0 && c - THICK / 2 >= g.rake - EPS);
-    if (j < 0) return { error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
+    if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
     backTo = g.centres[j] - THICK / 2;
     const len = Math.round((g.rake - THICK + backTo) * 16) / 16;
-    if (len > longest(size) + EPS) return { error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
+    if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
     for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size, length: len, kind: "rake lookout" });
   }
   return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo } };
@@ -507,6 +508,7 @@ function layoutRoofCore(r, plan) {
     }
   }
 
+  /** @type {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }} */
   let rk = { barges: [], blocks: [], counted: null };
   if (!truss) {
     rk = rakeFramingRows(r, plan, { rake, barge: rafterLength, size: r.rafter ?? "2x8", centres, ends: 2, label: "" });
