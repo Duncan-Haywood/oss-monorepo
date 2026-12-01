@@ -1,374 +1,406 @@
 {
- "id": "SH-190",
- "name": "Blush satin pointed pump on a twisted metal heel",
- "category": "shoe",
- "occasion": [
-  "evening",
-  "cocktail"
- ],
- "description": "Pointed-toe court pump in blush silk satin on a 10.5 cm slim heel cast in rose-gold-plated metal. The heel is a twisted column, six soft turns from seat to tip, rising into a smooth open crescent collar that cups the back of the heel seat. Plain, unembellished upper; nude leather lining.",
- "design_details": [
-  "Sharp pointed toe, low-cut vamp and curved topline, heel counter 6 cm high at the back",
-  "Upper in blush silk satin bonded to a thin leather backing; no appliqué or embroidery on the upper",
-  "10.5 cm cast heel: slim twisted column with six smooth helical ridges, 6 mm round top-piece",
-  "An open crescent collar cast in one with the heel, wrapping the back and sides of the heel seat about 1.5 cm up the counter and stopping short of the topline",
-  "Rose-gold plating over cast brass or bronze, polished; heel attached with steel bolts through the seat",
-  "Nude leather lining and padded nude leather insock, no print"
- ],
- "flats": {
-  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M66 262 C72 302 81.0 332 83.0 372 L89.0 372 C91.0 322 96 292 104 268 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M71.7 287.0 C84.5 285.0 84.5 277.0 97.2 277.0\" stroke-width=\"1.0\"/><path d=\"M73.7 296.0 C84.8 294.0 84.8 286.0 95.8 286.0\" stroke-width=\"1.0\"/><path d=\"M75.5 305.0 C85.1 303.0 85.1 295.0 94.7 295.0\" stroke-width=\"1.0\"/><path d=\"M77.2 314.0 C85.4 312.0 85.4 304.0 93.7 304.0\" stroke-width=\"1.0\"/><path d=\"M78.8 323.0 C85.8 321.0 85.8 313.0 92.7 313.0\" stroke-width=\"1.0\"/><path d=\"M80.3 332.0 C86.1 330.0 86.1 322.0 91.9 322.0\" stroke-width=\"1.0\"/><path d=\"M81.8 341.0 C86.4 339.0 86.4 331.0 91.1 331.0\" stroke-width=\"1.0\"/><path d=\"M83.2 350.0 C86.8 348.0 86.8 340.0 90.4 340.0\" stroke-width=\"1.0\"/><path d=\"M84.6 359.0 C87.1 357.0 87.1 349.0 89.7 349.0\" stroke-width=\"1.0\"/><path d=\"M83.0 366 L89.0 366\" stroke-width=\"1.0\"/><path d=\"M60 252 C58 266 66 282 84 288 C98 292 108 286 112 278 C102 282 90 280 80 274 C70 268 64 260 60 252 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M64 266 C60 244 62 222 70 206 C94 212 118 252 142 280 C156 290 172 282 192 276 C226 282 254 318 288 370 L212 370 C176 360 140 330 112 300 C94 284 78 272 64 266 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M73 214 C94 220 116 256 140 284 C154 296 172 288 190 282\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M212 370 L288 370 C290 372 288 374 284 374 L214 374 Z\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
-  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M112 110 C110 170 116 220 126 248 L174 248 C184 220 190 170 188 110 C170 118 130 118 112 110 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150 116 L150 248\" stroke-width=\"0.8\"/><path d=\"M114 118 C132 126 168 126 186 118\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M118 236 C120 262 136 272 150 272 C164 272 180 262 182 236 C172 252 160 256 150 256 C140 256 128 252 118 236 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M140 272 C142 310 146 340 147 384 L153 384 C154 340 158 310 160 272 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M140.0 284 C146.7 282 153.3 276 160.0 276\" stroke-width=\"0.9\"/><path d=\"M140.7 294 C146.9 292 153.1 286 159.3 286\" stroke-width=\"0.9\"/><path d=\"M141.4 304 C147.1 302 152.9 296 158.6 296\" stroke-width=\"0.9\"/><path d=\"M142.1 314 C147.4 312 152.6 306 157.9 306\" stroke-width=\"0.9\"/><path d=\"M142.8 324 C147.6 322 152.4 316 157.2 316\" stroke-width=\"0.9\"/><path d=\"M143.5 334 C147.8 332 152.2 326 156.5 326\" stroke-width=\"0.9\"/><path d=\"M144.2 344 C148.1 342 151.9 336 155.8 336\" stroke-width=\"0.9\"/><path d=\"M144.9 354 C148.3 352 151.7 346 155.1 346\" stroke-width=\"0.9\"/><path d=\"M145.6 364 C148.5 362 151.5 356 154.4 356\" stroke-width=\"0.9\"/><path d=\"M146.3 374 C148.8 372 151.2 366 153.7 366\" stroke-width=\"0.9\"/><path d=\"M147 378 L153 378\" stroke-width=\"1.0\"/></svg>",
-  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 128 C110 168 141.0 340 143.0 380 L157.0 380 C159.0 330 188 158 196 134 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M112.3 163.3 C148.2 161.3 148.2 153.3 184.1 153.3\" stroke-width=\"1.1\"/><path d=\"M116.3 182.7 C148.2 180.7 148.2 172.7 180.1 172.7\" stroke-width=\"1.1\"/><path d=\"M119.9 202.0 C148.3 200.0 148.3 192.0 176.8 192.0\" stroke-width=\"1.1\"/><path d=\"M123.2 221.3 C148.5 219.3 148.5 211.3 173.9 211.3\" stroke-width=\"1.1\"/><path d=\"M126.4 240.7 C148.8 238.7 148.8 230.7 171.3 230.7\" stroke-width=\"1.1\"/><path d=\"M129.4 260.0 C149.2 258.0 149.2 250.0 168.9 250.0\" stroke-width=\"1.1\"/><path d=\"M132.3 279.3 C149.5 277.3 149.5 269.3 166.7 269.3\" stroke-width=\"1.1\"/><path d=\"M135.2 298.7 C149.9 296.7 149.9 288.7 164.6 288.7\" stroke-width=\"1.1\"/><path d=\"M138.0 318.0 C150.3 316.0 150.3 308.0 162.5 308.0\" stroke-width=\"1.1\"/><path d=\"M140.7 337.3 C150.7 335.3 150.7 327.3 160.6 327.3\" stroke-width=\"1.1\"/><path d=\"M143.4 356.7 C151.1 354.7 151.1 346.7 158.8 346.7\" stroke-width=\"1.1\"/><path d=\"M143.0 374 L157.0 374\" stroke-width=\"1.0\"/><path d=\"M78 64 C82 128 116 152 150 152 C184 152 218 128 222 64 C204 110 180 126 150 126 C120 126 96 110 78 64 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M90 82 C100 118 124 138 150 138 C176 138 200 118 210 82\" stroke-width=\"0.7\" stroke-dasharray=\"2 3\"/></svg>"
- },
- "base_size": "EU 38",
- "size_range": [
-  "EU 35",
-  "EU 36",
-  "EU 37",
-  "EU 38",
-  "EU 39",
-  "EU 40",
-  "EU 41",
-  "EU 42"
- ],
- "materials": [
-  {
-   "role": "upper",
-   "name": "Silk duchess satin, blush",
-   "composition": "100% silk",
-   "weight": "~200 gsm",
-   "width_cm": 140,
-   "consumption": 0.25,
-   "unit": "m",
-   "est_cost_per_unit": [
-    30,
-    70
-   ],
-   "alternatives": [
-    "Polyester duchess satin (cheaper, more stain-resistant)",
-    "Blush nappa or suede"
-   ],
-   "notes": "Bonded to a 0.5 mm leather or cotton backing before cutting; satin marks with any glue or heat, so lasting must be careful."
+  "id": "SH-190",
+  "name": "Blush satin pointed pump on a twisted metal heel",
+  "category": "shoe",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Pointed-toe court pump in blush silk satin on a 10.5 cm slim heel cast in rose-gold-plated metal. The heel is a twisted column, six soft turns from seat to tip, rising into a smooth open crescent collar that cups the back of the heel seat. Plain, unembellished upper; nude leather lining.",
+  "design_details": [
+    "Sharp pointed toe, low-cut vamp and curved topline, heel counter 6 cm high at the back",
+    "Upper in blush silk satin bonded to a thin leather backing; no appliqué or embroidery on the upper",
+    "10.5 cm cast heel: slim twisted column with six smooth helical ridges, 6 mm round top-piece",
+    "An open crescent collar cast in one with the heel, wrapping the back and sides of the heel seat about 1.5 cm up the counter and stopping short of the topline",
+    "Rose-gold plating over cast brass or bronze, polished; heel attached with steel bolts through the seat",
+    "Nude leather lining and padded nude leather insock, no print"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M66 262 C72 302 81.0 332 83.0 372 L89.0 372 C91.0 322 96 292 104 268 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M71.7 287.0 C84.5 285.0 84.5 277.0 97.2 277.0\" stroke-width=\"1.0\"/><path d=\"M73.7 296.0 C84.8 294.0 84.8 286.0 95.8 286.0\" stroke-width=\"1.0\"/><path d=\"M75.5 305.0 C85.1 303.0 85.1 295.0 94.7 295.0\" stroke-width=\"1.0\"/><path d=\"M77.2 314.0 C85.4 312.0 85.4 304.0 93.7 304.0\" stroke-width=\"1.0\"/><path d=\"M78.8 323.0 C85.8 321.0 85.8 313.0 92.7 313.0\" stroke-width=\"1.0\"/><path d=\"M80.3 332.0 C86.1 330.0 86.1 322.0 91.9 322.0\" stroke-width=\"1.0\"/><path d=\"M81.8 341.0 C86.4 339.0 86.4 331.0 91.1 331.0\" stroke-width=\"1.0\"/><path d=\"M83.2 350.0 C86.8 348.0 86.8 340.0 90.4 340.0\" stroke-width=\"1.0\"/><path d=\"M84.6 359.0 C87.1 357.0 87.1 349.0 89.7 349.0\" stroke-width=\"1.0\"/><path d=\"M83.0 366 L89.0 366\" stroke-width=\"1.0\"/><path d=\"M60 252 C58 266 66 282 84 288 C98 292 108 286 112 278 C102 282 90 280 80 274 C70 268 64 260 60 252 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M64 266 C60 244 62 222 70 206 C94 212 118 252 142 280 C156 290 172 282 192 276 C226 282 254 318 288 370 L212 370 C176 360 140 330 112 300 C94 284 78 272 64 266 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M73 214 C94 220 116 256 140 284 C154 296 172 288 190 282\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M212 370 L288 370 C290 372 288 374 284 374 L214 374 Z\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M112 110 C110 170 116 220 126 248 L174 248 C184 220 190 170 188 110 C170 118 130 118 112 110 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150 116 L150 248\" stroke-width=\"0.8\"/><path d=\"M114 118 C132 126 168 126 186 118\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M118 236 C120 262 136 272 150 272 C164 272 180 262 182 236 C172 252 160 256 150 256 C140 256 128 252 118 236 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M140 272 C142 310 146 340 147 384 L153 384 C154 340 158 310 160 272 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M140.0 284 C146.7 282 153.3 276 160.0 276\" stroke-width=\"0.9\"/><path d=\"M140.7 294 C146.9 292 153.1 286 159.3 286\" stroke-width=\"0.9\"/><path d=\"M141.4 304 C147.1 302 152.9 296 158.6 296\" stroke-width=\"0.9\"/><path d=\"M142.1 314 C147.4 312 152.6 306 157.9 306\" stroke-width=\"0.9\"/><path d=\"M142.8 324 C147.6 322 152.4 316 157.2 316\" stroke-width=\"0.9\"/><path d=\"M143.5 334 C147.8 332 152.2 326 156.5 326\" stroke-width=\"0.9\"/><path d=\"M144.2 344 C148.1 342 151.9 336 155.8 336\" stroke-width=\"0.9\"/><path d=\"M144.9 354 C148.3 352 151.7 346 155.1 346\" stroke-width=\"0.9\"/><path d=\"M145.6 364 C148.5 362 151.5 356 154.4 356\" stroke-width=\"0.9\"/><path d=\"M146.3 374 C148.8 372 151.2 366 153.7 366\" stroke-width=\"0.9\"/><path d=\"M147 378 L153 378\" stroke-width=\"1.0\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 128 C110 168 141.0 340 143.0 380 L157.0 380 C159.0 330 188 158 196 134 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M112.3 163.3 C148.2 161.3 148.2 153.3 184.1 153.3\" stroke-width=\"1.1\"/><path d=\"M116.3 182.7 C148.2 180.7 148.2 172.7 180.1 172.7\" stroke-width=\"1.1\"/><path d=\"M119.9 202.0 C148.3 200.0 148.3 192.0 176.8 192.0\" stroke-width=\"1.1\"/><path d=\"M123.2 221.3 C148.5 219.3 148.5 211.3 173.9 211.3\" stroke-width=\"1.1\"/><path d=\"M126.4 240.7 C148.8 238.7 148.8 230.7 171.3 230.7\" stroke-width=\"1.1\"/><path d=\"M129.4 260.0 C149.2 258.0 149.2 250.0 168.9 250.0\" stroke-width=\"1.1\"/><path d=\"M132.3 279.3 C149.5 277.3 149.5 269.3 166.7 269.3\" stroke-width=\"1.1\"/><path d=\"M135.2 298.7 C149.9 296.7 149.9 288.7 164.6 288.7\" stroke-width=\"1.1\"/><path d=\"M138.0 318.0 C150.3 316.0 150.3 308.0 162.5 308.0\" stroke-width=\"1.1\"/><path d=\"M140.7 337.3 C150.7 335.3 150.7 327.3 160.6 327.3\" stroke-width=\"1.1\"/><path d=\"M143.4 356.7 C151.1 354.7 151.1 346.7 158.8 346.7\" stroke-width=\"1.1\"/><path d=\"M143.0 374 L157.0 374\" stroke-width=\"1.0\"/><path d=\"M78 64 C82 128 116 152 150 152 C184 152 218 128 222 64 C204 110 180 126 150 126 C120 126 96 110 78 64 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M90 82 C100 118 124 138 150 138 C176 138 200 118 210 82\" stroke-width=\"0.7\" stroke-dasharray=\"2 3\"/></svg>"
   },
-  {
-   "role": "lining",
-   "name": "Nude lining leather",
-   "composition": "Goat or calf",
-   "weight": "0.7 mm",
-   "consumption": 2.2,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    3.5,
-    7
-   ]
-  },
-  {
-   "role": "heel",
-   "name": "Twisted-column heel with crescent collar, investment cast",
-   "composition": "Brass or bronze, rose-gold plated over nickel-free underplate; internal threaded bosses",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    80,
-    300
-   ],
-   "notes": "Master pattern 3D-printed in castable resin from an original CAD model, lost-wax cast, chased and polished. Per-pair cost falls sharply once a rubber mould of the master exists. Must be engineered for a 10.5 cm load: see open questions."
-  },
-  {
-   "role": "outsole",
-   "name": "Leather sole, 4 mm, nude edge",
-   "composition": "Bovine sole leather",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    6,
-    14
-   ]
-  },
-  {
-   "role": "insole and stiffeners",
-   "name": "Insole board with steel shank, toe puff, counter",
-   "composition": "Cellulose board, steel, thermoplastic",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    3,
-    7
-   ]
-  }
- ],
- "trims": [
-  {
-   "name": "Heel bolts",
-   "spec": "M4 steel bolts and washers through the insole into the heel's threaded bosses",
-   "qty": 6,
-   "est_cost_each": [
-    0.2,
-    0.6
-   ]
-  },
-  {
-   "name": "Top-pieces",
-   "spec": "6 mm round rubber/polyurethane top-pieces on steel pins, replaceable",
-   "qty": 2,
-   "est_cost_each": [
-    0.5,
-    1.5
-   ]
-  },
-  {
-   "name": "Insock padding",
-   "spec": "3 mm latex foam, full length, nude leather sock",
-   "qty": 2,
-   "est_cost_each": [
-    1,
-    3
-   ]
-  },
-  {
-   "name": "Thread and adhesive",
-   "spec": "Silk-finish polyester thread, blush; low-heat contact cement for satin",
-   "qty": 1,
-   "est_cost_each": [
-    2,
-    5
-   ]
-  }
- ],
- "construction": [
-  {
-   "area": "Heel design and casting",
-   "spec": "Original CAD model: twisted column with six helical ridges and a one-piece crescent collar; internal steel-reinforcement channel or solid section verified by the caster. 3D-print castable master, lost-wax cast in brass or bronze, chase, polish and plate. Fit the heel seat to the last before plating."
-  },
-  {
-   "area": "Last",
-   "spec": "Pointed court last for a 10.5 cm heel; heel seat shaped to the cast collar so the counter sits flush inside it."
-  },
-  {
-   "area": "Upper",
-   "spec": "Satin bonded to backing, cut with the grain along the vamp centre line; topline bound or turned with a 3 mm edge; back seam closed and reinforced; lining set and trimmed."
-  },
-  {
-   "area": "Lasting and bottoming",
-   "spec": "Cement-lasted with low heat; leather sole cemented; heel bolted through the seat into its threaded bosses, collar bonded to the counter with a thin elastic adhesive; seat covered by the insock."
-  },
-  {
-   "area": "Finishing",
-   "spec": "Protective film off the plated heel; satin checked for glue marks; pair matched for heel angle and collar position."
-  }
- ],
- "pom": [
-  {
-   "code": "HH",
-   "name": "Heel height",
-   "how": "Vertical, ground to top of heel seat at the back, top lift included",
-   "base": 10.5,
-   "tol": 0.2,
-   "grade": 0.1
-  },
-  {
-   "code": "LL",
-   "name": "Last length",
-   "how": "Heel back point to toe tip, straight",
-   "base": 26.8,
-   "tol": 0.2,
-   "grade": 0.67
-  },
-  {
-   "code": "BG",
-   "name": "Ball girth",
-   "how": "Round the shoe at the ball joints",
-   "base": 22.5,
-   "tol": 0.3,
-   "grade": 0.5
-  },
-  {
-   "code": "CH",
-   "name": "Counter height",
-   "how": "Seat to topline at the back seam",
-   "base": 6,
-   "tol": 0.2,
-   "grade": 0.1
-  },
-  {
-   "code": "VD",
-   "name": "Vamp depth",
-   "how": "Toe tip to throat along the centre line",
-   "base": 13.5,
-   "tol": 0.3,
-   "grade": 0.3
-  },
-  {
-   "code": "CC",
-   "name": "Collar rise",
-   "how": "Seat to the top edge of the cast crescent at the back",
-   "base": 1.5,
-   "tol": 0.1,
-   "grade": 0
-  },
-  {
-   "code": "TP",
-   "name": "Top-piece diameter",
-   "how": "Across the heel tip",
-   "base": 0.6,
-   "tol": 0.05,
-   "grade": 0
-  }
- ],
- "tailoring_options": [
-  {
-   "id": "heel",
-   "label": "Heel height",
-   "default": "h105",
-   "choices": [
+  "base_size": "EU 38",
+  "size_range": [
+    "EU 35",
+    "EU 36",
+    "EU 37",
+    "EU 38",
+    "EU 39",
+    "EU 40",
+    "EU 41",
+    "EU 42"
+  ],
+  "materials": [
     {
-     "id": "h8",
-     "label": "8 cm",
-     "instructions": "Lower-pitch last; heel model rescaled and recast (new master).",
-     "pom_delta": {
-      "HH": -2.5
-     },
-     "cost_delta": [
-      0,
-      0
-     ]
+      "role": "upper",
+      "name": "Silk duchess satin, blush",
+      "composition": "100% silk",
+      "weight": "~200 gsm",
+      "width_cm": 140,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        70
+      ],
+      "alternatives": [
+        "Polyester duchess satin (cheaper, more stain-resistant)",
+        "Blush nappa or suede"
+      ],
+      "notes": "Bonded to a 0.5 mm leather or cotton backing before cutting; satin marks with any glue or heat, so lasting must be careful."
     },
     {
-     "id": "h105",
-     "label": "10.5 cm (base)"
+      "role": "lining",
+      "name": "Nude lining leather",
+      "composition": "Goat or calf",
+      "weight": "0.7 mm",
+      "consumption": 2.2,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3.5,
+        7
+      ]
+    },
+    {
+      "role": "heel",
+      "name": "Twisted-column heel with crescent collar, investment cast",
+      "composition": "Brass or bronze, rose-gold plated over nickel-free underplate; internal threaded bosses",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        80,
+        300
+      ],
+      "notes": "Master pattern 3D-printed in castable resin from an original CAD model, lost-wax cast, chased and polished. Per-pair cost falls sharply once a rubber mould of the master exists. Must be engineered for a 10.5 cm load: see open questions."
+    },
+    {
+      "role": "outsole",
+      "name": "Leather sole, 4 mm, nude edge",
+      "composition": "Bovine sole leather",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        6,
+        14
+      ]
+    },
+    {
+      "role": "insole and stiffeners",
+      "name": "Insole board with steel shank, toe puff, counter",
+      "composition": "Cellulose board, steel, thermoplastic",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
     }
-   ]
-  },
-  {
-   "id": "upper",
-   "label": "Upper material",
-   "default": "silk_satin",
-   "choices": [
+  ],
+  "trims": [
     {
-     "id": "silk_satin",
-     "label": "Blush silk satin (base)"
+      "name": "Heel bolts",
+      "spec": "M4 steel bolts and washers through the insole into the heel's threaded bosses",
+      "qty": 6,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
     },
     {
-     "id": "nappa",
-     "label": "Blush nappa",
-     "instructions": "Upper in 0.9 mm nappa; no bonding.",
-     "labour_delta_minutes": -20
+      "name": "Top-pieces",
+      "spec": "6 mm round rubber/polyurethane top-pieces on steel pins, replaceable",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
     },
     {
-     "id": "suede",
-     "label": "Kid suede",
-     "instructions": "Kid suede upper; brush after lasting."
+      "name": "Insock padding",
+      "spec": "3 mm latex foam, full length, nude leather sock",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread and adhesive",
+      "spec": "Silk-finish polyester thread, blush; low-heat contact cement for satin",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
     }
-   ]
-  },
-  {
-   "id": "finish",
-   "label": "Heel finish",
-   "default": "rose_gold",
-   "choices": [
+  ],
+  "construction": [
     {
-     "id": "rose_gold",
-     "label": "Rose-gold plate (base)"
+      "area": "Heel design and casting",
+      "spec": "Original CAD model: twisted column with six helical ridges and a one-piece crescent collar; internal steel-reinforcement channel or solid section verified by the caster. 3D-print castable master, lost-wax cast in brass or bronze, chase, polish and plate. Fit the heel seat to the last before plating."
     },
     {
-     "id": "silver",
-     "label": "Rhodium/silver plate"
+      "area": "Last",
+      "spec": "Pointed court last for a 10.5 cm heel; heel seat shaped to the cast collar so the counter sits flush inside it."
     },
     {
-     "id": "gold",
-     "label": "Yellow-gold plate"
+      "area": "Upper",
+      "spec": "Satin bonded to backing, cut with the grain along the vamp centre line; topline bound or turned with a 3 mm edge; back seam closed and reinforced; lining set and trimmed."
     },
     {
-     "id": "no_collar",
-     "label": "Twisted column without collar",
-     "instructions": "Cast without the crescent collar; plain heel seat.",
-     "pom_delta": {
-      "CC": -1.5
-     },
-     "labour_delta_minutes": -20
+      "area": "Lasting and bottoming",
+      "spec": "Cement-lasted with low heat; leather sole cemented; heel bolted through the seat into its threaded bosses, collar bonded to the counter with a thin elastic adhesive; seat covered by the insock."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Protective film off the plated heel; satin checked for glue marks; pair matched for heel angle and collar position."
     }
-   ]
-  },
-  {
-   "id": "vamp",
-   "label": "Vamp",
-   "default": "regular",
-   "choices": [
+  ],
+  "pom": [
     {
-     "id": "low",
-     "label": "Low (toe cleavage)",
-     "pom_delta": {
-      "VD": -1
-     }
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Vertical, ground to top of heel seat at the back, top lift included",
+      "base": 10.5,
+      "tol": 0.2,
+      "grade": 0.1
     },
     {
-     "id": "regular",
-     "label": "Regular (base)"
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel back point to toe tip, straight",
+      "base": 26.8,
+      "tol": 0.2,
+      "grade": 0.67
     },
     {
-     "id": "high",
-     "label": "High (more coverage)",
-     "pom_delta": {
-      "VD": 1.5
-     },
-     "material_delta": 0.03
+      "code": "BG",
+      "name": "Ball girth",
+      "how": "Round the shoe at the ball joints",
+      "base": 22.5,
+      "tol": 0.3,
+      "grade": 0.5
+    },
+    {
+      "code": "CH",
+      "name": "Counter height",
+      "how": "Seat to topline at the back seam",
+      "base": 6,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "VD",
+      "name": "Vamp depth",
+      "how": "Toe tip to throat along the centre line",
+      "base": 13.5,
+      "tol": 0.3,
+      "grade": 0.3
+    },
+    {
+      "code": "CC",
+      "name": "Collar rise",
+      "how": "Seat to the top edge of the cast crescent at the back",
+      "base": 1.5,
+      "tol": 0.1,
+      "grade": 0
+    },
+    {
+      "code": "TP",
+      "name": "Top-piece diameter",
+      "how": "Across the heel tip",
+      "base": 0.6,
+      "tol": 0.05,
+      "grade": 0
     }
-   ]
-  }
- ],
- "colourways": [
-  "Blush satin, rose-gold heel",
-  "Black satin, silver heel",
-  "Dove-grey satin, silver heel",
-  "Champagne satin, gold heel"
- ],
- "mtm_measurements": [
-  "Foot length (both feet, standing)",
-  "Ball girth",
-  "Instep girth",
-  "Foot width at the ball",
-  "Heel width",
-  "Usual size and brand-agnostic fit notes (narrow, wide, high instep)",
-  "Any bunion, hammer toe or orthotic notes",
-  "Foot tracing on paper, standing",
-  "Comfortable maximum heel height the client already wears"
- ],
- "labour_minutes": [
-  420,
-  720
- ],
- "environments": {
-  "atelier_one_off": {
-   "notes": "Shoemaker plus a jewellery caster: CAD, castable print and casting are a separate job (expect several weeks and a one-off master cost). Fit the pump on a fitting shoe with a standard 10.5 cm heel before the cast heel arrives."
+  ],
+  "tailoring_options": [
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "h105",
+      "choices": [
+        {
+          "id": "h8",
+          "label": "8 cm",
+          "instructions": "Lower-pitch last; heel model rescaled and recast (new master).",
+          "pom_delta": {
+            "HH": -2.5
+          },
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "h105",
+          "label": "10.5 cm (base)"
+        }
+      ]
+    },
+    {
+      "id": "upper",
+      "label": "Upper material",
+      "default": "silk_satin",
+      "choices": [
+        {
+          "id": "silk_satin",
+          "label": "Blush silk satin (base)"
+        },
+        {
+          "id": "nappa",
+          "label": "Blush nappa",
+          "instructions": "Upper in 0.9 mm nappa; no bonding.",
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "suede",
+          "label": "Kid suede",
+          "instructions": "Kid suede upper; brush after lasting."
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "label": "Heel finish",
+      "default": "rose_gold",
+      "choices": [
+        {
+          "id": "rose_gold",
+          "label": "Rose-gold plate (base)"
+        },
+        {
+          "id": "silver",
+          "label": "Rhodium/silver plate"
+        },
+        {
+          "id": "gold",
+          "label": "Yellow-gold plate"
+        },
+        {
+          "id": "no_collar",
+          "label": "Twisted column without collar",
+          "instructions": "Cast without the crescent collar; plain heel seat.",
+          "pom_delta": {
+            "CC": -1.5
+          },
+          "labour_delta_minutes": -20
+        }
+      ]
+    },
+    {
+      "id": "vamp",
+      "label": "Vamp",
+      "default": "regular",
+      "choices": [
+        {
+          "id": "low",
+          "label": "Low (toe cleavage)",
+          "pom_delta": {
+            "VD": -1
+          }
+        },
+        {
+          "id": "regular",
+          "label": "Regular (base)"
+        },
+        {
+          "id": "high",
+          "label": "High (more coverage)",
+          "pom_delta": {
+            "VD": 1.5
+          },
+          "material_delta": 0.03
+        }
+      ]
+    },
+    {
+      "id": "embellishment_method",
+      "label": "Embellishment method",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand embellishment (as specified)",
+          "instructions": "Hand-sewn beads, sequins, crystals or embroidery as in the spec, by the factory's embroidery workshop."
+        },
+        {
+          "id": "machine",
+          "label": "Machine embroidery and hot-fix crystals",
+          "instructions": "Digitise the motif for multi-head machine embroidery; set crystals with hot-fix glue; hand-finish only edges and focal stones.",
+          "labour_delta_minutes": -231,
+          "cost_delta": [
+            15,
+            60
+          ]
+        },
+        {
+          "id": "ready",
+          "label": "Ready-embellished fabric or appliques",
+          "instructions": "Cut the embellished areas from pre-beaded or sequinned fabric, or apply beaded lace appliques, matched to the motif; hand-tack at seams.",
+          "labour_delta_minutes": -264,
+          "cost_delta": [
+            40,
+            180
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush satin, rose-gold heel",
+    "Black satin, silver heel",
+    "Dove-grey satin, silver heel",
+    "Champagne satin, gold heel"
+  ],
+  "mtm_measurements": [
+    "Foot length (both feet, standing)",
+    "Ball girth",
+    "Instep girth",
+    "Foot width at the ball",
+    "Heel width",
+    "Usual size and brand-agnostic fit notes (narrow, wide, high instep)",
+    "Any bunion, hammer toe or orthotic notes",
+    "Foot tracing on paper, standing",
+    "Comfortable maximum heel height the client already wears"
+  ],
+  "labour_minutes": [
+    420,
+    720
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Shoemaker plus a jewellery caster: CAD, castable print and casting are a separate job (expect several weeks and a one-off master cost). Fit the pump on a fitting shoe with a standard 10.5 cm heel before the cast heel arrives."
+    },
+    "mtm_factory": {
+      "notes": "Factory used to bolted metal heels; supply the plated heels and require a load test on the first pair. Satin handling needs clean benches and low-heat lasting."
+    },
+    "bulk_factory": {
+      "notes": "Heel cast from rubber moulds of the master per size group; lasts and knives per size. Heel casting, plating and the load test are the cost and risk drivers.",
+      "moq": [
+        60,
+        200
+      ]
+    }
   },
-  "mtm_factory": {
-   "notes": "Factory used to bolted metal heels; supply the plated heels and require a load test on the first pair. Satin handling needs clean benches and low-heat lasting."
+  "qc": [
+    "Heel passes a static and fatigue load test agreed with the caster; no flex at the seat",
+    "Heel angle and collar position identical on both shoes; collar sits flush to the counter",
+    "Plating even, no pits or bare spots; no sharp edges on the ridges",
+    "No glue marks or water spots on the satin",
+    "Top-pieces replaceable and seated",
+    "Measurements within tolerance on POM HH-TP"
+  ],
+  "care": "Wipe satin with a dry soft cloth, spot clean only; polish the heel with a jewellery cloth; replace top-pieces before they wear to the metal; store in dust bags with the heels padded.",
+  "labels": "Size blind-stamped on the sole waist; maker's mark discreetly on the insock heel in tonal foil.",
+  "packaging": "Pair in a box with heel protectors, tissue, and individual dust bags.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShybJe4qeDxATAe7rLZ257tFqnvoI3o5MisRQUwKc6hrlM7R/ (shoes-23.jpg)",
+    "ip_notes": "Pin is a collage from a luxury label whose signature is a cast metal heel of climbing leaves and vines that wraps over the counter, often with matching vine embroidery on the upper; the label's mark and name appear in the collage. Kept: mood and colour (blush satin pointed pump, metallic sculpted heel), size and function. Changed: the heel is an original twisted column with smooth helical ridges and an open crescent collar, with no leaves, vines or foliage, nothing climbing onto the upper; the upper is plain with no embroidered vine; no logo, ampersand mark or label name anywhere; the name avoids any brand reference."
   },
-  "bulk_factory": {
-   "notes": "Heel cast from rubber moulds of the master per size group; lasts and knives per size. Heel casting, plating and the load test are the cost and risk drivers.",
-   "moq": [
-    60,
-    200
-   ]
-  }
- },
- "qc": [
-  "Heel passes a static and fatigue load test agreed with the caster; no flex at the seat",
-  "Heel angle and collar position identical on both shoes; collar sits flush to the counter",
-  "Plating even, no pits or bare spots; no sharp edges on the ridges",
-  "No glue marks or water spots on the satin",
-  "Top-pieces replaceable and seated",
-  "Measurements within tolerance on POM HH-TP"
- ],
- "care": "Wipe satin with a dry soft cloth, spot clean only; polish the heel with a jewellery cloth; replace top-pieces before they wear to the metal; store in dust bags with the heels padded.",
- "labels": "Size blind-stamped on the sole waist; maker's mark discreetly on the insock heel in tonal foil.",
- "packaging": "Pair in a box with heel protectors, tissue, and individual dust bags.",
- "inspiration": {
-  "source": "https://www.pinterest.com/pin/e1_AfqPShybJe4qeDxATAe7rLZ257tFqnvoI3o5MisRQUwKc6hrlM7R/ (shoes-23.jpg)",
-  "ip_notes": "Pin is a collage from a luxury label whose signature is a cast metal heel of climbing leaves and vines that wraps over the counter, often with matching vine embroidery on the upper; the label's mark and name appear in the collage. Kept: mood and colour (blush satin pointed pump, metallic sculpted heel), size and function. Changed: the heel is an original twisted column with smooth helical ridges and an open crescent collar, with no leaves, vines or foliage, nothing climbing onto the upper; the upper is plain with no embroidered vine; no logo, ampersand mark or label name anywhere; the name avoids any brand reference."
- },
- "open_questions": [
-  "Caster and shoemaker to confirm the twisted column can carry a 10.5 cm heel load in solid brass or bronze (or needs a steel core with a cast sleeve), and its weight per heel.",
-  "Whether to invest in a rubber mould of the master for repeat pairs and other colourways."
- ]
+  "open_questions": [
+    "Caster and shoemaker to confirm the twisted column can carry a 10.5 cm heel load in solid brass or bronze (or needs a steel core with a cast sleeve), and its weight per heel.",
+    "Whether to invest in a rubber mould of the master for repeat pairs and other colourways."
+  ]
 }

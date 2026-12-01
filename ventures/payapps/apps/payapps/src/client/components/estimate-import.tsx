@@ -4,6 +4,8 @@
 // estimate's editor, where they are checked and saved with "Save lines" like typed ones. With
 // target "price-list" the same reader fills the company's price list from a supplier's price sheet
 // (no bid item; the quantity is read and not used).
+
+import { MAX_VENDOR_LENGTH } from "@shared/estimate";
 import {
   type EstimateImportResult,
   type ImportedEstimateLine,
@@ -37,6 +39,7 @@ export function EstimateImport({
   const [paste, setPaste] = useState("");
   const [category, setCategory] = useState<CostCategory>("material");
   const [bidItem, setBidItem] = useState(defaultBidItem);
+  const [vendor, setVendor] = useState("");
   const [result, setResult] = useState<EstimateImportResult | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [done, setDone] = useState<string | null>(null);
@@ -44,6 +47,8 @@ export function EstimateImport({
   const options = () => ({
     defaultCategory: category,
     defaultBidItem: bidItem.trim() || "Base bid",
+    // The price list keeps no supplier per item; only estimate lines carry one.
+    defaultVendor: forList ? "" : vendor,
     existingLines,
   });
   const show = (r: EstimateImportResult) => {
@@ -71,6 +76,7 @@ export function EstimateImport({
     );
 
   const kept = rows.filter((r) => r.keep);
+  const showVendor = !forList && rows.some((r) => r.vendor);
   return (
     <div className="mt-3 space-y-2 rounded border border-slate-200 p-3">
       <div className="flex items-center justify-between">
@@ -87,14 +93,29 @@ export function EstimateImport({
         Choose your bid sheet, a supplier's quote or a takeoff material list (.xlsx or CSV), or copy
         the rows in Excel or Google Sheets, header row included, and paste them below. Columns are
         found by their headers: description, quantity, unit, unit cost or total, and if you have
-        them, bid item and category (or a unit cost per category: material, labor, equipment, sub).
-        The file is read in this browser and never uploaded.
+        them, bid item and category (or a unit cost per category: material, labor, equipment, sub)
+        {forList
+          ? ""
+          : ", and the supplier or sub (a Supplier or Vendor column, or type the one name a supplier's quote is from: when the bid is won each supplier's lines become a purchase order and each sub's a subcontract)"}
+        . The file is read in this browser and never uploaded.
       </p>
       <div className="flex flex-wrap items-end gap-3 text-sm">
         {!forList && (
           <label className="block">
             <span className="text-xs text-slate-500">Bid item when the sheet has none</span>
             <input className="input" value={bidItem} onChange={(e) => setBidItem(e.target.value)} />
+          </label>
+        )}
+        {!forList && (
+          <label className="block">
+            <span className="text-xs text-slate-500">Supplier or sub for these lines</span>
+            <input
+              className="input"
+              value={vendor}
+              placeholder="e.g. ABC Supply"
+              maxLength={MAX_VENDOR_LENGTH}
+              onChange={(e) => setVendor(e.target.value)}
+            />
           </label>
         )}
         <label className="block">
@@ -167,6 +188,7 @@ export function EstimateImport({
                   {!forList && <th>Bid item</th>}
                   <th>Category</th>
                   <th>Description</th>
+                  {showVendor && <th>Supplier or sub</th>}
                   <th className="text-right">Qty</th>
                   <th>Unit</th>
                   <th className="text-right">Unit cost</th>
@@ -192,6 +214,7 @@ export function EstimateImport({
                     {!forList && <td>{r.bidItem}</td>}
                     <td>{COST_CATEGORY_LABELS[r.category]}</td>
                     <td>{r.description}</td>
+                    {showVendor && <td>{r.vendor ?? ""}</td>}
                     <td className="text-right tabular-nums">{formatQuantity(r.quantityMilli)}</td>
                     <td>{r.unit ?? ""}</td>
                     <td className="text-right tabular-nums">{formatUnitPrice(r.unitCostMicros)}</td>

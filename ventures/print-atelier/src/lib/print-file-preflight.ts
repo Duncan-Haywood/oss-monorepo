@@ -159,7 +159,10 @@ export function namedSizeInches(
     throw new Error(`Unsupported print size token: ${sizeToken}`);
   }
   const [a, b] = pair;
-  const landscape = width / height > a / b;
+  // Orient by the file itself: a portrait file prints portrait, even when its
+  // shape sits between the size's ratio and square (2400x3000 at 11x14 is
+  // 214 DPI portrait, not 171 turned sideways; quality audit 2026-12-01).
+  const landscape = width > height;
   return landscape ? [b, a] : [a, b];
 }
 

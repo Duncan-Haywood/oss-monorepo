@@ -11,7 +11,8 @@ implementation is [`store/assets/theme.css`](store/assets/theme.css), documented
 > with the cost shown.
 
 Petal & Wing makes made-to-measure apparel and custom jewelry to order. A client chooses a
-piece, tailors it, gives her measurements once, and a maker builds it for her. The price is
+piece, tailors it, gives her measurements once and is fitted once for her fit block, and a
+maker builds every piece from that block. The price is
 the estimated making cost plus a stated markup, not a luxury multiple.
 
 ## 2. The name
@@ -56,8 +57,9 @@ unhurried, honest about money and time.
   what can be changed later.
 - *Checkout and deposit:* plain and exact. What the deposit is, what happens next, what is
   and isn't refundable.
-- *Order updates:* calm and specific. Name the stage (pattern and toile, fitting,
-  production, finishing, shipped) and the next date we expect.
+- *Order updates:* calm and specific. Name the stage (fit block and patterns, fitting,
+  production, finishing, shipped) and the next date we expect. Say "fit block" for the
+  one fitting toile a client has on her first order; don't describe a toile per piece.
 - *Problems and delays:* own it first, then the fix, then the new date. No euphemisms.
 
 Mechanics: sentence case for headings and buttons; British/Commonwealth "colour" and
@@ -226,6 +228,9 @@ trademarked product lines, and names that imply heritage we don't have ("Maison"
 |---|---|
 | "Estimated $1,240–$1,480. Your maker confirms the price in a written quote before you pay anything." | "$1,240" with no estimate label |
 | "Made to your measurements in 3–6 weeks (planning estimate)." | "Ships in 3 weeks, guaranteed." |
+| "Cut from your fit block and sewn by a made-to-measure factory, with your whole order made as one batch. Atelier finish by a local maker is available for hand finishing." | "Hand-made in our atelier" or "each piece fitted on you" for a factory-made piece |
+| "You're fitted once, for your fit block; every later piece starts from it." | "A toile and fitting for every piece" (only atelier-finish pieces get their own fitting) |
+| Name the embellishment method chosen: "hand-beaded", "machine embroidery with hot-fix crystals", "ready-beaded lace appliques" | Calling machine or ready-embellished work "hand-beaded" or "couture hand-work" |
 | "Cost plus 50%: the making cost is shown on every piece." | "Luxury for less", "insider prices", "80% off retail" |
 | "Alterations for fit are included. Made-to-order pieces can't be returned for a change of mind." | "Easy returns" or burying the no-returns rule |
 | "Your cart and measurements stay in this browser until you send an order." | "Bank-level security", "we never store anything" |
@@ -252,11 +257,11 @@ One brand, one store, one bag, one measurement profile; two crafts.
 | | Apparel | Jewelry |
 |---|---|---|
 | Promise | Cut to your body | Made to your size, metal and stone |
-| What the client approves | Toile and fitting | CAD preview |
+| What the client approves | Her fit block, once, at one fitting (and a fitting for any atelier-finish piece) | CAD preview |
 | Accent | Plum | Plum, plus antique gold for metal details |
 | Imagery | Flats, product shots, house cast in occasion settings | CAD renders, close-ups on the house cast's hands, ears and wrists |
 | Eyebrow words | "Made to measure" | "Made to order" |
-| Order stages | Deposit, pattern and toile, fitting, production, finishing, shipped | Deposit, CAD approval, casting, setting and finishing, shipped |
+| Order stages | Deposit, fit block and patterns, fitting, production, finishing, shipped | Deposit, CAD approval, casting, setting and finishing, shipped |
 
 What they always share:
 
