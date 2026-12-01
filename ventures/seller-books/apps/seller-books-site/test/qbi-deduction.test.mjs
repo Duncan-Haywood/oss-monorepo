@@ -84,7 +84,14 @@ describe("the QBI deduction page", () => {
       new URL("../../seller-books/src/shared/estimated-tax.ts", import.meta.url),
       "utf8",
     );
-    assert.match(src, /2026: \{ single: D\(201750\), hoh: D\(201750\), mfj: D\(403500\) \}/);
+    const t2026 = src.match(/const QBI_THRESHOLD_2026[^{]*\{([^}]*)\}/)?.[1] ?? "";
+    for (const [filing, amount] of [
+      ["single", 201750],
+      ["hoh", 201750],
+      ["mfj", 403500],
+    ])
+      assert.match(t2026, new RegExp(`\\b${filing}: D\\(${amount}\\)`), filing);
+    assert.match(src, /2026: QBI_THRESHOLD_2026/);
     assert.match(src, /c\.year >= 2026 \? 75000 : 50000/);
     assert.equal(QBI_2026.single.top - QBI_2026.single.threshold, 75000);
     assert.equal(QBI_2026.joint.top - QBI_2026.joint.threshold, 150000);

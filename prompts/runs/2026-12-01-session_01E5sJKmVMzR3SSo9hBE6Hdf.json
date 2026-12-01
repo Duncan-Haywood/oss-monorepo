@@ -39,6 +39,10 @@
     {
       "file": ".github/workflows/seller-books-ci.yml",
       "issue": "PR #20992 merged with `seller-books (lint, types, tests, build, migrations)` red because that check is not required. The production deploy then went red on the same lint failure. Making it a required check is a branch-protection setting (owner click, or as-code if a ruleset file exists)."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/qbi-deduction.test.mjs",
+      "issue": "Site tests regex-match app source text, so an app-only PR (#20950) broke the site suite on main; the app PR's CI did not run or gate the site job."
     }
   ],
   "deviations": [
@@ -51,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (15 claimed). Route: ventures/1. --bets reported seller-books deploy red (runs 46634797746, 46635589430): `biome ci .` failed on src/shared/lot-lines.ts, which redteam PR #20992 had merged. Ran Biome 2.6.8 format: 1-line wrap. Local checks: biome check . 0 errors; pnpm typecheck passes; test:unit 594/594 pass.",
+  "notes": "Security queue: none to take (15 claimed). Route: ventures/1. --bets reported seller-books deploy red (runs 46634797746, 46635589430): `biome ci .` failed on src/shared/lot-lines.ts, which redteam PR #20992 had merged. Ran Biome 2.6.8 format: 1-line wrap. Local checks: biome check . 0 errors; pnpm typecheck passes; test:unit 594/594 pass. PR CI then showed seller-books-site red, also red on main at 2b0406f4f: qbi-deduction.test.mjs pinned the old one-line 2026 QBI threshold literal, which PR #20950 replaced with QBI_THRESHOLD_2026 (adding mfs/qss). Test now reads the amounts from that table; site tests 324/324 pass, biome clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
