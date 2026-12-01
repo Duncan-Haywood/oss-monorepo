@@ -42,7 +42,7 @@ Everything here is a worksheet and a file to check, not tax advice. Whether a pa
 
 ## 2026-12-01: holding the checker to the same guidelines
 
-A quality re-audit ([audit file](https://github.com/duncan-haywood/oss-monorepo/blob/main/portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json)) checked the [IRIS 1099 CSV check](https://marisstella.app/irs-iris-1099-csv-check/) against the same TY2025 guidelines, downloaded again from irs.gov, and against the 2025 and December 2026 form instructions. Of the 11 faults the November audit listed, **4 had been fixed, 2 only in part, and 5 were still open**. 12 of 17 checks failed before the fix (the audit file lists each one). The ones a filer would hit:
+A quality re-audit ([audit file](https://github.com/duncan-haywood/oss-monorepo/blob/main/portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json)) checked the [IRIS 1099 CSV check](https://marisstella.app/irs-iris-1099-csv-check/) against the same TY2025 guidelines, downloaded again from irs.gov, and against the 2025 and December 2026 form instructions. Of the 11 faults the November audit listed, **4 had been fixed, 2 only in part, and 5 were still open**. 9 of 16 checks failed before the fix (the audit file lists each one). The ones a filer would hit:
 
 - A 1099-NEC row with Box 1 blank and **Box 2 checked** (direct sales of $5,000 or more) was refused as "no reportable amount". The guidelines say "Box 1 must be filled in or Box 2 must be checked".
 - The **Combined Federal/State Filing** column was read as a Y/N box. The guidelines define it as a list of states, and their own example, `"AL,CA,DE"`, drew a warning.
