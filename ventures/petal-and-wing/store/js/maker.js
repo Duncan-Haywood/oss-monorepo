@@ -446,7 +446,6 @@ export function lineHTML(m) {
   <div class="field mk-note">
     <label class="field__label" for="mk-note-${m.index}">Line note (fitting changes, fabric lot, issues)</label>
     <textarea class="textarea" id="mk-note-${m.index}" data-note="${m.index}" rows="3" maxlength="${MAX_NOTE}">${esc(m.note)}</textarea>
-    <div class="mk-print-lines" aria-hidden="true"></div>
   </div>
 </article>`;
 }
