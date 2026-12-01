@@ -432,6 +432,21 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertNotIn("ALSO CLAIMED", out)
 
+    def test_track_claim_lists_the_tracks_other_live_claims(self):
+        # 2026-12-01: tool-friction-fixes and wait-for-dash-marker-own-claim, 7 min apart,
+        # shared no word and built the same fix (PRs #20882, #20887).
+        code, out = self.main(self.a, "--slug", "tool friction fixes", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+        code, out = self.main(self.b, "--slug", "wait for dash marker own claim", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ALSO LIVE on process", out)
+        self.assertIn("tool-friction-fixes (", out)
+        # Product apps keep their Next-list output; the track listing is for track claims only.
+        code, out = self.main(self.b, "--slug", "unrelated page", app="payapps")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+
     def test_same_part_under_a_near_slug_is_refused(self):
         # 2026-11-26: jobshop-quote #10 claimed twice a minute apart under these two slugs.
         code, _ = self.main(self.a, "--claim", "2", "--slug", "page dates shop time zone")

@@ -29,12 +29,15 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "GitHub REST rate limit (core 0) for about 11 min while waiting on CI; waited for the reset.",
+    "The first fixes (wait_for '-' marker, slug_dupe own claim) duplicated #20882, which merged while this PR waited on CI; on the merge with main I took main's code."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
-      "file": "platform/ci/slug_dupe.py",
-      "issue": "Right after roadmap_claim.py --slug it still printed 'unless you have claimed it, claim it before building'; fixed in this PR."
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Track claims (process --slug X) are free-form: tool-friction-fixes (02:14) and wait-for-dash-marker-own-claim (02:21) shared no word, so near_claims let both through, and both runs shipped the same slug_dupe/wait_for fixes (#20882 merged; #20887's first version became redundant). Fixed in this PR: a track claim now lists the track's other live claims."
     },
     {
       "file": "prompts/process/prompt-2.md",
@@ -42,6 +45,12 @@
     }
   ],
   "deviations": [
+    {
+      "file": "prompts/process/prompt-2.md",
+      "why": "The first deliverable became redundant when the parallel PR #20882 merged, so I replaced it with the fix for why it happened, instead of closing the PR.",
+      "did": "roadmap_claim lists a track's other live claims on --slug; test added",
+      "result": "158 tests OK; verified live on a real claim (6 rivals listed)"
+    },
     {
       "file": "prompts/goals.md",
       "why": "No blog post: an internal tool fix has no reader-facing story; the PR body and this record hold the evidence.",
@@ -51,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 1 alert, already claimed (exit 3). No ideas or requests open. Backlog: no agent-owned open items, so I worked in Critique mode. I shipped two fixes from live doc_friction (wait_for '-' prefix marker; slug_dupe own-claim message), with tests: 85 OK in platform/ci; validate ok. I left the risk_review.py false positives (session/phone/address) alone because they are gate changes. No backlog ids touched.",
+  "notes": "Security queue: 1 alert, already claimed (exit 3). No ideas or requests open. Backlog: no agent-owned open items, so I worked in Critique mode. I first shipped two fixes from live doc_friction (wait_for '-' marker, slug_dupe own-claim message); #20882 landed the same two from another run 7 min after its claim, so on merge I took main's code. Shipped instead: roadmap_claim.py track_rivals() lists the track's other fresh, unmerged claims after a track --slug claim, since free-form track slugs can hide the same work. Tests: platform/ci test_roadmap_claim, test_slug_dupe, test_wait_for: 158 OK; promptctl validate ok. Live: claim roadmap-claim-track-rivals listed 6 rivals. No backlog ids touched.",
   "corrections": [],
   "redteam": null,
   "usage": {

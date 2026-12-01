@@ -696,6 +696,20 @@ def sibling_claims(app: str, num: int | None, slug: str, info: dict[str, tuple[i
     return sorted(out, key=lambda x: -x[1][0])
 
 
+def track_rivals(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s: float,
+                 merged: dict[str, str], tag: str | None) -> list[tuple[str, tuple[int, str]]]:
+    """Fresh, unmerged claims by other runs on the same track, newest first.
+
+    Track work (`process --slug X`) is free-form, so two runs can fix the same thing under
+    slugs that share no word: tool-friction-fixes and wait-for-dash-marker-own-claim, 7 min
+    apart on 2026-12-01, both shipped the same slug_dupe and wait_for fixes (PRs #20882,
+    #20887). near_claims cannot see that, so the claim lists the track's live claims instead.
+    """
+    out = [(s, (ts, m)) for s, (ts, m) in info.items()
+           if s != slug and s not in merged and ts and now - ts < stale_s and not is_mine(m, tag)]
+    return sorted(out, key=lambda x: -x[1][0])
+
+
 FILLER = {"part", "a", "an", "the", "and", "of", "to", "for", "on", "in", "with"}
 
 
@@ -2051,6 +2065,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ALSO CLAIMED on item {a.claim} (fresh, other slugs). If one covers what you "
                   f"are building, `--release {slug}` and pick another:")
             for s, (ts, m) in siblings:
+                print(f"  - {s} ({age(ts, now)}): {RUN.sub('', m)[:140].rstrip()}")
+        rivals = track_rivals(slug, info, now, stale_s, merged, tag) if a.app in track_names() else []
+        if rivals:
+            print(f"ALSO LIVE on {a.app} (other runs, fresh). A slug can hide the same fix: read "
+                  f"any whose PR or note might touch your files; if one covers it, `--release {slug}`:")
+            for s, (ts, m) in rivals[:8]:
                 print(f"  - {s} ({age(ts, now)}): {RUN.sub('', m)[:140].rstrip()}")
         return 0
 
