@@ -499,6 +499,7 @@ export const FEATURES: readonly Feature[] = [
       "A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to",
       '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
       "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
+      "The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
     ],
   },
   {

@@ -70,6 +70,9 @@ Paid plans (not on sale yet): Shop $199/month for up to 125 RFQs; Shop Plus $399
 - [Drawing tolerance check](https://marisstella.app/jobshop/drawing-tolerance-check): Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
 - [Rate card from your spreadsheet](https://marisstella.app/jobshop/machine-shop-rate-spreadsheet): Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
 - [Privacy](https://marisstella.app/jobshop/privacy): This site stores nothing that identifies you: no forms, no cookies, only cookieless visit counts. The Job Shop Quote app has its own privacy policy.
+- [Terms of Service](https://marisstella.app/jobshop/terms): The terms a shop accepts to use Job Shop Quote: you check each quote, plans and billing, your content, confidentiality, liability and the law.
+- [Refund Policy](https://marisstella.app/jobshop/refunds): Job Shop Quote's refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.
+- [Acceptable Use Policy](https://marisstella.app/jobshop/acceptable-use): What Job Shop Quote may not be used for: unchecked quotes, drawings you may not share, CUI or ITAR data, spam, or getting round its limits.
 
 ## Optional
 

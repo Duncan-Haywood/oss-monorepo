@@ -6,6 +6,7 @@
 
 import { EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
 import { CONTENT_DATE, LAUNCH, type Launch, SITE_NAME } from "./config";
+import { legalDoc } from "./legal";
 import { MODULES, MODULES_DATE } from "./module-data";
 
 export type StructuredData =
@@ -549,6 +550,34 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "yearly",
       priority: 0.3,
       lastmod: CONTENT_DATE,
+    },
+    // The app's own legal documents (./legal), for customers and a payment provider's website review.
+    {
+      path: "/terms",
+      label: "Terms of Service",
+      title: `Terms of Service · ${SITE_NAME}`,
+      description: `The terms a shop accepts to use ${SITE_NAME}: you check each quote, plans and billing, your content, confidentiality, liability and the law.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("terms").version,
+    },
+    {
+      path: "/refunds",
+      label: "Refund Policy",
+      title: `Refund Policy · ${SITE_NAME}`,
+      description: `${SITE_NAME}'s refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("refunds").version,
+    },
+    {
+      path: "/acceptable-use",
+      label: "Acceptable Use Policy",
+      title: `Acceptable Use Policy · ${SITE_NAME}`,
+      description: `What ${SITE_NAME} may not be used for: unchecked quotes, drawings you may not share, CUI or ITAR data, spam, or getting round its limits.`,
+      changefreq: "yearly",
+      priority: 0.3,
+      lastmod: legalDoc("acceptable-use").version,
     },
   ];
 }
