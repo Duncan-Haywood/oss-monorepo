@@ -368,6 +368,27 @@ test("roof sheathing H-clips: opt-in, one per 16 in bay along a 96 in edge = 6 p
   assert.equal(layoutRoof({ ...sampleRoof(), spacing: 24, sheet: { clips: true } }, plan()).sheets.clipsPerSheet, 4);
 });
 
+test("roof sheathing nails and H-clips use the spacing the roof is laid at (red team 2026-12-01)", () => {
+  // an untyped rafter spacing lays rafters at 16 in, but the nails were counted at 24 in (56 a sheet, not 64)
+  const { spacing, ...untyped } = sampleRoof();
+  const u = layoutRoof({ ...untyped, sheet: { clips: true } }, plan());
+  assert.equal(u.spacing, 16);
+  assert.equal(u.sheets.nailsPerSheet, 64);
+  assert.equal(u.sheets.clipsPerSheet, 6);
+  // trusses at 24 in with a leftover rafter spacing of 16 typed: the trusses are what the sheets bear on
+  const t = layoutRoof({ ...sampleRoof(), trusses: { spacing: 24 }, sheet: { clips: true } }, plan());
+  assert.equal(t.spacing, 24);
+  assert.equal(t.sheets.nailsPerSheet, 56); // 48 edge + 1 line x 8
+  assert.equal(t.sheets.clipsPerSheet, 4);
+});
+
+test("cross wing: sheet waste is the share of bought sheet area not on the roof", () => {
+  const l = layoutRoof(wingRoof(), plan());
+  const sheetArea = 48 * 96 / 144;
+  assert.ok(l.sheets.waste >= 0 && l.sheets.waste < 1, String(l.sheets.waste));
+  assert.ok(Math.abs(l.sheets.waste - (1 - l.sheets.area / (l.sheets.count * sheetArea))) < 1e-9);
+});
+
 test("underlayment cap nails: opt-in, typed per-square rate x squares x waste, boxes of 2000", () => {
   assert.equal(layoutRoof(sampleRoof(), plan()).roofing.underlaymentNails, undefined);
   const g = layoutRoof({ ...sampleRoof(), roofing: { underlaymentNailsPerSquare: 100 } }, plan()).roofing;
