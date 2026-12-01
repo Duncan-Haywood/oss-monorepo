@@ -30,6 +30,7 @@ import {
 } from "@shared/job-cost";
 import { centsToDecimal } from "@shared/money";
 import { changeOrderAdjustments } from "@shared/payapp-math";
+import { jobSubCertificateGaps } from "@shared/sub-certificates";
 import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
 import type { z } from "zod";
 import type { AppContext } from "../../context";
@@ -45,6 +46,7 @@ import { newId } from "../../lib/ids";
 import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
 import { csvCell } from "../export/csv";
+import { companySubInsuranceInputs } from "../sub-certificates";
 import { loadBundle, type ProjectBundle, toChangeOrderInput } from "./bundle";
 import { isoDay } from "./cash";
 
@@ -219,10 +221,11 @@ export async function getJobCost(
   projectId: string,
 ): Promise<JobCostDto> {
   const [b, { plan }] = await Promise.all([loadBundle(ctx, orgId, projectId), orgPlan(ctx, orgId)]);
-  const [{ budgets, entries, commitments }, splits, vendors] = await Promise.all([
+  const [{ budgets, entries, commitments }, splits, vendors, subInsurance] = await Promise.all([
     loadInputs(ctx, orgId, b),
     loadSplits(ctx, orgId, projectId),
     knownVendors(ctx, orgId),
+    companySubInsuranceInputs(ctx, orgId),
   ]);
   const { report, billedThrough } = reportOf(ctx, b, budgets, entries, commitments);
   const costTypes = computeCostTypes({
@@ -251,6 +254,14 @@ export async function getJobCost(
     canEdit: plan.jobCosting,
     costTypes,
     costTypeSplits: splits,
+    // Only open jobs' subcontracts are checked (companySubInsuranceInputs), so a closed job has none.
+    subInsuranceGaps: jobSubCertificateGaps(
+      subInsurance.subcontracts,
+      subInsurance.certificates,
+      projectId,
+      isoDay(ctx.now()),
+      subInsurance.flowDowns,
+    ),
     knownVendors: vendors,
   };
 }
