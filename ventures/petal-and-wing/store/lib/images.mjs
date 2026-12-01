@@ -202,19 +202,31 @@ export function sanitizeSvg(svg) {
 
 // --- AI images ------------------------------------------------------------
 
-const SAFE_SRC = [
+// Remote AI images load only from hosts named here (for example the store's
+// own CloudFront domain, once the owner sets one). Any other https host would
+// see visitors' IPs and referrers, which breaks the local-first privacy line.
+// Empty by default: only relative paths and data: URIs pass.
+export const IMAGE_HOSTS = [];
+
+const SAFE_LOCAL = [
   /^(?!\/\/)(?:\.{0,2}\/)?(?:[\w.-]+\/)*[\w.-]+\.(?:png|jpe?g|webp|avif)(?:\?[\w=&.-]*)?$/i,
-  /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[\w\-./%~]*\.(?:png|jpe?g|webp|avif)(?:\?[\w=&.%-]*)?$/i,
   /^data:image\/(?:png|jpeg|webp|avif);base64,[A-Za-z0-9+/]+=*$/,
 ];
-export function safeSrc(src) {
-  return typeof src === 'string' && src.length <= 4_000_000 && SAFE_SRC.some((re) => re.test(src)) ? src : null;
+const SAFE_REMOTE = /^https:\/\/([A-Za-z0-9.-]+)(?::\d+)?\/[\w\-./%~]*\.(?:png|jpe?g|webp|avif)(?:\?[\w=&.%-]*)?$/i;
+
+/** The src if it is a relative image path, a data: image or an https image on an allowed host; else null. */
+export function safeSrc(src, hosts = IMAGE_HOSTS) {
+  if (typeof src !== 'string' || src.length > 4_000_000) return null;
+  if (SAFE_LOCAL.some((re) => re.test(src))) return src;
+  const m = SAFE_REMOTE.exec(src);
+  const allowed = Array.isArray(hosts) ? hosts.map((h) => String(h).toLowerCase()) : [];
+  return m && allowed.includes(m[1].toLowerCase()) ? src : null;
 }
 
 const str = (v) => (typeof v === 'string' ? v : '');
 const FLAT_SIDES = ['front', 'back', 'detail'];
 
-function lookup(images, id, kind) {
+function lookup(images, id, kind, hosts) {
   if (!images || typeof images !== 'object' || !id) return null;
   const own = (o, k) => (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
   const byPiece = own(images, id);
@@ -222,7 +234,7 @@ function lookup(images, id, kind) {
   if (e === undefined) e = own(images, `${id}-${kind}`);
   if (typeof e === 'string') e = { src: e };
   if (!e || typeof e !== 'object') return null;
-  const src = safeSrc(str(e.src) || str(e.file));
+  const src = safeSrc(str(e.src) || str(e.file), hosts);
   return src ? { ...e, src } : null;
 }
 
@@ -231,13 +243,19 @@ function lookup(images, id, kind) {
  * @param piece  catalogue piece ({ id, name, flats: { front, back } })
  * @param kind   "product" (default), "model", "tryon" for AI images, or a flat side ("front", "back")
  * @param imagesJson the parsed store/data/images.json ({ images: { [id]: { [kind]: {src, alt, model} } } })
+ * @param opts   { hosts: extra allowed https image hosts (default IMAGE_HOSTS),
+ *                 private: true to allow kind "tryon" }. Try-ons are made from a
+ *                 client's photo and are private to her order, so a public page
+ *                 never gets one: without private: true, "tryon" falls back to the flat.
  */
-export function imageFor(piece, kind = 'product', imagesJson = null) {
+export function imageFor(piece, kind = 'product', imagesJson = null, opts = {}) {
   const p = piece && typeof piece === 'object' ? piece : {};
   const id = str(p.id);
   const name = str(p.name) || id || 'piece';
   const k = str(kind) || 'product';
-  const hit = lookup(imagesJson && imagesJson.images, id, k);
+  const isPrivate = !!(opts && opts.private);
+  const hosts = opts && Array.isArray(opts.hosts) ? opts.hosts : IMAGE_HOSTS;
+  const hit = k === 'tryon' && !isPrivate ? null : lookup(imagesJson && imagesJson.images, id, k, hosts);
   if (hit) {
     const alt = str(hit.alt).trim().slice(0, 300) || `${name}`;
     const res = { src: hit.src, alt: alt.startsWith(AI_LABEL) ? alt : `${AI_LABEL}: ${alt}`, ai: true, label: AI_LABEL };

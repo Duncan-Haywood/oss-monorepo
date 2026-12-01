@@ -207,11 +207,15 @@ export function cartItem(piece, cfg) {
 
 // ---------- copy ----------
 
-/** "Provenance: …" from the inspiration note, or '' when there is none. */
+/**
+ * A fixed provenance line for a piece, or '' when there is no piece.
+ * The spec's inspiration notes (reference links, trade-dress notes) are for
+ * makers only and never reach a public page: build.mjs leaves them out of
+ * catalog.json, and this line never reads them.
+ */
 export function provenanceLine(piece) {
-  const note = String((piece && piece.inspirationNote) || '').trim();
-  if (!note) return '';
-  return `Provenance: ${cap(note)}`;
+  if (!piece || !piece.id) return '';
+  return 'Provenance: our own design, drawn from our own spec and made to your measurements.';
 }
 
 /** Measurements to ask for: canonical items and the maker's piece-specific list. */
@@ -282,7 +286,7 @@ export function jsonLdText(obj) {
 
 export function mediaHTML(piece, images) {
   const out = [];
-  for (const kind of ['product', 'model', 'tryon']) {
+  for (const kind of ['product', 'model']) { // never 'tryon': client try-ons are private to her order
     const img = imageFor(piece, kind, images);
     if (img.ai) {
       out.push(`<figure class="figure pd-fig">

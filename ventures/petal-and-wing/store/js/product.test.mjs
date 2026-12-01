@@ -91,9 +91,10 @@ test('JSON-LD is a Product with an estimated AggregateOffer and cannot break out
 });
 
 test('provenance and measurements', () => {
-  assert.match(provenanceLine(piece), /^Provenance: [A-Z]/);
+  assert.match(provenanceLine(piece), /^Provenance: our own design/);
   assert.equal(provenanceLine({}), '');
-  const need = measurementsNeeded(piece, cat.measure);
+  const garment = cat.apparel.find((p) => p.id === 'DR-001');
+  const need = measurementsNeeded(garment, cat.measure);
   assert.ok(need.items.some((i) => i.id === 'height'));
   assert.ok(need.items.some((i) => i.id === 'bust'));
   assert.ok(need.extras.length > 0);

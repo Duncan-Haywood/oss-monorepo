@@ -11,11 +11,8 @@ const ROOT = join(STORE, '..');
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
-function inspirationNote(insp) {
-  if (!insp) return '';
-  if (typeof insp === 'string') return insp;
-  return [insp.source, insp.ip_notes].filter(Boolean).join('. ').replace(/\.\./g, '.');
-}
+// Spec inspiration (reference links, notes on others' trade dress) is for
+// makers and tech packs only. It is never copied into the public catalogue.
 
 export function toStorePiece(p) {
   return {
@@ -33,7 +30,6 @@ export function toStorePiece(p) {
     labourMinutes: p.labour_minutes,
     flats: { front: p.flats?.front || '', back: p.flats?.back || '' },
     mtmMeasurements: p.mtm_measurements || [],
-    inspirationNote: inspirationNote(p.inspiration),
   };
 }
 

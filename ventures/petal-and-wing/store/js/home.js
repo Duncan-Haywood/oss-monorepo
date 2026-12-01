@@ -150,7 +150,7 @@ export function featuredCardHTML(piece, env, images = null, markup = null) {
   const price = pr
     ? `<span class="price"><span class="price__from">from</span> <span class="price__amount">${esc(moneyRange(pr))}</span></span><span class="badge badge--estimate">Estimate</span>`
     : '<span class="price__note">Priced on request (estimate)</span>';
-  return `<a class="card" href="piece.html?id=${encodeURIComponent(piece.id)}" data-home-piece="${esc(piece.id)}">
+  return `<a class="card" href="product.html?id=${encodeURIComponent(piece.id)}" data-home-piece="${esc(piece.id)}">
 ${mediaHTML(piece, images)}
 <div class="card__body">
 <h3 class="card__title">${esc(piece.name)}</h3>

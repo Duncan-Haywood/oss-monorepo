@@ -81,6 +81,6 @@ test('index.html: offer first, metadata, JSON-LD, no fake proof', () => {
   assert.match(html, /js\/home\.js/);
   assert.doesNotMatch(html, /testimonial|review|as seen in|award|trusted by|\d+\+? (clients|customers)/i);
   assert.match(html, /AI visualisation/);
-  for (const href of ['shop.html', 'wardrobe.html', 'measure.html', 'lookbook.html']) assert.ok(html.includes(`href="${href}"`));
+  for (const href of ['shop.html', 'plan.html', 'measure.html', 'lookbook.html']) assert.ok(html.includes(`href="${href}"`));
   assert.equal((html.match(/class="stepper__item"/g) || []).length, 5);
 });

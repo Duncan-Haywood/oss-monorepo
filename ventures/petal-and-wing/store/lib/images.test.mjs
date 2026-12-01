@@ -111,7 +111,9 @@ test('imageFor returns a labelled AI image when one is listed', () => {
   const r = imageFor(piece, 'product', images);
   assert.deepEqual(r, { src: 'img/lookbook/DR-001-product.webp', alt: `${AI_LABEL}: Slip dress on an invisible mannequin`, ai: true, label: AI_LABEL, model: 'amazon.nova-canvas-v1:0' });
   // flat "<id>-<kind>" keys and bare strings work too; alt defaults to the name
-  const r2 = imageFor(piece, 'model', { images: { 'DR-001-model': 'https://cdn.example.com/lb/DR-001-model.png' } });
+  const remote = { images: { 'DR-001-model': 'https://cdn.example.com/lb/DR-001-model.png' } };
+  assert.equal(imageFor(piece, 'model', remote).ai, false, 'a remote host not on the allowlist is refused');
+  const r2 = imageFor(piece, 'model', remote, { hosts: ['cdn.example.com'] });
   assert.equal(r2.src, 'https://cdn.example.com/lb/DR-001-model.png');
   assert.equal(r2.alt, `${AI_LABEL}: ${piece.name}`);
   assert.equal(r2.ai, true);
@@ -144,4 +146,18 @@ test('imageFor rejects unsafe image sources and falls back', () => {
   const r = imageFor(piece, 'product', { images: { 'DR-001': { product: { src: 'a.png', model: '<script>' } } } });
   assert.equal(r.ai, true);
   assert.ok(!('model' in r));
+});
+
+test('try-on images never reach a public page unless marked private', () => {
+  const images = { images: { 'DR-001': { tryon: { src: 'img/private/DR-001-tryon.webp' } } } };
+  const pub = imageFor(piece, 'tryon', images);
+  assert.equal(pub.ai, false);
+  assert.ok(!('src' in pub));
+  assert.equal(imageFor(piece, 'tryon', images, { private: true }).src, 'img/private/DR-001-tryon.webp');
+});
+
+test('safeSrc allows https only on listed hosts', () => {
+  assert.equal(safeSrc('https://cdn.example.com/a.png'), null);
+  assert.equal(safeSrc('https://cdn.example.com/a.png', ['CDN.example.com']), 'https://cdn.example.com/a.png');
+  assert.equal(safeSrc('https://other.example/a.png', ['cdn.example.com']), null);
 });

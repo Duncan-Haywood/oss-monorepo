@@ -4,10 +4,8 @@ Everything lives in one file, `store/assets/theme.css`. Plain CSS, no build step
 framework. Each page loads it first:
 
 ```html
-<!-- optional webfonts; the system serif and sans stacks are used if this is left out -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<!-- no webfont CDN: Google Fonts would send every visitor's IP to a third party.
+     The system serif and sans stacks in theme.css are used; self-host under assets/ if wanted. -->
 <link rel="stylesheet" href="assets/theme.css">
 ```
 
@@ -87,7 +85,7 @@ a petal-shaped dot in the AI badge and the `.ornament` divider (a centred petal 
       <ul class="nav__list">
         <li><a class="nav__link" href="apparel.html" aria-current="page">Apparel</a></li>
         <li><a class="nav__link" href="jewelry.html">Jewelry</a></li>
-        <li><a class="nav__link" href="wardrobe.html">Wardrobe plan</a></li>
+        <li><a class="nav__link" href="plan.html">Wardrobe plan</a></li>
         <li><a class="nav__link" href="measurements.html">Measurements</a></li>
         <li><a class="nav__link nav__cart" href="cart.html">Bag <span class="nav__count">2</span></a></li>
       </ul>
@@ -134,7 +132,7 @@ only after it has passed the sanitizer in `lib/images.mjs`. An AI image goes in 
 wardrobe.
 
 ```html
-<a class="card" href="piece.html?id=wrap-dress">
+<a class="card" href="product.html?id=wrap-dress">
   <div class="card__media">
     <div class="card__flat"><!-- sanitized flat SVG --></div>
     <span class="flat-label">Flat sketch</span>

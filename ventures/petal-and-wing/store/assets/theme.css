@@ -18,7 +18,7 @@
   --pw-plum-800: #47203e;
   --pw-ink-900: #2a2027;
   --pw-sage: #5f7a64;
-  --pw-gold: #a5813f;
+  --pw-gold: #a5813f;        /* decoration only: 3.4:1 on ivory, too low for text */
   --pw-rose-err: #a3343f;
 
   /* semantic colours */
@@ -37,7 +37,7 @@
   --accent-soft: var(--pw-blush-100);
   --accent-soft-ink: var(--pw-plum-800);
   --blush: var(--pw-blush-300);
-  --success: var(--pw-sage);
+  --success: #4d6652;        /* 4.5:1+ on --success-soft; --pw-sage is decoration only */
   --success-soft: #e7efe7;
   --warning: #8a5a12;
   --warning-soft: #f8ecd7;
@@ -153,6 +153,8 @@
 
 /* ---------- 3. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* The hidden attribute always wins over component display rules. */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
