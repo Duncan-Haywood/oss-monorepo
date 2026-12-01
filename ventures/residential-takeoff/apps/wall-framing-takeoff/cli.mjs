@@ -740,7 +740,7 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
     const files = yardArg.split(",").map((f) => f.trim()).filter(Boolean);
     if (files.length < 2 || files.length > 8) return { code: 1, out: "--compare-yards= takes 2 to 8 price list files, separated by commas: --compare-yards=yardA.csv,yardB.csv" };
     const rest = argv.filter((a) => !a.startsWith("--compare-yards=") && !a.startsWith("--price-list=") && a !== args[0] && a !== "--json" && a !== "--csv" && a !== "--budget");
-    const inputs = [];
+    const inputs = [], framed = [], unframed = [];
     for (const f of files) {
       let text;
       try { text = readInput(f); } catch (e) { return { code: 2, out: `Could not read the price list ${f}: ${e instanceof Error ? e.message : e}` }; }
@@ -749,9 +749,14 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
       const one = main([args[0], ...rest, `--price-list=${f}`, "--budget", "--json"], readInput, runOpts);
       if (one.code !== 0) return { code: 1, out: `The plan priced by ${f} has problems:\n${one.out}` };
       const name = (f.split(/[\\/]/).pop() || f).replace(/\.csv$/i, "");
+      if (one.roofFramed === true) framed.push(name);
+      else if (one.roofFramed === false) unframed.push({ name, why: (one.roofNotes || []).at(-1)?.replace(/^Not framed[^:]*: /, "") || "not framed" });
       inputs.push({ name, budget: JSON.parse(one.out.slice(one.out.indexOf("{"))), pricedSizes: [...new Set(pl.boards.map((b) => b.size))], priceKeys: [...new Set(pl.prices.map((p) => p.key))], skipped: pl.skipped.length });
     }
+    // a yard whose boards cannot frame an outline roof would leave its rafters out and look cheaper
+    if (framed.length && unframed.length) return { code: 1, out: [`The roof frames with the boards from ${framed.join(", ")} but not with those from ${unframed.map((u) => u.name).join(", ")}, so the totals would not cover the same roof:`, ...unframed.map((u) => `  - ${u.name}: ${u.why}`), "Ask that yard for longer boards in those sizes and add them to its list, or change the rafter, hip or valley size, overhang or pitch."].join("\n") };
     const yc = compareYards(inputs);
+    if (unframed.length) yc.errors.push(`The roof does not frame on any yard's boards, so its framing is left out of every total: ${unframed.map((u) => `${u.name}: ${u.why}`).join("; ")}`);
     const code = yc.yards.length ? 0 : 1;
     return { code, out: flags.has("--json") ? JSON.stringify(yc, null, 2) : flags.has("--csv") ? yardsCsv(yc).trimEnd() : yardsText(yc).join("\n") };
   }
@@ -785,7 +790,8 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
     return { code: m.ok ? 0 : 1, out: flags.has("--json") ? JSON.stringify(m, null, 2) : flags.has("--csv") ? materialListCsv(m).trimEnd() : dxfNotes + materialListText(m).join("\n") };
   }
   if (flags.has("--budget") && flags.has("--csv")) return { code: 0, out: budgetCsv(budget(r, plan.prices || {}, plan.allowances || {})).trimEnd() };
-  if (flags.has("--budget") && flags.has("--json")) return { code: 0, out: JSON.stringify(budget(r, plan.prices || {}, plan.allowances || {}), null, 2) };
+  // an outline roof that did not frame on this stock: --compare-yards refuses to compare a yard without the roof against one with it
+  if (flags.has("--budget") && flags.has("--json")) return { code: 0, out: JSON.stringify(budget(r, plan.prices || {}, plan.allowances || {}), null, 2), ...(roofOutline ? { roofFramed: Boolean(roof || roofFrame), roofNotes: roofOutline.notes.filter((/** @type {string} */ n) => /^Not framed/.test(n)) } : {}) };
   if (flags.has("--json")) return { code: 0, out: JSON.stringify(r, null, 2) };
   if (flags.has("--csv")) return { code: 0, out: toCsv(r).trimEnd() };
   const s = r.summary;

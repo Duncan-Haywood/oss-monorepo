@@ -1426,13 +1426,23 @@
       $("#propOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(proposalText(q).join("\n"))}</pre><p class="note">An estimate from the prices you typed, not a contract or a legal document. Have it checked against your licence, local law and your customer's agreement before you send it.</p>`;
       return q;
     }
+    // An outline roof's rafters, hips, valleys, ridge boards and sheathing, laid out on one lumber list: the page's own table
+    // in run(), each yard's in a yard comparison (a ridge splits at the longest board listed, and a rafter longer than every
+    // board does not frame), as the CLI's --compare-yards does by running the plan again on each list.
+    function outlineRoofParts(plan, ro) {
+      const frame = frameOutlineRoof(ro.points, ro.eaveLine, ro.lines, { id: plan.roof.id || "Roof", pitch: ro.pitch, spacing: plan.roof.spacing, rafter: plan.roof.rafter, hip: plan.roof.hip, valley: plan.roof.valley, ridge: plan.roof.ridge, stock: plan.stock || [] });
+      // the same roof's sheathing in courses, plane by plane (outlinesheathing.mjs)
+      const sheathing = sheatheOutlineRoof(ro, { sheet: plan.roof.sheet, kerf: plan.kerf, frame });
+      const cuts = frame.ok ? [...outlineFrameCuts(frame), ...(sheathing.ok ? outlineSheathingCuts(sheathing, frame.id) : [])] : [];
+      return { frame, sheathing, cuts };
+    }
     function run() {
       let { plan, bad, source } = toPlan();
       $("#errors").innerHTML = "";
       if (bad.length) { $("#errors").innerHTML = `<ul>${bad.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`; return false; }
       { const ex = /** @type {any} */ (expandSteppedWalls(plan)); if (!ex.ok) { $("#errors").innerHTML = `<ul>${ex.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`; return false; } plan = ex.plan; }
       { const missing = needSections(plan); if (missing.length) { loadSectionsThenRun(missing); return false; } }
-      let result, nailers = [], floor = null, stairs = null, deck = null, floorExtra = [], roof = null, roofOutline = null, roofFrame = null, roofSheathing = null, foundation = null, drywall = null;
+      let result, nailers = [], floor = null, stairs = null, deck = null, floorExtra = [], roof = null, roofOutline = null, roofFrame = null, roofSheathing = null, outlineCuts = [], foundation = null, drywall = null;
       try {
         if (plan.foundation) {
           foundation = layoutFoundation(plan.foundation);
@@ -1456,11 +1466,8 @@
           // all-hip on the outline's roof lines; a framing that fails (a board too short...) still leaves the lines and squares
           roofOutline = outlineRoof(plan.roof.outline, { pitch: plan.roof.pitch, overhang: plan.roof.overhang });
           if (!roofOutline.ok) { $("#errors").innerHTML = `<ul>${roofOutline.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`; last = null; $("#roofCard").hidden = true; return false; }
-          roofFrame = frameOutlineRoof(roofOutline.points, roofOutline.eaveLine, roofOutline.lines, { id: plan.roof.id || "Roof", pitch: roofOutline.pitch, spacing: plan.roof.spacing, rafter: plan.roof.rafter, hip: plan.roof.hip, valley: plan.roof.valley, ridge: plan.roof.ridge, stock: plan.stock || [] });
-          if (roofFrame.ok) floorExtra = [...floorExtra, ...outlineFrameCuts(roofFrame)];
-          // the same roof's sheathing in courses, plane by plane (outlinesheathing.mjs)
-          roofSheathing = sheatheOutlineRoof(roofOutline, { sheet: plan.roof.sheet, kerf: plan.kerf, frame: roofFrame });
-          if (roofSheathing.ok && roofFrame.ok) floorExtra = [...floorExtra, ...outlineSheathingCuts(roofSheathing, roofFrame.id)];
+          ({ frame: roofFrame, sheathing: roofSheathing, cuts: outlineCuts } = outlineRoofParts(plan, roofOutline));
+          floorExtra = [...floorExtra, ...outlineCuts];
         } else if (plan.roof) {
           roof = layoutRoof(plan.roof, plan);
           if (!roof.ok) { $("#errors").innerHTML = `<ul>${roof.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`; last = null; $("#roofCard").hidden = true; return false; }
@@ -1528,7 +1535,7 @@
       }
       // the pieces bought beside the walls' own (floor, roof, stairs, sheathing nailers): a yard comparison buys them too
       const extraCuts = nailers.length ? [...nailers, ...floorExtra] : floorExtra;
-      last = { plan, result, extraCuts, nailers, floor, deck, stairs, roof, roofOutline, roofFrame, roofSheathing, foundation, drywall, insulation, trim, siding, eaves, gutters, dormer, fasteners };
+      last = { plan, result, extraCuts, outlineCuts, nailers, floor, deck, stairs, roof, roofOutline, roofFrame, roofSheathing, foundation, drywall, insulation, trim, siding, eaves, gutters, dormer, fasteners };
       const s = result.summary;
       const money = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
       $("#summary").innerHTML = `<div class="big">
@@ -1768,19 +1775,28 @@
       const pr = parsePrices();
       if (pr.bad.length) { fail(pr.bad); return; }
       const [pl, yd] = await Promise.all([lib("./pricelist.mjs"), lib("./yards.mjs")]); if (!pl || !yd) return;
-      const at = last, inputs = [];
+      const at = last, inputs = [], framed = [], unframed = [];
       out.innerHTML = `<p class="note">Pricing the job at ${files.length} yards...</p>`;
       for (const f of files) {
         const list = pl.readPriceList(await f.text());
         if (!list.ok) { fail([`${f.name} could not be used:`, ...list.errors, ...list.skipped.slice(0, 5).map((x) => `line ${x.line} "${x.text.slice(0, 60)}": ${x.why}`)]); return; }
         const ap = pl.applyPriceList(at.plan, list);
-        let result;
-        try { result = takeoff(ap.plan, at.extraCuts || []); } catch (err) { result = { ok: false, errors: [err instanceof Error ? err.message : String(err)] }; }
-        if (!result.ok) { fail([`The job priced by ${f.name} has problems:`, ...result.errors]); return; }
         const name = f.name.replace(/\.(csv|txt)$/i, "");
+        let cuts = at.extraCuts || [];
+        if (at.roofOutline && ap.plan.roof) {
+          // an outline roof framed again on this yard's boards, its pieces swapped for the ones laid out on the page's table
+          const own = new Set(at.outlineCuts || []), yr = outlineRoofParts(ap.plan, at.roofOutline);
+          cuts = [...cuts.filter((c) => !own.has(c)), ...yr.cuts];
+          if (yr.frame.ok) framed.push(name); else unframed.push({ name, why: yr.frame.errors.join(" ") });
+        }
+        let result;
+        try { result = takeoff(ap.plan, cuts); } catch (err) { result = { ok: false, errors: [err instanceof Error ? err.message : String(err)] }; }
+        if (!result.ok) { fail([`The job priced by ${f.name} has problems:`, ...result.errors]); return; }
         inputs.push({ name, budget: budget(budgetInput(result), { ...pr.prices, ...ap.prices }, pr.allowances), pricedSizes: [...new Set(list.boards.map((b) => b.size))], priceKeys: [...new Set(list.prices.map((p) => p.key))], skipped: list.skipped.length });
       }
       if (last !== at) { out.innerHTML = `<p class="note">The plan changed while the yards were priced; choose the files again.</p>`; return; }
+      // a yard whose boards cannot frame the roof would leave its rafters out and look cheaper: refuse rather than compare different scopes
+      if (framed.length && unframed.length) { fail([`The roof frames with the boards from ${framed.join(", ")} but not with those from ${unframed.map((u) => u.name).join(", ")}, so the totals would not cover the same roof:`, ...unframed.map((u) => `${u.name}: ${u.why}`), "Ask that yard for longer boards in those sizes and add them to its list, or change the rafter, hip or valley size, overhang or pitch."]); return; }
       const c = yd.compareYards(inputs);
       if (!c.yards.length) { fail(c.errors); return; }
       const m = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
@@ -1788,6 +1804,7 @@
       const cell = (x) => (x ? m(x.amount) : "not priced");
       yardsCsvText = yd.yardsCsv(c);
       out.innerHTML = (c.errors.length ? `<div class="err"><ul>${c.errors.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "")
+        + (unframed.length ? `<p class="note" id="yardsUnframed">The roof does not frame on any yard's boards, so its rafters, hips, valleys and ridge boards are left out of every total: ${esc(unframed.map((u) => `${u.name}: ${u.why}`).join("; "))}</p>` : "")
         + `<h3>Same scope: ${c.compared} line${c.compared === 1 ? "" : "s"} every yard priced</h3>`
         + `<table id="yardTotals"><thead><tr><th>Yard</th><th class="n">Same-scope total</th><th class="n">Over the cheapest</th><th class="n">Lines only some priced</th><th class="n">Rows not read</th></tr></thead><tbody>${c.yards.map((y, i) => `<tr><td>${esc(y.name)}${c.cheapest === i ? " <strong>(cheapest)</strong>" : ""}</td><td class="n">${m(y.compared)}</td><td class="n">${y.vsCheapest == null ? "" : m(y.vsCheapest)}</td><td class="n">${y.onlyHere}</td><td class="n">${y.skipped}</td></tr>`).join("")}</tbody></table>`
         + (c.split && c.split.saving > 0.005 ? `<p id="yardSplit"><strong>Split the order: ${m(c.split.total)}</strong>, ${m(c.split.saving)} under the cheapest single yard before delivery charges and minimums. ${c.split.buys.map((b) => `${esc(b.yard)}: ${esc(b.items.join(", "))} (${m(b.amount)})`).join("; ")}.</p>` : c.split ? `<p id="yardSplit">Splitting the order saves nothing: the cheapest yard is cheapest on every compared line.</p>` : "")

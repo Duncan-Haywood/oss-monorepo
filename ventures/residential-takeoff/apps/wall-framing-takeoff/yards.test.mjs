@@ -118,3 +118,37 @@ test("CLI: --compare-yards prices the plan by each yard's list, lumber matching 
   assert.equal(main(["plan.json", "--compare-yards=north.csv,missing.csv"], read).code, 2);
   assert.match(main(["plan.json", "--compare-yards=north.csv,bad.csv"], read).out, /bad\.csv could not be used/);
 });
+
+// An all-hip roof on an outline the gable/hip model does not take (a stair-step), framed by hipframe.mjs on each yard's boards.
+const STEP = [[0, 0], ["44'", 0], ["44'", "10'"], ["34'", "10'"], ["34'", "20'"], ["10'", "20'"], ["10'", "26'"], [0, "26'"]];
+const roofYard = (/** @type {string} */ rows) => `description,price\n2x4x8,4.12\n2x4x16,8.90\n${rows}`;
+const LONG = roofYard("2x6x8,7\n2x6x12,10\n2x6x16,14\n2x8x8,9\n2x8x12,13\n2x8x16,18\n2x8x20,24\n");
+const MID = roofYard("2x6x8,6.8\n2x6x12,9.8\n2x6x16,13.5\n2x8x8,8.8\n2x8x12,12.6\n2x8x16,17.2\n");
+const SHORT = roofYard("2x6x8,6.5\n2x6x10,8\n2x8x8,8.5\n2x8x10,11\n");
+
+test("CLI: --compare-yards frames an outline roof on each yard's boards and refuses a yard whose boards cannot frame it", () => {
+  const p = samplePlan();
+  p.roof = { outline: STEP, pitch: 4, overhang: 12, rafter: "2x6", hip: "2x8", valley: "2x8", ridge: "2x8" };
+  const files = { "plan.json": JSON.stringify(p), "long.csv": LONG, "mid.csv": MID, "short.csv": SHORT };
+  const read = (/** @type {string} */ f) => files[/** @type {keyof typeof files} */ (f)];
+  // both yards frame it: each yard's 2x8 line (hips, valleys, ridge pieces split at its own longest board) is its own list's budget
+  const ok = main(["plan.json", "--compare-yards=long.csv,mid.csv", "--json"], read);
+  assert.equal(ok.code, 0, ok.out);
+  const c = JSON.parse(ok.out);
+  for (const [i, f] of ["long.csv", "mid.csv"].entries()) {
+    const one = main(["plan.json", `--price-list=${f}`, "--budget", "--json"], read);
+    assert.equal(one.roofFramed, true, f);
+    const own = JSON.parse(one.out).lines.find((/** @type {any} */ l) => /^2x8 boards/.test(l.item)).amount;
+    assert.equal(c.lines.find((/** @type {any} */ l) => l.item === "2x8 boards").cells[i].amount, own, f);
+  }
+  // one yard frames it and one cannot: the short yard would leave its rafters out and look cheaper, so no comparison
+  const bad = main(["plan.json", "--compare-yards=long.csv,short.csv", "--json"], read);
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /The roof frames with the boards from long but not with those from short/);
+  assert.match(bad.out, /short: A [^\n]* rafter is longer than the longest 2x6 listed \(120"\)/);
+  // neither frames it (both lists stop at 10 ft): compared without the roof's framing at either, and the text says so
+  files["short2.csv"] = SHORT.replace("2x4x8,4.12", "2x4x8,4.20");
+  const none = main(["plan.json", "--compare-yards=short.csv,short2.csv"], read);
+  assert.equal(none.code, 0, none.out);
+  assert.match(none.out, /The roof does not frame on any yard's boards, so its framing is left out of every total: short: /);
+});
