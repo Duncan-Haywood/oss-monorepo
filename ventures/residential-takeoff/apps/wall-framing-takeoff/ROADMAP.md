@@ -687,6 +687,19 @@ Ticked items are on `main`.
   vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
   done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
 
+- Rake overhang nails and hangers (2026-12-01, rake-overhang-fasteners): with roof framing nails on
+  (`fasteners.roofNails`, now also a page select "Roof framing nails"), a framed rake overhang adds
+  `rakeBlockEnd` nails at each end of every ladder block or lookout (default 3), `lookoutToPlate` toenails
+  where each lookout crosses the gable wall plate (default 2) and `rafterToRidge` at each barge's ridge
+  end, as three connection rows and a `rakeNails` record; a cross wing's gable end is counted too.
+  `fasteners.rakeHangers` (`true` or `{perPiece: 1 or 2, price}`; page select and price) counts a hanger
+  at the inside end of each block or lookout, or at both ends, with a "Rake hangers" budget line (price
+  `rakeHanger`). Trusses get neither. The roof note that said "their nails and hangers are not counted"
+  now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
+  its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
+  schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
+  `fasteners.mjs` is frozen). Not done: the barge's eave end at the fascia.
+
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
 From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
@@ -701,8 +714,8 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
-  editions, hand arithmetic). Not done: the rake's nails
-  and hangers in `fasteners.mjs`; no real roof's rake order compared. (An outline that frames as a gable goes
+  editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
+  (rake-overhang-fasteners, above). Not done: no real roof's rake order compared. (An outline that frames as a gable goes
   through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
   2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
