@@ -80,6 +80,7 @@ Flip a field when the app changes, then `pnpm export:catalogue` and commit `cata
 | `/early-access` | Closed site only: the form (posts to `/api/early-access`, stored in D1) |
 | `/early-access/thanks` | Closed site only: after a successful post (noindex, not in the sitemap) |
 | `/privacy` | Open: the site stores nothing, links the app's policy. Closed: privacy notice for the form |
+| `/terms`, `/refunds`, `/acceptable-use` | The app's own Terms of Service, Refund Policy and Acceptable Use Policy (`apps/jobshop-quote/docs/legal/*.md`), bundled in `src/site/legal-docs.ts` by `pnpm sync:legal` and rendered as plain HTML by `src/site/legal.ts` (safe Markdown subset, `src/site/markdown.ts`, copied from payapps-site), so Paddle's website review finds them on the merchant domain. Footer and pricing link them; `test/unit/legal.test.ts` fails when the copy drifts from the app's files. After editing a document: `pnpm sync:legal && pnpm export:catalogue` |
 
 ## How it's built
 
