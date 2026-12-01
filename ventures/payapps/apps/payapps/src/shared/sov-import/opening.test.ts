@@ -301,3 +301,100 @@ describe("the public template's filled example (test/fixtures/README.md)", () =>
     expect(lineRetainage(100_000, 50_000, 500, 1000)).toBe(10_000);
   });
 });
+
+describe("retainage released before the move, from the sheet's retainage column", () => {
+  const lines: OpeningTargetLine[] = [
+    { id: "a", itemNumber: "1", description: "Site work", currentCents: 2_000_000 },
+    { id: "b", itemNumber: "2", description: "Paving", currentCents: 3_000_000 },
+    { id: "c", itemNumber: "3", description: "Striping", currentCents: 500_000 },
+  ];
+  const sheet = (rows: string[]) =>
+    ok(
+      findSov(
+        parseCsv(
+          ["Item,Description,Scheduled value,Previous,This period,Retainage", ...rows].join("\n"),
+        ),
+      ),
+    );
+
+  it("a finished line paid out in full shows its whole retainage as released; the others none", () => {
+    const f = ok(
+      openingFromImport(
+        sheet([
+          "1,Site work,20000,20000,0,0",
+          "2,Paving,30000,0,10000,1000",
+          "3,Striping,5000,0,0,0",
+        ]),
+        lines,
+        { retainageBps: 1000 },
+      ),
+    );
+    expect(f.released).toEqual({ a: 200_000, b: 0 }); // c has no work: not compared, left alone
+    expect(f.line5aCents).toBe(100_000);
+    expect(f.notes.join(" ")).toMatch(
+      /released before the move was filled in on 1 line \(\$2,000.00 in all\).*1 Site work: \$0.00 held of \$2,000.00 \(10% of \$20,000.00\)/,
+    );
+  });
+
+  it("a part release on one line is the gap; a line's own rate is used for that line", () => {
+    const f = ok(
+      openingFromImport(
+        sheet(["1,Site work,20000,10000,0,500", "2,Paving,30000,10000,0,500"]),
+        [
+          { ...(lines[0] as OpeningTargetLine) },
+          { ...(lines[1] as OpeningTargetLine), retainagePctBps: 500 },
+        ],
+        { retainageBps: 1000 },
+      ),
+    );
+    // Site work: 10% of $10,000 is $1,000, $500 held, $500 released. Paving at its own 5% holds all of its $500.
+    expect(f.released).toEqual({ a: 50_000, b: 0 });
+  });
+
+  it("every line held one lower rate: a rate difference, not releases, so nothing is filled per line", () => {
+    const f = ok(
+      openingFromImport(
+        sheet(["1,Site work,20000,10000,2000,600", "2,Paving,30000,10000,0,500"]),
+        lines,
+        { retainageBps: 1000 },
+      ),
+    );
+    expect(f.released).toBeNull();
+    expect(f.notes.join(" ")).toMatch(
+      /Every line on the sheet holds 5% of its work, below this job's 10%/,
+    );
+  });
+
+  it("held at the rate everywhere: nothing released; no rate or no retainage column: not worked out", () => {
+    const at = sheet(["1,Site work,20000,10000,0,1000", "2,Paving,30000,10000,0,1000"]);
+    expect(ok(openingFromImport(at, lines, { retainageBps: 1000 })).released).toEqual({
+      a: 0,
+      b: 0,
+    });
+    expect(ok(openingFromImport(at, lines)).released).toBeNull();
+    const noRet = ok(
+      findSov(
+        parseCsv(
+          [
+            "Item,Description,Scheduled value,Previous,This period",
+            "1,Site work,20000,20000,0",
+          ].join("\n"),
+        ),
+      ),
+    );
+    expect(ok(openingFromImport(noRet, lines, { retainageBps: 1000 })).released).toBeNull();
+  });
+
+  it("a row with materials stored is not compared (its retainage covers them too)", () => {
+    const csv = [
+      "Item,Description,Scheduled value,Previous,This period,Materials stored,Total completed and stored to date,Retainage",
+      "1,Site work,20000,20000,0,0,20000,0",
+      "2,Paving,30000,5000,0,3000,8000,800",
+    ].join("\n");
+    const f = ok(openingFromImport(ok(findSov(parseCsv(csv))), lines, { retainageBps: 1000 }));
+    expect(f.released).toEqual({ a: 200_000 });
+    expect(f.notes.join(" ")).toMatch(
+      /1 line has materials stored, so its retainage .* was not compared/,
+    );
+  });
+});

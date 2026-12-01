@@ -15,8 +15,11 @@
 // - Work done on an open job is what the shop records on its Job card: per part, how many of its
 //   operations are finished, in the estimate's order (the traveler's Op 10, 20, 30 signed off). A
 //   finished operation takes no machine time; the part's next one can start today. An operation
-//   under way counts in full until it is marked done, so a job part-way through an operation is
-//   still an upper bound. A job with nothing recorded counts in full until it is marked shipped.
+//   not yet marked done counts its quoted minutes less the minutes the floor clocked on it (the
+//   time clock on the traveler's QR page), so a job part-way through an operation books only what
+//   is left. One clocked past its quoted time counts nothing left and is flagged (the machine is
+//   still on it, for how long the plan cannot know). A job with nothing recorded counts in full
+//   until it is marked shipped.
 // - Finishing steps and outside services carry no time in the estimate and are left out; the page
 //   says to add their days.
 // - A new quote's lead time is the date its machine work would finish if it were won today and put
@@ -38,6 +41,11 @@ export interface LoadLine {
   operations: ReadonlyArray<CostInputs["operations"][number]>;
   /** Leading operations already done (0 to operations.length; more is read as all). */
   doneOps?: number;
+  /**
+   * Minutes clocked on each operation (1-based, Op 10 is 1), running clocks counted to now. Only
+   * operations not marked done use it: their quoted minutes less these are what is left.
+   */
+  clockedMinutes?: Readonly<Record<number, number>>;
 }
 
 export interface LoadJob {
@@ -64,6 +72,10 @@ export interface PlannedJob {
   workingDays: number | null;
   /** Machine hours the job still needs (setup plus run on the starts, operations not done). */
   hours: number;
+  /** Hours clocked on operations not yet marked done, taken off `hours` (up to each one's quote). */
+  clockedHours: number;
+  /** Operations not marked done whose clocked time has reached their quoted time. */
+  opsPastQuote: number;
   /** Operations recorded done, and the job's operations in all (every part). */
   opsDone: number;
   opsTotal: number;
@@ -208,6 +220,39 @@ export function remainingOps(line: LoadLine): LoadLine["operations"] {
   return line.operations.slice(doneCount(line));
 }
 
+/** Clocked minutes on operation `index` (0-based); 0 when none or not a positive number. */
+function clockedOn(line: LoadLine, index: number): number {
+  const m = line.clockedMinutes?.[index + 1];
+  return typeof m === "number" && Number.isFinite(m) && m > 0 ? m : 0;
+}
+
+export interface OpLeft {
+  op: LoadLine["operations"][number];
+  /** Quoted minutes less clocked minutes, never below 0; null when the cycle time is blank. */
+  minutes: number | null;
+  /** Clocked minutes credited (at most the quoted minutes). */
+  clocked: number;
+  /** Clocked time has reached the quoted time while the operation is not marked done. */
+  pastQuote: boolean;
+}
+
+/** The operations still to run, in order, each with the minutes left on it. */
+export function workLeft(line: LoadLine): OpLeft[] {
+  const done = doneCount(line);
+  return line.operations.slice(done).map((op, i) => {
+    const quoted = operationMinutes(op, line.starts);
+    const clocked = clockedOn(line, done + i);
+    if (quoted === null) return { op, minutes: null, clocked: 0, pastQuote: false };
+    const credited = Math.min(clocked, quoted);
+    return {
+      op,
+      minutes: quoted - credited,
+      clocked: credited,
+      pastQuote: clocked > 0 && clocked >= quoted,
+    };
+  });
+}
+
 /**
  * The problems that keep a set of lines off the plan: blank cycle times, machines with no hours.
  * Only operations still to run are checked: a finished one needs no machine or cycle time.
@@ -232,9 +277,19 @@ function lineProblems(
 
 function jobHours(lines: ReadonlyArray<LoadLine>): number {
   let min = 0;
-  for (const line of lines)
-    for (const op of remainingOps(line)) min += operationMinutes(op, line.starts) ?? 0;
+  for (const line of lines) for (const w of workLeft(line)) min += w.minutes ?? 0;
   return min / 60;
+}
+
+function clockedTotals(lines: ReadonlyArray<LoadLine>) {
+  let min = 0;
+  let pastQuote = 0;
+  for (const line of lines)
+    for (const w of workLeft(line)) {
+      min += w.clocked;
+      if (w.pastQuote) pastQuote++;
+    }
+  return { clockedHours: round2(min / 60), opsPastQuote: pastQuote };
 }
 
 /** Earliest due date first, no due date last, then the earlier win, then id (stable). */
@@ -258,9 +313,9 @@ function place(
   let jobEnd = 0;
   for (const line of lines) {
     let prev = 0;
-    for (const op of remainingOps(line)) {
+    for (const { op, minutes } of workLeft(line)) {
       const m = machines.get(op.machineId) as LoadMachine;
-      const hours = (operationMinutes(op, line.starts) ?? 0) / 60;
+      const hours = (minutes ?? 0) / 60;
       const start = Math.max(free.get(m.id) ?? 0, prev);
       const end = start + hours / (m.hoursPerDay as number);
       free.set(m.id, end);
@@ -306,7 +361,7 @@ function schedule(
     const hours = round2(jobHours(job.lines));
     const opsTotal = job.lines.reduce((n, l) => n + l.operations.length, 0);
     const opsDone = job.lines.reduce((n, l) => n + doneCount(l), 0);
-    const counts = { hours, opsDone, opsTotal };
+    const counts = { hours, opsDone, opsTotal, ...clockedTotals(job.lines) };
     if (problems.length > 0) {
       planned.push({
         id: job.id,

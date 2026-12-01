@@ -2,9 +2,11 @@
 // quotes that are not marked shipped: those won in the last OPEN_WON_DAYS days, plus any older one
 // the shop saved a due date for (so a win from last year nobody marked shipped does not book the
 // machines forever). Quantities follow the traveler: the one saved for the job, else the break the
-// customer accepted online, else the line's only break. Everything is scoped by orgId.
+// customer accepted online, else the line's only break. Minutes clocked on an operation not yet
+// marked done come off its quoted minutes (shared/shop-load.ts). Everything is scoped by orgId.
 import type { AddClosedDaysInput, ClosedDayDto, JobOpsDoneInput, ShopJobInput } from "@shared/api";
 import { startsFor } from "@shared/costing";
+import { entryMinutes } from "@shared/op-time";
 import { quoteLabel } from "@shared/quote-label";
 import {
   type ClosedDays,
@@ -20,11 +22,12 @@ import {
 } from "@shared/shop-load";
 import { shopDay } from "@shared/time-zone";
 import { isValidOrderQuantity, planQuantities } from "@shared/traveler";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   machineCapacity,
   machines,
+  opTimeEntries,
   quoteJobs,
   quoteLines,
   quoteResponses,
@@ -166,6 +169,41 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
     .where(and(eq(quoteResponses.orgId, orgId), eq(quotes.orgId, orgId), eq(quotes.status, "won")))
     .all();
 
+  // Clocked stretches on open jobs (shipped ones are left out in SQL, the age cut-off here), summed
+  // per part and operation; a running clock counts up to now, as the job card shows it.
+  const clocks = await ctx.db
+    .select({
+      quoteId: opTimeEntries.quoteId,
+      lineId: opTimeEntries.lineId,
+      op: opTimeEntries.op,
+      startedAt: opTimeEntries.startedAt,
+      endedAt: opTimeEntries.endedAt,
+    })
+    .from(opTimeEntries)
+    .innerJoin(quotes, eq(quotes.id, opTimeEntries.quoteId))
+    .leftJoin(quoteJobs, and(eq(quoteJobs.quoteId, quotes.id), eq(quoteJobs.orgId, orgId)))
+    .where(
+      and(
+        eq(opTimeEntries.orgId, orgId),
+        eq(quotes.orgId, orgId),
+        eq(quotes.status, "won"),
+        isNull(quoteJobs.shippedOn),
+      ),
+    )
+    .all();
+  const nowMs = ctx.now().getTime();
+  const clockedBy = new Map<string, Record<number, number>>();
+  for (const c of clocks) {
+    if (!openIds.has(c.quoteId)) continue;
+    const ops = clockedBy.get(c.lineId) ?? {};
+    const minutes = entryMinutes(
+      { startedAt: c.startedAt.getTime(), endedAt: c.endedAt ? c.endedAt.getTime() : null },
+      nowMs,
+    );
+    ops[c.op] = (ops[c.op] ?? 0) + minutes;
+    clockedBy.set(c.lineId, ops);
+  }
+
   const linesBy = new Map<string, typeof lines>();
   for (const l of lines) {
     if (!openIds.has(l.quoteId)) continue;
@@ -200,6 +238,7 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
         starts: startsFor(p.quantity, p.line.inputs.falloutBps),
         operations: p.line.inputs.operations,
         doneOps: q.opsDone?.[p.line.id] ?? 0,
+        clockedMinutes: clockedBy.get(p.line.id) ?? {},
       })),
       problems,
     };
