@@ -831,6 +831,24 @@ class ClaimRaceTest(unittest.TestCase):
         want = rc.spread(["RFIs", "estimating"], rc.hashlib.sha256(b"r1").hexdigest()[:10])[0]
         self.assertIn(f"Untouched topic: '{want}'", out)
 
+    def test_growth_topic_marked_built_is_left_out(self):
+        # 2026-12-01, four runs: grants' 'deadline reminders' stayed least-worked though it had
+        # shipped (reminder emails, digest, calendar feed). "(built: ...)" now drops the topic.
+        md = ("### 7. Grants\n\n- **Growth path:** checkout and plan limits, deadline reminders\n"
+              "  (built: 14/7/3/1-day emails, digest; runs 2026-12-01), report drafting.\n"
+              "### 8. Other\n\n- **Growth path:** a (Built: x), b (from the GC side).\n"
+              "### 9. Done\n\n- **Growth path:** a (built: x).\n")
+        paths = rc.growth_paths(md)
+        self.assertEqual(paths[7], ["checkout", "plan limits", "report drafting"])
+        self.assertEqual(paths[8], ["b"])
+        self.assertEqual(paths[9], [])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc.growth_topics(9, "x", paths[9], None, 0.0, 3600.0)
+            rc.growth_topics(7, "grants", paths[7], None, 0.0, 3600.0)
+        self.assertIn("no open **Growth path:** topic for bet #9", buf.getvalue())
+        self.assertIn("write `(built: <where>)` after it", buf.getvalue())
+
     def test_roadmap_done_counts_as_worked(self):
         # 2026-11-27 explore run: payapps moved from private-monorepo without its claim branches,
         # and --bets named 'estimating' and 'RFIs' untouched while its Done list held both.

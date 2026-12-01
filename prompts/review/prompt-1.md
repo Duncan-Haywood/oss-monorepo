@@ -31,7 +31,7 @@ history): start it with `run_in_background` (plain `>file 2>&1`, not a chained s
   record that names a PR into `prompts/derived/`, which `measure` reads, so
   records need no hand edits. Commit the regenerated directory with the review.
   `fetch` is incremental; `--limit 300` takes the newest PRs first (the backlog is 5,000+, hours uncapped) in about 5 min; `build` takes about 1 min plus ~2 s per PR whose 14-day window closed since the last build (8 threads): run `fetch && build` once with
-  `run_in_background`, as its own command (chained with others it blew the timeout) and poll it with `python3 platform/ci/wait_for.py <log>` (Monitor and chained
+  `run_in_background`, as its own command (chained with others it blew the timeout) and wait with `python3 platform/ci/wait_for.py <log> --timeout 540` (fetch and build together took 8 to 10 min in four reviews, 2026-11-29 to 12-01, so the default 100 s wait times out; Monitor and chained
   `sleep` are blocked). Run it and `measure` one after the other: `measure` holds git's `shallow.lock`, so a parallel `git fetch` fails. On a 403 (no GitHub API), skip both and say so.
 - **Count leaked work.** Branches or pull requests a recorded run pushed that
   were not on `main` 24 hours later. Set `merged: false` on their records.

@@ -4,7 +4,7 @@
 // plain Uint8Array (no Buffer). A receipt and its chunks are written in one batch, which D1 runs as one
 // transaction: a reader never sees half a file, and a failed upload leaves nothing behind.
 //
-// Rebuilt records (2026-12-01, expense-receipt-rebuilt, migration 0028): as on purchase receipts, a file marked
+// Rebuilt records (2026-12-01, expense-receipt-rebuilt, migration 0029): as on purchase receipts, a file marked
 // `rebuilt` is a record put together after the fact (a statement line, an order confirmation, a dated note),
 // not the vendor's receipt. It still counts as the expense's receipt; the year-end ZIP names it as a
 // reconstruction and lists it in the README.

@@ -20,7 +20,10 @@ return with its own brackets, $75,000 prior-year AGI limit and $125,000 Addition
 surviving spouse on the joint table); the owner's own figures there (wages,
 last year's tax, the payments sent) are saved to the shop for its owner and admins. An owner or admin can ask for a
 reminder email a week before each due date, carrying what is still to pay by then; a date already covered
-sends nothing, and each email has a one-click stop link. Once a due date has passed short, the page also shows the underpayment
+sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
+(`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
+Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
+`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
@@ -35,7 +38,7 @@ that have a receipt behind their cost and lists the costliest that do not, and t
 A file the seller put together after the fact (a statement line, a listing, a dated note) can be marked as a rebuilt
 record: the panel counts the items with only rebuilt records, and the ZIP puts REBUILT in each such file's name and
 lists them in its README (migration 0027). An expense's receipt takes the same mark (a card statement line or an order
-confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0028).
+confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0029).
 A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
 seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
 item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).

@@ -14,7 +14,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { bool, cents, createdAt, json, updatedAt } from "./_columns";
+import { bool, cents, createdAt, json, ts, updatedAt } from "./_columns";
 import { organization, user } from "./auth";
 
 const orgId = () =>
@@ -286,7 +286,7 @@ export const expenseReceipt = sqliteTable(
     sha256: text("sha256").notNull(),
     /**
      * A record put together after the fact (a card or bank statement line, an order confirmation, a dated
-     * note), not the vendor's own receipt (2026-12-01, expense-receipt-rebuilt, migration 0028).
+     * note), not the vendor's own receipt (2026-12-01, expense-receipt-rebuilt, migration 0029).
      */
     rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     /** Who added it; null once that user is gone. */
@@ -534,4 +534,29 @@ export const estimateReminders = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("estimate_reminder_org_user_idx").on(t.orgId, t.userId)],
+);
+
+/**
+ * A member's subscribable calendar of the 1040-ES due dates with the shop's amounts
+ * (services/books/estimate-calendar.ts): at most one per owner or admin per shop, like the reminder
+ * email. Only the SHA-256 of the secret token is kept, so a database read cannot rebuild the link; the
+ * member sees it once when it is made. Resetting replaces the hash (the old link stops at once) and
+ * deleting the row turns it off; it goes with the shop or the user.
+ */
+export const estimateCalendarFeeds = sqliteTable(
+  "estimate_calendar_feed",
+  {
+    orgId: orgId(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: createdAt(),
+    /** When a calendar last fetched it, at most hourly; null until the first fetch. */
+    lastFetchedAt: ts("last_fetched_at"),
+  },
+  (t) => [
+    uniqueIndex("estimate_calendar_feed_org_user_idx").on(t.orgId, t.userId),
+    uniqueIndex("estimate_calendar_feed_token_idx").on(t.tokenHash),
+  ],
 );

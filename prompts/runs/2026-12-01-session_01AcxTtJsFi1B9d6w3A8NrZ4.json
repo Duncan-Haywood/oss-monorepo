@@ -57,7 +57,7 @@
     "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
   ],
   "goal": "Move bet #5 Seller Books toward a paying customer: year-end package a preparer can trust",
-  "notes": "Security queue: exit 3 (all 12 claimed). Route: ventures/1 by draw. Local verification: run_venture_tests.py seller-books -> ok (58.2s, 1386 tests) incl. typecheck, unit, worker; biome ci ok; site page checks ok; unwired tree checks 90/90. Targeted: vitest unit zip 9 passed, worker receipts+purchase-receipts 12 passed, site reseller-no-receipts 4 passed. Migration 0028 generated with drizzle-kit. edition_drift.py --slug wall-framing-takeoff now 0 drifted files.",
+  "notes": "Security queue: exit 3 (all 12 claimed). Route: ventures/1 by draw. Local verification: run_venture_tests.py seller-books -> ok (58.2s, 1386 tests) incl. typecheck, unit, worker; biome ci ok; site page checks ok; unwired tree checks 90/90. Targeted: vitest unit zip 9 passed, worker receipts+purchase-receipts 12 passed, site reseller-no-receipts 4 passed. Migration generated with drizzle-kit as 0028, renumbered to 0029 after main landed 0028_estimate_calendar_feed (merge conflict at merge time; journal and 0028 snapshot taken from main, 0029 regenerated). edition_drift.py --slug wall-framing-takeoff now 0 drifted files.",
   "corrections": [],
   "redteam": null,
   "usage": {

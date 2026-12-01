@@ -3,10 +3,12 @@
 // its siblings, and the calculator (the hub) linked neither the pay-if-paid reader, the prompt
 // payment table nor the waiver forms by state.
 //
-// Add a page: put it in GROUPS, then run `node nav.mjs` to rewrite every page. Also list it in
-// platform/pages/industry-construction.mjs and run `node platform/pages/llms-answers.mjs
-// ventures/pay-app-guides` (platform/pages tests check both).
-// page.test.mjs fails if a page is missing from GROUPS or its block is out of date.
+// Add a page: put it in GROUPS, then run `node nav.mjs`: it rewrites every page's block and
+// sitemap.xml. Then, by hand: an entry under "## Pages" in llms.txt, a row in README.md, the page
+// in platform/pages/industry-construction.mjs, and `node platform/pages/llms-answers.mjs
+// ventures/pay-app-guides`. page.test.mjs fails if a page is missing from GROUPS, the sitemap or
+// llms.txt's page list, or lacks an FAQ; it reads pages and scripts from the folder, so it needs no
+// edit for a new page (platform/pages tests check the other two).
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -192,6 +194,12 @@ export function apply(html, name) {
 
 export const listed = () => GROUPS.flatMap(([, links]) => links.map(([href]) => href));
 
+// sitemap.xml, every page in GROUPS order: a new page used to need a hand-added <url> line too.
+export const sitemap = () => '<?xml version="1.0" encoding="UTF-8"?>\n'
+  + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + listed().map((href) => `  <url><loc>./${href}</loc></url>\n`).join("")
+  + "</urlset>\n";
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL("./", import.meta.url);
   const pages = readdirSync(dir).filter((f) => f.endsWith(".html"));
@@ -203,4 +211,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const out = apply(html, name);
     if (out !== html) { writeFileSync(file, out); console.log(`updated ${name}`); }
   }
+  const sitemapFile = new URL("sitemap.xml", dir);
+  const sm = sitemap();
+  if (readFileSync(sitemapFile, "utf8") !== sm) { writeFileSync(sitemapFile, sm); console.log("updated sitemap.xml"); }
 }
