@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Reseller tax calendar page and download (2026-12-01, reseller-tax-calendar): the site's `/reseller-tax-calendar`
+  is the front door for the "reseller tax deadlines" and "self-employed tax calendar 2027" searches. It lists the
+  eleven federal dates from December 31, 2026 to January 31, 2028: both year-end stock counts (line 41), the
+  1040-ES payments, the Forms 1099-K (copies due February 1, 2027, since January 31 is a Sunday), the return and
+  the extended return, and the January 2028 payment, which moves to Tuesday the 18th (the 15th a Saturday, the
+  17th King Day). `src/tax-calendar.mjs` works every date out from the rule as written and IRC 7503's weekend
+  and DC-holiday move, the 1040-ES rule ported from the app's `src/shared/due-dates.ts`; `build.mjs` writes the
+  same events as `reseller-tax-calendar-2027.ics` (all-day, a reminder a week before, stable UIDs so a
+  re-import replaces). Linked from the quarterly estimated tax page, every footer, llms.txt and the sitemap.
+  Tests: `test/tax-calendar.test.mjs` checks the dates against `due-dates.ts` for 2026 to 2035 (and against the
+  1099-K checker's and ai-bookkeeper's date code when those ventures are present), the page against the
+  events, and the file against RFC 5545's line rules. No new outside source. Not done: state income tax and
+  sales tax dates; a per-shop calendar feed from the app with the amounts in it (the reminder email covers
+  the amounts).
 - Form 8829, part 2a: last year's carryover filled in (2026-12-01, form-8829-carryover-from-last-year). Lines 25
   and 31 were typed in from last year's printed form, even when last year's Form 8829 was in the app. Now the
   worksheet works out the earlier year's Form 8829 from that year's own books (its line 29 is its line 8 limit)
