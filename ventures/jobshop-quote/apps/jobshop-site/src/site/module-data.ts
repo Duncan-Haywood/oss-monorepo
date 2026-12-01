@@ -102,6 +102,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
+      { label: "How to quote honing", path: "/how-to-quote-honing" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -329,6 +330,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email\'s thread, with the PDF again if you like, and it is logged with the next day',
       "One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow",
       "Quotes expire the day after their valid-until day, and Revise starts the next revision",
+      "The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
     ],
     limits: [
       "Nothing goes to a customer on its own: a follow-up email is sent only when an estimator clicks Send",
@@ -362,6 +364,7 @@ export const MODULES: readonly ModuleData[] = [
       "Win rate and won value by customer, material, machine and markup band, over 90 days, 12 months or all time",
       "Win rate by month and by estimator, by the routing a line was built from, and by part family",
       "The cost-weighted markup of won against lost quotes, and lost reasons tallied",
+      "Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
     ],
@@ -401,9 +404,10 @@ export const MODULES: readonly ModuleData[] = [
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
+      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under",
     ],
     limits: [
-      "A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation",
+      "A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll",
       "A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone",
       "Won quotes only",
     ],
@@ -564,7 +568,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     faq: {
       q: "Is this a full scheduling system?",
-      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.",
+      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card, and the floor can clock each operation from the traveler's QR code to compare actual hours with quoted ones; it does not move jobs around for you.",
     },
     shot: {
       key: "shopLoad",

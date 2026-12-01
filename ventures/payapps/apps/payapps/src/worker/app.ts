@@ -48,6 +48,7 @@ import subCertificateRoutes from "./routes/org/sub-certificates";
 import submittalRoutes from "./routes/org/submittals";
 import timesheetRoutes from "./routes/org/timesheets";
 import tmTicketRoutes from "./routes/org/tm-tickets";
+import vendorRoutes from "./routes/org/vendors";
 import orgRoutes from "./routes/orgs";
 import payRoutes from "./routes/pay";
 import tmSignRoutes from "./routes/tm-sign";
@@ -121,6 +122,7 @@ export function createApp() {
   org.route("/schedule", companyScheduleRoutes);
   org.route("/lower-tier-waivers", companyLowerTierRoutes);
   org.route("/submittals", companySubmittalRoutes);
+  org.route("/vendors", vendorRoutes);
   org.route("/projects/:projectId/pay-apps", payAppRoutes);
   org.route("/projects/:projectId/job-cost/quickbooks", jobCostQboRoutes);
   org.route("/projects/:projectId/job-cost", jobCostRoutes);
