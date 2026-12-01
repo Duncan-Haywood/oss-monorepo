@@ -1,7 +1,7 @@
 {
   "id": "P119",
   "title": "payapps e2e 03-phone-width loses typed form input mid-test in CI (flake)",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 2,
   "cost": 2,
@@ -24,5 +24,10 @@
   "source": "run record 2026-12-01-session_01EhTJVMAGUhU7Y8rBJN7deP (PR #20878)",
   "pr": null,
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-01",
+      "note": "Cause found and fixed. useStartOpen focused the first field in requestAnimationFrame. On a slow runner that frame fired after Playwright had focused the second field but before it typed, so the second field's text went into the first one. The required second field stayed empty and the browser refused the submit silently. All 7 failures (20:03 11-30 to 03:50 12-01 UTC) came after the RFI/punch steps joined the spec in #20777 at 19:52. Reproduced on any machine by holding frames until the second field's focus (test/e2e/10-start-open-focus.spec.ts fails on the old hook: subject = subject+question). The fix focuses in a layout effect in the same commit as the form. payapps-ci.yml now uploads playwright-report and test-results on failure."
+    }
+  ]
 }
