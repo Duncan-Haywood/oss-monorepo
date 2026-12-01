@@ -154,6 +154,7 @@ describe("won quotes for one QuickBooks file", () => {
       dueDays: 30,
       itemName: "Parts",
       incomeAccount: "Sales:Machining",
+      terms: "Net 30",
     });
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Disposition")).toMatch(/invoices-2-.*-quickbooks-desktop\.iif/);
@@ -185,6 +186,8 @@ describe("won quotes for one QuickBooks file", () => {
       `Q${b.quoteNumber}`,
     ]);
     expect([rows[8]?.[4], rows[8]?.[12]]).toEqual(["Sales:Machining", "Parts"]);
+    // One set of terms for the file, on every invoice's TRNS row.
+    expect([rows[3]?.at(-1), rows[7]?.at(-1)]).toEqual(["Net 30", "Net 30"]);
   });
 
   it("refuses a quote that is not ready, naming it, and writes nothing", async () => {
