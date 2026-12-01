@@ -3532,7 +3532,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/client/components/pencil-review.tsx`). Next, if contractors ask: the GC's markup saved with
   the draft (it lives in the page until saved into the lines), and reading it from the GC's returned
   spreadsheet with the SOV import's reader instead of a pasted column. Front door: the pencil draft
-  section of pay-app-guides' how-to-fill-out-a-pay-application page.
+  section of pay-app-guides' how-to-fill-out-a-pay-application page, and since 2026-12-01 (pencil-draw)
+  its own page, `pay-app-guides/pencil-draw.html`, with a free in-browser reconciler and cover note.
 - Texas notices of claim, part 5, receipts per record (2026-11-29, Crew and up, tx-notice-receipt):
   each Texas notice in the log (a month's § 53.056 notice, the § 53.057 retainage notice, a § 53.055
   copy of the filed affidavit) keeps its own files: the certified mail receipt, the return receipt,
