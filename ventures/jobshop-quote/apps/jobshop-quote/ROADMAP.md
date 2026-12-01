@@ -16,6 +16,16 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Terms, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim `jobshop-site-legal`).
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant
+  domain, and verification is the only step between the plans and a paying shop. Before this,
+  https://marisstella.app/jobshop/terms and `/refunds` answered 404 and the app's `/legal/*` pages are
+  a single-page app a reviewer without JavaScript sees as a shell. `apps/jobshop-site` now builds
+  `/terms`, `/refunds` and `/acceptable-use` from `docs/legal/*.md` (same approach as payapps-site,
+  PR #19791), links them from every footer and the pricing page ("Cancelling and refunds"), and lists
+  them in the sitemap and llms.txt. `apps/jobshop-site/test/unit/legal.test.ts`. Not done: Seller
+  Books' and CMMC's marketing sites have the same gap (`/seller-books/terms`, `/cmmc/refunds` 404 on
+  2026-12-01).
 - Work order series in the settings sheet (2026-12-01, every plan, claim `work-order-series-csv`; the
   series entry's "Not done: the series in the settings CSV import and export"). Why: a shop moving
   from an ERP sets its rate card up from a spreadsheet, and its job numbering is part of that setup;

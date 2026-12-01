@@ -189,6 +189,22 @@ describe("finding the schedule of values", () => {
     expect(r.lines.map((l) => l.originalCents)).toEqual([123_450, 9_999]);
   });
 
+  it("reads 12.500 as twelve thousand five hundred in a sheet that writes decimal commas", () => {
+    // European Excel writes whole amounts with dots for thousands and no decimals. Read alone,
+    // "12.500" is $12.50; in a sheet whose other amounts carry a decimal comma it is $12,500.
+    const r = ok(
+      findSov(
+        parseCsv("Pos.;Description;Value\n1;Drywall;12.500\n2;Tape;1.234,50\n3;Paint;2.000.000"),
+      ),
+    );
+    expect(r.lines.map((l) => l.originalCents)).toEqual([1_250_000, 123_450, 200_000_000]);
+    // A sheet in US style keeps reading a dot as the decimal point.
+    const us = ok(findSov(parseCsv('Item,Description,Value\n1,Drywall,12.500\n2,Tape,"1,234.50"')));
+    expect(us.lines.map((l) => l.originalCents)).toEqual([1_250, 123_450]);
+    expect(readMoney("12.500", { decimalComma: true })).toMatchObject({ cents: 1_250_000 });
+    expect(readMoney("12.500")).toMatchObject({ cents: 1_250 });
+  });
+
   it("reads a contractor's continuation sheet: skips the title block, divisions, subtotals, change orders", async () => {
     const wb = await workbook({
       Cover: { 1: ["APPLICATION FOR PAYMENT"] },

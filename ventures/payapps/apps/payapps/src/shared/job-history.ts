@@ -19,6 +19,7 @@ import {
   type TxNoticeKind,
   type TxNoticeRecipient,
 } from "@lien-waivers";
+import type { CloseoutItemFacts } from "./closeout";
 import { MILLER_SERVICE_METHOD_SHORT, type MillerServiceMethod } from "./miller-log";
 import { formatCents } from "./money";
 import { punchLabel } from "./punch-list";
@@ -85,6 +86,15 @@ export const JOB_EVENT_ACTIONS = [
   "daily_report_file_deleted",
   "closeout_file_added",
   "closeout_file_deleted",
+  "closeout_item_added",
+  "closeout_standard_added",
+  "closeout_item_changed",
+  "closeout_sent_changed",
+  "closeout_accepted",
+  "closeout_acceptance_cleared",
+  "closeout_not_required",
+  "closeout_required_again",
+  "closeout_item_deleted",
   "tm_ticket_created",
   "tm_ticket_changed",
   "tm_ticket_signed",
@@ -179,6 +189,12 @@ export interface JobEventData {
   remote?: boolean;
   /** Punch list item number on the job (printed "P-004"). */
   punchNumber?: number;
+  /** Close-out: who accepted a document for the GC, as entered. */
+  acceptedBy?: string | null;
+  /** Close-out: why a document is not required on this job, as entered. */
+  reason?: string | null;
+  /** Close-out: the documents added at once by "Add the standard list", by title. */
+  titles?: string[];
 }
 
 const JOB_FIELD_LABELS: Record<string, string> = {
@@ -250,6 +266,15 @@ const co = (d: JobEventData) => `Change order ${d.changeOrderNumber ?? ""}`;
 const punch = (d: JobEventData) =>
   d.punchNumber === undefined ? "Punch item" : `Punch item ${punchLabel(d.punchNumber)}`;
 const rfi = (d: JobEventData) => (d.rfiNumber === undefined ? "RFI" : rfiLabel(d.rfiNumber));
+const closeout = (d: JobEventData) => `Close-out, ${d.description ?? "document"}`;
+
+const CLOSEOUT_FIELD_LABELS: Record<string, string> = {
+  kind: "kind",
+  title: "name",
+  requiredBy: "where it is required",
+  dueOn: "due date",
+  note: "note",
+};
 
 const RFI_FIELD_LABELS: Record<string, string> = {
   subject: "subject",
@@ -552,6 +577,33 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `Close-out, ${d.description ?? "document"}: file attached, ${d.fileName ?? ""}`;
     case "closeout_file_deleted":
       return `Close-out, ${d.description ?? "document"}: file removed, ${d.fileName ?? ""}`;
+    case "closeout_item_added":
+      return `${closeout(d)}: added to the checklist${d.date ? `, due ${d.date}` : ""}`;
+    case "closeout_standard_added": {
+      const n = d.count ?? d.titles?.length ?? 0;
+      return `Close-out: the standard list added, ${n} document${n === 1 ? "" : "s"}${d.titles?.length ? ` (${d.titles.join("; ")})` : ""}`;
+    }
+    case "closeout_item_changed": {
+      const parts = (d.fields ?? []).map((f) => {
+        const label = CLOSEOUT_FIELD_LABELS[f] ?? f;
+        return f === "dueOn" ? `${label} ${d.date ?? "cleared"}` : label;
+      });
+      return `${closeout(d)} changed: ${parts.join(", ")}`;
+    }
+    case "closeout_sent_changed":
+      return d.date
+        ? `${closeout(d)}: sent to the GC on ${d.date}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`
+        : `${closeout(d)}: sent date cleared${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "closeout_accepted":
+      return `${closeout(d)}: accepted by the GC on ${d.date ?? ""}${d.acceptedBy ? `, by ${d.acceptedBy}` : ""}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "closeout_acceptance_cleared":
+      return `${closeout(d)}: acceptance dated ${d.beforeDate ?? ""} taken off`;
+    case "closeout_not_required":
+      return `${closeout(d)}: marked not required${d.reason ? `: ${d.reason}` : ""}`;
+    case "closeout_required_again":
+      return `${closeout(d)}: required again${d.reason ? ` (was not required: ${d.reason})` : ""}`;
+    case "closeout_item_deleted":
+      return `${closeout(d)}: removed from the checklist`;
     case "tm_ticket_created":
       return `${tm(d)} written up for work on ${d.reportDate ?? ""}${d.description ? `: ${d.description}` : ""}`;
     case "tm_ticket_changed": {
@@ -897,6 +949,85 @@ export function rfiEvents(
         },
       });
     }
+  }
+  return events;
+}
+
+/** A close-out document as the history compares it (src/shared/closeout.ts, plus its note). */
+export type CloseoutHistoryFacts = CloseoutItemFacts & { note: string | null };
+
+const CLOSEOUT_OTHER_FIELDS = ["kind", "title", "requiredBy", "dueOn", "note"] as const;
+
+/**
+ * The job history rows for one change to a close-out document: `before` null is a new document,
+ * `after` null a deleted one. What the retainage waits on (sent to the GC, accepted and by whom,
+ * not required and why) gets its own row with the dates as entered, since that is what a dispute
+ * over a late release turns on; anything else is one "changed" row naming the fields. Rows name
+ * the document by its title after the change (before it, for a deletion). Pure.
+ */
+export function closeoutEvents(
+  before: CloseoutHistoryFacts | null,
+  after: CloseoutHistoryFacts | null,
+): RfiEvent[] {
+  if (!before && !after) return [];
+  if (!after) {
+    const b = before as CloseoutHistoryFacts;
+    return [{ action: "closeout_item_deleted", data: { description: b.title } }];
+  }
+  const base: JobEventData = { description: after.title };
+  const events: RfiEvent[] = [];
+  if (!before) {
+    events.push({ action: "closeout_item_added", data: { ...base, date: after.dueOn } });
+  } else {
+    const fields = CLOSEOUT_OTHER_FIELDS.filter((f) => (before[f] ?? null) !== (after[f] ?? null));
+    if (fields.length) {
+      events.push({
+        action: "closeout_item_changed",
+        data: {
+          ...base,
+          fields: [...fields],
+          ...(fields.includes("dueOn") ? { date: after.dueOn } : {}),
+        },
+      });
+    }
+  }
+  const sentBefore = before?.sentOn ?? null;
+  if (sentBefore !== after.sentOn) {
+    events.push({
+      action: "closeout_sent_changed",
+      data: { ...base, date: after.sentOn, beforeDate: sentBefore },
+    });
+  }
+  const acceptedBefore = before?.acceptedOn ?? null;
+  if (acceptedBefore !== after.acceptedOn) {
+    events.push(
+      after.acceptedOn
+        ? {
+            action: "closeout_accepted",
+            data: {
+              ...base,
+              date: after.acceptedOn,
+              beforeDate: acceptedBefore,
+              acceptedBy: after.acceptedBy,
+            },
+          }
+        : { action: "closeout_acceptance_cleared", data: { ...base, beforeDate: acceptedBefore } },
+    );
+  } else if (after.acceptedOn && (before?.acceptedBy ?? null) !== after.acceptedBy) {
+    // Same day, a different name: still who the GC's acceptance came from.
+    events.push({
+      action: "closeout_accepted",
+      data: { ...base, date: after.acceptedOn, acceptedBy: after.acceptedBy },
+    });
+  }
+  const waivedBefore = before?.waivedNote?.trim() || null;
+  const waivedAfter = after.waivedNote?.trim() || null;
+  if (waivedBefore !== waivedAfter) {
+    events.push(
+      waivedAfter
+        ? { action: "closeout_not_required", data: { ...base, reason: waivedAfter } }
+        : { action: "closeout_required_again", data: { ...base, reason: waivedBefore } },
+    );
   }
   return events;
 }
