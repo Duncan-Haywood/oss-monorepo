@@ -1001,6 +1001,18 @@ def roadmap_done(roadmap: str) -> list[str]:
 
 _NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)(?:\.(?=\s+[A-Z`(])|\.\s*$|$)")
 _ISO_DAY = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
+# A later entry citing the note it closed: 'closes the "Not done: picking from the ... list"' or
+# 'the work order entry's first "Not done: a shop setting for the first number or a prefix"'. The
+# opening quote marks a citation, not a gap: jobshop's ROADMAP held 15 such quotes on 2026-12-01,
+# and --bets offered each closed note again under the entry that had closed it (work-order-prefix,
+# work-order-preview, qbo-customer-picker: four sessions that day read the entry to find out).
+_QUOTED = frozenset('"\u201c\'`')
+# 'closes the first "Not done" note of new-job-state-picker-address below': the cited entry's
+# items by position ("first", "second"), or every item ("both", "all", or no ordinal). "Closes
+# part of" is left alone: the citation does not say which part.
+_CITED = re.compile(r"(?<!part of )\b(?:the )?(?:(first|second|third|fourth|both|all) )?[\"\u201c]Not done[\"\u201d]"
+                    r"(?: notes?)? of ([a-z0-9]+(?:-[a-z0-9]+)+)\b")
+_ORDINAL = {"first": 0, "second": 1, "third": 2, "fourth": 3}
 
 
 # "(done below)", "(since done, ...)", "(landed next entry)": a later run closed it and said so in place.
@@ -1142,6 +1154,19 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
             text = " ".join(parts)
             dated = _ISO_DAY.search(text)
             heads.append((dated.group(1) if dated else "", n, _note_keys(text.split(")", 1)[0])))
+    cited: dict[str, set[int] | None] = {}  # slug -> item positions a later entry closed (None: all)
+    for _, parts in entries:
+        for m in _CITED.finditer(" ".join(parts)):
+            pos = _ORDINAL.get(m.group(1) or "")
+            have = cited.get(m.group(2), set())
+            cited[m.group(2)] = None if pos is None or have is None else have | {pos}
+    quotes = []  # (line, words) of each quoted note: the item holding all its words is closed
+    for n, parts in entries:
+        text = " ".join(parts)
+        for m in re.finditer(r"[\"\u201c](?:Still not|Not) done(?: yet)?:\s*([^\"\u201d]+)", text):
+            words = _note_keys(m.group(1))
+            if len(words) >= 2:
+                quotes.append((n, words))
     live_keys = [_note_keys(f"{s} {note}") for s, note in live]
     claims = [_note_keys(c) for c in claimed] + live_keys
     out = []
@@ -1154,8 +1179,22 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
         day = dated.group(1) if dated else ""
         later = [k for d, ln, k in heads if ln != n and day and d >= day] + claims
         topic = _note_keys(re.split(r"\s\(|:", text, maxsplit=1)[0])
+        own = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", text.split(")", 1)[0]))
+        closed: set[int] | None = set()
+        for slug in own & cited.keys():
+            closed = None if closed is None or cited[slug] is None else closed | cited[slug]
+        if closed is None:
+            continue
+        position = -1
         for m in _NOT_DONE.finditer(text):
-            items = [i for i in _note_items(m.group(1).strip())
+            if m.start() and text[m.start() - 1] in _QUOTED:
+                continue
+            listed = []
+            for i in _note_items(m.group(1).strip()):
+                position += 1
+                if position not in closed and not any(ln != n and q <= _note_keys(i) for ln, q in quotes):
+                    listed.append(i)
+            items = [i for i in listed
                      if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)
                      and not any(_claimed_by_slug(i, s, topic) or _claimed_by_note(i, k, topic)
                                  for (s, _), k in zip(live, live_keys))]

@@ -1131,6 +1131,26 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
                                  12: "a joint check agreement form"})
 
+    def test_not_done_notes_skip_quoted_citations_and_honour_slug_citations(self):
+        # 2026-12-01: jobshop's ROADMAP quoted 15 closed notes ('the work order entry's first "Not
+        # done: a shop setting for the first number or a prefix"') and --bets listed each quote as
+        # a fresh gap under the entry that had closed it; payapps' "closes the first "Not done" note
+        # of new-job-state-picker-address" left that entry's first item offered (four sessions).
+        roadmap = ("## Done\n\n"
+                   "- Work order series (2026-12-01, work-order-prefix; the work order entry's first\n"
+                   '  "Not done: a shop setting for the first number or a prefix"). A prefix field.\n'
+                   "- Panels pick a state (2026-12-01, waiver-picker; closes the first \"Not done\" note\n"
+                   "  of new-job-state-picker-address below). A list.\n"
+                   "- A state picker and the job's street address (2026-11-30, new-job-state-picker-address):\n"
+                   "  a list. Not done: the waiver panels' own boxes are inputs; the address does not prefill\n"
+                   "  the property blanks.\n"
+                   "- Joint checks (2026-11-29, joint-checks; closes part of the \"Not done\" of work-orders).\n"
+                   "- Work orders (2026-11-28, work-orders): numbers. Not done: a shop setting for the first\n"
+                   "  number or a prefix; an invoice PDF.\n")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap)}
+        self.assertEqual(notes, {7: "the address does not prefill the property blanks",
+                                 11: "an invoice PDF"})
+
     def test_not_done_notes_strong_match_needs_no_topic_word(self):
         # 2026-12-01: --bets offered cmmc's "a Cost column in the site's free NCR log template" after
         # the entry above had shipped it, and "a cost objective that fills its months" while a fresh
