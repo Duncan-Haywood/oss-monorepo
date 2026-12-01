@@ -6,10 +6,11 @@ pink, lavender or yellow centres, mint marquise leaves, and a neon mint-aqua (pa
 Yellow-gold vermeil is the intended finish. Every stone keeps its own clearance so prong heads never
 collide; small stones are bead set, larger ones in claws.
 Scale ladder (one bouquet family):
-  XL  8x6 peach radiant + 6 flowers + 4 mint leaves + 2 aqua accents (statement ring, pendant, tiara centre)
-  L   6x4 peach radiant + 4 flowers + 2 mint leaves                   (cluster ring, cuff, drops, bypass)
-  M   gem flower (1.5 mm petals round a 2 mm centre) + mint leaf      (studs, stations, bangle)
-  S   floret, 1.5 mm stone centre                                    (eternity, stacker, chains)
+  XL  8x6 peach radiant + 2 gem flowers + 2 florets + 2 mint marquise + aqua 3 mm  (statement ring, pendant, tiara centre)
+  L   6x4 peach radiant/octagon + 2 gem flowers + aqua 2.5 mm + mint bud           (cluster ring, cuff, tiara)
+  M   posy: gem flower (five 1.5 mm round a 2 mm centre) + leaf + mint bud           (studs, chain station, cuff)
+  S   floret with a 1.5 mm pastel centre                                             (eternity, stacker, anklet)
+Small fancy cuts (marquise 4x2, pear 5x3) are kept to two per piece: their claws are at the casting minimum.
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
 """
 from pieces import *  # noqa: F401,F403
@@ -19,7 +20,6 @@ THEME = 'Garden Cocktail'
 PT = 0.9                       # base plate thickness under the clusters
 GT = 1.2                       # gem-flower pad: thick enough that the drilled bead seats stay solid
 BACK = 1.1                     # closed back under bead seats on flat pieces (pendant, studs, stations)
-FLOWER_COLS = ['pink', 'lavender', 'yellow', 'blush', 'mint']
 # floret sizes: (petal length, petal width, centre stone)
 FL = dict(m=(2.6, 2.4, 2.0), s=(2.2, 2.0, 1.5))
 
@@ -53,15 +53,11 @@ def gemflower(L, x, y, petal='pink', centre='yellow', rot=0.0, z=0.0, d=1.5, dc=
 
 
 def fancy(L, shape, l, w, x, y, rot, color, lift=0.0, z=0.0):
-    """a fancy cut in claws on a small pad; returns its footprint for clearance checks."""
+    """a fancy cut in claws; the claw head brings its own base plate."""
     m = min(l, w)
-    L.put(M.sphere(0.5, 8),   # the claw head brings its own base; this is just a handle for the seat
+    L.put(M.sphere(0.5, 8),
           [dict(kind='prong', shape=shape, d=(l, w), pos=(0, 0, PT + fz(m) + lift), rot=0, color=color)],
           x=x, y=y, z=z, rot=rot)
-
-
-def outline_at(shape, l, w, x, y, rot):
-    return sa.translate(sa.rotate(fancy_outline(shape, l, w), rot, origin=(0, 0)), x, y)
 
 
 def web(L, pts, r=0.7, z=0.0):
@@ -236,13 +232,13 @@ def build_s44_ring_stacker(size=6.0):
 def build_s44_ring_bypass(size=6.0):
     def end_a():
         L = Layout()
-        arrange(L, [('fancy', 0, 0, 90, 'radiant', 6, 4, 'peach', 0.0), ('flo', -4.4, -1.8, 10, 'pink', 's')])
+        arrange(L, [('fancy', 0, 0, 90, 'radiant', 6, 4, 'peach', 0.0), ('flo', 3.6, 2.6, 10, 'pink', 's')])
         return union(L.parts), L.seats
     def end_b():
         L = Layout()
-        arrange(L, [('fancy', 0, 0, -70, 'pear', 6, 4, 'aqua', 0.0), ('gem', 4.6, 1.8, 0, 'lavender', 'yellow')])
+        arrange(L, [('fancy', 0, 0, -70, 'pear', 6, 4, 'aqua', 0.0), ('gem', -4.4, -2.8, 0, 'lavender', 'yellow')])
         return union(L.parts), L.seats
-    return bypass('s44-ring-bypass', size, end_a, end_b, leaves=True, color='peach')
+    return bypass('s44-ring-bypass', size, end_a, end_b, leaves=False, color='peach')
 
 
 # ------------------------------------------------------------------ bracelets (3)
@@ -261,16 +257,19 @@ def build_s44_cuff(size=None):
 
 
 @set_piece('s44-bangle', 'Garden Cocktail Bangle', 'bracelet', SET,
-           'Slim closed bangle (64 mm, slips over the hand) with six gem flowers in rotating pastels round it.')
+           'Closed bangle (64 mm, slips over the hand) circled by eight gem flowers in rotating pastels, a floret between each.')
 def build_s44_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        n = 6
-        pet = ['pink', 'lavender', 'mint', 'blush', 'yellow', 'aqua']
-        cen = ['peach', 'yellow', 'aqua', 'lavender', 'pink', 'peach']
+        n = 16
+        pet = ['pink', 'lavender', 'mint', 'blush', 'yellow', 'aqua', 'lavender', 'pink']
+        cen = ['peach', 'yellow', 'aqua', 'lavender', 'pink', 'peach', 'mint', 'yellow']
         for i in range(n):
             x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            gemflower(L, x, 0, pet[i], cen[i], rot=i * 20, z=0.0)
+            if i % 2 == 0:
+                gemflower(L, x, 0, pet[i // 2], cen[i // 2], rot=i * 20, z=0.0)
+            else:
+                flo(L, x, 0, RAINBOW[i % 7], 's', rot=i * 31, z=0.0)
     return bangle('s44-bangle', lay, w=2.8, t=1.6)
 
 
