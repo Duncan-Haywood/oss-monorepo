@@ -35,6 +35,9 @@ motif so the big and small pieces clearly match. Study the reference set
 `sets/s00_sweetheart_garden.py` and copy its structure. **Originality (legal):** original designs only.
 Do not recreate any existing product and do not use brand names.
 
+**Read `../INSPIRATION.md`** (the owner's own taste from their board) and lean into it where it fits your theme.
+New stone shapes: `baguette`, `tapered_baguette` (narrow end +X), `radiant`. Calibrated sizes: baguette 4x2, 5x2.5, 6x3; tapered baguette 5x2.5x1.5 (use d=(5,2.5)); radiant 6x4, 7x5, 8x6.
+
 ## Framework (read `pieces.py`; everything from `designs.py` is also available)
 - Every builder takes `layout(L)`, a function that places parts and seats in a flat local frame
   (x across, y along, z up, base at z=0). It is the same Layout API as the rings in `designs.py`.

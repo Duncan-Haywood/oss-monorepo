@@ -772,6 +772,12 @@ def fancy_outline(name, L, W, n=64):
         c = 0.18 * min(L, W)
         p = sg.Polygon([(-L / 2 + c, -W / 2), (L / 2 - c, -W / 2), (L / 2, -W / 2 + c), (L / 2, W / 2 - c),
                         (L / 2 - c, W / 2), (-L / 2 + c, W / 2), (-L / 2, W / 2 - c), (-L / 2, -W / 2 + c)])
+    elif name in ('baguette', 'radiant'):
+        c = 0.06 * min(L, W) if name == 'baguette' else 0.14 * min(L, W)
+        p = sg.Polygon([(-L / 2 + c, -W / 2), (L / 2 - c, -W / 2), (L / 2, -W / 2 + c), (L / 2, W / 2 - c),
+                        (L / 2 - c, W / 2), (-L / 2 + c, W / 2), (-L / 2, W / 2 - c), (-L / 2, -W / 2 + c)])
+    elif name == 'tapered_baguette':  # narrow end toward +X
+        p = sg.Polygon([(-L / 2, -W / 2), (L / 2, -0.32 * W), (L / 2, 0.32 * W), (-L / 2, W / 2)])
     elif name == 'cushion':
         p = sg.Polygon(superellipse(0, 0, L / 2, W / 2, 3.2, 64))
     elif name == 'heart':
@@ -844,7 +850,7 @@ def _prong_points(name, poly, L, W):
         angs = [0, math.pi, 1.0, -1.0, math.pi - 1.0, math.pi + 1.0]
     elif name == 'heart':
         angs = [0, 2.2, -2.2]
-    elif name in ('octagon', 'emerald', 'cushion'):
+    elif name in ('octagon', 'emerald', 'cushion', 'baguette', 'radiant', 'tapered_baguette'):
         a = math.atan2(W, L)
         angs = [a, -a, math.pi - a, math.pi + a]
     else:  # oval
