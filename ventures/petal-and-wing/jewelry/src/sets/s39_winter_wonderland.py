@@ -44,8 +44,9 @@ def _seg(p, q, w):
     return sg.LineString([p, q]).buffer(w / 2, cap_style=1, resolution=8)
 
 
-def flake(size='M', v=0, center='white', tips=('aqua', 'white')):
-    """(metal, seats) of one snowflake at the origin, arms at 90 + 60k degrees (one arm straight up)."""
+def flake(size='M', v=0, center='white', tips=('aqua', 'white'), skip_tip=None):
+    """(metal, seats) of one snowflake at the origin, arms at 90 + 60k degrees (one arm straight up).
+    skip_tip = arm index (3 = straight down) left without its tip stone, where an icicle hangs."""
     R, w, cd, td, ridge = SCALE[size]
     var = VARIANTS[v % len(VARIANTS)]
     if size == 'S':      # small: plain six-point star with round knobs (branches would fill in)
@@ -103,12 +104,14 @@ def flake(size='M', v=0, center='white', tips=('aqua', 'white')):
                                         [r1 * math.cos(a), r1 * math.sin(a), T - 0.1]], 0.36, 10))
     if td:
         for k, (x, y) in enumerate(tips_xy):
+            if k == skip_tip:
+                continue
             seats.append(dict(kind='bezel', d=td, pos=(x, y, T + 0.43 * td + 0.45), color=tips[k % len(tips)]))
     return union(metal), seats
 
 
-def snow(L, size='M', x=0.0, y=0.0, rot=0.0, v=0, center='white', tips=('aqua', 'white')):
-    m, s = flake(size, v, center, tips)
+def snow(L, size='M', x=0.0, y=0.0, rot=0.0, v=0, center='white', tips=('aqua', 'white'), skip_tip=None):
+    m, s = flake(size, v, center, tips, skip_tip)
     L.put(m, s, x=x, y=y, rot=rot)
 
 
@@ -167,7 +170,7 @@ def build_s39_ring_eternity(size=6.0):
            'Dainty band with one little snowflake and a frosty sapphire dot on each side.')
 def build_s39_ring_stacker(size=6.0):
     def lay(L):
-        snow(L, 'S', 0, 0, 0, v=3, center='white')
+        snow(L, 'S', 0, 0, 30, v=3, center='white')
         for x in (-4.2, 4.2):
             L.put(plate(sg.Point(0, 0).buffer(1.2, 24), T, refine=None),
                   [dict(kind='bezel', d=1.5, pos=(0, 0, T + 0.43 * 1.5 + 0.45), color='sapphire')], x=x)
@@ -208,15 +211,15 @@ def build_s39_cuff_snowfall(size=None):
 
 
 @set_piece('s39-bangle-flurry', 'Winter Wonderland Flurry Bangle', 'bracelet', SET,
-           'Slim closed bangle with a flurry of ten small snowflakes, white, aqua and sapphire centres.')
+           'Slim closed bangle with a flurry of fourteen snowflakes in two sizes, white, aqua and sapphire centres.')
 def build_s39_bangle_flurry(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        n = 10
+        n = 14
         cols = ['white', 'aqua', 'sapphire']
         for i in range(n):
             x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            snow(L, 'M', x, 0, 30, v=i, center=cols[i % 3])
+            snow(L, 'M' if i % 2 == 0 else 'S', x, 0, 30 if i % 4 else 0, v=i, center=cols[(i // 2) % 3] if i % 2 == 0 else 'white')
     return bangle('s39-bangle-flurry', lay, w=2.6, t=1.6)
 
 
@@ -234,8 +237,8 @@ def build_s39_chain_bracelet(size=None):
            bom=BOM['necklace18'])
 def build_s39_pendant(size=None):
     def lay(L):
-        snow(L, 'XL', v=2, center='sapphire', tips=('white', 'aqua'))
-        icicle(L, 0, -7.5 - 0.8, (6, 4), 2.6, 'aqua')
+        snow(L, 'XL', v=2, center='sapphire', tips=('white', 'aqua'), skip_tip=3)
+        icicle(L, 0, -7.5 - 0.4, (6, 4), 2.6, 'aqua')
     return pendant('s39-pendant', lay)
 
 
@@ -262,18 +265,22 @@ def build_s39_studs(size=None):
            'Frosted snowflakes with a sapphire icicle hanging below (pair) on ear wires.', bom=BOM['drop'], qty=2)
 def build_s39_drops(size=None):
     def lay(L):
-        snow(L, 'L', v=1, center='white')
-        icicle(L, 0, -6.0 - 0.8, (5, 3), 2.2, 'sapphire')
+        snow(L, 'L', v=1, center='white', skip_tip=3)
+        icicle(L, 0, -6.0 - 0.4, (6, 4), 2.0, 'sapphire')
     return earring('s39-drops', lay, 'drop')
 
 
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s39-anklet', 'Winter Wonderland Anklet', 'anklet', SET,
-           'Anklet chain with a pair of linked little snowflakes (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
+           'Anklet chain with a little row of three linked snowflakes (9 in chain for a 7.5 in ankle).',
+           bom=BOM['anklet'])
 def build_s39_anklet(size=None):
-    return station('s39-anklet', 'anklet',
-                   lambda L: (snow(L, 'S', -3.0, 0, 30, v=2, center='aqua'), snow(L, 'S', 3.0, 0, 30, v=4, center='white')))
+    def lay(L):
+        snow(L, 'M', 0, 0, 30, v=4, center='aqua')
+        snow(L, 'S', -7.4, 0, 30, v=2, center='white')
+        snow(L, 'S', 7.4, 0, 30, v=5, center='white')
+    return station('s39-anklet', 'anklet', lay)
 
 
 @set_piece('s39-tiara', 'Winter Wonderland Tiara', 'tiara', SET,
