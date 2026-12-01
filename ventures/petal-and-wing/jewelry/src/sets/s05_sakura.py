@@ -263,8 +263,8 @@ def build_s05_ring_statement(size=6.0):
         bloom(L, 'XL', 0, 0.2, 8)
         bud(L, 8.6, -1.6, 2.5, 'blush', back=170)
         bud(L, -8.4, 1.6, 2.0, 'pink', back=-10)
-        sprig(L, 6.6, 3.0, 40, 3.4)
-        sprig(L, -6.6, -3.0, 220, 3.4)
+        sprig(L, 6.2, 0.6, 50, 3.4)
+        sprig(L, -6.2, -0.4, 230, 3.4)
     return s05(branch_ring('s05-ring-statement', lay, size, 0.9))
 
 
@@ -435,7 +435,7 @@ def build_s05_drops(size=None):
         twig(L, [(0.0, 9.0), (0.5, 7.4), (-0.2, 5.6), (0.2, 3.4)], 0.6, 0.5)
         bloom(L, 'L', 0, 0, 0)
         bud(L, -2.4, 7.4, 1.8, 'blush', back=-20)
-        sprig(L, 1.2, 6.0, 30, 2.8)
+        sprig(L, 0.6, 6.0, 30, 2.8)
     return s05(earring('s05-drops', lay, 'drop'))
 
 
@@ -480,7 +480,7 @@ def build_s05_tiara(size=None):
             bud(L, s * 31.0, h(31.0) + 3.4, 2.0, 'pink', back=-90 - s * 30)
             bud(L, s * 41.2, h(41.2) - 2.6, 1.8, 'pink', back=90 + s * 30)
             sprig(L, s * 19.4, h(19.4) - 2.2, -90 - s * 40, 3.6)
-            sprig(L, s * 51.5, h(51.5) + 2.8, 90 - s * 40, 3.2)
+            sprig(L, s * 51.5, h(51.5) + 1.5, 90 - s * 40, 3.2)
             twig(L, [(s * 7.0, h(7.0) + 1.2), (s * 7.6, h(7.6) + 4.0)], 0.55, 0.47)
             twig(L, [(s * 19.0, h(19.0) + 0.8), (s * 19.6, h(19.6) + 2.8)], 0.55, 0.47)
             twig(L, [(s * 31.0, h(31.0) + 0.6), (s * 31.0, h(31.0) + 2.2)], 0.55, 0.47)
