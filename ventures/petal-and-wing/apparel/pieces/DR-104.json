@@ -1,0 +1,406 @@
+{
+  "id": "DR-104",
+  "name": "Pastel sequin column gown with scalloped sweetheart and high slit",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Fitted floor-length column gown fully embroidered in sequins and beads on ivory mesh, with an original pastel motif of sky blue and blush floral sprays around a gold-beaded oval sunburst at the midriff. The neckline is a scalloped sweetheart on fine spaghetti straps, and a high slit on the wearer's right front runs from upper thigh to floor.",
+  "design_details": [
+    "Scalloped sweetheart neckline (8 scallops), edged with gold bugles",
+    "Spaghetti straps 4 mm, beaded",
+    "Original all-over motif: gold-beaded oval sunburst cartouche at midriff (approx. 14 x 20 cm) with radiating bugle rays; stylised fan-palm and blossom sprays in sky blue and blush sequins, scattered on an ivory/iridescent sequin ground, gold bead outlines",
+    "Full sequin coverage (approx. 90-100%), 3-5 mm sequins stitched overlapping in scale pattern",
+    "High front slit at wearer's right, from approx. 20 cm below hip line to hem, faced and finished with a gold bead edge",
+    "Column skirt, fitted through hip then straight to floor; CB invisible zip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M120 62 L126 16 M180 62 L174 16\" stroke-width=\"2\"/><path d=\"M112 64 Q116.8 61.5 121.5 67.0 Q126.2 64.5 131.0 70.0 Q135.8 67.5 140.5 73.0 Q145.2 70.5 150.0 76.0 Q154.8 70.5 159.5 73.0 Q164.2 67.5 169.0 70.0 Q173.8 64.5 178.5 67.0 Q183.2 61.5 188.0 64.0 C188 96 184 116 182 132 C190 156 194 176 194 196 L198 388 L138 388 L128 232 L120 386 L104 388 L106 196 C106 176 110 156 118 132 C116 116 112 96 112 64 Z\" fill=\"#fff\"/><path d=\"M128 232 C130 300 132 350 134 388\" stroke-width=\"0.8\"/><path d=\"M114 72 Q118.5 69.5 123.0 75.0 Q127.5 72.5 132.0 78.0 Q136.5 75.5 141.0 81.0 Q145.5 78.5 150.0 84.0 Q154.5 78.5 159.0 81.0 Q163.5 75.5 168.0 78.0 Q172.5 72.5 177.0 75.0 Q181.5 69.5 186.0 72.0\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M126 238 L118 384 M131 238 L141 384\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><ellipse cx=\"150\" cy=\"150\" rx=\"16\" ry=\"24\" stroke-width=\"1\"/><ellipse cx=\"150\" cy=\"150\" rx=\"9\" ry=\"15\" stroke-width=\"0.8\"/><path d=\"M166.0 150.0 L172.0 150.0\" stroke-width=\"0.8\"/><path d=\"M134.0 150.0 L128.0 150.0\" stroke-width=\"0.8\"/><path d=\"M150.0 174.0 L150.0 182.0\" stroke-width=\"0.8\"/><path d=\"M150.0 126.0 L150.0 118.0\" stroke-width=\"0.8\"/><path d=\"M161.2 166.8 L165.4 172.4\" stroke-width=\"0.8\"/><path d=\"M138.8 166.8 L134.6 172.4\" stroke-width=\"0.8\"/><path d=\"M161.2 133.2 L165.4 127.6\" stroke-width=\"0.8\"/><path d=\"M138.8 133.2 L134.6 127.6\" stroke-width=\"0.8\"/><path d=\"M128 96 c-6 -6 -10 -2 -8 4 M128 96 c6 -6 10 -2 8 4 M128 96 c-2 -8 2 -12 0 -12 M128 96 l0 10\" stroke-width=\"0.8\"/><path d=\"M172 96 c-6 -6 -10 -2 -8 4 M172 96 c6 -6 10 -2 8 4 M172 96 c-2 -8 2 -12 0 -12 M172 96 l0 10\" stroke-width=\"0.8\"/><path d=\"M132 220 c-7.199999999999999 -7.199999999999999 -12.0 -2.4 -9.6 4.8 M132 220 c7.199999999999999 -7.199999999999999 12.0 -2.4 9.6 4.8 M132 220 c-2.4 -9.6 2.4 -14.399999999999999 0 -14.399999999999999 M132 220 l0 12.0\" stroke-width=\"0.8\"/><path d=\"M172 230 c-7.199999999999999 -7.199999999999999 -12.0 -2.4 -9.6 4.8 M172 230 c7.199999999999999 -7.199999999999999 12.0 -2.4 9.6 4.8 M172 230 c-2.4 -9.6 2.4 -14.399999999999999 0 -14.399999999999999 M172 230 l0 12.0\" stroke-width=\"0.8\"/><path d=\"M176 300 c-8.399999999999999 -8.399999999999999 -14.0 -2.8 -11.2 5.6 M176 300 c8.399999999999999 -8.399999999999999 14.0 -2.8 11.2 5.6 M176 300 c-2.8 -11.2 2.8 -16.799999999999997 0 -16.799999999999997 M176 300 l0 14.0\" stroke-width=\"0.8\"/><path d=\"M160 334 c-7.199999999999999 -7.199999999999999 -12.0 -2.4 -9.6 4.8 M160 334 c7.199999999999999 -7.199999999999999 12.0 -2.4 9.6 4.8 M160 334 c-2.4 -9.6 2.4 -14.399999999999999 0 -14.399999999999999 M160 334 l0 12.0\" stroke-width=\"0.8\"/><path d=\"M176 360 c-6 -6 -10 -2 -8 4 M176 360 c6 -6 10 -2 8 4 M176 360 c-2 -8 2 -12 0 -12 M176 360 l0 10\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 76 L126 16 M178 76 L174 16\" stroke-width=\"2\"/><path d=\"M112 76 C130 80 170 80 188 76 C188 100 184 118 182 132 C190 156 194 176 194 196 L198 388 L102 388 L106 196 C106 176 110 156 118 132 C116 118 112 100 112 76 Z\" fill=\"#fff\"/><path d=\"M114 84 C130 88 170 88 186 84\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 80 L150 240\" stroke-width=\"0.8\"/><path d=\"M152 82 L152 238\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 240 L150 388\" stroke-width=\"0.8\"/><path d=\"M130 120 c-7 -7 -12 -2 -9 4 M130 120 c7 -7 12 -2 9 4 M130 120 c-2 -9 2 -14 0 -14 M130 120 l0 12\" stroke-width=\"0.8\"/><path d=\"M170 200 c-7 -7 -12 -2 -9 4 M170 200 c7 -7 12 -2 9 4 M170 200 c-2 -9 2 -14 0 -14 M170 200 l0 12\" stroke-width=\"0.8\"/><path d=\"M132 280 c-7 -7 -12 -2 -9 4 M132 280 c7 -7 12 -2 9 4 M132 280 c-2 -9 2 -14 0 -14 M132 280 l0 12\" stroke-width=\"0.8\"/><path d=\"M166 340 c-7 -7 -12 -2 -9 4 M166 340 c7 -7 12 -2 9 4 M166 340 c-2 -9 2 -14 0 -14 M166 340 l0 12\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><rect x=\"30\" y=\"40\" width=\"240\" height=\"160\" fill=\"#fff\"/><circle cx=\"44\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"63\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"82\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"82\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"101\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"101\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"139\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"158\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"177\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"177\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"196\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"215\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"215\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"234\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"234\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"253\" cy=\"56\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253\" cy=\"56\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"53\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"53\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"72\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"72\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"91\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"91\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"110\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"129\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"129\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"148\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"148\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"167\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"167\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"186\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"205\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"205\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"224\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"243\" cy=\"74\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"243\" cy=\"74\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"44\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"63\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"82\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"82\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"101\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"101\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"139\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"158\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"177\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"177\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"196\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"215\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"215\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"234\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"234\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"253\" cy=\"92\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253\" cy=\"92\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"53\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"53\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"72\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"72\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"91\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"91\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"110\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"129\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"129\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"148\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"148\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"167\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"167\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"186\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"205\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"205\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"224\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"243\" cy=\"110\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"243\" cy=\"110\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"44\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"63\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"82\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"82\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"101\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"101\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"139\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"158\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"177\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"177\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"196\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"215\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"215\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"234\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"234\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"253\" cy=\"128\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253\" cy=\"128\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"53\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"53\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"72\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"72\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"91\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"91\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"110\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"129\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"129\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"148\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"148\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"167\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"167\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"186\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"205\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"205\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"224\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"243\" cy=\"146\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"243\" cy=\"146\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"44\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"63\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"82\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"82\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"101\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"101\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"139\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"158\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"158\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"177\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"177\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"196\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"215\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"215\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"234\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"234\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"253\" cy=\"164\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253\" cy=\"164\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"53\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"53\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"72\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"72\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"91\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"91\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"110\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"129\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"129\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"148\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"148\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"167\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"167\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"186\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"205\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"205\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"224\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"243\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"243\" cy=\"182\" r=\"1.2\" stroke-width=\"0.6\"/><path d=\"M120 230 L110 380 L190 380 L180 230 Z\" fill=\"#fff\"/><path d=\"M150 236 L150 380\" stroke-width=\"0.8\"/><path d=\"M140 240 L130 380 M160 240 L170 380\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M144 236 L156 236 L150 248 Z\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "embroidery ground",
+      "name": "Stretch power mesh or silk tulle, ivory",
+      "composition": "Nylon/elastane mesh (or 100% silk tulle)",
+      "weight": "~60-90 gsm",
+      "width_cm": 150,
+      "consumption": 2.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        40
+      ],
+      "notes": "Mesh with slight stretch helps fit a heavily sequinned column; embroider in frame with stabiliser."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch charmeuse, ivory/nude",
+      "composition": "Polyester/elastane or silk/elastane",
+      "weight": "~100-130 gsm",
+      "width_cm": 140,
+      "consumption": 2.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        35
+      ]
+    },
+    {
+      "role": "slit facing",
+      "name": "Silk satin, ivory",
+      "composition": "100% silk",
+      "weight": "19 momme",
+      "width_cm": 114,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        24,
+        45
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Sequins (ground)",
+      "spec": "4-5 mm flat or cup, ivory iridescent, per 10 g",
+      "qty": 60,
+      "placement": "All-over ground",
+      "est_cost_each": [
+        0.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Sequins (motif)",
+      "spec": "4-5 mm, sky blue, blush pink, pale gold, per 10 g",
+      "qty": 40,
+      "placement": "Sprays and cartouche",
+      "est_cost_each": [
+        0.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Gold bugle beads",
+      "spec": "6 mm, gold-lined, per 10 g",
+      "qty": 20,
+      "placement": "Cartouche rays, outlines, neckline and slit edge",
+      "est_cost_each": [
+        0.6,
+        2.5
+      ]
+    },
+    {
+      "name": "Seed beads",
+      "spec": "11/0 gold and pearl, per 10 g",
+      "qty": 20,
+      "placement": "Outlines and fills",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Crystal rhinestones",
+      "spec": "3-4 mm sew-on, clear AB",
+      "qty": 250,
+      "placement": "Cartouche centre and spray centres",
+      "est_cost_each": [
+        0.03,
+        0.15
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "60 cm, #3 coil, ivory",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "6 mm",
+      "qty": 6,
+      "placement": "Bodice lining seams",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Clear bra-strap elastic",
+      "spec": "8 mm, for inner stay under neckline",
+      "qty": 1,
+      "placement": "Neckline facing",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon size D, ivory",
+      "qty": 4,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester or silk (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining, printed care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Embellishment",
+      "spec": "Trace oversize panels and motif placement on mesh in frame. Sequins applied by tambour (Luneville) in continuous chain, overlapping scale layout, motif colours first, then ivory ground; bead outlines and cartouche rays by needle. Approx. 100-200 hours for full coverage."
+    },
+    {
+      "area": "Seams",
+      "spec": "Remove sequins from seam allowances, sew with zipper foot, finish with overlock on mesh, press flat with cloth; reapply sequins across seams by hand so no gap shows."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Lining bodice boned at princess and side seams; neckline faced with satin bias and stayed with clear elastic so scallops do not stand away."
+    },
+    {
+      "area": "Slit",
+      "spec": "Slit at wearer's right front, faced with silk satin 3 cm, hand-understitched; reinforce top of slit with bar tack and a hidden satin gusset; gold bugle edge."
+    },
+    {
+      "area": "Lining",
+      "spec": "Stretch charmeuse lining with matching slit, attached at neckline and zip, free hem 2 cm shorter."
+    },
+    {
+      "area": "Hem",
+      "spec": "Sequins stopped 1 cm above hem; mesh hem turned 1 cm and hand-stitched; beaded edge row along hem."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Fullest bust, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 70,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CF length",
+      "how": "Lowest point of CF neckline to hem",
+      "base": 138,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Slit height",
+      "how": "Hem to top of slit",
+      "base": 78,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Hem width",
+      "how": "Across hem, doubled, slit closed",
+      "base": 110,
+      "tol": 2,
+      "grade": 4
+    },
+    {
+      "code": "G",
+      "name": "Strap length",
+      "how": "Front anchor to back anchor",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "high",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High thigh slit (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Knee-height slit",
+          "instructions": "Lower slit top by 30 cm.",
+          "pom_delta": {
+            "E": -30
+          },
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "none",
+          "label": "No slit, CB kick pleat",
+          "instructions": "Close front slit; add 35 cm CB kick pleat with satin underlay.",
+          "pom_delta": {
+            "E": -78
+          },
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "embellish",
+      "label": "Embellishment route",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand tambour sequins, original motif (base)"
+        },
+        {
+          "id": "machine",
+          "label": "Machine sequin embroidery with hand-beaded outlines",
+          "instructions": "Sequin ground and sprays done on a sequin-head embroidery machine; cartouche, outlines and seams by hand.",
+          "labour_delta_minutes": -6000,
+          "cost_delta": [
+            60,
+            250
+          ]
+        },
+        {
+          "id": "bodice",
+          "label": "Motif on bodice only, plain sequin skirt",
+          "instructions": "Keep sprays and cartouche above hip; skirt in ivory sequin ground only.",
+          "labour_delta_minutes": -1500
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neckline",
+      "default": "scallop",
+      "choices": [
+        {
+          "id": "scallop",
+          "label": "Scalloped sweetheart (base)"
+        },
+        {
+          "id": "straight",
+          "label": "Straight neckline",
+          "instructions": "Cut straight top edge, beaded edge kept.",
+          "labour_delta_minutes": -30
+        },
+        {
+          "id": "plunge",
+          "label": "Deeper sweetheart, CF dip +4 cm",
+          "instructions": "Lower CF dip 4 cm; add mesh modesty panel if requested.",
+          "pom_delta": {
+            "D": -4
+          },
+          "labour_delta_minutes": 20
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory with sky blue, blush and gold",
+    "Silver with lilac and mint",
+    "Champagne with coral and gold"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder point to bust point",
+    "Bust point to bust point",
+    "Centre front neck to waist",
+    "Waist to floor (with shoes worn)",
+    "Height (with shoes worn)",
+    "Thigh at slit height",
+    "Waist to knee"
+  ],
+  "labour_minutes": [
+    6600,
+    12600
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Atelier makes and fits the shell in plain mesh, then sends panels to a tambour embroidery studio. Full hand sequin coverage is the main cost and lead-time driver (several weeks)."
+    },
+    "mtm_factory": {
+      "notes": "Only with an embroidery unit; machine sequin route is realistic here. Approve strike-off and placement map per size."
+    },
+    "bulk_factory": {
+      "notes": "Bulk sequin gowns are normally machine-sequinned with hand detail; quote both routes. Approve size set and slit reinforcement.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "No gaps in sequin coverage across seams or at zip",
+    "Motif placement symmetric on cartouche, sprays as per placement drawing",
+    "Slit top reinforced, lies flat, no lining showing when standing",
+    "Neckline scallops sit against body without gaping",
+    "Brush test: no loose sequins; tambour chains locked at every colour change",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Specialist dry clean only. Store flat or hung by waist loops; do not iron sequins.",
+  "labels": "Main label on lining at CB; care/content label at left side seam of lining.",
+  "packaging": "Flat box with tissue, or garment bag with waist loops.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwMFhP0IlUq-6cDF8E7rnUuGWL-997SHwz9GiX_ooBj-ZOJ/ (fancy-dresses-04.jpg)",
+    "ip_notes": "Column with scalloped sweetheart and high slit is generic. The pin's sequin artwork (including its central heart-shaped medallion) is not copied: this spec replaces it with an original oval sunburst cartouche and fan-palm/blossom sprays, keeping full sequin coverage, placement around the midriff and the ivory, sky-blue, blush and gold palette. No logo."
+  },
+  "open_questions": [
+    "Hand tambour vs machine sequin route; quote both with an embroidery studio.",
+    "Back of pin dress not clearly visible: confirm back neckline height."
+  ]
+}

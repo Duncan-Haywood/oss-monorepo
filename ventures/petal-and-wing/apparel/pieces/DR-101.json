@@ -1,0 +1,500 @@
+{
+  "id": "DR-101",
+  "name": "Strapless beaded column gown with rosette and hip sash",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length strapless column gown in pale mint georgette, hand-beaded all over with scattered seed beads and sequins that deepen to pink at the bodice top and along an asymmetric hem. A pink chiffon sash wraps the hips and knots at the wearer's left hip under a satin rosette with a long hanging tail; a second rosette sits at centre front with short bead drops. The overlay hem rises diagonally to reveal a pink satin ruffle flounce that is longer at the back.",
+  "design_details": [
+    "Strapless softly-sweetheart neckline on an internally boned corselette with waist stay; princess seams in the bodice",
+    "Ground fabric mint silk georgette mounted on silk crepe, hand-beaded with an original 'dewdrop' scatter: single 11/0 seed beads, 4 mm cup sequins and 3 mm crystals, approx. 25-40 units per 10 x 10 cm on the skirt, rising to solid pink beading in the top 6 cm of the bodice and a 10-15 cm pink ombre band along the hem",
+    "Pink satin-faced rosette (approx. 6 cm across) at CF neckline with four bead-strand drops 3-5 cm long ending in a teardrop bead",
+    "Pink silk chiffon bias sash, approx. 12 cm finished depth, wrapped once round the hip line, tacked at side seams and CB, knotted under a second rosette at wearer's left hip, with a free tail to just above the knee",
+    "Overlay hem cut on a diagonal: high point 20 cm above floor at wearer's left, falling to 6 cm above floor at wearer's right",
+    "Pink silk satin ruffle flounce (approx. 1.8x gather) set on the underlining below the overlay, ankle length at front, 6-8 cm longer at back",
+    "CB invisible zip through bodice and hip, hook and eye at top edge"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 346 L96 384 Q101.7 388.6 107.4 381.1 Q113.1 387.5 118.8 379.9 Q124.5 386.4 130.2 378.8 Q135.9 385.2 141.6 377.6 Q147.3 384.1 153.0 376.5 Q158.7 382.9 164.4 375.4 Q170.1 381.8 175.8 374.2 Q181.5 380.6 187.2 373.1 Q192.9 379.5 198.6 371.9 Q204.3 378.4 210.0 370.8 L196 318 Z\" fill=\"#fff\"/><path d=\"M110 360 L104 378 M140 352 L136 376 M170 344 L168 372 M196 334 L198 368\" stroke-width=\"0.8\"/><path d=\"M112 66 C124 58 140 58 150 68 C160 58 176 58 188 66 C188 90 184 110 184 128 C190 148 194 162 194 176 L196 318 L106 346 L106 176 C106 162 110 148 116 128 C116 110 112 90 112 66 Z\" fill=\"#fff\"/><path d=\"M114 72 C126 65 140 65 150 74 C160 65 174 65 186 72\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 68 L150 140\" stroke-width=\"0.8\"/><path d=\"M126 70 C128 96 132 116 134 132 M174 70 C172 96 168 116 166 132\" stroke-width=\"0.8\"/><circle cx=\"126.0\" cy=\"221.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"164.4\" cy=\"191.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"126.8\" cy=\"125.8\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"183.8\" cy=\"125.2\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"124.7\" cy=\"88.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"168.5\" cy=\"93.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"172.6\" cy=\"98.8\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"164.5\" cy=\"246.8\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"142.4\" cy=\"299.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"145.3\" cy=\"71.7\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"138.3\" cy=\"209.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"163.5\" cy=\"75.7\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"152.9\" cy=\"72.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"112.6\" cy=\"109.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"115.0\" cy=\"117.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"162.0\" cy=\"109.2\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"139.7\" cy=\"259.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"149.0\" cy=\"239.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"181.8\" cy=\"199.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"166.0\" cy=\"249.7\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"116.4\" cy=\"71.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"136.3\" cy=\"78.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"119.7\" cy=\"288.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"173.5\" cy=\"253.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"175.0\" cy=\"280.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"123.6\" cy=\"106.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"170.5\" cy=\"276.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"121.4\" cy=\"301.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"166.5\" cy=\"212.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"181.2\" cy=\"93.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"125.5\" cy=\"135.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"184.6\" cy=\"99.2\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"136.2\" cy=\"304.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"159.7\" cy=\"94.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"111.0\" cy=\"300.8\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"180.3\" cy=\"234.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"156.7\" cy=\"189.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"129.6\" cy=\"279.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"153.9\" cy=\"213.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"142.9\" cy=\"302.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"126.8\" cy=\"84.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"121.3\" cy=\"87.2\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"136.0\" cy=\"101.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"165.5\" cy=\"242.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"139.9\" cy=\"248.7\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"155.1\" cy=\"242.3\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"151.5\" cy=\"103.2\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"129.7\" cy=\"261.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"147.3\" cy=\"183.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"114.0\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"108.0\" cy=\"339.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"118.1\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"112.8\" cy=\"333.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"122.2\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"117.6\" cy=\"336.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"126.3\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"122.4\" cy=\"330.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"130.4\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"127.2\" cy=\"333.4\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"134.5\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"132.0\" cy=\"327.9\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"138.6\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"136.8\" cy=\"330.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"142.7\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"141.6\" cy=\"325.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"146.8\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"146.4\" cy=\"327.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"150.9\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"151.2\" cy=\"322.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"155.0\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"156.0\" cy=\"324.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"159.1\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"160.8\" cy=\"319.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"163.2\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"165.6\" cy=\"321.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"167.3\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"170.4\" cy=\"316.0\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"171.4\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"175.2\" cy=\"318.5\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"175.5\" cy=\"72\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"180.0\" cy=\"313.1\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"179.6\" cy=\"75\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"184.8\" cy=\"315.6\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"183.7\" cy=\"78\" r=\"1.1\" stroke-width=\"0.8\"/><circle cx=\"189.6\" cy=\"310.1\" r=\"1.1\" stroke-width=\"0.8\"/><path d=\"M106 150 C130 142 168 140 186 146 L190 164 C168 168 132 176 106 178 Z\" fill=\"#fff\"/><path d=\"M110 160 C140 154 170 152 188 156 M110 170 C140 164 168 160 189 160\" stroke-width=\"0.8\"/><path d=\"M184 150 C192 190 198 240 200 290 L190 300 L184 292 C184 250 182 200 178 160 Z\" fill=\"#fff\"/><path d=\"M186 170 C190 210 192 250 192 292\" stroke-width=\"0.8\"/><circle cx=\"186\" cy=\"152\" r=\"8\" fill=\"#fff\"/><path d=\"M186 152 m-4 0 a4 4 0 1 1 4 4 a6 6 0 1 1 -6 -6\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"78\" r=\"9\" fill=\"#fff\"/><path d=\"M150 78 m-4 0 a4 4 0 1 1 4 4 a6.5 6.5 0 1 1 -6.5 -6.5\" stroke-width=\"1\"/><path d=\"M144 87 L144 104\" stroke-width=\"0.8\"/><circle cx=\"144\" cy=\"106\" r=\"1.6\" stroke-width=\"0.8\"/><path d=\"M148 87 L148 114\" stroke-width=\"0.8\"/><circle cx=\"148\" cy=\"116\" r=\"1.6\" stroke-width=\"0.8\"/><path d=\"M152 87 L152 110\" stroke-width=\"0.8\"/><circle cx=\"152\" cy=\"112\" r=\"1.6\" stroke-width=\"0.8\"/><path d=\"M156 87 L156 100\" stroke-width=\"0.8\"/><circle cx=\"156\" cy=\"102\" r=\"1.6\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 346 L94 392 Q99.8 397.8 105.6 391.2 Q111.4 396.7 117.2 390.1 Q123.0 395.5 128.8 388.9 Q134.6 394.3 140.4 387.8 Q146.2 393.2 152.0 386.6 Q157.8 392.0 163.6 385.4 Q169.4 390.9 175.2 384.3 Q181.0 389.7 186.8 383.1 Q192.6 388.5 198.4 382.0 Q204.2 387.4 210.0 380.8 L196 318 Z\" fill=\"#fff\"/><path d=\"M112 70 C130 72 170 72 188 70 C188 92 184 110 184 128 C190 148 194 162 194 176 L196 318 L106 346 L106 176 C106 162 110 148 116 128 C116 110 112 92 112 70 Z\" fill=\"#fff\"/><path d=\"M114 76 C130 78 170 78 186 76\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 72 L150 186\" stroke-width=\"0.8\"/><path d=\"M152 74 L152 184\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 186 L150 336\" stroke-width=\"0.8\"/><path d=\"M128 74 C130 100 132 118 134 136 M172 74 C170 100 168 118 166 136\" stroke-width=\"0.8\"/><path d=\"M106 150 C130 146 170 144 194 150 L192 168 C168 168 132 174 106 178 Z\" fill=\"#fff\"/><path d=\"M110 162 C140 158 170 156 192 160\" stroke-width=\"0.8\"/><path d=\"M112 152 C108 190 104 240 102 290 L112 300 L118 292 C118 250 120 200 122 160 Z\" fill=\"#fff\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M70 120 C110 96 130 96 150 116 C170 96 190 96 230 120 L226 300 L74 300 Z\" fill=\"#fff\"/><path d=\"M78 126 C110 106 130 106 150 124 C170 106 190 106 222 126\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 112 L100 300 M124 104 L126 300 M150 118 L150 300 M176 104 L174 300 M200 112 L200 300\" stroke-width=\"3\"/><path d=\"M74 236 L226 236\" stroke-width=\"2\"/><path d=\"M74 244 L226 244\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"220\" y=\"232\" width=\"6\" height=\"16\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell (beading ground)",
+      "name": "Silk georgette, pale mint",
+      "composition": "100% silk",
+      "weight": "~60 gsm",
+      "width_cm": 140,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        45
+      ],
+      "alternatives": [
+        "Polyester georgette (cheaper, holds beading well)",
+        "Pre-beaded scatter-sequin tulle by the metre (see tailoring option)"
+      ],
+      "notes": "Bead on a frame before cutting final shapes: trace pattern pieces with 3 cm extra, bead, then block and cut."
+    },
+    {
+      "role": "underlining",
+      "name": "Silk crepe de chine, mint",
+      "composition": "100% silk",
+      "weight": "~60 gsm (14 momme)",
+      "width_cm": 114,
+      "consumption": 2.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ],
+      "notes": "Mounted to georgette so beading load is carried by two layers."
+    },
+    {
+      "role": "flounce and rosettes",
+      "name": "Silk satin (charmeuse), soft pink",
+      "composition": "100% silk",
+      "weight": "19 momme",
+      "width_cm": 114,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        24,
+        45
+      ],
+      "alternatives": [
+        "Polyester satin for a washable flounce"
+      ]
+    },
+    {
+      "role": "sash",
+      "name": "Silk chiffon, soft pink",
+      "composition": "100% silk",
+      "weight": "~40 gsm (8 momme)",
+      "width_cm": 140,
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        35
+      ]
+    },
+    {
+      "role": "corselette",
+      "name": "Cotton coutil",
+      "composition": "100% cotton",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai, mint",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 1.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        20
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Glass seed beads",
+      "spec": "11/0, mint lustre and pink lustre, per 10 g",
+      "qty": 40,
+      "placement": "All-over scatter and ombre bands",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Cup sequins",
+      "spec": "4 mm, iridescent clear and pale pink, per 10 g",
+      "qty": 15,
+      "placement": "All-over scatter",
+      "est_cost_each": [
+        0.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Crystal rhinestones / bicones",
+      "spec": "3 mm sew-on, clear AB",
+      "qty": 600,
+      "placement": "Bodice and hem bands",
+      "est_cost_each": [
+        0.02,
+        0.12
+      ]
+    },
+    {
+      "name": "Teardrop beads",
+      "spec": "Glass drop 6 x 9 mm, pink",
+      "qty": 4,
+      "placement": "Ends of CF bead drops",
+      "est_cost_each": [
+        0.2,
+        1
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm, cut to length with tips",
+      "qty": 8,
+      "placement": "Corselette seams",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "25 mm petersham ribbon with hook-and-eye closure",
+      "qty": 1,
+      "placement": "Corselette at natural waist",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "55 cm, #3 coil, mint",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, hand-sewn",
+      "qty": 1,
+      "placement": "CB top edge",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon beading thread (size D) or waxed polyester, colour matched",
+      "qty": 3,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester or silk (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining, printed care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Embellishment",
+      "spec": "Trace pattern outlines on georgette mounted to crepe in a slate frame. Bead by hand or tambour (Luneville hook) inside traced lines, keeping 1.5 cm seam allowances clear. Density grades from solid pink in the top 6 cm of bodice to sparse mint scatter, then back to pink along the hem diagonal. Each bead locked every 3-4 units so a broken thread loses no more than a few beads."
+    },
+    {
+      "area": "Corselette",
+      "spec": "Separate coutil corselette, 6-panel, spiral steel bones in channels at CF, princess and side seams; 25 mm petersham waist stay hooked at CB. Fashion bodice hand-catch-stitched to corselette at top edge and seams."
+    },
+    {
+      "area": "Seams",
+      "spec": "Remove beads from seam allowance, machine-sew with zipper foot, press over towel on reverse, re-bead across seam by hand so the pattern runs through."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Top edge faced with self crepe, understitched by hand, held with a 6 mm stay tape to stop gaping."
+    },
+    {
+      "area": "Hem and flounce",
+      "spec": "Overlay hem cut on the diagonal, faced with 3 cm crepe bias. Flounce: two-layer satin, gathered 1.8x, French seamed, attached to underlining 4 cm above overlay hem line; 3 mm rolled hem on flounce."
+    },
+    {
+      "area": "Sash and rosettes",
+      "spec": "Sash cut on bias, double layer, edges turned and hand-rolled; wrapped on the stand and hand-tacked at side seams and CB. Rosettes: 6 cm wide bias satin strips folded and coiled, hand-stitched to a felt base and sewn through."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip set by hand-pickstitch where beading is dense; beads re-applied up to zip teeth after insertion."
+    },
+    {
+      "area": "Lining",
+      "spec": "Habotai lining, bagged to bodice top, hand-felled at zip, hem 2 cm shorter than flounce."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point of bust, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At natural waist seam/stay, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CF length to overlay hem (high point)",
+      "how": "Top edge at CF to overlay hem at wearer's left side seam",
+      "base": 112,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Flounce length at CB",
+      "how": "Top edge at CB to flounce hem",
+      "base": 142,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Bodice top edge to waist",
+      "how": "CF top edge to waist stay",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Sash tail drop",
+      "how": "Knot centre to sash tail tip",
+      "base": 55,
+      "tol": 2,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Overlay hem sweep",
+      "how": "Along diagonal hem edge, all round",
+      "base": 112,
+      "tol": 2,
+      "grade": 4
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "embellish",
+      "label": "Embellishment route",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand-beaded original scatter (base)"
+        },
+        {
+          "id": "prebeaded",
+          "label": "Stock scatter-beaded tulle from a mill, hand-finished at seams",
+          "instructions": "Replace georgette shell with stock beaded tulle mounted on crepe; hand-bead only the pink ombre bands and across seams.",
+          "labour_delta_minutes": -3000,
+          "cost_delta": [
+            80,
+            300
+          ]
+        },
+        {
+          "id": "dense",
+          "label": "Denser all-over beading (about double)",
+          "instructions": "Double scatter density on skirt; extend pink ombre to 25 cm deep at hem.",
+          "labour_delta_minutes": 2400,
+          "cost_delta": [
+            40,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sash",
+      "label": "Hip sash",
+      "default": "tail",
+      "choices": [
+        {
+          "id": "tail",
+          "label": "Wrapped sash with long tail (base)"
+        },
+        {
+          "id": "short",
+          "label": "Rosette only, short tail",
+          "instructions": "Cut sash tail to 15 cm below knot.",
+          "pom_delta": {
+            "G": -40
+          },
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "removable",
+          "label": "Detachable sash on hooks",
+          "instructions": "Finish sash as separate piece with 3 thread bars and hooks at side seams and CB.",
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hem",
+      "label": "Hem",
+      "default": "asym",
+      "choices": [
+        {
+          "id": "asym",
+          "label": "Diagonal overlay over ruffle (base)"
+        },
+        {
+          "id": "level",
+          "label": "Level overlay, flounce peeping 8 cm all round",
+          "instructions": "Cut overlay level at 14 cm above floor; flounce even length with 8 cm back extension removed.",
+          "pom_delta": {
+            "D": 6,
+            "E": -6
+          },
+          "labour_delta_minutes": -30
+        },
+        {
+          "id": "train",
+          "label": "Flounce with 30 cm sweep train",
+          "instructions": "Extend flounce at CB 30 cm, grading to zero at side seams; add 0.8 m satin.",
+          "pom_delta": {
+            "E": 30
+          },
+          "material_delta": 0.8,
+          "labour_delta_minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neckline",
+      "default": "strapless",
+      "choices": [
+        {
+          "id": "strapless",
+          "label": "Strapless (base)"
+        },
+        {
+          "id": "straps",
+          "label": "Beaded spaghetti straps",
+          "instructions": "Add 5 mm satin rouleau straps, hand-beaded, fixed front and back.",
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            3,
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Mint with blush pink sash and flounce",
+    "Ivory with champagne",
+    "Powder blue with lilac"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder point to bust point",
+    "Bust point to bust point",
+    "Centre front neck to waist",
+    "Waist to floor (with shoes worn)",
+    "Height (with shoes worn)"
+  ],
+  "labour_minutes": [
+    4200,
+    8400
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route. Calico toile of corselette and column for fit, then a second fitting of the mounted (unbeaded) shell before beading starts so shapes are fixed. Beading is 60-120 hours; an atelier may subcontract it to a hand-embroidery studio."
+    },
+    "mtm_factory": {
+      "notes": "Only a factory with an in-house hand-embroidery (adda/tambour) unit. Send a strike-off panel for density approval before beading full pieces. One fitting on toile."
+    },
+    "bulk_factory": {
+      "notes": "Beading would be done panel-wise in an embroidery house before CMT; approve a strike-off and a beaded sample. Corsetry adds sewing time.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Bead density within the approved strike-off; ombre transitions smooth, no bare patches",
+    "Pull-test: no loose beads when a 30 x 30 cm area is brushed by hand; thread locked every 3-4 beads",
+    "Bodice stays up with no gaping when client raises arms; bones do not show through shell",
+    "Overlay diagonal and flounce hem level to spec on a size-correct form",
+    "Zip runs smoothly with no beads caught in teeth",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Specialist dry clean only. Store flat or on a padded hanger with straps-to-waist hanging loops so the beaded weight is not on the bodice top.",
+  "labels": "Main woven label on lining at CB; care/content label at left side seam of lining listing each fibre and the bead/sequin materials.",
+  "packaging": "Flat box with acid-free tissue between beaded layers; or garment bag with hanging loops sewn to the waist stay.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwsMLlIIulb4k1hSRvIA63KVYedZ6FtYlT6yf6bMEec_dB8/ (fancy-dresses-01.jpg)",
+    "ip_notes": "The column-with-sash-and-ruffle silhouette is generic. The pin's specific bead scatter is not copied: this spec uses an original 'dewdrop' scatter of single seeds, cup sequins and crystals with ombre bands, at similar density and palette. No logo or branded hardware."
+  },
+  "open_questions": [
+    "Hand-beaded ground vs stock pre-beaded tulle: client to choose after seeing cost of each route.",
+    "Whether the client wants the dress body to read mint (as pin) or closer to white; request fabric swatches under evening light.",
+    "Back of the pin dress is not visible: confirm zip closure vs lace-up back."
+  ]
+}

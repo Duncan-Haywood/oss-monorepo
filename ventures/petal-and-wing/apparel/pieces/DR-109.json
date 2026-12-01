@@ -1,0 +1,477 @@
+{
+  "id": "DR-109",
+  "name": "Ice-blue sequin column gown with side-bow taffeta overskirt",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Strapless sweetheart column gown, densely covered in silver and iridescent sequins and crystals on an ice-blue base, with one draped taffeta cup sweeping diagonally across the bodice. A thigh-high slit opens over the left leg. A detachable open-front ice-blue taffeta overskirt with a sweep train fastens at the waist and is finished with a large sculpted bow at the left hip.",
+  "design_details": [
+    "Strapless sweetheart neckline over a fully boned corset foundation; neckline edge finished with a row of hand-set crystals",
+    "Asymmetric bodice: the right bust and whole column are sequinned; the left cup is ice-blue taffeta draped in diagonal folds, its seam running from the CF neckline dip to the left side waist",
+    "Column skirt fitted through hip and knee, thigh-high slit on the left front (top of slit ~20 cm below hip line), faced in lining",
+    "Original embellishment motif: dense allover 'frost fern' sprays of silver and iridescent 4-6 mm sequins with 3-4 mm crystals at branch tips, roughly 80% coverage, on ice-blue tulle",
+    "Detachable open-front overskirt in ice-blue silk-faced polyester taffeta, sweep train 60 cm, attached at waist with a concealed hook-and-bar band",
+    "Large sculpted bow at left hip (~30 cm span), interlined with organza so loops stand, with a short tail to mid-thigh"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M120 140 C84 220 34 320 12 382 C60 390 100 390 124 386 L176 386 C200 390 240 390 288 382 C266 320 216 220 180 140 Z\" fill=\"#fff\"/><path d=\"M104 190 C84 260 62 320 46 386 M88 250 C70 300 50 350 30 384 M196 190 C216 260 238 320 254 386 M212 250 C230 300 250 350 270 384\" stroke-width=\"0.8\"/><path d=\"M16 376 C50 382 90 382 120 380 M180 380 C210 382 250 382 284 376\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 64 C118 56 130 54 140 60 C145 63 148 68 150 74 C152 68 156 62 162 58 C172 54 184 58 188 66 C186 96 184 120 182 140 C186 170 188 196 186 220 C184 270 180 330 178 386 L122 386 C120 330 116 270 114 220 C112 196 114 170 118 140 C116 120 114 96 112 64 Z\" fill=\"#fff\"/><path d=\"M172 204 C168 260 162 330 156 386 L180 386 C178 330 176 260 172 204 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 74 C160 100 172 122 184 142\" stroke-width=\"1\"/><path d=\"M157 66 C165 82 173 100 183 112 M167 60 C173 76 179 92 186 100 M154 82 C164 102 174 120 184 132\" stroke-width=\"0.8\"/><path d=\"M118 140 C140 144 160 144 182 140\" stroke-width=\"0.8\"/><path d=\"M114 70 C118 62 130 59 140 64 C145 67 148 72 150 78\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"116.1\" cy=\"67.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.2\" cy=\"66.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.0\" cy=\"69.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.3\" cy=\"68.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"117.9\" cy=\"75.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.5\" cy=\"75.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.0\" cy=\"76.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.7\" cy=\"74.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.7\" cy=\"73.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.6\" cy=\"83.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.7\" cy=\"80.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.9\" cy=\"82.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.7\" cy=\"83.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.1\" cy=\"81.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.3\" cy=\"87.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.3\" cy=\"89.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.4\" cy=\"88.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.4\" cy=\"88.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.0\" cy=\"90.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"153.3\" cy=\"90.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.8\" cy=\"97.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.2\" cy=\"96.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.8\" cy=\"97.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.3\" cy=\"94.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.2\" cy=\"97.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.0\" cy=\"96.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.2\" cy=\"104.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.5\" cy=\"104.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.5\" cy=\"102.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.5\" cy=\"104.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.5\" cy=\"101.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.0\" cy=\"101.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.3\" cy=\"103.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.2\" cy=\"110.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.6\" cy=\"108.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.9\" cy=\"111.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.0\" cy=\"111.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.2\" cy=\"109.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.7\" cy=\"108.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.0\" cy=\"110.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.4\" cy=\"116.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.5\" cy=\"115.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.5\" cy=\"117.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.8\" cy=\"117.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.6\" cy=\"118.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.3\" cy=\"117.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.4\" cy=\"117.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.2\" cy=\"122.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.0\" cy=\"125.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.1\" cy=\"125.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.4\" cy=\"124.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.5\" cy=\"124.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.3\" cy=\"125.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"162.2\" cy=\"122.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168.1\" cy=\"125.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.4\" cy=\"131.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.4\" cy=\"131.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.3\" cy=\"129.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.8\" cy=\"131.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.0\" cy=\"131.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.1\" cy=\"129.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.5\" cy=\"130.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"173.0\" cy=\"133.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.4\" cy=\"138.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.2\" cy=\"139.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.6\" cy=\"139.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.7\" cy=\"136.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.5\" cy=\"137.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.7\" cy=\"139.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.7\" cy=\"138.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.1\" cy=\"138.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.1\" cy=\"145.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.7\" cy=\"145.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.3\" cy=\"144.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.4\" cy=\"146.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.7\" cy=\"146.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.3\" cy=\"145.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.7\" cy=\"146.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.4\" cy=\"145.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.8\" cy=\"152.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.9\" cy=\"151.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.3\" cy=\"151.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.9\" cy=\"150.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.3\" cy=\"150.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.1\" cy=\"152.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.7\" cy=\"151.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"171.3\" cy=\"152.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.9\" cy=\"159.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.2\" cy=\"160.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.3\" cy=\"160.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.9\" cy=\"160.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.1\" cy=\"157.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"157.8\" cy=\"160.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.9\" cy=\"160.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"170.6\" cy=\"157.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.5\" cy=\"166.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.6\" cy=\"164.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.4\" cy=\"166.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.0\" cy=\"164.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"148.8\" cy=\"166.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"157.2\" cy=\"164.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.8\" cy=\"164.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"171.9\" cy=\"164.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"177.6\" cy=\"167.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"119.8\" cy=\"172.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.7\" cy=\"174.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.2\" cy=\"171.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.6\" cy=\"172.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.8\" cy=\"174.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.9\" cy=\"174.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.3\" cy=\"171.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"169.0\" cy=\"173.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"175.5\" cy=\"171.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.5\" cy=\"181.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.7\" cy=\"178.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.1\" cy=\"179.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.5\" cy=\"180.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.0\" cy=\"180.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.6\" cy=\"179.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.6\" cy=\"180.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"170.3\" cy=\"179.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"178.2\" cy=\"178.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"119.7\" cy=\"185.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.9\" cy=\"185.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.8\" cy=\"188.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.1\" cy=\"186.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.2\" cy=\"185.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.4\" cy=\"186.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.6\" cy=\"186.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"170.6\" cy=\"189.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.0\" cy=\"186.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.5\" cy=\"195.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.0\" cy=\"192.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.3\" cy=\"194.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.1\" cy=\"193.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.5\" cy=\"193.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.5\" cy=\"193.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.4\" cy=\"195.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.3\" cy=\"193.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.7\" cy=\"193.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.7\" cy=\"200.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.4\" cy=\"200.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.8\" cy=\"199.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.7\" cy=\"202.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"148.7\" cy=\"200.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.4\" cy=\"199.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.6\" cy=\"200.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"169.0\" cy=\"199.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.7\" cy=\"200.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.8\" cy=\"208.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.4\" cy=\"209.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.2\" cy=\"210.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.3\" cy=\"209.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.3\" cy=\"209.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.4\" cy=\"209.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"162.7\" cy=\"206.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168.8\" cy=\"209.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"175.6\" cy=\"208.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"117.5\" cy=\"215.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.0\" cy=\"215.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.1\" cy=\"215.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.2\" cy=\"216.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.4\" cy=\"214.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.9\" cy=\"215.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.6\" cy=\"216.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"166.9\" cy=\"215.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.8\" cy=\"213.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"117.6\" cy=\"222.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.1\" cy=\"220.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.2\" cy=\"221.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.8\" cy=\"223.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.4\" cy=\"222.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.7\" cy=\"222.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.3\" cy=\"220.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.7\" cy=\"222.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.6\" cy=\"230.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.0\" cy=\"227.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.3\" cy=\"231.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.3\" cy=\"227.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.9\" cy=\"229.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.7\" cy=\"228.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.1\" cy=\"230.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.9\" cy=\"228.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.5\" cy=\"236.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.4\" cy=\"235.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.0\" cy=\"234.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.0\" cy=\"237.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.0\" cy=\"234.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.9\" cy=\"235.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"159.4\" cy=\"234.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.1\" cy=\"234.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.9\" cy=\"242.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.6\" cy=\"243.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.7\" cy=\"244.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"142.4\" cy=\"243.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.6\" cy=\"241.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.8\" cy=\"241.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.9\" cy=\"243.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.2\" cy=\"251.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.8\" cy=\"249.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.8\" cy=\"248.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.9\" cy=\"250.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.6\" cy=\"248.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.0\" cy=\"251.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"162.6\" cy=\"251.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.2\" cy=\"257.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.3\" cy=\"258.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.0\" cy=\"256.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.3\" cy=\"255.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.7\" cy=\"255.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.9\" cy=\"255.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.9\" cy=\"257.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.6\" cy=\"255.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"119.2\" cy=\"263.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.8\" cy=\"262.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.0\" cy=\"264.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.1\" cy=\"264.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.4\" cy=\"264.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"155.4\" cy=\"264.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.4\" cy=\"266.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.1\" cy=\"269.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.5\" cy=\"272.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.7\" cy=\"272.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"142.0\" cy=\"272.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.0\" cy=\"272.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.6\" cy=\"272.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"164.3\" cy=\"269.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"178.7\" cy=\"270.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.9\" cy=\"279.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.6\" cy=\"279.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.8\" cy=\"276.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.2\" cy=\"276.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.6\" cy=\"278.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.3\" cy=\"279.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"177.8\" cy=\"279.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.7\" cy=\"283.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.9\" cy=\"286.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.4\" cy=\"286.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"141.5\" cy=\"283.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.7\" cy=\"284.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.2\" cy=\"284.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"162.2\" cy=\"283.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.2\" cy=\"291.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.5\" cy=\"292.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.2\" cy=\"290.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.8\" cy=\"291.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.0\" cy=\"293.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"157.9\" cy=\"291.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.7\" cy=\"298.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.9\" cy=\"297.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.8\" cy=\"297.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.6\" cy=\"297.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.2\" cy=\"299.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.7\" cy=\"298.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"121.2\" cy=\"307.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.4\" cy=\"306.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.2\" cy=\"306.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"142.2\" cy=\"305.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.7\" cy=\"305.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.4\" cy=\"307.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"122.2\" cy=\"312.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"128.8\" cy=\"314.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"135.9\" cy=\"311.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.2\" cy=\"312.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.3\" cy=\"313.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.7\" cy=\"314.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.1\" cy=\"320.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.4\" cy=\"318.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.7\" cy=\"320.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.5\" cy=\"321.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.4\" cy=\"321.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.9\" cy=\"319.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.0\" cy=\"325.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.2\" cy=\"326.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.0\" cy=\"326.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.6\" cy=\"328.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"153.1\" cy=\"325.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.7\" cy=\"334.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.3\" cy=\"332.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.5\" cy=\"332.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.4\" cy=\"334.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.0\" cy=\"333.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.3\" cy=\"341.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"129.4\" cy=\"339.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.8\" cy=\"339.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.0\" cy=\"342.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150.8\" cy=\"339.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.9\" cy=\"349.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.2\" cy=\"349.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.1\" cy=\"348.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.8\" cy=\"348.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.0\" cy=\"347.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.6\" cy=\"354.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.5\" cy=\"354.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.0\" cy=\"356.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.3\" cy=\"356.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.1\" cy=\"356.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.2\" cy=\"362.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.4\" cy=\"360.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.6\" cy=\"363.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.0\" cy=\"360.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"151.7\" cy=\"361.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.4\" cy=\"369.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.3\" cy=\"370.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.1\" cy=\"368.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.6\" cy=\"367.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.7\" cy=\"367.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.3\" cy=\"377.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.6\" cy=\"374.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.8\" cy=\"377.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.7\" cy=\"375.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.8\" cy=\"375.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.3\" cy=\"383.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.7\" cy=\"382.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.3\" cy=\"381.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146.0\" cy=\"384.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.9\" cy=\"381.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M192.0 152.0 C197.0 180.0 199.0 190.0 201.0 210.0 L211.0 207.0 C209.0 190.0 203.0 180.0 196.0 152.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M194.0 150.0 C181.5 132.5 164.0 137.5 166.5 151.2 C169.0 162.5 182.8 160.0 194.0 150.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M189.0 146.2 C181.5 142.5 174.0 145.0 171.5 150.0\" stroke-width=\"0.8\"/><path d=\"M194.0 150.0 C206.5 132.5 224.0 137.5 221.5 151.2 C219.0 162.5 205.2 160.0 194.0 150.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M199.0 146.2 C206.5 142.5 214.0 145.0 216.5 150.0\" stroke-width=\"0.8\"/><rect x=\"189.6\" y=\"144.4\" width=\"8.8\" height=\"11.2\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 140 C80 220 26 320 8 386 C100 398 200 398 292 386 C274 320 220 220 182 140 Z\" fill=\"#fff\"/><path d=\"M150 140 L150 394 M110 190 C90 260 68 330 54 390 M190 190 C210 260 232 330 246 390\" stroke-width=\"0.8\"/><path d=\"M12 380 C100 392 200 392 288 380\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 66 C130 70 170 70 188 66 C186 96 184 120 182 140 L118 140 C116 120 114 96 112 66 Z\" fill=\"#fff\"/><path d=\"M150 70 L150 140\" stroke-width=\"1\"/><path d=\"M147 72 L147 138 M153 72 L153 138\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M118 140 C140 144 160 144 182 140\" stroke-width=\"1\"/><circle cx=\"118.3\" cy=\"72.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.4\" cy=\"72.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.2\" cy=\"73.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.6\" cy=\"74.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.1\" cy=\"75.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.8\" cy=\"75.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"175.1\" cy=\"74.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180.3\" cy=\"74.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"116.2\" cy=\"79.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.1\" cy=\"79.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.5\" cy=\"82.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.1\" cy=\"82.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.4\" cy=\"80.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"166.6\" cy=\"79.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"173.9\" cy=\"82.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"179.3\" cy=\"81.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"119.4\" cy=\"89.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.0\" cy=\"88.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.8\" cy=\"87.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"137.3\" cy=\"89.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.6\" cy=\"87.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.2\" cy=\"87.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"175.8\" cy=\"87.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"181.1\" cy=\"87.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"116.7\" cy=\"95.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.5\" cy=\"95.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.6\" cy=\"94.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.9\" cy=\"94.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.8\" cy=\"96.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.1\" cy=\"93.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.7\" cy=\"96.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"179.3\" cy=\"93.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"119.3\" cy=\"103.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.8\" cy=\"102.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.0\" cy=\"102.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.6\" cy=\"101.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160.4\" cy=\"103.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"166.0\" cy=\"103.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.0\" cy=\"102.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"179.0\" cy=\"101.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"116.3\" cy=\"107.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"124.1\" cy=\"107.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.6\" cy=\"110.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"138.3\" cy=\"107.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.4\" cy=\"108.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.9\" cy=\"107.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.1\" cy=\"110.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182.8\" cy=\"107.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"117.4\" cy=\"116.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.6\" cy=\"114.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.2\" cy=\"115.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.8\" cy=\"116.3\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.9\" cy=\"117.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"159.6\" cy=\"114.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"166.5\" cy=\"114.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"173.2\" cy=\"116.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180.8\" cy=\"116.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.4\" cy=\"121.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.0\" cy=\"124.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"133.3\" cy=\"122.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.5\" cy=\"122.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.9\" cy=\"122.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168.1\" cy=\"121.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"173.6\" cy=\"122.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"179.8\" cy=\"123.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.4\" cy=\"128.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.2\" cy=\"130.8\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"131.2\" cy=\"128.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.3\" cy=\"131.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.6\" cy=\"128.7\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.0\" cy=\"129.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"166.0\" cy=\"131.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"173.0\" cy=\"130.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182.9\" cy=\"129.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.4\" cy=\"137.2\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.0\" cy=\"135.0\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.6\" cy=\"138.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139.8\" cy=\"138.1\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144.8\" cy=\"135.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.2\" cy=\"135.5\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"169.0\" cy=\"138.6\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.8\" cy=\"136.9\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180.4\" cy=\"138.4\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M104.0 152.0 C97.0 180.0 87.0 190.0 89.0 210.0 L99.0 207.0 C97.0 190.0 103.0 180.0 108.0 152.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M106.0 150.0 C93.5 132.5 76.0 137.5 78.5 151.2 C81.0 162.5 94.8 160.0 106.0 150.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M101.0 146.2 C93.5 142.5 86.0 145.0 83.5 150.0\" stroke-width=\"0.8\"/><path d=\"M106.0 150.0 C118.5 132.5 136.0 137.5 133.5 151.2 C131.0 162.5 117.2 160.0 106.0 150.0 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M111.0 146.2 C118.5 142.5 126.0 145.0 128.5 150.0\" stroke-width=\"0.8\"/><rect x=\"101.6\" y=\"144.4\" width=\"8.8\" height=\"11.2\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 120 L125.0 59.4\" stroke-width=\"1\"/><path d=\"M100.5 101.8 L97.4 84.0\" stroke-width=\"0.8\"/><circle cx=\"97.4\" cy=\"84.0\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M100.5 101.8 L117.5 95.6\" stroke-width=\"0.8\"/><circle cx=\"117.5\" cy=\"95.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M109.2 86.7 L106.7 72.1\" stroke-width=\"0.8\"/><circle cx=\"106.7\" cy=\"72.1\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M109.2 86.7 L123.1 81.6\" stroke-width=\"0.8\"/><circle cx=\"123.1\" cy=\"81.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M118.0 71.5 L116.0 60.2\" stroke-width=\"0.8\"/><circle cx=\"116.0\" cy=\"60.2\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M118.0 71.5 L128.8 67.6\" stroke-width=\"0.8\"/><circle cx=\"128.8\" cy=\"67.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.0\" cy=\"59.4\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"90.0\" cy=\"120.0\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M200 110 L176.1 44.2\" stroke-width=\"1\"/><path d=\"M192.8 90.3 L177.2 81.2\" stroke-width=\"0.8\"/><circle cx=\"177.2\" cy=\"81.2\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M192.8 90.3 L199.0 73.3\" stroke-width=\"0.8\"/><circle cx=\"199.0\" cy=\"73.3\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M186.8 73.8 L174.1 66.5\" stroke-width=\"0.8\"/><circle cx=\"174.1\" cy=\"66.5\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M186.8 73.8 L191.9 60.0\" stroke-width=\"0.8\"/><circle cx=\"191.9\" cy=\"60.0\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M180.8 57.4 L170.9 51.7\" stroke-width=\"0.8\"/><circle cx=\"170.9\" cy=\"51.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M180.8 57.4 L184.8 46.6\" stroke-width=\"0.8\"/><circle cx=\"184.8\" cy=\"46.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.1\" cy=\"44.2\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"200.0\" cy=\"110.0\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M120 260 L132.2 191.1\" stroke-width=\"1\"/><path d=\"M123.6 239.3 L114.6 223.7\" stroke-width=\"0.8\"/><circle cx=\"114.6\" cy=\"223.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M123.6 239.3 L137.5 227.7\" stroke-width=\"0.8\"/><circle cx=\"137.5\" cy=\"227.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M126.7 222.1 L119.3 209.3\" stroke-width=\"0.8\"/><circle cx=\"119.3\" cy=\"209.3\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M126.7 222.1 L138.0 212.6\" stroke-width=\"0.8\"/><circle cx=\"138.0\" cy=\"212.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M129.7 204.9 L124.0 194.9\" stroke-width=\"0.8\"/><circle cx=\"124.0\" cy=\"194.9\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M129.7 204.9 L138.5 197.5\" stroke-width=\"0.8\"/><circle cx=\"138.5\" cy=\"197.5\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.2\" cy=\"191.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120.0\" cy=\"260.0\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M220 280 L207.8 211.1\" stroke-width=\"1\"/><path d=\"M216.4 259.3 L202.5 247.7\" stroke-width=\"0.8\"/><circle cx=\"202.5\" cy=\"247.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M216.4 259.3 L225.4 243.7\" stroke-width=\"0.8\"/><circle cx=\"225.4\" cy=\"243.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M213.3 242.1 L202.0 232.6\" stroke-width=\"0.8\"/><circle cx=\"202.0\" cy=\"232.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M213.3 242.1 L220.7 229.3\" stroke-width=\"0.8\"/><circle cx=\"220.7\" cy=\"229.3\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M210.3 224.9 L201.5 217.5\" stroke-width=\"0.8\"/><circle cx=\"201.5\" cy=\"217.5\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M210.3 224.9 L216.0 214.9\" stroke-width=\"0.8\"/><circle cx=\"216.0\" cy=\"214.9\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"207.8\" cy=\"211.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"220.0\" cy=\"280.0\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M60 330 L83.9 264.2\" stroke-width=\"1\"/><path d=\"M67.2 310.3 L61.0 293.3\" stroke-width=\"0.8\"/><circle cx=\"61.0\" cy=\"293.3\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M67.2 310.3 L82.8 301.2\" stroke-width=\"0.8\"/><circle cx=\"82.8\" cy=\"301.2\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M73.2 293.8 L68.1 280.0\" stroke-width=\"0.8\"/><circle cx=\"68.1\" cy=\"280.0\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M73.2 293.8 L85.9 286.5\" stroke-width=\"0.8\"/><circle cx=\"85.9\" cy=\"286.5\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M79.2 277.4 L75.2 266.6\" stroke-width=\"0.8\"/><circle cx=\"75.2\" cy=\"266.6\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M79.2 277.4 L89.1 271.7\" stroke-width=\"0.8\"/><circle cx=\"89.1\" cy=\"271.7\" r=\"3\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"83.9\" cy=\"264.2\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"60.0\" cy=\"330.0\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"242.9\" cy=\"233.4\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"58.5\" cy=\"64.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"126.0\" cy=\"183.0\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"59.3\" cy=\"66.9\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"50.2\" cy=\"344.8\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"107.5\" cy=\"303.2\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"191.5\" cy=\"329.0\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.3\" cy=\"288.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"25.0\" cy=\"354.2\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"241.3\" cy=\"190.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"85.6\" cy=\"346.7\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"205.3\" cy=\"294.0\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"84.3\" cy=\"320.6\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.0\" cy=\"352.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"53.9\" cy=\"119.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"118.5\" cy=\"336.3\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"208.7\" cy=\"138.4\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"109.3\" cy=\"164.7\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172.1\" cy=\"131.6\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"192.6\" cy=\"376.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"23.0\" cy=\"129.2\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"35.0\" cy=\"146.3\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"225.1\" cy=\"91.8\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"78.2\" cy=\"181.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.5\" cy=\"32.3\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"101.1\" cy=\"37.2\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"38.7\" cy=\"327.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"210.1\" cy=\"192.4\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"159.3\" cy=\"116.9\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.1\" cy=\"166.0\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"97.5\" cy=\"56.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"162.4\" cy=\"71.9\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"205.6\" cy=\"43.4\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"104.6\" cy=\"281.7\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"171.6\" cy=\"52.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"242.4\" cy=\"285.5\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"117.3\" cy=\"20.3\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"257.7\" cy=\"202.7\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"25.3\" cy=\"21.1\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"206.9\" cy=\"83.0\" r=\"2\" fill=\"#fff\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell (embellished)",
+      "name": "Ice-blue nylon tulle base for custom sequin embroidery, original frost-fern motif",
+      "composition": "Nylon tulle; PET sequins; glass crystals; polyester thread",
+      "weight": "~300-400 gsm after embroidery",
+      "width_cm": 135,
+      "consumption": 2.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        90,
+        220
+      ],
+      "alternatives": [
+        "Stock allover sequin fabric in silver on blue (much cheaper; check it does not reproduce the pin's pattern)"
+      ],
+      "notes": "Embroidered as panels to the cut plan; seam allowances left sequin-free (clear 1.5 cm) so seams can be sewn, then sequins hand-replaced over seams."
+    },
+    {
+      "role": "drape and overskirt",
+      "name": "Ice-blue polyester taffeta (soft, high sheen)",
+      "composition": "100% polyester",
+      "weight": "~110 gsm",
+      "width_cm": 150,
+      "consumption": 6.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        22
+      ],
+      "alternatives": [
+        "Silk taffeta (crisper, ~4x cost)",
+        "Mikado for a heavier overskirt"
+      ],
+      "notes": "Overskirt 4 gores with train, self-lined; drape cup and bow included."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch satin lining, ice blue",
+      "composition": "95% polyester, 5% elastane",
+      "weight": "~150 gsm",
+      "width_cm": 150,
+      "consumption": 1.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        16
+      ]
+    },
+    {
+      "role": "corset foundation",
+      "name": "Cotton coutil",
+      "composition": "100% cotton herringbone",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ]
+    },
+    {
+      "role": "bow interlining",
+      "name": "Polyester organza",
+      "composition": "100% polyester",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        3,
+        8
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Sequins (hand-set over seams and neckline)",
+      "spec": "4-6 mm flat and cup sequins, silver and iridescent, colour matched to panels",
+      "qty": 1,
+      "placement": "Seam lines, slit edges, neckline",
+      "est_cost_each": [
+        15,
+        40
+      ]
+    },
+    {
+      "name": "Crystals",
+      "spec": "3-4 mm flat-back sew-on glass crystals, clear and aurora finish",
+      "qty": 600,
+      "placement": "Branch tips of motif and neckline edge",
+      "est_cost_each": [
+        0.03,
+        0.15
+      ]
+    },
+    {
+      "name": "Glass seed beads",
+      "spec": "11/0 silver-lined, for securing sequins",
+      "qty": 1,
+      "est_cost_each": [
+        5,
+        12
+      ]
+    },
+    {
+      "name": "Embroidery digitising",
+      "spec": "One-time digitising of the original frost-fern motif for sequin embroidery machine",
+      "qty": 1,
+      "est_cost_each": [
+        150,
+        450
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm spiral steel, 18-26 cm",
+      "qty": 12,
+      "placement": "Corset seams",
+      "est_cost_each": [
+        0.6,
+        2
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "Concealed zip, 55 cm, ice blue, metal slider",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Overskirt hook-and-bar band",
+      "spec": "4 large flat hook-and-bar sets on a 3 cm petersham band",
+      "qty": 1,
+      "placement": "Overskirt waist",
+      "est_cost_each": [
+        3,
+        8
+      ]
+    },
+    {
+      "name": "Silicone grip elastic",
+      "spec": "12 mm",
+      "qty": 1,
+      "placement": "Inside top edge",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24-27 for seams, colour matched; fine polyester or silk for hand finishing",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining, printed care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Embellishment",
+      "spec": "Sequin embroidery done on panels to the client's pattern; seam allowances kept clear. After seaming, hand-set sequins and crystals across seams so the motif is continuous; crystals hand-sewn with beads, not glued."
+    },
+    {
+      "area": "Corset",
+      "spec": "Coutil foundation, 7 panels, boned seams, waist stay; embellished shell and taffeta drape cup mounted onto foundation; grip elastic inside top edge."
+    },
+    {
+      "area": "Drape",
+      "spec": "Taffeta cup cut on bias with 3 diagonal pleats folded and hand-tacked toward the left side seam; edge turned and slip-stitched over the sequin panel along the diagonal."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Column lined in stretch satin; slit edges faced with lining, sequins brought to the edge; slit top reinforced with a bar tack inside."
+    },
+    {
+      "area": "Overskirt",
+      "spec": "Four gores self-lined, bagged out; open front edges finished by bagging; gathered/pleated to a petersham band with hook and bars that fasten over the gown waist."
+    },
+    {
+      "area": "Bow",
+      "spec": "Loops cut double with organza interlining, sculpted and hand-tacked; mounted on the overskirt band at left hip, short tail to mid-thigh."
+    },
+    {
+      "area": "Hem",
+      "spec": "Column hem faced with lining 3 cm; overskirt bagged hem with horsehair 2.5 cm for spring; levelled in client's shoes."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across bodice at fullest point, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At natural waist, doubled",
+      "base": 70,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Column length",
+      "how": "CF neckline dip to hem",
+      "base": 140,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Slit height",
+      "how": "Hem to top of slit",
+      "base": 82,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Overskirt length at CB",
+      "how": "Waist band to train tip",
+      "base": 170,
+      "tol": 2,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Overskirt sweep",
+      "how": "Along hem edge, front edge to front edge",
+      "base": 420,
+      "tol": 8,
+      "grade": 6
+    },
+    {
+      "code": "H",
+      "name": "Hem width (column)",
+      "how": "At hem, doubled, slit closed",
+      "base": 100,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "I",
+      "name": "Bow span",
+      "how": "Loop tip to loop tip",
+      "base": 30,
+      "tol": 1,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "overskirt",
+      "label": "Overskirt",
+      "default": "detachable_train",
+      "choices": [
+        {
+          "id": "detachable_train",
+          "label": "Detachable taffeta overskirt with sweep train (base)"
+        },
+        {
+          "id": "none",
+          "label": "No overskirt, column only",
+          "instructions": "Omit overskirt; move bow to bodice left side seam at waist, scaled to 22 cm.",
+          "pom_delta": {
+            "F": -170,
+            "G": -420,
+            "I": -8
+          },
+          "material_delta": -4.8,
+          "labour_delta_minutes": -240
+        },
+        {
+          "id": "chapel",
+          "label": "Chapel train 120 cm",
+          "instructions": "Lengthen CB gores by 60 cm, add a bustle hook.",
+          "pom_delta": {
+            "F": 60,
+            "G": 120
+          },
+          "material_delta": 1.6,
+          "labour_delta_minutes": 45
+        }
+      ]
+    },
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "thigh",
+      "choices": [
+        {
+          "id": "thigh",
+          "label": "Thigh-high left (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Knee-high",
+          "instructions": "Lower slit top by 25 cm.",
+          "pom_delta": {
+            "E": -25
+          }
+        },
+        {
+          "id": "none",
+          "label": "No slit, CB kick pleat",
+          "instructions": "Close slit; add a 40 cm CB kick pleat in lining-faced shell.",
+          "pom_delta": {
+            "E": -82
+          },
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "embellishment",
+      "label": "Embellishment route",
+      "default": "machine_hand",
+      "choices": [
+        {
+          "id": "machine_hand",
+          "label": "Machine sequin panels + hand crystals over seams (base)"
+        },
+        {
+          "id": "full_hand",
+          "label": "Fully hand-sequinned and beaded",
+          "instructions": "Hand-embroider all panels in a frame (tambour or needle); drop digitising. Add 80-140 hours.",
+          "labour_delta_minutes": 6600,
+          "cost_delta": [
+            40,
+            120
+          ]
+        },
+        {
+          "id": "stock_sequin",
+          "label": "Stock sequin fabric",
+          "instructions": "Use a stock allover silver sequin fabric on blue mesh; remove sequins from seam allowances by hand. Re-cost the shell line at stock fabric price.",
+          "labour_delta_minutes": -900
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "sweetheart",
+      "choices": [
+        {
+          "id": "sweetheart",
+          "label": "Strapless sweetheart (base)"
+        },
+        {
+          "id": "straps",
+          "label": "Add 1 cm crystal-set straps",
+          "instructions": "Add two 1 cm sequinned straps, crossing at back.",
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            10,
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ice blue with silver",
+    "Blush with champagne",
+    "Black with gunmetal",
+    "Lilac with silver"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Thigh",
+    "Bust point to bust point",
+    "Underarm to waist",
+    "Waist to floor (in shoes)",
+    "Waist to knee",
+    "Height (in shoes)"
+  ],
+  "labour_minutes": [
+    2400,
+    3800
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Couture/eveningwear atelier with embroidery partner. Fitted corset toile first; embellished panels are ordered from the fitted pattern, so allow 3-4 weeks for embroidery. Second fitting on the assembled gown before seam sequins and hem."
+    },
+    "mtm_factory": {
+      "notes": "Pageant/prom factory with in-house sequin embroidery. Require a strike-off of the frost-fern motif and a photo of seam-crossing work."
+    },
+    "bulk_factory": {
+      "notes": "Common prom construction; viable in bulk with sequin yardage, but hand crystal work adds cost per unit. Expect 3-5% rejects on sequinned panels.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Motif continuous across seams; no bare seam lines visible from 1 m",
+    "Sequins and crystals secure: rub and pull test on 5 random 10 x 10 cm areas, no more than 1 loose element",
+    "No sequin edges scratching inside; lining fully covers embroidery backing",
+    "Bodice stays up through arm raise and sitting; drape pleats symmetric and stable",
+    "Slit top bar-tacked, slit edges lie flat",
+    "Overskirt fastens securely, train lies flat, bow stands without collapsing",
+    "Measurements within tolerance on POM A-I"
+  ],
+  "care": "Specialist dry clean only. Do not iron sequins; steam taffeta from the inside. Store flat or hung by inner loops; never fold across sequins.",
+  "labels": "Main woven label inside CB lining; care/content label on left side seam of lining; separate small label on overskirt band.",
+  "packaging": "Gown hung by inner loops in a long breathable bag; overskirt folded around tissue in its own bag; bow padded with tissue.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShznSnUNnGcuwrVxhBJQ8TN1FMOpsG5hDBBnY2foPR0Uf7MG/ (fancy-dresses-09.jpg)",
+    "ip_notes": "Strapless sequin column with side-bow overskirt and slit is a generic evening silhouette; the pin is a runway photo and no designer name is used. The pin's sequin artwork is not reproduced: the spec uses an original frost-fern spray motif in the same silver-on-ice-blue palette, density and placement. No logos or branded hardware."
+  },
+  "open_questions": [
+    "Embroidery partner for custom sequin panels on tulle; strike-off cost and lead time",
+    "Back view not visible in the pin: confirm straight strapless back is wanted"
+  ]
+}

@@ -1,0 +1,462 @@
+{
+ "id": "TR-008",
+ "name": "Tailored wool Bermuda shorts",
+ "category": "trouser",
+ "occasion": [
+  "day",
+  "work",
+  "resort",
+  "travel"
+ ],
+ "description": "Flat-front tailored Bermuda short in lightweight tropical worsted, ending just above the knee with a 4 cm permanent turn-up. Built like a good trouser: extended waistband with button tab, zip fly, slanted side pockets, two back jetted pockets with buttons, pressed creases and a half lining at the front. Smart enough for a summer office with a jacket.",
+ "design_details": [
+  "4 cm straight waistband with 4 cm extended tab, button and inside hook-and-bar",
+  "Flat front with a single shallow dart each side hidden in the crease, pressed crease from waist to hem",
+  "Slanted front pockets, 16 cm mouth, 0.6 cm pick-stitched or topstitched edge",
+  "Two back double-jetted pockets, 13 cm, each with a buttonhole tab and horn button",
+  "4 cm permanent turn-up, tacked at side and inseam",
+  "Split CB waistband with 4 cm let-out for future alterations",
+  "Six belt loops (2 front, 2 side back, 1 CB double) sized for a 3 cm belt"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 76 L208 76 Q222 100 228 130 L238 300 L156 300 L151 172 L150 168 L149 172 L144 300 L62 300 L72 130 Q78 100 92 76 Z\" fill=\"#fff\"/><path d=\"M90 60 L222 60 L222 76 L90 76 Z\" fill=\"#fff\"/><path d=\"M208 60 L222 60 L222 76\" /><circle cx=\"216\" cy=\"68\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M90 63.5 L222 63.5 M90 72.5 L222 72.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M150 60 L150 168\" stroke-width=\"1\"/><path d=\"M150 76 L138 76 L138 150 Q138 162 150 166\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M102 76 L75 128 M198 76 L225 128\"/><path d=\"M106 76 L79 129 M194 76 L221 129\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><rect x=\"99\" y=\"57\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"196\" y=\"57\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"134\" y=\"57\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M122 76 L122 96 M178 76 L178 96\" stroke-width=\"1\"/><path d=\"M122 96 L103 300 M178 96 L197 300\" stroke-width=\"0.7\"/><path d=\"M63 282 L144 282 M156 282 L237 282\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 76 L208 76 Q222 100 228 130 L238 300 L156 300 L151 182 L150 178 L149 182 L144 300 L62 300 L72 130 Q78 100 92 76 Z\" fill=\"#fff\"/><path d=\"M90 60 L150 64 L210 60 L210 76 L90 76 Z\" fill=\"#fff\"/><path d=\"M150 64 L150 178\" stroke-width=\"1\"/><path d=\"M90 63.5 L150 67.5 L210 63.5 M90 72.5 L210 72.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><rect x=\"96\" y=\"58\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"199\" y=\"58\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"62\" width=\"5\" height=\"20\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M106 76 L108 110 M194 76 L192 110\" stroke-width=\"1\"/><path d=\"M94 116 L130 116 L130 121 L94 121 Z M170 116 L206 116 L206 121 L170 121 Z\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"112\" cy=\"126\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"188\" cy=\"126\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M108 121 L108 129 L116 129 L116 121\" stroke-width=\"0.8\"/><path d=\"M184 121 L184 129 L192 129 L192 121\" stroke-width=\"0.8\"/><path d=\"M63 282 L144 282 M156 282 L237 282\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Tropical worsted wool (2-ply plain weave)",
+   "composition": "100% wool, Super 110s-120s",
+   "weight": "~230 gsm (8 oz)",
+   "width_cm": 150,
+   "consumption": 1.0,
+   "unit": "m",
+   "est_cost_per_unit": [
+    28,
+    60
+   ],
+   "alternatives": [
+    "Wool-linen 70/30 for a drier hand",
+    "Wool-mohair 85/15 for crease resistance",
+    "Wool gabardine 260 gsm for cooler weather"
+   ],
+   "notes": "Short legs nest well: about 1.0 m at 150 cm width at base size including turn-ups and waistband; add 0.15 m to match stripes."
+  },
+  {
+   "role": "front half lining",
+   "name": "Cupro twill lining",
+   "composition": "100% cupro",
+   "weight": "~65 gsm",
+   "width_cm": 140,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Front legs to 3 cm above turn-up fold, free-hanging."
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton pocketing",
+   "composition": "100% cotton plain weave",
+   "weight": "~130 gsm",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    11
+   ]
+  },
+  {
+   "role": "waistband interlining",
+   "name": "Woven waistband interlining",
+   "composition": "Polyester/cotton canvas",
+   "weight": "4 cm",
+   "consumption": 1.0,
+   "unit": "m",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Lightweight woven fusible",
+   "composition": "Cotton or polyester woven",
+   "width_cm": 90,
+   "consumption": 0.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "notes": "Fly, pocket mouths, jets."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "16 cm #3 metal zip with auto-lock slider, colour matched",
+   "qty": 1,
+   "placement": "Fly",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Flat trouser hook and bar, nickel-free",
+   "qty": 1,
+   "placement": "Inside waistband",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Buttons",
+   "spec": "20L (12.5 mm) four-hole horn or corozo for tab; 18L for back pockets; plus 1 spare",
+   "qty": 4,
+   "placement": "Waist tab, back pockets, spare",
+   "est_cost_each": [
+    0.5,
+    2.5
+   ]
+  },
+  {
+   "name": "Waistband curtain",
+   "spec": "4 cm waistband curtain with grip strip",
+   "qty": 1,
+   "placement": "Inside waistband",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 30; silk buttonhole twist",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB curtain; care/content in left pocket bag",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, crease line marked on grain through knee point; stripes matched at side seams and CB."
+  },
+  {
+   "area": "Seams",
+   "spec": "1.5 cm side and inseams pressed open, edges overlocked or Hong Kong bound (atelier). CB seam 3 cm allowance tapering to 1 cm at crotch for let-out."
+  },
+  {
+   "area": "Fly",
+   "spec": "Interfaced fly facing and lined fly shield, J-stitch 3.5 cm from CF, bartack at base."
+  },
+  {
+   "area": "Front pockets",
+   "spec": "Slanted mouth stay-taped, self facing on back bag, pocket bag stitched into fly for a flat front. Bartacks top and bottom."
+  },
+  {
+   "area": "Back pockets",
+   "spec": "Double-jetted, 5 mm jets, interfaced, with tab buttonhole on inner jet; bag closed with a turned and stitched edge."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Interlined straight waistband split at CB, with curtain; extended tab 4 cm on the overlap with keyhole or straight buttonhole."
+  },
+  {
+   "area": "Turn-up",
+   "spec": "Permanent 4 cm turn-up: cut with 12 cm hem allowance, folded twice, tacked at side and inseam by hand. Turn-up 0.5 cm lower at back to follow shoe line is not needed for shorts: keep level."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Creases set with steam and press cloth front and back; no shine on face."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top of waistband, closed, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "Across 20 cm below top of waistband, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front rise",
+   "how": "Top of waistband at CF to crotch point",
+   "base": 29,
+   "tol": 0.8,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Back rise",
+   "how": "Top of waistband at CB to crotch point",
+   "base": 39,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Thigh",
+   "how": "Across leg 2.5 cm below crotch, doubled",
+   "base": 64,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "G",
+   "name": "Leg opening",
+   "how": "Across turn-up, doubled",
+   "base": 56,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "H",
+   "name": "Inseam",
+   "how": "Crotch point to bottom of turn-up",
+   "base": 23,
+   "tol": 0.8,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Outseam",
+   "how": "Top of waistband to bottom of turn-up",
+   "base": 52,
+   "tol": 1,
+   "grade": 0.6
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "T",
+   "name": "Turn-up height",
+   "how": "Fold to fold, finished",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "bermuda",
+   "choices": [
+    {
+     "id": "short",
+     "label": "Short (mid-thigh)",
+     "instructions": "Shorten 7 cm; narrow leg opening 2 cm per pair.",
+     "pom_delta": {
+      "H": -7,
+      "J": -7,
+      "G": -2
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "bermuda",
+     "label": "Bermuda (base, 2-3 cm above knee)"
+    },
+    {
+     "id": "long",
+     "label": "Knee-covering",
+     "instructions": "Lengthen 6 cm; widen leg opening 2 cm per pair to clear the knee.",
+     "pom_delta": {
+      "H": 6,
+      "J": 6,
+      "G": 2
+     },
+     "material_delta": 0.1
+    }
+   ]
+  },
+  {
+   "id": "front",
+   "label": "Front",
+   "default": "flat",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "Flat front (base)"
+    },
+    {
+     "id": "single_pleat",
+     "label": "Single forward pleat each side",
+     "instructions": "Add 3 cm pleat at the crease, replacing the dart; widen hip 3 cm per pair.",
+     "pom_delta": {
+      "B": 3,
+      "E": 2
+     },
+     "material_delta": 0.05,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "hem",
+   "label": "Hem finish",
+   "default": "turnup",
+   "choices": [
+    {
+     "id": "turnup",
+     "label": "4 cm turn-up (base)"
+    },
+    {
+     "id": "plain",
+     "label": "Plain hem, blind-stitched",
+     "instructions": "Cut with 4 cm hem allowance; hand blind-stitch.",
+     "pom_delta": {
+      "T": -4
+     },
+     "material_delta": -0.05,
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "side_vent",
+     "label": "Plain hem with 5 cm side vents",
+     "instructions": "Mitred vent at side seam, faced, hem blind-stitched.",
+     "pom_delta": {
+      "T": -4
+     },
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist closure",
+   "default": "tab",
+   "choices": [
+    {
+     "id": "tab",
+     "label": "Extended button tab with belt loops (base)"
+    },
+    {
+     "id": "side_adjusters",
+     "label": "Side adjusters, no belt loops",
+     "instructions": "Omit belt loops; add self-fabric tab and two-prong buckle each side seam at waistband.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      4,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "front_half",
+   "choices": [
+    {
+     "id": "unlined",
+     "label": "Unlined",
+     "instructions": "Bind seams Hong Kong style.",
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "front_half",
+     "label": "Front half lining (base)"
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Navy",
+  "Mid grey",
+  "Stone",
+  "Olive",
+  "Black",
+  "Chalk"
+ ],
+ "mtm_measurements": [
+  "Waist at desired waistband position",
+  "Full hip",
+  "Thigh circumference at fullest",
+  "Front rise",
+  "Back rise",
+  "Outseam from waist to desired hem",
+  "Circumference just above knee",
+  "Belt worn or not"
+ ],
+ "labour_minutes": [
+  150,
+  220
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Classic trouser-maker's job. Calico toile for rise and seat, then one fitting in cloth before waistband and turn-ups are finished."
+  },
+  "mtm_factory": {
+   "notes": "Most trouser MTM lines offer shorts on the same block. Confirm minimum inseam on their block and that the turn-up is sewn, not fused."
+  },
+  "bulk_factory": {
+   "notes": "Quality tailoring factory needed for jets and press; tropical wool marks easily so ask for press-cloth pressing.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Crease runs straight through centre of leg front and back, no double crease",
+  "Turn-ups level within 0.3 cm and identical height both legs",
+  "Back jets even 5 mm, corners square, no pleating at pocket ends",
+  "Fly lies flat, zip fully concealed, J-stitch smooth",
+  "No press shine or seam-allowance imprint on the face",
+  "Measurements within tolerance on POM A-T"
+ ],
+ "care": "Dry clean; steam between wears; hang by the turn-ups or on a clamp hanger to keep creases.",
+ "labels": "Main woven label on CB waistband curtain; care/content (100% wool, origin) in left front pocket bag.",
+ "packaging": "Hung on a clamp hanger in a breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Tailored Bermuda shorts are a generic menswear and womenswear archetype. Plain buttons and hook-and-bar, no branded waist adjusters, tab shapes or monogram linings."
+ },
+ "open_questions": [
+  "Belt loops or side adjusters: depends on whether the client wears belts with shorts."
+ ]
+}

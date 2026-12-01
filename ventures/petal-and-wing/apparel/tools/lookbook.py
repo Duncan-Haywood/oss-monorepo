@@ -54,6 +54,11 @@ def prompt(p, kind, colour=None):
 
 
 def _post(body):
+    """Invoke Nova Canvas. Uses a Bedrock API key if AWS_BEARER_TOKEN_BEDROCK is set (or the network
+    proxy injects one); otherwise, when AWS credentials are in the environment (CI via OIDC), signs
+    with the AWS CLI."""
+    if not os.environ.get("AWS_BEARER_TOKEN_BEDROCK") and os.environ.get("AWS_ACCESS_KEY_ID"):
+        return _post_cli(body)
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Accept": "application/json"})
     tok = os.environ.get("AWS_BEARER_TOKEN_BEDROCK")
@@ -64,21 +69,46 @@ def _post(body):
             res = json.loads(r.read())
     except urllib.error.HTTPError as e:
         raise SystemExit(f"Bedrock HTTP {e.code}: {e.read().decode()[:500]}")
+    return _images(res)
+
+
+def _post_cli(body):
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        req, out = Path(d) / "req.json", Path(d) / "res.json"
+        req.write_text(json.dumps(body))
+        r = subprocess.run(["aws", "bedrock-runtime", "invoke-model", "--region", REGION, "--model-id", MODEL,
+                            "--content-type", "application/json", "--accept", "application/json",
+                            "--body", f"fileb://{req}", str(out)], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"aws bedrock-runtime invoke-model failed: {r.stderr[:500]}")
+        return _images(json.loads(out.read_text()))
+
+
+def _images(res):
     if res.get("error"):
         raise SystemExit(f"Bedrock error: {res['error']}")
     return [base64.b64decode(i) for i in res["images"]]
 
 
 def flat_png(p, w, h):
-    """Rasterise the front flat to PNG at w x h (white background) for edge conditioning."""
+    """Rasterise the front flat to a w x h PNG on white for edge conditioning.
+    Uses cairosvg when installed (CI), else headless Chromium via Playwright (local)."""
     d = OUT / "cond"; d.mkdir(parents=True, exist_ok=True)
-    svg = d / f"{p['id']}.svg"; png = d / f"{p['id']}.png"
-    svg.write_text(p["flats"]["front"])
-    js = (f"const {{chromium}}=require(require('module').createRequire(process.execPath).resolve('playwright'));"
-          f"(async()=>{{const b=await chromium.launch();const pg=await b.newPage({{viewport:{{width:{w},height:{h}}}}});"
-          f"await pg.setContent(`<body style=\"margin:0;background:#fff;display:flex;align-items:center;justify-content:center;height:{h}px\">`+require('fs').readFileSync({json.dumps(str(svg))},'utf8').replace('<svg','<svg style=\"height:{int(h*0.92)}px;width:auto\"')+'</body>');"
-          f"await pg.screenshot({{path:{json.dumps(str(png))}}});await b.close()}})()")
-    subprocess.run(["node", "-e", js], check=True)
+    png = d / f"{p['id']}.png"
+    svg_text = p["flats"]["front"]
+    try:
+        import cairosvg
+        inner = int(h * 0.92)
+        cairosvg.svg2png(bytestring=svg_text.encode(), write_to=str(d / "_flat.png"), output_height=inner, background_color="white")
+        from PIL import Image
+        canvas = Image.new("RGB", (w, h), "white")
+        flat = Image.open(d / "_flat.png").convert("RGB")
+        canvas.paste(flat, ((w - flat.width) // 2, (h - flat.height) // 2))
+        canvas.save(png)
+    except ImportError:
+        svg = d / f"{p['id']}.svg"; svg.write_text(svg_text)
+        subprocess.run(["node", str(Path(__file__).parent / "rasterize.mjs"), str(svg), str(png), str(w), str(h)], check=True)
     return base64.b64encode(png.read_bytes()).decode()
 
 
@@ -134,7 +164,12 @@ if __name__ == "__main__":
         for p in W.load(a):
             print(f"## {p['id']}\nproduct: {prompt(p, 'product')}\nmodel:   {prompt(p, 'model')}\n")
     elif cmd in ("product", "model"):
-        generate(a, cmd)
+        ids = [] if a == ["all"] else a
+        n = len(W.load(ids))
+        cap = int(os.environ.get("LOOKBOOK_MAX_IMAGES", "25"))
+        if n > cap:
+            raise SystemExit(f"{n} images requested; LOOKBOOK_MAX_IMAGES is {cap}. Name fewer ids or raise the cap.")
+        generate(ids, cmd)
     elif cmd == "tryon":
         tryon(*a)
     else:
