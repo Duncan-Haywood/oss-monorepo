@@ -504,6 +504,7 @@ export const MODULES: readonly ModuleData[] = [
       "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
       "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
       "Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice",
+      'Remembers how your books spell each customer ("Example Robotics, LLC" for the quote\'s "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer',
     ],
     limits: [
       "A quote whose parts were quoted at several quantities, with none accepted online, needs its quantities picked on its own page before it can go in a several-quote file",
@@ -518,7 +519,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     faq: {
       q: "Does it work with QuickBooks Desktop?",
-      a: 'Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them (blank means the quote\'s customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.',
+      a: 'Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them, and the customer name is remembered for that customer\'s later files (blank means the quote\'s customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.',
     },
   },
   {

@@ -567,6 +567,18 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   garage week show the path, and the start rule would have moved the cost to
   twelve hangers walking 1.1 km in the dark. Construction setting serves the
   bets' trade readers.
+- *(Done: All Four by Friday, Thornley & Lund (invented), Brindle Fold (invented), near Preston, Lancashire, Mon 6 Jul to Thu 3 Sep 2065; text only.)* **All four by Friday** (merge bias,
+  merge-event bias in PERT schedules). A builder's office agent averages four
+  above-ceiling trades' on-time records (ductwork 17/20, sprinklers 16/20,
+  electrical 18/24, data 9/10) to tell a primary school its reception wing is
+  82% likely to be ready for the close-up, and advises against a £3,400 cabin
+  extension and a £2,900 second electrical crew. The site manager's "no": her
+  book has 4 of 11 four-trade ceilings closed on the day. Multiplied, 46%;
+  making the weakest trade certain buys at most 61%; within-a-week records
+  give 83% for a close-up moved into the decorators' week of float (90% with
+  electrical certain). The school buys the cabin; the late trade turns out to
+  be the sprinklers (a lowered library ceiling, eleven drops re-cut), not the
+  electricians everyone watched; the cabin goes unused.
 
 ## Little Lamps
 

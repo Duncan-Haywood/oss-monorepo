@@ -37,9 +37,15 @@ test('covers the four common problems, each answered by Grant Autopilot', () => 
 
 test('prices are the published ones, verbatim', () => {
   const html = renderNonprofitsPage({ baseUrl: BASE });
-  for (const price of ['$5 a month', '$54 a year', '$20 a month', '$216 a year', '$100 a month', '$1,080 a year']) {
+  // Read from https://marisstella.app/grants/pricing on 2026-12-01; `grants-price-check.mjs` re-reads it.
+  for (const price of ['$10 a month', '$108 a year', '$29 a month', '$313 a year', '$149 a month', '$1,609 a year', '5 application drafts a month', '120 application drafts a month']) {
     assert.ok(html.includes(price), price);
   }
+  // The old plan prices must not survive anywhere on the page (meta description, problem copy, table).
+  for (const stale of ['$5 a month', '$20 a month', '$100 a month', '$54 a year', '$216 a year', '$1,080 a year']) {
+    assert.ok(!html.includes(stale), `stale price ${stale}`);
+  }
+  assert.match(html, /Grant Autopilot from \$10 a month/);
   assert.match(html, /No free trial/);
   assert.match(html, /30-day money-back guarantee/);
   assert.equal(GRANT_AUTOPILOT.plans.length, 3);
