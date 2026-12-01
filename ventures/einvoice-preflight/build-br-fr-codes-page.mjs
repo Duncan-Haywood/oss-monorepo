@@ -105,7 +105,7 @@ ${body}
 <section>
 <h2>Reading a BR-FR code</h2>
 <p>A code such as <code>BR-FR-08/BT-23</code> names the rule (<code>BR-FR-08</code>) and the EN 16931 business term it checks (<code>BT-23</code>, the business process, which France uses for its billing frameworks B1, S1, M1 and so on). <code>EXT-FR-FE-</code> terms are France's extensions to EN 16931, and <code>MDT-</code> and <code>MDG-</code> terms belong to the CDAR status message. A platform may quote the code with its own wording; the code is what to look up here.</p>
-<p class="note">The empty <code>""</code> in some messages is where FNFE's Schematron prints the value from your file; the checker's report names the element's path instead. See also the <a href="france-e-invoice-mandate.html">France mandate page</a> and the <a href="what-does-this-e-invoice-error-code-mean.html">EN 16931 rule reference</a>.</p>
+<p class="note">The empty <code>""</code> in some messages is where FNFE's Schematron prints the value from your file; the checker's report names the element's path instead. See also the <a href="france-e-invoice-mandate.html">France mandate page</a> and the <a href="what-does-this-e-invoice-error-code-mean.html">EN 16931 rule reference</a>. For a status message: <a href="facture-electronique-rejetee-refusee.html" hreflang="fr" lang="fr">which reason code goes with 213 Rejetée, 210 Refusée and the other statuses</a> (in French), run through these rules.</p>
 </section>
 ${PAID_EDITION_NOTE}
 <section id="faq">

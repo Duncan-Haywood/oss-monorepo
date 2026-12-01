@@ -32,6 +32,7 @@ export const GROUPS = [
     ["how-to-fill-out-a-pay-application.html", "How to fill out a pay application"],
     ["pencil-draw.html", "Pencil draw: compare the GC's markup"],
     ["change-orders-schedule-of-values.html", "Change orders and the SOV"],
+    ["material-price-escalation.html", "Material price escalation calculator"],
     ["stored-materials-billing.html", "Billing stored materials"],
     ["allowance-billing.html", "Allowances: bill and reconcile"],
     ["unit-price-billing.html", "Unit-price billing calculator (quantities)"],

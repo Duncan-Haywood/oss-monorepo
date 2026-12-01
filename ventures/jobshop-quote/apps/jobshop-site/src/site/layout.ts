@@ -128,6 +128,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-plating")}">How to quote plating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-passivation")}">How to quote passivation</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tube-bending")}">How to quote tube bending</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-plate-rolling")}">How to quote plate rolling</a></li>
             <li><a href="${href(ctx, "/how-to-quote-metal-stamping")}">How to quote metal stamping</a></li>
             <li><a href="${href(ctx, "/how-to-quote-hardware-insertion")}">How to quote hardware insertion</a></li>
             <li><a href="${href(ctx, "/how-to-quote-assembly")}">How to quote an assembly</a></li>
@@ -136,6 +137,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-waterjet-cutting")}">How to quote waterjet cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-surface-grinding")}">How to quote surface grinding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">How to quote cylindrical grinding</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-deburring")}">How to quote deburring</a></li>
             <li><a href="${href(ctx, "/how-to-quote-gear-hobbing")}">How to quote gear hobbing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-broaching")}">How to quote broaching</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>

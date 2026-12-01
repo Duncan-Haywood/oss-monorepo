@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture électronique rejetée ou refusée : codes 213 et 210</title>
+<meta name="description" content="Statut 213 Rejetée ou 210 Refusée : qui l'envoie, les codes motif admis (DOUBLON, TX_TVA_ERR…) selon les règles FNFE, et ce qu'on peut vérifier avant l'envoi.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/facture-electronique-rejetee-refusee.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Facture électronique rejetée ou refusée : codes 213 et 210">
+<meta property="og:description" content="Statut 213 Rejetée ou 210 Refusée : qui l'envoie, les codes motif admis (DOUBLON, TX_TVA_ERR…) selon les règles FNFE, et ce qu'on peut vérifier avant l'envoi.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/facture-electronique-rejetee-refusee.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle différence entre une facture rejetée et une facture refusée ?", "acceptedAnswer": {"@type": "Answer", "text": "Le statut 213 Rejetée vient d'une plateforme agréée : la facture n'a pas passé ses contrôles. Le statut 210 Refusée vient de l'acheteur : il conteste la facture elle-même (montant, TVA, commande, doublon…). Dans l'exemple publié par FNFE-MPE, le rejet 213 est émis par la plateforme et adressé au vendeur, à l'acheteur et au PPF."}}, {"@type": "Question", "name": "Quels codes motif peut porter une facture rejetée (213) ?", "acceptedAnswer": {"@type": "Answer", "text": "D'après les règles BR-FR-CDV de FNFE-MPE (version 1.4.0.04), douze : MONTANTTOTAL_ERR, CALCUL_ERR, DOUBLON, DEST_INC, ADR_ERR et sept codes propres aux plateformes, REJ_SEMAN, REJ_UNI, REJ_COH, REJ_ADR, REJ_CONT_B2G, REJ_REF_PJ et REJ_ASS_PJ. TX_TVA_ERR n'en fait pas partie : un taux de TVA contesté passe par un refus (210) ou un litige (207)."}}, {"@type": "Question", "name": "Un motif est-il obligatoire ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui pour six statuts : la règle BR-FR-CDV-15 exige un motif (MDT-113) avec 206, 207, 208, 210, 213 et 501. Un message de statut 213 ou 210 sans motif est lui-même non conforme."}}, {"@type": "Question", "name": "Que faire après un rejet 213 ?", "acceptedAnswer": {"@type": "Answer", "text": "Lisez le code et le libellé du motif, corrigez le fichier et déposez-le de nouveau auprès de votre plateforme. Les motifs de calcul et d'adresse se voient dans le fichier : passez-le au vérificateur gratuit avant de le renvoyer. Pour DOUBLON, vérifiez d'abord si la facture n'a pas déjà été reçue : la renvoyer ne ferait que la dupliquer."}}, {"@type": "Question", "name": "Que faire après un refus 210 ?", "acceptedAnswer": {"@type": "Answer", "text": "Un refus est un désaccord de votre client : voyez avec lui. Si la facture doit être annulée ou corrigée, c'est un avoir ou une facture rectificative qui la corrige, en citant le numéro et la date de la facture d'origine. Le vérificateur gratuit ne tranche pas le désaccord ; il vérifie que l'avoir ou la nouvelle facture passera les règles."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a></p>
+<header>
+<h1>Facture électronique rejetée (213) ou refusée (210) : qui l'a dit, quel motif, et quoi corriger</h1>
+<p class="lede">Depuis le 1er septembre 2026, chaque facture électronique reçoit des statuts : déposée, reçue, approuvée… ou rejetée, ou refusée. Les deux derniers arrivent avec un code motif comme <code>DOUBLON</code> ou <code>TX_TVA_ERR</code>. Nous avons passé les 51 codes de la liste officielle de FNFE-MPE dans ses propres règles, statut par statut : voici lesquels sont admis avec quel statut, ce qu'ils veulent dire, et lesquels un contrôle du fichier peut prévenir avant l'envoi.</p>
+<p><a class="cta" href="./?profil=france#drop">Vérifier une facture avant de la renvoyer</a> <a class="cta alt" href="avoir-facture-electronique.html">Faire un avoir électronique</a></p>
+<p class="fine">Gratuit, sans compte ; le fichier ne quitte pas votre ordinateur. L'interface du vérificateur est en anglais. Nous ne sommes pas une plateforme agréée et ne transmettons aucune facture.</p>
+</header>
+<section>
+<h2>Rejetée ou refusée : pas la même personne, pas la même suite</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Statut</th><th scope="col">Qui l'envoie</th><th scope="col">Ce que cela veut dire</th><th scope="col">Motifs admis</th></tr></thead>
+<tbody>
+<tr id="s-213"><td><strong>213 Rejetée</strong></td><td>Une plateforme agréée</td><td>Le fichier n'a pas passé ses contrôles. À corriger et redéposer.</td><td>12</td></tr>
+<tr id="s-210"><td><strong>210 Refusée</strong></td><td>L'acheteur</td><td>Le client refuse la facture. À régler avec lui, souvent par un avoir.</td><td>13 (20 en B2G)</td></tr>
+<tr id="s-207"><td><strong>207 En litige</strong></td><td>L'acheteur</td><td>Le client conteste un point sans refuser la facture.</td><td>26</td></tr>
+<tr id="s-501"><td><strong>501 Irrecevable</strong></td><td>Une plateforme</td><td>Le fichier n'a pas pu être lu (vide, mauvais type, syntaxe, pièce jointe…).</td><td>10</td></tr>
+<tr id="s-221"><td><strong>221 Erreur de routage</strong></td><td>Une plateforme</td><td>La facture n'a pas trouvé son destinataire.</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>Le parcours normal est 200 Déposée, 202 Reçue, 203 Mise à disposition, 204 Prise en charge, 205 Approuvée, 211 Paiement transmis, 212 Encaissée. Chaque statut est un message XML au format CDAR. Dans l'exemple de rejet publié par FNFE-MPE (facture F202500004, motif <code>DOUBLON</code>), c'est la plateforme qui émet le 213, en phase de transmission, et elle l'adresse au vendeur, à l'acheteur et au PPF, la plateforme de l'administration. Dans son exemple de litige, le motif est <code>TX_TVA_ERR</code>, « Taux de TVA erroné ».</p>
+<p>La règle BR-FR-CDV-15 impose un motif avec six statuts : 206, 207, 208, 210, 213 et 501. Les statuts 206 et 208 sont nommés dans les deux sens dans le fichier de règles (« Approuvée partiellement » et « Suspendue ») : nous les citons par leur numéro.</p>
+</section>
+<section id="motifs">
+<h2>Les codes motif, statut par statut</h2>
+<p>La liste vient des règles BR-FR-CDV-CL-09 de FNFE-MPE (Schematron 1.4.0.04 du 4 septembre 2026) : une liste générale de 51 codes, puis une liste par statut. Nous ne l'avons pas recopiée à la main : nous avons pris l'exemple de rejet de FNFE, remplacé le statut et le motif pour chaque couple (51 codes × 9 statuts, 459 essais) et lancé les règles officielles. Un code est « admis » quand aucune règle CL-09 ne se déclenche.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Libellé</th><th scope="col">Admis avec</th><th scope="col">Le vérificateur gratuit peut-il le prévenir ?</th></tr></thead>
+<tbody>
+<tr id="m-MONTANTTOTAL_ERR"><td><code>MONTANTTOTAL_ERR</code></td><td>Montant total erroné</td><td data-statuts="213 210 207 210B2G">213, 210, 207, 210 B2G</td><td>En partie : la cohérence des totaux (<a href="rules/fr/br-co-13.html">BR-CO-13</a>, <a href="rules/fr/br-co-15.html">BR-CO-15</a>, <a href="rules/fr/br-co-17.html">BR-CO-17</a>), pas l'écart avec la commande.</td></tr>
+<tr id="m-CALCUL_ERR"><td><code>CALCUL_ERR</code></td><td>Erreur de calcul de la facture</td><td data-statuts="213 210 207 210B2G">213, 210, 207, 210 B2G</td><td>Oui pour les calculs du fichier : <a href="rules/fr/br-co-10.html">BR-CO-10</a>, <a href="rules/fr/br-co-13.html">BR-CO-13</a>, <a href="rules/fr/br-co-15.html">BR-CO-15</a>, <a href="rules/fr/br-co-17.html">BR-CO-17</a>.</td></tr>
+<tr id="m-DOUBLON"><td><code>DOUBLON</code></td><td>Facture en doublon (déjà émise / reçue) *</td><td data-statuts="213 210 207 210B2G">213, 210, 207, 210 B2G</td><td>Non : un fichier seul ne dit pas s'il a déjà été envoyé.</td></tr>
+<tr id="m-DEST_INC"><td><code>DEST_INC</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213 207">213, 207</td><td>—</td></tr>
+<tr id="m-ADR_ERR"><td><code>ADR_ERR</code></td><td>Adresse de facturation électronique erronée</td><td data-statuts="213 210 207 210B2G">213, 210, 207, 210 B2G</td><td>En partie : adresse électronique présente et bien formée (<a href="rules/fr/br-fr-12.html">BR-FR-12</a>, <a href="rules/fr/br-fr-13.html">BR-FR-13</a>, <a href="rules/fr/br-fr-21.html">BR-FR-21</a>) ; pas qu'elle est la bonne.</td></tr>
+<tr id="m-REJ_SEMAN"><td><code>REJ_SEMAN</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_UNI"><td><code>REJ_UNI</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_COH"><td><code>REJ_COH</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_ADR"><td><code>REJ_ADR</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_CONT_B2G"><td><code>REJ_CONT_B2G</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_REF_PJ"><td><code>REJ_REF_PJ</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-REJ_ASS_PJ"><td><code>REJ_ASS_PJ</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="213">213</td><td>Selon le motif : un rejet de plateforme vient de ses contrôles du fichier. Passez la facture au vérificateur pour voir les règles qu'elle enfreint.</td></tr>
+<tr id="m-TX_TVA_ERR"><td><code>TX_TVA_ERR</code></td><td>Taux de TVA erroné *</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>En partie : un taux incohérent avec la catégorie ou la ventilation (<a href="rules/fr/br-s-05.html">BR-S-05</a>, <a href="rules/fr/br-s-08.html">BR-S-08</a>) ; pas le choix du bon taux.</td></tr>
+<tr id="m-NON_CONFORME"><td><code>NON_CONFORME</code></td><td>Mention légale manquante</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>En partie : les notes obligatoires (<a href="rules/fr/br-fr-05.html">BR-FR-05</a>) et les <a href="nouvelles-mentions-obligatoires-facture-2026.html">mentions 2026</a>.</td></tr>
+<tr id="m-DEST_ERR"><td><code>DEST_ERR</code></td><td>Erreur de destinataire</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-TRANSAC_INC"><td><code>TRANSAC_INC</code></td><td>Transaction inconnue</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-EMMET_INC"><td><code>EMMET_INC</code></td><td>Émetteur inconnu</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-CONTRAT_TERM"><td><code>CONTRAT_TERM</code></td><td>Contrat terminé</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-DOUBLE_FACT"><td><code>DOUBLE_FACT</code></td><td>Double facturation</td><td data-statuts="210 207 210B2G">210, 207, 210 B2G</td><td>Non : un fichier seul ne dit pas s'il a déjà été envoyé.</td></tr>
+<tr id="m-CMD_ERR"><td><code>CMD_ERR</code></td><td>N° de commande incorrect ou manquant</td><td data-statuts="210 207 206 208 210B2G">210, 207, 206, 208, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-REF_CT_ABSENT"><td><code>REF_CT_ABSENT</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="210 207 206 208 210B2G">210, 207, 206, 208, 210 B2G</td><td>—</td></tr>
+<tr id="m-AUTRE"><td><code>AUTRE</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="207 206 210B2G">207, 206, 210 B2G</td><td>—</td></tr>
+<tr id="m-COORD_BANC_ERR"><td><code>COORD_BANC_ERR</code></td><td>Erreur de coordonnées bancaires</td><td data-statuts="207 208 210B2G">207, 208, 210 B2G</td><td>En partie : format et clé de l'IBAN (INV-024, INV-025) ; pas que c'est votre compte.</td></tr>
+<tr id="m-SIRET_ERR"><td><code>SIRET_ERR</code></td><td>SIRET erroné ou absent</td><td data-statuts="207 206 208">207, 206, 208</td><td>En partie : présence et format des identifiants (<a href="rules/fr/br-fr-10.html">BR-FR-10</a>, <a href="rules/fr/br-fr-11.html">BR-FR-11</a>) ; pas que c'est la bonne société.</td></tr>
+<tr id="m-CODE_ROUTAGE_ERR"><td><code>CODE_ROUTAGE_ERR</code></td><td>Code de routage absent ou erroné</td><td data-statuts="207 206 208">207, 206, 208</td><td>Non : le code de routage dépend de l'annuaire de l'acheteur.</td></tr>
+<tr id="m-REF_ERR"><td><code>REF_ERR</code></td><td>Référence incorrecte</td><td data-statuts="207 206 208">207, 206, 208</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-PU_ERR"><td><code>PU_ERR</code></td><td>Prix unitaires incorrects</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-REM_ERR"><td><code>REM_ERR</code></td><td>Remise erronée</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-QTE_ERR"><td><code>QTE_ERR</code></td><td>Quantité facturée incorrecte</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-ART_ERR"><td><code>ART_ERR</code></td><td>Article facturé incorrect</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-MODPAI_ERR"><td><code>MODPAI_ERR</code></td><td>Modalités de paiement incorrectes</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-QUALITE_ERR"><td><code>QUALITE_ERR</code></td><td>Qualité d'article livré incorrecte</td><td data-statuts="207 206">207, 206</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-LIVR_INCOMP"><td><code>LIVR_INCOMP</code></td><td>Problème de livraison</td><td data-statuts="207 206 210B2G">207, 206, 210 B2G</td><td>Non : c'est un désaccord commercial, pas une erreur de fichier.</td></tr>
+<tr id="m-RETRAIT_MAN_SERV"><td><code>RETRAIT_MAN_SERV</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="210B2G">210 B2G</td><td>—</td></tr>
+<tr id="m-ST_CT_NON_DECLAR"><td><code>ST_CT_NON_DECLAR</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="210B2G">210 B2G</td><td>—</td></tr>
+<tr id="m-SUPPR_COMP_AVOIR"><td><code>SUPPR_COMP_AVOIR</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="210B2G">210 B2G</td><td>—</td></tr>
+<tr id="m-TRANSF_PMNT_REGIE"><td><code>TRANSF_PMNT_REGIE</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="210B2G">210 B2G</td><td>—</td></tr>
+<tr id="m-JUSTIF_ABS"><td><code>JUSTIF_ABS</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="208">208</td><td>—</td></tr>
+<tr id="m-CONTACT_ACHTR"><td><code>CONTACT_ACHTR</code></td><td><em>pas de libellé dans les sources lues</em></td><td data-statuts="">aucun (voir plus bas)</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Libellés : marqués * , tels qu'ils figurent dans les messages d'exemple de FNFE-MPE ; les autres, tels que les reprend la documentation d'OVHcloud (mise à jour le 18 novembre 2026) d'après l'annexe A de la norme AFNOR XP Z12-012, qui précise que le libellé affiché par votre plateforme peut être formulé autrement. Nous n'avons pas lu l'annexe A elle-même ; quand aucune de ces sources ne donne de libellé, nous n'en inventons pas. « 210 B2G » : le refus d'une facture adressée à une entité publique, que la règle reconnaît à l'émetteur 9999 (schéma 0238).</p>
+<p>Les autres statuts ont des listes courtes : 200 Déposée admet seulement <code>NON_TRANSMISE</code>, 221 Erreur de routage seulement <code>ROUTAGE_ERR</code>, et 501 Irrecevable dix codes <code>IRR_…</code> : <code>IRR_VIDE_F</code>, <code>IRR_TYPE_F</code>, <code>IRR_SYNTAX</code>, <code>IRR_TAILLE_PJ</code>, <code>IRR_NOM_PJ</code>, <code>IRR_VID_PJ</code>, <code>IRR_EXT_DOC</code>, <code>IRR_TAILLE_F</code>, <code>IRR_ANTIVIRUS</code>, <code>IRR_NOM_F</code>.</p>
+</section>
+<section>
+<h2>Ce que l'essai a montré</h2>
+<ul>
+<li><strong>Une plateforme ne rejette pas pour un taux de TVA.</strong> <code>TX_TVA_ERR</code> n'est admis qu'avec 210, 207 et le refus B2G : contester le taux est l'affaire de l'acheteur. Les codes d'un rejet 213 portent sur les montants, les calculs, les doublons, l'adresse et les contrôles propres à la plateforme.</li>
+<li><strong><code>CONTACT_ACHTR</code> n'est admis avec aucun statut.</strong> Il figure dans la liste générale et dans le message de la règle du refus B2G, qui en nomme 21, mais le test de cette règle n'en accepte que 20 et l'omet. Un refus B2G envoyé avec ce code échoue donc à BR-FR-CDV-CL-09_MDT-113_210B2G, alors que le message de la règle le dit autorisé. C'est un écart dans le fichier de FNFE, pas un choix que nous avons fait.</li>
+<li><strong>Les codes <code>REJ_…</code> sont réservés au rejet 213</strong>, et <code>JUSTIF_ABS</code> au statut 208.</li>
+</ul>
+<p class="fine">Méthode et résultat complet : <code>eval/cdar-reason-matrix.mjs</code> et <code>eval/cdar-reason-matrix-2026-12-01.md</code> dans le code source. Le moteur qui exécute ces règles a donné les mêmes résultats que Saxon sur 780 essais sur 780. Nous n'avons pas comparé ces listes avec les messages d'une vraie plateforme.</p>
+</section>
+<section>
+<h2>Après un rejet ou un refus</h2>
+<p><strong>Rejet (213).</strong> Lisez le code et le libellé du motif, corrigez le fichier et redéposez-le. Les erreurs de calcul et d'adresse se voient dans le fichier : le vérificateur applique les règles EN 16931 et françaises (BR-FR) dans votre navigateur et nomme le champ à corriger. Les codes d'erreur que les plateformes citent sont expliqués sur la page <a href="br-fr-error-codes.html">codes d'erreur BR-FR</a>. Pour <code>DOUBLON</code>, vérifiez d'abord si la facture n'a pas déjà été reçue.</p>
+<p><strong>Refus (210).</strong> Le refus vient de votre client : réglez le désaccord avec lui. Si la facture doit être annulée ou corrigée, c'est un avoir ou une facture rectificative qui la corrige, en citant le numéro et la date de la facture d'origine (voir <a href="avoir-facture-electronique.html">l'avoir électronique</a>). Le vérificateur ne tranche pas le désaccord ; il vérifie que l'avoir passera les règles.</p>
+<p>Vous choisissez encore votre plateforme ? <a href="plateforme-agreee-facture-electronique.html">La liste officielle des plateformes agréées, comptée</a>.</p>
+</section>
+<section>
+<h2>Pour les experts-comptables</h2>
+<p>Vos clients vont vous transmettre leurs rejets et leurs refus. Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Quelle différence entre une facture rejetée et une facture refusée ?</h3>
+<p>Le statut 213 Rejetée vient d'une plateforme agréée : la facture n'a pas passé ses contrôles. Le statut 210 Refusée vient de l'acheteur : il conteste la facture elle-même (montant, TVA, commande, doublon…). Dans l'exemple publié par FNFE-MPE, le rejet 213 est émis par la plateforme et adressé au vendeur, à l'acheteur et au PPF.</p>
+<h3>Quels codes motif peut porter une facture rejetée (213) ?</h3>
+<p>D'après les règles BR-FR-CDV de FNFE-MPE (version 1.4.0.04), douze : MONTANTTOTAL_ERR, CALCUL_ERR, DOUBLON, DEST_INC, ADR_ERR et sept codes propres aux plateformes, REJ_SEMAN, REJ_UNI, REJ_COH, REJ_ADR, REJ_CONT_B2G, REJ_REF_PJ et REJ_ASS_PJ. TX_TVA_ERR n'en fait pas partie : un taux de TVA contesté passe par un refus (210) ou un litige (207).</p>
+<h3>Un motif est-il obligatoire ?</h3>
+<p>Oui pour six statuts : la règle BR-FR-CDV-15 exige un motif (MDT-113) avec 206, 207, 208, 210, 213 et 501. Un message de statut 213 ou 210 sans motif est lui-même non conforme.</p>
+<h3>Que faire après un rejet 213 ?</h3>
+<p>Lisez le code et le libellé du motif, corrigez le fichier et déposez-le de nouveau auprès de votre plateforme. Les motifs de calcul et d'adresse se voient dans le fichier : passez-le au vérificateur gratuit avant de le renvoyer. Pour DOUBLON, vérifiez d'abord si la facture n'a pas déjà été reçue : la renvoyer ne ferait que la dupliquer.</p>
+<h3>Que faire après un refus 210 ?</h3>
+<p>Un refus est un désaccord de votre client : voyez avec lui. Si la facture doit être annulée ou corrigée, c'est un avoir ou une facture rectificative qui la corrige, en citant le numéro et la date de la facture d'origine. Le vérificateur gratuit ne tranche pas le désaccord ; il vérifie que l'avoir ou la nouvelle facture passera les règles.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Les dates et les obligations peuvent changer ; seuls les textes publiés par la DGFiP font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>

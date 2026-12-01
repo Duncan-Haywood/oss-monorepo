@@ -12,6 +12,24 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
+  Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
+  and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
+  Florida Notice to Owner (`lienorAddress`), the Arizona, Michigan and Ohio notices, Wyoming's
+  "Name, address and telephone number" (`claimantContact`), California's "Your company: name,
+  address" (`claimant`), the Miller Act notice and the Texas lien affidavit (§ 53.054(a)(7), "the
+  claimant's name, mailing address"). PayApps filled only the name, so a sub typed its own address
+  on every form. Now `organization.mailing_address` and `organization.phone` (migration 0121) are set
+  by an admin under People and company → Company details (`GET`/`PATCH /api/orgs/:orgId/company`,
+  any member reads, admins write; a blank clears, a field left out is kept, 300 and 40 characters)
+  and fill those blanks (`src/shared/company-contact.ts`: the address blanks, and name then address
+  one per line in the one-blank fields). Forms that ask the name only (Texas notices of claim,
+  `claimantName`) keep the name. A form with an address blank and no saved address links to where to
+  save it (`CompanyAddressHint`). Tests: `src/shared/company-contact.test.ts` (each key is still a
+  field on some state's form, so a renamed field fails here), `test/worker/company-address.test.ts`
+  (MI, MO, FL, WY, CA, TX waivers, notices, affidavit and Miller prefills; editor refused; another
+  company refused). Not done: the sworn statement's "From" address and the G702's contractor block
+  do not read it yet; a separate physical address (Texas affidavit) is the user's to add.
 - The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
   closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
   line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
@@ -2712,7 +2730,31 @@ nothing to copy. No customers yet. Paid plans are dark
   estimating page on the marketing site says so (catalogue re-exported). Why: the purchase orders from
   a won bid are only as good as the supplier names on its lines, and the lines mostly arrive by import.
   Not done: matching a typed name against the suppliers already on the company's jobs (two spellings
-  of one supplier make two orders, as typed names do today).
+  of one supplier make two orders, as typed names do today); landed next entry.
+
+- Estimates, part 2, a bid's subs and suppliers matched to the company's own (2026-12-01, every plan
+  sees the suggestions, Crew and up makes the commitments, estimate-vendor-match-known): the Not done
+  of the entry above. A won bid's subcontracts and purchase orders now take the spelling the company
+  already uses on its jobs' commitments (typed or from QuickBooks; the most used spelling first, then
+  the most recent, at most 500), matched on the certificates' `vendorKey` (case, punctuation, "&" as
+  "and" and suffixes such as "Inc.", "LLC" and a dotted "L.L.C." ignored), so "abc supply, inc." and
+  "A.B.C. Supply Co" on two lines make one order written "ABC Supply". Within a bid the same key joins
+  lines too (before, only case-blind), and a name new to the company keeps the bid's first spelling
+  across every item. A different company is never merged ("ABC Supply West" stays its own), and no
+  amount moves (100 random spellings total exactly what one spelling does). The editor suggests the
+  known names on a line's supplier or sub box and says "On your jobs as ABC Supply; the won job uses
+  that name" when a typed name will be rewritten; the win panel's preview uses the same names.
+  `EstimateDetailDto.knownVendors`; pure `vendorSpeller` and `knownSpelling` in
+  `src/shared/estimate.ts`, an optional `knownVendors` argument on `subcontractsFromEstimate` and
+  `purchaseOrdersFromEstimate`; `knownVendors` (one grouped query) in
+  `src/worker/services/payapps/estimates.ts`. Tests: `src/shared/estimate.test.ts` (spellings,
+  suffix-only names, first known spelling wins, one order and one subcontract per company, the
+  random no-amount-change check, the editor hint), `test/worker/estimates.test.ts` (a second won bid
+  writes the first job's spellings; another company's vendors are never offered). The estimating
+  page on the marketing site says so (catalogue re-exported). Why: the job-cost page, lower-tier
+  waivers and certificate gaps all key on the commitment's vendor, so two spellings of one supplier
+  split its spend, its waivers and its insurance check in two. Not done: the same matching when a
+  person types a commitment on the job-cost page, and merging two spellings already saved.
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
@@ -3924,6 +3966,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
+- **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
 
 ## Next (suite, by promise)
 

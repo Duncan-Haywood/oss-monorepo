@@ -34,8 +34,9 @@
   "outcome": "success",
   "errors": [
     "First local suite run failed 2 checks I introduced: meta description over 160 chars, and number-parse.test.mjs's Number( guard on two post-regex/BigInt conversions; fixed with a shorter description and parseInt on regex-matched digits.",
-    "CI: payapps (lint) red from main, not this change: notices.ts selected lienState twice (merge race between PR #20878 and PR #20984), biome noDuplicateObjectKeys. Fixed forward here by removing the duplicate; venture_lint.py ok.",
-    "CI: risk-review job never got a runner twice (ci_starvation.py exit 1 on runs 46619244919 and 46619833867); local risk_review.py reported nothing blocked."
+    "CI: payapps (lint) red from main, not this change: notices.ts selected lienState twice (merge race between PR #20878 and PR #20984), biome noDuplicateObjectKeys. Fixed forward here by removing the duplicate (venture_lint.py ok); main fixed the same line in parallel before this merged, so the merge made it a no-op.",
+    "CI: risk-review job never got a runner twice (ci_starvation.py exit 1 on runs 46619244919 and 46619833867); local risk_review.py reported nothing blocked.",
+    "GitHub REST rate limit (shared across the account's scheduled sessions) hit twice while polling checks; ~40 min of waiting. First merge attempt 405: page.test.mjs conflict with the material-price-escalation page; merged main, kept both modules, tests 593/593."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -67,7 +68,7 @@
     "ventures/pay-app-guides/README.md row"
   ],
   "goal": null,
-  "notes": "Security queue: 16 alerts all claimed (exit 3). Ideas inbox empty. Route: ventures/1. roadmap_claim --bets: no free Next items; Start here pointed at bet #1 front-door pages. Gap: concrete and site-work trade pages explain unit-price lines but no tool existed. Claimed claim/payapps/unit-price-billing. Local: run_venture_tests.py pay-app-guides ok (588 tests + site page checks + unwired checks); unitprice.test.mjs 8/8 incl. PayApps' own extendCents cases and a change-order-log round trip; Playwright at 390px: example loads, $140,581.83 period, $126,523.65 due, $3,150.00 overrun, no console errors, scrollWidth 390. No outside hosts reachable; the page makes no statute or contract-form claims.",
+  "notes": "Security queue: 16 alerts all claimed (exit 3). Ideas inbox empty. Route: ventures/1. roadmap_claim --bets: no free Next items; Start here pointed at bet #1 front-door pages. Gap: concrete and site-work trade pages explain unit-price lines but no tool existed. Claimed claim/payapps/unit-price-billing. Local: run_venture_tests.py pay-app-guides ok (588 tests + site page checks + unwired checks); unitprice.test.mjs 8/8 incl. PayApps' own extendCents cases and a change-order-log round trip; Playwright at 390px: example loads, $140,581.83 period, $126,523.65 due, $3,150.00 overrun, no console errors, scrollWidth 390. No outside hosts reachable; the page makes no statute or contract-form claims. After merging main: run_venture_tests.py pay-app-guides ok (593 tests + site checks). CI green, 42 check runs, before the conflict.",
   "corrections": [],
   "redteam": null,
   "usage": {
