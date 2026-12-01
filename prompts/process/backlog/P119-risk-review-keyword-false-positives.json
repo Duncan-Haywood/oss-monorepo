@@ -1,0 +1,25 @@
+{
+  "id": "P119",
+  "title": "risk_review keyword checks fire on prose: 'session', 'checkout', 'outbound', 'drip', schema.org",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Three of the risk review's keyword checks matched bare words, so most of their hits were noise: 'session' in CI tools about cloud sessions, 'git/sparse checkout', 'outbound' in run records and 'Outbound hosts', roofing 'drip edge', and JSON-LD / xmlns namespace URIs as new outbound hosts. Every run answers each fired check in its PR body, and a check that is usually wrong trains runs to wave it through.",
+  "evidence": [
+    "prompts/runs/*.json doc_friction naming risk_review.py, 2026-11-24 to 2026-12-01: 'session' 43, 'outbound' 33, 'drip' 9, 'checkout' 5",
+    "promptctl.py measure 2026-12-01: risk_review.py 147 friction reports, 7 live in the last 3 days"
+  ],
+  "change": "Write 'session' and 'checkout' in their code shapes, 'outbound' and 'drip' only as outreach phrases, and skip namespace hosts (schema.org, w3.org, schemas.microsoft.com, buildingsmart, purl, json-schema) only when the host ends there (schema.org.evil.net and schema.org@evil.net still fire). Test files stay in C-outbound because they run in CI.",
+  "touches": [
+    "platform/security/risk_review.py",
+    "platform/security/test_risk_review.py"
+  ],
+  "metric": "C-auth-payments / L-email / C-outbound hits over the last 80 first-parent merges on main, old rules vs new; and risk_review friction reports naming these words after 2026-12-01",
+  "baseline": "80 merges to ed667881e: C-auth-payments 7, L-email 7, C-outbound 14 (new rules: 3, 2, 12; all 11 dropped hits read by hand as false positives)",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": null,
+  "result": null,
+  "history": []
+}
