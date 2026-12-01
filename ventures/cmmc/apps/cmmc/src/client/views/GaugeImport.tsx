@@ -11,7 +11,7 @@ import {
   type GaugeKind,
   type GaugeStatus,
 } from "@shared/calibration";
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import { type GaugeColumnKind, gaugeRowsIn } from "@shared/gauges-import";
 import { readXlsx } from "@shared/xlsx";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

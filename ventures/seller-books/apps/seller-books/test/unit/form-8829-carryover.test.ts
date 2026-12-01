@@ -42,6 +42,7 @@ describe("findPriorCarryover", () => {
       operatingCents: 71_000,
       depreciationCents: 61_536,
       heldThrough: [],
+      mileageRateCents: null,
     });
     expect(r.asked).toEqual([2025]);
   });
@@ -57,6 +58,19 @@ describe("findPriorCarryover", () => {
       operatingCents: 5_000,
       depreciationCents: 0,
       heldThrough: [2024, 2025],
+      mileageRateCents: null,
+    });
+  });
+
+  it("passes on the rate the earlier year's car expense was priced at", async () => {
+    const r = years({
+      2025: { kind: "simplified" },
+      2024: { kind: "form8829", line43Cents: 6_000, line44Cents: 0, mileageRateCents: 20 },
+    });
+    expect(await findPriorCarryover(2026, r.read)).toMatchObject({
+      fromYear: 2024,
+      heldThrough: [2025],
+      mileageRateCents: 20,
     });
   });
 
@@ -87,6 +101,7 @@ describe("carryoverWarnings", () => {
     operatingCents: 71_000,
     depreciationCents: 61_536,
     heldThrough: [],
+    mileageRateCents: null,
   };
 
   it("says nothing on a year with no entry or with matching lines 25 and 31", () => {
@@ -107,5 +122,14 @@ describe("carryoverWarnings", () => {
     ).toMatch(
       /held through 2025 by the simplified method\. The simplified method cannot use it in 2026/,
     );
+  });
+
+  it("names a saved rate behind the earlier year's figures, and stays quiet about the IRS table", () => {
+    expect(
+      carryoverWarnings(2026, regular(0, 0), true, { ...prior, mileageRateCents: 20 })[0],
+    ).toMatch(
+      /\(line 44\) \(its car expense at the 20 cents a mile saved with your 2025 estimated-tax figures\), but/,
+    );
+    expect(carryoverWarnings(2026, regular(0, 0), true, prior)[0]).not.toMatch(/cents a mile/);
   });
 });

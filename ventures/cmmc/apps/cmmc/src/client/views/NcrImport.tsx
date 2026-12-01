@@ -4,7 +4,7 @@
 // CSV; the server reads that text (src/shared/ncr-import.ts, services/nonconforming/import.ts). The
 // preview works on every plan; adding needs Level 2 + Quality.
 
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import { type NcrColumnKind, ncrRowsIn } from "@shared/ncr-import";
 import {
   DISPOSITION_LABEL,

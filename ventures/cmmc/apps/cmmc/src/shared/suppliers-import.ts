@@ -14,7 +14,7 @@
 //
 // An ASL's "Status" column is the shop's approval status (Approved, Conditional, Disqualified), not the
 // CMMC status, so only a header that says CMMC (or "certification") is read as the CMMC status.
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,

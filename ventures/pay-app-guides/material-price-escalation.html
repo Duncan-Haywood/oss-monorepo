@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b51'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Material Price Escalation Clause: Bill the Increase</title>
+  <meta name="description" content="How a material escalation clause works (index, threshold, cap, two-way), a free calculator for each material, and the change order request to send the GC.">
+  <meta property="og:title" content="Material price escalation: what the clause pays, and the change order to ask for it">
+  <meta property="og:description" content="How a material escalation clause works (index, threshold, cap, two-way), a free calculator for each material, and the change order request to send the GC.">
+  <link rel="canonical" href="./material-price-escalation.html">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Material price escalation: what the clause pays, and the change order to ask for it", "datePublished": "2026-12-01", "dateModified": "2026-12-01"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a material price escalation clause?", "acceptedAnswer": {"@type": "Answer", "text": "A clause in a subcontract or purchase order that lets the price change when the cost of named materials moves after the bid. It usually names each material, a base price or index value at bid, a threshold the change must pass, whether only the part beyond the threshold or the whole change is paid, whether decreases are credited back, a cap, the notice to give and the paperwork to attach. Without one, a fixed-price subcontract usually leaves the increase with the sub."}}, {"@type": "Question", "name": "How is a material escalation adjustment calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the current index or price by the one at bid to get the change, take off the threshold if only the excess is paid, limit it to any cap, and multiply by the cost of that material in the bid. For example, rebar bid at $84,000.00 with its index up 10% and a 5% threshold paid on the excess gives 5% of $84,000.00, which is $4,200.00. The calculator on this page does this line by line and drafts the change order request."}}, {"@type": "Question", "name": "Which index should an escalation clause use?", "acceptedAnswer": {"@type": "Answer", "text": "One both sides can read every month without asking the other: often a Bureau of Labor Statistics Producer Price Index series for the material (for example WPU1017, steel mill products, or WPU081, lumber), or a named supplier's published price. Write the series ID, the month used as the base, and which month's reading applies to each delivery into the clause. Indexes are revised, so record the reading and the date you read it."}}, {"@type": "Question", "name": "Can I bill escalation on my pay application before the change order is signed?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Most GCs pay only executed change orders on the schedule of values, so an unsigned escalation request stays on your change order log, and the work is billed on the new change order line once it is signed. Check your subcontract's change order article. This is not legal advice."}}]}</script>
+</head>
+<body>
+<header>
+  <p class="kicker">Pay app guides · <a href="./">schedule of values calculator</a></p>
+  <h1>Material price escalation: what the clause pays, and the change order to ask for it</h1>
+  <p>When steel, copper, lumber or conduit costs more at delivery than it did on bid day, a fixed-price subcontract usually leaves the difference with you, unless the subcontract has a <strong>material price escalation clause</strong>. This page sets out the terms such a clause turns on, has a calculator that works the adjustment for each material from the index or price at bid and today, and drafts the change order request to send the GC. Once the change order is signed, it is billed like any other: see <a href="change-orders-schedule-of-values.html">change orders and the schedule of values</a>.</p>
+  <nav class="guides" aria-label="Guides">
+    <a href="change-orders-schedule-of-values.html">Change orders and the SOV</a>
+    <a href="change-order-log.html">Change order log</a>
+    <a href="change-order-template.html">Free change order form</a>
+    <a href="stored-materials-billing.html">Billing stored materials</a>
+  </nav>
+</header>
+<main>
+<section class="card" id="calculator">
+  <h2>Escalation calculator</h2>
+  <p>One line per material in the clause: <code>material, its cost in your bid, base index or price, current index or price</code>, for example <code>Rebar, 84,000.00, 300, 330</code>. An index value and a unit price both work, as long as the base and the current figure are the same kind. Tab-separated columns pasted from a spreadsheet work too. Your numbers stay in this browser tab.</p>
+  <p><button type="button" class="secondary" id="sample">Load the example</button></p>
+  <div class="grid">
+    <div><label for="project">Project</label><input id="project" value=""></div>
+    <div><label for="gc">General contractor</label><input id="gc" value=""></div>
+    <div><label for="clause">Clause (where it is in the subcontract)</label><input id="clause" value="" placeholder="Exhibit C, material price adjustment"></div>
+    <div><label for="threshold">Threshold (%)</label><input id="threshold" inputmode="decimal" value="" placeholder="5"></div>
+    <div><label for="mode">Above the threshold, pay</label><select id="mode"><option value="excess">only the change beyond it</option><option value="full">the whole change</option></select></div>
+    <div><label for="cap">Cap on increases (% of the material&#x27;s cost)</label><input id="cap" inputmode="decimal" value="" placeholder="blank for none"></div>
+    <div><label for="markup">Markup on a net increase (%)</label><input id="markup" inputmode="decimal" value="" placeholder="blank if the clause allows none"></div>
+    <div><label for="twoway"><input type="checkbox" id="twoway"> Two-way: decreases are credited</label></div>
+    <div><label for="changeDate">Date the price changed (YYYY-MM-DD)</label><input id="changeDate" value="" placeholder="2026-11-10"></div>
+    <div><label for="noticeDays">Days allowed for notice</label><input id="noticeDays" inputmode="numeric" value="" placeholder="30"></div>
+  </div>
+  <div><label for="lines">Materials: material, cost in your bid, base index or price, current index or price</label><textarea id="lines" rows="5" spellcheck="false" placeholder="Rebar, 84,000.00, 300, 330"></textarea></div>
+  <div id="errors" aria-live="polite"></div>
+  <div class="scroll"><table class="stack compact" role="table">
+    <thead><tr role="row"><th role="columnheader" scope="col">Material</th><th role="columnheader" scope="col">Cost in bid</th><th role="columnheader" scope="col">Index change</th><th role="columnheader" scope="col">Adjusted</th><th role="columnheader" scope="col">Amount</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p id="totals" class="note" aria-live="polite"></p>
+  <div id="findings" aria-live="polite"></div>
+  <h3>Change order request</h3>
+  <p id="letter" class="note letter"></p>
+  <p><button type="button" id="copy">Copy the request</button></p>
+  <p class="note">The example uses made-up index values, not real readings: a 5% threshold paid on the excess, increases capped at 15%, two-way. Rebar up 10% pays 5% of $84,000.00, $4,200.00; copper wire up 25% would pay 20% but the cap holds it to 15% of $46,500.00, $6,975.00; conduit up 4% is inside the threshold; lumber down 15% credits 10% of $9,800.00, -$980.00. The request is for $10,195.00. The calculator does the arithmetic and the wording only: it reads no subcontract and no index.</p>
+</section>
+
+<section class="card">
+  <h2>The terms an escalation clause turns on</h2>
+  <div class="scroll"><table class="stack" role="table">
+    <thead><tr role="row"><th role="columnheader" scope="col">Term</th><th role="columnheader" scope="col">What it decides</th><th role="columnheader" scope="col">What to look for</th></tr></thead>
+    <tbody>
+      <tr role="row"><td role="cell" data-label="Term">Materials covered</td><td role="cell" data-label="What it decides">Which materials can move the price</td><td role="cell" data-label="What to look for">A named list (often a schedule attached to the subcontract). A material not on it is usually your risk.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Base price or index</td><td role="cell" data-label="What it decides">Where the change is measured from</td><td role="cell" data-label="What to look for">A price or index value fixed at bid, with the date, the source and the series ID written down. A supplier quote dated the bid week is a common base for a named product.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Threshold (trigger)</td><td role="cell" data-label="What it decides">How far the price must move before anything is paid</td><td role="cell" data-label="What to look for">Often a few percent. Read whether only the part beyond it is paid (&quot;excess&quot;) or the whole change once it is crossed (&quot;full&quot;): the calculator has both.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Two-way or one-way</td><td role="cell" data-label="What it decides">Whether a drop gives the GC a credit</td><td role="cell" data-label="What to look for">Two-way clauses credit decreases on the same terms; owners and GCs often ask for them in exchange for paying increases.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Cap</td><td role="cell" data-label="What it decides">The most the price can rise</td><td role="cell" data-label="What to look for">A percent of each material&#x27;s cost or of the contract. FAR 52.216-4 caps increases at 10% of the original unit price and puts no limit on decreases.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Overhead and profit</td><td role="cell" data-label="What it decides">Whether markup is added</td><td role="cell" data-label="What to look for">Some forms pay the cost change only; others allow your usual markup. Add it only where the clause says so.</td></tr>
+      <tr role="row"><td role="cell" data-label="Term">Notice and backup</td><td role="cell" data-label="What it decides">What you must send, by when</td><td role="cell" data-label="What to look for">A written notice within a set number of days of the increase, with supplier invoices or quotes and the index readings. Late notice can lose the adjustment.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The federal form, read on acquisition.gov on 2026-12-01: <a href="https://www.acquisition.gov/far/52.216-4" rel="noopener">FAR 52.216-4, Economic Price Adjustment, Labor and Material</a>, limits the aggregate of increases to any contract unit price to 10 percent of the original unit price, sets no percentage limit on decreases, and asks the contractor to notify the contracting officer within 60 days after an increase or decrease. In private work, <a href="https://www.consensusdocs.org/contract/200-1/" rel="noopener">ConsensusDocs 200.1</a> is a published amendment for time- and price-impacted materials: a schedule of the materials, their base prices and the index, adjustments up or down, and a cap (as ConsensusDocs describes it, read through search results on 2026-12-01). Most private subcontracts have no such clause unless one is negotiated in; AIA&#x27;s standard forms are not quoted here and this page is not an AIA document.</p>
+</section>
+
+<section class="card">
+  <h2>Where to read the index</h2>
+  <p>A clause should name an index both sides can read without asking the other. The Bureau of Labor Statistics publishes Producer Price Index series for most construction materials, each with a series ID; for example <a href="https://fred.stlouisfed.org/series/WPU1017" rel="noopener">WPU1017, steel mill products</a> and <a href="https://fred.stlouisfed.org/series/WPU081" rel="noopener">WPU081, lumber</a> (both on 1982 = 100, not seasonally adjusted). The <a href="https://www.bls.gov/ppi/" rel="noopener">BLS PPI pages</a> list the others. For a named product (a switchgear lineup, a curtain wall extrusion), a dated supplier quote at bid and the supplier&#x27;s invoice at delivery are often the clearer evidence.</p>
+  <ol>
+    <li><strong>Write the series and the base month into the clause.</strong> &quot;WPU1017, the value for the bid month as first published&quot; leaves less to argue about than &quot;the steel index&quot;.</li>
+    <li><strong>Say which month applies to each delivery.</strong> The month the material is ordered, shipped or delivered: pick one.</li>
+    <li><strong>Record each reading and the date you read it.</strong> BLS revises recent PPI values; a screenshot or download with the date attached settles which figure was used.</li>
+    <li><strong>Send notice when the index passes the threshold</strong>, not at the end of the job: many clauses pay nothing on material delivered before notice.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Billing it once it is approved</h2>
+  <p>An escalation adjustment is a change order. Until the GC signs it, keep it on the <a href="change-order-log.html">change order log</a> as pending; most GCs mark unsigned change order work off a <a href="pencil-draw.html">pencil draw</a>. Once it is signed, add it as its own line on the schedule of values (for example &quot;CO-4, material escalation&quot;), with the contract sum raised by the same amount, and bill it as the material is delivered or installed, with retainage on it like any other line. A two-way credit is a deductive change order: the contract sum goes down and the line carries a negative scheduled value. <a href="change-orders-schedule-of-values.html">Change orders and the SOV</a> walks through both.</p>
+</section>
+
+<section class="card" id="faq">
+  <h2>Common questions</h2>
+  <h3>What is a material price escalation clause?</h3>
+  <p>A clause in a subcontract or purchase order that lets the price change when the cost of named materials moves after the bid. It usually names each material, a base price or index value at bid, a threshold the change must pass, whether only the part beyond the threshold or the whole change is paid, whether decreases are credited back, a cap, the notice to give and the paperwork to attach. Without one, a fixed-price subcontract usually leaves the increase with the sub.</p>
+  <h3>How is a material escalation adjustment calculated?</h3>
+  <p>Divide the current index or price by the one at bid to get the change, take off the threshold if only the excess is paid, limit it to any cap, and multiply by the cost of that material in the bid. For example, rebar bid at $84,000.00 with its index up 10% and a 5% threshold paid on the excess gives 5% of $84,000.00, which is $4,200.00. The calculator on this page does this line by line and drafts the change order request.</p>
+  <h3>Which index should an escalation clause use?</h3>
+  <p>One both sides can read every month without asking the other: often a Bureau of Labor Statistics Producer Price Index series for the material (for example WPU1017, steel mill products, or WPU081, lumber), or a named supplier&#x27;s published price. Write the series ID, the month used as the base, and which month&#x27;s reading applies to each delivery into the clause. Indexes are revised, so record the reading and the date you read it.</p>
+  <h3>Can I bill escalation on my pay application before the change order is signed?</h3>
+  <p>Usually not. Most GCs pay only executed change orders on the schedule of values, so an unsigned escalation request stays on your change order log, and the work is billed on the new change order line once it is signed. Check your subcontract&#x27;s change order article. This is not legal advice.</p>
+</section>
+
+<section class="card cta" id="early-access">
+  <h2>Escalation change orders on the schedule of values, with retainage</h2>
+  <p>PayApps is hosted pay-app billing for specialty subcontractors. An approved escalation change order goes on the job as its own line, raises the contract sum, and is billed with retainage on the next pay application; a two-way credit goes on as a deductive change order. PayApps does not read indexes or work escalation itself: use the calculator above for the figure. <!-- cta-status: generated by cta.mjs, do not edit by hand -->It is <strong>open now</strong>: pay applications with retainage and change orders, free on one job, no card. Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet. <a href="https://payapps.marisstella.app/?signup&amp;from=pay-app-guides%2Fmaterial-price-escalation">Start free in PayApps</a>.<!-- /cta-status --></p>
+</section>
+</main>
+<!-- all-guides: generated by nav.mjs, do not edit by hand -->
+<nav class="all-guides" id="all-guides" aria-label="All pay app tools and guides">
+    <div>
+      <h2>Tools</h2>
+      <ul>
+      <li><a href="./">Schedule of values calculator</a></li>
+      <li><a href="pay-application-checker.html">Pay app checker (this month vs last)</a></li>
+      <li><a href="change-order-log.html">Change order log</a></li>
+      <li><a href="tm-tickets.html">T&amp;M ticket log and CO request</a></li>
+      <li><a href="schedule-of-values-template.html">Free Excel SOV template</a></li>
+      <li><a href="construction-invoice-template.html">Free contractor invoice template (Excel)</a></li>
+      <li><a href="change-order-template.html">Free change order form (Excel)</a></li>
+      <li><a href="wip-schedule-template.html">Free WIP schedule template (Excel)</a></li>
+      <li><a href="three-week-lookahead-template.html">Free 3-week lookahead template (Excel)</a></li>
+      <li><a href="front-loading-schedule-of-values.html">Front-loading check (balanced SOV)</a></li>
+      <li><a href="pay-if-paid-clauses.html">Pay-if-paid clause reader</a></li>
+      <li><a href="how-to-write-an-rfi.html">RFI drafter and how to write an RFI</a></li>
+      <li><a href="punch-list.html">Punch list tracker and back-check email</a></li>
+      <li><a href="daily-report-template.html">Daily report template (print, email, CSV)</a></li>
+      <li><a href="submittal-log-template.html">Submittal log template and tracker</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing guides</h2>
+      <ul>
+      <li><a href="how-to-fill-out-a-pay-application.html">How to fill out a pay application</a></li>
+      <li><a href="pencil-draw.html">Pencil draw: compare the GC's markup</a></li>
+      <li><a href="change-orders-schedule-of-values.html">Change orders and the SOV</a></li>
+      <li><a href="material-price-escalation.html" aria-current="page">Material price escalation calculator</a></li>
+      <li><a href="stored-materials-billing.html">Billing stored materials</a></li>
+      <li><a href="allowance-billing.html">Allowances: bill and reconcile</a></li>
+      <li><a href="progress-billing.html">Progress billing and draw schedules</a></li>
+      <li><a href="overbilling-underbilling.html">Overbilling and underbilling</a></li>
+      <li><a href="retainage-explained.html">Retainage explained, with state caps</a></li>
+      <li><a href="retainage-release.html">Getting retainage released</a></li>
+      <li><a href="retainage-in-quickbooks.html">Retainage in QuickBooks</a></li>
+      <li><a href="retainage-tracker.html">Retainage tracker (every job)</a></li>
+      <li><a href="gc-portal-billing.html">Billing in Procore, Textura and GCPay</a></li>
+      <li><a href="pay-application-software-compared.html">Pay app software compared</a></li>
+      <li><a href="coconstruct-alternatives.html">CoConstruct closing: your options</a></li>
+      <li><a href="levelset-alternatives.html">Levelset alternative: service or software</a></li>
+      <li><a href="knowify-alternatives.html">Knowify alternative: billing-only for subs</a></li>
+      <li><a href="buildertrend-alternatives.html">Buildertrend alternative: subs who bill GCs</a></li>
+      <li><a href="siteline-alternatives.html">Siteline alternative: count your pay app volume</a></li>
+      <li><a href="procore-alternatives.html">Procore alternative for subs: Procore Pay fees</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Getting paid and lien waivers</h2>
+      <ul>
+      <li><a href="prompt-payment-laws.html">Prompt payment laws by state</a></li>
+      <li><a href="conditional-vs-unconditional-lien-waivers.html">Conditional vs unconditional lien waivers</a></li>
+      <li><a href="lien-waiver-forms-by-state.html">Lien waiver forms by state</a></li>
+      <li><a href="lien-waiver-form.html">Free lien waiver form (general, fill in and print)</a></li>
+      <li><a href="california-preliminary-notice.html">California 20-day preliminary notice</a></li>
+      <li><a href="arizona-preliminary-notice.html">Arizona 20-day preliminary notice</a></li>
+      <li><a href="florida-notice-to-owner.html">Florida Notice to Owner (45 days)</a></li>
+      <li><a href="michigan-notice-of-furnishing.html">Michigan notice of furnishing (20 days)</a></li>
+      <li><a href="ohio-notice-of-furnishing.html">Ohio notice of furnishing (21 days)</a></li>
+      <li><a href="utah-preliminary-notice.html">Utah preliminary notice (20 days, registry)</a></li>
+      <li><a href="washington-notice-to-owner.html">Washington notice to owner (60-day reach-back)</a></li>
+      <li><a href="oregon-notice-of-right-to-lien.html">Oregon notice of right to a lien (8 business days)</a></li>
+      <li><a href="nevada-notice-of-right-to-lien.html">Nevada notice of right to lien (31-day reach-back)</a></li>
+      <li><a href="texas-lien-notice.html">Texas monthly lien notice deadlines</a></li>
+      <li><a href="north-carolina-notice-to-lien-agent.html">North Carolina notice to lien agent (15 days)</a></li>
+      <li><a href="notice-of-intent-to-lien.html">Notice of intent to lien (CO, MO, ND, WY)</a></li>
+      <li><a href="lien-waiver-log.html">Lien waiver log (given and collected)</a></li>
+      <li><a href="sworn-statement.html">Contractor's sworn statement builder</a></li>
+      <li><a href="final-payment-affidavit.html">Final payment affidavit (G706) exceptions</a></li>
+      <li><a href="paid-short.html">Paid short? Reconcile the check</a></li>
+      <li><a href="construction-backcharges.html">Backcharges: check, answer, dispute</a></li>
+      <li><a href="joint-checks.html">Joint check splitter and split letter</a></li>
+      <li><a href="miller-act-payment-bond-claims.html">Miller Act bond claim deadlines (federal jobs)</a></li>
+      <li><a href="state-payment-bond-claims.html">State public job bond claims (little Miller Acts)</a></li>
+      <li><a href="pay-app-cash-forecast.html">When will I get paid? Cash forecast</a></li>
+      <li><a href="certificate-of-insurance-for-subcontractors.html">Certificates of insurance (COI)</a></li>
+      <li><a href="subcontractor-prequalification.html">Subcontractor prequalification check (TRIR, EMR, bonding)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing by trade</h2>
+      <ul>
+      <li><a href="electrical-contractor-billing.html">Electrical contractors</a></li>
+      <li><a href="mechanical-contractor-billing.html">HVAC, plumbing and mechanical</a></li>
+      <li><a href="drywall-contractor-billing.html">Drywall and framing</a></li>
+      <li><a href="concrete-contractor-billing.html">Concrete (unit-price billing)</a></li>
+      <li><a href="site-work-contractor-billing.html">Site work and excavation (unit prices)</a></li>
+      <li><a href="roofing-contractor-billing.html">Commercial roofing</a></li>
+      <li><a href="masonry-contractor-billing.html">Masonry</a></li>
+      <li><a href="painting-contractor-billing.html">Commercial painting</a></li>
+      <li><a href="finish-carpentry-contractor-billing.html">Millwork and finish carpentry</a></li>
+      <li><a href="flooring-contractor-billing.html">Commercial flooring and tile</a></li>
+      <li><a href="glazing-contractor-billing.html">Glass, glazing and curtain wall</a></li>
+      <li><a href="steel-contractor-billing.html">Structural steel and misc metals</a></li>
+      <li><a href="fire-protection-contractor-billing.html">Fire sprinkler and fire protection</a></li>
+      <li><a href="low-voltage-contractor-billing.html">Low voltage and structured cabling</a></li>
+      <li><a href="framing-contractor-billing.html">Framing (wood and light-gauge)</a></li>
+      <li><a href="plumbing-contractor-billing.html">Plumbing (underground, rough-in, trim)</a></li>
+      <li><a href="insulation-contractor-billing.html">Insulation and firestopping</a></li>
+      <li><a href="landscaping-contractor-billing.html">Landscaping and irrigation</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Statutory lien waiver forms</h2>
+      <ul>
+      <li><a href="arizona-lien-waiver-forms.html">Arizona</a></li>
+      <li><a href="california-lien-waiver-forms.html">California</a></li>
+      <li><a href="florida-lien-waiver-forms.html">Florida</a></li>
+      <li><a href="georgia-lien-waiver-forms.html">Georgia</a></li>
+      <li><a href="massachusetts-lien-waiver-forms.html">Massachusetts</a></li>
+      <li><a href="michigan-lien-waiver-forms.html">Michigan</a></li>
+      <li><a href="mississippi-lien-waiver-forms.html">Mississippi</a></li>
+      <li><a href="missouri-lien-waiver-forms.html">Missouri</a></li>
+      <li><a href="nevada-lien-waiver-forms.html">Nevada</a></li>
+      <li><a href="texas-lien-waiver-forms.html">Texas</a></li>
+      <li><a href="utah-lien-waiver-forms.html">Utah</a></li>
+      <li><a href="wyoming-lien-waiver-forms.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Public job bond claims by state</h2>
+      <ul>
+      <li><a href="alabama-payment-bond-claims.html">Alabama</a></li>
+      <li><a href="alaska-payment-bond-claims.html">Alaska</a></li>
+      <li><a href="arizona-payment-bond-claims.html">Arizona</a></li>
+      <li><a href="california-payment-bond-claims.html">California</a></li>
+      <li><a href="colorado-payment-bond-claims.html">Colorado</a></li>
+      <li><a href="delaware-payment-bond-claims.html">Delaware</a></li>
+      <li><a href="district-of-columbia-payment-bond-claims.html">District of Columbia</a></li>
+      <li><a href="florida-payment-bond-claims.html">Florida</a></li>
+      <li><a href="hawaii-payment-bond-claims.html">Hawaii</a></li>
+      <li><a href="idaho-payment-bond-claims.html">Idaho</a></li>
+      <li><a href="iowa-payment-bond-claims.html">Iowa</a></li>
+      <li><a href="kansas-payment-bond-claims.html">Kansas</a></li>
+      <li><a href="kentucky-public-job-lien-on-funds.html">Kentucky</a></li>
+      <li><a href="louisiana-payment-bond-claims.html">Louisiana</a></li>
+      <li><a href="maine-payment-bond-claims.html">Maine</a></li>
+      <li><a href="maryland-payment-bond-claims.html">Maryland</a></li>
+      <li><a href="massachusetts-payment-bond-claims.html">Massachusetts</a></li>
+      <li><a href="michigan-payment-bond-claims.html">Michigan</a></li>
+      <li><a href="minnesota-payment-bond-claims.html">Minnesota</a></li>
+      <li><a href="missouri-payment-bond-claims.html">Missouri</a></li>
+      <li><a href="montana-payment-bond-claims.html">Montana</a></li>
+      <li><a href="nebraska-payment-bond-claims.html">Nebraska</a></li>
+      <li><a href="nevada-payment-bond-claims.html">Nevada</a></li>
+      <li><a href="new-jersey-payment-bond-claims.html">New Jersey</a></li>
+      <li><a href="new-mexico-payment-bond-claims.html">New Mexico</a></li>
+      <li><a href="new-york-payment-bond-claims.html">New York</a></li>
+      <li><a href="north-carolina-payment-bond-claims.html">North Carolina</a></li>
+      <li><a href="north-dakota-payment-bond-claims.html">North Dakota</a></li>
+      <li><a href="ohio-payment-bond-claims.html">Ohio</a></li>
+      <li><a href="oklahoma-payment-bond-claims.html">Oklahoma</a></li>
+      <li><a href="oregon-payment-bond-claims.html">Oregon</a></li>
+      <li><a href="pennsylvania-payment-bond-claims.html">Pennsylvania</a></li>
+      <li><a href="rhode-island-payment-bond-claims.html">Rhode Island</a></li>
+      <li><a href="south-carolina-payment-bond-claims.html">South Carolina</a></li>
+      <li><a href="south-dakota-payment-bond-claims.html">South Dakota</a></li>
+      <li><a href="texas-payment-bond-claims.html">Texas</a></li>
+      <li><a href="utah-payment-bond-claims.html">Utah</a></li>
+      <li><a href="virginia-payment-bond-claims.html">Virginia</a></li>
+      <li><a href="washington-payment-bond-claims.html">Washington</a></li>
+      <li><a href="wyoming-payment-bond-claims.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>En español</h2>
+      <ul>
+      <li><a href="es-como-llenar-una-solicitud-de-pago.html">Cómo llenar una solicitud de pago</a></li>
+      <li><a href="es-renuncia-de-gravamen-condicional-e-incondicional.html">Renuncia de gravamen condicional e incondicional</a></li>
+      </ul>
+    </div>
+</nav>
+<!-- /all-guides -->
+<footer>
+  <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, accounting, or financial advice, and it does not replace your subcontract, the GC&#x27;s billing instructions, your accountant, or an attorney. The clause terms on this page are common forms, not a standard, and the example&#x27;s index values are made up. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
+  <p><strong>Privacy.</strong> Everything runs in your browser; nothing you type is uploaded. No accounts, cookies or analytics vendors. Anonymous counters (<code>guide_escalation_viewed</code>, <code>escalation_worked</code>, <code>escalation_request_copied</code>) are kept in local storage on your device only, never with your numbers, and Do Not Track switches them off. <button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
+  <p>Free to use and source available under the <a href="LICENSE">FSL-1.1-MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional.</p>
+</footer>
+<script type="module">
+  import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
+  import { SAMPLE, escalate, parseLines, requestText } from "./escalation.mjs";
+  import { fmt } from "./calc.mjs";
+  record("guide_escalation_viewed");
+  const b = document.getElementById("optout");
+  b.addEventListener("click", () => { setUsageOptOut(true); b.textContent = "Usage counting is off"; b.disabled = true; });
+  if (usageOptedOut()) { b.textContent = "Usage counting is off"; b.disabled = true; }
+
+  const HEADS = ["Material", "Cost in bid", "Index change", "Adjusted", "Amount"];
+  const IDS = ["project", "gc", "clause", "threshold", "mode", "cap", "markup", "twoway", "changeDate", "noticeDays", "lines"];
+  const $ = (id) => document.getElementById(id);
+  const pct = (r) => `${r >= 0 ? "+" : ""}${(r * 100).toFixed(2).replace(/\.?0+$/, "")}%`;
+  let letter = "", counted = false;
+  const para = (cls, text, pill) => {
+    const p = document.createElement("p"); p.className = cls;
+    if (pill) { const s = document.createElement("span"); s.className = `pill ${pill}`; s.textContent = pill === "high" ? "act" : pill === "medium" ? "check" : "note"; p.append(s); }
+    p.append(text); return p;
+  };
+  function render() {
+    const clear = () => { letter = ""; $("rows").replaceChildren(); $("totals").textContent = ""; $("findings").replaceChildren(); $("letter").textContent = ""; $("copy").disabled = true; };
+    if (!$("lines").value.trim()) { $("errors").replaceChildren(); return clear(); }
+    const parsed = parseLines($("lines").value);
+    const r = escalate({ lines: parsed.lines, threshold: $("threshold").value, mode: $("mode").value, twoWay: $("twoway").checked, cap: $("cap").value, markup: $("markup").value, noticeDays: $("noticeDays").value, changeDate: $("changeDate").value });
+    $("errors").replaceChildren(...[...parsed.errors, ...r.errors].map((e) => para("err", e)));
+    if (r.errors.length || !parsed.lines.length) return clear();
+    $("rows").replaceChildren(...r.lines.map((l) => {
+      const row = document.createElement("tr"); row.setAttribute("role", "row");
+      [l.description, fmt(l.costCents), pct(l.change), l.rate ? pct(l.rate) + (l.capped ? " (cap)" : "") : l.why, fmt(l.amountCents)].forEach((v, i) => {
+        const td = document.createElement("td"); td.setAttribute("role", "cell"); td.dataset.label = HEADS[i]; if (i > 0) td.className = "n"; td.textContent = v; row.append(td);
+      });
+      return row;
+    }));
+    const mk = r.markupCents ? ` plus ${fmt(r.markupCents)} markup` : "";
+    $("totals").textContent = `Adjustment: ${fmt(r.subtotalCents)}${mk}, ${r.totalCents >= 0 ? "a change order request" : "a deduct"} of ${fmt(r.totalCents)}.`;
+    $("findings").replaceChildren(...r.findings.map((f) => para("finding", f.text, f.level)));
+    letter = requestText(r, { project: $("project").value.trim(), gc: $("gc").value.trim(), clause: $("clause").value.trim() });
+    $("letter").textContent = letter;
+    $("copy").disabled = !letter;
+    if (!counted) { record("escalation_worked"); counted = true; }
+  }
+  for (const id of IDS) $(id).addEventListener(id === "mode" || id === "twoway" ? "change" : "input", render);
+  $("sample").addEventListener("click", () => {
+    for (const id of ["project", "gc", "clause", "threshold", "mode", "cap", "markup", "changeDate", "noticeDays", "lines"]) $(id).value = SAMPLE[id];
+    $("twoway").checked = SAMPLE.twoWay;
+    render();
+  });
+  $("copy").addEventListener("click", async () => {
+    if (!letter) return;
+    try { await navigator.clipboard.writeText(letter); $("copy").textContent = "Copied"; record("escalation_request_copied"); }
+    catch { $("copy").textContent = "Copy failed: select the text and copy it"; }
+  });
+  render();
+</script>
+</body>
+</html>

@@ -32,6 +32,14 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card, which has no connection to read from today.
 
+- Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
+  https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
+  buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
+  quotes its own pricing, security, integrations and home pages, read 2026-12-01; the page says where
+  Paperless Parts is the better pick (CUI and ITAR work, an ERP on its list, an established product).
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
+  the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
+
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send
   still uses the quote's company"). Why: a shop that typed "Example Robotics, LLC" for its CSV and IIF

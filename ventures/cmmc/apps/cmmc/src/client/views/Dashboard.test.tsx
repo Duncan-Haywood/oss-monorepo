@@ -5,6 +5,7 @@ import {
   CalibrationCard,
   GettingStartedCard,
   ManagementReviewCard,
+  MissingEvidence,
   PoliciesCard,
   QualityDatesCard,
   SuppliersCard,
@@ -494,5 +495,33 @@ describe("GettingStartedCard", () => {
       <GettingStartedCard orgId="org_2" data={{ ...data, done: 2 }} onOpen={() => {}} />,
     );
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("MissingEvidence", () => {
+  const cov = (n: number) => ({
+    implemented: 12,
+    withEvidence: 12 - n,
+    withoutEvidence: Array.from({ length: n }, (_, i) => ({
+      id: `AC.L2-3.1.${i + 1}`,
+      nistId: `3.1.${i + 1}`,
+    })),
+    percentWithEvidence: Math.round((100 * (12 - n)) / 12),
+  });
+
+  it("shows nothing when every implemented requirement has evidence", () => {
+    const { container } = render(<MissingEvidence coverage={cov(0)} onOpen={() => {}} />);
+    expect(container.textContent).toBe("");
+  });
+
+  it("lists the first eight and opens the requirements", () => {
+    const onOpen = vi.fn();
+    render(<MissingEvidence coverage={cov(10)} onOpen={onOpen} />);
+    expect(screen.getByRole("status").textContent).toContain("10 of 12 requirement(s)");
+    expect(screen.getByText("AC.L2-3.1.8")).toBeTruthy();
+    expect(screen.queryByText("AC.L2-3.1.9")).toBeNull();
+    expect(screen.getByText("…and 2 more")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button"));
+    expect(onOpen).toHaveBeenCalledOnce();
   });
 });
