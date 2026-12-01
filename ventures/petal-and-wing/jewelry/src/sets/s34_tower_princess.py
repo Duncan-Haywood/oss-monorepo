@@ -61,7 +61,7 @@ def tower_parts(size='M', fin=None, win=None, colors=None, k=1.0, spire=False):
         l, wd = fin[1]
         cy = ya + l / 2 - wd * 0.7
         geom.append(sa.translate(sa.rotate(fancy_outline('pear', l, wd), 90, origin=(0, 0)), 0, cy)
-                    .buffer(-wd * 0.18).buffer(0.25))
+                    .buffer(0.15))
         seats.append(dict(kind='prong', shape='pear', d=(l, wd), pos=(0, cy, PT + 0.43 * wd + 0.45), rot=90,
                           color=col(fin[2])))
         top = cy + l / 2
