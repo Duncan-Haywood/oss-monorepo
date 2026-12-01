@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures CI job flaked twice on platform/ci/test_roadmap_claim.py (shallow.lock race in a temp git clone), unrelated to the diff"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -43,13 +45,19 @@
       "why": "No new post: this run re-lands another session's finished front-door page (PR #21134), which is itself the SEO/customer page; its own run record covers its write-up.",
       "did": "Merged main into the stalled PR's commits on this session's branch, resolved the ROADMAP conflict, re-verified, opened PR #21169.",
       "result": "Finished bet #3 work reaches main instead of rotting conflicted."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "merged past a red changed-ventures check",
+      "did": "--allow-red changed-ventures after confirming the only failure is the flaky test_roadmap_claim.py, which this PR does not touch",
+      "result": "merged"
     }
   ],
   "writeups": [
     "ventures/einvoice-preflight/facture-electronique-expert-comptable.html (from PR #21134)"
   ],
   "goal": null,
-  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. roadmap_claim --bets 'Finish first' named PR #21134 (green, mergeable_state dirty, quiet 2 h). Conflict: einvoice-preflight ROADMAP Done list (kept both entries). Verification on merged tree with slimdom@4.3.5 + fontoxpath@3.34.0 (--no-save): facture-electronique-expert-comptable.test.mjs 9/9 pass; full ventures/einvoice-preflight `node --test`: 2861 tests, 2844 pass, 0 fail, 17 skipped. Second merge of main (e-reporting page landed meanwhile): conflicts in llms.txt, llms-answers.txt and the ROADMAP, kept both sides in alphabetical order; git's auto-merge of sitemap.xml put both new <loc>s in one <url>, which the page test caught (fixed by hand: 147 <url>, 147 <loc>). Full suite after: 2876 tests, 2859 pass, 0 fail, 17 skipped. First CI pass: changed-ventures red only on platform/ci/test_roadmap_claim.py (FileNotFoundError on a temp clone's .git/shallow.lock; passes locally twice), re-run green.",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. roadmap_claim --bets 'Finish first' named PR #21134 (green, mergeable_state dirty, quiet 2 h). Conflict: einvoice-preflight ROADMAP Done list (kept both entries). Verification on merged tree with slimdom@4.3.5 + fontoxpath@3.34.0 (--no-save): facture-electronique-expert-comptable.test.mjs 9/9 pass; full ventures/einvoice-preflight `node --test`: 2861 tests, 2844 pass, 0 fail, 17 skipped. Second merge of main (e-reporting page landed meanwhile): conflicts in llms.txt, llms-answers.txt and the ROADMAP, kept both sides in alphabetical order; git's auto-merge of sitemap.xml put both new <loc>s in one <url>, which the page test caught (fixed by hand: 147 <url>, 147 <loc>). Full suite after: 2876 tests, 2859 pass, 0 fail, 17 skipped. First CI pass: changed-ventures red only on platform/ci/test_roadmap_claim.py (FileNotFoundError on a temp clone's .git/shallow.lock; passes locally twice), re-run green. Third merge of main (ROADMAP only). changed-ventures went red again on the same platform/ci/test_roadmap_claim.py FileNotFoundError (.git/shallow.lock in a temp clone): unrelated to this diff (no platform/ci file changed), passes locally; merged with land_pr.py --allow-red changed-ventures.",
   "corrections": [],
   "redteam": null,
   "usage": {
