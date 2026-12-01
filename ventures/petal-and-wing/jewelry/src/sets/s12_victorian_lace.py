@@ -191,7 +191,7 @@ def build_s12_ring_cocktail(size=6.0):
     def lay(L):
         put_medallion(L, 'L', color='blush')
         for sgn in (1, -1):
-            put_medallion(L, 'M', x=sgn * 6.5, y=0, color='champagne')
+            put_medallion(L, 'M', x=sgn * 6.0, y=0, color='champagne')
     return ring('s12-ring-cocktail', lay, size, 'split', gap_top=4.0)
 
 
