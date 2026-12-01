@@ -1,6 +1,7 @@
 // Maker portal: open an order file, see every line with its route, options,
 // option instructions and the client's measurements, work through a checklist
-// per line (before cutting, toile and fitting, making, QC from the piece's own
+// per line (before cutting, pattern from the client's fit block and, for
+// atelier pieces, a fitting; making, QC from the piece's own
 // `qc` list, dispatch), record status updates with lib/order.mjs transition(),
 // and export: the updated order file (what the client opens on the order
 // status page), the maker's progress file (order + checklists, re-openable
@@ -18,7 +19,7 @@ import {
   transition, timeline, nextStatuses, toWardrobeOrder, orderFileName, validateOrder,
   STATUS_LABELS, ESTIMATE_NOTE, OrderError,
 } from '../lib/order.mjs';
-import { lineKey } from '../lib/cart.mjs';
+import { lineKey, DEFAULT_ROUTE } from '../lib/cart.mjs';
 import { loadCatalog } from '../lib/catalog.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import { ROUTE_LABELS, optionSummary } from './cart.js';
@@ -52,7 +53,8 @@ const toIso = (now) => {
 
 export const GROUPS = [
   { id: 'prep', label: 'Before cutting' },
-  { id: 'toile', label: 'Pattern, toile and fitting' },
+  // Group id kept as 'toile' so saved ticks survive; fit is settled once, on the client's fit block.
+  { id: 'toile', label: 'Pattern and fitting' },
   { id: 'make', label: 'Making' },
   { id: 'qc', label: 'Quality control' },
   { id: 'done', label: 'Dispatch' },
@@ -119,10 +121,20 @@ export function checklistFor(line, piece = null, qc = []) {
   add('prep', 'measure', "Client measurements checked against the piece's made-to-measure points");
   if (opts) add('prep', 'options', `Options applied to the pattern: ${opts}`);
   add('prep', 'fabric', `Fabric and trims sourced${line && str(line.colour) ? ` in ${str(line.colour)}` : ''}; swatch approved`);
-  add('toile', 'pattern', 'Pattern drafted or graded to the client');
-  add('toile', 'sewn', 'Toile cut and sewn');
-  add('toile', 'fitting', 'Fitting held; changes written in the line note');
-  add('toile', 'corrected', 'Pattern corrected after the fitting');
+  const route = str(line && line.route) || DEFAULT_ROUTE;
+  if (route === 'bulk_factory') {
+    add('toile', 'pattern', 'Production pattern graded to the size run');
+    add('toile', 'sample', 'Sample round approved; size set checked');
+  } else {
+    // Fit is settled once per client: the fit block (block toile, one fitting,
+    // corrected block saved) comes before her first garment order is cut.
+    add('toile', 'fitblock', "Client's corrected fit block on file (first garment order: block toile fitted and corrected first)");
+    add('toile', 'pattern', "Pattern generated from the client's fit block");
+    if (route === 'atelier_one_off') {
+      add('toile', 'fitting', 'Atelier fitting held for this piece; changes written in the line note');
+      add('toile', 'corrected', 'Pattern corrected after the fitting');
+    }
+  }
   add('make', 'cut', `Fabric cut; grain and nap checked${units}`);
   add('make', 'sewn', 'Made to the tech pack construction spec');
   if (qcList) qcList.forEach((q, i) => add('qc', String(i), q));
@@ -486,7 +498,7 @@ export function statusHTML(order) {
   <div class="field"><label class="field__label" for="mk-next">Move to</label>
     <select id="mk-next" class="select">${choices.map((c) => `<option value="${esc(c.status)}">${esc(c.label)}</option>`).join('')}</select></div>
   <div class="field"><label class="field__label" for="mk-status-note">Note for the client (optional)</label>
-    <input id="mk-status-note" class="input" maxlength="500" placeholder="e.g. Second toile round: shoulders taken in 1 cm"></div>
+    <input id="mk-status-note" class="input" maxlength="500" placeholder="e.g. Fit block corrected: shoulders taken in 1 cm"></div>
   <button type="submit" class="btn btn--primary">Record update</button>
   <p class="field__error" id="mk-status-error" role="alert" hidden></p>
 </form>`
@@ -669,7 +681,7 @@ export async function init(doc = document) {
     try { text = await file.text(); } catch { showError('That file could not be read.'); return; }
     const { order, progress, problems } = parseMakerFile(text);
     if (!order) {
-      showError(`That is not a Petal & Wing order or maker file: ${problems.slice(0, 3).join('; ')}.`);
+      showError(`That is not a Für Leya order or maker file: ${problems.slice(0, 3).join('; ')}.`);
       usage.count('maker:bad_file');
       return;
     }

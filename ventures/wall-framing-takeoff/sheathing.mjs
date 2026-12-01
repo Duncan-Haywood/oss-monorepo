@@ -54,6 +54,10 @@ export function defaultSheathing() {
     // Inches the sheathing runs down past the underside of the bottom plate to cover the rim (band) board
     // of the floor below, tying wall to floor. Vertical sheets; the sheet is chosen for wall height plus this.
     rimLap: 0,
+    // Saw kerf between strips ripped (vertical) or cut (horizontal) from one sheet. Blank: none, as for the
+    // subfloor: sheets go up with about a 1/8 in gap at their ends and edges anyway, so a strip 1/16 in shy of a
+    // stud centre on each side is that gap, not a missing piece. Type 0.125 to charge the saw blade.
+    kerf: null,
   };
 }
 
@@ -92,6 +96,16 @@ function bearingCentres(plan, w, ops, cover) {
 }
 
 /**
+ * Kerf between the strips one sheet is cut into (`sheathing.kerf`, 0 unless typed). Before 2026-12-01 the
+ * lumber's 1/8 in was charged, so a 32 in and a 16 in strip (48-1/8 in together) took a sheet each: a 12 ft
+ * wall with a 36 in window 12 in from its end bought 4 sheets for 3 sheets' width (quality audit 2026-12-01).
+ * @param {{ kerf?: number | null }} cfg
+ */
+export function stripKerf(cfg) {
+  return typeof cfg.kerf === "number" && Number.isFinite(cfg.kerf) && cfg.kerf >= 0 ? cfg.kerf : 0;
+}
+
+/**
  * Refuses sheathing settings that are not real numbers in range. Before this a
  * text or negative `minStrip`, `minCourse` or `rimLap` was accepted and gave a
  * layout built on coerced values. Ranges are guard limits, not code values.
@@ -111,6 +125,7 @@ export function sheathingErrors(cfg) {
   num("minCourse", 0, 240);
   num("rimLap", 0, 48);
   num("coverHeight", 0, 1200);
+  num("kerf", 0, 1);
   if (cfg.sheets != null && !Array.isArray(cfg.sheets)) e.push("sheathing sheets must be a list.");
   else for (const [i, s] of (cfg.sheets || []).entries()) {
     if (!s || typeof s !== "object") { e.push(`sheathing sheet ${i + 1} must be an object.`); continue; }
@@ -159,6 +174,39 @@ export function panelBreaks(length, centres, width = SHEET_WIDTH, minStrip = 12,
   }
   const edges = [0, ...joints, length];
   return { breaks: edges.slice(1).map((e, i) => [edges[i], e]), nailers };
+}
+
+/**
+ * Joints on stud centres that leave the most whole-sheet panels, among layouts with no more panels than
+ * `most` (the greedy layout's count) and none narrower than `minStrip`. `panelBreaks` takes the furthest stud
+ * in reach, which is fewest panels but not fewest sheets: on a 12 ft wall with a 36 in window 48 in from its
+ * end the furthest studs are the window's king (45-3/4 in) and the far king (86-1/4 in), giving four strips
+ * of 45-3/4, 40-1/2, 41-3/4 and 16 in that need four sheets, where joints at 16, 64 and 96 in give two whole
+ * sheets and a 16 and a 32 in strip from a third (2026-12-01, wall-sheathing-no-rip-kerf). Returns
+ * `panelBreaks`' shape with no nailers, or null when no such layout exists.
+ */
+export function wholeSheetBreaks(length, centres, width = SHEET_WIDTH, minStrip = 12, most = Infinity) {
+  const pts = [0, ...[...new Set(centres)].filter((c) => c > EPS && c < length - EPS).sort((a, b) => a - b), length];
+  const n = pts.length;
+  // best[i]: [panels, -whole] to reach pts[i]; lexicographic, fewer panels then more whole sheets.
+  const best = Array(n).fill(null);
+  const prev = Array(n).fill(-1);
+  best[0] = [0, 0];
+  for (let i = 0; i < n - 1; i++) {
+    if (!best[i]) continue;
+    for (let j = i + 1; j < n; j++) {
+      const w = pts[j] - pts[i];
+      if (w > width + EPS) break;
+      if (w < minStrip - EPS) continue;
+      const cand = [best[i][0] + 1, best[i][1] - (w >= width - EPS ? 1 : 0)];
+      const cur = best[j];
+      if (!cur || cand[0] < cur[0] || (cand[0] === cur[0] && cand[1] < cur[1])) { best[j] = cand; prev[j] = i; }
+    }
+  }
+  if (!best[n - 1] || best[n - 1][0] > most) return null;
+  const edges = [];
+  for (let k = n - 1; k >= 0; k = prev[k]) { edges.unshift(pts[k]); if (k === 0) break; }
+  return { breaks: edges.slice(1).map((e, i) => [edges[i], e]), nailers: [], whole: -best[n - 1][1] };
 }
 
 /**
@@ -258,7 +306,12 @@ export function sheathe(plan, result) {
     const centres = bearingCentres(plan, w, ops, cover);
     const over = cfg.overhang ? cornerOverhang(plan, plan.walls.find((x) => x.id === w.id)) : 0;
     const len = w.length + over;
-    const found = panelBreaks(len, centres, width, cfg.minStrip, ops.map((o) => [o.offset, o.offset + o.width]));
+    let found = panelBreaks(len, centres, width, cfg.minStrip, ops.map((o) => [o.offset, o.offset + o.width]));
+    if (found) {
+      const whole = wholeSheetBreaks(len, centres, width, cfg.minStrip, found.breaks.length);
+      const greedyWhole = found.breaks.filter(([a, b]) => b - a >= width - EPS).length;
+      if (whole && whole.whole > greedyWhole) found = whole;
+    }
     if (!found) {
       notes.push(`${w.id}: no framing within ${formatInches(width)} of a panel edge; sheathe this wall by hand.`);
       continue;
@@ -317,7 +370,7 @@ export function sheathe(plan, result) {
     const pieces = piecesBy[ci];
     const per = course.perSheet;
     const stock = [{ length: width, price: course.sheet.price / per }];
-    const res = pieces.length ? optimizeStock(pieces, stock, 0.125) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
+    const res = pieces.length ? optimizeStock(pieces, stock, stripKerf(cfg)) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
     const qty = Math.ceil(res.bars.length / per - 1e-9);
     const cost = qty * course.sheet.price;
     const label = course.sheet.label || `${formatInches(course.sheet.width)} x ${formatInches(course.sheet.length)}`;
@@ -451,7 +504,7 @@ function sheatheHorizontal(plan, result, cfg, sheets, cover) {
     for (const idxs of groups) {
       const per = courses[idxs[0]].perSheet;
       const pieces = idxs.flatMap((i) => piecesBy[i]);
-      const res = pieces.length ? optimizeStock(pieces, [{ length: sheet.length, price: sheet.price / per }], 0.125) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
+      const res = pieces.length ? optimizeStock(pieces, [{ length: sheet.length, price: sheet.price / per }], stripKerf(cfg)) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
       const qty = Math.ceil(res.bars.length / per - 1e-9);
       const height = courses[idxs[0]].y1 - courses[idxs[0]].y0;
       orders.push({ course: idxs[0], courses: idxs, label, qty, price: sheet.price, cost: qty * sheet.price, bands: res.bars.length, perSheet: per, height });

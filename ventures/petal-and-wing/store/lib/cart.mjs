@@ -20,11 +20,11 @@
 // priced are reported in `unpriced` and left out of the sums. All totals are
 // planning estimates until a maker quotes; pages must say so.
 
-import { orderTotals, DEFAULT_DEPOSIT_PCT, DEFAULT_MARKUP } from './pricing.mjs';
+import { orderTotals, DEFAULT_DEPOSIT_PCT, DEFAULT_MARKUP, orderLevel } from './pricing.mjs';
 
 export const STORAGE_KEY = 'pw.cart.v1';
 export const KINDS = ['apparel', 'jewelry'];
-export const DEFAULT_ROUTE = 'atelier_one_off';
+export const DEFAULT_ROUTE = 'mtm_factory';
 export const MAX_QTY = 99;
 
 const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -265,10 +265,22 @@ export function cartTotals(lines, opts = {}) {
     priced.push({ key: ln.key, kind: ln.kind, id: ln.id, qty: ln.qty, unitPrice: unit, price });
   }
 
+  // One-time charges for the whole order (fit block, batch setup): counted
+  // once, not per piece. Pass firstGarmentOrder:false for a returning client.
+  const apparelLines = (lines || []).filter((ln) => ln.kind === 'apparel' && priced.some((p) => p.key === ln.key))
+    .map((ln) => ({ piece: forPricing(lookup(pieces, ln.id)), route: ln.route, qty: ln.qty }));
+  const extra = apparelLines.length && env ? orderLevel(apparelLines, env, null, { firstGarmentOrder: opts.firstGarmentOrder !== false }) : [];
+  for (const x of extra) {
+    x.price = [x.cost[0] * (1 + markup), x.cost[1] * (1 + markup)];
+    sum[0] += x.price[0];
+    sum[1] += x.price[1];
+  }
+
   const deposit = [sum[0] * depositPct, sum[1] * depositPct];
   return {
     estimate: true,
     lines: priced,
+    orderLevel: extra,
     unpriced,
     units,
     markup,

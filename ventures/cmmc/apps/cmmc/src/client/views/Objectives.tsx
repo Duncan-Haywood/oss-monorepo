@@ -4,11 +4,15 @@
 // (@shared/quality-objectives); this view shows them. Readable on every plan; recording needs
 // Level 2 + Quality.
 import {
+  FEED_DEFAULTS,
+  FEED_LABEL,
   figure,
   MISSED_RUN_FOR_CA,
   type MonthlyResult,
   meetsTarget,
+  OBJECTIVE_FEEDS,
   type ObjectiveDirection,
+  type ObjectiveFeed,
   targetText,
 } from "@shared/quality-objectives";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +30,8 @@ export interface ObjectiveItem {
   owner: string;
   startMonth: string;
   retiredOn: string | null;
+  /** "manual", or the NCR-log figure the results fill from. */
+  feed: ObjectiveFeed;
   results: MonthlyResult[];
   standing: {
     met: number;
@@ -54,6 +60,7 @@ const EXAMPLES = [
   "On-time delivery: orders shipped on or before the promised date, at least 95%",
   "Customer returns: parts returned / parts shipped, at most 500 ppm",
   "First article passed first time, at least 90%",
+  "Scrap cost, at most a set amount a month (fills itself from the NCR log)",
 ];
 
 export function ObjectivesCard({ orgId, canRecord }: { orgId: string; canRecord: boolean }) {
@@ -87,7 +94,8 @@ export function ObjectivesCard({ orgId, canRecord }: { orgId: string; canRecord:
       <p className="mb-3 text-sm text-stone-700">
         The few numbers the shop has decided to hit, each with its target and a result per month.
         Record them here and the management review's quality objectives input fills itself in for
-        its period: months met, the latest result, and months with nothing recorded.
+        its period: months met, the latest result, and months with nothing recorded. NCR counts,
+        pieces found wrong and scrap cost can fill themselves from the NCR log each month.
       </p>
       {data && data.items.length === 0 && (
         <p className="mb-3 text-sm text-stone-600">
@@ -207,6 +215,12 @@ function ObjectiveRow({
     mutationFn: () => api(`${url}/corrective-action`, { method: "POST", json: {} }),
     onSuccess: onChanged,
   });
+  const relink = useMutation({
+    mutationFn: (feed: ObjectiveFeed) => api(url, { method: "PATCH", json: { feed } }),
+    onSuccess: onChanged,
+  });
+  const fed = o.feed !== "manual";
+  const typing = canRecord && !o.retiredOn && !fed;
   const latest = o.standing.latest;
   const run = o.standing.missedRun;
   return (
@@ -224,6 +238,11 @@ function ObjectiveRow({
             )}
           </p>
           <p className="text-xs text-stone-500">{o.measure}</p>
+          {fed && (
+            <p className="text-xs text-stone-600">
+              Fills itself from the NCR log once each month ends ({FEED_LABEL[o.feed]}).
+            </p>
+          )}
           <p className={`text-xs ${latest && !latest.met ? "text-amber-800" : "text-stone-700"}`}>
             {standingText(o)}
           </p>
@@ -255,12 +274,12 @@ function ObjectiveRow({
           )}
         </div>
         <button type="button" className={btnGhostCls} onClick={() => setOpen(!open)}>
-          {open ? "Close" : canRecord && !o.retiredOn ? "Record a month" : "Results"}
+          {open ? "Close" : typing ? "Record a month" : "Results"}
         </button>
       </div>
       {open && (
         <div className="mt-2 space-y-2 rounded border border-stone-200 p-3">
-          {canRecord && !o.retiredOn && (
+          {typing && (
             <form
               className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_2fr_auto]"
               onSubmit={(e) => {
@@ -330,7 +349,7 @@ function ObjectiveRow({
                       )}
                     </td>
                     <td className="text-right">
-                      {canRecord && !o.retiredOn && (
+                      {typing && (
                         <button
                           type="button"
                           className="underline"
@@ -348,6 +367,30 @@ function ObjectiveRow({
                 ))}
               </tbody>
             </table>
+          )}
+          {canRecord && !o.retiredOn && (
+            <label className="flex flex-wrap items-center gap-2 text-xs text-stone-700">
+              Results come from
+              <select
+                className={`${inputCls} sm:w-auto`}
+                value={o.feed}
+                disabled={relink.isPending}
+                onChange={(e) => {
+                  const feed = e.target.value as ObjectiveFeed;
+                  const warn =
+                    feed === "manual"
+                      ? "Enter results by hand from now on? The months the NCR log filled stay as they are."
+                      : `Fill this objective from the NCR log? Every ended month from ${o.startMonth} is rewritten from the log${o.results.length ? ", replacing the results typed in" : ""}.`;
+                  if (window.confirm(warn)) relink.mutate(feed);
+                }}
+              >
+                {OBJECTIVE_FEEDS.map((f) => (
+                  <option key={f} value={f}>
+                    {FEED_LABEL[f]}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
           {canRecord && (
             <div className="flex flex-wrap gap-2">
@@ -384,7 +427,11 @@ function ObjectiveRow({
               )}
             </div>
           )}
-          <ErrorText error={record.error ?? removeResult.error ?? retire.error ?? remove.error} />
+          <ErrorText
+            error={
+              record.error ?? removeResult.error ?? retire.error ?? remove.error ?? relink.error
+            }
+          />
         </div>
       )}
     </li>
@@ -410,6 +457,7 @@ function NewObjective({
     target: "",
     owner: "",
     startMonth: `${today.slice(0, 4)}-01`,
+    feed: "manual" as ObjectiveFeed,
   });
   const create = useMutation({
     mutationFn: () =>
@@ -427,6 +475,30 @@ function NewObjective({
         create.mutate();
       }}
     >
+      <Field
+        label="Results come from"
+        hint="The NCR log ones fill every ended month from the first month; no typing"
+      >
+        <select
+          className={inputCls}
+          value={f.feed}
+          onChange={(e) => {
+            const feed = e.target.value as ObjectiveFeed;
+            // A log figure is a count or a cost: a ceiling, with the log's measure and unit.
+            setF(
+              feed === "manual"
+                ? { ...f, feed }
+                : { ...f, feed, ...FEED_DEFAULTS[feed], direction: "at_most" },
+            );
+          }}
+        >
+          {OBJECTIVE_FEEDS.map((x) => (
+            <option key={x} value={x}>
+              {FEED_LABEL[x]}
+            </option>
+          ))}
+        </select>
+      </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Objective">
           <input
