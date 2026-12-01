@@ -247,6 +247,23 @@ class QualityAuditTest(unittest.TestCase):
         used = [audit(seed=f"2026-11-13{s}") for s in ("", "-b", "-c", "-d", "-e")]
         assert q.free_seed("2026-11-13", used + [{"seed": "2026-11-13-f"}]) == "2026-11-13-g"
 
+    def test_flagship_subject_follows_the_paid_app(self):
+        # Bets 3 and 6 kept `venture:` names of their frozen free editions after the 2026-11-27 moves, so the
+        # rotation audited those and never the paid apps (reflection 4).
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            fy = Path(d) / "flagships.yaml"
+            fy.write_text("flagships:\n"
+                          "  - venture: free-edition\n    bet: 3\n    front_door: [free-edition]\n"
+                          "    app: ventures/paid-pro/apps/free-edition\n    why: >-\n      text\n"
+                          "  - venture: same\n    app: ventures/same/apps/same\n"
+                          "  - venture: private-only\n    app: private-monorepo/apps/x\n"
+                          "  - venture: no-app\n")
+            assert q.flagship_subjects(fy) == ["ventures/paid-pro", "ventures/same", "ventures/private-only",
+                                               "ventures/no-app"]
+        pop = q.population()
+        assert "ventures/einvoice-pro" in pop["flagship"] and "ventures/einvoice-preflight" not in pop["flagship"]
+
     def test_population_reads_the_repository(self):
         pop = q.population()
         assert pop["flagship"] and all(p.startswith("ventures/") for p in pop["flagship"])

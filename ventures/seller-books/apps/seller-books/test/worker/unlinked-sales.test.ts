@@ -1,6 +1,7 @@
 // The Schedule C worksheet names sales with no item linked when stock that could be what they sold is still
 // counted in line 41; linking the sale clears it.
 import { describe, expect, it } from "vitest";
+import ebayCsv from "../fixtures/ebay-transaction-report.csv?raw";
 import { api, json, setupTenant } from "./helpers";
 
 type Ws = {
@@ -46,5 +47,50 @@ describe("unlinked sales and line 41", () => {
     expect(w.partIII.find((l) => l.line === "41")?.amountCents).toBe(0);
     expect(w.partIII.find((l) => l.line === "42")?.amountCents).toBe(1000);
     expect(w.warnings.join(" ")).not.toMatch(/no stock item linked/);
+  });
+});
+
+describe("a crosslisted item sold twice", () => {
+  it("the cancelled second order, refunded in full, is not a sale missing its item", async () => {
+    const t = await setupTenant();
+    const p = (s: string) => `/api/orgs/${t.orgId}${s}`;
+    // The boots went to the Poshmark buyer; the eBay order the same hour was cancelled and refunded.
+    await api(p("/inventory/items"), {
+      method: "POST",
+      as: t.userId,
+      json: { title: "Leather boots", acquiredDate: "2026-02-01", costCents: 2200 },
+    });
+    // The fixture's own header row, so the columns are eBay's.
+    const header = ebayCsv
+      .split("\n")
+      .find((l) => l.startsWith('"Transaction creation date"')) as string;
+    const csv = [
+      '"Transaction report"',
+      '"Start date: Jan 1, 2026","End date: Dec 31, 2026"',
+      "",
+      header,
+      '"Apr 18, 2026","Order","05-55555-66666","555555555555-0","buyer_two","B Buyer","Reno","NV","89501","US","81.24","USD","--","--","--","--","--","555555555555","T-2001","Leather boots","","1","85.00","9.00","--","0.00","-0.40","-12.36","--","--","--","--","94.00","USD","--","--","--"',
+      '"Apr 18, 2026","Refund","05-55555-66666","555555555555-0","buyer_two","B Buyer","Reno","NV","89501","US","-81.24","USD","--","--","--","--","--","555555555555","T-2001","Leather boots","","1","--","--","--","0.00","0.40","12.36","--","--","--","--","-94.00","USD","--","--","Order cancelled"',
+    ].join("\n");
+    const imp = await api(p("/imports"), {
+      method: "POST",
+      as: t.userId,
+      json: { report: "ebay_transaction_report", fileName: "ebay.csv", csv },
+    });
+    expect(imp.status).toBe(201);
+    const w = await json<Ws & { lines: { line: string; amountCents: number | null }[] }>(
+      await api(p("/reports/schedule-c?year=2026"), { as: t.userId }),
+    );
+    expect(w.unlinkedSales).toBeNull();
+    expect(w.warnings.join(" ")).not.toMatch(/no stock item linked/);
+    const line = (n: string) => w.lines.find((l) => l.line === n)?.amountCents;
+    expect(line("1")).toBe(9400);
+    expect(line("2")).toBe(9400);
+    // The boots are still counted on hand: they went to the other platform's buyer only once that sale is in.
+    expect(w.partIII.find((l) => l.line === "41")?.amountCents).toBe(2200);
+    const pnl = await json<{ total: { ordersWithoutCost: number } }>(
+      await api(p("/reports/pnl?from=2026-01-01&to=2026-12-31"), { as: t.userId }),
+    );
+    expect(pnl.total.ordersWithoutCost).toBe(0);
   });
 });

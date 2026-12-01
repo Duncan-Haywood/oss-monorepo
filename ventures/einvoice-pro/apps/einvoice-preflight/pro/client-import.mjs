@@ -50,7 +50,9 @@ const HEADERS = {
 /** Values read as a size class (folded). Anything else in a size column is reported, not guessed. */
 const SIZE_WORDS = {
   large: ["large", "big", "l", "gross", "grosses", "grossunternehmen", "grande", "grandeentreprise", "ge", "eti", "groot", "grote", "duza", "duzy", "duze"],
-  small: ["small", "s", "klein", "kleines", "kleinunternehmen", "kmu", "petite", "petiteentreprise", "pme", "tpe", "micro", "kleinbedrijf", "mkb", "mala", "maly", "male", "mikro"],
+  small: ["small", "s", "klein", "kleines", "kleinunternehmen", "kmu", "petite", "petiteentreprise", "pme", "kleinbedrijf", "mkb", "mala", "maly", "male"],
+  // Poland's smallest KSeF wave (pro/mandate.mjs); elsewhere "micro" reads as "small".
+  micro: ["micro", "microentreprise", "tpe", "kleinst", "kleinstunternehmen", "microonderneming", "mikro", "mikroprzedsiebiorstwo", "mikrofirma"],
 };
 
 /**
@@ -171,12 +173,13 @@ export function countryFromVat(vat) {
   return VAT_PREFIX_COUNTRY[/** @type {keyof typeof VAT_PREFIX_COUNTRY} */ (p)] ?? p;
 }
 
-/** "large", "small", "" (empty cell) or null (a value we will not guess at). @param {string} v */
+/** "large", "small", "micro", "" (empty cell) or null (a value we will not guess at). @param {string} v */
 export function sizeWord(v) {
   const f = fold(v);
   if (!f) return "";
   if (SIZE_WORDS.large.includes(f)) return "large";
   if (SIZE_WORDS.small.includes(f)) return "small";
+  if (SIZE_WORDS.micro.includes(f)) return "micro";
   return null;
 }
 
@@ -240,7 +243,7 @@ export function parseClientCsv(text) {
     const rawSize = cell("size");
     let size = sizeWord(rawSize);
     if (size === null) {
-      errors.push({ line: r.line, code: "size", message: `"${rawSize.slice(0, 40)}" is not a size class (large or small); the client is imported without one.` });
+      errors.push({ line: r.line, code: "size", message: `"${rawSize.slice(0, 40)}" is not a size class (large, small or micro); the client is imported without one.` });
       size = "";
     }
     rows.push({ line: r.line, name, country, vatId, reference: cell("reference").slice(0, 100), size });

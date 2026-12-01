@@ -73,6 +73,8 @@ test("helpers: countries, VAT prefixes, size words", () => {
   assert.equal(sizeWord("Groß"), "large");
   assert.equal(sizeWord(""), "");
   assert.equal(sizeWord("medium"), null);
+  assert.equal(sizeWord("Mikro"), "micro", "Poland's smallest KSeF wave is kept, not folded into small");
+  assert.equal(sizeWord("TPE"), "micro");
 });
 
 test("matching: reference first, then name; same name with another reference is a new client; repeats skipped", () => {

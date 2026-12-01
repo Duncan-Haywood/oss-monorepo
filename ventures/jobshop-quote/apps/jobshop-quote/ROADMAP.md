@@ -1038,7 +1038,7 @@ checks the pair. No customers yet.
   leaves those quotes unticked, notes the date, and resets after each download; the quote's own
   QuickBooks card says when it was downloaded and by whom. A reminder, never a refusal (a download
   is not an import). `services/quickbooks-exports.ts`; worker tests in
-  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
+  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF (landed: "Customer names", below), a
   browser test, a "mark as not imported" action (landed next entry).
 - "Not imported" for a QuickBooks file (2026-11-30, every plan, claim `quickbooks-export-unmark`;
   docs/QUICKBOOKS.md, "Which quotes went into a file"). Why: when an import failed or the file was
@@ -1047,7 +1047,7 @@ checks the pair. No customers yet.
   link; `DELETE /quotes/:id/quickbooks-file` (any member, another shop's quote a 404, repeat a
   no-op) forgets the record and the batch card ticks the quote again. Also fixed the quote card's
   stale "Nothing is recorded here" line. `clearFileExport`, `clearQuoteFileExport`; worker test in
-  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
+  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF (landed: "Customer names", below), a
   browser test, who cleared it (the row is deleted, not kept as history).
 - Browser test for the batch QuickBooks file (2026-12-01, claim `quickbooks-batch-e2e`; closes the
   "a browser test" gap the three entries above left). Why: the worker tests check the file and the
@@ -1061,6 +1061,19 @@ checks the pair. No customers yet.
   quote page's "Mark as not imported". Passes locally (5 s); with the card changed to tick quotes
   already in a file it fails, as it should. Not done: per-quote customer names (claimed by another
   run as `quickbooks-customer-names`).
+- Customer names as the books spell them (2026-12-01, every plan, claim `quickbooks-customer-names`;
+  docs/QUICKBOOKS.md, "Customer names as your books spell them"; closes the "per-quote customer
+  name in the batch IIF" gap above). Why: QuickBooks (Online and Desktop) matches an imported
+  invoice's customer by exact name and adds any name it lacks, so a quote for "Example Robotics"
+  imported into books that say "Example Robotics, LLC" made a duplicate customer, and a company over
+  Desktop's 41 characters could not go in a batch file at all. The name is typed once, on a quote's
+  QuickBooks card (now above both downloads) or in the batch card's "Customer names in your
+  QuickBooks" list (one row per customer in the ticked quotes; opens itself when one is too long),
+  and remembered per customer (`qbo_customer_names`, migration 0059; keyed by the company with
+  spaces collapsed and case folded) for every later CSV and IIF, single or batch. Blank forgets it;
+  saved only after the file is built. `services/quickbooks-customers.ts`, `shared/qbo-customer.ts`;
+  `test/worker/quickbooks-customers.test.ts`. Not done: the connection's one-click send still uses
+  the quote's company; picking from the connected company's customer list; a browser test.
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won

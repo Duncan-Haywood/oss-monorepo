@@ -460,24 +460,51 @@ export const SIZE_THRESHOLDS = {
   OM: { currency: "OMR", amount: 5000000 },
 };
 
+/**
+ * The monthly limit of a country's own "micro" class (Poland's last KSeF wave: invoiced sales up
+ * to PLN 10,000 a month, gross). Mirrors pro/mandate.mjs BY_SIZE `microLimit`; pro/mandate.test.mjs
+ * fails if the two differ.
+ * @type {Record<string, { currency: string, amount: number }>}
+ */
+export const MICRO_LIMITS = {
+  PL: { currency: "PLN", amount: 10000 },
+};
+
 /** True when the client's issuing start depends on a size class. @param {string} country */
 export const sizeMatters = (country) => Object.hasOwn(SIZE_THRESHOLDS, String(country ?? "").trim().toUpperCase());
 
 /**
- * The two size labels for a country, from the language's templates ("{t}" is the formatted
- * cut-off), or null when the country's start date does not depend on size.
+ * The size labels for a country, from the language's templates ("{t}" is the formatted
+ * cut-off), or null when the country's start date does not depend on size. `micro` only where the
+ * country has that class (Poland).
  * @param {string} country
- * @param {{ sizeLarge: string, sizeSmall: string, sizeLargeFR: string, sizeSmallFR: string }} t
+ * @param {{ sizeLarge: string, sizeSmall: string, sizeLargeFR: string, sizeSmallFR: string, sizeMicro?: string }} t
  * @param {string} lang a BCP 47 tag for the number format
- * @returns {{ large: string, small: string } | null}
+ * @returns {{ large: string, small: string, micro?: string } | null}
  */
 export function sizeLabels(country, t, lang) {
   const c = String(country ?? "").trim().toUpperCase();
   if (!Object.hasOwn(SIZE_THRESHOLDS, c)) return null;
   const th = SIZE_THRESHOLDS[c];
   if (!th) return { large: t.sizeLargeFR, small: t.sizeSmallFR };
-  const amount = new Intl.NumberFormat(lang, { style: "currency", currency: th.currency, maximumFractionDigits: 0 }).format(th.amount);
-  return { large: t.sizeLarge.replace("{t}", amount), small: t.sizeSmall.replace("{t}", amount) };
+  /** @param {{ currency: string, amount: number }} x */
+  const money = (x) => new Intl.NumberFormat(lang, { style: "currency", currency: x.currency, maximumFractionDigits: 0 }).format(x.amount);
+  const amount = money(th);
+  /** @type {{ large: string, small: string, micro?: string }} */
+  const out = { large: t.sizeLarge.replace("{t}", amount), small: t.sizeSmall.replace("{t}", amount) };
+  if (Object.hasOwn(MICRO_LIMITS, c) && t.sizeMicro) out.micro = t.sizeMicro.replace("{t}", money(MICRO_LIMITS[c]));
+  return out;
+}
+
+/**
+ * The size picker's options for a country's labels: not set, then each class the country has.
+ * @param {{ large: string, small: string, micro?: string }} labels @param {string} none
+ * @returns {{ value: string, label: string }[]}
+ */
+export function sizeChoices(labels, none) {
+  const out = [{ value: "", label: none }, { value: "large", label: labels.large }, { value: "small", label: labels.small }];
+  if (labels.micro) out.push({ value: "micro", label: labels.micro });
+  return out;
 }
 
 /**
