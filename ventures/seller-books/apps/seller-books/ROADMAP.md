@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Estimated tax in your calendar (2026-12-01, estimated-tax-calendar-feed): closes the reseller-tax-calendar entry's
+  "a per-shop calendar feed from the app with the amounts in it". An owner or admin makes a private link on the
+  Estimated tax page; Google Calendar, Apple Calendar or Outlook subscribes to `/api/calendar/<token>.ics` with no
+  session and shows each 1040-ES date from about 200 days back to 380 ahead, each upcoming one titled with what is
+  still to pay ("Estimated tax: $812.50 due") and a reminder a week before. The amount is the reminder email's own
+  (`yearEstimate` and `quarterFigures`, split out of `reminderFigures` so both read one calculation), worked out on
+  every fetch; a covered date says so, a year with no saved figures says that. Per member, like the email: the
+  token is 32 random bytes, only its SHA-256 is stored (`estimate_calendar_feed`, migration 0028), the link is
+  shown once, a new link stops the old one, and a member who drops below admin or leaves gets the same 404 as an
+  unknown token. Ported from apps/cmmc's affirmation feed. The site's `/reseller-tax-calendar` names it. Tests:
+  `test/unit/estimate-ics.test.ts` (dates listed by day, titles, RFC 5545 lines, folding), and
+  `test/worker/estimate-calendar.test.ts` (made, shown once, reset, off, roles, per member, the amount against
+  `reminderFigures`, covered after a September payment, demoted and removed members, 404s). Not done: no e2e test
+  of the card; Google Calendar refreshes a subscription on its own schedule (up to about a day), which the page says.
 - Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
   purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
   days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
