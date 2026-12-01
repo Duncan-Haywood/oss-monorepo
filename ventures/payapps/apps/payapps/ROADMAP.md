@@ -1663,6 +1663,20 @@ nothing to copy. No customers yet. Paid plans are dark
   affidavit's question does), and sends them in the PATCH only while shown; saving the panel also
   refreshes the waiver list, which carries the answer (`test/unit/lien-deadline-panel.test.tsx`).
   Not done: weekends and holidays.
+- Lien waivers: Georgia part 6, weekends and holidays (2026-12-01, every plan that sees the clock,
+  ga-ninety-days-business-day). Georgia's 90 days still count in calendar days, but a 90th day on a
+  Saturday, a Sunday or an observed federal holiday now also names the last business day on or
+  before it (`fileBy`, from `actByOnOrBefore` in `src/shared/federal-holidays.ts`, the act-by rule
+  the lien deadlines use), since the county clerk's office is usually closed that day: the cash
+  report, the weekly email, the pay app's waiver list and the affidavit panel say "file by" that
+  day, and once it has passed with the 90th day still ahead, say to ask the clerk and counsel. The
+  owner's copy gets the same (`filing.copySendBy`) when its seventh day lands on a closed day. The
+  day is never moved later: PayApps has not read O.C.G.A. § 1-3-1, and the earlier day is safe
+  whichever way it reads; the text says Georgia's own state and county holidays can differ and to
+  check the clerk's hours. Tests: `src/shared/ga-waiver-clock.test.ts` (Saturday, Sunday, an
+  observed Independence Day after a weekend, Thanksgiving, a business day, Mississippi untouched,
+  the passed file-by day, the copy's Saturday seventh day). Not done: O.C.G.A. § 1-3-1 read and
+  snapshotted (Georgia's sites were not tried this run), Georgia's § 1-4-1 state holidays.
 
 - GC billing cutoff (2026-11-26, every plan): GCs commonly take pay applications by a day of the month
   ("by the 25th for that month's draw"), and one that arrives late can wait a whole cycle. Each job
