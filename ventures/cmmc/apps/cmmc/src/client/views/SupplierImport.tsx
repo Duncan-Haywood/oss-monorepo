@@ -2,7 +2,7 @@
 // export) chooses the file, previews which suppliers would be added or updated, and applies it. A
 // workbook is read here in the browser and only the chosen sheet is sent as CSV; the server reads that
 // text (src/shared/suppliers-import.ts, services/suppliers/import.ts).
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import {
   type InfoFlowed,
   SUPPLIER_LEVEL_LABEL,

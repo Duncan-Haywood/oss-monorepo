@@ -2,8 +2,9 @@
 
 Bet #3 in [`portfolio/monetization/bets.md`](../../portfolio/monetization/bets.md): a workspace for
 accountants and small invoicing vendors that checks XRechnung, ZUGFeRD/Factur-X, Peppol BIS and other
-EN 16931 invoices, explains each failed rule of its own in plain German, French, Dutch or English (an
-official CEN or KoSIT BR-* rule shows its original message with a notice unless a language model is
+EN 16931 invoices, explains each failed rule of its own in plain German, French, Dutch or English, and
+194 official CEN, KoSIT, Peppol and French BR-FR rules in the same languages from our public rule pages
+(any other official rule shows its original message with a notice unless a language model is
 configured, which the deploy does not yet do), and offers a
 safely corrected file where the fix is mechanical. Hosted SaaS on Cloudflare Workers, sold by
 subscription through the owner's merchant of record (Paddle), dark until the owner sets the Paddle

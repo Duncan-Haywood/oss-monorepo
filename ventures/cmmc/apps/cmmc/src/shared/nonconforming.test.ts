@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  COST_MONTHS,
   correctiveActionFromNcr,
+  costWindowStart,
   formatMoney,
   NCR_COST_MAX_CENTS,
   NCR_CSV_HEADER,
@@ -230,6 +232,20 @@ describe("refs, repeats and facts", () => {
 });
 
 describe("cost of nonconforming parts", () => {
+  it("totals exactly twelve calendar months, this one to date and the eleven before", () => {
+    // The free NCR log template's Summary shows the same twelve month rows (cmmc-site ncr-log.mjs).
+    expect(COST_MONTHS).toBe(12);
+    expect(costWindowStart("2026-12-15")).toBe("2026-01-01");
+    expect(costWindowStart("2026-11-30")).toBe("2025-12-01");
+    expect(costWindowStart("2026-01-01")).toBe("2025-02-01");
+    expect(costWindowStart("2024-02-29")).toBe("2023-03-01");
+    for (const today of ["2026-12-15", "2026-01-31", "2026-06-01", "2027-11-30"]) {
+      const s = ncrCostSummary([], costWindowStart(today), today);
+      expect(s.byMonth).toHaveLength(12);
+      expect(s.byMonth.at(-1)?.label).toBe(today.slice(0, 7));
+    }
+  });
+
   it("reads amounts of money and nothing else", () => {
     expect(parseMoney("1250")).toBe(125000);
     expect(parseMoney("1,250.5")).toBe(125050);
