@@ -49,7 +49,7 @@
     "ventures/einvoice-preflight/facture-electronique-expert-comptable.html"
   ],
   "goal": null,
-  "notes": "Security queue: 12 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Original PR #21134 to be closed as superseded by #21168 after merge. No new post: this run re-landed finished work; the page is the customer-facing write-up.",
+  "notes": "Security queue: 12 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Original PR #21134 to be closed as superseded by #21168 after merge. No new post: this run re-landed finished work; the page is the customer-facing write-up. Main moved mid-wait (e-reporting and Vermietung pages landed): second merge conflicted in llms.txt, llms-answers.txt and ROADMAP.md (both sides kept), and git auto-merged sitemap.xml into one <url> with two <loc>s; caught by the page's sitemap test, split by hand. GitHub REST budget ran out for ~23 min during the wait.",
   "corrections": [],
   "redteam": null,
   "usage": {
