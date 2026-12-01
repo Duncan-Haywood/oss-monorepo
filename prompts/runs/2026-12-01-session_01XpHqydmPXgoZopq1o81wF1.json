@@ -31,13 +31,18 @@
   "outcome": "success",
   "errors": [
     "First draft of the post had wrong 5-shell totals; caught by recomputing with the example module before commit.",
-    "Route description was 166 characters; site.test.ts head-tag check caught it, shortened to 155."
+    "Route description was 166 characters; site.test.ts head-tag check caught it, shortened to 155.",
+    "Page title was 77 characters; platform/pages/title-length.test.mjs (run by run_workflow_locally --for-changes, not by the site's own vitest) failed it. Shortened to 61; the app's own head-tag test only checks descriptions."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
       "issue": "The committed legal pages (terms, refunds, acceptable-use) were missing the broaching and laser-marking footer links, so an earlier export was stale for them. The drift test seems not to cover those pages."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/test/unit/site.test.ts",
+      "issue": "The site's head-tag test checks description length (70-160) but not the 70-character title limit that platform/pages/title-length.test.mjs enforces, so the venture's own suite passes a title CI rejects."
     }
   ],
   "deviations": [],
@@ -45,7 +50,7 @@
     "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: plate rolling section)"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3); ideas inbox empty; routed ventures/1. Took bet #2 front door per roadmap_claim --bets 'Start here' (fewest front-door PRs). Claimed claim/jobshop-quote/how-to-quote-plate-rolling. Local verification: jobshop-site tsc clean, vitest unit 271/271; jobshop-quote tsc clean, vitest unit 1219/1219.",
+  "notes": "Security queue empty (exit 3); ideas inbox empty; routed ventures/1. Took bet #2 front door per roadmap_claim --bets 'Start here' (fewest front-door PRs). Claimed claim/jobshop-quote/how-to-quote-plate-rolling. Local verification: jobshop-site tsc clean, vitest unit 271/271; jobshop-quote tsc clean, vitest unit 1219/1219. CI runners starved (risk-review run 46601063540 never got a runner; 21 checks pending 15+ min). Local: run_workflow_locally.py --for-changes 11/12 workflows passed; the one failure was the title length, fixed, then title-length.test.mjs 6/6 and site vitest 271/271. Local risk_review.py: blocked nothing.",
   "corrections": [],
   "redteam": null,
   "usage": {

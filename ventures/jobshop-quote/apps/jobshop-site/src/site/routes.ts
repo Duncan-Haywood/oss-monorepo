@@ -219,7 +219,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-plate-rolling",
       label: "How to quote plate rolling",
-      title: `How to quote plate rolling: developed length, pre-bend or trim · ${SITE_NAME}`,
+      title: `How to quote plate rolling: pre-bend or trim · ${SITE_NAME}`,
       description:
         "Quote a rolled plate shell: developed length from the mean diameter, pre-bent ends or trimmed flats, roll passes, the seam weld, and when pre-bending pays.",
       changefreq: "monthly",
