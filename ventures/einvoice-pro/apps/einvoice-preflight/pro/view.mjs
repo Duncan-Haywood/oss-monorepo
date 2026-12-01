@@ -236,7 +236,7 @@ export function renderInvoiceView(invoice, check, opts = {}) {
             return `<li id="f${n}" value="${n}" class="${blocking ? "bad" : "warn"}"><p><a class="back" href="#m${n}">${n}</a> <code>${esc(f.rule)}</code>${blocking ? "" : ` <span class="sev">(${esc(t.warning)})</span>`} <strong>${esc(head)}</strong></p>${
               e.action ? `<p>${esc(e.action)}</p>` : f.fix ? `<p>${esc(f.fix)}</p>` : ""
             }${e.title ? `<p class="small">${esc(t.checker)}: ${esc(f.message)}</p>` : ""}${
-              safeRuleUrl(e.url) ? `<p class="small"><a href="${esc(e.url)}" rel="noopener">${esc(t.rulePage)}</a></p>` : ""
+              safeRuleUrl(e.url) ? `<p class="small"><a href="${esc(e.url)}" rel="noopener noreferrer">${esc(t.rulePage)}</a></p>` : ""
             }${f.path ? `<p class="small">${esc(t.path)}: <code>${esc(f.path)}</code></p>` : ""}${
               e.source === "llm" || e.notice ? `<p class="small notice">${e.source === "llm" ? `${esc(t.ai)}: ` : ""}${esc(e.notice ?? "")}</p>` : ""
             }</li>`;

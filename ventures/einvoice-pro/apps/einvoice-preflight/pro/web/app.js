@@ -1825,7 +1825,7 @@ function resultCard(r, source) {
       h("p", {}, h("code", {}, row.rule), " ", row.blocking ? "" : `(${row.severity}) `, h("strong", {}, row.title || row.message)),
       row.action ? h("p", {}, row.action) : null,
       row.title ? h("p", { class: "small" }, row.message) : null,
-      row.url ? h("p", { class: "small" }, h("a", { href: row.url, target: "_blank", rel: "noopener" }, t("rulePage"))) : null,
+      row.url ? h("p", { class: "small" }, h("a", { href: row.url, target: "_blank", rel: "noopener noreferrer" }, t("rulePage"))) : null,
       row.source === "llm" || row.notice ? h("p", { class: "small notice" }, row.source === "llm" ? `${t("ai")}: ` : "", row.notice) : null,
     ),
   );
