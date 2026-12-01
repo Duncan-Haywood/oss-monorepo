@@ -99,7 +99,8 @@ export const GDT_WORDS = [
  * angularity, surface and line profile, runouts, concentricity, symmetry. */
 export const GDT_SYMBOLS = "⌖⏥⏤○⌭⊥∥∠⌓⌒↗⌰◎⌯";
 
-function normalise(line: string): string {
+/** A drawing text line as the readers see it: one kind of minus, ± spelled one way, spaces collapsed. */
+export function normalise(line: string): string {
   return line
     .replace(/[−‒–—]/g, "-")
     .replace(/\+\s*\/\s*-|\+\s*-(?=\s*[\d.,])|±/g, "±")
@@ -120,7 +121,7 @@ export function drawingUnit(text: string): "in" | "mm" {
   return mm && !inch ? "mm" : "in";
 }
 
-interface Found {
+export interface Found {
   at: number;
   end: number;
   kind: CharacteristicKind;
@@ -154,8 +155,8 @@ function clampCount(raw: string | undefined): number {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_REPEAT) : 1;
 }
 
-/** Every characteristic on one (normalised) line, in order. */
-function readLine(line: string, fallback: "in" | "mm"): Found[] {
+/** Every characteristic on one (normalised) line, in order (also used by shared/drawing-sizes.ts). */
+export function readLine(line: string, fallback: "in" | "mm"): Found[] {
   const found: Found[] = [];
   const taken: [number, number][] = [];
   const free = (a: number, b: number) => taken.every(([x, y]) => b <= x || a >= y);
@@ -317,11 +318,11 @@ function readLine(line: string, fallback: "in" | "mm"): Found[] {
   return found;
 }
 
-const GENERAL =
+export const GENERAL =
   /UNLESS\s+OTHERWISE|TOLERANCES?\s*:|\bTOL(?:ERANCE)?S?\b.*\.X{1,4}\b|\.X{1,4}\s*±|ANGLES?\s*±|ISO\s*2768/i;
-const NOTES_HEAD = /^\s*(?:GENERAL\s+)?NOTES?\s*:?\s*$|^\s*NOTES?\s*:/i;
-const NOTE_ITEM = /^\s*(?:NOTE\s*)?(\d{1,2})\s*[.)]\s+(\S.*)$/i;
-const MATERIAL =
+export const NOTES_HEAD = /^\s*(?:GENERAL\s+)?NOTES?\s*:?\s*$|^\s*NOTES?\s*:/i;
+export const NOTE_ITEM = /^\s*(?:NOTE\s*)?(\d{1,2})\s*[.)]\s+(\S.*)$/i;
+export const MATERIAL =
   /^\s*(?:MAT(?:ERIA)?L|MATERIAL|FINISH|HEAT\s*TREAT(?:MENT)?|PLATING|PLATE|COATING|PAINT|PASSIVATE|ANODIZE)\b\s*[:-]\s*(\S.*)$/i;
 
 /** Drafts the Form 3 characteristic list from a drawing's text. */

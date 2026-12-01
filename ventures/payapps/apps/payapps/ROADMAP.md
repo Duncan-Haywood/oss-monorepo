@@ -12,6 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
   address and phone saved under People and company → Company details filled the state forms only; the
@@ -2942,6 +2943,30 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
+  the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
+  "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
+  item's labor lines by that item's material cost after over before (both priced as the comparison
+  prices them: bid unit costs on kept lines, the file's on new ones), each line keeping its unit cost
+  and its quantity rounded to the thousandth, so 20% more framing material is 1.2 LS of framing
+  labor. Every scaled line is listed as a change with "scaled with the bid item's material, +20.0%:
+  check the hours" (crews do not track material exactly); a bid item whose material all came off
+  loses its labor too; one with labor and no bid material is left as bid and named in a note; a file
+  that carries its own labor is compared line by line and nothing is scaled (a note says so), as is a
+  file with no material. Off by default. The change order and the applied lines carry the scaled labor
+  through the same `computeEstimate` difference, so the bid's tax and markup on labor follow. Pure
+  `scaleLabor` option on `compareTakeoff` (`scaleLaborLines` in `src/shared/takeoff-revision.ts`);
+  the box in `takeoff-revision.tsx`. Tests: `src/shared/takeoff-revision.test.ts` (hand-worked
+  780/700 on a lump sum, all material off, labor with no material, unmoved and unmentioned items, a
+  file with labor or no material, 200 random bids matching the estimate's totals with each labor line
+  within half a thousandth of the material ratio), `test/unit/takeoff-revision-ui.test.tsx` (the box,
+  +$492.40, the applied lines). The estimating section of the marketing site and the estimating post
+  say so (catalogue re-exported). Why: the takeoff carries material only, so a plan revision priced
+  through it moved material and left the labor, usually the larger number on a sub's bid, as bid.
+  Not done: a labor-hours model per unit (hours per stud, per square) from the company's own past
+  jobs, if people ask; the cost budgets moving with the change order (claimed separately,
+  change-order-budget-move).
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
@@ -3706,6 +3731,25 @@ nothing to copy. No customers yet. Paid plans are dark
   (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
   excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
   `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, West Virginia (2026-12-01, every plan, state-bond-claims-west-virginia): W. Va. Code
+  § 38-2-39, read on code.wvlegislature.gov (which timed out for the 2026-11-27 to 29 runs and answered
+  this day), with § 5-22-1(e) for the payment bond on bid construction contracts. The statute sets no
+  notice and no suit date, so `STATE_BOND_RULES.WV` has one undated step for everyone ("make your claim
+  on the payment bond as the bond's own terms say", waiting on "the bond's own claim terms") and notes on
+  what it does say: no lien on public buildings or their land, the bond recorded with the clerk of the
+  county court (so a copy is there), its amount, the cash or securities alternative, and PayApps'
+  suggestion, labelled as not the statute's, to give written notice by certified mail as soon as
+  payment is late. `remoteTier` quotes "delivered to him" (the contractor) for the tier question
+  instead of the generic caution. The front door gains `west-virginia-payment-bond-claims.html` (nav,
+  hub row and counts, llms.txt, sitemap), and its sign-up paragraph no longer says the job page dates
+  the steps for a state where nothing can be dated from the job's days (Alabama, Colorado, Delaware,
+  Kansas, South Dakota, Wyoming and West Virginia; `neverDated` in `bond-states.mjs`). The customer post
+  gains a West Virginia section; the marketing site says forty states (catalogue re-exported). Tests:
+  `src/shared/state-bond.test.ts` (WV on every tier, nothing dated, the remote-tier words, the notes),
+  `pay-app-guides/page.test.mjs` (hub row on the official host, the source excerpt). Not done:
+  Connecticut, New Hampshire, Wisconsin and Illinois still time out; Arkansas, Georgia, Tennessee and
+  Mississippi publish only through Lexis (403); Indiana not tried this run; Vermont has no
+  general little Miller Act (entries below).
 - Public jobs, part 2, New Mexico (2026-11-29, every plan, state-bond-claims-new-mexico): NMSA 1978,
   §§ 13-4-18, 13-4-19, read on NMOneSource, the New Mexico Compilation Commission's official
   compilation (Chapter 13 as its PDF). Two steps: the 90-day notice to the contractor by registered
@@ -4093,7 +4137,8 @@ nothing to copy. No customers yet. Paid plans are dark
   missing only with a certificate on file, order and cap), `src/shared/sub-certificates.test.ts`
   (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
   subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
-  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
+  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap (done
+  2026-12-01, part 5).
 - Subcontractors' insurance, part 4, flow-down limits (2026-12-01, every plan,
   sub-insurance-flow-down-limits): the "limits checked against what the GC's contract flows down"
   Not done of part 1. A job's insurance requirement line (Insurance the subcontract requires) gains
@@ -4121,8 +4166,29 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/worker/sub-certificates.test.ts` (a requirement not flowed down is quiet, flowed down is
   short, the renewal clears it, a negative limit refused), `test/worker/insurance-requirements.test.ts`.
   The insurance section of the marketing site says so (catalogue re-exported). Not done, if people
-  ask: the warning on a commitment's cost entry when its sub has a gap (claimed by another run),
+  ask: the warning on a commitment's cost entry when its sub has a gap (done 2026-12-01, part 5),
   reading limits from the sub's uploaded ACORD 25.
+- Subcontractors' insurance, part 5, on the job-cost page (2026-12-01, every plan,
+  sub-insurance-gap-on-cost-entry): the "Not done" of parts 3 and 4. `GET .../job-cost` carries
+  `subInsuranceGaps`, the job's own lower-tier subs with a general liability or workers'
+  compensation certificate (or a flowed-down coverage, part 4) missing, expired, short of the job's
+  requirements or expiring (`jobSubCertificateGaps`: the weekly
+  email's rule, so a missing one counts only once the company keeps any sub certificate; a closed
+  job has none). Each subcontract on the job-cost page whose sub has a gap says so under its name
+  ("Ace Drywall: workers' compensation expired 2026-11-20. Get a current certificate before paying
+  them."), and the "Add cost" form says it again for the vendor picked or typed, matched by
+  `vendorKey` (any spelling), before the cost is saved; an expiring-only gap asks for the renewal
+  before the next payment instead. Both link to `/sub-insurance`. It warns and never blocks: the
+  contractor may have the renewal in hand or a reason to pay. Rules `jobSubCertificateGaps`,
+  `gapsForVendor`, `payWarningText` in `src/shared/sub-certificates.ts`; component
+  `SubInsuranceWarning` in `src/client/pages/job-cost.tsx`. No new data, so no privacy policy
+  change. Marketing site features bullet and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/sub-certificates.test.ts`, `test/unit/commitment-edit.test.tsx`,
+  `test/worker/sub-certificates.test.ts` (the job's gaps, other job, closed job). Why: the
+  insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
+  contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
+  tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
+  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
 
 ## Must do before a public launch
 
@@ -4348,5 +4414,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico; West Virginia 2026-12-01, state-bond-claims-west-virginia), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

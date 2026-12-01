@@ -17,7 +17,13 @@
 // typed on the form, where the checks against the wage determination run.
 
 import { MAX_DAY_HUNDREDTHS, weekDays } from "./certified-payroll";
-import { normalizeHeader, parseCsv, parseHours, parsePayrollDate } from "./payroll-report";
+import {
+  isTotalCell,
+  normalizeHeader,
+  parseCsv,
+  parseHours,
+  parsePayrollDate,
+} from "./payroll-report";
 
 export const TIMESHEET_FIELDS = [
   "date",
@@ -357,7 +363,7 @@ export function timesheetHours(report: TimesheetReport, opts: TimesheetOptions):
 
   for (const r of report.rows) {
     const dateCell = cell(r.cells, columns.date);
-    if (dateCell === "" || /\btotals?\b/i.test(dateCell)) {
+    if (dateCell === "" || isTotalCell(dateCell)) {
       result.skippedRows++;
       continue;
     }
@@ -390,7 +396,7 @@ export function timesheetHours(report: TimesheetReport, opts: TimesheetOptions):
         mi: hasMi ? lastPart.replace(".", "").toUpperCase() : "",
       };
     } else name = splitName(cell(r.cells, columns.employee));
-    if (name.lastName === "" || /\btotals?\b/i.test(name.lastName)) {
+    if (name.lastName === "" || isTotalCell(name.lastName)) {
       result.skippedRows++;
       continue;
     }

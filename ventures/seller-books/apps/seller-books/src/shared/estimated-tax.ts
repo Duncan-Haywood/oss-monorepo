@@ -21,6 +21,9 @@
 //  - Schedule AI periods (Mar 31, May 31, Aug 31, Dec 31), annualization amounts (4, 2.4, 1.5, 1),
 //    applicable percentages (22.5%, 45%, 67.5%, 90%) and Part II factors: the 2025 Form 2210 and its
 //    instructions (pdftotext of irs.gov/pub/irs-pdf/f2210.pdf, read 2026-11-11).
+//  - QBI loss carryforward: Form 8995 (2025) lines 2, 3, 4 and 16 (irs.gov/pub/irs-pdf/f8995.pdf, read
+//    2026-12-01): line 4 is lines 2 and 3 combined, zero if less; line 16 is lines 2 and 3 combined when
+//    below zero, the loss carried to next year.
 //  - Due dates: April 15, June 15, September 15 and January 15, moved past a weekend or a Washington,
 //    DC legal holiday (IRC 7503).
 // Not modelled (each result says so): credits (child, earned income), itemized deductions, the
@@ -293,6 +296,11 @@ export interface TaxContext {
   wages: number;
   /** Other taxable income for the year (interest, a spouse's wages on a joint return, ...). */
   otherIncome: number;
+  /**
+   * Qualified business loss carried in from earlier years (Form 8995 line 3, entered here as a positive
+   * number of cents; last year's line 16). Left out = none.
+   */
+  qbiLossCarryforward?: number;
 }
 
 export interface YearTax {
@@ -301,6 +309,12 @@ export interface YearTax {
   agi: number;
   standardDeduction: number;
   qbiDeduction: number;
+  /** This year's qualified business income, before any carryforward (Form 8995 line 2; may be negative). */
+  qbi: number;
+  /** The loss carried in that was used (Form 8995 line 3, as a positive number). */
+  qbiLossUsed: number;
+  /** Qualified business loss carried to next year (Form 8995 line 16, as a positive number; 0 = none). */
+  qbiLossCarriedOut: number;
   taxable: number;
   incomeTax: number;
   addlMedicare: number;
@@ -319,15 +333,18 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
   const se = seIn ?? selfEmploymentTax(profit, SS_WAGE_BASE[c.year], c.wages);
   const agi = profit - se.deduction + c.wages + c.otherIncome;
   const beforeQbi = Math.max(0, agi - table.std);
-  const qbiIncome = Math.max(0, profit - se.deduction);
+  const q = qbiOf(profit, se);
+  const carried = qbiCarry(q, c.qbiLossCarryforward ?? 0);
+  const qbiIncome = carried.net;
   const threshold = qbiThreshold(c.year, c.filing);
   const range = (c.year >= 2026 ? 75000 : 50000) * (c.filing === "mfj" ? 200 : 100);
   let qbi = 0;
-  if (profit > 0) {
+  if (qbiIncome > 0) {
     const full = 0.2 * qbiIncome;
     const pct = beforeQbi <= threshold ? 0 : Math.min(1, (beforeQbi - threshold) / range);
     qbi = Math.min(Math.round(full - pct * full), Math.round(0.2 * beforeQbi));
     // IRC 199A(i), tax years after 2025: at least $400 when QBI is $1,000 or more (indexed after 2026).
+    // Tested here on QBI after the loss carried in (the lower reading; the statute does not say which).
     if (c.year === 2026 && qbiIncome >= D(1000) && qbi < D(400)) qbi = Math.min(D(400), beforeQbi);
   }
   const taxable = Math.max(0, beforeQbi - qbi);
@@ -343,11 +360,36 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
     agi,
     standardDeduction: table.std,
     qbiDeduction: qbi,
+    qbi: q,
+    qbiLossUsed: carried.used,
+    qbiLossCarriedOut: carried.out,
     taxable,
     incomeTax,
     addlMedicare,
     total: incomeTax + se.tax + addlMedicare,
   };
+}
+
+/**
+ * Qualified business income from a Schedule C profit (cents): the profit less the deductible half of
+ * self-employment tax (Form 8995 instructions, "Qualified business income"; the self-employed health
+ * insurance and retirement deductions that also come off are not modelled). Negative for a loss.
+ */
+export function qbiOf(profit: number, se: SeTax): number {
+  return profit - se.deduction;
+}
+
+/**
+ * Form 8995 lines 2 to 4 and 16 for one business: this year's QBI (`qbi`, may be negative) less the loss
+ * carried in (`carryIn`, positive cents). `net` is line 4 (never below zero), `used` the part of the
+ * carry-in absorbed, `out` line 16, the loss carried to next year (positive cents). A loss year carries
+ * its own loss forward too (IRC 199A(c)(2)).
+ */
+export function qbiCarry(qbi: number, carryIn: number): { net: number; used: number; out: number } {
+  const carry = Number.isFinite(carryIn) ? Math.max(0, Math.round(carryIn)) : 0;
+  const total = qbi - carry;
+  if (total >= 0) return { net: total, used: carry, out: 0 };
+  return { net: 0, used: Math.max(0, Math.min(carry, qbi)), out: -total };
 }
 
 export interface EstimateInput extends TaxContext {
@@ -435,6 +477,7 @@ export function estimate(input: EstimateInput): Estimate {
     filing: input.filing,
     wages: nonNeg(input.wages),
     otherIncome: Number.isFinite(input.otherIncome) ? Math.round(input.otherIncome) : 0,
+    qbiLossCarryforward: nonNeg(input.qbiLossCarryforward ?? 0),
   };
   const withholding = nonNeg(input.withholding);
   const paid = [0, 1, 2, 3].map((i) => nonNeg(input.paid[i] ?? 0));
@@ -555,6 +598,12 @@ export function estimate(input: EstimateInput): Estimate {
       ? "Not counted: credits (child tax credit, earned income credit), itemized deductions, the Schedule 1-A deductions (tips, overtime, car-loan interest, seniors) and any other business. Each can lower or raise the tax."
       : "Not counted: credits (child tax credit, earned income credit), itemized deductions, the Schedule 1-A deductions (tips, overtime, car-loan interest, seniors), home office (line 30: save the space you use on the Schedule C page and it is taken off here) and any other business. Each can lower or raise the tax.",
   );
+  if (ctx.qbiLossCarryforward && projected)
+    warnings.push(
+      projected.qbiLossCarriedOut > 0
+        ? "The qualified business loss carried in is larger than this year's projected QBI, so the QBI deduction is zero and the rest carries to next year (Form 8995 line 16)."
+        : "The qualified business loss carried in (Form 8995 line 3) comes off this year's QBI before the 20% deduction, in each annualized period as well. The $400 minimum is tested on QBI after it.",
+    );
   if (input.homeOffice)
     warnings.push(
       "Home office (line 30, simplified method) is taken off each period's profit for the months used by that period's end (a month counts from its 15th day), held to that period's own profit.",
