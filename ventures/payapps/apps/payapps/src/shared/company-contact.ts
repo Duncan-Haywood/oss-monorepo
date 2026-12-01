@@ -61,3 +61,18 @@ export function companyContactPrefill(c: CompanyContact): Record<string, string>
   }
   return out;
 }
+
+/**
+ * The address on one line and the telephone after it ("12 Mill Rd, Joliet, IL 60431 - Tel. 815
+ * 555 0100"), for the small line under "From (contractor)" on the G702 summary and the change order
+ * request. "" when neither is saved, so the PDF prints nothing extra.
+ */
+export function contactLine(c: Partial<Pick<CompanyContact, "mailingAddress" | "phone">>): {
+  address: string;
+  full: string;
+} {
+  const address = cleanAddress(c.mailingAddress).split("\n").filter(Boolean).join(", ");
+  const phone = (c.phone ?? "").trim();
+  const full = [address, phone ? `Tel. ${phone}` : ""].filter(Boolean).join(" - ");
+  return { address, full };
+}

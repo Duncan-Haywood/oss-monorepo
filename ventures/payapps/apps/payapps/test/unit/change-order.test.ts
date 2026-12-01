@@ -214,6 +214,25 @@ describe("scheduleText", () => {
 });
 
 describe("change order request PDF", () => {
+  it("prints the company's saved address and phone under From (contractor)", () => {
+    const plain = decode(changeOrderPdf(buildChangeOrderRequest(input())));
+    expect(plain).not.toContain("Tel. ");
+    const i = input();
+    const text = decode(
+      changeOrderPdf(
+        buildChangeOrderRequest({
+          ...i,
+          contractor: {
+            ...i.contractor,
+            mailingAddress: "12 Mill Rd\nJoliet, IL 60431",
+            phone: "815-555-0100",
+          },
+        }),
+      ),
+    );
+    expect(text).toContain("(12 Mill Rd, Joliet, IL 60431 - Tel. 815-555-0100) Tj");
+  });
+
   it("prints the request, its lines, the contract sum and both signature blocks", () => {
     const text = decode(changeOrderPdf(buildChangeOrderRequest(input())));
     expect(text.startsWith("%PDF-1.4")).toBe(true);
