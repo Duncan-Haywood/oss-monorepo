@@ -757,6 +757,7 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
         dueDays: 15,
         customerName: "Example Robotics",
         incomeAccount: "Sales:Machining",
+        terms: "Net 15",
       },
       viewer,
     );
@@ -795,6 +796,10 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
       "Machined parts",
     ]);
     expect(rows[5]?.[10]).toBe("-100");
+    // The terms go on the TRNS row by the due date, as the shop's Terms list names them.
+    expect(rows[0]?.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
+    expect(rows[3]?.at(-1)).toBe("Net 15");
+    expect(rows[3]).toHaveLength(rows[0]?.length ?? 0);
 
     const after = await json<QuoteQuickBooksDto>(
       api(t.path(`/quotes/${q.id}/quickbooks`), { as: t.userId }),
@@ -808,5 +813,13 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     await win(t, q.id);
     const other = await setupTenant();
     expect((await iif(other, q.id, { choices: [], dueDays: 30 })).status).toBe(404);
+  });
+
+  it("refuses terms longer than QuickBooks Desktop keeps", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    const res = await iif(t, q.id, { choices: [], dueDays: 30, terms: "T".repeat(32) });
+    expect(res.status).toBe(400);
   });
 });

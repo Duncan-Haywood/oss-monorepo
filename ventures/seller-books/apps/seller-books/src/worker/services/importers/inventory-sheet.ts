@@ -24,6 +24,9 @@
 //      its first row), and every item shares it.
 //   3. Every row has a cost: each item keeps its own, and the lot's total is their sum.
 //   Shared costs are split by expected price when every item has one, otherwise evenly (lots.ts).
+//   Rows of the same lot name on another day within three days, same year, with no cost of their own join
+//   the one day that has a cost (a weekend haul; joinCostlessDays below); same-named days that each have a
+//   cost stay separate purchases, with a warning when their shared totals match (repeatedLotCosts).
 // - A receipt column ("receipt", "receipt file", "receipt photo") names the receipt's file on each row
 //   (2026-11-29, sourcing-row-receipt). The page uploads the files the seller picks with the sheet and
 //   keeps each on the purchase that names it (receiptPlan below): a lot's rows put theirs on the lot,
@@ -315,6 +318,8 @@ export function parseInventorySheet(text: string): SheetParseResult {
     {
       name: string;
       acquiredDate: string;
+      /** Other purchase dates whose costless rows joined this lot (joinCostlessDays). */
+      joined: string[];
       rows: {
         line: number;
         items: SheetItem[];
@@ -445,7 +450,7 @@ export function parseInventorySheet(text: string): SheetParseResult {
       const key = JSON.stringify([lotName.toLowerCase().replace(/\s+/g, " "), acquiredDate]);
       let g = groups.get(key);
       if (!g) {
-        g = { name: lotName, acquiredDate, rows: [] };
+        g = { name: lotName, acquiredDate, joined: [], rows: [] };
         groups.set(key, g);
       }
       g.rows.push({
@@ -459,7 +464,10 @@ export function parseInventorySheet(text: string): SheetParseResult {
     } else items.push(...made);
   }
 
+  const ambiguous = joinCostlessDays(groups);
   const lots: SheetLot[] = [];
+  /** Lots whose items share one total (not "every row has its own cost"), for repeatedLotCosts. */
+  const sharedLots: SheetLot[] = [];
   const byLotCost = m.totalCost !== undefined && normHeader(m.totalCost) === "lotcost";
   for (const g of groups.values()) {
     const groupItems = g.rows.flatMap((r) => r.items);
@@ -470,7 +478,12 @@ export function parseInventorySheet(text: string): SheetParseResult {
       for (const r of g.rows) skipped.push({ line: r.line, reason });
     };
     if (costed.length === 0) {
-      skipGroup(`${label} has no cost on any of its rows.`);
+      const near = ambiguous.get(g);
+      skipGroup(
+        near
+          ? `${label} has no cost on any of its rows, and lots of the same name bought on ${near.join(" and ")} could both be the purchase it belongs to; give its rows the date of the one that paid for it.`
+          : `${label} has no cost on any of its rows.`,
+      );
       continue;
     }
     let total: number;
@@ -540,7 +553,9 @@ export function parseInventorySheet(text: string): SheetParseResult {
       warnings.push(
         `${label} names ${lotReceipts.length} receipt files; a lot keeps up to ${MAX_RECEIPTS_PER_PURCHASE}, so only the first ${MAX_RECEIPTS_PER_PURCHASE} are attached.`,
       );
-    lots.push({
+    if (g.joined.length > 0)
+      note += `; its rows dated ${g.joined.join(", ")} had no cost of their own and are read as part of the same purchase (within ${JOIN_DAYS} days, same year)`;
+    const lot: SheetLot = {
       name: g.name,
       acquiredDate: g.acquiredDate,
       totalCostCents: total,
@@ -549,9 +564,12 @@ export function parseInventorySheet(text: string): SheetParseResult {
       itemCount: groupItems.length,
       note: `${label}: ${note}.`,
       receipts: lotReceipts.slice(0, MAX_RECEIPTS_PER_PURCHASE),
-    });
+    };
+    lots.push(lot);
+    if (shared) sharedLots.push(lot);
   }
 
+  for (const w of repeatedLotCosts(sharedLots)) warnings.push(w);
   if (m.sold !== undefined || soldStatusRows > 0)
     warnings.push(
       'Sold dates and "sold" statuses in the sheet are not used. Import your marketplace reports: their orders link to these items by SKU and mark them sold on the sale date.',
@@ -581,4 +599,96 @@ export function parseInventorySheet(text: string): SheetParseResult {
   for (const [k, v] of Object.entries(m)) if (v !== undefined) matched[k] = v;
   skipped.sort((a, b) => a.line - b.line);
   return { items, lots, rowCount: table.rows.length, skipped, warnings, matched };
+}
+
+// A haul bought over several days (an estate sale's Friday and Saturday) is often written with the lot's
+// cost on the first day's rows only (2026-12-01, sourcing-sheet-lots-part-2). Grouped by name and date,
+// the later day's rows have no cost and would be skipped. So a same-named group with no cost on any row
+// joins the one same-named group that has a cost, bought within JOIN_DAYS days in the same calendar year
+// (a lot never spans two Schedule Cs). The lot takes the earliest date; each item keeps its own.
+// Only rows that would otherwise be skipped move: two same-named groups that each carry a cost stay two
+// purchases (two $20 Goodwill bins on Monday and Tuesday are two lots), since a cost is never guessed.
+// A costless group with two candidates is left to be skipped, and the reason names both dates.
+export const JOIN_DAYS = 3;
+
+type Group = {
+  name: string;
+  acquiredDate: string;
+  joined: string[];
+  rows: { rowCostCents: number | null }[];
+};
+
+const dayNumber = (iso: string) =>
+  Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
+
+function joinCostlessDays<G extends Group>(groups: Map<string, G>): Map<G, string[]> {
+  const byName = new Map<string, G[]>();
+  for (const g of groups.values()) {
+    const k = g.name.toLowerCase().replace(/\s+/g, " ");
+    const list = byName.get(k) ?? [];
+    list.push(g);
+    byName.set(k, list);
+  }
+  const ambiguous = new Map<G, string[]>();
+  for (const list of byName.values()) {
+    if (list.length < 2) continue;
+    const hasCost = (g: G) => g.rows.some((r) => r.rowCostCents != null);
+    const costed = list.filter(hasCost);
+    for (const g of list) {
+      if (hasCost(g)) continue;
+      const near = costed.filter(
+        (c) =>
+          c.acquiredDate.slice(0, 4) === g.acquiredDate.slice(0, 4) &&
+          Math.abs(dayNumber(c.acquiredDate) - dayNumber(g.acquiredDate)) <= JOIN_DAYS,
+      );
+      if (near.length > 1) {
+        ambiguous.set(
+          g,
+          near.map((c) => c.acquiredDate),
+        );
+        continue;
+      }
+      const into = near[0];
+      if (!into) continue;
+      into.rows.push(...g.rows);
+      into.joined.push(g.acquiredDate);
+      g.rows = [];
+    }
+  }
+  for (const [key, g] of groups) {
+    if (g.rows.length === 0) {
+      groups.delete(key);
+      continue;
+    }
+    if (g.joined.length === 0) continue;
+    // The lot is dated the first day of the haul; the joined dates are listed in order.
+    const dates = [g.acquiredDate, ...g.joined].sort();
+    g.acquiredDate = dates[0] as string;
+    g.joined = dates.slice(1);
+  }
+  return ambiguous;
+}
+
+// Two same-named lots a few days apart with the same total, each from shared costs, look like one haul whose
+// cost was written on each day's rows: imported as two, the cost is counted twice. Not guessed either way;
+// the seller is told.
+function repeatedLotCosts(shared: SheetLot[]): string[] {
+  const out: string[] = [];
+  for (let a = 0; a < shared.length; a++)
+    for (let b = a + 1; b < shared.length; b++) {
+      const x = shared[a] as SheetLot;
+      const y = shared[b] as SheetLot;
+      if (
+        x.name.toLowerCase().replace(/\s+/g, " ") === y.name.toLowerCase().replace(/\s+/g, " ") &&
+        x.totalCostCents === y.totalCostCents &&
+        x.acquiredDate.slice(0, 4) === y.acquiredDate.slice(0, 4) &&
+        Math.abs(dayNumber(x.acquiredDate) - dayNumber(y.acquiredDate)) <= JOIN_DAYS
+      ) {
+        const [first, second] = x.acquiredDate <= y.acquiredDate ? [x, y] : [y, x];
+        out.push(
+          `Lots "${first.name}" (${first.acquiredDate}) and "${second.name}" (${second.acquiredDate}) both cost ${usdText(x.totalCostCents)}. If they are one purchase with its cost written on each day's rows, it is counted twice: write the cost on one day's rows only, or give them one date.`,
+        );
+      }
+    }
+  return out;
 }

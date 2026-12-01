@@ -130,8 +130,8 @@ test("CLI: soffit and fascia under an outline roof the framing model cannot spli
   assert.equal(out.code, 0, out.out.slice(0, 400));
   const j = JSON.parse(out.out);
   const row = (/** @type {string} */ item) => j.rows.find((/** @type {any} */ x) => x.section === "Soffit and fascia" && x.item === item);
-  assert.equal(row("soffit panels").qty, 12); // eaves.test.mjs: the same Z outline by hand
-  assert.equal(row("soffit panels").cost, 120);
+  assert.equal(row("soffit panels").qty, 11); // eaves.test.mjs: the same Z outline by hand, hung across
+  assert.equal(row("soffit panels").cost, 110);
   assert.equal(row("fascia length").qty, 128); // 1536 in of eave line, no rakes
   assert.equal(j.rows.find((/** @type {any} */ x) => x.item === "eave length (from outline)").qty, 128);
   assert.ok(j.notes.some((/** @type {string} */ x) => /under the all-hip roof read from the outline/.test(x)));

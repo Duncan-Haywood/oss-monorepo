@@ -79,6 +79,7 @@ import type {
   TmTicketStage,
   TmTicketSummary,
 } from "../tm-tickets";
+import type { VendorGroup } from "../vendor-spellings";
 import type { WaiverToSend } from "../waiver-followup";
 
 export interface MeDto {
@@ -2051,7 +2052,12 @@ export interface OshaCaseDto {
 export interface OshaYearDto {
   year: number;
   establishmentName: string | null;
+  /** One line; joined from the parts below when they are typed. */
   establishmentAddress: string | null;
+  establishmentStreet: string | null;
+  establishmentCity: string | null;
+  establishmentState: string | null;
+  establishmentZip: string | null;
   naics: string | null;
   peakEmployees: number | null;
   averageEmployees: number | null;
@@ -2075,4 +2081,24 @@ export interface OshaLogDto {
   /** What the 300A still lacks before it can be certified and posted. */
   missing: string[];
   today: string;
+}
+
+/** GET /api/orgs/:orgId/vendors: the company's subs and suppliers, grouped by company. */
+export interface VendorDirectoryDto {
+  groups: VendorGroup[];
+  /** Companies saved under two or more spellings. */
+  duplicates: number;
+  /** Merging is in the Crew plan and up (with job costing); every member reads. */
+  canEdit: boolean;
+}
+
+/** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */
+export interface VendorMergeResultDto {
+  into: string;
+  merged: string[];
+  commitments: number;
+  costs: number;
+  certificates: number;
+  /** Bid lines on open (draft and sent) estimates renamed. */
+  bidLines: number;
 }

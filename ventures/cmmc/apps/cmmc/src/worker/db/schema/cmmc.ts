@@ -118,6 +118,11 @@ export const evidence = sqliteTable(
     sha256: text("sha256").notNull(),
     /** Always `orgs/{orgId}/evidence/{id}`. */
     r2Key: text("r2_key").notNull(),
+    /**
+     * The SP 800-171A objectives of `control_id` this file backs ("3.1.1[a]"); null or empty for
+     * the whole requirement (migration 0033).
+     */
+    objectiveIds: json<string[]>("objective_ids"),
     uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -139,6 +144,8 @@ export const controlEvidenceLink = sqliteTable(
     evidenceId: text("evidence_id")
       .notNull()
       .references(() => evidence.id, { onDelete: "cascade" }),
+    /** The objectives of the linked requirement this file backs; null for all of them (0033). */
+    objectiveIds: json<string[]>("objective_ids"),
     linkedBy: text("linked_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
