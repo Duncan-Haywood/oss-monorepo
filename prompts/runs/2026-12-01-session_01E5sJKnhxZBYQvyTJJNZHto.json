@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnhxZBYQvyTJJNZHto",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T08:18:14Z",
+  "ended": "2026-12-01T08:19:54Z",
+  "wall_minutes": 4.81,
+  "tokens_in": 3071657,
+  "tokens_out": 16109,
+  "cost_usd": 1.493,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20980",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "vitest via npx picked the default config with the Cloudflare plugin, which wants CLOUDFLARE_API_TOKEN; the campaign's recorded command (--config vitest.unit.config.ts) works"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Does not say how to run a vitest venture's suite by hand; plain `npx vitest run` in jobshop-quote fails on wrangler auth. The campaign record's `test` field holds the working command; worth one line."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated class guard; the defect (locale-ambiguous numbers) has no lintable shape across files, so the guard is the unit test in the import suite that CI already runs.",
+      "did": "Test-only guard plus warning fix",
+      "result": "merged with tests green"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a red-team test/warning fix has nothing new to tell a customer reader; the PR body and this record carry the findings.",
+      "did": "no write-up",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: jobshop-quote rate-card-workbook.ts (8 mutants, 5 caught) and quote-change-summary.ts (8, 7 caught). 3 gaps guarded, 1 equivalent. rerun: catch_rate_after_fix 1.0. Local checks: vitest src/shared 945/945, tsc clean, biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/rate-card-workbook.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 676599999,
+        "commit": "6cdce9679",
+        "sites": 15,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 31,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": ".replace(/[^a-z0-9]+/g, \" \")",
+            "after": ".replace(/[^a-z0-10]+/g, \" \")",
+            "line_text": "    .replace(/[^a-z0-9]+/g, \" \")",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A digit 2-9 in a tab name was turned into a separator, so \"Machines9\" or \"Settings2024\" would import as that kind; test pins that digits stay part of the name."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 59,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": ": kind === \"cut-speeds\"",
+            "after": ": kind !== \"cut-speeds\"",
+            "line_text": "      : kind === \"cut-speeds\"",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 61,
+            "col": 35,
+            "operator": "or-to-and",
+            "before": ": kind === \"removal-rates\" || kind === \"drill-feeds\"",
+            "after": ": kind === \"removal-rates\" && kind === \"drill-feeds\"",
+            "line_text": "        : kind === \"removal-rates\" || kind === \"drill-feeds\"",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 61,
+            "col": 43,
+            "operator": "eq-flip",
+            "before": ": kind === \"removal-rates\" || kind === \"drill-feeds\"",
+            "after": ": kind === \"removal-rates\" || kind !== \"drill-feeds\"",
+            "line_text": "        : kind === \"removal-rates\" || kind === \"drill-feeds\"",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 67,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": ": kind === \"materials\"",
+            "after": ": kind !== \"materials\"",
+            "line_text": "                : kind === \"materials\"",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 71,
+            "col": 46,
+            "operator": "gt-to-ge",
+            "before": "return parseCsv(csv).filter((r) => r.length > 0);",
+            "after": "return parseCsv(csv).filter((r) => r.length >= 0);",
+            "line_text": "  return parseCsv(csv).filter((r) => r.length > 0);",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "parseCsv only yields a zero-length row for a blank line, and every exporter (settings, rate, cut-speed, material-rate) joins non-empty lines with CRLF and ends with one CRLF, so no export grid has a blank row; the filter is defensive and >= 0 changes no output."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 83,
+            "col": 47,
+            "operator": "eq-flip",
+            "before": "textColumns: header.flatMap((h, i) => (i === 0 || TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "after": "textColumns: header.flatMap((h, i) => (i !== 0 || TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "line_text": "      textColumns: header.flatMap((h, i) => (i === 0 || TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Every non-first column (numbers included) became a text column, so rates and minutes would land in Excel as text that does not sum or sort; tests now assert numeric columns are not text and column 0 is."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-workbook.ts",
+            "line": 83,
+            "col": 53,
+            "operator": "or-to-and",
+            "before": "textColumns: header.flatMap((h, i) => (i === 0 || TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "after": "textColumns: header.flatMap((h, i) => (i === 0 && TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "line_text": "      textColumns: header.flatMap((h, i) => (i === 0 || TEXT_HEADER.test(h.trim()) ? [i] : [])),",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/quote-change-summary.test.ts src/shared/currency.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 906335230,
+        "commit": "6cdce9679",
+        "sites": 12,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 21,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (f.field === \"description\") return \"description updated\";",
+            "after": "if (f.field !== \"description\") return \"description updated\";",
+            "line_text": "  if (f.field === \"description\") return \"description updated\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 22,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (f.field === \"revision\") return `part revision ${val(f.from)} to ${val(f.to)}`;",
+            "after": "if (f.field !== \"revision\") return `part revision ${val(f.from)} to ${val(f.to)}`;",
+            "line_text": "  if (f.field === \"revision\") return `part revision ${val(f.from)} to ${val(f.to)}`;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A part-number change printed as \"part revision X to Y\" on the customer PDF; test now covers a part-number-only change."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 28,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (l.kind === \"unchanged\") return [];",
+            "after": "if (l.kind !== \"unchanged\") return [];",
+            "line_text": "  if (l.kind === \"unchanged\") return [];",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 29,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (l.kind === \"added\") return [`${part(l)}: added`];",
+            "after": "if (l.kind !== \"added\") return [`${part(l)}: added`];",
+            "line_text": "  if (l.kind === \"added\") return [`${part(l)}: added`];",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 33,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "if (fields.length > 0) out.push(`${part(l)}: ${fields.join(\"; \")}`);",
+            "after": "if (fields.length > 1) out.push(`${part(l)}: ${fields.join(\"; \")}`);",
+            "line_text": "  if (fields.length > 0) out.push(`${part(l)}: ${fields.join(\"; \")}`);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 40,
+            "col": 22,
+            "operator": "eq-flip",
+            "before": "} else if (p.kind === \"removed\") {",
+            "after": "} else if (p.kind !== \"removed\") {",
+            "line_text": "    } else if (p.kind === \"removed\") {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 42,
+            "col": 36,
+            "operator": "and-to-or",
+            "before": "} else if (p.kind === \"changed\" && p.fromUnitCents != null && p.toUnitCents != null) {",
+            "after": "} else if (p.kind === \"changed\" || p.fromUnitCents != null && p.toUnitCents != null) {",
+            "line_text": "    } else if (p.kind === \"changed\" && p.fromUnitCents != null && p.toUnitCents != null) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/quote-change-summary.ts",
+            "line": 42,
+            "col": 63,
+            "operator": "and-to-or",
+            "before": "} else if (p.kind === \"changed\" && p.fromUnitCents != null && p.toUnitCents != null) {",
+            "after": "} else if (p.kind === \"changed\" && p.fromUnitCents != null || p.toUnitCents != null) {",
+            "line_text": "    } else if (p.kind === \"changed\" && p.fromUnitCents != null && p.toUnitCents != null) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+        "issue": "readMoneyCell(\"4,250\", \"EUR\") read 4250.00 with no warning; for a decimal-comma currency shop (EUR/SEK/NOK/DKK/PLN) a three-decimal price is plausible, a silent 1000x misread on rate-card import. Now warns with the decimal-point alternative.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20980"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3461bc9a-ba6a-59d4-980c-2f4d6745ada0",
+    "transcripts": 1,
+    "first": "2026-12-01T08:18:14Z",
+    "last": "2026-12-01T08:23:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 74,
+        "output": 16109,
+        "thinking": 5067,
+        "cache_read": 3000275,
+        "cache_write_5m": 0,
+        "cache_write_1h": 71308,
+        "api_equivalent_usd": 1.493,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 74,
+      "output": 16109,
+      "thinking": 5067,
+      "cache_read": 3000275,
+      "cache_write_5m": 0,
+      "cache_write_1h": 71308,
+      "api_equivalent_usd": 1.493,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 39
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.81,
+      "active_minutes": 4.81,
+      "model_minutes": 2.59,
+      "tool_minutes": 2.22,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: two mutation triages, three tests, one parser fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 200.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
