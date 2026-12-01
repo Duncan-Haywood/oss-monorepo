@@ -24,7 +24,6 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
   first), a per-org currency label.
-
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
