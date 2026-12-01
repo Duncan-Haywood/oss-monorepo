@@ -12,7 +12,11 @@
 //   transaction as out of balance;
 // - every SPL row carries the TRNS row's date (QuickBooks error 11091 otherwise);
 // - a customer, item or account name QuickBooks does not have is added to that list on import, so
-//   the names are written exactly as the shop's books spell them, never shortened.
+//   the names are written exactly as the shop's books spell them, never shortened;
+// - TERMS on the TRNS row names an entry of the company's Terms list ("Net 30"); it sets the
+//   invoice's terms but not its due date, which an imported invoice takes only from DUEDATE, so
+//   both are written (header order from the invoice example on Intuit's community, read
+//   2026-12-01, link in docs/QUICKBOOKS.md, "Payment terms").
 //
 // QuickBooks Desktop reads an IIF file as Windows ANSI, so the route sends `toWindows1252` bytes.
 
@@ -20,7 +24,13 @@ import { breakTotalAddsUp } from "./costing";
 import { addDays, cents, type PlannedInvoiceLine, rate, usDate } from "./qbo-invoice";
 
 /** QuickBooks Desktop's longest names: 41 characters for a customer, 31 for an item or account. */
-export const QBD_LIMITS = { customer: 41, item: 31, account: 31, docNumber: 11 } as const;
+export const QBD_LIMITS = {
+  customer: 41,
+  item: 31,
+  account: 31,
+  terms: 31,
+  docNumber: 11,
+} as const;
 
 export const QBD_DEFAULTS = {
   arAccount: "Accounts Receivable",
@@ -41,6 +51,7 @@ const TRNS_HEADER = [
   "CLEAR",
   "TOPRINT",
   "DUEDATE",
+  "TERMS",
 ];
 const SPL_HEADER = [
   "!SPL",
@@ -69,6 +80,11 @@ export interface InvoiceIifInput {
   itemName: string;
   incomeAccount: string;
   arAccount?: string;
+  /**
+   * The payment terms as the company's Terms list names them ("Net 30", "Due on receipt"); blank
+   * or omitted writes none, and the invoice still carries its due date.
+   */
+  terms?: string | undefined;
   lines: readonly Pick<
     PlannedInvoiceLine,
     "description" | "quantity" | "unitPriceCents" | "unitPriceMills" | "totalCents"
@@ -144,6 +160,7 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
   const date = usDate(inv.invoiceDay);
   const due = usDate(addDays(inv.invoiceDay, inv.dueDays));
   const memo = iifField(inv.memo).slice(0, 4000);
+  const terms = inv.terms?.trim() ? listName("terms", "terms", inv.terms) : "";
 
   let total = 0;
   const spl: string[][] = [];
@@ -183,6 +200,7 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
     "N",
     "N",
     due,
+    terms,
   ];
   return [trns, ...spl, ["ENDTRNS"]];
 }
@@ -230,4 +248,13 @@ export function toWindows1252(text: string): Uint8Array<ArrayBuffer> {
     else out.push(CP1252_HIGH[c] ?? 0x3f);
   }
   return new Uint8Array(out);
+}
+
+/**
+ * The name QuickBooks Desktop's own Terms list gives these due days, for a placeholder the
+ * estimator can accept: "Due on receipt" for 0, "Net 15", "Net 30" and so on. The shop's list
+ * may name them otherwise, so it is only ever a suggestion, never written unasked.
+ */
+export function suggestedTermsName(dueDays: number): string {
+  return dueDays === 0 ? "Due on receipt" : `Net ${dueDays}`;
 }

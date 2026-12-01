@@ -96,7 +96,11 @@ export function OpeningBalance(props: {
         onOcrProgress: (page, pages) => setOcrPage([page, pages]),
       });
       const result: OpeningFill = sheet.ok
-        ? openingFromImport(sheet, p.sovLines)
+        ? openingFromImport(
+            sheet,
+            p.sovLines,
+            Number.isInteger(p.retainagePctBps) ? { retainageBps: p.retainagePctBps } : undefined,
+          )
         : { ok: false, error: sheet.error };
       setFill({ fileName: file.name, result });
       setPlaced({});
@@ -108,8 +112,11 @@ export function OpeningBalance(props: {
         previousCertificatesCents: result.line6Cents ?? f.previousCertificatesCents,
         retainageHeldCents: result.line5aCents ?? f.retainageHeldCents,
         completed: result.completed,
-        released: f.released,
+        // Released before the move, on the lines the sheet's retainage column was compared on; others keep theirs.
+        released: result.released ? { ...f.released, ...result.released } : f.released,
       }));
+      if (result.released && Object.values(result.released).some((c) => c > 0))
+        setShowReleased(true);
     } finally {
       setReading(false);
       setOcrPage(null);
@@ -365,6 +372,9 @@ function FillReport({
     fill.periodTo !== null && "the period end",
     fill.line6Cents !== null && "line 6",
     fill.line5aCents !== null && "line 5a",
+    fill.released !== null &&
+      Object.values(fill.released).some((c) => c > 0) &&
+      "retainage released before the move",
   ].filter(Boolean);
   return (
     <div className="mt-3 space-y-2 text-sm" aria-live="polite">

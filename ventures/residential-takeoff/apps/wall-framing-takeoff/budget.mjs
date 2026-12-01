@@ -238,6 +238,7 @@ export function budget(result, prices = {}, allowances = {}) {
   if (fa?.ok && fa.wallBracing?.count && P("wallBrace") == null && fa.wallBracing.price == null && fa.wallBracing.pricePerFoot != null) add("Fasteners", "Wall braces (by the foot)", fa.wallBracing.feet, "ft", fa.wallBracing.pricePerFoot, `${fa.wallBracing.count} brace(s) at ${fa.wallBracing.angle} degrees, one per ${fa.wallBracing.spacing} in of wall`);
   else if (fa?.ok && fa.wallBracing?.count) add("Fasteners", "Wall braces", fa.wallBracing.count, "each", P("wallBrace") ?? fa.wallBracing.price, `${fa.wallBracing.feet.toFixed(0)} ft at ${fa.wallBracing.angle} degrees, one per ${fa.wallBracing.spacing} in of wall`);
   if (fa?.ok && fa.plateStraps?.count) add("Fasteners", "Plate straps", fa.plateStraps.count, "each", P("plateStrap") ?? fa.plateStraps.price, `${fa.plateStraps.topJoints} top-plate and ${fa.plateStraps.capJoints} cap-plate joints, ${fa.plateStraps.plateTies} single-top-plate ties`);
+  if (fa?.ok && fa.rakeHangers?.count) add("Fasteners", "Rake hangers", fa.rakeHangers.count, "each", P("rakeHanger") ?? fa.rakeHangers.price, `${fa.rakeHangers.perPiece} on each of ${fa.rakeHangers.pieces} rake blocks or lookouts`);
   const dk = result.deck;
   if (dk?.ok) {
     const boards = dk.orders.reduce((/** @type {number} */ t, /** @type {any} */ o) => t + o.boards, 0);
