@@ -9786,7 +9786,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; one with a clock running now goes on its machine first, ahead of jobs due earlier, since the floor finishes what is in the machine; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
