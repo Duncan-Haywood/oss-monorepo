@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
+  the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
+  official rules (was 206), so a Dutch client's rejected Peppol invoice is explained with no model key. Each claim
+  is checked under the official Peppol 3.0.22 rules in UBL and CII (free edition `rules/rules.test.mjs`, "Peppol
+  Netherlands"): NL-R-001/-002/-003/-007/-009 read only the seller's country, -004/-005/-008 need both parties
+  Dutch, payment means 31 and 42 fail -008, a nine-digit KVK passes -003 with the warning PEPPOL-COMMON-R054.
+  Not done: the NLCIUS rule set (`plain/nlcius-*.json`, the Dutch CIUS) has no pages; the rest of
+  Peppol's country rules (DE-R, DK-R, SE-R, NO-R, IS-R, IT-R, GR-R) have none either; native reads of the texts.
 - Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
   beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
   (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
