@@ -1,0 +1,437 @@
+{
+  "id": "SH-008",
+  "name": "Square-toe leather mule",
+  "category": "shoe",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Backless mule with a clean square toe, a high closed vamp with a straight throat and a 45 mm stacked-leather block heel. Calf upper, leather-lined, on a leather sole Blake-stitched through the forepart. A deep heel cup in the insole and a slightly pitched heel seat keep the foot from sliding forward.",
+  "design_details": [
+    "Square toe, 6 cm across at 1 cm behind the tip, with 6 mm corner radii; firm thermoplastic toe puff holds the shape",
+    "One-piece vamp with no seams, straight throat cut square to the toe line, throat edge turned and edge-stitched 2 mm",
+    "45 mm stacked-leather block heel, 4.5 x 4.0 cm top lift, slightly pitched back face",
+    "Leather outsole Blake-stitched through the forepart, natural edge burnished and inked",
+    "Full calf lining to the vamp; kid sock lining with 3 mm latex cushion and a 5 mm heel cup",
+    "No hardware, no visible branding; blind-embossed size on the heel of the sock"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M47 260 L97 260 L91 300 L52 300 Z\" fill=\"#fff\"/><path d=\"M52 294 L91.5 294\" stroke-width=\"1\"/><path d=\"M50 268 L95 268 M51 276 L94 276 M52 284 L93 284\" stroke-width=\"0.6\"/><path d=\"M112 255 C122 242 136 230 154 224 C190 230 228 246 258 260 C266 264 271 270 273 280 L274 286 C271 290 266 293 258 294 L186 294 C152 282 126 258 112 255 Z\" fill=\"#fff\"/><path d=\"M118 255 C128 244 140 235 155 229 C188 235 225 250 255 264\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M44 252 L100 252 C126 258 152 282 186 294 L258 294 C266 293 271 290 274 286 L275 290 C273 296 266 300 258 300 L184 300 C150 296 124 270 100 260 L44 260 Z\" fill=\"#fff\"/><path d=\"M46 249 C60 247 90 247 104 250 C108 251 111 253 112 255\" stroke-width=\"1\"/><path d=\"M262 266 C266 270 268 276 268 284\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 368 C126 368 114 356 114 334 C113 300 110 262 102 222 C97 196 94 170 95 140 L98 72 C98 62 104 56 112 56 L190 56 C198 56 203 61 204 70 L208 140 C209 172 206 200 198 228 C190 262 186 300 186 334 C186 356 174 368 150 368 Z\" fill=\"#fff\"/><path d=\"M110 222 C114 262 118 300 120 334 C121 352 132 361 150 361 C168 361 179 352 180 334 C182 300 186 262 192 222\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M126 330 C126 345 136 352 150 352 C164 352 174 345 174 330\" stroke-width=\"0.8\"/><path d=\"M100 207 C97 182 96 160 97 140 L100 74 C100 65 105 60 113 60 L189 60 C196 60 201 65 201 72 L205 140 C206 162 204 184 200 207 Q150 194 100 207 Z\" fill=\"#fff\"/><path d=\"M104 201 Q150 189 196 201\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 74 L106 66 M194 74 L194 66\" stroke-width=\"0.6\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 368 C126 368 114 356 114 334 C113 300 110 262 102 222 C97 196 94 170 95 140 L98 72 C98 62 104 56 112 56 L190 56 C198 56 203 61 204 70 L208 140 C209 172 206 200 198 228 C190 262 186 300 186 334 C186 356 174 368 150 368 Z\" fill=\"#fff\"/><path d=\"M150 368 C126 368 114 356 114 334 C113 300 110 262 102 222 C97 196 94 170 95 140 L98 72 C98 62 104 56 112 56 L190 56 C198 56 203 61 204 70 L208 140 C209 172 206 200 198 228 C190 262 186 300 186 334 C186 356 174 368 150 368 Z\" transform=\"translate(150 212) scale(0.92) translate(-150 -212)\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M116 300 Q150 292 184 300 L185 334 C185 355 172 365 150 365 C128 365 115 355 115 334 Z\" fill=\"#fff\"/><path d=\"M121 306 Q150 299 179 306 L179 334 C179 350 168 358 150 358 C132 358 121 350 121 334 Z\" stroke-width=\"0.9\"/><path d=\"M108 232 Q150 240 194 232\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Full-grain box calf or aniline calf",
+      "composition": "Chrome-tanned calfskin",
+      "weight": "1.1-1.3 mm",
+      "consumption": 1.5,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        13
+      ],
+      "alternatives": [
+        "Calf suede 1.0 mm",
+        "Glazed kid for a lighter, softer vamp"
+      ],
+      "notes": "Vamp only; one vamp pair per ~1 sq ft net. Includes ~35% waste for selection from the bend and grain matching left/right."
+    },
+    {
+      "role": "lining",
+      "name": "Calf or goat lining",
+      "composition": "Chrome-tanned calfskin or goatskin",
+      "weight": "0.6-0.7 mm",
+      "consumption": 1.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "sock lining",
+      "name": "Kid sock lining over 3 mm latex",
+      "composition": "Goatskin over latex foam",
+      "weight": "0.6 mm leather",
+      "consumption": 0.8,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ],
+      "notes": "Full sock: the heel half is on show in a mule, so cut from the best area."
+    },
+    {
+      "role": "insole",
+      "name": "Leather or cellulose insole board with steel shank",
+      "composition": "Cellulose board or shoulder leather, tempered steel shank",
+      "weight": "2.0-2.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        3,
+        8
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Leather outsole",
+      "composition": "Vegetable-tanned oak or bend leather",
+      "weight": "4.0-4.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Leather sole with 2 mm rubber half-sole added (see option)"
+      ]
+    },
+    {
+      "role": "heel",
+      "name": "45 mm stacked-leather block heel",
+      "composition": "Laminated leather lifts on a leatherboard core",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        7,
+        16
+      ],
+      "notes": "Buy pre-built stacked heels by size; front and back faces sanded and inked after attaching."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Toe puff",
+      "spec": "Thermoplastic sheet 0.8-1.0 mm, square-toe cut",
+      "qty": 2,
+      "placement": "Between upper and lining at toe",
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Heel top lift",
+      "spec": "Rubber/leather combination, 6 mm, with nails",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 40 for edge stitching; waxed Blake thread for sole",
+      "qty": 1,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Adhesives",
+      "spec": "Polyurethane sole cement, latex for lining",
+      "qty": 1,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Dust bags",
+      "spec": "Cotton drill, drawstring, unbranded or private label",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last",
+      "spec": "Square-toe mule last, 45 mm heel height, with a deeper heel-seat cup than a court last so the foot sits back. Toe spring 8 mm."
+    },
+    {
+      "area": "Upper",
+      "spec": "Vamp cut in one piece, grain running toe to throat. Throat edge skived, lining cut 2 mm proud, turned (folded) edge on the shell and edge-stitched 2 mm at 10-12 SPI. Toe puff activated and set before lasting."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Pull-over by hand or toe-laster, then side-lasted to the waist only; vamp wings lasted to the insole and cemented. No counter or quarters."
+    },
+    {
+      "area": "Sole attach",
+      "spec": "Blake stitch through upper, insole and outsole across the forepart and waist; sole cemented at the heel seat. Channel cut and closed so the stitch is hidden on the tread."
+    },
+    {
+      "area": "Heel",
+      "spec": "Stacked heel attached with nails from inside and cement; top lift nailed. Heel breast and back face sanded flat, edge-inked and burnished."
+    },
+    {
+      "area": "Sock lining",
+      "spec": "Full sock with 3 mm latex under the forepart and 5 mm under the heel, cemented after the Blake stitch so it covers the stitches; heel-cup edge turned."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Sole edge trimmed, inked and wax-burnished; upper cleaned and cream-polished; check square-toe symmetry left to right."
+    }
+  ],
+  "pom": [
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Back of heel, from floor to the top of the insole at heel seat",
+      "base": 4.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel-seat back to toe tip along the bottom",
+      "base": 25.4,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "TS",
+      "name": "Toe spring",
+      "how": "Height of toe tip off the floor with heel on the floor",
+      "base": 0.8,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "TW",
+      "name": "Toe width",
+      "how": "Straight across the square toe, 1 cm behind the tip",
+      "base": 6.0,
+      "tol": 0.2,
+      "grade": 0.15
+    },
+    {
+      "code": "BW",
+      "name": "Ball width (sole)",
+      "how": "Straight across the sole at the joints",
+      "base": 8.6,
+      "tol": 0.2,
+      "grade": 0.2
+    },
+    {
+      "code": "TP",
+      "name": "Throat position",
+      "how": "Back of heel seat to throat centre, along the insole",
+      "base": 14.0,
+      "tol": 0.3,
+      "grade": 0.4
+    },
+    {
+      "code": "VH",
+      "name": "Vamp height at throat",
+      "how": "Top of insole to throat edge at centre, vertical",
+      "base": 6.5,
+      "tol": 0.2,
+      "grade": 0.1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "45",
+      "choices": [
+        {
+          "id": "15",
+          "label": "15 mm flat",
+          "instructions": "Use a 15 mm mule last; stacked heel 15 mm; toe spring 12 mm; throat 1 cm further forward for grip.",
+          "pom_delta": {
+            "HH": -3.0,
+            "TS": 0.4,
+            "TP": 1.0
+          },
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "45",
+          "label": "45 mm block (base)"
+        },
+        {
+          "id": "65",
+          "label": "65 mm block",
+          "instructions": "Use a 65 mm last and heel; throat 0.8 cm further back and vamp 0.5 cm higher to hold the foot.",
+          "pom_delta": {
+            "HH": 2.0,
+            "TS": -0.2,
+            "TP": -0.8,
+            "VH": 0.5
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "width",
+      "label": "Width fitting",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "narrow",
+          "label": "Narrow (C)",
+          "instructions": "Narrow last or slip-lasted build-down; reduce vamp girth 6 mm.",
+          "pom_delta": {
+            "BW": -0.4,
+            "TW": -0.2
+          }
+        },
+        {
+          "id": "standard",
+          "label": "Standard (D/E)"
+        },
+        {
+          "id": "wide",
+          "label": "Wide (F)",
+          "instructions": "Wide last or leather build-up on the stock last at the joints; add 6 mm to vamp girth.",
+          "pom_delta": {
+            "BW": 0.4,
+            "TW": 0.2
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "vamp",
+      "label": "Vamp",
+      "default": "closed",
+      "choices": [
+        {
+          "id": "closed",
+          "label": "High closed vamp, straight throat (base)"
+        },
+        {
+          "id": "low",
+          "label": "Lower V-throat",
+          "instructions": "Cut a 2 cm deep V at the throat centre; reinforce the V point with a 6 mm tape under the lining.",
+          "pom_delta": {
+            "VH": -1.5
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "slingback",
+          "label": "Add slingback strap",
+          "instructions": "Add a 12 mm turned-edge back strap with a 10 mm roller buckle on the lateral side; shorten throat setting.",
+          "material_delta": 0.3,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sole",
+      "label": "Sole",
+      "default": "leather",
+      "choices": [
+        {
+          "id": "leather",
+          "label": "Leather sole (base)"
+        },
+        {
+          "id": "half_rubber",
+          "label": "Leather with 2 mm rubber half-sole",
+          "instructions": "Cement and trim a 2 mm rubber half-sole over the forepart after finishing.",
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            3,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black calf",
+    "Espresso calf",
+    "Bone calf",
+    "Oxblood calf",
+    "Taupe suede"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth round 1st and 5th metatarsal heads, both feet",
+    "Ball width straight across the joints, standing",
+    "Instep girth and waist girth",
+    "Foot tracing standing, with toe shape and longest toe marked",
+    "Usual size in a well-fitting shoe of the same type, and brand/last if known",
+    "Any bunion, hammer toe, orthotic or left/right difference",
+    "Instep height at the throat position (sets vamp height so the mule grips)"
+  ],
+  "labour_minutes": [
+    200,
+    320
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A bespoke or small-batch shoemaker adapts a stock square-toe mule last with leather build-ups; one fitting in a scrap-leather vamp checks grip at the throat, which decides whether the mule stays on."
+    },
+    "mtm_factory": {
+      "notes": "Factory with half sizes and two or three width lasts. Vamp pattern graded by size, throat position fine-tuned from the client's instep height."
+    },
+    "bulk_factory": {
+      "notes": "Simple build; the risks are square-toe symmetry and heel pitch. Approve a full size run before bulk because mule fit is unforgiving across sizes.",
+      "moq": [
+        60,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Toe square and symmetric: left and right toe widths within 0.2 cm, corners mirror-matched",
+    "Heel vertical from behind and pitched as approved; no rock on a flat surface",
+    "Throat edge stitching straight, even 2 mm margin, no wrinkles at the vamp wings",
+    "Blake stitches fully hidden by the sock; no stitch felt underfoot",
+    "Foot stays on when walking 20 steps on the fitting last or client fitting",
+    "Grain, colour and finish matched left to right; no scuffs, glue marks or loose sock edges"
+  ],
+  "care": "Wipe with a damp cloth, condition the calf with neutral cream; shoe trees or tissue in the vamp; replace top lifts before they wear to the heel; resole as needed.",
+  "labels": "Blind-embossed size and private label on the heel of the sock lining; country of origin and upper/lining/sole materials stamped on the waist of the outsole or on a sock print where required.",
+  "packaging": "Each shoe in a cotton dust bag, tissue-filled vamp, in a rigid box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Square-toe backless mule is a long-established public silhouette. No branded hardware, no logo plaques or monograms, no signature heel shape, no coloured sole, no bow or horse-bit ornament; plain leather vamp and natural sole."
+  },
+  "open_questions": [
+    "Whether the client prefers the stacked-leather heel or a leather-covered block heel to match the upper.",
+    "Which maker's stock mule lasts are available in a 45 mm square toe; heel-seat depth varies a lot between lasts."
+  ]
+}

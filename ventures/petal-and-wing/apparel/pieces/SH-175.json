@@ -1,0 +1,468 @@
+{
+ "id": "SH-175",
+ "name": "Patent slingback with bow strap, 60 mm flared block",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "work",
+  "cocktail"
+ ],
+ "description": "A retro black patent slingback with a rounded-square toe and a 60 mm flared block heel. A slim white leather strap with a buckle runs from the heel, through a black keeper on each side, and over the instep, finished with a small white leather bow at the throat. Patent upper, kid lining, leather sole.",
+ "design_details": [
+  "Rounded-square toe on a short, slightly squat last; toe box height about 4 cm",
+  "Black patent closed vamp and low quarter that stops at the waist; open heel",
+  "One continuous 8 mm white nappa strap per shoe: around the back of the heel, through a 10 mm black patent keeper loop rising from each quarter, and across the instep; adjustable with a small silver-tone buckle on the lateral side",
+  "Small flat bow in white nappa (5 cm wide, two loops and two angled tails) stitched at the throat where the strap crosses",
+  "60 mm flared block heel, about 4 x 3.5 cm at the seat flaring to 4.8 x 4 cm at the top lift, covered in black patent",
+  "Elastic gusset hidden in the slingback strap (2 cm) so the strap stays up without tightening"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M28 326 C24 310 34 300 60 296 C90 292 114 288 132 284 C142 292 156 302 170 306 L186 304 C176 316 140 334 104 338 L56 338 C38 338 30 334 28 326 Z\" fill=\"#fff\"/><path d=\"M28 326 C30 340 42 346 56 346 L104 346 C140 340 180 318 202 302 L246 284 L244 278 L200 296 C180 312 140 334 104 338 L56 338 C38 338 30 334 28 326 Z\" fill=\"#fff\"/><path d=\"M186 304 C204 296 224 288 244 280\" stroke-width=\"1\"/><path d=\"M202 302 C204 314 202 328 196 352 L250 352 C246 326 246 302 246 284 Z\" fill=\"#fff\"/><path d=\"M197 346 L249 346\" stroke-width=\"1\"/><path d=\"M176 304 L172 264 L180 263 L184 302 Z\" fill=\"#fff\"/><path d=\"M128 286 C134 272 142 264 152 260 L154 268 C146 272 140 278 136 290 Z\" fill=\"#fff\"/><path d=\"M152 260 C180 258 216 254 248 254 L248 262 C216 262 180 266 154 268 Z\" fill=\"#fff\"/><path d=\"M154 264 C180 262 216 258 246 258\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"200\" y=\"252\" width=\"10\" height=\"12\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M132 286 C114 274 104 288 130 290 C154 296 160 282 132 286 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M130 290 L118 308 M134 290 L148 306\" stroke-width=\"1\"/><path d=\"M138 292 C150 300 162 304 176 306\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 206 C130 214 170 214 196 206 L196 218 C170 226 130 226 104 218 Z\" fill=\"#fff\"/><path d=\"M104 212 C130 220 170 220 196 212\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"188\" y=\"206\" width=\"10\" height=\"13\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M104 218 C100 236 100 254 106 270 M196 218 C200 236 200 254 194 270\" stroke-width=\"1.5\"/><path d=\"M106 264 C104 280 110 294 116 302 C134 308 166 308 184 302 C190 294 196 280 194 264 C176 272 124 272 106 264 Z\" fill=\"#fff\"/><path d=\"M112 270 C130 278 170 278 188 270\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M118 304 C116 326 112 344 104 364 L196 364 C188 344 184 326 182 304 Z\" fill=\"#fff\"/><path d=\"M105 358 L195 358\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 30 C196 30 214 60 214 110 C214 200 202 290 196 340 C192 372 108 372 104 340 C98 290 86 200 86 110 C86 60 104 30 150 30 Z\" fill=\"#fff\"/><path d=\"M150 150 C178 152 190 190 188 250 C186 300 178 340 174 352 C166 360 134 360 126 352 C122 340 114 300 112 250 C110 190 122 152 150 150 Z\" fill=\"#fff\"/><path d=\"M88 160 C110 150 190 150 212 160 L212 172 C190 162 110 162 88 172 Z\" fill=\"#fff\"/><path d=\"M150 154 C126 132 110 150 146 158 C186 150 172 132 150 154 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M148 158 L136 184 M152 158 L166 186\" stroke-width=\"1\"/><path d=\"M88 110 C100 108 200 108 212 110\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Patent calf, black",
+   "composition": "Bovine full-grain with PU patent finish",
+   "weight": "1.0-1.2 mm",
+   "consumption": 2.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "notes": "Per pair incl. keepers and heel covers."
+  },
+  {
+   "role": "straps and bow",
+   "name": "Nappa calf, white",
+   "composition": "Bovine nappa, chrome-tanned",
+   "weight": "1.0 mm",
+   "consumption": 0.8,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Straps cut doubled (folded and stitched) for strength."
+  },
+  {
+   "role": "lining",
+   "name": "Kid or goat lining leather",
+   "composition": "Goat, chrome-tanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 2.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ],
+   "notes": "Per pair; vamp and quarter lining plus sock lining."
+  },
+  {
+   "role": "outsole",
+   "name": "Vegetable-tanned sole leather, pre-cut pair",
+   "composition": "Bovine bend, vegetable tanned",
+   "weight": "4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "alternatives": [
+    "Leather sole with 2 mm rubber half-sole (grip)"
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board with fibreboard heel section",
+   "composition": "Cellulose/latex board, 2 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "heel",
+   "name": "Flared block heel, 60 mm",
+   "composition": "ABS or beech block, covered in patent",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    3,
+    9
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Toe puff and heel counter",
+   "composition": "Thermoplastic toe puff 0.6 mm; counter 1.4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buckles",
+   "spec": "10 mm roller or pin buckle, silver-tone, nickel-free, own design (plain rectangle, no logo)",
+   "qty": 2,
+   "placement": "Lateral slingback strap",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Strap elastic",
+   "spec": "10 mm black covered elastic, 2 cm insert per strap",
+   "qty": 2,
+   "placement": "Inside slingback strap",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Steel shank",
+   "spec": "Tempered steel, ~100 mm, matched to heel height and last pitch",
+   "qty": 1,
+   "placement": "Between insole and outsole (pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Top lifts",
+   "spec": "PU or rubber with pin, cut to heel footprint",
+   "qty": 1,
+   "placement": "Heel tips (pair)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Padded sock lining",
+   "spec": "Full-length kid sock over 3 mm latex/PU foam, extra 3 mm at forefoot",
+   "qty": 1,
+   "placement": "Insole (pair)",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind heat-stamp on sock with size; no logo copy of any brand",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bags (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Rounded-square slingback last pitched for 60 mm, toe spring 8 mm. For one-off: stock last adjusted with build-ups."
+  },
+  {
+   "area": "Pattern and clicking",
+   "spec": "Vamp and quarters in patent (cut stretch across the foot, check for cracks in the finish), keepers in patent, strap and bow in white nappa. Keep white and black cut on separate clean tables."
+  },
+  {
+   "area": "Closing",
+   "spec": "Topline turned and edge-stitched inside; keepers folded and stitched into the quarter seam at the waist. Straps folded, cemented and edge-stitched 1.5 mm in white thread; elastic insert at back; buckle on lateral side with 5 punched holes. Bow made from two folded pieces and a wrapped centre, hand-stitched to the strap at the throat."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Cement-lasted at low heat (patent crazes if overheated). Slingback strap attached after soling by sewing ends between insole and lining at the heel seat, or riveted under the sock."
+  },
+  {
+   "area": "Soling",
+   "spec": "Shank, leather outsole cemented and pressed, edges inked black and burnished. Heel covered in patent, attached by screws plus cement."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Clean patent with patent cleaner, white strap with white cream; check strap tension on the last and on the client's foot."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 6.0,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 26.0,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 22.8,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 5.8,
+   "tol": 0.2,
+   "grade": 0.15
+  },
+  {
+   "code": "VL",
+   "name": "Vamp length",
+   "how": "Toe tip to throat point along upper",
+   "base": 12.5,
+   "tol": 0.3,
+   "grade": 0.3
+  },
+  {
+   "code": "SL",
+   "name": "Strap length",
+   "how": "Full strap length flat, buckle end to tip",
+   "base": 38.0,
+   "tol": 0.5,
+   "grade": 0.8
+  },
+  {
+   "code": "SW",
+   "name": "Strap width",
+   "how": "Across strap",
+   "base": 0.8,
+   "tol": 0.05,
+   "grade": 0
+  },
+  {
+   "code": "HB",
+   "name": "Heel base width",
+   "how": "Across top lift at widest",
+   "base": 4.8,
+   "tol": 0.2,
+   "grade": 0.1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel height",
+   "default": "h60",
+   "choices": [
+    {
+     "id": "h40",
+     "label": "40 mm flared block",
+     "instructions": "Last pitched for 40 mm; shorter flared heel.",
+     "pom_delta": {
+      "HH": -2
+     }
+    },
+    {
+     "id": "h60",
+     "label": "60 mm (base)"
+    },
+    {
+     "id": "h80",
+     "label": "80 mm flared block",
+     "instructions": "Last pitched for 80 mm; longer shank; forefoot padding.",
+     "pom_delta": {
+      "HH": 2,
+      "HB": 0.2
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contrast",
+   "label": "Strap and bow",
+   "default": "white",
+   "choices": [
+    {
+     "id": "white",
+     "label": "White nappa (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "Tonal black patent",
+     "instructions": "Cut straps and bow in black patent; black buckle."
+    },
+    {
+     "id": "satin",
+     "label": "Ivory satin bow, white strap",
+     "instructions": "Bow in double-faced satin ribbon 25 mm instead of nappa.",
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper",
+   "label": "Upper",
+   "default": "patent",
+   "choices": [
+    {
+     "id": "patent",
+     "label": "Black patent (base)"
+    },
+    {
+     "id": "calf",
+     "label": "Black box calf",
+     "instructions": "Box calf, polished; same construction, normal lasting heat."
+    },
+    {
+     "id": "suede",
+     "label": "Black kid suede",
+     "instructions": "Kid suede with fusible backing; suede-covered heel.",
+     "material_delta": 0.2,
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or leather build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black patent with white strap and bow",
+  "Burgundy patent with cream strap",
+  "Ivory patent with black strap",
+  "Navy patent with white strap"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits well",
+  "Notes on bunions, high instep, narrow heel or orthotics",
+  "Heel circumference (around back of heel to instep) for slingback strap"
+ ],
+ "labour_minutes": [
+  240,
+  360
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Any good made-to-order shoemaker; patent needs low-heat lasting. Fit the slingback tension on the client - the most common failure is a strap that slips."
+  },
+  "mtm_factory": {
+   "notes": "Standard slingback construction; send strap length from the client's heel measurement and check white leather stays clean in the factory."
+  },
+  "bulk_factory": {
+   "notes": "Tooling per size (lasts, heel moulds, knives). Patent lots vary in gloss; order all patent for a run from one lot.",
+   "moq": [
+    60,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Patent free of cracks, crazing, glue marks and fingerprints",
+  "White strap clean, edge-stitching straight 1.5 mm, edges painted white",
+  "Bows identical, centred on the instep; buckle on lateral side on both shoes",
+  "Slingback holds on a size-correct foot without slipping when walking 10 steps",
+  "Heel height identical, heel vertical, shoe stands without rocking",
+  "Measurements within tolerance on POM HH-HB"
+ ],
+ "care": "Wipe patent with a soft cloth and patent cleaner; keep from heat (patent can soften and stick). Clean white strap with white leather cream. Store separately in dust bags so patent does not transfer colour.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by the destination market (e.g. EU footwear labelling).",
+ "packaging": "Tissue-stuffed, each shoe in its own cotton dust bag (patent must not touch the white strap of the other shoe), in a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShykwBKq4bcSgcHA3fFlV5sbnaiy0bwMKRBG39OhFqC6IBhF/ (shoes-07.jpg)",
+  "ip_notes": "Bow-trimmed slingback with a contrast strap and block heel is a generic retro design. Spec follows the pin's black patent, white strap, rounded-square toe and flared block. Small marking visible on the pin's vamp is not reproduced: no logo, monogram, signature buckle or heel plate. Buckle is a plain rectangle of our own spec."
+ },
+ "open_questions": [
+  "Rounded-square 60 mm slingback last available in the client's size and width."
+ ]
+}

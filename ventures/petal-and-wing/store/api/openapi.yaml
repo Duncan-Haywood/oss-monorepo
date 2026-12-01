@@ -1,0 +1,276 @@
+openapi: 3.0.3
+info:
+  title: Petal & Wing order intake
+  version: 1.0.0
+  description: |
+    Order intake and tracking for made-to-order apparel and jewelry.
+    Every price in a response is a planning estimate until a maker quotes in
+    writing (`estimate: true`). Handlers: store/api/orders.mjs.
+    Staff routes require an API Gateway authorizer (JWT or IAM); the Lambda
+    holds no secrets.
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder. The real URL is set at deploy time, outside the repository.
+tags:
+  - name: public
+  - name: staff
+paths:
+  /orders:
+    post:
+      tags: [public]
+      operationId: createOrder
+      summary: Submit an order (quote request)
+      description: |
+        Prices, markup and deposit are worked out on the server from the
+        catalogue and store/config.json; any such fields in the body are ignored.
+        The response carries a tracking token once; it is stored only as a hash.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Any string up to 200 characters. A retry with the same key returns the first order's number (without the token) for 24 hours.
+          schema: { type: string, maxLength: 200 }
+      requestBody:
+        required: true
+        description: JSON, at most 65536 bytes.
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OrderView'
+                  - type: object
+                    required: [number, token]
+                    properties:
+                      number: { $ref: '#/components/schemas/OrderNumber' }
+                      token: { type: string, description: Tracking token. Shown once. }
+        '200':
+          description: Replay of an earlier request with the same Idempotency-Key
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  number: { $ref: '#/components/schemas/OrderNumber' }
+                  replayed: { type: boolean, enum: [true] }
+                  estimateNote: { type: string }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /orders/{number}:
+    get:
+      tags: [public, staff]
+      operationId: getOrder
+      summary: Track an order
+      description: |
+        Public callers send the tracking token in X-Order-Token (a header, so it
+        stays out of access logs). A wrong token and an unknown number give the
+        same 404. Mounted again under /staff/orders/{number} behind the
+        authorizer, where the response adds version and nextStatuses.
+      parameters:
+        - $ref: '#/components/parameters/Number'
+        - name: X-Order-Token
+          in: header
+          required: false
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderView' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /staff/orders/{number}:
+    get:
+      tags: [staff]
+      operationId: getOrderStaff
+      summary: Read an order (staff)
+      security: [{ staffJwt: [] }]
+      parameters: [{ $ref: '#/components/parameters/Number' }]
+      responses:
+        '200':
+          description: The order with its version and allowed next statuses
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffOrderView' }
+        '401': { description: Rejected by the authorizer }
+        '404': { $ref: '#/components/responses/Error' }
+  /staff/orders/{number}/status:
+    patch:
+      tags: [staff]
+      operationId: updateStatus
+      summary: Move an order to its next status
+      security: [{ staffJwt: [] }]
+      parameters: [{ $ref: '#/components/parameters/Number' }]
+      requestBody:
+        required: true
+        description: JSON, at most 4096 bytes.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+                note: { type: string, maxLength: 500 }
+                expectedVersion:
+                  type: integer
+                  minimum: 1
+                  description: When set, the change is refused (409) if someone else changed the order first.
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffOrderView' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { description: Rejected by the authorizer }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Invalid' }
+components:
+  securitySchemes:
+    staffJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Checked by the API Gateway JWT authorizer (for example a Cognito user pool with a staff group), not by the Lambda.
+  parameters:
+    Number:
+      name: number
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/OrderNumber' }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Invalid:
+      description: The request was understood but not accepted; `problems` lists why
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    OrderNumber:
+      type: string
+      pattern: '^PW-\d{8}-\d{4}$'
+      example: PW-20261201-0001
+    Status:
+      type: string
+      enum: [quote_requested, deposit_paid, pattern_toile, fitting, production, finishing, shipped, delivered]
+    Route:
+      type: string
+      enum: [atelier_one_off, mtm_factory, bulk_factory]
+    Line:
+      type: object
+      required: [id]
+      properties:
+        kind: { type: string, enum: [apparel, jewelry], default: apparel }
+        id: { type: string, maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]*$', description: Catalogue id; apparel ids must exist in the catalogue. }
+        qty: { type: integer, minimum: 1, maximum: 99, default: 1 }
+        colour: { type: string, maxLength: 60 }
+        route: { $ref: '#/components/schemas/Route' }
+        options:
+          type: object
+          maxProperties: 20
+          additionalProperties:
+            oneOf:
+              - { type: string, maxLength: 120 }
+              - { type: number }
+              - { type: boolean }
+    CreateOrderRequest:
+      type: object
+      required: [lines, client]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Line' }
+        client:
+          type: object
+          required: [name]
+          description: An email or a phone number is required.
+          properties:
+            name: { type: string, maxLength: 120 }
+            email: { type: string, maxLength: 200, format: email }
+            phone: { type: string, maxLength: 40 }
+            notes: { type: string, maxLength: 2000 }
+            size: { type: string, maxLength: 8 }
+        profile:
+          type: object
+          properties:
+            name: { type: string }
+            size: { type: string }
+            unit: { type: string, enum: [cm, in], default: cm }
+            measurements:
+              type: object
+              maxProperties: 80
+              additionalProperties: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 1000 }
+        route: { $ref: '#/components/schemas/Route' }
+    Order:
+      type: object
+      description: Order schemaVersion 1, as built by store/lib/order.mjs buildOrder().
+      required: [schemaVersion, number, createdAt, status, history, client, lines, route, markup, depositPct, estimate]
+      properties:
+        schemaVersion: { type: integer, enum: [1] }
+        number: { $ref: '#/components/schemas/OrderNumber' }
+        createdAt: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/Status' }
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/Status' }
+              at: { type: string, format: date-time }
+              note: { type: string }
+        client: { type: object }
+        lines: { type: array, items: { $ref: '#/components/schemas/Line' } }
+        route: { $ref: '#/components/schemas/Route' }
+        markup: { type: number, minimum: 0.4, maximum: 0.6 }
+        depositPct: { type: number, minimum: 0, maximum: 1 }
+        totals:
+          type: object
+          nullable: true
+          description: Server-side estimate (low/high ranges). Jewelry lines are listed under `unpriced` until a maker quotes.
+        estimate: { type: boolean, enum: [true] }
+    OrderView:
+      type: object
+      properties:
+        order: { $ref: '#/components/schemas/Order' }
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/Status' }
+              label: { type: string }
+              at: { type: string, nullable: true }
+              done: { type: boolean }
+              current: { type: boolean }
+        estimateNote: { type: string }
+    StaffOrderView:
+      allOf:
+        - $ref: '#/components/schemas/OrderView'
+        - type: object
+          properties:
+            version: { type: integer }
+            nextStatuses: { type: array, items: { $ref: '#/components/schemas/Status' } }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        problems: { type: array, items: { type: string } }
