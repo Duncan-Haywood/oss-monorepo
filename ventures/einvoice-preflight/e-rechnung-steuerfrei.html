@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung bei steuerfreien Umsätzen: Kategorie E richtig</title>
+<meta name="description" content="Steuerfreie Leistungen nach § 4 UStG in der XRechnung: Kategorie E, Hinweis, VATEX-Code. 14 Varianten gemessen, was die Regeln abweisen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-steuerfrei.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung bei steuerfreien Umsätzen: Kategorie E richtig">
+<meta property="og:description" content="Steuerfreie Leistungen nach § 4 UStG in der XRechnung: Kategorie E, Hinweis, VATEX-Code. 14 Varianten gemessen, was die Regeln abweisen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-steuerfrei.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Brauchen steuerfreie Leistungen nach § 4 UStG eine E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Für Umsätze, die nach § 4 Nr. 8 bis 29 UStG steuerfrei sind (etwa Heilbehandlung, Unterricht, Versicherungs- und Finanzumsätze, Wohnungsvermietung), besteht keine Pflicht, eine Rechnung auszustellen (§ 14 Abs. 2 Satz 2 UStG), und damit keine E-Rechnungspflicht; eine E-Rechnung ist dann nur mit Zustimmung des Empfängers möglich. Anders bei § 4 Nr. 1 bis 7 (etwa innergemeinschaftliche Lieferung) und bei Rechnungen, die steuerfreie und steuerpflichtige Leistungen mischen: Dort gilt die E-Rechnungspflicht, so das BMF-Schreiben vom 15. Oktober 2025."}}, {"@type": "Question", "name": "Welche Steuerkategorie hat eine steuerfreie Position in der XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Die Kategorie E (steuerbefreit) mit 0 Prozent, auf der Position und in der Steueraufschlüsselung, dazu ein Befreiungsgrund als Text (BT-120) oder als Code (BT-121). Die offiziellen Regeln verlangen einen von beiden (BR-E-10). Nicht Z: Der Nullsatz ist kein Befreiungsgrund, und eine Z-Zeile mit Hinweis wurde in unserer Messung mit BR-Z-10 abgewiesen."}}, {"@type": "Question", "name": "Welcher VATEX-Code passt zu einer Befreiung nach § 4 UStG?", "acceptedAnswer": {"@type": "Answer", "text": "Die VATEX-Liste kennt keine deutschen Paragrafen, sondern die Artikel der EU-Mehrwertsteuer-Systemrichtlinie, etwa VATEX-EU-132-1C für die Heilbehandlung im Bereich der Humanmedizin oder VATEX-EU-132-1I für Unterricht. Ein selbst gebildeter Code wie VATEX-DE-4-14 wurde abgewiesen (BR-CL-22). Der Code ist freiwillig: Ein Text wie „Steuerfrei nach § 4 Nr. 14 Buchst. a UStG“ allein bestand alle Regeln."}}, {"@type": "Question", "name": "Prüft der Validator, ob die Leistung wirklich steuerfrei ist?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Eine steuerfreie Position mit 19 Prozent abgerechnet bestand in unserer Messung jede Prüfung, ebenso ein Hinweis auf § 4 Nr. 14 zusammen mit dem Code für Unterricht. Die Regeln prüfen, ob Kategorie, Satz, Hinweis und Beträge zusammenpassen, nicht, ob die Befreiung gilt. Das klären Sie mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Reicht „steuerfrei“ als Hinweis?", "acceptedAnswer": {"@type": "Answer", "text": "Für die offiziellen Regeln ja: Jeder Text in BT-120 erfüllt BR-E-10. § 14 Abs. 4 Satz 1 Nr. 8 UStG verlangt im Fall einer Steuerbefreiung einen Hinweis darauf; die Vorschrift, nach der befreit wird, zu nennen, ist üblich und hilft dem Empfänger bei der Prüfung."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a> · <a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>E-Rechnung bei steuerfreien Umsätzen: wann sie Pflicht ist und wie Kategorie E richtig in die XRechnung kommt</h1>
+<p class="lede">Arztpraxen, Bildungsträger, Versicherungsmakler und Vermieter rechnen ganz oder teilweise steuerfrei ab (§ 4 UStG). Ob sie eine E-Rechnung schicken müssen, hängt an der Nummer in § 4 und daran, ob auf derselben Rechnung auch steuerpflichtige Leistungen stehen. Wenn ja, scheitert die Datei oft an Kleinigkeiten: am falschen Kategoriecode, an einem selbst gebildeten VATEX-Code, an einem Nullsatz statt einer Befreiung. Wir haben 14 Varianten einer gemischten Rechnung gegen die offiziellen Regeln laufen lassen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit steuerfreien Positionen prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Wann eine steuerfreie Leistung eine E-Rechnung braucht</h2>
+<p><strong>§ 4 Nr. 8 bis 29 UStG: keine Pflicht.</strong> Zur Rechnung verpflichtet ist der Unternehmer nur, „wenn der Umsatz nicht nach § 4 Nummer 8 bis 29 steuerfrei ist“ (§ 14 Abs. 2 Satz 2 UStG). Ohne Rechnungspflicht gibt es auch keine E-Rechnungspflicht. Schreibt man trotzdem eine Rechnung, etwa als Praxis an ein Unternehmen, ist eine E-Rechnung dafür „nur bei Zustimmung des Rechnungsempfängers“ möglich (Abschnitt 14.1 Abs. 6 Satz 5 UStAE); Papier oder PDF bleiben zulässig.</p>
+<p><strong>§ 4 Nr. 1 bis 7 UStG: Pflicht.</strong> „Auch für Umsätze, die nach § 4 Nr. 1 bis 7 UStG steuerfrei sind, ist unter den übrigen Voraussetzungen eine E-Rechnung auszustellen“ (Abschnitt 14.1 Abs. 4 Satz 9 UStAE), zum Beispiel eine innergemeinschaftliche Lieferung an die Betriebsstätte eines inländischen Unternehmers.</p>
+<p><strong>Gemischte Rechnungen: Pflicht.</strong> Die E-Rechnungspflicht gilt, „wenn nur Teile der abgerechneten Leistungen der Pflicht zur Verwendung der E-Rechnung unterliegen (z. B. bei teilweise steuerpflichtigen, teilweise nach § 4 Nr. 8 bis 29 UStG steuerfreien Umsätzen)“ (Abschnitt 14.1 Abs. 4 Satz 10 UStAE), ebenso bei einer Vermietung, die durch Option nach § 9 UStG steuerpflichtig ist.</p>
+<p><strong>Was auf die Rechnung muss:</strong> statt Steuersatz und Steuerbetrag „im Fall einer Steuerbefreiung“ ein Hinweis darauf (§ 14 Abs. 4 Satz 1 Nr. 8 UStG).</p>
+<p class="fine">Quellen: <a href="https://dejure.org/gesetze/UStG/14.html" rel="noopener">§ 14 UStG</a> (dejure.org) und das BMF-Schreiben vom 15. Oktober 2025 zur Einführung der obligatorischen E-Rechnung (GZ III C 2 - S 7287-a/00019/007/243, Neufassung des Abschnitts 14.1 UStAE), am 1. Dezember 2026 gelesen; Überblick in den <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">FAQ des BMF zur E-Rechnung</a>. Mit den Übergangsregeln bis Ende 2026 und 2027 befasst sich <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a>. Ob eine Leistung steuerfrei ist und unter welche Nummer sie fällt, entscheidet nicht dieses Werkzeug; im Zweifel fragen Sie Ihre Steuerberatung.</p>
+</section>
+<section>
+<h2>So sieht eine steuerfreie Position in der XRechnung aus</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">was hineingehört</th></tr></thead>
+<tbody>
+<tr><td>Steuerkategorie</td><td>BT-151 (Position), BT-118 (Aufschlüsselung)</td><td><code>E</code>, steuerbefreit; nicht <code>Z</code> (Nullsatz) und nicht <code>O</code> (nicht steuerbar)</td></tr>
+<tr><td>Steuersatz</td><td>BT-152, BT-119</td><td><code>0</code>; ein anderer Satz wird abgewiesen (<a href="rules/de/br-e-05.html">BR-E-05</a>)</td></tr>
+<tr><td>Hinweis</td><td>BT-120 (Text), BT-121 (Code)</td><td>ein Text wie „Steuerfrei nach § 4 Nr. 14 Buchst. a UStG“ und, wenn Sie wollen, ein Code aus der VATEX-Liste; einer von beiden ist Pflicht (<a href="rules/de/br-e-10.html">BR-E-10</a>)</td></tr>
+<tr><td>VATEX-Code</td><td>BT-121</td><td>nur Codes der Liste, nach Artikeln der EU-Richtlinie: etwa <code>VATEX-EU-132-1C</code> (Heilbehandlung), <code>VATEX-EU-132-1I</code> (Unterricht), <code>VATEX-EU-135-1</code> (Finanz- und Versicherungsumsätze, Vermietung); ein anderer Code wird abgewiesen (<a href="rules/de/br-cl-22.html">BR-CL-22</a>)</td></tr>
+<tr><td>Steuerpflichtige Positionen</td><td>eigene Zeile der Aufschlüsselung</td><td>Kategorie <code>S</code> mit 19 % oder 7 %; E und S stehen nebeneinander in derselben Rechnung</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2>Gemessen: welche Fehler die Prüfung findet</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL erzeugt: eine arbeitsmedizinische Praxis aus Bremen an eine Spedition in Hamburg, 12 Vorsorgeuntersuchungen zu 85 Euro als steuerfrei (Kategorie E, Hinweis auf § 4 Nr. 14 Buchst. a UStG und Code <code>VATEX-EU-132-1C</code>) und 3 Gutachten zu 120 Euro mit 19 %, zusammen 1.380 Euro netto und 68,40 Euro Umsatzsteuer. Wie die Praxis ihre Leistungen einordnet, ist hier eine Annahme für das Beispiel. In jede Variante kam genau eine Änderung an der steuerfreien Position. Verweigert der Ersteller den Entwurf, wurde die Datei aus der richtigen durch eine gezielte Änderung im XML gemacht, damit beide Prüfungen trotzdem laufen: die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und die zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: E, 0 %, Hinweis auf § 4 Nr. 14 und Code</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Hinweis nur als Text, ohne Code</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Hinweis nur als Code, ohne Text</td><td>verweigert (Text fehlt)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>nur „steuerfrei“, ohne Paragraf</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>E ganz ohne Hinweis (weder Text noch Code)</td><td>verweigert (Text fehlt)</td><td>abgewiesen: <a href="rules/de/br-e-10.html">BR-E-10</a></td><td>Fehler INV-035 (Befreiungsgrund fehlt)</td></tr>
+<tr><td>E mit 19 % statt 0 %</td><td>verweigert (Steuersatz)</td><td>abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-e-05.html">BR-E-05</a></td><td>Fehler INV-018, INV-038 (Steuerbetrag passt nicht)</td></tr>
+<tr><td>Code einer anderen Befreiung (VATEX-EU-132-1I, Bildung)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Code der Steuerschuldnerschaft (VATEX-EU-AE) bei Kategorie E</td><td>erstellt</td><td>keine Meldung</td><td>Warnung INV-070 (Kategorie AE erwartet)</td></tr>
+<tr><td>Code, den es nicht gibt (VATEX-DE-4-14)</td><td>erstellt</td><td>abgewiesen: <a href="rules/de/br-cl-22.html">BR-CL-22</a></td><td>Fehler INV-075 (Code nicht auf der VATEX-Liste)</td></tr>
+<tr><td>Nullsatz (Z) statt E, mit Hinweis</td><td>erstellt</td><td>abgewiesen: <a href="rules/de/br-z-10.html">BR-Z-10</a></td><td>keine Meldung</td></tr>
+<tr><td>Nullsatz (Z) statt E, ohne Hinweis</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>„0 %“ als Normalsatz (S) ohne Hinweis</td><td>geändert (schreibt Z)</td><td>abgewiesen: <a href="rules/de/br-s-05.html">BR-S-05</a></td><td>Fehler INV-035 (Befreiungsgrund fehlt)</td></tr>
+<tr><td>nicht steuerbar (O) statt E</td><td>verweigert (O neben anderen Kategorien)</td><td>abgewiesen: <a href="rules/de/br-o-02.html">BR-O-02</a>, <a href="rules/de/br-o-05.html">BR-O-05</a>, <a href="rules/de/br-o-11.html">BR-O-11</a>, <a href="rules/de/br-o-12.html">BR-O-12</a></td><td>keine Meldung</td></tr>
+<tr><td>steuerfreie Position mit 19 % abgerechnet (S)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 1. Dezember 2026 mit <code>steuerfrei-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was abgewiesen wird:</strong> eine E-Position ganz ohne Hinweis (<a href="rules/de/br-e-10.html">BR-E-10</a>), eine E-Position mit Steuersatz, ein selbst gebildeter VATEX-Code (<a href="rules/de/br-cl-22.html">BR-CL-22</a>), ein Nullsatz (Z) mit Befreiungshinweis (<a href="rules/de/br-z-10.html">BR-Z-10</a>), eine „0 %“-Zeile als Normalsatz (<a href="rules/de/br-s-05.html">BR-S-05</a>) und die Kategorie O neben steuerpflichtigen Positionen. Bis zu dieser Messung meldeten die eigenen Prüfungen dieses Werkzeugs den erfundenen VATEX-Code nicht; seit 1. Dezember 2026 tun sie es (INV-075). Den Nullsatz mit Hinweis und die Kategorie O mit USt-IdNr. melden sie noch nicht; die offiziellen Regeln, die der Prüfer mitlaufen lässt, finden beides.</p>
+<p><strong>Was durchrutscht:</strong> Ob eine Leistung steuerfrei ist, steht nicht in der Datei. Die mit 19 % abgerechnete steuerfreie Leistung besteht jede Prüfung, ebenso ein Nullsatz (Z) ohne Hinweis, der eine Befreiung als Nullsatz ausgibt. Auch ein VATEX-Code, der zu einer anderen Befreiung gehört als der Text (Unterricht statt Heilbehandlung), fällt keiner Regel auf. Nur wenn der Code von Steuerschuldnerschaft spricht (<code>VATEX-EU-AE</code>), warnt dieses Werkzeug (INV-070).</p>
+<p><strong>Was keine Regel prüft:</strong> den Wortlaut des Hinweises. „steuerfrei“ ohne Paragraf besteht wie der vollständige Hinweis; der Code allein ebenso. Der Ersteller verlangt deshalb immer einen Text.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Erst klären, ob eine E-Rechnung Pflicht ist:</strong> Rechnen Sie nur nach § 4 Nr. 8 bis 29 steuerfrei ab, dürfen Sie weiter Papier oder PDF schicken. Stehen auf derselben Rechnung steuerpflichtige Leistungen, muss es zwischen inländischen Unternehmen eine E-Rechnung sein (mit den Übergangsregeln bis 2027).</li>
+<li><strong>E, nicht Z:</strong> Eine Befreiung ist Kategorie E mit Hinweis; der Nullsatz Z gilt für Leistungen mit Steuersatz 0 und trägt keinen Befreiungsgrund.</li>
+<li><strong>Den Paragrafen nennen:</strong> „Steuerfrei nach § 4 Nr. … UStG“ als Text. Den VATEX-Code nur, wenn Sie den passenden Artikel kennen; ohne Code besteht die Datei auch.</li>
+<li><strong>Keine erfundenen Codes:</strong> Die VATEX-Liste hat keine deutschen Codes. <code>VATEX-DE-…</code> oder ein Code in Kleinbuchstaben lässt die ganze Rechnung scheitern.</li>
+<li><strong>Kleinunternehmer und § 13b sind etwas anderes:</strong> Für § 19 UStG siehe <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>, für die Steuerschuldnerschaft des Leistungsempfängers <a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a> (Kategorie AE).</li>
+</ul>
+</section>
+<section>
+<h2>Für Praxen, Bildungsträger, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Brauchen steuerfreie Leistungen nach § 4 UStG eine E-Rechnung?</h3>
+<p>Für Umsätze, die nach § 4 Nr. 8 bis 29 UStG steuerfrei sind (etwa Heilbehandlung, Unterricht, Versicherungs- und Finanzumsätze, Wohnungsvermietung), besteht keine Pflicht, eine Rechnung auszustellen (§ 14 Abs. 2 Satz 2 UStG), und damit keine E-Rechnungspflicht; eine E-Rechnung ist dann nur mit Zustimmung des Empfängers möglich. Anders bei § 4 Nr. 1 bis 7 (etwa innergemeinschaftliche Lieferung) und bei Rechnungen, die steuerfreie und steuerpflichtige Leistungen mischen: Dort gilt die E-Rechnungspflicht, so das BMF-Schreiben vom 15. Oktober 2025.</p>
+<h3>Welche Steuerkategorie hat eine steuerfreie Position in der XRechnung?</h3>
+<p>Die Kategorie E (steuerbefreit) mit 0 Prozent, auf der Position und in der Steueraufschlüsselung, dazu ein Befreiungsgrund als Text (BT-120) oder als Code (BT-121). Die offiziellen Regeln verlangen einen von beiden (BR-E-10). Nicht Z: Der Nullsatz ist kein Befreiungsgrund, und eine Z-Zeile mit Hinweis wurde in unserer Messung mit BR-Z-10 abgewiesen.</p>
+<h3>Welcher VATEX-Code passt zu einer Befreiung nach § 4 UStG?</h3>
+<p>Die VATEX-Liste kennt keine deutschen Paragrafen, sondern die Artikel der EU-Mehrwertsteuer-Systemrichtlinie, etwa VATEX-EU-132-1C für die Heilbehandlung im Bereich der Humanmedizin oder VATEX-EU-132-1I für Unterricht. Ein selbst gebildeter Code wie VATEX-DE-4-14 wurde abgewiesen (BR-CL-22). Der Code ist freiwillig: Ein Text wie „Steuerfrei nach § 4 Nr. 14 Buchst. a UStG“ allein bestand alle Regeln.</p>
+<h3>Prüft der Validator, ob die Leistung wirklich steuerfrei ist?</h3>
+<p>Nein. Eine steuerfreie Position mit 19 Prozent abgerechnet bestand in unserer Messung jede Prüfung, ebenso ein Hinweis auf § 4 Nr. 14 zusammen mit dem Code für Unterricht. Die Regeln prüfen, ob Kategorie, Satz, Hinweis und Beträge zusammenpassen, nicht, ob die Befreiung gilt. Das klären Sie mit Ihrer Steuerberatung.</p>
+<h3>Reicht „steuerfrei“ als Hinweis?</h3>
+<p>Für die offiziellen Regeln ja: Jeder Text in BT-120 erfüllt BR-E-10. § 14 Abs. 4 Satz 1 Nr. 8 UStG verlangt im Fall einer Steuerbefreiung einen Hinweis darauf; die Vorschrift, nach der befreit wird, zu nennen, ist üblich und hilft dem Empfänger bei der Prüfung.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
