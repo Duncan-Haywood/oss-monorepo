@@ -320,8 +320,14 @@ class ClaimRaceTest(unittest.TestCase):
         # which this setting does not reach (2026-11-30, docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md).
         self.no_probe = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_PROBE": "off"})
         self.no_probe.start()
+        # No live portfolio/work/tasks.yaml: --bets parsed the real 56 kB file with PyYAML on
+        # every listing (0.12 s each, about 4 s of the suite), and its open tasks leaked into the
+        # output. The test that wants unblockers points TASKS_YAML at its own file.
+        self.tasks = mock.patch.object(rc, "TASKS_YAML", t / "no-tasks.yaml")
+        self.tasks.start()
 
     def tearDown(self):
+        self.tasks.stop()
         self.no_probe.stop()
         self.public.stop()
         self.tmp.cleanup()
