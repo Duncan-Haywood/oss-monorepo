@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>./index.html</loc></url>
-  <url><loc>./how-to-fill-out-a-pay-application.html</loc></url>
-  <url><loc>./es-como-llenar-una-solicitud-de-pago.html</loc></url>
-  <url><loc>./es-renuncia-de-gravamen-condicional-e-incondicional.html</loc></url>
-  <url><loc>./retainage-explained.html</loc></url>
-  <url><loc>./conditional-vs-unconditional-lien-waivers.html</loc></url>
-  <url><loc>./change-orders-schedule-of-values.html</loc></url>
+  <url><loc>./pay-application-checker.html</loc></url>
+  <url><loc>./change-order-log.html</loc></url>
+  <url><loc>./tm-tickets.html</loc></url>
   <url><loc>./schedule-of-values-template.html</loc></url>
   <url><loc>./construction-invoice-template.html</loc></url>
   <url><loc>./change-order-template.html</loc></url>
   <url><loc>./wip-schedule-template.html</loc></url>
   <url><loc>./three-week-lookahead-template.html</loc></url>
+  <url><loc>./front-loading-schedule-of-values.html</loc></url>
+  <url><loc>./pay-if-paid-clauses.html</loc></url>
+  <url><loc>./how-to-write-an-rfi.html</loc></url>
+  <url><loc>./punch-list.html</loc></url>
+  <url><loc>./daily-report-template.html</loc></url>
+  <url><loc>./submittal-log-template.html</loc></url>
+  <url><loc>./how-to-fill-out-a-pay-application.html</loc></url>
+  <url><loc>./pencil-draw.html</loc></url>
+  <url><loc>./change-orders-schedule-of-values.html</loc></url>
+  <url><loc>./material-price-escalation.html</loc></url>
+  <url><loc>./stored-materials-billing.html</loc></url>
+  <url><loc>./allowance-billing.html</loc></url>
+  <url><loc>./mobilization-billing.html</loc></url>
+  <url><loc>./unit-price-billing.html</loc></url>
+  <url><loc>./progress-billing.html</loc></url>
+  <url><loc>./overbilling-underbilling.html</loc></url>
+  <url><loc>./retainage-explained.html</loc></url>
+  <url><loc>./retainage-release.html</loc></url>
   <url><loc>./retainage-in-quickbooks.html</loc></url>
+  <url><loc>./retainage-tracker.html</loc></url>
   <url><loc>./gc-portal-billing.html</loc></url>
-  <url><loc>./lien-waiver-forms-by-state.html</loc></url>
-  <url><loc>./prompt-payment-laws.html</loc></url>
-  <url><loc>./change-order-log.html</loc></url>
   <url><loc>./pay-application-software-compared.html</loc></url>
   <url><loc>./coconstruct-alternatives.html</loc></url>
   <url><loc>./levelset-alternatives.html</loc></url>
@@ -24,45 +37,52 @@
   <url><loc>./buildertrend-alternatives.html</loc></url>
   <url><loc>./siteline-alternatives.html</loc></url>
   <url><loc>./procore-alternatives.html</loc></url>
-  <url><loc>./retainage-release.html</loc></url>
-  <url><loc>./pay-application-checker.html</loc></url>
-  <url><loc>./overbilling-underbilling.html</loc></url>
-  <url><loc>./progress-billing.html</loc></url>
-  <url><loc>./pay-if-paid-clauses.html</loc></url>
-  <url><loc>./joint-checks.html</loc></url>
-  <url><loc>./retainage-tracker.html</loc></url>
-  <url><loc>./lien-waiver-log.html</loc></url>
+  <url><loc>./prompt-payment-laws.html</loc></url>
+  <url><loc>./conditional-vs-unconditional-lien-waivers.html</loc></url>
+  <url><loc>./lien-waiver-forms-by-state.html</loc></url>
   <url><loc>./lien-waiver-form.html</loc></url>
-  <url><loc>./sworn-statement.html</loc></url>
-  <url><loc>./final-payment-affidavit.html</loc></url>
-  <url><loc>./paid-short.html</loc></url>
-  <url><loc>./pay-app-cash-forecast.html</loc></url>
-  <url><loc>./stored-materials-billing.html</loc></url>
-  <url><loc>./allowance-billing.html</loc></url>
-  <url><loc>./mobilization-billing.html</loc></url>
-  <url><loc>./unit-price-billing.html</loc></url>
-  <url><loc>./front-loading-schedule-of-values.html</loc></url>
-  <url><loc>./tm-tickets.html</loc></url>
-  <url><loc>./punch-list.html</loc></url>
-  <url><loc>./daily-report-template.html</loc></url>
-  <url><loc>./submittal-log-template.html</loc></url>
-  <url><loc>./miller-act-payment-bond-claims.html</loc></url>
-  <url><loc>./state-payment-bond-claims.html</loc></url>
   <url><loc>./california-preliminary-notice.html</loc></url>
   <url><loc>./arizona-preliminary-notice.html</loc></url>
+  <url><loc>./florida-notice-to-owner.html</loc></url>
+  <url><loc>./michigan-notice-of-furnishing.html</loc></url>
+  <url><loc>./ohio-notice-of-furnishing.html</loc></url>
   <url><loc>./utah-preliminary-notice.html</loc></url>
-  <url><loc>./north-carolina-notice-to-lien-agent.html</loc></url>
   <url><loc>./washington-notice-to-owner.html</loc></url>
   <url><loc>./oregon-notice-of-right-to-lien.html</loc></url>
   <url><loc>./nevada-notice-of-right-to-lien.html</loc></url>
-  <url><loc>./michigan-notice-of-furnishing.html</loc></url>
-  <url><loc>./ohio-notice-of-furnishing.html</loc></url>
-  <url><loc>./notice-of-intent-to-lien.html</loc></url>
-  <url><loc>./florida-notice-to-owner.html</loc></url>
   <url><loc>./texas-lien-notice.html</loc></url>
+  <url><loc>./north-carolina-notice-to-lien-agent.html</loc></url>
+  <url><loc>./notice-of-intent-to-lien.html</loc></url>
+  <url><loc>./lien-waiver-log.html</loc></url>
+  <url><loc>./sworn-statement.html</loc></url>
+  <url><loc>./final-payment-affidavit.html</loc></url>
+  <url><loc>./paid-short.html</loc></url>
+  <url><loc>./construction-backcharges.html</loc></url>
+  <url><loc>./joint-checks.html</loc></url>
+  <url><loc>./miller-act-payment-bond-claims.html</loc></url>
+  <url><loc>./state-payment-bond-claims.html</loc></url>
+  <url><loc>./pay-app-cash-forecast.html</loc></url>
   <url><loc>./certificate-of-insurance-for-subcontractors.html</loc></url>
   <url><loc>./subcontractor-prequalification.html</loc></url>
-  <url><loc>./how-to-write-an-rfi.html</loc></url>
+  <url><loc>./electrical-contractor-billing.html</loc></url>
+  <url><loc>./mechanical-contractor-billing.html</loc></url>
+  <url><loc>./drywall-contractor-billing.html</loc></url>
+  <url><loc>./concrete-contractor-billing.html</loc></url>
+  <url><loc>./site-work-contractor-billing.html</loc></url>
+  <url><loc>./roofing-contractor-billing.html</loc></url>
+  <url><loc>./masonry-contractor-billing.html</loc></url>
+  <url><loc>./painting-contractor-billing.html</loc></url>
+  <url><loc>./finish-carpentry-contractor-billing.html</loc></url>
+  <url><loc>./flooring-contractor-billing.html</loc></url>
+  <url><loc>./glazing-contractor-billing.html</loc></url>
+  <url><loc>./steel-contractor-billing.html</loc></url>
+  <url><loc>./fire-protection-contractor-billing.html</loc></url>
+  <url><loc>./low-voltage-contractor-billing.html</loc></url>
+  <url><loc>./framing-contractor-billing.html</loc></url>
+  <url><loc>./plumbing-contractor-billing.html</loc></url>
+  <url><loc>./insulation-contractor-billing.html</loc></url>
+  <url><loc>./landscaping-contractor-billing.html</loc></url>
+  <url><loc>./demolition-contractor-billing.html</loc></url>
   <url><loc>./arizona-lien-waiver-forms.html</loc></url>
   <url><loc>./california-lien-waiver-forms.html</loc></url>
   <url><loc>./florida-lien-waiver-forms.html</loc></url>
@@ -75,28 +95,6 @@
   <url><loc>./texas-lien-waiver-forms.html</loc></url>
   <url><loc>./utah-lien-waiver-forms.html</loc></url>
   <url><loc>./wyoming-lien-waiver-forms.html</loc></url>
-  <url><loc>./electrical-contractor-billing.html</loc></url>
-  <url><loc>./mechanical-contractor-billing.html</loc></url>
-  <url><loc>./drywall-contractor-billing.html</loc></url>
-  <url><loc>./concrete-contractor-billing.html</loc></url>
-  <url><loc>./site-work-contractor-billing.html</loc></url>
-  <url><loc>./roofing-contractor-billing.html</loc></url>
-  <url><loc>./masonry-contractor-billing.html</loc></url>
-  <url><loc>./painting-contractor-billing.html</loc></url>
-  <url><loc>./finish-carpentry-contractor-billing.html</loc></url>
-  <url><loc>./flooring-contractor-billing.html</loc></url>
-  <url><loc>./glazing-contractor-billing.html</loc></url>
-  <url><loc>./low-voltage-contractor-billing.html</loc></url>
-  <url><loc>./framing-contractor-billing.html</loc></url>
-  <url><loc>./plumbing-contractor-billing.html</loc></url>
-  <url><loc>./insulation-contractor-billing.html</loc></url>
-  <url><loc>./landscaping-contractor-billing.html</loc></url>
-  <url><loc>./demolition-contractor-billing.html</loc></url>
-  <url><loc>./construction-backcharges.html</loc></url>
-  <url><loc>./pencil-draw.html</loc></url>
-  <url><loc>./material-price-escalation.html</loc></url>
-  <url><loc>./steel-contractor-billing.html</loc></url>
-  <url><loc>./fire-protection-contractor-billing.html</loc></url>
   <url><loc>./alabama-payment-bond-claims.html</loc></url>
   <url><loc>./alaska-payment-bond-claims.html</loc></url>
   <url><loc>./arizona-payment-bond-claims.html</loc></url>
@@ -106,7 +104,6 @@
   <url><loc>./district-of-columbia-payment-bond-claims.html</loc></url>
   <url><loc>./florida-payment-bond-claims.html</loc></url>
   <url><loc>./hawaii-payment-bond-claims.html</loc></url>
-  <url><loc>./new-mexico-payment-bond-claims.html</loc></url>
   <url><loc>./idaho-payment-bond-claims.html</loc></url>
   <url><loc>./iowa-payment-bond-claims.html</loc></url>
   <url><loc>./kansas-payment-bond-claims.html</loc></url>
@@ -122,6 +119,7 @@
   <url><loc>./nebraska-payment-bond-claims.html</loc></url>
   <url><loc>./nevada-payment-bond-claims.html</loc></url>
   <url><loc>./new-jersey-payment-bond-claims.html</loc></url>
+  <url><loc>./new-mexico-payment-bond-claims.html</loc></url>
   <url><loc>./new-york-payment-bond-claims.html</loc></url>
   <url><loc>./north-carolina-payment-bond-claims.html</loc></url>
   <url><loc>./north-dakota-payment-bond-claims.html</loc></url>
@@ -137,4 +135,6 @@
   <url><loc>./virginia-payment-bond-claims.html</loc></url>
   <url><loc>./washington-payment-bond-claims.html</loc></url>
   <url><loc>./wyoming-payment-bond-claims.html</loc></url>
+  <url><loc>./es-como-llenar-una-solicitud-de-pago.html</loc></url>
+  <url><loc>./es-renuncia-de-gravamen-condicional-e-incondicional.html</loc></url>
 </urlset>
