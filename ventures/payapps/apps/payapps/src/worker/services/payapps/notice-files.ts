@@ -12,6 +12,7 @@ import {
   ATTACHMENT_TYPES,
   type AttachmentCategory,
   attachmentProblem,
+  CA_NOTICE_CATEGORY_LABELS,
   cleanFileName,
   extensionOf,
   MAX_ATTACHMENTS_PER_NOTICE,
@@ -68,6 +69,26 @@ export async function listNoticeFiles(
     storage: { usedBytes: used, limitBytes: storageLimitBytes(ctx.env, plan) },
     enabled: Boolean(ctx.env.FILES),
   };
+}
+
+/**
+ * The files a notice record keeps, oldest first, by name and kind, for the § 8118 proof PDF's list of
+ * documents to attach. The signed declaration is left out: it is the proof itself, not what goes with
+ * it. The caller has already checked the record belongs to the org and job.
+ */
+export async function noticeFilesKept(
+  ctx: AppContext,
+  orgId: string,
+  sendId: string,
+): Promise<{ name: string; kind: string }[]> {
+  const rows = await rowsOf(ctx, orgId, sendId);
+  return rows
+    .filter((r) => r.category !== "signed")
+    .reverse()
+    .map((r) => ({
+      name: r.fileName,
+      kind: CA_NOTICE_CATEGORY_LABELS[r.category],
+    }));
 }
 
 /** How many files each of the job's notice records holds, for the log's "Files (2)" links. */

@@ -1061,11 +1061,19 @@ def _claimed_by_slug(item: str, slug: str, topic: set[str]) -> bool:
     offered it as free. Here at least three quarters of the slug's words are in the item or its
     entry's title ("A state picker and the job's street address" gives "picker"), at least two
     of them in the item itself, so the entry's own merged slug cannot close every note under it.
+
+    A two-word slug names the item when both its words are the item's own and make at least half
+    of them: cmmc's live evidence-per-objective (2026-12-01) held "evidence per assessment
+    objective (a file tagged to 3.1.1[a] ...)", and --bets kept offering it, since the slug was
+    under three words. The item's own words are required (the entry's title does not count), so
+    "state-picker" still leaves "state boxes" free.
     """
     mine = _note_keys(slug)
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    if len(mine) == 2:
+        return mine <= keys and 2 * len(mine) >= len(keys)
     if len(mine) < 3:
         return False
-    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
     return len(mine & keys) >= 2 and 4 * len(mine & (keys | topic)) >= 3 * len(mine)
 
 

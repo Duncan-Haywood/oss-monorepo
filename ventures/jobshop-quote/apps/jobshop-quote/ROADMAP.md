@@ -16,6 +16,19 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
+  Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
+  "By follow-ups logged" (decided quotes by how many follow-ups were logged before the decision:
+  none, 1, 2, 3 or more, in that fixed order; follow-ups logged after the decision are not counted)
+  and the median whole days from sending to a win and to a loss. The rows stay hidden until the
+  window holds a decided quote with a follow-up, so a shop that never logs one sees only "Time to
+  decision"; quotes never sent, and decisions dated before the send, are left out of the medians.
+  The CSV gains "Follow-ups logged" and "Days sent to decision". One grouped count query with the
+  report's own filter (no IN list), no migration. `byFollowUps`, `decisionDays`, `daysToDecision`,
+  `followUpLabel` in `src/shared/win-loss.ts`; unit tests (buckets, hidden rows, medians, 23 hours
+  is 0 days, CSV) and a worker test (a note after the decision not counted, days, another shop).
+  The site's win/loss module page lists it. Not done: response time to the customer's first reply
+  (needs inbound email on), and whether a second follow-up changes the rate on real shops' data.
 - Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
   https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
   buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
@@ -1738,9 +1751,8 @@ checks the pair. No customers yet.
     Plus and Advanced companies, and an estimate at "Mark sent" for shops that keep quotes in
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
-    quote and sent threaded, done 2026-11-28): follow-up counts and response time on the Win/loss
-    page (does a second follow-up change the win rate?) once shops have a few months of logged
-    follow-ups; a shop-level follow-up template (like the signature) if estimators rewrite the
+    quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
+    the Win/loss page done 2026-12-01, win-rate-by-follow-ups): a shop-level follow-up template (like the signature) if estimators rewrite the
     draft the same way each time.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
