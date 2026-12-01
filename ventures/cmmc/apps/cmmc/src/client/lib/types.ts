@@ -86,6 +86,8 @@ export interface Evidence {
    * this one (Unlink removes the link, not the file); null or absent when uploaded here.
    */
   linkId?: string | null;
+  /** SP 800-171A objectives of this requirement the file backs; null or empty for all of them. */
+  objectiveIds?: string[] | null;
 }
 
 /** A file the shop keeps on its own systems: only its name, size and SHA-256 are recorded here. */

@@ -70,7 +70,7 @@ They took the bed out and the crucifix down and covered the floor. They built fr
 
 "Leave it," she told Wellington, when he got up on the trestle and asked. "We'll take the new plaster to the bottom of the coving and nobody will see the join."
 
-She plastered the new face on Wednesday, wet and then dry and then wet again, the way Joaquim had taught her, until it took the light from the yard window like still water. Inês came home from the night shift as they were cleaning up, and stood in the doorway in her coat with her bag on her shoulder and looked at the wall as if it had come from a shop.
+She plastered the new face on Wednesday, wet and then dry and then wet again, the way Joaquim had taught her, until it took the light from the yard window like still water. Inês looked in on her way out to the night shift as they were cleaning up, and stood in the doorway in her coat with her bag on her shoulder and looked at the wall as if it had come from a shop.
 
 "It's beautiful," she said, and meant it.
 
