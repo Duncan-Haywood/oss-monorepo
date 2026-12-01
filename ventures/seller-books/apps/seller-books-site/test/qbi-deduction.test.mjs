@@ -84,10 +84,16 @@ describe("the QBI deduction page", () => {
       new URL("../../seller-books/src/shared/estimated-tax.ts", import.meta.url),
       "utf8",
     );
-    // The 2026 table, one row per filing status since quarterly-estimated-tax-mfs (PR #20950).
-    const t2026 = /const QBI_THRESHOLD_2026[^}]*\}/.exec(src)?.[0] ?? "";
-    for (const row of ["single: D(201750)", "hoh: D(201750)", "mfj: D(403500)"])
-      assert.ok(t2026.includes(row), row);
+    // The app keeps one threshold per filing status (QBI_THRESHOLD_2026, one per line since qss and
+    // mfs were added); the page's two columns are single (also hoh) and joint.
+    const block = /QBI_THRESHOLD_2026[^{]*\{([^}]*)\}/.exec(src)?.[1] ?? "";
+    for (const [status, amount] of [
+      ["single", 201750],
+      ["hoh", 201750],
+      ["mfj", 403500],
+    ]) {
+      assert.match(block, new RegExp(`\\b${status}: D\\(${amount}\\)`), status);
+    }
     assert.match(src, /c\.year >= 2026 \? 75000 : 50000/);
     assert.equal(QBI_2026.single.top - QBI_2026.single.threshold, 75000);
     assert.equal(QBI_2026.joint.top - QBI_2026.joint.threshold, 150000);

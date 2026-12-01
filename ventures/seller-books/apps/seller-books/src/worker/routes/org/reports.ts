@@ -476,6 +476,17 @@ routes.delete(
   },
 );
 
+// The one mileage rate saved with a year's estimated-tax figures, alone, for every member. The Schedule C page
+// fills its rate box from it, and an earlier year's Form 8829 carryover into a later year is priced at it
+// (services/books/service.ts, `priorForm8829Carryover`), whose note already names it on every member's
+// worksheet. So an editor or viewer sees line 9 at the same rate; the rest of the saved figures (wages,
+// withholding, last year's tax) stay owner and admin only, above.
+routes.get("/mileage-rate/:year", validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  const s = await getEstimateSettings(c.var.ctx, c.var.tenant.orgId, year);
+  return c.json({ year, mileageRate: s?.mileageRate ?? null });
+});
+
 // The 1040-ES reminder email for the signed-in member (services/books/estimate-reminders.ts): on or off,
 // the next due date and the day its reminder goes out. Owner and admins only, like the saved figures the
 // amount in it comes from.

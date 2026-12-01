@@ -33,6 +33,7 @@ import {
   TEMPLATE_FILE,
 } from "./inventory-sheet.mjs";
 import { appPrivacyUrl, launch, signupUrl } from "./launch.mjs";
+import { LEGAL_PATHS, legalBodyHtml, legalBodyMarkdown, legalDoc } from "./legal.mjs";
 import {
   CALENDAR_YEAR,
   estimatedDueDates,
@@ -6603,6 +6604,7 @@ ${cards}
     <li>An order is one sale on one platform, whatever the number of items in it.</li>
     <li>${open ? "On a paid plan, going over its orders in a busy month never locks anything; if it keeps happening the billing page suggests the next plan, and you choose. The Free plan's 25 orders a month is a hard limit: an import that would pass it is refused, with the reason." : "If you go over your plan's orders in a busy month, nothing stops working. If it keeps happening we'll suggest the next plan; you choose."}</li>
     <li>Annual plans cost ten times the monthly price.</li>
+    <li>Cancel any time, and a full refund is available within 30 days of your first paid payment: see the <a href="${href("/refunds")}">refund policy</a> and the <a href="${href("/terms")}">terms of service</a>.</li>
     <li>${open ? "Prices may change before paid plans go on sale; anyone on the Free plan sees the price before being asked to pay." : "Early-access members will see the final price before they're asked to pay anything."}</li>
   </ul>
   ${notTaxAdvice}
@@ -6614,7 +6616,7 @@ ${lead}${open && !paidOn ? " Paid plans are not on sale yet; nothing is charged.
 ${open ? `\n## Free: $0\n\n${mdList(FREE_INCLUDES)}\n` : ""}
 ${TIERS.map((t) => `## ${t.name}: ${usd(t.monthly)} a month (${usd(t.annual)} a year)\n\n${t.for}. ${t.platforms}.\n\n${mdList(t.includes)}`).join("\n\n")}
 
-More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app.`;
+More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
   return {
     path,
     title,
@@ -6708,6 +6710,46 @@ function thanks() {
   <p class="lead">${esc(EARLY_ACCESS_SUBSCRIBE_MESSAGE)}</p>
   <p><a href="${href("/")}">Back to ${esc(SITE_NAME)}</a></p>
 </section>`,
+  };
+}
+
+// The app's own Terms, Refund Policy and Acceptable Use Policy as plain HTML (src/legal.mjs), for
+// customers and a payment provider's website review, which reads them beside /pricing.
+const LEGAL_DESCRIPTIONS = {
+  terms: `The terms you accept to use ${SITE_NAME}: you check your books, the worksheet is not a tax return, plans and billing, your data, liability and the law.`,
+  refunds: `${SITE_NAME}'s refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.`,
+  "acceptable-use": `What ${SITE_NAME} may not be used for: books for accounts that are not yours, false records, getting round plan limits, probing the service or reselling access.`,
+};
+
+function legalPage(key) {
+  const doc = legalDoc(key);
+  const path = LEGAL_PATHS[key];
+  const title = doc.title;
+  const description = LEGAL_DESCRIPTIONS[key];
+  const appUrl = launch().appUrl;
+  const others = Object.keys(LEGAL_PATHS).filter((k) => k !== key);
+  const lead = `Version ${doc.version} · ${doc.operator}. This is the same text the ${
+    appUrl ? `<a href="${esc(`${appUrl}/legal/${key}`)}">app</a>` : "app"
+  } asks every account to accept.`;
+  const body = `<section class="wrap narrow legal">
+  <h1>${esc(title)}</h1>
+  <p class="lead">${lead}</p>
+${legalBodyHtml(doc)}
+  <h2>Related</h2>
+  <ul>
+    ${others.map((k) => `<li><a href="${href(LEGAL_PATHS[k])}">${esc(legalDoc(k).title)}</a></li>`).join("\n    ")}
+    <li>${appUrl ? `<a href="${esc(appPrivacyUrl())}">Privacy Policy</a> (your account and books) and this website's ` : "This website's "}<a href="${href("/privacy")}">privacy notice</a></li>
+    <li><a href="${href("/pricing")}">Pricing</a></li>
+  </ul>
+</section>`;
+  const text = `# ${title}\n\nVersion ${doc.version} · ${doc.operator}. The same text the app asks every account to accept.\n\n${legalBodyMarkdown(doc)}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [webPage(path, title, description), breadcrumbs([{ name: title, path }])],
+    text,
   };
 }
 
@@ -14051,6 +14093,9 @@ export function allPages() {
     faq(),
     earlyAccess(),
     privacy(),
+    legalPage("terms"),
+    legalPage("refunds"),
+    legalPage("acceptable-use"),
     thanks(),
     notFound(),
   ];
