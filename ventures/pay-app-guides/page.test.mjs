@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "backcharge.mjs", "pencil.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "backcharge.mjs", "pencil.mjs", "escalation.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -93,7 +93,7 @@ test("robots and sitemap list every page", () => {
 // show bare values on a phone, so every cell must carry its own column's header, in order.
 test("guide tables stack on a phone, every cell labelled with its column header", () => {
   // change-order-log.html fills its rows from script; its own test below checks the labels.
-  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "construction-backcharges.html" && name !== "pencil-draw.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
+  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "construction-backcharges.html" && name !== "pencil-draw.html" && name !== "material-price-escalation.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
   for (const name of guides) {
     const html = page(name);
     const at = html.indexOf("<main>");
@@ -300,6 +300,24 @@ test("pencil draw page: inputs labelled, phone labels match the header row, link
   assert.match(page("how-to-fill-out-a-pay-application.html"), /href="pencil-draw\.html"/);
 });
 
+test("escalation page: inputs labelled, phone labels match the header row, terms table labelled, sources linked", () => {
+  const html = page("material-price-escalation.html");
+  for (const id of ["project", "gc", "clause", "threshold", "mode", "cap", "markup", "twoway", "changeDate", "noticeDays", "lines"]) assert.match(html, new RegExp(`<label for="${id}">`));
+  const table = html.slice(html.indexOf("<table"), html.indexOf("</table>"));
+  const heads = [...table.matchAll(/<th role="columnheader" scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1].trim());
+  assert.deepEqual(JSON.parse(/const HEADS = (\[[^\]]*\])/.exec(html)[1]), heads);
+  const at = html.indexOf("The terms an escalation clause turns on");
+  const ref = html.slice(html.indexOf("<table", at), html.indexOf("</table>", at));
+  const rheads = [...ref.matchAll(/<th role="columnheader" scope="col">([^<]*)<\/th>/g)].map((m) => m[1]);
+  for (const row of ref.split("</thead>")[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g)) {
+    assert.deepEqual([...row.matchAll(/data-label="([^"]*)"/g)].map((m) => m[1]), rheads);
+  }
+  assert.match(html, /href="https:\/\/www\.acquisition\.gov\/far\/52\.216-4"/);
+  // The example's index values are invented: the page must say so, never pass them off as readings.
+  assert.match(html, /made-up index values, not real readings/);
+  assert.match(page("change-orders-schedule-of-values.html"), /href="material-price-escalation\.html"/);
+});
+
 test("backcharges page: inputs labelled, phone labels match the header row, linked from paid short", () => {
   const html = page("construction-backcharges.html");
   for (const id of ["project", "gc", "reference", "received", "days", "notice", "cure", "backup", "items"]) assert.match(html, new RegExp(`<label for="${id}">`));
@@ -382,7 +400,7 @@ const FAQ_PAGES = [
   "front-loading-schedule-of-values.html", "how-to-fill-out-a-pay-application.html", "progress-billing.html",
   "how-to-write-an-rfi.html", "index.html", "joint-checks.html", "lien-waiver-forms-by-state.html",
   "lien-waiver-log.html", "lien-waiver-form.html", "miller-act-payment-bond-claims.html", "state-payment-bond-claims.html",
-  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pencil-draw.html", "pay-app-cash-forecast.html",
+  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pencil-draw.html", "material-price-escalation.html", "pay-app-cash-forecast.html",
   "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "buildertrend-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
   "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
   "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",

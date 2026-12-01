@@ -1087,6 +1087,28 @@ six tests worked by hand. PayApps does the same inside the draft: it prints the
 pencil copy, takes the GC's figures typed or pasted as a column, and puts them
 into the application in one step.
 
+### Material price escalation: a change order, worked by the clause (added 2026-12-01)
+
+When steel, copper or lumber costs more at delivery than on bid day, a
+fixed-price subcontract leaves the difference with the sub unless it has an
+escalation clause. Those clauses turn on a handful of terms: which materials,
+which index and base month, a threshold (and whether only the change beyond it
+is paid or the whole change once it is passed), whether drops are credited
+back, a cap, markup, and a notice deadline. The federal form, FAR 52.216-4,
+caps the total of increases at 10% of the original unit price, puts no limit
+on decreases, and asks for notice within 60 days of the change.
+
+The free [material price escalation page](https://marisstella.app/pay-app-guides/material-price-escalation.html)
+takes each material as `material, cost in your bid, base index, current index`
+and those terms, and gives the adjustment line by line, the total, the notice
+date and the change order request text. In its example (made-up index values,
+labelled so), a 5% threshold paid on the excess and a 15% cap turn a 10% rise
+on $84,000 of rebar into $4,200, hold a 25% rise on $46,500 of copper wire to
+$6,975, pay nothing on a 4% move in conduit and credit $980 on lumber that fell
+15%: a $10,195 request. The logic is in `escalation.mjs`, with four tests worked
+by hand. Once the GC signs it, PayApps carries it as its own change order line,
+with retainage, or as a deduction for a two-way credit.
+
 ### Backcharges: answering one item by item (added 2026-11-30)
 
 The backcharge itself needs its own reply. A GC backcharge is the GC taking
