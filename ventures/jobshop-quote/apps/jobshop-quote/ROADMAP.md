@@ -32,6 +32,14 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card, which has no connection to read from today.
 
+- JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
+  page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
+  Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
+  ERP. Every JobBOSS² row quotes ECI's own JobBOSS² home, pricing, quoting, integrations and
+  implementation pages, read 2026-12-01 (ECI publishes no price; the `/compare` table's figure is a
+  third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
+  in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements
