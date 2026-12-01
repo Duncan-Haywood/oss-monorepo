@@ -311,6 +311,9 @@ export const expenseReceiptChunk = sqliteTable(
  * estate-sale or pallet receipt covers every item in it) or on one item bought on its own. Exactly one of
  * lot_id and item_id is set. Same checks and storage as expense receipts (shared/receipts.ts); the bytes
  * are in `purchase_receipt_chunk`. Deleting the lot or the item (or the shop) deletes its receipts.
+ * `rebuilt` (2026-12-01, rebuilt-receipt-label): the file is a record the seller put together after the
+ * fact (a bank or card statement line, a written note of the sale), not the seller's own receipt, so the
+ * year-end ZIP can name it as a reconstruction.
  */
 export const purchaseReceipt = sqliteTable(
   "purchase_receipt",
@@ -323,6 +326,7 @@ export const purchaseReceipt = sqliteTable(
     contentType: text("content_type").notNull(),
     size: integer("size").notNull(),
     sha256: text("sha256").notNull(),
+    rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

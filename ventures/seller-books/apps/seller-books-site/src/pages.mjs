@@ -13540,28 +13540,44 @@ export function noReceiptsInventory(ex = NO_RECEIPTS_EXAMPLE) {
     }
     return { lots, items: loose };
   };
-  return { items, before: attached("before"), after: attached("after") };
+  // The files that are the seller's own receipts: the ones already there in step 1. What step 2 adds is
+  // rebuilt, and is marked so in the app ("Rebuilt record", rebuilt-receipt-label).
+  return {
+    items,
+    before: attached("before"),
+    after: attached("after"),
+    original: attached("before"),
+  };
 }
 
 /** The receipt check worked here without the app, as the Inventory page shows it; the test checks it against the app. */
 export function noReceiptsSteps(ex = NO_RECEIPTS_EXAMPLE) {
-  const { items, before, after } = noReceiptsInventory(ex);
+  const { items, before, after, original } = noReceiptsInventory(ex);
+  const has = (w, i) => w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId));
   const step = (w) => {
     let covered = 0;
     let coveredCents = 0;
+    let rebuiltOnly = 0;
+    let rebuiltOnlyCents = 0;
     let zeroCost = 0;
     const missing = [];
     for (const i of items) {
       if (i.costCents <= 0) zeroCost++;
-      else if (w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId))) {
+      else if (has(w, i)) {
         covered++;
         coveredCents += i.costCents;
+        if (!has(original, i)) {
+          rebuiltOnly++;
+          rebuiltOnlyCents += i.costCents;
+        }
       } else missing.push(i);
     }
     return {
       items: items.length,
       covered,
       coveredCents,
+      rebuiltOnly,
+      rebuiltOnlyCents,
       zeroCost,
       missing: missing.length,
       missingCents: missing.reduce((s, i) => s + i.costCents, 0),
@@ -13637,7 +13653,7 @@ ${rows}
     </table></div>
   </div>
   <p>In December, ${s1.covered} of the ${withCost} items with a cost have a receipt behind them (${usd(s1.coveredCents)}); ${s1.missing} have none, ${usd(s1.missingCents)} of cost. The side table cost nothing and needs no record.</p>
-  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it.</p>
+  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it. Both new files go in ticked as rebuilt records, so the panel also says ${s2.rebuiltOnly} of those items (${usd(s2.rebuiltOnlyCents)}) have only a rebuilt record, and the year-end ZIP names the two files as reconstructions.</p>
   <p>The record player is the honest gap: ${usd(total(ex.purchases[2]))} in cash, and no trace of it. It still cost what it cost, but it is the figure least likely to stand if the return is examined. Whether to claim a cost with nothing behind it is a call to make with a tax professional; what not to do is make a record for it now that pretends to be from the time.</p>
   <h2>Do not</h2>
   <ul>
@@ -13648,7 +13664,7 @@ ${rows}
   <h2>How long to keep them</h2>
   <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
   <h2>Next year, in ${esc(SITE_NAME)}</h2>
-  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough, so a rebuilt record is labelled as one by your own note, not by the app.</p>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions.</p>
   <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
   <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
   <h2>Questions</h2>
@@ -13679,7 +13695,7 @@ Publication 583 (${PUB_583_URL}): "${STATEMENTS_QUOTE}" But: "${PAYMENT_ALONE_QU
 
 ${mdList(ex.purchases.map((p) => `${p.what}, ${p.date}, ${usd(total(p))} (${p.paid}): ${p.evidence} Attached before: ${p.before ? "yes" : "no"}; after: ${p.after ? "yes" : "no"}.`))}
 
-Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}). The record player has no trace; whether to claim it is a call for a tax professional.
+Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}); ${s2.rebuiltOnly} of them (${usd(s2.rebuiltOnlyCents)}) on rebuilt records only, marked so in the app and in the year-end ZIP. The record player has no trace; whether to claim it is a call for a tax professional.
 
 ## Do not
 

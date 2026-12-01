@@ -303,7 +303,13 @@ export interface YearEndReadmeInput {
   /** The receipts in the package's receipts/ folder; left out, the README does not mention them. */
   receipts?: { files: number; expenses: number };
   /** The receipts in purchase-receipts/ (on the year's lots and items); left out, not mentioned. */
-  purchaseReceipts?: { files: number; lots: number; items: number };
+  purchaseReceipts?: {
+    files: number;
+    lots: number;
+    items: number;
+    /** The ZIP names of the files marked as rebuilt records (rebuilt-receipt-label), listed by name. */
+    rebuilt?: string[];
+  };
 }
 
 const usd = (cents: number | null | undefined) => {
@@ -323,6 +329,23 @@ function partIVReadme(p: YearEndReadmeInput["worksheet"]["partIV"]): string[] {
     `  Line 43   Vehicle in business use from ${v("43")}`,
     `  Line 44b  Commuting miles              ${v("44b")}`,
     `  Line 44c  Other miles                  ${v("44c")}`,
+  ];
+}
+
+/**
+ * The README's lines on rebuilt records: how many, that they are reconstructions and not the seller's own
+ * receipts, and each one by name (every name already carries REBUILT). Nothing when there are none.
+ */
+function rebuiltReadme(names: string[]): string[] {
+  if (names.length === 0) return [];
+  return [
+    names.length === 1
+      ? "    1 of these files is marked REBUILT in its name: a record you put together after the purchase"
+      : `    ${names.length} of these files are marked REBUILT in their names: records you put together after the`,
+    names.length === 1
+      ? "    (from a statement, a listing, photos or a dated note), not the receipt from the seller:"
+      : "    purchase (from a statement, a listing, photos or a dated note), not the receipts from the seller:",
+    ...names.map((n) => `      ${n}`),
   ];
 }
 
@@ -394,6 +417,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
             `    The receipts for stock bought this year: ${r.purchaseReceipts.files} file(s) on ${r.purchaseReceipts.lots} lot(s) and ${r.purchaseReceipts.items} item(s),`,
             "    each named by the purchase date, the vendor (or the lot's name) and what was paid. A lot's receipt",
             "    covers every item in it.",
+            ...rebuiltReadme(r.purchaseReceipts.rebuilt ?? []),
           ]),
     `  ${f.journal}`,
     "    The same sales as QuickBooks Online journal entries, one per platform per month, with the default",
