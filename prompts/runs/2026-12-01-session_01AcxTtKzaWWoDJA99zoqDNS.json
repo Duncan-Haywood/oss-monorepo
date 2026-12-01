@@ -17,7 +17,7 @@
   "tokens_out": 19597,
   "cost_usd": 1.8332,
   "tool_calls": 41,
-  "task": "Bet #2 jobshop-quote front door: JobBOSS\u00b2 alternative page (claim jobboss-alternative)",
+  "task": "Bet #2 jobshop-quote front door: JobBOSS² alternative page (claim jobboss-alternative)",
   "projects": [
     "jobshop-quote"
   ],
@@ -31,7 +31,9 @@
   "review_findings": null,
   "tests_added": 4,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First title ('JobBOSS² alternative for shops that mainly need quoting · Job Shop Quote') was over 70 characters. venture-preflight's title-length test caught it, and it is shortened to 'JobBOSS² alternative for quoting-first shops'."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -62,7 +64,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry with Not done)"
   ],
   "goal": null,
-  "notes": "Security queue: 15 alerts, all claimed (exit 3). IDEAS empty. Route: ventures/1 by weighted draw. JobBOSS\u00b2 facts were read from 5 ecisolutions.com pages on 2026-12-01 (curl via proxy, all 200). The /jobboss2/pricing/ guess 404'd; the real path is job-shop-software-pricing/. I removed an overclaim ('rate spreadsheet loads as it is') after checking the importer's limits in module-data.ts. Local checks: jobshop-site typecheck passes; test:unit passes 288 tests; test:worker passes 13 tests; biome ci reports 0 errors. Venture preflight was started in the background; see the PR for its outcome.",
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). IDEAS empty. Route: ventures/1 by weighted draw. JobBOSS² facts were read from 5 ecisolutions.com pages on 2026-12-01 (curl via proxy, all 200). The /jobboss2/pricing/ guess 404'd; the real path is job-shop-software-pricing/. I removed an overclaim ('rate spreadsheet loads as it is') after checking the importer's limits in module-data.ts. Local checks: jobshop-site typecheck passes; test:unit passes 288 tests; test:worker passes 13 tests; biome ci reports 0 errors. venture-preflight failed once, on title-length.test.mjs (page title over 70 chars). After the fix: title-length 6/6 pass, test:unit 288 pass. The first risk-review run was cancelled with no runner (ci_starvation exit: starved, not a failure).",
   "corrections": [],
   "redteam": null,
   "usage": {
