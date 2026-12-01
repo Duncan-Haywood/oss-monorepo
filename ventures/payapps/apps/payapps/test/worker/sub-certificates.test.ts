@@ -2,7 +2,12 @@
 // from its own lower-tier subs, added, listed with today's status, edited, archived and deleted by
 // editors; read-only for viewers; checked against the subcontracts on open jobs (a closed job drops
 // out); and never reachable from another company, nor pointed at another company's job.
-import type { ProjectDto, SubCertificateDto, SubCertificateListDto } from "@shared/api/types";
+import type {
+  JobCostDto,
+  ProjectDto,
+  SubCertificateDto,
+  SubCertificateListDto,
+} from "@shared/api/types";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
 
@@ -91,6 +96,32 @@ describe("subcontractors' insurance", () => {
       ["Bay Paint", "general_liability", "expired"],
       ["Desert Insulation LLC", "workers_comp", "expiring"],
     ]);
+  });
+
+  it("puts the job's own gaps on its job-cost page, missing ones once any certificate is kept", async () => {
+    const { orgId, as, add, job } = await company();
+    const clinic = await job("Mesa Clinic", ["Desert Insulation LLC"]);
+    const other = await job("Oak Ave", ["Bay Paint"]);
+    const cost = (id: string) =>
+      call<JobCostDto>(`/api/orgs/${orgId}/projects/${id}/job-cost`, { as });
+    // Subcontracts typed for job costing alone: nothing is flagged.
+    expect((await cost(clinic.id)).subInsuranceGaps).toEqual([]);
+    await add({ vendor: "Desert Insulation", kind: "general_liability", expiresOn: inDays(-3) });
+    const gaps = (await cost(clinic.id)).subInsuranceGaps;
+    expect(gaps.map((g) => [g.vendor, g.kind, g.problem, g.projectId])).toEqual([
+      ["Desert Insulation LLC", "workers_comp", "missing", clinic.id],
+      ["Desert Insulation LLC", "general_liability", "expired", clinic.id],
+    ]);
+    expect((await cost(other.id)).subInsuranceGaps.map((g) => g.vendor)).toEqual([
+      "Bay Paint",
+      "Bay Paint",
+    ]);
+    await call(`/api/orgs/${orgId}/projects/${clinic.id}`, {
+      method: "PATCH",
+      as,
+      json: { status: "closed" },
+    });
+    expect((await cost(clinic.id)).subInsuranceGaps).toEqual([]);
   });
 
   it("drops a closed job's subs from the check", async () => {

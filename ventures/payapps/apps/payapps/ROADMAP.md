@@ -4007,7 +4007,29 @@ nothing to copy. No customers yet. Paid plans are dark
   missing only with a certificate on file, order and cap), `src/shared/sub-certificates.test.ts`
   (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
   subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
-  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
+  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap (done
+  2026-12-01, part 4).
+- Subcontractors' insurance, part 4, on the job-cost page (2026-12-01, every plan,
+  sub-insurance-gap-on-cost-entry): the last "Not done" of part 3. `GET .../job-cost` carries
+  `subInsuranceGaps`, the job's own lower-tier subs with a general liability or workers'
+  compensation certificate missing, expired or expiring (`jobSubCertificateGaps`: the weekly
+  email's rule, so a missing one counts only once the company keeps any sub certificate; a closed
+  job has none). Each subcontract on the job-cost page whose sub has a gap says so under its name
+  ("Ace Drywall: workers' compensation expired 2026-11-20. Get a current certificate before paying
+  them."), and the "Add cost" form says it again for the vendor picked or typed, matched by
+  `vendorKey` (any spelling), before the cost is saved; an expiring-only gap asks for the renewal
+  before the next payment instead. Both link to `/sub-insurance`. It warns and never blocks: the
+  contractor may have the renewal in hand or a reason to pay. Rules `jobSubCertificateGaps`,
+  `gapsForVendor`, `payWarningText` in `src/shared/sub-certificates.ts`; component
+  `SubInsuranceWarning` in `src/client/pages/job-cost.tsx`. No new data, so no privacy policy
+  change. Marketing site features bullet and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/sub-certificates.test.ts`, `test/unit/commitment-edit.test.tsx`,
+  `test/worker/sub-certificates.test.ts` (the job's gaps, other job, closed job). Why: the
+  insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
+  contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
+  tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
+  the same note on a QuickBooks bill import line for that sub, limits checked against what the GC's
+  contract flows down, subs' W-9s and licenses.
 
 ## Must do before a public launch
 

@@ -280,3 +280,56 @@ export function subToChaseText(s: SubToChase): string {
   const more = rest > 0 ? `; and ${rest} more` : "";
   return `${s.vendor.trim()}: ${shown.join("; ")}${more}.`;
 }
+
+/**
+ * One job's gaps, for its job-cost page: the subcontracts on that job with a coverage missing,
+ * expired or expiring. A missing certificate counts only once the company keeps any sub certificate
+ * (archived included), the weekly email's rule (cash-digest.ts): a company that types subcontracts
+ * for job costing and tracks insurance elsewhere would otherwise see every sub flagged.
+ */
+export function jobSubCertificateGaps(
+  subcontracts: SubcontractInput[],
+  certificates: SubCertificateInput[],
+  projectId: string,
+  today: string,
+): SubCertificateGap[] {
+  const keeps = certificates.length > 0;
+  return subCertificateGaps(
+    subcontracts.filter((s) => s.projectId === projectId),
+    certificates,
+    today,
+  ).filter((g) => g.problem !== "missing" || keeps);
+}
+
+/**
+ * The gaps of the sub a cost is being entered for, by name as vendorKey matches it ("Ace Drywall
+ * Inc" finds "ACE Drywall, LLC"). Empty for a blank name or a vendor with none.
+ */
+export function gapsForVendor(gaps: SubCertificateGap[], vendor: string): SubCertificateGap[] {
+  const key = vendorKey(vendor);
+  if (!key) return [];
+  return gaps.filter((g) => vendorKey(g.vendor) === key);
+}
+
+/**
+ * The warning shown before a cost is entered against a sub with a gap: "Ace Drywall: general
+ * liability expired 2026-11-20; no workers' compensation certificate. Get a current certificate
+ * before paying them." Null when there is none. Expiring-only gaps ask for the renewal instead.
+ */
+export function payWarningText(gaps: SubCertificateGap[]): string | null {
+  if (gaps.length === 0) return null;
+  const vendor = (gaps[0]?.vendor ?? "").trim();
+  const phrases = gaps.map((g) => {
+    const label = INSURANCE_KIND_LABELS[g.kind].toLowerCase();
+    if (g.problem === "missing") return `no ${label} certificate on file`;
+    if (g.problem === "expired") return `${label} expired ${g.expiresOn}`;
+    const days = g.daysLeft ?? 0;
+    const when = days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`;
+    return `${label} expires ${g.expiresOn}, ${when}`;
+  });
+  const lapsed = gaps.some((g) => g.problem !== "expiring");
+  const ask = lapsed
+    ? "Get a current certificate before paying them."
+    : "Ask for the renewal before the next payment.";
+  return `${vendor}: ${phrases.join("; ")}. ${ask}`;
+}

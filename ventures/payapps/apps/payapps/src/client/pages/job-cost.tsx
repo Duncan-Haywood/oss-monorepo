@@ -12,6 +12,7 @@ import {
   parseCostPaste,
 } from "@shared/job-cost";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
+import { gapsForVendor, payWarningText } from "@shared/sub-certificates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -28,6 +29,38 @@ import { meQuery } from "../components/layout";
 import { PayrollImport } from "../components/payroll-import";
 import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/phone-row";
 import { api, projectPath } from "../lib/api";
+
+/**
+ * A lower-tier sub's insurance gap, shown on its subcontract and before a cost is entered for it,
+ * with a link to the subs' insurance page where the renewal is recorded and requested.
+ */
+export function SubInsuranceWarning({
+  d,
+  base,
+  vendor,
+}: {
+  d: JobCostDto;
+  /** The job-cost API path ("/api/orgs/{orgId}/projects/..."), which names the company. */
+  base: string;
+  vendor: string;
+}) {
+  const text = payWarningText(gapsForVendor(d.subInsuranceGaps ?? [], vendor));
+  if (!text) return null;
+  const org = /^\/api(\/orgs\/[^/]+)\//.exec(base)?.[1];
+  return (
+    <span role="note" className="block text-xs text-amber-800">
+      {text}
+      {org && (
+        <>
+          {" "}
+          <a href={`${org}/sub-insurance`} className="underline">
+            Subs' insurance
+          </a>
+        </>
+      )}
+    </span>
+  );
+}
 
 const money = (c: number | null) => (c === null ? "—" : formatCents(c));
 const pct = (b: number | null) => (b === null ? "—" : formatBps(b));
@@ -667,6 +700,9 @@ export function Commitments({
                             .filter(Boolean)
                             .join(" · ")}
                           {c.afterAsOf && " · dated after the billing period, not counted yet"}
+                          {c.kind === "subcontract" && (
+                            <SubInsuranceWarning d={d} base={base} vendor={c.vendor} />
+                          )}
                           {canChange && awaitingPoNumber(c) && (
                             <span className="block text-amber-700">
                               Made from the bid: once the order is placed, click Edit and type its
@@ -983,6 +1019,7 @@ function Costs({
           <button type="submit" className="btn" disabled={add.isPending}>
             Add cost
           </button>
+          <SubInsuranceWarning d={d} base={base} vendor={form.vendor} />
           <ErrorText error={add.error} />
         </form>
       )}
