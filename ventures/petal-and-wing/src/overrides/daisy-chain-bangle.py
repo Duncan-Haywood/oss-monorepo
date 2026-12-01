@@ -5,7 +5,7 @@ import numpy as np
 
 @design('daisy-chain-bangle', 'Daisy Chain Bangle', 'bracelet',
         'Closed round bangle (64 mm inside) covered all round in daisies with yellow stone centres.')
-def _d(size=None):
+def build_daisy_chain_bangle(size=None):
     Ri = 32.0
     p = Piece('daisy-chain-bangle', 'bracelet', None)
     p.add(shank_tapered(Ri, 3.0, 3.0, 1.6, 1.6, n=720))

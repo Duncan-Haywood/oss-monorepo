@@ -298,12 +298,12 @@ def double_butterfly(name, size, style1, pat1, style2, pat2, shank='split', sk=N
 
 
 @design('toi-et-moi-butterflies', 'Toi et Moi Butterflies', blurb='Two butterflies, a big and a little, side by side.')
-def _d(size=6.0):
+def build_toi_et_moi_butterflies(size=6.0):
     return double_butterfly('toi-et-moi-butterflies', size, 'classic', 'filigree', 'round', 'lace')
 
 
 @design('twin-swallowtails', 'Twin Swallowtails', blurb='A pair of swallowtails crossing on a split shank.')
-def _d(size=6.0):
+def build_twin_swallowtails(size=6.0):
     return double_butterfly('twin-swallowtails', size, 'swallowtail', 'veins', 'swallowtail', 'veins', color='aqua')
 
 
@@ -323,17 +323,17 @@ def butterfly_on_flower(name, size, shank, petal_shape, bstyle, bpat, color):
 
 
 @design('butterfly-kisses-rose', 'Butterfly Kisses the Rose', blurb='A little butterfly landing beside a blossom.')
-def _d(size=6.0):
+def build_butterfly_kisses_rose(size=6.0):
     return butterfly_on_flower('butterfly-kisses-rose', size, 'taper', ROUND, 'classic', 'filigree', 'pink')
 
 
 @design('heart-bloom-butterfly', 'Heart Bloom & Butterfly', blurb='Heart-petal flower and a heart-wing butterfly.')
-def _d(size=6.0):
+def build_heart_bloom_butterfly(size=6.0):
     return butterfly_on_flower('heart-bloom-butterfly', size, 'slim', HEART, 'heart', 'veins', 'ruby')
 
 
 @design('lace-wing-and-daisy', 'Lace Wing & Daisy', blurb='Lace butterfly visiting a rounded daisy on a vine.')
-def _d(size=6.0):
+def build_lace_wing_and_daisy(size=6.0):
     return butterfly_on_flower('lace-wing-and-daisy', size, 'vine', ROUND, 'round', 'lace', 'yellow')
 
 
@@ -358,20 +358,20 @@ def flower_band(name, size, n, motif_fn, base='slim', sk=None, alt_fn=None, full
 
 
 @design('daisy-chain-eternity', 'Daisy Chain Eternity', blurb='Daisies all the way round, each with a tiny stone.')
-def _d(size=6.0):
+def build_daisy_chain_eternity(size=6.0):
     return flower_band('daisy-chain-eternity', size, 11,
                        lambda i: blossom(1.5, 'cup', 'yellow', 9, 2.9, 1.15, DAISY, 6), sk=dict(w_bot=2.0, w_top=2.0))
 
 
 @design('forget-me-not-eternity', 'Forget-me-not Eternity', blurb='Five-petal blooms alternating with leaves.')
-def _d(size=6.0):
+def build_forget_me_not_eternity(size=6.0):
     return flower_band('forget-me-not-eternity', size, 16,
                        lambda i: blossom(1.5, 'cup', 'aqua', 5, 2.6, 2.4, ROUND, 8),
                        alt_fn=lambda i: (leaf(3.2, 1.7).rotate([0, 0, 90 if i % 4 == 1 else -90]).translate([0, 0, 0.1]), []))
 
 
 @design('heart-blossom-half-eternity', 'Heart Blossom Half Eternity', blurb='Seven heart-petal blossoms across the top half.')
-def _d(size=6.0):
+def build_heart_blossom_half_eternity(size=6.0):
     return flower_band('heart-blossom-half-eternity', size, 7,
                        lambda i: blossom(1.8 if i == 3 else 1.5, 'cup', 'pink', 5, 3.0 if i == 3 else 2.6,
                                          2.7 if i == 3 else 2.3, HEART, 10),
@@ -379,7 +379,7 @@ def _d(size=6.0):
 
 
 @design('butterfly-eternity', 'Butterfly Eternity', blurb='Little butterflies fluttering all around the band.')
-def _d(size=6.0):
+def build_butterfly_eternity(size=6.0):
     def bf(i):
         b, s, _ = butterfly3d(7.2, 'classic', 'veins' if i % 2 else 'solid', 0.95, 1, 1.3, 1.3, antennae=False)
         for q in s:
@@ -389,7 +389,7 @@ def _d(size=6.0):
 
 
 @design('rosebud-eternity', 'Rosebud Eternity', blurb='Tight rosebuds (no stones needed) alternating with leaves.')
-def _d(size=6.0):
+def build_rosebud_eternity(size=6.0):
     def bud(i):
         m, _ = flower3d([dict(n=5, L=2.4, W=2.4, tilt=25, cup=0.3, cross=0.6, shape=ROUND, groove=False),
                          dict(n=4, L=1.8, W=2.0, tilt=58, rot=36, z=0.5, cup=0.3, cross=0.7, shape=ROUND, groove=False)])
@@ -399,7 +399,7 @@ def _d(size=6.0):
 
 
 @design('sakura-half-band', 'Sakura Half Band', blurb='Cherry blossoms with stamens across the top, no stones.')
-def _d(size=6.0):
+def build_sakura_half_band(size=6.0):
     def sak(i):
         m, s = blossom(None, petals=5, L=2.9 if i % 2 else 2.5, W=2.6 if i % 2 else 2.2, shape=HEART, stam=True)
         return m.rotate([0, 0, i * 17]), s
@@ -438,17 +438,17 @@ def vine_ring(name, size, blossoms, leaf_every=1, shank_kw=None, top_stone=None,
 
 
 @design('ivy-vine-trio', 'Ivy Vine Trio', blurb='Woven vine with leaves all around and three blossoms on top.')
-def _d(size=6.0):
+def build_ivy_vine_trio(size=6.0):
     return vine_ring('ivy-vine-trio', size, [(-3.6, 0.8, 2.6, 1.5), (0, -0.4, 3.2, 2.0), (3.6, 0.8, 2.6, 1.5)])
 
 
 @design('wildflower-vine', 'Wildflower Vine', blurb='Serrated leaves and two stamen flowers, no stones.')
-def _d(size=6.0):
+def build_wildflower_vine(size=6.0):
     return vine_ring('wildflower-vine', size, [(-2.4, 0.6, 3.0, None), (2.6, -0.6, 2.6, None)], serrate=0.25)
 
 
 @design('single-bloom-vine', 'Single Bloom Vine', blurb='Vine of leaves leading to one bigger flower.')
-def _d(size=6.0):
+def build_single_bloom_vine(size=6.0):
     return vine_ring('single-bloom-vine', size, [(0, 0, 4.2, 3.0)], color='lavender')
 
 
@@ -496,13 +496,13 @@ def bypass(name, size, end_a, end_b, wire_r=0.85, overlap_deg=40, y_sep=2.8, col
 
 
 @design('bypass-two-blossoms', 'Bypass Two Blossoms', blurb='Open bypass wire ending in two flowers that almost touch.')
-def _d(size=6.0):
+def build_bypass_two_blossoms(size=6.0):
     return bypass('bypass-two-blossoms', size, lambda: blossom(3.0, 'prong4', 'pink', 5, 3.6, 3.2, ROUND, 12),
                   lambda: blossom(2.5, 'cup', 'blush', 5, 3.2, 2.9, HEART, 12))
 
 
 @design('bypass-butterfly-bloom', 'Bypass Butterfly & Bloom', blurb='One end a flower, the other a butterfly.')
-def _d(size=6.0):
+def build_bypass_butterfly_bloom(size=6.0):
     def bf():
         b, s, _ = butterfly3d(10.0, 'classic', 'filigree', 1.0, 1, 1.5, 1.5)
         return b.rotate([0, 0, -20]).translate([1.5, 1.2, 0.4]), [dict(q, pos=q['pos']) for q in s]
@@ -517,7 +517,7 @@ def _d(size=6.0):
 
 
 @design('bypass-rosebuds', 'Bypass Rosebuds', blurb='Two closed rosebuds on a bypass, no stones.')
-def _d(size=6.0):
+def build_bypass_rosebuds(size=6.0):
     def bud():
         m, _ = flower3d([dict(n=5, L=3.0, W=3.0, tilt=28, cup=0.3, cross=0.6, shape=ROUND, groove=False),
                          dict(n=4, L=2.4, W=2.6, tilt=60, rot=36, z=0.6, cup=0.3, cross=0.7, shape=ROUND, groove=False)])
@@ -569,17 +569,17 @@ def tiara_ring(name, size, n_peaks=5, style='hearts', stones=True, color='white'
 
 
 @design('heart-tiara', 'Heart Tiara', blurb='Five-point princess tiara with pierced hearts and stones on every point.')
-def _d(size=6.0):
+def build_heart_tiara(size=6.0):
     return tiara_ring('heart-tiara', size, 5, 'hearts', color='pink')
 
 
 @design('arch-tiara', 'Arched Tiara', blurb='Seven-point tiara with round piercings, white stones.')
-def _d(size=6.0):
+def build_arch_tiara(size=6.0):
     return tiara_ring('arch-tiara', size, 7, 'arches', height=5.0, width=16)
 
 
 @design('fleur-tiara', 'Fleur Tiara', blurb='Petal-pierced crown points, lavender stones.')
-def _d(size=6.0):
+def build_fleur_tiara(size=6.0):
     return tiara_ring('fleur-tiara', size, 5, 'fleur', color='lavender', height=6.4)
 
 
@@ -598,12 +598,12 @@ def flower_crown(name, size, n=5, color='pink'):
 
 
 @design('flower-crown', 'Flower Crown', blurb='A garland of heart-petal blossoms like a flower crown.')
-def _d(size=6.0):
+def build_flower_crown(size=6.0):
     return flower_crown('flower-crown', size)
 
 
 @design('flower-crown-seven', 'Flower Crown (Seven)', blurb='Wider garland of seven blossoms, aqua stones.')
-def _d(size=6.0):
+def build_flower_crown_seven(size=6.0):
     return flower_crown('flower-crown-seven', size, 7, 'aqua')
 
 
@@ -622,34 +622,34 @@ def cluster(name, size, spec, shank='taper', sk=None, color='pink', leaves=()):
 
 
 @design('trio-cluster', 'Blossom Trio', blurb='Three blossoms, big and small, nestled together with leaves.')
-def _d(size=6.0):
+def build_trio_cluster(size=6.0):
     return cluster('trio-cluster', size, [(0, 0.8, 3.0, 3.6, ROUND, 'prong4', 5), (-4.6, -1.4, 2.0, 2.8, ROUND, 'cup', 5),
                                          (4.2, -1.8, 1.8, 2.6, ROUND, 'cup', 5)], leaves=[(-1.6, -3.2, -110, 3.4), (2.6, 2.8, 50, 3.0)])
 
 
 @design('bouquet', 'Little Bouquet', blurb='Five-flower bouquet of mixed petals.')
-def _d(size=6.0):
+def build_bouquet(size=6.0):
     return cluster('bouquet', size, [(0, 0, 3.0, 3.6, RUFFLE, 'bezel', 6), (-4.2, 1.6, 1.8, 2.6, HEART, 'cup', 5),
                                     (4.0, 1.8, 1.8, 2.6, HEART, 'cup', 5), (-3.6, -2.8, 1.5, 2.2, ROUND, 'cup', 5),
                                     (3.8, -2.6, 1.5, 2.2, ROUND, 'cup', 5)], shank='split', color='blush')
 
 
 @design('trailing-blossoms', 'Trailing Blossoms', blurb='Diagonal trail of five shrinking blossoms.')
-def _d(size=6.0):
+def build_trailing_blossoms(size=6.0):
     spec = [(-5.4 + i * 2.7, 2.4 - i * 1.2, 2.6 - i * 0.25, 3.3 - i * 0.28, ROUND, 'cup', 5) for i in range(5)]
     return cluster('trailing-blossoms', size, spec, shank='slim', color='lavender',
                    leaves=[(-3.0, -1.6, -160, 3.0), (3.4, 3.2, 20, 2.8)])
 
 
 @design('forget-me-not-cluster', 'Forget-me-not Cluster', blurb='Seven tiny forget-me-nots in a round cluster.')
-def _d(size=6.0):
+def build_forget_me_not_cluster(size=6.0):
     spec = [(0, 0, 1.8, 2.5, ROUND, 'cup', 5)] + [
         (3.7 * math.cos(a), 3.7 * math.sin(a), 1.5, 2.1, ROUND, 'cup', 5) for a in np.linspace(0, 2 * np.pi, 7)[:-1] + 0.3]
     return cluster('forget-me-not-cluster', size, spec, color='aqua')
 
 
 @design('heart-clover-trio', 'Heart Clover Trio', blurb='Three heart-petal clovers, the middle one largest.')
-def _d(size=6.0):
+def build_heart_clover_trio(size=6.0):
     return cluster('heart-clover-trio', size, [(0, 0, 2.5, 3.4, HEART, 'cup', 4), (-4.8, 0.6, 1.5, 2.4, HEART, 'cup', 4),
                                               (4.8, -0.6, 1.5, 2.4, HEART, 'cup', 4)], shank='rope', color='mint')
 
@@ -687,12 +687,12 @@ def bow_ring(name, size, style='plain', color='pink', stone=3.0):
 
 
 @design('sweet-bow', 'Sweet Bow', blurb='Puffed ribbon bow with a bezel-set knot.')
-def _d(size=6.0):
+def build_sweet_bow(size=6.0):
     return bow_ring('sweet-bow', size)
 
 
 @design('lace-bow', 'Lace Bow', blurb='Bow with pierced lace loops.')
-def _d(size=6.0):
+def build_lace_bow(size=6.0):
     return bow_ring('lace-bow', size, 'lace', 'white', 2.5)
 
 
@@ -715,12 +715,12 @@ def heart_ring(name, size, color='ruby', openw=False):
 
 
 @design('sweetheart-halo', 'Sweetheart Halo', blurb='Domed heart with a rim, centre stone and blossoms either side.')
-def _d(size=6.0):
+def build_sweetheart_halo(size=6.0):
     return heart_ring('sweetheart-halo', size)
 
 
 @design('lace-heart', 'Lace Heart', blurb='Pierced honeycomb heart with blossoms.')
-def _d(size=6.0):
+def build_lace_heart(size=6.0):
     return heart_ring('lace-heart', size, openw=True)
 
 
@@ -828,7 +828,7 @@ def cuff_wrap(p, z_off=None):
 
 
 @design('blossom-garland-cuff', 'Blossom Garland Cuff', 'bracelet', 'Openwork cuff: two rails holding a garland of blossoms and leaves.')
-def _d(size=None):
+def build_blossom_garland_cuff(size=None):
     p = new_cuff('blossom-garland-cuff', w=10.0, rails=True, t=1.6)
     L = Layout()
     n = 15
@@ -846,7 +846,7 @@ def _d(size=None):
 
 
 @design('butterfly-trio-cuff', 'Butterfly Trio Cuff', 'bracelet', 'Tapered cuff with three filigree butterflies on top.')
-def _d(size=None):
+def build_butterfly_trio_cuff(size=None):
     p = new_cuff('butterfly-trio-cuff', w=7.0, t=1.8, taper=0.45)
     L = Layout()
     for x, sp, r, pat in [(-15, 13, 15, 'lace'), (0, 17, -8, 'filigree'), (15, 13, -20, 'lace')]:
@@ -860,7 +860,7 @@ def _d(size=None):
 
 
 @design('daisy-chain-bangle', 'Daisy Chain Bangle', 'bracelet', 'Closed round bangle covered in daisies.')
-def _d(size=None):
+def build_daisy_chain_bangle(size=None):
     Ri = 32.0
     p = Piece('daisy-chain-bangle', 'bracelet', None)
     p.add(shank_tapered(Ri, 3.0, 3.0, 1.6, 1.6, n=720))
@@ -878,7 +878,7 @@ def _d(size=None):
 
 
 @design('lace-butterfly-cuff', 'Lace Butterfly Cuff', 'bracelet', 'Wide pierced-lace cuff with a butterfly centrepiece.')
-def _d(size=None):
+def build_lace_butterfly_cuff(size=None):
     p = new_cuff('lace-butterfly-cuff', w=2.0, t=1.2)
     W = 14.0
     half = p.half
@@ -897,7 +897,7 @@ def _d(size=None):
 
 
 @design('ivy-vine-bangle', 'Ivy Vine Bangle', 'bracelet', 'Woven vine bangle with leaves all round and three blossoms.')
-def _d(size=None):
+def build_ivy_vine_bangle(size=None):
     Ri = 32.0
     p = Piece('ivy-vine-bangle', 'bracelet', None)
     p.add(shank_vine(Ri, 0.85, 1.6, 15, n=1440))
@@ -920,7 +920,7 @@ def _d(size=None):
 
 
 @design('tiara-cuff', 'Tiara Cuff', 'bracelet', 'Cuff with a heart-pierced crown silhouette across the top.')
-def _d(size=None):
+def build_tiara_cuff(size=None):
     p = new_cuff('tiara-cuff', w=4.0, t=1.6)
     width, n_peaks, height = 50.0, 9, 9.0
     xs = np.linspace(-width / 2, width / 2, 800)
@@ -942,7 +942,7 @@ def _d(size=None):
 
 
 @design('flower-ends-cuff', 'Flower Ends Cuff', 'bracelet', 'Slim open cuff, each end finished with a jewelled blossom.')
-def _d(size=None):
+def build_flower_ends_cuff(size=None):
     p = new_cuff('flower-ends-cuff', w=3.2, t=1.8, gap=34)
     L = Layout()
     for sgn in (-1, 1):
@@ -954,7 +954,7 @@ def _d(size=None):
 
 
 @design('butterfly-ends-cuff', 'Butterfly Ends Cuff', 'bracelet', 'Open cuff with a butterfly fluttering at each end.')
-def _d(size=None):
+def build_butterfly_ends_cuff(size=None):
     p = new_cuff('butterfly-ends-cuff', w=3.2, t=1.8, gap=40)
     L = Layout()
     for sgn in (-1, 1):
@@ -967,7 +967,7 @@ def _d(size=None):
 
 
 @design('rope-flower-bangle', 'Rope Bangle with Flower', 'bracelet', 'Twisted rope bangle with one ruffled double flower.')
-def _d(size=None):
+def build_rope_flower_bangle(size=None):
     Ri = 32.0
     p = Piece('rope-flower-bangle', 'bracelet', None)
     p.add(shank_wires(Ri, 0.9, 2, 34, 0.8, n=2880))
@@ -980,7 +980,7 @@ def _d(size=None):
 
 
 @design('forget-me-not-bangle', 'Forget-me-not Bangle', 'bracelet', 'Closed bangle with forget-me-nots and leaves all round.')
-def _d(size=None):
+def build_forget_me_not_bangle(size=None):
     Ri = 32.0
     p = Piece('forget-me-not-bangle', 'bracelet', None)
     p.add(shank_tapered(Ri, 2.6, 2.6, 1.6, 1.6, n=720))
@@ -1000,7 +1000,7 @@ def _d(size=None):
 
 
 @design('petal-fringe-cuff', 'Petal Fringe Cuff', 'bracelet', 'Cuff edged both sides with overlapping heart petals.')
-def _d(size=None):
+def build_petal_fringe_cuff(size=None):
     p = new_cuff('petal-fringe-cuff', w=5.0, t=1.6)
     L = Layout()
     n = 28
@@ -1018,7 +1018,7 @@ def _d(size=None):
 
 
 @design('heart-clover-cuff', 'Heart Clover Cuff', 'bracelet', 'Slim cuff with five lucky heart-petal clovers.')
-def _d(size=None):
+def build_heart_clover_cuff(size=None):
     p = new_cuff('heart-clover-cuff', w=3.4, t=1.8, taper=0.3)
     L = Layout()
     for i, x in enumerate([-22, -11, 0, 11, 22]):
@@ -1265,7 +1265,7 @@ mk_fancy('octagon-garden', 'Octagon Garden', 'taper', octagon_floral, dict(w_top
 
 @design('jewel-wing-butterfly-cuff', 'Jewel-wing Butterfly Cuff', 'bracelet',
         'Slim cuff with three stone-wing butterflies in graduated sizes.')
-def _d(size=None):
+def build_jewel_wing_butterfly_cuff(size=None):
     p = new_cuff('jewel-wing-butterfly-cuff', w=3.6, t=1.8, taper=0.3)
     L = Layout()
     stone_butterfly(L, x=-17, rot=12, scale=0.8, colors=('lavender', 'pink'))
@@ -1277,7 +1277,7 @@ def _d(size=None):
 
 @design('pear-blossom-bangle', 'Pear Blossom Cuff', 'bracelet',
         'Cuff with three pear-petal blossoms in rainbow pastels, leaves between.')
-def _d(size=None):
+def build_pear_blossom_bangle(size=None):
     p = new_cuff('pear-blossom-bangle', w=3.4, t=1.8)
     L = Layout()
     for i, x in enumerate([-16, 0, 16]):
@@ -1293,7 +1293,7 @@ def _d(size=None):
 
 @design('mixed-cut-line-cuff', 'Mixed-cut Line Cuff', 'bracelet',
         'A line of alternating pear, oval, octagon and round stones in pastels across the top.')
-def _d(size=None):
+def build_mixed_cut_line_cuff(size=None):
     p = new_cuff('mixed-cut-line-cuff', w=3.6, t=1.8)
     L = Layout()
     seq = [('round', 3, 3), ('pear', 6, 4), ('oval', 6, 4), ('octagon', 6, 4), ('round', 4, 4), ('octagon', 8, 6),

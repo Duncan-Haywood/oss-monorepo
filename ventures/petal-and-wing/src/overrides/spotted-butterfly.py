@@ -28,7 +28,7 @@ def _a05_stone(L, side, ang, dist, kind, d, color, t, shape=None, point_in=True,
 @design('spotted-butterfly', 'Jewelled Spot Butterfly', 'ring',
         'Classic butterfly with an engraved border line and four bezel-set eye spots '
         '(3.5 mm pink upper, 2.5 mm lavender lower), a white stone on the thorax.')
-def _d(size=6.0):
+def build_spotted_butterfly(size=6.0):
     p = new_ring('spotted-butterfly', size, 'taper', w_top=2.8)
     span, t = 15.5, 1.0
     Lu = span / 2 * 1.02

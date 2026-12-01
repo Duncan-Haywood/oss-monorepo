@@ -6,7 +6,7 @@ STAR = dict(a=0.6, b=0.8)
 
 
 @design('snowdrop-star', 'Starburst Bloom', 'ring', 'Two-tier starburst of long and short petals, inner bloom, 4.5 mm white stone, split shank.')
-def _d(size=6.0):
+def build_snowdrop_star(size=6.0):
     p = new_ring('snowdrop-star', size, 'split')
     d = 4.5
     layers = [dict(n=6, L=5.4, W=2.3, tilt=10, cup=0.2, cross=0.35, shape=STAR, groove=False),

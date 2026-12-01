@@ -88,7 +88,7 @@ def _b12_micro_butterfly(span=9.0, color='pink'):
 @design('b12-micro-butterfly-stacker', 'Micro Butterfly Stacker', 'ring',
         'A whisper-thin 1.7 mm band with one tiny engraved-line butterfly, its body a bezel-set 1.5 mm stone; '
         'made to stack.')
-def _d(size=6.0):
+def build_b12_micro_butterfly_stacker(size=6.0):
     p = _b12_band('b12-micro-butterfly-stacker', size, w=1.6, t=1.45, w_top=1.8, t_top=1.5)
     L = Layout()
     m, s = _b12_micro_butterfly(9.0, 'pink')
@@ -100,7 +100,7 @@ def _d(size=6.0):
 @design('b12-beaded-daisy-trio', 'Beaded Daisy Trio Stacker', 'ring',
         'Three tiny beaded daisies in a row on a 1.7 mm band: a 2 mm pink centre between two 1.5 mm blush '
         'ones, each ringed with puffy bead petals.')
-def _d(size=6.0):
+def build_b12_beaded_daisy_trio(size=6.0):
     p = _b12_band('b12-beaded-daisy-trio', size, w=1.6, t=1.45, w_top=1.8, t_top=1.5)
     L = Layout()
     m, s = _b12_beaded_daisy(2.0, 'pink', 12)

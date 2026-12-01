@@ -7,7 +7,7 @@ import numpy as np
 
 @design('violet', 'Violet',
         blurb='Five-petal viola (two upper, two side, a wide lower lip) around a lavender stone, leaves on the shoulders.')
-def _d(size=6.0):
+def build_violet(size=6.0):
     p = new_ring('violet', size, 'slim', w_top=2.4)
     parts = []
     # (angle deg, L, W, tilt, z, shape)  -- +y is "up" on the flower

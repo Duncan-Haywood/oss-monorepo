@@ -225,7 +225,7 @@ def a17_ring(slug, size, shank, sk, parts, wrap_off=0.35):
 @design('marquise-daisy', 'Marquise Daisy', 'ring',
         'Eight white marquise petals (5x2.5) around a 3.5 mm yellow round, set daisy-style with shared prongs '
         'between the petals and V-prongs at every tip.')
-def _d(size=6.0):
+def build_marquise_daisy(size=6.0):
     fl = a17_flower('marquise', 8, 5, 2.5, 4.6, ['white'], 3.5, 'yellow', angs=(0, 180), phase=90,
                     shared_side=True, pr=0.56)
     return a17_ring('marquise-daisy', size, 'slim', None, [fl])

@@ -54,7 +54,7 @@ def _b05_beads(shape, t, bead_r=0.36, pitch=0.8, inset=0.36, z_extra=0.0):
 @design('b05-jewelled-ribbon-bow', 'Jewelled Ribbon Bow', 'ring',
         'Puffed ribbon bow whose loops and swallow-tail ribbons are lined with tiny pink and blush stones, '
         'a white heart in the knot, slim band.')
-def _d(size=6.0):
+def build_b05_jewelled_ribbon_bow(size=6.0):
     p = new_ring('b05-jewelled-ribbon-bow', size, 'slim', w_top=2.6, t_top=1.7)
     t = 1.3
     d = 1.5
@@ -149,7 +149,7 @@ def _b05_bow(scale=1.0, t=1.0, lined=False, knot_d=2.5, knot_color='pink', line_
 @design('b05-bow-parade-cuff', 'Bow Parade Cuff', 'bracelet',
         'Slim cuff with a row of seven puffed ribbon bows graduating from a stone-lined centre bow with a pink knot '
         'to little bows with a white knot and a blush, lavender or pink stone in each loop.')
-def _d(size=None):
+def build_b05_bow_parade_cuff(size=None):
     p = new_cuff('b05-bow-parade-cuff', w=3.4, t=1.8, taper=0.3)
     L = Layout()
     centres = []

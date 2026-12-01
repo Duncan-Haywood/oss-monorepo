@@ -28,7 +28,7 @@ def lily_pad(r=2.3, t=1.0):
 @design('lotus-rope', 'Lotus on Rope', 'ring',
         'A low, wide lotus of two petal tiers cupping a 4 mm lavender stone, with two leaves and a tiny aqua '
         'dewdrop on each shoulder of a twisted rope shank.')
-def _d(size=6.0):
+def build_lotus_rope(size=6.0):
     p = new_ring('lotus-rope', size, 'rope', wire_r=0.6, helix_r=0.5)
     L = Layout()
     parts = [M.cylinder(1.0, 2.2, 2.6, 40).translate([0, 0, -0.45])]  # calyx seat on the rope

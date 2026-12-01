@@ -28,7 +28,7 @@ def _b19_open_heart(size, rim=0.9):
 @design('b19-sweetheart-halo-cuff', 'Sweetheart Halo Cuff', 'bracelet',
         'Slim tapered cuff crowned by a 6 mm pink heart in a halo of tiny white stones, with little pierced hearts '
         'and blush stone dots trailing down each side.')
-def _d(size=None):
+def build_b19_sweetheart_halo_cuff(size=None):
     p = new_cuff('b19-sweetheart-halo-cuff', w=3.4, t=1.5, taper=0.3)
     L = Layout()
     band_top = 0.35
@@ -79,7 +79,7 @@ def _b19_side_heart(S):
 @design('b19-linked-hearts-cuff', 'Linked Hearts Cuff', 'bracelet',
         'Open cuff made entirely of linked openwork hearts cast as one piece, each point tucked into the next '
         'heart\'s cleft and capped with a tiny pastel stone, a 6 mm pink heart framed at the top.')
-def _d(size=None):
+def build_b19_linked_hearts_cuff(size=None):
     T = 1.5
     RIM = 1.0
     p = Piece('b19-linked-hearts-cuff', 'bracelet', None)

@@ -7,7 +7,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('round-lace-butterfly', 'Petite Round Lace Butterfly', 'ring',
         'Small round-winged butterfly in open scrolling filigree, a blush stone ringed in metal in each wing, '
         'a pink stone on the body; low and light for everyday wear.')
-def _d(size=6.0):
+def build_round_lace_butterfly(size=6.0):
     p = new_ring('round-lace-butterfly', size, 'slim')
     b, s, _ = A.a06_butterfly(13, 'round', 1.0, stones=[('up', 0.55, 1.8, 'blush'), ('lo', 0.5, 1.5, 'pink')],
                               body=[(0.95, 1.8, 'pink')], rays_up=(0.0,), rays_lo=(0.0,))

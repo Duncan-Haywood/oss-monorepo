@@ -28,7 +28,7 @@ def _a05_stone(L, side, ang, dist, kind, d, color, t, shape=None, point_in=True,
 @design('scalloped-butterfly', 'Scalloped Butterfly', 'ring',
         'Scalloped filigree wings, each upper wing set with a lavender 6x4 pear, each lower wing a 2.5 mm pink round; '
         'two white stones on the body, beaded band.')
-def _d(size=6.0):
+def build_scalloped_butterfly(size=6.0):
     p = new_ring('scalloped-butterfly', size, 'beaded')
     span, t = 16.0, 1.0
     Lu = span / 2 * 1.02

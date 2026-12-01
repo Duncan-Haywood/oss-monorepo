@@ -14,7 +14,7 @@ STAR = dict(a=0.55, b=0.7)
 @design('starflower-pave-shoulders', 'Starflower with Stone Shoulders', 'ring',
         'Six star petals each set with a tiny pink stone around a 4 mm white centre; three graduated stones '
         'flush-set along each shoulder.')
-def _d(size=6.0):
+def build_starflower_pave_shoulders(size=6.0):
     p = new_ring('starflower-pave-shoulders', size, 'taper', w_top=3.4, t_top=1.9, w_bot=2.0)
     L = Layout()
     Lp, tilt, t, cup = 6.0, 10, 1.0, 0.15

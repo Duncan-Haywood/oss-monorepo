@@ -90,7 +90,7 @@ def halo_petals(L, plate_t=0.9, report=False):
 @design('blush-oval-cocktail', 'Blush Oval Cocktail', 'ring',
         'Blush oval centre (8x6) in a halo of white rounds, with two pairs of pink pear petals (5x3) fanned out '
         'to the sides like a bow, on a split shank.')
-def _d(size=6.0):
+def build_blush_oval_cocktail(size=6.0):
     p = new_ring('blush-oval-cocktail', size, 'split', gap_top=5.0)
     p.__class__ = SmoothBeadPiece
     L = Layout()

@@ -42,7 +42,7 @@ def bent_petal(L, W, t=1.0, shape=None, tilt=12, k_cross=0.2, k_len=0.06, crease
 
 @design('blossom-solitaire', 'Blossom Solitaire', 'ring',
         'Five softly cupped petals holding a 5 mm round in a six-prong head, graduated pink accents on the shoulders.')
-def _d(size=6.0):
+def build_blossom_solitaire(size=6.0):
     p = new_ring('blossom-solitaire', size, 'taper', w_top=3.2)
     d = 5.0
     parts = []

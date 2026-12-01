@@ -4,7 +4,7 @@ import math, numpy as np
 
 @design('petal-fringe-cuff', 'Heart Petal Fringe Cuff', 'bracelet',
         'Cuff edged both sides with a scalloped fringe of pierced heart petals, a line of pastel stones down the middle.')
-def _d(size=None):
+def build_petal_fringe_cuff(size=None):
     p = new_cuff('petal-fringe-cuff', w=3.6, t=1.5)
     half = p.half - 2.0
     pitch = 4.3

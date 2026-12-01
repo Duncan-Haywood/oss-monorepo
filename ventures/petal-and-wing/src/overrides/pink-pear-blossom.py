@@ -225,7 +225,7 @@ def a17_ring(slug, size, shank, sk, parts, wrap_off=0.35):
 @design('pink-pear-blossom', 'Pink Pear Blossom', 'ring',
         'Six pear petals (5x3) alternating pink and blush around a 3 mm white round held by the petal tips, '
         'with six 1.8 mm white sparkles between the petal ends, on a split shank.')
-def _d(size=6.0):
+def build_pink_pear_blossom(size=6.0):
     fl = a17_flower('pear', 6, 5, 3, 4.35, ['pink', 'blush'], 3.0, 'white',
                     accents=[dict(d=1.8, r=6.5, phase=120, color='white', rot=45, halo=True)], phase=90, angs=(0, 130, -130))
     return a17_ring('pink-pear-blossom', size, 'split', dict(gap_top=4.5), [fl])

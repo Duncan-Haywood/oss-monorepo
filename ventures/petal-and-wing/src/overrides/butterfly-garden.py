@@ -7,7 +7,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('butterfly-garden', 'Butterfly Garden', 'ring',
         'Small filigree butterfly with pink and lavender stones, flanked by two stone-centred blossoms, '
         'each trailed by two white dewdrop stones along a woven vine band.')
-def _d(size=6.0):
+def build_butterfly_garden(size=6.0):
     p = new_ring('butterfly-garden', size, 'vine')
     b, s, _ = A.a06_butterfly(13.5, 'classic', 1.0, rays_lo=(0.0,), stones=[('up', 0.56, 1.8, 'pink'), ('lo', 0.48, 1.5, 'lavender')],
                               body=[(0.95, 1.8, 'white')])

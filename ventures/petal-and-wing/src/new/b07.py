@@ -157,7 +157,7 @@ def _b07_curve(p0, p1, bulge, n=14, z=0.45):
 @design('b07-lily-of-the-valley', 'Lily of the Valley Spray', 'ring',
         'An arching stem across the top with five nodding lily-of-the-valley bells, the three open ones holding '
         'white stones, between two long leaves.')
-def _d(size=6.0):
+def build_b07_lily_of_the_valley(size=6.0):
     p = new_ring('b07-lily-of-the-valley', size, 'slim', w_top=2.6, t_top=1.6)
     L = Layout()
     B = _B07Bells()
@@ -196,7 +196,7 @@ def _d(size=6.0):
 @design('b07-bluebell-spray', 'Nodding Bluebell Spray', 'ring',
         'A bluebell stem sweeping diagonally over the finger, five slender trumpet bells nodding from one side '
         'with lavender and sapphire stones in their mouths, the tip arching over into buds, two strap leaves.')
-def _d(size=6.0):
+def build_b07_bluebell_spray(size=6.0):
     p = new_ring('b07-bluebell-spray', size, 'taper', w_top=2.6, t_top=1.7)
     L = Layout()
     B = _B07Bells()

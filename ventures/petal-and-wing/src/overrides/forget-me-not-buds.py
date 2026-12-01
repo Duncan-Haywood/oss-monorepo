@@ -12,7 +12,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('forget-me-not-buds', 'Forget-me-not with Buds', 'ring',
         'Five 3 mm aqua stones form a forget-me-not around a yellow eye, silver petals peeping between; a pink-eyed '
         'bud and a leaf on each shoulder of a woven vine shank.')
-def _d(size=6.0):
+def build_forget_me_not_buds(size=6.0):
     p = new_ring('forget-me-not-buds', size, 'vine', wire_r=0.62)
     L = Layout()
     # base disc + silver petals between the stone petals

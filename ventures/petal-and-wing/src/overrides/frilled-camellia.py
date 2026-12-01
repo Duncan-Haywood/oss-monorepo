@@ -7,7 +7,7 @@ import math
 
 @design('frilled-camellia', 'Frilled Camellia', 'ring',
         'Three-tier frilled camellia round a 3.5 mm blush six-prong stone on a beaded band.')
-def _d(size=6.0):
+def build_frilled_camellia(size=6.0):
     p = new_ring('frilled-camellia', size, 'beaded')
     d = 3.5
     fr = dict(a=0.5, b=0.3, ruffle=0.09, ruffle_n=5)

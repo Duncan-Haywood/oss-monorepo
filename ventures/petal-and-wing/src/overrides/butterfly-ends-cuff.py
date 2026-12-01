@@ -30,7 +30,7 @@ def _a16_bfly(L, colors, x, rot, plate_t=0.9):
 
 @design('butterfly-ends-cuff', 'Butterfly Ends Cuff', 'bracelet',
         'Open cuff whose two ends are jewel-wing butterflies (pear-cut wings), each trailing a line of tiny stones.')
-def _d(size=None):
+def build_butterfly_ends_cuff(size=None):
     p = new_cuff('butterfly-ends-cuff', w=3.4, t=1.8, gap=28, taper=-0.45)
     L = Layout()
     for sgn, cols, trail in ((-1, ('pink', 'lavender'), ('pink', 'lavender')), (1, ('aqua', 'mint'), ('aqua', 'mint'))):

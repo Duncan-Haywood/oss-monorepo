@@ -58,5 +58,5 @@ def a11_fleur_tiara(name, size, color_c='lavender', side_cols=('pink', 'lavender
 
 @design('fleur-tiara', 'Fleur Tiara', blurb='Five lily-pierced crown points: a lavender pear (6x4) on the centre '
         'point, prong-set pink and lavender rounds on the others, beaded base rail.')
-def _d(size=6.0):
+def build_fleur_tiara(size=6.0):
     return a11_fleur_tiara('fleur-tiara', size)

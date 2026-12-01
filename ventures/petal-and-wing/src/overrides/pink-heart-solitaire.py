@@ -57,7 +57,7 @@ def heart_sol(L, size=6.0, plate_t=0.9):
 @design('pink-heart-solitaire', 'Pink Heart Solitaire', 'ring',
         '6 mm pink heart in three prongs, set low, with graduated blush and pink rounds (2-1.5 mm) in four-prong heads '
         'on a tapering rib down each shoulder.')
-def _d(size=6.0):
+def build_pink_heart_solitaire(size=6.0):
     p = new_ring('pink-heart-solitaire', size, 'taper', w_top=3.0, t_top=1.8)
     p.__class__ = SmoothBeadPiece
     L = Layout()

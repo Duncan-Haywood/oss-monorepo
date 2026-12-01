@@ -19,7 +19,7 @@ def a08_sprig():
 
 @design('forget-me-not-eternity', 'Forget-me-not Eternity',
         blurb='Seven notched forget-me-nots with aqua stones, linked by little leaf sprigs all the way round.')
-def _d(size=6.0):
+def build_forget_me_not_eternity(size=6.0):
     p = new_ring('forget-me-not-eternity', size, 'slim', w_bot=1.9, w_top=1.9, t_bot=1.5, t_top=1.5)
     R = p.Rtop - 0.35
     circ = 2 * math.pi * R

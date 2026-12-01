@@ -12,7 +12,7 @@ def _clover(d, Lp, color, rot, tilt=14):
 
 @design('heart-clover-trio', 'Heart Clover Trio', blurb='Three four-leaf clovers with heart-shaped petals, '
         'the middle one largest, prong-set mint stones, rope shank.')
-def _d(size=6.0):
+def build_heart_clover_trio(size=6.0):
     p = new_ring('heart-clover-trio', size, 'rope')
     L = Layout()
     for sgn in (-1, 1):

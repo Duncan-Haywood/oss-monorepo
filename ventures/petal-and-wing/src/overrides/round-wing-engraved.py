@@ -28,7 +28,7 @@ def _a05_stone(L, side, ang, dist, kind, d, color, t, shape=None, point_in=True,
 @design('round-wing-engraved', 'Round-wing Engraved Butterfly', 'ring',
         'Solid rounded wings with engraved veins and border, a 1.5 mm white dewdrop in each wing, '
         'two blush stones (2.5 and 1.8 mm) bezel-set on the body.')
-def _d(size=6.0):
+def build_round_wing_engraved(size=6.0):
     p = new_ring('round-wing-engraved', size, 'taper')
     span, t = 15.0, 1.0
     Lu = span / 2 * 1.02

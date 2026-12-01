@@ -28,7 +28,7 @@ def _a05_stone(L, side, ang, dist, kind, d, color, t, shape=None, point_in=True,
 @design('stained-glass-butterfly', 'Stained Glass Butterfly', 'ring',
         'Open wing cells like leaded glass; a 3 mm aqua stone in each upper wing, a 2 mm mint stone in each lower '
         'wing, a white stone on the body, split shank.')
-def _d(size=6.0):
+def build_stained_glass_butterfly(size=6.0):
     p = new_ring('stained-glass-butterfly', size, 'split', gap_top=3.0)
     span, t = 15.5, 1.0
     Lu = span / 2 * 1.02

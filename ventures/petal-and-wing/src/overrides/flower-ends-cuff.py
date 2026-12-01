@@ -5,7 +5,7 @@ import math
 @design('flower-ends-cuff', 'Flower Ends Cuff', 'bracelet',
         'Slim open cuff whose ends bloom into pastel pear-petal stone flowers, each trailed by leaves and a small '
         'jewelled bud.')
-def _d(size=None):
+def build_flower_ends_cuff(size=None):
     p = new_cuff('flower-ends-cuff', w=3.4, t=1.8, gap=27, taper=0.15)
     L = Layout()
     for sgn in (-1, 1):

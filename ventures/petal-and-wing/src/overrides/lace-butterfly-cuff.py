@@ -17,7 +17,7 @@ def _flower_hole(x, y, r_c=0.85, r_p=0.72, n=5, rot=0.0):
 @design('lace-butterfly-cuff', 'Lace Butterfly Cuff', 'bracelet',
         'Wide scalloped lace cuff pierced with little flowers, a jewelled pear-wing butterfly in the centre '
         'and a small blossom either side.')
-def _d(size=None):
+def build_lace_butterfly_cuff(size=None):
     T = 1.15
     p = new_cuff('lace-butterfly-cuff', w=2.0, t=T)
     W = 14.5

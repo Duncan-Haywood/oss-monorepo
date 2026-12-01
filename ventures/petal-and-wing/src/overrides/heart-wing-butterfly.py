@@ -20,7 +20,7 @@ def _a05_wing_stone(L, side, ang, dist, shape, d, color, t, point_in=True):
 @design('heart-wing-butterfly', 'Heart-wing Butterfly', 'ring',
         'Heart-shaped wings outlined with an engraved line, each set with a pink heart stone (5 mm upper, 4 mm lower), '
         'two white rounds on the body, slim band.')
-def _d(size=6.0):
+def build_heart_wing_butterfly(size=6.0):
     p = new_ring('heart-wing-butterfly', size, 'slim', w_top=2.4)
     span, t = 16.0, 1.0
     b, _, info = butterfly3d(span, 'heart', 'spots', t, 0, 1.8, 1.8)

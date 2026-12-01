@@ -4,7 +4,7 @@ import math
 
 @design('rope-flower-bangle', 'Rope Bangle with Flower', 'bracelet',
         'Three-strand twisted rope bangle with a ruffled double flower, two side blooms, buds and leaves.')
-def _d(size=None):
+def build_rope_flower_bangle(size=None):
     Ri = 32.0
     p = Piece('rope-flower-bangle', 'bracelet', None)
     p.add(shank_wires(Ri, 0.85, 3, 30, 0.9, n=2880))

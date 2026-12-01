@@ -12,7 +12,7 @@ def a12_flower(n, L, W, shape, d, kind, color, tilt=16, rot=0.0):
 
 @design('bouquet', 'Little Bouquet', blurb='Six pear-cut petals in blush and pink around a white centre stone, '
         'flanked by two heart-petal blossoms with lavender and aqua stones.')
-def _d(size=6.0):
+def build_bouquet(size=6.0):
     p = new_ring('bouquet', size, 'split', gap_top=4.4, t_top=1.7)
     L = Layout()
     C = Layout()

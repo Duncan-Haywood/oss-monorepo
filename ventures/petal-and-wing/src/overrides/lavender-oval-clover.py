@@ -225,7 +225,7 @@ def a17_ring(slug, size, shank, sk, parts, wrap_off=0.35):
 @design('lavender-oval-clover', 'Oval Clover', 'ring',
         'Four oval petals (6x4) in lavender and pink around a 2.5 mm white round, with four 2.5 mm white '
         'rounds between the petals: an eight-stone clover flower, every stone in its own prongs.')
-def _d(size=6.0):
+def build_lavender_oval_clover(size=6.0):
     fl = a17_flower('oval', 4, 6, 4, 4.6, ['lavender', 'pink'], 2.5, 'white', center_kind='own',
                     accents=[dict(d=2.5, r=5.3, phase=45, color='white', rot=45, halo=True)])
     return a17_ring('lavender-oval-clover', size, 'taper', dict(w_top=3.2, t_top=1.9), [fl])

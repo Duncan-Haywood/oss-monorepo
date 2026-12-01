@@ -7,7 +7,7 @@ import numpy as np
 
 @design('blush-bezel-blossom', 'Blush Bezel Blossom',
         blurb='Two tiers of cupped petals around a bezel-set 4 mm blush stone with a beaded collar, rope shank.')
-def _d(size=6.0):
+def build_blush_bezel_blossom(size=6.0):
     p = new_ring('blush-bezel-blossom', size, 'rope')
     d = 4.0
     layers = [dict(n=6, L=4.6, W=3.5, tilt=10, cup=0.22, cross=0.32, shape=ROUND),

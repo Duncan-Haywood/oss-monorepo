@@ -46,7 +46,7 @@ SOFT_NOTCH = dict(a=0.55, b=0.3, notch=0.5)
 
 
 @design('wildflower-vine', 'Wildflower Vine', blurb='Softly notched stamen wildflowers on a trailing leafy vine, no stones.')
-def _d(size=6.0):
+def build_wildflower_vine(size=6.0):
     return a09_vine('wildflower-vine', size,
                     [(-4.4, 0.8, 2.9, None, dict(rot=20, shape=SOFT_NOTCH)),
                      (0.2, -0.5, 3.6, None, dict(rot=-8, shape=SOFT_NOTCH)),

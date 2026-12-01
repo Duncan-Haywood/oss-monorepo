@@ -10,7 +10,7 @@ PT = 0.9
 
 @design('mixed-cut-line-cuff', 'Mixed-cut Line Cuff', 'bracelet',
         'A line of pear, oval, octagon and round stones in pastels across the top, on a scalloped gallery.')
-def _d(size=None):
+def build_mixed_cut_line_cuff(size=None):
     p = nice(new_cuff('mixed-cut-line-cuff', w=3.6, t=1.8))
     L = Layout()
     seq = [('round', 3, 3), ('pear', 6, 4), ('oval', 6, 4), ('octagon', 6, 4), ('round', 4, 4), ('octagon', 8, 6),

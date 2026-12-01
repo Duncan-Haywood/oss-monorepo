@@ -71,7 +71,7 @@ def _b13_bud(L, x, y, d, color, z=0.0):
 
 @design('b13-petal-toi-et-moi', 'Petal Toi et Moi', 'ring',
         'Open bypass band: a pink pear and a white oval side by side, each cradled in metal petals, with leaves.')
-def _d(size=6.0):
+def build_b13_petal_toi_et_moi(size=6.0):
     p, R, ends = _b13_bypass_wire('b13-petal-toi-et-moi', size, wire_r=0.85, overlap_deg=17, y_sep=2.6)
     L = Layout()
     (xa, ya), (xb, yb) = ends
@@ -94,7 +94,7 @@ def _d(size=6.0):
 
 @design('b13-lily-pad-heart-pear', 'Heart & Pear Petal Pair', 'ring',
         'A lavender heart and an aqua pear on the diagonal, each in a ruffled petal cradle, with leaf sprays.')
-def _d(size=6.0):
+def build_b13_lily_pad_heart_pear(size=6.0):
     p = new_ring('b13-lily-pad-heart-pear', size, 'taper', w_top=3.6, t_top=1.8, w_bot=2.0)
     L = Layout()
     m1, s1 = _b13_nest('heart', (6, 6), -90, 'lavender', n=5, petal=RUFFLE, tilt=15, extra=2.0, W=3.6)

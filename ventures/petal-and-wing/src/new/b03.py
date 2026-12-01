@@ -126,7 +126,7 @@ def _b03_halo_heart(L, size=6.0, color='pink', halo_color='white', bow_color='bl
 
 @design('b03-sweetheart-halo-bows', 'Sweetheart Halo with Bows', 'ring',
         '6 mm pink heart in three prongs, a halo of tiny white rounds, and a puffed ribbon bow on each shoulder.')
-def _d(size=6.0):
+def build_b03_sweetheart_halo_bows(size=6.0):
     p = new_ring('b03-sweetheart-halo-bows', size, 'taper', w_top=4.0, t_top=1.8, w_bot=2.0)
     L = Layout()
     _b03_halo_heart(L)
@@ -166,7 +166,7 @@ def _b03_heart_end(stone=5.0, color='pink', frame=8.0, rot=0.0, zf=2.5):
 
 @design('b03-two-hearts-bypass', 'Two Hearts Meeting', 'ring',
         'Open bypass band; each end is a wire-framed heart holding a 5 mm heart stone, the two hearts leaning together.')
-def _d(size=6.0):
+def build_b03_two_hearts_bypass(size=6.0):
     return _b03_heart_hole_fix(bypass('b03-two-hearts-bypass', size,
                   lambda: _b03_heart_end(5.0, 'pink', rot=-18),
                   lambda: _b03_heart_end(5.0, 'lavender', rot=18),

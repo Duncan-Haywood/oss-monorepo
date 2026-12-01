@@ -29,6 +29,6 @@ def a11_garland(name, size, n, pitch, sizes, Ls, colors, shank='slim', sk=None, 
 
 @design('flower-crown-seven', 'Flower Crown (Seven)', blurb='Wider garland of seven little two-layer blossoms '
         'graduating from the centre, aqua, white and mint stones, leaves tucked between.')
-def _d(size=6.0):
+def build_flower_crown_seven(size=6.0):
     return a11_garland('flower-crown-seven', size, 7, 3.9, [2.5, 2.0, 1.8, 1.5], [2.9, 2.5, 2.25, 2.0],
                        ['aqua', 'white', 'mint', 'aqua'], arch=0.12)

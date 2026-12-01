@@ -153,7 +153,7 @@ def b06_bud(d=2.5, color='pink', sepals=3, plate_t=0.95, back=180.0):
 
 @design('b06-sakura-branch-ring', 'Sakura Branch Ring',
         blurb='Gnarled cherry branch band carrying a spray: pink pear-stone blossom, half-open blossom and round-stone buds.')
-def _d(size=6.0):
+def build_b06_sakura_branch_ring(size=6.0):
     Ri = us_size_to_inner_d(size) / 2
     p = B06Piece('b06-sakura-branch-ring', 'ring', size)
     band, Rtop = b06_branch_band(Ri)
@@ -185,7 +185,7 @@ def _d(size=6.0):
 
 @design('b06-sakura-branch-cuff', 'Sakura Branch Cuff', 'bracelet',
         'Open cuff shaped as a gnarled cherry branch: three pink pear-stone blossoms on top, a bud at each end.')
-def _d(size=None):
+def build_b06_sakura_branch_cuff(size=None):
     p = B06Piece('b06-sakura-branch-cuff', 'bracelet', None)
     ell = Ellipse(29.0, 24.0)
     half = ell.total / 2 - 13.0

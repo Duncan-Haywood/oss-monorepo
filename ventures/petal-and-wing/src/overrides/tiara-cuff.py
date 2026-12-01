@@ -9,7 +9,7 @@ import shapely.ops as so
 @design('tiara-cuff', 'Tiara Cuff', 'bracelet',
         'Cuff whose top is a little tiara: seven graduated peaks pierced with hearts, a pink heart stone crowning '
         'the centre, round stones on every tip and along the brow band.')
-def _d(size=None):
+def build_tiara_cuff(size=None):
     T = 1.4
     p = new_cuff('tiara-cuff', w=4.0, t=T, taper=0.2)
     width, n_peaks, height = 46.0, 7, 8.0

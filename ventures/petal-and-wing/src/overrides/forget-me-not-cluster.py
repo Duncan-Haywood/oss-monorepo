@@ -12,7 +12,7 @@ def _fmn(d, Lp, color, rot, tilt=16):
 
 @design('forget-me-not-cluster', 'Forget-me-not Cluster', blurb='A raised centre forget-me-not with a prong-set '
         '2.5 mm aqua stone, ringed by six smaller round-petal blooms in aqua and blush (pink buds).')
-def _d(size=6.0):
+def build_forget_me_not_cluster(size=6.0):
     p = new_ring('forget-me-not-cluster', size, 'taper', w_top=3.2)
     L = Layout()
     for i in range(6):

@@ -6,7 +6,7 @@ import math
 
 @design('trio-cluster', 'Blossom Trio', blurb='One big heart-petal blossom (3.5 mm pink) with two little blush and '
         'lavender blossoms nestled on the diagonal and two leaves.')
-def _d(size=6.0):
+def build_trio_cluster(size=6.0):
     p = new_ring('trio-cluster', size, 'taper', w_top=3.0, t_top=1.8)
     L = Layout()
     b, bs = blossom(3.5, 'prong4', 'pink', 5, 4.2, 4.0, HEART, 14, layers2=True)

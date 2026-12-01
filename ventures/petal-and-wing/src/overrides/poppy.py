@@ -7,7 +7,7 @@ POP = dict(a=0.5, b=0.42, ruffle=0.07, ruffle_n=5)
 
 
 @design('poppy', 'Poppy', 'ring', 'Cupped four-petal poppy with pleated petals, a crown of stamens and a deep red bezel stone, beaded band.')
-def _d(size=6.0):
+def build_poppy(size=6.0):
     p = new_ring('poppy', size, 'beaded')
     d = 3.5
     layers = [dict(n=4, L=4.8, W=4.3, tilt=9, cup=0.25, cross=0.28, shape=POP)]

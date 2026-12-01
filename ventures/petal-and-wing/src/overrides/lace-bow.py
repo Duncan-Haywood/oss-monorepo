@@ -12,7 +12,7 @@ def _along(line, step):
 
 @design('lace-bow', 'Lace Bow',
         blurb='Puffed bow with open filigree-lace loops, a picot edge, a stone in the knot and stone-tipped tails.')
-def _d(size=6.0):
+def build_lace_bow(size=6.0):
     p = new_ring('lace-bow', size, 'slim', w_top=2.4)
     t = 0.95
     loop = petal_outline(6.4, 5.4, a=0.5, b=0.3, base=0.4)

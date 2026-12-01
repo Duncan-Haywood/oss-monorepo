@@ -144,7 +144,7 @@ def b01_pave_butterfly(L, span=17.0, style="classic", aspect=1.0, t=1.25,
 @design('b01-pave-blush-butterfly', 'Pave Blush Butterfly', 'ring',
         'Butterfly with wings paved edge to edge in tiny rounds shading pink to blush to lavender, '
         'beaded rims, three white stones down the body, slim band.')
-def _d(size=6.0):
+def build_b01_pave_blush_butterfly(size=6.0):
     p = new_ring('b01-pave-blush-butterfly', size, 'slim', w_top=2.6, t_top=1.7)
     L = Layout()
     b01_pave_butterfly(L, span=19.0, style="classic", aspect=1.15)
@@ -155,7 +155,7 @@ def _d(size=6.0):
 @design('b01-pave-heart-wing-butterfly', 'Pave Heart-wing Butterfly', 'ring',
         'Heart-shaped wings paved in tiny rounds shading lavender at the body to pink at the tips, '
         'beaded rims, a white marquise body, split shank.')
-def _d(size=6.0):
+def build_b01_pave_heart_wing_butterfly(size=6.0):
     p = new_ring('b01-pave-heart-wing-butterfly', size, 'split', gap_top=3.6)
     L = Layout()
     b01_pave_butterfly(L, span=19.0, style='heart', aspect=1.0, colors=('lavender', 'blush', 'pink'),

@@ -12,7 +12,7 @@ def _along(line, step):
 
 @design('lace-heart', 'Lace Heart',
         blurb='Eyelet-lace heart with a picot edge and a raised pink blossom at its centre, blossoms on the shoulders.')
-def _d(size=6.0):
+def build_lace_heart(size=6.0):
     p = new_ring('lace-heart', size, 'split', gap_top=3.8, w=1.5, t_top=1.8)
     hs = 11.0
     h = heart(hs)

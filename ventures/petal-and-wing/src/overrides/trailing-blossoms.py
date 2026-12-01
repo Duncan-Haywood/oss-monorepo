@@ -12,7 +12,7 @@ def _bl(d, Lp, color, rot):
 
 @design('trailing-blossoms', 'Trailing Blossoms', blurb='Five notched-petal blossoms shrinking along a diagonal trail, '
         'prong-set lavender and pink stones from 2.5 mm down to 1.5 mm.')
-def _d(size=6.0):
+def build_trailing_blossoms(size=6.0):
     p = new_ring('trailing-blossoms', size, 'slim')
     L = Layout()
     ds = [2.5, 2.0, 1.8, 1.5, 1.5]

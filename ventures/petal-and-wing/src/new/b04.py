@@ -101,7 +101,7 @@ def _b04_tiara_stones():
 @design('b04-pear-crown-tiara', 'Pear Crown Tiara', 'ring',
         'Princess tiara whose crown points are stones: a pink pear rising in the centre, lavender marquises and '
         'blush pears fanning out, lavender rounds in the valleys, a polished bead finial on every point, beaded rail.')
-def _d(size=6.0):
+def build_b04_pear_crown_tiara(size=6.0):
     p = new_ring('b04-pear-crown-tiara', size, 'slim', w_top=2.6, t_top=1.7)
     stones, wires, backdrop, W = _b04_tiara_parts()
     metal, seats, geom = _b04_build(stones, wires, backdrop)
@@ -173,7 +173,7 @@ def _b04_coronet_parts():
 @design('b04-heart-coronet', 'Heart Coronet', 'ring',
         'A pink heart wearing a little coronet: three pears fanned above it like crown points, mint marquise '
         'leaves in bezels at its sides, heart and pears in prongs on an open scroll frame.')
-def _d(size=6.0):
+def build_b04_heart_coronet(size=6.0):
     p = new_ring('b04-heart-coronet', size, 'split', gap_top=4.6)
     stones, wires, _ = _b04_coronet_parts()
     metal, seats, geom = _b04_build(stones, wires, None, plate_t=0.95)

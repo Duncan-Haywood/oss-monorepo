@@ -236,7 +236,7 @@ def a17_stem(plate_t=0.9):
 @design('heart-petal-stone-clover', 'Heart Stone Clover', 'ring',
         'Four 6 mm pink heart stones as clover leaves, points meeting under one silver bead that is also their '
         'shared V-prong; a little curving silver stem. Beaded shank.')
-def _d(size=6.0):
+def build_heart_petal_stone_clover(size=6.0):
     m, s, e = a17_flower('heart', 4, 6, 6, 3.6, ['pink'], 0, angs=(0, 150, -150, 180), phase=45)
     zg = 0.9 + fz(6)
     hub = union([M.sphere(1.0, 24).scale([1, 1, 0.8]).translate([0, 0, zg + 0.15]),

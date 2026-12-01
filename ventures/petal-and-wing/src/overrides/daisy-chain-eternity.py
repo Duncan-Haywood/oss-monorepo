@@ -14,7 +14,7 @@ def a08_daisy(d, color, n=8, L=2.85, W=1.6, rot=0.0):
 
 @design('daisy-chain-eternity', 'Daisy Chain Eternity',
         blurb='Nine two-layer, eight-petal daisies all the way round, each with a 2 mm yellow stone heart.')
-def _d(size=6.0):
+def build_daisy_chain_eternity(size=6.0):
     p = new_ring('daisy-chain-eternity', size, 'slim', w_bot=2.0, w_top=2.0, t_bot=1.5, t_top=1.5)
     R = p.Rtop - 0.35
     circ = 2 * math.pi * R

@@ -6,7 +6,7 @@ import math
 
 @design('sweet-bow', 'Sweet Bow', blurb='Puffed ribbon bow with bead-edged loops, a prong-set pink stone '
         'in the knot and notched ribbon tails.')
-def _d(size=6.0):
+def build_sweet_bow(size=6.0):
     p = new_ring('sweet-bow', size, 'slim')
     loop = petal_outline(6.2, 5.0, a=0.5, b=0.3, base=0.0)
     inner = petal_outline(4.6, 2.6, a=0.5, b=0.35, base=1.0)

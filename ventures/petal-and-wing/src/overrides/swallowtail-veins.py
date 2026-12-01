@@ -9,7 +9,7 @@ import numpy as np
 @design('swallowtail-veins', 'Swallowtail', 'ring',
         'Open veined swallowtail, beaded tail tips and three bezel-set stones '
         '(lavender and aqua) down the body.')
-def _d(size=6.0):
+def build_swallowtail_veins(size=6.0):
     p = new_ring('swallowtail-veins', size, 'slim', w_top=2.4)
     span, t = 17.0, 1.0
     L = Layout()

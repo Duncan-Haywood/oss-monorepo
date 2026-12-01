@@ -147,7 +147,7 @@ def b10_leaf(L, W, x, y, rot, lay, dew=None, dew_at=0.5, serrate=0.12, tilt=6, c
 @design('b10-garden-rose-dewdrop', 'Garden Rose with Dew Drops', 'ring',
         'A sculpted open garden rose, thirteen cupped petals spiralling into a furled heart, on veined leaves '
         'holding two tiny dew-drop stones.')
-def _d(size=6.0):
+def build_b10_garden_rose_dewdrop(size=6.0):
     p = new_ring('b10-garden-rose-dewdrop', size, 'taper', w_top=3.4, t_top=1.9)
     lay = Layout()
     def polar(r, a):
@@ -164,7 +164,7 @@ def _d(size=6.0):
 @design('b10-rose-trellis-cuff', 'Rose Trellis Cuff', 'bracelet',
         'Tapered cuff crowned by a full sculpted garden rose between two smaller roses, with veined leaves '
         'carrying dew-drop stones.')
-def _d(size=None):
+def build_b10_rose_trellis_cuff(size=None):
     p = new_cuff('b10-rose-trellis-cuff', w=6.0, t=1.7, taper=0.5)
     lay = Layout()
     # a meandering stem wire tying the garland together

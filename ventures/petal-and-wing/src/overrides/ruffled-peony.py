@@ -9,7 +9,7 @@ SOFT_FRILL = dict(a=0.55, b=0.3, ruffle=0.07, ruffle_n=7)
 
 @design('ruffled-peony', 'Ruffled Peony', 'ring',
         'Three tiers of soft frilled petals rising to a blush 4 mm stone in six prongs, on a split shank.')
-def _d(size=6.0):
+def build_ruffled_peony(size=6.0):
     p = new_ring('ruffled-peony', size, 'split', gap_top=4.4)
     d = 4.0
     layers = [dict(n=7, L=5.2, W=3.8, tilt=9, cup=0.22, cross=0.28, shape=SOFT_FRILL, groove=False, t=1.0),

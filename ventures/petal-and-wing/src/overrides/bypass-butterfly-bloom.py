@@ -6,7 +6,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 
 
 @design('bypass-butterfly-bloom', 'Bypass Butterfly & Bloom', blurb='Bypass ring: a ruffled pink blossom at one end, a butterfly with lavender pear and pink marquise wings at the other.')
-def _d(size=6.0):
+def build_bypass_butterfly_bloom(size=6.0):
     p, R, ends = A.bypass_wire('bypass-butterfly-bloom', size, overlap_deg=26, y_sep=4.6)
     L = Layout()
     mf, sf = blossom(3.0, 'prong4', 'pink', 6, 3.5, 3.0, RUFFLE, 12, layers2=True)

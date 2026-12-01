@@ -133,7 +133,7 @@ TRAIL = [(15.8, 0.4, 3.0, 'pink'), (19.6, -1.0, 2.5, 'aqua'), (23.0, 0.9, 2.5, '
 @design('b18-pastel-cascade-cuff', 'Pastel Cascade Cuff', 'bracelet',
         'Statement cuff: an off-centre mounded cluster of pastel pear, oval, octagon and round stones (pink octagon '
         'heart) that spills down one side of the band as a trail of ever-smaller bezel-set stones.')
-def _d(size=None):
+def build_b18_pastel_cascade_cuff(size=None):
     p = new_cuff('b18-pastel-cascade-cuff', w=5.2, t=1.8, gap=27, taper=0.45)
     L = Layout()
     stones = _b18_relax(_b18_turn(CASCADE, -18), shrink=0.8)
@@ -185,7 +185,7 @@ def _b18_bypass_stones(ca=(-4.5, 6.8), cb=(4.5, -6.8)):
 @design('b18-bypass-cluster-cuff', 'Bypass Cluster Cuff', 'bracelet',
         'Crossover cuff: the band\'s two ends slide past each other on top of the wrist, each crowned with its own '
         'mounded cluster of pastel pear, oval, octagon and round stones, one pink-hearted and one aqua-hearted.')
-def _d(size=None):
+def build_b18_bypass_cluster_cuff(size=None):
     ax, az, w, t, ov, Y = 29.0, 24.0, 3.8, 1.6, 6.0, 6.2
     p = Piece('b18-bypass-cluster-cuff', 'bracelet', None)
     ell = _B18LoopEllipse(ax, az)

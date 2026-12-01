@@ -6,7 +6,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 
 
 @design('bypass-rosebuds', 'Bypass Rosebuds', blurb='Bypass ring ending in two sculpted silver roses with leaves, no stones.')
-def _d(size=6.0):
+def build_bypass_rosebuds(size=6.0):
     p, R, ends = A.bypass_wire('bypass-rosebuds', size, overlap_deg=26, y_sep=4.0)
     L = Layout()
     L.put(A.rose(1.15, 1.0), x=ends[0][0], y=ends[0][1], rot=10)

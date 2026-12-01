@@ -9,7 +9,7 @@ from _a20_bfly import jewel_butterfly
 
 @design('jewel-wing-butterfly-cuff', 'Jewel-wing Butterfly Cuff', 'bracelet',
         'Slim cuff with three stone-wing butterflies (pear wings, marquise bodies) and white stones trailing down the sides.')
-def _d(size=None):
+def build_jewel_wing_butterfly_cuff(size=None):
     p = nice(new_cuff('jewel-wing-butterfly-cuff', w=3.8, t=1.8, taper=0.25))
     L = Layout()
     sub = Layout()

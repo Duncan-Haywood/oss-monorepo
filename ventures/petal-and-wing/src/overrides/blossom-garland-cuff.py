@@ -7,7 +7,7 @@ import math
 
 @design('blossom-garland-cuff', 'Blossom Garland Cuff', 'bracelet',
         'Tapered cuff crowned by a dense garland of graduated blossoms and leaves, pastel stone centres.')
-def _d(size=None):
+def build_blossom_garland_cuff(size=None):
     p = new_cuff('blossom-garland-cuff', w=5.0, t=1.7, taper=0.35)
     L = Layout()
     # (x, petal length, petal width, stone d, kind, colour, two layers)

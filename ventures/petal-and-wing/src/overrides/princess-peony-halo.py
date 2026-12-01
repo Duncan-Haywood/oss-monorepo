@@ -38,7 +38,7 @@ def _a04_ring_of(petal, n, rot=0.0, z=0.0, r0=0.0):
 @design('princess-peony-halo', 'Princess Peony Halo', 'ring',
         'Statement peony: a 5 mm blush stone in six prongs, ringed by a halo of eleven tiny white stones flush-set in a beaded collar '
         'and cupped by two tiers of softly ruffled petals, a leaf on each shoulder.')
-def _d(size=6.0):
+def build_princess_peony_halo(size=6.0):
     p = new_ring('princess-peony-halo', size, 'taper', w_top=3.4, t_top=1.9)
     L = Layout()
     soft = dict(a=0.55, b=0.3, ruffle=0.07, ruffle_n=5)

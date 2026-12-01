@@ -6,7 +6,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 
 
 @design('bypass-two-blossoms', 'Bypass Two Blossoms', blurb='Open bypass wire ending in two double-layer blossoms, pink and lavender stones, that almost touch.')
-def _d(size=6.0):
+def build_bypass_two_blossoms(size=6.0):
     p, R, ends = A.bypass_wire('bypass-two-blossoms', size, overlap_deg=28, y_sep=4.4)
     L = Layout()
     ma, sa_ = blossom(3.5, 'prong6', 'pink', 5, 4.0, 3.6, ROUND, 12, layers2=True)

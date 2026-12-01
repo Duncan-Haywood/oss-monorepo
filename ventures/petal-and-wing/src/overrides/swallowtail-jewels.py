@@ -7,7 +7,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('swallowtail-jewels', 'Jewelled Swallowtail', 'ring',
         'Swallowtail butterfly with teardrop tails and open filigree wings; aqua and sapphire stones in the wings, '
         'a white stone on the body, tapered band.')
-def _d(size=6.0):
+def build_swallowtail_jewels(size=6.0):
     p = new_ring('swallowtail-jewels', size, 'taper', w_top=3.2)
     b, s, _ = A.a06_butterfly(16, 'swallow2', 1.0, stones=[('up', 0.6, 2.0, 'aqua'), ('lo', 0.45, 1.8, 'sapphire')],
                               body=[(1.2, 2.0, 'white'), (-1.0, 1.5, 'aqua')])

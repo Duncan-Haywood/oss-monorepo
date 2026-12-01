@@ -155,7 +155,7 @@ def _b08_band(slug, size, flowers, accents, sk):
 @design('b08-bridal-marquise-daisy-band', 'Bridal Marquise Daisy Band', 'ring',
         'Half-eternity of three white flowers, each five 4x2 marquise petals round a raised 2 mm centre, '
         'with tiny white rounds tucked between and trailing off the ends.')
-def _d(size=6.0):
+def build_b08_bridal_marquise_daisy_band(size=6.0):
     W = ['white']
     fl = []
     pitch = 9.4
@@ -175,7 +175,7 @@ def _d(size=6.0):
 @design('b08-rainbow-marquise-posy-band', 'Rainbow Posy Band', 'ring',
         'Half-eternity of five four-petal flowers of 4x2 marquise stones, each flower its own pastel '
         '(pink, peach, yellow, mint, aqua) round a raised white centre, tiny lavender rounds between them.')
-def _d(size=6.0):
+def build_b08_rainbow_marquise_posy_band(size=6.0):
     cols = ['pink', 'peach', 'yellow', 'mint', 'aqua']
     pitch = _B08_PITCH
     fl = [((k - 2) * pitch, 0.0, dict(shape='marquise', n=4, pl=4, pw=2, r=2.6, colors=[cols[k]], dc=1.5, cc='white',

@@ -51,7 +51,7 @@ def _a04_filigree_wing(span, side=1, rim=0.9, wire=0.85, pitch=2.15):
 @design('filigree-butterfly', 'Filigree Butterfly', 'ring',
         'Openwork butterfly: every wing a spiral filigree curl ending in a domed bead, milgrain along the curls, '
         'a pink 2.5 mm stone on the thorax and two white stones down the body, slim band.')
-def _d(size=6.0):
+def build_filigree_butterfly(size=6.0):
     p = new_ring('filigree-butterfly', size, 'slim', w_top=2.4)
     span, t = 17.0, 1.0
     L = Layout()

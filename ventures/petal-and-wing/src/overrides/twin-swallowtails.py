@@ -149,7 +149,7 @@ def _small_bfly(c_up='aqua', c_lo='mint', c_body='white'):
 
 @design('twin-swallowtails', 'Twin Swallowtails', 'ring',
         'Two mirrored swallowtails of marquise stones, beaded tails crossing at the centre, on a split shank.')
-def _d(size=6.0):
+def build_twin_swallowtails(size=6.0):
     p = new_ring('twin-swallowtails', size, 'split', gap_top=4.4, w=1.5)
     L = Layout()
     w = [('marquise', (5, 2.5), (3.48, 2.35), _pt(3.48, 2.35), 'aqua'),

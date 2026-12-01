@@ -7,7 +7,7 @@ import math
 
 @design('butterfly-trio-cuff', 'Butterfly Trio Cuff', 'bracelet',
         'Slim tapered cuff with three stained-glass butterflies, stones in the wings and down the bodies.')
-def _d(size=None):
+def build_butterfly_trio_cuff(size=None):
     p = new_cuff('butterfly-trio-cuff', w=5.0, t=1.8, taper=0.4)
     L = Layout()
     for x, sp, r, wing_col, body_n, sd in [(-16.5, 14, 22, 'lavender', 2, 2.0), (0, 18, 0, 'pink', 3, 2.5),

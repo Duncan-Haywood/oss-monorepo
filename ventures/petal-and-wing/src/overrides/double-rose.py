@@ -7,7 +7,7 @@ import math
 
 @design('double-rose', 'Double Rose', 'ring',
         'A three-tier rose whose inner petals wrap a bezel-set 4 mm pink stone like a bud, a leaf on each shoulder.')
-def _d(size=6.0):
+def build_double_rose(size=6.0):
     p = new_ring('double-rose', size, 'taper', w_top=3.2)
     d = 4.0
     layers = [dict(n=5, L=5.0, W=4.6, tilt=10, cup=0.25, cross=0.3, shape=ROUND, groove=False, t=1.0),

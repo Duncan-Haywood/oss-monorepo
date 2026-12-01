@@ -90,7 +90,7 @@ def build_ring(L):
 @design('mixed-cut-cocktail', 'Mixed-cut Cocktail', 'ring',
         'Pink octagon centre (7x5) in a tight burst of aqua pears, lavender marquises and pastel rounds '
         'on a flower-shaped gallery.')
-def _d(size=6.0):
+def build_mixed_cut_cocktail(size=6.0):
     p = new_ring('mixed-cut-cocktail', size, 'taper', w_top=3.6, t_top=1.9)
     p.__class__ = SmoothBeadPiece
     L = Layout()

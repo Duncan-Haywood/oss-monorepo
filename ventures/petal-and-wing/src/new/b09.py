@@ -163,7 +163,7 @@ def b09_wrap_butterfly(L, t=1.0, Lu=11.5, Wu=6.2, Ll=8.0, Wl=5.0, au=16, al=-30,
 @design('b09-filigree-wrap-butterfly', 'Filigree Wrap Butterfly', 'ring',
         'The split band opens into long filigree wings that wrap round the finger: pink pear stones at the '
         'upper wing tips, lavender rounds at the lower tips, a white marquise body and a little head stone.')
-def _d(size=6.0):
+def build_b09_filigree_wrap_butterfly(size=6.0):
     p = new_ring('b09-filigree-wrap-butterfly', size, 'split', w=1.4, t=1.5, gap_top=7.0, t_top=1.6, power=2.2)
     L = Layout()
     b09_wrap_butterfly(L, Lu=13.5, Wu=7.6, Ll=9.6, Wl=6.2, au=15, al=-30, tip_up_r=0.75, tip_lo_r=0.68,
@@ -176,7 +176,7 @@ def _d(size=6.0):
 @design('b09-lace-heart-wrap', 'Lace Heart Wrap Butterfly', 'ring',
         'Honeycomb lace wings sweep from a beaded band right round to the sides of the finger, tipped with '
         'pink marquise and peach rounds; a blush heart stone forms the butterfly body.')
-def _d(size=6.0):
+def build_b09_lace_heart_wrap(size=6.0):
     p = new_ring('b09-lace-heart-wrap', size, 'beaded', w=2.2, t=1.5)
     L = Layout()
     b09_wrap_butterfly(L, style='classic', pattern='lace', Lu=15.0, Wu=7.4, Ll=10.5, Wl=6.0, au=13, al=-27,

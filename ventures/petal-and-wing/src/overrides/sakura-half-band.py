@@ -7,7 +7,7 @@ SAKURA = dict(a=0.55, b=0.3, notch=0.5)
 
 @design('sakura-half-band', 'Sakura Half Band',
         blurb='Seven cherry blossoms with soft notched petals across the top, a tiny pink stone in each.')
-def _d(size=6.0):
+def build_sakura_half_band(size=6.0):
     def sak(i):
         big = i % 2 == 1 or i == 3
         m, s = blossom(1.8 if i == 3 else 1.5, 'cup', 'pink' if i % 2 else 'blush', 5,

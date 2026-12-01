@@ -119,7 +119,7 @@ def _b15_edge_points(outline, inset, n, pitch):
 @design('b15-jewelled-peony', 'Jewelled Peony', 'ring',
         'Ruffled double peony; every outer petal carries a line of two 1.5 mm stones up its centre, '
         'around a 5 mm six-prong centre.')
-def _d(size=6.0):
+def build_b15_jewelled_peony(size=6.0):
     p = new_ring('b15-jewelled-peony', size, 'split', gap_top=5.0, t_top=1.8)
     F = _B15Flower()
     F.tier(6, 8.0, 6.0, tilt=10, cup=0.16, cross=0.25, shape=RUFFLE, rot=0,
@@ -141,7 +141,7 @@ def _d(size=6.0):
 @design('b15-camellia-jewelled-rims', 'Camellia with Jewelled Rims', 'ring',
         'Broad five-petal camellia; each petal rim is traced by an arc of three 1.5 mm stones (white, lavender, white), '
         'around a cupped inner rosette and a 4 mm lavender six-prong centre.')
-def _d(size=6.0):
+def build_b15_camellia_jewelled_rims(size=6.0):
     p = new_ring('b15-camellia-jewelled-rims', size, 'taper', w_top=3.4, t_top=1.8)
     F = _B15Flower()
     Lp, Wp = 7.2, 7.0

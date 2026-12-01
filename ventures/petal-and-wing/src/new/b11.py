@@ -72,7 +72,7 @@ class _Garden:
 @design('b11-garden-posy', 'Garden Posy Cocktail', 'ring',
         'Lopsided garden cluster: a pink pear-petal stone flower, an aqua-hearted metal blossom, two leaves, '
         'a little lavender-spotted butterfly and a scatter of pastel rounds in four sizes.')
-def _d(size=6.0):
+def build_b11_garden_posy(size=6.0):
     p = new_ring('b11-garden-posy', size, 'taper', w_top=3.4, t_top=1.8)
     G = _Garden()
     G.stone_flower(-3.6, 0.9, 12, 'pear', 5, 5, 3, 3.1, ['pink', 'blush'], 2.5, 'white')
@@ -93,7 +93,7 @@ def _d(size=6.0):
 @design('b11-meadow-spray', 'Meadow Spray Cocktail', 'ring',
         'A diagonal spray of garden: lavender marquise stone flower, two metal blossoms with blush and yellow hearts, '
         'leaves, a tiny pink-spotted butterfly alighting at one end and dewdrop rounds trailing to the other.')
-def _d(size=6.0):
+def build_b11_meadow_spray(size=6.0):
     p = new_ring('b11-meadow-spray', size, 'split', gap_top=4.2)
     G = _Garden()
     G.stone_flower(-1.0, 0.4, 0, 'marquise', 6, 4, 2, 2.6, ['lavender', 'white'], 2.0, 'yellow')

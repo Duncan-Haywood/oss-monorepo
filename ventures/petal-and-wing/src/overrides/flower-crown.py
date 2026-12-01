@@ -29,5 +29,5 @@ def a11_garland(name, size, n, pitch, sizes, Ls, colors, shank='slim', sk=None, 
 
 @design('flower-crown', 'Flower Crown', blurb='A garland of five two-layer blossoms with pink, blush and lavender '
         'prong-set centres, leaves tucked between them like a flower crown.')
-def _d(size=6.0):
+def build_flower_crown(size=6.0):
     return a11_garland('flower-crown', size, 5, 4.5, [2.5, 2.0, 1.8], [3.2, 2.7, 2.3], ['pink', 'blush', 'lavender'])

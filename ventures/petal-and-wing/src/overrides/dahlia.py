@@ -37,7 +37,7 @@ def _a04_ring_of(petal, n, rot=0.0, z=0.0, r0=0.0):
 @design('dahlia', 'Dahlia', 'ring',
         'Ball dahlia: four tiers of rolled, round-tipped petals rising to a 3.5 mm peach stone, '
         'a small leaf on each shoulder of a split shank.')
-def _d(size=6.0):
+def build_dahlia(size=6.0):
     p = new_ring('dahlia', size, 'split', gap_top=5.0)
     L = Layout()
     tip = dict(a=0.5, b=0.2)

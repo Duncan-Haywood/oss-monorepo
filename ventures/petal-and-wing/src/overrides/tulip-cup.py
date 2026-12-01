@@ -7,7 +7,7 @@ import math
 
 @design('tulip-cup', 'Tulip Cup', 'ring',
         'Open six-petal tulip cradling a 4 mm pink stone, with a long leaf sweeping down each shoulder.')
-def _d(size=6.0):
+def build_tulip_cup(size=6.0):
     p = new_ring('tulip-cup', size, 'slim', w_top=2.4)
     d = 4.0
     tul = dict(a=0.8, b=0.42)

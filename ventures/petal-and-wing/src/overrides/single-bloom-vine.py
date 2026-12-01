@@ -43,6 +43,6 @@ def a09_vine(name, size, blossoms, color='pink', serrate=0.0, leaf_L=3.0, leaf_W
 
 
 @design('single-bloom-vine', 'Single Bloom Vine', blurb='Vine of trailing leaves leading to one big five-petal bloom with a 4 mm stone.')
-def _d(size=6.0):
+def build_single_bloom_vine(size=6.0):
     return a09_vine('single-bloom-vine', size, [(0, 0, 5.0, 4.0, dict(rot=0))], color='lavender',
                     keep_top=6.8)

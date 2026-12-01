@@ -175,7 +175,7 @@ def _b17_butterfly(upper=('pear', 6, 4), lower=('pear', 5, 3), colors=('lavender
 @design('b17-petal-and-wing-cuff', 'Petal and Wing Cuff', 'bracelet',
         'Tapered cuff topped with pear-petal stone flowers alternating with pear-wing stone butterflies, '
         'white stones trailing down the sides.')
-def _d(size=None):
+def build_b17_petal_and_wing_cuff(size=None):
     p = _b17(new_cuff('b17-petal-and-wing-cuff', w=4.0, t=1.8, taper=0.3))
     L = Layout()
     # centre flower, butterflies either side, smaller flowers beyond
@@ -215,7 +215,7 @@ def _b17_posy(colors, center='white', d=2.0, dc=1.8, plate_t=0.9):
 
 @design('b17-pastel-posy-bangle', 'Pastel Posy Bangle', 'bracelet',
         'Slim closed bangle ringed with ten five-stone flowers in pastel colours, leaf pairs and white dots between.')
-def _d(size=None):
+def build_b17_pastel_posy_bangle(size=None):
     Ri = 31.75  # 63.5 mm inside
     p = _b17(Piece('b17-pastel-posy-bangle', 'bracelet', None))
     p.add(shank_tapered(Ri, 2.4, 2.4, 1.6, 1.6, n=720))

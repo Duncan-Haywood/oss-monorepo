@@ -4,7 +4,7 @@ import math
 
 @design('heart-clover-cuff', 'Heart Clover Cuff', 'bracelet',
         'Slim cuff with five lucky clovers: a centre clover of four pink heart stones, four heart-petal metal clovers.')
-def _d(size=None):
+def build_heart_clover_cuff(size=None):
     p = new_cuff('heart-clover-cuff', w=3.6, t=1.8, taper=0.3)
     L = Layout()
     sub = Layout()

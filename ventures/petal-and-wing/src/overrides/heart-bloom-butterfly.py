@@ -149,7 +149,7 @@ def _small_bfly(c_up='aqua', c_lo='mint', c_body='white'):
 
 @design('heart-bloom-butterfly', 'Heart Bloom & Butterfly', 'ring',
         'Heart-petal flower around a 5 mm heart stone, beside a butterfly whose wings are heart stones.')
-def _d(size=6.0):
+def build_heart_bloom_butterfly(size=6.0):
     # note: jlib's fancy heart outline points its tip toward -X (docstring says +X), hence the +180s
     p = new_ring('heart-bloom-butterfly', size, 'slim', w_top=2.8)
     L = Layout()

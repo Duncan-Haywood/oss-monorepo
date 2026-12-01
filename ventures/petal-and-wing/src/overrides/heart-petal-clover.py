@@ -28,7 +28,7 @@ def bent_plate(outline, L, W, t=1.0, tilt=10, k_cross=0.15, k_len=0.05):
 
 @design('heart-petal-clover', 'Heart Petal Clover', 'ring',
         'Four heart-shaped silver petals, each pierced with a tiny heart, round a 4 mm pink stone in four prongs.')
-def _d(size=6.0):
+def build_heart_petal_clover(size=6.0):
     p = new_ring('heart-petal-clover', size, 'taper', w_top=3.0)
     d = 4.0
     Lp, Wp = 5.4, 4.3

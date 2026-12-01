@@ -7,7 +7,7 @@ import math
 
 @design('daisy-solitaire', 'Daisy Solitaire', 'ring',
         'Double-row daisy of slim petals around a yellow bezel centre, a slim leaf on each shoulder.')
-def _d(size=6.0):
+def build_daisy_solitaire(size=6.0):
     p = new_ring('daisy-solitaire', size, 'slim', w_top=2.4)
     d = 3.5
     pet = dict(a=0.4, b=0.2)

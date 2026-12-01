@@ -7,7 +7,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('fluttering-lace', 'Fluttering Lace', 'ring',
         'Open filigree wings with a beaded (milgrain) edge, lifted mid-flutter; mint and aqua stones in the wings, '
         'three graduated white stones down the body, on a twisted rope shank.')
-def _d(size=6.0):
+def build_fluttering_lace(size=6.0):
     p = new_ring('fluttering-lace', size, 'rope')
     b, s, _ = A.a06_butterfly(15, 'classic', 1.0, stones=[('up', 0.58, 2.0, 'mint'), ('lo', 0.48, 1.5, 'aqua')],
                               body=[(1.1, 2.0, 'white'), (-0.9, 1.8, 'white'), (-2.6, 1.5, 'white')],

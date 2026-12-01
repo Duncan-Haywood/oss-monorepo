@@ -40,7 +40,7 @@ def _b20_rosebud(s=1.0):
 @design('b20-petal-and-bud-bypass', 'Petal & Bud Bypass', 'ring',
         'Open bypass band: one end blooms into a flower of five pink and blush pear stones around a granulated silver centre, '
         'the other ends in a furled silver rosebud nestled in a little spray of leaves with a dewdrop stone.')
-def _d(size=6.0):
+def build_b20_petal_and_bud_bypass(size=6.0):
     p, R, ends = _A.bypass_wire('b20-petal-and-bud-bypass', size, wire_r=0.85, overlap_deg=30, y_sep=4.8)
     L = Layout()
     (xa, ya), (xb, yb) = ends
@@ -74,7 +74,7 @@ def _d(size=6.0):
 @design('b20-flower-meets-butterfly', 'Flower Meets Butterfly', 'ring',
         'Open bypass band where a ruffled double silver blossom with a pink heart-of-the-flower stone meets a '
         'butterfly with lavender and aqua pear-stone wings, flying in from the other end.')
-def _d(size=6.0):
+def build_b20_flower_meets_butterfly(size=6.0):
     p, R, ends = _A.bypass_wire('b20-flower-meets-butterfly', size, wire_r=0.85, overlap_deg=28, y_sep=5.4)
     L = Layout()
     (xa, ya), (xb, yb) = ends

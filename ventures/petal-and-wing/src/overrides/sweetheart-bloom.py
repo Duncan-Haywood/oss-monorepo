@@ -11,7 +11,7 @@ A = _iu.module_from_spec(_s); _s.loader.exec_module(A)
 @design('sweetheart-bloom', 'Sweetheart Bloom', 'ring',
         'A 6 mm pink heart-cut stone in a bloom of six heart-shaped petals, with a small stone-set silver heart '
         'on each shoulder of a softly twisting ribbon band.')
-def _d(size=6.0):
+def build_sweetheart_bloom(size=6.0):
     p = new_ring('sweetheart-bloom', size, 'ribbon', twist_turns=0.5, w=2.6, t=1.5)
     L = Layout()
     parts = A.ring_of(A.petal3d_n(5.6, 4.4, 1.0, HEART, 9, 0.18, 0.15, groove=True), 6, rot0=0)

@@ -149,7 +149,7 @@ def _small_bfly(c_up='aqua', c_lo='mint', c_body='white'):
 
 @design('butterfly-kisses-rose', 'Butterfly Kisses the Rose', 'ring',
         'A two-tier rose with a 4 mm pink centre, and a little pear-and-marquise butterfly leaning in to kiss it.')
-def _d(size=6.0):
+def build_butterfly_kisses_rose(size=6.0):
     p = new_ring('butterfly-kisses-rose', size, 'taper', w_top=3.2)
     L = Layout()
     f, fs = blossom(4.0, 'prong4', 'pink', 5, 4.0, 3.6, ROUND, 12, layers2=True)

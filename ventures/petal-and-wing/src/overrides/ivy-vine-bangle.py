@@ -6,7 +6,7 @@ import numpy as np
 @design('ivy-vine-bangle', 'Ivy Vine Bangle', 'bracelet',
         'Woven two-wire vine bangle (64 mm inside) with leaves swept along the stem and a spray of five pastel '
         'blossoms on top.')
-def _d(size=None):
+def build_ivy_vine_bangle(size=None):
     Ri = 32.0
     p = Piece('ivy-vine-bangle', 'bracelet', None)
     p.add(shank_vine(Ri, 0.85, 1.6, 15, n=1440))

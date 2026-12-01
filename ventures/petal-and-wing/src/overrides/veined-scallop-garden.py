@@ -150,7 +150,7 @@ def _small_bfly(c_up='aqua', c_lo='mint', c_body='white'):
 @design('veined-scallop-garden', 'Scalloped Garden Butterfly', 'ring',
         'Butterfly whose scalloped wings are clusters of lavender and pink rounds in a millgrain frame, '
         'a marquise body, and a little blossom and leaf on each shoulder.')
-def _d(size=6.0):
+def build_veined_scallop_garden(size=6.0):
     p = new_ring('veined-scallop-garden', size, 'beaded', w=2.4)
     L = Layout()
     w = [('round', 3.0, (2.7, 1.9), 0, 'lavender'), ('round', 2.5, (5.6, 0.5), 0, 'pink'),

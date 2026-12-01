@@ -7,7 +7,7 @@ import math
 
 @design('lily-star', 'Lily Star', 'ring',
         'Six-pointed lily in two tiers with curling stamens round a 4 mm blush six-prong stone; granulated shoulders.')
-def _d(size=6.0):
+def build_lily_star(size=6.0):
     p = new_ring('lily-star', size, 'taper', w_top=2.8)
     d = 4.0
     lil = dict(a=0.5, b=0.85)

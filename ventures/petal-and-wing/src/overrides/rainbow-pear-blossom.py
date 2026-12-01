@@ -225,7 +225,7 @@ def a17_ring(slug, size, shank, sk, parts, wrap_off=0.35):
 @design('rainbow-pear-blossom', 'Rainbow Pear Blossom', 'ring',
          'Five pastel pear petals (6x4) pointing in to a 3 mm white round held by their tip prongs, '
          'with five 2 mm white dewdrop stones between the petals.')
-def _d(size=6.0):
+def build_rainbow_pear_blossom(size=6.0):
     fl = a17_flower('pear', 5, 6, 4, 4.85, ['pink', 'lavender', 'aqua', 'yellow', 'mint'], 3.0, 'white',
                     accents=[dict(d=2.0, r=5.8, phase=126, color='white')], phase=90, angs=(0, 125, -125, 180))
     return a17_ring('rainbow-pear-blossom', size, 'taper', dict(w_top=3.2, t_top=1.9), [fl])

@@ -21,7 +21,7 @@ def octagon_garden_layout(L, color='lavender'):
 
 @design('octagon-garden', 'Octagon Garden', 'ring',
         'Lavender octagon (8x6) solitaire with a pink-centred blossom, a blush bud and leaves on each shoulder.')
-def _d(size=6.0):
+def build_octagon_garden(size=6.0):
     p = nice(new_ring('octagon-garden', size, 'taper', w_top=3.2))
     L = Layout()
     octagon_garden_layout(L)

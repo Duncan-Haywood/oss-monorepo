@@ -7,7 +7,7 @@ MAG = dict(a=0.75, b=0.5)
 
 
 @design('magnolia', 'Magnolia', 'ring', 'Cupped magnolia: six rounded petals, three cupped inner petals, 4 mm white stone, leaves.')
-def _d(size=6.0):
+def build_magnolia(size=6.0):
     p = new_ring('magnolia', size, 'taper', w_top=3.2)
     layers = [dict(n=6, L=5.4, W=3.5, tilt=24, cup=0.35, cross=0.55, shape=MAG),
               dict(n=3, L=4.4, W=3.8, tilt=46, rot=30, z=0.5, cup=0.3, cross=0.6, shape=MAG, groove=False)]

@@ -43,7 +43,7 @@ def a09_vine(name, size, blossoms, color='pink', serrate=0.0, leaf_L=3.0, leaf_W
 
 
 @design('ivy-vine-trio', 'Ivy Vine Trio', blurb='Woven vine with trailing leaves and three blossoms on top, pink centre.')
-def _d(size=6.0):
+def build_ivy_vine_trio(size=6.0):
     return a09_vine('ivy-vine-trio', size,
                     [(-4.3, 0.7, 2.7, 1.8, dict(color='blush')),
                      (0, -0.3, 3.5, 3.0, dict(layers2=True)),

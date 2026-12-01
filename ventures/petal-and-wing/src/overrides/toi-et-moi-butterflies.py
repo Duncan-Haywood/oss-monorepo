@@ -149,7 +149,7 @@ def _small_bfly(c_up='aqua', c_lo='mint', c_body='white'):
 
 @design('toi-et-moi-butterflies', 'Toi et Moi Butterflies', 'ring',
         'Two jewelled butterflies face to face: pear and marquise wings in a millgrain frame, on a split shank.')
-def _d(size=6.0):
+def build_toi_et_moi_butterflies(size=6.0):
     p = new_ring('toi-et-moi-butterflies', size, 'split', gap_top=4.6, w=1.5)
     L = Layout()
     w1, b1 = _small_bfly('pink', 'blush', 'white')

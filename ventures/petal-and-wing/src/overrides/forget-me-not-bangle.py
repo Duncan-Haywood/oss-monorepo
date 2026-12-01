@@ -4,7 +4,7 @@ import math
 
 @design('forget-me-not-bangle', 'Forget-me-not Bangle', 'bracelet',
         'Closed bangle wreathed all round in forget-me-nots of two sizes with leaf sprigs, aqua and lavender stones.')
-def _d(size=None):
+def build_forget_me_not_bangle(size=None):
     Ri = 32.0
     p = Piece('forget-me-not-bangle', 'bracelet', None)
     p.add(shank_tapered(Ri, 3.0, 3.0, 1.6, 1.6, n=720))

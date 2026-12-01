@@ -19,7 +19,7 @@ def rosebud(t=1.0):
 @design('wild-rose-scallop', 'Wild Rose on Scallops', 'ring',
         'A wild rose of five notched petals with a ring of beaded stamens around a 4 mm pink stone, and a rosebud '
         'with leaves on each shoulder of a scalloped band.')
-def _d(size=6.0):
+def build_wild_rose_scallop(size=6.0):
     p = new_ring('wild-rose-scallop', size, 'scallop', w=2.8, t=1.6)
     L = Layout()
     parts = A.ring_of(A.petal3d_n(5.0, 4.6, 1.0, dict(a=0.55, b=0.3, notch=0.8), 8, 0.18, 0.15, groove=True), 5)

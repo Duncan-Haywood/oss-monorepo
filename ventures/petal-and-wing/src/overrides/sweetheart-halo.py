@@ -12,7 +12,7 @@ def _points_along(line, step):
 
 @design('sweetheart-halo', 'Sweetheart Halo',
         blurb='6 mm pink heart in three prongs inside a halo of 1.8 mm white stones, a blossom on each shoulder of a tapered band.')
-def _d(size=6.0):
+def build_sweetheart_halo(size=6.0):
     p = new_ring('sweetheart-halo', size, 'taper', w_top=3.4, t_top=1.8)
     L = Layout()
     hs = 6.0

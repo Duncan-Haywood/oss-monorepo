@@ -6,7 +6,7 @@ import math
 
 @design('butterfly-eternity', 'Butterfly Eternity',
         blurb='Seven openwork butterflies with lifted wings all round the band, pink and lavender body stones.')
-def _d(size=6.0):
+def build_butterfly_eternity(size=6.0):
     p = new_ring('butterfly-eternity', size, 'slim', w_bot=1.8, w_top=1.8, t_bot=1.5, t_top=1.5)
     R = p.Rtop - 0.35
     circ = 2 * math.pi * R

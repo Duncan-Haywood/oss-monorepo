@@ -22,7 +22,7 @@ def a08_lace_butterfly(span, style='round', hole_r=0.75, pitch=2.45, stone_d=1.8
 
 @design('lace-wing-and-daisy', 'Lace Wing & Daisy',
         blurb='Scallop-edged filigree butterfly alighting on a two-layer daisy with a yellow centre, on a twisted vine.')
-def _d(size=6.0):
+def build_lace_wing_and_daisy(size=6.0):
     p = new_ring('lace-wing-and-daisy', size, 'vine')
     L = Layout()
     d = 3.5

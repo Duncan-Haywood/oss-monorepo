@@ -100,7 +100,7 @@ def b14_side_lobe(x0=5.0, tip_x=11.6, R=2.3):
 @design('b14-victorian-oval-lace', 'Victorian Oval Lace', 'ring',
         'A blush oval in a claw head inside a halo of little white stones and milgrain, flanked by Victorian filigree lyres of '
         'curling C-scrolls with ball ends, a white accent at each tip; slim tapered band.')
-def _d(size=6.0):
+def build_b14_victorian_oval_lace(size=6.0):
     p = new_ring('b14-victorian-oval-lace', size, 'taper', w_top=3.0, t_top=1.7)
     L = Layout()
     # centre collar under the oval (stone long axis along the finger): a halo of ten 1.5 mm white stones
@@ -236,7 +236,7 @@ def b14_butterfly(up=((0.8, 0.9), (5.7, 3.7), 4.3, 2.35, -310, 32, 1.2, 2.5, 'pi
 @design('b14-filigree-lace-butterfly', 'Filigree Lace Butterfly', 'ring',
         'Butterfly worked in Victorian filigree: milgrain-edged wings filled with curling C-scrolls that '
         'end in pink and lavender stones, a white marquise body and scrolled antennae; slim band.')
-def _d(size=6.0):
+def build_b14_filigree_lace_butterfly(size=6.0):
     p = new_ring('b14-filigree-lace-butterfly', size, 'slim', w_top=2.6, t_top=1.7)
     L = Layout()
     m, s = b14_butterfly()

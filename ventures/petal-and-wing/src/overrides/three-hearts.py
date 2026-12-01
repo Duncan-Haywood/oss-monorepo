@@ -30,7 +30,7 @@ def three_hearts_layout(L):
 
 @design('three-hearts', 'Three Hearts', 'ring',
         'Trefoil of heart stones (6 mm pink, two 5 mm blush), points meeting round a sparkle of four small white stones.')
-def _d(size=6.0):
+def build_three_hearts(size=6.0):
     p = nice(new_ring('three-hearts', size, 'taper', w_top=2.8, t_top=1.7, w_bot=1.8))
     L = Layout()
     three_hearts_layout(L)

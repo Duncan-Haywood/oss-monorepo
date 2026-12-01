@@ -45,7 +45,7 @@ def _a04_picot(wing, step=1.15, r=0.45, out=0.2):
 @design('lace-butterfly', 'Lace Butterfly', 'ring',
         'Butterfly with honeycomb-pierced lace wings and a beaded picot edge, three pink-to-blush stones down '
         'the body, tapered band.')
-def _d(size=6.0):
+def build_lace_butterfly(size=6.0):
     p = new_ring('lace-butterfly', size, 'taper', w_top=2.8)
     span, t = 16.5, 1.0
     L = Layout()

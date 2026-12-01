@@ -32,6 +32,6 @@ def a09_leaves(i):
 
 
 @design('rosebud-eternity', 'Rosebud Eternity', blurb='Carved rosebuds all the way round, with little leaves peeking out between them.')
-def _d(size=6.0):
+def build_rosebud_eternity(size=6.0):
     return flower_band('rosebud-eternity', size, 24, a09_rosebud, alt_fn=a09_leaves,
                        sk=dict(w_bot=1.8, w_top=1.8, t_bot=1.3, t_top=1.3))

@@ -10,7 +10,7 @@ def a08_hblossom(d, Lp, Wp, color, rot=0.0):
 
 @design('heart-blossom-half-eternity', 'Heart Blossom Half Eternity',
         blurb='Seven graduated heart-petal blossoms across the top, pink centre fading to blush.')
-def _d(size=6.0):
+def build_heart_blossom_half_eternity(size=6.0):
     p = new_ring('heart-blossom-half-eternity', size, 'slim', w_bot=1.8, w_top=2.4)
     L = Layout()
     # (stone, petal L, petal W, colour)
