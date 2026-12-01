@@ -9648,6 +9648,7 @@ Start free
 
 - Open jobs (won and not shipped) placed on the machines by due date, each operation in the estimate's order at setup plus cycle times the starts
 - Each machine's hours a day, Monday to Friday, set by an admin
+- The time the first shift starts, so a lead time quoted at 2 pm counts only the hours left in today, not the whole day
 - The days the shop is closed (holidays, a shutdown week), typed or started from the federal holiday list and then edited, skipped by every finish day and lead time; a promise that spans one names the days it skips
 - Each job's finish day and "after the due date" when it is late; each machine's open hours and the day it is booked until
 - On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break
