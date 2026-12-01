@@ -82,6 +82,7 @@ is at the top of `server.mjs`. In short:
 GET  /app                          the workspace page (sign up, sign in with the key, clients, batches, API keys)
 GET  /app/terms | /app/privacy | /app/dpa   the Terms of Service, Privacy Policy and Data Processing Agreement (pro/legal/*.md)
 GET  /v1/legal                     their titles and versions
+GET  /v1/openapi.json              this API as an OpenAPI 3.1 document (pro/openapi.mjs; public, no key)
 POST /v1/signup                    {name, acceptTerms: true, termsVersion?} -> trial account + API key (shown once);
                                    the account records the Terms version; a stale termsVersion gets 409
 POST /v1/admin/accounts            (ADMIN_TOKEN)  -> account + first API key (shown once)
@@ -118,6 +119,21 @@ the plan gets `429 quota_exceeded`. "Explained" is likewise one unit per invoice
 needed the model (template explanations are free). Each response carries
 `x-usage-documents-used/-limit/-charged` and `x-usage-explained-used/-limit`. Run history keeps file names, SHA-256 hashes, rule ids and fix
 ids, never invoice contents.
+
+### The OpenAPI document (2026-12-01, metered-validation-api-openapi)
+
+`GET /v1/openapi.json` serves the customer-facing API as an OpenAPI 3.1 document, public and
+without a key, with `cache-control: public, max-age=300` and `access-control-allow-origin: *` so
+a vendor's docs tool or Swagger UI can fetch it. It is written by hand in `pro/openapi.mjs`; the
+limits it states (largest invoice and PDF, batch size, convert profiles and formats) come from
+`server.mjs`'s own constants on each call. Operator routes (`/v1/admin/*`, `/api/admin/*`) and the
+Paddle webhook are left out (`OPERATOR_ROUTES`). `pro/openapi.test.mjs` keeps it honest against
+the real handler: every `/v1` route in `server.mjs` is documented or listed as an operator route;
+every documented operation reaches a route (never `No such route.`, never a 5xx it does not
+list); every `$ref` resolves and path parameters are declared; and a real `/v1/check` answer
+(explained with fixes, `explain=0`, and `profile=auto`) carries only the keys `CheckResult`
+declares and every documented `x-usage-*` header. Not done: response schemas for the dashboard,
+plans, usage statement and convert draft are typed as plain objects, not field by field.
 
 ## The metered API plan (2026-11-27)
 

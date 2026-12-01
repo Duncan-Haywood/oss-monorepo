@@ -3,6 +3,7 @@
 // gate, the viewer role, a cross-company merge needing confirmation, and no reach into another
 // company's names.
 import type {
+  EstimateDetailDto,
   JobCostDto,
   ProjectDetailDto,
   ProjectDto,
@@ -51,7 +52,90 @@ async function commit(jc: string, as: string, vendor: string, amountCents: numbe
   });
 }
 
+/** An estimate with one material line from `vendor`, moved to `status` ("draft" leaves it). */
+async function bid(orgId: string, as: string, vendor: string, status: "draft" | "sent" | "lost") {
+  const base = `/api/orgs/${orgId}/estimates`;
+  const e = await call<EstimateDetailDto>(base, {
+    method: "POST",
+    as,
+    expect: 201,
+    json: { name: `Bid with ${vendor}`, gcName: "Harbor Builders" },
+  });
+  await call(`${base}/${e.id}/lines`, {
+    method: "PUT",
+    as,
+    json: {
+      lines: [
+        {
+          bidItem: "Rough-in",
+          category: "material",
+          description: "Wire and boxes",
+          quantityMilli: 1_000,
+          unit: "LS",
+          unitCostMicros: 12_345_000_000,
+          vendor,
+        },
+      ],
+    },
+  });
+  if (status !== "draft") await call(`${base}/${e.id}`, { method: "PATCH", as, json: { status } });
+  return `${base}/${e.id}`;
+}
+
 describe("subs and suppliers", () => {
+  it("lists and merges the spellings on open estimates' bid lines, never a lost bid's", async () => {
+    const { orgId, as } = await company();
+    const a = await job(orgId, as, "Mesa Clinic TI");
+    await commit(a.jc, as, "ABC Supply", 1_000_000, a.line);
+    const draft = await bid(orgId, as, "abc supply, inc.", "draft");
+    const sent = await bid(orgId, as, "A.B.C. Supply Co", "sent");
+    const lost = await bid(orgId, as, "ABC Supply Inc", "lost");
+    const onlyBid = await bid(orgId, as, "Graybar", "draft");
+    const before = await call<EstimateDetailDto>(draft, { as });
+
+    const d = await call<VendorDirectoryDto>(`/api/orgs/${orgId}/vendors`, { as });
+    expect(d.duplicates).toBe(1);
+    expect(d.groups[0]).toMatchObject({ preferred: "ABC Supply", commitments: 1, bidLines: 2 });
+    // The lost bid's spelling is not offered: its lines stay as bid.
+    expect(d.groups[0]?.spellings.map((s) => s.name)).toEqual([
+      "ABC Supply",
+      "A.B.C. Supply Co",
+      "abc supply, inc.",
+    ]);
+    // A supplier on a bid line only is listed too.
+    expect(d.groups.find((g) => g.preferred === "Graybar")).toMatchObject({
+      bidLines: 1,
+      commitments: 0,
+    });
+
+    const r = await call<VendorMergeResultDto>(`/api/orgs/${orgId}/vendors/merge`, {
+      method: "POST",
+      as,
+      json: {
+        into: "ABC Supply",
+        from: ["abc supply, inc.", "A.B.C. Supply Co", "ABC Supply Inc"],
+      },
+    });
+    expect(r).toMatchObject({ commitments: 0, costs: 0, certificates: 0, bidLines: 2 });
+    const afterDraft = await call<EstimateDetailDto>(draft, { as });
+    expect(afterDraft.lines.map((l) => l.vendor)).toEqual(["ABC Supply"]);
+    expect(afterDraft.totals).toEqual(before.totals);
+    const afterSent = await call<EstimateDetailDto>(sent, { as });
+    expect(afterSent.lines.map((l) => l.vendor)).toEqual(["ABC Supply"]);
+    const afterLost = await call<EstimateDetailDto>(lost, { as });
+    expect(afterLost.lines.map((l) => l.vendor)).toEqual(["ABC Supply Inc"]);
+    const g = await call<EstimateDetailDto>(onlyBid, { as });
+    expect(g.lines.map((l) => l.vendor)).toEqual(["Graybar"]);
+
+    // A spelling saved only on a lost bid is not on the company's open work: refused.
+    await call(`/api/orgs/${orgId}/vendors/merge`, {
+      method: "POST",
+      as,
+      expect: 400,
+      json: { into: "ABC Supply", from: ["ABC Supply Inc"] },
+    });
+  });
+
   it("lists two spellings as one company and merges them on every job, amounts unchanged", async () => {
     const { orgId, as } = await company();
     const a = await job(orgId, as, "Mesa Clinic TI");
@@ -112,6 +196,7 @@ describe("subs and suppliers", () => {
       commitments: 1,
       costs: 1,
       certificates: 1,
+      bidLines: 0,
     });
 
     const after = await call<VendorDirectoryDto>(`/api/orgs/${orgId}/vendors`, { as });

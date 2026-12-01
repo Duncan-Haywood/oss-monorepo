@@ -155,3 +155,111 @@ describe("sourcing sheet: lots", () => {
     ]);
   });
 });
+
+describe("sourcing sheet: a lot bought over several days (sourcing-sheet-lots-part-2)", () => {
+  // An estate sale run Friday to Sunday: the $300 receipt on Friday's first row, the rest typed with no cost.
+  const weekend = [
+    "Item,Cost,Date Bought,Lot,Expected Price",
+    "Dresser,300.00,2026-05-01,Oak St estate sale,150",
+    "Lamp,,2026-05-01,Oak St estate sale,30",
+    "Rug,,2026-05-02,oak st  estate sale,60",
+    "Mirror,,2026-05-03,Oak St estate sale,60",
+  ].join("\n");
+
+  it("joins the later days' costless rows to the day that paid, dated the first day", () => {
+    const r = parseInventorySheet(weekend);
+    expect(r.skipped).toEqual([]);
+    expect(r.lots).toHaveLength(1);
+    expect(r.lots[0]).toMatchObject({
+      name: "Oak St estate sale",
+      acquiredDate: "2026-05-01",
+      totalCostCents: 30000,
+      splitBy: "value",
+      itemCount: 4,
+    });
+    expect(r.lots[0]?.note).toMatch(
+      /its rows dated 2026-05-02, 2026-05-03 had no cost of their own and are read as part of the same purchase/,
+    );
+    // $300 split 150:30:60:60 of $300 expected = $150, $30, $60, $60; each item keeps its own date.
+    expect(r.items.map((i) => [i.title, i.acquiredDate, i.costCents, i.lot])).toEqual([
+      ["Dresser", "2026-05-01", 15000, 0],
+      ["Lamp", "2026-05-01", 3000, 0],
+      ["Rug", "2026-05-02", 6000, 0],
+      ["Mirror", "2026-05-03", 6000, 0],
+    ]);
+    expect(sum(r.items.map((i) => i.costCents))).toBe(30000);
+  });
+
+  it("dates the lot by its first day when the receipt is on the last day's rows", () => {
+    const r = parseInventorySheet(
+      "Item,Lot Cost,Date Bought,Lot\nLamp,,2026-05-01,Haul\nRug,90,2026-05-02,Haul\n",
+    );
+    expect(r.lots.map((l) => [l.acquiredDate, l.totalCostCents, l.itemCount])).toEqual([
+      ["2026-05-01", 9000, 2],
+    ]);
+    expect(r.lots[0]?.note).toMatch(/rows dated 2026-05-02 had no cost/);
+  });
+
+  it("does not join across more than three days or across a year end", () => {
+    const far = parseInventorySheet(
+      "Item,Cost,Date Bought,Lot\nLamp,40,2026-05-01,Bin\nRug,,2026-05-05,Bin\n",
+    );
+    expect(far.lots.map((l) => l.acquiredDate)).toEqual(["2026-05-01"]);
+    expect(far.skipped).toEqual([
+      { line: 3, reason: 'Lot "Bin" (2026-05-05) has no cost on any of its rows.' },
+    ]);
+    const yearEnd = parseInventorySheet(
+      "Item,Cost,Date Bought,Lot\nLamp,40,2026-12-31,Bin\nRug,,2027-01-01,Bin\n",
+    );
+    expect(yearEnd.lots.map((l) => [l.acquiredDate, l.itemCount])).toEqual([["2026-12-31", 1]]);
+    expect(yearEnd.skipped.map((s) => s.line)).toEqual([3]);
+  });
+
+  it("leaves two same-named purchases that each have a cost as two lots", () => {
+    const r = parseInventorySheet(
+      "Item,Cost,Date Bought,Lot\nLamp,20,2026-05-04,Goodwill bin\nRug,20,2026-05-05,Goodwill bin\n",
+    );
+    expect(r.lots.map((l) => [l.acquiredDate, l.totalCostCents])).toEqual([
+      ["2026-05-04", 2000],
+      ["2026-05-05", 2000],
+    ]);
+    // Each row its own cost: no double-count warning.
+    expect(r.warnings.join(" ")).not.toMatch(/counted twice/);
+  });
+
+  it("does not guess between two paid days a costless day sits between, and says so", () => {
+    const r = parseInventorySheet(
+      [
+        "Item,Cost,Date Bought,Lot",
+        "Lamp,40,2026-05-01,Bin",
+        "Rug,,2026-05-02,Bin",
+        "Mug,30,2026-05-03,Bin",
+      ].join("\n"),
+    );
+    expect(r.lots.map((l) => [l.acquiredDate, l.totalCostCents, l.itemCount])).toEqual([
+      ["2026-05-01", 4000, 1],
+      ["2026-05-03", 3000, 1],
+    ]);
+    expect(r.skipped).toHaveLength(1);
+    expect(r.skipped[0]?.line).toBe(3);
+    expect(r.skipped[0]?.reason).toMatch(
+      /bought on 2026-05-01 and 2026-05-03 could both be the purchase it belongs to/,
+    );
+  });
+
+  it("warns when one lot cost looks written on each day's rows", () => {
+    const r = parseInventorySheet(
+      [
+        "Item,Lot Cost,Date Bought,Lot",
+        "Lamp,300,2026-05-01,Oak St",
+        "Rug,300,2026-05-02,Oak St",
+        "Mug,300,2026-05-09,Oak St",
+      ].join("\n"),
+    );
+    expect(r.lots).toHaveLength(3);
+    const twice = r.warnings.filter((w) => /counted twice/.test(w));
+    expect(twice).toEqual([
+      'Lots "Oak St" (2026-05-01) and "Oak St" (2026-05-02) both cost $300.00. If they are one purchase with its cost written on each day\'s rows, it is counted twice: write the cost on one day\'s rows only, or give them one date.',
+    ]);
+  });
+});

@@ -12,6 +12,13 @@ export interface OpeningTargetLine {
   description: string;
   /** Original + approved change orders, as this job has it now. */
   currentCents: number;
+  /** The line's own retainage rate; null or absent when it follows the job's. */
+  retainagePctBps?: number | null;
+}
+
+/** The job's retainage rate on work, to tell retainage released before the move from retainage still held. */
+export interface OpeningRates {
+  retainageBps: number;
 }
 
 export interface OpeningMatch {
@@ -47,6 +54,12 @@ export interface OpeningFillOk {
   line6Cents: number | null;
   /** Line 5a, retainage on completed work, when the sheet has a retainage column and nothing stored. */
   line5aCents: number | null;
+  /**
+   * Retainage released before the move, for each job line the sheet's retainage column could be compared on (0 where
+   * none): the job's rate on the row's work less what the column still holds on it. Lines not in it are left alone. Null when it could not be worked out (no retainage column, no rate
+   * given, or every line held one lower rate, which reads as a rate difference rather than releases).
+   */
+  released: Record<string, number> | null;
   applicationNumber: number | null;
   periodTo: string | null;
 }
@@ -90,7 +103,11 @@ const list = (xs: string[], n = 5) =>
  * number first, then by description, and only where exactly one row and one line share the key. Anything else is
  * listed for the contractor to enter by hand, never guessed.
  */
-export function openingFromImport(sheet: SovImportOk, job: OpeningTargetLine[]): OpeningFill {
+export function openingFromImport(
+  sheet: SovImportOk,
+  job: OpeningTargetLine[],
+  rates?: OpeningRates,
+): OpeningFill {
   if (!sheet.billingColumns.some((c) => c === "D" || c === "E" || c === "G"))
     return {
       ok: false,
@@ -292,6 +309,9 @@ export function openingFromImport(sheet: SovImportOk, job: OpeningTargetLine[]):
       `Retainage (line 5, ${usd(retainage)}) was worked out from the rates in the sheet's title block (${(workBps ?? 0) / 100}% on work${storedCents > 0 ? `, ${(storedBps ?? 0) / 100}% on stored materials` : ""}), rounded per line; check line 6 against the application you sent.`,
     );
 
+  const released =
+    hasRet && rates ? releasedBeforeMove(matched, rowBySource, byId, rates, notes) : null;
+
   // The workbook's summary sheet (G702), when it has one: line 6 and line 5a as the application stated them, which
   // the continuation sheet alone cannot give when materials are stored. Taken only when it is the same application.
   let applicationNumber = sheet.applicationNumber;
@@ -442,9 +462,79 @@ export function openingFromImport(sheet: SovImportOk, job: OpeningTargetLine[]):
     storedCents,
     line6Cents,
     line5aCents,
+    released,
     applicationNumber,
     periodTo,
   };
+}
+
+const pct = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?0+$/, "")}%`;
+
+/**
+ * Retainage released before the move, line by line, from the sheet's retainage column: on each matched row with work
+ * and nothing stored (the column covers stored materials too, so a row with some is left alone), the job's rate on
+ * the work less what the row still holds. A finished line paid out in full holds $0.00 and shows its whole retainage
+ * as released. When every row with work holds one same lower rate (two rows or more), the gap reads as a lower rate
+ * on the old applications, not as releases, so nothing is filled and the note says so: the first application here
+ * then carries the old line 5a as a whole (`openingCarry`). Never more than the line's retainage; never negative.
+ */
+function releasedBeforeMove(
+  matched: OpeningMatch[],
+  rowBySource: Map<string, ImportedSovLine>,
+  byId: Map<string, OpeningTargetLine>,
+  rates: OpeningRates,
+  notes: string[],
+): Record<string, number> | null {
+  type Row = { line: OpeningTargetLine; work: number; held: number; bps: number };
+  const rows: Row[] = [];
+  let skippedStored = 0;
+  for (const m of matched) {
+    const b = rowBySource.get(m.source)?.billing;
+    const line = byId.get(m.sovLineId);
+    if (!b || !line || b.retainageCents === null || m.completedCents <= 0) continue;
+    if ((b.storedCents ?? 0) > 0) {
+      skippedStored++;
+      continue;
+    }
+    rows.push({
+      line,
+      work: m.completedCents,
+      held: b.retainageCents,
+      bps: line.retainagePctBps ?? rates.retainageBps,
+    });
+  }
+  const due = (r: Row, bps = r.bps) => lineRetainage(r.work, 0, bps, 0);
+  const gaps = rows.filter((r) => due(r) - r.held > 0);
+  const out: Record<string, number> = Object.fromEntries(rows.map((r) => [r.line.id, 0]));
+  if (!gaps.length) return out;
+
+  // One lower rate on every line: the largest row's rate, to the hundredth of a percent, fits every row to the cent.
+  const big = rows.reduce((a, r) => (r.work > a.work ? r : a));
+  const implied = Math.round((big.held * 10_000) / big.work);
+  const sameRate = rows.every((r) => r.bps === big.bps);
+  if (
+    rows.length >= 2 &&
+    sameRate &&
+    implied > 0 &&
+    implied < big.bps &&
+    rows.every((r) => Math.abs(due(r, implied) - r.held) <= 1)
+  ) {
+    notes.push(
+      `Every line on the sheet holds ${pct(implied)} of its work, below this job's ${pct(big.bps)}: that reads as a lower rate on the earlier applications, not as retainage released, so no release was filled in per line. The first application here carries the retainage the old application held; if the GC agreed ${pct(big.bps)} from here on, check it with them.`,
+    );
+    return null;
+  }
+
+  for (const r of gaps) out[r.line.id] = Math.min(due(r), due(r) - r.held);
+  const total = Object.values(out).reduce((s, c) => s + c, 0);
+  const said = gaps.map(
+    (r) =>
+      `${label(r.line)}: ${usd(r.held)} held of ${usd(due(r))} (${pct(r.bps)} of ${usd(r.work)})`,
+  );
+  notes.push(
+    `Retainage released before the move was filled in on ${gaps.length} line${gaps.length === 1 ? "" : "s"} (${usd(total)} in all), where the sheet's retainage column holds less than the rate gives: ${list(said)}. Check each against what the GC released; a line the GC held at a lower rate is entered the same way.${skippedStored ? ` ${skippedStored} line${skippedStored === 1 ? " has" : "s have"} materials stored, so ${skippedStored === 1 ? "its" : "their"} retainage (which covers them too) was not compared.` : ""}`,
+  );
+  return out;
 }
 
 /**

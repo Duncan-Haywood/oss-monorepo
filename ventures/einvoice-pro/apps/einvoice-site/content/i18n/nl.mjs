@@ -282,6 +282,9 @@ Authorization: Bearer epk_…
   ]
 }</code></pre>
 
+<h2>OpenAPI-document</h2>
+<p>De hele API staat beschreven in een OpenAPI 3.1-document op <code>GET /v1/openapi.json</code>, openbaar en zonder sleutel: genereer er een client in uw taal mee, of importeer het in Postman of Insomnia. Het vermeldt elk endpoint, elke parameter, de limieten en de <code>x-usage-*</code>-headers, en een test vergelijkt het bij elke wijziging met de routes van de server.</p>
+
 <h2>Prijzen per verbruik</h2>
 ${c.meterTable()}
 <p class="small">Voorgestelde prijzen voor de vroege toegang, exclusief btw. Hoe we ze bepalen: ${c.a("pricing", "prijzen")}.</p>

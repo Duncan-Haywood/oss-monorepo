@@ -220,3 +220,69 @@ describe("op time clock", () => {
     expect((await post({ lineId, op: 1, action: "stop" })).status).toBe(200);
   });
 });
+
+describe("clocked time on the shop load", () => {
+  interface LoadDto {
+    jobs: { id: string; hours: number; clockedHours: number; opsPastQuote: number }[];
+  }
+
+  it("takes clocked time off operations not marked done, this shop's clocks only", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant();
+    const r = await seedRateCard(t);
+    const q = await wonQuote(t, r.mill);
+    const lineId = q.lines[0]?.id as string;
+    // Quantity 10: Op 10 is 140 min, Op 20 is 60 min, 200 min (3.33 h) in all.
+    await json(
+      api(t.path(`/quotes/${q.id}/job`), {
+        method: "PUT",
+        as: t.userId,
+        json: { dueOn: null, quantities: { [lineId]: 10 }, shippedOn: null, opsDone: {} },
+      }),
+    );
+    const load = async () =>
+      (await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }))).jobs.find(
+        (j) => j.id === q.id,
+      );
+    expect(await load()).toMatchObject({ hours: 3.33, clockedHours: 0, opsPastQuote: 0 });
+
+    const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 1, h, m));
+    const stretch = (op: number, from: Date, to: Date, orgId = t.orgId) => ({
+      id: `ot_${op}_${from.getTime()}_${orgId}`,
+      orgId,
+      quoteId: q.id,
+      lineId,
+      op,
+      userId: null,
+      startedAt: from,
+      endedAt: to,
+    });
+    await testDb()
+      .insert(opTimeEntries)
+      .values([
+        // Op 10: 60 + 30 min of its 140; Op 20: 70 min, past its 60.
+        stretch(1, at(8), at(9)),
+        stretch(1, at(10), at(10, 30)),
+        stretch(2, at(13), at(14, 10)),
+        // Another shop's row on this quote (never written by the app) is not counted.
+        stretch(1, at(15), at(17), other.orgId),
+      ]);
+    // Left: 140 - 90 = 50 min on Op 10, nothing on Op 20: 0.83 h. Credited: 90 + 60 = 150 min.
+    expect(await load()).toMatchObject({ hours: 0.83, clockedHours: 2.5, opsPastQuote: 1 });
+
+    // Op 10 marked done: its clocked time no longer counts; Op 20 is still flagged.
+    await json(
+      api(t.path(`/quotes/${q.id}/job`), {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          dueOn: null,
+          quantities: { [lineId]: 10 },
+          shippedOn: null,
+          opsDone: { [lineId]: 1 },
+        },
+      }),
+    );
+    expect(await load()).toMatchObject({ hours: 0, clockedHours: 1, opsPastQuote: 1 });
+  });
+});
