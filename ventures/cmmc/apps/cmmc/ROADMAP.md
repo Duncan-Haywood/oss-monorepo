@@ -25,6 +25,27 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
   service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
   policy part of a requirement only); evidence per assessment objective.
+- Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
+  audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
+  programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
+  dashboard card, the calendar file and clause coverage work from the first day; "Download programme (CSV)"
+  exports the programme in the columns the import reads (read back, it changes nothing). The rules
+  (`src/shared/audit-import.ts`, pure): a row needs a planned date, a scope and an auditor, as the form does; a
+  month with no day is read as its last day; clauses read as numbers, sections, ranges or "All", the rest named
+  and left out; done only with a date done not in the future; an auditor linked only when one member's name or
+  email matches, else kept as an outside auditor; same title and planned date as an audit on the programme is
+  left alone. `services/internal-audits/audit-import.ts`, `POST /audits/import`, `GET /audits/export.csv`,
+  `src/client/views/AuditImport.tsx`. Tests: `src/shared/audit-import.test.ts` (clauses, months, a schedule
+  under a title row, done and future dates, the export read back), `test/worker/audit-import.test.ts` (preview,
+  apply, coverage from a done audit, export and the same file twice as no change, the plan gate, viewers,
+  tenants), `Audits.test.tsx`. Not done: a schedule laid out as a month grid (one column per month, an X per
+  audit) is refused rather than read; findings from past audits are not imported; no free audit schedule
+  template on the marketing site yet (its columns would be the export's).
+
+
+
+
+
 - Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
   readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
   is text): `cal_on_time` (each calibration due date falling in an ended month is met when the gauge's next
@@ -267,7 +288,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   Auditor's check per row (obsolete, not released, external not recorded, released with no approver, review overdue
   or due within 60 days) that the import never reads; a Summary and a Read me. `apps/cmmc-site/src/document-master-list.mjs`;
   `test/document-master-list.test.mjs` recalculates twelve cases in LibreOffice, `test/unit/document-master-list-import.test.ts`
-  here imports it with the app's reader. Linked from home and What it does. Next, if shops ask: the same for internal audits.
+  here imports it with the app's reader. Linked from home and What it does. Next, if shops ask: the same for internal audits (their import done 2026-12-01, internal-audit-schedule-import; the free template not yet).
 
 - Sign-up spellings (2026-11-30, signup-aliases): `/?signup` (PayApps' spelling) opened Sign in; it now
   opens Create account like `/signup` (`?signup=0`, `false` or `no` excepted), and `/SignUp` in any case

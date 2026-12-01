@@ -662,6 +662,15 @@ the first audit of the paid edition (claims 2, the only gate it missed):
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
+- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
+  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
+  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
+  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
+  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
+  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
+  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
+  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
+  (needs the rules installed at build time); a Factur-X / French example.
 
 ## Next (by what stands between the bet and a paying accountant)
 
