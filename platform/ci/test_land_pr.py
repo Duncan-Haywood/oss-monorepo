@@ -155,6 +155,29 @@ class ChecksTest(unittest.TestCase):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)
 
+    def test_ready_flag_readies_draft_before_polling(self):
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=True),
+                       ("POST", "repos/o/r/pulls/7/ccr/ready_for_review"): {},
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": [
+                           {"name": "a", "status": "completed", "conclusion": "success"}]}})
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7, ready=True), api)
+        self.assertEqual(code, 0)
+        paths = [p for _, p, _ in api.calls]
+        post = paths.index("repos/o/r/pulls/7/ccr/ready_for_review")
+        first_poll = next(i for i, p in enumerate(paths) if p.startswith("repos/o/r/commits/abc123def/check-runs"))
+        self.assertLess(post, first_poll)
+        self.assertIn("ready: #7", out.getvalue())
+
+    def test_checks_without_ready_flag_leaves_draft(self):
+        self.run_checks([{"name": "a", "status": "completed", "conclusion": "success"}])
+        # run_checks' PR is not a draft; a draft without --ready is not touched either
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=True),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": []}})
+        with redirect_stdout(io.StringIO()):
+            lp.cmd_checks(args(number=7), api)
+        self.assertNotIn("POST", [m for m, _, _ in api.calls])
+
 
 
 class RegenTest(unittest.TestCase):
