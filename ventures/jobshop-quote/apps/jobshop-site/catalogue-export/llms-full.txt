@@ -9536,7 +9536,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this

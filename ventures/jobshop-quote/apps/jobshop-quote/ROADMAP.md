@@ -111,8 +111,23 @@ checks the pair. No customers yet.
   trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
   once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
   rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
-  same part), the shop load still counts an operation under way in full, and there is no clock on
+  same part), and there is no clock on
   finishing steps or on the page without a scan.
+- Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
+  `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an
+  operation under way in full"). Why: a job four hours into an eight-hour mill op held the mill for
+  all eight until someone marked the op done, so every lead time behind it came out a day long. Now
+  an operation not marked done books its quoted minutes less the minutes clocked on it (running
+  clocks to now, this shop's rows only, shipped jobs skipped). One clocked past its quote books
+  nothing left and the job row says "N ops clocked past the quote, not marked done: check the
+  floor", since the plan cannot know how long the machine stays on it; time on an op already marked
+  done changes nothing. The job row also shows the hours taken off. Model in `src/shared/shop-load.ts`
+  (`workLeft`), clocks summed in `services/quotes/shop-load.ts`; page text and the site's shop load
+  module page say it. Tests: `src/shared/shop-load.test.ts` ("time clocked on operations under
+  way": part-clocked, past the quote, done ops, odd figures, blank cycle, lead time moving up),
+  `test/worker/op-time.test.ts` ("clocked time on the shop load": D1 round trip, another org's row
+  ignored, op marked done). Not done: the finish date still assumes the remaining time starts at the
+  start of today (a clock running now is not placed at its current hour).
 - Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
   series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
   only the series' first number, so a shop moving over from an ERP learned what its next job would
