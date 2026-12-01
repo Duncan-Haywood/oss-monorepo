@@ -59,6 +59,22 @@ checks the pair. No customers yet.
   Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
   the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
 
+- Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
+  `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
+  a browser test" notes of the two entries below). Why: the remembered name only helps after
+  someone has typed the books' exact spelling once, and an estimator rarely knows whether the books
+  say "Example Robotics", "Example Robotics, LLC" or "Example Robotics Inc", so the first send for
+  each customer could still add a duplicate. The send card's customer field now suggests the
+  company's own customers and jobs (`GET /api/orgs/:orgId/quickbooks/customers`, estimators and up;
+  `listCustomers` in `packages/qbo-sync`, paged to 10,000) and says before the click whether the
+  name is in the books, new, a job the books lack, or close to a books name, with a one-click "Use"
+  for each close one (`matchBooksName`, `src/shared/qbo-customer.ts`). docs/QUICKBOOKS.md,
+  "Customer names as your books spell them". Tests: `packages/qbo-sync/test/qbo.test.ts` and
+  `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
+  `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
+  `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
+  suggestions on the quote log's batch card, which has no connection to read from today.
+
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send
   still uses the quote's company"). Why: a shop that typed "Example Robotics, LLC" for its CSV and IIF
@@ -70,7 +86,7 @@ checks the pair. No customers yet.
   created (an API-made job would land as a top-level customer), so a missing job is refused with
   what to do. The card's customer field moved above the Send button. docs/QUICKBOOKS.md, "Customer
   names as your books spell them"; tests: `test/worker/quickbooks.test.ts` ("the send's customer, as
-  the books name it"). Not done: picking from the connected company's customer list; a browser test.
+  the books name it"). Not done: picking from the connected company's customer list; a browser test (both landed: `qbo-customer-picker`, above).
 
 - Terms, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim `jobshop-site-legal`).
   Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant
@@ -1190,7 +1206,7 @@ checks the pair. No customers yet.
   spaces collapsed and case folded) for every later CSV and IIF, single or batch. Blank forgets it;
   saved only after the file is built. `services/quickbooks-customers.ts`, `shared/qbo-customer.ts`;
   `test/worker/quickbooks-customers.test.ts`. Not done: the connection's one-click send still uses
-  the quote's company (landed: `qbo-send-saved-customer`, above); picking from the connected company's customer list; a browser test.
+  the quote's company (landed: `qbo-send-saved-customer`, above); picking from the connected company's customer list; a browser test (both landed: `qbo-customer-picker`, above).
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won
