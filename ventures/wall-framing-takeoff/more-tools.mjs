@@ -56,6 +56,7 @@ export const GROUPS = [
   ]],
   ["Interior finishes", [
     ["drywall-calculator.html", "Drywall calculator"],
+    ["how-many-sheets-of-drywall.html", "Drywall sheets, counted"],
     ["paint-calculator.html", "Paint calculator"],
     ["trim-calculator.html", "Baseboard and casing calculator"],
     ["flooring-calculator.html", "Flooring calculator"],
@@ -106,6 +107,7 @@ export const GROUPS = [
     ["how-much-soffit-and-fascia.html", "Soffit panels and fascia boards, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
     ["how-much-j-channel.html", "J-channel round openings and rakes, counted"],
+    ["how-many-roof-vents.html", "Roof vents (ridge, soffit, box), hip vs. gable"],
   ]],
 ];
 

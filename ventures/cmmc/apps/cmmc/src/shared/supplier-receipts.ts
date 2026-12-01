@@ -1,0 +1,335 @@
+// The receiving log: one row per delivery from a supplier (material, a bought-in part, an outside
+// process coming back), with the date the purchase order promised, the date it arrived, how many
+// pieces came and how many were rejected at receiving inspection. A small shop keeps this on the
+// receiving clipboard or a spreadsheet, if at all; kept here, each supplier's on-time and accepted
+// figures work themselves out, a quality objective can fill from them, and the management review's
+// "Supplier performance" input (9.3.2 c 7) counts them for its period.
+//
+// ISO 9001 asks a shop to evaluate and monitor the performance of its external providers (8.4.1),
+// and AS9100D names on-time delivery among the things to monitor; neither text is quoted here (both
+// are copyrighted; docs/SOURCES.md, "Receiving log"). The figures are plain arithmetic on the rows
+// the shop recorded. The app sets no pass mark: a shop's own approved-supplier rules (or its
+// customer's) say what on-time share keeps a supplier approved. Shared by the Worker and the SPA;
+// everything here is pure.
+
+import { daysBetween, isIsoDate } from "./affirmation";
+
+export const RECEIPTS_CLAUSE_ID = "iso9001-8.4";
+/** Hard cap per organization, so one tenant cannot fill the database (about 50 a working day for a year and a half). */
+export const MAX_RECEIPTS_PER_ORG = 20_000;
+export const RECEIPT_SHORT_MAX = 200;
+export const RECEIPT_REF_MAX = 60;
+export const RECEIPT_NOTES_MAX = 2000;
+/** The most pieces one receipt can carry. */
+export const RECEIPT_QTY_MAX = 10_000_000;
+/** The default window the Suppliers tab works the figures over: the last 365 days. */
+export const PERFORMANCE_WINDOW_DAYS = 365;
+
+export interface ReceiptFields {
+  supplierId: string;
+  /** The purchase order or subcontract number, as the shop writes it. */
+  poRef: string;
+  /** What came in: a material, a part number, "anodize, 40 pcs of 7731-02". */
+  item: string;
+  /** The date the PO or the supplier promised (YYYY-MM-DD); null when none was given. */
+  dueOn: string | null;
+  /** The date it arrived at the shop (YYYY-MM-DD). */
+  receivedOn: string;
+  /** Pieces (or units) received. */
+  quantity: number;
+  /** Of those, rejected at receiving inspection. */
+  rejectedQty: number;
+  /** The NCR raised for the rejected pieces, if any (NCR-0001). */
+  ncrRef: string;
+  notes: string;
+}
+
+export interface ReceiptLike extends ReceiptFields {
+  id: string;
+}
+
+/** Problems that stop a receipt being saved; an empty list means it can be saved. */
+export function validateReceipt(
+  r: Pick<ReceiptFields, "dueOn" | "receivedOn" | "quantity" | "rejectedQty">,
+  today: string,
+): string[] {
+  const errors: string[] = [];
+  if (!isIsoDate(r.receivedOn)) errors.push("The date received must be a date (YYYY-MM-DD).");
+  else if (r.receivedOn > today) errors.push("The date received cannot be in the future.");
+  if (r.dueOn !== null && !isIsoDate(r.dueOn))
+    errors.push("The promised date must be a date (YYYY-MM-DD), or left blank.");
+  if (!Number.isInteger(r.quantity) || r.quantity < 1 || r.quantity > RECEIPT_QTY_MAX)
+    errors.push(`The quantity received must be a whole number from 1 to ${RECEIPT_QTY_MAX}.`);
+  if (!Number.isInteger(r.rejectedQty) || r.rejectedQty < 0)
+    errors.push("The quantity rejected must be a whole number, 0 or more.");
+  else if (Number.isInteger(r.quantity) && r.rejectedQty > r.quantity)
+    errors.push("More pieces cannot be rejected than were received.");
+  return errors;
+}
+
+/** Days after the promised date it arrived (0 or less is on time); null with no promised date. */
+export function daysLate(r: Pick<ReceiptFields, "dueOn" | "receivedOn">): number | null {
+  if (!r.dueOn || !isIsoDate(r.dueOn) || !isIsoDate(r.receivedOn)) return null;
+  return daysBetween(r.dueOn, r.receivedOn);
+}
+
+export const isLate = (r: Pick<ReceiptFields, "dueOn" | "receivedOn">) => (daysLate(r) ?? 0) > 0;
+
+const pct = (part: number, whole: number) =>
+  whole ? Math.round((part / whole) * 1000) / 10 : null;
+
+export interface SupplierPerformance {
+  supplierId: string;
+  /** Receipts in the window. */
+  receipts: number;
+  /** Of those, the ones with a promised date (only these count for on time). */
+  withDue: number;
+  onTime: number;
+  late: number;
+  /** On time / with a promised date, in % to one decimal; null with none promised. */
+  onTimePct: number | null;
+  /** Mean days late over the late receipts only; null when none was late. */
+  meanDaysLate: number | null;
+  pieces: number;
+  rejected: number;
+  /** Pieces accepted / pieces received, in % to one decimal; null with nothing received. */
+  acceptedPct: number | null;
+  /** Receipts with pieces rejected. */
+  rejectedReceipts: number;
+  /** Receipts with pieces rejected and no NCR named. */
+  rejectedWithoutNcr: number;
+  lastReceivedOn: string | null;
+}
+
+/** One supplier's figures over the receipts given (already cut to the window). */
+export function performanceOf(
+  supplierId: string,
+  receipts: readonly Pick<
+    ReceiptFields,
+    "dueOn" | "receivedOn" | "quantity" | "rejectedQty" | "ncrRef"
+  >[],
+): SupplierPerformance {
+  let withDue = 0;
+  let late = 0;
+  let lateDays = 0;
+  let pieces = 0;
+  let rejected = 0;
+  let rejectedReceipts = 0;
+  let rejectedWithoutNcr = 0;
+  let lastReceivedOn: string | null = null;
+  for (const r of receipts) {
+    const d = daysLate(r);
+    if (d !== null) {
+      withDue++;
+      if (d > 0) {
+        late++;
+        lateDays += d;
+      }
+    }
+    pieces += r.quantity;
+    rejected += r.rejectedQty;
+    if (r.rejectedQty > 0) {
+      rejectedReceipts++;
+      if (!r.ncrRef.trim()) rejectedWithoutNcr++;
+    }
+    if (!lastReceivedOn || r.receivedOn > lastReceivedOn) lastReceivedOn = r.receivedOn;
+  }
+  return {
+    supplierId,
+    receipts: receipts.length,
+    withDue,
+    onTime: withDue - late,
+    late,
+    onTimePct: pct(withDue - late, withDue),
+    meanDaysLate: late ? Math.round((lateDays / late) * 10) / 10 : null,
+    pieces,
+    rejected,
+    acceptedPct: pct(pieces - rejected, pieces),
+    rejectedReceipts,
+    rejectedWithoutNcr,
+    lastReceivedOn,
+  };
+}
+
+/**
+ * Every supplier's figures over receipts received from `from` to `to` (inclusive), one entry per
+ * supplier with a receipt in the window. Sorted worst first: lowest on-time share, then lowest
+ * accepted share, then the most receipts, so the supplier to talk to heads the list.
+ */
+export function supplierPerformance(
+  receipts: readonly ReceiptLike[],
+  from: string,
+  to: string,
+): SupplierPerformance[] {
+  const bySupplier = new Map<string, ReceiptLike[]>();
+  for (const r of receipts) {
+    if (r.receivedOn < from || r.receivedOn > to) continue;
+    const list = bySupplier.get(r.supplierId);
+    if (list) list.push(r);
+    else bySupplier.set(r.supplierId, [r]);
+  }
+  const rank = (v: number | null) => v ?? 101;
+  return [...bySupplier.entries()]
+    .map(([id, list]) => performanceOf(id, list))
+    .sort(
+      (a, b) =>
+        rank(a.onTimePct) - rank(b.onTimePct) ||
+        rank(a.acceptedPct) - rank(b.acceptedPct) ||
+        b.receipts - a.receipts ||
+        a.supplierId.localeCompare(b.supplierId),
+    );
+}
+
+// ---- The quality objective feeds (see quality-objectives.ts, "derived feeds") ----
+
+/** One receipt, as the objective feeds and the management review read it. */
+export interface FeedReceipt {
+  supplierName: string;
+  poRef: string;
+  dueOn: string | null;
+  receivedOn: string;
+  quantity: number;
+  rejectedQty: number;
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const listed = (items: string[], max = 3) =>
+  items.length > max
+    ? `${items.slice(0, max).join(", ")} and ${items.length - max} more`
+    : items.join(", ");
+const label = (r: FeedReceipt) =>
+  r.poRef.trim() ? `${r.supplierName} ${r.poRef}` : r.supplierName;
+
+/**
+ * The month's on-time figure: receipts that arrived in the month with a promised date, and the
+ * share that arrived on or before it. A delivery still not in at the month's end is not counted
+ * until it arrives (the log records deliveries, not open orders), and then counts as late in the
+ * month it arrived. A month with no promised receipts is 100 with a note, as the gauge feed does.
+ */
+export function receiptsOnTimeMonth(
+  receipts: readonly FeedReceipt[],
+  month: string,
+): { value: number; note: string } {
+  const due = receipts.filter((r) => r.receivedOn.slice(0, 7) === month && daysLate(r) !== null);
+  if (!due.length)
+    return {
+      value: 100,
+      note: "From the receiving log: no receipts with a promised date arrived this month.",
+    };
+  const late = due.filter(isLate);
+  const value = pct(due.length - late.length, due.length) as number;
+  return {
+    value,
+    note: `From the receiving log: ${due.length - late.length} of ${plural(due.length, "receipt")} with a promised date on time${late.length ? `; late: ${listed(late.map((r) => `${label(r)} (${daysLate(r)} d)`))}` : ""}.`,
+  };
+}
+
+/** The month's pieces rejected at receiving inspection, naming the suppliers behind them. */
+export function receiptsRejectedMonth(
+  receipts: readonly FeedReceipt[],
+  month: string,
+): { value: number; note: string } {
+  const inMonth = receipts.filter((r) => r.receivedOn.slice(0, 7) === month);
+  const rejected = inMonth.filter((r) => r.rejectedQty > 0);
+  const pieces = inMonth.reduce((s, r) => s + r.quantity, 0);
+  if (!rejected.length)
+    return {
+      value: 0,
+      note: inMonth.length
+        ? `From the receiving log: ${plural(inMonth.length, "receipt")}, ${plural(pieces, "piece")}, none rejected.`
+        : "From the receiving log: nothing received this month.",
+    };
+  const value = rejected.reduce((s, r) => s + r.rejectedQty, 0);
+  return {
+    value,
+    note: `From the receiving log: ${value} of ${plural(pieces, "piece")} rejected (${listed(rejected.map((r) => `${label(r)}: ${r.rejectedQty}`))}).`,
+  };
+}
+
+/**
+ * The management review's supplier-performance lines for a period: how many deliveries, the on-time
+ * share, the late suppliers, the pieces rejected and by whom. Empty when nothing arrived in it.
+ */
+export function receiptFacts(receipts: readonly FeedReceipt[], from: string, to: string): string[] {
+  const inPeriod = receipts.filter((r) => r.receivedOn >= from && r.receivedOn <= to);
+  if (!inPeriod.length) return [];
+  const suppliers = new Set(inPeriod.map((r) => r.supplierName.trim().toLowerCase()));
+  const due = inPeriod.filter((r) => daysLate(r) !== null);
+  const late = due.filter(isLate);
+  const lateBy = countBy(late.map((r) => r.supplierName.trim()));
+  const pieces = inPeriod.reduce((s, r) => s + r.quantity, 0);
+  const rejectedRows = inPeriod.filter((r) => r.rejectedQty > 0);
+  const rejected = rejectedRows.reduce((s, r) => s + r.rejectedQty, 0);
+  const rejectedBy = countBy(rejectedRows.map((r) => r.supplierName.trim()));
+  const out = [
+    `Receiving log: ${plural(inPeriod.length, "delivery", "deliveries")} from ${plural(suppliers.size, "supplier")} in the period; ${
+      due.length
+        ? `${due.length - late.length} of the ${due.length} with a promised date on time (${pct(due.length - late.length, due.length)}%)`
+        : "none had a promised date recorded"
+    }.`,
+  ];
+  if (late.length)
+    out.push(
+      `Late deliveries by supplier: ${listed(
+        lateBy.map(([n, c]) => `${n} ${c}`),
+        5,
+      )}.`,
+    );
+  out.push(
+    rejected
+      ? `Rejected at receiving: ${rejected} of ${plural(pieces, "piece")} (${pct(rejected, pieces)}%) on ${plural(rejectedRows.length, "delivery", "deliveries")} (${listed(
+          rejectedBy.map(([n, c]) => (c > 1 ? `${n}, ${c} deliveries` : n)),
+          5,
+        )}).`
+      : `Rejected at receiving: none of ${plural(pieces, "piece")}.`,
+  );
+  return out;
+}
+
+function countBy(names: string[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const n of names) m.set(n, (m.get(n) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+// ---- CSV ----
+
+const csvCell = (v: string) => {
+  // A cell that a spreadsheet would read as a formula is prefixed with an apostrophe.
+  const guarded = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v;
+  return /[",\n\r]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
+};
+
+/** The receiving log as CSV, newest first, with days late worked out. */
+export function receiptsCsv(rows: readonly (ReceiptLike & { supplierName: string })[]): string {
+  const head = [
+    "Received",
+    "Supplier",
+    "PO",
+    "Item",
+    "Promised",
+    "Days late",
+    "Quantity",
+    "Rejected",
+    "NCR",
+    "Notes",
+  ];
+  const body = [...rows]
+    .sort((a, b) => b.receivedOn.localeCompare(a.receivedOn) || a.id.localeCompare(b.id))
+    .map((r) => {
+      const d = daysLate(r);
+      return [
+        r.receivedOn,
+        r.supplierName,
+        r.poRef,
+        r.item,
+        r.dueOn ?? "",
+        d === null ? "" : String(Math.max(0, d)),
+        String(r.quantity),
+        String(r.rejectedQty),
+        r.ncrRef,
+        r.notes,
+      ];
+    });
+  return `${[head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
