@@ -119,7 +119,9 @@ test("panels hung across the overhang: one piece the overhang deep per panel wid
   assert.equal(e.panels, 10);
   assert.equal(e.panelRun, "across");
   // along the wall the same overhang takes 2 courses of 12 in panel: 2 x 2 x 504 in -> 14 panels
-  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 14);
+  assert.equal(layoutEaves({ waste: 0, panelRun: "along" }, roof).panels, 14);
+  // across is the default (2026-12-01, soffit-across-default)
+  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 10);
   assert.match(eavesText(e)[0], /84 pieces of 12 in panel cut across the overhang -> 10 panels/);
   assert.equal(layoutEaves({ panelRun: "diagonal" }, roof).ok, false);
 });

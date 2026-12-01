@@ -9,7 +9,7 @@
 // x-default -> the language chooser at /). Plus index.html (chooser), 404.html, site.css,
 // sitemap.xml (with xhtml:link alternates), robots.txt, llms.txt, _headers and build-manifest.json.
 // Same conventions as apps/grants/docs/SEO.md: honest copy only, no invented stats or reviews.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COUNTRIES, SOURCES, sourcesFor } from "./content/deadlines.mjs";
@@ -32,6 +32,14 @@ import { LANGS, readConfig, SITE_NAME } from "./site.config.mjs";
 
 const APP = dirname(fileURLToPath(import.meta.url));
 export const I18N = { de, fr, en, nl };
+
+/** The worked example's engine output (build-sample.mjs writes it; test/sample.test.mjs keeps it current). */
+export const SAMPLE = JSON.parse(readFileSync(join(APP, "content", "sample-report.json"), "utf8"));
+/** Where the example's two files are served, next to the pages. */
+export const SAMPLE_PATHS = {
+  input: `/sample/${SAMPLE.file}`,
+  fixed: `/sample/${SAMPLE.file.replace(/\.xml$/, "-corrected.xml")}`,
+};
 
 /** AI search/answer crawlers named in robots.txt (same list as apps/grants scripts/prerender.mjs). */
 const AI_CRAWLERS = [
@@ -158,10 +166,57 @@ ${countries}
 </form>`;
   }
 
+  /** The worked example (page "example"), rendered from SAMPLE in this language. */
+  const sampleOf = SAMPLE.langs[lang];
+  const st = t.sample ?? {};
+  const findingRows = (list) =>
+    list
+      .map(
+        (f) =>
+          `<tr><td class="nowrap"><code>${esc(f.rule)}</code>${f.severity === "warning" ? `<br><span class="tag">${esc(st.warning)}</span>` : ""}</td>` +
+          `<td><strong>${esc(f.title)}</strong><br>${esc(f.action)}${f.notice ? `<br><span class="small">${esc(f.notice)}</span>` : ""}</td></tr>`,
+      )
+      .join("\n");
+  const findingsTable = (list) =>
+    `<table class="findings"><thead><tr><th>${esc(st.rule)}</th><th>${esc(st.explanation)}</th></tr></thead><tbody>\n${findingRows(list)}\n</tbody></table>`;
+  const sample = {
+    file: SAMPLE.file,
+    sha256: SAMPLE.sha256,
+    bytes: SAMPLE.bytes,
+    profile: SAMPLE.profile,
+    bmfKind: SAMPLE.bmf?.kind ?? null,
+    bmfItems: SAMPLE.bmf?.items ?? [],
+    counts: {
+      findings: sampleOf.findings.length,
+      blocking: sampleOf.findings.filter((f) => f.severity !== "warning").length,
+      warnings: sampleOf.findings.filter((f) => f.severity === "warning").length,
+      fixes: SAMPLE.applied.length,
+      remaining: sampleOf.remaining.length,
+    },
+    inputLink: (text) => `<a href="${SAMPLE_PATHS.input}" download>${text}</a>`,
+    fixedLink: (text) => `<a href="${SAMPLE_PATHS.fixed}" download>${text}</a>`,
+    findings: () => findingsTable(sampleOf.findings),
+    remaining: () => findingsTable(sampleOf.remaining),
+    /** Each applied fix: its label (the engine's, or this language's copy), the change, the rules it cleared. */
+    fixes: () =>
+      `<ul>\n${SAMPLE.applied
+        .map((a) => {
+          const label = sampleOf.labels[a.id] ?? st.fixLabels?.[a.id] ?? a.id;
+          const changes = a.changes
+            .map((ch) => `<code>${esc(ch.element)}</code>${colon} <code>${esc(ch.before)}</code> → <code>${esc(ch.after)}</code>`)
+            .join("; ");
+          return `<li><strong>${esc(label)}.</strong> ${changes} (${esc(st.clears)} ${a.resolves.map((r) => `<code>${esc(r)}</code>`).join(", ")})</li>`;
+        })
+        .join("\n")}\n</ul>`,
+    diff: () => `<pre class="diff">${esc(SAMPLE.diff)}</pre>`,
+  };
+
   return {
     lang,
     t,
     cfg,
+    sample,
+    sourceLink,
     esc,
     link,
     a,
@@ -267,6 +322,7 @@ function layout(cfg, p, lang, content) {
   const fullTitle = p.id === "home" ? `${SITE_NAME}: ${title}` : `${title} | ${SITE_NAME}`;
   const nav = [
     "accountants",
+    "example",
     "api",
     "pricing",
     "deadlines-de",
@@ -485,6 +541,8 @@ export function build({ outDir = join(APP, "dist"), env = process.env, prod = fa
       manifest.pages.push({ id: p.id, lang, path, index: Boolean(p.index), title: content.title });
     }
   }
+  put(SAMPLE_PATHS.input.slice(1), SAMPLE.input);
+  put(SAMPLE_PATHS.fixed.slice(1), SAMPLE.fixed);
   put("index.html", chooser(cfg));
   put("404.html", notFound());
   put("sitemap.xml", sitemap(cfg, PAGES));
@@ -537,6 +595,9 @@ table{width:100%;border-collapse:collapse;margin:16px 0;display:block;overflow-x
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 @media (max-width:640px){table.deadlines thead{display:none}table.deadlines tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.deadlines td{display:inline;border:0;padding:0 8px 0 0}table.deadlines td:last-child{display:block;padding-top:4px}}
 .checks{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr))}
+table.findings td:first-child{width:9em}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:4px;background:var(--warn-bg)}
+pre.diff{white-space:pre;font-size:13px}
 pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px}
 form.signup{display:grid;gap:12px;max-width:520px;margin-top:16px}
 form.signup input[type=email]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}

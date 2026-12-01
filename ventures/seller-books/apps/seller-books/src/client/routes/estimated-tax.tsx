@@ -171,6 +171,11 @@ export function EstimatedTaxPage() {
           body,
         });
         qc.setQueryData(["estimated-tax-settings", orgId, year], res);
+        // The Schedule C page's rate box reads the saved rate alone (routes/tax.tsx).
+        qc.setQueryData(["saved-mileage-rate", orgId, year], {
+          year,
+          mileageRate: res.settings?.mileageRate ?? null,
+        });
         forget(orgId, year);
         setSaveState("saved");
       } catch {
