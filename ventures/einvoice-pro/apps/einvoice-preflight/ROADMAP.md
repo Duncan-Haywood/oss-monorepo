@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
+  `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
+  now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
+  five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
+  with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
+  an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
