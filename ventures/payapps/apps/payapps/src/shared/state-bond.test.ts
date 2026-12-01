@@ -23,7 +23,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the thirty-nine states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -64,12 +64,13 @@ describe("state bond claims", () => {
       "UT",
       "VA",
       "WA",
+      "WV",
       "WY",
     ]);
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]).toContain(rule?.checkedOn);
     }
   });
 
@@ -518,6 +519,27 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/no notice to the contractor/);
     expect(notes).toMatch(/30 days after that notice ends/);
     expect(notes).toMatch(/\$100,000/);
+  });
+
+  it("West Virginia: § 38-2-39 sets no notice and no suit date, so nothing is dated and the bond's terms are named", () => {
+    for (const tier of ["first", "second", "remote", null] as const) {
+      const wv = checked("WV", tier, ACCEPTED);
+      expect(wv.steps.map((s) => s.citation)).toEqual(["W. Va. Code § 38-2-39"]);
+      expect(wv.dated).toEqual([]);
+      expect(wv.steps[0]?.who).toBe("all");
+      expect(wv.steps[0]?.statutoryOn).toBeNull();
+      expect(wv.steps[0]?.waitsFor).toMatch(/bond's own claim terms/);
+    }
+    // Below a subcontractor the statute's own words replace the generic tier caution.
+    const remote = checked("WV", "remote");
+    expect(remote.notes[0]).toMatch(/"delivered to him"/);
+    expect(remote.notes.join(" ")).not.toMatch(/how the state reads "subcontractor"/);
+    const notes = STATE_BOND_RULES.WV?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/sets no notice to the contractor or the surety and no deadline/);
+    expect(notes).toMatch(/PayApps suggests \(the statute does not say this\)/);
+    expect(notes).toMatch(/clerk of the county court/);
+    expect(notes).toMatch(/no mechanics' lien on a public building/);
+    expect(notes).toMatch(/§ 5-22-1\(e\)/);
   });
 
   it("Hawaii: everyone notifies the contractor and surety within 90 days; one year to sue, from your own last day", () => {

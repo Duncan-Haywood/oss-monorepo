@@ -125,6 +125,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/proshop-alternative",
+      label: "ProShop alternative",
+      title: `ProShop alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `ProShop and ${SITE_NAME} side by side from each product's own pages: what each is, price, implementation, estimating, AI, CUI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,

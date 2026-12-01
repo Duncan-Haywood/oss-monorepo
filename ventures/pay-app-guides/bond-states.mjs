@@ -146,6 +146,8 @@ export function renderPage(m, code) {
   const counter = `guide_bond_state_${code.toLowerCase()}_viewed`;
   const security = rule.security ?? "There is no lien on public work, so the prime contractor's payment bond is the security, and the bond claim steps below are how you keep it.";
   const tierWords = rule.anyTier ?? rule.remoteTier;
+  // A state whose statute sets no date at all (West Virginia) gets nothing dated, even with every day entered.
+  const neverDated = m.stateBondClaim(code, { tier: null, lastFurnishedOn: "2026-07-10", acceptedOn: "2026-12-14", lienFiledOn: "2026-08-03" }).dated.length === 0;
   const rows = steps.map((s) => `      <tr role="row"><td role="cell" data-label="Who">${esc(Object.hasOwn(WHO, s.who) ? WHO[s.who] : s.who)}</td><td role="cell" data-label="Step">${esc(s.act)}</td><td role="cell" data-label="Deadline">${esc(forPage(s.rule))}</td><td role="cell" data-label="Statute">${esc(s.citation)}</td></tr>`).join("\n");
   const ld = [
     { "@context": "https://schema.org", "@type": "Article", headline: title, datePublished: "2026-11-28", dateModified: rule.checkedOn },
@@ -229,7 +231,7 @@ ${faq.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join("\n")}
 
 <section class="card cta" id="early-access">
   <h2>${esc(Cap(where))} ${remedy} dates on every public job</h2>
-  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as a ${esc(where)} public job and it lists these steps dated from your last day and the acceptance${code === "KY" ? ", and the suit from the day you enter for the filing" : ""}, and the cash page and weekly email name the next one 45 days before it is due while money is still owed. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
+  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as a ${esc(where)} public job and it lists ${neverDated ? `${steps.length === 1 ? "this step" : "these steps"} and the statute's notes on the job page (none of them counts from a day the job records)` : `these steps dated from your last day and the acceptance${code === "KY" ? ", and the suit from the day you enter for the filing" : ""}, and the cash page and weekly email name the next one 45 days before it is due while money is still owed`}. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
 </section>
 </main>
 <footer>

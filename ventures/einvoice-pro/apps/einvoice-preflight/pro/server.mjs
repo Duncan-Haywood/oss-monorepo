@@ -82,6 +82,20 @@
 // x-usage-explained-used/-limit; on the metered `api` plan also x-usage-amount-cents (this month so
 // far, before the minimum). An invoice whose check finds errors is marked once a month
 // (errorDocuments): the `api` plan's explained unit.
+//
+// Client upload links ("Client upload links" in pro/README.md): the firm gives a client a private link;
+// the client drops its invoices there, without an account, and they land in that client's history.
+//   GET    /v1/clients/:id/upload-link       -> {link: {clientId, createdAt, expiresAt, lastUsedAt} | null}
+//   POST   /v1/clients/:id/upload-link       {days?: 1..365 (90)} -> 201 {link, token, path, url}: a new link,
+//                                            shown once (stored as SHA-256); an earlier link stops working
+//   DELETE /v1/clients/:id/upload-link       -> 204: the link stops working
+//   GET    /app/upload, /app/upload.js       the client's upload page (pro/web/upload.html); token in the fragment
+//   POST   /v1/upload/info                   {token} -> {firm, client, expiresAt, maxFiles, maxFileBytes}   (public)
+//   POST   /v1/upload?lang=                  {token, documents:[{name, content, encoding?}]} -> 201 {totals, files}
+//                                            (public): checked with the built-in texts only (no model, no fixes),
+//                                            metered to the firm's plan like a batch, saved to the client's history
+//                                            with origin "upload". Per client IP: UPLOAD_PER_IP_PER_HOUR (60).
+//                                            An unknown, revoked or expired link is 404 link_invalid.
 //   GET    /v1/clients/:id/history?limit=&before=      -> {items: Run[], nextCursor}
 //   GET    /v1/clients/:id/runs/:runId
 //   GET    /v1/dashboard?days=30&format=json|csv&lang=   -> Dashboard (pro/dashboard.mjs): every client's
@@ -133,6 +147,10 @@ import { renderInvoiceView, VIEW_CSP } from "./view.mjs";
 const MAX_BODY = 30 * 1024 * 1024;
 const MAX_BATCH = 50;
 const MAX_FILE = 1_048_576;
+/** One request from a client's upload link: fewer files than a batch, so a page posts in small steps. */
+export const MAX_UPLOAD_FILES = 20;
+const UPLOAD_DAYS_DEFAULT = 90;
+const UPLOAD_DAYS_MAX = 365;
 /** A plain PDF for the converter: letterhead logos make these bigger than an XML invoice. */
 const MAX_PDF = 5 * 1_048_576;
 const MAX_WEBHOOK = 256 * 1024;
@@ -149,6 +167,8 @@ const WEB_FILES = [
   ["/app/app.js", "app.js", "text/javascript; charset=utf-8"],
   ["/app/workspace-lib.mjs", "workspace-lib.mjs", "text/javascript; charset=utf-8"],
   ["/app/app.css", "app.css", "text/css; charset=utf-8"],
+  ["/app/upload", "upload.html", "text/html; charset=utf-8"],
+  ["/app/upload.js", "upload.js", "text/javascript; charset=utf-8"],
 ];
 /** @type {Record<string, { type: string, body: Buffer, etag: string }> | null} */
 let webCache = null;
@@ -430,6 +450,27 @@ export function createProHandler(deps = {}) {
   });
   /** Public link requests (sign-in and verification sends), per client IP and per day. */
   const linkRequests = signupLimiter({ perIpPerHour: 10, perDay: 1000, now });
+  /** Public upload-link requests (info and uploads), per client IP and per day for the process. */
+  const uploadRequests = signupLimiter({ perIpPerHour: Number(env.UPLOAD_PER_IP_PER_HOUR) || 60, perDay: Number(env.UPLOAD_PER_DAY) || 20_000, now });
+
+  /**
+   * The upload link a public request names, with its account and client; 404 for anything that is
+   * not a live link (unknown, revoked, expired, or a client since deleted), always the same answer.
+   * @param {import("node:http").IncomingMessage} req @param {unknown} token
+   */
+  async function uploadTarget(req, token) {
+    const verdict = uploadRequests.take(clientIp(req));
+    if (verdict !== "ok") throw new HttpError(429, "rate_limited", "Too many uploads from this address; try again later.");
+    const secret = typeof token === "string" && /^[\w-]{40,64}$/.test(token) ? token : null;
+    const invalid = new HttpError(404, "link_invalid", "This upload link is not valid any more. Ask your accountant for a new one.");
+    if (!secret) throw invalid;
+    const link = await store.findUploadLinkByHash(hashKey(secret));
+    if (!link) throw invalid;
+    const account = await store.getAccount(link.accountId);
+    const client = account ? await store.getClient(account.id, link.clientId) : null;
+    if (!account || !client) throw invalid;
+    return { link, account, client };
+  }
 
   function requireEmail() {
     if (!emailOn) throw new HttpError(503, "email_unavailable", "Email sign-in is not set up on this server; sign in with an API key.");
@@ -766,6 +807,71 @@ export function createProHandler(deps = {}) {
       return { status: 200, body: result };
     }
 
+    if (method === "POST" && p === "/v1/upload/info") {
+      const body = json(await readBody(req, 4096));
+      const { link, account: firm, client } = await uploadTarget(req, body.token);
+      // The firm's name and the client's: the person holding the link is that client, and needs to
+      // see it is the right one. Nothing else about the firm or its other clients.
+      return { status: 200, body: { firm: firm.name, client: client.name, expiresAt: link.expiresAt, maxFiles: MAX_UPLOAD_FILES, maxFileBytes: MAX_FILE } };
+    }
+    if (method === "POST" && p === "/v1/upload") {
+      const body = json(await readBody(req, MAX_UPLOAD_FILES * MAX_FILE * 1.4 + 4096));
+      const { account: firm, client } = await uploadTarget(req, body.token);
+      const docs = Array.isArray(body.documents) ? body.documents : null;
+      if (!docs || !docs.length) throw new HttpError(400, "invalid", "documents must be a non-empty list.");
+      if (docs.length > MAX_UPLOAD_FILES) throw new HttpError(400, "invalid", `Send at most ${MAX_UPLOAD_FILES} files at a time.`);
+      const inputs = docs.map((/** @type {any} */ d, /** @type {number} */ i) => {
+        const name = text(d?.name, 200) || `invoice-${i + 1}.xml`;
+        if (typeof d?.content !== "string") throw new HttpError(400, "invalid", `documents[${i}].content must be a string.`);
+        const bytes = d.encoding === "base64" ? Buffer.from(d.content, "base64") : Buffer.from(d.content, "utf8");
+        if (bytes.length > MAX_FILE) throw new HttpError(413, "too_large", `${name} exceeds ${MAX_FILE} bytes.`);
+        return { name, source: invoiceSource(name, bytes) };
+      });
+      const firmPlan = (await billing.entitlement(firm)).plan;
+      // Built-in explanation texts only: an upload never spends the firm's model budget, and the
+      // accountant applies fixes, not the client.
+      const opts = { ...checkOptions(url), fix: false, explain: true, cache: boundedCache, llm: null };
+      const hashes = inputs.map((input) => sha256(input.source));
+      let checked;
+      try {
+        checked = await metered(firm, firmPlan, hashes, async () => {
+          const out = [];
+          for (const input of inputs) out.push(await checkInvoice(input, opts));
+          return out;
+        });
+      } catch (e) {
+        // The firm's numbers are its own business: the client is told only to ask.
+        if (e instanceof HttpError && e.code === "quota_exceeded")
+          throw new HttpError(429, "quota_exceeded", "Your accountant's monthly allowance is used up. Please tell your accountant; files already sent are kept.");
+        throw e;
+      }
+      const results = checked.value;
+      await markErrors(firm, results.map((r, i) => [hashes[i], r]));
+      const files = results.map((r) => ({ ...runFileOf(r), origin: "upload" }));
+      const jobs = await jobsOf(inputs, results[0]?.lang);
+      await store.addRun(firm.id, {
+        clientId: client.id,
+        lang: results[0]?.lang ?? "en",
+        profile: results[0]?.profile ?? "",
+        totals: {
+          files: files.length,
+          passed: files.filter((f) => f.status === "pass").length,
+          failed: files.filter((f) => f.status !== "pass").length,
+          fixable: 0,
+        },
+        files,
+        ...(jobs.length ? { jobs: runJobsOf(jobs) } : {}),
+      });
+      // What the client sees: each file's verdict and its rule ids, not the firm's usage or history.
+      return {
+        status: 201,
+        body: {
+          totals: { files: files.length, passed: files.filter((f) => f.status === "pass").length },
+          files: files.map((f) => ({ file: f.file, status: f.status, blocking: f.blocking, rules: f.rules })),
+        },
+      };
+    }
+
     const { account } = await authenticate(req);
     const ent = await billing.entitlement(account);
     const plan = ent.plan;
@@ -1079,6 +1185,25 @@ export function createProHandler(deps = {}) {
         const updated = await store.updateClient(account.id, client.id, patch);
         if (!updated) throw new HttpError(404, "not_found", "No such client.");
         return { status: 200, body: updated };
+      }
+      if (rest === "/upload-link") {
+        if (method === "GET") return { status: 200, body: { link: await store.getUploadLink(account.id, client.id) } };
+        if (method === "DELETE") {
+          await store.deleteUploadLink(account.id, client.id);
+          return { status: 204, body: null };
+        }
+        if (method === "POST") {
+          const raw = await readBody(req, 4096);
+          const body = raw.length ? json(raw) : {};
+          const days = body.days === undefined ? UPLOAD_DAYS_DEFAULT : Number(body.days);
+          if (!Number.isInteger(days) || days < 1 || days > UPLOAD_DAYS_MAX) throw new HttpError(400, "invalid", `days must be a whole number from 1 to ${UPLOAD_DAYS_MAX}.`);
+          const tok = generateLinkToken();
+          const link = await store.setUploadLink(account.id, client.id, { hash: tok.hash, expiresAt: new Date(now().getTime() + days * 86_400_000).toISOString() });
+          if (!link) throw new HttpError(404, "not_found", "No such client.");
+          // The secret rides in the fragment, which browsers never send to a server or a Referer.
+          const path = `/app/upload#t=${tok.secret}`;
+          return { status: 201, body: { link, token: tok.secret, path, url: appUrl ? `${appUrl}${path}` : null } };
+        }
       }
       if (rest === "/history" && method === "GET") {
         const limit = Number(url.searchParams.get("limit") ?? "20") || 20;

@@ -41,6 +41,10 @@
     {
       "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
       "issue": "The roof notes said hurricane ties were 'not in the takeoff' while fasteners.rafterTies counted them; I nearly opened a feature claim for work that already existed."
+    },
+    {
+      "file": "ventures/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Every new front-door page rewrites the nav block in all ~74 pages of both editions, and the required checks took 40-60 min, so PR #21125 conflicted with main three times (each time another page had landed). Generating the nav at build time, or one shared nav file, would end the race."
     }
   ],
   "deviations": [
