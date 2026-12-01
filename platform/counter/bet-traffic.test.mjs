@@ -74,7 +74,7 @@ test('betTraffic with no data says so; renderText prints every bet', () => {
   assert.equal(betTraffic({}).to, null);
   assert.equal(renderText(betTraffic({})), 'No usage days to read.');
   const text = renderText(betTraffic({ visits, rum, ventures, days: 4 }));
-  for (const s of Object.values(BET_SITES)) assert.match(text, new RegExp(s.label.replace(/[#]/g, '\\#')));
+  for (const s of Object.values(BET_SITES)) assert.ok(text.includes(s.label), s.label);
   assert.match(text, /#1 PayApps: tools pay-application-generator 4; site \/payapps\/ 2, \/payapps\/pricing 1/);
   assert.match(text, /do not add them/);
 });
