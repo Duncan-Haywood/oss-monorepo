@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/payapps",
+  "stratum": "flagship",
+  "seed": "2026-12-01-f169",
+  "drawn_by": "reaudit",
+  "prior_audit": "portfolio/quality/audits/2026-11-30-payapps.json",
+  "auditor": "agent session (Claude), quality re-audit, see run record",
+  "status": "audited",
+  "professional": "a construction project accountant / AR specialist at a specialty subcontractor who prepares the G702/G703 pay application every month; first checks: line 7 is the sum of earlier certificates so a GC's cut is billed again on line 8, a job moved in mid-stream starts from the retainage the GC already accepted, and the QuickBooks invoice and credit memos never leave the same dollars open twice",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Drove the shipped src/shared/payapp-math.ts, qbo-invoice.ts and qbo-credit.ts from my own scripts (scratchpad/ra/check.ts, qbo.ts via an extensionless-import resolver hook) against hand calculations from G702 line definitions. Case A (GC certifies $30,000 of a $36,000 line 8): app #2 line 7 $30,000, line 8 $24,000 ($18,000 new + $6,000 cut billed again), gap field $6,000: pass. Case B (certificate recorded after #2 was submitted): #2 unchanged at line 8 $18,000, the cut reaches #3 (line 7 $48,000, line 8 $15,000): pass. Case C (mid-job start, old line 5a $3,000 vs $4,000 recomputed): $1,000 carried as released, split $500/$500, line 8 $9,000, per-line retainage $2,500/$1,500: pass. Case D (old 5a higher, $5,000): not carried, 10% of all work to date held, line 8 $10,000 with the warning: pass (my first written expectation of $11,000 was my own arithmetic slip; recomputed by hand, $45,000 - $35,000 = $10,000). QuickBooks for case A: work $20,000 + certificate_gap $6,000 + retainage held -$2,000 = $24,000 = line 8, retainage check 0; the certificate credit memo for #1 is $6,000, so the cut is open once. Held at 3: these are targeted cases, not a fuzz against an independent reference this round (the prior round's 452-application fuzz predates both fixes).",
+    "completeness": "Every prior defect re-checked against main at 30235d13f (prior_defects). The two that mattered to a project accountant are closed in code, UI, PDF, CSV and Excel exports (line 7 note via certificateGapNote in application-pdf.ts, csv.ts, xlsx.ts, pay-app.tsx). Browser e2e not re-run this round (the prior round ran specs 01 and 04); live app not loaded.",
+    "verification": "pnpm test:unit 203 files, 2,087 passed, 4 skipped (13.7 s); pnpm test:worker 120 files, 755 passed (55.9 s); tsc --noEmit clean. Seeded mutants via quality_mutate.py on the fixed code: certificateCounts timing (caught), line 7 ignoring certificates (caught), gap field zeroed (caught), carried total off by a cent (caught), pro-rata weights +1 (SURVIVED: no test had a fully released line next to the carried difference). A sixth, the `recomputed <= held` guard loosened, is an equivalent mutant (the later `total > 0` returns null anyway) and is left out of the rows. Score before this round's fix: 3, one live survivor of five in core money logic; this PR adds the test that kills it.",
+    "craft": "Read payapp-math.ts certificate and opening-carry paths, qbo-invoice.ts, qbo-credit.ts. The fixes are small pure functions with comments that explain the rule (certificateCounts, openingCarry, allocateProRata moved to avoid a circular import). Against: the large modules the prior audit named have grown, not shrunk: public-jobs.ts 2,377 -> 2,399 lines, routes/org/projects.ts 1,730 -> 1,815, services/quickbooks.ts 1,694 -> 2,183; ROADMAP 3,589 -> 3,925 lines.",
+    "claims": "The customer post says line 7 subtracts earlier certificates, not payments (docs/posts/2026-11-24-pay-applications-...md:378) and that a cut is billed again next month (:1049): both now match payapp-math.ts. The opening-balance label and ARCHITECTURE.md changed with PR 20572. Prices and disclaimers were checked by the prior round and are unchanged by these fixes; not re-checked here.",
+    "fitness": "The prior audit's main fitness gap (a GC's cut written off instead of re-billed) is gone: case A walks the accountant's month exactly as they would, including the QuickBooks credit memo that stops the cut showing open twice. A mid-job switch now starts from the retainage the GC accepted, which is the moment a new customer judges the tool.",
+    "domain": "G702 practice: line 7 = total of prior certificates (as certified), so a cut rolls into the next line 8: matches, and a certificate recorded after a later application was submitted reaches the next one rather than rewriting a sent application, which is what a careful AR person does. Change-order summary by net (prior defect 2): a change order changes the contract sum by one net amount (AIA G701), and line 2 is identical either way; I agree with the documented decision. Higher old line 5a not carried: defensible (the rate in force applies, warned), a practitioner would confirm with the GC as the warning says."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Line 7 after a GC cut (case A)",
+      "method": "hand calculation from G702 line definitions",
+      "command": "cd scratchpad/ra && node --import ./hook.mjs check.ts",
+      "expected": "#2 L7 3,000,000; L8 2,400,000; gap 600,000; L9 4,600,000",
+      "observed": "L7 3000000, L8 2400000, gap 600000, L9 4600000",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Certificate recorded after #2 was submitted (case B)",
+      "method": "hand: #2 frozen at applied; cut reaches #3",
+      "command": "cd scratchpad/ra && node --import ./hook.mjs check.ts",
+      "expected": "#2 L7 3,600,000 L8 1,800,000; #3 L7 4,800,000 L8 1,500,000 gap 600,000",
+      "observed": "identical",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Mid-job start, lower old line 5a (case C)",
+      "method": "hand: 10% of 40,000 = 4,000 vs 3,000 held; 1,000 released pro rata",
+      "command": "cd scratchpad/ra && node --import ./hook.mjs check.ts",
+      "expected": "ret 400,000; per line 250,000/150,000; L6 4,600,000; L7 3,700,000; L8 900,000",
+      "observed": "identical, warning opening_retainage_differs",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Mid-job start, higher old line 5a (case D)",
+      "method": "hand: not carried; 10% of 50,000 held; L8 = 45,000 - 35,000",
+      "command": "cd scratchpad/ra && node --import ./hook.mjs check.ts",
+      "expected": "ret 500,000; L8 1,000,000; warning",
+      "observed": "ret 500000, L8 1000000, opening_retainage_differs",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "QuickBooks invoice and certificate credit for case A",
+      "method": "hand: work = change in G; gap line = cut; retainage = change in line 5; credit = applied - certified",
+      "command": "cd scratchpad/ra && node --import ./hook.mjs qbo.ts",
+      "expected": "work 2,000,000; certificate_gap 600,000; retainage_held -200,000; total 2,400,000; credit 600,000",
+      "observed": "identical, retainageCheck 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "App unit and worker suites",
+      "method": "run",
+      "command": "cd ventures/payapps/apps/payapps && pnpm test:unit && pnpm test:worker",
+      "expected": "green",
+      "observed": "unit 203 files 2,087 passed 4 skipped; worker 120 files 755 passed",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Typecheck",
+      "method": "run",
+      "command": "cd ventures/payapps/apps/payapps && pnpm typecheck",
+      "expected": "exit 0",
+      "observed": "exit 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Large modules named by the prior audit",
+      "method": "line counts",
+      "command": "wc -l ventures/payapps/apps/payapps/src/shared/public-jobs.ts ventures/payapps/apps/payapps/src/worker/routes/org/projects.ts ventures/payapps/apps/payapps/src/worker/services/quickbooks.ts",
+      "expected": "smaller than 2,377 / 1,730 / 1,694",
+      "observed": "2,399 / 1,815 / 2,183",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Customer post's line 7 statements",
+      "method": "compare with payapp-math.ts line 7",
+      "command": "grep -n 'line 7\\|billed again' docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md",
+      "expected": "line 7 = earlier certificates; cut billed again",
+      "observed": ":378 and :1049 say so",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Line 7 note in every output",
+      "method": "grep consumers of previousCertificateGapCents",
+      "command": "grep -rn previousCertificateGap ventures/payapps/apps/payapps/src --include=*.ts --include=*.tsx",
+      "expected": "PDF, CSV, Excel, screen, QuickBooks",
+      "observed": "application-pdf.ts, csv.ts, xlsx.ts, pay-app.tsx, qbo-invoice.ts",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Stale test-count comment (prior defect 4)",
+      "method": "read",
+      "command": "sed -n 20,28p ventures/payapps/apps/payapps/vitest.unit.config.ts",
+      "expected": "no live count claimed",
+      "observed": "says the counts are that day's, not today's",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:126",
+      "change": "at < submitted -> at <= submitted || at === null",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:469",
+      "change": "line 7 counts certificates -> always the amount applied",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:482",
+      "change": "previousCertificateGapCents -> 0",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:708",
+      "change": "carried total recomputed - held -> recomputed - held - 1",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    },
+    {
+      "where": "apps/payapps/src/shared/payapp-math.ts:706",
+      "change": "pro-rata weights max(net,0) -> max(net,0) + 1",
+      "caught": false,
+      "test_cmd": "bash -c 'cd apps/payapps && pnpm exec vitest run --config vitest.unit.config.ts src/shared test/unit'"
+    }
+  ],
+  "prior_defects": [
+    {
+      "index": 0,
+      "severity": "medium",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "line 7 used the amount applied, not the amount certified",
+      "evidence": "closed by PR 20567 (and 20566 for exports), not listed in the prior audit's fix_prs; cases A and B pass, mutants at :469 and :482 caught"
+    },
+    {
+      "index": 1,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "mid-job start recomputed retainage instead of carrying the held line 5a",
+      "evidence": "closed by PR 20572; case C carries the lower figure to the cent; a higher one is not carried, by stated rule, with the warning (case D)"
+    },
+    {
+      "index": 2,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "open",
+      "what": "mixed change order classed by its net in the summary",
+      "evidence": "unchanged by design (ROADMAP: a change order changes the contract sum by one net amount, G701; line 2 is the same either way). I agree and do not carry it as a defect in this file; left 'open' because nothing was fixed"
+    },
+    {
+      "index": 3,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "open",
+      "what": "very large modules",
+      "evidence": "grown: public-jobs.ts 2,399, routes/org/projects.ts 1,815, services/quickbooks.ts 2,183 lines"
+    },
+    {
+      "index": 4,
+      "severity": "low",
+      "basis": "assumed",
+      "status": "closed",
+      "what": "stale test-count comment in vitest.unit.config.ts",
+      "evidence": "closed by PR 20572; the comment now dates its counts"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "what": "No test covered the pro-rata weights of the carried opening difference: max(net,0) + 1 survived every unit and worker test, so a fully released line could be handed part of the carry (negative retainage on that line in small cases).",
+      "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:706",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Large modules keep growing (quickbooks.ts +489 lines in a day); carried from the prior audit.",
+      "where": "ventures/payapps/apps/payapps/src/worker/services/quickbooks.ts:1",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The prior audit's fix_prs listed only PR 20572, while its main defect (line 7) was closed by PR 20567, so the record pointed at the wrong fix for its only medium defect.",
+      "where": "portfolio/quality/audits/2026-11-30-payapps.json:1",
+      "category": "other",
+      "origin": "audit"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Meets the bar, and the fixes hold. Of the prior audit's 5 defects, all counted fixed by the blanket rule, 3 are closed (line 7 now counts the GC's certificates, by PR 20567, which the prior record did not name; the mid-job carry and the stale comment, by PR 20572), 1 is a documented design choice I agree with, and 1 (large modules) is open and worse. Five hand cases against the shipped engine pass, including a cut billed again on the next line 8, a late certificate that never rewrites a sent application, and a QuickBooks invoice and credit memo that keep the cut open exactly once. 2,842 tests pass and typecheck is clean; 4 of 5 seeded mutants on the fixed code were caught, and the survivor (pro-rata weights of the opening carry) gets a test in this PR."
+}
