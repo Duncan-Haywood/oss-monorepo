@@ -5451,6 +5451,8 @@ see how a quote is built.
 
 The sleeve before the hone:
 how to quote CNC turning;
+a long bore drilled before it is honed:
+how to quote gun drilling;
 outside diameters ground to size:
 how to quote cylindrical
 grinding; how tight is tight:
@@ -5464,6 +5466,207 @@ engineering or financial advice, and the stocks, removal rates, feeds, times, pr
 are made up. Check every quote before you send it.
 
 ### Quote your next honed bore this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote gun drilling
+
+Source: https://marisstella.app/jobshop/how-to-quote-gun-drilling
+
+Guide
+
+## How to quote gun drilling
+
+A deep hole is priced by how the chips get out. Peck drill it on the lathe and the
+drill backs out to the top at every peck, so the deeper the hole, the more of the cycle is spent
+travelling instead of cutting; gun drill it and the coolant carries the chips out in one pass, but the
+machine, the setup and the tool cost more. Here is the method, one worked shaft quoted both ways at
+10, 100 and 500
+shafts, the quantity where gun drilling starts to pay, and the mistakes
+that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the hole off the drawing. Its diameter and tolerance, its depth, through
+or blind, the depth to diameter ratio, the straightness or drift allowed at the far end, the
+finish, the material and hardness, and whether a cross hole breaks into it.
+
+- Decide whether a twist drill can do it. Past some depth to diameter ratio your
+drills wander, pack with chips or break; where that line sits depends on your drills, your
+coolant and the straightness the drawing asks for. If it is past your line, the usual route is a
+gun drill, in house or sent out.
+
+- Time the peck cycle. Cut minutes = depth ÷ (feed a rev × rpm). With a full
+retract the drill rapids out of the hole after every peck and back down to where it stopped, so
+the rapid travel is the sum of every depth reached plus every depth returned to. Add a dwell a peck
+for the chips to clear.
+
+- Time the gun drill. Minutes = load and unload + (depth + the entry through the
+guide bushing) ÷ the penetration rate + depth ÷ the retract rate. Take the penetration rate from
+your own jobs in this material, not a catalogue.
+
+- Count the tools. A drill makes so many inches of hole, regrinds included,
+before it is scrapped. Tool wear a part = the tool's price × the depth drilled ÷ the inches a tool
+makes. It goes on the quote as a bought cost a part.
+
+- Quote every quantity both ways. The gun drill's setup is paid once a lot, and
+the minutes it saves are saved on every part, so the cheaper route changes with the quantity.
+Repeat the sum at each break and quote the cheaper way you can actually run.
+
+### A worked example
+
+A shaft in 4140 pre-hardened round bar: 1.25 in across, 8 in long, with a
+0.375 in hole through its length, a depth of 21.3 times its
+diameter. Every number here is made up to show the arithmetic; they are not
+typical speeds, feeds, pecks, penetration rates, tool lives, tool prices or rates for any machine,
+drill, material or region. Use your own drawing and your own times.
+
+- Material: the bar blank, 1.25 in across × 8.125
+in at 0.284 lb/cu in, is 2.832 lb, at
+$2.50 a lb plus 10% for the cut-off and bar ends, with
+a $60.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+45 min setup and 6 min a shaft to face both
+ends, turn the outside, chamfer and part off. Both routes.
+
+- Bench: $60.00 an hour,
+1.5 min a shaft to deburr the hole ends, blow out the chips, check the
+runout at the far end and pack. Both routes.
+
+- Markup: 20% on material and on what is bought (the
+drills), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+#### Route 1: peck drill on the lathe
+
+- Cutting: 8 ÷ (0.003 × 1,200 rpm) =
+2.222 min.
+
+- Pecks: 8 in ÷ 0.25 in a peck = 32 pecks. Out
+from each and back down to the last: 256 in of rapid travel for an
+8 in hole, ÷ 200 in/min = 1.28 min, plus
+32 × 0.02 min dwell = 0.64 min.
+
+- Drilling time: 2.222 + 1.28
++ 0.64 = 4.142, typed as
+4.15 min a shaft at $95.00 an hour, about
+$6.57 a shaft, plus 15 min
+to load the long drill, set its length and check a first hole.
+
+- Drill wear: an extra-long drill at $60.00 makes
+200 in of hole: $60.00 × 8 ÷ 200 =
+$2.40 a shaft.
+
+#### Route 2: gun drill
+
+- Drilling time: 1 min to load + (8 + 0.25) in ÷
+4 in/min + 8 ÷ 100 in/min to withdraw =
+3.1425, typed as 3.15 min a shaft on the
+gun drilling machine at $110.00 an hour, about
+$5.78 a shaft, plus 60 min
+to set the guide bushing and whip supports, bring up the coolant pressure, and drill and check a
+first hole for drift.
+
+- Gun drill wear: a gun drill at $400.00 makes
+2,000 in of hole over its regrinds: $400.00 × 8 ÷
+2,000 = $1.60 a shaft.
+
+The made-up shaft peck drilled on the CNC lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 shafts100 shafts500 shafts
+
+Drilling minutes a shaft4.154.154.15
+Material (bar)$77.87$778.73$3,893.63Setups$95.00$95.00$95.00Run time$175.71$1,757.08$8,785.42Bought (tool wear)$24.00$240.00$1,200.00Cost$372.58$2,870.81$13,974.05Markup$20.37$203.75$1,018.73Price each$39.30$30.75$29.99Line total$393.00$3,075.00$14,995.00
+
+The same shaft gun drilled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 shafts100 shafts500 shafts
+
+Drilling minutes a shaft3.153.153.15
+Material (bar)$77.87$778.73$3,893.63Setups$181.25$181.25$181.25Run time$167.75$1,677.50$8,387.50Bought (tool wear)$16.00$160.00$800.00Cost$442.87$2,797.48$13,262.38Markup$18.77$187.75$938.73Price each$46.17$29.86$28.41Line total$461.70$2,986.00$14,205.00
+
+What the tables show:
+
+- Pecking is mostly not cutting. The drill cuts for
+2.22 of the 4.14 minutes; the other
+46% is rapids and dwells. Double the hole to 16 in at the
+same peck and the rapid travel goes from 256 in to
+1,024 in, about four times, because every peck goes back to the top.
+
+- The gun drill is cheaper a shaft. Peck drilling spends about
+$8.97 a shaft on lathe time and drills; gun drilling about
+$7.38 on machine time and the gun drill, about
+$1.60 less before markup.
+
+- The setup is not. The gun drill's setup costs about
+$86.25 more a lot than the long drill's, so at
+10 shafts peck drilling is cheaper: $39.30
+each against $46.17.
+
+- Gun drilling pays from 50 shafts. At 49 gun drilling
+saves nothing yet ($1,555.26 pecked, $1,555.26 gun
+drilled); from 50 shafts the gun drilled route is ($1,583.50
+against $1,585.00).
+
+- Quote the route you will run. At 100 shafts gun
+drilling is $29.86 each against
+$30.75; at 500,
+$28.41 against $29.99. A
+deeper hole moves the crossover down; a shorter one, or a dearer gun drilling rate, moves it up:
+run your own numbers.
+
+### Mistakes that lose money on jobs you win
+
+- Timing a peck cycle from the feed alone. Depth ÷ feed is only the cutting;
+the retracts and dwells come close to it here, can pass it in a deeper hole, and grow faster than
+the depth.
+
+- Quoting a twist drill past where it holds the hole. A drill that wanders
+leaves a hole that breaks out of the side or misses the far-end position, and the part is scrap
+after all the turning is done. Straightness on the drawing can decide the route before the price
+does.
+
+- Pricing the tools as free. Long drills and gun drills wear by the inch of hole;
+a part twice as deep uses twice the tool.
+
+- Forgetting the gun drill's setup. The bushing, the whip supports, the coolant
+and a first hole checked for drift are paid once a lot, and on a short run they are most of the
+drilling cost.
+
+- One penetration rate for every job. Hardness, alloy, hole size and a hole
+that crosses another change the rate and the tool life; time them from your own jobs.
+
+- Quoting only one route. Below the crossover pecking is cheaper; above it the
+gun drill is. If you send gun drilling out, price it as an outside service with its minimum and the
+days it adds instead.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out peck cycles, penetration times, tool wear or crossovers: you type
+the minutes a shaft as an operation on your lathe or gun drill, as above, and can quote the shaft
+twice to compare. What it does: each quote line carries the bar from your rate card priced by the
+pound with its minimum, the lathe, gun drill and bench each at its own rate, and the tool wear as a
+bought cost a part. Every quantity break follows, every figure showing the rate it came from, and a
+line missing a time or a material is blocked rather than priced as if it were free. Both routes above
+are priced to the cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The shaft around the hole:
+how to quote CNC turning; a
+bore taken to size after drilling:
+how to quote honing; sending the
+drilling out:
+how to quote outside
+processing; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, feeds, pecks, penetration rates, tool lives, times,
+prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next deep hole this way
 
 The Early access plan is free and needs no card.
 
@@ -6606,6 +6809,8 @@ a keyway through the bore:
 how to quote broaching;
 a bore honed to size:
 how to quote honing;
+a long hole down the center:
+how to quote gun drilling;
 stainless parts passivated in house:
 how to quote passivation.
 
@@ -8888,6 +9093,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote laser marking
 - How to quote broaching
 - How to quote honing
+- How to quote gun drilling
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
