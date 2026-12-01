@@ -38,7 +38,7 @@
     }
   },
   "counts": {
-    "ventures": 1449,
+    "ventures": 1450,
     "by_vertical": {
       "construction": 167,
       "manufacturing-engineering": 10,
@@ -52,7 +52,7 @@
       "consumer": 91,
       "hardware-open-designs": 4,
       "research-tool": 49,
-      "other": 478
+      "other": 479
     },
     "front_doors_by_bet": {
       "payapps": 155,
@@ -65,7 +65,7 @@
     },
     "by_status": {
       "front-door": 309,
-      "frozen": 1140
+      "frozen": 1141
     }
   },
   "ventures": [
@@ -1955,7 +1955,7 @@
       "venture": "cnc-machining-quote-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -2931,7 +2931,7 @@
       "venture": "dxf-nesting",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -5558,7 +5558,7 @@
       "venture": "laser-cutting-engraving-job-price-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -5854,7 +5854,7 @@
       "venture": "machine-shop-guides",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
@@ -7091,6 +7091,14 @@
       "status": "frozen"
     },
     {
+      "venture": "petal-and-wing",
+      "vertical": "other",
+      "rule": "fallback",
+      "site_category": "more",
+      "front_door_for": null,
+      "status": "frozen"
+    },
+    {
       "venture": "pg-hba-check",
       "vertical": "other",
       "rule": "category:ci",
@@ -7374,7 +7382,7 @@
       "venture": "powder-coating-job-price-calculator",
       "vertical": "manufacturing-engineering",
       "rule": "slug",
-      "site_category": "services",
+      "site_category": "job-shops",
       "front_door_for": "jobshop-quote",
       "status": "front-door"
     },
