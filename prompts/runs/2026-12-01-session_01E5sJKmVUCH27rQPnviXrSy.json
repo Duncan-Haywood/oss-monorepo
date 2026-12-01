@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "main's jobshop-site lint and catalogue export were red after two parallel PRs merged; fixed in this PR"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -47,7 +49,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Re-land of PR #20931. No new post: the change is a feature-gap fix inside the app already documented in docs/QUICKBOOKS.md by the original run; a post for one form field would be thin (CLAUDE.md, consolidated posts).",
+  "notes": "Re-land of PR #20931. No new post: the change is a feature-gap fix inside the app already documented in docs/QUICKBOOKS.md by the original run; a post for one form field would be thin (CLAUDE.md, consolidated posts). CI: risk-review starved twice (ci_starvation: no runner), rerun. jobshop-site red for a real reason inherited from main (#20933 vs broaching/laser-marking pages: unsorted import, stale catalogue-export); fixed forward here. Local: jobshop-quote biome clean, typecheck clean, 1216 unit + 25 QuickBooks worker tests; jobshop-site biome ci, 268 unit + 13 worker tests.",
   "corrections": [],
   "redteam": null,
   "usage": {
