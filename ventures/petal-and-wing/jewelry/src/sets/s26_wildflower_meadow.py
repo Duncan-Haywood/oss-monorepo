@@ -2,7 +2,7 @@
 
 Theme: three wildflowers mixed casually, as if picked on a walk, with slim grass-blade leaves between:
   poppy       four broad ruffled petals round a peach / pink / blush centre (the big flower of the set)
-  cornflower  seven or eight flared petals round an aqua or lavender centre (the mid flower)
+  cornflower  nine flared, fringe-tipped petals round an aqua or lavender centre (the mid flower)
   daisy       ten to twelve slim petals round a sunny yellow centre (the little flower)
 One motif family at a ladder of scales, so every piece reads as the same meadow:
   XL  poppy 5.2 mm petals, two layers, 4 mm centre       (statement ring, pendant, tiara centre)
@@ -50,9 +50,9 @@ def stamen_ring(r, n, br, z):
 
 def cornflower(L, size='M', x=0.0, y=0.0, rot=0.0, color='aqua', z=0.0):
     if size == 'M':
-        b, bs = floret(2.0, 'bezel', color, 8, 3.1, 1.8, CORN)
+        b, bs = floret(2.0, 'bezel', color, 9, 3.1, 1.65, CORN)
     else:
-        b, bs = floret(1.5, 'bezel', color, 8, 2.5, 1.5, CORN)
+        b, bs = floret(1.5, 'bezel', color, 9, 2.5, 1.4, CORN)
     L.put(b, bs, x=x, y=y, z=z, rot=rot)
 
 
@@ -118,7 +118,7 @@ def build_s26_ring_stacker(size=6.0):
     def lay(L):
         daisy(L, 'S')
         grass(L, 2.9, 0.3, 12, 2.8); grass(L, -2.9, -0.3, 192, 2.8)
-    return ring('s26-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+    return ring('s26-ring-stacker', lay, size, 'slim', w_bot=1.8, w_top=2.0, t_bot=1.5, t_top=1.6)
 
 
 @set_piece('s26-ring-bypass', 'Wildflower Meadow Bypass Ring', 'ring', SET,
@@ -127,7 +127,7 @@ def build_s26_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); poppy(L, 'L', color='peach', rot=30); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); cornflower(L, 'M', color='aqua'); grass(L, 2.4, -2.0, -55, 3.0); return union(L.parts), L.seats
+        L = Layout(); cornflower(L, 'M', color='aqua'); grass(L, 2.0, -1.3, -15, 3.0); return union(L.parts), L.seats
     return bypass('s26-ring-bypass', size, end_a, end_b, leaves=False)
 
 
@@ -166,7 +166,7 @@ def build_s26_cuff_meadow(size=None):
 def build_s26_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        n = 9
+        n = 12
         for i in range(n):
             x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
             k = i % 3
@@ -195,9 +195,9 @@ def build_s26_chain_bracelet(size=None):
 def build_s26_pendant(size=None):
     def lay(L):
         poppy(L, 'XL', 0, 0, 45, 'peach')
-        cornflower(L, 'S', 4.6, -5.0, 10, 'aqua')
-        daisy(L, 'S', -4.4, -5.2, 0)
-        grass(L, 0.2, -5.2, -90, 3.4)
+        cornflower(L, 'S', 3.3, -4.9, 10, 'aqua')
+        daisy(L, 'S', -3.4, -4.7, 0)
+        grass(L, 0.0, -4.4, -92, 3.6)
     return pendant('s26-pendant', lay)
 
 
@@ -234,7 +234,7 @@ def build_s26_drops(size=None):
            'Anklet chain with a daisy-and-cornflower station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
 def build_s26_anklet(size=None):
     return station('s26-anklet', 'anklet',
-                   lambda L: (daisy(L, 'S', -2.6, 0.2, 0), cornflower(L, 'S', 2.6, -0.2, 20, 'aqua')))
+                   lambda L: (daisy(L, 'S', -2.9, 0.2, 0), cornflower(L, 'M', 2.7, -0.2, 20, 'aqua')))
 
 
 @set_piece('s26-tiara', 'Wildflower Meadow Tiara', 'tiara', SET,
@@ -242,26 +242,35 @@ def build_s26_anklet(size=None):
            bom=BOM['tiara'])
 def build_s26_tiara(size=None):
     def lay(L):
-        for i, x in enumerate(range(-56, 57, 7)):
+        wobs = (1.0, -0.7, 0.3, -1.0, 0.8, -0.3)          # loose, uneven heights: a meadow, not a row
+        for i, x in enumerate(range(-54, 55, 6)):
             ax = abs(x)
-            wob = (1.2, -0.8, 0.4, -1.1, 0.9)[i % 5]       # loose, uneven heights: a meadow, not a row
+            wob = wobs[i % 6]
             if ax == 0:
-                h = 15.0; poppy(L, 'XL', x, h, 45, 'peach')
-            elif ax <= 14:
-                h = 11.0 + wob; poppy(L, 'L', x, h, x * 5, 'pink' if x < 0 else 'blush')
-            elif ax <= 35:
-                h = 7.4 + wob
-                if (ax // 7) % 2:
+                h = 13.5; poppy(L, 'XL', x, h, 45, 'peach')
+            elif ax <= 12:
+                h = 9.6 + wob; poppy(L, 'L', x, h, x * 5, 'pink' if x < 0 else 'blush')
+            elif ax <= 36:
+                h = 7.0 + wob * 1.2
+                k = (ax // 6) % 3
+                if k == 0:
+                    poppy(L, 'M', x, h, x * 5, POPPY_COLORS[(ax // 18) % 3])
+                elif k == 1:
                     cornflower(L, 'M', x, h, x * 9, CORN_COLORS[int(x > 0)])
                 else:
                     daisy(L, 'M', x, h, x * 7)
             else:
-                h = 4.6 + wob * 0.6
-                if (ax // 7) % 2:
+                h = 4.4 + wob * 0.5
+                if (ax // 6) % 2:
                     daisy(L, 'S', x, h, x * 7)
                 else:
-                    poppy(L, 'M', x, h, x * 5, POPPY_COLORS[(ax // 7) % 3])
-            L.put(capsule_chain([[x, 0.8, 0.5], [x + wob * 0.4, max(1.0, h - 1.2), 0.5]], 0.55, 10))
-        for x, y, r in [(-24.5, 4.8, 110), (24.5, 4.8, 70), (-10.5, 6.0, 115), (10.5, 6.0, 65), (-42.0, 3.4, 120), (42.0, 3.4, 60)]:
-            grass(L, x, y, r, 4.0)
+                    cornflower(L, 'S', x, h, x * 5, CORN_COLORS[int(x < 0)])
+            if h > 4.0:
+                L.put(capsule_chain([[x, 0.8, 0.5], [x + wob * 0.3, h - 1.5, 0.5]], 0.55, 10))
+        # grass blades rising from the rail between the flowers, leaning this way and that
+        for i, x in enumerate(range(-51, 52, 6)):
+            if abs(x) < 4:
+                continue
+            ln = 5.6 if abs(x) < 38 else 4.0
+            L.put(leaf(ln, 1.6), x=x, y=1.2, rot=90 + (14 if i % 2 else -14) + (6 if x > 0 else -6))
     return tiara('s26-tiara', lay)
