@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
+  purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
+  days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
+  Now a same-named group with no cost on any row joins the one same-named group that has a cost, bought within three
+  days (`JOIN_DAYS`) in the same calendar year (a lot never spans two Schedule Cs); the lot takes the earliest date,
+  each item keeps its own, and the preview note lists the joined dates. Only rows that would otherwise be skipped
+  move: same-named days that each carry a cost stay separate purchases (two $20 Goodwill bins on Monday and Tuesday),
+  a costless day between two paid days is skipped with both dates named, and two same-named lots a few days apart
+  with the same shared total get a warning that one cost written on each day's rows is counted twice. Tests:
+  `test/unit/inventory-sheet-lots.test.ts` (six cases, hand-worked shares; a JOIN_DAYS mutant fails one). Built
+  without a seller asking (every Next item waits on demand); not checked on a real seller's sheet. Not done: a
+  per-lot "these days are one purchase" choice in the preview for the ambiguous cases.
 - A file uploaded under the wrong report is named, not refused or misread (2026-12-01, first-run-walkthrough). A
   walk from sign-up to a first import, in Chromium against the e2e server, found the Imports form's Report
   list starts on eBay, and a Poshmark file uploaded on that default got "This doesn't look like a eBay
@@ -29,18 +41,6 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   seller's export has been run through the detection; the empty P&L tables show bare headers with no "nothing
   imported yet" line (seen on the same walk).
 
-- Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
-  purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
-  days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
-  Now a same-named group with no cost on any row joins the one same-named group that has a cost, bought within three
-  days (`JOIN_DAYS`) in the same calendar year (a lot never spans two Schedule Cs); the lot takes the earliest date,
-  each item keeps its own, and the preview note lists the joined dates. Only rows that would otherwise be skipped
-  move: same-named days that each carry a cost stay separate purchases (two $20 Goodwill bins on Monday and Tuesday),
-  a costless day between two paid days is skipped with both dates named, and two same-named lots a few days apart
-  with the same shared total get a warning that one cost written on each day's rows is counted twice. Tests:
-  `test/unit/inventory-sheet-lots.test.ts` (six cases, hand-worked shares; a JOIN_DAYS mutant fails one). Built
-  without a seller asking (every Next item waits on demand); not checked on a real seller's sheet. Not done: a
-  per-lot "these days are one purchase" choice in the preview for the ambiguous cases.
 - The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
   previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
   estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)
