@@ -228,7 +228,15 @@ export function outletFlow(h, outlet) {
 // 2 S(h1)/dt + O(h1) = I0 + I1 + 2 S(h0)/dt - O(h0) for h1 by bisection,
 // so there is no rating-table interpolation error. Inflow is continued with
 // zeros until the pond has drained to 1/1000 of its peak outflow or a cap.
-export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000 } = {}) {
+//
+// `peakOnly` returns just { peakOut } and stops one step after the inflow
+// ends: from then on the right-hand side is 2 S0/dt - O0, which h0 already
+// meets or exceeds, so the stage, and the outflow with it, can only fall.
+// The sizing searches read nothing but the peak, and the drain is most of
+// the steps (10,000 of 11,000 for a 200 x 100 ft basin), so this is where
+// their time went (docs/history/stormwater-detention-tests-perf-2026-12-01.md;
+// detention.test.mjs pins the peak against the full route).
+export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000, peakOnly = false } = {}) {
   const dt = dtMin * 60;
   const stages = [0], outs = [0];
   let h = 0, o = 0, s = 0, peakOut = 0, peakStage = 0;
@@ -242,7 +250,9 @@ export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSt
     while (f(hi) < 0) { hi *= 2; if (hi > maxStage) break; }
     for (let it = 0; it < 80; it++) {
       const mid = (lo + hi) / 2;
-      if (f(mid) < 0) lo = mid; else hi = mid;
+      // Once an iteration leaves lo and hi as they were, every later one
+      // computes the same mid and does the same: stop, the answer is the same.
+      if (f(mid) < 0) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
     }
     h = rhs <= 0 ? 0 : (lo + hi) / 2;
     s = storage(h);
@@ -252,6 +262,7 @@ export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSt
     outs.push(o);
     if (o > peakOut) peakOut = o;
     if (h > peakStage) peakStage = h;
+    if (peakOnly && k >= inflow.length) return { peakOut };
     if (k >= inflow.length && o < peakOut * 1e-3 && s < storage(peakStage) * 1e-3) break;
   }
   return { stage: stages, outflow: outs, peakOut, peakStage, peakStorage: storage(peakStage) };
@@ -389,14 +400,14 @@ export function size(p) {
   });
 
   const outlet = { orificeDiameter: 0, weirCrest: Infinity, weirLength: 0, cd: p.cd, cw: p.cw, weirType: p.weirType };
-  const runWith = (o, st) => route(st.post.flow, p.dtMin, S, (h) => outletFlow(h, o));
+  const runWith = (o, st, peakOnly = false) => route(st.post.flow, p.dtMin, S, (h) => outletFlow(h, o), { peakOnly });
 
   // stage 1: orifice on the small storm
   const s1 = storms[0];
   if (s1.post.peak <= s1.allow) {
     findings.push({ severity: "info", title: `No detention needed for the ${s1.label} storm`, detail: `The post-development peak (${s1.post.peak.toFixed(2)} cfs) is already at or under the allowable (${s1.allow.toFixed(2)} cfs).` });
   }
-  const peak1 = (d) => runWith({ ...outlet, orificeDiameter: d }, s1).peakOut;
+  const peak1 = (d) => runWith({ ...outlet, orificeDiameter: d }, s1, true).peakOut;
   if (s1.allow <= 0) throw new Error("The small storm's allowable outflow is zero: the pre-development site makes no runoff in it. Enter an allowable outflow.");
   const ORIFICE_MAX_FT = 8;
   outlet.orificeDiameter = bisectIncreasing(peak1, s1.allow, 0.01, ORIFICE_MAX_FT, 40);
@@ -411,7 +422,7 @@ export function size(p) {
   // stage 2: weir on the large storm
   if (storms[1]) {
     const s2 = storms[1];
-    const peak2 = (L) => runWith({ ...outlet, weirLength: L }, s2).peakOut;
+    const peak2 = (L) => runWith({ ...outlet, weirLength: L }, s2, true).peakOut;
     const orificeOnly = peak2(0);
     if (orificeOnly > s2.allow) {
       outlet.weirLength = 0;
