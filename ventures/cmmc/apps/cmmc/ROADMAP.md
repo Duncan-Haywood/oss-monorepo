@@ -13,6 +13,30 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Internal audit schedule as a month grid (2026-12-01, audit-schedule-month-grid, preview on every plan, recording
+  on Level 2 + Quality): the "a schedule laid out as a month grid ... is refused rather than read" that
+  internal-audit-schedule-import below left. "Import an audit schedule" now also reads the layout many shops keep:
+  one row per process or clause group, a column per month, a mark in each month it is audited. A header row with
+  three or more month headings ("Jan", "January", "Jan 2026", "Jan-26", "2026-01", or a date on the 1st, which is
+  how Excel keeps a heading formatted as a month; `parseGridMonth`) beside an audit, process or clauses column is
+  read as a grid (`findMonthGrid`); each mark is one planned audit on the month's last day, as a month in the list
+  is, or on the day when the cell holds a full date in that month (a date in another month's column is left out,
+  noted). A bare number is a mark, not a day. The year comes from the headings or from the one year written above
+  them; no year, two years, mixed headings or month names out of calendar order (a July-to-June year) refuse the
+  file with a message saying how to fix it, since a wrong year moves every audit twelve months. A done mark ("C",
+  "Done", a tick) comes in planned with a note (the grid gives no date done, and the list's rule is a date or
+  nothing); "Cancelled" comes in cancelled. Auditor, audit, process, clauses and notes columns are read as in the
+  list; status and date-done columns are not. Same title and planned date as an audit on the programme is left
+  alone, so a grid imported twice is no change. `planGridImport` in `src/shared/audit-import.ts` (the scope and
+  title reading moved to `readScope`, shared with the list); the preview's row key is line and date, since a grid
+  row gives several audits. Tests: `src/shared/audit-import.test.ts` (headings, the grid with a title-row year,
+  dates in and out of their month, done and cancelled marks, a row with no auditor, headings with years across a
+  July-to-June year, the four refusals, bare numbers, a list with a Month column still read as a list),
+  `test/worker/audit-import.test.ts` (a grid previewed, applied with the auditor linked, re-read as no change). The
+  README, the marketing site's what-it-does line and an FAQ on `/internal-audit-schedule-template` say so. Not done:
+  a grid with one column per week or quarter; the free template stays one audit per row; checked against
+  invented grids only, not a shop's real file.
+
 - Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
   template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
   on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
@@ -26,7 +50,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the build serves it in the sitemap and llms.txt), `test/unit/audit-schedule-template.test.ts` (the browser's reader
   picks the sheet, each header on its own field, statuses, sections and window are the app's, filled rows import as
   the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
-  the import reads; the month-grid layout is still refused by the import.
+  the import reads; the import reads the month-grid layout since 2026-12-01 (audit-schedule-month-grid).
 
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
@@ -42,7 +66,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   under a title row, done and future dates, the export read back), `test/worker/audit-import.test.ts` (preview,
   apply, coverage from a done audit, export and the same file twice as no change, the plan gate, viewers,
   tenants), `Audits.test.tsx`. Not done: a schedule laid out as a month grid (one column per month, an X per
-  audit) is refused rather than read; findings from past audits are not imported; no free audit schedule
+  audit) is refused rather than read (read since 2026-12-01, audit-schedule-month-grid, above); findings from past audits are not imported; no free audit schedule
   template on the marketing site yet (its columns would be the export's).
 
 
