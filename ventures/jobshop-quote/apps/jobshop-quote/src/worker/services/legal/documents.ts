@@ -138,7 +138,7 @@ We share data only with service providers that process it on our behalf to run t
 
 We will update this list before adding a new subprocessor.
 
-**Services you connect.** If an admin of your shop connects QuickBooks Online, we send Intuit, at your direction, the invoices your estimators choose to send: the customer's company name, the quote number, the PO number, and each part's number, revision, description, quantity and price. Your rates, costs and markups are never sent. Intuit handles that data under its own terms and privacy statement as your provider, not as ours. Disconnecting stops any further sending and deletes the stored tokens; invoices already in QuickBooks stay there.
+**Services you connect.** If an admin of your shop connects QuickBooks Online, we send Intuit, at your direction, the invoices your estimators choose to send: the customer's company name and, when one is saved, its bill-to address, the quote number, the PO number, and each part's number, revision, description, quantity and price. Your rates, costs and markups are never sent. Intuit handles that data under its own terms and privacy statement as your provider, not as ours. Disconnecting stops any further sending and deletes the stored tokens; invoices already in QuickBooks stay there.
 
 ## What we do not do
 
