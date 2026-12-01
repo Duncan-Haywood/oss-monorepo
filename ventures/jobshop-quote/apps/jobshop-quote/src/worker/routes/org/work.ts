@@ -3,6 +3,7 @@
 import {
   copyLineFromSchema,
   createQuoteSchema,
+  customerAddressSchema,
   emailFollowUpSchema,
   emailQuoteSchema,
   fileUnitsSchema,
@@ -32,6 +33,7 @@ import { z } from "zod";
 import { AppError, badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { quoteCustomerAddress, saveQuoteCustomerAddress } from "../../services/customer-addresses";
 import {
   clearQuoteFileExport,
   quoteInvoiceCsv,
@@ -598,6 +600,22 @@ export const quoteRoutes = new Hono<AppEnv>()
       },
     });
   })
+  // The customer's saved bill-to and ship-to (any member reads; estimators save): used on every
+  // later quote PDF and packing slip for this customer.
+  .get("/:quoteId/customer-address", async (c) =>
+    c.json(await quoteCustomerAddress(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
+  .put("/:quoteId/customer-address", est, validate("json", customerAddressSchema), async (c) =>
+    c.json(
+      await saveQuoteCustomerAddress(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("quoteId"),
+        c.var.tenant.userId,
+        c.req.valid("json"),
+      ),
+    ),
+  )
   // Packing slip and certificate of conformance once a quote is won:
   // `?ship=YYYY-MM-DD&qty.<lineId>=N&lot.<lineId>=H123&signer=Name, title&to=line1%0Aline2&coc=0`.
   .get("/:quoteId/shipment.pdf", async (c) => {
