@@ -133,6 +133,7 @@ class CommandTest(unittest.TestCase):
 
     def test_merge_readies_draft_then_squashes_pinned_head(self):
         api = FakeApi({("GET", "repos/o/r/pulls?head="): [pr()],
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": []},
                        ("POST", "repos/o/r/pulls/7/ccr/ready_for_review"): {},
                        ("PUT", "repos/o/r/pulls/7/merge"): {"sha": "fff"}})
         with redirect_stdout(io.StringIO()):
@@ -142,10 +143,49 @@ class CommandTest(unittest.TestCase):
 
     def test_merge_skips_ready_when_not_draft(self):
         api = FakeApi({("GET", "repos/o/r/pulls/5"): pr(5, draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": []},
                        ("PUT", "repos/o/r/pulls/5/merge"): {"sha": "fff"}})
         with redirect_stdout(io.StringIO()):
             lp.cmd_merge(args(number=5), api)
         self.assertNotIn("POST", [m for m, _, _ in api.calls])
+
+    def merge_with(self, runs, **kw):
+        api = FakeApi({("GET", "repos/o/r/pulls/5"): pr(5, draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": runs},
+                       ("PUT", "repos/o/r/pulls/5/merge"): {"sha": "fff"}})
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            code = lp.cmd_merge(args(number=5, **kw), api)
+        return code, [m for m, _, _ in api.calls], err.getvalue()
+
+    def test_merge_refuses_a_red_check_that_is_not_required(self):
+        venture = "seller-books (lint, types, tests, build, migrations)"
+        code, methods, err = self.merge_with([
+            {"id": 1, "name": venture, "status": "completed", "conclusion": "failure"},
+            {"id": 2, "name": "risk-review", "status": "completed", "conclusion": "success"}])
+        self.assertEqual(code, 1)
+        self.assertNotIn("PUT", methods)
+        self.assertIn(venture, err)
+
+    def test_merge_counts_only_the_newest_run_and_not_cancelled(self):
+        code, methods, _ = self.merge_with([
+            {"id": 1, "name": "tests", "status": "completed", "conclusion": "failure"},
+            {"id": 9, "name": "tests", "status": "completed", "conclusion": "success"},
+            {"id": 3, "name": "adversarial-gate", "status": "completed", "conclusion": "cancelled"}])
+        self.assertEqual(code, 0)
+        self.assertIn("PUT", methods)
+
+    def test_allow_red_merges_past_the_named_check_only(self):
+        runs = [{"id": 1, "name": "flaky", "status": "completed", "conclusion": "failure"},
+                {"id": 2, "name": "lint", "status": "completed", "conclusion": "timed_out"}]
+        self.assertEqual(self.merge_with(runs, allow_red=["flaky"])[0], 1)
+        self.assertEqual(self.merge_with(runs, allow_red=["flaky", "lint"])[0], 0)
+
+    def test_parser_takes_repeated_allow_red(self):
+        with unittest.mock.patch.object(lp, "cmd_merge", return_value=0) as m, \
+                unittest.mock.patch.object(lp, "repo_from_url", return_value="o/r"):
+            lp.main(["merge", "5", "--allow-red", "a", "--allow-red", "b"])
+            self.assertEqual(m.call_args[0][0].allow_red, ["a", "b"])
 
     def test_no_pr_for_branch_is_an_error(self):
         api = FakeApi({("GET", "repos/o/r/pulls?head="): []})
