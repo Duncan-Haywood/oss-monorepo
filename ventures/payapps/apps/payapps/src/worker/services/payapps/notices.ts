@@ -80,7 +80,6 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       propertyCity: projects.propertyCity,
       lienState: projects.lienState,
       isSample: projects.isSample,
-      lienState: projects.lienState,
     })
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))

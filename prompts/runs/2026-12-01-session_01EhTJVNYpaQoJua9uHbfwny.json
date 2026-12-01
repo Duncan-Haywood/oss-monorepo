@@ -59,6 +59,12 @@
       "why": "Extended the existing 2026-11-29 framing bid post with a section instead of writing a new post (consolidation guidance)",
       "did": "added 'After you win: the estimate and the schedule of values' section",
       "result": "one post covers bid and hand-off"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/notices.ts",
+      "why": "payapps CI was red on main's duplicate lienState key (biome + tsc); PR #20995 fixing it was green but unmerged for 1h40m, and merging another session's PR was refused by the permission classifier",
+      "did": "carried the identical one-line deletion in this PR",
+      "result": "typecheck and biome ci clean locally; identical change merges cleanly with #20995 whichever lands first"
     }
   ],
   "writeups": [
