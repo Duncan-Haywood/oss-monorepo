@@ -137,7 +137,7 @@ export function requestText(result, s = {}) {
   const parts = C.map((x, i) => {
     const lines = [
       `ALW-${i + 1}: ${x.name || x.item || "Allowance"}${x.item && x.name ? ` (schedule of values item ${x.item})` : ""}`,
-      `  Allowance in the contract:  ${dollars(x.amount)}`,
+      `  Allowance in the contract: ${dollars(x.amount)}`,
       `  Actual cost (backup attached): ${dollars(x.actual)}`,
       `  ${x.variance > 0 ? "Overrun" : "Unused allowance"}: ${dollars(Math.abs(x.variance))}`,
     ];
