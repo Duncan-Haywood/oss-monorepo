@@ -24,6 +24,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
   the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
   and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
+- Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
+  every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
+  receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
+  delivery, and the management review's "Supplier performance" input had only the CMMC flow-down gaps and
+  supplier CAs to say. The Suppliers tab gains a Receiving log card: each delivery's supplier, PO, item, promised
+  date (optional), received date, pieces and pieces rejected at receiving (and the NCR for them); per supplier over
+  the last 365 days, worst first, the on-time share (over deliveries with a promised date), late count and mean
+  days late, accepted share, and rejected deliveries with no NCR named. Two objective feeds, `sup_on_time` and
+  `sup_rejected` (no migration: `feed` is text), by the month each delivery arrived; the review's supplier input
+  gains the period's deliveries, on-time share, late deliveries by supplier and pieces rejected. CSV export.
+  `supplier_receipt` table (migration 0034, cascades with its supplier), `src/shared/supplier-receipts.ts`,
+  `services/suppliers/receipts.ts`, `client/views/Receipts.tsx`; tests in `supplier-receipts.test.ts` (unit, hand-
+  worked), `test/worker/supplier-receipts.test.ts` (D1 round trip, tenants, plan, roles, cascade, objective feed,
+  review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
+  receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
+  until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
   `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
@@ -52,6 +69,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
   the import reads; the month-grid layout is still refused by the import.
 
+- Provider CRM files count as evidence (2026-12-01, crm-evidence-coverage, every plan to read, Level 2 to record
+  providers): closes part of the evidence-per-control entry's "Not done: files attached through other tabs". A
+  provider's customer responsibility matrix linked as a file on the Providers tab now counts, in
+  `evidenceCountsByControl` (services/evidence), for each requirement the CRM gives wholly to the provider, so a
+  shop whose cloud email provider carries SC.L2-3.13.11 is not told to upload the same matrix to every requirement.
+  A shared requirement is not counted (the shop's own part still needs its own file), a provider marked with no
+  CRM file counts for nothing, and the join on `evidence.org_id` keeps another org's file id from counting.
+  Deleting the file clears the link (existing `unlinkProviderEvidence`) and the requirements are uncovered again.
+  Dashboard note and the marketing site's features line say so. Test: `test/worker/evidence-coverage.test.ts`
+  ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
+  service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
+  policy part of a requirement only); a CRM file is not tagged to assessment objectives, so it does not back an objective marked met.
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
@@ -83,7 +112,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
-  first), a per-org currency label.
+  first; done 2026-12-01, supplier-receiving-log, above), a per-org currency label.
 - Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
   files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
   requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than

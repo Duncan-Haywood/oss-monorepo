@@ -308,7 +308,9 @@
     const [pill, word] = PILL[s.state];
     const span = document.createElement("span"); span.className = `pill ${pill}`; span.textContent = word;
     const left = s.daysLeft < 0 ? `${-s.daysLeft} days ago` : s.daysLeft === 0 ? "today" : `${s.daysLeft} days left`;
-    p.append(span, `${label}: ${s.date} (${left})`); return p;
+    p.append(span, `${label}: ${s.date} (${left})`);
+    if (s.actByReason) p.append(` Act by ${s.actBy}: the statute's date is ${s.actByReason}, and courts have not all agreed that it rolls to the next business day.`);
+    return p;
   };
   function render() {
     const r = millerDeadlines({ tier: $("tier").value, lastDay: $("last-day").value, today: $("today").value, contract: $("contract").value });

@@ -11,7 +11,7 @@
 // prevailing-wage rates are not applied: the payroll service computes the paycheck. This is the
 // hours and labor cost for the jobs, and the hand-off to payroll.
 
-import { formatHours, payFor } from "./certified-payroll";
+import { formatHours, payFor } from "./hours";
 
 export const OVERTIME_AFTER_HUNDREDTHS = 4000;
 /** Hours one worker can log on one day, across every row. */
@@ -292,4 +292,4 @@ export function laborDescription(
 }
 
 /** A form's text as hundredths ("8", "7.5", "7.25"); null when it does not read. */
-export { formatHours, parseHours } from "./certified-payroll";
+export { formatHours, parseHours } from "./hours";

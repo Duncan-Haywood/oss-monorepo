@@ -6,6 +6,7 @@ import {
   materialPriceImpact,
   moveCounts,
   moveText,
+  PRICE_IMPACT_THRESHOLDS,
   priceMovePct,
 } from "./material-price-impact";
 
@@ -118,6 +119,25 @@ describe("materialPriceImpact", () => {
       line("a", "gone", perLb(100)), // not on the card
     ];
     expect(materialPriceImpact([q("a", 1001)], lines, [al])).toEqual([]);
+  });
+});
+
+describe("materialPriceImpact defaults and ties (red team, 2026-12-01)", () => {
+  it("lists every change by default, a 0.2% move included", () => {
+    const out = materialPriceImpact([q("a", 1001)], [line("a", "al", perLb(424))], [al]);
+    expect(out[0]?.quotes.map((x) => x.id)).toEqual(["a"]);
+  });
+  it("keeps the first line's price when two lines on a quote moved the same amount", () => {
+    const lines = [
+      line("a", "al", { pricingBasis: "per_stock", pricePerLbCents: null, stockPriceCents: 900 }),
+      line("a", "al", { pricingBasis: "per_ft", pricePerLbCents: null, pricePerFootCents: 300 }),
+    ];
+    const [m] = materialPriceImpact([q("a", 1001)], lines, [al]);
+    expect(m?.quotes[0]).toMatchObject({ lines: 2, movePct: null });
+    expect(m?.quotes[0]?.priced.pricingBasis).toBe("per_stock");
+  });
+  it("offers the thresholds the rate card's picker shows, starting at every change", () => {
+    expect([...PRICE_IMPACT_THRESHOLDS]).toEqual([0, 1, 2, 5, 10]);
   });
 });
 
