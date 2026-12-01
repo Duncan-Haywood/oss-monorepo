@@ -1,0 +1,390 @@
+{
+ "id": "DR-011",
+ "name": "Linen sundress with smocked back panel",
+ "category": "dress",
+ "occasion": [
+  "day",
+  "resort",
+  "travel"
+ ],
+ "description": "Midi sundress in mid-weight washed linen with a softly scooped straight neckline, a princess-seamed front bodice and a fully smocked (shirred) back panel that gives a close fit without a zip. The skirt is gathered to a natural waist, with in-seam pockets. Front bodice lined in cotton voile; 2 cm fixed straps.",
+ "design_details": [
+  "Front neckline straight with a shallow 1.5 cm dip at CF, bodice with princess seams for bust shaping",
+  "Back panel shirred with elastic thread: 8 rows at 1 cm spacing across the full back from the top edge to the waist, back panel cut 1.8x the finished width",
+  "2 cm finished fixed straps, set 2 cm inside the princess seams at the front and angled to the back panel",
+  "Gathered skirt, 2x waist circumference, joined at a natural waist seam",
+  "In-seam side pockets 17 cm, linen bags with French seams",
+  "Front bodice lined in cotton voile, lining hand-felled at the waist",
+  "Skirt hem 3 cm double-fold, machine blind-stitched"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 100 L104 120 L110 165 L76 370 C120 378 180 378 224 370 L190 165 L196 120 L188 100 C170 106 160 96 150 104 C140 96 130 106 112 100 Z\" fill=\"#fff\"/><path d=\"M116 101 L120 30 L128 30 L125 101 Z\" fill=\"#fff\"/><path d=\"M184 101 L180 30 L172 30 L175 101 Z\" fill=\"#fff\"/><path d=\"M114 108 C130 112 140 104 150 111 C160 104 170 112 186 108\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M128 103 C130 125 132 145 132 165 M172 103 C170 125 168 145 168 165\" stroke-width=\"1\"/><path d=\"M110 165 L190 165\" stroke-width=\"1.2\"/><path d=\"M114 167 L114 173 M120 167 L120 173 M126 167 L126 173 M132 167 L132 173 M138 167 L138 173 M144 167 L144 173 M150 167 L150 173 M156 167 L156 173 M162 167 L162 173 M168 167 L168 173 M174 167 L174 173 M180 167 L180 173 M186 167 L186 173\" stroke-width=\"0.7\"/><path d=\"M106 190 L102 232 M194 190 L198 232\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M80 364 C120 372 180 372 220 364\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 115 L104 120 L110 165 L76 370 C120 378 180 378 224 370 L190 165 L196 120 L188 115 Z\" fill=\"#fff\"/><path d=\"M120 116 L122 30 L130 30 L128 116 Z\" fill=\"#fff\"/><path d=\"M180 116 L178 30 L170 30 L172 116 Z\" fill=\"#fff\"/><path d=\"M106 122 L194 122\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M107 128 L193 128\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M107 134 L193 134\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M108 140 L192 140\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M108 146 L192 146\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M109 152 L191 152\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M109 158 L191 158\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M112 115 L188 115\" stroke-width=\"1\"/><path d=\"M110 165 L190 165\" stroke-width=\"1.2\"/><path d=\"M114 167 L114 173 M120 167 L120 173 M126 167 L126 173 M132 167 L132 173 M138 167 L138 173 M144 167 L144 173 M150 167 L150 173 M156 167 L156 173 M162 167 L162 173 M168 167 L168 173 M174 167 L174 173 M180 167 L180 173 M186 167 L186 173\" stroke-width=\"0.7\"/><path d=\"M150 165 L150 374\" stroke-width=\"0.8\"/><path d=\"M80 364 C120 372 180 372 220 364\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M50 80 L254 80 L254 320 L50 320 Z\" fill=\"#fff\"/><path d=\"M54 88 L250 88\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M50 110 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 130 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 150 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 170 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 190 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 210 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 230 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 250 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 270 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 290 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0 q 6 -5 12 0\" stroke-width=\"0.8\"/><path d=\"M50 110 L254 110\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 130 L254 130\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 150 L254 150\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 170 L254 170\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 190 L254 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 210 L254 210\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 230 L254 230\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 250 L254 250\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 270 L254 270\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 290 L254 290\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Washed linen, mid-weight",
+   "composition": "100% linen (flax)",
+   "weight": "~170 gsm",
+   "width_cm": 140,
+   "consumption": 2.7,
+   "unit": "m",
+   "est_cost_per_unit": [
+    14,
+    28
+   ],
+   "alternatives": [
+    "Linen-cotton blend 160 gsm (less creasing)",
+    "Linen-viscose for more drape"
+   ],
+   "notes": "Buy pre-washed (stone or enzyme washed) linen; if not, pre-wash twice at 40 C before cutting, linen shrinks 3-5%."
+  },
+  {
+   "role": "lining",
+   "name": "Cotton voile",
+   "composition": "100% cotton",
+   "weight": "~70 gsm",
+   "width_cm": 140,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "alternatives": [
+    "Cotton batiste",
+    "Silk habotai"
+   ],
+   "notes": "Front bodice lining only."
+  },
+  {
+   "role": "interfacing",
+   "name": "Light woven fusible",
+   "composition": "Cotton",
+   "weight": "~40 gsm",
+   "width_cm": 112,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Front neck edge stay and strap ends."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Shirring elastic thread",
+   "spec": "0.8-1 mm round elastic thread, spool (about 25 m used)",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ],
+   "placement": "Back panel, bobbin only"
+  },
+  {
+   "name": "Stay tape",
+   "spec": "6 mm, cotton twill",
+   "qty": 1,
+   "est_cost_each": [
+    0.4,
+    1.0
+   ],
+   "placement": "Waist seam stay and pocket openings, metres"
+  },
+  {
+   "name": "Thread",
+   "spec": "Cotton-wrapped polyester Tex 24, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain throughout; skirt in two full widths, gathered. Back panel cut 1.8x finished width with the top edge on the selvedge where possible."
+  },
+  {
+   "area": "Smocking",
+   "spec": "Back top edge finished first (1 cm double-turn, edge-stitched). Elastic thread hand-wound on the bobbin, 3.0 mm stitch, 8 rows at 1 cm spacing starting 1 cm below the top edge; steam each row to draw it up. Back-tack and knot ends inside the side seam allowance."
+  },
+  {
+   "area": "Front bodice",
+   "spec": "Princess seams 1 cm, pressed toward CF; lining joined at neckline, understitched, straps inserted between shell and lining before turning."
+  },
+  {
+   "area": "Side seams",
+   "spec": "Front bodice to smocked back with 1 cm French seam, smocking stretched slightly to match; elastic thread ends secured in the seam."
+  },
+  {
+   "area": "Skirt and waist",
+   "spec": "Skirt panels French-seamed with in-seam pockets; two rows of gathering, gathered to the bodice with stay tape; seam overlocked or bound and pressed up; front lining hand-felled over it."
+  },
+  {
+   "area": "Straps",
+   "spec": "Self linen, cut 5 cm, folded and edge-stitched to 2 cm; machine-stitched into the front lining and box-stitched to the back panel top edge inside."
+  },
+  {
+   "area": "Hem",
+   "spec": "3 cm double-fold hem, machine blind-stitched; press with steam."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front at bust level with back relaxed, doubled",
+   "base": 90,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "A2",
+   "name": "Bust stretched",
+   "how": "Across front at bust level with back panel fully extended, doubled",
+   "base": 104,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "Along waist seam, back relaxed, doubled",
+   "base": 74,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "Top of front neckline at side of strap to hem",
+   "base": 104,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round",
+   "base": 230,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Front attachment to back attachment, finished",
+   "base": 36,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "S",
+   "name": "Smocked panel depth",
+   "how": "Top edge of back to waist seam at CB",
+   "base": 9,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "P",
+   "name": "Pocket opening",
+   "how": "Along side seam opening",
+   "base": 16,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten skirt 15 cm; keep the 2x gather.",
+     "pom_delta": {
+      "D": -15
+     },
+     "material_delta": -0.3
+    },
+    {
+     "id": "midi",
+     "label": "Midi (base)"
+    },
+    {
+     "id": "maxi",
+     "label": "Ankle",
+     "instructions": "Lengthen skirt 22 cm; add a third width if the hem sweep looks narrow on the toile.",
+     "pom_delta": {
+      "D": 22,
+      "E": 30
+     },
+     "material_delta": 0.5,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Straps",
+   "default": "fixed",
+   "choices": [
+    {
+     "id": "fixed",
+     "label": "Fixed 2 cm straps (base)"
+    },
+    {
+     "id": "tie",
+     "label": "Shoulder ties",
+     "instructions": "Replace straps with four 1 cm x 45 cm self ties, two front, two back, knotted at the shoulder; adjustable fit.",
+     "material_delta": 0.1,
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "cross",
+     "label": "Crossed straps at back",
+     "instructions": "Lengthen straps 8 cm and cross them at the back, attached at the opposite side of the back panel.",
+     "pom_delta": {
+      "F": 8
+     },
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "label": "Back panel",
+   "default": "full_smock",
+   "choices": [
+    {
+     "id": "full_smock",
+     "label": "Full shirred back (base)"
+    },
+    {
+     "id": "deep",
+     "label": "Deeper smocked panel",
+     "instructions": "Raise the back top edge 4 cm and add 4 more rows of shirring for more coverage.",
+     "pom_delta": {
+      "S": 4
+     },
+     "material_delta": 0.05,
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "zip",
+     "label": "Plain back with invisible zip",
+     "instructions": "Replace smocking with a two-dart fitted back bodice and a 35 cm invisible zip at CB; back bodice lined in voile.",
+     "pom_delta": {
+      "A2": -14
+     },
+     "material_delta": -0.05,
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      1.5,
+      3.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Pockets",
+   "default": "side",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No pockets",
+     "material_delta": -0.1,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "side",
+     "label": "In-seam side pockets (base)"
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Natural flax",
+  "White",
+  "Terracotta",
+  "Olive",
+  "Indigo"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "High bust",
+  "Underbust",
+  "Natural waist",
+  "Full hip",
+  "Bust point to bust point",
+  "Shoulder to bust point",
+  "Shoulder to waist (front and back, for strap length)",
+  "Waist to desired hem",
+  "Height"
+ ],
+ "labour_minutes": [
+  150,
+  220
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Simple for an atelier; the only fitting point is the front bodice and strap length, which can be checked on a quick toile. Smocking is forgiving of small body changes."
+  },
+  "mtm_factory": {
+   "notes": "Good route. Confirm the factory has run shirring with elastic thread on the bobbin (many use a multi-needle elastic machine, which is fine and faster)."
+  },
+  "bulk_factory": {
+   "notes": "Low risk, easy grading because the back stretches. A multi-needle shirring machine cuts labour sharply in bulk.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Smocking rows parallel and evenly spaced within 0.2 cm; elastic recovers fully after stretching to POM A2",
+  "No broken elastic stitches; thread ends secured in side seams",
+  "Princess seams symmetrical, bust points at the same height within 0.3 cm",
+  "Straps equal within 0.3 cm and secured with box-stitch",
+  "Gathers even; pockets do not show from the front",
+  "Measurements within tolerance on POM A-P after a wash test on a sample cut of the same fabric lot"
+ ],
+ "care": "Machine wash 30 C gentle, do not tumble dry (heat shortens elastic life); dry flat or hung; iron linen damp on the skirt only, never iron the smocked panel flat.",
+ "labels": "Main woven label inside the front bodice lining at CF; care/content label in the left side seam 10 cm above the waist, not on the smocked panel.",
+ "packaging": "Folded loosely around tissue with the skirt folded lengthwise; no plastic, linen should breathe.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Shirred-back linen sundresses are a common, long-standing summer archetype. Solid linen, no embroidery, broderie pattern or branded label placement copied from any label."
+ },
+ "open_questions": [
+  "Whether the client prefers stone-washed (softer, more crumpled) or crisp untreated linen.",
+  "Lining the front bodice in voile is base; the client may want a fully lined skirt for pale colours to avoid see-through (about 1.4 m voile extra)."
+ ]
+}

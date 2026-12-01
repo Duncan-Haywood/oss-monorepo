@@ -43,7 +43,13 @@ name: Security gate
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Not `ready_for_review` (2026-12-01). The verdict depends on the commit,
+    # never on draft state, so marking a PR ready re-ran all four jobs on a
+    # commit already judged; with cancel-in-progress below, marking it ready
+    # while the gate was still queued cancelled that run and put the PR at the
+    # back of the hosted-runner queue again (12-23 min waits measured that
+    # morning; docs/history/ci-queue-2026-12-01.md).
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -216,10 +222,16 @@ jobs:
 
   # The required check: merges both verdicts. Fails when the rules job did not
   # produce a verdict, so a crash never reads as a pass.
+  #
+  # `!cancelled()`, not `always()` (2026-12-01): a run a newer push cancelled
+  # still started this job, waited 7-15 min for a hosted runner, then posted a
+  # red "no verdict" check on the old commit. A cancelled run now posts
+  # nothing, and a commit with no adversarial-gate check cannot merge, so this
+  # fails closed; a failed or skipped upstream job still reaches the verdict.
   adversarial-gate:
     name: adversarial-gate
     needs: [adversarial-rules, adversarial-llm]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

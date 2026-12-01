@@ -1,0 +1,300 @@
+{
+ "date": "2026-12-01",
+ "subject": "ventures/residential-takeoff",
+ "stratum": "flagship",
+ "seed": "2026-12-01-flagship-app",
+ "drawn_by": "census",
+ "auditor": "agent session (Claude), quality census of never-audited paid flagships, see run record",
+ "status": "audited",
+ "professional": "a senior residential framing and roofing estimator who does takeoffs from plan sets every day for remodelers, framers and roofers; first they check the stud count at 16 in o.c. with corners, tees and openings (king, jack, header plies and length, sill, top and bottom cripples, three plates), roof squares with the pitch factor and waste, shingle bundles at 3 per square, rafter and hip lengths against framing-square tables, roof and wall sheathing sheet counts against area / 32, siding net of openings, and whether the lumber list is complete enough to send to a yard",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 2,
+  "claims": 3,
+  "fitness": 2,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Ran the CLI on plans I wrote (scratchpad rt/w1.json, w2.json, w3.json, r1.json, r2.json, s1.json) and module calls via node -e, and recomputed by hand. (1) 12 ft wall, 2x4 at 16 o.c.: 10 studs of 92-5/8 in, 3 plates of 144 in, layout edges 0, 15-1/4, 31-1/4 ... 127-1/4, 142-1/2 (= L/16 + 1, second stud's edge at 16 - 3/4); engine identical. (2) Same wall with a 36 x 48 in window at 48 in, 2x10 header at 82-1/2 in: by hand 2 kings, 2 jacks of 81 in, 2 header plies of 39 in (RO + 2 x 1-1/2), 1 sill of 36 in, bottom cripples 82.5-48-1.5-1.5 = 31-1/2 in x 4 (two at the sill ends, layout marks 63-1/4 and 79-1/4), top cripples 94.125-82.5-9.25 = 2-3/8 in x 3; engine identical. (3) 28 x 40 ft gable at 6:12, 12 in eave and rake: pitch factor 1.1180 (standard table), rise 84 in, plane 180 x 1.118 = 201-1/4 in, rafter (168 - 0.75 + 12) x 1.118 = 200-7/16 in, 62 rafters (31 per side over 480 in at 16), 42 x 30 x 1.118 = 1408.7 sq ft = 14.09 squares, x 1.10 x 3 bundles per square = 46.5 -> 47 bundles, rake 4 x 201.25 / 12 = 67.08 ft; engine identical. (4) Same as a hip: hip = 180 in of common run x 1.5 (hip factor 18 in per foot of run at 6:12 from the framing-square table) = 270 in; 14.09 x 1.15 x 3 = 48.6 -> 49 bundles; engine identical. (5) L-shaped outline 40 x 30 ft less a 16 x 14 ft corner, 8:12, 12 in eave: offset polygon area 976 + 140 x 1 + 4 x 1 = 1,120 sq ft, x 1.20185 = 1,346.07 sq ft, eave 140 + 8 = 148 ft, valley 9 ft run x sqrt(2 + 0.444) = 14.07 ft; rectangle 42 x 30 ft at 8:12 hips 4 x 15 x 1.5635 = 93.81 ft, ridge 12 ft; engine identical to 2 decimals. (6) The gable's roof sheathing by hand: 4 full courses per plane = 16 whole sheets + 6 for the stagger remainders (92, 92, 76, 76, 44+28, 44+28) = 22 per plane, plus 3 for the two 9-1/4 in top courses = 47; engine 47 (area / 32 = 44.03). (7) Lap siding on the window wall, 96 in typed height, 7 in exposure: 14 courses, 96 x 144 / 144 - 12 = 84 sq ft net; engine 84. Held at 3, not 4: no comparison with a real builder's takeoff or another commercial tool, and wall sheathing over-orders a sheet beside an off-layout opening (check 8, defect 1).",
+  "completeness": "Checked against README.md ('Two editions', 'Status') and the app README: walls, openings, corners and tees, cut list and cutting-stock order (proven cheapest when the cost meets the LP bound, as printed), --sheathing, --roof gable and hip, roof.outline all-hip squares and lines (roofoutline.mjs), --siding, --material-list (framing boards with 'used for', members, wall sheathing, roof rows, ridge/eave/rake lengths) all ran end to end on my plans. The served build (platform/pages/residential-takeoff-app.mjs) copies index.html, terms, refunds, privacy, the import closure and writes its own llms.txt; 68 distinct .html links in index.html, 0 dead after the build's rewrite to ../wall-framing-takeoff/. No TODO/FIXME in shipped modules. PDF import: planpdf.mjs reads a vector plan PDF as a sketch underlay at its printed scale with snap points, findWalls pairs face lines inside a dragged box and bridges door gaps; a scanned page is refused with a message to trace it as a picture. It is a tracing aid, not an automatic takeoff, and has been measured on one real sheet (a VA care-home prototype, docs/plan-pdf-real-sheet.md: 21 wrong finds before the fix, recall not counted), never on a residential permit set (ROADMAP.md:693, defect 5). Paid path dark by design (catalogue priceId ''). Not walked: the page in a browser (served-copy.mjs says residential-takeoff is not a catalogue product; it is built by its own module).",
+  "verification": "node --test '*.test.mjs' in apps/wall-framing-takeoff: 199 files, 1,689 tests, 1,687 pass, 0 fail, 2 skipped, 46.5 s (node v22.23.5). Nine seeded mutants via quality_mutate.py: gable shingle waste 1.1 -> 1.0 (roof.mjs:635), hip waste 1.15 -> 1.10 (roof.mjs:417), stud layout edge k*s - 3/4 -> k*s (engine.mjs:414), bottom cripple without the bottom plate (engine.mjs:406), top/cap plate joint offset halved (engine.mjs:612), siding course split on any overlap (siding.mjs:384), outline squares from the wall footprint not the eave line, angled and square paths (roofoutline.mjs:250, :298), and angled slopedSqFt from the footprint (roofoutline.mjs:250): all caught. The last one survived roofoutline.test.mjs + materiallist.test.mjs alone and was caught only through outlinesheathing's area cross-check, so the roof-outline unit tests do not pin the sloped area of an angled outline directly. Not 4: no test fixes an estimator's real takeoff, and the PDF wall finder's only real-sheet bench is outside CI.",
+  "craft": "Read engine.mjs (openingGeometry, layoutMarks, frameOpening, frameSill), roof.mjs (header, gable and hip roofing blocks), roofoutline.mjs (outlineRoof, angledRoof), siding.mjs (header, course loop), sheathing.mjs (header), materiallist.mjs (header), planpdf.mjs (exports), platform/pages/residential-takeoff-app.mjs. For: @ts-check throughout, input validators that refuse bad settings with a reason (a siding waste of 1.0 was refused: 'Siding waste must be between 0 and 0.3'), closed-form cross-checks inside the code (rectangle hips vs the general skeleton, plane areas vs the eave line's sloped area). Against: 216 of the 267 modules it shares with the frozen free edition ventures/wall-framing-takeoff are byte copies and 51 have diverged (engine.mjs by 391 diff lines), so a fix must be found and landed twice (defect 2); engine.mjs is 1,986 lines and index.html is a 267 KB, 2,380-line page with the app inline (defect 3); pdf-parser/pdf-text/geometry are vendored copies from other ventures (pdfsync.test.mjs keeps them in step). The free edition was scored craft 2 on 2026-11-28 for a smaller version of the same engine.",
+  "claims": "Price: $29 Job report per house in README.md:28, docs/PRICING.md:19, the page ('once it opens, the material list and bid package become a $29 Job report per house') and the served llms.txt (llmsTxt() output), all saying checkout is not open; platform/billing/catalogue.mjs:39 has priceId '' so no Buy button: consistent. Disclaimer on the page ('It is not engineering, construction, building-code, legal or financial advice ... Header sizes, jack counts and stud spacing are your inputs and are not checked') and in README.md 'Disclaimer'; every CLI run prints the header caveat. 'Proven cheapest' printed only when cost = LP bound (w1: 58.00 vs 58.00). Competitor prices in README.md:27-29 have links in bets.md:230-233. No customer, review or accuracy-percentage claims found. Against: README.md:19 still says the free edition is MIT while ventures/wall-framing-takeoff/LICENSE is all rights reserved (defect 4); README.md:29 says 'sources and dates in bets.md' and bets.md gives links but no dates (defect 6). The app folder's own llms.txt is the free edition's text with example.invalid links, but the build replaces it (source-only, not filed).",
+  "fitness": "Walked the job a framer has: a plan set to a lumber list. Typing or tracing the walls and openings gives a complete wall package (studs, kings, jacks, headers, sills, cripples, spliced plates), and --roof/--sheathing/--siding/--material-list give one list with board lengths, sheets, squares, bundles and edge lengths a yard can quote. Gaps an estimator hits in the first hour: on a gable with a 12 in rake overhang the list has 62 rafters and a 42 ft ridge but no barge/fly rafters, lookouts or ladder framing for the overhang the shingles and sheathing already cover, and no note says so (defect 0); the PDF route needs the walls traced or found per box and every opening height and header typed, and has never been measured on a residential permit set (defect 5); header spacers are noted but not ordered. A remodeler with a typed plan can order from it; a framer handing a plan set over cannot yet trust it alone.",
+  "domain": "Compared against standard practice: stud layout on 16 in centres from the start end, 3-plate walls with cap-plate joints offset 24 in (IRC R602.3.2, cited by the tool), kings and jacks beside every opening and cripples on layout (IRC R602.7 framing; header size and jack count left to the user, stated), pitch and hip factors from framing-square tables, 3 bundles per square with 10% gable and 15% hip waste, drip edge by piece less lap, ice shield by whole courses. All match. Departures: wall sheathing only breaks on full-height framing, so beside an off-layout opening it buys an extra sheet (12 ft wall with one 36 in window: 4 sheets of 4x9, panels 45-3/4 | 40-1/2 | 41-3/4 | 16, where the common 48 in layout uses 3, defect 1); rake overhang framing absent (defect 0)."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "12 ft 2x4 wall at 16 in o.c., no openings: studs, plates, layout",
+   "method": "layout rule L/16 + 1 studs, second edge at 16 - 3/4 in, 3 plates (common framing practice), by hand",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/w1.json  (walls:[{id:A,length:144,stud:2x4}], studLength 92.625)",
+   "expected": "10 studs 92-5/8, 3 plates 144, edges 0, 15-1/4 ... 127-1/4, 142-1/2",
+   "observed": "10 studs 92-5/8, bottom/top/cap plate 144, edges 0, 15-1/4, 31-1/4, 47-1/4, 63-1/4, 79-1/4, 95-1/4, 111-1/4, 127-1/4, 142-1/2",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "36 x 48 in window at 48 in, 2x10 header at 82-1/2 in, in that wall",
+   "method": "IRC R602.7 opening framing (king + jack each side, built-up header), member lengths by hand from 1-1/2 in plates and a 9-1/4 in 2x10",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/w2.json",
+   "expected": "2 kings, 7 studs, 2 jacks 81, 2 header 2x10 x 39, sill 36, 4 bottom cripples 31-1/2, 3 top cripples 2-3/8",
+   "observed": "2 king, 7 stud, 2 jack 81\", 2 2x10 header 39\", 1 sill 36\", 4 cripple 31-1/2\", 3 cripple 2-3/8\"",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "28 x 40 ft gable, 6:12, 12 in eave and rake: rafters, squares, bundles, rake length",
+   "method": "pitch factor 1.1180 for 6:12 (rafter table), 3 bundles per square (33.3 sq ft bundle coverage), by hand: 42 x 30 x 1.118 = 1408.7 sq ft",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/r1.json --roof",
+   "expected": "rise 84, rafter 200-7/16 x 62, 14.09 sq, 47 bundles at 10% waste, rake 67.08 ft",
+   "observed": "rise 84\", 62 2x8 rafters of 200-7/16\", 14.1 squares -> 47 bundles; material list rake 67.08 ft, ridge 42 ft, eave 84 ft",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Same roof as a hip: hip rafter length and bundles",
+   "method": "framing-square hip/valley table: 18 in per foot of common run at 6:12 (factor 1.5); 15% hip waste",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/r2.json --roof  (roof.shape: hip)",
+   "expected": "hip 180 x 1.5 = 270 in; 14.09 x 1.15 x 3 = 48.6 -> 49 bundles",
+   "observed": "4 2x8 hips of 270\", 49 bundles of shingles",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "L outline (40 x 30 ft less 16 x 14 ft) all-hip at 8:12, 12 in eave; and a 40 x 28 ft rectangle",
+   "method": "hand geometry: offset rectilinear polygon area = A + P d + (convex - reflex) d^2, eave = P + 8d; valley = narrow half-width run x sqrt(2 + (8/12)^2); hips 4 x 15 x 1.5635",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node -e 'import(\"./roofoutline.mjs\").then(m=>{const F=12;const r=m.outlineRoof([[0,0],[40*F,0],[40*F,16*F],[24*F,16*F],[24*F,30*F],[0,30*F]],{pitch:8,overhang:12});console.log(r.planSqFt,r.slopedSqFt,r.eaveFeet,r.valleyFeet)})'",
+   "expected": "1120, 1346.07, 148, 14.07; rectangle hips 93.81, ridge 12",
+   "observed": "1120, 1346.0725, 148, 14.0712; rectangle hipFeet 93.808, ridgeFeet 12",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Roof sheathing sheets for the 28 x 40 ft 6:12 gable",
+   "method": "hand course packing of 48 x 96 sheets: 16 whole + 6 remainder sheets per plane, 3 for both 9-1/4 in top courses; compared with area / 32",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/r1.json --roof",
+   "expected": "47 (area / 32 = 44.03)",
+   "observed": "47 sheets of 48 x 96 in for 1409 sq ft (6.3% offcut)",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Lap siding net of openings on the 12 ft window wall",
+   "method": "by hand: 96 in typed height x 144 in less 36 x 48 in = 84 sq ft; ceil(96 / 7) = 14 courses",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/s1.json --siding --json  (siding: exposure 7, stock 144, waste 0, corners 0)",
+   "expected": "netSqFt 84, openingSqFt 12, 14 courses",
+   "observed": "netSqFt 84, openingSqFt 12, courses 14, runFeet 150, boards 13",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Wall sheathing on the 12 ft wall with one 36 in window",
+   "method": "estimator rule perimeter / 4 ft for standing 4 ft sheets (the tool's own page wall-sheathing-sheets.html states the same rule) and a 48 in layout with the joint on the jack and sill cripple",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/w2.json --sheathing  (vs <scratch>/w1.json --sheathing)",
+   "expected": "3 sheets of 4x9",
+   "observed": "4 sheets of 4x9: 45-3/4 | 40-1/2 (cut W) | 41-3/4 | 16 (no window: 3)",
+   "result": "fail"
+  },
+  {
+   "dimension": "fitness",
+   "what": "Rake overhang framing on a gable with a 12 in rake",
+   "method": "estimator's gable list: barge/fly rafters plus lookouts or ladder for any rake overhang",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/r1.json --material-list --sheathing",
+   "expected": "barge/fly rafters and lookouts listed, or a note that they are not counted",
+   "observed": "62 2x8 rafters, 4 ridge boards, 47 sheets; no barge, fly rafter, lookout or ladder row; roof notes name hurricane ties and bracing only (grep -i 'lookout|barge|fly rafter|ladder' roof.mjs: no match)",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Supplier material list end to end",
+   "method": "run the paid export on a roof plan",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/r1.json --material-list --sheathing",
+   "expected": "boards by size and length, members, wall sheathing, roof sheets, squares, bundles, underlayment, drip edge, cap, starter, nails, ridge/eave/rake lengths",
+   "observed": "all present (79 boards, 50 sheets, 14.09 squares)",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Links on the served page",
+   "method": "every href to a .html in index.html resolved as the build rewrites it (own pages kept, the rest to ../wall-framing-takeoff/)",
+   "command": "grep -o 'href=\"[^\"]*\\.html' index.html | sort -u, then test -f each target",
+   "expected": "0 dead",
+   "observed": "68 distinct links, 0 dead",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "PDF plan import",
+   "method": "read planpdf.mjs, docs/plan-pdf-real-sheet.md and ROADMAP item 2",
+   "command": "grep -n 'export' planpdf.mjs; sed -n 674,702p ROADMAP.md",
+   "expected": "a plan set PDF to walls and openings, measured on residential plans",
+   "observed": "vector PDF underlay at printed scale, snap points, findWalls in a dragged box, door-gap bridging; scanned pages refused with a picture-trace fallback; measured on one commercial VA sheet only, residential permit set still 'Next'",
+   "result": "partial"
+  },
+  {
+   "dimension": "verification",
+   "what": "Full test suite",
+   "method": "run it",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node --test '*.test.mjs'",
+   "expected": "green",
+   "observed": "tests 1689, pass 1687, fail 0, skipped 2, 46.5 s",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "$29 Job report price and dark checkout",
+   "method": "compare README.md, docs/PRICING.md, index.html, served llms.txt, platform/billing/catalogue.mjs",
+   "command": "grep -n '\\$29' ventures/residential-takeoff/README.md apps/wall-framing-takeoff/docs/PRICING.md apps/wall-framing-takeoff/index.html; node -e 'import(\"./platform/pages/residential-takeoff-app.mjs\").then(m=>console.log(m.llmsTxt()))'",
+   "expected": "one price everywhere, stated as not yet on sale",
+   "observed": "$29 everywhere, each says checkout not open; catalogue priceId ''",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Disclaimer and code-check limits on the page",
+   "method": "read index.html footer text",
+   "command": "grep -o 'It is not engineering[^<]*' index.html",
+   "expected": "not engineering/code advice; headers and spacing not checked",
+   "observed": "present, names header sizes, jack counts and stud spacing as unchecked inputs",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Free edition licence in the 'Two editions' table",
+   "method": "compare with ventures/wall-framing-takeoff/LICENSE",
+   "command": "sed -n 19p ventures/residential-takeoff/README.md; head -3 ventures/wall-framing-takeoff/LICENSE",
+   "expected": "all rights reserved (the 2026-11-24 frozen copy was MIT)",
+   "observed": "table says MIT; LICENSE says 'All rights reserved ... LicenseRef-AllRightsReserved'",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "'sources and dates in bets.md' for competitor prices",
+   "method": "read bets.md bet #6",
+   "command": "sed -n 228,240p portfolio/monetization/bets.md",
+   "expected": "a source link and a date for each price",
+   "observed": "links for Togal.AI, Handoff, Buildxact, RoofSnap; no dates",
+   "result": "partial"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:635",
+   "change": "gable roofing waste 1.1 -> 1.0",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test roof.test.mjs materiallist.test.mjs shingle-bench.test.mjs roof-estimate-guide-bench.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:417",
+   "change": "hip roofing waste 1.15 -> 1.10",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test roof.test.mjs hiproof.test.mjs materiallist.test.mjs shingle-bench.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/engine.mjs:414",
+   "change": "const x = k * s - THICK / 2 -> const x = k * s (layout edge on the centre mark)",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test engine.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/engine.mjs:406",
+   "change": "bottomCripple: roBottom - sillPlies * THICK - THICK -> roBottom - sillPlies * THICK (bottom plate dropped)",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test engine.test.mjs opening-by-hand.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/engine.mjs:612",
+   "change": "top/cap plate joint offset topPlateLap -> topPlateLap / 2",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test engine.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/siding.mjs:384",
+   "change": "course split only when the opening clears its whole height -> on any overlap",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test siding.test.mjs siding-fuzz.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roofoutline.mjs:298",
+   "change": "squares: line.area * k / 14400 -> walls.area * k / 14400 (square-cornered outline)",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test angled-offcut-bench.test.mjs eaves.test.mjs hipframe-angled.test.mjs hipframe.test.mjs hiproof.test.mjs outlinesheathing-angled.test.mjs outlinesheathing.test.mjs roofdxf.test.mjs roofoutline.test.mjs roofplan.test.mjs skeleton.test.mjs ventilation.test.mjs materiallist.test.mjs cli.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roofoutline.mjs:250",
+   "change": "squares: line.area * k / 14400 -> walls.area * k / 14400 (angled outline)",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test angled-offcut-bench.test.mjs eaves.test.mjs hipframe-angled.test.mjs hipframe.test.mjs hiproof.test.mjs outlinesheathing-angled.test.mjs outlinesheathing.test.mjs roofdxf.test.mjs roofoutline.test.mjs roofplan.test.mjs skeleton.test.mjs ventilation.test.mjs materiallist.test.mjs cli.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roofoutline.mjs:250",
+   "change": "slopedSqFt: line.area * k / 144 -> walls.area * k / 144 (angled outline)",
+   "caught": false,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test roofoutline.test.mjs materiallist.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roofoutline.mjs:250",
+   "change": "slopedSqFt: line.area * k / 144 -> walls.area * k / 144 (angled outline), wider test set",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test angled-offcut-bench.test.mjs hipframe-angled.test.mjs outlinesheathing-angled.test.mjs outlinesheathing.test.mjs roofoutline.test.mjs skeleton.test.mjs materiallist.test.mjs page.test.mjs"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "A gable with a rake overhang (default 12 in) gets sheathing, shingles and a ridge that run out over the rake, but no barge/fly rafters, lookouts or ladder framing in the order or the material list, and the roof notes do not say they are left out (they name hurricane ties and bracing only). On a 28 x 40 ft 6:12 gable the list has 62 rafters and nothing for the 4 rake edges of 16.8 ft each.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs:652",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Wall sheathing breaks panels only on full-height framing, so the joints fall on the king studs either side of an off-layout opening and an extra sheet is bought: a 12 ft wall with one 36 x 48 in window at 48 in takes 4 sheets of 4x9 (45-3/4 | 40-1/2 | 41-3/4 | 16) where perimeter / 4 ft and a 48 in layout take 3.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/sheathing.mjs:9",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "The paid app is a fork of the frozen free edition: 216 of the 267 modules both folders hold are byte copies and 51 have diverged (engine.mjs by 391 diff lines), so a bug found in either must be found and fixed twice and the live free site keeps the old engine.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/engine.mjs:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "engine.mjs is 1,986 lines and index.html is a 267 KB, 2,380-line page with the whole app inline (47 functions), which makes review and reuse in the contractor suite hard.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/index.html:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "The 'Two editions' table gives the free edition's licence as MIT, but ventures/wall-framing-takeoff/LICENSE is all rights reserved (only the frozen 2026-11-24 copy was released under MIT, as the free README says).",
+   "where": "ventures/residential-takeoff/README.md:19",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
+  },
+  {
+   "severity": "medium",
+   "what": "The bet's wedge is a material list from a PDF plan set, but the PDF wall finder has been measured on one real sheet, a commercial VA care-home prototype (recall not counted), and never on a residential permit set; every opening height and header still has to be typed.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md:693",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "README says competitor prices have 'sources and dates in bets.md'; bets.md bet #6 gives links but no access dates.",
+   "where": "ventures/residential-takeoff/README.md:29",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"],
+ "verdict": "First audit of the paid edition. Meets the bar (correctness 3, claims 3, verification 3, median 3) and is finished against what it claims, but fitness is 2. Every core quantity I recomputed by hand or from a standard table matched: wall members on a 12 ft wall with a window (studs, kings, 81 in jacks, 39 in 2-ply header, 31-1/2 in and 2-3/8 in cripples), a 28 x 40 ft 6:12 gable (200-7/16 in rafters, 14.09 squares, 47 bundles, 47 sheets), the same as a hip (270 in hips at the 1.5 hip factor, 49 bundles), an L-shaped all-hip outline (1,346.07 sq ft, 148 ft eave, 14.07 ft valley) and siding net of openings (84 sq ft). 1,687 of 1,689 tests pass (2 skipped), and all 9 seeded mutants were caught, one of them (the angled outline's sloped area) only by a wider test set than its own module's tests. The gaps are scope and upkeep, not arithmetic. A gable's rake overhang framing is left out without a note, the PDF route is a tracing aid never measured on a residential plan set, and wall sheathing buys an extra sheet beside off-layout openings. The app also forks 267 modules from the frozen free edition, with 51 already diverged."
+}

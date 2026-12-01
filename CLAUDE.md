@@ -128,8 +128,11 @@ the harness default. A pushed branch
 nobody opens a PR for is invisible to every check and every later session.
 
 1. push, and open the PR right away (draft while you work);
-2. verify (CI, or the local checks your change reaches);
-3. mark it ready (a draft merge returns 405) and merge it yourself;
+2. mark it ready once the last commit is pushed, *then* verify (CI, or the
+   local checks your change reaches): readying reruns the required gates, so
+   doing it at the merge doubles the wait (`land_pr.py checks --ready --wait
+   1800`);
+3. merge it yourself (a draft merge returns 405);
 4. confirm `python3 platform/ci/unlanded_work.py` exits 0;
 5. end your reply with the merged PR's link.
 

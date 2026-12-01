@@ -5,7 +5,7 @@
 import { type ReceiptReading, readReceipt } from "@shared/receipt-read";
 import { useRef, useState } from "react";
 import { usd } from "../lib/api";
-import { OCR_ACCEPT, receiptText } from "../lib/ocr";
+import { OCR_ACCEPT, receiptText, warmReceiptReader } from "../lib/ocr";
 
 export function ReceiptPhotoReader({
   today,
@@ -51,14 +51,16 @@ export function ReceiptPhotoReader({
           type="file"
           accept={OCR_ACCEPT}
           disabled={state.kind === "reading"}
+          // Opening the picker starts the engine's download, so it overlaps the seller choosing the photo.
+          onClick={warmReceiptReader}
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void read(f);
           }}
         />
         <span className="text-xs text-stone-500">
-          Read on this device; the photo is not sent anywhere to be read. The first read loads about
-          7 MB.
+          Read on this device; the photo is not sent anywhere to be read. The first time, opening
+          the picker starts loading about 7 MB.
         </span>
       </label>
       {r && (

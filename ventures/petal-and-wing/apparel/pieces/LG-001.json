@@ -1,0 +1,435 @@
+{
+  "id": "LG-001",
+  "name": "Silk pyjama shirt with piping",
+  "category": "lounge",
+  "occasion": [
+    "lounge",
+    "travel",
+    "resort"
+  ],
+  "description": "Relaxed long-sleeve pyjama shirt in silk crepe de chine with a notched pyjama collar, five-button front and a chest patch pocket. Contrast piping outlines the collar, lapels, front edge, pocket and turn-back cuffs. French seams throughout so it is as clean inside as out.",
+  "design_details": [
+    "Notched pyjama collar and cut-on revere, opening to the top button about 22 cm below HPS",
+    "2 mm corded contrast piping on collar, revere and front edge, pocket top and cuff edge",
+    "Five 14L mother-of-pearl buttons, womenswear wrap (wearer's right over left)",
+    "Chest patch pocket 10 x 12 cm with rounded lower corners on wearer's left",
+    "Back yoke with a 4 cm inverted box pleat at CB below the yoke for movement",
+    "Dropped shoulder 2 cm; turn-back cuff 6 cm finished",
+    "Straight hem with 6 cm side vents, 1 cm double-turned narrow hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"matrix(-1 0 0 1 300 0)\"><path d=\"M90 76 C76 84 64 110 58 150 L44 300 L82 304 L86 160 Z\" fill=\"#fff\"/><path d=\"M 210 76 C 224 84 236 110 242 150 L 256 300 L 218 304 L 214 160 Z\" fill=\"#fff\"/><path d=\"M45.5 284 L82.5 288\" stroke-width=\"1\"/><path d=\"M 254.5 284 L 217.5 288\" stroke-width=\"1\"/><path d=\"M45 296 L82 300\" stroke-width=\"0.8\"/><path d=\"M 255 296 L 218 300\" stroke-width=\"0.8\"/><path d=\"M134 58 C142 62 158 62 166 58 L210 76 C214 100 216 126 216 150 L220 322 L80 322 L84 150 C84 126 86 100 90 76 Z\" fill=\"#fff\"/><path d=\"M134 58 C142 63 158 63 166 58\" stroke-width=\"1\"/><path d=\"M138 96 L120 95 L112 88 C116 76 122 66 128 60 L134 58 Z\" fill=\"#fff\"/><path d=\"M 162 96 L 180 95 L 188 88 C 184 76 178 66 172 60 L 166 58 Z\" fill=\"#fff\"/><path d=\"M146 158 C134 136 120 118 112 100 L108 92 L120 95 L138 96 Z\" fill=\"#fff\"/><path d=\"M 154 158 C 166 136 180 118 188 100 L 192 92 L 180 95 L 162 96 Z\" fill=\"#fff\"/><path d=\"M146 152 C136 132 123 116 115 100 L112 94\" stroke-width=\"0.8\"/><path d=\"M146 152 C158 132 175 116 185 100 L188 94\" stroke-width=\"0.8\"/><path d=\"M114 87 C118 76 123 67 129 61\" stroke-width=\"0.8\"/><path d=\"M186 87 C182 76 177 67 171 61\" stroke-width=\"0.8\"/><path d=\"M146 158 L146 322\"/><path d=\"M146 318 L148 322\" stroke-width=\"0.8\"/><path d=\"M143 158 L143 318\" stroke-width=\"0.8\"/><circle cx=\"153\" cy=\"170\" r=\"3\" fill=\"#fff\"/><circle cx=\"153\" cy=\"204\" r=\"3\" fill=\"#fff\"/><circle cx=\"153\" cy=\"238\" r=\"3\" fill=\"#fff\"/><circle cx=\"153\" cy=\"272\" r=\"3\" fill=\"#fff\"/><circle cx=\"153\" cy=\"306\" r=\"3\" fill=\"#fff\"/><path d=\"M84 316 L216 316\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></g><path d=\"M176 132 L204 132 L204 162 C204 168 200 170 196 170 L184 170 C180 170 176 168 176 162 Z\" fill=\"#fff\"/><path d=\"M176 136 L204 136\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 76 C76 84 64 110 58 150 L44 300 L82 304 L86 160 Z\" fill=\"#fff\"/><path d=\"M 210 76 C 224 84 236 110 242 150 L 256 300 L 218 304 L 214 160 Z\" fill=\"#fff\"/><path d=\"M45.5 284 L82.5 288\" stroke-width=\"1\"/><path d=\"M 254.5 284 L 217.5 288\" stroke-width=\"1\"/><path d=\"M45 296 L82 300\" stroke-width=\"0.8\"/><path d=\"M 255 296 L 218 300\" stroke-width=\"0.8\"/><path d=\"M134 58 C142 62 158 62 166 58 L210 76 C214 100 216 126 216 150 L220 322 L80 322 L84 150 C84 126 86 100 90 76 Z\" fill=\"#fff\"/><path d=\"M120 56 C138 50 162 50 180 56 L186 70 C164 64 136 64 114 70 Z\" fill=\"#fff\"/><path d=\"M117 66 C138 60 162 60 183 66\" stroke-width=\"0.8\"/><path d=\"M88 104 L212 104\" stroke-width=\"1\"/><path d=\"M144 104 L144 124 M156 104 L156 124\" stroke-width=\"1\"/><path d=\"M144 108 L156 108\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M74 150 C68 200 60 250 52 296\" stroke-width=\"1\"/><path d=\"M 226 150 C 232 200 240 250 248 296\" stroke-width=\"1\"/><path d=\"M84 316 L216 316\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk crepe de chine",
+      "composition": "100% mulberry silk",
+      "weight": "16-18 momme (~70-80 gsm)",
+      "width_cm": 114,
+      "consumption": 2.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        22,
+        42
+      ],
+      "alternatives": [
+        "19 momme silk charmeuse (more sheen, slipperier to sew)",
+        "Sandwashed silk twill (matte, more robust)",
+        "Cupro twill for a washable, lower-cost version"
+      ],
+      "notes": "114 cm width forces sleeves and fronts on separate lays; pre-wash or steam-shrink if the client wants a hand-washable garment."
+    },
+    {
+      "role": "piping",
+      "name": "Contrast silk for bias piping and pocket facing",
+      "composition": "100% silk crepe de chine or charmeuse",
+      "weight": "16-19 momme",
+      "width_cm": 114,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        22,
+        42
+      ],
+      "notes": "About 5.5 m of 3 cm bias strip at base size, cut on the true bias and joined on the straight grain."
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        26
+      ],
+      "notes": "Sew-in interfacing for collar, revere facing and button band; fusibles show through and stiffen silk."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Piping cord",
+      "spec": "2 mm pre-shrunk cotton cord (metres)",
+      "qty": 5.5,
+      "placement": "Inside bias piping",
+      "est_cost_each": [
+        0.15,
+        0.5
+      ]
+    },
+    {
+      "name": "Buttons",
+      "spec": "14L (9 mm) natural mother-of-pearl, 2- or 4-hole, no logo",
+      "qty": 5,
+      "placement": "CF wearer's left front",
+      "est_cost_each": [
+        0.4,
+        2
+      ]
+    },
+    {
+      "name": "Spare button",
+      "spec": "As above, inside the side vent",
+      "qty": 1,
+      "est_cost_each": [
+        0.4,
+        2
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine silk or polyester Tex 18-24 colour matched; contrast for buttonholes if requested",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Small soft woven main label at back neck, folded edges (no hard cut edges against the skin); printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply on tissue paper, pattern weights; silk crepe moves: cut with rotary cutter. Piping strips on the true bias, 3 cm wide."
+    },
+    {
+      "area": "Piping",
+      "spec": "Bias strip folded over 2 mm cord, zipper-foot stitched; inserted between shell and facing on the collar, revere and front edge, at the pocket top, and at the cuff fold edge. Clip and grade allowances; seams at corners mitred."
+    },
+    {
+      "area": "Seams",
+      "spec": "1 cm French seams at shoulders (through yoke), side seams and sleeve seams; yoke done by the burrito method so the shoulder seams are enclosed."
+    },
+    {
+      "area": "Collar and front",
+      "spec": "Two-piece pyjama collar (top and under) with organza interfacing, piped edge; revere and button band facing cut-on, organza-interfaced; neckline seam enclosed under the back yoke facing."
+    },
+    {
+      "area": "Pocket",
+      "spec": "Patch pocket faced at top in contrast silk with piping; edges pressed over a card template; edge-stitched 2 mm with a small triangle bar at each top corner."
+    },
+    {
+      "area": "Sleeves and cuffs",
+      "spec": "Sleeve set flat before side seams; turn-back cuff cut-on 12 cm, piping in the fold edge; cuff tacked at the underarm seam to hold the turn-back."
+    },
+    {
+      "area": "Hem and vents",
+      "spec": "1 cm double-turned narrow hem; side vents 6 cm finished with mitred corners and a bar tack at the top."
+    },
+    {
+      "area": "Stitching and buttonholes",
+      "spec": "12-14 SPI, 60/8-70/10 microtex needle. Vertical buttonholes 1.3 cm on the band, stabilised with organza; hand-worked at the atelier."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Buttoned, 2.5 cm below underarm, doubled",
+      "base": 110,
+      "tol": 1.5,
+      "grade": 5
+    },
+    {
+      "code": "B",
+      "name": "Hem width",
+      "how": "Buttoned, along hem, doubled",
+      "base": 112,
+      "tol": 1.5,
+      "grade": 5
+    },
+    {
+      "code": "C",
+      "name": "CB length",
+      "how": "CB collar seam to hem",
+      "base": 70,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point at yoke seam",
+      "base": 42,
+      "tol": 1,
+      "grade": 1.2
+    },
+    {
+      "code": "E",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff fold",
+      "base": 57,
+      "tol": 1,
+      "grade": 0.6
+    },
+    {
+      "code": "F",
+      "name": "Sleeve opening",
+      "how": "At cuff fold, doubled",
+      "base": 30,
+      "tol": 0.7,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Collar point",
+      "how": "Collar point to neck seam along edge",
+      "base": 7.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Top button position",
+      "how": "HPS to centre of top button",
+      "base": 22,
+      "tol": 0.7,
+      "grade": 0.5
+    },
+    {
+      "code": "I",
+      "name": "Side vent",
+      "how": "Hem to top of vent",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Pocket placement",
+      "how": "HPS to top of pocket",
+      "base": 21,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "piping",
+      "label": "Piping",
+      "default": "contrast",
+      "choices": [
+        {
+          "id": "contrast",
+          "label": "Contrast colour piping (base)"
+        },
+        {
+          "id": "tonal",
+          "label": "Tonal piping, same silk",
+          "instructions": "Cut piping from the shell; increase shell by 0.4 m and omit the contrast silk. Saves roughly $9-16 in materials/trims (not deducted by the costing tool; re-quote).",
+          "material_delta": 0.4
+        },
+        {
+          "id": "none",
+          "label": "No piping",
+          "instructions": "Omit piping and cord; edges edge-stitched 2 mm. Saves roughly $10-20 in materials/trims (not deducted by the costing tool; re-quote).",
+          "labour_delta_minutes": -40
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "long",
+      "choices": [
+        {
+          "id": "long",
+          "label": "Long with turn-back cuff (base)"
+        },
+        {
+          "id": "short",
+          "label": "Short, piped hem",
+          "instructions": "Shorten to 22 cm from shoulder point; 3 cm piped cuff band instead of turn-back.",
+          "pom_delta": {
+            "E": -35,
+            "F": 4
+          },
+          "material_delta": -0.4,
+          "labour_delta_minutes": -10
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "hip",
+          "label": "Hip length (base)"
+        },
+        {
+          "id": "tunic",
+          "label": "Tunic, mid-thigh (+15 cm)",
+          "instructions": "Lengthen 15 cm; side vents 12 cm; add one button.",
+          "pom_delta": {
+            "C": 15,
+            "B": 4,
+            "I": 6
+          },
+          "material_delta": 0.3,
+          "cost_delta": [
+            0.4,
+            2
+          ]
+        },
+        {
+          "id": "nightshirt",
+          "label": "Nightshirt, knee length (+35 cm)",
+          "instructions": "Lengthen 35 cm with curved shirttail hem; side vents 15 cm; two extra buttons.",
+          "pom_delta": {
+            "C": 35,
+            "B": 10,
+            "I": 9
+          },
+          "material_delta": 0.7,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            0.8,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "relaxed",
+      "choices": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed (base, ~18 cm chest ease)"
+        },
+        {
+          "id": "oversized",
+          "label": "Oversized (+10 cm)",
+          "instructions": "Add 10 cm chest and hem; drop shoulder further 3 cm; shorten sleeve 2 cm to compensate.",
+          "pom_delta": {
+            "A": 10,
+            "B": 10,
+            "D": 6,
+            "E": -2
+          },
+          "material_delta": 0.2
+        }
+      ]
+    },
+    {
+      "id": "monogram",
+      "label": "Initials",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "None (base)"
+        },
+        {
+          "id": "initials",
+          "label": "Client's own initials, hand-embroidered on pocket",
+          "instructions": "Up to 3 letters, 1.5 cm high, satin stitch in silk floss; client's own initials only, no brand monograms.",
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory with black piping",
+    "Navy with white piping",
+    "Blush with burgundy piping",
+    "Black with ivory piping",
+    "Sage with cream piping"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Waist",
+    "Full hip",
+    "Across shoulder",
+    "Arm length (shoulder point to wrist)",
+    "Bicep",
+    "Neck base",
+    "Nape to desired hem",
+    "Preferred ease: relaxed or oversized"
+  ],
+  "labour_minutes": [
+    140,
+    210
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Good one-off for a skilled dressmaker; usually no toile needed beyond checking the shoulder and length on a calico shirt or the client's own pyjamas."
+    },
+    "mtm_factory": {
+      "notes": "Shirt or lingerie factory used to silk; ask for samples of piped collar corners and French seams on crepe de chine."
+    },
+    "bulk_factory": {
+      "notes": "Piping and silk handling make this slower than a cotton shirt; budget 3-5% fabric reject for snags and colour shading.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Piping even width all round, no twisting, puckering or exposed cord; corners crisp and matched",
+    "French seams flat, no raw edges or whiskers inside",
+    "Collar points and revere symmetric within 0.3 cm",
+    "Buttonholes clean, no fraying through the organza; buttons align",
+    "No pulls, snags, needle holes or water spots on the silk face",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Hand wash cold with silk detergent or dry clean; do not wring; dry flat in shade; cool iron on the reverse. Test contrast piping for colour bleed before the first wash.",
+  "labels": "Main woven label on the back yoke facing; care/content label at left side seam above the vent.",
+  "packaging": "Folded with tissue at the collar and between folds, in a cotton dust bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The piped notched-collar pyjama shirt is a public-domain sleepwear archetype. No brand monograms, logo prints or signature piping colour combinations attributed to a specific house; colourways are generic and initials are the client's own."
+  },
+  "open_questions": [
+    "Whether a matching piped pyjama trouser is ordered as a separate piece from the same lot.",
+    "Machine-washable cupro version vs silk: depends on how the client launders sleepwear."
+  ]
+}

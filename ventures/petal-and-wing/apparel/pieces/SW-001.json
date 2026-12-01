@@ -1,0 +1,415 @@
+{
+ "id": "SW-001",
+ "name": "Scoop-back one-piece swimsuit",
+ "category": "swim",
+ "occasion": [
+  "resort",
+  "active"
+ ],
+ "description": "Clean one-piece swimsuit with a modest scoop front, 2.5 cm wide shoulder straps and a deep scooped back that drops to the waist. Fully lined in a recycled-nylon swim lining with a front shelf lining and power-mesh stabiliser at the tummy; edges are finished with turned-and-coverstitched rubber elastic. Moderate leg line and full back coverage by default.",
+ "design_details": [
+  "Low scoop front neckline, 12 cm drop from the strap line, stabilised with 8 mm rubber elastic",
+  "2.5 cm wide fixed straps cut in one with the front, seamed at the back strap join",
+  "Deep scooped back to 4 cm above the natural waist, edge-elasticated with tension graded tighter at the base of the scoop so it does not gape",
+  "Front shelf lining with 12 mm brushed elastic under the bust, pockets for optional removable soft cups",
+  "Power-mesh tummy panel in the front lining between shelf and crotch",
+  "Moderate leg line (leg opening 8 cm below hip bone at side), full-coverage back seat",
+  "Self-lined crotch gusset, 7 cm wide, enclosed seams"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 76 L114 30 L128 30 L124 72 Z\" fill=\"#fff\"/><path d=\"M188 76 L186 30 L172 30 L176 72 Z\" fill=\"#fff\"/><path d=\"M112 76 L124 72 C134 120 166 120 176 72 L188 76 C186 120 190 180 196 240 C182 266 170 296 162 322 L138 322 C130 296 118 266 104 240 C110 180 114 120 112 76 Z\" fill=\"#fff\"/><path d=\"M126 76 C136 124 164 124 174 76\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M108 236 C122 262 132 292 140 318 M192 236 C178 262 168 292 160 318\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M120 150 C135 160 165 160 180 150\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 3\"/><path d=\"M138 322 L162 322\" stroke-width=\"1.2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 76 L114 30 L128 30 L124 76 Z\" fill=\"#fff\"/><path d=\"M188 76 L186 30 L172 30 L176 76 Z\" fill=\"#fff\"/><path d=\"M112 76 L124 76 C128 196 172 196 176 76 L188 76 C188 120 192 180 196 240 C184 262 176 280 170 298 C160 310 140 310 130 298 C124 280 116 262 104 240 C108 180 112 120 112 76 Z\" fill=\"#fff\"/><path d=\"M127 80 C131 190 169 190 173 80\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M107 244 C118 262 124 280 130 296 M193 244 C182 262 176 280 170 296\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M130 298 C140 310 160 310 170 298\" stroke-width=\"1.2\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Recycled nylon/elastane swim tricot, matte",
+   "composition": "78-82% recycled polyamide, 18-22% elastane (chlorine-resistant grade)",
+   "weight": "180-200 gsm",
+   "width_cm": 145,
+   "consumption": 0.8,
+   "unit": "m",
+   "est_cost_per_unit": [
+    16,
+    32
+   ],
+   "alternatives": [
+    "Polyester/PBT swim fabric (more chlorine-resistant, slightly less soft)",
+    "Textured or ribbed swim jersey of the same weight"
+   ],
+   "notes": "Four-way stretch, greatest stretch around the body. Includes 10% waste. Order fabric with chlorine and UV resistance stated on the mill spec sheet and run a stretch/recovery test before cutting."
+  },
+  {
+   "role": "lining",
+   "name": "Recycled nylon/elastane swim lining",
+   "composition": "~85% recycled polyamide, 15% elastane",
+   "weight": "~120 gsm",
+   "width_cm": 150,
+   "consumption": 0.7,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Full lining front and back plus shelf."
+  },
+  {
+   "role": "stabiliser",
+   "name": "Power mesh",
+   "composition": "Nylon/elastane",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    18
+   ],
+   "notes": "Front tummy panel."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Swim elastic",
+   "spec": "8 mm natural rubber swim elastic (or chlorine-resistant synthetic), cut to edge length x 0.85-0.90, tighter in back scoop base and leg back",
+   "qty": 3.2,
+   "placement": "Neckline, back scoop, armholes/strap edges, leg openings (metres)",
+   "est_cost_each": [
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "name": "Underbust elastic",
+   "spec": "12 mm brushed plush-back elastic, swim grade",
+   "qty": 0.75,
+   "placement": "Shelf lining underbust (metres)",
+   "est_cost_each": [
+    0.8,
+    2
+   ]
+  },
+  {
+   "name": "Removable soft cups",
+   "spec": "Lightweight foam swim cups, size to client",
+   "qty": 1,
+   "placement": "Shelf pockets (pair; optional)",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Textured nylon (woolly) looper thread and polyester needle thread, swim-resistant",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Printed heat-transfer care/content label at inside back (no stitched label in swim)",
+   "qty": 1,
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single ply, greatest stretch around the body, nap one way. Lining cut with the same orientation; do not stretch fabric on the table."
+  },
+  {
+   "area": "Lining assembly",
+   "spec": "Shelf lining with 12 mm brushed elastic zigzagged to its lower edge at 85% tension; cup pockets formed by leaving 6 cm openings at the shelf side; power mesh basted to the front lining. Front and back lining basted to shell wrong-sides together within seam allowance."
+  },
+  {
+   "area": "Seams",
+   "spec": "4-thread overlock with woolly nylon looper, stitch length 2.5-3 mm, differential feed to avoid waving. Side seams, back strap join and back seat seam (if used)."
+  },
+  {
+   "area": "Crotch",
+   "spec": "Burrito method: crotch gusset lining encloses the front/back crotch seam so no seam touches the skin; 7 cm finished gusset width."
+  },
+  {
+   "area": "Edge finish",
+   "spec": "8 mm rubber elastic overlocked to the wrong side at the stated tension, turned once and coverstitched (3-needle, 5-6 mm) from the right side. Back scoop: tension 0.80 across the lowest 15 cm, 0.90 above; legs: 0.90 front, 0.80 back."
+  },
+  {
+   "area": "Straps",
+   "spec": "Straps cut in one with front; edges elasticated as above; joined to back with a 4-thread overlock seam, seam allowance coverstitched down."
+  },
+  {
+   "area": "Finishing",
+   "spec": "No pressing with high heat (elastane damage); steam lightly. Heat-transfer label applied at inside back at the mill-recommended temperature."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust (relaxed)",
+   "how": "Across front at fullest point of shelf, doubled, unstretched",
+   "base": 74,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist (relaxed)",
+   "how": "Across narrowest point, doubled, unstretched",
+   "base": 60,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip (relaxed)",
+   "how": "Across widest point above leg opening, doubled, unstretched",
+   "base": 78,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Torso length (half girth)",
+   "how": "Shoulder strap top, down front, through crotch to CB lowest point, laid flat unstretched",
+   "base": 70,
+   "tol": 1,
+   "grade": 2
+  },
+  {
+   "code": "E",
+   "name": "Front neck drop",
+   "how": "Level of top of strap to lowest point of front neckline",
+   "base": 12,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "F",
+   "name": "Back scoop depth",
+   "how": "Level of top of strap to lowest point of back scoop",
+   "base": 38,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "G",
+   "name": "Strap width",
+   "how": "Across strap at shoulder",
+   "base": 2.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "H",
+   "name": "Leg opening (relaxed)",
+   "how": "Along leg edge, front to back, unstretched",
+   "base": 50,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "I",
+   "name": "Leg height at side",
+   "how": "Side seam from underarm to top of leg opening",
+   "base": 30,
+   "tol": 0.7,
+   "grade": 0.8
+  },
+  {
+   "code": "J",
+   "name": "Crotch width",
+   "how": "Across gusset at narrowest",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0.3
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "leg",
+   "label": "Leg cut",
+   "default": "moderate",
+   "choices": [
+    {
+     "id": "low",
+     "label": "Low / boy-leg line",
+     "instructions": "Lower leg opening at side 5 cm, straighten the front leg curve; back seat coverage unchanged.",
+     "pom_delta": {
+      "I": 5,
+      "H": -4
+     },
+     "material_delta": 0.03
+    },
+    {
+     "id": "moderate",
+     "label": "Moderate (base)"
+    },
+    {
+     "id": "high",
+     "label": "High-cut leg",
+     "instructions": "Raise leg opening at side 6 cm, rescoop front curve; keep back seat full unless client asks for cheeky back.",
+     "pom_delta": {
+      "I": -6,
+      "H": 6
+     },
+     "material_delta": -0.03
+    }
+   ]
+  },
+  {
+   "id": "back_scoop",
+   "label": "Back scoop depth",
+   "default": "deep",
+   "choices": [
+    {
+     "id": "modest",
+     "label": "Modest, to bra-strap line",
+     "instructions": "Raise lowest point of scoop 14 cm; tension 0.90 all round.",
+     "pom_delta": {
+      "F": -14
+     },
+     "material_delta": 0.03
+    },
+    {
+     "id": "deep",
+     "label": "Deep, 4 cm above waist (base)"
+    },
+    {
+     "id": "low",
+     "label": "Very low, to waist with crossed strap",
+     "instructions": "Drop scoop 5 cm; add a 1.5 cm self strap across the back at bra-strap level for hold; tension 0.75 at base.",
+     "pom_delta": {
+      "F": 5
+     },
+     "labour_delta_minutes": 12
+    }
+   ]
+  },
+  {
+   "id": "support",
+   "label": "Bust support",
+   "default": "shelf",
+   "choices": [
+    {
+     "id": "none",
+     "label": "Lined, no shelf",
+     "instructions": "Omit shelf lining and underbust elastic.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "shelf",
+     "label": "Shelf lining with cup pockets (base)"
+    },
+    {
+     "id": "moulded",
+     "label": "Sewn-in moulded cups with power-mesh side sling (no underwire)",
+     "instructions": "Moulded swim cups sewn between lining and shelf, cup size per client; add 2 cm side sling of power mesh.",
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      6,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "id": "straps",
+   "label": "Straps",
+   "default": "wide_fixed",
+   "choices": [
+    {
+     "id": "wide_fixed",
+     "label": "2.5 cm fixed (base)"
+    },
+    {
+     "id": "thin_adjustable",
+     "label": "1 cm adjustable straps",
+     "instructions": "Narrow strap to 1 cm self-fabric tube; add swim-grade sliders and rings in non-corroding finish.",
+     "pom_delta": {
+      "G": -1.5
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Navy",
+  "Chocolate",
+  "Olive",
+  "Terracotta",
+  "Ivory (lined in skin tone)"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Waist",
+  "Full hip",
+  "Torso girth (standing, from top of shoulder through crotch and back to the same shoulder)",
+  "Shoulder to bust point",
+  "Shoulder to waist (back)",
+  "Bra cup size for the cups or shelf",
+  "Preferred leg height"
+ ],
+ "labour_minutes": [
+  70,
+  110
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a swim or lingerie maker with an overlocker and coverstitch; elastic tensions and torso girth decide the fit. Make a fit sample in the same stretch fabric (a cheap colour), wet-test it, then cut the final."
+  },
+  "mtm_factory": {
+   "notes": "Good route if the factory has a swim line; torso girth is the critical adjustment. Ask for their elastic tension chart and swatches of finished edges."
+  },
+  "bulk_factory": {
+   "notes": "Standard for a swim factory; fit depends on graded elastic tensions. Most swim mills quote fabric minimums per colour; stay in stock colours.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Back scoop lies flat on the fit form with no gaping when the form bends forward",
+  "Elastic evenly distributed, coverstitch with no skipped stitches; seams stretch to 1.5x without popping",
+  "Lining not visible at edges; no sagging between lining and shell",
+  "Crotch gusset fully enclosed, no exposed seams",
+  "Fabric chlorine/UV spec on file; no shading between shell pieces",
+  "Measurements within tolerance on POM A-J"
+ ],
+ "care": "Rinse in cool fresh water after each wear; hand wash with mild detergent; dry flat in shade; do not wring, tumble, iron or leave in a hot car.",
+ "labels": "Heat-transfer care/content label at inside back (fibre content, country of origin, RN/CA no. where required); no woven labels to avoid chafing.",
+ "packaging": "Folded flat with tissue in a recycled-paper envelope or cotton pouch; hygiene liner in the crotch.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Scoop-back maillot is a generic swimwear shape in use for decades. No branded strap hardware, ring or logo, no signature cut-out or print; edge finish and proportions are standard."
+ },
+ "open_questions": [
+  "Chlorine use: pool swimmers should have PBT/polyester or chlorine-resistant elastane; confirm with the client.",
+  "Cup sizing for moulded cups needs the client's current bra size and a fit test."
+ ]
+}

@@ -77,3 +77,57 @@ test("rake-wall-studs.html's figure: the 18 x 24 vent's 3 sq ft off the sheathin
   const { readFileSync } = await import("node:fs");
   assert.match(readFileSync(new URL("./rake-wall-studs.html", import.meta.url), "utf8"), /325\.5 to 322\.5 sq ft covered\) and the siding \(566 to 561\.5 ft/);
 });
+
+// Trim, tape, flashing and caulk round a gable vent (2026-12-01, gable-vent-trim; the "Not done" above).
+const ALL = { waste: 0, jChannel: true, openingTrim: true, undersillTrim: true, headFlashing: true, openingTape: true, caulk: true, corners: 0 };
+
+test("a gable vent gets J-channel, trim, undersill, head flashing, tape and caulk as a window does", () => {
+  const plain = layoutSiding(ALL, planWith([]));
+  const vented = layoutSiding(ALL, planWith([VENT]));
+  assert.ok(plain.ok !== false && vented.ok !== false, JSON.stringify(vented.errors));
+  assert.equal(vented.gableOpenings, 1);
+  const w = 36, h = 24;
+  // J-channel: head and sill 1 in past each jamb, two jambs
+  assert.equal(vented.jChannel.openings - plain.jChannel.openings, 1);
+  assert.ok(Math.abs(vented.jChannel.feet - plain.jChannel.feet - (2 * (w + 2) + 2 * h) / 12) < 1e-9);
+  assert.equal(vented.trim.windows - plain.trim.windows, 1);
+  assert.ok(Math.abs(vented.trim.feet - plain.trim.feet - (2 * (w + 7) + 2 * h) / 12) < 1e-9);
+  assert.equal(vented.undersill.windows, 1);
+  assert.ok(Math.abs(vented.undersill.feet - (w + 2) / 12) < 1e-9);
+  assert.equal(vented.flashing.openings, 1);
+  assert.ok(Math.abs(vented.flashing.feet - (w + 4) / 12) < 1e-9);
+  assert.equal(vented.tape.openings, 1);
+  assert.ok(Math.abs(vented.tape.feet - (w + 4 + 2 * (h + 2)) / 12) < 1e-9);
+  assert.ok(Math.abs(vented.caulk.feet - plain.caulk.feet - (2 * w + 2 * h) / 12) < 1e-9);
+});
+
+test("a flanged vent is taped, flashed and caulked but gets no J-channel, trim or undersill", () => {
+  const trimmed = layoutSiding(ALL, planWith([VENT]));
+  const flanged = layoutSiding({ ...ALL, gableVents: "flanged" }, planWith([VENT]));
+  const plain = layoutSiding(ALL, planWith([]));
+  assert.ok(flanged.ok !== false, JSON.stringify(flanged.errors));
+  assert.equal(flanged.gableVents, "flanged");
+  assert.equal(flanged.jChannel.openings, plain.jChannel.openings);
+  assert.ok(Math.abs(flanged.jChannel.feet - plain.jChannel.feet) < 1e-9);
+  assert.equal(flanged.trim.windows, plain.trim.windows);
+  assert.equal(flanged.undersill.windows, 0);
+  assert.equal(flanged.flashing.openings, trimmed.flashing.openings);
+  assert.equal(flanged.tape.openings, trimmed.tape.openings);
+  assert.ok(Math.abs(flanged.caulk.feet - trimmed.caulk.feet) < 1e-9);
+});
+
+test("the accessories stay off by default and a bad gableVents value is refused", () => {
+  const vented = layoutSiding({ waste: 0 }, planWith([VENT]));
+  assert.equal(vented.jChannel, null);
+  assert.equal(vented.tape, null);
+  const bad = layoutSiding({ gableVents: "louvered" }, planWith([VENT]));
+  assert.equal(bad.ok, false);
+  assert.match(bad.errors[0], /trimmed.*flanged/);
+});
+
+test("the text names the gable vents when an accessory counts them", async () => {
+  const { sidingText } = await import("./siding.mjs");
+  const t = sidingText(layoutSiding({ ...ALL, gableVents: "flanged" }, planWith([VENT]))).join("\n");
+  assert.match(t, /Gable vents: 1 vent\(s\) or window\(s\) in the gable triangles, flanged/);
+  assert.doesNotMatch(sidingText(layoutSiding({ waste: 0 }, planWith([VENT]))).join("\n"), /Gable vents:/);
+});

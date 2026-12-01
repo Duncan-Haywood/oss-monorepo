@@ -346,6 +346,11 @@ describe("mid-job start (opening application)", () => {
     expect(carry?.byLine.get("L2")).toBe(33_333);
     expect(openingCarry(two, { ...held, retainageHeldCents: 300_000 }, p2)).toBeNull();
     expect(openingCarry(two, { ...held, retainageHeldCents: null }, p2)).toBeNull();
+    // An old application that held no retainage at all: the whole $3,000 counts as released.
+    const none = openingCarry(two, { ...held, retainageHeldCents: 0 }, p2);
+    expect(none?.totalCents).toBe(300_000);
+    expect(none?.byLine.get("L1")).toBe(200_000);
+    expect(none?.byLine.get("L2")).toBe(100_000);
   });
 
   it("gives no share of a carried difference to a line whose retainage was all released before the move", () => {

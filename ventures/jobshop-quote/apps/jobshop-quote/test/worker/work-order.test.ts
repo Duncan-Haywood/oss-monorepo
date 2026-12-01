@@ -143,6 +143,37 @@ describe("work order numbers", () => {
     expect((await settings({ workOrderPrefix: "J" }, estimator)).status).toBe(403);
   });
 
+  it("previews the next number for a series as typed, without giving it out", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const preview = (q: string, as = t.userId) =>
+      api(t.path(`/settings/work-order-preview${q}`), { as });
+    const next = async (q: string) => (await json<{ next: string }>(preview(q))).next;
+    // Nothing won yet: the default first number, or the typed series' start.
+    expect(await next("")).toBe("1001");
+    expect(await next("?prefix=WO-&start=0500")).toBe("WO-0500");
+    const a = await sentQuote(t, r.mill);
+    await win(t, a.id, { workOrderNumber: "WO-0740" });
+    // Unsaved series: counted from the shop's own work orders, the start winning when higher.
+    expect(await next("?prefix=WO-&start=0500")).toBe("WO-0741");
+    expect(await next("?prefix=WO-&start=2000")).toBe("WO-2000");
+    expect(await next("?prefix=%20WO-%20")).toBe("WO-0741");
+    expect(await next("?prefix=26-")).toBe("26-1001");
+    // Asking reserves nothing: the next win under the saved series gets the previewed number.
+    await json(
+      api(t.path("/settings"), { method: "PATCH", as: t.userId, json: { workOrderPrefix: "WO-" } }),
+    );
+    expect(await next("?prefix=WO-")).toBe("WO-0741");
+    const b = await sentQuote(t, r.mill);
+    expect((await win(t, b.id)).workOrderNumber).toBe("WO-0741");
+    expect(await next("?prefix=WO-")).toBe("WO-0742");
+    // Refused the way the save refuses it; any member may look.
+    expect((await preview("?prefix=-WO")).status).toBe(400);
+    expect((await preview("?start=12a")).status).toBe(400);
+    const estimator = await addMember(t.path().split("/").pop() ?? "", "estimator");
+    expect((await preview("?prefix=WO-", estimator)).status).toBe(200);
+  });
+
   it("counts each shop on its own", async () => {
     const t1 = await setupTenant();
     const t2 = await setupTenant();

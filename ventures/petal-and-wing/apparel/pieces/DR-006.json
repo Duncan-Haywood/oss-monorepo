@@ -1,0 +1,468 @@
+{
+  "id": "DR-006",
+  "name": "Off-shoulder structured-neckline cocktail dress",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening"
+  ],
+  "description": "Knee-length cocktail dress with a structured off-shoulder folded band that sits across the upper arms, a fitted princess-seamed bodice and a gently flared A-line skirt. Made in silk-wool faille with a canvas-interfaced, lightly boned neckline band so it stays put without straps. Fully lined, invisible zip at centre back.",
+  "design_details": [
+    "Folded portrait band 10 cm deep, interfaced with sew-in canvas and stabilised with a cotton twill tape and soft elastic at the top edge",
+    "Spiral steel bones at side seams and princess seams of the bodice, ending at the waist seam",
+    "Fitted bodice with princess seams front and back, natural-waist seam",
+    "A-line skirt with front and back darts continuing the princess lines",
+    "CB invisible zip from band to hip, hook and eye at band",
+    "Hem at knee, 4 cm turned and hand blind-stitched"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 150 C112 200 100 270 90 330 C130 338 170 338 210 330 C200 270 188 200 178 150 Z\" fill=\"#fff\"/><path d=\"M108 76 C110 100 118 128 122 150 L178 150 C182 128 190 100 192 76 Z\" fill=\"#fff\"/><path d=\"M64 60 C110 50 190 50 236 60 L238 84 C190 74 110 74 62 84 Z\" fill=\"#fff\"/><path d=\"M64 78 C110 68 190 68 236 78\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M132 72 C130 100 134 130 136 150\" stroke-width=\"0.8\"/><path d=\"M168 72 C170 100 166 130 164 150\" stroke-width=\"0.8\"/><path d=\"M136 150 L133 192\" stroke-width=\"0.8\"/><path d=\"M164 150 L167 192\" stroke-width=\"0.8\"/><path d=\"M93 324 C130 331 170 331 207 324\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 150 C112 200 100 270 90 330 C130 338 170 338 210 330 C200 270 188 200 178 150 Z\" fill=\"#fff\"/><path d=\"M108 76 C110 100 118 128 122 150 L178 150 C182 128 190 100 192 76 Z\" fill=\"#fff\"/><path d=\"M64 60 C110 50 190 50 236 60 L238 84 C190 74 110 74 62 84 Z\" fill=\"#fff\"/><path d=\"M64 78 C110 68 190 68 236 78\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M130 72 C128 100 132 130 134 150\" stroke-width=\"0.8\"/><path d=\"M170 72 C172 100 168 130 166 150\" stroke-width=\"0.8\"/><path d=\"M150 74 L150 334\" stroke-width=\"0.8\"/><path d=\"M153 82 L153 196\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M148 196 L156 196\" stroke-width=\"1\"/><path d=\"M134 150 L131 190\" stroke-width=\"0.8\"/><path d=\"M166 150 L169 190\" stroke-width=\"0.8\"/><path d=\"M93 324 C130 331 170 331 207 324\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk-wool faille",
+      "composition": "Typically silk/wool blend",
+      "weight": "~240 gsm",
+      "width_cm": 140,
+      "consumption": 2.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        40,
+        75
+      ],
+      "alternatives": [
+        "Wool crepe (softer, matte)",
+        "Silk gazar (crisper, sculptural)",
+        "Polyester-viscose crepe for a lower-cost version"
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 1.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        18
+      ],
+      "alternatives": [
+        "Cupro twill"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Sew-in hair canvas (neckline band)",
+      "composition": "Wool/goat hair/viscose canvas",
+      "weight": "~180 gsm",
+      "width_cm": 150,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        22
+      ],
+      "notes": "Fusible weft-insertion may substitute on the bodice only."
+    },
+    {
+      "role": "underlining",
+      "name": "Cotton batiste",
+      "composition": "100% cotton",
+      "weight": "~70 gsm",
+      "width_cm": 150,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ],
+      "notes": "Bodice underlining carrying the bone channels."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm spiral steel, capped, 16-22 cm",
+      "qty": 6,
+      "placement": "Side seams and princess seams",
+      "est_cost_each": [
+        0.6,
+        1.5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "Concealed coil #3, 50 cm",
+      "qty": 1,
+      "placement": "Centre back",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 2, hand sewn",
+      "qty": 1,
+      "placement": "Top of band at CB",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Neckband elastic",
+      "spec": "10 mm soft plush-back elastic, ~85 cm",
+      "qty": 1,
+      "placement": "Inside top edge of band",
+      "est_cost_each": [
+        0.4,
+        1
+      ]
+    },
+    {
+      "name": "Twill tape",
+      "spec": "6 mm cotton twill stay tape, 1 m",
+      "qty": 1,
+      "placement": "Band fold line and waist seam",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Silicone gripper",
+      "spec": "10 mm silicone-backed elastic, 50 cm",
+      "qty": 1,
+      "placement": "Under band at back and sides",
+      "est_cost_each": [
+        0.6,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Neckline band",
+      "spec": "Band cut on cross-grain in one piece with a CB seam, hair canvas pad-stitched or catch-stitched to the inner half, folded along a twill-taped fold line. Soft elastic drawn into the top-edge casing at ~8% negative ease; silicone gripper hand-sewn under the band at the back."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Shell underlined with batiste, princess seams 1.5 cm pressed open; bone channels stitched through seam allowances and underlining; spiral bones end 1.5 cm below band seam and 1 cm above waist."
+    },
+    {
+      "area": "Skirt",
+      "spec": "A-line front and back with darts aligned to bodice princess seams; side seams 1.5 cm pressed open, overlocked. Waist seam stayed with twill tape."
+    },
+    {
+      "area": "Band attachment",
+      "spec": "Band joined to bodice with the seam pressed down into the bodice; understitched so the band rolls outward; band ends meet at CB over the zip."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip from band top to hip, organza-stayed; hook and eye at band."
+    },
+    {
+      "area": "Lining",
+      "spec": "Lining cut from bodice and skirt patterns, machine bagged at band seam, hand-felled at zip; free-hanging hem 2.5 cm shorter, French tacks at sides."
+    },
+    {
+      "area": "Hem",
+      "spec": "4 cm turned hem, hand blind-stitched; press with a clapper and cloth for a crisp edge."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At waist seam, doubled",
+      "base": 72,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 100,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Top of band at CF to hem",
+      "base": 100,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 150,
+      "tol": 2,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Band top edge",
+      "how": "Along top of band all round, relaxed",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "G",
+      "name": "Band depth",
+      "how": "Fold to band seam at CF",
+      "base": 10,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Skirt length",
+      "how": "Waist seam to hem at CF",
+      "base": 60,
+      "tol": 1,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "band",
+      "label": "Neckline band",
+      "default": "portrait",
+      "choices": [
+        {
+          "id": "portrait",
+          "label": "Folded portrait band (base)"
+        },
+        {
+          "id": "sweetheart_band",
+          "label": "Sweetheart bodice with straight band",
+          "instructions": "Shape bodice top edge into a sweetheart and set the band 3 cm above it, joined only at the sides.",
+          "material_delta": 0.15,
+          "labour_delta_minutes": 45
+        },
+        {
+          "id": "deep",
+          "label": "Deep band (14 cm)",
+          "instructions": "Increase band depth 4 cm; add a second canvas layer.",
+          "pom_delta": {
+            "G": 4
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "skirt",
+      "label": "Skirt shape",
+      "default": "a_line",
+      "choices": [
+        {
+          "id": "a_line",
+          "label": "A-line (base)"
+        },
+        {
+          "id": "pencil",
+          "label": "Pencil with CB vent",
+          "instructions": "Taper skirt to a pencil; add 18 cm CB vent with mitred lining.",
+          "pom_delta": {
+            "E": -50
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": 20
+        },
+        {
+          "id": "full",
+          "label": "Full gathered skirt with tulle underlayer",
+          "instructions": "Replace A-line with a 2.5:1 gathered skirt and one tulle layer.",
+          "pom_delta": {
+            "E": 180
+          },
+          "material_delta": 1.4,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            8,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Tea / midi",
+          "instructions": "Lengthen 18 cm, extend flare.",
+          "pom_delta": {
+            "D": 18,
+            "H": 18,
+            "E": 25
+          },
+          "material_delta": 0.4
+        },
+        {
+          "id": "above_knee",
+          "label": "Above knee",
+          "instructions": "Shorten 8 cm.",
+          "pom_delta": {
+            "D": -8,
+            "H": -8,
+            "E": -10
+          },
+          "material_delta": -0.2
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeves",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "None (base)"
+        },
+        {
+          "id": "three_quarter",
+          "label": "Fitted three-quarter sleeves",
+          "instructions": "Draft fitted sleeves joined under the band, back-wrist invisible zips.",
+          "material_delta": 0.6,
+          "labour_delta_minutes": 70,
+          "cost_delta": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Waist fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, 2 cm ease at waist)"
+        },
+        {
+          "id": "easy",
+          "label": "Easy (+4 cm ease)",
+          "instructions": "Add ease at side and princess seams; remove front bones.",
+          "pom_delta": {
+            "A": 2,
+            "B": 4,
+            "C": 4
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": -10
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Navy",
+    "Scarlet",
+    "Ivory",
+    "Forest"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Circumference around the upper arms and bust (where band will sit)",
+    "Shoulder point to bust point",
+    "Nape to waist",
+    "Waist to knee",
+    "Bicep"
+  ],
+  "labour_minutes": [
+    360,
+    480
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Recommended for the band fit. Toile with canvas band; fit the band tension at the first fitting with arms raised and lowered."
+    },
+    "mtm_factory": {
+      "notes": "Feasible for a factory with structured eveningwear experience. The band elastic tension must be set to client upper-arm circumference, so supply that measurement."
+    },
+    "bulk_factory": {
+      "notes": "Band hand work (pad-stitching) may be swapped for fusible weft canvas to save time; agree on this before sampling.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Band rolls outward evenly and sits horizontally across the arms with no twisting or ripple",
+    "Band top edge does not ride up more than 1 cm when arms are raised to shoulder height",
+    "Bones invisible from the face; tips capped",
+    "Princess seams and skirt darts aligned within 0.3 cm at the waist seam",
+    "Zip concealed; hem level within 0.5 cm",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean only. Press with a cloth; do not crush the band in storage.",
+  "labels": "Main woven label on the CB lining under the band; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam of the lining.",
+  "packaging": "Band stuffed with acid-free tissue, hung by internal hanging loops in a breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The folded off-shoulder portrait neckline with fitted bodice is a 1950s generic cocktail style. No branded closure, signature bow, logo or proprietary fabric is used."
+  },
+  "open_questions": [
+    "Faille vs. wool crepe: faille holds the band better, crepe is softer and more forgiving to wear."
+  ]
+}

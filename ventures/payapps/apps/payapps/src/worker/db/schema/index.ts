@@ -10,6 +10,7 @@ export * from "./file-blobs";
 export * from "./job-cost-qbo";
 export * from "./lower-tier-waivers";
 export * from "./onboarding";
+export * from "./osha";
 export * from "./payapps";
 export * from "./punch-list";
 export * from "./quickbooks";
