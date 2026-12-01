@@ -3,7 +3,8 @@ import type { LineQuantityDto } from "@shared/api/types";
 import type { ComputedApplication } from "@shared/payapp-math";
 
 export interface ApplicationDocumentData {
-  contractor: { name: string };
+  /** The company's saved mailing address and phone (People and company), printed under "From". */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: {
     name: string;
     number: string | null;

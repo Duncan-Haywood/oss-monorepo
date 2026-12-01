@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="Was 193 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta name="description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="Was 193 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta property="og:description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Woher stammen diese Regel-IDs?","acceptedAnswer":{"@type":"Answer","text":"Aus den offiziellen Prüfartefakten: dem XRechnung-Schematron der KoSIT für BR-DE-Regeln, den EN-16931-Validierungsartefakten von CEN/TC 434 für BR-Regeln und den BIS-Billing-3-Regeln von OpenPeppol für PEPPOL-Regeln. Jede Seite nennt die Version und verlinkt sie."}},{"@type":"Question","name":"Ist eine Warnung eine Abweisung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine Regel mit dem Schweregrad Warnung oder Hinweis weist die Rechnung in den offiziellen Regelwerken nicht allein ab, eine empfangende Plattform kann aber strenger sein. Ein Fehler (fatal) führt zur Abweisung."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Fehlermeldungen bei E-Rechnungen, erklärt</h1>
-<p>193 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
+<p>202 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
 <nav class="langs" aria-label="Andere Sprachen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -207,6 +207,15 @@
 <h2>Peppol BIS Billing 3</h2>
 <p class="note"><a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
 <ul class="rules">
+<li><a href="nl-r-001.html"><strong>NL-R-001</strong></a>: Niederländische Gutschrift ohne die korrigierte Rechnung</li>
+<li><a href="nl-r-002.html"><strong>NL-R-002</strong></a>: Anschrift des niederländischen Verkäufers ohne Straße, Ort oder PLZ</li>
+<li><a href="nl-r-003.html"><strong>NL-R-003</strong></a>: Rechtliche Kennung des niederländischen Verkäufers ist keine KVK oder OIN</li>
+<li><a href="nl-r-004.html"><strong>NL-R-004</strong></a>: Anschrift des niederländischen Käufers ohne Straße, Ort oder PLZ</li>
+<li><a href="nl-r-005.html"><strong>NL-R-005</strong></a>: Rechtliche Kennung des niederländischen Käufers ist keine KVK oder OIN</li>
+<li><a href="nl-r-006.html"><strong>NL-R-006</strong></a>: Anschrift des niederländischen Steuervertreters unvollständig</li>
+<li><a href="nl-r-007.html"><strong>NL-R-007</strong></a>: Niederländische Rechnung mit Zahlbetrag, aber ohne Zahlungsanweisung</li>
+<li><a href="nl-r-008.html"><strong>NL-R-008</strong></a>: Zahlungsartcode zwischen zwei niederländischen Parteien nicht erlaubt</li>
+<li><a href="nl-r-009.html"><strong>NL-R-009</strong></a>: Bestellpositionsreferenz ohne Bestellnummer auf der Rechnung</li>
 <li><a href="peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a>: Belgische Unternehmensnummer (Schema 0208) im falschen Format</li>
 <li><a href="peppol-en16931-p0112.html"><strong>PEPPOL-EN16931-P0112</strong></a>: Rechnungsart 326, 384 oder 389 außerhalb der zulässigen Länder</li>
 <li><a href="peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a>: Geschäftsprozess (Profil-ID) fehlt</li>

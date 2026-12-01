@@ -4,6 +4,11 @@
 # inside caddy:2-alpine, including the latest 2.11.9). Same runtime layout as the
 # official caddy:alpine image (/etc/caddy/Caddyfile, /data, /config), but as an
 # unprivileged user that may still bind 80/443.
+# The runtime stage runs `apk upgrade` first, so Alpine security fixes that land
+# before Docker Hub rebuilds the pinned base still reach the shipped image
+# (code-scanning alerts #1853-#1856: OpenSSL 3.5.9-r0 in the alpine 3.24.4 base,
+# fixed in 3.5.9-r2). The build stage ships only the static Caddy binary, which
+# uses Go's crypto, not OpenSSL.
 FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 WORKDIR /src
 COPY caddy/go.mod caddy/go.sum ./
@@ -12,7 +17,8 @@ COPY caddy/main.go ./
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w" -o /out/caddy .
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
-RUN apk add --no-cache ca-certificates libcap mailcap \
+RUN apk upgrade --no-cache \
+ && apk add --no-cache ca-certificates libcap mailcap \
  && addgroup -S caddy && adduser -S -G caddy -h /data caddy \
  && mkdir -p /config /data /etc/caddy /srv && chown caddy:caddy /config /data
 COPY --from=build /out/caddy /usr/bin/caddy

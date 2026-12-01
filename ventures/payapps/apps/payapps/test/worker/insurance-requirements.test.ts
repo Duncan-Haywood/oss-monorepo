@@ -127,6 +127,7 @@ describe("insurance requirements per job", () => {
       waiverOfSubrogation: false,
       primaryNoncontributory: false,
       umbrellaCounts: false,
+      flowsDown: false,
     });
     const [gl, wc] = r.checks;
     expect(gl).toMatchObject({

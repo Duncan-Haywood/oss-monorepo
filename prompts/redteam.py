@@ -818,6 +818,30 @@ def open_defects(records: list[tuple[str, dict[str, Any]]],
     return out
 
 
+def campaign_summary(camp: dict[str, Any], rec: dict[str, Any] | None = None) -> list[str]:
+    """Labelled lines printed after a campaign: this campaign's counts, one line per
+    escape, then the whole record's counts when a record was given.
+
+    The bare tally JSON printed here covered only the campaign just run but carried no
+    label, so three red-team runs (2026-11-30 to 12-01, friction_rank.py) read it as the
+    record's total, and each read the escape list out of the record by hand."""
+    t = tally([{"redteam": {"campaigns": [camp]}}])
+    rate = "n/a" if t["catch_rate"] is None else f"{t['catch_rate']:.0%}"
+    out = [f"this campaign ({camp.get('target')}): {t['seeded']} seeded, {t['caught']} caught, "
+           f"{t['escaped']} escaped, catch rate {rate}"]
+    for m in camp.get("mutants", []):
+        if not m.get("caught"):
+            out.append(f"  ESCAPED {m.get('file')}:{m.get('line')} {m.get('operator')}: "
+                       f"{m.get('before')}  ->  {m.get('after')}")
+    if rec is not None:
+        camps = (rec.get("redteam") or {}).get("campaigns", [])
+        r = tally([rec])
+        rate = "n/a" if r["catch_rate"] is None else f"{r['catch_rate']:.0%}"
+        out.append(f"whole record ({len(camps)} campaign(s)): {r['seeded']} seeded, {r['caught']} caught, "
+                   f"{r['escaped']} escaped, {r['untriaged']} untriaged, catch rate {rate}")
+    return out
+
+
 def add_to_record(record_path: Path, camp: dict[str, Any]) -> None:
     rec = json.loads(record_path.read_text())
     rt = rec.get("redteam") or {}
@@ -924,9 +948,11 @@ def main(argv: list[str] | None = None) -> int:
         if note:
             print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout)
+        saved = None
         if args.record:
             try:
                 add_to_record(args.record, camp)
+                saved = json.loads(args.record.read_text())
             except (OSError, ValueError) as exc:
                 print(f"could not save to {args.record}: {exc}; the campaign is printed below",
                       file=sys.stderr)
@@ -934,7 +960,8 @@ def main(argv: list[str] | None = None) -> int:
             print("not saved: rerun with --record prompts/runs/<your record>.json "
                   "to keep this campaign in the run record", file=sys.stderr)
         print(json.dumps(camp, indent=2))
-        print(json.dumps(tally([{"redteam": {"campaigns": [camp]}}])), file=sys.stderr)
+        for line in campaign_summary(camp, saved):
+            print(line, file=sys.stderr)
         return 0
     if args.cmd == "rerun":
         rec = rerun(args.record, timeout=args.timeout)
