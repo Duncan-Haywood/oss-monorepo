@@ -259,6 +259,7 @@ import {
   listEvidence,
   listKeptArtifacts,
   recordKeptArtifact,
+  setEvidenceObjectives,
   unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
@@ -757,6 +758,30 @@ routes.post(
       c.req.valid("json").evidenceId,
     );
     return c.json({ ok: true, ...out }, out.linked ? 201 : 200);
+  },
+);
+
+// Evidence per assessment objective: which of the requirement's SP 800-171A objectives a file on
+// it backs ("3.1.1[a]"). An empty list puts it back on the whole requirement. Tagging records
+// Level 2 evidence, so it needs the Level 2 plan for a Level 2 requirement, as linking does.
+routes.put(
+  "/controls/:controlId/evidence/:evidenceId/objectives",
+  requireRole("editor"),
+  validate("json", z.object({ objectiveIds: z.array(z.string().min(1).max(32)).max(40) })),
+  async (c) => {
+    const t = c.var.tenant;
+    const def = requireControl(c.req.param("controlId"));
+    await assertCanRecord(c.var.ctx, t.orgId, def.id);
+    return c.json(
+      await setEvidenceObjectives(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        def.id,
+        c.req.param("evidenceId"),
+        c.req.valid("json").objectiveIds,
+      ),
+    );
   },
 );
 
