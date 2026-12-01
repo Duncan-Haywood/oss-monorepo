@@ -416,7 +416,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
         # A lock that clears while the command waits: the retry reads the claim as taken.
         with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
-                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink(missing_ok=True)), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             code, out = self.main(self.b, "--claim", "2")
         self.assertEqual(code, 4, out)
