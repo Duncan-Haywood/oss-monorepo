@@ -160,6 +160,11 @@ const timesheetsRoute = createRoute({
   path: "/orgs/$orgId/timesheets",
   component: lazyRouteComponent(() => import("./pages/timesheets"), "TimesheetsPage"),
 });
+const vendorsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/orgs/$orgId/vendors",
+  component: lazyRouteComponent(() => import("./pages/vendors"), "VendorsPage"),
+});
 const wipRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orgs/$orgId/wip",
@@ -201,6 +206,7 @@ export const router = createRouter({
     dailyReportsRoute,
     tmTicketsRoute,
     wipRoute,
+    vendorsRoute,
     crewsRoute,
     timesheetsRoute,
     payAppRoute,

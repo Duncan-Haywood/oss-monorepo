@@ -46,6 +46,11 @@ export const oshaYears = sqliteTable(
     year: integer("year").notNull(),
     establishmentName: text("establishment_name"),
     establishmentAddress: text("establishment_address"),
+    /** The address in the parts OSHA's file upload asks (osha-ita.ts); the line above joins them. */
+    establishmentStreet: text("establishment_street"),
+    establishmentCity: text("establishment_city"),
+    establishmentState: text("establishment_state"),
+    establishmentZip: text("establishment_zip"),
     naics: text("naics"),
     /** The most employees at any one time in the year. */
     peakEmployees: integer("peak_employees"),

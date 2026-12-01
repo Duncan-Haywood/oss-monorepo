@@ -1687,6 +1687,18 @@ export const oshaYearSchema = z
   .object({
     establishmentName: optText(200),
     establishmentAddress: optText(300),
+    establishmentStreet: optText(100),
+    establishmentCity: optText(100),
+    establishmentState: z
+      .string()
+      .trim()
+      .regex(/^([A-Za-z]{2})?$/, "The state is a two-letter postal code")
+      .nullish(),
+    establishmentZip: z
+      .string()
+      .trim()
+      .regex(/^(\d{5}(-?\d{4})?)?$/, "A ZIP code is five or nine digits")
+      .nullish(),
     naics: z
       .string()
       .trim()
@@ -1698,5 +1710,18 @@ export const oshaYearSchema = z
     certifiedBy: optText(200),
     certifiedTitle: optText(120),
     certifiedOn: isoDate.nullish(),
+  })
+  .strict();
+
+/**
+ * POST /api/orgs/:orgId/vendors/merge: rewrite the `from` spellings of a sub or supplier as `into`
+ * on the company's commitments, costs and sub certificates (services/payapps/vendors.ts).
+ * `sameCompany` confirms a merge of names that read as different companies (a typo).
+ */
+export const vendorMergeSchema = z
+  .object({
+    from: z.array(z.string().max(400)).min(1).max(40),
+    into: z.string().trim().min(1, "Enter the spelling to keep").max(200),
+    sameCompany: z.boolean().optional(),
   })
   .strict();

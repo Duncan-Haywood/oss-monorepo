@@ -5,7 +5,7 @@
 // Eaves run along the plan's roof length (gable) or on all four sides (hip),
 // each `overhang` deep. Rakes (gable ends) run up the slope, `gableOverhang`
 // deep; a rake soffit is optional (`rakeSoffit`, default off: most houses leave
-// the rake open or box it with a fascia only). Soffit panels lie parallel to the
+// the rake open or box it with a fascia only). With `panelRun: "along"` soffit panels lie parallel to the
 // wall, `panelWidth` wide (default 12 in), so an overhang takes
 // ceil(overhang / panelWidth) courses; each course's run is packed into stock
 // panels by first fit decreasing. Fascia boards follow the eave and rake runs
@@ -13,8 +13,9 @@
 // Frieze board (2026-11-07, `frieze: true`, `friezeStock` length, default 192 in, `friezePrice`): one board along every wall the soffit meets, the same runs as the J-channel, packed into stock with the same waste; off by default so earlier totals do not move.
 // Panels hung across the overhang (2026-12-01, `panelRun: "across"`): the way vinyl and aluminium soffit is
 // usually hung, each piece cut to the overhang depth and running wall to fascia, one piece per panel width
-// of eave (ceil(run / panelWidth)), the pieces packed into stock panels; default "along" keeps the courses
-// above so earlier totals do not move.
+// of eave (ceil(run / panelWidth)), the pieces packed into stock panels. The default since 2026-12-01
+// (soffit-across-default): "along" took a second full course for any overhang over one panel width, up to
+// 50% more panels on soffit-bench.mjs's 36 houses; `panelRun: "along"` keeps the courses above.
 // Not counted: corner mitres, drip edge (the
 // roof's own count), nails, caulk and paint; a cross wing of a different pitch than the main roof (noted).
 // Outline roofs (2026-11-26): an all-hip roof read from a plan outline the framing model cannot split
@@ -89,7 +90,7 @@ export function layoutEaves(d, roof, vent) {
   for (const r of eaveRuns) for (let c = 0; c < eaveCourses; c++) soffitRuns.push(r);
   for (const r of rakeRuns) for (let c = 0; c < rakeCourses; c++) soffitRuns.push(r);
   // across: one piece the overhang deep per panel width of each run, instead of courses along it
-  const across = d.panelRun === "across";
+  const across = d.panelRun !== "along";
   /** @type {number[]} */ const acrossPieces = [];
   if (across) {
     if (oh > 0) for (const r of eaveRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(oh);
