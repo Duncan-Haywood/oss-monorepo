@@ -156,9 +156,6 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(code, 3)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class RegenTest(unittest.TestCase):
     def fake_git(self, diff, status):
@@ -199,3 +196,7 @@ class RegenTest(unittest.TestCase):
             lp.cmd_open(args(no_regen=False), api, regen=regen)
             lp.cmd_open(args(), api, regen=regen)
         self.assertEqual(regen.call_count, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
