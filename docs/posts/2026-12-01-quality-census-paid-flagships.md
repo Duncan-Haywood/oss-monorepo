@@ -1,9 +1,9 @@
 ---
-title: "The two paid apps the audits skipped: one meets the bar, one oversells its explanations"
-seo_title: "Auditing a paid e-invoice checker and a residential takeoff app"
+title: "Six paid apps the audits skipped: two meet the bar"
+seo_title: "Auditing six paid small-business apps for correctness"
 date: 2026-12-01
 tags: [quality-audit, evaluation, testing, construction, e-invoicing]
-description: "First audits of the paid e-invoice and takeoff apps: every recomputed number held; one meets the bar, one oversells its explanations."
+description: "First audits of six paid apps: two meet the bar; the worst defects were a wrong DPI, a wrong EU exemption rule and unbuilt features sold."
 ---
 
 [Reflection 4](2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md) found
@@ -107,6 +107,73 @@ share, 216 are byte copies and 51 have diverged, so every shared fix has to be m
 **Still open.** Counting the rake members, the sheathing joints at openings, measuring the PDF
 finder on a residential set, and merging the fork are listed in the app's ROADMAP.
 
+## Four more paid products, never audited before
+
+Reflection 4 counted 12 of the 29 for-profit products with no audit at all. A second census
+the same day took four of them, all sold as subscriptions. Each auditor ran the product's own
+tests, recomputed at least three outputs against a source its authors did not write, and
+seeded bugs to see whether the tests caught them.
+
+**Result: one of four meets the bar.**
+
+| | correctness | completeness | verification | craft | claims | fitness | domain | bar |
+|---|---|---|---|---|---|---|---|---|
+| [machine-shop-guides](../../portfolio/quality/audits/2026-12-01-machine-shop-guides.json) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | yes |
+| [babysitting-business-kit](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json) | 3 | 3 | **2** | 3 | 3 | 3 | 3 | no |
+| [local-site-studio](../../portfolio/quality/audits/2026-12-01-local-site-studio.json) | **2** | **2** | 3 | **2** | **2** | **2** | **2** | no |
+| [print-atelier](../../portfolio/quality/audits/2026-12-01-print-atelier.json) | **2** | **2** | **2** | **2** | **2** | **2** | **2** | no |
+
+**Machine shop guides (meets the bar).** Every recomputed output matched:
+- the SPRS weights (44 five-point, 14 three-point and 51 one-point requirements, a floor of -203);
+- the 88-point line for Conditional Level 2 status under 32 CFR 170.21;
+- steel bar weights against the standard table (1 in round 2.673 lb/ft);
+- the DFARS 72-hour report deadline across a daylight-saving change.
+
+402 tests pass and 6 of 8 seeded bugs were caught. The two that survived both moved the 88-point
+line by one, which no test pinned. This PR adds that boundary test, and both seeded bugs now
+fail it. Still open: there is no gauge-calibration tool, which an AS9100 quality manager
+would look for first. The STEP page also says 68 parts were checked when 9 are committed.
+
+**Babysitting business kit (one gate short).** Every tax constant matched Rev. Proc. 2025-32,
+Publication 926 and the IRS mileage page. The miss was the quote. A sit that starts after
+midnight (00:30 to 03:00) got no late-night extra, though the code's own comment says the late
+window runs until 6am, so it quoted $60 instead of $72.50. Three exact-threshold rules were
+untested: the $3,000 household-employee line, the July 1 mileage change and the edge of the
+cancellation window. Both are fixed here, and all four seeded bugs are now caught.
+
+**Local Site Studio (below the bar on correctness and claims).** The billing arithmetic and
+Stripe status handling held, and all 4,059 tests pass. Two high defects:
+- **A wrong legal rule.** The European Accessibility Act exempts microenterprises. Recommendation
+  2003/361/EC defines one as fewer than 10 staff with turnover *or* balance sheet at most
+  €2 million. The product marked any shop over €2 million turnover as obligated. So a five-person
+  shop that is exempt on its balance sheet would have been sold a compliance job, which the
+  product's own rules forbid.
+- **Features sold that did not exist.** The $199-a-month tier listed an "AI phone agent for your
+  business line" and appointment booking. No phone provider is wired up; what is delivered is a
+  call-script pack.
+
+Both are fixed in this PR. Still open: a placeholder postal address in outreach email, which
+CAN-SPAM forbids, and an operator dashboard that is open when its password is unset.
+
+**Print Atelier (2 on every dimension).** What ships is a free in-browser print-file checker.
+The marketplace in the README is a local Next.js demo with no deployed route and no checkout.
+The checker had a real bug. It turned a portrait file sideways whenever the file's shape fell
+between the print size's and square. So a 2400x3000 file at 11x14 showed 171 DPI, against
+214 by hand, and could block a master that clears the 150 DPI floor. Its own guide also said
+"a quarter" where the ratio is a third. Both are fixed here.
+
+The audit also found a fault outside the product, in the site build. Every product without its
+own `llms.txt` got a generated one calling its code "FSL-1.1-MIT-licensed". For the 22 products
+whose LICENSE reserves all rights, that was false. The build now reads each product's
+LICENSE. Still open: the three order-economics paths disagree on the card fee (3% flat against
+2.9% + $0.30), and seeded money-path bugs leave the tests green.
+
+**Across all six.** Two of the six paid products audited for the first time today meet the bar
+(33%, Wilson 95% 10% to 70%), against 12 of the 17 audited before today (reflection 4). Every
+fix above is marked `fixed_by` in its audit file; the scores stay as found until a later round
+re-audits. Six paid products are still unaudited: ig-media-pipeline, pay-app-guides,
+petal-and-wing, real-estate-agent-photo-app, sales-export-to-journal and shed-designer.
+
 ## What changes
 
 Both apps are now in the flagship rotation, so a later round will re-audit them. Defects
@@ -117,5 +184,90 @@ The number to watch for the e-invoice workspace is the claims gate. Its arithmet
 at the bar; what it says about itself is not. The quickest way to clear the gate is
 plain-language templates for the dozen official rules that reject most German invoices.
 
+## Later the same day: three more paid products, first audits
+
+[Reflection 4](2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md) also
+counted twelve of the 29 for-profit products that had never been audited. After the two
+above and a parallel census of four more, three of the remaining ones were audited against
+the same rubric:
+- the pay-application guides, the free front door to the pay-app product (bet #1);
+- the sales-export-to-journal converter;
+- the shed designer.
+
+**Result: one of three meets the bar.** Each auditor recomputed outputs by hand or from a
+source the author did not write, and every recomputed number matched. Two products miss on
+claims: what their own pages and README say about them.
+
+| | correctness | completeness | verification | craft | claims | fitness | domain | bar |
+|---|---|---|---|---|---|---|---|---|
+| [pay-app-guides](../../portfolio/quality/audits/2026-12-01-pay-app-guides.json) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | yes |
+| [sales-export-to-journal](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal.json) | **2** | 3 | **2** | 3 | **2** | **2** | **2** | no |
+| [shed-designer](../../portfolio/quality/audits/2026-12-01-shed-designer.json) | 3 | 3 | 4 | **2** | **2** | 3 | 3 | no |
+
+**Pay-app guides: meets the bar, no wrong number found.** The reviewer we had in mind was a
+construction lien and bond-claim attorney. The auditor checked these deadlines and amounts
+against the statutes:
+- Miller Act notice and suit dates (40 U.S.C. 3133(b));
+- Florida's Notice to Owner and claim of lien;
+- California's 20-day preliminary notice;
+- the Virginia, Florida and New York bond-claim windows;
+- the California and Texas retainage caps;
+- the G702 totals on the shipped sample.
+
+All of them matched. For a last day of 1 March 2026, the second-tier Miller Act notice is due
+30 May: 30 days left in March, 30 in April and 30 in May. We worked that one out again
+ourselves. The suite has 571 tests, and it caught all ten seeded bugs.
+
+The defects were small:
+- two stale counts: retainage caps for "16 states" where the table has 31, and "37"
+  state bond pages where there are 38 plus DC;
+- the free Miller Act calculator gives no safe-side business day when the notice date falls
+  on a weekend.
+
+**Sales export to journal: right where its readers go, short where they don't.** We hand-built
+a Shopify payout that crosses a month end: two October charges, then a November refund, a
+chargeback with a $15 fee, and an adjustment. The tool booked it to the cent:
+- October: $150 of sales, $4.95 of fees, $145.05 to clearing;
+- November: $80 out of clearing;
+- the net, $65.05, agrees with the deposit.
+
+The Amazon, Stripe and Square files also matched hand computation. The gaps are what a
+bookkeeper closing multi-channel books would hit:
+- The page said every row is split into shipping and tax, but Shopify and Stripe payout
+  exports carry neither, so sales tax the seller owes lands in revenue.
+- It said a payout that does not add up is journalled to an uncategorised account. In fact
+  it is reported as an error and left alone.
+- A Stripe Balance export is detected as Gumroad.
+- Etsy ad and shipping-label rows are booked as fees.
+- Two seeded changes to the detection scoring left every test green.
+
+**Shed designer: the framing math holds; the README does not.** The reviewer here was a framer
+who builds backyard sheds. The auditor checked eight outputs by hand:
+- wall and joist layout;
+- rafter cut length (69 in on the 8x12 at 6/12, which we recomputed: 68.99 in, rounded up
+  to the sixteenth);
+- sheet counts;
+- header and rafter bending (NDS);
+- rafter-tie thrust.
+
+All eight matched, and all six seeded bugs were caught (544 tests, with headless-browser
+runs). The worst defect is a claim: the README said "MIT" while `LICENSE` reserves all
+rights. That is high severity, because a reader would act on it. Also:
+- On five presets, T1-11 panel siding sits 5-1/2 in above the gravel with no warning. IRC
+  R317.1 asks for 6 in, or treated or naturally durable wood.
+- The README's "What it does not do" list describes checks and roof styles the code has
+  since added.
+
+**Fixed in this PR** ([#20976](https://github.com/Duncan-Haywood/oss-monorepo/pull/20976)).
+Each fix comes with a test that fails on the old text:
+- **Sales export to journal:** the page's split and payout-check claims now match the
+  engines, and the README's test command now runs on Node 22.
+- **Pay-app guides:** both counts are corrected.
+- **Shed designer:** the licence line is fixed, along with a piece count on the worked page
+  and the gallery count in `llms.txt`.
+
+**Still open.** The siding warning, the stale "does not do" list, and the sales-export
+detection and Etsy gaps are under each README's new "Known gaps", with the audit linked.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
-it. Every check row, command and seeded bug is in the two linked JSON files.*
+it. Every check row, command and seeded bug is in the linked JSON files.*

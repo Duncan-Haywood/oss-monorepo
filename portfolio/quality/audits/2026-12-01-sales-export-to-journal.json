@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/sales-export-to-journal",
+  "stratum": "venture",
+  "seed": "2026-12-01-paid-never-audited",
+  "drawn_by": "census",
+  "auditor": "agent session (Claude), quality census of never-audited paid products, see run record",
+  "status": "audited",
+  "professional": "a CPA or senior e-commerce bookkeeper who closes month-end books for multi-channel sellers in Xero or QuickBooks (the A2X / Link My Books workflow); they check first that each payout's journal clears to the bank deposit, that gross sales, fees, refunds and chargebacks land in separate accounts in the month they happened, that sales tax collected is a liability and not revenue, that the file was read as the right platform, and that the CSV imports into Xero / QBO without rework",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Built five exports by hand in the documented column layouts (scratchpad sej/*.csv, run through calc.mjs convert() by sej/run.mjs) and computed each journal by hand first. Shopify payout transactions (5 rows over 30 Oct to 2 Nov, payout 98765, deposit 65.05 typed in): expected Oct Cr Sales 150.00 / Dr Fees 4.95 / Dr Clearing 145.05 and Nov Dr Refunds 20.00 / Dr Chargebacks 50.00 / Dr Fees 15.00 / Cr Adjustments 5.00 / Cr Clearing 80.00, agrees; observed identical. Amazon Flat File V2 settlement (14 rows, facilitator tax, promotion, refund with RefundCommission, storage, subscription; total -25.76): every line matched to the cent, tax nets to zero, recon agrees. Stripe itemised payout reconciliation (2 charges, refund, dispute with 15.00 fee, billing fee; deposit 145.08): matched to the cent; Xero and IIF exports carry the same signed amounts. Square (discount, tax, tip, card and cash tenders): matched (Sales 140.00, Tax Payable 10.40, Tips 5.00, Cash 43.20, Clearing 98.95). Debits equal credits in every journal. Two wrong results: a Stripe Balance (all-transactions) export with Title Case columns is detected as Gumroad (not confident, 80/80/80 tie) and its refund, chargeback and billing fee are booked as -111.20 to Gumroad Sales (defect 1); an Etsy statement with fees, ads and the shipping label in the 'Fees & Taxes' column (Amount '--') books Etsy Ads 3.00 and the label 5.12 into Etsy Fees (12.85 instead of 4.73) (defect 2). Shopify and Stripe book the gross charge, including any sales tax and shipping the buyer paid, to Sales (defect 0). Held at 2: numbers are right on the happy path, a professional hits the misreads in the first hour.",
+    "completeness": "Claimed features checked: detection of 17 platforms (each engine's own sample detects and an 800-row version too: detect.test.mjs, 92/92 pass); payout proof (Shopify, Amazon, Stripe recon 'agrees' true on my files, Etsy monthly total agrees with 20.15 typed in); month split (Shopify, Amazon, Stripe payouts across 31 Oct written as two journals dated month end and payout date); Xero, QBO, IIF and plain CSV exports (generated for Stripe; balanced, signed correctly); engines byte-identical to the 17 single-platform tools (node copy-engines.mjs --check: all 'same'); forced platform override works. No TODO/FIXME. One claim not as built: a payout that does not add up is not journalled to an uncategorised account (defect 3). README's test command fails (defect 5).",
+    "verification": "cd ventures/sales-export-to-journal && node --test '*.test.mjs': 92 pass, 0 fail, 2.9 s. Seven seeded mutants via quality_mutate.py: hub signature boost Math.max(400, base) -> 400 caught (7 tests fail); hub confidence threshold 0.6 -> 0.99 SURVIVED; hub error penalty errors*15 -> errors*0 SURVIVED; engines/shopify.mjs fee sign flip caught by the full suite only through the byte-identity drift test (engines.test.mjs), SURVIVED detect.test.mjs alone because the 'balances' assertion holds by construction (clearing is the plug) and no hub test asserts reconciliation agrees; engines/amazon.mjs tax rule disabled SURVIVED the hub's own tests (detect/page/usage). The same fee flip in the source tool ventures/shopify-payout-to-journal/calc.mjs is caught by that tool's suite, so engine logic is covered at the source and the drift guard carries it here. The hub's own logic (scoring, confidence) is weakly tested (defect 4).",
+    "craft": "Read calc.mjs (whole), copy-engines.mjs (whole), engines/shopify.mjs (whole), engines/amazon.mjs (whole), engines/etsy.mjs 95-240, engines/stripe.mjs categorising, usage.mjs, detect/engines/page tests. The hub is small and clear: run every reader, score rows/journals/agreements minus errors, boost by header signature scaled to file size, with the reasons written next to the constants. 6,440 lines of copied engines are deliberate and guarded by copy-engines.mjs --check in the test suite, which caught four real drifts before. Integer cents throughout, CSV formula-injection guard, no network. Against: the engines are near-duplicates of each other (parseAmount, parseDate, exporters copied 17 times with small drifts, e.g. Etsy's month-span message says 'balanced to Stripe clearing'); detection is scored only against synthetic samples.",
+    "claims": "Backed: 'nothing uploaded' (page.test.mjs asserts no fetch/XHR/beacon in page and engines; I grepped the same); disclaimer present on page, README and llms.txt; independence notice; 'read from memory of public help documents; no real export and no live import' stated on the page and in VENTURE.yaml; 'proves the rows add up to the payout' holds where the platform states the payout (Amazon summary row, Shopify payout row) or the user types it; usage events named on the page match record() calls; served copy has no placeholder origin (node platform/pages/served-copy.mjs). Not backed: the hero, FAQ and JSON-LD say it 'splits every row into sales, shipping, tax, fees and refunds', but the Shopify and Stripe readers have no tax or shipping category (defect 0); the model section says an unbalanced payout's difference 'is journalled to an uncategorised account', which it is not (defect 3); README's test command errors on Node 22 (defect 5).",
+    "fitness": "Walked a bookkeeper's month-end for one Shopify payout and one Amazon settlement: drop file, platform detected, deposit typed, two month-split journals, QBO CSV downloaded; a professional could post these after mapping accounts. Gaps they hit quickly: Shopify/Stripe sales tax collected lands in revenue, so the sales tax liability must be journalled separately from the orders report; the Xero export puts the default account names in *AccountCode, so every line needs a code mapped before Xero will match it (defect 6); a Stripe balance-history export is read as Gumroad; Etsy ads and labels lose their own accounts. It is a free one-file tool with no paid tier; nothing a seller pays for is built.",
+    "domain": "Compared against the clearing-account method used by A2X and Link My Books (book gross sales, fees, refunds and chargebacks per payout to a platform clearing account, split at month end so revenue lands in the month earned, deposit clears the account) and marketplace-facilitator sales tax practice (Amazon collects and remits; tax collected and withheld net to zero in the seller's books). Method matches for the clearing account, month split and Amazon facilitator tax. Departures: for Shopify and Stripe (seller remits the sales tax) the tax collected is booked as revenue because the payout export does not carry it, and the page does not say so for those platforms (it claims a tax split); Square splits tax correctly; Etsy loses ad and label classification under the statement layout where those sit in 'Fees & Taxes'."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Shopify payout transactions export: 2 charges (30-31 Oct), refund, chargeback with 15.00 fee, adjustment; payout 98765 on 3 Nov; deposit 65.05 typed in",
+      "method": "hand computation: Oct Cr Sales 150.00, Dr Fees 3.20+1.75=4.95, Dr Clearing 145.05; Nov Dr Refunds 20.00, Dr Chargebacks 50.00, Dr Fees 15.00, Cr Adjustments 5.00, Cr Clearing 80.00; net clearing 145.05-80.00=65.05",
+      "command": "node sej/run.mjs sej/shopify.csv expected=6505",
+      "expected": "two journals as computed, debits = credits, recon agrees",
+      "observed": "identical to the cent (Oct 2026-10-31, Nov 2026-11-03); total Dr 235.00 = Cr 235.00; agrees true; detected shopify 480 vs paddle 80",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Amazon Flat File V2 settlement 2468 (tab-delimited): order with Principal 40.00, Shipping 5.00, Tax 3.60, facilitator tax -3.60, Promotion -2.00, Commission -6.45, FBA -3.22; refund with Principal -20.00, Tax/withheld +-1.80, Commission +3.00, RefundCommission -0.60; Storage -1.50; Subscription -39.99; total -25.76",
+      "method": "hand computation: Oct Cr Sales 40.00, Cr Shipping 5.00, Dr Promo 2.00, Dr Referral 6.45, Dr FBA 3.22, Dr Clearing 33.33; Nov Dr Refunds 20.00, Cr Referral 2.40, Dr Storage 1.50, Dr Subscription 39.99, Cr Clearing 59.09; tax nets to 0 in both months",
+      "command": "node sej/run.mjs sej/amazon.txt",
+      "expected": "as computed; clearing net -25.76 agrees with total-amount",
+      "observed": "identical to the cent; zero tax lines omitted; Dr 106.49 = Cr 106.49; agrees true",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Stripe itemised payout reconciliation report, payout po_1Abc: charges 200.00/6.10 and 80.00/2.62 in Oct; refund -30.00, dispute -80.00 fee 15.00, billing fee -1.20 in Nov; deposit 145.08",
+      "method": "hand computation: Oct Cr Sales 280.00, Dr Fees 8.72, Dr Clearing 271.28; Nov Dr Refunds 30.00, Dr Disputes 80.00, Dr Fees 16.20, Cr Clearing 126.20",
+      "command": "node sej/run.mjs sej/stripe.csv expected=14508 (also export=toXeroJournalCsv, export=toIif)",
+      "expected": "as computed; Xero amounts signed debit +, credit -; IIF lines per transaction sum to zero",
+      "observed": "identical; Xero -280.00/8.72/271.28 and 30.00/80.00/16.20/-126.20; IIF same signs, sums zero; agrees true",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Square transactions: 100.00 gross, -10.00 discount, 7.20 tax, 5.00 tip, card 102.20, fee -3.25, net 98.95; second sale 40.00 + 3.20 tax paid in cash",
+      "method": "hand computation: Cr Sales 140.00, Dr Discounts 10.00, Cr Sales Tax Payable 10.40, Cr Tips Payable 5.00, Dr Fees 3.25, Dr Cash 43.20, Dr Clearing 98.95",
+      "command": "node sej/run.mjs sej/square.csv",
+      "expected": "as computed, Dr = Cr = 155.40",
+      "observed": "identical; Dr 155.40 = Cr 155.40",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Etsy payment account statement with Fee, Marketing (Etsy Ads) and Shipping label rows carrying their amount in 'Fees & Taxes' (Amount '--'), plus sale, refund and deposit",
+      "method": "hand computation per category: Fees 2.93+1.60+0.20=4.73, Advertising 3.00, Shipping Labels 5.12, Sales 45.00, Refunds 12.00, Deposit 100.00; layout of fee rows from memory of Etsy's statement CSV (not verified against a real download)",
+      "command": "node sej/run.mjs sej/etsy.csv expected=2015",
+      "expected": "Etsy Fees 4.73, Etsy Advertising 3.00, Etsy Shipping Labels 5.12",
+      "observed": "Etsy Fees 12.85, no Advertising or Labels line; totals and recon (20.15) right",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Stripe Balance 'all transactions' export (id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),...,Transfer) with charge, refund, chargeback adjustment, billing fee and payout",
+      "method": "Stripe Dashboard balance-history export column names, from memory; expected Stripe detected and refunds/disputes kept out of Sales",
+      "command": "node sej/run.mjs sej/stripe-bal.csv",
+      "expected": "platform stripe",
+      "observed": "platform gumroad (not confident, gumroad 80 / kofi 80 / paddle 80); Nov journal Dr Gumroad Sales 111.20 (refund + chargeback + fee netted into sales); forced platform=stripe reads it but finds no payout id (Transfer column not mapped)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Model section: 'If they do not [add up], the difference is journalled to an uncategorised account and listed, never dropped'",
+      "method": "Shopify file with deposit typed as 60.00 against rows of 65.05",
+      "command": "node sej/run.mjs sej/shopify.csv expected=6000",
+      "expected": "an uncategorised line of 5.05 if the claim holds",
+      "observed": "error finding 'rows add up to 65.05 USD but the payout is 60.00 USD'; journals clear 65.05, no uncategorised line",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Hero / FAQ / JSON-LD: 'splits every row into sales, shipping, tax, fees and refunds'",
+      "method": "read CATEGORIES of engines/shopify.mjs and engines/stripe.mjs; ran shopify.csv and stripe.csv",
+      "command": "grep -n 'CATEGORIES' engines/shopify.mjs engines/stripe.mjs; node sej/run.mjs sej/stripe.csv",
+      "expected": "a tax and shipping line where the buyer paid tax or shipping",
+      "observed": "Shopify and Stripe have no tax or shipping category; the gross charge goes to Sales (Amazon and Square do split tax)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer, independence, privacy and 'layouts from memory' statements on the page; no network calls",
+      "method": "page text extracted; page.test.mjs and detect.test.mjs network greps",
+      "command": "sed -e 's/<[^>]*>/ /g' index.html; node --test page.test.mjs",
+      "expected": "present",
+      "observed": "No warranty / not tax or accounting advice / not affiliated / financial data / best-effort hosting all present; no fetch/XHR/beacon",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Engines are byte-identical copies of the 17 single-platform tools",
+      "method": "copy-engines.mjs --check",
+      "command": "node ventures/sales-export-to-journal/copy-engines.mjs --check",
+      "expected": "17 same",
+      "observed": "17 same",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "README run-the-tests command",
+      "method": "ran it as written on Node 22.23.5",
+      "command": "node --test ventures/sales-export-to-journal/",
+      "expected": "92 pass",
+      "observed": "Error: Cannot find module '.../ventures/sales-export-to-journal', fail 1",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "command from the audit brief",
+      "command": "cd ventures/sales-export-to-journal && node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "92 pass, 0 fail, 2.9 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt, sitemap, robots and canonicals carry the live origin",
+      "method": "deploy rewrite replayed",
+      "command": "node platform/pages/served-copy.mjs sales-export-to-journal",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "calc.mjs:72", "change": "signatureBoost Math.max(400, base) : 0 -> 400 : 0", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:98", "change": "confident: runnerUp.score < best.score * 0.6 -> * 0.99", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:85", "change": "score: - errors * 15 -> - errors * 0", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "engines/shopify.mjs:213", "change": "add(\"fees\", -r.fee) -> add(\"fees\", r.fee) (caught only by the engines.test.mjs byte-identity check)", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "engines/shopify.mjs:213", "change": "add(\"fees\", -r.fee) -> add(\"fees\", r.fee)", "caught": false, "test_cmd": "node --test detect.test.mjs"},
+    {"where": "engines/amazon.mjs:165", "change": "tax rule disabled: if (/tax|vat|gst/...) -> if (false)", "caught": false, "test_cmd": "node --test detect.test.mjs page.test.mjs usage.test.mjs"}
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "The hero, FAQ and JSON-LD promise every row is split into 'sales, shipping, tax, fees and refunds', but the Shopify and Stripe readers have no tax or shipping category: the gross charge, including sales tax the seller must remit and shipping the buyer paid, is credited to Sales, overstating revenue and omitting the sales tax liability; the page does not say this for those platforms",
+      "where": "ventures/sales-export-to-journal/index.html:70",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
+    },
+    {
+      "severity": "medium",
+      "what": "A Stripe Balance 'all transactions' export (Title Case columns id, Type, Source, Amount, Fee, Net, Created (UTC), Transfer) matches no Stripe signature and is detected as Gumroad (80/80/80 tie, flagged only as 'close'); the refund, chargeback and billing fee are booked as -111.20 to Gumroad Sales. Forced to Stripe it reads, but the Transfer column is not taken as the payout id",
+      "where": "ventures/sales-export-to-journal/calc.mjs:63",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Etsy rows whose amount sits in 'Fees & Taxes' (Amount '--') are journalled to Etsy Fees whatever their Type: Marketing (Etsy Ads) 3.00 and a Shipping label 5.12 went to Fees (12.85 instead of 4.73), and a Tax row would too, because the fee column is routed by k === 'sales' ? 'taxes' : 'fees'. The engine's own sample puts these amounts in Amount, so its tests never see the case (fee-row layout from memory of Etsy's CSV, not checked against a real download)",
+      "where": "ventures/etsy-statement-to-journal/calc.mjs:219",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The model section says a payout whose rows do not add up has 'the difference journalled to an uncategorised account'; the readers raise an error and journal the rows' sum (65.05 against a stated 60.00), with no uncategorised line. Refusing is the safer behaviour; the sentence is wrong",
+      "where": "ventures/sales-export-to-journal/index.html:121",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
+    },
+    {
+      "severity": "medium",
+      "what": "The hub's own logic is weakly tested: raising the confidence threshold to 0.99 and dropping the error penalty both leave all 92 tests green; detect.test.mjs's 'balances' assertion holds by construction (clearing is the plug) and no hub test asserts reconciliation agrees, so an engine fee-sign flip passes detect.test.mjs and is caught only by the byte-identity check",
+      "where": "ventures/sales-export-to-journal/detect.test.mjs:15",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "README's test command 'node --test ventures/sales-export-to-journal/' fails on Node 22 (Cannot find module, fail 1); the working command is 'cd ventures/sales-export-to-journal && node --test \"*.test.mjs\"'",
+      "where": "ventures/sales-export-to-journal/README.md:20",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
+    },
+    {
+      "severity": "low",
+      "what": "The Xero manual journal export writes the default account names (e.g. 'Stripe Sales') in the *AccountCode column; Xero's manual journal import matches account codes, so the default download needs every account mapped to a code first, which the page only hints at ('under these names or codes')",
+      "where": "ventures/stripe-payout-to-journal/calc.mjs:268",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Amazon advertising rows are recognised only when 'advertising' is in amount-description or transaction-type; a ServiceFee row with amount-type 'Cost of Advertising' and description 'TransactionTotalAmount' (the layout as I recall Seller Central writing it, unverified) goes to Amazon Uncategorised with a warning",
+      "where": "ventures/amazon-settlement-to-journal/calc.mjs:178",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"],
+  "verdict": "The hub gets the arithmetic right where it reads the file as intended: on hand-built Shopify, Amazon V2, Stripe reconciliation and Square exports every journal matched a hand computation to the cent, debits equalled credits, month-end splits were dated correctly and the payout proof agreed, and the 17 engines are byte-identical to their single-platform tools. It misses the bar on correctness, verification and claims (all 2): a Stripe balance-history export is detected as Gumroad and its refunds and chargebacks are booked as negative sales, Etsy ads and shipping labels collapse into Fees when the statement carries them in 'Fees & Taxes', the page promises a tax and shipping split that the Shopify and Stripe readers do not make (sales tax collected lands in revenue), it says unbalanced payouts are journalled to an uncategorised account when they are not, and two of three seeded mutants in the hub's own scoring survive 92 green tests."
+}

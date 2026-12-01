@@ -312,6 +312,23 @@ function monthsBetween(from: string, to: string): string[] {
   return out;
 }
 
+/** Calendar months the NCRs tab totals cost over: this month to date and the eleven before it. */
+export const COST_MONTHS = 12;
+
+/**
+ * The first day of the cost window ending `today`: the 1st of the month COST_MONTHS - 1 months back,
+ * so the window holds exactly COST_MONTHS month rows, the same rows the free NCR log template's
+ * Summary shows (cmmc-site ncr-log.mjs). 2026-12-15 -> 2026-01-01 (not 2025-12-01, which made
+ * thirteen rows under a "last twelve months" heading).
+ */
+export function costWindowStart(today: string): string {
+  const y = Number(today.slice(0, 4));
+  const m = Number(today.slice(5, 7)) - (COST_MONTHS - 1);
+  const yy = m >= 1 ? y : y - Math.ceil((1 - m) / 12);
+  const mm = ((((m - 1) % 12) + 12) % 12) + 1;
+  return `${yy}-${String(mm).padStart(2, "0")}-01`;
+}
+
 /** The cost of the NCRs found between `from` and `to` (inclusive, YYYY-MM-DD). */
 export function ncrCostSummary(ncrs: readonly NcrLike[], from: string, to: string): NcrCostSummary {
   const found = ncrs.filter((n) => n.foundOn >= from && n.foundOn <= to);
