@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "309bff16-93b8-4223-9ed4-ac8ab7c1aabd",
+  "id": "1c22a8f6-ea92-4498-9ce8-1535aeb50a80",
   "prevId": "9ed5f0f9-5349-4b49-bdc0-9e0955723b82",
   "tables": {
     "account": {
@@ -3813,6 +3813,78 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "osha_incident_reports": {
+      "name": "osha_incident_reports",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fields": {
+          "name": "fields",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "osha_incident_reports_case_id_osha_cases_id_fk": {
+          "name": "osha_incident_reports_case_id_osha_cases_id_fk",
+          "tableFrom": "osha_incident_reports",
+          "tableTo": "osha_cases",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "osha_incident_reports_org_id_organization_id_fk": {
+          "name": "osha_incident_reports_org_id_organization_id_fk",
+          "tableFrom": "osha_incident_reports",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "change_order_attachments": {
       "name": "change_order_attachments",
       "columns": {
@@ -5188,13 +5260,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5233,14 +5298,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_commitments_qbo_vendor_idx": {
-          "name": "job_cost_commitments_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5395,13 +5452,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5441,14 +5491,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_entries_qbo_vendor_idx": {
-          "name": "job_cost_entries_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {

@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in thirty-nine states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 39 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in forty states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 40 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 39 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 40 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -64,6 +64,7 @@ The guide links every statute it summarises.
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
 | Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
 | New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
+| West Virginia (W. Va. Code § 38-2-39) | none in the statute | none in the statute: read the bond's own claim terms | not stated in the statute; ask a West Virginia construction attorney |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
 ## Four things that catch subs out
@@ -91,7 +92,7 @@ notice sent when you start. Sent late, it limits what you can recover or ends th
 ## In PayApps
 
 PayApps, our pay-app billing for subcontractors, now lists these steps on every job marked as a state
-or local public job in those thirty-nine states and the District of Columbia. Each step comes in the statute's order, with its citation
+or local public job in those forty states and the District of Columbia. Each step comes in the statute's order, with its citation
 and a date. The date is counted from the last day on the job you save, or from the acceptance date
 you enter, wherever the statute counts from one of them. Steps that run from a day PayApps cannot
 know, such as your first day of work or the day you mail a Texas notice, are listed with the day
@@ -358,3 +359,24 @@ compilation report that the state Supreme Court reaches third-tier suppliers too
 2,868 specialty trade contractor establishments, 2,565 of them under 20 employees (Census County
 Business Patterns 2022, same command). The statute was read on NMOneSource, the official
 compilation the New Mexico Compilation Commission publishes; the excerpt is in the sources file.
+
+**Added 2026-12-01: West Virginia.** West Virginia's bond law is one section, W. Va. Code
+§ 38-2-39, and it is short on dates: it sets no notice to the contractor or the surety and no
+deadline to sue. It requires a bond, at least the reasonable cost of the materials, machinery,
+equipment and labor, on public buildings and other public structures, which makes the sureties
+answer to anyone who delivered materials, machinery or equipment, or did labor, for the work and
+was not paid, for the full value. A bid construction contract goes to the lowest qualified
+responsible bidder, who must furnish a performance and payment bond (§ 5-22-1(e)). There is no
+lien on the public building or its land. The bond is recorded with the clerk of the county court
+where the work is, and the contract is not binding until it is, so that clerk's office can give
+you a copy. With no date in the statute, the bond's own claim terms, and other West Virginia law on
+when a suit can be brought, decide, so read the bond and ask a construction attorney before
+relying on any date. Our suggestion, which the statute does not make: send the contractor and the
+surety written notice of the amount owed as soon as payment is late, by certified mail with a
+return receipt. The statute says the bond answers for what was "delivered to him", the
+contractor, and names no tier, so whether it reaches a sub's sub or a supplier to a sub is a
+question for an attorney. In PayApps, a West Virginia public job lists that one step with the
+statute's notes and dates nothing. West Virginia has 1,787 specialty trade contractor
+establishments, 1,646 of them under 20 employees (Census County Business Patterns 2022, same
+command). The statute was read on the Legislature's own code site, code.wvlegislature.gov, which
+had timed out for earlier runs; the excerpt is in the sources file beside the guide.

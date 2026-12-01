@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorText } from "../components/error";
+import { Osha301Panel } from "../components/osha-301-panel";
 import { OshaItaUpload } from "../components/osha-ita-upload";
 import { api, orgPath } from "../lib/api";
 
@@ -331,6 +332,7 @@ export function OshaLogPage() {
   const [f, setF] = useState<CaseForm>(blankCase);
   const [editing, setEditing] = useState<{ id: string; f: CaseForm } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [reportFor, setReportFor] = useState<string | null>(null);
   const reload = () => qc.invalidateQueries({ queryKey: ["osha-log", orgId] });
 
   const add = useMutation({
@@ -537,6 +539,13 @@ export function OshaLogPage() {
                         </button>{" "}
                         <button
                           type="button"
+                          className="underline"
+                          onClick={() => setReportFor(reportFor === c.id ? null : c.id)}
+                        >
+                          301 report
+                        </button>{" "}
+                        <button
+                          type="button"
                           className="underline text-red-700"
                           onClick={() => {
                             if (
@@ -558,6 +567,15 @@ export function OshaLogPage() {
           </div>
         )}
       </section>
+
+      {reportFor && d.cases.some((c) => c.id === reportFor) && (
+        <Osha301Panel
+          key={reportFor}
+          base={base}
+          caseId={reportFor}
+          onClose={() => setReportFor(null)}
+        />
+      )}
 
       <section className="card space-y-3">
         <h2 className="font-semibold">{year} summary (300A totals)</h2>

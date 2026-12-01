@@ -16,6 +16,15 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
+  "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
+  ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
+  that mostly needs faster quotes was only being shown a 16 to 18 week ERP rollout. Every ProShop row
+  quotes ProShop's own ERP, pricing, estimating and quoting, integrations, implementation, CMMC and home
+  pages, read 2026-12-01 (ProShop publishes no price; the `/compare` table's figure is a G2 listing and
+  stays there). The page says when ProShop is the better buy (a quality system, CUI or ITAR work, one
+  system for the whole shop, an established vendor) and that there is no ProShop connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/proshop-alternative"). Not done: a QuotedPart page.
 - Clocked cycle times on the next quote of the part (2026-12-01, every plan, claim
   `use-clocked-cycle-time`; the time clock entry's "Not done: a 'use the clocked cycle time' button on
   the next quote of the same part"; bets.md wedge "learning each shop's rates"). Why: the time clock
@@ -94,6 +103,22 @@ checks the pair. No customers yet.
   address, so there is nothing to write until they do); not imported into a real Desktop company
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
+
+- Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
+  `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
+  a browser test" notes of the two entries below). Why: the remembered name only helps after
+  someone has typed the books' exact spelling once, and an estimator rarely knows whether the books
+  say "Example Robotics", "Example Robotics, LLC" or "Example Robotics Inc", so the first send for
+  each customer could still add a duplicate. The send card's customer field now suggests the
+  company's own customers and jobs (`GET /api/orgs/:orgId/quickbooks/customers`, estimators and up;
+  `listCustomers` in `packages/qbo-sync`, paged to 10,000) and says before the click whether the
+  name is in the books, new, a job the books lack, or close to a books name, with a one-click "Use"
+  for each close one (`matchBooksName`, `src/shared/qbo-customer.ts`). docs/QUICKBOOKS.md,
+  "Customer names as your books spell them". Tests: `packages/qbo-sync/test/qbo.test.ts` and
+  `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
+  `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
+  `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
+  suggestions on the quote log's batch card, which has no connection to read from today.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -1466,6 +1491,25 @@ checks the pair. No customers yet.
   `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
   done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
   part's, not a claim that the print leaves that dimension untoleranced.
+- Tolerance check, ISO 2768 at the drawing's own dimensions (2026-12-01, every plan, claim
+  `iso-2768-drawing-dims`; the entry above's "Not done"). Why: the title block's class governs the
+  dimensions the print leaves untoleranced, and the CAD file's box and holes are the part's sizes,
+  not those dimensions; a drawing PDF with a text layer names them. `drawingSizesFromText`
+  (`src/shared/drawing-sizes.ts`) reads a metric drawing's untoleranced linear dimensions: a number
+  counts only on a line that holds nothing but dimensions once the first article reader's
+  characteristics (toleranced dimensions, threads, GD&T, finishes) are taken out, so title blocks,
+  notes, dates, scales and part numbers never count. Left out and said so: inch drawings, radii and
+  chamfers (ISO 2768-1 table 2, not table 1), angles, reference dimensions in brackets, repeats
+  (4X 10), a border's zone numbers, bare whole numbers below 3 and 1900-2100. The RFQ detail carries
+  each PDF's `drawingSizes`; the RFQ review and the quote line read a class with no size at them
+  (the drawing named for the part, or the only drawing on a one-part RFQ, the CAD file rule), ahead
+  of the CAD sizes: "ISO 2768-m, a 0.0079 in (0.20 mm) zone, at the drawing's 1.5 mm dimension (text
+  line 11) (0.5-3 mm, ISO 2768-1); ±0.3 mm at its 80 mm dimension (text line 3)". Reads only. Tests:
+  `src/shared/drawing-sizes.test.ts` (values by hand from table 1), `test/worker/drawing-sizes.test.ts`
+  (the RFQ detail: metric drawing, inch drawing, CAD file). Not done: basic dimensions (their box is
+  not in the text, so a print full of them is read as untoleranced; every size names its text line
+  for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
+  chamfers; the angular table.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
@@ -1964,7 +2008,8 @@ checks the pair. No customers yet.
 
 16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
     callout's size, limit dimensions; ISO 2768 at the size written with the class done 2026-12-01,
-    iso-2768-at-size): the tolerances read from a drawing PDF's dimension text (not only the labelled
+    iso-2768-at-size; at the drawing's untoleranced dimensions done 2026-12-01,
+    iso-2768-drawing-dims): the tolerances read from a drawing PDF's dimension text (not only the labelled
     tolerance line; `fai-characteristics.ts` already finds them), and band limits an admin can set per
     shop, if shops ask.
 

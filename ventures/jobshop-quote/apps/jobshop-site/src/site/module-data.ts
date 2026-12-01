@@ -594,7 +594,7 @@ export const MODULES: readonly ModuleData[] = [
       "On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in",
       "What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM",
       "Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)",
-      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at the part's own sizes measured from its CAD file (the box's sides and hole diameters, naming the tightest and loosest), else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
+      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
       "Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text",
       'The same note on the quote line, under "Operations" where the cycle times are set',
     ],

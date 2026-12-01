@@ -56,7 +56,7 @@ function serverPaths() {
   // The regex routes, written out by hand; a new regex route fails the count check below.
   const regexRoutes = [...SERVER_SRC.matchAll(/\(m = \/\^\\\/v1\\\/([a-z]+)/g)].map((m) => m[1]);
   assert.deepEqual(regexRoutes.sort(), ["clients", "keys"], "a new regex route in server.mjs: add its paths here and to openapi.mjs");
-  for (const p of ["/v1/keys/{keyId}", "/v1/clients/{clientId}", "/v1/clients/{clientId}/history", "/v1/clients/{clientId}/runs/{runId}", "/v1/clients/{clientId}/batches"]) out.add(p);
+  for (const p of ["/v1/keys/{keyId}", "/v1/clients/{clientId}", "/v1/clients/{clientId}/history", "/v1/clients/{clientId}/runs/{runId}", "/v1/clients/{clientId}/batches", "/v1/clients/{clientId}/upload-link"]) out.add(p);
   return out;
 }
 
