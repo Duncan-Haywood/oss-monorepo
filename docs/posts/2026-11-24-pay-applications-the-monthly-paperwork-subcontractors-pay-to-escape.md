@@ -2,7 +2,7 @@
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
 updated: 2026-12-01
-tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
+tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
 
@@ -783,6 +783,26 @@ schedule of values, and where that trade usually loses money.
   design billed when the AHJ approves it, rough-in apart from heads
   set after the ceiling grid, the hydro test, relocated heads on
   signed tickets, final acceptance before the last retainage.
+- [Low voltage and structured cabling](https://marisstella.app/pay-app-guides/low-voltage-contractor-billing.html):
+  cable pulled apart from terminated and tested, head-end gear as stored
+  materials, owner-furnished devices, programming and test reports.
+- [Framing (wood and light-gauge)](https://marisstella.app/pay-app-guides/framing-contractor-billing.html):
+  lines by building and floor, the lumber package and trusses as stored
+  materials, other trades' cuts and pickup.
+- [Plumbing](https://marisstella.app/pay-app-guides/plumbing-contractor-billing.html):
+  underground, rough-in and trim as phases, fixtures as stored materials,
+  owner-furnished fixtures and close-out.
+- [Insulation and firestopping](https://marisstella.app/pay-app-guides/insulation-contractor-billing.html):
+  insulation billed before it is covered, pipe insulation after the test,
+  a penetration log for firestopping.
+- [Landscaping and irrigation](https://marisstella.app/pay-app-guides/landscaping-contractor-billing.html):
+  sleeves billed before paving, trees and sod as unit-price lines, the
+  maintenance period on its own line.
+- [Demolition](https://marisstella.app/pay-app-guides/demolition-contractor-billing.html)
+  (added 2026-12-01): hauling by the load or ton with tickets, concealed
+  conditions and hazardous material stops as RFIs and change orders, not
+  inside the demolition lines, salvage credits shown openly, and retainage
+  asked for when the demolition phase ends rather than when the building does.
 
 ## What exists now, free
 

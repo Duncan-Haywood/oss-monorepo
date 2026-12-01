@@ -76,6 +76,11 @@ await page.click("#resetStock");
 await page.click("#run");
 await Promise.all([page.waitForEvent("download"), page.click("#mlCsv")]);
 check(/still the 1-per-foot placeholder/.test(await page.textContent("#status")), "the default board prices are called a placeholder, not a lumber price");
+// 2026-12-01 (soffit-across-default): soffit is hung across the overhang unless "along the wall" is picked
+check(/pieces of \d+(\.\d+)? in panel cut across the overhang/.test(await page.textContent("#eavesOut")), "soffit hung across by default");
+await page.selectOption("#eaRun", "along");
+await page.click("#run");
+check(/course\(s\) of \d+(\.\d+)? in panels/.test(await page.textContent("#eavesOut")), "soffit in courses when along is picked");
 check(errors.length === 0, `no page errors ${errors.join("; ")}`);
 await browser.close();
 server.close();
