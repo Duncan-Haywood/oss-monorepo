@@ -1,0 +1,440 @@
+{
+ "id": "LG-004",
+ "name": "Cashmere lounge pant",
+ "category": "lounge",
+ "occasion": [
+  "lounge",
+  "travel"
+ ],
+ "description": "Relaxed, gently tapered lounge pant cut and sewn from a fine cashmere jersey, with a deep 1x1 rib cashmere waistband, flat cotton-silk drawcord and rib cuffs. Slanted side pockets and one patch pocket at the back. Warm, soft and smart enough for travel.",
+ "design_details": [
+  "6 cm doubled 1x1 rib waistband in matching cashmere, 25 mm soft elastic enclosed, flat drawcord exiting through two eyelets at CF",
+  "Slanted front side pockets, facing in self, pocket bags in cotton-silk jersey to save bulk",
+  "Single back patch pocket on the right, coverstitched or twin-needle topstitched",
+  "Relaxed hip and thigh, tapering from knee to an 8 cm doubled rib cuff",
+  "No outseam: each leg cut in one piece with the inseam as the only leg seam; seams 4-thread overlocked and coverstitched flat at the crotch",
+  "Gusset-free crotch with a slightly deeper back rise for sitting comfort"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 56 L208 56 L212 140 L200 338 L162 338 L152 162 L148 162 L138 338 L100 338 L88 140 Z\" fill=\"#fff\"/><path d=\"M94 30 L206 30 L208 56 L92 56 Z\" fill=\"#fff\"/><path d=\"M96 34 L96 56\" stroke-width=\"0.6\"/><path d=\"M102 34 L102 56\" stroke-width=\"0.6\"/><path d=\"M108 34 L108 56\" stroke-width=\"0.6\"/><path d=\"M114 34 L114 56\" stroke-width=\"0.6\"/><path d=\"M120 34 L120 56\" stroke-width=\"0.6\"/><path d=\"M126 34 L126 56\" stroke-width=\"0.6\"/><path d=\"M132 34 L132 56\" stroke-width=\"0.6\"/><path d=\"M138 34 L138 56\" stroke-width=\"0.6\"/><path d=\"M144 34 L144 56\" stroke-width=\"0.6\"/><path d=\"M150 34 L150 56\" stroke-width=\"0.6\"/><path d=\"M156 34 L156 56\" stroke-width=\"0.6\"/><path d=\"M162 34 L162 56\" stroke-width=\"0.6\"/><path d=\"M168 34 L168 56\" stroke-width=\"0.6\"/><path d=\"M174 34 L174 56\" stroke-width=\"0.6\"/><path d=\"M180 34 L180 56\" stroke-width=\"0.6\"/><path d=\"M186 34 L186 56\" stroke-width=\"0.6\"/><path d=\"M192 34 L192 56\" stroke-width=\"0.6\"/><path d=\"M198 34 L198 56\" stroke-width=\"0.6\"/><path d=\"M204 34 L204 56\" stroke-width=\"0.6\"/><circle cx=\"144\" cy=\"46\" r=\"1.8\" stroke-width=\"1\"/><circle cx=\"156\" cy=\"46\" r=\"1.8\" stroke-width=\"1\"/><path d=\"M144 48 C142 66 140 76 138 88 M156 48 C158 66 160 76 162 88\" stroke-width=\"1.2\"/><path d=\"M150 56 L150 162\" stroke-width=\"0.8\"/><path d=\"M96 62 C108 74 112 96 112 112 M204 62 C192 74 188 96 188 112\" stroke-width=\"1.2\"/><path d=\"M100 64 C110 76 115 96 115 110 M200 64 C190 76 185 96 185 110\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 338 L138 338 L139 370 L102 370 Z\" fill=\"#fff\"/><path d=\"M103 340 L103 369\" stroke-width=\"0.6\"/><path d=\"M108 340 L108 369\" stroke-width=\"0.6\"/><path d=\"M113 340 L113 369\" stroke-width=\"0.6\"/><path d=\"M118 340 L118 369\" stroke-width=\"0.6\"/><path d=\"M123 340 L123 369\" stroke-width=\"0.6\"/><path d=\"M128 340 L128 369\" stroke-width=\"0.6\"/><path d=\"M133 340 L133 369\" stroke-width=\"0.6\"/><path d=\"M162 338 L200 338 L198 370 L161 370 Z\" fill=\"#fff\"/><path d=\"M164 340 L164 369\" stroke-width=\"0.6\"/><path d=\"M169 340 L169 369\" stroke-width=\"0.6\"/><path d=\"M174 340 L174 369\" stroke-width=\"0.6\"/><path d=\"M179 340 L179 369\" stroke-width=\"0.6\"/><path d=\"M184 340 L184 369\" stroke-width=\"0.6\"/><path d=\"M189 340 L189 369\" stroke-width=\"0.6\"/><path d=\"M194 340 L194 369\" stroke-width=\"0.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 56 L208 56 L212 140 L200 338 L162 338 L152 172 L148 172 L138 338 L100 338 L88 140 Z\" fill=\"#fff\"/><path d=\"M94 26 L206 26 L208 56 L92 56 Z\" fill=\"#fff\"/><path d=\"M96 30 L96 56\" stroke-width=\"0.6\"/><path d=\"M102 30 L102 56\" stroke-width=\"0.6\"/><path d=\"M108 30 L108 56\" stroke-width=\"0.6\"/><path d=\"M114 30 L114 56\" stroke-width=\"0.6\"/><path d=\"M120 30 L120 56\" stroke-width=\"0.6\"/><path d=\"M126 30 L126 56\" stroke-width=\"0.6\"/><path d=\"M132 30 L132 56\" stroke-width=\"0.6\"/><path d=\"M138 30 L138 56\" stroke-width=\"0.6\"/><path d=\"M144 30 L144 56\" stroke-width=\"0.6\"/><path d=\"M150 30 L150 56\" stroke-width=\"0.6\"/><path d=\"M156 30 L156 56\" stroke-width=\"0.6\"/><path d=\"M162 30 L162 56\" stroke-width=\"0.6\"/><path d=\"M168 30 L168 56\" stroke-width=\"0.6\"/><path d=\"M174 30 L174 56\" stroke-width=\"0.6\"/><path d=\"M180 30 L180 56\" stroke-width=\"0.6\"/><path d=\"M186 30 L186 56\" stroke-width=\"0.6\"/><path d=\"M192 30 L192 56\" stroke-width=\"0.6\"/><path d=\"M198 30 L198 56\" stroke-width=\"0.6\"/><path d=\"M204 30 L204 56\" stroke-width=\"0.6\"/><path d=\"M150 56 L150 172\" stroke-width=\"0.8\"/><path d=\"M164 82 L194 82 L192 120 L166 120 Z\" fill=\"#fff\"/><path d=\"M166 88 L192 88 M168 85 L168 117 L190 117 L190 85\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 338 L138 338 L139 370 L102 370 Z\" fill=\"#fff\"/><path d=\"M103 340 L103 369\" stroke-width=\"0.6\"/><path d=\"M108 340 L108 369\" stroke-width=\"0.6\"/><path d=\"M113 340 L113 369\" stroke-width=\"0.6\"/><path d=\"M118 340 L118 369\" stroke-width=\"0.6\"/><path d=\"M123 340 L123 369\" stroke-width=\"0.6\"/><path d=\"M128 340 L128 369\" stroke-width=\"0.6\"/><path d=\"M133 340 L133 369\" stroke-width=\"0.6\"/><path d=\"M162 338 L200 338 L198 370 L161 370 Z\" fill=\"#fff\"/><path d=\"M164 340 L164 369\" stroke-width=\"0.6\"/><path d=\"M169 340 L169 369\" stroke-width=\"0.6\"/><path d=\"M174 340 L174 369\" stroke-width=\"0.6\"/><path d=\"M179 340 L179 369\" stroke-width=\"0.6\"/><path d=\"M184 340 L184 369\" stroke-width=\"0.6\"/><path d=\"M189 340 L189 369\" stroke-width=\"0.6\"/><path d=\"M194 340 L194 369\" stroke-width=\"0.6\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Cashmere single jersey or interlock (cut-and-sew)",
+   "composition": "100% cashmere",
+   "weight": "220-260 gsm, 2/26-2/30 Nm yarn",
+   "width_cm": 150,
+   "consumption": 1.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    70,
+    140
+   ],
+   "alternatives": [
+    "Cashmere-silk jersey 85/15 (lighter, slight sheen)",
+    "Merino-cashmere 90/10 jersey (about half the cost, slightly less soft)",
+    "Fully fashioned knitted version from a cashmere knitter (different construction, quote separately)"
+   ],
+   "notes": "Open-width (not tubular) fabric so the leg can be cut on the straight; includes 10% waste and shrink test allowance. Relax fabric 24 h off the roll before cutting; jersey grows lengthwise, so pattern length assumes a 2-3% stretch-back test."
+  },
+  {
+   "role": "rib",
+   "name": "1x1 rib cashmere, matching",
+   "composition": "100% cashmere (or cashmere with 3-5% elastane for recovery)",
+   "weight": "~300 gsm",
+   "width_cm": 70,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    60,
+    120
+   ],
+   "notes": "Tubular or open rib; waistband and two cuffs. Recovery matters more than softness here; ask for elastane-plated rib if available."
+  },
+  {
+   "role": "pocket bag",
+   "name": "Cotton-silk jersey",
+   "composition": "70% cotton 30% silk",
+   "weight": "~140 gsm",
+   "width_cm": 150,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    12,
+    22
+   ]
+  },
+  {
+   "role": "stabiliser",
+   "name": "Clear elastic or fusible stay tape",
+   "composition": "Polyurethane clear elastic 6 mm / fusible knit stay tape",
+   "consumption": 1.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    0.5,
+    1.5
+   ],
+   "notes": "Pocket openings and crotch seam stabilised so they do not grow."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Waistband elastic",
+   "spec": "25 mm soft knitted elastic, latex-free",
+   "qty": 0.75,
+   "placement": "Inside folded rib waistband",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Drawcord",
+   "spec": "Flat 10 mm cotton-silk or cashmere-blend tubular cord, 130 cm, knotted ends",
+   "qty": 1,
+   "placement": "Waistband",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Eyelets",
+   "spec": "Hand-worked buttonhole eyelets 6 mm, or machine buttonholes, with knit interfacing behind",
+   "qty": 2,
+   "placement": "CF waistband",
+   "est_cost_each": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Textured nylon (woolly) looper thread and polyester needle thread Tex 18-24",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Soft woven main label at CB waistband seam, printed care/content label at left side",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Fabric preparation",
+   "spec": "Relax jersey 24 h flat; wash test a 50x50 cm swatch with the client care method and adjust pattern length/width for shrinkage before cutting."
+  },
+  {
+   "area": "Cutting",
+   "spec": "Single ply, nap one way, wales straight down the CF of each leg; rotary cutter on a cutting mat, no stretching across the table."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Slanted pocket opening stabilised with fusible knit stay tape; self facing; cotton-silk jersey bags joined with 4-thread overlock; opening coverstitched 6 mm and bar-tacked at top and bottom."
+  },
+  {
+   "area": "Back pocket",
+   "spec": "Patch pocket with 3 cm turned top hem, applied with twin-needle or coverstitch 5 mm from edge; small bar-tacks at top corners."
+  },
+  {
+   "area": "Seams",
+   "spec": "4-thread overlock (stitch length 3 mm, differential feed set to avoid waving); crotch seam overlocked over 6 mm clear elastic then coverstitched flat. Inseam overlocked and pressed toward back."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Rib cut at 85-90% of garment waist, joined into a ring, folded in half over 25 mm elastic, eyelets worked before folding; quartered and stretch-overlocked to body; seam allowance coverstitched down."
+  },
+  {
+   "area": "Cuffs",
+   "spec": "Rib cut at ~80% of leg opening, folded, quartered and overlocked to hem; seam allowance coverstitched toward leg."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Steam only, iron hovering; do not press seams flat with weight or shine and flattening of the pile will show."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist relaxed",
+   "how": "Top edge of waistband, unstretched, doubled",
+   "base": 70,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist stretched",
+   "how": "Top edge fully stretched, doubled",
+   "base": 110,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "Across 20 cm below top of waistband, doubled",
+   "base": 106,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front rise",
+   "how": "Top of waistband at CF to crotch seam",
+   "base": 29,
+   "tol": 1,
+   "grade": 0.6
+  },
+  {
+   "code": "E",
+   "name": "Back rise",
+   "how": "Top of waistband at CB to crotch seam",
+   "base": 39,
+   "tol": 1,
+   "grade": 0.6
+  },
+  {
+   "code": "F",
+   "name": "Thigh",
+   "how": "Across 2.5 cm below crotch, doubled",
+   "base": 64,
+   "tol": 1.5,
+   "grade": 2.5
+  },
+  {
+   "code": "G",
+   "name": "Knee",
+   "how": "Across at half the inseam, doubled",
+   "base": 44,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "H",
+   "name": "Cuff opening relaxed",
+   "how": "Across bottom edge of cuff, doubled",
+   "base": 22,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "I",
+   "name": "Inseam",
+   "how": "Crotch seam to bottom of cuff",
+   "base": 74,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Waistband height",
+   "how": "Top to seam at CF",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Cuff height",
+   "how": "Hem seam to cuff edge",
+   "base": 8,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "hem",
+   "label": "Hem finish",
+   "default": "rib_cuff",
+   "choices": [
+    {
+     "id": "rib_cuff",
+     "label": "8 cm rib cuff (base)"
+    },
+    {
+     "id": "open_hem",
+     "label": "Open straight hem",
+     "instructions": "Omit cuffs; extend leg 6 cm and straighten taper from knee (hem 44 cm doubled); 3 cm hem coverstitched or blind-stitched by hand.",
+     "pom_delta": {
+      "H": 22,
+      "K": -8
+     },
+     "material_delta": 0.05,
+     "labour_delta_minutes": 5
+    },
+    {
+     "id": "side_slit",
+     "label": "Open hem with 8 cm side slits",
+     "instructions": "As open hem; add a side seam to the lower leg (or cut a seam at the outside of the leg panel), 8 cm slit with mitred self facings.",
+     "pom_delta": {
+      "H": 22,
+      "K": -8
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 25
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "relaxed",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim (jogger)",
+     "instructions": "Take 2 cm off hip and 4 cm off thigh, blending to taper at knee.",
+     "pom_delta": {
+      "C": -4,
+      "F": -4,
+      "G": -4
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide, straight leg",
+     "instructions": "Straight leg from thigh, use open hem (combine with hem option); add 4 cm at thigh.",
+     "pom_delta": {
+      "F": 4,
+      "G": 12
+     },
+     "material_delta": 0.25
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to mid-calf",
+     "instructions": "Shorten 14 cm at lengthen/shorten line below knee.",
+     "pom_delta": {
+      "I": -14
+     },
+     "material_delta": -0.2
+    },
+    {
+     "id": "full",
+     "label": "Full, cuff at ankle (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, cuff sits stacked above the ankle",
+     "instructions": "Lengthen 5 cm for a slouched stack above the cuff.",
+     "pom_delta": {
+      "I": 5
+     },
+     "material_delta": 0.05
+    }
+   ]
+  },
+  {
+   "id": "back_pocket",
+   "label": "Back pocket",
+   "default": "single_patch",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No back pocket",
+     "labour_delta_minutes": -8
+    },
+    {
+     "id": "single_patch",
+     "label": "Single patch, right side (base)"
+    },
+    {
+     "id": "double_patch",
+     "label": "Two patch pockets",
+     "instructions": "Mirror the patch pocket on the left back.",
+     "material_delta": 0.02,
+     "labour_delta_minutes": 8
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Oatmeal",
+  "Charcoal marl",
+  "Navy",
+  "Camel",
+  "Black",
+  "Soft grey"
+ ],
+ "mtm_measurements": [
+  "Natural waist (where the band will sit)",
+  "High hip",
+  "Full hip",
+  "Thigh at fullest",
+  "Knee",
+  "Ankle and calf (for cuff fit)",
+  "Crotch depth (seated)",
+  "Total crotch length",
+  "Inside leg to ankle bone (barefoot)"
+ ],
+ "labour_minutes": [
+  80,
+  120
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a maker with an overlocker and coverstitch and experience with fine knits; a home or tailoring atelier without a coverstitch should twin-needle and expect lower quality on the cuffs. Toile in a similar-weight cotton or wool jersey to set rise and taper; cashmere relaxes, so allow fit for the stretch-back."
+  },
+  "mtm_factory": {
+   "notes": "Best route if the factory has a knitwear cut-and-sew line. Supply wash-test results and stretch-back allowance with each order; check that they do not tension rib differently from unit to unit."
+  },
+  "bulk_factory": {
+   "notes": "Cut-and-sew cashmere is specialist; many jersey factories will flatten or shine it on the press. Ask for a pressed sample before the run. Fabric minimums for dyed-to-order cashmere jersey are often high; use stock colours.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "No pilling, shine or press marks on the face after finishing",
+  "Seams stretch to the waist-stretched measurement without popping stitches",
+  "Rib waistband and cuffs recover to within 2 cm of relaxed measurement after stretching",
+  "Pocket openings lie flat, not grown or waved",
+  "Legs equal length within 0.5 cm; wales run straight down the leg (no twist more than 2 cm at hem)",
+  "Measurements within tolerance on POM A-K"
+ ],
+ "care": "Hand wash cool with wool/cashmere detergent, or gentle wool cycle; dry flat in shape; do not tumble; steam rather than iron; de-pill with a cashmere comb.",
+ "labels": "Soft woven main label at CB waistband seam; care/content label (100% cashmere shell, rib content, country of origin, RN/CA no. where required) at left side 12 cm below waistband.",
+ "packaging": "Folded with tissue, in a cotton dust bag; include a cedar block or lavender sachet against moths.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Rib-cuffed drawcord lounge trouser is a generic sportswear/loungewear archetype. No branded stripe, logo tape, tab or monogram; drawcord ends are plain knots, not branded aglets."
+ },
+ "open_questions": [
+  "Jersey versus fully fashioned knit: fully fashioned is warmer and lasts longer but needs a cashmere knitter and a different costing.",
+  "Whether rib should include elastane for recovery (better shape over time) or stay pure cashmere (softer, may bag at the knee and cuff)."
+ ]
+}

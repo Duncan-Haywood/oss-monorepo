@@ -58,8 +58,10 @@ export interface EstimateLineInput {
   /** Millionths of a dollar a unit ($0.875 is 875000). */
   unitCostMicros: number;
   /**
-   * The subcontractor whose quote a subcontract line carries ("Acme Insulation"). Kept only on
-   * subcontract lines; when the bid is won each sub's quote becomes a subcontract on the job.
+   * Whose quote the line carries: the sub on a subcontract line ("Acme Insulation"), the supplier on
+   * a material or equipment line ("ABC Supply", "Sunbelt Rentals"). Kept only on those categories;
+   * when the bid is won each sub's quote becomes a subcontract on the job and each supplier's a
+   * purchase order.
    */
   vendor?: string | null;
 }
@@ -251,12 +253,18 @@ export function jobFromEstimate(result: EstimateResult, accepted: string[] = [])
   return { contractSumCents: lines.reduce((s, l) => s + l.originalCents, 0), lines };
 }
 
-/** Longest subcontractor name kept on a line (the job-cost commitment takes the same). */
+/** Longest sub or supplier name kept on a line (the job-cost commitment takes the same). */
 export const MAX_VENDOR_LENGTH = 200;
 
-/** The sub named on a line, trimmed and single-spaced; null for a blank name or a non-subcontract line. */
+/** The categories whose lines name a vendor: the sub on a subcontract, the supplier on the rest. */
+export const VENDOR_CATEGORIES: readonly CostCategory[] = ["subcontract", "material", "equipment"];
+
+/**
+ * The sub or supplier named on a line, trimmed and single-spaced; null for a blank name or a line
+ * whose category names none (labor, other).
+ */
 export function lineVendor(l: Pick<EstimateLineInput, "category" | "vendor">): string | null {
-  if (l.category !== "subcontract") return null;
+  if (!VENDOR_CATEGORIES.includes(l.category)) return null;
   const v = (l.vendor ?? "").trim().replace(/\s+/g, " ").slice(0, MAX_VENDOR_LENGTH);
   return v === "" ? null : v;
 }
@@ -292,6 +300,7 @@ export function subcontractsFromEstimate(
     });
   const out = new Map<string, SubcontractFromEstimate & { parts: string[] }>();
   lines.forEach((l, i) => {
+    if (l.category !== "subcontract") return;
     const vendor = lineVendor(l);
     if (!vendor) return;
     const line = jobLine.get(bidItemKey(l.bidItem));
@@ -308,12 +317,89 @@ export function subcontractsFromEstimate(
   });
   return [...out.values()]
     .filter((s) => s.amountCents > 0)
-    .map(({ parts, ...s }) => {
-      const joined = parts.join("; ");
+    .map(({ parts, ...s }) => ({ ...s, description: joinDescriptions(parts) }));
+}
+
+/** A supplier's quote carried to the won job as a purchase order (a job-cost commitment). */
+export interface PurchaseOrderFromEstimate {
+  /** Index into JobFromEstimate.lines: the schedule-of-values line the order is on. */
+  jobLine: number;
+  vendor: string;
+  /** material or equipment: the order's cost type (one supplier with both makes two orders). */
+  category: "material" | "equipment";
+  /**
+   * The sum of that supplier's lines in the bid item and category, as bid (cost, no markup), plus on
+   * material its share of the item's sales tax: the item's tax × this order's cost / the item's
+   * material cost, rounded down, so the orders on an item never pass the tax the bid carried.
+   */
+  amountCents: number;
+  /** Of amountCents, the sales tax. */
+  taxCents: number;
+  /** The quoted lines' descriptions, joined, at most 300 characters. */
+  description: string | null;
+}
+
+function joinDescriptions(parts: string[]): string | null {
+  const joined = parts.join("; ");
+  return joined === "" ? null : joined.length > 300 ? `${joined.slice(0, 299)}…` : joined;
+}
+
+/**
+ * The purchase orders a won estimate starts the job with: one per bid item in the job, supplier
+ * named on its material or equipment lines (matched case-blind, the first spelling kept) and
+ * category, for the sum of those lines' cost and, on material, the share of the item's sales tax.
+ * Lines with no supplier, items left out of the job and quotes that total $0 make none. In the order
+ * the lines are written.
+ */
+export function purchaseOrdersFromEstimate(
+  lines: EstimateLineInput[],
+  result: EstimateResult,
+  accepted: string[] = [],
+): PurchaseOrderFromEstimate[] {
+  const on = new Set(accepted.map(bidItemKey));
+  const jobLine = new Map<string, number>();
+  const item = new Map<number, BidItemTotal>();
+  result.bidItems
+    .filter((b) => inJob(b, on))
+    .forEach((b, i) => {
+      jobLine.set(bidItemKey(b.description), i);
+      item.set(i, b);
+    });
+  const out = new Map<
+    string,
+    Omit<PurchaseOrderFromEstimate, "description"> & { parts: string[] }
+  >();
+  lines.forEach((l, i) => {
+    if (l.category !== "material" && l.category !== "equipment") return;
+    const vendor = lineVendor(l);
+    if (!vendor) return;
+    const line = jobLine.get(bidItemKey(l.bidItem));
+    if (line === undefined) return;
+    const key = `${line}\u0000${l.category}\u0000${vendor.toLowerCase()}`;
+    let po = out.get(key);
+    if (!po) {
+      po = { jobLine: line, vendor, category: l.category, amountCents: 0, taxCents: 0, parts: [] };
+      out.set(key, po);
+    }
+    po.amountCents += result.lineCostCents[i] ?? 0;
+    const d = l.description.trim();
+    if (d && !po.parts.includes(d)) po.parts.push(d);
+  });
+  return [...out.values()]
+    .filter((po) => po.amountCents > 0)
+    .map(({ parts, ...po }) => {
+      const b = item.get(po.jobLine);
+      const material = b?.costByCategory.material ?? 0;
+      // Exact integer share, rounded down (BigInt: cents × cents can pass 2^53).
+      const tax =
+        po.category === "material" && b && b.taxCents > 0 && material > 0
+          ? Number((BigInt(b.taxCents) * BigInt(po.amountCents)) / BigInt(material))
+          : 0;
       return {
-        ...s,
-        description:
-          joined === "" ? null : joined.length > 300 ? `${joined.slice(0, 299)}…` : joined,
+        ...po,
+        amountCents: po.amountCents + tax,
+        taxCents: tax,
+        description: joinDescriptions(parts),
       };
     });
 }

@@ -1,0 +1,465 @@
+{
+  "id": "DR-111",
+  "name": "One-shoulder crystal-band mini sheath",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening"
+  ],
+  "description": "White one-shoulder mini sheath in stretch crepe with a crystal-encrusted wide shoulder strap. A 7 cm band of nude illusion mesh, hand-set with crystals, sweeps diagonally across the front from the wearer's right waist to the left hip. The back is an illusion-mesh yoke scattered with crystals from the shoulder to a crystal waistband, over an opaque pencil skirt.",
+  "design_details": [
+    "One-shoulder asymmetric neckline from the wearer's right shoulder to the left underarm, with soft gathered drape lines across the bust from the strap",
+    "Wide cap strap (4.5 cm finished) on the wearer's right shoulder, fully encrusted with mixed 4-8 mm crystals",
+    "Front diagonal inset band of nude stretch illusion mesh, 7 cm wide, from the wearer's right waist (side seam about 4 cm above waist) to the wearer's left high hip (about 14 cm below waist), set with an original 'stepping stones' pattern: a centre row of 8 mm claw-set chatons every 2.5 cm, edged on both sides by a row of 4 mm round stones, with a sparse 2-3 mm scatter between",
+    "Back yoke in nude illusion mesh from the one-shoulder line to the natural waist, hand-scattered with an original 'falling sparks' motif: short vertical trails of 3-5 graduated stones (5 mm down to 2 mm), denser under the shoulder and thinning towards the waist, about 8-12 trails per 10 x 10 cm at the top and 2-4 at the waist",
+    "Crystal waistband at the back, 3.5 cm, continuous with the front band at the side seams",
+    "Opaque pencil mini skirt, hem about 12 cm above knee, CB seam without vent, two back darts and two front darts",
+    "Invisible zip in the wearer's left side seam (the bare-arm side), 35 cm, from the underarm to the hip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 50 C100 66 104 84 112 98 L114 150 C106 172 103 194 106 216 L110 282 C136 286 164 286 190 282 L194 216 C197 194 194 172 186 150 L188 100 L136 54 Z\" fill=\"#fff\"/><path d=\"M104 46 L128 38 L140 60 L112 74 C106 66 103 56 104 46 Z\" fill=\"#fff\"/><circle cx=\"118.1\" cy=\"68.1\" r=\"1.9\" stroke-width=\"0.7\"/><circle cx=\"126.3\" cy=\"46.2\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"129.8\" cy=\"63.2\" r=\"2.2\" stroke-width=\"0.7\"/><circle cx=\"122.5\" cy=\"47.2\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"133.0\" cy=\"51.3\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"121.0\" cy=\"41.5\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"125.3\" cy=\"67.0\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"122.4\" cy=\"61.3\" r=\"1.9\" stroke-width=\"0.7\"/><circle cx=\"108.2\" cy=\"55.1\" r=\"2.5\" stroke-width=\"0.7\"/><circle cx=\"115.3\" cy=\"69.0\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"123.6\" cy=\"58.6\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"107.6\" cy=\"50.9\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"127.8\" cy=\"56.9\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"124.3\" cy=\"63.7\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"112.1\" cy=\"56.7\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"137.2\" cy=\"55.2\" r=\"2.5\" stroke-width=\"0.7\"/><circle cx=\"110.9\" cy=\"48.8\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"114.3\" cy=\"53.0\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"114.0\" cy=\"44.7\" r=\"2.3\" stroke-width=\"0.7\"/><circle cx=\"121.7\" cy=\"41.5\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"115.3\" cy=\"47.4\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"124.0\" cy=\"58.5\" r=\"2.6\" stroke-width=\"0.7\"/><path d=\"M130 70 C126 90 122 108 120 128 M140 70 C138 92 136 110 134 132 M150 78 C150 96 150 114 149 136\" stroke-width=\"0.8\"/><path d=\"M113 140 C140 150 170 170 191 194 L194 226 C172 204 140 186 107 172 Z\" fill=\"#fff\"/><path d=\"M113 146 C140 156 168 176 191 199 M107 167 C140 181 170 199 194 221\" stroke-dasharray=\"1 2\" stroke-width=\"0.8\"/><circle cx=\"129.2\" cy=\"157.4\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"163.3\" cy=\"177.9\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"156.2\" cy=\"185.8\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"135.4\" cy=\"164.3\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"157.9\" cy=\"191.0\" r=\"2.3\" stroke-width=\"0.7\"/><circle cx=\"153.1\" cy=\"193.0\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"169.8\" cy=\"186.8\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"110.2\" cy=\"158.1\" r=\"1.2\" stroke-width=\"0.7\"/><circle cx=\"136.4\" cy=\"164.7\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"128.3\" cy=\"159.3\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"190.8\" cy=\"217.7\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"134.3\" cy=\"181.8\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"132.2\" cy=\"167.7\" r=\"2.2\" stroke-width=\"0.7\"/><circle cx=\"132.0\" cy=\"175.0\" r=\"2.3\" stroke-width=\"0.7\"/><circle cx=\"113.4\" cy=\"168.4\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"150.5\" cy=\"188.1\" r=\"1.9\" stroke-width=\"0.7\"/><circle cx=\"182.1\" cy=\"191.9\" r=\"1.2\" stroke-width=\"0.7\"/><circle cx=\"176.7\" cy=\"188.4\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"137.8\" cy=\"171.8\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"166.6\" cy=\"172.9\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"126.4\" cy=\"165.2\" r=\"1.1\" stroke-width=\"0.7\"/><circle cx=\"179.0\" cy=\"208.0\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"175.2\" cy=\"186.1\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"122.8\" cy=\"173.6\" r=\"1.2\" stroke-width=\"0.7\"/><circle cx=\"125.8\" cy=\"160.4\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"131.3\" cy=\"179.1\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"124.9\" cy=\"160.7\" r=\"2.2\" stroke-width=\"0.7\"/><circle cx=\"191.5\" cy=\"210.0\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"152.8\" cy=\"179.3\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"125.3\" cy=\"166.6\" r=\"2.3\" stroke-width=\"0.7\"/><circle cx=\"173.9\" cy=\"190.9\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"173.0\" cy=\"184.5\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"126.3\" cy=\"164.7\" r=\"1.1\" stroke-width=\"0.7\"/><circle cx=\"171.2\" cy=\"203.1\" r=\"1.9\" stroke-width=\"0.7\"/><path d=\"M132 196 L134 236 M168 216 L167 244\" stroke-width=\"0.8\"/><path d=\"M111 276 C136 280 164 280 189 276\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M194 50 C200 66 196 84 188 98 L186 150 C194 172 197 194 194 216 L190 282 C164 286 136 286 110 282 L106 216 C103 194 106 172 114 150 L112 100 L164 54 Z\" fill=\"#fff\"/><path d=\"M196 46 L172 38 L160 60 L188 74 C194 66 197 56 196 46 Z\" fill=\"#fff\"/><circle cx=\"191.7\" cy=\"60.2\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"182.8\" cy=\"70.3\" r=\"2.3\" stroke-width=\"0.7\"/><circle cx=\"172.9\" cy=\"42.8\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"180.6\" cy=\"45.6\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"171.7\" cy=\"43.9\" r=\"2.6\" stroke-width=\"0.7\"/><circle cx=\"187.9\" cy=\"53.0\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"169.7\" cy=\"51.8\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"168.1\" cy=\"60.0\" r=\"2.6\" stroke-width=\"0.7\"/><circle cx=\"187.5\" cy=\"51.4\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"170.3\" cy=\"46.7\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"190.4\" cy=\"62.7\" r=\"2.5\" stroke-width=\"0.7\"/><circle cx=\"173.4\" cy=\"63.0\" r=\"2.1\" stroke-width=\"0.7\"/><circle cx=\"171.3\" cy=\"41.0\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"172.3\" cy=\"53.4\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"169.6\" cy=\"64.0\" r=\"2.2\" stroke-width=\"0.7\"/><circle cx=\"187.0\" cy=\"56.4\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"165.6\" cy=\"55.3\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"191.0\" cy=\"59.4\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"182.0\" cy=\"49.1\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"194.2\" cy=\"45.6\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"185.4\" cy=\"62.7\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"180.7\" cy=\"59.2\" r=\"2.5\" stroke-width=\"0.7\"/><path d=\"M116 104 L163 64\" stroke-dasharray=\"1 2\" stroke-width=\"0.8\"/><circle cx=\"161.0\" cy=\"110.7\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"184.6\" cy=\"95.0\" r=\"0.9\" stroke-width=\"0.6\"/><circle cx=\"148.3\" cy=\"135.4\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"182.9\" cy=\"125.3\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"181.1\" cy=\"124.9\" r=\"0.7\" stroke-width=\"0.6\"/><circle cx=\"158.1\" cy=\"72.4\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"130.5\" cy=\"125.7\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"163.1\" cy=\"105.3\" r=\"0.7\" stroke-width=\"0.6\"/><circle cx=\"160.9\" cy=\"99.0\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"145.2\" cy=\"116.8\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"166.7\" cy=\"89.1\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"144.8\" cy=\"139.6\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"169.7\" cy=\"98.8\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"183.9\" cy=\"75.6\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"158.9\" cy=\"111.5\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"134.8\" cy=\"131.2\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"148.0\" cy=\"102.7\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"163.8\" cy=\"119.9\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"153.1\" cy=\"119.7\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"118.6\" cy=\"114.2\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"172.3\" cy=\"109.3\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"160.1\" cy=\"131.0\" r=\"0.7\" stroke-width=\"0.6\"/><circle cx=\"181.9\" cy=\"87.9\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"163.8\" cy=\"83.6\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"134.4\" cy=\"140.0\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"129.9\" cy=\"97.1\" r=\"0.9\" stroke-width=\"0.6\"/><circle cx=\"164.1\" cy=\"138.0\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"143.7\" cy=\"106.0\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"151.0\" cy=\"124.8\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"141.8\" cy=\"135.1\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"167.2\" cy=\"128.3\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"130.8\" cy=\"135.6\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"166.7\" cy=\"87.0\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"171.0\" cy=\"106.1\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"134.6\" cy=\"112.8\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"165.9\" cy=\"94.5\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"131.8\" cy=\"117.5\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"175.3\" cy=\"131.1\" r=\"0.7\" stroke-width=\"0.6\"/><circle cx=\"119.2\" cy=\"128.3\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"140.5\" cy=\"136.2\" r=\"0.7\" stroke-width=\"0.6\"/><circle cx=\"163.9\" cy=\"73.6\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"134.5\" cy=\"91.2\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"119.4\" cy=\"135.9\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"159.7\" cy=\"95.4\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"182.1\" cy=\"135.2\" r=\"0.9\" stroke-width=\"0.6\"/><circle cx=\"145.0\" cy=\"95.7\" r=\"1.1\" stroke-width=\"0.6\"/><path d=\"M114 146 C140 150 160 150 186 144 L186 158 C160 164 140 164 114 160 Z\" fill=\"#fff\"/><circle cx=\"139.6\" cy=\"152.1\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"171.4\" cy=\"150.7\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"163.0\" cy=\"150.1\" r=\"1.1\" stroke-width=\"0.7\"/><circle cx=\"179.1\" cy=\"149.8\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"137.5\" cy=\"153.1\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"167.2\" cy=\"153.3\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"154.8\" cy=\"149.1\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"125.2\" cy=\"148.1\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"126.8\" cy=\"151.9\" r=\"1.4\" stroke-width=\"0.7\"/><circle cx=\"179.2\" cy=\"153.9\" r=\"1.6\" stroke-width=\"0.7\"/><circle cx=\"128.1\" cy=\"157.0\" r=\"2.0\" stroke-width=\"0.7\"/><circle cx=\"125.1\" cy=\"154.1\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"160.4\" cy=\"155.6\" r=\"1.7\" stroke-width=\"0.7\"/><circle cx=\"124.0\" cy=\"153.1\" r=\"1.0\" stroke-width=\"0.7\"/><circle cx=\"155.5\" cy=\"148.3\" r=\"1.3\" stroke-width=\"0.7\"/><circle cx=\"161.6\" cy=\"153.4\" r=\"1.8\" stroke-width=\"0.7\"/><circle cx=\"169.7\" cy=\"146.8\" r=\"1.5\" stroke-width=\"0.7\"/><circle cx=\"133.5\" cy=\"147.5\" r=\"1.3\" stroke-width=\"0.7\"/><path d=\"M150 162 L150 284\" stroke-width=\"0.8\"/><path d=\"M128 162 L130 204 M172 160 L170 204\" stroke-width=\"0.8\"/><path d=\"M111 276 C136 280 164 280 189 276\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M20 120 L280 120 L280 280 L20 280 Z\" fill=\"#fff\"/><path d=\"M20 132 L280 132 M20 268 L280 268\" stroke-dasharray=\"2 3\" stroke-width=\"0.8\"/><circle cx=\"45\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"45\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M37 192 L34 189 M53 192 L56 189 M37 208 L34 211 M53 208 L56 211\" stroke-width=\"0.8\"/><circle cx=\"75\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"75\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M67 192 L64 189 M83 192 L86 189 M67 208 L64 211 M83 208 L86 211\" stroke-width=\"0.8\"/><circle cx=\"105\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"105\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M97 192 L94 189 M113 192 L116 189 M97 208 L94 211 M113 208 L116 211\" stroke-width=\"0.8\"/><circle cx=\"135\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"135\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M127 192 L124 189 M143 192 L146 189 M127 208 L124 211 M143 208 L146 211\" stroke-width=\"0.8\"/><circle cx=\"165\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"165\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M157 192 L154 189 M173 192 L176 189 M157 208 L154 211 M173 208 L176 211\" stroke-width=\"0.8\"/><circle cx=\"195\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"195\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M187 192 L184 189 M203 192 L206 189 M187 208 L184 211 M203 208 L206 211\" stroke-width=\"0.8\"/><circle cx=\"225\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"225\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M217 192 L214 189 M233 192 L236 189 M217 208 L214 211 M233 208 L236 211\" stroke-width=\"0.8\"/><circle cx=\"255\" cy=\"200\" r=\"11\" fill=\"#fff\"/><circle cx=\"255\" cy=\"200\" r=\"6\" stroke-width=\"0.8\"/><path d=\"M247 192 L244 189 M263 192 L266 189 M247 208 L244 211 M263 208 L266 211\" stroke-width=\"0.8\"/><circle cx=\"28\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"28\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"43\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"43\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"58\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"58\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"73\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"73\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"88\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"88\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"103\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"103\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"118\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"118\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"148\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"148\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"163\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"163\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"178\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"178\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"193\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"193\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"208\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"208\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"223\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"223\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"238\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"238\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"253\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"253\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"268\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"268\" cy=\"254\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"218.9\" cy=\"165.6\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"108.4\" cy=\"240.7\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"223.9\" cy=\"159.1\" r=\"1.8\" stroke-width=\"0.6\"/><circle cx=\"266.9\" cy=\"178.9\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"37.0\" cy=\"235.8\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"76.9\" cy=\"180.6\" r=\"1.7\" stroke-width=\"0.6\"/><circle cx=\"76.4\" cy=\"164.2\" r=\"1.7\" stroke-width=\"0.6\"/><circle cx=\"112.8\" cy=\"241.2\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"184.0\" cy=\"168.8\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"187.7\" cy=\"242.6\" r=\"0.9\" stroke-width=\"0.6\"/><circle cx=\"268.0\" cy=\"180.8\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"34.2\" cy=\"218.9\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"45.3\" cy=\"227.4\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"132.3\" cy=\"159.0\" r=\"1.8\" stroke-width=\"0.6\"/><circle cx=\"28.1\" cy=\"238.1\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"26.3\" cy=\"236.3\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"39.7\" cy=\"167.7\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"178.1\" cy=\"225.4\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"57.8\" cy=\"179.4\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"36.0\" cy=\"237.1\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"32.8\" cy=\"241.2\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"241.1\" cy=\"228.8\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"140.7\" cy=\"161.8\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"31.2\" cy=\"178.3\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"218.5\" cy=\"237.8\" r=\"0.9\" stroke-width=\"0.6\"/><circle cx=\"115.3\" cy=\"218.8\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"129.0\" cy=\"233.8\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"90.2\" cy=\"170.4\" r=\"1.2\" stroke-width=\"0.6\"/><circle cx=\"33.5\" cy=\"175.4\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"105.5\" cy=\"225.6\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"177.7\" cy=\"238.4\" r=\"1.0\" stroke-width=\"0.6\"/><circle cx=\"122.1\" cy=\"158.6\" r=\"1.4\" stroke-width=\"0.6\"/><circle cx=\"123.4\" cy=\"235.6\" r=\"1.1\" stroke-width=\"0.6\"/><circle cx=\"48.1\" cy=\"230.3\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"248.9\" cy=\"243.4\" r=\"1.8\" stroke-width=\"0.6\"/><circle cx=\"244.8\" cy=\"224.6\" r=\"1.3\" stroke-width=\"0.6\"/><circle cx=\"88.9\" cy=\"240.1\" r=\"0.8\" stroke-width=\"0.6\"/><circle cx=\"123.9\" cy=\"237.7\" r=\"1.5\" stroke-width=\"0.6\"/><circle cx=\"69.9\" cy=\"172.5\" r=\"1.6\" stroke-width=\"0.6\"/><circle cx=\"216.9\" cy=\"162.5\" r=\"1.2\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Stretch crepe, optic white",
+      "composition": "Triacetate/polyester with ~3% elastane, or silk with ~5% elastane",
+      "weight": "~230 gsm",
+      "width_cm": 140,
+      "consumption": 1.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        45
+      ],
+      "alternatives": [
+        "Silk-elastane crepe (higher cost, softer hand)",
+        "Scuba crepe for a more sculpted mini"
+      ],
+      "notes": "White: check opacity on a skin-tone form; lining is required. Cut with nap one way."
+    },
+    {
+      "role": "inset band and back yoke",
+      "name": "Stretch illusion mesh, nude to match client's skin tone",
+      "composition": "Nylon/elastane power mesh",
+      "weight": "~40-60 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        22
+      ],
+      "notes": "Match shade to client from a swatch card; buy two shades for the toile. Back mesh is doubled at the waistband only."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch lining, white",
+      "composition": "Polyester/elastane tricot or silk-elastane charmeuse",
+      "weight": "~90-110 gsm",
+      "width_cm": 150,
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        25
+      ],
+      "notes": "Lines the opaque crepe areas only; mesh areas unlined."
+    },
+    {
+      "role": "interfacing",
+      "name": "Fusible knit tricot",
+      "composition": "Polyester",
+      "weight": "~40 gsm",
+      "width_cm": 150,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Shoulder strap foundation and zip seam allowances."
+    },
+    {
+      "role": "embellishment backing",
+      "name": "Silk organza strips",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Backs the band and waistband so stone weight does not distort the mesh."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Claw-set crystal chatons",
+      "spec": "8 mm (SS39 approx.) clear, sew-on metal claw settings, silver tone",
+      "qty": 60,
+      "placement": "Centre row of front band and back waistband",
+      "est_cost_each": [
+        0.15,
+        0.8
+      ]
+    },
+    {
+      "name": "Sew-on round crystals",
+      "spec": "4-5 mm, clear and crystal AB, flatback with sew holes or in settings",
+      "qty": 320,
+      "placement": "Band edging rows, shoulder strap",
+      "est_cost_each": [
+        0.04,
+        0.3
+      ]
+    },
+    {
+      "name": "Small crystals and bugle sparkles",
+      "spec": "2-3 mm sew-on stones, clear; plus 2 mm silver-lined glass seed beads for trail ends, per 10 g",
+      "qty": 700,
+      "placement": "Back yoke trails, band scatter",
+      "est_cost_each": [
+        0.02,
+        0.12
+      ]
+    },
+    {
+      "name": "Large cap-strap stones",
+      "spec": "6-8 mm mixed rounds and navettes in settings, clear",
+      "qty": 45,
+      "placement": "Shoulder strap",
+      "est_cost_each": [
+        0.15,
+        0.8
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm, transparent polyurethane",
+      "qty": 1,
+      "placement": "Back yoke edge and one-shoulder neckline",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "35 cm, #3 coil, white",
+      "qty": 1,
+      "placement": "Wearer's left side seam",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, hand-sewn",
+      "qty": 1,
+      "placement": "Top of side zip",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon beading thread (size D) or fine fishing line for stones on mesh, clear/white",
+      "qty": 3,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24, white; stretch-stitch capable",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at lining CB, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Pattern",
+      "spec": "Close-fitting sheath block with 2-3 cm ease at hip (stretch crepe). Draw the diagonal band on the front block as a separate piece; check the band's lower edge sits on the high hip bone and the upper edge clears the bottom of the ribcage on the wearer's right."
+    },
+    {
+      "area": "Embellishment",
+      "spec": "Cut band and back yoke mesh oversized, back the band and waistband with organza, frame and stone-set by hand before final cutting. Chatons stitched through all four claw holes; small stones in trails linked with a running stitch on the reverse only within one trail (no long floats across mesh). Keep 1 cm seam allowances clear of stones."
+    },
+    {
+      "area": "Band insertion",
+      "spec": "Crepe front pieces seamed to band with 1 cm seams, pressed towards crepe and edge-stitched from the inside on the lining side only (no topstitch on face). Lining cut as one piece behind crepe, band area left unlined."
+    },
+    {
+      "area": "Back yoke",
+      "spec": "Mesh yoke joined to the crystal waistband with a 0.6 cm overlocked seam pressed down; one-shoulder top edge finished with 6 mm clear elastic turned once and zigzagged with a narrow stitch."
+    },
+    {
+      "area": "Neckline and strap",
+      "spec": "Front one-shoulder edge faced with lining, understitched, with 6 mm clear elastic stay in the facing to prevent gaping. Strap built on interfaced crepe, stones applied, then joined to front and back and bagged."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip in wearer's left side seam from underarm, hook and eye at top; mesh area beside zip reinforced with organza strip."
+    },
+    {
+      "area": "Skirt and hem",
+      "spec": "Front and back darts, CB seam. 3 cm hem catch-stitched by hand, lining hem 2 cm shorter, hemmed separately and jump-tacked at seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Narrow zigzag or stretch stitch on all mesh seams; 12 SPI on crepe, 70/10 stretch needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At natural waist, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Highest point of shoulder strap to hem, straight down the front",
+      "base": 88,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem width",
+      "how": "Across hem edge, doubled",
+      "base": 92,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Front band width",
+      "how": "Perpendicular across band, mid-front",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Shoulder strap width",
+      "how": "Across strap at shoulder point",
+      "base": 4.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Back yoke depth",
+      "how": "Shoulder seam at strap to top of back waistband, straight down",
+      "base": 38,
+      "tol": 1,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "mini",
+      "choices": [
+        {
+          "id": "mini",
+          "label": "Mini, 12 cm above knee (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Just above knee",
+          "instructions": "Lengthen 9 cm at the lengthen/shorten line; add a 12 cm CB vent.",
+          "pom_delta": {
+            "D": 9,
+            "E": 2
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 15
+        },
+        {
+          "id": "gown",
+          "label": "Floor-length column with left-leg slit",
+          "instructions": "Extend skirt to floor following the hip line with 3 cm flare per side seam from knee; add 60 cm slit at wearer's left front, faced.",
+          "pom_delta": {
+            "D": 68,
+            "E": 20
+          },
+          "material_delta": 1.1,
+          "labour_delta_minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "sparkle",
+      "label": "Crystal density",
+      "default": "pin",
+      "choices": [
+        {
+          "id": "pin",
+          "label": "As inspiration: encrusted band and strap, scattered back (base)"
+        },
+        {
+          "id": "light",
+          "label": "Lighter: band and strap only, plain mesh back",
+          "instructions": "Omit the back yoke trails; keep the back waistband stones.",
+          "labour_delta_minutes": -900
+        },
+        {
+          "id": "heavy",
+          "label": "Heavier: trails continue onto skirt hem 10 cm",
+          "instructions": "Add a 10 cm sparse trail scatter at the skirt hem front and back matching the back yoke motif.",
+          "labour_delta_minutes": 900,
+          "cost_delta": [
+            20,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back coverage",
+      "default": "illusion",
+      "choices": [
+        {
+          "id": "illusion",
+          "label": "Illusion mesh yoke (base)"
+        },
+        {
+          "id": "opaque",
+          "label": "Opaque crepe back with crystal waistband",
+          "instructions": "Cut back bodice in crepe, lined; scatter trails omitted; keep waistband.",
+          "material_delta": 0.25,
+          "labour_delta_minutes": -700
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Close fit, 2-3 cm hip ease (base)"
+        },
+        {
+          "id": "eased",
+          "label": "Eased, +4 cm at waist and hip",
+          "pom_delta": {
+            "B": 4,
+            "C": 4,
+            "E": 4
+          },
+          "material_delta": 0.05
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Optic white with clear crystals",
+    "Black with jet and clear crystals",
+    "Blush with champagne crystals"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder to bust point (right)",
+    "Right shoulder over bust to waist",
+    "Left underarm to waist",
+    "Nape to waist",
+    "Waist to desired hem",
+    "Skin tone swatch match for mesh"
+  ],
+  "labour_minutes": [
+    2100,
+    3900
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route for one-offs. Toile in white ponte with the band drawn on, one fitting to place the band and check the one-shoulder edge does not gape, second fitting on the stoned-but-unclosed dress. Stone-setting is 30-60 hours; may be subcontracted to an embroidery studio with a strike-off first."
+    },
+    "mtm_factory": {
+      "notes": "Needs a factory with hand embellishment (adda frame) capability and experience sewing stones onto stretch mesh. Approve a 15 x 15 cm strike-off of the band and the back trail motif before work on the client's pieces."
+    },
+    "bulk_factory": {
+      "notes": "Band and back yoke would be embellished as panels in an embroidery house, then CMT. Mesh shade must be chosen per run, which limits skin-tone inclusivity; offer 3-4 mesh shades.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Crepe is opaque on a skin-tone form under daylight and flash; no lining show-through",
+    "Pull test: no stone moves or lifts when the band is stretched 10%; claws closed on all chatons",
+    "Band edges straight, no rippling of mesh at the crepe join; band symmetrical in width within 0.3 cm",
+    "One-shoulder edge lies flat with arm raised; no gaping at the left underarm",
+    "Side zip runs freely and is invisible; hook and eye aligned",
+    "No stones within 1 cm of seams or under the arm where they would abrade",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Specialist dry clean only, stones face down and protected; spot clean the white crepe; store flat or on a padded hanger, never folded across the band.",
+  "labels": "Main woven label at CB lining; care/content label (fibres by piece, country of origin, RN/CA no. where required) at left side seam lining, 8 cm above hem.",
+  "packaging": "Hung on a padded hanger with the band wrapped in acid-free tissue, in a breathable garment bag; strap stones padded with tissue so they do not scratch the crepe.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzOtmTZ2vyhCJXM_g5TndxPCBbWiAYI6I-KdBGnZB2bOpCU/ (fancy-dresses-11.jpg)",
+    "ip_notes": "Silhouette (one-shoulder mini sheath with diagonal illusion inset and crystal back) is a generic eveningwear archetype and is followed closely. The crystal artwork is not copied: the front band uses our own 'stepping stones' layout (claw chatons in a single centre row with stone edging) and the back uses our own 'falling sparks' trails instead of the pin's random cluster scatter. Retailer watermarks in the image are ignored; no brand name or label is used."
+  },
+  "open_questions": [
+    "Crystal source and grade (glass rhinestones vs. premium lead-free crystal) changes trim cost several-fold; confirm the client's budget tier.",
+    "Mesh shade matching: does the client want a skin-tone match or a deliberate nude/champagne contrast?"
+  ]
+}

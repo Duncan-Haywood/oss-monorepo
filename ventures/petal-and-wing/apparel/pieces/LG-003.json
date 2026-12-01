@@ -1,0 +1,456 @@
+{
+ "id": "LG-003",
+ "name": "Silk dressing robe with shawl collar",
+ "category": "lounge",
+ "occasion": [
+  "lounge",
+  "travel"
+ ],
+ "description": "Mid-calf wrap dressing robe in heavy silk charmeuse with a deep shawl collar that rolls softly from the back neck to the waist. Set-in sleeves with a turned-back cuff, two patch pockets and a self-fabric tie belt held by thread or fabric belt loops. Unlined, with every seam French or bound so it can be worn open.",
+ "design_details": [
+  "Shawl collar cut in one with the front facing (grown-on), CB collar seam, interlined with silk organza so it rolls without collapsing",
+  "Collar edge finished with 5 mm edge-stitch or hand prick-stitch; optional contrast piping",
+  "Set-in sleeves with a 7 cm turned-back cuff, finished at wrist level when turned",
+  "Two patch pockets at hip, self-lined in the top 4 cm, topstitched 5 mm",
+  "Self-fabric tie belt 5 cm wide x 180 cm, held by fabric loops at side seams and an internal tie at the right side seam to anchor the under-wrap",
+  "Back neck stay of silk organza from shoulder to shoulder to keep the collar from stretching",
+  "4 cm blind hem; all body seams French, armholes bound with silk bias"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 38 L92 55 L96 130 L80 378 L220 378 L204 130 L208 55 L172 38 Z\" fill=\"#fff\"/><path d=\"M92 55 L50 212 L84 222 L97 128\" fill=\"#fff\"/><path d=\"M208 55 L250 212 L216 222 L203 128\" fill=\"#fff\"/><path d=\"M55 194 L88 204 M245 194 L212 204\" stroke-width=\"1.2\"/><path d=\"M53 202 L86 212 M247 202 L214 212\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M128 38 C112 72 112 130 140 186\" fill=\"#fff\"/><path d=\"M128 38 C130 90 142 150 160 190\" stroke-width=\"0.8\"/><path d=\"M172 38 C192 78 194 140 128 212 L128 378\" fill=\"#fff\"/><path d=\"M172 38 C170 100 152 170 128 212\" stroke-width=\"0.8\"/><path d=\"M128 38 C138 30 162 30 172 38\" stroke-width=\"1.2\"/><path d=\"M176 46 C190 84 186 140 134 204\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M90 202 L210 202 L210 214 L90 214 Z\" fill=\"#fff\"/><path d=\"M120 204 C112 230 108 250 104 274 L112 276 C116 252 122 232 128 212\" fill=\"#fff\"/><path d=\"M128 204 C134 230 140 252 146 276 L154 274 C148 250 140 228 136 212\" fill=\"#fff\"/><rect x=\"118\" y=\"199\" width=\"14\" height=\"18\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M98 238 L134 238 L132 286 L98 286 Z\" fill=\"#fff\"/><path d=\"M100 246 L132 246 M101 241 L101 283 L130 283 L130 241\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M160 238 L196 238 L198 286 L162 286 Z\" fill=\"#fff\"/><path d=\"M162 246 L194 246 M164 241 L164 283 L195 283 L195 241\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M82 368 L218 368\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 38 L92 55 L96 130 L80 378 L220 378 L204 130 L208 55 L172 38 Z\" fill=\"#fff\"/><path d=\"M92 55 L50 212 L84 222 L97 128\" fill=\"#fff\"/><path d=\"M208 55 L250 212 L216 222 L203 128\" fill=\"#fff\"/><path d=\"M55 194 L88 204 M245 194 L212 204\" stroke-width=\"1.2\"/><path d=\"M53 202 L86 212 M247 202 L214 212\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M128 38 C136 50 164 50 172 38\" stroke-width=\"1.2\"/><path d=\"M128 38 C132 60 168 60 172 38\" fill=\"#fff\"/><path d=\"M134 44 C140 54 160 54 166 44\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M90 202 L210 202 L210 214 L90 214 Z\" fill=\"#fff\"/><rect x=\"88\" y=\"198\" width=\"6\" height=\"20\" stroke-width=\"1\"/><rect x=\"206\" y=\"198\" width=\"6\" height=\"20\" stroke-width=\"1\"/><path d=\"M82 368 L218 368\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk charmeuse (satin)",
+   "composition": "100% mulberry silk",
+   "weight": "22 momme (~95 gsm)",
+   "width_cm": 114,
+   "consumption": 5.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    28,
+    55
+   ],
+   "alternatives": [
+    "19 momme silk charmeuse (lighter drape, cheaper)",
+    "Silk crepe-back satin 24-30 momme (heavier, crease-resistant)",
+    "Washable sandwashed silk for an easy-care version"
+   ],
+   "notes": "Two fronts with grown-on collar and facing are the widest pieces and run almost full 114 cm width; with back, sleeves, pockets, belt (cut in two pieces, seamed at CB) and 10% waste ~5.2 m at 120 cm finished length. Wider 140 cm silk saves ~0.8 m."
+  },
+  {
+   "role": "interlining",
+   "name": "Silk organza",
+   "composition": "100% silk",
+   "weight": "~35 gsm",
+   "width_cm": 140,
+   "consumption": 0.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    25
+   ],
+   "notes": "Collar/facing interlining, back neck stay, pocket-top stays, eyelet patches."
+  },
+  {
+   "role": "binding",
+   "name": "Silk habotai bias for armhole binding",
+   "composition": "100% silk",
+   "weight": "8 momme",
+   "width_cm": 114,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    18
+   ],
+   "alternatives": [
+    "Self-fabric bias from shell offcuts"
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Internal tie",
+   "spec": "Self-fabric rouleau ties, 6 mm x 25 cm, pair",
+   "qty": 1,
+   "placement": "Left front edge at waist and right side seam inside",
+   "est_cost_each": [
+    0,
+    0.5
+   ]
+  },
+  {
+   "name": "Belt loops",
+   "spec": "Self-fabric folded loops 1 cm x 6 cm finished, or hand-worked thread chains",
+   "qty": 2,
+   "placement": "Side seams at waist",
+   "est_cost_each": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "name": "Hanging loop",
+   "spec": "Self rouleau 6 cm",
+   "qty": 1,
+   "placement": "CB neck seam",
+   "est_cost_each": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or fine polyester Tex 18-24, colour matched",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at back neck facing, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, single ply over paper; fronts cut with grown-on shawl collar and separate under-collar facing grown on to the front facing. Weights, not pins. Notch roll line, waist, pocket position."
+  },
+  {
+   "area": "Collar interlining",
+   "spec": "Silk organza block-cut to collar/facing piece, hand-basted or fine-machine-basted to the facing side within seam allowance; organza stay tape on the roll line, eased 0.5 cm over 20 cm so the collar rolls."
+  },
+  {
+   "area": "Back neck",
+   "spec": "Silk organza stay from shoulder seam to shoulder seam; CB collar seam pressed open, edges bound or pinked under facing."
+  },
+  {
+   "area": "Shoulders and side seams",
+   "spec": "1 cm French seams. Side seams leave the belt-loop positions and the internal tie caught in."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Set in with 1.5-2 cm ease cap, seam allowances trimmed to 1 cm and bound together with silk bias (Hong Kong-style bound edge). Sleeve seam French. Cuff: 14 cm hem allowance turned to form a 7 cm turn-back, hand fell-stitched inside."
+  },
+  {
+   "area": "Collar and front edge",
+   "spec": "Facing joined to shell along collar edge and front edge with 1 cm seam, graded to 3 and 6 mm, understitched as far as possible, rolled so the seam sits 2 mm to the underside; edge stitched 5 mm or hand prick-stitched. Facing inner edge clean-finished with turned-under 5 mm edge and hand-tacked at shoulder and side seams."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Patch pockets with a 4 cm self facing at the top backed with organza; corners mitred; topstitched 5 mm with 3 mm reinforcing triangles at top corners."
+  },
+  {
+   "area": "Belt",
+   "spec": "Cut on straight grain, two halves joined at CB, folded and bagged out, ends angled 45 degrees, edge-pressed; 5 cm finished. Belt tacked at CB back to prevent loss (optional, client choice)."
+  },
+  {
+   "area": "Hem",
+   "spec": "Hang 24 h, level on the stand, 4 cm blind hem; facing hem turned and slip-stitched; front edge corners mitred."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12-14 SPI, 60/8-70/10 microtex needle, walking foot recommended on charmeuse."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, wrap closed at underlap edge, doubled",
+   "base": 116,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Sweep",
+   "how": "Along hem edge, wrap closed",
+   "base": 150,
+   "tol": 3,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "CB length",
+   "how": "Collar seam at CB neck to hem",
+   "base": 120,
+   "tol": 1.5,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point across back",
+   "base": 40,
+   "tol": 1,
+   "grade": 1.2
+  },
+  {
+   "code": "E",
+   "name": "Sleeve length",
+   "how": "Shoulder point to edge of folded cuff",
+   "base": 56,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "F",
+   "name": "Sleeve opening",
+   "how": "Across cuff edge, doubled",
+   "base": 32,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "G",
+   "name": "Collar width at CB",
+   "how": "Collar seam to collar fold edge at CB",
+   "base": 8,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "H",
+   "name": "Collar width at break",
+   "how": "Front edge to collar outer edge at widest point on chest",
+   "base": 11,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "I",
+   "name": "Wrap overlap",
+   "how": "Front edge to front edge at waist, wrap closed",
+   "base": 22,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "J",
+   "name": "Belt length",
+   "how": "End to end, flat",
+   "base": 180,
+   "tol": 2,
+   "grade": 6
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midcalf",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten 22 cm at lengthen/shorten line below hip; reduce sweep proportionally.",
+     "pom_delta": {
+      "C": -22,
+      "B": -10
+     },
+     "material_delta": -1.0,
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "midcalf",
+     "label": "Mid-calf (base)"
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle",
+     "instructions": "Lengthen 18 cm; add 2 cm flare at each side seam from hip to hem.",
+     "pom_delta": {
+      "C": 18,
+      "B": 8
+     },
+     "material_delta": 0.8,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "collar",
+   "label": "Shawl collar width",
+   "default": "classic",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow 6 cm shawl",
+     "instructions": "Reduce collar width at CB to 6 cm and at break to 8 cm, blend along the roll line.",
+     "pom_delta": {
+      "G": -2,
+      "H": -3
+     }
+    },
+    {
+     "id": "classic",
+     "label": "Classic 8 cm shawl (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Deep 10 cm shawl",
+     "instructions": "Increase collar to 10 cm at CB and 14 cm at break; recheck front piece against fabric width (may need 140 cm silk or a pieced facing below the waist).",
+     "pom_delta": {
+      "G": 2,
+      "H": 3
+     },
+     "material_delta": 0.3,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "Unlined, bound seams (base)"
+    },
+    {
+     "id": "full_lining",
+     "label": "Fully lined in silk habotai",
+     "instructions": "Full bag lining in 8-10 momme silk habotai, back lining with 2 cm CB pleat, sleeves lined; lining hem free and 2.5 cm shorter, attached with thread chains at side seams. Seams change from French to plain pressed open.",
+     "material_delta": 0,
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      45,
+      85
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "full_cuff",
+   "choices": [
+    {
+     "id": "full_cuff",
+     "label": "Full length with turn-back cuff (base)"
+    },
+    {
+     "id": "three_quarter",
+     "label": "3/4 length, plain hem",
+     "instructions": "Shorten 12 cm, replace cuff with 3 cm blind hem.",
+     "pom_delta": {
+      "E": -12,
+      "F": 2
+     },
+     "material_delta": -0.2,
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "kimono",
+     "label": "Wide kimono-style sleeve",
+     "instructions": "Widen sleeve to 44 cm opening with straight underarm, drop the cap height 3 cm; plain 3 cm hem.",
+     "pom_delta": {
+      "F": 12
+     },
+     "material_delta": 0.3
+    }
+   ]
+  },
+  {
+   "id": "piping",
+   "label": "Edge piping",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "None (base)"
+    },
+    {
+     "id": "contrast",
+     "label": "Contrast silk piping on collar, front edge, cuffs and pocket tops",
+     "instructions": "2-3 mm silk bias piping with fine cotton cord inserted between shell and facing; collar seam no longer understitched, hand prick-stitch through facing only.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      12,
+      25
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory",
+  "Black",
+  "Navy",
+  "Bottle green",
+  "Champagne",
+  "Garnet"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Waist",
+  "Full hip",
+  "Across back (shoulder blade level)",
+  "Shoulder width",
+  "Arm length (shoulder point over bent elbow to wrist bone)",
+  "Upper arm girth",
+  "Nape to waist",
+  "Nape to desired hem (barefoot)",
+  "Height"
+ ],
+ "labour_minutes": [
+  180,
+  260
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Best route for one client: the shawl collar roll and the facing finish benefit from hand work. One fitting in a cotton or poly-satin toile to set collar width, sleeve length and wrap depth. Silk satin shows every needle mark: new 60/8-70/10 microtex needles, test seam on offcut, no pins in the face."
+  },
+  "mtm_factory": {
+   "notes": "Feasible for an MTM factory with a robe or tailoring line; supply a marked roll line and stay-tape instruction, and check the first unit for collar roll and facing show before the client order."
+  },
+  "bulk_factory": {
+   "notes": "Long marker and wide front pieces; confirm the factory can cut 114 cm silk single-ply. Expect 4-6% fabric reject. Bound-seam finish is the slowest operation; quote it separately.",
+   "moq": [
+    30,
+    80
+   ]
+  }
+ },
+ "qc": [
+  "Collar rolls evenly on both sides on the form; roll line symmetrical within 0.5 cm",
+  "Facing seam does not show on the collar face; facing lies flat with no drag",
+  "Wrap overlap at waist within tolerance; under-wrap does not show below the belt",
+  "Cuff turn-backs equal width within 0.3 cm",
+  "Pockets level with each other within 0.5 cm and symmetric about CF",
+  "All seams French or bound; no raw edges when worn open",
+  "Hem level within 0.5 cm after 24 h hang",
+  "Measurements within tolerance on POM A-J"
+ ],
+ "care": "Dry clean recommended; or hand wash cold with silk detergent, roll in a towel, hang to dry, cool iron on reverse with press cloth. Organza interlining is silk so washing is possible, but the collar holds its roll best when dry cleaned.",
+ "labels": "Woven main label at back neck facing under hanging loop; care/content label (100% silk, country of origin, RN/CA no. where required) at left side seam 15 cm above hem.",
+ "packaging": "On a padded hanger in a breathable cotton garment bag, belt looped through; or folded with tissue in the collar roll.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The shawl-collar wrap dressing gown is a generic 19th-century garment. No crest, monogram, house piping colour combination or branded print is used; colours and piping are client-chosen plain shades."
+ },
+ "open_questions": [
+  "Unlined (lighter, shows bound seams when open) or fully lined (warmer, smoother, +45 min labour): client choice.",
+  "Whether to anchor the belt at CB back so it cannot be lost in laundry."
+ ]
+}

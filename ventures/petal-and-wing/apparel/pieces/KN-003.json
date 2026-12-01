@@ -1,0 +1,419 @@
+{
+ "id": "KN-003",
+ "name": "Cable-knit wool-cashmere cardigan",
+ "category": "knit",
+ "occasion": [
+  "day",
+  "travel",
+  "lounge"
+ ],
+ "description": "Hip-length crew-neck cardigan in a 7-gauge wool-cashmere blend with two-by-two rope cables running up each front and three up the back. Set-in sleeves, a 3.5 cm knitted-on button band and patch pockets. Warm enough to wear as a light jacket indoors.",
+ "design_details": [
+  "Rope cables (6-stitch cross every 8 rows) flanked by purl channels: one per front, three on back",
+  "Crew neck flowing into 3.5 cm 1x1 rib button band, 8 buttons",
+  "Two 13 x 15 cm patch pockets with 2 cm rib tops, mattress-stitched on",
+  "Grosgrain ribbon backing the button and buttonhole bands to stop stretch",
+  "6 cm 1x1 rib at hem and cuffs",
+  "Set-in sleeves, fully fashioned, linked seams"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 C171 77 129 77 123 60 Z\" fill=\"#fff\"/><path d=\"M118 62 C126 86 174 86 182 62\" stroke-width=\"1\"/><path d=\"M131 72 L129 78 M150 77 L150 84 M169 72 L171 78\" stroke-width=\"0.6\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/><path d=\"M145 85 L145 250 M155 85 L155 250\" stroke-width=\"1\"/><path d=\"M150 86 L150 250\" stroke-width=\"0.6\"/><circle cx=\"150\" cy=\"94\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"115\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"136\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"157\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"178\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"199\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"220\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"241\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M104 92 C104 102.0 116 102.0 116 112 C116 122.0 104 122.0 104 132 C104 142.0 116 142.0 116 152 C116 162.0 104 162.0 104 172 C104 182.0 116 182.0 116 192 C116 202.0 104 202.0 104 212 C104 222.0 116 222.0 116 232\" stroke-width=\"1\"/><path d=\"M116 92 C116 102.0 104 102.0 104 112 C104 122.0 116 122.0 116 132 C116 142.0 104 142.0 104 152 C104 162.0 116 162.0 116 172 C116 182.0 104 182.0 104 192 C104 202.0 116 202.0 116 212 C116 222.0 104 222.0 104 232\" stroke-width=\"1\"/><path d=\"M100 92 L100 232 M120 92 L120 232\" stroke-width=\"0.6\"/><path d=\"M184 92 C184 102.0 196 102.0 196 112 C196 122.0 184 122.0 184 132 C184 142.0 196 142.0 196 152 C196 162.0 184 162.0 184 172 C184 182.0 196 182.0 196 192 C196 202.0 184 202.0 184 212 C184 222.0 196 222.0 196 232\" stroke-width=\"1\"/><path d=\"M196 92 C196 102.0 184 102.0 184 112 C184 122.0 196 122.0 196 132 C196 142.0 184 142.0 184 152 C184 162.0 196 162.0 196 172 C196 182.0 184 182.0 184 192 C184 202.0 196 202.0 196 212 C196 222.0 184 222.0 184 232\" stroke-width=\"1\"/><path d=\"M180 92 L180 232 M200 92 L200 232\" stroke-width=\"0.6\"/><path d=\"M92 92 L92 232 M128 92 L128 232 M172 92 L172 232 M208 92 L208 232\" stroke-width=\"0.6\"/><path d=\"M92 178 L128 178 L128 222 L92 222 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 185 L128 185\" stroke-width=\"0.8\"/><path d=\"M172 178 L208 178 L208 222 L172 222 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M172 185 L208 185\" stroke-width=\"0.8\"/><path d=\"M95 178 L95 185 M98 178 L98 185 M101 178 L101 185 M104 178 L104 185 M107 178 L107 185 M110 178 L110 185 M113 178 L113 185 M116 178 L116 185 M119 178 L119 185 M122 178 L122 185 M125 178 L125 185\" stroke-width=\"0.4\"/><path d=\"M175 178 L175 185 M178 178 L178 185 M181 178 L181 185 M184 178 L184 185 M187 178 L187 185 M190 178 L190 185 M193 178 L193 185 M196 178 L196 185 M199 178 L199 185 M202 178 L202 185 M205 178 L205 185\" stroke-width=\"0.4\"/></g></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 C170 65 130 65 123 60 Z\" fill=\"#fff\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/><path d=\"M118 62 C130 71 170 71 182 62\" stroke-width=\"1\"/><path d=\"M143 92 C143 102.0 157 102.0 157 112 C157 122.0 143 122.0 143 132 C143 142.0 157 142.0 157 152 C157 162.0 143 162.0 143 172 C143 182.0 157 182.0 157 192 C157 202.0 143 202.0 143 212 C143 222.0 157 222.0 157 232\" stroke-width=\"1\"/><path d=\"M157 92 C157 102.0 143 102.0 143 112 C143 122.0 157 122.0 157 132 C157 142.0 143 142.0 143 152 C143 162.0 157 162.0 157 172 C157 182.0 143 182.0 143 192 C143 202.0 157 202.0 157 212 C157 222.0 143 222.0 143 232\" stroke-width=\"1\"/><path d=\"M139 92 L139 232 M161 92 L161 232\" stroke-width=\"0.6\"/><path d=\"M106 92 C106 102.0 118 102.0 118 112 C118 122.0 106 122.0 106 132 C106 142.0 118 142.0 118 152 C118 162.0 106 162.0 106 172 C106 182.0 118 182.0 118 192 C118 202.0 106 202.0 106 212 C106 222.0 118 222.0 118 232\" stroke-width=\"1\"/><path d=\"M118 92 C118 102.0 106 102.0 106 112 C106 122.0 118 122.0 118 132 C118 142.0 106 142.0 106 152 C106 162.0 118 162.0 118 172 C118 182.0 106 182.0 106 192 C106 202.0 118 202.0 118 212 C118 222.0 106 222.0 106 232\" stroke-width=\"1\"/><path d=\"M102 92 L102 232 M122 92 L122 232\" stroke-width=\"0.6\"/><path d=\"M182 92 C182 102.0 194 102.0 194 112 C194 122.0 182 122.0 182 132 C182 142.0 194 142.0 194 152 C194 162.0 182 162.0 182 172 C182 182.0 194 182.0 194 192 C194 202.0 182 202.0 182 212 C182 222.0 194 222.0 194 232\" stroke-width=\"1\"/><path d=\"M194 92 C194 102.0 182 102.0 182 112 C182 122.0 194 122.0 194 132 C194 142.0 182 142.0 182 152 C182 162.0 194 162.0 194 172 C194 182.0 182 182.0 182 192 C182 202.0 194 202.0 194 212 C194 222.0 182 222.0 182 232\" stroke-width=\"1\"/><path d=\"M178 92 L178 232 M198 92 L198 232\" stroke-width=\"0.6\"/><path d=\"M150 65 L150 70\" stroke-width=\"0.6\"/></g></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 30 L260 30 L260 370 L40 370 Z\" fill=\"#fff\"/><path d=\"M128 40 C128 66.0 172 66.0 172 92 C172 118.0 128 118.0 128 144 C128 170.0 172 170.0 172 196 C172 222.0 128 222.0 128 248 C128 274.0 172 274.0 172 300 C172 326.0 128 326.0 128 352\" stroke-width=\"1.5\"/><path d=\"M172 40 C172 66.0 128 66.0 128 92 C128 118.0 172 118.0 172 144 C172 170.0 128 170.0 128 196 C128 222.0 172 222.0 172 248 C172 274.0 128 274.0 128 300 C128 326.0 172 326.0 172 352\" stroke-width=\"1.5\"/><path d=\"M124 40 L124 352 M176 40 L176 352\" stroke-width=\"0.6\"/><path d=\"M90 30 L90 370 M210 30 L210 370\" stroke-width=\"0.8\"/><path d=\"M60 30 L60 370 M70 30 L70 370 M230 30 L230 370 M240 30 L240 370\" stroke-width=\"0.5\"/><path d=\"M260 30 L260 370\" stroke-width=\"1.5\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "yarn",
+   "name": "2/12 Nm wool-cashmere, knitted two ends at 7 gg",
+   "composition": "90% extra-fine merino wool / 10% cashmere",
+   "weight": "7 gauge, finished fabric ~480 g/m2 in cable areas",
+   "consumption": 0.78,
+   "unit": "kg",
+   "est_cost_per_unit": [
+    45,
+    85
+   ],
+   "alternatives": [
+    "70/30 wool-cashmere (softer, roughly +40% yarn cost)",
+    "100% lambswool (cheaper, more rustic)",
+    "Pure cashmere at 7 gg (premium; consumption the same)"
+   ],
+   "notes": "Cables take ~25-30% more yarn than plain jersey of the same width. Finished M weighs ~650 g; consumption includes ~20% waste and swatching."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buttons",
+   "spec": "20 mm (32L) four-hole, real horn or corozo, sew-through",
+   "qty": 9,
+   "placement": "8 on front band, 1 spare",
+   "est_cost_each": [
+    0.6,
+    3
+   ]
+  },
+  {
+   "name": "Grosgrain ribbon",
+   "spec": "2.5 cm cotton or rayon grosgrain, colour matched, pre-shrunk",
+   "qty": 1.3,
+   "placement": "Behind button and buttonhole bands (m)",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Main label",
+   "spec": "Woven label at CB neck",
+   "qty": 1,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Care/content label",
+   "spec": "Printed satin label at left side seam",
+   "qty": 1,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Knitting",
+   "spec": "7 gg V-bed, cables programmed with racking transfers; fully fashioned fronts, back, sleeves; tubular cast-on rib. Knit and wash a cable swatch first: cables pull in ~15%."
+  },
+  {
+   "area": "Seams",
+   "spec": "Shoulders, armholes and side/sleeve seams linked stitch for stitch at 7 gg."
+  },
+  {
+   "area": "Neck and front band",
+   "spec": "1x1 rib band knitted as one strip, linked on from right hem, round neck, to left hem; buttonholes knitted in (horizontal, 2-stitch eyelet reinforced) at even spacing."
+  },
+  {
+   "area": "Band facing",
+   "spec": "Grosgrain hand-slipstitched behind both bands; buttonholes cut through ribbon and finished with buttonhole stitch in matching yarn."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Patch pockets knitted to shape with 2 cm rib top, mattress-stitched on along a guide thread so they sit square to the cable."
+  },
+  {
+   "area": "Buttons",
+   "spec": "Sewn with a 3 mm yarn shank through band and ribbon, small backing button optional."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Darn ends; light milling only (heavy milling blurs cables); steam blocked to size; cables not pressed flat."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hem width (relaxed)",
+   "how": "Across top of hem rib, relaxed, doubled",
+   "base": 98,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Body length",
+   "how": "HPS to bottom edge of hem rib",
+   "base": 64,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "D",
+   "name": "Across shoulder",
+   "how": "Shoulder linking point to shoulder linking point",
+   "base": 39,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Sleeve length",
+   "how": "Shoulder point to cuff edge along top of sleeve",
+   "base": 60,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Bicep",
+   "how": "2.5 cm below underarm, perpendicular to sleeve fold, doubled",
+   "base": 32,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "G",
+   "name": "Cuff width (relaxed)",
+   "how": "Across cuff, relaxed, doubled",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Hem rib height",
+   "how": "Finished hem rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Cuff rib height",
+   "how": "Finished cuff rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Neck width",
+   "how": "HPS to HPS, inside of neck trim",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "L",
+   "name": "Front band width",
+   "how": "Finished button band, flat",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "M",
+   "name": "Button spacing",
+   "how": "Centre to centre, buttons 1-8 average",
+   "base": 7.5,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "N",
+   "name": "Pocket width x placement",
+   "how": "Pocket width; top of pocket 22 cm above hem",
+   "base": 13,
+   "tol": 0.5,
+   "grade": 0.5
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Body length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to waist, 7 buttons",
+     "instructions": "Shorten 10 cm, drop one button, remove pockets or raise them 8 cm.",
+     "pom_delta": {
+      "C": -10,
+      "M": 0.3
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, mid-thigh coatigan, 10 buttons",
+     "instructions": "Lengthen 16 cm, add 2 buttons, cable continues to rib; add 3 cm side vents at hem.",
+     "pom_delta": {
+      "C": 16,
+      "B": 6
+     },
+     "material_delta": 0.17,
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      1.2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neck",
+   "label": "Neckline",
+   "default": "crew",
+   "choices": [
+    {
+     "id": "crew",
+     "label": "Crew (base)"
+    },
+    {
+     "id": "v",
+     "label": "Deep V, 5 buttons",
+     "instructions": "Front neck drops to 26 cm below HPS; band follows the V; 5 buttons.",
+     "pom_delta": {
+      "M": 1.5
+     }
+    },
+    {
+     "id": "shawl",
+     "label": "Shawl collar",
+     "instructions": "Knit a short-rowed 1x1 rib shawl collar 10 cm wide at CB tapering into the band at the 1st button; V neck as above.",
+     "material_delta": 0.08,
+     "labour_delta_minutes": 30
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Pockets",
+   "default": "patch",
+   "choices": [
+    {
+     "id": "patch",
+     "label": "Patch pockets (base)"
+    },
+    {
+     "id": "none",
+     "label": "No pockets",
+     "material_delta": -0.03,
+     "labour_delta_minutes": -15
+    }
+   ]
+  },
+  {
+   "id": "buttons",
+   "label": "Buttons",
+   "default": "horn",
+   "choices": [
+    {
+     "id": "horn",
+     "label": "Horn or corozo (base)"
+    },
+    {
+     "id": "leather",
+     "label": "Woven leather buttons",
+     "instructions": "Shank buttons; sew with yarn through small backing buttons.",
+     "cost_delta": [
+      6,
+      18
+     ]
+    },
+    {
+     "id": "toggle",
+     "label": "Wooden toggles with leather loops",
+     "instructions": "Remove buttonholes; 5 toggles on yarn-stitched leather tabs.",
+     "cost_delta": [
+      5,
+      15
+     ],
+     "labour_delta_minutes": 12
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "regular",
+   "choices": [
+    {
+     "id": "regular",
+     "label": "Regular (base, ~14 cm ease)"
+    },
+    {
+     "id": "oversized",
+     "label": "Oversized with dropped shoulder",
+     "instructions": "Add 10 cm chest, drop shoulder 3 cm, shorten sleeve 3 cm to compensate.",
+     "pom_delta": {
+      "A": 10,
+      "B": 10,
+      "D": 6,
+      "E": -3,
+      "F": 4
+     },
+     "material_delta": 0.08
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ecru",
+  "Oatmeal",
+  "Forest",
+  "Navy",
+  "Charcoal"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Waist",
+  "High hip",
+  "Across shoulder (back)",
+  "Bicep (over a shirt)",
+  "Wrist",
+  "HPS to desired hem",
+  "Shoulder point to wrist",
+  "What is usually worn underneath (shirt, tee, knit)"
+ ],
+ "labour_minutes": [
+  110,
+  170
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Realistic one-off routes are a skilled hand knitter (several weeks, labour at the high end and beyond) or a small studio with a 7 gg machine. Cable cross and placement must be agreed on a washed swatch before the body is knitted."
+  },
+  "mtm_factory": {
+   "notes": "Programmable knitwear factory; cable placement must be re-centred on each front per client size. Ask for a photo of the washed swatch before knitting."
+  },
+  "bulk_factory": {
+   "notes": "Standard 7 gg cable line; ribbon facing and pocket attachment are hand operations that add time in bulk.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Cables centred on each front within 1 stitch and mirrored left/right; crosses aligned across seams",
+  "Button band lies flat, no waviness or flaring at hem; bands equal length within 0.5 cm",
+  "Buttonholes aligned to buttons; ribbon not visible from the face",
+  "Pockets square to cable lines and level with each other within 0.5 cm",
+  "No dropped stitches or loose crosses; ends secure",
+  "Measurements within tolerance on POM A-N after blocking"
+ ],
+ "care": "Hand wash cold with wool detergent; dry flat in shape; never hang (cables will grow); store folded.",
+ "labels": "Woven main label at CB neck; care/content label (composition by fibre %, country of origin, RN/CA no. where required) at left side seam.",
+ "packaging": "Folded around tissue with a spare button on the care label, in a cotton dust bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Rope-cable cardigan is a traditional, generic knit. Simple rope cable only (no proprietary stitch motif or named heritage pattern), plain buttons with no engraved logo."
+ },
+ "open_questions": [
+  "Blend: 90/10 (tougher, cheaper) or 70/30 (softer, pills a little more).",
+  "Button material and whether the client avoids animal-derived horn."
+ ]
+}
