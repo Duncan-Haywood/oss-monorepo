@@ -30,6 +30,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
   until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
 
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
+
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
   `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
