@@ -1454,6 +1454,10 @@ export interface SubCertificateDto {
   expiresOn: string;
   additionalInsured: boolean;
   waiverOfSubrogation: boolean;
+  primaryNoncontributory: boolean;
+  /** The limits the certificate shows, in cents; null when not typed. */
+  eachOccurrenceCents: number | null;
+  aggregateCents: number | null;
   notes: string | null;
   archived: boolean;
   /** The files kept with it (the ACORD 25 PDF, endorsements), newest first. */
@@ -1467,7 +1471,10 @@ export interface SubCertificateDto {
 export interface SubCertificateListDto {
   /** Active first, then archived; each by vendor, then expiry date. */
   items: SubCertificateDto[];
-  /** Open-job subcontracts without a current GL or workers' comp certificate on file. */
+  /**
+   * Open-job subcontracts without a current GL or workers' comp certificate on file, or whose
+   * certificate falls short of a requirement the job flows down to subs.
+   */
   gaps: SubCertificateGap[];
   /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
   vendors: string[];
@@ -1557,6 +1564,17 @@ export interface JobCostDto {
   costTypes: CostTypeReport;
   /** The saved split per line (sovLineId to cents by type), for the edit form. */
   costTypeSplits: Record<string, CostTypeSplit>;
+  /**
+   * This job's lower-tier subs with a general liability or workers' compensation certificate
+   * missing, expired or expiring (src/shared/sub-certificates.ts, jobSubCertificateGaps): warned
+   * about on their subcontracts and before a cost is entered for them. Empty on a closed job.
+   */
+  subInsuranceGaps: SubCertificateGap[];
+  /**
+   * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
+   * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
+   */
+  knownVendors: string[];
 }
 
 /** One job's row on the org's WIP schedule. */

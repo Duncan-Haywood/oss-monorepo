@@ -73,6 +73,15 @@ describe("importPriceMoves", () => {
       },
     ]);
   });
+  it("never reads a create row as a move, even one that carries a card id", () => {
+    const create = {
+      row: 2,
+      action: "create" as const,
+      id: "al",
+      values: { ...al, pricePerLbCents: 450 },
+    };
+    expect(importPriceMoves([create], [al, bar])).toEqual([]);
+  });
   it("counts a change of basis and a per-foot price", () => {
     const moves = importPriceMoves(
       [
@@ -104,6 +113,15 @@ describe("proposedPriceImpact", () => {
     expect(out[0]?.current.pricePerLbCents).toBe(459);
     expect(out[0]?.quotes.map((x) => x.id)).toEqual(["q1", "q2"]);
     expect(out[0]?.quotes[0]?.movePct).toBeCloseTo(8);
+  });
+  it("lists a move under 1% too: the preview shows every move", () => {
+    const out = proposedPriceImpact(
+      quotes,
+      lines,
+      [al, bar],
+      [{ materialId: "al", ...al, pricePerLbCents: 427 }],
+    );
+    expect(out[0]?.quotes.map((x) => x.id)).toEqual(["q1", "q2"]);
   });
   it("leaves out a price equal to the card's and ids that are not this shop's", () => {
     expect(

@@ -3,6 +3,7 @@
 import {
   copyLineFromSchema,
   createQuoteSchema,
+  customerAddressSchema,
   emailFollowUpSchema,
   emailQuoteSchema,
   fileUnitsSchema,
@@ -23,6 +24,7 @@ import {
   winLossQuerySchema,
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
+import { ROLE_RANK } from "@shared/enums";
 import { form2SaveSchema } from "@shared/fai-forms";
 import { faiSaveSchema } from "@shared/fai-results";
 import { Hono } from "hono";
@@ -31,6 +33,7 @@ import { z } from "zod";
 import { AppError, badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { quoteCustomerAddress, saveQuoteCustomerAddress } from "../../services/customer-addresses";
 import {
   clearQuoteFileExport,
   quoteInvoiceCsv,
@@ -487,6 +490,7 @@ export const quoteRoutes = new Hono<AppEnv>()
         c.req.param("quoteId"),
         c.req.param("lineId"),
         c.req.valid("json").sourceLineId,
+        c.req.valid("json").cycleTimes,
       ),
     ),
   )
@@ -550,7 +554,11 @@ export const quoteRoutes = new Hono<AppEnv>()
   // A follow-up email to the customer about the sent quote, logged as a follow-up once it is sent.
   .get("/:quoteId/follow-up-email", async (c) => {
     const t = c.var.tenant;
-    return c.json(await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId")));
+    return c.json(
+      await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId"), {
+        canSaveTemplate: ROLE_RANK[t.role] >= ROLE_RANK.admin,
+      }),
+    );
   })
   .post("/:quoteId/follow-up-email", est, validate("json", emailFollowUpSchema), async (c) => {
     const t = c.var.tenant;
@@ -593,6 +601,22 @@ export const quoteRoutes = new Hono<AppEnv>()
       },
     });
   })
+  // The customer's saved bill-to and ship-to (any member reads; estimators save): used on every
+  // later quote PDF and packing slip for this customer.
+  .get("/:quoteId/customer-address", async (c) =>
+    c.json(await quoteCustomerAddress(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
+  .put("/:quoteId/customer-address", est, validate("json", customerAddressSchema), async (c) =>
+    c.json(
+      await saveQuoteCustomerAddress(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("quoteId"),
+        c.var.tenant.userId,
+        c.req.valid("json"),
+      ),
+    ),
+  )
   // Packing slip and certificate of conformance once a quote is won:
   // `?ship=YYYY-MM-DD&qty.<lineId>=N&lot.<lineId>=H123&signer=Name, title&to=line1%0Aline2&coc=0`.
   .get("/:quoteId/shipment.pdf", async (c) => {

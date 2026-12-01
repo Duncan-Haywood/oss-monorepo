@@ -30,7 +30,8 @@ import {
 } from "@shared/job-cost";
 import { centsToDecimal } from "@shared/money";
 import { changeOrderAdjustments } from "@shared/payapp-math";
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { jobSubCertificateGaps } from "@shared/sub-certificates";
+import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
 import type { z } from "zod";
 import type { AppContext } from "../../context";
 import {
@@ -45,6 +46,7 @@ import { newId } from "../../lib/ids";
 import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
 import { csvCell } from "../export/csv";
+import { companySubInsuranceInputs } from "../sub-certificates";
 import { loadBundle, type ProjectBundle, toChangeOrderInput } from "./bundle";
 import { isoDay } from "./cash";
 
@@ -191,15 +193,39 @@ function reportOf(
   };
 }
 
+/** Most names kept for matching and suggestions (a sub's whole vendor list is far shorter). */
+export const KNOWN_VENDOR_LIMIT = 500;
+
+/**
+ * The subs and suppliers already on the company's jobs (every commitment's vendor, typed or from
+ * QuickBooks), the most used spelling first, then the most recent: a won bid's subcontracts and
+ * purchase orders take these spellings (`vendorSpeller`), and the estimate editor and the job-cost page's
+ * vendor boxes suggest them.
+ */
+export async function knownVendors(ctx: AppContext, orgId: string): Promise<string[]> {
+  const uses = count();
+  const latest = max(jobCostCommitments.committedOn);
+  const rows = await ctx.db
+    .select({ vendor: jobCostCommitments.vendor, uses, latest })
+    .from(jobCostCommitments)
+    .where(eq(jobCostCommitments.orgId, orgId))
+    .groupBy(jobCostCommitments.vendor)
+    .orderBy(desc(uses), desc(latest), asc(jobCostCommitments.vendor))
+    .limit(KNOWN_VENDOR_LIMIT);
+  return rows.map((r) => r.vendor.trim()).filter((v) => v !== "");
+}
+
 export async function getJobCost(
   ctx: AppContext,
   orgId: string,
   projectId: string,
 ): Promise<JobCostDto> {
   const [b, { plan }] = await Promise.all([loadBundle(ctx, orgId, projectId), orgPlan(ctx, orgId)]);
-  const [{ budgets, entries, commitments }, splits] = await Promise.all([
+  const [{ budgets, entries, commitments }, splits, vendors, subInsurance] = await Promise.all([
     loadInputs(ctx, orgId, b),
     loadSplits(ctx, orgId, projectId),
+    knownVendors(ctx, orgId),
+    companySubInsuranceInputs(ctx, orgId),
   ]);
   const { report, billedThrough } = reportOf(ctx, b, budgets, entries, commitments);
   const costTypes = computeCostTypes({
@@ -228,6 +254,15 @@ export async function getJobCost(
     canEdit: plan.jobCosting,
     costTypes,
     costTypeSplits: splits,
+    // Only open jobs' subcontracts are checked (companySubInsuranceInputs), so a closed job has none.
+    subInsuranceGaps: jobSubCertificateGaps(
+      subInsurance.subcontracts,
+      subInsurance.certificates,
+      projectId,
+      isoDay(ctx.now()),
+      subInsurance.flowDowns,
+    ),
+    knownVendors: vendors,
   };
 }
 

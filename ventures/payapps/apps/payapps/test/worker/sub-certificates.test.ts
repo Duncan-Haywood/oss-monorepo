@@ -2,7 +2,12 @@
 // from its own lower-tier subs, added, listed with today's status, edited, archived and deleted by
 // editors; read-only for viewers; checked against the subcontracts on open jobs (a closed job drops
 // out); and never reachable from another company, nor pointed at another company's job.
-import type { ProjectDto, SubCertificateDto, SubCertificateListDto } from "@shared/api/types";
+import type {
+  JobCostDto,
+  ProjectDto,
+  SubCertificateDto,
+  SubCertificateListDto,
+} from "@shared/api/types";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
 
@@ -91,6 +96,87 @@ describe("subcontractors' insurance", () => {
       ["Bay Paint", "general_liability", "expired"],
       ["Desert Insulation LLC", "workers_comp", "expiring"],
     ]);
+  });
+
+  it("checks subs' limits against the job requirements marked as flowing down", async () => {
+    const { orgId, as, base, add, job } = await company();
+    const clinic = await job("Mesa Clinic", ["Desert Insulation"]);
+    const gl = await add({
+      vendor: "Desert Insulation",
+      kind: "general_liability",
+      expiresOn: inDays(200),
+      eachOccurrenceCents: 50_000_000,
+      aggregateCents: 200_000_000,
+      primaryNoncontributory: true,
+    });
+    expect(gl).toMatchObject({
+      eachOccurrenceCents: 50_000_000,
+      aggregateCents: 200_000_000,
+      primaryNoncontributory: true,
+    });
+    await add({ vendor: "Desert Insulation", kind: "workers_comp", expiresOn: inDays(200) });
+    const reqPath = `/api/orgs/${orgId}/insurance/requirements/${clinic.id}`;
+    const gl1m = { kind: "general_liability", eachOccurrenceCents: 100_000_000 };
+    // Not flowed down: the company's own requirement says nothing about its subs.
+    await call(reqPath, { method: "PUT", as, json: { requirements: [gl1m] } });
+    expect((await call<SubCertificateListDto>(base, { as })).gaps).toEqual([]);
+
+    const saved = await call<{ requirements: { flowsDown?: boolean }[] }>(reqPath, {
+      method: "PUT",
+      as,
+      json: { requirements: [{ ...gl1m, flowsDown: true }] },
+    });
+    expect(saved.requirements[0]?.flowsDown).toBe(true);
+    const short = await call<SubCertificateListDto>(base, { as });
+    expect(short.gaps.map((g) => [g.vendor, g.kind, g.problem, g.shortfalls])).toEqual([
+      [
+        "Desert Insulation",
+        "general_liability",
+        "short",
+        ["Each occurrence $500,000; the job's requirements ask for $1,000,000."],
+      ],
+    ]);
+
+    // The renewal at the right limit clears it; a blank limit clears the typed one.
+    const fixed = await call<SubCertificateDto>(`${base}/${gl.id}`, {
+      method: "PATCH",
+      as,
+      json: { eachOccurrenceCents: 100_000_000, aggregateCents: null },
+    });
+    expect(fixed).toMatchObject({ eachOccurrenceCents: 100_000_000, aggregateCents: null });
+    expect((await call<SubCertificateListDto>(base, { as })).gaps).toEqual([]);
+    await call(base, {
+      method: "POST",
+      as,
+      expect: 400,
+      json: { vendor: "X", kind: "general_liability", expiresOn: inDays(9), aggregateCents: -1 },
+    });
+  });
+
+  it("puts the job's own gaps on its job-cost page, missing ones once any certificate is kept", async () => {
+    const { orgId, as, add, job } = await company();
+    const clinic = await job("Mesa Clinic", ["Desert Insulation LLC"]);
+    const other = await job("Oak Ave", ["Bay Paint"]);
+    const cost = (id: string) =>
+      call<JobCostDto>(`/api/orgs/${orgId}/projects/${id}/job-cost`, { as });
+    // Subcontracts typed for job costing alone: nothing is flagged.
+    expect((await cost(clinic.id)).subInsuranceGaps).toEqual([]);
+    await add({ vendor: "Desert Insulation", kind: "general_liability", expiresOn: inDays(-3) });
+    const gaps = (await cost(clinic.id)).subInsuranceGaps;
+    expect(gaps.map((g) => [g.vendor, g.kind, g.problem, g.projectId])).toEqual([
+      ["Desert Insulation LLC", "workers_comp", "missing", clinic.id],
+      ["Desert Insulation LLC", "general_liability", "expired", clinic.id],
+    ]);
+    expect((await cost(other.id)).subInsuranceGaps.map((g) => g.vendor)).toEqual([
+      "Bay Paint",
+      "Bay Paint",
+    ]);
+    await call(`/api/orgs/${orgId}/projects/${clinic.id}`, {
+      method: "PATCH",
+      as,
+      json: { status: "closed" },
+    });
+    expect((await cost(clinic.id)).subInsuranceGaps).toEqual([]);
   });
 
   it("drops a closed job's subs from the check", async () => {

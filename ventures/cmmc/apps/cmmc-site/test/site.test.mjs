@@ -265,7 +265,8 @@ for (const [mode, launch] of MODES) {
     /\bcmmc[- ]certified\b/i,
     /\bguaranteed (?:score|pass|compliance|certification)/i,
     /\b(?:we|it) guarantees?\b/i,
-    /\bendorsed by\b(?! the DoD or the Cyber AB)/i,
+    // "not affiliated with or endorsed by ..." is a denial (the Terms page says it of the DoD in full).
+    /(?<!\bnot affiliated with or )\bendorsed by\b(?! the DoD or the Cyber AB)/i,
     // NIST SP 800-171A 3.12.4[c], quoted word for word on the Level 2 requirements page.
     // 32 CFR 170.17 and 170.21's "an authorized or accredited C3PAO", quoted on the self vs C3PAO page.
     /\b(?<!\bauthorized or )(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,

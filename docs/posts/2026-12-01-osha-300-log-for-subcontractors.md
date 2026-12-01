@@ -40,8 +40,14 @@ employee's name", and keep the names on a separate confidential list.
 **The 300A and the dates.** At year end you total the columns ("if you had no recordable cases, enter
 zeros for each column total"), add the establishment's name and address, the annual average number
 of employees and the total hours worked, and "a company executive must certify" it (§ 1904.32). You
-post it from February 1 to April 30 and keep the log, the list and the summary for five years after
-the year ends (§ 1904.33).
+post it from February 1 to April 30 "in a conspicuous place or places where notices to employees are
+customarily posted", not "altered, defaced or covered by other material" (§ 1904.32(b)(5)), and keep
+the log, the list and the summary for five years after the year ends (§ 1904.33). The executive has
+to be an owner of a sole proprietorship or partnership, a corporate officer, the highest ranking
+official at the establishment, or that person's immediate supervisor (§ 1904.32(b)(4)). You don't
+have to use OSHA's own sheet: "an equivalent form is one that has the same information, is as
+readable and understandable, and is completed using the same instructions as the OSHA form it
+replaces" (§ 1904.29(b)(4)).
 
 **Who files it with OSHA.** An establishment that had 20 to 249 employees at any time in the year,
 in an industry on appendix A to subpart E, files the 300A electronically. Appendix A lists "23
@@ -66,10 +72,14 @@ only, since the rows are health information about your employees:
 - privacy cases print as "Privacy case" on the log and in its CSV download, with the name kept for
   your confidential list;
 - the year's 300A totals, what the summary still needs before it's certified, the post-by and file-by
-  dates, and whether you keep and file, from your headcount and NAICS code.
+  dates, and whether you keep and file, from your headcount and NAICS code;
+- the 300A itself as a one-page PDF to sign and post, laid out like OSHA's form: the totals under the
+  log's column letters (G to M), your establishment, industry and NAICS code, average employees and
+  hours, and the executive's certification. Until everything the summary needs is entered, it prints
+  "DRAFT - not ready to post" and lists what's missing.
 
 It does not decide whether an injury is recordable. That's your call under §§ 1904.4 to 1904.7, and
-the page says so. Every rule the app applies is quoted from part 1904 and tested word for word
+the page says so. It files nothing with OSHA either: you post the 300A PDF yourself. Every rule the app applies is quoted from part 1904 and tested word for word
 against the eCFR text we saved (`ventures/payapps/apps/payapps/docs/sources/29-cfr-1904-excerpts.txt`).
 
 ## Filing the 300A: the upload file
@@ -98,8 +108,7 @@ three hours later (OSHA processes uploaded files "every three hours"). The ones 
 OSHA also runs a test site (preview.osha.gov/injuryreporting/ita) that takes the same file without
 counting as filing, a good first run. The format and checks are from OSHA's data dictionary as we
 read it on 2026-12-01 (`ventures/payapps/apps/payapps/docs/sources/osha-ita-300a-csv-dictionary.txt`),
-and the app's tests check its column list against it. Still to come: a 300A PDF laid out like OSHA's
-form, and the 301 incident report.
+and the app's tests check its column list against it. Still to come: the 301 incident report.
 
 *Not legal advice. State-plan states may add their own rules. Check part 1904 and your state's rules
 for your company.*

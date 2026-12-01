@@ -337,8 +337,10 @@ export function calculatePrintEconomics({
 }: PrintEconomicsInput) {
   const paymentFee = roundCurrency(retailPrice * paymentFeeRate);
   const netProfit = roundCurrency(retailPrice - paymentFee - fulfillmentCost - aiComputeCost);
-  const artistShare = roundCurrency(netProfit * 0.3);
-  const platformShare = roundCurrency(netProfit * 0.7);
+  // A loss-making order pays the artist nothing rather than billing them, as
+  // simulateStripeConnectPayout already does (quality re-audit 2026-12-01).
+  const artistShare = roundCurrency(Math.max(netProfit, 0) * 0.3);
+  const platformShare = roundCurrency(netProfit - artistShare);
   const marginPercent = retailPrice > 0 ? roundCurrency((netProfit / retailPrice) * 100) : 0;
 
   return {
