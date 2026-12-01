@@ -90,7 +90,7 @@ def strawberry(size='M', seeds=True, calyx=True):
             rr = math.sqrt((i + 0.5) / (n * 2))
             th = i * gold
             u, v = rr * math.cos(th), rr * math.sin(th)
-            if rr > 0.8 or v > 0.42:        # keep the rim solid; none under the calyx
+            if rr > 0.74 or v > (0.42 if size in ('XL', 'L') else 0.25):        # keep the rim solid; none under the calyx
                 continue
             X, Y = a * float(_g(v)) * u, b * v
             Z = float(height(np.array([X]), np.array([Y]))[0])
@@ -99,10 +99,14 @@ def strawberry(size='M', seeds=True, calyx=True):
             body = body - union(cut)
     parts = [body]
     if calyx:
-        yc = b * 0.7
+        yc = b * (0.7 if size in ('XL', 'L') else 0.56)
         ls = 0.42 * w
         polys = [sg.Point(0, 0).buffer(0.16 * w + 0.25)]
-        for ang, k in ((-168, 0.95), (-128, 1.0), (-90, 0.85), (-52, 1.0), (-12, 0.95), (150, 0.55), (30, 0.55)):
+        sep = ((-168, 0.95), (-128, 1.0), (-90, 0.85), (-52, 1.0), (-12, 0.95)) if size in ('XL', 'L') else \
+            ((-155, 0.9), (-122, 1.0), (-90, 0.85), (-58, 1.0), (-25, 0.9))
+        if size in ('XL', 'L'):
+            sep += ((150, 0.55), (30, 0.55))
+        for ang, k in sep:
             p = petal_outline(ls * k, max(1.3, 0.36 * ls * k), a=0.6, b=0.7)
             polys.append(sa.rotate(p, ang, origin=(0, 0)))
         cal = plate(so.unary_union(polys).buffer(0.08).buffer(-0.08), 0.95, refine=None).refine_to_length(0.3)
@@ -110,7 +114,8 @@ def strawberry(size='M', seeds=True, calyx=True):
         def cw(P):
             P = np.asarray(P, float)
             rr = np.hypot(P[:, 0], P[:, 1])
-            Z = height(P[:, 0], P[:, 1] + yc) - 0.2 + 0.6 * np.clip(rr / ls, 0, 1) ** 2  # tips curl up off the berry
+            big = size in ('XL', 'L')
+            Z = height(P[:, 0], P[:, 1] + yc) - (0.2 if big else 0.45) + (0.6 if big else 0.25) * np.clip(rr / ls, 0, 1) ** 2  # tips curl up off the berry
             return np.stack([P[:, 0], P[:, 1] + yc, P[:, 2] + Z], 1)
         parts.append(cal.warp_batch(cw))
         zs = float(height(np.array([0.0]), np.array([yc]))[0]) + 0.35
@@ -172,14 +177,14 @@ def build_s38_ring_cocktail(size=6.0):
 
 
 @set_piece('s38-ring-half-eternity', 'Cherry Blossom Half-Eternity Band', 'ring', SET,
-           'Half band of 2 mm ruby cherries alternating with tiny strawberry blossoms.')
+           'Half band of 2.5 mm bezel-set ruby cherries alternating with tiny strawberry blossoms.')
 def build_s38_ring_half_eternity(size=6.0):
     def lay(L):
-        n, pitch = 9, 3.6
+        n, pitch = 9, 4.0
         for i in range(n):
             x = (i - (n - 1) / 2) * pitch
             if i % 2 == 0:
-                L.seat('bead', 2.0, x, 0, 0.43 * 2.0 + 0.35, 'ruby')
+                L.seat('bezel', 2.5, x, 0, 0.43 * 2.5 + 0.35, 'ruby')
             else:
                 put(L, bloom('S', 'yellow'), x, 0, i * 31)
     return ring('s38-ring-half-eternity', lay, size, 'slim', w_bot=1.8, w_top=2.2, t_bot=1.5, t_top=1.6)
@@ -211,8 +216,6 @@ def build_s38_ring_garland(size=6.0):
             put(L, strawberry('S'), x, 0, 0)
         for i, x in enumerate((-4.2, 4.2)):
             put(L, bloom('S', 'pink'), x, 0.2, 20 + 30 * i)
-        for x in (-11.6, 11.6):
-            sprig(L, x, 0, 0 if x > 0 else 180, 2.8)
     return ring('s38-ring-garland', lay, size, 'slim', w_top=2.2)
 
 
@@ -235,20 +238,20 @@ def build_s38_cuff(size=None):
 def build_s38_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        for i in range(8):
-            x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
+        for i in range(12):
+            x = (i * 2 * math.pi * R / 12 + math.pi * R) % (2 * math.pi * R) - math.pi * R
             if i % 2:
-                put(L, strawberry('S'), x, 0, 90)
+                put(L, strawberry('M'), x, 0, 90)
             else:
-                put(L, centred(cherry_pair('S', stem=1.0)), x, 0, 90)
+                put(L, centred(cherry_pair('M', stem=1.0)), x, 0, 90)
     return bangle('s38-bangle', lay, w=2.6, t=1.6)
 
 
 @set_piece('s38-chain-bracelet', 'Cherry Pair Chain Bracelet', 'bracelet', SET,
-           'Fine chain bracelet with a single ruby cherry-pair station (one casting on a 7 in chain).',
+           'Fine chain bracelet with a pair of ruby cherries hanging from a cast bar station (one casting on a 7 in chain).',
            bom=BOM['chain_bracelet'])
 def build_s38_chain_bracelet(size=None):
-    return station('s38-chain-bracelet', 'bracelet', lambda L: put(L, centred(cherry_pair('M', stem=1.0)), 0, 0, 90))
+    return station('s38-chain-bracelet', 'bracelet', lambda L: put(L, cherry_pair('M', stem=1.1), 0, 0, 0))
 
 
 # ------------------------------------------------------------------ necklaces (2)
@@ -294,8 +297,8 @@ def build_s38_drops(size=None):
            bom=BOM['anklet'])
 def build_s38_anklet(size=None):
     def lay(L):
-        put(L, strawberry('S'), -3.6, 0, -90)
-        put(L, centred(cherry_pair('S', stem=0.9, leaf_on=False)), 2.8, 0, 0)
+        put(L, strawberry('S'), -3.6, -2.5, 0)
+        put(L, cherry_pair('S', stem=1.0), 2.6, 0, 0)
     return station('s38-anklet', 'anklet', lay)
 
 
@@ -319,4 +322,9 @@ def build_s38_tiara(size=None):
                 h = {40: 5.0, 56: 3.6}[ax]
                 put(L, bloom('M', 'pink'), x, h, x * 7)
             L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - 1.5), 0.5]], 0.55, 10))
+        vy = lambda x: 3.6 + 1.3 * math.cos(math.pi * x / 8) + 3.0 * max(0.0, 1 - abs(x) / 40.0)
+        xs = np.linspace(-58, 58, 117)
+        L.put(capsule_chain([[x, vy(x), 0.5] for x in xs], 0.5, 10))     # a twining vine ties the patch together
+        for i, x in enumerate(range(-52, 53, 8)):
+            sprig(L, x, vy(x), 60 if i % 2 else 120, 3.4 if abs(x) < 30 else 2.9)
     return tiara('s38-tiara', lay)
