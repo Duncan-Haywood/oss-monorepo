@@ -13,13 +13,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
-- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
-  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
-  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
-  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
-  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from home and
-  the AC.L2-3.1.9 page. Not done: macOS steps (Apple's support pages were rate limited from the session), a
-  banner field in the app's SSP for 3.1.9, if shops ask.
+- Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
+  door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
+  (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
+  `DEPARTURE_LABEL` words), four Yes/No questions and a date per step: access removed, shared passwords changed,
+  devices and media back, keys collected or codes changed, CUI files handed over, a transfer's new access set. A
+  worked-out Check names the first open step; access more than one day after the last day is flagged unless Notes
+  says why (our default; SP 800-171 Rev. 2 sets no limit, and the page says so). The Read me maps 3.9.2's three
+  SP 800-171A objectives from `official-text.json`. Linked from PS.L2-3.9.2, the training records page and home.
+  `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
+  page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
+  in the app if shops ask.
 - Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
   readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
   An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
@@ -941,6 +945,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
   audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
   the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
+- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
+  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
+  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
+  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
+  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from home and
+  the AC.L2-3.1.9 page. Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  banner field in the app's SSP for 3.1.9, if shops ask.
 
 ## Must do before a public launch
 
