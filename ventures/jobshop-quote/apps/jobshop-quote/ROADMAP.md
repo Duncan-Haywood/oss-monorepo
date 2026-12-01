@@ -61,6 +61,26 @@ checks the pair. No customers yet.
   third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
   in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
+- Customer addresses (2026-12-01, every plan, claim `customer-address`; the Desktop terms entry's
+  "Not done: the bill-to address (quotes keep no customer address ...)"). Why: quotes kept only a
+  company, contact and email, so the ship-to was retyped on every packing slip and the quote PDF had
+  no bill-to, which a buyer's purchasing desk expects and every quoting tool shops compare us with
+  keeps. Every quote page now has a "<customer>: address" card with **Bill to** and **Ship to**
+  (street, city, state, ZIP; up to 5 lines of 70 characters, refused rather than cut; ship-to blank
+  means the bill-to), saved per customer in `customer_addresses` (migration 0062), keyed like the
+  QuickBooks names (company, spaces collapsed, case folded), so a second quote to "example robotics
+  llc" shows it already filled; both blank forgets it. The quote PDF prints the bill-to under the
+  company and contact in "Prepared for" (a sent quote keeps the PDF it went out with); the packing
+  slip ships to the company, "Attn:" contact and the saved ship-to (else bill-to) when nothing is
+  typed on the slip, and its hint shows the saved address. `GET/PUT
+  /api/orgs/:orgId/quotes/:quoteId/customer-address` (any member reads; estimators save; scoped by
+  org through the quote). Logic in `src/shared/customer-address.ts`, service
+  `services/customer-addresses.ts`, card `src/client/routes/customer-address.tsx`; the site's CoC
+  module page says it. Tests: `src/shared/customer-address.test.ts`,
+  `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
+  ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
+  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements

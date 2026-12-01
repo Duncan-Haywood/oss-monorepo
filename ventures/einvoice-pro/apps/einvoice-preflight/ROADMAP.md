@@ -20,6 +20,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
   source was read (no outside host reachable); the page restates only what the five source pages cite, and the
   dashboard has no "relecture" checklist per client yet (waits on demand).
+- Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
+  `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
+  letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
+  `vermietung-bench.mjs`: a commercial rent XRechnung written 8 ways. A start-only period passes every official rule
+  (BR-CO-19), end before start is BR-29, an exempt line without reason BR-E-10, no period only BR-DE-TMP-32. Fix in
+  both editions: INV-042 refused a start-only (or end-only) period the official rules accept; it is now a warning,
+  and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
+  summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
+  check that a Dauerrechnung says it is one.
 - Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
   the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
   may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
