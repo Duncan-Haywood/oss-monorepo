@@ -29,6 +29,7 @@ import { LP_PATH, leastPrivilegePage } from "./least-privilege.mjs";
 import { level1RequirementPages } from "./level1-requirement-pages.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
+import { loginBannerPage } from "./login-banner.mjs";
 import { MAINTENANCE_PATH, maintenanceLogPage } from "./maintenance-log.mjs";
 import { managementReviewPage } from "./management-review.mjs";
 import { MEDIA_LOG_PATH, mediaLogPage } from "./media-protection.mjs";
@@ -515,6 +516,7 @@ ${cta}`,
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     fipsPage({ cite, statusBox, sourcesList, cta }),
+    loginBannerPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),
     selfVsC3paoPage({ cite, statusBox, sourcesList, cta }),

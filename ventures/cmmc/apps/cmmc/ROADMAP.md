@@ -1039,6 +1039,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
   audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
   the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
+- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
+  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
+  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
+  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
+  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
+  AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  banner field in the app's SSP for 3.1.9, if shops ask.
 
 ## Must do before a public launch
 
