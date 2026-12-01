@@ -7,6 +7,7 @@ import {
   PLATFORM_LABELS,
   PLATFORMS,
   type Platform,
+  ROLE_RANK,
   type SaleChannel,
 } from "@shared/enums";
 import { estimate, FILINGS } from "@shared/estimated-tax";
@@ -40,6 +41,7 @@ import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
 } from "../../services/books/purchase-receipts";
+import type { Form8995Figures } from "../../services/books/qbi-carryforward";
 import { receiptBytes, receiptZipName, yearReceipts } from "../../services/books/receipts";
 import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
@@ -80,6 +82,14 @@ import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate } from "./schemas";
 
 const routes = new Hono<AppEnv>();
+
+/**
+ * Whether the member may read the taxpayer's saved figures (wages, typed QBI carry-ins), which are owner and
+ * admin only (the estimated-tax settings routes below). Anything worked out from them is too.
+ */
+const saved = (c: { var: AppEnv["Variables"] }) => ({
+  savedFigures: ROLE_RANK[c.var.tenant.role] >= ROLE_RANK.admin,
+});
 
 routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), async (c) => {
   const { from, to } = c.req.valid("query");
@@ -362,7 +372,13 @@ routes.delete(
 routes.get("/schedule-c", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   return c.json(
-    await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null),
+    await scheduleCWorksheet(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      q.year,
+      q.mileageRate ?? null,
+      saved(c),
+    ),
   );
 });
 
@@ -397,7 +413,7 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
   const cents = (d: number) => Math.round(d * 100);
   const [books, carry] = await Promise.all([
     profitToDateByPeriod(c.var.ctx, c.var.tenant.orgId, q.year, asOf, q.mileageRate ?? null),
-    qbiCarryIn(c.var.ctx, c.var.tenant.orgId, q.year, q.qbiLossCarryforward ?? null),
+    qbiCarryIn(c.var.ctx, c.var.tenant.orgId, q.year, q.qbiLossCarryforward ?? null, saved(c)),
   ]);
   const est = estimate({
     year: q.year,
@@ -582,7 +598,7 @@ routes.post("/payout-reconcile", validate("json", payoutBody), async (c) => {
 const dollars = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
 
 function scheduleCCsvRows(
-  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV },
+  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures },
   mileageRate: number | null,
 ): CsvRow[] {
   const partIVRows: CsvRow[] = ws.partIV
@@ -620,6 +636,19 @@ function scheduleCCsvRows(
         ]
       : []),
     ...donationCsvRows(ws.donations),
+    ...(ws.form8995
+      ? [
+          [],
+          [`Form 8995 ${ws.year}, this business (lines 5 to 15 need the whole return)`],
+          ...ws.form8995.lines.map((l) => [
+            "8995",
+            l.line,
+            l.label,
+            dollars(l.amountCents),
+            l.note ?? "",
+          ]),
+        ]
+      : []),
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
   ];
 }
@@ -654,7 +683,13 @@ function donationCsvRows(d: ScWorksheet["donations"]): CsvRow[] {
 
 routes.get("/schedule-c.csv", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
-  const ws = await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null);
+  const ws = await scheduleCWorksheet(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    q.year,
+    q.mileageRate ?? null,
+    saved(c),
+  );
   return new Response(toCsv(scheduleCCsvRows(ws, q.mileageRate ?? null)), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
@@ -677,7 +712,7 @@ routes.get("/schedule-c.pdf", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   const rate = q.mileageRate ?? null;
   const [ws, name] = await Promise.all([
-    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate),
+    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate, saved(c)),
     shopName(c),
   ]);
   return new Response(scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }), {
@@ -742,7 +777,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
   const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
     await Promise.all([
-      scheduleCWorksheet(ctx, orgId, q.year, rate),
+      scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
       yearEndTrips(ctx, orgId, q.year),
       yearEndExpenses(ctx, orgId, q.year),

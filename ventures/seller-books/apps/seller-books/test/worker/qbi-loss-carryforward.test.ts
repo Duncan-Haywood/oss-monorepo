@@ -1,8 +1,9 @@
 // A qualified business loss carried into the year (Form 8995 line 3): worked out from the shop's earlier
 // books when the seller types nothing (services/books/qbi-carryforward.ts, `priorQbiLoss`), their own figure
 // when they do, and nothing from another shop's books.
+import { member } from "@worker/db/schema";
 import { describe, expect, it } from "vitest";
-import { api, json, setupTenant } from "./helpers";
+import { api, createTestUser, json, setupTenant, testDb } from "./helpers";
 
 type Est = {
   projected: {
@@ -124,5 +125,98 @@ describe("QBI loss carried in", () => {
       json: { year: 2026 },
     });
     expect([403, 404]).toContain(cross.status);
+  });
+});
+
+describe("QBI loss on the Schedule C worksheet (Form 8995)", () => {
+  type Ws = {
+    form8995: {
+      lines: { line: string; amountCents: number; note?: string }[];
+      source: string;
+      savedFigures: boolean;
+    };
+  };
+  const worksheet = async (as: string, orgId: string) =>
+    json<Ws>(await api(`/api/orgs/${orgId}/reports/schedule-c?year=2026`, { as }));
+  const lines = (w: Ws) => Object.fromEntries(w.form8995.lines.map((l) => [l.line, l.amountCents]));
+
+  it("shows lines 2, 3, 4 and 16, in the JSON, the CSV and the PDF", async () => {
+    const { userId, orgId } = await setupTenant();
+    await lossIn2025AndSaleIn2026(userId, orgId);
+    const w = await worksheet(userId, orgId);
+    expect(w.form8995.source).toBe("books");
+    const l = lines(w);
+    // $20,000 profit; SE tax on $18,470 net earnings is $2,825.91, half of it $1,412.96 (rounded).
+    expect(l["3"]).toBe(-300000);
+    expect(l["4"]).toBe((l["2"] ?? 0) - 300000);
+    expect(l["16"]).toBe(0);
+    expect(l["2"]).toBeGreaterThan(1_800_000);
+    expect(l["2"]).toBeLessThan(2_000_000);
+
+    const csv = await (
+      await api(`/api/orgs/${orgId}/reports/schedule-c.csv?year=2026`, { as: userId })
+    ).text();
+    expect(csv).toMatch(/Form 8995 2026/);
+    expect(csv).toMatch(/8995,3,Qualified business loss carried in from earlier years,-3000\.00/);
+    const pdf = await api(`/api/orgs/${orgId}/reports/schedule-c.pdf?year=2026`, { as: userId });
+    expect(pdf.status).toBe(200);
+  });
+
+  it("leaves the owner's saved figures out for a viewer, on the worksheet and the estimate", async () => {
+    const { userId, orgId } = await setupTenant();
+    await lossIn2025AndSaleIn2026(userId, orgId);
+    // The owner saves a typed carry-in for 2026 that the books could not know.
+    const put = await api(`/api/orgs/${orgId}/reports/estimated-tax/settings/2026`, {
+      method: "PUT",
+      as: userId,
+      json: {
+        filing: "single",
+        wages: 0,
+        otherIncome: 0,
+        withholding: 0,
+        priorYearTax: null,
+        priorAgiOver150k: false,
+        mileageRate: null,
+        qbiLossCarryforward: 7777,
+        paid: [0, 0, 0, 0],
+      },
+    });
+    expect(put.status).toBe(200);
+    expect(lines(await worksheet(userId, orgId))["3"]).toBe(-777700);
+
+    const viewer = await createTestUser();
+    await testDb()
+      .insert(member)
+      .values({
+        id: `mem_v_${viewer.id}`,
+        organizationId: orgId,
+        userId: viewer.id,
+        role: "viewer",
+      });
+    const seen = await worksheet(viewer.id, orgId);
+    expect(seen.form8995.savedFigures).toBe(false);
+    expect(lines(seen)["3"]).toBe(-300000);
+    expect(JSON.stringify(seen)).not.toMatch(/7,?777/);
+
+    // A carry-in saved for 2025 is not read into a viewer's 2026 estimate either.
+    await api(`/api/orgs/${orgId}/reports/estimated-tax/settings/2025`, {
+      method: "PUT",
+      as: userId,
+      json: {
+        filing: "single",
+        wages: 0,
+        otherIncome: 0,
+        withholding: 0,
+        priorYearTax: null,
+        priorAgiOver150k: false,
+        mileageRate: null,
+        qbiLossCarryforward: 1000,
+        paid: [0, 0, 0, 0],
+      },
+    });
+    expect((await estimate(userId, orgId)).qbiLossCarryIn.cents).toBe(400000);
+    const est = await estimate(viewer.id, orgId);
+    expect(est.qbiLossCarryIn.cents).toBe(300000);
+    expect(est.warnings.join(" ")).toMatch(/seen only by owners and admins/);
   });
 });

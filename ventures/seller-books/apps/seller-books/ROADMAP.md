@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
+  the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
+  worksheet (page, JSON, CSV, PDF and the year-end ZIP's copy) now carries this business's Form 8995 lines 2
+  (line 31 less half SE tax, on the saved W-2 wages), 3 (the loss carried in, typed or from the books), 4 and 16
+  (the loss to keep for next year), with a note saying where line 3 came from (`form8995Figures`,
+  `services/books/qbi-carryforward.ts`). Lines 5 to 15 need the whole return and stay on the estimated-tax page.
+  Also a fix to the entry below: the estimated-tax POST, open to every member, worked out the carry-in from
+  earlier years' saved wages and typed carry-ins, which are owner and admin only (the settings routes), so a
+  viewer could read them back. Below admin the carry-in and the worksheet's 8995 lines now come from the books
+  alone (mileage rate still shared), with a note that an owner's figure can differ. Tests:
+  `test/unit/form-8995-figures.test.ts` (four hand-worked cases) and two new cases in
+  `test/worker/qbi-loss-carryforward.test.ts` (lines in JSON, CSV and PDF; a viewer sees the books' $3,000, not
+  the owner's typed $7,777, on the worksheet and the estimate). Built without a seller asking. Not done:
+  self-employed health insurance and retirement contributions (which reduce line 2) are still not modelled.
 - A qualified business loss carried forward (2026-12-01, qbi-loss-carryforward), closing the QBI page entry's
   "Not done: the app does not carry a prior-year QBI loss forward". A reseller's loss year (a first year of
   sourcing, a bad season) is negative QBI that comes off the next year's QBI before the 20% (Form 8995 line 3);

@@ -31,7 +31,12 @@ import {
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
 import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
-import { findPriorQbiLoss, type PriorQbiLoss, priorQbiLossNote } from "./qbi-carryforward";
+import {
+  findPriorQbiLoss,
+  form8995Figures,
+  type PriorQbiLoss,
+  priorQbiLossNote,
+} from "./qbi-carryforward";
 import { fullyRefundedOrderIds } from "./refunded";
 import {
   buildScheduleC,
@@ -552,13 +557,16 @@ export async function scheduleCWorksheet(
   orgId: string,
   year: number,
   mileageRateCents: number | null,
+  /** False below admin: the Form 8995 figures leave out the saved wages and typed carry-ins. */
+  { savedFigures = true }: { savedFigures?: boolean } = {},
 ) {
-  const [input, miles, home, vehicle, priorForm8829] = await Promise.all([
+  const [input, miles, home, vehicle, priorForm8829, settings] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
     getVehicle(ctx, orgId, year),
     priorForm8829Carryover(ctx, orgId, year),
+    savedFigures ? getEstimateSettings(ctx, orgId, year) : null,
   ]);
   const ws = buildScheduleC({
     ...input,
@@ -578,9 +586,25 @@ export async function scheduleCWorksheet(
     trips: miles.trips,
     firstTrip,
   });
+  // Form 8995 lines 2, 3, 4 and 16 for this business: this year's line 31 less the deductible half of
+  // self-employment tax (on the saved W-2 wages, for the Social Security wage base), and the loss carried in.
+  const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
+  const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
+  const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
+    savedFigures,
+  });
+  const form8995 = form8995Figures({
+    year,
+    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    carryInCents: carry.cents,
+    source: carry.source,
+    savedFigures,
+    carryNote: carry.warnings[0] ?? null,
+  });
   return {
     ...ws,
     warnings: [...ws.warnings, ...carryWarnings, ...partIV.warnings],
+    form8995,
     mileageRateCents,
     businessMiles: miles.miles,
     homeOffice: home,
@@ -639,10 +663,14 @@ export async function priorQbiLoss(
   ctx: AppContext,
   orgId: string,
   year: number,
+  { savedFigures = true }: { savedFigures?: boolean } = {},
 ): Promise<PriorQbiLoss> {
   return findPriorQbiLoss(year, async (y) => {
-    const settings = await getEstimateSettings(ctx, orgId, y);
-    const mileageRateCents = settings?.mileageRate ?? null;
+    const saved = await getEstimateSettings(ctx, orgId, y);
+    const mileageRateCents = saved?.mileageRate ?? null;
+    // Below admin, the saved wages and typed carry-ins (the taxpayer's own figures) are not read: the
+    // mileage rate alone is shared with every member.
+    const settings = savedFigures ? saved : null;
     const [input, miles, home] = await Promise.all([
       loadScheduleCInput(ctx, orgId, y, mileageRateCents),
       businessMiles(ctx, orgId, `${y}-01-01`, `${y}-12-31`),
@@ -686,6 +714,7 @@ export async function qbiCarryIn(
   orgId: string,
   year: number,
   typedDollars: number | null,
+  { savedFigures = true }: { savedFigures?: boolean } = {},
 ): Promise<QbiCarryIn> {
   if (typedDollars != null)
     return {
@@ -694,9 +723,14 @@ export async function qbiCarryIn(
       years: [],
       warnings: [],
     };
-  const p = await priorQbiLoss(ctx, orgId, year);
+  const p = await priorQbiLoss(ctx, orgId, year, { savedFigures });
   const note = priorQbiLossNote(year, p);
-  return { cents: p.cents, source: "books", years: p.years, warnings: note ? [note] : [] };
+  const warnings = note ? [note] : [];
+  if (!savedFigures && p.cents > 0)
+    warnings.push(
+      "This carry-in is from the books alone: the wages and carry-ins saved on this page are seen only by owners and admins, so theirs can differ.",
+    );
+  return { cents: p.cents, source: "books", years: p.years, warnings };
 }
 
 const fromTenths = (n: number | null) => (n == null ? null : n / 10);
