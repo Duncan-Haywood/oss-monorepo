@@ -42,3 +42,20 @@ Running venture tests: `python3 platform/ci/run_venture_tests.py --changed`
 (or named slugs; no args runs all, in minutes). It is the command
 `ventures-tests.yml` runs, so a local pass is the CI pass; a venture needs no
 `<slug>-ci.yml` just for `node --test`.
+
+**D1 migrations in parallel PRs.** Several runs work on one product at a
+time, so the drizzle migration number you generated is often taken on `main`
+before your PR lands. Git then shows add/add conflicts on
+`migrations/meta/NNNN_snapshot.json` and `_journal.json`. Don't hand-merge
+them: keep main's (`git checkout --theirs` on both during the merge), `git rm`
+your `NNNN_<name>.sql`, and run `pnpm db:generate --name <name>` (or
+`pnpm exec drizzle-kit generate --name <name>`) from the app, which writes the
+next number from your schema. Then re-run the worker tests, which apply every
+migration in order. Seller Books hit this three times on one PR on 2026-12-01
+(0027, 0028, then 0029); payapps did on 2026-11-26.
+
+**Claim a stalled PR before re-landing it.** `roadmap_claim.py --bets` and
+`stalled_prs.py` show a quiet PR to every run at the same time. Before merging
+main into one, claim it with `roadmap_claim.py <app> --slug reland-<pr>` and
+stop on exit 4. On 2026-12-01 two sessions each spent about five hours
+re-landing PR #21065. The one that merged second had only a duplicate to close.
