@@ -19,7 +19,7 @@
   "baseline": "80 merges to ed667881e: C-auth-payments 7, L-email 7, C-outbound 14 (new rules: 3, 2, 12; all 11 dropped hits read by hand as false positives)",
   "opened": "2026-12-01",
   "source": null,
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20952",
   "result": null,
   "history": []
 }
