@@ -638,8 +638,22 @@ export function readMoneyCell(s: string, currency: string | null = null): Read<n
   const exact = n * 100;
   const cents = Math.round(exact);
   if (cents > 1_000_000_000) return bad("is too large for a rate");
-  return Math.abs(exact - cents) > 1e-6 ? ok(cents, `${t} rounded to the cent`) : ok(cents);
+  // "4,250" is 4250 by shape, but a shop whose currency writes a decimal comma may mean 4.25 (a
+  // steel price per kg to three places): keep the reading and say so, never silently 1000x.
+  const ambiguous =
+    DECIMAL_COMMA_CURRENCIES.has((currency ?? "").toUpperCase()) &&
+    /^\d{1,3},\d{3}$/.test(clean(x).replace(/\s/g, ""));
+  const notes = [
+    ambiguous
+      ? `"${t}" read as ${n}; if the comma is a decimal point, write ${x.replace(",", ".")}`
+      : "",
+    Math.abs(exact - cents) > 1e-6 ? `${t} rounded to the cent` : "",
+  ].filter(Boolean);
+  return notes.length ? ok(cents, notes.join("; ")) : ok(cents);
 }
+
+/** Shop currencies whose home convention writes a decimal comma (EUR mostly; CHF writes a dot). */
+const DECIMAL_COMMA_CURRENCIES = new Set(["EUR", "SEK", "NOK", "DKK", "PLN"]);
 
 /** Percent to basis points. "5%" or "5" is five percent; a bare 0.05 is refused (ambiguous). */
 export function readPercentCell(s: string): Read<number> {
