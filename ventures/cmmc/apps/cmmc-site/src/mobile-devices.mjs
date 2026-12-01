@@ -512,7 +512,7 @@ export function objectives() {
 /** Which sheet shows each objective, in objectives() order. */
 export const WHERE = [
   "Mobile devices: every row with Reaches CUI Yes or Not known.",
-  "Mobile devices: Connects to, Connection approved by and Approved on on every row.",
+  "Mobile devices: Connects to, and who approved the connection and on what date, on every row.",
   "Mobile devices: Connections logged in on every row; Log reviews: each dated look at those logs for devices not on the register.",
   "Mobile devices: Type and Reaches CUI on every phone, tablet and laptop.",
   "Mobile devices: Encryption and Encrypted how on every row that reaches CUI.",
