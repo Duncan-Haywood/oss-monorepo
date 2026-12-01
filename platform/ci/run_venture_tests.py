@@ -59,9 +59,11 @@ A named local run (slugs or `--changed`) runs the unwired check_*.py scripts
 too, cut to the paths changed since origin/main, in a thread beside the suites
 (2026-11-28: three sessions passed here and failed CI on one of them).
 
-A named local run also says which package-manager test steps (`pnpm test:unit`, vitest,
-playwright) a venture's own workflow runs, and prints PART rather than ok: this runner never runs
-them, and payapps' "ok, 10 tests" hid its 1,956 vitest tests (js_run_elsewhere, 2026-11-27).
+A named local run also runs the package-manager test steps (`pnpm test:unit`, vitest, typecheck)
+a venture's own workflow runs, installing the workspace first when it has no node_modules
+(js_commands, 2026-12-01; `--no-js` skips them). Steps it leaves out (browser end-to-end, or all
+of them when the registry is unreachable) are named on the line, which says PART rather than ok:
+payapps' "ok, 10 tests" once hid its 1,956 vitest tests (js_run_elsewhere, 2026-11-27).
 
 A named local run also runs platform/pages/typecheck.mjs over the ventures with a `// @ts-check`
 file, CI's tsc step, and `biome ci` over the changed files of a venture whose workflow lints
@@ -74,6 +76,7 @@ import functools
 import importlib.util
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -237,9 +240,11 @@ def js_run_elsewhere(slug):
     return out
 
 
-def js_note(slug):
-    """'; NOT run here: ...' for a named run's line, or '' when the venture has no such steps."""
-    steps = js_run_elsewhere(slug)
+def js_note(slug, ran=frozenset(), why=""):
+    """'; NOT run here: ...' for a named run's line, or '' when every such step ran.
+
+    `ran` holds the (workflow, command) pairs js_commands ran; `why` says why the others did not."""
+    steps = [s for s in js_run_elsewhere(slug) if s not in ran]
     if not steps:
         return ""
     by_wf = {}
@@ -251,7 +256,95 @@ def js_note(slug):
         shown = ", ".join(f"`{c}`" for c in uniq[:3]) + (f" +{len(uniq) - 3} more" if len(uniq) > 3 else "")
         parts.append(f"{len(cmds)} step(s) of {w} ({shown}; "
                      f"python3 platform/ci/run_workflow_locally.py {w})")
-    return "; NOT run here: " + "; ".join(parts)
+    return "; NOT run here" + (f" ({why})" if why else "") + ": " + "; ".join(parts)
+
+
+# A named local run also runs those package-manager test steps (vitest unit and worker suites,
+# typecheck, `node --test` of .ts files), installing the workspace first when it has no
+# node_modules (`pnpm install --frozen-lockfile`, about 7 s for seller-books, 2026-12-01). Until
+# then it printed PART and named them, and runs read that as done: payapps' 2,106 vitest tests,
+# cmmc's unit and worker suites and seller-books' were run by hand or not at all (run-record doc
+# friction 2026-11-30 and 12-01, three sessions; one PR went red in CI on them). Browser
+# end-to-end steps stay CI's: they need a build, a browser download and a running server.
+JS_LOCAL_SKIP = re.compile(r"\bplaywright\b|\btest:e2e\b|\be2e\b")
+LOCKFILES = (("pnpm-lock.yaml", ["pnpm", "install", "--frozen-lockfile"]),
+             ("package-lock.json", ["npm", "ci"]))
+# An install that could not reach the registry says nothing about the change: the steps are named
+# as not run (PART), not failed. A lockfile out of step with package.json fails, as it does in CI.
+INSTALL_UNREACHABLE = re.compile(r"ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|"
+                                 r"ERR_PNPM_(?:META_)?FETCH|\b403 Forbidden\b|\bproxy\b.*\brefused\b")
+
+
+def _workspace_install(cwd, slug):
+    """(argv, workspace dir) installing the nearest lockfile's workspace at or above `cwd`, inside
+    the venture; None when there is none or it already has node_modules."""
+    top = (VENTURES / slug).resolve()
+    d = Path(cwd)
+    while True:
+        for lock, argv in LOCKFILES:
+            if (d / lock).is_file():
+                return None if (d / "node_modules").is_dir() else (argv, d)
+        if d.resolve() == top or top not in d.resolve().parents:
+            return None
+        d = d.parent
+
+
+def js_commands(slug):
+    """([(argv, cwd, env, workflow name, (workflow, command))], [install argv, dir]) for the
+    package-manager test steps of the venture's own workflows a local run can run (JS_LOCAL_SKIP
+    aside), each with the working directory and env Actions gives it."""
+    import run_workflow_locally as rwl  # PyYAML: only local runs get here
+    wanted = {}
+    for w, c in js_run_elsewhere(slug):
+        if not JS_LOCAL_SKIP.search(c):
+            wanted.setdefault(w, set()).add(c)
+    out, installs, seen = [], [], set()
+    for name, cmds in wanted.items():
+        found, _ = rwl.collect(rwl.load_workflow(str(WORKFLOWS / name)))
+        for step in found:
+            if step.status == "skipped":
+                continue
+            key = " && ".join(b.strip() for b in step.run.splitlines()
+                              if JS_TEST.search(b) and not re.search(r"\binstall\b", b))
+            cwd = ROOT / step.workdir
+            if key not in cmds or (step.run, cwd) in seen or not cwd.is_dir():
+                continue
+            seen.add((step.run, cwd))
+            inst = _workspace_install(cwd, slug)
+            if inst and inst not in installs:
+                installs.append(inst)
+            out.append((["bash", "-ec", step.run], cwd, {"CI": "true", **step.env}, name, (name, key)))
+    return out, installs
+
+
+def run_js(slug, timeout):
+    """(ok, output, ran, why) for the steps js_commands finds: `ran` is the (workflow, command)
+    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable)."""
+    steps, installs = js_commands(slug)
+    if not steps:
+        return True, "", set(), ""
+    start, outs = time.monotonic(), []
+    for argv, d in installs:
+        if not shutil.which(argv[0]):
+            return True, "", set(), f"no {argv[0]} on PATH"
+        ok, out = run_one(argv, d, min(timeout, FETCH_TIMEOUT))
+        outs.append(f"$ {' '.join(argv)} (in {d.relative_to(ROOT)})\n{out}")
+        if not ok:
+            if INSTALL_UNREACHABLE.search(out):
+                return True, "\n".join(outs), set(), f"`{' '.join(argv)}` could not reach the registry"
+            outs[-1] = outs[-1].replace("\n", f"{STEP_FAILED}\n", 1)
+            return False, "\n".join(outs), set(), "the install failed"
+    ok, ran = True, set()
+    for argv, cwd, env, wf, pair in steps:
+        if PROGRESS:
+            print(f"...  {slug}: {step_label(argv, cwd, slug, wf)} started", flush=True)
+        left = max(1, timeout - (time.monotonic() - start))
+        one_ok, out = run_one(argv, cwd, left, env)
+        head = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})"
+        outs.append(f"{head}{'' if one_ok else STEP_FAILED}\n{out}")
+        ok = ok and one_ok
+        ran.add(pair)
+    return ok, "\n".join(outs), ran, ""
 
 
 def elsewhere_commands(slug):
@@ -674,7 +767,11 @@ def fetch_command(slug):
     return [(["sh", FETCH_SCRIPT], venture, None, None)] if (venture / FETCH_SCRIPT).is_file() else []
 
 
-def run(slug, elsewhere=False):
+# slug -> (the (workflow, command) pairs run_js ran, why the rest did not), for main's line.
+JS_RESULT = {}
+
+
+def run(slug, elsewhere=False, js=False):
     start = time.monotonic()
     cmds = [(argv, cwd, None, None) for argv, cwd in commands(slug)]
     if elsewhere:
@@ -703,6 +800,12 @@ def run(slug, elsewhere=False):
             out = f"{head}{STEP_FAILED}\n{rest}"
         ok = ok and one_ok
         outs.append(out)
+    if js and js_run_elsewhere(slug):
+        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)))
+        JS_RESULT[slug] = (ran, why)
+        ok = ok and one_ok
+        if out:
+            outs.append(out)
     return slug, ok, "\n".join(outs), time.monotonic() - start
 
 
@@ -739,6 +842,7 @@ RAN_TOTALS = (
     re.compile(r"^Ran (\d+) tests? in ", re.M),                          # unittest
     re.compile(r"^=+ .*?\b(\d+) passed\b.* in [\d.]+s", re.M),         # pytest
     re.compile(r"^(?:# |\u2139 )tests (\d+)$", re.M),                    # node --test (TAP, spec)
+    re.compile(r"^\s*Tests\s+\d.*\((\d+)\)\s*$", re.M),                   # vitest ("Tests  5 passed (5)")
 )
 
 
@@ -975,6 +1079,10 @@ def main(argv):
                     help="print the N slowest suites from that file and exit (no run)")
     ap.add_argument("--no-elsewhere", action="store_true",
                     help="skip the Python test steps a named venture's own workflow runs")
+    ap.add_argument("--no-js", action="store_true",
+                    help="skip the pnpm/npm test steps (vitest, typecheck, node --test of .ts) a "
+                    "named venture's own workflow runs, which a named local run otherwise runs, "
+                    "installing the workspace first if it has no node_modules")
     ap.add_argument("--no-page-checks", action="store_true",
                     help="skip the platform/pages checks that scan venture HTML (PAGE_CHECKS), "
                     "which a named local run otherwise adds")
@@ -1034,8 +1142,11 @@ def main(argv):
         print("note: no python3 here has PyYAML, so own-workflow Python tests are not run "
               "(python3 platform/ci/pyenv.py yaml installs it)", flush=True)
         elsewhere = False
+    js = elsewhere and not args.no_js
+    JS_RESULT.clear()
     runs_here = {s for s in slugs if has_tests(s)
-                 or (elsewhere and (VENTURES / s).is_dir() and elsewhere_commands(s))}
+                 or (elsewhere and (VENTURES / s).is_dir() and elsewhere_commands(s))
+                 or (js and (VENTURES / s).is_dir() and js_run_elsewhere(s))}
     if named:
         for slug in slugs:
             if slug not in runs_here:
@@ -1059,20 +1170,25 @@ def main(argv):
     failed, partial, times = [], [], {}
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         # Printed as each finishes, so one slow suite does not hide the rest.
-        for future in as_completed([pool.submit(run, s, elsewhere) for s in slugs]):
+        for future in as_completed([pool.submit(run, s, elsewhere, js) for s in slugs]):
             slug, ok, out, secs = future.result()
             times[slug] = secs
             also = sorted({c[-1] for c in elsewhere_commands(slug)}) if elsewhere else []
             unrun = sorted({w for w, _ in python_run_elsewhere(slug)}) if no_yaml else []
             # A session checking its own work reads "ok" as the CI pass; on CI (--since) those
             # workflows run on their own, so the note is left off there.
-            js = js_note(slug) if PROGRESS else ""
-            if unrun or js:
+            ran_js, why_js = JS_RESULT.get(slug, (set(), ""))
+            if slug in JS_RESULT and not why_js:
+                why_js = "browser end-to-end steps are left to CI"
+            jsn = js_note(slug, ran_js, why_js) if PROGRESS else ""
+            if unrun or jsn:
                 partial.append(slug)
-            print(f"{('PART' if unrun or js else 'ok  ') if ok else 'FAIL'} {slug} ({secs:.1f}s{ran_note(out)})"
+            js_wfs = sorted({w for w, _ in ran_js})
+            print(f"{('PART' if unrun or jsn else 'ok  ') if ok else 'FAIL'} {slug} ({secs:.1f}s{ran_note(out)})"
                   + (f" incl. Python steps of {', '.join(also)}" if also else "")
+                  + (f" incl. {len(ran_js)} pnpm/npm test step(s) of {', '.join(js_wfs)}" if ran_js else "")
                   + (f"; Python steps of {', '.join(unrun)} NOT run (no PyYAML)" if unrun else "")
-                  + js + skipped_note(out), flush=True)
+                  + jsn + skipped_note(out), flush=True)
             if not ok:
                 failed.append(slug)
                 if ON_ACTIONS:

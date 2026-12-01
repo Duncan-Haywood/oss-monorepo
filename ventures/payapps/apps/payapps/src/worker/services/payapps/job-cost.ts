@@ -260,6 +260,7 @@ export async function getJobCost(
       subInsurance.certificates,
       projectId,
       isoDay(ctx.now()),
+      subInsurance.flowDowns,
     ),
     knownVendors: vendors,
   };

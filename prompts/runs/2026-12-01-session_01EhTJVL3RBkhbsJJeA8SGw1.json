@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVL3RBkhbsJJeA8SGw1",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:56:13Z",
+  "ended": "2026-12-01T16:04:55Z",
+  "wall_minutes": 8.89,
+  "tokens_in": 7906505,
+  "tokens_out": 42625,
+  "cost_usd": 3.5902,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21098",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The first item I picked (warning on a commitment's cost entry when its sub has a gap) had been claimed 0 minutes earlier under another slug; the NEAR check caught it, which worked as intended, but --bets listed the ROADMAP 'Not done' lines without showing which were already claimed."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested front-door pages for bet #1, but pay-app-guides already has 137 pages; finding a search not yet covered (cost-plus, draw schedule) turned up only topics the product does not support, so I switched to a product gap. The 'Start here' line could weigh the existing page count."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "'Start here' pointed to front-door pages for bet #1, which already has 137 pages; the uncovered searches I found (cost-plus billing) are not served by the product.",
+      "did": "Built a product gap from the ROADMAP's 'Not done' notes instead: checking subs' insurance limits against the requirements a job flows down.",
+      "result": "Shipped with tests; a table-stakes check that COI-tracking tools sell."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the change is a feature inside an existing product, and the existing customer post and marketing page cover subs' insurance.",
+      "did": "Updated the marketing module copy and re-exported the catalogue instead.",
+      "result": "Marketing page and llms-full.txt name the new check."
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry: Subcontractors' insurance, part 4)",
+    "ventures/payapps/apps/payapps-site/src/shared/modules.ts (insurance section copy)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS empty. Routed ventures/1. Tests: unit 2243 passed, worker 783 passed, tsc and biome clean on the changed files, payapps-site unit 58 passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7e6a754e-44d8-5fbe-88a2-e68ad96e548f",
+    "transcripts": 1,
+    "first": "2026-12-01T15:56:13Z",
+    "last": "2026-12-01T16:05:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 122,
+        "output": 42625,
+        "thinking": 8600,
+        "cache_read": 7758184,
+        "cache_write_5m": 0,
+        "cache_write_1h": 148199,
+        "api_equivalent_usd": 3.5902,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 122,
+      "output": 42625,
+      "thinking": 8600,
+      "cache_read": 7758184,
+      "cache_write_5m": 0,
+      "cache_write_1h": 148199,
+      "api_equivalent_usd": 3.5902,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 68
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.89,
+      "active_minutes": 8.89,
+      "model_minutes": 6.18,
+      "tool_minutes": 2.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a senior full-stack dev: schema+migration, shared rules, API, two UI forms, tests, ~1.5 days",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 278.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

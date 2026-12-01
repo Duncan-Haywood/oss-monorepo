@@ -4060,11 +4060,41 @@ nothing to copy. No customers yet. Paid plans are dark
   (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
   subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
   Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap (done
-  2026-12-01, part 4).
-- Subcontractors' insurance, part 4, on the job-cost page (2026-12-01, every plan,
-  sub-insurance-gap-on-cost-entry): the last "Not done" of part 3. `GET .../job-cost` carries
+  2026-12-01, part 5).
+- Subcontractors' insurance, part 4, flow-down limits (2026-12-01, every plan,
+  sub-insurance-flow-down-limits): the "limits checked against what the GC's contract flows down"
+  Not done of part 1. A job's insurance requirement line (Insurance the subcontract requires) gains
+  "Your subs on this job must carry it too (flows down)"; each subcontract on that job is then
+  checked for that coverage (joining GL and workers' comp, so a flowed-down auto line asks subs for
+  an auto certificate) and the sub's current certificate against its limits and endorsements, with
+  the same rules as the company's own (`checkRequirements`: a limit not typed is "not recorded",
+  never met; the sub's umbrella counts only when the line says so). A short certificate is the new
+  problem "short" ("Below requirements" on Subs to chase, with each shortfall listed; ranked after
+  expired and before expiring, and shown instead of expiring), in the weekly email ("general
+  liability below the job's requirements (Mesa Clinic)", counted in the summary) and in the
+  drafted request ("- General liability: each occurrence $1,000,000, additional insured for Mesa
+  Clinic (the certificate we have does not show all of it)"). Sub certificates gain the each
+  occurrence and aggregate limits and primary and non-contributory (typed, optional). Nothing flows
+  down until ticked: many subcontracts accept lower limits from lower tiers. Migration 0123
+  (`project_insurance_requirements.flows_down`; `sub_certificates.each_occurrence_cents`,
+  `aggregate_cents`, `primary_noncontributory`); no new kind of data (the privacy policy already
+  covers what is typed from each certificate). `flowDownShortfalls` and `FlowDowns` in
+  `src/shared/sub-certificates.ts`, `flowDownRequirements` in `services/insurance-requirements.ts`.
+  Why: GCs' subcontracts make the contractor flow the same insurance to its subs, and a sub at
+  $500,000 on a job that requires $1,000,000 is the gap a GC's or the insurer's audit finds; COI
+  tools for small GCs check limits, not just dates. Tests: `src/shared/sub-certificates.test.ts`
+  ("with flowed-down requirements": met, short limit and endorsement, not recorded, one job only,
+  umbrella, an added coverage, expired vs short vs expiring, order, email and phrase),
+  `test/worker/sub-certificates.test.ts` (a requirement not flowed down is quiet, flowed down is
+  short, the renewal clears it, a negative limit refused), `test/worker/insurance-requirements.test.ts`.
+  The insurance section of the marketing site says so (catalogue re-exported). Not done, if people
+  ask: the warning on a commitment's cost entry when its sub has a gap (done 2026-12-01, part 5),
+  reading limits from the sub's uploaded ACORD 25.
+- Subcontractors' insurance, part 5, on the job-cost page (2026-12-01, every plan,
+  sub-insurance-gap-on-cost-entry): the "Not done" of parts 3 and 4. `GET .../job-cost` carries
   `subInsuranceGaps`, the job's own lower-tier subs with a general liability or workers'
-  compensation certificate missing, expired or expiring (`jobSubCertificateGaps`: the weekly
+  compensation certificate (or a flowed-down coverage, part 4) missing, expired, short of the job's
+  requirements or expiring (`jobSubCertificateGaps`: the weekly
   email's rule, so a missing one counts only once the company keeps any sub certificate; a closed
   job has none). Each subcontract on the job-cost page whose sub has a gap says so under its name
   ("Ace Drywall: workers' compensation expired 2026-11-20. Get a current certificate before paying
@@ -4080,8 +4110,7 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub, limits checked against what the GC's
-  contract flows down, subs' W-9s and licenses.
+  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
 
 ## Must do before a public launch
 
