@@ -125,6 +125,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-powder-coating")}">How to quote powder coating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-heat-treating")}">How to quote heat treating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-anodizing")}">How to quote anodizing</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-plating")}">How to quote plating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tube-bending")}">How to quote tube bending</a></li>
             <li><a href="${href(ctx, "/how-to-quote-metal-stamping")}">How to quote metal stamping</a></li>
             <li><a href="${href(ctx, "/how-to-quote-hardware-insertion")}">How to quote hardware insertion</a></li>
@@ -135,6 +136,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-surface-grinding")}">How to quote surface grinding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">How to quote cylindrical grinding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-gear-hobbing")}">How to quote gear hobbing</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-broaching")}">How to quote broaching</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-routing")}">How to quote CNC routing</a></li>

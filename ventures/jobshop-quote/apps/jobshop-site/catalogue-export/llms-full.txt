@@ -1583,6 +1583,235 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote plating
+
+Source: https://marisstella.app/jobshop/how-to-quote-plating
+
+Guide
+
+## How to quote plating
+
+Small parts are plated in a barrel by the pound, so a plating quote is set by the
+barrel load: how many parts its weight limit and the rectifier let in, the minutes under current
+the coating thickness takes, and the lot charge that pays for a barrel you run half full. Here is the
+method, a worked zinc plating example at 1,000, 10,000 and
+100,000 pins, as plated and with a relief bake, and why the price is per hundred, not
+per part.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The metal (zinc, zinc-nickel,
+nickel, tin...), the thickness and where it is measured, the chromate or passivate colour and any
+sealer or topcoat, the base material and its hardness (hardened steel may need a bake after
+plating), threads or bores that must stay in gauge, whether the parts can tumble in a barrel or
+must hang on a rack, and the specification and certification the customer wants. A missing
+thickness, colour or bake requirement is a question to the customer, not a guess.
+
+- Choose barrel or rack. Small, sturdy parts that will not tangle, nest or
+scratch go in a barrel and are quoted by weight or per hundred; large or delicate parts hang on a
+rack and are quoted per part, the way an
+anodize load is.
+
+- Work out a unit's area and weight. Quote a hundred (or a thousand, or a
+pound) as the unit: a part's area × the parts in the unit, in square feet (square inches ÷ 144);
+its weight from the drawing, the customer's count by weight, or a sample on your scale.
+
+- Find the units per barrel load. The barrel takes at most its weight limit,
+and the rectifier drives at most its amps ÷ (area × your current density). The load is the lesser
+of the two.
+
+- Time the plating from the thickness. Faraday's law gives the coating built a
+minute at your current density and your bath's efficiency; the thickness ÷ that rate is the
+minutes under current. Add the cleaning, pickling, rinses, chromate and drying around it for the
+load's cycle, and divide by the units in the load. Do the same for a bake oven by its capacity.
+
+- Charge the once-per-job work once. The bath analysis before the job, the
+first-piece thickness check and loading the bake oven are setups: the same at
+1,000 pins or 100,000.
+
+- Add an allowance for rework and loss, a lot charge, and quote every quantity.
+Parts that come out thin are stripped and plated again, and a few small parts are lost in every
+barrel, so plan the units started, not just the units shipped. Then repeat the sum at each break
+and count the barrel and oven loads the starts need.
+
+### A worked example
+
+Customer-supplied plain steel pins, 0.25 in diameter ×
+1.5 in long, barrel zinc plated to 0.0003 in with a clear chromate, quoted per
+hundred. Every number here is made up to show the arithmetic; they are not typical
+currents, efficiencies, thicknesses, bake times, prices, rates or allowances for any metal,
+specification, line, region or trade. Use your own. The only physics is Faraday's law and the
+densities of steel and zinc.
+
+- Area and weight: a pin's side π × 0.25 × 1.5 plus
+its two ends is 1.2763 sq in; a hundred are 0.8863
+sq ft. Its volume × 0.284 lb per cubic inch for steel is
+0.0209 lb; a hundred weigh 2.091 lb.
+
+- Hundreds per barrel load: the 40 lb barrel takes
+19 hundreds. At 8 amps per sq ft a hundred draws
+7.09 A, so the 150 A rectifier could drive 21.
+A load is 19 hundreds (1,900 pins):
+the barrel's weight limit, not the rectifier, sets it.
+
+- Minutes under current: zinc builds
+(current density × efficiency × 65.38 g/mol) ÷ (2 × 96,485.33 C/mol ×
+7.14 g/cm³). At 8 ASF and a made-up 75%
+cathode efficiency that is 7.24 millionths of an inch a minute, so
+0.0003 in takes 41.4 min, called 42. Barrel
+parts tumble in and out of the current, so check the real rate on your own first loads.
+
+- Weigh, count and load at the Bench at
+$55.00 an hour: 0.5 min a hundred.
+
+- Clean, pickle, plate and chromate on the Barrel line at
+$85.00 an hour: 42 min plating and 30 min of
+the other steps is a 72 min load of 19 hundreds,
+3.7895 min a hundred, rounded up to 3.79;
+20 min to analyse the bath once for the job.
+
+- Relief bake, when the purchase order calls for one, in the
+Bake oven at $30.00 an hour: the trays take
+400 lb, 191 hundreds, for a made-up 4 h cycle,
+1.26 min a hundred, and 10 min to load the oven and record the
+cycle once.
+
+- Unload, inspect, count by weight and pack at the
+Bench: 1 min a hundred, and a
+15 min first-piece thickness check once per job.
+
+- Zinc, power, chemistry and chromate: 0.8863 sq ft ×
+0.0003 in of zinc at 7.14 g/cm³ is 4.48 g a
+hundred, $0.02 at $1.80 a pound of anode.
+7.09 A × 9 V × 42 min is
+0.0447 kWh, $0.01 at $0.14 a kWh.
+Chemistry at $0.25 a sq ft is $0.22, the
+chromate at $0.20 a sq ft $0.18.
+
+- Rework and loss: 2% of the hundreds started are expected
+to be stripped and plated again or lost, so 10, 100 and
+1,000 hundreds are priced on 11, 103 and
+1,021 started.
+
+- Markup and lot charge: 20% on zinc, power, chemistry
+and chromate, none on labor (the shop rates are taken to hold the margin already); a
+$250.00 minimum per line as the lot charge.
+
+As plated, per hundred pins at three quantities. Each component is rounded to the cent, then summed; the price per hundred is rounded up to the cent.
+Line1,000 pins10,000 pins100,000 pins
+
+Setup (bath check, first piece, oven)$42.08$42.08$42.08Run time$74.18$694.65$6,885.80Zinc, power, chemistry and chromate$4.30$43.00$430.00Cost$120.56$779.73$7,357.88Markup$0.86$8.60$86.00Lot charge (line minimum)$128.58$0.00$0.00Price per hundred$25.00$7.89$7.45Price per pound$11.96$3.77$3.56Line total$250.00$789.00$7,450.00
+
+The same pins plated and baked: a relief bake after plating, with the oven loaded once per job.
+Line1,000 pins10,000 pins100,000 pins
+
+Setup (bath check, first piece, oven)$47.08$47.08$47.08Run time$81.11$759.54$7,529.03Zinc, power, chemistry and chromate$4.30$43.00$430.00Cost$132.49$849.62$8,006.11Markup$0.86$8.60$86.00Lot charge (line minimum)$116.65$0.00$0.00Price per hundred$25.00$8.59$8.10Price per pound$11.96$4.11$3.87Line total$250.00$859.00$8,100.00
+
+Then count the barrel loads the starts need, against the line minutes the per-hundred share
+charges, and the same for the oven:
+
+The barrel line at each break: loads of 19 hundreds, 72 min each, at $85.00 an hour.
+PinsHundreds startedLoadsMinutes runMinutes chargedNot recovered
+1,000111 (last 11)7241.69$42.9410,0001036 (last 8)432390.37$58.98100,000102154 (last 14)38883869.59$26.08
+
+The bake oven at each break: loads of 191 hundreds, 240 min each, at $30.00 an hour.
+PinsHundreds startedLoadsMinutes runMinutes chargedNot recovered
+1,000111 (last 11)24013.86$113.0710,0001031 (last 103)240129.78$55.11100,00010216 (last 66)14401286.46$76.77
+
+What the tables show:
+
+- Price per hundred, not per pin. Worked per pin, the line's share is
+0.0379 min, which typed to the hundredth of a minute becomes
+0.04: 5.6% more line time than ran. And at
+100,000 pins the price is 7.45¢ a pin; rounded up to a
+whole cent it would be 8¢, 7.4% more. Quoting the hundred as the unit keeps
+both roundings small.
+
+- The lot charge pays for the small barrel. 1,000 pins are
+11 hundreds in one load the line runs for 72 min, while the shares
+charge 41.69: $42.94 of line time the pins do not pay
+for. The $250.00 minimum adds $128.58 as
+plated and $116.65 baked, so both come to
+$250.00: at this size the bake costs the customer nothing extra, and the
+oven's 240 min cycle for 11 hundreds is paid only by the minimum.
+
+- A bake is a lot of its own. 10,000 pins fill the oven a fraction
+(103 of 191 hundreds), but it runs the whole 240 min cycle:
+$55.11 of oven time the per-hundred share does not charge. Put the full cycle
+on the quote as the bake's own setup, or bake several customers' work together and say so.
+
+- Weight sets the barrel, so quote by weight too. The barrel fills by pounds
+before the rectifier runs out of amps, so a heavier part of the same area costs more per square
+foot. The same pins come out at $11.96 a pound at 1,000,
+$3.77 at 10,000 and $3.56 at
+100,000 as plated. A flat rate per pound either loses the small order or prices the
+long run out of the work.
+
+- Zinc and power are pennies; the line's time is the cost. Zinc is
+$0.02 a hundred and power $0.01, against
+$6.74 of station time a hundred at
+100,000. The thickness is what moves the price: it sets the minutes under current,
+and so the loads a day.
+
+- The bake costs its oven time. At 100,000 pins baked is
+$0.65 a hundred more than plated.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting per part at a rounded price. On parts worth a few cents each, a
+price rounded up or down to the cent is a large share of the job.
+
+- Counting the rectifier and forgetting the barrel's weight limit, or the other
+way round. The load is the lesser of the two.
+
+- Leaving the thickness to the operator. Twice the thickness is about twice the
+minutes under current; read it on the purchase order and time it.
+
+- Missing the bake. Hardened steel parts may need a bake soon after plating; a
+purchase order that calls one out and a quote that leaves it off is a job you lose money on, or
+parts that fail in service. Ask about hardness when the order does not say.
+
+- No lot charge. A barrel of a thousand pins runs the same minutes as a full
+one.
+
+- Assuming barrel works for the part. Long thin parts tangle, flat parts nest,
+and threads can be damaged tumbling; those go on a rack and are priced per part.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, work out a plating rate or count barrel loads: you work
+out the area and weight, the units per load and each station's share, and type them in, with the
+quote's quantity in hundreds. Each quote line then carries the customer's parts as
+customer-supplied material (no material charge), one operation per station at that station's rate
+(bench, barrel line, bake oven), the bath check, the first-piece check and the oven loading as
+setups charged once per quantity break, zinc, power, chemistry and chromate as extras per hundred,
+the rework allowance as fallout, so the station shares are priced on the hundreds started, and the
+line minimum as the lot charge. Every quantity break then follows, every figure showing the rate it
+came from. Both tables are priced to the cent the app gives for the same inputs, checked by a test in
+its code. The load count is yours: the app charges each hundred its share. You can
+see how a quote is built.
+
+For plating sent out to a vendor with a lot minimum rather than done in house, see
+how to quote outside
+processing; for aluminum parts on your own anodize line,
+how to quote anodizing; for
+hardening before plating, how to
+quote heat treating; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a
+shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a plating specification requires or whether a
+part needs a bake, and the currents, efficiencies, thicknesses, bake times, prices and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next plating job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote anodizing
 
 Source: https://marisstella.app/jobshop/how-to-quote-anodizing
@@ -1762,7 +1991,8 @@ For anodizing sent out to a vendor with a lot minimum rather than done in house,
 how to quote outside
 processing; for the parts before they are anodized,
 how to quote a CNC machining
-job; for coating in your own powder line,
+job; for small parts plated in a barrel and priced per hundred,
+how to quote plating; for coating in your own powder line,
 how to quote powder coating;
 for lot charges in general, machine
 shop minimum charges; for your rates, how
@@ -3696,6 +3926,198 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote broaching
+
+Source: https://marisstella.app/jobshop/how-to-quote-broaching
+
+Guide
+
+## How to quote broaching
+
+A keyway is a small feature with a big choice behind it: push it through with a
+broach on the arbor press in a couple of passes, or stroke it out with a single-point tool on the
+lathe that already made the part, a few thousandths at a time. The press is fast and cheap per
+hour but needs the broach; the lathe needs nothing new but spends its own rate on every stroke.
+Here is the method, one worked hub quoted both ways at 10,
+50 and 250 hubs, the
+quantity where buying the broach starts to pay, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the keyway off the drawing. Its width, its depth (and whether it is
+given from the bore or as a dimension across the bore and keyway), the hub length it runs
+through, the material and hardness, and how it is checked: a gauge key, a pin or a measurement
+across.
+
+- Decide what tool you have. A push broach of the right width and a bushing
+for the bore, already on the shelf, cost this job nothing but wear. One bought for this job is a
+cost on the order, or tooling on its own line. Single-point broaching on a lathe or mill with a
+locked spindle needs only a holder and an insert.
+
+- Time the push broach. Passes = keyway depth ÷ the depth a pass cuts (the
+broach's rise, with one more shim behind it each pass), rounded up. Each pass is handling: seat
+the hub on the bushing, oil, push the broach through, catch it, add the shim. Add a load per
+hub.
+
+- Time the single-point route. Strokes = keyway depth ÷ the depth a stroke,
+rounded up, plus spring strokes at full depth. Each stroke travels the hub length plus a
+clearance in front and an overtravel past the far face, cutting at the cut feed, back at the
+return feed, plus a reversal at each end. Strokes × stroke time is the keyway, at the lathe's
+rate.
+
+- Add the rest of the part. The turning and boring both routes share, the
+deburring and gauging, the material with its minimum, the insert's wear a hub on the lathe, and
+the broach on the press route.
+
+- Quote every quantity both ways. The bought broach is paid once whatever
+the quantity, and the lathe's strokes are paid on every hub, so the cheaper route changes with
+the quantity. Repeat the sum at each break and quote the cheaper way of running it.
+
+### A worked example
+
+A hub in 1018 steel round bar: 2.25 in across, 1.5 in long, a
+1.000 in bore with a 0.25 in keyway 0.125 in deep
+through it. Every number here is made up to show the arithmetic; they are not
+typical depths, feeds, times, broach prices or rates for any press, lathe, tool, material or region,
+and the keyway is not taken from a keyway standard. Use your own drawing and your own times.
+
+- Material: the bar blank, 2.25 in across × 1.625
+in at 0.284 lb/cu in, is 1.835 lb, at
+$1.50 a lb plus 10% for the cut-off and bar ends, with
+a $60.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+40 min setup and 5 min a hub to face, turn,
+drill and bore, chamfer and part off. Both routes.
+
+- Bench: $60.00 an hour,
+1.5 min a hub to deburr the keyway, check it with a gauge key and pack.
+Both routes.
+
+- Markup: 20% on material and on what is bought
+(the broach, the inserts), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+#### Route 1: push broach on the arbor press
+
+- Passes: 0.125 ÷ 0.0625 in a pass =
+2 passes, the second with a shim behind the broach.
+
+- Time: 0.5 min to load and unload plus 2 ×
+0.75 min a pass = 2.00 min a hub on the
+arbor press and broach at $60.00 an hour, about
+$2.00 a hub. 15 min to set up.
+
+- The broach: the shop has no 0.25 in broach and bushing for this
+bore, so it buys one for $260.00, a cost on this order:
+$312.00 with the markup on purchases.
+
+#### Route 2: single-point broach on the lathe
+
+- Strokes: 0.125 ÷ 0.0015 in a stroke =
+84 strokes, plus 2 spring strokes = 86 strokes.
+
+- A stroke: 0.1 + 1.5 + 0.1 =
+1.70 in, cut at 100 in/min and back at
+400 in/min, plus 0.02 min to lift, step in and reverse:
+0.0413 min a stroke.
+
+- Time: 86 × 0.0413 =
+3.548 min, typed as 3.55 min
+a hub at $95.00 an hour, about $5.62 a hub.
+20 min to load the tool, touch it off and prove a first keyway.
+
+- The insert: a $30.00 edge lasting 150
+keyways is $0.20 a hub.
+
+The made-up hub with its keyway push broached, the broach bought for the job. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 hubs50 hubs250 hubs
+
+Keyway minutes a hub2.002.002.00
+Material (bar)$60.00$151.38$756.92Setups$78.33$78.33$78.33Run time$114.17$570.83$2,854.17Bought (broach or insert wear)$260.00$260.00$260.00Cost$512.50$1,060.54$3,949.42Markup$64.00$82.28$203.38Price each$57.65$22.86$16.62Line total$576.50$1,143.00$4,155.00
+
+The same hub with its keyway single-point broached on the lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 hubs50 hubs250 hubs
+
+Keyway minutes a hub3.553.553.55
+Material (bar)$60.00$151.38$756.92Setups$95.00$95.00$95.00Run time$150.38$751.87$3,759.38Bought (broach or insert wear)$2.00$10.00$50.00Cost$307.38$1,008.25$4,661.30Markup$12.40$32.28$161.38Price each$31.98$20.82$19.30Line total$319.80$1,041.00$4,825.00
+
+What the tables show:
+
+- The broach is the short run's price. At 10 hubs
+the bought broach is $260.00 of a $512.50
+cost on the press route, and the hub is $57.65 each against
+$31.98 on the lathe.
+
+- The lathe pays its rate on every stroke. The keyway is
+3.55 min of lathe against 2.00 min of
+press, about $3.62 more a hub, so the broach
+earns itself back as the quantity grows.
+
+- Buying the broach pays from 77 hubs. At 76 the
+lathe is still cheaper ($1,532.92 against $1,534.44
+pushed); from 77 hubs push broaching is cheaper ($1,549.24 against
+$1,551.55).
+
+- Either way, quote the right one. At 50 hubs the
+lathe is $20.82 each against $22.86;
+at 250, the press is $16.62 against
+$19.30. A broach already on the shelf moves the crossover
+down to the first few hubs.
+
+### Mistakes that lose money on jobs you win
+
+- Timing the cut and not the strokes. On a lathe the keyway is dozens of
+strokes, each with a return and a reversal; time one stroke from a real job and multiply.
+
+- Leaving out the spring strokes and the deburr. Strokes at full depth to clean
+up, and a burr on both ends of the keyway, are on every hub.
+
+- Pricing a broach you do not own as free. A width or bushing you do not stock
+is a cost on this job, or tooling on its own line. Spread it over the customer's forecast only
+if the forecast is real.
+
+- Forgetting the depth reference. A keyway given across the bore and keyway is
+deeper from the bore than it looks if you read it as from the surface; read the drawing twice.
+
+- One quote for every material. Harder material, a blind keyway or a long hub
+change the depth a pass or a stroke and the number of them; time them from your own jobs.
+
+- Quoting only one route. Below the crossover the lathe is cheaper; above it
+the press is. Quote the route you will run at that quantity.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out broaching passes, strokes or crossovers: you type the minutes a
+hub as an operation on your press or lathe, as above, and can quote the hub twice to compare. What
+it does: each quote line carries the bar from your rate card priced by the pound with its minimum,
+the lathe, press and bench each at its own rate, the broach as a bought cost per lot and the insert
+wear as a bought cost a part. Every quantity break follows, every figure showing the rate it came
+from, and a line missing a time or a material is blocked rather than priced as if it were free.
+Both routes above are priced to the cent the app gives for the same inputs, checked by a test in
+its code. You can see how a quote is
+built.
+
+The hub before the keyway:
+how to quote CNC turning; a
+gear with a broached keyway:
+how to quote gear hobbing; a
+broach bought for one job:
+how to quote tooling and
+NRE; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the depths, feeds, times, prices and rates in it are made up.
+Check every quote before you send it.
+
+### Quote your next keyway job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plasma cutting
 
 Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
@@ -4625,7 +5047,9 @@ material price tracking.
 Diameters ground after the lathe:
 how to quote cylindrical
 and centerless grinding; gears cut from a turned blank:
-how to quote gear hobbing.
+how to quote gear hobbing;
+a keyway through the bore:
+how to quote broaching.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -5039,7 +5463,9 @@ metal; for your shop rate, how to
 work out a machine shop hourly rate; for heat treating in your own furnace, or
 as a heat treater: how to quote heat
 treating; for anodizing on your own line, or as an anodizer:
-how to quote anodizing; for what goes on the quote you send, the
+how to quote anodizing; for zinc
+plating in your own barrel line, or as a plater:
+how to quote plating; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -6889,8 +7315,10 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote outside processing (heat treat, plating)
 - How to quote heat treating
 - How to quote anodizing
+- How to quote plating
 - How to quote cylindrical grinding
 - How to quote gear hobbing
+- How to quote broaching
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order

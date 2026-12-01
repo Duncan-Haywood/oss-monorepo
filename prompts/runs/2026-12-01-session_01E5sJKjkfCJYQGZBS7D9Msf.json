@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjkfCJYQGZBS7D9Msf",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T04:09:27Z",
+  "ended": "2026-12-01T04:14:29Z",
+  "wall_minutes": 10.95,
+  "tokens_in": 2981098,
+  "tokens_out": 26899,
+  "cost_usd": 1.7514,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20913",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "land_pr.py open hit the GitHub REST rate limit (15000/15000 used, shared across the fleet). Waited about six minutes for the reset with wait_for.py --until, then retried and it succeeded."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Nothing says what to do when gh api is rate-limited (the core limit is shared by every session). Waiting for the reset with `wait_for.py --until 'test $(gh api rate_limit --jq .resources.core.remaining) -gt 50'` worked; this would fit in cloud-session.md."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No audio and no podcast option, because audio is at 581 MB against the 400 MB cap.",
+      "did": "Landed the text and pages only.",
+      "result": "Episode published as text; the audio backlog is unchanged."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. The deliverable is a creative episode, and the owner's consolidation direction discourages a thin post per PR (same as episode 188's run).",
+      "did": "The episode page and llms.txt are the write-up.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/saints-by-candlelight/episodes/189-samuel-and-the-stone-called-ebenezer.md"
+  ],
+  "goal": null,
+  "notes": "Project: Saints by Candlelight. Piece: episode 189, samuel-and-the-stone-called-ebenezer (First Samuel 7:2-17, 6449 words, text only), claimed with roadmap_claim.py. Security queue: nothing to take (exit 3). Ideas inbox: empty. Route drew creative; creative_due named saints-by-candlelight. Two sequels added to the list. Checks: --check-script ok; venture node --test 21/21; og-description test 4/4; risk_review flagged only generated pages (no data change).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5a537e57-0ed9-55a4-93d5-bb64eb198063",
+    "transcripts": 1,
+    "first": "2026-12-01T04:09:27Z",
+    "last": "2026-12-01T04:20:24Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 68,
+        "output": 26899,
+        "thinking": 6730,
+        "cache_read": 2901936,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79094,
+        "api_equivalent_usd": 1.7514,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 68,
+      "output": 26899,
+      "thinking": 6730,
+      "cache_read": 2901936,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79094,
+      "api_equivalent_usd": 1.7514,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 34,
+      "Write": 1,
+      "Monitor": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.95,
+      "active_minutes": 10.95,
+      "model_minutes": 4.45,
+      "tool_minutes": 6.5,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a careful ~6,400-word scripture retelling with source checks, as a writer would take a working day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 342.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

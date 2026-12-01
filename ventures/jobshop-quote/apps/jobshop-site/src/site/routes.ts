@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plating",
+      label: "How to quote plating",
+      title: `How to quote plating jobs · ${SITE_NAME}`,
+      description:
+        "Quote barrel zinc plating: price per hundred, barrel loads by weight and amps, plating time from the thickness, relief bakes, lot charges and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-anodizing",
       label: "How to quote anodizing",
       title: `How to quote anodizing jobs · ${SITE_NAME}`,
@@ -281,6 +291,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
       description:
         "Quote hobbed spur gears: hob approach from the whole depth, cycle time from the feed and teeth, stacked blanks, hob regrinds, and where stacking pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-broaching",
+      label: "How to quote broaching",
+      title: `How to quote broaching: push broach vs single point · ${SITE_NAME}`,
+      description:
+        "Quote keyway broaching: push broach passes and shims, single-point strokes on the lathe, a broach bought for the job, and the quantity where it pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
