@@ -10,6 +10,8 @@ import {
   readQuantitiesCell,
   readSettingsSheet,
   readTextCell,
+  readWorkOrderPrefixCell,
+  readWorkOrderStartCell,
   settingsTemplateCsv,
 } from "./settings-import";
 import { parseCsv } from "./sheet";
@@ -203,7 +205,7 @@ describe("exportSettingsCsv", () => {
     expect(csv.startsWith("\uFEFFSetting,Value\r\n")).toBe(true);
     const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(s.errors).toEqual([]);
-    expect(s.rows).toHaveLength(9);
+    expect(s.rows).toHaveLength(11);
     const plan = planSettingsImport(s.rows, odd);
     expect(plan.patch).toEqual({});
     expect(plan.rows.every((r) => r.changes.length === 0)).toBe(true);
@@ -302,7 +304,7 @@ describe("lead time and terms", () => {
       const csv = exportSettingsCsv(odd);
       const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
       expect(s.errors).toEqual([]);
-      expect(s.rows).toHaveLength(9);
+      expect(s.rows).toHaveLength(11);
       expect(planSettingsImport(s.rows, odd).patch).toEqual({});
     }
     expect(exportSettingsCsv(current)).toContain("Quote terms,(none)");
@@ -371,5 +373,81 @@ describe("default fallout", () => {
     expect(csv).toContain("Default fallout,2.5%");
     const back = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(planSettingsImport(back.rows, withFallout).patch).toEqual({});
+  });
+});
+
+describe("work order series", () => {
+  it.each([
+    ["Work order prefix", "workOrderPrefix"],
+    ["WO prefix:", "workOrderPrefix"],
+    ["Job number prefix", "workOrderPrefix"],
+    ["Count work orders from", "workOrderStart"],
+    ["Next work order #", "workOrderStart"],
+    ["Starting job number", "workOrderStart"],
+    ["First WO", "workOrderStart"],
+  ])("%s -> %s", (label, field) => {
+    expect(matchSettingLabel(label)).toEqual({ field });
+  });
+
+  it("refuses a label that does not say prefix or start, and says why", () => {
+    const m = matchSettingLabel("Work order number");
+    expect(m && "refuse" in m && m.refuse).toContain('"Count work orders from"');
+  });
+
+  it("reads a prefix and a start, zeros kept, and refuses what the editor would", () => {
+    expect(readWorkOrderPrefixCell(" WO- ")).toEqual({ ok: true, value: "WO-" });
+    expect(readWorkOrderPrefixCell("-WO").ok).toBe(false);
+    expect(readWorkOrderPrefixCell("A".repeat(17)).ok).toBe(false);
+    expect(readWorkOrderStartCell("0001")).toEqual({ ok: true, value: "0001" });
+    expect(readWorkOrderStartCell("'0001")).toEqual({ ok: true, value: "0001" });
+    expect(readWorkOrderStartCell("5,000")).toEqual({ ok: true, value: "5000" });
+    expect(readWorkOrderStartCell("5000.0")).toEqual({ ok: true, value: "5000" });
+    expect(readWorkOrderStartCell("WO-5000").ok).toBe(false);
+    expect(readWorkOrderStartCell("1".repeat(16)).ok).toBe(false);
+  });
+
+  it("plans the series, and (none) clears it", () => {
+    const s = readSettingsSheet([
+      ["Work order prefix", "26-"],
+      ["Count work orders from", "0001"],
+    ]);
+    expect(s.errors).toEqual([]);
+    const plan = planSettingsImport(s.rows, current);
+    expect(plan.patch).toEqual({ workOrderPrefix: "26-", workOrderStart: "0001" });
+    const set = { ...current, workOrderPrefix: "26-", workOrderStart: "0001" };
+    const cleared = readSettingsSheet([
+      ["Work order prefix", "(none)"],
+      ["Count work orders from", "(none)"],
+    ]);
+    expect(planSettingsImport(cleared.rows, set).patch).toEqual({
+      workOrderPrefix: null,
+      workOrderStart: null,
+    });
+  });
+
+  it("keeps the width when a spreadsheet app dropped the leading zeros, and says so", () => {
+    const set = { ...current, workOrderPrefix: "WO-", workOrderStart: "0001" };
+    const s = readSettingsSheet([["Count work orders from", "1"]]);
+    const plan = planSettingsImport(s.rows, set);
+    expect(plan.patch).toEqual({});
+    expect(plan.rows[0]?.warnings[0]).toContain("read 1 as 0001");
+    // A different count is a real change.
+    const moved = planSettingsImport(
+      readSettingsSheet([["Count work orders from", "500"]]).rows,
+      set,
+    );
+    expect(moved.patch).toEqual({ workOrderStart: "500" });
+  });
+
+  it("exports the series so it reads back unchanged", () => {
+    const set = { ...current, workOrderPrefix: "WO-", workOrderStart: "0001" };
+    const csv = exportSettingsCsv(set);
+    expect(csv).toContain("Work order prefix,WO-\r\nCount work orders from,0001");
+    const back = readSettingsSheet(parseCsv(csv.replace(/^﻿/, "")));
+    expect(back.errors).toEqual([]);
+    expect(planSettingsImport(back.rows, set).patch).toEqual({});
+    expect(exportSettingsCsv(current)).toContain(
+      "Work order prefix,(none)\r\nCount work orders from,(none)",
+    );
   });
 });

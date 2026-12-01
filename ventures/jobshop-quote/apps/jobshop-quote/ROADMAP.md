@@ -16,6 +16,19 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Work order series in the settings sheet (2026-12-01, every plan, claim `work-order-series-csv`; the
+  series entry's "Not done: the series in the settings CSV import and export"). Why: a shop moving
+  from an ERP sets its rate card up from a spreadsheet, and its job numbering is part of that setup;
+  the settings sheet and the workbook's "Shop settings" tab now carry "Work order prefix" and "Count
+  work orders from", and read back unchanged. Labels a shop's own sheet uses read too ("WO prefix",
+  "Next work order #", "Starting job number"); "Work order number" alone is left out with the two
+  labels to use, since it could be one job's number. The start keeps its digits as written
+  ("0001"), reads "'0001", "5,000" and "5000.0", and refuses anything else; "(none)" clears either.
+  A spreadsheet app opening the CSV turns "0001" into 1, so a sheet whose start is the shop's count
+  without its leading zeros keeps the shop's width and says so, rather than changing the series to
+  1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
+  of the next number beside the fields.
+
 - Work order series (2026-12-01, every plan, claim `work-order-prefix`; the work order entry's first
   "Not done: a shop setting for the first number or a prefix"). Why: a shop moving over from an ERP or a
   whiteboard already numbers its jobs ("WO-4410", "26-117"), and typing each won job's number by hand
