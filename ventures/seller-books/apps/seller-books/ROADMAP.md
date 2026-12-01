@@ -29,6 +29,21 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
   Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
   saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
+
+- Terms, Refund Policy and Acceptable Use pages on the marketing site (2026-12-01, seller-books-site-legal; the
+  jobshop-site-legal entry's "Not done: Seller Books' ... marketing site has the same gap"). Why: Paddle's account
+  verification reads pricing, terms, privacy and a refund policy on the merchant domain, and verification is the step
+  between the paid plans and a paying seller. https://marisstella.app/seller-books/terms and `/refunds` answered 404,
+  and the app's `/legal/terms` is a 1.2 KB single-page-app shell to a reviewer without JavaScript. The site now builds
+  `/terms`, `/refunds` and `/acceptable-use` from this app's own `docs/legal/*.md`, read from disk when `build.mjs`
+  runs (`apps/seller-books-site/src/legal.mjs`, with `src/markdown.mjs`, jobshop-site's escaping renderer ported to
+  plain ESM), so there is no bundled copy to drift. Linked from every footer ("Terms", "Refunds"), the pricing page's
+  limits list (cancel any time, 30-day refund) and llms.txt; in the sitemap. Tests: `apps/seller-books-site/test/legal.test.mjs`
+  (every line of each document on its page, version shown, links, no script, pre-launch render, renderer escaping and
+  refusing tables and numbered lists). The site's honesty test bans "guarantee"; it now allows only the refund policy's
+  own "30-day money-back guarantee" heading. Not done: CMMC's marketing site has the same gap (`/cmmc/refunds` 404 on
+  2026-12-01).
+
 - An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
   crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
   the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
