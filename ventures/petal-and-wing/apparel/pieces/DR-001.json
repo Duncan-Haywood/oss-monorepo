@@ -1,0 +1,89 @@
+{
+  "id": "DR-001",
+  "name": "Bias-cut silk slip dress",
+  "category": "dress",
+  "occasion": ["evening", "cocktail"],
+  "description": "Bias-cut slip dress with a straight neckline, adjustable rouleau straps and a softly flared hem. Cut on the true bias in silk satin so it skims the body without darts. Fully self-faced at the neckline, unlined.",
+  "design_details": [
+    "Straight neckline with a 1.5 cm self-facing, edge-stitched invisibly by hand",
+    "0.6 cm rouleau straps, adjustable at back via silk-covered sliders",
+    "Cut on the true bias, centre front and centre back seams for fabric economy and drape",
+    "Side seams with a 1 cm French seam",
+    "Narrow rolled hem 3 mm, hand or machine rolled",
+    "V-shaped back neckline dropping 6 cm below the front"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 40 L114 18 M182 40 L186 18\" stroke-width=\"2\"/><path d=\"M112 40 L188 40 C192 70 196 95 194 120 C200 200 222 300 238 372 C190 380 110 380 62 372 C78 300 100 200 106 120 C104 95 108 70 112 40 Z\" fill=\"#fff\"/><path d=\"M112 47 L188 47\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 40 L150 376\" stroke-width=\"0.8\"/><path d=\"M64 368 C110 376 190 376 236 368\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 40 L114 18 M182 40 L186 18\" stroke-width=\"2\"/><rect x=\"110\" y=\"30\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><rect x=\"182\" y=\"30\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><path d=\"M112 40 L150 64 L188 40 C192 70 196 95 194 120 C200 200 222 300 238 372 C190 380 110 380 62 372 C78 300 100 200 106 120 C104 95 108 70 112 40 Z\" fill=\"#fff\"/><path d=\"M116 46 L150 69 L184 46\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 64 L150 376\" stroke-width=\"0.8\"/><path d=\"M64 368 C110 376 190 376 236 368\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": ["XS", "S", "M", "L", "XL"],
+  "materials": [
+    {"role": "shell", "name": "Silk charmeuse (satin)", "composition": "100% mulberry silk", "weight": "22 momme (~95 gsm)", "width_cm": 114, "consumption": 2.6, "unit": "m", "est_cost_per_unit": [28, 55], "alternatives": ["19 momme silk charmeuse (lighter, cheaper)", "Triacetate/polyester satin for a washable version"], "notes": "Bias cut needs ~40% more fabric than straight grain. Cut single-ply, hang 24 h before hemming."},
+    {"role": "facing interfacing", "name": "Silk organza", "composition": "100% silk", "weight": "~35 gsm", "width_cm": 140, "consumption": 0.1, "unit": "m", "est_cost_per_unit": [15, 25]}
+  ],
+  "trims": [
+    {"name": "Strap sliders", "spec": "8 mm, metal core, covered in self fabric or matching silk", "qty": 2, "placement": "Back straps", "est_cost_each": [0.5, 2]},
+    {"name": "Strap rings", "spec": "8 mm, metal, matching slider finish", "qty": 2, "placement": "Back strap anchors", "est_cost_each": [0.3, 1.5]},
+    {"name": "Thread", "spec": "Silk or fine polyester (Tex 18-24), colour matched", "qty": 1, "est_cost_each": [1, 3]},
+    {"name": "Labels", "spec": "Woven main label, printed care/content label at left side seam", "qty": 2, "est_cost_each": [0.3, 1.2]}
+  ],
+  "construction": [
+    {"area": "Cutting", "spec": "True bias, single ply, pattern weights not pins. Allow 24 h hang before hem is levelled."},
+    {"area": "CF / CB seams", "spec": "1 cm French seam, slightly stretched while sewing to prevent popping on the bias."},
+    {"area": "Side seams", "spec": "1 cm French seam."},
+    {"area": "Neckline", "spec": "1.5 cm self facing backed with silk organza, understitched, hand-slipstitched to body."},
+    {"area": "Straps", "spec": "Rouleau 0.6 cm finished, cut on bias, inserted between facing and shell. Front fixed, back through ring and slider."},
+    {"area": "Hem", "spec": "3 mm rolled hem after 24 h hang, levelled on the stand."},
+    {"area": "Stitching", "spec": "12-14 SPI, size 60/8-70/10 microtex needle."}
+  ],
+  "pom": [
+    {"code": "A", "name": "Bust", "how": "Across front 2.5 cm below underarm, doubled", "base": 92, "tol": 1, "grade": 4},
+    {"code": "B", "name": "Waist", "how": "Narrowest point, doubled", "base": 78, "tol": 1, "grade": 4},
+    {"code": "C", "name": "Hip", "how": "20 cm below waist, doubled", "base": 100, "tol": 1.5, "grade": 4},
+    {"code": "D", "name": "Front length", "how": "Top of CF neckline to hem", "base": 105, "tol": 1, "grade": 1},
+    {"code": "E", "name": "Hem sweep", "how": "Along hem edge, all round", "base": 190, "tol": 3, "grade": 6},
+    {"code": "F", "name": "Strap length", "how": "Front attachment to back ring, at default slider setting", "base": 38, "tol": 0.5, "grade": 1},
+    {"code": "G", "name": "Back neck drop", "how": "Top of CF neckline level to lowest point of back V", "base": 6, "tol": 0.5, "grade": 0}
+  ],
+  "tailoring_options": [
+    {"id": "length", "label": "Length", "default": "midi", "choices": [
+      {"id": "knee", "label": "Knee", "instructions": "Shorten 20 cm at lengthen/shorten line; recalc hem sweep.", "pom_delta": {"D": -20, "E": -25}, "material_delta": -0.5},
+      {"id": "midi", "label": "Midi (base)"},
+      {"id": "maxi", "label": "Floor length", "instructions": "Lengthen 30 cm; add 1 cm per side flare below hip.", "pom_delta": {"D": 30, "E": 40}, "material_delta": 0.8, "labour_delta_minutes": 10}
+    ]},
+    {"id": "back", "label": "Back neckline", "default": "v", "choices": [
+      {"id": "v", "label": "Shallow V (base)"},
+      {"id": "low", "label": "Low cowl back", "instructions": "Drop back to waist with draped cowl; add cowl facing and weights.", "pom_delta": {"G": 30}, "material_delta": 0.3, "labour_delta_minutes": 35, "cost_delta": [1, 3]}
+    ]},
+    {"id": "lining", "label": "Lining", "default": "none", "choices": [
+      {"id": "none", "label": "Unlined (base)"},
+      {"id": "silk_habotai", "label": "Silk habotai bias lining", "instructions": "Full bias lining 2 cm shorter than shell, joined at neckline.", "material_delta": 0, "labour_delta_minutes": 40, "cost_delta": [25, 45]}
+    ]},
+    {"id": "fit", "label": "Fit", "default": "skim", "choices": [
+      {"id": "skim", "label": "Skims body (base, ~4 cm ease at hip)"},
+      {"id": "relaxed", "label": "Relaxed (+6 cm ease)", "pom_delta": {"A": 4, "B": 6, "C": 6}, "material_delta": 0.2}
+    ]}
+  ],
+  "colourways": ["Black", "Champagne", "Emerald", "Ink navy", "Oyster"],
+  "mtm_measurements": ["Full bust", "Underbust", "Waist", "High hip", "Full hip", "Shoulder point to bust point", "Shoulder to waist (front)", "Waist to desired hem", "Height (with shoes worn)"],
+  "labour_minutes": [110, 170],
+  "environments": {
+    "atelier_one_off": {"notes": "Ideal route. Toile in silk-like polyester satin on the bias to check drape before cutting silk. Two fittings: toile and pre-hem."},
+    "mtm_factory": {"notes": "Requires a factory experienced with bias silk; ask for photos of previous bias work. Hem levelled after hang, which adds a day."},
+    "bulk_factory": {"notes": "Bias silk is a slow, high-reject line in bulk. Expect higher per-unit cost than for straight-grain dresses and 5-8% fabric reject allowance.", "moq": [30, 100]}
+  },
+  "qc": [
+    "Hem level within 0.5 cm all round on a size-correct form after 24 h hang",
+    "No seam popping or puckering on CF/CB French seams when stretched gently",
+    "Grain: CF line within 1 cm of true bias across the full length",
+    "Straps equal length within 0.3 cm; sliders move freely and hold",
+    "No needle holes, pulls or water spots on face of satin",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Dry clean only, or hand wash cold with silk detergent; do not wring; cool iron on reverse.",
+  "labels": "Main woven label at CB facing; care/content label (100% silk, country of origin, RN/CA no. where required) at left side seam, 8 cm above hem.",
+  "packaging": "Folded around tissue, no hard creases at the bias; or hung on a padded hanger in a breathable garment bag.",
+  "inspiration": {"source": "generic archetype", "ip_notes": "Bias slip dress is a public-domain silhouette dating to the 1930s. No branded hardware, logo or print."},
+  "open_questions": ["Preferred silk mill and whether to buy fabric for the client or let the maker source it."]
+}

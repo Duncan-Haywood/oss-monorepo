@@ -1,0 +1,450 @@
+{
+  "id": "DR-114",
+  "name": "Button-front sweetheart bustier mini dress",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening",
+    "day"
+  ],
+  "description": "Black mini dress with a seamed sweetheart bustier, 2.5 cm wide shoulder straps and a fitted bodice to the natural waist, over a flared half-circle skirt. A row of small domed gold-tone buttons runs down the centre front from the sweetheart dip to the hem. Made in a matte wool-blend double knit, fully lined.",
+  "design_details": [
+    "Sweetheart neckline with a deep CF dip (about 10 cm below the cup tops) and softly rounded cups; cup tops sit level with the armpit",
+    "Seamed cups: princess seams from the cup top to the waist front and back give shape without darts",
+    "Straight 2.5 cm self-fabric straps set at the outer cup edge front and straight down to the back neckline",
+    "Straight back neckline 6 cm below the bra line, princess seams through the back bodice",
+    "Fitted bodice to the natural waist seam; half-circle skirt flaring from the waist to a mini hem about 10 cm above the knee",
+    "CF 2.5 cm button stand with 8-9 functional 12 mm domed gold-tone shank buttons from the sweetheart dip to 10 cm above the hem",
+    "Hidden 6 mm spiral boning at the side seams and CF bodice seam so the bustier stays up when the buttons take strain"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M120 26 L126 26 L134 78 L124 76 Z M180 26 L174 26 L166 78 L176 76 Z\" fill=\"#fff\"/><path d=\"M116 74 C126 68 140 72 150 92 C160 72 174 68 184 74 C186 96 182 118 176 140 L178 150 C200 200 218 240 232 286 C190 298 110 298 68 286 C82 240 100 200 122 150 L124 140 C118 118 114 96 116 74 Z\" fill=\"#fff\"/><path d=\"M118 79 C128 74 140 78 150 97 C160 78 172 74 182 79\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M122 150 C140 153 160 153 178 150\" stroke-width=\"1\"/><path d=\"M132 74 C136 100 138 122 136 148 M168 74 C164 100 162 122 164 148\" stroke-width=\"0.8\"/><path d=\"M146 96 L146 290 M154 96 L154 290\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"100\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"118\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"136\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"160\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"184\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"208\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"232\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"256\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M112 200 L100 270 M188 200 L200 270 M130 210 L124 284 M170 210 L176 284\" stroke-width=\"0.6\"/><path d=\"M72 280 C110 291 190 291 228 280\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M124 26 L130 26 L132 82 L122 82 Z M176 26 L170 26 L168 82 L178 82 Z\" fill=\"#fff\"/><path d=\"M116 82 L184 82 C186 100 182 120 176 140 L178 150 C200 200 218 240 232 286 C190 298 110 298 68 286 C82 240 100 200 122 150 L124 140 C118 120 114 100 116 82 Z\" fill=\"#fff\"/><path d=\"M117 86 L183 86\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M122 150 C140 153 160 153 178 150\" stroke-width=\"1\"/><path d=\"M134 84 C136 106 138 126 136 148 M166 84 C164 106 162 126 164 148\" stroke-width=\"0.8\"/><path d=\"M150 82 L150 294\" stroke-width=\"0.8\"/><path d=\"M112 200 L100 270 M188 200 L200 270 M130 210 L124 284 M170 210 L176 284\" stroke-width=\"0.6\"/><path d=\"M72 280 C110 291 190 291 228 280\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 40 L190 40 L190 360 L110 360 Z\" fill=\"#fff\"/><path d=\"M136 40 L136 360 M164 40 L164 360\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 40 L150 360\" stroke-width=\"0.6\"/><circle cx=\"150\" cy=\"80\" r=\"12\" fill=\"#fff\"/><circle cx=\"150\" cy=\"80\" r=\"7\" stroke-width=\"0.8\"/><path d=\"M144 76 C147 74 151 74 154 76\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"160\" r=\"12\" fill=\"#fff\"/><circle cx=\"150\" cy=\"160\" r=\"7\" stroke-width=\"0.8\"/><path d=\"M144 156 C147 154 151 154 154 156\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"240\" r=\"12\" fill=\"#fff\"/><circle cx=\"150\" cy=\"240\" r=\"7\" stroke-width=\"0.8\"/><path d=\"M144 236 C147 234 151 234 154 236\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"320\" r=\"12\" fill=\"#fff\"/><circle cx=\"150\" cy=\"320\" r=\"7\" stroke-width=\"0.8\"/><path d=\"M144 316 C147 314 151 314 154 316\" stroke-width=\"0.8\"/><path d=\"M220 120 L220 160 M214 120 L226 120 M214 160 L226 160\" stroke-width=\"1\"/><path d=\"M230 200 C230 186 270 186 270 200 C270 210 230 210 230 200 Z\" fill=\"#fff\"/><path d=\"M246 208 L246 218 L254 218 L254 208\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool-blend double knit (ponte), black",
+      "composition": "Wool/viscose/elastane, approx. 60/37/3",
+      "weight": "~320 gsm",
+      "width_cm": 145,
+      "consumption": 1.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        40
+      ],
+      "alternatives": [
+        "Cotton or silk velvet (dressier; nap one way, adds 0.2 m)",
+        "Wool crepe (woven; needs a side zip and more ease)"
+      ],
+      "notes": "Half-circle skirt is cut in two quarter-circle pieces with a CF placket seam and CB seam; nap/shade one way."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch lining, black",
+      "composition": "Polyester/elastane or cupro/elastane",
+      "weight": "~100 gsm",
+      "width_cm": 150,
+      "consumption": 1.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        18
+      ]
+    },
+    {
+      "role": "bodice foundation",
+      "name": "Cotton coutil or firm power net",
+      "composition": "100% cotton / nylon-elastane",
+      "weight": "~200 gsm",
+      "width_cm": 150,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        25
+      ],
+      "notes": "Underlines the bustier, carries the boning channels."
+    },
+    {
+      "role": "interfacing",
+      "name": "Fusible knit tricot",
+      "composition": "Polyester",
+      "weight": "~40 gsm",
+      "width_cm": 150,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Button stand and straps."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Domed shank buttons",
+      "spec": "12 mm (19L) plain domed metal, polished gold tone, no logo or engraving",
+      "qty": 10,
+      "placement": "CF button stand (one spare)",
+      "est_cost_each": [
+        0.3,
+        2
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "6 mm, cut to about 14 cm with tips",
+      "qty": 3,
+      "placement": "Side seams and CF bodice behind button stand",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "20 mm petersham with hook and eye",
+      "qty": 1,
+      "placement": "Inside waist seam",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm transparent polyurethane",
+      "qty": 1,
+      "placement": "Sweetheart edge and back neckline stay",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 24, black; buttonhole twist Tex 40",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining; printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Pattern",
+      "spec": "Princess-seam bustier block with 2 cm negative ease at the underbust (knit) and 1 cm at the waist; cups drafted to the client's bust and underbust. Half-circle skirt from the waist seam, CF split for the placket."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Shell princess seams sewn and pressed open; coutil/power-net foundation made separately with boning channels at side seams and CF, then basted to the shell. Sweetheart edge stayed with clear elastic in the facing seam and understitched."
+    },
+    {
+      "area": "Straps",
+      "spec": "Self-fabric straps 2.5 cm finished, interfaced, sewn into the front facing seam at the outer cup and the back neckline; length set at fitting."
+    },
+    {
+      "area": "Button stand",
+      "spec": "2.5 cm interfaced self-facing stand on both CF edges from sweetheart dip to hem, topstitched 0.6 cm each side (dashed on flat). 15 mm keyhole-free straight buttonholes on wearer's right side, vertical, every 6 cm on the bodice and 6-7 cm on the skirt. Buttons on a thread shank to the knit thickness."
+    },
+    {
+      "area": "Waist",
+      "spec": "Waist seam joined through shell and foundation, petersham waist stay hooked at CF behind the buttons so the stand takes no strain."
+    },
+    {
+      "area": "Skirt and hem",
+      "spec": "Hang skirt 24 h before levelling (bias sections drop). Hem 2 cm, catch-stitched; lining hem 2 cm shorter and machine-finished."
+    },
+    {
+      "area": "Lining",
+      "spec": "Lining bagged at the neckline, felled by hand along the button stand facings, free at the hem."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Narrow zigzag or stretch stitch on knit seams, 75/11 stretch needle; 12 SPI topstitching with a straight stitch and walking foot."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At waist seam, buttoned, doubled",
+      "base": 70,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front length",
+      "how": "Top of cup at the strap to hem, straight down",
+      "base": 76,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Skirt length",
+      "how": "Waist seam to hem at CF",
+      "base": 46,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 230,
+      "tol": 4,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Strap length",
+      "how": "Front strap seam to back strap seam",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Strap width",
+      "how": "Across strap",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Sweetheart dip depth",
+      "how": "Line across cup tops to lowest point of CF dip",
+      "base": 10,
+      "tol": 0.5,
+      "grade": 0.3
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Skirt length",
+      "default": "mini",
+      "choices": [
+        {
+          "id": "mini",
+          "label": "Mini, 10 cm above knee (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Knee",
+          "instructions": "Lengthen skirt 10 cm at the hem, add one button.",
+          "pom_delta": {
+            "C": 10,
+            "D": 10,
+            "E": 40
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            0.3,
+            2
+          ]
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Lengthen skirt 28 cm; add three buttons; skirt cut in four gores to fit the fabric width.",
+          "pom_delta": {
+            "C": 28,
+            "D": 28,
+            "E": 110
+          },
+          "material_delta": 0.9,
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirt",
+      "label": "Skirt fullness",
+      "default": "half",
+      "choices": [
+        {
+          "id": "half",
+          "label": "Half circle (base)"
+        },
+        {
+          "id": "full",
+          "label": "Full circle",
+          "instructions": "Recut skirt as a full circle in four quarter pieces; hang 24 h before hemming.",
+          "pom_delta": {
+            "E": 200
+          },
+          "material_delta": 0.7,
+          "labour_delta_minutes": 20
+        },
+        {
+          "id": "aline",
+          "label": "Softer A-line",
+          "instructions": "Replace with a 4-gore A-line flaring 25 cm per side at hem.",
+          "pom_delta": {
+            "E": -90
+          },
+          "material_delta": -0.3
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "label": "Fabric",
+      "default": "ponte",
+      "choices": [
+        {
+          "id": "ponte",
+          "label": "Wool-blend double knit (base)"
+        },
+        {
+          "id": "velvet",
+          "label": "Black cotton-silk velvet",
+          "instructions": "Cut all pieces with pile running up; add 1.5 cm ease at bust and waist and an invisible side zip as the woven has no stretch.",
+          "pom_delta": {
+            "A": 1.5,
+            "B": 1.5
+          },
+          "material_delta": 0.2,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            20,
+            60
+          ]
+        },
+        {
+          "id": "crepe",
+          "label": "Wool crepe",
+          "instructions": "Woven: add ease as for velvet and an invisible left side zip.",
+          "pom_delta": {
+            "A": 1.5,
+            "B": 1.5
+          },
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "wide",
+      "choices": [
+        {
+          "id": "wide",
+          "label": "2.5 cm straps (base)"
+        },
+        {
+          "id": "thin",
+          "label": "1 cm straps",
+          "pom_delta": {
+            "G": -1.5
+          },
+          "labour_delta_minutes": 0
+        },
+        {
+          "id": "halter",
+          "label": "Halter tie at the nape",
+          "instructions": "Straps angled to the neck, joined by a 1.5 cm self-tie; back neckline lowered 4 cm with a waist-high elastic stay.",
+          "labour_delta_minutes": 25
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black with gold-tone buttons",
+    "Ivory with gold-tone buttons",
+    "Navy with silver-tone buttons",
+    "Bordeaux with gold-tone buttons"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Bra cup size worn",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder to bust point",
+    "Bust point to bust point",
+    "Front shoulder to waist over bust",
+    "Nape to waist",
+    "Waist to desired hem"
+  ],
+  "labour_minutes": [
+    260,
+    380
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best for a sculpted bustier fit. Toile in ponte with the foundation, one fitting for cup shape and strap length, a second on the shell before hemming. Buttonholes on knit need a stabilised test first."
+    },
+    "mtm_factory": {
+      "notes": "Good MTM style if the factory has a graded cup range; client gives bra size and bust measurements. Check buttonhole quality on the shell knit before the order."
+    },
+    "bulk_factory": {
+      "notes": "Simple bulk style; bustier foundation and boning add about 25% to the sewing time of a plain mini. Cup grading by bra size improves fit.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Bustier stays up with the arms raised; no gaping at the sweetheart edge or the CF dip",
+    "Button stand straight and flat; buttons spaced evenly within 0.3 cm, no pulling between buttons when seated",
+    "Buttonholes clean, cut fully, no knit ladders; buttons on a shank matching fabric thickness",
+    "Skirt hem level after 24 h hang within 0.5 cm",
+    "Straps equal length within 0.3 cm",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean, or hand wash cold for the ponte version; dry flat; cool iron on reverse with a press cloth. Velvet: dry clean and steam only.",
+  "labels": "Main woven label at CB lining; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam lining.",
+  "packaging": "Hung on a padded hanger with straps on the hanger notches and tissue in the cups, in a breathable garment bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShyozrsINBzcrrtc3-YgIkhMkjL026SpbdG-KHpKTQQjWfz7/ (fancy-dresses-14.jpg)",
+    "ip_notes": "The button-front sweetheart bustier mini with a flared skirt is a generic silhouette and is followed closely. The text overlay and the branded logo handbag in the image are ignored and not specified. Buttons are plain domed metal with no monogram, logo or interlocking motif; the dress carries no brand name or branded hardware."
+  },
+  "open_questions": [
+    "Velvet or knit: the image looks like a matte pile; confirm with the client whether velvet sheen is wanted, as it changes fit (woven) and care."
+  ]
+}
