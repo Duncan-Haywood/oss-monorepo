@@ -171,9 +171,9 @@ test('validateOrder catches tampered orders', () => {
   assert.deepEqual(validateOrder(null), ['order must be an object']);
 });
 
-test('wardrobe.py accepts the generated order (costs each line without writing files)', (t) => {
-  const py = spawnSync('python3', ['--version']);
-  if (py.status !== 0) { t.skip('python3 not available'); return; }
+test('wardrobe.py accepts the generated order (costs each line without writing files)', () => {
+  // Needs python3 (present in CI and every dev container this repo supports).
+  assert.equal(spawnSync('python3', ['--version']).status, 0, 'python3 is required for this parity test');
   const w = toWardrobeOrder(base());
   // Same calls wardrobe.py order() makes per line, minus the file writes.
   const code = `

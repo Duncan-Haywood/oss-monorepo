@@ -236,7 +236,7 @@ trademarked product lines, and names that imply heritage we don't have ("Maison"
 | "Request your quote" while checkout isn't set up | "Buy now" that can't take money |
 | One clear call to action per screen | Countdown timers, fake scarcity ("only 2 left!"), pre-ticked add-ons |
 
-**Never write:** reviews, testimonials, star ratings, client counts, "as seen in",
+**Never write:** reviews, testimonials, star ratings, client counts, media-mention badges,
 press logos, awards, celebrity or influencer mentions, "sustainable" or "ethical" claims
 without a named, checkable basis, "conflict-free" or certified-stone claims without the
 certificate, or "free" for anything that is priced into the order.

@@ -30,7 +30,7 @@ session) and a made-to-measure wardrobe of up to ~100 one-off pieces
   so. Never present an estimate as a fixed quote.
 - **AI images are labelled** "AI visualisation" wherever they appear.
 - **No fabricated social proof**: no reviews, testimonials, client
-  counts, press logos, "as seen in", awards or celebrity mentions.
+  counts, press logos, media-mention badges, awards or celebrity mentions.
 - **No fabricated suppliers**: no real factory or atelier names, prices
   or contacts that have not been checked. Use clearly marked placeholders.
 - **No brand names, logos or protected designs** in products or copy.
