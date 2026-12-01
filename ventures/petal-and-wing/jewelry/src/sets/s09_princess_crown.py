@@ -24,23 +24,23 @@ PT = 1.0  # plate thickness for the small crowns
 
 # per scale: width, n points, centre height, edge height, rail height, tips, valley stones, hearts, bead r
 CROWN = dict(
-    XL=dict(W=16.0, n=5, band=4.4, hc=9.2, he=6.8, conc=0.95,
+    XL=dict(W=16.0, n=5, band=3.4, hc=10.4, he=7.4, conc=1.7,
             tips=[('round', 1.8, 'white'), ('pear', (5, 3), 'white'), ('pear', (6, 4), 'pink')],
             valley=None, heart=2.6, bead=0.42),
-    L=dict(W=12.0, n=3, band=3.9, hc=8.2, he=6.0, conc=0.95,
+    L=dict(W=12.0, n=3, band=3.2, hc=9.2, he=6.8, conc=1.7,
            tips=[('round', 2.0, 'white'), ('pear', (5, 3), 'pink')],
            valley=('round', 1.5, 'white'), heart=2.4, bead=0.42),
-    M=dict(W=8.6, n=3, band=3.4, hc=7.0, he=5.0, conc=0.95,
-           tips=[('fin', 0.6, None), ('pearb', (5, 3), 'pink')],
+    M=dict(W=8.6, n=3, band=2.7, hc=8.0, he=5.8, conc=1.7,
+           tips=[('fin', 0.6, None), ('pear', (5, 3), 'pink')],
            valley=None, heart=1.9, bead=0.4),
-    S=dict(W=6.0, n=3, band=2.3, hc=4.8, he=3.8, conc=0.95,
+    S=dict(W=6.0, n=3, band=2.6, hc=5.6, he=4.6, conc=1.6,
            tips=[('fin', 0.55, None), ('fin', 0.6, None)],
            valley=None, heart=0, bead=0.38, rail_stone=('round', 1.5, 'pink')),
     # one-off crowns for the band ring and the cuff (same language, more points)
-    _band=dict(W=19.0, n=7, band=2.9, hc=8.0, he=4.2, conc=0.95,
-               tips=[('fin', 0.55, None), ('round', 1.5, 'pink'), ('round', 2.0, 'white'), ('pearb', (5, 3), 'pink')],
+    _band=dict(W=19.0, n=7, band=2.6, hc=8.4, he=4.6, conc=1.6,
+               tips=[('fin', 0.55, None), ('round', 1.5, 'pink'), ('round', 2.0, 'white'), ('pear', (5, 3), 'pink')],
                valley=None, heart=0, bead=0.38),
-    _cuff=dict(W=58.0, n=11, band=4.0, hc=9.4, he=5.4, conc=0.95,
+    _cuff=dict(W=58.0, n=11, band=3.6, hc=10.0, he=6.0, conc=1.7,
                tips=[('fin', 0.6, None), ('fin', 0.6, None), ('round', 1.8, 'white'), ('round', 2.0, 'pink'),
                      ('pear', (5, 3), 'white'), ('pear', (6, 4), 'pink')],
                valley=('round', 1.5, 'white'), heart=2.4, bead=0.42),
@@ -373,10 +373,10 @@ def build_s09_studs(size=None):
            bom=BOM['drop'], qty=2)
 def build_s09_drops(size=None):
     def lay(L):
-        put_centred(L, 'M', tips=[('fin', 0.6, None), ('round', 1.8, 'white')])
+        H = put_centred(L, 'M', tips=[('fin', 0.6, None), ('round', 1.8, 'white')])
         # pear below the rail, point down
-        py = -3.8 - 3.0
-        L.put(plate(_pear_outline(6, 4, 0, py, -90).buffer(-0.6).buffer(0.3).union(sg.box(-0.6, py, 0.6, -3.4)),
+        py = -H / 2 - 3.6
+        L.put(plate(_pear_outline(6, 4, 0, py, -90).buffer(-0.6).buffer(0.3).union(sg.box(-0.6, py, 0.6, -H / 2 + 0.6)),
                     PT, refine=None),
               [dict(kind='prong', shape='pear', d=(6, 4), pos=(0, py, PT + 0.43 * 4 + 0.45), rot=-90, color='pink')])
     return earring('s09-drops', flat(lay), 'drop')
