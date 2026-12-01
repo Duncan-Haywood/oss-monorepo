@@ -1,9 +1,9 @@
 ---
 title: "The two paid apps the audits skipped: one meets the bar, one oversells its explanations"
-seo_title: "Auditing an e-invoice checker and a residential takeoff against a senior professional's bar"
+seo_title: "Auditing a paid e-invoice checker and a residential takeoff app"
 date: 2026-12-01
 tags: [quality-audit, evaluation, testing, construction, e-invoicing]
-description: "First audits of the paid e-invoice and residential takeoff apps: every recomputed number held, one meets the bar, the other promises plain-language explanations it cannot give."
+description: "First audits of the paid e-invoice and takeoff apps: every recomputed number held; one meets the bar, one oversells its explanations."
 ---
 
 [Reflection 4](2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md) found
