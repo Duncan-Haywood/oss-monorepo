@@ -12,6 +12,21 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- California proof of notice lists the receipts on file (2026-12-01, Crew and up, with lien waivers;
+  ca-proof-receipts-listed; the "Not done" of California notices part 3 and the Next list's
+  California preliminary notice part 4). The § 8118 proof of notice declaration printed § 8118(b)'s
+  checklist of mail documents to attach, but not which of them the sub had already kept with the
+  record, so whoever filed it had to open the job to see what to staple on. The PDF now adds
+  "Documents on file for this notice (attach a copy of each)": each file kept with the notice
+  record, oldest first, by name and kind (mailing receipt, proof of delivery, other); the signed
+  declaration is left out, being the proof itself. No files, no list. `caProofOfNotice`'s
+  `filesKept` (`packages/lien-waivers/src/ca-proof.ts`), `noticeFilesKept`
+  (`services/payapps/notice-files.ts`, read after the record's org and job check). Tests:
+  `packages/lien-waivers/test/ca-proof.test.ts` (order, placement, blank names, none),
+  `test/worker/ca-notice-files.test.ts` (two receipts and a signed copy uploaded; the PDF lists the
+  two in order, not the signed one). Not done: Code Civ. Proc. § 2015.5's perjury sentence (its
+  official text is still not in the snapshot).
+
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
   keep rules checked against the change order, RFI and pay application printers, which lay out by
@@ -1260,7 +1275,8 @@ nothing to copy. No customers yet. Paid plans are dark
   deleting the job clears them too). A company that drops below Crew still lists and downloads the
   proof it kept. Rows in `lien_notice_files` (migration 0042); service
   `services/payapps/notice-files.ts`; worker test `test/worker/ca-notice-files.test.ts`. Not done:
-  listing the attached receipts on the § 8118 proof PDF, and the § 2015.5 perjury sentence.
+  listing the attached receipts on the § 8118 proof PDF (done 2026-12-01, ca-proof-receipts-listed),
+  and the § 2015.5 perjury sentence.
 
 - Lien deadline per job (2026-11-27, every plan; job-lien-deadlines). The job page's "Lien deadline"
   panel takes the property's state, whether the job is residential (where the state has a shorter
@@ -3836,8 +3852,8 @@ nothing to copy. No customers yet. Paid plans are dark
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
-  once the official text is reachable; the attached receipts listed on the proof PDF (part 3, the
-  job history and the receipts kept with each record, done 2026-11-26)
+  once the official text is reachable (part 3, the job history and the receipts kept with each
+  record, done 2026-11-26; the receipts listed on the proof PDF, done 2026-12-01)
 - Job costing, part 3 is done (2026-11-26): lines picked by class when a company tracks jobs by
   class instead of customer (bills, checks, card charges, vendor credits, journal entries and
   purchase orders, job-costing-part-3-by-class; docs/QUICKBOOKS.md). Next, if people ask: a class
