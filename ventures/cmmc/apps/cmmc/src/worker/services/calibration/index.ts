@@ -24,6 +24,7 @@ import {
   validateCalibration,
   validateGauge,
 } from "@shared/calibration";
+import type { FeedCalibration } from "@shared/quality-objectives";
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { correctiveAction, evidence, gauge, gaugeCalibration } from "../../db/schema";
@@ -119,6 +120,25 @@ function asLike(g: GaugeRow, history: readonly CalibrationRow[]): GaugeLike {
     lastCalibratedOn: last?.calibratedOn ?? null,
     dueOn,
   };
+}
+
+/**
+ * Every calibration on record with its gauge's id and whether the gauge is in use, for the quality
+ * objectives that fill from the gauge list (@shared/quality-objectives, "cal_on_time"). The due date
+ * is the one recorded with the calibration, or its interval after it.
+ */
+export async function feedCalibrations(ctx: AppContext, orgId: string): Promise<FeedCalibration[]> {
+  const [rows, by] = await Promise.all([listGauges(ctx, orgId), historyByGauge(ctx, orgId)]);
+  return rows.flatMap((g) =>
+    (by.get(g.id) ?? []).map((c) => ({
+      gaugeId: g.id,
+      tag: g.tag,
+      inUse: g.status === "active",
+      calibratedOn: c.calibratedOn,
+      dueOn: c.dueOn ?? (c.intervalMonths ? nextDue(c.calibratedOn, c.intervalMonths) : null),
+      asFound: c.asFound,
+    })),
+  );
 }
 
 export async function listGauges(ctx: AppContext, orgId: string): Promise<GaugeRow[]> {

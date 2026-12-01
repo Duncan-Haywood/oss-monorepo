@@ -997,6 +997,120 @@ export const OFFICIAL_TEMPLATES = {
    "Gebruik voor een gewone factuur 380; voor een creditnota in UBL een CreditNote-document met cbc:CreditNoteTypeCode 381, in CII ram:TypeCode 381. Voor voorschot-, deel- en eindfacturen in een project passen 326 of de bouwcodes 875, 876 en 877, als het ontvangende platform ze aanvaardt. Schrijf alleen de cijfers in cbc:InvoiceTypeCode (UBL) of rsm:ExchangedDocument/ram:TypeCode (CII). Nationale regels (XRechnung, Peppol, Frankrijk) kunnen minder codes toestaan dan deze lijst."
   ]
  },
+ "BR-CL-03": {
+  "source": "en16931",
+  "en": [
+   "Amount currency is not an ISO 4217 code.",
+   "Write the three-letter code in capitals in every currencyID attribute, for example currencyID=\"EUR\". Use the same code as the Invoice currency code (BT-5) on all amounts in that currency. Fix the currency setting in the invoicing software rather than the file, so the next invoice is right too."
+  ],
+  "de": [
+   "Währung eines Betrags ist kein ISO-4217-Code.",
+   "Tragen Sie in jedes Attribut currencyID den dreistelligen Code in Großbuchstaben ein, zum Beispiel currencyID=\"EUR\". Verwenden Sie für alle Beträge in dieser Währung denselben Code wie den Code der Rechnungswährung (BT-5). Korrigieren Sie die Währungseinstellung in der Rechnungssoftware statt nur in der Datei, damit auch die nächste Rechnung stimmt."
+  ],
+  "fr": [
+   "Devise d'un montant non conforme à l'ISO 4217.",
+   "Saisissez le code à trois lettres en majuscules dans chaque attribut currencyID, par exemple currencyID=\"EUR\". Utilisez pour tous les montants dans cette devise le même code que le code de devise de la facture (BT-5). Corrigez le paramètre de devise dans le logiciel de facturation plutôt que dans le seul fichier, pour que la prochaine facture soit juste."
+  ],
+  "nl": [
+   "Valuta van een bedrag is geen ISO 4217-code.",
+   "Schrijf in elk attribuut currencyID de drieletterige code in hoofdletters, bijvoorbeeld currencyID=\"EUR\". Gebruik voor alle bedragen in die valuta dezelfde code als de factuurvaluta (BT-5). Corrigeer de valuta-instelling in de factuursoftware in plaats van alleen het bestand, zodat ook de volgende factuur klopt."
+  ]
+ },
+ "BR-CL-04": {
+  "source": "en16931",
+  "en": [
+   "Invoice currency code is not an ISO 4217 code.",
+   "Put the three-letter ISO 4217 code in cbc:DocumentCurrencyCode (UBL) or ram:InvoiceCurrencyCode (CII). Use the same code in the currencyID of every amount in that currency. Check the currency in the customer or invoice template so the software writes the code itself."
+  ],
+  "de": [
+   "Code der Rechnungswährung ist kein ISO-4217-Code.",
+   "Tragen Sie den dreistelligen ISO-4217-Code in cbc:DocumentCurrencyCode (UBL) oder ram:InvoiceCurrencyCode (CII) ein. Verwenden Sie denselben Code im currencyID jedes Betrags in dieser Währung. Prüfen Sie die Währung im Kundenstamm oder in der Rechnungsvorlage, damit die Software den Code selbst schreibt."
+  ],
+  "fr": [
+   "Code de devise de la facture non conforme à l'ISO 4217.",
+   "Saisissez le code ISO 4217 à trois lettres dans cbc:DocumentCurrencyCode (UBL) ou ram:InvoiceCurrencyCode (CII). Utilisez le même code dans l'attribut currencyID de chaque montant dans cette devise. Vérifiez la devise dans la fiche client ou le modèle de facture, pour que le logiciel écrive lui-même le code."
+  ],
+  "nl": [
+   "Code van de factuurvaluta is geen ISO 4217-code.",
+   "Zet de drieletterige ISO 4217-code in cbc:DocumentCurrencyCode (UBL) of ram:InvoiceCurrencyCode (CII). Gebruik dezelfde code in het currencyID van elk bedrag in die valuta. Controleer de valuta in de klantgegevens of het factuursjabloon, zodat de software de code zelf schrijft."
+  ]
+ },
+ "BR-CL-05": {
+  "source": "en16931",
+  "en": [
+   "VAT accounting currency code is not an ISO 4217 code.",
+   "Put the three-letter code of the VAT accounting currency in cbc:TaxCurrencyCode (UBL) or ram:TaxCurrencyCode (CII). If the VAT is in the invoice currency, leave the element out altogether. When it is present, also give the VAT total in that currency as a second VAT total (BT-111)."
+  ],
+  "de": [
+   "Code der Umsatzsteuer-Buchungswährung ist kein ISO-4217-Code.",
+   "Tragen Sie den dreistelligen Code der Umsatzsteuer-Buchungswährung in cbc:TaxCurrencyCode (UBL) oder ram:TaxCurrencyCode (CII) ein. Steht die Umsatzsteuer in der Rechnungswährung, lassen Sie das Element ganz weg. Ist es vorhanden, geben Sie den Umsatzsteuergesamtbetrag auch in dieser Währung als zweiten Gesamtbetrag an (BT-111)."
+  ],
+  "fr": [
+   "Code de la devise de comptabilisation de la TVA non conforme à l'ISO 4217.",
+   "Saisissez le code à trois lettres de la devise de comptabilisation de la TVA dans cbc:TaxCurrencyCode (UBL) ou ram:TaxCurrencyCode (CII). Si la TVA est dans la devise de la facture, supprimez complètement l'élément. S'il est présent, indiquez aussi le montant total de TVA dans cette devise, comme second total de TVA (BT-111)."
+  ],
+  "nl": [
+   "Code van de btw-boekingsvaluta is geen ISO 4217-code.",
+   "Zet de drieletterige code van de btw-boekingsvaluta in cbc:TaxCurrencyCode (UBL) of ram:TaxCurrencyCode (CII). Staat de btw in de factuurvaluta, laat het element dan helemaal weg. Als het aanwezig is, geef dan ook het btw-totaal in die valuta als tweede btw-totaal (BT-111)."
+  ]
+ },
+ "BR-CL-06": {
+  "source": "en16931",
+  "en": [
+   "VAT point date code is not an allowed code.",
+   "Write one of the allowed codes: cbc:DescriptionCode inside cac:InvoicePeriod in UBL, ram:DueDateTypeCode inside the VAT breakdown in CII. If you know the actual date, give the Value added tax point date (BT-7) instead; an invoice may not carry both. If neither applies, leave the element out: most invoices need neither."
+  ],
+  "de": [
+   "Code für das Datum der Steuerfälligkeit ist nicht zulässig.",
+   "Tragen Sie einen der erlaubten Codes ein: cbc:DescriptionCode in cac:InvoicePeriod in UBL, ram:DueDateTypeCode in der Umsatzsteueraufschlüsselung in CII. Kennen Sie das Datum selbst, geben Sie stattdessen das Datum der Steuerfälligkeit (BT-7) an; beides zugleich ist nicht erlaubt. Trifft keines zu, lassen Sie das Element weg: Die meisten Rechnungen brauchen keines von beiden."
+  ],
+  "fr": [
+   "Code de date d'exigibilité de la TVA non autorisé.",
+   "Saisissez l'un des codes admis : cbc:DescriptionCode dans cac:InvoicePeriod en UBL, ram:DueDateTypeCode dans la ventilation de TVA en CII. Si vous connaissez la date elle-même, indiquez plutôt la date d'exigibilité de la TVA (BT-7) ; une facture ne peut pas porter les deux. Si aucun ne s'applique, supprimez l'élément : la plupart des factures n'ont besoin ni de l'un ni de l'autre."
+  ],
+  "nl": [
+   "Code voor de btw-opeisbaarheidsdatum is niet toegestaan.",
+   "Schrijf een van de toegestane codes: cbc:DescriptionCode in cac:InvoicePeriod in UBL, ram:DueDateTypeCode in de btw-uitsplitsing in CII. Kent u de datum zelf, geef dan de btw-opeisbaarheidsdatum (BT-7); een factuur mag niet beide bevatten. Is geen van beide van toepassing, laat het element dan weg: de meeste facturen hebben geen van beide nodig."
+  ]
+ },
+ "BR-CL-10": {
+  "source": "en16931",
+  "en": [
+   "Party identifier scheme is not an ISO 6523 ICD code.",
+   "Replace the word with the ICD number of the scheme: 0088 for a GLN, 0060 for DUNS, 0009 for SIRET, 0002 for SIREN. If no ICD code fits, leave the schemeID attribute out: the identifier may be given without a scheme. Give a SEPA creditor identifier only as the seller's or payee's identifier, with schemeID=\"SEPA\"."
+  ],
+  "de": [
+   "Schema der Partei-Kennung ist kein ISO-6523-ICD-Code.",
+   "Ersetzen Sie das Wort durch die ICD-Nummer des Schemas: 0088 für GLN, 0060 für DUNS, 0009 für SIRET, 0002 für SIREN. Passt kein ICD-Code, lassen Sie das Attribut schemeID weg: Die Kennung darf ohne Schema angegeben werden. Geben Sie eine Gläubiger-Identifikationsnummer nur als Kennung des Verkäufers oder Zahlungsempfängers an, mit schemeID=\"SEPA\"."
+  ],
+  "fr": [
+   "Schéma de l'identifiant d'une partie non conforme à la liste ISO 6523 ICD.",
+   "Remplacez le mot par le numéro ICD du schéma : 0088 pour un GLN, 0060 pour DUNS, 0009 pour SIRET, 0002 pour SIREN. Si aucun code ICD ne convient, supprimez l'attribut schemeID : l'identifiant peut être donné sans schéma. N'indiquez un identifiant créancier SEPA que comme identifiant du vendeur ou du bénéficiaire, avec schemeID=\"SEPA\"."
+  ],
+  "nl": [
+   "Schema van de partij-identificatie is geen ISO 6523 ICD-code.",
+   "Vervang het woord door het ICD-nummer van het schema: 0088 voor GLN, 0060 voor DUNS, 0106 voor KvK, 0208 voor het Belgische ondernemingsnummer. Past geen ICD-code, laat het attribuut schemeID dan weg: de identificatie mag zonder schema worden gegeven. Geef een SEPA-incassant-ID alleen als identificatie van verkoper of begunstigde, met schemeID=\"SEPA\"."
+  ]
+ },
+ "BR-CL-11": {
+  "source": "en16931",
+  "en": [
+   "Legal registration identifier scheme is not an ISO 6523 ICD code.",
+   "Replace the word with the ICD number of the register: 0002 for SIREN, 0208 for the Belgian enterprise number, 0106 for the Dutch Chamber of Commerce. If the register has no ICD code (a German Handelsregister number, for example), leave the schemeID attribute out and keep the number itself. The VAT identifier goes in its own field (BT-31, BT-48), not here."
+  ],
+  "de": [
+   "Schema der Registerkennung ist kein ISO-6523-ICD-Code.",
+   "Ersetzen Sie das Wort durch die ICD-Nummer des Registers: 0002 für SIREN, 0208 für die belgische Unternehmensnummer, 0106 für die niederländische Handelskammer. Hat das Register keinen ICD-Code (etwa eine deutsche Handelsregisternummer), lassen Sie das Attribut schemeID weg und behalten die Nummer selbst. Die USt-IdNr. gehört in ihr eigenes Feld (BT-31, BT-48), nicht hierher."
+  ],
+  "fr": [
+   "Schéma de l'identifiant d'immatriculation non conforme à la liste ISO 6523 ICD.",
+   "Remplacez le mot par le numéro ICD du registre : 0002 pour le SIREN, 0208 pour le numéro d'entreprise belge, 0106 pour la Chambre de commerce néerlandaise. Si le registre n'a pas de code ICD (un numéro du Handelsregister allemand, par exemple), supprimez l'attribut schemeID et gardez le numéro lui-même. Le numéro de TVA va dans son propre champ (BT-31, BT-48), pas ici."
+  ],
+  "nl": [
+   "Schema van de registratie-identificatie is geen ISO 6523 ICD-code.",
+   "Vervang het woord door het ICD-nummer van het register: 0106 voor de KvK, 0208 voor het Belgische ondernemingsnummer, 0002 voor SIREN. Heeft het register geen ICD-code (een Duits Handelsregister-nummer bijvoorbeeld), laat het attribuut schemeID dan weg en houd het nummer zelf. Het btw-nummer hoort in een eigen veld (BT-31, BT-48), niet hier."
+  ]
+ },
  "BR-CL-14": {
   "source": "en16931",
   "en": [
@@ -1016,6 +1130,82 @@ export const OFFICIAL_TEMPLATES = {
    "Zoek de tweeletterige ISO 3166-1-code op van elk land op de factuur. Schrijf die in hoofdletters en zonder spaties in elk landveld: cbc:IdentificationCode in UBL, ram:CountryID in CII. Corrigeer de stamgegevens van uw klanten en leveranciers, zodat ook de volgende factuur klopt."
   ]
  },
+ "BR-CL-16": {
+  "source": "en16931",
+  "en": [
+   "Payment means code is not a UNTDID 4461 code.",
+   "Put the UNTDID 4461 code in cbc:PaymentMeansCode (UBL) or ram:TypeCode inside ram:SpecifiedTradeSettlementPaymentMeans (CII), for example 58 for a SEPA credit transfer. If you want the words on the invoice too, put them in the payment means text, not in the code: the name attribute in UBL, ram:Information in CII. Map each payment method in the invoicing software to its code once, so every invoice carries it."
+  ],
+  "de": [
+   "Code der Zahlungsart ist kein UNTDID-4461-Code.",
+   "Tragen Sie den UNTDID-4461-Code in cbc:PaymentMeansCode (UBL) oder ram:TypeCode in ram:SpecifiedTradeSettlementPaymentMeans (CII) ein, zum Beispiel 58 für eine SEPA-Überweisung. Soll die Zahlungsart auch als Text erscheinen, schreiben Sie ihn in den Text der Zahlungsart, nicht in den Code: das Attribut name in UBL, ram:Information in CII. Ordnen Sie jeder Zahlungsart in der Rechnungssoftware einmal ihren Code zu, damit jede Rechnung ihn trägt."
+  ],
+  "fr": [
+   "Code du moyen de paiement non conforme à l'UNTDID 4461.",
+   "Saisissez le code UNTDID 4461 dans cbc:PaymentMeansCode (UBL) ou ram:TypeCode dans ram:SpecifiedTradeSettlementPaymentMeans (CII), par exemple 58 pour un virement SEPA. Si vous voulez aussi le libellé sur la facture, mettez-le dans le texte du moyen de paiement, pas dans le code : l'attribut name en UBL, ram:Information en CII. Associez une fois pour toutes chaque moyen de paiement du logiciel de facturation à son code, pour que chaque facture le porte."
+  ],
+  "nl": [
+   "Code van de betaalwijze is geen UNTDID 4461-code.",
+   "Zet de UNTDID 4461-code in cbc:PaymentMeansCode (UBL) of ram:TypeCode binnen ram:SpecifiedTradeSettlementPaymentMeans (CII), bijvoorbeeld 58 voor een SEPA-overschrijving. Wilt u de betaalwijze ook als tekst op de factuur, zet die dan in de tekst van de betaalwijze, niet in de code: het attribuut name in UBL, ram:Information in CII. Koppel in de factuursoftware elke betaalwijze eenmalig aan haar code, zodat elke factuur die meekrijgt."
+  ]
+ },
+ "BR-CL-17": {
+  "source": "en16931",
+  "en": [
+   "VAT category code is not one of the EN 16931 codes.",
+   "Write the category letter in cbc:ID inside cac:TaxCategory (UBL) or ram:CategoryCode inside ram:CategoryTradeTax (CII). Give every reduced or standard rate as S with the percentage in the rate field, and use Z, E, AE, K, G or O only for those cases. Which category applies to a sale is a VAT question for the seller or their adviser; this rule only checks that the code is one of the ten."
+  ],
+  "de": [
+   "Umsatzsteuerkategorie ist keiner der Codes der EN 16931.",
+   "Tragen Sie den Buchstaben der Kategorie in cbc:ID inside cac:TaxCategory (UBL) or ram:CategoryCode inside ram:CategoryTradeTax (CII) ein. Geben Sie jeden ermäßigten oder Normalsatz als S mit dem Prozentsatz im Feld für den Steuersatz an, und verwenden Sie Z, E, AE, K, G oder O nur für diese Fälle. Welche Kategorie für einen Umsatz gilt, ist eine Umsatzsteuerfrage für den Verkäufer oder seine Steuerberatung; diese Regel prüft nur, dass der Code einer der zehn ist."
+  ],
+  "fr": [
+   "Code de catégorie de TVA hors des codes de l'EN 16931.",
+   "Saisissez la lettre de la catégorie dans cbc:ID inside cac:TaxCategory (UBL) or ram:CategoryCode inside ram:CategoryTradeTax (CII). Indiquez chaque taux normal ou réduit en S avec le pourcentage dans le champ du taux, et réservez Z, E, AE, K, G ou O à ces cas. La catégorie applicable à une opération est une question de TVA pour le vendeur ou son conseil ; cette règle vérifie seulement que le code est l'un des dix."
+  ],
+  "nl": [
+   "Btw-categoriecode is geen van de EN 16931-codes.",
+   "Schrijf de letter van de categorie in cbc:ID inside cac:TaxCategory (UBL) or ram:CategoryCode inside ram:CategoryTradeTax (CII). Geef elk normaal of verlaagd tarief als S met het percentage in het tariefveld, en gebruik Z, E, AE, K, G of O alleen voor die gevallen. Welke categorie op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code een van de tien is."
+  ]
+ },
+ "BR-CL-18": {
+  "source": "en16931",
+  "en": [
+   "VAT category code is not one of the EN 16931 codes.",
+   "Write the category letter in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Give every reduced or standard rate as S with the percentage in the rate field, and use Z, E, AE, K, G or O only for those cases. Which category applies to a sale is a VAT question for the seller or their adviser; this rule only checks that the code is one of the ten."
+  ],
+  "de": [
+   "Umsatzsteuerkategorie ist keiner der Codes der EN 16931.",
+   "Tragen Sie den Buchstaben der Kategorie in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII) ein. Geben Sie jeden ermäßigten oder Normalsatz als S mit dem Prozentsatz im Feld für den Steuersatz an, und verwenden Sie Z, E, AE, K, G oder O nur für diese Fälle. Welche Kategorie für einen Umsatz gilt, ist eine Umsatzsteuerfrage für den Verkäufer oder seine Steuerberatung; diese Regel prüft nur, dass der Code einer der zehn ist."
+  ],
+  "fr": [
+   "Code de catégorie de TVA hors des codes de l'EN 16931.",
+   "Saisissez la lettre de la catégorie dans cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Indiquez chaque taux normal ou réduit en S avec le pourcentage dans le champ du taux, et réservez Z, E, AE, K, G ou O à ces cas. La catégorie applicable à une opération est une question de TVA pour le vendeur ou son conseil ; cette règle vérifie seulement que le code est l'un des dix."
+  ],
+  "nl": [
+   "Btw-categoriecode is geen van de EN 16931-codes.",
+   "Schrijf de letter van de categorie in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Geef elk normaal of verlaagd tarief als S met het percentage in het tariefveld, en gebruik Z, E, AE, K, G of O alleen voor die gevallen. Welke categorie op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code een van de tien is."
+  ]
+ },
+ "BR-CL-22": {
+  "source": "en16931",
+  "en": [
+   "VAT exemption reason code is not a VATEX code.",
+   "Put a VATEX code in cbc:TaxExemptionReasonCode (UBL) or ram:ExemptionReasonCode (CII), written exactly as the list has it, with hyphens. If no VATEX code fits, leave the code out and give the reason as text in the VAT exemption reason text (BT-120): the breakdown needs the code or the text. Which exemption applies to a sale is a VAT question for the seller or their adviser; this rule only checks that the code is on the list."
+  ],
+  "de": [
+   "Code des Befreiungsgrunds ist kein VATEX-Code.",
+   "Tragen Sie einen VATEX-Code in cbc:TaxExemptionReasonCode (UBL) oder ram:ExemptionReasonCode (CII) ein, genau wie in der Liste, mit Bindestrichen. Passt kein VATEX-Code, lassen Sie den Code weg und geben Sie den Grund als Text im Text des Befreiungsgrunds (BT-120) an: Die Aufschlüsselung braucht den Code oder den Text. Welche Befreiung für einen Umsatz gilt, ist eine Umsatzsteuerfrage für den Verkäufer oder seine Steuerberatung; diese Regel prüft nur, dass der Code auf der Liste steht."
+  ],
+  "fr": [
+   "Code du motif d'exonération hors de la liste VATEX.",
+   "Saisissez un code VATEX dans cbc:TaxExemptionReasonCode (UBL) ou ram:ExemptionReasonCode (CII), écrit exactement comme dans la liste, avec les tirets. Si aucun code VATEX ne convient, supprimez le code et donnez le motif en texte dans le texte du motif d'exonération (BT-120) : la ventilation exige le code ou le texte. L'exonération applicable à une opération est une question de TVA pour le vendeur ou son conseil ; cette règle vérifie seulement que le code est dans la liste."
+  ],
+  "nl": [
+   "Code van de vrijstellingsreden is geen VATEX-code.",
+   "Zet een VATEX-code in cbc:TaxExemptionReasonCode (UBL) of ram:ExemptionReasonCode (CII), precies zoals in de lijst, met koppeltekens. Past geen VATEX-code, laat de code dan weg en geef de reden als tekst in de tekst van de vrijstellingsreden (BT-120): de uitsplitsing heeft de code of de tekst nodig. Welke vrijstelling op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code op de lijst staat."
+  ]
+ },
  "BR-CL-23": {
   "source": "en16931",
   "en": [
@@ -1033,6 +1223,44 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Eenheid is geen code uit UN/ECE-aanbeveling 20/21.",
    "Koppel elke eenheid in uw software aan haar code uit aanbeveling 20/21, bijvoorbeeld stuk aan H87, uur aan HUR en forfait aan LS. Schrijf de code exact en in hoofdletters in het attribuut unitCode van cbc:InvoicedQuantity / cbc:BaseQuantity (CII: ram:BilledQuantity / ram:BasisQuantity). Het leesbare label mag op de pdf blijven staan; alleen de code hoort in het XML-attribuut."
+  ]
+ },
+ "BR-CL-24": {
+  "source": "en16931",
+  "en": [
+   "Attachment type is not one of the six allowed MIME codes.",
+   "Write the exact MIME code in the mimeCode attribute of cbc:EmbeddedDocumentBinaryObject (UBL) or ram:AttachmentBinaryObject (CII). Convert any other file to PDF before attaching it; a spreadsheet may stay .xlsx, .ods or .csv. Check that the filename attribute's extension matches the type, so the receiver can open the file."
+  ],
+  "de": [
+   "Anhangstyp ist keiner der sechs erlaubten MIME-Codes.",
+   "Tragen Sie den genauen MIME-Code in das Attribut mimeCode von cbc:EmbeddedDocumentBinaryObject (UBL) oder ram:AttachmentBinaryObject (CII) ein. Wandeln Sie jede andere Datei vor dem Anhängen in PDF um; eine Tabelle darf .xlsx, .ods oder .csv bleiben. Prüfen Sie, dass die Endung im Attribut filename zum Typ passt, damit der Empfänger die Datei öffnen kann."
+  ],
+  "fr": [
+   "Type de pièce jointe hors des six codes MIME admis.",
+   "Saisissez le code MIME exact dans l'attribut mimeCode de cbc:EmbeddedDocumentBinaryObject (UBL) ou ram:AttachmentBinaryObject (CII). Convertissez tout autre fichier en PDF avant de le joindre ; un tableur peut rester en .xlsx, .ods ou .csv. Vérifiez que l'extension de l'attribut filename correspond au type, pour que le destinataire puisse ouvrir le fichier."
+  ],
+  "nl": [
+   "Bijlagetype is geen van de zes toegestane MIME-codes.",
+   "Schrijf de exacte MIME-code in het attribuut mimeCode van cbc:EmbeddedDocumentBinaryObject (UBL) of ram:AttachmentBinaryObject (CII). Zet elk ander bestand om naar PDF voordat u het bijvoegt; een spreadsheet mag .xlsx, .ods of .csv blijven. Controleer dat de extensie in het attribuut filename bij het type past, zodat de ontvanger het bestand kan openen."
+  ]
+ },
+ "BR-CL-25": {
+  "source": "en16931",
+  "en": [
+   "Electronic address scheme is not a CEF EAS code.",
+   "Write the EAS code in the schemeID attribute of cbc:EndpointID (UBL) or ram:URIID (CII): EM for an email address, 0204 for a Leitweg-ID, 9930 for a German VAT number. Ask the buyer which electronic address they receive on; a public buyer gives its Leitweg-ID, a Peppol participant its Peppol identifier. Store the scheme with the address in the customer record so the software writes both."
+  ],
+  "de": [
+   "Schema der elektronischen Adresse ist kein CEF-EAS-Code.",
+   "Tragen Sie den EAS-Code in das Attribut schemeID von cbc:EndpointID (UBL) oder ram:URIID (CII) ein: EM für eine E-Mail-Adresse, 0204 für eine Leitweg-ID, 9930 für eine deutsche USt-IdNr. Fragen Sie den Käufer, unter welcher elektronischen Adresse er empfängt; ein öffentlicher Auftraggeber nennt seine Leitweg-ID, ein Peppol-Teilnehmer seine Peppol-Kennung. Speichern Sie das Schema mit der Adresse im Kundenstamm, damit die Software beides schreibt."
+  ],
+  "fr": [
+   "Schéma de l'adresse électronique hors de la liste CEF EAS.",
+   "Saisissez le code EAS dans l'attribut schemeID de cbc:EndpointID (UBL) ou ram:URIID (CII) : EM pour une adresse de courriel, 0225 pour une adresse de facturation électronique française, 0204 pour une Leitweg-ID. Demandez à l'acheteur à quelle adresse électronique il reçoit ; sa plateforme agréée ou l'annuaire lui donne la sienne. Enregistrez le schéma avec l'adresse dans la fiche client pour que le logiciel écrive les deux."
+  ],
+  "nl": [
+   "Schema van het elektronisch adres is geen CEF EAS-code.",
+   "Schrijf de EAS-code in het attribuut schemeID van cbc:EndpointID (UBL) of ram:URIID (CII): EM voor een e-mailadres, 0208 voor een Belgisch ondernemingsnummer, 0106 voor een KvK-nummer. Vraag de koper op welk elektronisch adres hij ontvangt; een Peppol-deelnemer geeft zijn Peppol-identificatie. Bewaar het schema samen met het adres in de klantgegevens, zodat de software beide schrijft."
   ]
  },
  "BR-CO-03": {
