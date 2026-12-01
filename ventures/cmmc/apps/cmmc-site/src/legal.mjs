@@ -21,7 +21,7 @@ export const LEGAL_DOCS = [
     key: "terms",
     path: "/terms",
     description:
-      "CMMC Workspace's Terms of Service: what the service is and is not (no certification, no CUI), plans and billing through Paddle, your content, liability and Colorado law.",
+      "CMMC Workspace's Terms of Service: what it is and is not (no certification, no CUI), plans and billing through Paddle, your content and Colorado law.",
   },
   {
     key: "refunds",
@@ -33,7 +33,7 @@ export const LEGAL_DOCS = [
     key: "privacy",
     path: "/privacy-policy",
     description:
-      "CMMC Workspace's privacy policy: what the workspace stores about your organization and its people, the services that process it, how long it is kept and how to close your account.",
+      "CMMC Workspace's privacy policy: what it stores about your organization, the services that process it, how long it is kept and how to close your account.",
   },
   {
     key: "acceptable-use",
