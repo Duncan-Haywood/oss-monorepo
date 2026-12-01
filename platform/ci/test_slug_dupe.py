@@ -103,12 +103,30 @@ class T(unittest.TestCase):
     def test_default_window_is_14_days(self):
         seen = []
         orig = slug_dupe.check
-        slug_dupe.check = lambda slug, days, remote: seen.append((days, remote)) or (False, [], [])
+        slug_dupe.check = lambda slug, days, remote, **kw: seen.append((days, remote)) or (False, [], [])
         try:
             slug_dupe.main(["x"])
         finally:
             slug_dupe.check = orig
         self.assertEqual(seen, [(14, "origin")])
+
+    def test_own_claim_says_held_not_claim_it(self):
+        # friction 2026-11-30 18:25: after its own claim, slug_dupe still said
+        # "unless you have claimed it, claim it before building".
+        import contextlib, io
+        orig = slug_dupe.check
+        def fake(slug, days, remote, mine=None):
+            mine.append("claim/process/zed")
+            return False, [], []
+        slug_dupe.check = fake
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                slug_dupe.main(["zed", "--no-fetch", "--no-search"])
+        finally:
+            slug_dupe.check = orig
+        self.assertIn("claimed by this run: claim/process/zed", out.getvalue())
+        self.assertNotIn("unless you have claimed it", out.getvalue())
 
     def test_check_default_window_is_14_days(self):
         import inspect

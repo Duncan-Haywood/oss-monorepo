@@ -57,7 +57,7 @@ def is_keyword(slug):
     return any(c in slug for c in " :")
 
 
-def check(slug, days=14, remote="origin", ref=None):
+def check(slug, days=14, remote="origin", ref=None, mine=None):
     """Return (on_main, recent_commits, other_branches).
 
     A keyword (is_keyword) is searched in commit subjects only: no directory or branch name
@@ -77,9 +77,19 @@ def check(slug, days=14, remote="origin", ref=None):
     heads = [l.split("\t") for l in out.splitlines() if "\t" in l] if rc == 0 else []
     _, cur = git("branch", "--show-current")
     # archive/* only preserves history (research/_mirror/archive.py); nobody is building there.
-    return on_main, commits, [ref.removeprefix("refs/heads/") for sha, ref in heads
-                              if ref.removeprefix("refs/heads/") != cur.strip()
-                              and not ref.startswith("refs/heads/archive/") and not own_claim(sha)]
+    others = []
+    for sha, name in heads:
+        name = name.removeprefix("refs/heads/")
+        if name == cur.strip() or name.startswith("archive/"):
+            continue
+        if own_claim(sha):
+            # This session's own claim: not a rival, but main() says the claim is held
+            # rather than "claim it before building" (friction 2026-11-30 18:25).
+            if mine is not None:
+                mine.append(name)
+            continue
+        others.append(name)
+    return on_main, commits, others
 
 
 def own_claim(sha, tag=None):
@@ -204,7 +214,8 @@ def main(argv=None):
     found = search_prs(a.slug, a.days, repo, loose=loose) if repo else None
     cut = refresh(a.remote, a.days, a.budget, deepen=found is None) if not a.no_fetch else None
     try:
-        on_main, commits, branches = check(a.slug, a.days, a.remote)
+        mine = []
+        on_main, commits, branches = check(a.slug, a.days, a.remote, mine=mine)
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
@@ -238,7 +249,9 @@ def main(argv=None):
         print(f"notice: PR {m} may be the same work (slug spelled with spaces); read it before building")
     if not (on_main or commits or branches or merged or open_ or loose):
         print(f"{a.slug}: no duplicate found")
-    if not any(b.startswith("claim/") for b in branches):
+    for b in mine:
+        print(f"claimed by this run: {b}; build it, and name the slug in your PR title")
+    if not mine and not any(b.startswith("claim/") for b in branches):
         # This check cannot see a PR another run opens ten minutes later (2026-11-28: two runs
         # built the same PayApps slice, ca-public-notice-of-completion, and neither claimed it).
         print(f"next: unless you have claimed it, claim it before building: `python3 platform/ci/roadmap_claim.py <app> --slug {a.slug}` "
