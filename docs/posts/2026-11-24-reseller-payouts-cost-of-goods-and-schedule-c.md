@@ -587,6 +587,25 @@ wages gives a $400 deduction, not $278.81. The limits, what counts as QBI
 and the loss carryforward are on the
 [QBI deduction page](https://marisstella.app/seller-books/qbi-deduction).
 
+## An LLC doesn't change the Schedule C (added 2026-12-01)
+
+"Get an LLC" is the advice every reseller hears once sales pick up. For
+federal tax, a one-owner LLC that makes no election is "disregarded as
+separate from its owner", in the IRS's words: its sales, fees and cost of
+goods go on your own Schedule C, and "an individual owner of a
+single-member LLC that operates a trade or business is subject to the tax
+on net earnings from self employment in the same manner as a sole
+proprietorship." The marketplace's W-9 still takes your SSN or EIN, "not
+the LLC's EIN". A $20,000 profit pays $2,825.91 of self-employment tax
+either way. What can change is the state bill: California charges every
+LLC organized or doing business there $800 a year until it is cancelled,
+4% of that profit. An LLC is a liability question for a lawyer in your
+state, and an S corporation election (payroll, a reasonable wage, Form
+1120-S) is a calculation for a tax professional. Seller Books keeps the
+books for a one-owner LLC filing Schedule C; it does not prepare Form 1065
+or 1120-S. The sources are on the
+[do I need an LLC to resell? page](https://marisstella.app/seller-books/reseller-llc).
+
 ## Sharing the books with your bookkeeper (added 2026-11-26)
 
 The Business plan's extra seats are meant for the people who touch a

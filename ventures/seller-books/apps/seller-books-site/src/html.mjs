@@ -198,6 +198,7 @@ ${stackTables(page.body)}
       <a href="${href("/reseller-tax-calendar")}">Reseller tax calendar</a>
       <a href="${href("/self-employment-tax")}">Self-employment tax</a>
       <a href="${href("/qbi-deduction")}">QBI deduction</a>
+      <a href="${href("/reseller-llc")}">Do I need an LLC?</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>
