@@ -274,7 +274,10 @@ describe("editing a routing in place", () => {
       lineMatchesRouting(
         {
           ...line,
-          operations: line.operations.map((o) => ({ ...o, setupMinutes: o.setupMinutes + 1 })),
+          operations: line.operations.map((o) => ({
+            ...o,
+            setupMinutes: (o.setupMinutes ?? 0) + 1,
+          })),
         },
         dto,
       ),

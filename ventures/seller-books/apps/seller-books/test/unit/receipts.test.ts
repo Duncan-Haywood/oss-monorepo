@@ -85,10 +85,38 @@ describe("purchaseProof", () => {
       items: 5,
       covered: 3,
       coveredCents: 2800,
+      rebuiltOnly: 0,
+      rebuiltOnlyCents: 0,
       zeroCost: 1,
       missing: 1,
       missingCents: 1500,
       missingIds: ["d"],
     });
+  });
+
+  it("splits out the covered items whose only files are rebuilt records", async () => {
+    const { purchaseProof } = await import("@shared/receipts");
+    const items = [
+      { id: "a", lotId: "L1", costCents: 1000 },
+      { id: "b", lotId: "L1", costCents: 1000 },
+      { id: "c", lotId: null, costCents: 800 },
+      { id: "d", lotId: "L2", costCents: 700 },
+      { id: "e", lotId: null, costCents: 1500 },
+    ];
+    // L1 has only a rebuilt file; c has a rebuilt one and an original; d's own file is rebuilt but its lot
+    // has an original.
+    const p = purchaseProof(
+      items,
+      { lots: new Set(["L1", "L2"]), items: new Set(["c", "d"]) },
+      { lots: new Set(["L2"]), items: new Set(["c"]) },
+    );
+    expect(p).toMatchObject({ covered: 4, rebuiltOnly: 2, rebuiltOnlyCents: 2000, missing: 1 });
+    // No originals at all: every covered item is rebuilt only.
+    const none = purchaseProof(
+      items,
+      { lots: new Set(["L1"]), items: new Set(["e"]) },
+      { lots: new Set(), items: new Set() },
+    );
+    expect(none).toMatchObject({ covered: 3, rebuiltOnly: 3, rebuiltOnlyCents: 3500 });
   });
 });
