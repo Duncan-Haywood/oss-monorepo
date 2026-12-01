@@ -69,6 +69,9 @@ export function fixedName(name) {
 /** @param {string} name */
 export const diffName = (name) => `${fixedName(name).replace(/\.fixed\.[^.]+$/, "")}.diff`;
 
+/** A rule-page link only when it points at the public rule pages over https; else "". @param {unknown} u */
+export const safeRuleUrl = (u) => (typeof u === "string" && /^https:\/\/marisstella\.app\/einvoice-preflight\/rules\/[a-z]{2}\/[a-z0-9-]+$/.test(u) ? u : "");
+
 /**
  * The rows the page shows for one checked invoice: blocking findings first, then warnings, each
  * with its plain-language explanation if there is one.
@@ -86,6 +89,7 @@ export function summarizeResult(result) {
       action: f.explanation?.action ? String(f.explanation.action) : f.fix ? String(f.fix) : "",
       source: f.explanation?.source ? String(f.explanation.source) : "checker",
       notice: f.explanation?.notice ? String(f.explanation.notice) : "",
+      url: safeRuleUrl(f.explanation?.url),
     }))
     .sort((/** @type {any} */ a, /** @type {any} */ b) => Number(b.blocking) - Number(a.blocking));
   const fixes = result?.fixes ?? null;

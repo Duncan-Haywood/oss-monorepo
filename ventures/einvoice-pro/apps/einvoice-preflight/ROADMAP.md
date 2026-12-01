@@ -8,6 +8,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
+  medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
+  an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an
+  accountant was sent came back as the checker's text). `pro/build-official-catalog.mjs` turns the free
+  edition's 194 rule-page explanations (`ventures/einvoice-preflight/rules/data`) into
+  `pro/explain-catalog-official.mjs`; `explain.mjs` uses it after the in-house templates and before the model,
+  with a notice that the text is general and its figures are examples, and a link to the full page in the
+  language shown (workspace and printable view, `rulePage`, only to `https://marisstella.app/einvoice-preflight/rules/`).
+  Also: a KoSIT BR-DE message is no longer called English in the fallback notice (the audit's low defect), and
+  a rule id such as `constructor` no longer crashes the template lookup (it read `Object.prototype`). Tests:
+  `pro/explain-official.test.mjs` (7; the first fails when the module drifts from the data). Not done: the
+  long tail beyond the 194 (code-list BR-CL-*, the rest of BR-CO and Peppol) still needs a model; Polish text
+  for official rules; native reads of the DE/FR/NL page texts (they are the free pages' own).
+
 - Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
   is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
   PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,

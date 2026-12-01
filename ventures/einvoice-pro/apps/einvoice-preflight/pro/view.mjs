@@ -14,9 +14,10 @@
 
 import { isBlocking } from "../report.mjs";
 import { decodeXmlRefs } from "../xmlvalues.mjs";
+import { safeRuleUrl } from "./web/workspace-lib.mjs";
 
 /** @typedef {"de" | "fr" | "en" | "nl" | "pl"} Lang */
-/** @typedef {{ rule: string, message: string, fix?: string, path?: string, severity?: string, explanation?: { title?: string, action?: string, source?: string, notice?: string } }} Finding */
+/** @typedef {{ rule: string, message: string, fix?: string, path?: string, severity?: string, explanation?: { title?: string, action?: string, source?: string, notice?: string, url?: string } }} Finding */
 /** @typedef {{ file?: string, sha256?: string, status?: string, profile?: string, profileDetected?: boolean, schematron?: string, findings?: Finding[] }} Check */
 
 /** The page's own policy (in a meta element, so it holds when the file is opened from disk). */
@@ -33,7 +34,7 @@ const T = {
     general: "Findings not tied to one field", seller: "Seller", buyer: "Buyer", details: "Invoice details", lines: "Invoice lines",
     vat: "VAT breakdown", totals: "Totals", payment: "Payment", notes: "Notes", other: "Other values read from the file",
     missing: "missing", unreadable: "This view lays out EN 16931 invoices (UBL, CII, Factur-X / ZUGFeRD). This file is in another format or could not be read, so only the check's result is shown.",
-    ai: "AI", checker: "Checker's text", path: "Field", none: "No findings.", page: "Page generated", warning: "warning",
+    ai: "AI", checker: "Checker's text", path: "Field", none: "No findings.", page: "Page generated", warning: "warning", rulePage: "Full explanation of this rule",
     number: "Invoice number", issue: "Issue date", type: "Document type", currency: "Currency", due: "Due date", buyerRef: "Buyer reference (Leitweg-ID)",
     order: "Order reference", delivery: "Delivery date", periodStart: "Billing period start", periodEnd: "Billing period end", spec: "Specification",
     process: "Business process", preceding: "Preceding invoice", terms: "Payment terms", exemption: "VAT exemption reason", format: "Syntax",
@@ -50,7 +51,7 @@ const T = {
     general: "Befunde ohne einzelnes Feld", seller: "Verkäufer", buyer: "Käufer", details: "Rechnungsangaben", lines: "Rechnungspositionen",
     vat: "Umsatzsteueraufschlüsselung", totals: "Summen", payment: "Zahlung", notes: "Bemerkungen", other: "Weitere Werte aus der Datei",
     missing: "fehlt", unreadable: "Diese Ansicht stellt EN-16931-Rechnungen dar (UBL, CII, Factur-X / ZUGFeRD). Diese Datei hat ein anderes Format oder ließ sich nicht lesen; daher wird nur das Prüfergebnis gezeigt.",
-    ai: "KI", checker: "Text des Prüfprogramms", path: "Feld", none: "Keine Befunde.", page: "Seite erstellt", warning: "Warnung",
+    ai: "KI", checker: "Text des Prüfprogramms", path: "Feld", none: "Keine Befunde.", page: "Seite erstellt", warning: "Warnung", rulePage: "Ausführliche Erklärung dieser Regel",
     number: "Rechnungsnummer", issue: "Rechnungsdatum", type: "Dokumentart", currency: "Währung", due: "Fälligkeitsdatum", buyerRef: "Käuferreferenz (Leitweg-ID)",
     order: "Bestellreferenz", delivery: "Lieferdatum", periodStart: "Abrechnungszeitraum von", periodEnd: "Abrechnungszeitraum bis", spec: "Spezifikation",
     process: "Geschäftsprozess", preceding: "Vorausgegangene Rechnung", terms: "Zahlungsbedingungen", exemption: "Grund der Steuerbefreiung", format: "Syntax",
@@ -67,7 +68,7 @@ const T = {
     general: "Constats sans champ unique", seller: "Vendeur", buyer: "Acheteur", details: "Informations de la facture", lines: "Lignes de facture",
     vat: "Ventilation de la TVA", totals: "Totaux", payment: "Paiement", notes: "Notes", other: "Autres valeurs lues dans le fichier",
     missing: "absent", unreadable: "Cette vue présente les factures EN 16931 (UBL, CII, Factur-X / ZUGFeRD). Ce fichier est dans un autre format ou n'a pas pu être lu ; seul le résultat du contrôle est affiché.",
-    ai: "IA", checker: "Texte du contrôleur", path: "Champ", none: "Aucun constat.", page: "Page générée le", warning: "avertissement",
+    ai: "IA", checker: "Texte du contrôleur", path: "Champ", none: "Aucun constat.", page: "Page générée le", warning: "avertissement", rulePage: "Explication complète de cette règle",
     number: "Numéro de facture", issue: "Date d'émission", type: "Type de document", currency: "Devise", due: "Date d'échéance", buyerRef: "Référence acheteur",
     order: "Référence de commande", delivery: "Date de livraison", periodStart: "Période facturée du", periodEnd: "Période facturée au", spec: "Spécification",
     process: "Processus métier", preceding: "Facture antérieure", terms: "Conditions de paiement", exemption: "Motif d'exonération de TVA", format: "Syntaxe",
@@ -84,7 +85,7 @@ const T = {
     general: "Bevindingen zonder één veld", seller: "Verkoper", buyer: "Koper", details: "Factuurgegevens", lines: "Factuurregels",
     vat: "Btw-specificatie", totals: "Totalen", payment: "Betaling", notes: "Opmerkingen", other: "Andere waarden uit het bestand",
     missing: "ontbreekt", unreadable: "Deze weergave toont EN 16931-facturen (UBL, CII, Factur-X / ZUGFeRD). Dit bestand heeft een ander formaat of kon niet worden gelezen; alleen het resultaat van de controle wordt getoond.",
-    ai: "AI", checker: "Tekst van de controle", path: "Veld", none: "Geen bevindingen.", page: "Pagina gemaakt", warning: "waarschuwing",
+    ai: "AI", checker: "Tekst van de controle", path: "Veld", none: "Geen bevindingen.", page: "Pagina gemaakt", warning: "waarschuwing", rulePage: "Volledige uitleg van deze regel",
     number: "Factuurnummer", issue: "Factuurdatum", type: "Documentsoort", currency: "Valuta", due: "Vervaldatum", buyerRef: "Referentie koper",
     order: "Ordernummer", delivery: "Leverdatum", periodStart: "Factuurperiode van", periodEnd: "Factuurperiode tot", spec: "Specificatie",
     process: "Bedrijfsproces", preceding: "Eerdere factuur", terms: "Betalingsvoorwaarden", exemption: "Reden btw-vrijstelling", format: "Syntaxis",
@@ -101,7 +102,7 @@ const T = {
     general: "Ustalenia niezwiązane z jednym polem", seller: "Sprzedawca", buyer: "Nabywca", details: "Dane faktury", lines: "Pozycje faktury",
     vat: "Zestawienie VAT", totals: "Sumy", payment: "Płatność", notes: "Uwagi", other: "Inne wartości odczytane z pliku",
     missing: "brak", unreadable: "Ten widok przedstawia faktury EN 16931 (UBL, CII, Factur-X / ZUGFeRD). Ten plik ma inny format lub nie udało się go odczytać, dlatego pokazano tylko wynik kontroli.",
-    ai: "AI", checker: "Tekst walidatora", path: "Pole", none: "Brak ustaleń.", page: "Strona utworzona", warning: "ostrzeżenie",
+    ai: "AI", checker: "Tekst walidatora", path: "Pole", none: "Brak ustaleń.", page: "Strona utworzona", warning: "ostrzeżenie", rulePage: "Pełne wyjaśnienie tej reguły (po angielsku)",
     number: "Numer faktury", issue: "Data wystawienia", type: "Rodzaj dokumentu", currency: "Waluta", due: "Termin płatności", buyerRef: "Referencja nabywcy",
     order: "Numer zamówienia", delivery: "Data dostawy", periodStart: "Okres rozliczeniowy od", periodEnd: "Okres rozliczeniowy do", spec: "Specyfikacja",
     process: "Proces biznesowy", preceding: "Faktura pierwotna", terms: "Warunki płatności", exemption: "Podstawa zwolnienia z VAT", format: "Składnia",
@@ -234,7 +235,9 @@ export function renderInvoiceView(invoice, check, opts = {}) {
             const blocking = blockingOf(f);
             return `<li id="f${n}" value="${n}" class="${blocking ? "bad" : "warn"}"><p><a class="back" href="#m${n}">${n}</a> <code>${esc(f.rule)}</code>${blocking ? "" : ` <span class="sev">(${esc(t.warning)})</span>`} <strong>${esc(head)}</strong></p>${
               e.action ? `<p>${esc(e.action)}</p>` : f.fix ? `<p>${esc(f.fix)}</p>` : ""
-            }${e.title ? `<p class="small">${esc(t.checker)}: ${esc(f.message)}</p>` : ""}${f.path ? `<p class="small">${esc(t.path)}: <code>${esc(f.path)}</code></p>` : ""}${
+            }${e.title ? `<p class="small">${esc(t.checker)}: ${esc(f.message)}</p>` : ""}${
+              safeRuleUrl(e.url) ? `<p class="small"><a href="${esc(e.url)}" rel="noopener">${esc(t.rulePage)}</a></p>` : ""
+            }${f.path ? `<p class="small">${esc(t.path)}: <code>${esc(f.path)}</code></p>` : ""}${
               e.source === "llm" || e.notice ? `<p class="small notice">${e.source === "llm" ? `${esc(t.ai)}: ` : ""}${esc(e.notice ?? "")}</p>` : ""
             }</li>`;
           })
