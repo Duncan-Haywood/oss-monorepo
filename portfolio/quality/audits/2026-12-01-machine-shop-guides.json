@@ -263,7 +263,8 @@
       "what": "The Conditional Level 2 88-point boundary is untested: changing score >= CONDITIONAL_MIN to > in scoreOk or possible leaves all 402 tests green, so a regression would tell a shop at exactly 88 that Conditional status is out of reach. The only Conditional test uses scores 106 and 103.",
       "where": "ventures/machine-shop-guides/sprs.test.mjs:66",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "medium",
@@ -301,6 +302,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
   "verdict": "Meets the bar at 3 on every dimension. Eleven outputs recomputed against sources the author did not write all matched: SPRS Annex A weights (44/14/51, floor -203) and the 32 CFR 170.21 Conditional rules including the 88 boundary, 59 Level 1 objectives, steel bar weights against the standard table (2.673/2.947/3.403 lb/ft), the bar stock and machine-hour-rate examples to 4 dp, a hand job-shop lot cost, the DFARS 7012 72-hour clock across DST, the 180-day closeout, the quote-vs-actual median, and the STEP reader against 9 kernel-truth parts. 402 tests pass in 4.6 s with LibreOffice recalculation running; 6 of 8 seeded mutants were caught, the two survivors both at the untested 88-point Conditional boundary (sprs.test.mjs:66). Served pages load with the disclaimer and make no network calls. Not 4: the 88 boundary is untested, the 68-part geometry claim is reproducible from the tree for only 9 parts, density presets are unsourced nominals (304 at 8.00), and a quality manager would find no gauge-calibration tool."
 }

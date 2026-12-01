@@ -187,14 +187,16 @@
       "what": "A sit that starts after midnight (e.g. 00:30-03:00) gets no late-night extra: lateMin = min(e, 1440+360) - max(s, late) is negative when s < lateAfter on the same clock day, contradicting the comment that the late window runs until 6am. The quote and invoice under-charge such sits ($60 instead of $72.50 at the default card).",
       "where": "ventures/babysitting-business-kit/engine.mjs:257",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "medium",
       "what": "Three exact-threshold rules are untested: the Pub 926 household-employee flag at exactly $3,000 (>= vs >), the 76c mileage step on 2026-07-01 itself, and the no-fee cancellation at exactly cancelHours. Each boundary mutant left all 334 tests green.",
       "where": "ventures/babysitting-business-kit/engine.mjs:444",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "medium",
@@ -239,6 +241,6 @@
       "origin": "maintenance"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
   "verdict": "Does not meet the bar, on verification alone. Every 2026 tax constant matches the IRS text fetched today (Rev. Proc. 2025-32, the 2026 newsroom page, Pub 926, the standard-mileage page), and seven of eight recomputed outputs (SE tax, two federal estimates, safe harbor, a multi-child late quote, the guide's set-aside table, constants) match hand calculations exactly; the server turns a website inquiry into a scored lead with a reply draft, and the served site and its seven guides load. Against: 3 of 8 seeded boundary mutants survive the 334-test suite (the $3,000 household-employee line, the July 1 mileage step, the cancellation cut-off), a sit starting after midnight loses its late-night extra, due dates ignore holidays from 2028, and, as a product the portfolio classes as a subscription, it has no paid tier or hosted option at all. Scores: correctness 3, completeness 3, verification 2, craft 3, claims 3, fitness 3, domain 3."
 }
