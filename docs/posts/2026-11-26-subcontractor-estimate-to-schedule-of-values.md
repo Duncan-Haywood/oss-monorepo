@@ -130,6 +130,43 @@ quantity and unit cost and shows both figures. Subtotal and total rows are left 
 estimate adds its own. Rows that do not read, such as "ten" in the quantity column, are listed
 with the row number and the reason.
 
+## When the plans change: compare the revised takeoff
+
+Plans get revised after the bid goes out, and after it is won. The takeoff is re-run, and the
+question is what moved and what it is worth. "Compare a revised takeoff" on an estimate reads the
+new material list (the same files the import reads) and lists every line added, taken off or
+changed in quantity against the bid. The file is read in your browser.
+
+Lines are matched on bid item, category, description and unit, ignoring case and spacing. A line
+on both keeps the bid's unit cost, because a change is priced at the rates the contract was built
+on; if the new file shows a different price, the line says so but the bid's price is used. A new
+line takes the file's price, or comes in at $0 marked to be priced. A line the file no longer has
+comes off at its bid cost. Only the categories in the file are compared, so the labor you typed
+by hand stays as bid (re-price it yourself if the change moves it). A bid item the file has no rows
+for at all, such as a siding section left out of a framing re-run, is listed and kept unless you
+tick the box to take it off.
+
+An invented example, with 5% tax on material and 10% markup on material (tax included). The bid's
+Framing item has 100 studs at $4.00 and 20 sheets of OSB at $15.00. The revised list has 120 studs
+(the supplier now says $4.25), no OSB, and 50 hurricane ties at $1.00:
+
+| Change | Line | Bid qty | Revised qty | Unit cost | Cost change |
+|---|---|---|---|---|---|
+| Changed | Studs | 100 | 120 | $4.00 (the bid's) | +$80.00 |
+| Removed | OSB | 20 | 0 | $15.00 | -$300.00 |
+| Added | Hurricane ties | 0 | 50 | $1.00 | +$50.00 |
+
+Framing material goes from $700.00 to $530.00, so the cost falls $170.00, the tax $8.50 (from
+$35.00 to $26.50) and the markup $17.85 (from $73.50 to $55.65): a price change of -$196.35. That
+figure is the estimate's own arithmetic run on the lines after, minus the lines before, so it
+carries exactly the tax and markup the bid did.
+
+On an open bid, "Apply" puts the revised lines in the editor for you to check and save. On a won
+bid, "Create pending change order" makes one change order on the job, numbered after the last one,
+with an item for each bid item whose price moved on the schedule-of-values line of the same name
+(or a new line for a bid item the job does not have yet). It is pending like any other change order
+until the GC approves it. An add alternate the GC did not take is shown and left out.
+
 ## Add and deduct alternates
 
 Bid forms often ask for alternates: "Alternate No. 1: provide a controls package, add $___" or
@@ -239,8 +276,8 @@ deduct that is only part of an item has to be set up as its own bid item. It doe
 quantities or tell you what markup the market will bear. It does not send anything to the GC:
 it drafts the email, and you attach the PDF and send it yourself. It does not yet remember when you
 last followed up on a bid. The budget split goes down to the five cost types, not to your own cost
-codes, and a sub quote on the estimate does not yet become a subcontract commitment on the job,
-because the estimate does not keep the sub's name.
+codes. A revised takeoff does not move the job's cost budgets with its change order, and it does
+not scale labor from a change in material: both are yours to adjust.
 
 PayApps is our hosted pay-app billing for specialty subcontractors. It covers estimates,
 schedules of values, change orders, pay applications, retainage, lien waivers, RFIs,
