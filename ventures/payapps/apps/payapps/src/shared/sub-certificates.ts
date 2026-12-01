@@ -18,8 +18,24 @@
 //   A sub exempt from workers' compensation (a sole proprietor with a state exemption certificate)
 //   is recorded as a workers' compensation certificate with the exemption's expiry date and a note.
 // - Archived certificates (replaced by a renewal) never count and are never warned about.
+// - Flow-down (sub-insurance-flow-down-limits): a job requirement the company marks "flows down"
+//   (project_insurance_requirements.flows_down; the GC's subcontract usually makes the company
+//   require of its subs what it must carry) applies to every subcontract on that job. Its coverage
+//   joins the required kinds there, and a current certificate is checked against its limits and
+//   endorsements with the same rules as the company's own (insurance-requirements.ts
+//   checkRequirements: a limit not typed is "not recorded", never assumed met; the sub's own
+//   umbrella counts only when the requirement says so). A certificate that falls short is the
+//   problem "short", reported instead of "expiring" for the same row (it needs replacing anyway).
+//   Nothing flows down unless the company ticks it: many subcontracts accept lower limits from
+//   lower tiers, and a warning on every sub would be noise.
 // PayApps reads only what the user typed from each certificate. It does not call the insurer.
 import { certificateStatus, INSURANCE_KIND_LABELS, type InsuranceKind } from "./insurance";
+import {
+  type CertificateCoverage,
+  checkRequirements,
+  type InsuranceRequirement,
+  requirementText,
+} from "./insurance-requirements";
 
 /** What a lower-tier subcontract is expected to have on file. */
 export const SUB_REQUIRED_KINDS: readonly InsuranceKind[] = ["general_liability", "workers_comp"];
@@ -33,7 +49,17 @@ export interface SubCertificateInput {
   /** YYYY-MM-DD. */
   expiresOn: string;
   archived: boolean;
+  /** What the certificate shows, for a flowed-down requirement's check; absent reads as not typed. */
+  effectiveOn?: string | null;
+  eachOccurrenceCents?: number | null;
+  aggregateCents?: number | null;
+  additionalInsured?: boolean;
+  waiverOfSubrogation?: boolean;
+  primaryNoncontributory?: boolean;
 }
+
+/** Each job's requirements that flow down to its subs, by project id. */
+export type FlowDowns = Readonly<Record<string, readonly InsuranceRequirement[]>>;
 
 export interface SubcontractInput {
   projectId: string;
@@ -82,7 +108,7 @@ export function vendorKey(name: string): string {
   return words.join(" ");
 }
 
-export type SubGapProblem = "missing" | "expired" | "expiring";
+export type SubGapProblem = "missing" | "expired" | "short" | "expiring";
 
 export interface SubCertificateGap {
   vendor: string;
@@ -95,19 +121,61 @@ export interface SubCertificateGap {
   expiresOn: string | null;
   daysLeft: number | null;
   message: string;
+  /** "short" only: the flowed-down requirement, and what the certificate on file lacks. */
+  requirement?: InsuranceRequirement;
+  shortfalls?: string[];
 }
 
-const PROBLEM_RANK: Record<SubGapProblem, number> = { missing: 0, expired: 1, expiring: 2 };
+const PROBLEM_RANK: Record<SubGapProblem, number> = {
+  missing: 0,
+  expired: 1,
+  short: 2,
+  expiring: 3,
+};
+
+const coverage = (c: SubCertificateInput): CertificateCoverage => ({
+  id: c.id,
+  kind: c.kind,
+  label: null,
+  carrier: null,
+  effectiveOn: c.effectiveOn ?? null,
+  expiresOn: c.expiresOn,
+  archived: c.archived,
+  eachOccurrenceCents: c.eachOccurrenceCents ?? null,
+  aggregateCents: c.aggregateCents ?? null,
+  additionalInsured: c.additionalInsured ?? false,
+  waiverOfSubrogation: c.waiverOfSubrogation ?? false,
+  primaryNoncontributory: c.primaryNoncontributory ?? false,
+});
+
+/**
+ * What a flowed-down requirement finds missing on a sub's certificates in force today (limits and
+ * endorsements only: a missing or lapsed certificate is reported as such by the caller). Empty when
+ * it is met, or when no certificate is in force (one that has not started yet is left alone).
+ */
+export function flowDownShortfalls(
+  requirement: InsuranceRequirement,
+  certificates: SubCertificateInput[],
+  today: string,
+): string[] {
+  const [check] = checkRequirements([requirement], certificates.map(coverage), today);
+  if (!check || check.met) return [];
+  return check.gaps
+    .filter((g) => g.kind === "limit" || g.kind === "limit_unknown" || g.kind === "endorsement")
+    .map((g) => g.message.replace(/the job asks for/g, "the job's requirements ask for"));
+}
 
 /**
  * Each open-job subcontract's required coverages with no current certificate from that vendor for
- * that job (or a blanket one): missing first, then expired, then expiring, then by vendor and job.
+ * that job (or a blanket one), or a current one short of a requirement the job flows down: missing
+ * first, then expired, then short, then expiring, then by vendor and job.
  * One row per vendor, job and coverage, however many subcontracts the vendor has on the job.
  */
 export function subCertificateGaps(
   subcontracts: SubcontractInput[],
   certificates: SubCertificateInput[],
   today: string,
+  flowDowns: FlowDowns = {},
 ): SubCertificateGap[] {
   const active = certificates.filter((c) => !c.archived);
   const seen = new Set<string>();
@@ -115,17 +183,21 @@ export function subCertificateGaps(
   for (const s of subcontracts) {
     const key = vendorKey(s.vendor);
     if (!key) continue;
-    for (const kind of SUB_REQUIRED_KINDS) {
+    const flowed = flowDowns[s.projectId] ?? [];
+    const kinds = [
+      ...SUB_REQUIRED_KINDS,
+      ...flowed.map((r) => r.kind).filter((k) => !SUB_REQUIRED_KINDS.includes(k)),
+    ];
+    // The sub's certificates for this job (or blanket), every coverage: an umbrella may count.
+    const theirs = active.filter(
+      (c) => vendorKey(c.vendor) === key && (c.projectId === null || c.projectId === s.projectId),
+    );
+    for (const kind of kinds) {
       const id = `${key}\u0000${s.projectId}\u0000${kind}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      const best = active
-        .filter(
-          (c) =>
-            c.kind === kind &&
-            vendorKey(c.vendor) === key &&
-            (c.projectId === null || c.projectId === s.projectId),
-        )
+      const best = theirs
+        .filter((c) => c.kind === kind)
         .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0];
       const label = INSURANCE_KIND_LABELS[kind].toLowerCase();
       if (!best) {
@@ -143,6 +215,27 @@ export function subCertificateGaps(
         continue;
       }
       const st = certificateStatus(best.expiresOn, today);
+      const requirement = flowed.find((r) => r.kind === kind);
+      const shortfalls =
+        requirement && st.status !== "expired"
+          ? flowDownShortfalls(requirement, theirs, today)
+          : [];
+      if (requirement && shortfalls.length > 0) {
+        out.push({
+          vendor: s.vendor,
+          projectId: s.projectId,
+          projectName: s.projectName,
+          kind,
+          problem: "short",
+          certificateId: best.id,
+          expiresOn: best.expiresOn,
+          daysLeft: st.daysLeft,
+          message: `${s.vendor}'s ${label} certificate falls short of what ${s.projectName} flows down to subs: ${shortfalls.join(" ")}`,
+          requirement,
+          shortfalls,
+        });
+        continue;
+      }
       if (st.status === "current") continue;
       out.push({
         vendor: s.vendor,
@@ -173,7 +266,13 @@ export interface CertificateRequestInput {
   company: string;
   vendor: string;
   /** The coverages to send, with the job each is for (null: every job). */
-  items: { kind: InsuranceKind; projectName: string | null; expiresOn: string | null }[];
+  items: {
+    kind: InsuranceKind;
+    projectName: string | null;
+    expiresOn: string | null;
+    /** A flowed-down requirement the certificate on file falls short of: the line names it. */
+    requirement?: InsuranceRequirement;
+  }[];
   /** The GC to name as additional certificate holder, when one job is involved. */
   gcName?: string | null;
 }
@@ -189,6 +288,9 @@ export function certificateRequestEmail(v: CertificateRequestInput): {
   const lines = v.items.map((i) => {
     const what = INSURANCE_KIND_LABELS[i.kind];
     const job = i.projectName ? ` for ${i.projectName}` : "";
+    if (i.requirement) {
+      return `- ${requirementText(i.requirement)}${job} (the certificate we have does not show all of it)`;
+    }
     const was = i.expiresOn ? ` (the one we have expired or expires ${i.expiresOn})` : "";
     return `- ${what}${job}${was}`;
   });
@@ -215,7 +317,7 @@ export function certificateRequestEmail(v: CertificateRequestInput): {
 /** One lower-tier sub with insurance gaps, as the weekly email lists it. */
 export interface SubToChase {
   vendor: string;
-  /** This sub's gaps, in subCertificateGaps order (missing, expired, expiring). */
+  /** This sub's gaps, in subCertificateGaps order (missing, expired, short, expiring). */
   gaps: SubCertificateGap[];
   /** The worst problem among them. */
   problem: SubGapProblem;
@@ -226,7 +328,7 @@ export const MAX_SUB_GAP_PHRASES = 4;
 
 /**
  * The gaps grouped one row a sub (names matched as vendorKey does), the subs with a missing
- * certificate first, then expired, then expiring, then by name: the page's "Subs to chase" list.
+ * certificate first, then expired, then short of a flowed-down requirement, then expiring, then by name: the page's "Subs to chase" list.
  */
 export function subsToChase(gaps: SubCertificateGap[]): SubToChase[] {
   const byKey = new Map<string, SubToChase>();
@@ -263,6 +365,7 @@ function gapPhrases(gaps: SubCertificateGap[]): string[] {
     const where = jobs.join(", ");
     if (g.problem === "missing") return `no ${label} certificate for ${where}`;
     if (g.problem === "expired") return `${label} expired ${g.expiresOn} (${where})`;
+    if (g.problem === "short") return `${label} below the job's requirements (${where})`;
     const days = g.daysLeft ?? 0;
     const when = days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`;
     return `${label} expires ${g.expiresOn}, ${when} (${where})`;

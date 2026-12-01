@@ -2,6 +2,7 @@
 // expired, expiring; job-specific and blanket certificates; archived ones ignored) and the request
 // email's text.
 import { describe, expect, it } from "vitest";
+import type { InsuranceRequirement } from "./insurance-requirements";
 import {
   certificateRequestEmail,
   type SubCertificateGap,
@@ -226,6 +227,174 @@ describe("subsToChase and subToChaseText", () => {
     const [row] = subsToChase(gaps);
     expect(subToChaseText(row as NonNullable<typeof row>)).toBe(
       "Ace Drywall: general liability expired 2026-11-01 (Job 1); general liability expired 2026-11-02 (Job 2); general liability expired 2026-11-03 (Job 3); general liability expired 2026-11-04 (Job 4); and 1 more.",
+    );
+  });
+});
+
+describe("subCertificateGaps with flowed-down requirements", () => {
+  const GL: InsuranceRequirement = {
+    kind: "general_liability",
+    eachOccurrenceCents: 100_000_000,
+    aggregateCents: 200_000_000,
+    additionalInsured: true,
+    waiverOfSubrogation: false,
+    primaryNoncontributory: false,
+    umbrellaCounts: false,
+    flowsDown: true,
+  };
+  const wc = cert({ id: "w", kind: "workers_comp" });
+  const fullGl = cert({
+    id: "g",
+    eachOccurrenceCents: 100_000_000,
+    aggregateCents: 200_000_000,
+    additionalInsured: true,
+  });
+
+  it("checks nothing beyond GL and workers' comp when no job flows anything down", () => {
+    expect(subCertificateGaps([job("Ace Drywall")], [cert({ id: "g" }), wc], TODAY)).toEqual([]);
+  });
+
+  it("is quiet when the sub's certificate meets the flowed-down requirement", () => {
+    expect(subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, { p1: [GL] })).toEqual([]);
+  });
+
+  it("reports a short limit and a missing endorsement as one 'short' row", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ id: "g", eachOccurrenceCents: 50_000_000, aggregateCents: 200_000_000 }), wc],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(gaps).toHaveLength(1);
+    const [g] = gaps as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.certificateId).toBe("g");
+    expect(g.requirement).toEqual(GL);
+    expect(g.shortfalls).toEqual([
+      "Each occurrence $500,000; the job's requirements ask for $1,000,000.",
+      "Additional insured is not shown on the certificate on file; the job's requirements ask for it.",
+    ]);
+    expect(g.message).toContain("falls short of what Main St Clinic flows down to subs");
+  });
+
+  it("calls a limit not typed 'not recorded', never met", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [cert({ id: "g" }), wc], TODAY, {
+      p1: [{ ...GL, aggregateCents: null, additionalInsured: false }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls).toEqual([
+      "Each occurrence limit is not recorded on the certificate on file; the job's requirements ask for $1,000,000.",
+    ]);
+  });
+
+  it("applies only on the job that flows it down", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall", "p1", "Main St"), job("Ace Drywall", "p2", "Oak Ave")],
+      [cert({ id: "g", eachOccurrenceCents: 50_000_000 }), wc],
+      TODAY,
+      { p2: [{ ...GL, aggregateCents: null, additionalInsured: false }] },
+    );
+    expect(gaps.map((g) => [g.projectName, g.problem])).toEqual([["Oak Ave", "short"]]);
+  });
+
+  it("counts the sub's umbrella only when the requirement allows it", () => {
+    const certs = [
+      cert({ id: "g", eachOccurrenceCents: 100_000_000 }),
+      cert({ id: "u", kind: "umbrella", eachOccurrenceCents: 400_000_000 }),
+      wc,
+    ];
+    const req = {
+      ...GL,
+      eachOccurrenceCents: 500_000_000,
+      aggregateCents: null,
+      additionalInsured: false,
+    };
+    expect(subCertificateGaps([job("Ace Drywall")], certs, TODAY, { p1: [req] })).toHaveLength(1);
+    expect(
+      subCertificateGaps([job("Ace Drywall")], certs, TODAY, {
+        p1: [{ ...req, umbrellaCounts: true }],
+      }),
+    ).toEqual([]);
+  });
+
+  it("adds a flowed-down coverage beyond GL and workers' comp as required", () => {
+    const auto: InsuranceRequirement = {
+      ...GL,
+      kind: "auto",
+      aggregateCents: null,
+      additionalInsured: false,
+    };
+    const gaps = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, { p1: [GL, auto] });
+    expect(gaps.map((g) => [g.kind, g.problem])).toEqual([["auto", "missing"]]);
+  });
+
+  it("reports an expired certificate as expired, and a short expiring one as short", () => {
+    const expired = subCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ id: "g", expiresOn: "2026-11-01" }), wc],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(expired.map((g) => g.problem)).toEqual(["expired"]);
+    const soon = subCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ id: "g", expiresOn: "2026-12-10" }), wc],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(soon.map((g) => g.problem)).toEqual(["short"]);
+    const soonFull = subCertificateGaps(
+      [job("Ace Drywall")],
+      [{ ...fullGl, expiresOn: "2026-12-10" }, wc],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(soonFull.map((g) => g.problem)).toEqual(["expiring"]);
+  });
+
+  it("sorts short after expired and before expiring", () => {
+    const gaps = subCertificateGaps(
+      [job("A Short"), job("B Soon"), job("C Gone")],
+      [
+        cert({ id: "a", vendor: "A Short" }),
+        cert({ id: "aw", vendor: "A Short", kind: "workers_comp" }),
+        { ...fullGl, id: "b", vendor: "B Soon", expiresOn: "2026-12-10" },
+        cert({ id: "bw", vendor: "B Soon", kind: "workers_comp" }),
+        { ...fullGl, id: "c", vendor: "C Gone", expiresOn: "2026-11-01" },
+        cert({ id: "cw", vendor: "C Gone", kind: "workers_comp" }),
+      ],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(gaps.map((g) => [g.vendor, g.problem])).toEqual([
+      ["C Gone", "expired"],
+      ["A Short", "short"],
+      ["B Soon", "expiring"],
+    ]);
+  });
+
+  it("names the requirement in the request email and the weekly phrase", () => {
+    const { body } = certificateRequestEmail({
+      company: "Test Mechanical",
+      vendor: "Ace Drywall",
+      items: [
+        {
+          kind: "general_liability",
+          projectName: "Main St",
+          expiresOn: "2027-06-01",
+          requirement: GL,
+        },
+      ],
+    });
+    expect(body).toContain(
+      "- General liability: each occurrence $1,000,000, general aggregate $2,000,000, additional insured for Main St (the certificate we have does not show all of it)",
+    );
+    const [g] = subCertificateGaps([job("Ace Drywall")], [cert({ id: "g" }), wc], TODAY, {
+      p1: [GL],
+    });
+    const [row] = subsToChase([g as SubCertificateGap]);
+    expect(subToChaseText(row as ReturnType<typeof subsToChase>[number])).toBe(
+      "Ace Drywall: general liability below the job's requirements (Main St Clinic).",
     );
   });
 });

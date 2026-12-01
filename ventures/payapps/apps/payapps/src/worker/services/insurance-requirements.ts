@@ -21,6 +21,7 @@ export interface RequirementInput {
   waiverOfSubrogation?: boolean;
   primaryNoncontributory?: boolean;
   umbrellaCounts?: boolean;
+  flowsDown?: boolean;
 }
 
 async function assertJob(ctx: AppContext, orgId: string, projectId: string) {
@@ -58,8 +59,44 @@ export async function jobRequirements(
       waiverOfSubrogation: r.waiverOfSubrogation,
       primaryNoncontributory: r.primaryNoncontributory,
       umbrellaCounts: r.umbrellaCounts,
+      flowsDown: r.flowsDown,
     }))
     .sort((a, b) => order(a.kind) - order(b.kind));
+}
+
+/**
+ * The requirements the company flows down to its subs, by job (services/sub-certificates.ts): only
+ * rows marked flows_down, in the coverage order of INSURANCE_KINDS.
+ */
+export async function flowDownRequirements(
+  ctx: AppContext,
+  orgId: string,
+): Promise<Record<string, InsuranceRequirement[]>> {
+  const rows = await ctx.db
+    .select()
+    .from(projectInsuranceRequirements)
+    .where(
+      and(
+        eq(projectInsuranceRequirements.orgId, orgId),
+        eq(projectInsuranceRequirements.flowsDown, true),
+      ),
+    );
+  const out: Record<string, InsuranceRequirement[]> = {};
+  for (const r of rows.sort((a, b) => order(a.kind) - order(b.kind))) {
+    const list = out[r.projectId] ?? [];
+    out[r.projectId] = list;
+    list.push({
+      kind: r.kind,
+      eachOccurrenceCents: r.eachOccurrenceCents,
+      aggregateCents: r.aggregateCents,
+      additionalInsured: r.additionalInsured,
+      waiverOfSubrogation: r.waiverOfSubrogation,
+      primaryNoncontributory: r.primaryNoncontributory,
+      umbrellaCounts: r.umbrellaCounts,
+      flowsDown: true,
+    });
+  }
+  return out;
 }
 
 export async function getJobRequirements(
@@ -110,6 +147,7 @@ export async function setJobRequirements(
       waiverOfSubrogation: r.waiverOfSubrogation ?? false,
       primaryNoncontributory: r.primaryNoncontributory ?? false,
       umbrellaCounts: r.umbrellaCounts ?? false,
+      flowsDown: r.flowsDown ?? false,
       createdBy: userId,
     }),
   );
