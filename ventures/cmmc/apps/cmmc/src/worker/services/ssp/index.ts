@@ -3,9 +3,10 @@ import { irSspLines } from "@shared/incident-response";
 import { isSampleMetadata } from "@shared/sample-workspace";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { evidence, keptArtifact, organization } from "../../db/schema";
+import { keptArtifact, organization } from "../../db/schema";
 import { listAssets, networkDiagram } from "../assets";
 import { recordsFor } from "../controls";
+import { evidenceIdsByControl } from "../evidence";
 import { getPlan, listTests } from "../incident-response";
 import { getProfile, listMembers } from "../orgs";
 import { personnelRecords } from "../personnel";
@@ -24,20 +25,16 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
         .get(),
       getProfile(ctx, orgId),
       recordsFor(ctx, orgId),
-      ctx.db
-        .select({ controlId: evidence.controlId })
-        .from(evidence)
-        .where(eq(evidence.orgId, orgId))
-        .all()
-        .then(async (uploaded) => [
-          ...uploaded,
-          // Files kept on the shop's own systems (hash recorded here) are evidence too.
-          ...(await ctx.db
-            .select({ controlId: keptArtifact.controlId })
-            .from(keptArtifact)
-            .where(eq(keptArtifact.orgId, orgId))
-            .all()),
-        ]),
+      // Uploads, counted once per requirement they were uploaded or linked to.
+      evidenceIdsByControl(ctx, orgId).then(async (uploaded) => [
+        ...[...uploaded].flatMap(([controlId, ids]) => [...ids].map(() => ({ controlId }))),
+        // Files kept on the shop's own systems (hash recorded here) are evidence too.
+        ...(await ctx.db
+          .select({ controlId: keptArtifact.controlId })
+          .from(keptArtifact)
+          .where(eq(keptArtifact.orgId, orgId))
+          .all()),
+      ]),
       listPoam(ctx, orgId),
       // Owner names come only from this org's members.
       listMembers(ctx, orgId).then((rows) => new Map(rows.map((m) => [m.userId, m.name]))),
