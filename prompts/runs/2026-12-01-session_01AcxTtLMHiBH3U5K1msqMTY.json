@@ -29,12 +29,19 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "A unit test's bidi fixture (U+202E) ended up as a literal character and failed check_hidden_unicode (caught by venture-preflight); rewritten as String.fromCharCode.",
+    "pnpm sync:legal left legal-docs.ts unformatted; jobshop-site CI lint went red; restored main's copy (the site does not bundle privacy.md)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Not done' list led with jobshop-quote ROADMAP.md:131 'Next work order preview: not done: a preview of the next number', but that line is the Done entry quoting the earlier entry's Not done, already closed; the scanner reads the quoted parent phrase as an open gap."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/README.md",
+      "issue": "'After editing a document: pnpm sync:legal && pnpm export:catalogue' \u2014 sync:legal writes legal-docs.ts unformatted, so biome ci in jobshop-site CI went red; the script should run biome format, or the README should say to."
     }
   ],
   "deviations": [
