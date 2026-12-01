@@ -84,6 +84,7 @@ export const GROUPS = [
     ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
     ["how-to-estimate-a-roofing-job.html", "How to estimate a roofing job, worked"],
     ["how-to-compare-lumber-quotes.html", "How to compare lumber quotes, worked"],
+    ["takeoff-software-cost.html", "Takeoff software cost: per house vs. monthly"],
   ]],
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
