@@ -51,6 +51,7 @@ import {
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
 import { MILLER_SERVICE_METHODS } from "../miller-log";
+import { OSHA_301_SEX } from "../osha-301";
 import { OSHA_CASE_TYPES, OSHA_DAY_CAP, OSHA_OUTCOMES, OSHA_PRIVACY_REASONS } from "../osha-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
 import {
@@ -1698,5 +1699,54 @@ export const oshaYearSchema = z
     certifiedBy: optText(200),
     certifiedTitle: optText(120),
     certifiedOn: isoDate.nullish(),
+  })
+  .strict();
+
+/** PUT /osha-log/cases/:id/incident-report: the OSHA 301 as typed (src/shared/osha-301.ts). */
+const hhmm = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a time as HH:MM (00:00 to 23:59)")
+  .nullish();
+const usState = z
+  .string()
+  .trim()
+  .transform((s) => s.toUpperCase())
+  .refine((s) => s === "" || /^[A-Z]{2}$/.test(s), "Use the two-letter state code")
+  .nullish();
+const zip = z
+  .string()
+  .trim()
+  .regex(/^(\d{5}(-\d{4})?)?$/, "A ZIP code is 5 digits (or ZIP+4)")
+  .nullish();
+export const osha301Schema = z
+  .object({
+    employeeStreet: optText(200),
+    employeeCity: optText(100),
+    employeeState: usState,
+    employeeZip: zip,
+    dateOfBirth: isoDate.nullish(),
+    dateHired: isoDate.nullish(),
+    sex: z.enum(OSHA_301_SEX).nullish(),
+    physicianName: optText(200),
+    facilityName: optText(200),
+    facilityStreet: optText(200),
+    facilityCity: optText(100),
+    facilityState: usState,
+    facilityZip: zip,
+    treatedAwayFromWorksite: z.boolean().nullish(),
+    emergencyRoom: z.boolean().nullish(),
+    hospitalizedOvernight: z.boolean().nullish(),
+    timeBeganWork: hhmm,
+    timeOfEvent: hhmm,
+    timeCannotBeDetermined: z.boolean().default(false),
+    activityBefore: optText(2000),
+    whatHappened: optText(2000),
+    injuryOrIllness: optText(1000),
+    objectOrSubstance: optText(500),
+    dateOfDeath: isoDate.nullish(),
+    completedBy: optText(200),
+    completedTitle: optText(120),
+    completedPhone: optText(40),
+    completedOn: isoDate.nullish(),
   })
   .strict();

@@ -3,7 +3,7 @@ title: "The OSHA 300 log for subcontractors: who keeps it, what the 300A totals,
 seo_title: "OSHA 300 log and 300A for subcontractors: rules and dates"
 date: 2026-12-01
 tags: [payapps, for-customers, construction, subcontractors, osha, safety]
-description: "29 CFR 1904 for a trade contractor: more than ten employees means a log, 20 or more means filing the 300A by March 2. What counts, what to post, what to keep."
+description: "29 CFR 1904 for a trade contractor: more than ten employees means a log, 20 or more means filing the 300A by March 2, and every case needs a 301 incident report. What counts, what to post, what to keep."
 ---
 
 A GC's prequalification form asks for your OSHA 300A. The 300A is the year-end summary of a log you
@@ -72,8 +72,43 @@ It does not decide whether an injury is recordable. That's your call under §§ 
 the page says so. It files nothing with OSHA either: you copy the totals into the 300A or OSHA's
 Injury Tracking Application. Every rule the app applies is quoted from part 1904 and tested word for
 word against the eCFR text we saved (`ventures/payapps/apps/payapps/docs/sources/29-cfr-1904-excerpts.txt`).
-Next on the list: a 300A PDF laid out like OSHA's form, the 301 incident report, and an upload file
-for the Injury Tracking Application.
+
+## The 301 incident report
+
+The log is one line per case. Behind each line sits a longer record: "You must complete an OSHA 301
+Incident Report form, or an equivalent form, for each recordable injury or illness entered on the
+OSHA 300 Log" (§ 1904.29(b)(2)), within the same seven calendar days. An equivalent form "has the
+same information, is as readable and understandable, and is completed using the same instructions as
+the OSHA form it replaces" ((b)(4)), and a computer may keep it "if the computer can produce
+equivalent forms when they are needed" ((b)(5)). OSHA's own form (Rev. 04/2004, in the recordkeeping
+package OSHA last updated in August 2025) has eighteen numbered fields in three blocks: the employee
+(name, address, date of birth, date hired, male or female), the physician or other health care
+professional (who, where if away from the worksite, emergency room, overnight in-patient), and the
+case (case number, date, the time work began and the time of the event, then four questions: what
+the employee was doing, what happened, what the injury was, what harmed them, and the date of death
+if they died).
+
+Two notes on the form are easy to miss. Fields 14 to 17 carry an asterisk: "Please do not include any
+personally identifiable information (PII) pertaining to worker(s) involved in the incident (e.g., no
+names, phone numbers, or Social Security numbers)." And copies go to two kinds of people on two
+clocks (§ 1904.35(b)(2)(v)). The employee, a former employee or their personal representative gets
+the whole report "by the end of the next business day". An authorized employee representative gets
+it "within 7 calendar days", but only "information from the OSHA 301 Incident Report section titled
+'Tell us about the case'"; everything else comes off. You don't have to update a 301 later
+(§ 1904.33(b)(3)), but you keep it five years with the log.
+
+PayApps now keeps a 301 for every case on the log. Open "301 report" on a case's row and you get
+every numbered field under OSHA's own number and wording. The name, case number and date come from
+the log, so they never disagree with it. The facility is asked only when treatment was away from the
+worksite, and the date of death only when the case is a death. A time is refused if you also tick
+"time cannot be determined", and so is a hire date after the injury. If fields 14 to 17 hold the
+employee's name, a phone number or a Social Security number, you get a warning (it doesn't stop the
+save). The download comes in two copies: the whole report, and the case section alone for a union
+representative, with the name and every other field left out. Both the form's text and the
+regulation's are saved next to the code (`docs/sources/osha-form-301.txt`) and tested word for word.
+
+Next on the list: a 300A PDF laid out like OSHA's form and an upload file for the Injury Tracking
+Application (both in progress in other changes), and a 301 started from the case form itself.
 
 *Not legal advice. State-plan states may add their own rules. Check part 1904 and your state's rules
 for your company.*

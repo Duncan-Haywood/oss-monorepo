@@ -500,6 +500,7 @@ export const FEATURES: readonly Feature[] = [
       '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
       "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
       "The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
+      "The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)",
     ],
   },
   {
