@@ -33,7 +33,8 @@
   "tests_added": 5,
   "outcome": "success",
   "errors": [
-    "platform/pages faq-visible.test.mjs failed: a FAQ answer's JSON-LD carried an <a> link the visible text rendered as plain words; the link was dropped from that answer. Then run_venture_tests --changed: wall-framing-takeoff 1495, residential-takeoff 1715, open-house-plans 43 tests ok; site page checks 38/38 after the fix."
+    "platform/pages faq-visible.test.mjs failed: a FAQ answer's JSON-LD carried an <a> link the visible text rendered as plain words; the link was dropped from that answer. Then run_venture_tests --changed: wall-framing-takeoff 1495, residential-takeoff 1715, open-house-plans 43 tests ok; site page checks 38/38 after the fix.",
+    "GitHub REST rate limit exhausted by my own wait_for --until polling loop; stopped it and waited for the reset."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "ventures/wall-framing-takeoff/README.md",
       "issue": "The free edition is frozen with no J-channel in siding.mjs, but it is the live front door the guides are served from. A page whose bench needs paid-edition code has to ship the HTML in both editions and keep the bench only in the paid one, and nothing documents that pattern."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "Using `--until \"<gh api check-runs ...>\"` to wait out starved CI (as CLAUDE.md suggests) polls the API so often that it used up the account's shared 5,000/h REST limit in about 25 minutes (403 at 10:15 UTC), which also blocks every other session. --until should take a poll interval, or land_pr.py checks --wait should keep waiting past a cancelled run superseded by a newer one with the same name (it returned at once on the cancelled risk-review)."
     }
   ],
   "deviations": [
