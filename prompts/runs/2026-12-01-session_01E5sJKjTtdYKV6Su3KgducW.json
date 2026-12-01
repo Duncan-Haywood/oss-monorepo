@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjTtdYKV6Su3KgducW",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T01:18:57Z",
+  "ended": "2026-12-01T01:25:13Z",
+  "wall_minutes": 6.38,
+  "tokens_in": 5080897,
+  "tokens_out": 36472,
+  "cost_usd": 2.7855,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20870",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+      "issue": "pnpm export:catalogue rewrites ~60 HTML files for one footer link, and risk_review.py lists every one as a sensitive file, burying the handful of source files a reviewer should read."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/vitest.unit.config.ts",
+      "issue": "console output is swallowed under vitest here, so a quick numeric probe needs `npx tsx <script>` instead; not documented."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: 1 December update on gear hobbing)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew ventures/1. roadmap_claim --bets: every Next item waits on demand, start-here pointed to bet #2 front-door pages. Claimed how-to-quote-gear-hobbing. Local verification: jobshop-site unit 246/246, jobshop-quote site-* unit 147/147, tsc clean in both, biome clean. Engine test checks every break to the cent and the stacking crossover at 4/5 gears.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ca89285a-5595-53ae-a8c2-a30254fbac34",
+    "transcripts": 1,
+    "first": "2026-12-01T01:18:57Z",
+    "last": "2026-12-01T01:25:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 87,
+        "output": 36472,
+        "thinking": 5290,
+        "cache_read": 4947535,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133275,
+        "api_equivalent_usd": 2.7855,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 87,
+      "output": 36472,
+      "thinking": 5290,
+      "cache_read": 4947535,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133275,
+      "api_equivalent_usd": 2.7855,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 46,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.38,
+      "active_minutes": 6.38,
+      "model_minutes": 4.93,
+      "tool_minutes": 1.45,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator-writer drafting a gear hobbing costing guide with a worked, checked example",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 179.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
