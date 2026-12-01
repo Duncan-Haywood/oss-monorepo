@@ -649,9 +649,20 @@ def _boundary_dates(git=_git, ref: str | None = None, boundary: set[str] | None 
     quality_audit.py, 2026-11-25, twice; friction_rank.py had the same fix)."""
     ref = ref or _ref(git)
     boundary = _shallow_boundary(git) if boundary is None else boundary
-    dates = [git(["log", "-1", "--format=%cs", b]).strip() for b in sorted(boundary)
-             if git(["merge-base", b, ref]).strip() == b]
-    return [d for d in dates if d]
+    key = (git, ref, frozenset(boundary))  # the function itself, not id(): a test's fake is never reused
+    if key not in _boundary_cache:
+        dates = [git(["log", "-1", "--format=%cs", b]).strip() for b in sorted(boundary)
+                 if git(["merge-base", b, ref]).strip() == b]
+        _boundary_cache[key] = [d for d in dates if d]
+    return list(_boundary_cache[key])
+
+
+# `queue` asks once per shown row (changes_since) plus once for deepen_for. With 51 boundaries in
+# .git/shallow (a cloud clone after a day of claim and alert fetches) that was two git calls per
+# boundary per row: 32 of the 48 s `queue --paid` took on 2026-12-01, and three quality runs that
+# day hit the 120 s tool timeout. The boundary set is part of the key, so a deepen that rewrites
+# .git/shallow is read afresh.
+_boundary_cache: dict[tuple, list[str]] = {}
 
 
 def history_start(git=_git) -> str | None:
@@ -846,10 +857,22 @@ REFLECT_EVERY_DAYS = 7
 REFLECT_MIN_GAP_DAYS = 3
 
 
-def last_reflection(directory: Path = REFLECTIONS) -> str | None:
-    if not directory.is_dir():
-        return None
-    dates = [m.group(1) for f in directory.glob("*.md") if (m := re.match(r"(\d{4}-\d{2}-\d{2})-", f.name))]
+def last_reflection(directory: Path = REFLECTIONS, ref: str | None = "origin/main", git=_git) -> str | None:
+    """Date of the newest reflection in `directory` or on `ref` (None reads the directory only).
+
+    The working tree alone was not enough: a session whose clone was cut before that morning's
+    reflection merged (#20902, 2026-12-01 04:32) saw the last one as a week old, was forced to
+    `reflect`, and found the reflection already written (ten quality run records, 2026-12-01).
+    `ref` is read as it stands; quality_audit.py refreshes origin/main first. Fail-soft."""
+    names = [f.name for f in directory.glob("*.md")] if directory.is_dir() else []
+    if ref:
+        try:
+            rel = directory.resolve().relative_to(Path(ROOT).resolve()).as_posix()
+            names += [Path(n).name for n in git(["ls-tree", "--name-only", ref, rel + "/"]).split()
+                      if n.endswith(".md")]
+        except ValueError:  # a directory outside the repository (tests): nothing on `ref` to read
+            pass
+    dates = [m.group(1) for n in names if (m := re.match(r"(\d{4}-\d{2}-\d{2})-", n))]
     return max(dates) if dates else None
 
 
