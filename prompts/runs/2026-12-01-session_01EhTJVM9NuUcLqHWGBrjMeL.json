@@ -35,6 +35,10 @@
     {
       "what": "GitHub REST rate limit (15000/hr, shared) hit at 06:02 UTC while checking other redteam PRs; waited for reset",
       "impact": "~18 min delay before opening the PR"
+    },
+    {
+      "what": "codeql (python) red on the first push: NotADirectoryError from the fast-lane anchor (platform/security/codeql_scope.py)",
+      "impact": "fixed in this PR; this PR is no longer venture-only, so it takes the full CodeQL run"
     }
   ],
   "integrity_issues": [],
@@ -60,7 +64,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Campaigns: late-interest.ts 8 mutants, 5 caught (3 escaped: monthly cap boundary, source-length limit, one equivalent regex width); job-history.ts 8 mutants, 3 caught (5 escaped: retainage rate wording, single SOV line wording, renumber-only and redate-only T&M edits, signature re-dated by the same signer). All 7 gaps now caught (rerun). Catch rate 0.533 -> 1.0 after fix (equivalent excluded). Hunted CSV exports for formula-injection gaps (both csvCell helpers route through formulaSafe; none found), lateInterest accrual (sound), and SOV import money parsing (defect above). Verification: payapps unit suite 204 files / 2100 tests pass; tsc --noEmit clean; biome clean.",
+  "notes": "Campaigns: late-interest.ts 8 mutants, 5 caught (3 escaped: monthly cap boundary, source-length limit, one equivalent regex width); job-history.ts 8 mutants, 3 caught (5 escaped: retainage rate wording, single SOV line wording, renumber-only and redate-only T&M edits, signature re-dated by the same signer). All 7 gaps now caught (rerun). Catch rate 0.533 -> 1.0 after fix (equivalent excluded). Hunted CSV exports for formula-injection gaps (both csvCell helpers route through formulaSafe; none found), lateInterest accrual (sound), and SOV import money parsing (defect above). Verification: payapps unit suite 204 files / 2100 tests pass; tsc --noEmit clean; biome clean. Second real defect: CI breakage from PR #20918's CodeQL fast lane (python anchor was a file), found when this PR's codeql (python) went red; fixed here with an anchor folder and a tightened test_anchors_exist (step 4b: tightened a check that already runs).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -315,6 +319,12 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
         "issue": "readMoney read a whole amount written with a dot thousands separator (12.500, 2.000.000 fails loudly but 12.500 does not) as $12.50 even in a semicolon CSV whose other amounts use a decimal comma (1.234,50), so an imported schedule-of-values line was off by 1000x; with no totals row the import was silent, and with one the check blamed the SUM. Fixed: findSov detects a decimal-comma sheet from its money columns (usesDecimalComma) and readMoney then reads dot-grouped thousands.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943"
+      },
+      {
+        "file": "platform/security/codeql_scope.py",
+        "issue": "The venture fast lane (PR #20918, merged 05:55 UTC) wrote the Python anchor as a file entry in `paths:`; the CodeQL Python extractor reads each entry as a directory and failed with NotADirectoryError, so `codeql (python)` went red on every venture-only PR (first hit: this PR's first push). Fixed: one anchor folder platform/security/codeql-anchor/ (anchor.mjs + anchor.py) for both languages; test_anchors_exist now requires a directory holding a file of the language.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943"
       }
