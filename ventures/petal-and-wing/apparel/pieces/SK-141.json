@@ -1,0 +1,405 @@
+{
+  "id": "SK-141",
+  "name": "Six-tier ivory cotton flounce maxi skirt",
+  "category": "skirt",
+  "occasion": [
+    "evening",
+    "day",
+    "resort"
+  ],
+  "description": "Floor-length skirt built from six deep, overlapping gathered flounces stitched onto a lightweight A-line foundation, in ivory cotton sateen with a soft sheen. Gathered into a narrow waistband at the natural waist; the back tiers drop progressively longer into a slight sweep train. Made to wear with a corset or fitted bodice, as in the pin.",
+  "design_details": [
+    "Six flounce tiers of near-equal visible depth (16-18 cm), each overlapping the one below by about 5 cm so no foundation shows",
+    "Each flounce gathered at roughly 2:1 fullness onto the foundation, giving deep rolling folds rather than crisp pleats",
+    "Flounce hems turned twice 1 cm and edge-stitched; flounce tops gathered on two rows of long stitches and stitched under the tier above",
+    "A-line foundation skirt in cotton lawn, flounce placement lines marked on it",
+    "Back flounces cut progressively longer (+2 cm per tier from the top) for a 10-12 cm sweep at CB hem",
+    "3 cm straight waistband at natural waist; CB placket opening 15 cm with hook and bar plus a concealed button",
+    "First tier gathered directly into the waistband, forming a hip-length gathered yoke flounce"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40.3 310 L259.7 310 C265.7 335 278.6 352 282.6 372 Q271.6 378 260.5 372 Q249.5 373.8 238.4 372 Q227.4 378 216.3 372 Q205.3 373.8 194.2 372 Q183.2 378 172.1 372 Q161.1 373.8 150 372 Q138.9 378 127.9 372 Q116.8 373.8 105.8 372 Q94.7 378 83.7 372 Q72.6 373.8 61.6 372 Q50.5 378 39.5 372 Q28.4 373.8 17.4 372 C21.4 352 34.3 335 40.3 310 Z\" fill=\"#fff\"/><path d=\"M279.6 367 Q268.8 373 258 367 Q247.2 368.8 236.4 367 Q225.6 373 214.8 367 Q204 368.8 193.2 367 Q182.4 373 171.6 367 Q160.8 368.8 150 367 Q139.2 373 128.4 367 Q117.6 368.8 106.8 367 Q96 373 85.2 367 Q74.4 368.8 63.6 367 Q52.8 373 42 367 Q31.2 368.8 20.4 367\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M44.3 312 L31.6 324 M56 312 L44.7 324 M67.8 312 L57.9 324 M79.5 312 L71 324 M91.3 312 L84.2 324 M103 312 L97.4 324 M114.8 312 L110.5 324 M126.5 312 L123.7 324 M138.3 312 L136.8 324 M150 312 L150 324 M161.7 312 L163.2 324 M173.5 312 L176.3 324 M185.2 312 L189.5 324 M197 312 L202.6 324 M208.7 312 L215.8 324 M220.5 312 L229 324 M232.2 312 L242.1 324 M244 312 L255.3 324 M255.7 312 L268.4 324\" stroke-width=\"0.6\"/><path d=\"M56.1 258 L243.9 258 C249.9 283 262.8 300 266.8 320 Q257.1 326 247.3 320 Q237.6 321.8 227.9 320 Q218.1 326 208.4 320 Q198.7 321.8 188.9 320 Q179.2 326 169.5 320 Q159.7 321.8 150 320 Q140.3 326 130.5 320 Q120.8 321.8 111.1 320 Q101.3 326 91.6 320 Q81.9 321.8 72.1 320 Q62.4 326 52.7 320 Q42.9 321.8 33.2 320 C37.2 300 50.1 283 56.1 258 Z\" fill=\"#fff\"/><path d=\"M263.8 315 Q254.3 321 244.8 315 Q235.3 316.8 225.9 315 Q216.4 321 206.9 315 Q197.4 316.8 187.9 315 Q178.4 321 169 315 Q159.5 316.8 150 315 Q140.5 321 131 315 Q121.6 316.8 112.1 315 Q102.6 321 93.1 315 Q83.6 316.8 74.1 315 Q64.7 321 55.2 315 Q45.7 316.8 36.2 315\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M60.1 260 L49.3 272 M71.3 260 L61.9 272 M82.6 260 L74.5 272 M93.8 260 L87.1 272 M105 260 L99.6 272 M116.3 260 L112.2 272 M127.5 260 L124.8 272 M138.8 260 L137.4 272 M150 260 L150 272 M161.2 260 L162.6 272 M172.5 260 L175.2 272 M183.7 260 L187.8 272 M195 260 L200.4 272 M206.2 260 L212.9 272 M217.4 260 L225.5 272 M228.7 260 L238.1 272 M239.9 260 L250.7 272\" stroke-width=\"0.6\"/><path d=\"M71.3 208 L228.7 208 C234.7 233 247 248 251 268 Q242.5 274 234.1 268 Q225.7 269.8 217.3 268 Q208.9 274 200.5 268 Q192.1 269.8 183.7 268 Q175.2 274 166.8 268 Q158.4 269.8 150 268 Q141.6 274 133.2 268 Q124.8 269.8 116.3 268 Q107.9 274 99.5 268 Q91.1 269.8 82.7 268 Q74.3 274 65.9 268 Q57.5 269.8 49 268 C53 248 65.3 233 71.3 208 Z\" fill=\"#fff\"/><path d=\"M248 263 Q239.8 269 231.6 263 Q223.5 264.8 215.3 263 Q207.1 269 199 263 Q190.8 264.8 182.7 263 Q174.5 269 166.3 263 Q158.2 264.8 150 263 Q141.8 269 133.7 263 Q125.5 264.8 117.3 263 Q109.2 269 101 263 Q92.9 264.8 84.7 263 Q76.5 269 68.4 263 Q60.2 264.8 52 263\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M75.3 210 L66.3 222 M86 210 L78.3 222 M96.6 210 L90.2 222 M107.3 210 L102.2 222 M118 210 L114.1 222 M128.7 210 L126.1 222 M139.3 210 L138 222 M150 210 L150 222 M160.7 210 L162 222 M171.3 210 L173.9 222 M182 210 L185.9 222 M192.7 210 L197.8 222 M203.4 210 L209.8 222 M214 210 L221.7 222 M224.7 210 L233.7 222\" stroke-width=\"0.6\"/><path d=\"M86.5 158 L213.5 158 C219.5 183 231.7 198 235.7 218 Q228.6 224 221.4 218 Q214.3 219.8 207.2 218 Q200 224 192.9 218 Q185.7 219.8 178.6 218 Q171.4 224 164.3 218 Q157.1 219.8 150 218 Q142.9 224 135.7 218 Q128.6 219.8 121.4 218 Q114.3 224 107.1 218 Q100 219.8 92.8 218 Q85.7 224 78.6 218 Q71.4 219.8 64.3 218 C68.3 198 80.5 183 86.5 158 Z\" fill=\"#fff\"/><path d=\"M232.7 213 Q225.8 219 218.9 213 Q212.1 214.8 205.2 213 Q198.3 219 191.4 213 Q184.5 214.8 177.6 213 Q170.7 219 163.8 213 Q156.9 214.8 150 213 Q143.1 219 136.2 213 Q129.3 214.8 122.4 213 Q115.5 219 108.6 213 Q101.7 214.8 94.8 213 Q87.9 219 81.1 213 Q74.2 214.8 67.3 213\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M90.5 160 L83.4 172 M100.4 160 L94.5 172 M110.3 160 L105.6 172 M120.3 160 L116.7 172 M130.2 160 L127.8 172 M140.1 160 L138.9 172 M150 160 L150 172 M159.9 160 L161.1 172 M169.8 160 L172.2 172 M179.7 160 L183.3 172 M189.7 160 L194.4 172 M199.6 160 L205.5 172 M209.5 160 L216.6 172\" stroke-width=\"0.6\"/><path d=\"M101.7 108 L198.3 108 C204.3 133 216.5 148 220.5 168 Q214.6 174 208.8 168 Q202.9 169.8 197 168 Q191.1 174 185.3 168 Q179.4 169.8 173.5 168 Q167.6 174 161.8 168 Q155.9 169.8 150 168 Q144.1 174 138.2 168 Q132.4 169.8 126.5 168 Q120.6 174 114.7 168 Q108.9 169.8 103 168 Q97.1 174 91.2 168 Q85.4 169.8 79.5 168 C83.5 148 95.7 133 101.7 108 Z\" fill=\"#fff\"/><path d=\"M217.5 163 Q211.9 169 206.3 163 Q200.6 164.8 195 163 Q189.4 169 183.8 163 Q178.1 164.8 172.5 163 Q166.9 169 161.3 163 Q155.6 164.8 150 163 Q144.4 169 138.7 163 Q133.1 164.8 127.5 163 Q121.9 169 116.2 163 Q110.6 164.8 105 163 Q99.4 169 93.7 163 Q88.1 164.8 82.5 163\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M105.7 110 L100.4 122 M114.6 110 L110.3 122 M123.4 110 L120.3 122 M132.3 110 L130.2 122 M141.1 110 L140.1 122 M150 110 L150 122 M158.9 110 L159.9 122 M167.7 110 L169.8 122 M176.6 110 L179.7 122 M185.4 110 L189.7 122 M194.3 110 L199.6 122\" stroke-width=\"0.6\"/><path d=\"M120 48 L180 48 C186 73 201.3 98 205.3 118 Q200.7 124 196.1 118 Q191.5 119.8 186.9 118 Q182.3 124 177.7 118 Q173 119.8 168.4 118 Q163.8 124 159.2 118 Q154.6 119.8 150 118 Q145.4 124 140.8 118 Q136.2 119.8 131.6 118 Q127 124 122.3 118 Q117.7 119.8 113.1 118 Q108.5 124 103.9 118 Q99.3 119.8 94.7 118 C98.7 98 114 73 120 48 Z\" fill=\"#fff\"/><path d=\"M202.3 113 Q197.9 119 193.6 113 Q189.2 114.8 184.9 113 Q180.5 119 176.2 113 Q171.8 114.8 167.4 113 Q163.1 119 158.7 113 Q154.4 114.8 150 113 Q145.6 119 141.3 113 Q136.9 114.8 132.6 113 Q128.2 119 123.8 113 Q119.5 114.8 115.1 113 Q110.8 119 106.4 113 Q102.1 114.8 97.7 113\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M124 50 L120.9 62 M130.5 50 L128.2 62 M137 50 L135.4 62 M143.5 50 L142.7 62 M150 50 L150 62 M156.5 50 L157.3 62 M163 50 L164.6 62 M169.5 50 L171.8 62 M176 50 L179.1 62\" stroke-width=\"0.6\"/><path d=\"M118 34 L182 34 L182 48 L118 48 Z\" fill=\"#fff\"/><path d=\"M118 37 L182 37 M118 45 L182 45\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40.3 310 L259.7 310 C265.7 335 278.6 352 282.6 372 Q271.6 379.3 260.5 374.7 Q249.5 377.8 238.4 377.3 Q227.4 384.7 216.3 380 Q205.3 383.1 194.2 382.7 Q183.2 390 172.1 385.3 Q161.1 388.5 150 388 Q138.9 392.7 127.9 385.3 Q116.8 385.8 105.8 382.7 Q94.7 387.3 83.7 380 Q72.6 380.5 61.6 377.3 Q50.5 382 39.5 374.7 Q28.4 375.1 17.4 372 C21.4 352 34.3 335 40.3 310 Z\" fill=\"#fff\"/><path d=\"M279.6 367 Q268.8 374.3 258 369.7 Q247.2 372.8 236.4 372.3 Q225.6 379.7 214.8 375 Q204 378.1 193.2 377.7 Q182.4 385 171.6 380.3 Q160.8 383.5 150 383 Q139.2 387.7 128.4 380.3 Q117.6 380.8 106.8 377.7 Q96 382.3 85.2 375 Q74.4 375.5 63.6 372.3 Q52.8 377 42 369.7 Q31.2 370.1 20.4 367\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M44.3 312 L31.6 324 M56 312 L44.7 324 M67.8 312 L57.9 324 M79.5 312 L71 324 M91.3 312 L84.2 324 M103 312 L97.4 324 M114.8 312 L110.5 324 M126.5 312 L123.7 324 M138.3 312 L136.8 324 M150 312 L150 324 M161.7 312 L163.2 324 M173.5 312 L176.3 324 M185.2 312 L189.5 324 M197 312 L202.6 324 M208.7 312 L215.8 324 M220.5 312 L229 324 M232.2 312 L242.1 324 M244 312 L255.3 324 M255.7 312 L268.4 324\" stroke-width=\"0.6\"/><path d=\"M56.1 258 L243.9 258 C249.9 283 262.8 300 266.8 320 Q257.1 327.2 247.3 322.3 Q237.6 325.3 227.9 324.7 Q218.1 331.8 208.4 327 Q198.7 330 188.9 329.3 Q179.2 336.5 169.5 331.7 Q159.7 334.6 150 334 Q140.3 338.8 130.5 331.7 Q120.8 332.3 111.1 329.3 Q101.3 334.2 91.6 327 Q81.9 327.6 72.1 324.7 Q62.4 329.5 52.7 322.3 Q42.9 323 33.2 320 C37.2 300 50.1 283 56.1 258 Z\" fill=\"#fff\"/><path d=\"M263.8 315 Q254.3 322.2 244.8 317.3 Q235.3 320.3 225.9 319.7 Q216.4 326.8 206.9 322 Q197.4 325 187.9 324.3 Q178.4 331.5 169 326.7 Q159.5 329.6 150 329 Q140.5 333.8 131 326.7 Q121.6 327.3 112.1 324.3 Q102.6 329.2 93.1 322 Q83.6 322.6 74.1 319.7 Q64.7 324.5 55.2 317.3 Q45.7 318 36.2 315\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M60.1 260 L49.3 272 M71.3 260 L61.9 272 M82.6 260 L74.5 272 M93.8 260 L87.1 272 M105 260 L99.6 272 M116.3 260 L112.2 272 M127.5 260 L124.8 272 M138.8 260 L137.4 272 M150 260 L150 272 M161.2 260 L162.6 272 M172.5 260 L175.2 272 M183.7 260 L187.8 272 M195 260 L200.4 272 M206.2 260 L212.9 272 M217.4 260 L225.5 272 M228.7 260 L238.1 272 M239.9 260 L250.7 272\" stroke-width=\"0.6\"/><path d=\"M71.3 208 L228.7 208 C234.7 233 247 248 251 268 Q242.5 275 234.1 270 Q225.7 272.8 217.3 272 Q208.9 279 200.5 274 Q192.1 276.8 183.7 276 Q175.2 283 166.8 278 Q158.4 280.8 150 280 Q141.6 285 133.2 278 Q124.8 278.8 116.3 276 Q107.9 281 99.5 274 Q91.1 274.8 82.7 272 Q74.3 277 65.9 270 Q57.5 270.8 49 268 C53 248 65.3 233 71.3 208 Z\" fill=\"#fff\"/><path d=\"M248 263 Q239.8 270 231.6 265 Q223.5 267.8 215.3 267 Q207.1 274 199 269 Q190.8 271.8 182.7 271 Q174.5 278 166.3 273 Q158.2 275.8 150 275 Q141.8 280 133.7 273 Q125.5 273.8 117.3 271 Q109.2 276 101 269 Q92.9 269.8 84.7 267 Q76.5 272 68.4 265 Q60.2 265.8 52 263\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M75.3 210 L66.3 222 M86 210 L78.3 222 M96.6 210 L90.2 222 M107.3 210 L102.2 222 M118 210 L114.1 222 M128.7 210 L126.1 222 M139.3 210 L138 222 M150 210 L150 222 M160.7 210 L162 222 M171.3 210 L173.9 222 M182 210 L185.9 222 M192.7 210 L197.8 222 M203.4 210 L209.8 222 M214 210 L221.7 222 M224.7 210 L233.7 222\" stroke-width=\"0.6\"/><path d=\"M86.5 158 L213.5 158 C219.5 183 231.7 198 235.7 218 Q228.6 224.8 221.4 219.7 Q214.3 222.3 207.2 221.3 Q200 228.2 192.9 223 Q185.7 225.6 178.6 224.7 Q171.4 231.5 164.3 226.3 Q157.1 229 150 228 Q142.9 233.2 135.7 226.3 Q128.6 227.3 121.4 224.7 Q114.3 229.8 107.1 223 Q100 224 92.8 221.3 Q85.7 226.5 78.6 219.7 Q71.4 220.6 64.3 218 C68.3 198 80.5 183 86.5 158 Z\" fill=\"#fff\"/><path d=\"M232.7 213 Q225.8 219.8 218.9 214.7 Q212.1 217.3 205.2 216.3 Q198.3 223.2 191.4 218 Q184.5 220.6 177.6 219.7 Q170.7 226.5 163.8 221.3 Q156.9 224 150 223 Q143.1 228.2 136.2 221.3 Q129.3 222.3 122.4 219.7 Q115.5 224.8 108.6 218 Q101.7 219 94.8 216.3 Q87.9 221.5 81.1 214.7 Q74.2 215.6 67.3 213\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M90.5 160 L83.4 172 M100.4 160 L94.5 172 M110.3 160 L105.6 172 M120.3 160 L116.7 172 M130.2 160 L127.8 172 M140.1 160 L138.9 172 M150 160 L150 172 M159.9 160 L161.1 172 M169.8 160 L172.2 172 M179.7 160 L183.3 172 M189.7 160 L194.4 172 M199.6 160 L205.5 172 M209.5 160 L216.6 172\" stroke-width=\"0.6\"/><path d=\"M101.7 108 L198.3 108 C204.3 133 216.5 148 220.5 168 Q214.6 174.7 208.8 169.3 Q202.9 171.8 197 170.7 Q191.1 177.3 185.3 172 Q179.4 174.5 173.5 173.3 Q167.6 180 161.8 174.7 Q155.9 177.1 150 176 Q144.1 181.3 138.2 174.7 Q132.4 175.8 126.5 173.3 Q120.6 178.7 114.7 172 Q108.9 173.1 103 170.7 Q97.1 176 91.2 169.3 Q85.4 170.5 79.5 168 C83.5 148 95.7 133 101.7 108 Z\" fill=\"#fff\"/><path d=\"M217.5 163 Q211.9 169.7 206.3 164.3 Q200.6 166.8 195 165.7 Q189.4 172.3 183.8 167 Q178.1 169.5 172.5 168.3 Q166.9 175 161.3 169.7 Q155.6 172.1 150 171 Q144.4 176.3 138.7 169.7 Q133.1 170.8 127.5 168.3 Q121.9 173.7 116.2 167 Q110.6 168.1 105 165.7 Q99.4 171 93.7 164.3 Q88.1 165.5 82.5 163\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M105.7 110 L100.4 122 M114.6 110 L110.3 122 M123.4 110 L120.3 122 M132.3 110 L130.2 122 M141.1 110 L140.1 122 M150 110 L150 122 M158.9 110 L159.9 122 M167.7 110 L169.8 122 M176.6 110 L179.7 122 M185.4 110 L189.7 122 M194.3 110 L199.6 122\" stroke-width=\"0.6\"/><path d=\"M120 48 L180 48 C186 73 201.3 98 205.3 118 Q200.7 124.5 196.1 119 Q191.5 121.3 186.9 120 Q182.3 126.5 177.7 121 Q173 123.3 168.4 122 Q163.8 128.5 159.2 123 Q154.6 125.3 150 124 Q145.4 129.5 140.8 123 Q136.2 124.3 131.6 122 Q127 127.5 122.3 121 Q117.7 122.3 113.1 120 Q108.5 125.5 103.9 119 Q99.3 120.3 94.7 118 C98.7 98 114 73 120 48 Z\" fill=\"#fff\"/><path d=\"M202.3 113 Q197.9 119.5 193.6 114 Q189.2 116.3 184.9 115 Q180.5 121.5 176.2 116 Q171.8 118.3 167.4 117 Q163.1 123.5 158.7 118 Q154.4 120.3 150 119 Q145.6 124.5 141.3 118 Q136.9 119.3 132.6 117 Q128.2 122.5 123.8 116 Q119.5 117.3 115.1 115 Q110.8 120.5 106.4 114 Q102.1 115.3 97.7 113\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M124 50 L120.9 62 M130.5 50 L128.2 62 M137 50 L135.4 62 M143.5 50 L142.7 62 M150 50 L150 62 M156.5 50 L157.3 62 M163 50 L164.6 62 M169.5 50 L171.8 62 M176 50 L179.1 62\" stroke-width=\"0.6\"/><path d=\"M118 34 L182 34 L182 48 L118 48 Z\" fill=\"#fff\"/><path d=\"M118 37 L182 37 M118 45 L182 45\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M150 34 L150 48\" stroke-width=\"1\"/><path d=\"M150 48 L150 92\" stroke-width=\"1\"/><path d=\"M154 48 L154 90 L150 94\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"41\" r=\"1.5\" stroke-width=\"1\"/><path d=\"M152 39 L157 39 L157 43 L152 43\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L260 60 L260 150 L40 150 Z\" fill=\"#fff\"/><path d=\"M40 70 L260 70\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M30 110 L270 110 L270 210 Q255 218 240 210 Q225 218 210 210 Q195 218 180 210 Q165 218 150 210 Q135 218 120 210 Q105 218 90 210 Q75 218 60 210 Q45 218 30 210 Z\" fill=\"#fff\"/><path d=\"M30 118 L270 118\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M30 112 L270 112\" stroke-width=\"0.8\"/><path d=\"M40 122 L42 140 M55 122 L56 142 M70 122 L71 140 M85 122 L85 142 M100 122 L100 140 M115 122 L115 142 M130 122 L130 140 M145 122 L145 142 M160 122 L160 140 M175 122 L175 142 M190 122 L190 140 M205 122 L205 142 M220 122 L220 140 M235 122 L234 142 M250 122 L249 140 M262 122 L260 142\" stroke-width=\"0.6\"/><path d=\"M32 204 Q45 212 60 204 Q75 212 90 204 Q105 212 120 204 Q135 212 150 204 Q165 212 180 204 Q195 212 210 204 Q225 212 240 204 Q255 212 268 204\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M40 150 L40 300 L260 300 L260 150\" stroke-width=\"1\" stroke-dasharray=\"6 3\"/><path d=\"M30 250 L270 250 L270 340 Q255 348 240 340 Q225 348 210 340 Q195 348 180 340 Q165 348 150 340 Q135 348 120 340 Q105 348 90 340 Q75 348 60 340 Q45 348 30 340 Z\" fill=\"#fff\"/><path d=\"M30 258 L270 258\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M40 262 L42 280 M55 262 L56 282 M70 262 L71 280 M85 262 L85 282 M100 262 L100 280 M115 262 L115 282 M130 262 L130 280 M145 262 L145 282 M160 262 L160 280 M175 262 L175 282 M190 262 L190 280 M205 262 L205 282 M220 262 L220 280 M235 262 L234 282 M250 262 L249 280 M262 262 L260 282\" stroke-width=\"0.6\"/><path d=\"M32 334 Q45 342 60 334 Q75 342 90 334 Q105 342 120 334 Q135 342 150 334 Q165 342 180 334 Q195 342 210 334 Q225 342 240 334 Q255 342 268 334\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell (flounces)",
+      "name": "Cotton sateen, ivory",
+      "composition": "100% cotton",
+      "weight": "~130-150 gsm",
+      "width_cm": 150,
+      "consumption": 7.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        9,
+        22
+      ],
+      "alternatives": [
+        "Cotton poplin (matte, crisper)",
+        "Silk-cotton voile (softer, pricier, more translucent)",
+        "Washed linen (more casual)"
+      ],
+      "notes": "About 26 m of flounce strip at base size: 6 tiers, each 2x the foundation circumference at its placement line. Cut strips cross-grain, selvedge to selvedge, 21-25 cm deep; join with French seams so joins hide in the folds. Pre-wash for washable finish."
+    },
+    {
+      "role": "foundation",
+      "name": "Cotton lawn, ivory",
+      "composition": "100% cotton",
+      "weight": "~70-80 gsm",
+      "width_cm": 150,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        16
+      ],
+      "notes": "A-line 4-gore foundation, hem sweep ~300 cm; carries the flounces so the skirt hangs from a stable base."
+    },
+    {
+      "role": "waistband interfacing",
+      "name": "Woven fusible interfacing",
+      "composition": "Cotton or poly-cotton",
+      "width_cm": 90,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Hook and bar",
+      "spec": "Size 2 trouser hook and bar, nickel-free, sew-on",
+      "qty": 1,
+      "placement": "Waistband CB",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Button",
+      "spec": "11 mm flat cotton-covered or shell button",
+      "qty": 1,
+      "placement": "Waistband underlap",
+      "est_cost_each": [
+        0.2,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 24-27 ivory, plus strong thread for gathering",
+      "qty": 3,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB waistband; care/content label in left side seam of foundation",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Foundation: 4 gores on straight grain. Flounces: cross-grain strips, depths per tier from the pattern (front and back halves separate so back tiers can be graded longer). Mark placement lines on foundation with tracing paper, not chalk that may show on ivory."
+    },
+    {
+      "area": "Foundation",
+      "spec": "Side and CF seams 1 cm overlocked and pressed; CB seam stops at placket notch. Foundation hem 1 cm double-turn, finishing 2 cm above the lowest flounce hem."
+    },
+    {
+      "area": "Flounce strips",
+      "spec": "Join strips with 6 mm French seams into a ring per tier (tier 1 left open at CB). Hem lower edge 1 cm double-turn, edge-stitched at 2 mm, 12 SPI. Press before gathering."
+    },
+    {
+      "area": "Gathering",
+      "spec": "Two rows of long machine stitches (4-5 mm) at 0.8 and 1.5 cm from the top edge, or a gathering foot/ruffler set to 2:1. Divide tier and placement line into eighths and match marks so fullness is even."
+    },
+    {
+      "area": "Attaching tiers",
+      "spec": "Start from the bottom tier. Lay flounce face down above its placement line, stitch at 1 cm, flip down and topstitch 6 mm from fold to hold. Each tier covers the seam of the tier below by about 5 cm."
+    },
+    {
+      "area": "Waistband",
+      "spec": "Tier 1 and foundation basted together and gathered into an interfaced 3 cm waistband (cut 8 cm), stitched in the ditch. CB placket: continuous bound placket 15 cm."
+    },
+    {
+      "area": "Closure",
+      "spec": "Hook and bar on waistband, concealed button on underlap; bar tack at bottom of placket."
+    },
+    {
+      "area": "Press",
+      "spec": "Steam each flounce over the end of the board from the hem up; do not press flat across the gathers."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Waist",
+      "how": "Waistband top edge, closed, all round",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Front length",
+      "how": "Top of waistband at CF to lowest flounce hem",
+      "base": 108,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "C",
+      "name": "Back length",
+      "how": "Top of waistband at CB to lowest flounce hem",
+      "base": 118,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Visible tier depth",
+      "how": "Fold of one flounce hem to the next, at CF, tiers 2-5",
+      "base": 17,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Waistband height",
+      "how": "Top to bottom edge of waistband",
+      "base": 3,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Hem sweep",
+      "how": "Along lowest flounce hem when laid flat at 2:1 (foundation hem sweep x 1)",
+      "base": 300,
+      "tol": 8,
+      "grade": 8
+    },
+    {
+      "code": "G",
+      "name": "Placket length",
+      "how": "Top of waistband to bar tack at CB",
+      "base": 15,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "ankle",
+          "label": "Ankle",
+          "instructions": "Shorten 10 cm, taken evenly from tiers 2-6 (2 cm each); reduce flounce depth on the pattern.",
+          "pom_delta": {
+            "B": -10,
+            "C": -10,
+            "D": -2
+          },
+          "material_delta": -1,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "floor",
+          "label": "Floor with slight back sweep (base)"
+        },
+        {
+          "id": "train",
+          "label": "Short train",
+          "instructions": "Back tiers 4-6 extended 8, 14 and 20 cm at CB, tapered to 0 at side seams; foundation back gores lengthened to match.",
+          "pom_delta": {
+            "C": 20
+          },
+          "material_delta": 1.2,
+          "labour_delta_minutes": 40
+        }
+      ]
+    },
+    {
+      "id": "tiers",
+      "label": "Number of tiers",
+      "default": "six",
+      "choices": [
+        {
+          "id": "four",
+          "label": "Four deeper tiers",
+          "instructions": "Four tiers of ~26 cm visible depth; same total length; less gathering.",
+          "pom_delta": {
+            "D": 9
+          },
+          "material_delta": -1.6,
+          "labour_delta_minutes": -70
+        },
+        {
+          "id": "six",
+          "label": "Six tiers (base)"
+        },
+        {
+          "id": "eight",
+          "label": "Eight narrow tiers",
+          "instructions": "Eight tiers of ~13 cm visible depth; more gathering lines on the foundation.",
+          "pom_delta": {
+            "D": -4
+          },
+          "material_delta": 1.6,
+          "labour_delta_minutes": 80
+        }
+      ]
+    },
+    {
+      "id": "fullness",
+      "label": "Fullness",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "soft",
+          "label": "Softer (1.6:1 gathers)",
+          "instructions": "Cut flounce strips at 1.6x placement line.",
+          "pom_delta": {
+            "F": -40
+          },
+          "material_delta": -1.4,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "standard",
+          "label": "2:1 gathers (base)"
+        },
+        {
+          "id": "volume",
+          "label": "Extra volume with net petticoat layer",
+          "instructions": "Add a gathered cotton-net flounce under tiers 4-6 on the foundation, and use 2.5:1 fullness.",
+          "pom_delta": {
+            "F": 60
+          },
+          "material_delta": 1.8,
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            15,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "placket",
+      "choices": [
+        {
+          "id": "placket",
+          "label": "CB placket with hook and bar (base)"
+        },
+        {
+          "id": "zip",
+          "label": "Invisible zip in left side seam",
+          "instructions": "20 cm invisible zip set into foundation and tier-1 side seam; flounces below left free over it.",
+          "pom_delta": {
+            "G": 5
+          },
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "drawstring",
+          "label": "Drawstring casing",
+          "instructions": "Replace waistband with 2 cm casing and cotton tape drawstring exiting at CF eyelets; no placket.",
+          "pom_delta": {
+            "G": -15
+          },
+          "labour_delta_minutes": -10,
+          "cost_delta": [
+            0.5,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "White",
+    "Black",
+    "Oat",
+    "Dusty rose"
+  ],
+  "mtm_measurements": [
+    "Waist (where skirt will sit)",
+    "High hip",
+    "Full hip",
+    "Waist to floor at CF (wearing intended shoes)",
+    "Waist to floor at CB",
+    "Height (with shoes worn)",
+    "Whether it is worn over a corset or petticoat (measure over it)"
+  ],
+  "labour_minutes": [
+    380,
+    560
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward but long: about 26 m of hemming and gathering. A ruffler foot halves gathering time. One fitting for waist and level hem in the intended shoes, ideally over the corset worn with it."
+    },
+    "mtm_factory": {
+      "notes": "Good fit: only waist, hip and lengths change per client. Ask for a ruffler attachment and a narrow-hem folder; check flounce joins land in folds."
+    },
+    "bulk_factory": {
+      "notes": "Simple to grade. Gathering at consistent 2:1 needs a ruffler or elastic-thread method; specify a marked foundation to keep tier lines level.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Every tier hangs level within 1 cm on a size-correct form (back sweep graded smoothly, no step at side seams)",
+    "No foundation visible between tiers when the skirt is moved",
+    "Gathers evenly distributed: no flat sections longer than 4 cm",
+    "Flounce joins French-seamed with no raw edges; hems even 1 cm",
+    "Waistband closes flat; hook and bar aligned; placket bar tack secure",
+    "Ivory fabric free of marks, oil spots and shade variation between strips",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Cool machine wash on a gentle cycle in a laundry bag or hand wash; line dry; steam rather than iron the flounces.",
+  "labels": "Main woven label at CB waistband inside; care/content label (100% cotton, country of origin, RN/CA no. where required) in left side seam of the foundation.",
+  "packaging": "Hung by waistband loops in a breathable cotton garment bag; flounces wrapped loosely in acid-free tissue for shipping.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShznrd6Z5TKRp0bni-cKHJOeMo3-NchJKp3xT9VDBMHpYzuu/ (cloths-19.jpg)",
+    "ip_notes": "Tiered flounce skirts are a generic historical form (19th-century and Victorian-inspired). The pin shows a plain cotton costume skirt with no print, logo or signature trim; nothing branded is used. The corset and chemise in the pin are not part of this spec."
+  },
+  "open_questions": [
+    "Whether the client wants a matching corset bodice and chemise spec to complete the look",
+    "Sateen versus poplin: confirm sheen level with a swatch"
+  ]
+}

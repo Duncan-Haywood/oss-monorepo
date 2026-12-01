@@ -1,0 +1,385 @@
+{
+  "id": "TP-139",
+  "name": "Lace-trim rib cami bodysuit",
+  "category": "top",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Close-fitting cami bodysuit in heather-grey cotton-modal rib with spaghetti straps and a softly curved neckline edged in narrow ivory picot lace, finished with a tiny ivory satin ribbon bow at centre front. Moderate-cut leg, snap gusset. Designed to layer under skirts and shorts.",
+  "design_details": [
+    "Gently curved straight neckline edged with 1 cm ivory picot-edge lace, zigzag-applied on the face",
+    "Small ivory double-faced satin ribbon bow (4 cm wide, 4 mm ribbon) hand-tacked at CF neckline",
+    "0.8 cm self rouleau-style spaghetti straps (turned rib tubes), fixed front and back",
+    "Body cut negative-ease in 1x1 rib, no darts, side seams only",
+    "Back: lower straight back neckline, moderate seat coverage",
+    "Leg openings finished with 8 mm brushed-back lingerie elastic, coverstitched",
+    "Snap-crotch gusset with three snaps on snap tape; cotton jersey gusset lining"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 40 L122 40 L118 112 C130 120 170 120 182 112 L178 40 L182 40 L186 110 C190 125 192 135 192 145 C188 175 186 200 186 220 C190 245 196 265 198 285 C186 310 168 335 160 350 L140 350 C132 335 114 310 102 285 C104 265 110 245 114 220 C114 200 112 175 108 145 C108 135 110 125 114 110 Z\" fill=\"#fff\"/><path d=\"M114 110 C130 120 170 120 186 110\" stroke-width=\"1\"/><path d=\"M114 106 C130 116 170 116 186 106\" stroke-width=\"0.8\"/><path d=\"M116 116 C130 126 170 126 184 116\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 120 L142 116 L142 126 Z M150 120 L158 116 L158 126 Z M150 120 L146 132 M150 120 L154 132\" stroke-width=\"1\" fill=\"#fff\"/><path d=\"M106 286 C118 310 134 334 142 344 M194 286 C182 310 166 334 158 344\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M144 346 L156 346\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M114 110 L120 140 C135 150 165 150 180 140 L186 110 C190 125 192 135 192 145 C188 175 186 200 186 220 C190 245 196 270 198 290 C186 320 172 345 162 356 L138 356 C128 345 114 320 102 290 C104 270 110 245 114 220 C114 200 112 175 108 145 C108 135 110 125 114 110 Z\" fill=\"#fff\"/><path d=\"M118 40 L114 110 M122 40 L120 140 M118 40 L122 40 M182 40 L186 110 M178 40 L180 140 M178 40 L182 40\"/><path d=\"M122 144 C136 154 164 154 178 144\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 292 C118 318 130 340 140 350 M194 292 C182 318 170 340 160 350\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 80 C90 180 120 270 120 300 L180 300 C180 270 210 180 240 80\" fill=\"#fff\"/><path d=\"M120 300 L120 340 L180 340 L180 300\" fill=\"#fff\"/><path d=\"M120 320 L180 320\" stroke-width=\"1\"/><path d=\"M124 334 L176 334\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"132\" cy=\"327\" r=\"4\"/><circle cx=\"150\" cy=\"327\" r=\"4\"/><circle cx=\"168\" cy=\"327\" r=\"4\"/><path d=\"M70 84 C98 180 126 266 126 296 M230 84 C202 180 174 266 174 296\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "1x1 rib jersey",
+      "composition": "approx. 47% cotton, 47% modal, 6% elastane",
+      "weight": "~200-230 gsm",
+      "width_cm": 150,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Organic cotton/elastane rib",
+        "Tencel/elastane rib for a cooler hand"
+      ],
+      "notes": "Heather grey first colourway. Relax 24 h; check rib recovery after a 50% stretch."
+    },
+    {
+      "role": "gusset lining",
+      "name": "Cotton single jersey",
+      "composition": "95% cotton, 5% elastane",
+      "weight": "~160 gsm",
+      "width_cm": 150,
+      "consumption": 0.05,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Picot lace edging",
+      "spec": "1 cm stretch or rigid picot-edge lace, ivory, nylon/elastane",
+      "qty": 0.9,
+      "placement": "Front and back neckline (m)",
+      "est_cost_each": [
+        0.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Satin ribbon",
+      "spec": "4 mm double-faced polyester satin, ivory, tied into a 4 cm bow with 3 cm tails",
+      "qty": 0.25,
+      "placement": "CF neckline (m)",
+      "est_cost_each": [
+        0.2,
+        1
+      ]
+    },
+    {
+      "name": "Leg elastic",
+      "spec": "8 mm brushed-back lingerie elastic, grey",
+      "qty": 1.2,
+      "placement": "Leg openings (m)",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Snap tape",
+      "spec": "Nylon snap tape, 3 snaps at ~2 cm spacing, grey or ivory",
+      "qty": 1,
+      "placement": "Crotch",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm",
+      "qty": 0.6,
+      "placement": "Back neckline and strap joins (m)",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun / woolly nylon looper, grey",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Printed heat-transfer neck label (tagless) and side-seam care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        1
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single-ply, rib running vertically; front, back and gusset pieces. Straps cut cross-grain 3 cm wide."
+    },
+    {
+      "area": "Side seams",
+      "spec": "4-thread overlock, 6 mm SA."
+    },
+    {
+      "area": "Straps",
+      "spec": "Turned tubes 0.8 cm finished, or folded and coverstitched; sandwiched into neckline at front and back, bar-tacked."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Turn 1 cm and coverstitch; then apply picot lace on the face with a 3-step zigzag so the picot sits 3 mm above the edge."
+    },
+    {
+      "area": "Bow",
+      "spec": "Ribbon tied, ends heat-sealed at an angle, hand-tacked at CF with 3-4 stitches through lace and rib."
+    },
+    {
+      "area": "Leg openings",
+      "spec": "Brushed-back elastic attached with 3-step zigzag on the inside, turned and coverstitched (lingerie finish)."
+    },
+    {
+      "area": "Gusset",
+      "spec": "Gusset lined with cotton jersey; snap tape inserted front and back crotch edges, edge-stitched; snaps checked for pull strength."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled, relaxed",
+      "base": 76,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled, relaxed",
+      "base": 64,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "18 cm below waist, doubled, relaxed",
+      "base": 82,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "CF neckline (below lace) to front snap line",
+      "base": 52,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Strap length",
+      "how": "Front strap join to back strap join, along strap",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Leg opening",
+      "how": "Around leg opening edge, relaxed",
+      "base": 52,
+      "tol": 1,
+      "grade": 2
+    },
+    {
+      "code": "G",
+      "name": "Crotch width",
+      "how": "Across gusset at narrowest point",
+      "base": 6.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Back length",
+      "how": "CB neckline to back snap line",
+      "base": 48,
+      "tol": 1,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "form",
+      "label": "Form",
+      "default": "bodysuit",
+      "choices": [
+        {
+          "id": "bodysuit",
+          "label": "Bodysuit (base)"
+        },
+        {
+          "id": "cami",
+          "label": "Cami top (no crotch)",
+          "instructions": "Cut body at high hip, 10 cm below waist; finish hem with coverstitch; omit gusset, snaps and leg elastic.",
+          "pom_delta": {
+            "D": -14,
+            "H": -14
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -15,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mini_dress",
+          "label": "Mini slip dress",
+          "instructions": "Extend body to mid-thigh with 4 cm flare per side seam from hip; coverstitched hem; omit gusset and leg elastic.",
+          "pom_delta": {
+            "D": 30,
+            "H": 30
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": -5
+        }
+      ]
+    },
+    {
+      "id": "leg",
+      "label": "Leg cut",
+      "default": "moderate",
+      "choices": [
+        {
+          "id": "moderate",
+          "label": "Moderate (base)"
+        },
+        {
+          "id": "high",
+          "label": "High-cut leg",
+          "instructions": "Raise leg line 4 cm at side seam; reduce back seat coverage 2 cm.",
+          "pom_delta": {
+            "F": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Neckline trim",
+      "default": "lace_bow",
+      "choices": [
+        {
+          "id": "lace_bow",
+          "label": "Picot lace with bow (base)"
+        },
+        {
+          "id": "lace_only",
+          "label": "Lace, no bow",
+          "labour_delta_minutes": -3
+        },
+        {
+          "id": "plain",
+          "label": "Plain coverstitched edge",
+          "instructions": "Omit lace and bow; binding-finish neckline in self rib.",
+          "labour_delta_minutes": -8
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "fixed",
+      "choices": [
+        {
+          "id": "fixed",
+          "label": "Fixed spaghetti (base)"
+        },
+        {
+          "id": "adjustable",
+          "label": "Adjustable with sliders",
+          "instructions": "Use 10 mm plush strap elastic with metal ring and slider at back.",
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Heather grey with ivory lace",
+    "Ivory with ivory lace",
+    "Black with black lace",
+    "Powder blue with ivory lace"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Girth (shoulder over crotch and back)",
+    "Shoulder to bust point",
+    "Thigh at leg line"
+  ],
+  "labour_minutes": [
+    40,
+    70
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Simple knit build but body length (girth) must be measured accurately; a quick fitting in a scrap rib toile is advised. Needs overlocker and coverstitch."
+    },
+    "mtm_factory": {
+      "notes": "Lingerie/intimates cut-and-sew line suits best. Grade by girth as well as bust/hip for MTM."
+    },
+    "bulk_factory": {
+      "notes": "Very efficient in bulk at an intimates factory. Check lace colour matches across lots.",
+      "moq": [
+        50,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Lace applied evenly, picot showing 3 mm above edge all along, no puckers",
+    "Bow secure (withstands 2 kg pull), ends sealed, centred on CF within 0.3 cm",
+    "Snaps align and hold; snap tape edge-stitch straight",
+    "Leg elastic even tension both legs, no rippling",
+    "Rib grain vertical, no twisting at side seams after wash test",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Machine wash 30 C gentle inside out in a mesh bag; lay flat to dry; do not tumble dry.",
+  "labels": "Heat-transfer tagless label at CB neck inside; care/content label at left side seam.",
+  "packaging": "Folded with tissue in a recyclable mailer bag; bow protected with tissue.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzqqXgNMx1mNwlDwxQSuGcxtvZ8dH6JI8ansZOxchnIs0_C/ (cloths-17.jpg)",
+    "ip_notes": "Generic lace-trim rib cami; no logo, print or branded hardware visible or used. The pin shows the garment only to the hip: bodysuit form is an assumption, with cami and mini-dress forms offered as options."
+  },
+  "open_questions": [
+    "Confirm bodysuit vs mini dress vs cami with the client; the pin crops below the hip."
+  ]
+}

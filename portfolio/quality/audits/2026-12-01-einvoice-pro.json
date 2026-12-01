@@ -1,0 +1,254 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/einvoice-pro",
+  "stratum": "flagship",
+  "seed": "2026-12-01-flagship-app",
+  "drawn_by": "census",
+  "auditor": "agent session (Claude), quality census of never-audited paid flagships, see run record",
+  "status": "audited",
+  "professional": "a German Steuerberater's e-invoicing lead or an accounts-payable lead at a DE/FR SME who handles XRechnung, ZUGFeRD/Factur-X and EN 16931 rejections from KoSIT, public-buyer portals and Peppol; they check first that the tool's pass/fail agrees with the KoSIT validator (EN 16931 BR-CO arithmetic, VAT category rules, XRechnung BR-DE), that the Leitweg-ID, VAT ID and IBAN checks are right, that a 'fixed' file really passes, and that each rejection code comes back in German they can forward to a client",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Ran the paid pipeline (pro/check.mjs checkInvoice, profile xrechnung, schematron on; slimdom@4.3.5 + fontoxpath@3.34.0 installed in the scratchpad and put on NODE_PATH, as CI installs them) on 15 invoices built from examples/ubl-invoice.xml and examples/xrechnung-cii-invoice.xml, each with an expected result written from the EN 16931 / XRechnung rule text before running. A complete XRechnung 3.0 UBL invoice: pass, bmf ok. Header BT-106 360.00 vs lines 350.00: BR-CO-10 (and BR-CO-13, as CEN's schematron reads BT-106) fatal + PRO-SUM-001. No BuyerReference: BR-DE-15 fatal + XR-001. VAT total 48.60 vs subtotals 48.50: BR-CO-14 + INV-018. Amount due 310.00 vs 398.50 - 98.50: BR-CO-16 + INV-029. Category tax 38.10 on 200.00 at 19%: pass with an INV-038 warning, which is what CEN's own BR-S-09/BR-CO-17 test does (abs(tax) - 1 < round(base*rate) < abs(tax) + 1, read from plain/en16931-ubl.json). A correct document-level allowance (10.00 on S19, base 190.00, VAT 46.60, due 288.10): pass. Rounding amount 0.01 with due 300.01: pass. Exempt category E without BT-120/121: BR-E-10 + INV-035. Line net 210.00 for 2 x 100.00: INV-012. CII GrandTotal 1191.00 vs 1000 + 190: BR-CO-15 + INV-017 + PRO-SUM-001. Factur-X MINIMUM from a German seller: PRO-DE-001 (BMF: MINIMUM and BASIC-WL are not e-invoices). Leitweg-ID check digits recomputed with my own ISO 7064 MOD 97-10 (lw.py) on 6 ids incl. KoSIT's 991-33333TEST-33: 6/6 agree. DE VAT MOD 11,10 (DE136695976 valid, ...77 flagged) and IBAN mod 97 agree with my python. One false result: an XML comment inside LegalMonetaryTotal holding an old PayableAmount makes PRO-SUM-001 fail a valid invoice (defect 0); held at 3, not 4, for that.",
+    "completeness": "Checked end to end on a local server (node pro/server.mjs, file store, admin token): admin account, client created, a batch of 4 invoices to /v1/clients/:id/batches?lang=de&profile=xrechnung&fix=1&schematron=1 came back with per-file status, official schematron 'ok', German template explanations for INV/XR rules, and the date-format and currency-case fixes applied with revalidation 'pass'; the fixed file re-run alone passes the official XRechnung rules. /v1/billing/plans returns Trial/Firm S 19/M 29/L 49/API, 'available': false (billing dark, as stated). The marketing site builds (node build.mjs) and its 47 tests pass. Not walked: the deployed Worker (links.production is null; DEPLOY.md waits on the owner), Paddle, email sign-in, PDF-to-ZUGFeRD conversion. No TODO/FIXME in pro/, worker/, einvoice-site or packages. Gap: official BR-*/BR-DE-* findings get English checker text unless a model key is set, and the deploy configures none (defect 1).",
+    "verification": "node --test pro/*.test.mjs: 353 pass, 0 fail (7.7 s); node --test worker/*.test.mjs: 27 pass; node --test --test-concurrency=4 *.test.mjs: 2,554 tests, 2,400 pass, 0 fail, 154 skipped without slimdom/fontoxpath; with them on NODE_PATH 2,525 pass, 18 skipped, 6 fail only because ESM import does not honour NODE_PATH (ERR_MODULE_NOT_FOUND slimdom), an artefact of my setup, not the code. packages/billing: 148 pass. einvoice-site: 47 pass. Six seeded mutants via quality_mutate.py: PRO-SUM-001 exact compare -> 1-cent tolerance (caught), PRO-SUM-001 BR-CO-10 check disabled (caught), Leitweg MOD 97 accepts remainder 2 (caught), checks.mjs INV-029 rounding sign (caught), fixes.mjs day/month swap (caught), PRO-SUM-001 BR-CO-16 rounding amount moved to the minus side (SURVIVED: no test has a non-zero PayableRoundingAmount, defect 2). 5 of 6 caught.",
+    "craft": "Read pro/check.mjs (whole), pro/rules.mjs (whole), pro/explain.mjs, pro/fixes.mjs (normaliseDate, dateFormat), pro/xml-scan.mjs, profile.mjs (Leitweg), checks.mjs 300-392, report.mjs schematron route. Zero runtime dependencies, @ts-check throughout, exact decimal arithmetic in PRO-SUM-001 (BigInt cents), fix-then-revalidate loop that refuses any fix raising a new finding. Against: the paid layer's rules scan XML with regexes (leaves/blockRanges) that do not skip comments, which produced the false fail in defect 0, while the parsed invoice is already available; very large files (pro/web/app.js 2,840 lines, the app README 2,490 lines of dated changelog); the notice text claims the checker message is English when KoSIT's BR-DE messages are German (defect 6).",
+    "claims": "Backed: prices EUR 19/29/49 and API EUR 1.40 per 1,000 + EUR 0.04 explained + EUR 19 minimum agree across README, VENTURE.yaml, pro/plans.mjs (METER_RATES), einvoice-site/content/pricing.mjs and the built llms.txt; German deadlines (1 Jan 2027 above EUR 800k, 2028 for all, receiving since 2025) and French (receiving 1 Sep 2026, SMEs issuing 1 Sep 2027) match the BMF FAQ and impots.gouv pages they cite; 'not tax advice' and 'pass means the listed rules passed' disclaimers on README, site banner and sample pack; paid plans stated as dark. Not backed: README line 5 and the site ('Your users see BR-CO-15 ... get back each error ... in their language'; 'Every error explained') promise every failed rule explained in the client's language, but 0 of 154 templates cover an official BR-* id and without a model these come back in English with a 'no plain text yet' notice; the deploy workflow and DEPLOY.md list no model key (defect 1). sample-audit-pack.html shows ubl-invoice.xml (XRechnung 3.0 CustomizationID) as PASS while the product's own official XRechnung rules fail it with BR-DE-2 and BR-DE-9 fatal (defect 3). Two stale statements (defects 4, 5).",
+    "fitness": "Walked the accountant's job through the API: a client's batch of rejected-style XRechnung files gets the official KoSIT verdict, a German explanation for the in-house rule that mirrors each common rejection (XR-001 for BR-DE-15, INV-017 for BR-CO-15, INV-018 for BR-CO-14, XR-004/006 for BR-DE-2/9), a re-validated corrected file for mechanical errors (dates, currency case), and a per-client history. Arithmetic and missing business data are never auto-fixed, which a tax adviser would want. Gaps they would hit: the exact rejection code they were sent (BR-CO-14, BR-DE-15) is explained only in English unless the operator sets a model key; a valid ERP export with a comment in the totals block is reported as failed; the product is not deployed.",
+    "domain": "Compared against EN 16931-1 business rules as published in CEN's eInvoicing-EN16931 schematron (commit 6e35e0ab, vendored in plain/), KoSIT's xrechnung-schematron, the KoSIT Leitweg-ID format specification (MOD 97-10), and the BMF e-invoice FAQ / letter on ZUGFeRD MINIMUM and BASIC-WL. The product runs the official CEN and KoSIT rule sets themselves on the plain-JS route and adds stricter in-house rules (exact-cent totals, Leitweg check digits, § 14 UStG address and time-of-supply warnings marked as beyond the official rules). Its BR-CO-17 tolerance and BR-DEX-09 third-party-payment handling follow the official texts. Departures: none in method; the in-house exact-cent rule is labelled as stricter than KoSIT."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "BR-CO-10: header line total 360.00 vs lines 200.00 + 150.00",
+      "method": "EN 16931 BR-CO-10 (BT-106 = sum of BT-131), computed by hand",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-brco10.xml xrechnung 1",
+      "expected": "fail; BR-CO-10 fires, sum is 350.00",
+      "observed": "fail; BR-CO-10 fatal, BR-CO-13 fatal, PRO-SUM-001 'is 360.00 but its parts add up to 350.00 (BR-CO-10)'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "XRechnung without BuyerReference (BT-10)",
+      "method": "XRechnung 3.0 CIUS BR-DE-15 (buyer reference mandatory)",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-nobuyerref.xml xrechnung 1",
+      "expected": "fail with BR-DE-15",
+      "observed": "fail; BR-DE-15 fatal + XR-001 error",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "BR-CO-14: VAT total 48.60 vs subtotals 38.00 + 10.50",
+      "method": "EN 16931 BR-CO-14 (BT-110 = sum of BT-117), by hand",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-brco14.xml xrechnung 1",
+      "expected": "fail with BR-CO-14; sum 48.50",
+      "observed": "fail; BR-CO-14 fatal + INV-018 'Set tax total to 48.50'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "BR-CO-16: amount due 310.00 vs 398.50 - 98.50 + 0.00",
+      "method": "EN 16931 BR-CO-16 (BT-115 = BT-112 - BT-113 + BT-114), by hand",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-brco16.xml xrechnung 1",
+      "expected": "fail; expected due 300.00",
+      "observed": "fail; BR-CO-16 fatal, INV-029, PRO-SUM-001 'is 310.00 but its parts add up to 300.00'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Category tax 38.10 on base 200.00 at 19% (0.10 off)",
+      "method": "CEN schematron BR-S-09 / BR-CO-17 test text (tolerance of 1 currency unit), read from plain/en16931-ubl.json",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-brs09.xml xrechnung 1",
+      "expected": "pass (official rules accept under 1.00), a warning at most",
+      "observed": "pass; INV-038 warning only",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Correct document-level allowance 10.00 on S19 (base 190.00, VAT 36.10 + 10.50 = 46.60, gross 386.60, due 288.10)",
+      "method": "EN 16931 BR-CO-13, BR-S-08, BR-CO-15, BR-CO-16 by hand",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-allowance-good.xml xrechnung 1",
+      "expected": "pass",
+      "observed": "pass, no findings",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Leitweg-ID check digits on 6 ids (991-33333TEST-33, 04011000-12345-03, -04, 04011000-1234512345-06, 991-01234-44, 05315-ABC12-87)",
+      "method": "own ISO 7064 MOD 97-10 per KoSIT Leitweg-ID format spec (lw.py, A=10..Z=35, check = 98 - n*100 mod 97)",
+      "command": "python3 lw.py <ids>; node lw.mjs <ids>",
+      "expected": "true, true, false, true, false, false",
+      "observed": "true, true, false, true, false, false",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Exempt category E with no exemption reason",
+      "method": "EN 16931 BR-E-10 (BT-120 or BT-121 required for category E)",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-exempt-noreason.xml xrechnung 1",
+      "expected": "fail with BR-E-10",
+      "observed": "fail; BR-E-10 fatal + INV-035",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Valid invoice with an XML comment inside LegalMonetaryTotal quoting an old PayableAmount 999.00",
+      "method": "XML 1.0: comments are not content; official schematron and built-in rules ignore them",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-comment.xml xrechnung 1",
+      "expected": "pass",
+      "observed": "fail; PRO-SUM-001 'the amount due is 999.00 but its parts add up to 300.00 (BR-CO-16)'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "German seller VAT ID and SEPA IBAN check digits",
+      "method": "own ISO 7064 MOD 11,10 (DE USt-IdNr) and ISO 13616 mod 97 in python",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/x-badvat.xml xrechnung 1; ... inv/x-badiban.xml",
+      "expected": "DE136695977 invalid; DE03120300000000202051 invalid (DE136695976 and DE02... valid)",
+      "observed": "INV-023 on DE136695977; INV-025 + BR-DE-19 on DE03...; clean file passes",
+      "result": "pass"
+    },
+    {
+      "dimension": "fitness",
+      "what": "Safe fix: 24.08.2026 and 'eur' rewritten, then re-validated against the official XRechnung rules",
+      "method": "README 'Safe fixes' table; corrected file re-run alone with schematron",
+      "command": "NODE_PATH=deps/node_modules node fix2.mjs inv/x-fixable.xml; node run.mjs inv/x-fixable.xml.fixed xrechnung 1",
+      "expected": "date-format and currency-case applied; fixed file passes",
+      "observed": "applied currency-case (INV-004), date-format (INV-003, PRO-DATE-001); fixed file: status pass, schematron ok, bmf ok",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Accountant batch through the HTTP API (client, 4 files, lang=de, xrechnung, fix, schematron)",
+      "method": "pro/server.mjs route list; local server on :8977 with a file store",
+      "command": "curl -X POST localhost:8977/v1/clients/$CID/batches?lang=de&profile=xrechnung&fix=1&schematron=1 --data @batch.json",
+      "expected": "per-file verdict, official rules run, German explanations, fixes",
+      "observed": "3 fail / 1 pass, schematron ok; INV/XR findings explained by template in German; BR-DE-15, BR-CO-14, BR-CO-15 explained source 'checker' in English with the notice",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "'explains each failed rule in plain German, French, Dutch or English' (README:5; site 'Your users see BR-CO-15')",
+      "method": "count of templates for official ids; deploy config for a model key",
+      "command": "node -e TEMPLATES count; grep ANTHROPIC|LLM .github/workflows/priv-einvoice-pro-deploy.yml DEPLOY.md docs/HOSTING.md",
+      "expected": "official BR-* ids explained in the chosen language",
+      "observed": "154 templates, 0 for BR-*; deploy files name no model key; BR-* come back in English",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Prices and meter rates across README, VENTURE.yaml, plans.mjs, site pricing, llms.txt",
+      "method": "cross-read of the files",
+      "command": "curl localhost:8977/v1/billing/plans; grep priceCents pro/plans.mjs einvoice-site/content/pricing.mjs",
+      "expected": "19/29/49, API 1.40 per 1,000, 0.04 explained, 19 minimum everywhere",
+      "observed": "identical in all five",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Sample audit pack shows ubl-invoice.xml PASS",
+      "method": "the file's CustomizationID is XRechnung 3.0; run it through the product's own official XRechnung rules",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/good.xml '' 1",
+      "expected": "PASS if the pack's PASS is meant as an XRechnung pass",
+      "observed": "fail: BR-DE-2 and BR-DE-9 fatal; the pack is built with preflightDocuments(inputs, {}), no schematron",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "ZUGFeRD MINIMUM from a German seller",
+      "method": "BMF e-invoice FAQ: ZUGFeRD from 2.0.1 counts as an e-invoice except MINIMUM and BASIC-WL",
+      "command": "NODE_PATH=deps/node_modules node run.mjs inv/c-minimum.xml auto 1",
+      "expected": "flagged as not an e-invoice in Germany",
+      "observed": "PRO-DE-001 error + INV-067 warning",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suites",
+      "method": "commands from ventures/einvoice-pro/README.md",
+      "command": "node --test pro/*.test.mjs; node --test worker/*.test.mjs; node --test --test-concurrency=4 *.test.mjs",
+      "expected": "green",
+      "observed": "353/353, 27/27, 2,400 pass 0 fail 154 skipped (no slimdom); billing 148/148; site 47/47",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "apps/einvoice-preflight/pro/rules.mjs:151", "change": "BR-CO-16: PayableRoundingAmount moved from the plus terms to the minus terms", "caught": false, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test pro/*.test.mjs"},
+    {"where": "apps/einvoice-preflight/pro/rules.mjs:138", "change": "if (sum !== s) -> if (sum - s > 1n || s - sum > 1n)", "caught": true, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test pro/*.test.mjs"},
+    {"where": "apps/einvoice-preflight/pro/rules.mjs:147", "change": "BR-CO-10 check disabled (false && ...)", "caught": true, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test pro/*.test.mjs"},
+    {"where": "apps/einvoice-preflight/profile.mjs:69", "change": "return remainder === 1 -> remainder === 1 || remainder === 2", "caught": true, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test profile.test.mjs leitweg-form.test.mjs"},
+    {"where": "apps/einvoice-preflight/checks.mjs:380", "change": "dueBase - applied + roundingValue -> dueBase - applied - roundingValue", "caught": true, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test checks.test.mjs examples.test.mjs negative-invoice.test.mjs third-party-payments.test.mjs ubl.test.mjs cii.test.mjs"},
+    {"where": "apps/einvoice-preflight/pro/fixes.mjs:70", "change": "day-first date [y, b, a] -> [y, a, b]", "caught": true, "test_cmd": "cd ventures/einvoice-pro/apps/einvoice-preflight && node --test pro/fixes.test.mjs pro/server.test.mjs"}
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "PRO-SUM-001 (and every pro/ regex scan) reads elements inside XML comments: a valid XRechnung with '<!-- old: <cbc:PayableAmount currencyID=\"EUR\">999.00</cbc:PayableAmount> -->' as the first child of LegalMonetaryTotal is reported fail ('the amount due is 999.00 but its parts add up to 300.00'), while the official CEN/KoSIT rules and the built-in checker pass it",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/xml-scan.mjs:14",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
+    },
+    {
+      "severity": "medium",
+      "what": "The headline promise 'explains each failed rule in plain German, French, Dutch or English' (and the site's 'Your users see BR-CO-15 ... explanation in their language') holds only for in-house INV/XR/PP/FR/PDF/PRO ids: 0 of 154 templates cover an official BR-*/BR-DE-*/PEPPOL-* id, those fall to a model, and neither the deploy workflow nor DEPLOY.md/HOSTING.md configures a model key, so in the deployed product the exact rejection code an accountant was sent comes back in English with a 'no plain text yet' notice",
+      "where": "ventures/einvoice-pro/README.md:5",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "No test exercises a non-zero PayableRoundingAmount (BT-114) in PRO-SUM-001: moving it to the minus side of BR-CO-16 leaves pro/*.test.mjs green, and that mutant would fail every valid invoice with rounding",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/rules.mjs:151",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
+    },
+    {
+      "severity": "low",
+      "what": "sample-audit-pack.html (the marketing sample of what a buyer gets) shows ubl-invoice.xml PASS; that file declares XRechnung 3.0 and the product's own official XRechnung rules fail it (BR-DE-2 seller contact, BR-DE-9 buyer post code), because the pack is built without the profile or schematron",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/build-sample-pack.mjs:13",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "The comment in the clean UBL example says a document-level discount would be reported as defective; a correct invoice with a 10.00 allowance on S19 passes both the built-in and the official rules now",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/examples/ubl-invoice.xml:17",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "pro/README.md says the catalog has templates for 'all 92 built-in INV/XR/PP/FR/PDF ids'; it now holds 126 non-PRO, non-KSeF ids (154 in all)",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md:27",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
+    },
+    {
+      "severity": "low",
+      "what": "The German fallback notice says the checker's message is English ('Originalmeldung des Prüfprogramms (Englisch)'), but KoSIT's BR-DE messages are German, so the reader sees a German title, an English action and a notice calling both English",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/explain.mjs:33",
+      "category": "other",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The 'clean' XRechnung CII example carries KoSIT's placeholder Leitweg-ID 04011000-12345-34, whose check digits should be 03, so it fails the product's own XRechnung profile (XR-002) although the README presents it as passing",
+      "where": "ventures/einvoice-pro/apps/einvoice-preflight/examples/xrechnung-cii-invoice.xml:80",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"],
+  "verdict": "The paid e-invoice checker gets the arithmetic and the German rules right: on 15 constructed XRechnung/CII invoices its verdict matched EN 16931 BR-CO-10/14/15/16, BR-E-10, BR-S-09's 1-unit tolerance and XRechnung BR-DE-15 as computed by hand, it runs CEN's and KoSIT's own Schematron, its Leitweg-ID, DE VAT and IBAN checks agree with independent implementations, and a mechanically fixed file passes the official rules. 3,500+ tests pass and 5 of 6 seeded mutants were caught. It misses the bar on claims (2): the promise that every failed rule is explained in the client's language holds only for in-house rule ids, because official BR-* codes need a model the deploy never configures, and the sample pack shows an XRechnung file as PASS that its own official rules fail. One false reject was found: an XML comment in the totals block fails a valid invoice."
+}

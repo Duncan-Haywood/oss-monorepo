@@ -1,0 +1,389 @@
+{
+  "id": "BG-154",
+  "name": "Tonal print coated canvas zip tote",
+  "category": "bag",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Large zip-top tote in pale pink coated canvas printed with an original tonal ogee-lattice-and-dot pattern, trimmed with tan vachetta handles, brass rings and a plain tan leather hang tag. A full-width front slip pocket and a structured base make it a laptop-friendly everyday bag.",
+  "design_details": [
+    "Body 34 cm across the top, 31 cm at the base, 26 cm high, 13 cm base gusset; slight taper to the base",
+    "Original all-over print: two-tone pink ogee lattice with a dot in each cell, 4 cm repeat, tonal (pale pink on light rose)",
+    "Two tan vachetta handles 2.4 cm wide, 23 cm drop, each end looped through a 2 cm brass ring held by a stitched leather tab",
+    "Top zip, #5 metal, brass, with leather end tabs; top edge bound with a thin tan leather binding",
+    "Front slip pocket across most of the width, 15 cm deep, rounded base corners, topstitched edge",
+    "Plain tan leather hang tag (no text) on a short brass ball chain from the right handle ring",
+    "Interior: cotton twill lining, one zip pocket and two phone/slip pockets; four brass base feet"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M38 170 L262 170 L255 352 Q254 362 244 362 L56 362 Q46 362 45 352 Z\" fill=\"#fff\"/><path d=\"M40 178 L260 178\" stroke-width=\"0.9\"/><path d=\"M42 182 L258 182\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.8\"/><path d=\"M66 182 C80 200 52 218 66 236\" stroke-width=\"0.5\"/><path d=\"M94 182 C108 200 80 218 94 236\" stroke-width=\"0.5\"/><path d=\"M122 182 C136 200 108 218 122 236\" stroke-width=\"0.5\"/><path d=\"M150 182 C164 200 136 218 150 236\" stroke-width=\"0.5\"/><path d=\"M178 182 C192 200 164 218 178 236\" stroke-width=\"0.5\"/><path d=\"M206 182 C220 200 192 218 206 236\" stroke-width=\"0.5\"/><path d=\"M234 182 C248 200 220 218 234 236\" stroke-width=\"0.5\"/><path d=\"M60 250 L240 250 L238 336 Q237 346 227 346 L73 346 Q63 346 62 336 Z\" fill=\"#fff\"/><path d=\"M61 255 L239 255\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.8\"/><path d=\"M63 340 Q64 341 70 341 L230 341 Q236 341 236 336 L238 255\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.8\"/><path d=\"M86 214 L86 122 C86 58 214 58 214 122 L214 214 L202 214 L202 124 C202 74 98 74 98 124 L98 214 Z\" fill=\"#fff\"/><path d=\"M89 210 L89 122 C89 62 211 62 211 122 L211 210\" stroke-dasharray=\"2.5 2\" stroke-width=\"0.8\"/><circle cx=\"92\" cy=\"216\" r=\"9\" fill=\"#fff\"/><circle cx=\"208\" cy=\"216\" r=\"9\" fill=\"#fff\"/><rect x=\"85\" y=\"222\" width=\"14\" height=\"22\" rx=\"2\" fill=\"#fff\"/><rect x=\"201\" y=\"222\" width=\"14\" height=\"22\" rx=\"2\" fill=\"#fff\"/><path d=\"M88 226 L88 240 M96 226 L96 240 M204 226 L204 240 M212 226 L212 240\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M262 170 L270 166 L270 178 L262 178\" fill=\"#fff\"/><path d=\"M208 225 L214 252\" stroke-width=\"0.8\"/><rect x=\"206\" y=\"252\" width=\"22\" height=\"34\" rx=\"4\" fill=\"#fff\"/><circle cx=\"217\" cy=\"259\" r=\"2\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M38 170 L262 170 L255 352 Q254 362 244 362 L56 362 Q46 362 45 352 Z\" fill=\"#fff\"/><path d=\"M40 178 L260 178\" stroke-width=\"0.9\"/><path d=\"M42 182 L258 182\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.8\"/><path d=\"M66 182 C80 200 52 218 66 236\" stroke-width=\"0.5\"/><path d=\"M94 182 C108 200 80 218 94 236\" stroke-width=\"0.5\"/><path d=\"M122 182 C136 200 108 218 122 236\" stroke-width=\"0.5\"/><path d=\"M150 182 C164 200 136 218 150 236\" stroke-width=\"0.5\"/><path d=\"M178 182 C192 200 164 218 178 236\" stroke-width=\"0.5\"/><path d=\"M206 182 C220 200 192 218 206 236\" stroke-width=\"0.5\"/><path d=\"M234 182 C248 200 220 218 234 236\" stroke-width=\"0.5\"/><path d=\"M66 260 C80 278 52 296 66 314\" stroke-width=\"0.5\"/><path d=\"M94 260 C108 278 80 296 94 314\" stroke-width=\"0.5\"/><path d=\"M122 260 C136 278 108 296 122 314\" stroke-width=\"0.5\"/><path d=\"M150 260 C164 278 136 296 150 314\" stroke-width=\"0.5\"/><path d=\"M178 260 C192 278 164 296 178 314\" stroke-width=\"0.5\"/><path d=\"M206 260 C220 278 192 296 206 314\" stroke-width=\"0.5\"/><path d=\"M234 260 C248 278 220 296 234 314\" stroke-width=\"0.5\"/><path d=\"M86 214 L86 122 C86 58 214 58 214 122 L214 214 L202 214 L202 124 C202 74 98 74 98 124 L98 214 Z\" fill=\"#fff\"/><path d=\"M89 210 L89 122 C89 62 211 62 211 122 L211 210\" stroke-dasharray=\"2.5 2\" stroke-width=\"0.8\"/><circle cx=\"92\" cy=\"216\" r=\"9\" fill=\"#fff\"/><circle cx=\"208\" cy=\"216\" r=\"9\" fill=\"#fff\"/><rect x=\"85\" y=\"222\" width=\"14\" height=\"22\" rx=\"2\" fill=\"#fff\"/><rect x=\"201\" y=\"222\" width=\"14\" height=\"22\" rx=\"2\" fill=\"#fff\"/><path d=\"M88 226 L88 240 M96 226 L96 240 M204 226 L204 240 M212 226 L212 240\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 60 L270 60 L270 140 L30 140 Z\" fill=\"#fff\"/><path d=\"M40 100 L260 100\" stroke-width=\"2\"/><path d=\"M40 96 L260 96 M40 104 L260 104\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"250\" y=\"94\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#fff\"/><rect x=\"270\" y=\"94\" width=\"10\" height=\"12\" rx=\"2\" fill=\"#fff\"/><rect x=\"60\" y=\"210\" width=\"180\" height=\"140\" fill=\"#fff\"/><path d=\"M70 230 C82 237 94 237 106 230 C94 223 82 223 70 230\" stroke-width=\"0.8\"/><circle cx=\"88\" cy=\"244\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M106 230 C118 237 130 237 142 230 C130 223 118 223 106 230\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"244\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M142 230 C154 237 166 237 178 230 C166 223 154 223 142 230\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"244\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M178 230 C190 237 202 237 214 230 C202 223 190 223 178 230\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"244\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M214 230 C226 237 238 237 250 230 C238 223 226 223 214 230\" stroke-width=\"0.8\"/><circle cx=\"232\" cy=\"244\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M70 258 C82 265 94 265 106 258 C94 251 82 251 70 258\" stroke-width=\"0.8\"/><circle cx=\"88\" cy=\"272\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M106 258 C118 265 130 265 142 258 C130 251 118 251 106 258\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"272\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M142 258 C154 265 166 265 178 258 C166 251 154 251 142 258\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"272\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M178 258 C190 265 202 265 214 258 C202 251 190 251 178 258\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"272\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M214 258 C226 265 238 265 250 258 C238 251 226 251 214 258\" stroke-width=\"0.8\"/><circle cx=\"232\" cy=\"272\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M70 286 C82 293 94 293 106 286 C94 279 82 279 70 286\" stroke-width=\"0.8\"/><circle cx=\"88\" cy=\"300\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M106 286 C118 293 130 293 142 286 C130 279 118 279 106 286\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"300\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M142 286 C154 293 166 293 178 286 C166 279 154 279 142 286\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"300\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M178 286 C190 293 202 293 214 286 C202 279 190 279 178 286\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"300\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M214 286 C226 293 238 293 250 286 C238 279 226 279 214 286\" stroke-width=\"0.8\"/><circle cx=\"232\" cy=\"300\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M70 314 C82 321 94 321 106 314 C94 307 82 307 70 314\" stroke-width=\"0.8\"/><circle cx=\"88\" cy=\"328\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M106 314 C118 321 130 321 142 314 C130 307 118 307 106 314\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"328\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M142 314 C154 321 166 321 178 314 C166 307 154 307 142 314\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"328\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M178 314 C190 321 202 321 214 314 C202 307 190 307 178 314\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"328\" r=\"2\" stroke-width=\"0.8\"/><path d=\"M214 314 C226 321 238 321 250 314 C238 307 226 307 214 314\" stroke-width=\"0.8\"/><circle cx=\"232\" cy=\"328\" r=\"2\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "ONE",
+  "size_range": [
+    "ONE"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "PVC/PU-coated cotton canvas, original tonal print",
+      "composition": "Cotton canvas, PU or PVC coating, printed",
+      "weight": "~550-650 gsm",
+      "width_cm": 137,
+      "consumption": 0.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        60
+      ],
+      "alternatives": [
+        "Digitally printed cotton canvas with a matt PU top coat (one-off route)",
+        "Jacquard woven tonal canvas"
+      ],
+      "notes": "Custom prints need a minimum run; for a one-off, digitally print the original artwork on canvas and have it coated, or choose a stock tonal canvas."
+    },
+    {
+      "role": "trim",
+      "name": "Tan vachetta / veg-tan calf",
+      "composition": "Bovine leather, vegetable tan",
+      "weight": "1.4-1.6 mm",
+      "consumption": 3.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        7,
+        16
+      ]
+    },
+    {
+      "role": "stiffener",
+      "name": "Bag board base + fusible interfacing",
+      "composition": "Cellulose board / non-woven",
+      "weight": "2 mm base",
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Cotton twill lining, tan",
+      "composition": "100% cotton",
+      "weight": "~220 gsm",
+      "width_cm": 145,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Handle rings",
+      "spec": "20 mm round ring, solid brass, polished",
+      "qty": 4,
+      "placement": "Handle ends",
+      "est_cost_each": [
+        0.5,
+        3
+      ]
+    },
+    {
+      "name": "Top zip",
+      "spec": "#5 metal zip, brass teeth, tan tape, 36 cm, plain puller",
+      "qty": 1,
+      "placement": "Top opening",
+      "est_cost_each": [
+        3,
+        10
+      ]
+    },
+    {
+      "name": "Base feet",
+      "spec": "12 mm brass domed feet",
+      "qty": 4,
+      "placement": "Base",
+      "est_cost_each": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "name": "Ball chain",
+      "spec": "2.4 mm brass ball chain 6 cm with connector",
+      "qty": 1,
+      "placement": "Hang tag",
+      "est_cost_each": [
+        0.3,
+        2
+      ]
+    },
+    {
+      "name": "Interior zip",
+      "spec": "#3 nylon coil 20 cm",
+      "qty": 1,
+      "placement": "Interior pocket",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Edge paint",
+      "spec": "Tan edge paint",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Bonded thread",
+      "spec": "Bonded nylon or polyester Tex 70-90 for seams and topstitch, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Maker's label",
+      "spec": "Blind-debossed leather or woven label inside the lining, no external branding",
+      "qty": 1,
+      "placement": "Inside back wall, under the slip pocket",
+      "est_cost_each": [
+        0.5,
+        3
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Print",
+      "spec": "Original artwork drawn as a tonal ogee lattice with a centre dot, 4 cm repeat, two pinks; printed and coated before cutting. Align the lattice centred on the front and back panels and the pocket."
+    },
+    {
+      "area": "Panels",
+      "spec": "Front, back, and one-piece base gusset; fuse interfacing; 2 mm board in the base. Coated canvas edges folded and glued (no raw cut edges outside)."
+    },
+    {
+      "area": "Pocket",
+      "spec": "Front pocket top edge folded 1.5 cm and topstitched; pocket basted to front panel and caught in side seams; rounded corners topstitched 4 mm."
+    },
+    {
+      "area": "Handles and tabs",
+      "spec": "Handles two layers of veg-tan, glued, saddle- or machine-stitched 3 mm, edges burnished and painted. Tabs folded around the rings, stitched in a box pattern through the front panel and a backing patch."
+    },
+    {
+      "area": "Top and zip",
+      "spec": "Zip set into a top facing with tan leather end tabs; top edge bound with 1 cm leather binding."
+    },
+    {
+      "area": "Assembly",
+      "spec": "Front and back joined to the gusset with a piping-free turned seam; corners clipped; feet set through base and board."
+    },
+    {
+      "area": "Lining",
+      "spec": "Twill lining with pockets, dropped in and stitched under the top binding."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Width at top",
+      "how": "Top edge side to side, zip closed",
+      "base": 34,
+      "tol": 0.7,
+      "grade": 0
+    },
+    {
+      "code": "B",
+      "name": "Width at base",
+      "how": "Base seam side to side",
+      "base": 31,
+      "tol": 0.7,
+      "grade": 0
+    },
+    {
+      "code": "C",
+      "name": "Height",
+      "how": "Base to top edge at centre",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Gusset depth",
+      "how": "Across the base",
+      "base": 13,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Handle drop",
+      "how": "Top of handle to top edge",
+      "base": 23,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Pocket depth",
+      "how": "Pocket top edge to base seam",
+      "base": 15,
+      "tol": 0.4,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "standard",
+          "label": "Standard (base, fits 13 in laptop)"
+        },
+        {
+          "id": "large",
+          "label": "Large (fits 15 in laptop)",
+          "instructions": "Width +5 cm top and base, height +3 cm, gusset +1 cm; zip 41 cm.",
+          "pom_delta": {
+            "A": 5,
+            "B": 5,
+            "C": 3,
+            "D": 1,
+            "F": 2
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handles",
+      "label": "Handles",
+      "default": "short",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Shoulder handles 23 cm drop (base)"
+        },
+        {
+          "id": "long",
+          "label": "Longer shoulder handles 28 cm drop",
+          "pom_delta": {
+            "E": 5
+          },
+          "material_delta": 0.03
+        },
+        {
+          "id": "crossbody",
+          "label": "Add detachable shoulder strap",
+          "instructions": "Add two D-rings at the gusset tops and a 120 cm veg-tan strap with brass trigger clasps.",
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            10,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "zip",
+      "choices": [
+        {
+          "id": "zip",
+          "label": "Full zip (base)"
+        },
+        {
+          "id": "open",
+          "label": "Open top with magnetic snap",
+          "instructions": "Omit the zip; add a 18 mm magnetic snap on leather tabs. Saves roughly USD 2-8 in trims (not modelled in cost_delta).",
+          "labour_delta_minutes": -30
+        }
+      ]
+    },
+    {
+      "id": "print",
+      "label": "Print",
+      "default": "ogee",
+      "choices": [
+        {
+          "id": "ogee",
+          "label": "Tonal ogee lattice (base)"
+        },
+        {
+          "id": "plain",
+          "label": "Plain coated canvas",
+          "instructions": "Stock plain coated canvas in the chosen colour; no alignment needed. Saves roughly USD 0-20 in trims (not modelled in cost_delta).",
+          "labour_delta_minutes": -15
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Pale pink tonal with tan (base)",
+    "Ivory tonal with tan",
+    "Sage tonal with dark brown",
+    "Black tonal with black"
+  ],
+  "mtm_measurements": [
+    "Laptop or tablet model to carry",
+    "Preferred handle drop (shoulder to bag top under the arm)",
+    "Height (to set an optional shoulder strap)"
+  ],
+  "labour_minutes": [
+    420,
+    660
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a bag maker; the hard part is sourcing the original print in coated canvas for one bag. Plan the print route first (digital print and coat, or stock tonal canvas)."
+    },
+    "mtm_factory": {
+      "notes": "Options only; the print must be ordered as yardage ahead of time. Check lattice alignment at the pocket."
+    },
+    "bulk_factory": {
+      "notes": "Custom coated print run carries a mill MOQ; amortise across several products (tote, pouch, card case).",
+      "moq": [
+        100,
+        500
+      ]
+    }
+  },
+  "qc": [
+    "Lattice centred on front panel within 5 mm and continuous across the pocket edge",
+    "Handle tabs hold 10 kg static load for 1 min with no stitch slip",
+    "Zip runs smoothly end to end; end tabs flat",
+    "Edges painted, smooth, no cracking on handles",
+    "Base flat; feet secure",
+    "Dimensions within tolerance on POM A-F"
+  ],
+  "care": "Wipe coated canvas with a damp cloth; condition vachetta handles sparingly (they will darken with use). Keep away from dye-transferring fabrics such as new denim.",
+  "labels": "Maker's stamp on an interior leather patch; content and origin tag in the lining seam. Hang tag left blank (client may have initials blind-debossed).",
+  "packaging": "Stuffed, handles wrapped in tissue, cotton dust bag, flat box.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzBen68WPtC1Bxgm4EAEYjHPVZareGAkKrCJ1oyPj0kfNf7/ (purses-06.jpg)",
+    "ip_notes": "Pin shows a branded tote in a protected signature-letter monogram canvas with a brand logo plate and branded hang tag (and a matching branded scarf, not specified). Changed: the monogram print is replaced by an original tonal ogee-lattice-and-dot print with no letterforms; no logo plate; hang tag is plain; own proportions. Kept generic: zip tote shape, pale pink colour, tan leather handles with rings, front slip pocket."
+  },
+  "open_questions": [
+    "Who prints and coats a one-off length of the original print; quote needed.",
+    "Approve the print artwork at full scale before ordering."
+  ]
+}

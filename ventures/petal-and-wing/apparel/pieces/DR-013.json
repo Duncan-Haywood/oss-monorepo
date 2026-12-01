@@ -1,0 +1,453 @@
+{
+  "id": "DR-013",
+  "name": "Tailored wool-crepe sheath dress with princess seams",
+  "category": "dress",
+  "occasion": [
+    "work",
+    "day",
+    "cocktail"
+  ],
+  "description": "Sleeveless, knee-length sheath in a dry wool crepe, shaped entirely by armhole princess seams front and back with no darts. High round neckline, fully lined in cupro, centre-back invisible zip and lined walking vent. The base for a client's core work wardrobe.",
+  "design_details": [
+    "Armhole princess seams front and back, running to hem, pressed open",
+    "High round neckline 6 cm drop at CF, faced and understitched; lining bagged to facing",
+    "Sleeveless with clean-finished armholes, armhole raised 1.5 cm for a tailored look",
+    "CB seam with 55 cm invisible zip and hook and eye",
+    "Lined CB walking vent, 4 cm overlap, 38 cm high",
+    "4 cm blind-stitched hem; lining 2.5 cm shorter with a 1.5 cm jump pleat"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 36 Q150 60 170 36 L196 46 C190 62 186 82 190 92 C188 120 186 150 186 168 C194 192 197 212 196 228 L192 340 L108 340 L104 228 C103 212 106 192 114 168 C114 150 112 120 110 92 C114 82 110 62 104 46 Z\" fill=\"#fff\"/><path d=\"M107 66 C122 78 130 98 130 120 C130 140 131 155 131 168 C131 190 128 210 128 228 L128 340\" stroke-width=\"1\"/><path d=\"M193 66 C178 78 170 98 170 120 C170 140 169 155 169 168 C169 190 172 210 172 228 L172 340\" stroke-width=\"1\"/><path d=\"M109 334 L191 334\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 36 Q150 44 170 36 L196 46 C190 62 186 82 190 92 C188 120 186 150 186 168 C194 192 197 212 196 228 L192 340 L108 340 L104 228 C103 212 106 192 114 168 C114 150 112 120 110 92 C114 82 110 62 104 46 Z\" fill=\"#fff\"/><path d=\"M106 70 C120 84 126 104 127 125 C128 145 129 158 129 168 C129 190 126 210 126 228 L126 340\" stroke-width=\"1\"/><path d=\"M194 70 C180 84 174 104 173 125 C172 145 171 158 171 168 C171 190 174 210 174 228 L174 340\" stroke-width=\"1\"/><path d=\"M150 40 L150 340\" stroke-width=\"1\"/><path d=\"M147 41 L147 165\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M153 41 L153 165\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M147 165 L153 165\" stroke-width=\"1\"/><path d=\"M150 296 L157 300 L157 340\" stroke-width=\"1\"/><path d=\"M109 334 L191 334\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool crepe",
+      "composition": "100% wool (worsted crepe twist)",
+      "weight": "260-300 gsm",
+      "width_cm": 150,
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        60
+      ],
+      "alternatives": [
+        "Wool/elastane stretch crepe (2-3% elastane) for more comfort and easier fit",
+        "Triacetate/polyester crepe for a washable travel version"
+      ],
+      "notes": "Steam-shrink (decatise) before cutting if the mill has not; check the face (crepe can look the same both sides). Includes ~12% waste and vent extension."
+    },
+    {
+      "role": "lining",
+      "name": "Cupro twill or habotai-weight lining",
+      "composition": "100% cupro",
+      "weight": "~70 gsm",
+      "width_cm": 140,
+      "consumption": 1.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        9,
+        18
+      ],
+      "alternatives": [
+        "Silk crepe de chine lining (+cost)",
+        "Acetate lining (cheaper, less breathable)"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight fusible woven interfacing",
+      "composition": "Cotton/viscose woven with low-melt adhesive",
+      "weight": "~40 gsm",
+      "width_cm": 90,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        10
+      ],
+      "notes": "Neck and armhole facings, zip and vent allowances, hem (bias strip)."
+    },
+    {
+      "role": "stay",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Bias stay strips for neckline and armholes."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "No. 3 invisible, 55 cm, colour matched",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, black japanned or nickel",
+      "qty": 1,
+      "placement": "Top of CB zip on facing",
+      "est_cost_each": [
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24, colour matched; silk thread for hand finishing",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label on back facing; care/content label at left lining side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Straight grain, one way. Facings and vent extension fused; tape neckline and armholes with 1 cm bias organza stay before assembly."
+    },
+    {
+      "area": "Princess seams",
+      "spec": "1.5 cm seams, clipped on the curve over the bust, pressed open over a ham, edges overlocked separately or Hong Kong bound on the atelier route."
+    },
+    {
+      "area": "Neck and armholes",
+      "spec": "All-in-one facing for neck and armholes (sleeveless), lining attached to facing; turned through shoulders, understitched as far as possible, edge pressed 1 mm toward inside."
+    },
+    {
+      "area": "CB zip",
+      "spec": "Invisible zip set into fused allowances; lining slip-stitched or machined to zip tape 0.5 cm from teeth."
+    },
+    {
+      "area": "Vent",
+      "spec": "Lined vent with left-over-right extension, mitred hem corner, lining cut to vent shape; top of vent stitched across at 45 degrees."
+    },
+    {
+      "area": "Hem",
+      "spec": "4 cm hem with fused bias interfacing strip, blind-stitched by machine or hand catch-stitched. Lining hem 2 cm double-turned, 2.5 cm shorter than shell, joined at sides with 3 cm French tacks."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Press with wool setting and a press cloth throughout; final press on a form, no shine on the face."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12 SPI, size 75/11 or 80/12 universal needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 100,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "HPS to hem",
+      "base": 98,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem width",
+      "how": "Straight across at hem, doubled",
+      "base": 92,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Armhole depth",
+      "how": "Shoulder point to underarm, straight",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Front neck drop",
+      "how": "HPS level to CF neckline",
+      "base": 8,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "J",
+      "name": "Vent height",
+      "how": "Hem to top of vent",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "above_knee",
+          "label": "Above knee (-5 cm)",
+          "instructions": "Shorten 5 cm at hem; vent 34 cm.",
+          "pom_delta": {
+            "D": -5,
+            "J": -4
+          },
+          "material_delta": -0.05
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Below-knee pencil (+12 cm)",
+          "instructions": "Lengthen 12 cm, taper 1 cm per side seam from hip to hem; vent 46 cm.",
+          "pom_delta": {
+            "D": 12,
+            "E": -4,
+            "J": 8
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 5
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "sleeveless",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless (base)"
+        },
+        {
+          "id": "cap",
+          "label": "Short set-in sleeve",
+          "instructions": "Lower armhole 1 cm; draft 14 cm set-in sleeve, cap ease 2 cm; separate neck facing; lined sleeve.",
+          "pom_delta": {
+            "G": 1
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 40
+        },
+        {
+          "id": "three_quarter",
+          "label": "Three-quarter two-piece sleeve",
+          "instructions": "Lower armhole 1.5 cm; draft two-piece sleeve 45 cm with sleeve head roll, lined; separate neck facing.",
+          "pom_delta": {
+            "G": 1.5
+          },
+          "material_delta": 0.55,
+          "labour_delta_minutes": 70,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "round",
+      "choices": [
+        {
+          "id": "round",
+          "label": "High round (base)"
+        },
+        {
+          "id": "bateau",
+          "label": "Bateau",
+          "instructions": "Widen neck 3.5 cm each side, CF drop 3 cm; extend facing; tape neck edge firmly to stop gaping.",
+          "pom_delta": {
+            "H": -5
+          },
+          "labour_delta_minutes": 5
+        },
+        {
+          "id": "square",
+          "label": "Square neck",
+          "instructions": "Square neck 12 cm drop, 16 cm across; clip and reinforce corners with organza patches.",
+          "pom_delta": {
+            "H": 4
+          },
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "tailored",
+      "choices": [
+        {
+          "id": "tailored",
+          "label": "Tailored (base, ~4 cm ease at waist, 3 cm at hip)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed column (+4 cm waist, +2 cm hip)",
+          "instructions": "Straighten princess seams through the waist, distribute 4 cm across four seams.",
+          "pom_delta": {
+            "B": 4,
+            "C": 2,
+            "E": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "cupro",
+      "choices": [
+        {
+          "id": "cupro",
+          "label": "Cupro (base)"
+        },
+        {
+          "id": "silk",
+          "label": "Silk crepe de chine",
+          "instructions": "Same lining pattern cut in 12-14 momme silk CDC.",
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            12,
+            25
+          ]
+        },
+        {
+          "id": "half",
+          "label": "Bodice-only lining",
+          "instructions": "Lining stops 15 cm below waist with a narrow hem; shell seams Hong Kong bound below. Saves about 0.6 m of lining (not modelled).",
+          "labour_delta_minutes": 20
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Navy",
+    "Charcoal",
+    "Ivory",
+    "Bordeaux"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "High bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across back shoulder",
+    "Across front",
+    "Shoulder point to bust point",
+    "Bust point to bust point",
+    "Nape to waist",
+    "Front shoulder to waist",
+    "Waist to knee",
+    "Height"
+  ],
+  "labour_minutes": [
+    180,
+    260
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal route. Princess-seam fit is the whole garment: toile in calico, fittings at toile and at basted shell before lining. Hand-finished hem and lining tacks."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for a womenswear tailoring factory. Ask for photos of lined vents and bagged sleeveless linings. First order needs a toile."
+    },
+    "bulk_factory": {
+      "notes": "Standard tailored dress line. Run shrinkage tests on wool crepe per lot; fusing press must be set for wool to avoid bubbling.",
+      "moq": [
+        30,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Princess seams smooth over the bust, no dimpling or pull at the apex",
+    "Facing and lining do not roll to the face at neck or armholes",
+    "Zip invisible, top of zip level both sides, hook and eye aligned",
+    "Vent closed and flat, lining does not show or drag on the vent",
+    "Hem stitches invisible from the face; lining hangs free 2-3 cm above shell hem",
+    "No shine or press marks on the wool face",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only. Brush and steam between wears; press with a cloth.",
+  "labels": "Main woven label on back neck facing; care/content label (shell 100% wool, lining 100% cupro, country of origin, RN/CA no. where required) at left lining side seam.",
+  "packaging": "Hung on a shaped hanger with tissue in the bodice, in a breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Princess-seam sheath is a mid-century public-domain silhouette. No branded closures, logos or signature trims; plain invisible zip."
+  },
+  "open_questions": [
+    "Pure wool crepe or a 2-3% elastane wool crepe: stretch adds comfort and forgives small fit changes but loosens the drape."
+  ]
+}

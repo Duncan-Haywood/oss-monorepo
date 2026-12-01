@@ -1,0 +1,430 @@
+{
+ "id": "TR-009",
+ "name": "Refined cotton-twill cargo trouser",
+ "category": "trouser",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "A cleaned-up cargo trouser in dense brushed cotton twill: mid-rise, straight-to-tapered leg, with flat-fronted bellows cargo pockets set back on the outer thigh so they sit flush when empty. Zip fly, slanted front pockets, back yoke with flap pockets, and tonal horn buttons rather than snaps keep it closer to tailoring than workwear.",
+ "design_details": [
+  "4 cm waistband with button, zip fly and belt loops; contoured back waistband, split at CB",
+  "Bellows cargo pockets on outer thigh, 16 x 19 cm, with a single CB pleat in the pocket face, 2.5 cm side gussets and a flap closing with a hidden button",
+  "Slanted front pockets with 0.6 cm topstitch",
+  "Back yoke, two back welt pockets with pointed flaps and horn buttons",
+  "Articulated knee: small dart at the back knee on each leg for movement without bulk",
+  "Tapered leg with a 3 cm topstitched hem; optional ankle tab"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 58 L210 58 Q224 80 230 112 L222 382 L158 382 L151 142 L150 138 L149 142 L142 382 L78 382 L70 112 Q76 80 90 58 Z\" fill=\"#fff\"/><path d=\"M90 40 L210 40 L210 58 L90 58 Z\" fill=\"#fff\"/><path d=\"M90 43.5 L210 43.5 M90 54.5 L210 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><circle cx=\"146\" cy=\"49\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 40 L150 138\" stroke-width=\"1\"/><path d=\"M150 58 L139 58 L139 120 Q139 132 150 136\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M102 58 L73 112 M198 58 L227 112\"/><path d=\"M106 58 L77 113 M194 58 L223 113\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><rect x=\"98\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"197\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M74 180 L108 180 L108 242 L74 242 Z\" fill=\"#fff\"/><path d=\"M77 183 L105 183 L105 239 L77 239 Z\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M72 176 L110 176 L110 194 L72 194 Z\" fill=\"#fff\"/><path d=\"M75 179 L107 179\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"91.0\" cy=\"188\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M192 180 L226 180 L226 242 L192 242 Z\" fill=\"#fff\"/><path d=\"M195 183 L223 183 L223 239 L195 239 Z\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M190 176 L228 176 L228 194 L190 194 Z\" fill=\"#fff\"/><path d=\"M193 179 L225 179\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"209.0\" cy=\"188\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M79 368 L142 368 M158 368 L221 368\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 58 L210 58 Q224 80 230 112 L222 382 L158 382 L151 152 L150 148 L149 152 L142 382 L78 382 L70 112 Q76 80 90 58 Z\" fill=\"#fff\"/><path d=\"M90 40 L150 44 L210 40 L210 58 L90 58 Z\" fill=\"#fff\"/><path d=\"M90 43.5 L150 47.5 L210 43.5 M90 54.5 L210 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M150 44 L150 148\" stroke-width=\"1\"/><path d=\"M72 92 L150 100 L228 92\"/><path d=\"M72 95.5 L150 103.5 L228 95.5\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><rect x=\"96\" y=\"38\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"199\" y=\"38\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"42\" width=\"5\" height=\"22\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M98 116 L134 116 L134 120 L98 120 Z M166 116 L202 116 L202 120 L166 120 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M96 110 L136 110 L136 126 L116 130 L96 126 Z M164 110 L204 110 L204 126 L184 130 L164 126 Z\" fill=\"#fff\"/><path d=\"M99 113 L133 113 M167 113 L201 113\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"116\" cy=\"124\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"184\" cy=\"124\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M79 368 L142 368 M158 368 L221 368\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M84 268 L104 266 M216 268 L196 266\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M70 110 L230 110 L230 330 L70 330 Z\" fill=\"#fff\"/><path d=\"M70 330 L90 345 L250 345 L230 330 M230 110 L250 125 L250 345\" fill=\"#fff\"/><path d=\"M76 116 L224 116 L224 324 L76 324 Z\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 150 L150 324\" stroke-width=\"1\"/><path d=\"M146 150 L146 324 M154 150 L154 324\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M62 84 L238 84 L238 154 L62 154 Z\" fill=\"#fff\"/><path d=\"M68 90 L232 90 L232 148 L68 148 Z\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"150\" cy=\"134\" r=\"7\" fill=\"#fff\"/><circle cx=\"148\" cy=\"132\" r=\"1\" /><circle cx=\"152\" cy=\"136\" r=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 74 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Brushed cotton twill (2/1 or 3/1)",
+   "composition": "100% long-staple cotton, or 98/2 cotton-elastane",
+   "weight": "~280-320 gsm",
+   "width_cm": 145,
+   "consumption": 1.8,
+   "unit": "m",
+   "est_cost_per_unit": [
+    12,
+    28
+   ],
+   "alternatives": [
+    "Cotton gabardine 260 gsm for a smoother face",
+    "Cotton-linen twill for summer",
+    "Organic cotton twill"
+   ],
+   "notes": "1.8 m at 145 cm includes cargo pocket faces, gussets and flaps. Pre-shrink or specify sanforised; twill direction must match on all pieces."
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton pocketing",
+   "composition": "100% cotton",
+   "weight": "~130 gsm",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    11
+   ]
+  },
+  {
+   "role": "waistband interlining",
+   "name": "Woven waistband interlining",
+   "composition": "Polyester/cotton",
+   "weight": "4 cm",
+   "consumption": 1.0,
+   "unit": "m",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Lightweight woven fusible",
+   "composition": "Cotton woven",
+   "width_cm": 90,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "notes": "Fly, pocket mouths, all flaps, welt areas."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "18 cm #4.5 metal zip with auto-lock slider, unbranded puller",
+   "qty": 1,
+   "placement": "Fly",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Waist button",
+   "spec": "24L (15 mm) horn or corozo, four-hole",
+   "qty": 1,
+   "placement": "Waistband",
+   "est_cost_each": [
+    0.6,
+    3
+   ]
+  },
+  {
+   "name": "Pocket buttons",
+   "spec": "20L (12.5 mm) horn or corozo, four-hole; plus 1 spare",
+   "qty": 5,
+   "placement": "2 cargo flaps (hidden), 2 back flaps, spare",
+   "est_cost_each": [
+    0.5,
+    2.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 40 for topstitch, Tex 27 for seams, tonal",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label inside CB waistband; printed care/content in left pocket bag",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, twill running the same way on every piece including cargo gussets and flaps."
+  },
+  {
+   "area": "Seams",
+   "spec": "Outseam: 1 cm safety-stitched and topstitched 0.6 cm towards back. Inseam: 1 cm flat-felled. Crotch: flat-felled at front, CB open seam with 2.5 cm let-out."
+  },
+  {
+   "area": "Cargo pockets",
+   "spec": "Pocket face with 2 cm inverted box pleat at centre; 2.5 cm gusset sewn round three sides, edge- and 0.6 cm topstitched; set on outer thigh 3 cm forward of outseam, top 6 cm below crotch line. Flap interfaced, bagged out, edge- and 0.6 cm topstitched, buttonhole on flap and button on pocket face. Bartack all four top corners."
+  },
+  {
+   "area": "Back yoke and pockets",
+   "spec": "Shaped yoke flat-felled to back leg. Welt pockets 13 cm with 1.2 cm single welt; pointed flap set above, buttonhole in point."
+  },
+  {
+   "area": "Front",
+   "spec": "Zip fly with interfaced facing, J-stitch 3.5 cm; slanted pockets stay-taped, edge and 0.6 cm topstitch."
+  },
+  {
+   "area": "Knee",
+   "spec": "1.5 cm horizontal dart at back knee on each leg, pressed down."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Interlined, contoured at back, edge-stitched; 6 belt loops 1 cm wide, bartacked."
+  },
+  {
+   "area": "Hem",
+   "spec": "3 cm double-turned, topstitched 2.5 cm from fold."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top of waistband, closed, doubled",
+   "base": 74,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "Across 20 cm below top of waistband, doubled",
+   "base": 102,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front rise",
+   "how": "Top of waistband at CF to crotch point",
+   "base": 27,
+   "tol": 0.8,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Back rise",
+   "how": "Top of waistband at CB to crotch point",
+   "base": 38,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Thigh",
+   "how": "Across leg 2.5 cm below crotch, doubled",
+   "base": 64,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "F",
+   "name": "Knee",
+   "how": "Across leg 35 cm below crotch, doubled",
+   "base": 46,
+   "tol": 1,
+   "grade": 1.2
+  },
+  {
+   "code": "G",
+   "name": "Hem width",
+   "how": "Across leg opening, doubled",
+   "base": 36,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Inseam",
+   "how": "Crotch point to hem along inseam",
+   "base": 76,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "P",
+   "name": "Cargo pocket size",
+   "how": "Finished pocket face, width x height; record width",
+   "base": 16,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "P2",
+   "name": "Cargo pocket placement",
+   "how": "Crotch line to top of cargo pocket face",
+   "base": 6,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "leg",
+   "label": "Leg shape",
+   "default": "tapered",
+   "choices": [
+    {
+     "id": "tapered",
+     "label": "Tapered (base)"
+    },
+    {
+     "id": "straight",
+     "label": "Straight",
+     "instructions": "Hem width equals knee; blend from knee down.",
+     "pom_delta": {
+      "G": 10
+     },
+     "material_delta": 0.05
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed straight",
+     "instructions": "Add 4 cm thigh, 6 cm knee, 14 cm hem per pair; lengthen cargo pocket placement 1 cm.",
+     "pom_delta": {
+      "E": 4,
+      "F": 6,
+      "G": 14,
+      "P2": 1
+     },
+     "material_delta": 0.15
+    }
+   ]
+  },
+  {
+   "id": "hem",
+   "label": "Hem finish",
+   "default": "plain",
+   "choices": [
+    {
+     "id": "plain",
+     "label": "3 cm topstitched hem (base)"
+    },
+    {
+     "id": "ankle_tab",
+     "label": "Button tab at outside ankle",
+     "instructions": "1.5 x 8 cm self tab sewn into outseam 3 cm above hem; button on inseam side to gather hem.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      1,
+      4
+     ]
+    },
+    {
+     "id": "drawcord",
+     "label": "Inner drawcord channel at hem",
+     "instructions": "Hem channel 2 cm with flat cord exiting through two 6 mm eyelets on inside of outseam.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cargo",
+   "label": "Cargo pockets",
+   "default": "bellows",
+   "choices": [
+    {
+     "id": "bellows",
+     "label": "Bellows with flap (base)"
+    },
+    {
+     "id": "flat_patch",
+     "label": "Flat patch with flap, no gusset (slimmer)",
+     "instructions": "Omit gusset and pleat; pocket sewn flat.",
+     "material_delta": -0.1,
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "none",
+     "label": "No cargo pockets (clean chino)",
+     "instructions": "Omit cargo pockets and flaps.",
+     "material_delta": -0.25,
+     "labour_delta_minutes": -50
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped (above ankle bone)",
+     "pom_delta": {
+      "H": -6
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "full",
+     "label": "Full (base, slight break)"
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Khaki",
+  "Olive",
+  "Navy",
+  "Stone",
+  "Black",
+  "Chocolate"
+ ],
+ "mtm_measurements": [
+  "Waist at desired waistband position",
+  "Full hip",
+  "Thigh circumference",
+  "Knee circumference",
+  "Calf circumference",
+  "Front rise",
+  "Back rise",
+  "Inseam with intended shoes",
+  "Preferred hem width"
+ ],
+ "labour_minutes": [
+  180,
+  260
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Labour-heavy for a casual garment because of bellows pockets and flat-felling; confirm the atelier has a twin-needle or felling foot. One fitting in toile for rise and cargo placement."
+  },
+  "mtm_factory": {
+   "notes": "Good fit for denim/chino MTM lines; cargo pocket placement must move with the client's thigh length, so specify P2 relative to crotch line, not waistband."
+  },
+  "bulk_factory": {
+   "notes": "Chino or denim factory with felling and bartack machines; ask for a pre-production sample to check pocket bulk.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Cargo pockets placed symmetrically within 0.5 cm left to right; flaps cover pocket mouths completely",
+  "Gussets fold flat when empty, pocket lies flush to thigh",
+  "Topstitching even, SPI 9-10, no skipped stitches through bulk at pocket corners",
+  "All stress points bartacked: pocket mouths, cargo corners, fly base, belt loops",
+  "Twill direction consistent on all pieces",
+  "Measurements within tolerance on POM A-P2"
+ ],
+ "care": "Machine wash 30 C inside out, buttons fastened; line dry; warm iron.",
+ "labels": "Main woven label inside CB waistband; care/content label (fibre, origin) in left front pocket bag.",
+ "packaging": "Folded flat over tissue, cargo flaps buttoned.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Cargo trousers derive from generic military utility patterns. No branded snaps, rivets, zip pullers, leather patches, pocket stitching signatures or logo tabs; buttons are plain horn."
+ },
+ "open_questions": [
+  "Stretch or rigid twill: 2% elastane helps fit on a tapered leg but shortens fabric life and complicates recycling."
+ ]
+}
