@@ -155,6 +155,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* The hidden attribute always wins over component display rules. */
 [hidden] { display: none !important; }
+/* Explicit per-component rules too, so a component's own display value can
+   never outrank [hidden] even without the !important above (the site's
+   built-page check reads them per class). */
+.notice[hidden], .split[hidden], .card[hidden], .home-lookbook[hidden],
+.btn[hidden], .badge[hidden], .sticky-bar[hidden] { display: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
