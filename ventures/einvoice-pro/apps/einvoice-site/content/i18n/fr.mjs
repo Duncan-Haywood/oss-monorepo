@@ -11,6 +11,7 @@ const ui = {
   langLabel: "Langue",
   nav: {
     accountants: "Experts-comptables",
+    example: "Exemple",
     api: "API",
     pricing: "Tarifs",
     "deadlines-de": "Allemagne",
@@ -52,6 +53,12 @@ const ui = {
     vendor: "Éditeur de logiciel de facturation ou de comptabilité",
     business: "Entreprise qui émet ou reçoit des factures",
     other: "Autre",
+  },
+  sample: {
+    rule: "Règle",
+    explanation: "Ce que cela signifie et que faire",
+    warning: "avertissement",
+    clears: "corrige",
   },
   form: {
     email: "Adresse e-mail professionnelle",
@@ -135,6 +142,42 @@ ${c.deadlineSummary()}
 <div class="card"><h3>${c.a("api", "Éditeurs de logiciels de facturation")}</h3><p>Une API facturée à l'usage, qui renvoie chaque erreur avec une explication exploitable par vos utilisateurs.</p></div>
 <div class="card"><h3>${c.a("pricing", "Tarifs")}</h3><p>Formules proposées à partir de ${c.euro(c.minPlanCents)} par mois, calculées à partir de nos coûts. Prix d'accès anticipé.</p></div>
 </div>
+`,
+  }),
+
+  example: (c) => ({
+    title: "Exemple : une XRechnung rejetée, expliquée et corrigée",
+    description:
+      "La sortie réelle du contrôle de factures électroniques pour une XRechnung d'exemple : chaque erreur expliquée en français clair, les corrections sûres sous forme de diff, et ce qui reste à une personne. Les deux fichiers à télécharger.",
+    body: `<h1>Une XRechnung rejetée, expliquée et corrigée</h1>
+<p class="lead">Cette page montre la sortie réelle du service pour une facture d'exemple, pas une maquette. La construction du site exécute les mêmes étapes de contrôle, d'explication et de correction que l'espace de travail, et un test échoue si la page et le produit divergent.</p>
+
+<h2>La facture</h2>
+<p>Une XRechnung 3.0 en syntaxe CII, d'un cabinet de conseil à une administration municipale allemande, avec quatre erreurs que font réellement les logiciels de facturation et les retouches à la main : la date d'émission écrite 02.09.2026, la devise écrite « eur », un chiffre faux dans le Leitweg-ID et un contact vendeur sans numéro de téléphone. Les parties sont fictives. ${c.sample.inputLink("Télécharger le fichier tel qu'il a été déposé")} (${c.sample.bytes} octets).</p>
+
+<h2>Ce que renvoie le contrôle</h2>
+<p>Le profil a été détecté dans le fichier (${c.esc(c.sample.profile)}). Résultat : échec, avec ${c.sample.counts.blocking} erreurs et ${c.sample.counts.warnings} avertissement. Chacun en français clair :</p>
+${c.sample.findings()}
+${c.sample.bmfKind === "pflichtangabe" ? `<p>Pour une facture allemande, le résultat indique aussi le type d'erreur au sens de la lettre sur la facture électronique obligatoire (${c.sourceLink("bmfLetter2025")}) : ici une mention obligatoire du § 14, al. 4, phrase 1, n° ${c.sample.bmfItems.join(", ")} UStG (la date d'émission), et non un fichier qui ne compterait pas du tout comme facture électronique.</p>` : ""}
+
+<h2>Ce qui a été corrigé, et comment</h2>
+<p>${c.sample.counts.fixes} corrections ne demandaient aucune information nouvelle ; le service les propose donc :</p>
+${c.sample.fixes()}
+<p>Une correction n'est gardée que si le fichier corrigé passe la règle visée et ne déclenche aucun nouveau constat. La modification, sous forme de diff :</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Télécharger le fichier corrigé")}. Le reste du XML est inchangé, octet pour octet.</p>
+
+<h2>Ce qui reste à une personne</h2>
+<p>Le fichier corrigé a encore ${c.sample.counts.remaining} constats. Ils demandent des informations que seul le vendeur a ; le service dit lesquelles et les demande au lieu de deviner : le bon Leitweg-ID vient de l'acheteur, le numéro de téléphone du vendeur, et la date de la prestation de ce qui s'est réellement passé.</p>
+${c.sample.remaining()}
+
+<h2>Ce que cet exemple ne montre pas</h2>
+<ul>
+<li>Cet exemple a été produit avec nos propres contrôles seulement. Dans le service, les règles Schematron officielles EN 16931 et XRechnung s'exécutent aussi lorsque le serveur les a installées ; chaque résultat indique si elles ont tourné, et leurs constats sont expliqués de la même façon.</li>
+<li>Aucun contrôle ne décide si le traitement de TVA est le bon, ni si un Leitweg-ID existe : seulement sa forme et sa clé de contrôle (${c.a("home", "ce qui est contrôlé et ce qui ne l'est pas")}).</li>
+</ul>
+<p>Les experts-comptables voient le même résultat par client, en français, allemand, néerlandais ou anglais (${c.a("accountants", "offres pour experts-comptables")}) ; les éditeurs de logiciels le reçoivent en JSON par l'${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Demander un accès anticipé</a></p>
 `,
   }),
 
