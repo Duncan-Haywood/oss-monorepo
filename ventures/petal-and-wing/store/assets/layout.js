@@ -183,6 +183,15 @@ export function mount(doc = globalThis.document) {
   const footer = doc.createElement('footer');
   footer.className = 'pw-footer';
   footer.innerHTML = footerHTML(usage.isEnabled(), usage.browserOptedOut());
+  // Each page carries the no-warranty clause in its static HTML (so it is
+  // there without JavaScript and for the site's clause check); move it into
+  // the footer in place of the script-rendered disclaimer.
+  const legal = doc.getElementById('pw-static-legal');
+  if (legal) {
+    const dup = footer.querySelector('.pw-disclaimer');
+    if (dup) dup.remove();
+    footer.prepend(legal);
+  }
   doc.body.appendChild(footer);
   wireUsage(footer);
 

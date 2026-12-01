@@ -148,12 +148,18 @@ export function colourFamilies(name) {
   return COLOUR_FAMILIES.filter((f) => f.words.some((w) => new RegExp(`\\b${w}`).test(s))).map((f) => f.id);
 }
 
+/** Position of the visitor's highest-ranked preference that `fams` contains, or -1. */
+export function preferenceRank(preferred, fams) {
+  for (let i = 0; i < preferred.length; i++) if (fams.includes(preferred[i])) return i;
+  return -1;
+}
+
 /** Colourways in planning order: preferred families first (in the visitor's order), then neutrals, then the rest. */
 export function colourOrder(piece, preferred = []) {
   const cws = (piece.colourways || []).filter(Boolean);
   const rank = (cw) => {
     const fams = colourFamilies(cw);
-    const i = preferred.findIndex((p) => fams.includes(p));
+    const i = preferenceRank(preferred, fams);
     if (i >= 0) return i;
     if (fams.some((f) => NEUTRALS.has(f))) return preferred.length;
     return preferred.length + 1;
@@ -254,7 +260,7 @@ export function scoreCandidate(piece, colour, ctx) {
   s -= 0.6 * Math.abs(warmth(piece) - want);
   if (answers.colours.length) {
     const fams = colourFamilies(colour);
-    const i = answers.colours.findIndex((c) => fams.includes(c));
+    const i = preferenceRank(answers.colours, fams);
     if (i >= 0) s += 0.6 - 0.05 * i;
     else if (fams.some((f) => NEUTRALS.has(f))) s += 0.15;
   }

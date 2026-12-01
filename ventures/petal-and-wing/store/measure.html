@@ -55,8 +55,12 @@
     .ms-review__label { min-width: 0; overflow-wrap: anywhere; }
     .ms-review__val { font-variant-numeric: tabular-nums; font-weight: 600; }
   </style>
-  <script type="module" src="assets/layout.js"></script>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
   <script type="module" src="js/measure.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a professional to measure me?", "acceptedAnswer": {"@type": "Answer", "text": "No. A soft tape, a helper and the steps on this page are enough for a first pattern. For tailored and fitted pieces we make a toile and fit it on you before cutting the real fabric."}}, {"@type": "Question", "name": "Where are my measurements stored?", "acceptedAnswer": {"@type": "Answer", "text": "In this browser only, until you send an order. You can export or delete them from your account page at any time."}}, {"@type": "Question", "name": "What if one of my numbers looks wrong?", "acceptedAnswer": {"@type": "Answer", "text": "The page flags values outside the usual range or that disagree with each other, such as a waist larger than the hips. Measure that one again; the fitting catches anything left."}}]}</script>
 </head>
 <body data-page="measure">
   <main id="main">
@@ -73,6 +77,18 @@
       <p class="visually-hidden" id="measure-live" role="status" aria-live="polite"></p>
       <div id="measure-app"><p>Loading the measuring guide…</p></div>
       <noscript><p class="notice">This guide needs JavaScript. You can also send your measurements with your order notes.</p></noscript>
+    </section>
+
+    <section class="section" id="questions" aria-labelledby="questions-title">
+      <div class="container">
+        <h2 id="questions-title">Questions</h2>
+        <h3>Do I need a professional to measure me?</h3>
+        <p>No. A soft tape, a helper and the steps on this page are enough for a first pattern. For tailored and fitted pieces we make a toile and fit it on you before cutting the real fabric.</p>
+        <h3>Where are my measurements stored?</h3>
+        <p>In this browser only, until you send an order. You can export or delete them from your account page at any time.</p>
+        <h3>What if one of my numbers looks wrong?</h3>
+        <p>The page flags values outside the usual range or that disagree with each other, such as a waist larger than the hips. Measure that one again; the fitting catches anything left.</p>
+      </div>
     </section>
   </main>
 </body>

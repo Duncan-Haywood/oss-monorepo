@@ -244,6 +244,9 @@ WEB_ROOT_CANDIDATES = (".", "site", "public")
 ENTRY_OVERRIDES = {
     # Six electronics calculators behind their own hub page.
     "ai-engineering-academy": "tools",
+    # Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+    # specs and CAD, which are not published.
+    "petal-and-wing": "store",
 }
 
 

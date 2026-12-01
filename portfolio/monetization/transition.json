@@ -302,6 +302,17 @@
       "move_order": 24
     },
     {
+      "venture": "petal-and-wing",
+      "source_lines": 10822,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 25
+    },
+    {
       "venture": "machine-shop-guides",
       "source_lines": 9386,
       "track": "proprietary",
@@ -310,7 +321,7 @@
       "model_why": "runs a server-side part (pdf-parser-sync.test.mjs): a monthly cost per user",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 25
+      "move_order": 26
     },
     {
       "venture": "retail-pilot-intel",
@@ -321,7 +332,7 @@
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 26
+      "move_order": 27
     },
     {
       "venture": "real-estate-agent-photo-app",
@@ -333,17 +344,6 @@
       "third_party_licences": [
         "ventures/real-estate-agent-photo-app/site/LICENSE"
       ],
-      "moved": null,
-      "move_order": 27
-    },
-    {
-      "venture": "petal-and-wing",
-      "source_lines": 7827,
-      "track": "proprietary",
-      "why": "over 5000 lines of product code, more than a single-page tool",
-      "model": "one-off",
-      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
-      "third_party_licences": [],
       "moved": null,
       "move_order": 28
     },

@@ -14,9 +14,11 @@ session) and a made-to-measure wardrobe of up to ~100 one-off pieces
 3. Optionally plan a whole wardrobe: a guided 100-piece plan built from
    the catalogue.
 4. Give measurements once (guided, phone-friendly), saved to a profile.
-5. Check out with a deposit (default 30%) through the owner's hosted
-   checkout link. Until that link is set, checkout shows "Request your
-   quote", which downloads the order file.
+5. Request a quote. The store sends the order (or, until the owner's
+   contact and checkout links are set, downloads it). A maker quotes in
+   writing; once the client accepts, she pays a deposit (default 30%)
+   through the owner's hosted checkout link, and the balance on
+   completion. Estimates are never charged as prices.
 6. Track the order: deposit, pattern and toile, fitting, production,
    finishing, shipped.
 7. Behind the scenes, every order produces maker-ready files: apparel

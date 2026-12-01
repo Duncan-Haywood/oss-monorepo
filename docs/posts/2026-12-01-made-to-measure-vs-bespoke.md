@@ -1,5 +1,5 @@
 ---
-title: "Made-to-measure, bespoke, ready-to-wear and couture: what each one means for fit, fittings, lead time and price"
+title: "Made-to-measure, bespoke, ready-to-wear and couture: what each means for fit, fittings, lead time and price"
 seo_title: "Made-to-measure vs bespoke vs couture: the real differences"
 date: 2026-12-01
 tags: [for-customers, petal-and-wing]

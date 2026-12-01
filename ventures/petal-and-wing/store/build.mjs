@@ -11,6 +11,49 @@ const ROOT = join(STORE, '..');
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
+const round = (x) => Math.round(x);
+
+/**
+ * The jewelry line (jewelry/catalog.json, built by the jewelry session) gives
+ * each variant an estimated MAKING cost (casting, setting, stones) in
+ * cost_estimate_usd. The store sells at cost plus the same markup as apparel,
+ * so priceRange = making cost x (1 + markup), shown as an estimate. Only the
+ * fields a shopper needs are copied; internal scores and ranks are not.
+ */
+function jewelryDescription(it, variants) {
+  const base = typeof it.description === 'string' ? it.description.trim() : '';
+  const lead = base ? base[0].toUpperCase() + base.slice(1).replace(/\.?$/, '.') : '';
+  const metal = (Array.isArray(it.options) ? it.options : []).find((o) => o && o.id === 'metal');
+  const metalText = metal && Array.isArray(metal.values) && metal.values.length ? metal.values.join(' or ') : 'Sterling silver 925';
+  const allSilver = variants.some((v) => v && v.id === 'silver-only');
+  const stones = Number(it.stone_count) > 0 ? `, set with cubic zirconia (CZ) stones${allSilver ? '; also available in all silver' : ''}` : '';
+  return `${lead} ${metalText}${stones}. Made to order.`.trim();
+}
+
+export function toStoreJewelry(it, markup = 0.5) {
+  const variants = Array.isArray(it.variants) ? it.variants : [];
+  const costs = variants.map((v) => v && v.cost_estimate_usd).filter((c) => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite));
+  const costRange = costs.length ? [Math.min(...costs.map((c) => c[0])), Math.max(...costs.map((c) => c[1]))] : null;
+  const type = typeof it.type === 'string' ? it.type : 'jewelry';
+  return {
+    id: String(it.id),
+    name: String(it.name || it.id),
+    category: type,
+    type,
+    // The jewelry session costs stones as cubic zirconia (CZ) in sterling
+    // silver 925; say so plainly so no shopper reads the stones as diamonds.
+    description: jewelryDescription(it, variants),
+    stoneCount: Number.isFinite(it.stone_count) ? it.stone_count : undefined,
+    stones: Array.isArray(it.stones) ? it.stones.map((s) => ({ shape: s.shape, sizeMm: s.size_mm, color: s.color, setting: s.setting, qty: s.qty })) : [],
+    variants: variants.map((v) => ({ id: v.id, label: v.label || v.name || v.id, grams925: v.grams_925 })),
+    options: Array.isArray(it.options) ? it.options : [],
+    madeToOrder: it.made_to_order !== false,
+    costRange,
+    priceRange: costRange ? [round(costRange[0] * (1 + markup)), round(costRange[1] * (1 + markup))] : null,
+    markup,
+  };
+}
+
 // Spec inspiration (reference links, notes on others' trade dress) is for
 // makers and tech packs only. It is never copied into the public catalogue.
 
@@ -76,7 +119,9 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
   if (existsSync(jPath)) {
     try {
       const j = readJson(jPath);
-      jewelry = Array.isArray(j) ? j : j.jewelry || j.items || j.pieces || [];
+      const items = Array.isArray(j) ? j : j.jewelry || j.items || j.pieces || [];
+      const config = existsSync(join(STORE, 'config.json')) ? readJson(join(STORE, 'config.json')) : {};
+      jewelry = items.filter((it) => it && it.id).map((it) => toStoreJewelry(it, config.markup ?? 0.5));
     } catch (e) {
       problems.push(`jewelry/catalog.json: ${e.message}`);
     }

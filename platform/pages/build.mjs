@@ -274,6 +274,9 @@ export const ENTRY_CANDIDATES = ['index.html', path.join('site', 'index.html')];
 export const ENTRY_OVERRIDES = {
   // Six electronics calculators behind their own hub page.
   'ai-engineering-academy': 'tools',
+  // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+  // specs and CAD, which are not published.
+  'petal-and-wing': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.

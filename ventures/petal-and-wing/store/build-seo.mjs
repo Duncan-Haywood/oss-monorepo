@@ -24,7 +24,7 @@ import { piecePrice, categoryLabel } from './js/shop.js';
 
 const STORE = dirname(fileURLToPath(import.meta.url));
 
-export const PLACEHOLDER_BASE = 'https://petal-and-wing.example/';
+export const PLACEHOLDER_BASE = 'https://marisstella.app/petal-and-wing/';
 export const BRAND = 'Petal & Wing';
 export const CURRENCY = 'USD';
 export const ESTIMATE_NOTE =
