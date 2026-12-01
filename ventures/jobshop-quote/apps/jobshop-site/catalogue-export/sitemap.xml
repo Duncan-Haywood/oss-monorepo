@@ -152,6 +152,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://marisstella.app/jobshop/how-to-quote-laser-marking</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://marisstella.app/jobshop/how-to-quote-plasma-cutting</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -364,6 +370,24 @@
   <url>
     <loc>https://marisstella.app/jobshop/privacy</loc>
     <lastmod>2026-11-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marisstella.app/jobshop/terms</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marisstella.app/jobshop/refunds</loc>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://marisstella.app/jobshop/acceptable-use</loc>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

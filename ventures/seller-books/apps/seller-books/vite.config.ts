@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -19,6 +19,16 @@ const tesseractJs = require.resolve("tesseract.js/package.json");
 // The WebAssembly builds are tesseract.js's own dependency, at the version it pins.
 const tesseractCore = createRequire(tesseractJs).resolve("tesseract.js-core/package.json");
 const engData = require.resolve("@tesseract.js-data/eng/package.json");
+const versionOf = (pkg: string): string => JSON.parse(readFileSync(pkg, "utf8")).version;
+
+/**
+ * The OCR files' directory carries the versions of what is in it (tesseract.js, which pins its WebAssembly
+ * core, and the English model package), so a file at a given URL never changes and `public/_headers` can
+ * let the browser keep it for a year without asking again (perf, 2026-12-01). tesseract.js picks the core
+ * and model by file name, so the version goes in the directory, not the name. A dependency bump changes the
+ * directory and the next visit fetches the new files once.
+ */
+export const OCR_DIR = `ocr/tesseract-${versionOf(tesseractJs)}-eng-${versionOf(engData)}`;
 
 /**
  * The OCR engine that reads a receipt photo into the "Add a lot" form (src/client/lib/ocr.ts), served by the
@@ -28,19 +38,24 @@ const engData = require.resolve("@tesseract.js-data/eng/package.json");
  * The same arrangement as payapps' scanned-SOV import.
  */
 const OCR_FILES: Record<string, string> = {
-  "ocr/worker.min.js": join(dirname(tesseractJs), "dist/worker.min.js"),
+  [`${OCR_DIR}/worker.min.js`]: join(dirname(tesseractJs), "dist/worker.min.js"),
   ...Object.fromEntries(
     ["", "simd-", "relaxedsimd-"].map((v) => [
-      `ocr/core/tesseract-core-${v}lstm.wasm.js`,
+      `${OCR_DIR}/core/tesseract-core-${v}lstm.wasm.js`,
       join(dirname(tesseractCore), `tesseract-core-${v}lstm.wasm.js`),
     ]),
   ),
-  "ocr/lang/eng.traineddata.gz": join(dirname(engData), "4.0.0_best_int/eng.traineddata.gz"),
+  [`${OCR_DIR}/lang/eng.traineddata.gz`]: join(
+    dirname(engData),
+    "4.0.0_best_int/eng.traineddata.gz",
+  ),
 };
 
 export function ocrAssets(): Plugin {
   return {
     name: "seller-books-ocr-assets",
+    // src/client/lib/ocr.ts reads the directory back (it falls back to plain "ocr" where no build runs).
+    config: () => ({ define: { "import.meta.env.OCR_DIR": JSON.stringify(OCR_DIR) } }),
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? "").split("?")[0] ?? "";
@@ -62,6 +77,18 @@ export function ocrAssets(): Plugin {
       if (this.environment?.name !== "client") return;
       for (const [fileName, file] of Object.entries(OCR_FILES))
         this.emitFile({ type: "asset", fileName, source: readFileSync(file) });
+    },
+    writeBundle(options) {
+      // Cloudflare matches _headers rules against the full request path, prefix included (the asset
+      // worker's attachCustomHeaders runs on the request URL, not the base_path-stripped one), so under
+      // BASE_PATH the long-cache rule for /ocr/* needs the prefix too.
+      if (this.environment?.name !== "client" || !BASE_PATH || !options.dir) return;
+      const headers = join(options.dir, "_headers");
+      if (!existsSync(headers)) return;
+      writeFileSync(
+        headers,
+        readFileSync(headers, "utf8").replace(/^\/ocr\/\*$/m, `${BASE_PATH}/ocr/*`),
+      );
     },
   };
 }

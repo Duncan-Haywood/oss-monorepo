@@ -1,0 +1,21 @@
+{
+  "_example": true,
+  "_note": "EXAMPLE ONLY. Illustrative numbers from no real maker, for trying `rfq.py quotes`. rfq.py refuses to merge a file marked _example into apparel/quotes/. Copy quotes-template.json from a real packet instead.",
+  "rfq": "RFQ-EXAMPLE",
+  "currency": "USD",
+  "maker": {"ref": "example-maker", "name": "EXAMPLE MAKER (placeholder, not a real supplier)"},
+  "received": "2026-12-01",
+  "valid_until": null,
+  "lines": [
+    {"line": 1, "piece": "DR-001", "route": "atelier_one_off", "qty": 1,
+     "options": {"length": "maxi", "back": "low", "lining": "silk_habotai"},
+     "unit_price": 640, "setup": 300, "lead_time_weeks": [4, 5], "moq": null,
+     "fabric": {"sourced_by": "maker", "included_in_unit_price": true},
+     "notes": "Example: two fittings included."},
+    {"line": 2, "piece": "DR-001", "route": "mtm_factory", "qty": 2,
+     "options": {"length": "knee"},
+     "unit_price": 150, "setup": 120, "lead_time_weeks": 5, "moq": 1,
+     "fabric": {"sourced_by": "us", "included_in_unit_price": false, "cost_per_unit": 38, "unit": "m"},
+     "notes": "Example: we supply the silk; maker quotes cut, make and trim only."}
+  ]
+}

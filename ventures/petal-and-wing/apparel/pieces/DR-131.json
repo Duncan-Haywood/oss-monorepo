@@ -1,0 +1,507 @@
+{
+  "id": "DR-131",
+  "name": "Empire chiffon gown with jewelled band and sunset godets",
+  "category": "dress",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Floor-length empire-line gown in fuchsia silk chiffon with a deep V bodice of soft triangle cups on spaghetti straps, a ruched hand-jewelled under-bust band and a knotted chiffon sash that falls from centre front to below the knee. The full two-layer skirt has long side godets in a tangerine-to-coral dip-dyed chiffon that flare and float when walking, finished with a fine rolled, slightly uneven hem.",
+  "design_details": [
+    "Deep plunge V neckline (apex about 21 cm below the strap point) formed by two soft chiffon triangle cups, lined in silk crepe de chine with a sheer power-mesh modesty bridge at the apex",
+    "0.5 cm rouleau spaghetti straps, fixed front and back, crossing nothing (straight to the back bodice)",
+    "7 cm ruched empire band in fuchsia silk satin chiffon over a stabilised base, hand-embellished with an original scattered 'river pebble' motif: navette and oval sew-on crystals in aqua, sky blue and clear with silver-lined seed bead trails",
+    "Chiffon sash 12 cm wide, knotted at the centre of the band and falling to about 30 cm above the hem, cut from the godet chiffon so the sunset colour reads at CF",
+    "Bias-flared two-layer skirt in fuchsia chiffon, with one long godet per side seam starting at high hip in tangerine-to-coral dip-dyed chiffon",
+    "Hand-rolled 3 mm hems on all chiffon layers; outer layer cut 2-3 cm longer at the godets for a soft uneven float",
+    "Low straight back bodice, invisible zip at CB from band to high hip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 20 L124 58 M178 20 L176 58\" stroke-width=\"1.8\"/><path d=\"M122 56 L150 100 L178 56 C186 68 190 82 190 96 L110 96 C110 82 114 68 122 56 Z\" fill=\"#fff\"/><path d=\"M126 64 L150 100 L174 64\" stroke-width=\"0.6\"/><path d=\"M112 124 L188 124 C214 220 244 320 274 382 C200 394 100 394 26 382 C56 320 86 220 112 124 Z\" fill=\"#fff\"/><path d=\"M109 150 C96 230 76 310 64 389\" stroke-width=\"1.1\"/><path d=\"M191 150 C204 230 224 310 236 389\" stroke-width=\"1.1\"/><path d=\"M30 378 C36 360 44 350 48 340\" stroke-width=\"0.6\"/><path d=\"M270 378 C264 360 256 350 252 340\" stroke-width=\"0.6\"/><path d=\"M30 377 C100 388 200 388 270 377\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M110 96 L190 96 L188 124 L112 124 Z\" fill=\"#fff\"/><path d=\"M118 98 C121 108 116 116 119 122\" stroke-width=\"0.6\"/><path d=\"M128 98 C131 108 126 116 129 122\" stroke-width=\"0.6\"/><path d=\"M138 98 C141 108 136 116 139 122\" stroke-width=\"0.6\"/><path d=\"M162 98 C165 108 160 116 163 122\" stroke-width=\"0.6\"/><path d=\"M172 98 C175 108 170 116 173 122\" stroke-width=\"0.6\"/><path d=\"M182 98 C185 108 180 116 183 122\" stroke-width=\"0.6\"/><ellipse cx=\"120\" cy=\"104\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-20 120 104)\" stroke-width=\"0.8\"/><ellipse cx=\"126\" cy=\"114\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(15 126 114)\" stroke-width=\"0.8\"/><ellipse cx=\"134\" cy=\"106\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-30 134 106)\" stroke-width=\"0.8\"/><ellipse cx=\"139\" cy=\"117\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(10 139 117)\" stroke-width=\"0.8\"/><ellipse cx=\"161\" cy=\"117\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-10 161 117)\" stroke-width=\"0.8\"/><ellipse cx=\"166\" cy=\"106\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(30 166 106)\" stroke-width=\"0.8\"/><ellipse cx=\"174\" cy=\"114\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-15 174 114)\" stroke-width=\"0.8\"/><ellipse cx=\"180\" cy=\"104\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(20 180 104)\" stroke-width=\"0.8\"/><path d=\"M112 99 L188 99 M113 121 L187 121\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M144 108 C146 190 156 270 166 346 L182 340 C172 262 162 188 156 108 Z\" fill=\"#fff\"/><path d=\"M166 346 L172 352 L182 340\" stroke-width=\"1\"/><ellipse cx=\"150\" cy=\"110\" rx=\"8\" ry=\"11\" fill=\"#fff\"/><path d=\"M145 103 C150 108 150 113 145 118 M155 103 C150 108 150 113 155 118\" stroke-width=\"0.7\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 20 L124 88 M178 20 L176 88\" stroke-width=\"1.8\"/><path d=\"M112 124 L188 124 C214 220 244 320 274 382 C200 394 100 394 26 382 C56 320 86 220 112 124 Z\" fill=\"#fff\"/><path d=\"M109 150 C96 230 76 310 64 389\" stroke-width=\"1.1\"/><path d=\"M191 150 C204 230 224 310 236 389\" stroke-width=\"1.1\"/><path d=\"M30 378 C36 360 44 350 48 340\" stroke-width=\"0.6\"/><path d=\"M270 378 C264 360 256 350 252 340\" stroke-width=\"0.6\"/><path d=\"M30 377 C100 388 200 388 270 377\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M112 88 L188 88 L190 96 L188 124 L112 124 L110 96 Z\" fill=\"#fff\"/><path d=\"M110 96 L190 96\" stroke-width=\"0.8\"/><path d=\"M113 91 L187 91 M113 121 L187 121\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 88 L150 384\" stroke-width=\"0.8\"/><path d=\"M147 90 L147 210 M153 90 L153 210\" stroke-width=\"0.6\"/><path d=\"M147 210 L153 210\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 120 L260 120 L256 260 L44 260 Z\" fill=\"#fff\"/><path d=\"M60 124 C68 160 54 210 63 256\" stroke-width=\"0.6\"/><path d=\"M85 124 C93 160 79 210 88 256\" stroke-width=\"0.6\"/><path d=\"M110 124 C118 160 104 210 113 256\" stroke-width=\"0.6\"/><path d=\"M190 124 C198 160 184 210 193 256\" stroke-width=\"0.6\"/><path d=\"M215 124 C223 160 209 210 218 256\" stroke-width=\"0.6\"/><path d=\"M240 124 C248 160 234 210 243 256\" stroke-width=\"0.6\"/><ellipse cx=\"70\" cy=\"150\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-25 70 150)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"95\" cy=\"205\" rx=\"9\" ry=\"4.5\" transform=\"rotate(20 95 205)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"120\" cy=\"165\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-35 120 165)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"180\" cy=\"165\" rx=\"9\" ry=\"4.5\" transform=\"rotate(35 180 165)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"205\" cy=\"205\" rx=\"9\" ry=\"4.5\" transform=\"rotate(-20 205 205)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"230\" cy=\"150\" rx=\"9\" ry=\"4.5\" transform=\"rotate(25 230 150)\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"82\" cy=\"172\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"106\" cy=\"186\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"196\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"132\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"168\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"186\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"194\" cy=\"196\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"172\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"218\" cy=\"182\" r=\"1.6\" stroke-width=\"0.8\"/><ellipse cx=\"150\" cy=\"190\" rx=\"24\" ry=\"34\" fill=\"#fff\"/><path d=\"M134 168 C150 182 150 200 134 214 M166 168 C150 182 150 200 166 214\" stroke-width=\"0.8\"/><path d=\"M44 128 L256 128 M45 252 L255 252\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell (skirt outer and inner, cups)",
+      "name": "Silk chiffon, fuchsia",
+      "composition": "100% silk",
+      "weight": "8 momme (~35 gsm)",
+      "width_cm": 137,
+      "consumption": 6.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        34
+      ],
+      "alternatives": [
+        "Silk georgette for more body",
+        "Polyester chiffon for a washable, lower-cost version"
+      ],
+      "notes": "Two full skirt layers at ~2.4 m each plus cups and band cover. Cut single ply on tissue."
+    },
+    {
+      "role": "contrast godets and sash",
+      "name": "Silk chiffon, dip-dyed tangerine to coral",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 137,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        60
+      ],
+      "notes": "Ivory chiffon dyed by a hand-dye studio as a gradient across the godet length (tangerine at hem fading to coral at apex). Approve a 50 cm dye strike-off against the fuchsia first."
+    },
+    {
+      "role": "bodice lining",
+      "name": "Silk crepe de chine, fuchsia",
+      "composition": "100% silk",
+      "weight": "12 momme",
+      "width_cm": 114,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        22,
+        40
+      ]
+    },
+    {
+      "role": "skirt lining",
+      "name": "Silk habotai, fuchsia",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        20
+      ],
+      "notes": "A-line slip lining to knee-to-ankle under the chiffon; godets left unlined so they float."
+    },
+    {
+      "role": "band base / stabiliser",
+      "name": "Cotton coutil plus silk organza",
+      "composition": "100% cotton / 100% silk",
+      "width_cm": 140,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        16,
+        30
+      ],
+      "notes": "Coutil base for the band so the embellishment does not distort; organza underlines the cups."
+    },
+    {
+      "role": "modesty mesh",
+      "name": "Nude power mesh",
+      "composition": "80% nylon 20% elastane",
+      "width_cm": 150,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        16
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Sew-on crystals",
+      "spec": "Glass navette 7x15 mm and oval 6x8 mm, two-hole, aqua, light sapphire, crystal, silver foiled",
+      "qty": 36,
+      "placement": "Band, pebble scatter",
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Seed beads",
+      "spec": "Glass 11/0 silver-lined crystal and aqua (per 25 g pack)",
+      "qty": 3,
+      "placement": "Band, trails between stones",
+      "est_cost_each": [
+        3,
+        8
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon beading thread size D, plus silk tacking thread",
+      "qty": 2,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "40 cm invisible coil zip, fuchsia",
+      "qty": 1,
+      "placement": "CB band to high hip",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, colour matched",
+      "qty": 1,
+      "placement": "Top of zip",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Band stay",
+      "spec": "2 cm grosgrain petersham with hook-and-bar",
+      "qty": 1,
+      "placement": "Inside empire band",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Spiral boning",
+      "spec": "5 mm spiral steel, 9 cm, tipped",
+      "qty": 4,
+      "placement": "Side seams of bodice and band, either side of CF",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester Tex 18 and silk hand-sewing thread, matched",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Chiffon cut single ply on paper or tissue, skirt panels on bias-flare grain, godets on straight grain centred. Hang skirt 24 h before levelling."
+    },
+    {
+      "area": "Cups",
+      "spec": "Each cup: chiffon over silk organza, lined in crepe de chine, bagged out at the V and understitched. 0.5 cm rouleau straps caught in at the strap point. Power-mesh bridge 3 cm deep set invisibly at the V apex."
+    },
+    {
+      "area": "Empire band",
+      "spec": "Coutil base cut to shape with 2 bones either side of CF; chiffon ruched over it with 1.5x fullness and hand-tacked; embellishment worked through chiffon and coutil after first fitting. Petersham stay inside, separate hook-and-bar."
+    },
+    {
+      "area": "Embellishment",
+      "spec": "Original 'river pebble' scatter: 30-40 stones in loose drifts heaviest at CF either side of the knot, linked by 3-5 cm meandering seed bead trails. Stones sewn through both holes twice, each locked off; no glue."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Inner and outer chiffon layers each French-seamed; godets set into side seams with a reinforced point (silk organza patch behind the apex, hand-finished). Layers gathered separately onto the band seam; lining joined at the same seam."
+    },
+    {
+      "area": "Sash",
+      "spec": "12 cm wide double-layer dip-dyed chiffon, rolled edges, one end gathered and wrapped into a self-fabric knot hand-stitched at band CF; the tail falls free with a point at the end."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip at CB through band and skirt layers (outer chiffon caught by hand alongside the zip tape to avoid drag), hook and eye at top."
+    },
+    {
+      "area": "Hems",
+      "spec": "3 mm hand-rolled hems on both chiffon layers and godets after 24 h hang; lining machine baby hem 3 cm shorter than inner chiffon."
+    },
+    {
+      "area": "Stitching",
+      "spec": "14-16 SPI, size 60/8 microtex needle, fine polyester thread; tissue under feed dogs on chiffon."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across cups at fullest point, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Under-bust band",
+      "how": "Along band lower edge, closed, doubled",
+      "base": 76,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Band height",
+      "how": "Band top to bottom edge at CF",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Strap point at top of cup straight down to hem",
+      "base": 148,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep (outer layer)",
+      "how": "Along hem edge including godets, all round",
+      "base": 520,
+      "tol": 8,
+      "grade": 8
+    },
+    {
+      "code": "F",
+      "name": "Strap length",
+      "how": "Cup point to back bodice edge, along strap",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "V depth",
+      "how": "Strap point level to V apex, vertical",
+      "base": 21,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Godet height",
+      "how": "Godet apex to hem along side seam",
+      "base": 110,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "J",
+      "name": "Sash drop",
+      "how": "Knot centre to sash tip",
+      "base": 105,
+      "tol": 2,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "ankle",
+          "label": "Ankle",
+          "instructions": "Shorten 8 cm at hem across all layers; shorten godets and sash by the same amount.",
+          "pom_delta": {
+            "D": -8,
+            "H": -8,
+            "J": -8,
+            "E": -20
+          },
+          "material_delta": -0.4
+        },
+        {
+          "id": "floor",
+          "label": "Floor, worn with heels (base)"
+        },
+        {
+          "id": "train",
+          "label": "Sweep train",
+          "instructions": "Extend CB skirt panels and back half of godets to a 30 cm sweep; add hand loop for carrying.",
+          "pom_delta": {
+            "E": 60
+          },
+          "material_delta": 1.2,
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline depth",
+      "default": "plunge",
+      "choices": [
+        {
+          "id": "plunge",
+          "label": "Plunge V with mesh bridge (base)"
+        },
+        {
+          "id": "moderate",
+          "label": "Moderate V",
+          "instructions": "Raise the V apex 7 cm by recutting cup inner edges; keep mesh bridge.",
+          "pom_delta": {
+            "G": -7
+          },
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "inset",
+          "label": "Plunge with full nude mesh inset",
+          "instructions": "Fill the V with nude power mesh to 3 cm below strap point, edges bound in chiffon.",
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "godet",
+      "label": "Godet colour",
+      "default": "sunset",
+      "choices": [
+        {
+          "id": "sunset",
+          "label": "Tangerine-to-coral dip-dye (base)"
+        },
+        {
+          "id": "self",
+          "label": "Self fuchsia",
+          "instructions": "Cut godets and sash in shell chiffon; no dye studio step.",
+          "labour_delta_minutes": -20,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "four",
+          "label": "Four godets (sides and front-back)",
+          "instructions": "Add a godet at each princess line front and back at knee, 70 cm high.",
+          "pom_delta": {
+            "E": 140
+          },
+          "material_delta": 1.4,
+          "labour_delta_minutes": 120
+        }
+      ]
+    },
+    {
+      "id": "sash",
+      "label": "Sash",
+      "default": "sash",
+      "choices": [
+        {
+          "id": "sash",
+          "label": "Knotted falling sash (base)"
+        },
+        {
+          "id": "knot",
+          "label": "Knot only",
+          "instructions": "Keep the CF knot; omit the tail.",
+          "pom_delta": {
+            "J": -95
+          },
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "detach",
+          "label": "Detachable sash",
+          "instructions": "Mount knot on a hidden hook and two thread bars so the sash can be removed.",
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            0.5,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Fuchsia with sunset godets",
+    "Lilac with peach godets",
+    "Coral with gold godets",
+    "Black with deep-red godets"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Bust point to bust point",
+    "Shoulder (strap point) to bust point",
+    "Strap point to underbust (front)",
+    "Strap point over shoulder to back band height",
+    "Waist",
+    "Full hip",
+    "Underbust to floor with shoes worn",
+    "Height with shoes"
+  ],
+  "labour_minutes": [
+    1500,
+    2400
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route. Toile the cups and band in muslin and the skirt in polyester chiffon. The band embellishment (10-15 hours) can be done in the atelier on the shaped coutil band after fitting 1. Dip-dye is an outside hand-dye studio step; allow 1-2 weeks. Two fittings: toile, then assembled gown before hems."
+    },
+    "mtm_factory": {
+      "notes": "Only with a factory experienced in silk chiffon and hand-rolled hems; the dye studio and the embellishment are subcontracted. Approve a dye strike-off and a band embellishment sample."
+    },
+    "bulk_factory": {
+      "notes": "Chiffon multi-layer gowns are slow in bulk; godets and rolled hems drive cost. Use digitally printed gradient chiffon in place of hand dip-dye and pre-made bead strands for the band.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Hems levelled within 1 cm of the intended float after 24 h hang; godet points flat and unpuckered",
+    "Godet apex reinforced, no pulling or hole at the point when the godet is spread",
+    "Every crystal double-stitched and locked; tug test on 5 random stones; no loose trails",
+    "Cups lie flat to the body at the V on the form; mesh bridge invisible from 1 m",
+    "Sash knot secure, tail rolled edge continuous",
+    "Dye gradient consistent between left and right godets and sash",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only by a specialist; embellished band must not be pressed on the face. Store hung by the band hangers in a breathable bag.",
+  "labels": "Main woven label on the band stay at CB; care/content label (100% silk, country of origin, RN/CA no. where required) on the left side seam of the lining.",
+  "packaging": "Hung on a padded hanger using hanger loops at the band, skirt layers tissue-wrapped, in a breathable garment bag; sash folded over tissue.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzJJNrWvByiccv7PSeF-hqywr3nVEu2BSGTeDmMVdpxosh1/ (cloths-08.jpg)",
+    "ip_notes": "Empire-line chiffon gown with plunge V, godets and a falling sash is a generic eveningwear archetype. The pin's band embellishment is not copied: an original 'river pebble' scatter of navette and oval stones with seed bead trails is specified in the same palette and placement. The photo is a red-carpet image of a person; only the garment is referenced, no person, designer or label is named or implied."
+  },
+  "open_questions": [
+    "The pin shows the front only: confirm the straight low back and CB zip, or a crossed-strap back.",
+    "Dye studio for the gradient godets and whether the client wants to approve physical swatches of the fuchsia and sunset chiffons together.",
+    "Confirm stone count/density for the band once a 10 cm strike-off is seen on the coutil base."
+  ]
+}
