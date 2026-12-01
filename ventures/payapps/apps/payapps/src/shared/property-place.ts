@@ -36,11 +36,20 @@ export function propertyPlacePrefill(p: {
 }
 
 /**
- * The new-job form's state, county and city or town as the create request sends them: the state
- * upper-cased, blanks as null (the server saves the county without "County"). A state that is not
- * two letters is refused here, in the user's words, before the request goes out.
+ * The new-job form's street address, state, county and city or town as the create request sends
+ * them: the state upper-cased, blanks as null (the server saves the county without "County"). A
+ * state that is not two letters is refused here, in the user's words, before the request goes
+ * out (the form's picker only offers codes; the check stays for any other caller). The street
+ * address is the job's `location`, printed on its change orders, RFIs, daily reports and schedule
+ * and delay logs; until 2026-12-01 no form set it, so those PDFs printed an empty "Location".
  */
-export function newJobPlace(typed: { state: string; county: string; city: string }): {
+export function newJobPlace(typed: {
+  address?: string;
+  state: string;
+  county: string;
+  city: string;
+}): {
+  location: string | null;
   lienState: string | null;
   propertyCounty: string | null;
   propertyCity: string | null;
@@ -52,6 +61,7 @@ export function newJobPlace(typed: { state: string; county: string; city: string
     );
   }
   return {
+    location: (typed.address ?? "").trim() || null,
     lienState: state || null,
     propertyCounty: typed.county.trim() || null,
     propertyCity: typed.city.trim() || null,

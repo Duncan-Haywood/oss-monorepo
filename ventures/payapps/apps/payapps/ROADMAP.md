@@ -12,6 +12,22 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
+  closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
+  panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
+  `src/client/components/state-select.tsx`) in place of a two-letter box, grouped "Lien deadline
+  counted" (the `LIEN_DEADLINE_STATES`) and "No lien deadline in PayApps yet", so a sub sees before
+  saving whether the job will get a deadline and cannot save a typo like "GE" that turned the
+  deadline off. A saved code that is not on the list stays as an option ("PR (as saved)"), so
+  opening the panel never clears it. Both forms also ask the job's street address (`location`):
+  the change order, RFI, daily report, schedule and delay-log PDFs printed it, but no form set it,
+  so their "Location" line was always empty outside the sample job. Tests:
+  `src/shared/us-states.test.ts`, `src/shared/property-place.test.ts` (the address in the create
+  body), `test/unit/lien-deadline-panel.test.tsx` (the picker's groups, the unlisted code, the
+  address in the PATCH), `test/worker/property-place.test.ts` (POST and PATCH keep the address).
+  Not done: the waiver and notice panels' own "Job's state" boxes (`waivers.tsx`,
+  `lien-notices.tsx`) are still two-letter inputs; the address does not yet prefill the state
+  forms' property-description blanks.
 - Notice to Owner, Florida, part 3c: who hired you, so the contractor's copy joins the reminder
   (2026-11-30, Crew and up, fl-notice-company-tier). § 713.06(2)(a): "A sub-subcontractor or a
   materialman to a subcontractor must serve a copy of the notice on the contractor as a prerequisite
