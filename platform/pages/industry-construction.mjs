@@ -147,6 +147,7 @@ export const PROBLEMS = [
       ['pay-app-guides/stored-materials-billing.html', 'Billing stored materials', 'The monthly stored-materials rollforward, so installed material is billed once, and the backup reviewers ask for.'],
       ['pay-app-guides/mobilization-billing.html', 'Mobilization: steps and caps calculator', 'How much of the mobilization line each pay app may bill when the contract pays it in steps or caps it, and what work unlocks the next step.'],
       ['pay-app-guides/allowance-billing.html', 'Allowances: bill and reconcile', 'Allowance lines on the schedule of values, never billed past their amount, closed by an add or deduct change order, with a reconciliation calculator.'],
+      ['pay-app-guides/unit-price-billing.html', 'Unit-price billing calculator', 'Quantity times unit price on every line to the cent, quantity overruns flagged for change orders, rounding drift explained, and a G703-style continuation sheet.'],
       ['pay-app-guides/retainage-explained.html', 'Retainage explained, with state caps', 'How retainage is calculated and released, and public retainage caps for 25 states, each linked to the statute.'],
       ['pay-app-guides/retainage-tracker.html', 'Retainage tracker', 'Retainage receivable across jobs: aging from your release terms, unbilled releases, totals by GC and a chase list.'],
       ['pay-app-guides/retainage-release.html', 'Retainage release', 'The closeout documents usually asked for, a release date, and a request letter.'],
