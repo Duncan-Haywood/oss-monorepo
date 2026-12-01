@@ -6,12 +6,14 @@ import {
   calendarDaySchema,
   jobOpsDoneSchema,
   machineHoursSchema,
+  opTimeClockSchema,
   shopJobSchema,
 } from "@shared/api";
 import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { clockOpTime, deleteOpTimeEntry, getOpTime } from "../../services/quotes/op-time";
 import {
   addClosedDays,
   deleteClosedDay,
@@ -88,4 +90,38 @@ export const quoteJobRoutes = new Hono<AppEnv>()
         ),
       );
     },
-  );
+  )
+  // Time clock per operation: any member reads it; estimators clock and correct it.
+  .get("/:quoteId/job/op-time", async (c) => {
+    const t = c.var.tenant;
+    return c.json(await getOpTime(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId")));
+  })
+  .post(
+    "/:quoteId/job/op-time",
+    requireRole("estimator"),
+    validate("json", opTimeClockSchema),
+    async (c) => {
+      const t = c.var.tenant;
+      return c.json(
+        await clockOpTime(
+          c.var.ctx,
+          t.orgId,
+          t.userId,
+          c.req.param("quoteId"),
+          c.req.valid("json"),
+        ),
+      );
+    },
+  )
+  .delete("/:quoteId/job/op-time/:entryId", requireRole("estimator"), async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await deleteOpTimeEntry(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("quoteId"),
+        c.req.param("entryId"),
+      ),
+    );
+  });

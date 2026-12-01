@@ -5,14 +5,18 @@
 // in @shared/quality-objectives.
 import {
   correctiveActionFromObjective,
+  type DerivedFeed,
   FEED_LABEL,
+  type FeedSources,
   feedResults,
+  feedSource,
+  isGaugeFeed,
+  isNcrFeed,
   MAX_OBJECTIVE_RESULTS,
   MAX_OBJECTIVES_PER_ORG,
   MISSED_RUN_FOR_CA,
   type MonthlyResult,
   missedRun,
-  type NcrFeed,
   type ObjectiveFeed,
   objectiveStanding,
   objectivesCsv,
@@ -30,6 +34,7 @@ import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
+import { feedCalibrations } from "../calibration";
 import { insertCorrectiveAction } from "../internal-audits";
 import { listNcrRows } from "../nonconforming";
 
@@ -58,19 +63,25 @@ async function record(
 }
 
 /**
- * Brings the objectives that fill from the NCR log up to date: each ended month's figure worked out
- * from the log as it stands. Written only when a figure changed (an NCR added, edited, deleted or
- * backdated, or a month ended), so every read sees the log's figures, the management review's
- * included. A derived write, so it is not audited; linking the objective to the log was.
+ * Brings the objectives that fill from the NCR log or the gauge list up to date: each ended month's
+ * figure worked out from the record as it stands. Written only when a figure changed (an NCR or a
+ * calibration added, edited, deleted or backdated, or a month ended), so every read sees the record's
+ * figures, the management review's included. A derived write, so it is not audited; linking the
+ * objective to the record was.
  */
 async function syncFed(ctx: AppContext, orgId: string, rows: ObjectiveRow[]) {
   const fed = rows.filter((r) => r.feed !== "manual");
   if (!fed.length) return rows;
-  const ncrs = await listNcrRows(ctx, orgId);
+  // Read only the records some objective feeds from.
+  const [ncrs, calibrations] = await Promise.all([
+    fed.some((r) => isNcrFeed(r.feed)) ? listNcrRows(ctx, orgId) : [],
+    fed.some((r) => isGaugeFeed(r.feed)) ? feedCalibrations(ctx, orgId) : [],
+  ]);
+  const sources: FeedSources = { ncrs, calibrations };
   const on = today(ctx);
   const synced = new Map<string, MonthlyResult[]>();
   for (const r of fed) {
-    const results = feedResults(r, r.feed as NcrFeed, ncrs, on);
+    const results = feedResults(r, r.feed as DerivedFeed, sources, on);
     if (sameResults(results, r.results)) continue;
     await ctx.db
       .update(qualityObjective)
@@ -105,17 +116,17 @@ async function getRow(ctx: AppContext, orgId: string, id: string) {
   return row;
 }
 
-/** The row with its results brought up to date when it fills from the NCR log. */
+/** The row with its results brought up to date when it fills from the NCR log or the gauge list. */
 async function getSynced(ctx: AppContext, orgId: string, id: string) {
   const [row] = await syncFed(ctx, orgId, [await getRow(ctx, orgId, id)]);
   return row as ObjectiveRow;
 }
 
-/** Typed results are refused on an objective the NCR log fills: the next read would undo them. */
+/** Typed results are refused on an objective a record fills: the next read would undo them. */
 function assertTyped(row: ObjectiveRow) {
   if (row.feed !== "manual")
     throw conflict(
-      `This objective fills itself from the NCR log (${FEED_LABEL[row.feed].toLowerCase()}). Switch it to "${FEED_LABEL.manual}" to enter months by hand.`,
+      `This objective fills itself from ${feedSource(row.feed)} (${FEED_LABEL[row.feed].toLowerCase()}). Switch it to "${FEED_LABEL.manual}" to enter months by hand.`,
     );
 }
 

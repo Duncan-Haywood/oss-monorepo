@@ -2177,4 +2177,33 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: reports of a review drawn just after one merged (1 on
   2026-11-30); compare at the next review.
+- Result (E135): helped, few runs. No record merged after PR #20864
+  reports a second review drawn just after one merged; this review was
+  routed at 120 merged runs, as intended.
+
+## E135: Review 2026-12-01 (second session, reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E134). Security queue
+  15 alerts, all claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,234
+  records); nothing skipped.
+- Change (step 5, `platform/ci/land_pr.py`): a new cluster in `CLAUDE.md`
+  friction (31 records on 2026-11-30 and 12-01 mention the rate limit):
+  every session shares one token's hourly REST budget, and when it runs out
+  `land_pr.py` printed a raw 403 with nothing on what to do. On a
+  rate-limit error it now reads `gh api rate_limit` (free against the
+  limit) and prints the reset time, that the pushed branch is safe, and a
+  `wait_for.py --until` command to wait for the reset. Fixed in the tool,
+  not as a `CLAUDE.md` paragraph. Tested (25 of 25 in `test_land_pr`,
+  three new).
+- Seen, not fixed: `roadmap_claim.py --bets` offering already-claimed
+  gaps stays the largest cluster (230 reports in two days; a demand and
+  fleet-size question, E130 to E134). `risk_review.py` keyword false
+  positives (38: "drip", "session", XML namespaces) belong in a process
+  run's own PR, judged by the old gate.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: friction reports of a raw rate-limit 403 from `land_pr.py` with
+  no guidance (about 13 of the 31 above); compare at the next review.
 - Result: (next review)

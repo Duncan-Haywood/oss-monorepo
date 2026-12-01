@@ -38,6 +38,7 @@ import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs
 import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
+import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
 import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
@@ -423,6 +424,7 @@ export function build({
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[PHYSICAL_FILE] = buildPhysicalAccessWorkbook();
+  files[REMOTE_FILE] = buildRemoteAccessWorkbook();
   files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
   files[BOUNDARY_FILE] = buildBoundaryWorkbook();
   files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
