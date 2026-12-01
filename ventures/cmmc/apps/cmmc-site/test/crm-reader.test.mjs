@@ -69,8 +69,10 @@ test("the shipped reader is the app's own code, with imports renamed to flat fil
   assert.deepEqual(Object.keys(mods).sort(), [
     "crm-lib-crm-import.js",
     "crm-lib-csv-import.js",
+    "crm-lib-csv-parse.js",
     "crm-lib-level1.js",
     "crm-lib-level2.js",
+    "crm-lib-sheet-csv.js",
     "crm-lib-sheet-import.js",
     "crm-lib-xlsx.js",
   ]);

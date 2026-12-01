@@ -61,6 +61,9 @@ the helpers are now their own small chunk, one more request on those pages.
 
 - Same answers: the moved blocks were diffed against `git show HEAD:` of the old files (blank lines
   ignored): identical. The re-exports are the same function objects, pinned by the new test.
+- The public site (`apps/cmmc-site`) ships the app's CRM reader as flat browser files
+  (`browserCrmModules`, which follows imports); `crm-lib-csv-parse.js` and `crm-lib-sheet-csv.js`
+  join that set, and `test/crm-reader.test.mjs` lists them (CI caught it; 305 site tests pass).
 - `pnpm exec biome ci .`, `pnpm typecheck`, `pnpm test:unit` and `pnpm test:worker` pass: unit
   89 files, 901 tests (16 of them new); worker 42 files, 268 tests.
 
