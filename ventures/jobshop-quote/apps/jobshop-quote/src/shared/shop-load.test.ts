@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { emptyCostInputs } from "./costing";
 import {
   addWorkingDays,
+  book,
   closedBetween,
+  earliestSlot,
   finishDay,
   firstWorkingDay,
+  idleDays,
   type LeadTime,
   type LoadJob,
   type LoadMachine,
@@ -540,11 +543,11 @@ describe("an operation in the machine now goes on it first", () => {
       workingDays: 3,
       opsOnMachineNow: 0,
     });
-    // J2's lathe op is not in a machine, so it queues in due-date order behind J1's (the lathe is
-    // free at 2.25; the plan fills no gaps): 2.25 to 2.75, day 3.
+    // J2's lathe op is ready at 0.75 and the lathe is idle until J1's op at 1.75, so it runs in
+    // that gap: 0.75 to 1.25, day 2 (it takes nothing from J1).
     expect(load.jobs.find((j) => j.id === "J2")).toMatchObject({
-      finishOn: WED,
-      workingDays: 3,
+      finishOn: "2026-12-01",
+      workingDays: 2,
       opsOnMachineNow: 1,
       hours: 14,
     });
@@ -613,5 +616,96 @@ describe("an operation in the machine now goes on it first", () => {
       MON,
     )[0];
     expect(lt?.workingDays).toBe(2);
+  });
+});
+
+describe("idle stretches on a machine are filled", () => {
+  // Mill 8 h/day, lathe 16 h/day (as above).
+  it("finds the first idle stretch long enough, else the end", () => {
+    const runs: Array<[number, number]> = [
+      [0, 1],
+      [1.5, 2],
+      [3, 4],
+    ];
+    expect(earliestSlot(runs, 0, 0.5)).toBe(1); // 1 to 1.5 fits exactly
+    expect(earliestSlot(runs, 0, 0.6)).toBe(2); // the 2 to 3 stretch
+    expect(earliestSlot(runs, 2.5, 0.6)).toBe(4); // ready too late for that one
+    expect(earliestSlot(runs, 0, 2)).toBe(4);
+    expect(earliestSlot([], 0.3, 1)).toBe(0.3);
+    expect(idleDays(runs)).toBeCloseTo(1.5);
+    expect(idleDays([[0.5, 1]])).toBeCloseTo(0.5);
+  });
+
+  it("books runs in order and ignores a zero-length one", () => {
+    const t = new Map<string, Array<[number, number]>>();
+    book(t, "m", 2, 3);
+    book(t, "m", 0, 1);
+    book(t, "m", 1, 1);
+    expect(t.get("m")).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+  });
+
+  // J1 (due first): 16 h on the lathe (1 day), then 8 h on the mill (1 day): the mill idles day 1.
+  const j1 = job("J1", "2026-12-02", [
+    { partNumber: "SHAFT", starts: 100, operations: [op("lathe", 0, 9.6), op("mill", 60, 4.2)] },
+  ]);
+  // J2 (due later): 4 h on the mill alone (0.5 day).
+  const j2 = job("J2", "2026-12-10", [
+    { partNumber: "PLATE", starts: 100, operations: [op("mill", 0, 2.4)] },
+  ]);
+
+  it("a later job's operation runs while the machine waits for an earlier job's part", () => {
+    const load = shopLoad([j1, j2], [mill, lathe], MON);
+    // J2's mill op fits 0 to 0.5 while J1's shaft is on the lathe; J1's mill op still 1 to 2.
+    expect(load.jobs.find((j) => j.id === "J2")).toMatchObject({ workingDays: 1, finishOn: MON });
+    expect(load.jobs.find((j) => j.id === "J1")).toMatchObject({ workingDays: 2 });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({
+      hours: 12,
+      bookedDays: 2,
+      idleHours: 4,
+    });
+  });
+
+  it("no job due earlier finishes later for a fill", () => {
+    const alone = shopLoad([j1], [mill, lathe], MON).jobs[0];
+    const both = shopLoad([j1, j2], [mill, lathe], MON).jobs.find((j) => j.id === "J1");
+    expect(both?.finishOn).toBe(alone?.finishOn);
+  });
+
+  it("an operation too long for the idle stretch waits for the end, never splits", () => {
+    // 12 h on the mill (1.5 days) does not fit the 1-day stretch: after J1, 2 to 3.5, day 4.
+    const long = job("J3", "2026-12-10", [
+      { partNumber: "BASE", starts: 100, operations: [op("mill", 0, 7.2)] },
+    ]);
+    const load = shopLoad([j1, long], [mill, lathe], MON);
+    expect(load.jobs.find((j) => j.id === "J3")).toMatchObject({ workingDays: 4 });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({ idleHours: 8 });
+  });
+
+  it("a part not ready by the idle stretch does not use it", () => {
+    // J4's mill op follows 1.5 lathe days of its own, queued behind J1's lathe op (lathe 1 to 2.5):
+    // ready at 2.5, after the mill's stretch, so it runs after J1's mill op: 2.5 to 3, day 3.
+    const late = job("J4", "2026-12-10", [
+      {
+        partNumber: "PIN",
+        starts: 100,
+        operations: [op("lathe", 0, 14.4), op("mill", 0, 2.4)],
+      },
+    ]);
+    const load = shopLoad([j1, late], [mill, lathe], MON);
+    expect(load.jobs.find((j) => j.id === "J4")).toMatchObject({ workingDays: 3 });
+  });
+
+  it("a new quote's lead time uses the idle stretch", () => {
+    const inputs = { ...emptyCostInputs(), quantities: [100], operations: [op("mill", 0, 2.4)] };
+    // Behind J1 alone the mill is idle on day 1, so a 4 h job is done on Monday.
+    expect(leadTimes(inputs, "NEW", [j1], [mill, lathe], MON)[0]).toMatchObject({
+      workingDays: 1,
+      finishOn: MON,
+    });
+    const order = orderLeadTime([{ partNumber: "NEW", inputs }], [j1], [mill, lathe], MON, 0);
+    expect(order).toMatchObject({ machineDays: 1, machineDoneOn: MON });
   });
 });

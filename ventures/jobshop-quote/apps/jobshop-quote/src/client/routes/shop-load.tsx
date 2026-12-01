@@ -220,7 +220,10 @@ export function ShopLoadPage() {
           counts nothing left and is flagged, since the machine is still on it. An operation with a
           clock running now (the part's next one, every one before it marked done) goes on its
           machine first, ahead of jobs due earlier, since the floor finishes what is in the machine
-          before the next setup. Mark a job shipped there too.
+          before the next setup. A machine left idle while a part waits on its previous operation
+          takes a later job's operation that is ready and fits whole in that time, without moving
+          anything already planned; the idle hours that remain show beside the booked-until day.
+          Mark a job shipped there too.
         </p>
       </Card>
       {r && (
@@ -261,6 +264,12 @@ export function ShopLoadPage() {
                     </td>
                     <td className="py-1 pr-3">
                       {m.bookedUntil ? `${m.bookedUntil} (${days(m.bookedDays)})` : "free"}
+                      {m.bookedUntil && m.idleHours > 0 && (
+                        <span className="text-stone-500">
+                          {" "}
+                          · {hrs(m.idleHours)} idle before then
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

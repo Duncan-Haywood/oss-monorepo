@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- The plan fills a machine's idle stretches (2026-12-01, every plan, claim `shop-load-fill-gaps`; the
+  "running clock first" entry's "Not done: ... the plan still fills no gaps on a machine"). Why: each
+  operation went on its machine after the last one placed there, so while a part due first sat on the
+  lathe the mill stood idle on the plan, and a later job's 4 h mill op that could run in that time was
+  queued behind it; finish dates and new quotes' lead times came out later than the floor would run
+  them. Now an operation goes in the first idle stretch on its machine that it fits whole and that
+  starts after its own previous operation is done (backfilling); nothing already placed moves, so no
+  job due earlier finishes later, and a batch is never split across two stretches. Each machine also
+  shows the idle hours left before its booked-until day ("4 h idle before then"), where a rush job
+  can go. New quotes' lead times (per break and whole order) use the same stretches without taking a
+  placed job's time. `Timeline`, `earliestSlot`, `book`, `idleDays`, `MachineLoad.idleHours` in
+  `src/shared/shop-load.ts`; page text and the site's shop load limits say it. Tests:
+  `src/shared/shop-load.test.ts` ("idle stretches on a machine are filled": the slot search, a fill
+  while the machine waits, no earlier job later, too long to fit, not ready in time, a new quote's
+  lead time and whole order; the running-clock test's lathe op now fills its gap, day 2). Not done:
+  the plan is still greedy (each job placed once, in due-date order, never re-sequenced to cut
+  lateness), and today still counts in full (no shift start time).
 - An operation in the machine now goes on it first (2026-12-01, every plan, claim
   `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
   placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
