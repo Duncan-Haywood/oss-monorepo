@@ -412,18 +412,19 @@ export async function recordKeptArtifact(
 /**
  * Files (uploaded on or linked to the requirement), kept artifacts, and providers' CRM files (for the
  * requirements the CRM gives wholly to the provider) per requirement id, for the evidence coverage check
- * (`evidenceCoverage` in @shared/controls). Counts only; no names or contents leave the query.
+ * (`evidenceCoverage` in @shared/controls): `count` is everything, `whole` what backs every objective
+ * (untagged files and links, kept artifacts, CRMs) and `tagged` the objective ids tagged files and links
+ * name. No names or contents leave the query.
  */
-export async function evidenceCountsByControl(
+export async function evidenceBackingByControl(
   ctx: AppContext,
   orgId: string,
-): Promise<Map<string, number>> {
+): Promise<Map<string, { count: number; whole: number; tagged: string[] }>> {
   const [files, kept, linked, crms] = await Promise.all([
     ctx.db
-      .select({ controlId: evidence.controlId, n: count() })
+      .select({ controlId: evidence.controlId, objectiveIds: evidence.objectiveIds })
       .from(evidence)
       .where(and(eq(evidence.orgId, orgId), isNotNull(evidence.controlId)))
-      .groupBy(evidence.controlId)
       .all(),
     ctx.db
       .select({ controlId: keptArtifact.controlId, n: count() })
@@ -431,12 +432,15 @@ export async function evidenceCountsByControl(
       .where(and(eq(keptArtifact.orgId, orgId), isNotNull(keptArtifact.controlId)))
       .groupBy(keptArtifact.controlId)
       .all(),
-    // A file uploaded on one requirement and linked to others (migration 0031) backs each of them.
+    // A file uploaded on one requirement and linked to others (migration 0031) backs each of them;
+    // on a linked requirement only the link's tags mean anything (migration 0033).
     ctx.db
-      .select({ controlId: controlEvidenceLink.controlId, n: count() })
+      .select({
+        controlId: controlEvidenceLink.controlId,
+        objectiveIds: controlEvidenceLink.objectiveIds,
+      })
       .from(controlEvidenceLink)
       .where(eq(controlEvidenceLink.orgId, orgId))
-      .groupBy(controlEvidenceLink.controlId)
       .all(),
     // A provider's customer responsibility matrix, held as one of this org's files, backs the
     // requirements it gives wholly to the provider (32 CFR 170.19(c)(2)(ii): the CRM "describes the
@@ -452,14 +456,20 @@ export async function evidenceCountsByControl(
       .where(eq(serviceProvider.orgId, orgId))
       .all(),
   ]);
-  const out = new Map<string, number>();
-  for (const r of [...files, ...kept, ...linked]) {
-    if (r.controlId) out.set(r.controlId, (out.get(r.controlId) ?? 0) + r.n);
-  }
+  const out = new Map<string, { count: number; whole: number; tagged: string[] }>();
+  const add = (controlId: string, n: number, objectiveIds?: string[] | null) => {
+    const row = out.get(controlId) ?? { count: 0, whole: 0, tagged: [] };
+    row.count += n;
+    if (objectiveIds?.length) {
+      for (const id of objectiveIds) if (!row.tagged.includes(id)) row.tagged.push(id);
+    } else row.whole += n;
+    out.set(controlId, row);
+  };
+  for (const r of [...files, ...linked]) if (r.controlId) add(r.controlId, 1, r.objectiveIds);
+  for (const r of kept) if (r.controlId) add(r.controlId, r.n);
   for (const p of crms)
     for (const share of p.controls ?? [])
-      if (share.responsibility === "provider")
-        out.set(share.controlId, (out.get(share.controlId) ?? 0) + 1);
+      if (share.responsibility === "provider") add(share.controlId, 1);
   return out;
 }
 

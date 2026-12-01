@@ -152,6 +152,25 @@ class WaitFor(unittest.TestCase):
         self.assertTrue(is_marker("BUILD#3", "BUILD#"))
         self.assertFalse(is_marker("not DONE-0", "DONE-"))
 
+    def test_marker_with_a_digit_or_space_matches_anywhere(self):
+        # friction 2026-11-30/12-01: --marker 8091 timed out on 'einvoice-preflight on :8091: ...'
+        from wait_for import is_marker
+        self.assertTrue(is_marker("einvoice-preflight on :8091: ready", "8091"))
+        self.assertTrue(is_marker("server listening on port 3000", "listening on"))
+        self.assertFalse(is_marker("server started", "8091"))
+        # Plain words stay anchored.
+        self.assertFalse(is_marker("not DONE yet", "DONE"))
+
+    def test_timeout_says_when_the_marker_is_inside_a_line(self):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("server READY on :80\n")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(main([p, "--marker", "READY", "--timeout", "0", "--ignore-restart"]), 1)
+            self.assertIn("inside the line", err.getvalue())
+
     def test_bare_marker_matches_name_equals_value(self):
         # friction 2026-11-16: --marker BUILD_EXIT timed out on a log ending BUILD_EXIT=0
         from wait_for import is_marker

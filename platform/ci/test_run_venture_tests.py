@@ -523,12 +523,22 @@ class Selection(unittest.TestCase):
 
     def test_an_all_zero_base_means_every_venture(self):
         # A push that creates a branch reports `before` as forty zeros.
-        with mock.patch.object(rvt, "since_slugs") as since, \
-                mock.patch.object(rvt, "has_tests", return_value=False), \
-                mock.patch("sys.stdout"):
-            rvt.main(["--since", "0" * 40, "--no-unwired"])
-            rvt.main(["--since", "", "--no-unwired"])
-        since.assert_not_called()
+        # Off Actions, the zero base counts as a named run, so it also ran the
+        # whole-tree type check, page checks and biome (15 of this suite's
+        # 32 s locally); they have tests of their own, so they are skipped
+        # here, and the selection itself is asserted instead.
+        every = {d.name for d in rvt.VENTURES.iterdir() if d.is_dir()}
+        for base in ("0" * 40, ""):
+            with self.subTest(base=base), \
+                    mock.patch.object(rvt, "since_slugs") as since, \
+                    mock.patch.object(rvt, "has_tests", return_value=False) as has, \
+                    mock.patch.object(rvt.inherited_keys, "new_hits", return_value=[]) as lint, \
+                    mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--since", base, "--no-unwired",
+                                           "--no-page-checks", "--no-typecheck"]), 0)
+            since.assert_not_called()
+            self.assertEqual({c.args[0] for c in has.call_args_list}, every)
+            self.assertEqual(set(lint.call_args.args[0]), every)
 
     def test_since_runs_the_checks_no_workflow_names_and_fails_on_a_red_one(self):
         # 30 of 60 check_*.py ran in no PR; #15195 put a stray </head> on main.
