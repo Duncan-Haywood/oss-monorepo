@@ -1,0 +1,366 @@
+{
+  "id": "DR-144",
+  "name": "Cobalt satin wrap dress with gathered flutter sleeves",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening",
+    "day"
+  ],
+  "description": "1940s-style true wrap dress in cobalt-blue silk crepe-back satin with a deep surplice V, wide elbow-length sleeves gathered into the shoulder, and a self sash tied at the waist. The skirt wraps right over left and falls in soft gathers to mid-calf. Satin face out, with the crepe side used for the sash lining.",
+  "design_details": [
+    "Deep surplice V neckline (CF wrap point ~26 cm below shoulder neck point), self-faced and understitched",
+    "Bodice fullness gathered into the shoulder seam and into the waist seam, no darts",
+    "Wide elbow-length flutter sleeves, set in with shoulder-head gathers, 1 cm baby hem",
+    "True wrap: right front over left, inner 1.5 cm self tie at left side seam, outer sash through a buttonhole in the right side seam",
+    "Separate self sash 4 cm finished, 220 cm long, worn wrapped once and knotted at the front right",
+    "Gathered skirt with straight wrap edge, mid-calf length, 1 cm baby hem; thread belt loops at side seams"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 46 C96 52 78 60 66 74 C56 100 48 128 44 150 C62 160 86 160 100 150 L106 112 Z\" fill=\"#fff\"/><path d=\"M188 46 C204 52 222 60 234 74 C244 100 252 128 256 150 C238 160 214 160 200 150 L194 112 Z\" fill=\"#fff\"/><path d=\"M47 145 C64 154 86 154 99 145 M253 145 C236 154 214 154 201 145\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M100 56 L88 76 M106 54 L98 80 M194 54 L202 80 M200 56 L212 76\" stroke-width=\"0.6\"/><path d=\"M112 46 L134 38 C140 44 160 44 166 38 L188 46 L194 112 C192 130 188 150 186 162 L114 162 C112 150 108 130 106 112 Z\" fill=\"#fff\"/><path d=\"M114 176 L186 176 C200 240 224 320 238 378 C190 388 110 388 62 378 C76 320 100 240 114 176 Z\" fill=\"#fff\"/><path d=\"M180 176 C186 240 196 320 204 384\" stroke-width=\"1.2\"/><path d=\"M66 372 C110 381 190 381 234 372\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M132 180 L118 300 M150 180 L146 330 M166 180 L172 310 M192 200 L214 330\" stroke-width=\"0.6\"/><path d=\"M134 38 C142 80 160 120 182 162\" stroke-width=\"1.5\"/><path d=\"M166 38 C162 64 156 90 150 110\" stroke-width=\"1\"/><path d=\"M138 46 C146 84 162 122 180 158\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M122 120 L132 160 M126 116 L140 160\" stroke-width=\"0.6\"/><path d=\"M112 162 L188 162 L188 176 L112 176 Z\" fill=\"#fff\"/><path d=\"M176 162 C186 160 192 164 190 172 C186 178 176 178 174 172 C172 166 172 164 176 162 Z\" fill=\"#fff\"/><path d=\"M176 176 C172 210 166 240 160 270 L170 272 C176 240 182 210 184 178 Z\" fill=\"#fff\"/><path d=\"M186 176 C190 206 194 232 198 258 L208 256 C202 228 196 202 190 174 Z\" fill=\"#fff\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 46 C96 52 78 60 66 74 C56 100 48 128 44 150 C62 160 86 160 100 150 L106 112 Z\" fill=\"#fff\"/><path d=\"M188 46 C204 52 222 60 234 74 C244 100 252 128 256 150 C238 160 214 160 200 150 L194 112 Z\" fill=\"#fff\"/><path d=\"M47 145 C64 154 86 154 99 145 M253 145 C236 154 214 154 201 145\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M100 56 L88 76 M106 54 L98 80 M194 54 L202 80 M200 56 L212 76\" stroke-width=\"0.6\"/><path d=\"M112 46 L134 38 C140 42 160 42 166 38 L188 46 L194 112 C192 130 188 150 186 162 L114 162 C112 150 108 130 106 112 Z\" fill=\"#fff\"/><path d=\"M136 44 C144 48 156 48 164 44\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M114 176 L186 176 C200 240 224 320 238 378 C190 388 110 388 62 378 C76 320 100 240 114 176 Z\" fill=\"#fff\"/><path d=\"M150 42 L150 162 M150 176 L150 384\" stroke-width=\"0.8\"/><path d=\"M66 372 C110 381 190 381 234 372\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M128 180 L112 300 M172 180 L188 300\" stroke-width=\"0.6\"/><path d=\"M112 162 L188 162 L188 176 L112 176 Z\" fill=\"#fff\"/><path d=\"M106 166 L112 166 M188 166 L194 166 M106 172 L112 172 M188 172 L194 172\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk crepe-back satin, cobalt",
+      "composition": "100% mulberry silk",
+      "weight": "~30 momme",
+      "width_cm": 114,
+      "consumption": 4.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        55
+      ],
+      "alternatives": [
+        "Polyester crepe-back satin (washable, much cheaper)",
+        "Acetate/viscose satin (period-correct look, mid price)"
+      ],
+      "notes": "Wrap skirt and wide sleeves need width; cut single layer, satin side up. Includes sash and facings."
+    },
+    {
+      "role": "facing interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Stabilises the wrap edges and neckline so the V does not stretch."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Snap",
+      "spec": "8 mm sew-on snap, covered or clear",
+      "qty": 1,
+      "placement": "Wrap point at CF to stop gaping",
+      "est_cost_each": [
+        0.2,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester Tex 18-24, colour matched",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at back neck facing; care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single layer, satin face up, all pieces one direction (satin shades). Pieces: 2 front bodices (mirrored wrap), back bodice x2, front skirt overlap and underlap, back skirt x2, sleeves x2, facings, sash x2, inner tie."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Gather front shoulders 4 cm into the shoulder seam and front waist into the waist seam; shoulder seams 1 cm French seams. Wrap edges faced with self + organza, understitched."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Gather sleeve head between notches (~8 cm ease); set in flat, overlock or bind seam; 1 cm baby hem at sleeve edge."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Gather skirt panels to bodice at the waist seam; skirt wrap edges faced 4 cm. Waist seam stay-taped with silk organza selvedge."
+    },
+    {
+      "area": "Wrap closure",
+      "spec": "Inner tie at left side seam; 1.5 cm vertical buttonhole in right side seam at waist for the tie; snap at wrap point."
+    },
+    {
+      "area": "Sash",
+      "spec": "Sash bagged out, 4 cm finished, angled ends, hand-closed opening; thread loops at both side seams."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hang 24 h, level on stand, 1 cm baby hem."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, size 60/8-70/10 microtex needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, wrap closed, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Along waist seam, wrap closed, doubled",
+      "base": 76,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front length",
+      "how": "High point shoulder to hem",
+      "base": 125,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Wrap V depth",
+      "how": "High point shoulder to wrap crossing point",
+      "base": 26,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "E",
+      "name": "Sleeve length",
+      "how": "Shoulder point to sleeve hem",
+      "base": 34,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "Sleeve opening",
+      "how": "Along sleeve hem, doubled",
+      "base": 64,
+      "tol": 1.5,
+      "grade": 2
+    },
+    {
+      "code": "G",
+      "name": "Hem sweep",
+      "how": "Along hem edge, wrap closed, all round",
+      "base": 230,
+      "tol": 4,
+      "grade": 6
+    },
+    {
+      "code": "H",
+      "name": "Sash length",
+      "how": "End to end",
+      "base": 220,
+      "tol": 2,
+      "grade": 5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "midcalf",
+      "choices": [
+        {
+          "id": "knee",
+          "label": "Knee",
+          "instructions": "Shorten skirt 22 cm; reduce sweep.",
+          "pom_delta": {
+            "C": -22,
+            "G": -30
+          },
+          "material_delta": -0.6
+        },
+        {
+          "id": "midcalf",
+          "label": "Mid-calf (base)"
+        },
+        {
+          "id": "maxi",
+          "label": "Ankle",
+          "instructions": "Lengthen 15 cm; add 2 cm flare each side seam.",
+          "pom_delta": {
+            "C": 15,
+            "G": 20
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "flutter",
+      "choices": [
+        {
+          "id": "cap",
+          "label": "Short gathered cap sleeve",
+          "instructions": "Shorten sleeve to 14 cm and reduce width to 44 cm opening.",
+          "pom_delta": {
+            "E": -20,
+            "F": -20
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "flutter",
+          "label": "Elbow-length flutter (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long bishop sleeve with cuff",
+          "instructions": "Lengthen to wrist, gather into a 4 cm cuff with 2 covered buttons and loops.",
+          "pom_delta": {
+            "E": 26,
+            "F": -44
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Wrap depth",
+      "default": "deep",
+      "choices": [
+        {
+          "id": "deep",
+          "label": "Deep V (base)"
+        },
+        {
+          "id": "modest",
+          "label": "Higher V, 6 cm higher",
+          "instructions": "Raise wrap crossing 6 cm; redraw wrap edge; check bust coverage at fitting.",
+          "pom_delta": {
+            "D": -6
+          },
+          "labour_delta_minutes": 5
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Unlined (base)"
+        },
+        {
+          "id": "bodice",
+          "label": "Bodice lined in silk habotai",
+          "instructions": "Line bodice; bag out wrap edges with lining instead of facings.",
+          "material_delta": -0.2,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            10,
+            20
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Cobalt",
+    "Black",
+    "Emerald",
+    "Garnet",
+    "Champagne"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Full hip",
+    "Shoulder width",
+    "Neck point to bust point",
+    "Neck point to waist (front)",
+    "Upper arm circumference",
+    "Shoulder to elbow",
+    "Waist to desired hem",
+    "Height (with shoes worn)"
+  ],
+  "labour_minutes": [
+    200,
+    290
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Toile in polyester satin to set wrap depth and gaping; one fitting at toile, one before hem. Silk satin shows needle marks: fit in the toile, not the silk."
+    },
+    "mtm_factory": {
+      "notes": "Suitable: wrap dresses adapt well to measurements. Specify organza-stabilised wrap edges and the snap; check sleeve head gathers are even."
+    },
+    "bulk_factory": {
+      "notes": "Easy grading; satin shading and seam slippage are the main risks. Use the polyester alternative for washable bulk.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Wrap edges lie flat, no gaping at bust when the wearer moves (fit-model check)",
+    "Neckline and wrap edges not stretched: within 0.5 cm of pattern",
+    "Sleeve head gathers evenly placed, both sleeves match",
+    "Hem level within 1 cm after hang; baby hems even",
+    "No shading between panels, no needle marks, no seam slippage at waist",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean recommended; or hand wash cold with silk detergent, roll in a towel, cool iron on the crepe side.",
+  "labels": "Main woven label at back neck facing; care/content label (100% silk, country of origin, RN/CA no. where required) at left side seam.",
+  "packaging": "Hung on a padded hanger with sash looped through belt loops, in a breathable garment bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzwivarrA-W1PnViixrcLn4kuJ9iB5J0ANN-62OGw-njwBx/ (cloths-22.jpg)",
+    "ip_notes": "Satin wrap dress with gathered sleeves is a generic 1940s-style silhouette. No print, logo or branded trim visible or used; text overlays in the pin are ignored."
+  },
+  "open_questions": [
+    "Confirm whether the pin's sleeve has a split at the shoulder; video still is unclear, so the spec uses a closed flutter sleeve"
+  ]
+}

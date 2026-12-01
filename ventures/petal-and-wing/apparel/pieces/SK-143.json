@@ -1,0 +1,410 @@
+{
+  "id": "SK-143",
+  "name": "Faux-suede lace-up slit mini skirt",
+  "category": "skirt",
+  "occasion": [
+    "day",
+    "cocktail"
+  ],
+  "description": "High-waisted fitted mini skirt in blush faux suede with a straight waistband and a lace-up panel at the right front: a narrow opening laced with self-colour round cord through silver eyelets, tied in a bow at the top with metal-tipped ends. Below the lacing the hem splits into a short stepped slit over a modesty underlay. Invisible zip at CB.",
+  "design_details": [
+    "High waist, 4 cm straight interfaced waistband, curved-to-body",
+    "Fitted pencil-mini body, 40 cm long at base size, gently pegged towards the hem",
+    "Right-front panel seam from waistband to a 2.5 cm wide lacing opening starting 10 cm below the waistband and running to the hem",
+    "Five pairs of 5 mm (inner) silver-tone eyelets, crossed lacing in 4 mm round self-colour cord, bow at top, 2 cm silver metal aglets",
+    "Self-fabric underlay behind the lacing, 6 mm shorter than the main panel; side panel hem 1 cm shorter than the front panel for a stepped split",
+    "Single-needle topstitch 6 mm along opening edges and hem; front and back darts",
+    "18 cm invisible zip at CB; fully lined"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 80 L210 80 L210 100 L90 100 Z\" fill=\"#fff\"/><path d=\"M90 97 L210 97\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M90 100 C78 120 70 145 70 170 L76 296 L170 296 L170 140 L172 100 Z\" fill=\"#fff\"/><path d=\"M168 140 L194 140 L194 284 L168 284 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M172 100 L210 100 C222 120 230 145 230 170 L224 288 L192 288 L192 140 Z\" fill=\"#fff\"/><path d=\"M172 100 L172 140\" stroke-width=\"1.2\"/><path d=\"M174 100 L174 140 M175 140 L175 292 M189 140 L189 284\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M80 290 L168 290 M196 282 L222 282\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"174\" cy=\"150\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"188\" cy=\"150\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"174\" cy=\"178\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"188\" cy=\"178\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"174\" cy=\"206\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"188\" cy=\"206\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"174\" cy=\"234\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"188\" cy=\"234\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"174\" cy=\"262\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><circle cx=\"188\" cy=\"262\" r=\"2\" stroke-width=\"1\" fill=\"#fff\"/><path d=\"M174 150 L188 178 M188 150 L174 178 M174 178 L188 206 M188 178 L174 206 M174 206 L188 234 M188 206 L174 234 M174 234 L188 262 M188 234 L174 262\" stroke-width=\"1.2\"/><path d=\"M174 150 C170 132 160 112 164 106 C170 102 178 124 181 140 M188 150 C190 132 196 112 194 106 C188 102 182 124 181 140\" stroke-width=\"1.2\"/><path d=\"M181 140 L170 196 M181 140 L178 210\" stroke-width=\"1.2\"/><path d=\"M168 196 L171 208 L174 207 L171 195 Z M176 210 L178 222 L181 222 L179 209 Z\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 80 L210 80 L210 100 L90 100 Z\" fill=\"#fff\"/><path d=\"M90 97 L210 97\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M90 100 C78 120 70 145 70 170 L76 296 L224 296 L230 170 C230 145 222 120 210 100 Z\" fill=\"#fff\"/><path d=\"M150 80 L150 296\" stroke-width=\"1\"/><path d=\"M150 100 L150 172\" stroke-width=\"2\"/><path d=\"M147 172 L153 172\" stroke-width=\"1\"/><path d=\"M118 100 L121 148 L124 100 M176 100 L179 148 L182 100\" stroke-width=\"1\"/><path d=\"M80 290 L220 290\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 40 L120 40 L120 360 L60 360 Z M180 40 L240 40 L240 360 L180 360 Z\" fill=\"#fff\"/><path d=\"M115 40 L185 40 L185 360 L115 360 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M60 40 L120 40 L120 360 L60 360 Z\" fill=\"#fff\"/><path d=\"M180 40 L240 40 L240 360 L180 360 Z\" fill=\"#fff\"/><path d=\"M112 40 L112 360 M188 40 L188 360\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"80\" r=\"6\" fill=\"#fff\"/><circle cx=\"104\" cy=\"80\" r=\"3\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"80\" r=\"6\" fill=\"#fff\"/><circle cx=\"196\" cy=\"80\" r=\"3\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"150\" r=\"6\" fill=\"#fff\"/><circle cx=\"104\" cy=\"150\" r=\"3\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"150\" r=\"6\" fill=\"#fff\"/><circle cx=\"196\" cy=\"150\" r=\"3\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"220\" r=\"6\" fill=\"#fff\"/><circle cx=\"104\" cy=\"220\" r=\"3\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"220\" r=\"6\" fill=\"#fff\"/><circle cx=\"196\" cy=\"220\" r=\"3\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"290\" r=\"6\" fill=\"#fff\"/><circle cx=\"104\" cy=\"290\" r=\"3\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"290\" r=\"6\" fill=\"#fff\"/><circle cx=\"196\" cy=\"290\" r=\"3\" stroke-width=\"1\"/><path d=\"M104 80 L196 150 M196 80 L104 150 M104 150 L196 220 M196 150 L104 220 M104 220 L196 290 M196 220 L104 290\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M104 80 L196 150 M196 80 L104 150 M104 150 L196 220 M196 150 L104 220 M104 220 L196 290 M196 220 L104 290\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M115 330 L185 330\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Polyester stretch faux suede (microsuede), blush pink",
+      "composition": "~92% polyester, 8% elastane",
+      "weight": "~200-260 gsm",
+      "width_cm": 145,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        20
+      ],
+      "alternatives": [
+        "Lambskin or goat suede 0.6-0.8 mm (sq ft, needs leather maker)",
+        "Ultrasuede-type non-woven microsuede (no stretch; add 2 cm ease at hip)"
+      ],
+      "notes": "Has a nap: cut all pieces one way, nap down. Pins mark: pin only in seam allowance. Pre-test pressing temperature."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch lining",
+      "composition": "Polyester/elastane or viscose",
+      "width_cm": 140,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        12
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Knit fusible interfacing (low temperature)",
+      "composition": "Polyester",
+      "width_cm": 90,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ],
+      "notes": "Waistband and eyelet facings: eyelets need a 2-ply interfaced edge to hold."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Eyelets with washers",
+      "spec": "5 mm inner diameter, brass with silver nickel-free finish",
+      "qty": 10,
+      "placement": "Lacing opening edges",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Round cord",
+      "spec": "4 mm round faux-suede or braided cord, colour-matched, 110 cm",
+      "qty": 1,
+      "placement": "Lacing",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Aglets",
+      "spec": "Silver-tone metal cord tips 2 cm, crimp or screw-on, smooth (no logo)",
+      "qty": 2,
+      "placement": "Cord ends",
+      "est_cost_each": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "18 cm, colour matched",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Small, above zip",
+      "qty": 1,
+      "placement": "CB waistband",
+      "est_cost_each": [
+        0.1,
+        0.5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB waistband facing; care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single layer or nap-down pairs; weights not pins. Pieces: CF panel, right side-front panel, underlay, back x2, waistband x2, opening facings x2, lining."
+    },
+    {
+      "area": "Opening",
+      "spec": "Face both opening edges with 3 cm interfaced self facings, turned and topstitched 6 mm. Underlay faced and hemmed, stitched into the panel seam above the opening and into the waistband."
+    },
+    {
+      "area": "Eyelets",
+      "spec": "Set 5 pairs of eyelets with washers through 2 interfaced plies, 1 cm from the edge, 28 mm apart vertically. Test on scrap for clean punch and no splitting."
+    },
+    {
+      "area": "Seams",
+      "spec": "Panel, side and CB seams 1 cm, pressed open with a press cloth (low heat), topstitched 6 mm either side where shown. Darts 2 per side front and back."
+    },
+    {
+      "area": "Zip and waistband",
+      "spec": "Invisible zip at CB. Waistband interfaced, stitched on, faced, stitch-in-the-ditch; hook and eye above zip."
+    },
+    {
+      "area": "Hem",
+      "spec": "3 cm hem, topstitched 6 mm at both steps; corner at slit mitred. Lining 2.5 cm shorter, free-hanging, sewn to the underlay and opening facings so no lining shows through the lacing."
+    },
+    {
+      "area": "Lacing",
+      "spec": "Lace from bottom pair up, criss-cross, ending in a bow at the top pair; aglets crimped on and checked for pull-off."
+    },
+    {
+      "area": "Stitching",
+      "spec": "10-12 SPI, size 80/12 stretch or microtex needle, walking foot to stop nap creep."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Waist",
+      "how": "Top edge of waistband, closed",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Hip",
+      "how": "18 cm below top of waistband, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front length",
+      "how": "Top of waistband at CF to hem",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Hem width",
+      "how": "Across hem edge, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "E",
+      "name": "Lacing opening length",
+      "how": "Top eyelet row to hem",
+      "base": 28,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "Lacing opening width",
+      "how": "Between finished opening edges, laced at rest",
+      "base": 2.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Waistband height",
+      "how": "Top to bottom edge of waistband",
+      "base": 4,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Hem step",
+      "how": "Front panel hem to side panel hem at the slit",
+      "base": 1,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "mini",
+      "choices": [
+        {
+          "id": "micro",
+          "label": "Shorter (36 cm)",
+          "instructions": "Shorten 4 cm at hem; drop one eyelet pair.",
+          "pom_delta": {
+            "C": -4,
+            "E": -4,
+            "D": -1
+          },
+          "material_delta": -0.05,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mini",
+          "label": "Mini 40 cm (base)"
+        },
+        {
+          "id": "above_knee",
+          "label": "Above knee (48 cm)",
+          "instructions": "Lengthen 8 cm; add one eyelet pair; peg hem 1 cm less.",
+          "pom_delta": {
+            "C": 8,
+            "E": 8,
+            "D": 2
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 8,
+          "cost_delta": [
+            0.2,
+            0.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "material",
+      "label": "Material",
+      "default": "faux",
+      "choices": [
+        {
+          "id": "faux",
+          "label": "Stretch faux suede (base)"
+        },
+        {
+          "id": "suede",
+          "label": "Lambskin suede",
+          "instructions": "Leather route: no stretch, add 2 cm ease at hip and 1 cm at waist; seams glued open and topstitched; leather needle; skins about 9-11 sq ft.",
+          "pom_delta": {
+            "B": 2,
+            "A": 1
+          },
+          "material_delta": 0,
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            80,
+            180
+          ]
+        }
+      ]
+    },
+    {
+      "id": "side",
+      "label": "Lace-up position",
+      "default": "right",
+      "choices": [
+        {
+          "id": "right",
+          "label": "Wearer's left front as pin (base)"
+        },
+        {
+          "id": "mirror",
+          "label": "Mirrored to the other front",
+          "instructions": "Flip front panel pattern; no other change."
+        },
+        {
+          "id": "both",
+          "label": "Both fronts",
+          "instructions": "Second opening, underlay and 5 more eyelet pairs mirrored.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            3,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waist",
+      "label": "Waist rise",
+      "default": "high",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High waist (base)"
+        },
+        {
+          "id": "mid",
+          "label": "Mid rise, 4 cm lower",
+          "instructions": "Lower waistband 4 cm; recut contour waistband to new circumference.",
+          "pom_delta": {
+            "A": 6,
+            "C": -4
+          },
+          "labour_delta_minutes": 5
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush pink",
+    "Tan",
+    "Chocolate",
+    "Black",
+    "Sage"
+  ],
+  "mtm_measurements": [
+    "Waist (where the skirt sits)",
+    "High hip",
+    "Full hip",
+    "Thigh at hem level",
+    "Waist to desired hem at CF",
+    "Waist to full hip depth",
+    "Height"
+  ],
+  "labour_minutes": [
+    120,
+    180
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Toile in a scrap stretch fabric of similar weight; one fitting. Eyelet setting tool needed. Leather version better made by a leather-garment maker."
+    },
+    "mtm_factory": {
+      "notes": "Easy MTM: grade waist and hip, length set per client. Confirm they can press faux suede without shine and set eyelets consistently."
+    },
+    "bulk_factory": {
+      "notes": "Simple style for bulk; source dyed-to-match cord and eyelets in one lot. Check nap direction on every cut panel.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Nap runs in one direction on all panels; no shading between panels",
+    "Eyelets secure (no spin, no fabric splitting), pairs aligned within 2 mm",
+    "Lacing opening edges parallel; underlay and lining not visible beyond intended gap",
+    "No shine or press marks on face; topstitch even 6 mm",
+    "Zip invisible, no ripple; waistband level",
+    "Aglets pass a firm pull test",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Hand wash cold or gentle cool machine wash inside out in a laundry bag; dry flat; brush nap when dry. Do not iron the face.",
+  "labels": "Main woven label at CB waistband facing; care/content label (shell and lining composition, country of origin, RN/CA no. where required) in left side seam of lining.",
+  "packaging": "Folded once at hip with tissue between layers, cord tied loosely, in a polybag-free paper sleeve.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShya_VVPhaHQkAx2F1AIaKjc9NipE7ug-q3CigMN4dBa6d_y/ (cloths-21.jpg)",
+    "ip_notes": "Lace-up slit mini skirts in faux suede are a generic style. The pin shows no logo or branded hardware; eyelets and aglets are specified plain, unbranded."
+  },
+  "open_questions": [
+    "Faux suede supplier and exact shade match for cord and eyelets"
+  ]
+}

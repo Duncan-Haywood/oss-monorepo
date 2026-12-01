@@ -1,0 +1,484 @@
+{
+ "id": "SH-002",
+ "name": "Slingback kitten-heel shoe",
+ "category": "shoe",
+ "occasion": [
+  "work",
+  "day",
+  "cocktail"
+ ],
+ "description": "Pointed-toe slingback on a 35 mm slim, slightly set-back kitten heel. A closed leather vamp covers the toes; the back is open, held by a 10 mm adjustable strap with a small plain buckle on the outer side and a hidden elastic insert for comfort. Leather-lined, cement-lasted, leather sole.",
+ "design_details": [
+  "Pointed toe vamp in one piece, lined in kid, cut low at the sides to the waist",
+  "10 mm heel strap, turned edges, with a 3-hole adjustment and a 12 mm plain roller-less buckle on the lateral side",
+  "2 cm elastic gusset hidden under the strap lining at the medial side, so the strap stays up without digging",
+  "35 mm kitten heel, slightly waisted and set back, ABS with steel pin, covered in upper leather",
+  "Fully padded sock with a suede heel grip to stop the foot sliding out of the open back",
+  "Leather outsole 3.5 mm, edges inked and burnished"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M16 278 C30 288 60 293 92 293 L126 293 C166 290 206 268 242 252 L244 246 C206 262 166 284 126 287 L92 287 C64 287 36 282 16 278 Z\" fill=\"#fff\" /><path d=\"M244 250 C248 266 242 280 240 286 L240 293 L228 293 L228 286 C226 276 220 268 212 264 Z\" fill=\"#fff\" /><path d=\"M228 287 L240 287\" stroke-width=\"1\"/><path d=\"M140 284 C176 278 212 262 243 247\" stroke-width=\"0.8\"/><path d=\"M16 278 C40 256 80 232 118 222 C126 240 134 262 140 285 C110 287 70 287 40 284 C30 282 22 280 16 278 Z\" fill=\"#fff\" /><path d=\"M22 274 C46 254 84 232 116 227 M122 228 C128 244 134 264 138 282\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M128 248 C168 234 208 214 240 200 C246 204 248 210 246 214 C212 226 172 246 132 260 Z\" fill=\"#fff\" /><rect x=\"195\" y=\"213\" width=\"11\" height=\"15\" rx=\"1\" fill=\"#fff\"/><path d=\"M200 213 L200 228\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 244 C104 280 100 310 102 332 C120 338 180 338 198 332 C200 310 196 280 190 244 C176 234 124 234 110 244 Z\" fill=\"#fff\" /><path d=\"M116 286 C122 300 178 300 184 286 C176 278 124 278 116 286 Z\" fill=\"#fff\" /><path d=\"M140 296 C144 310 146 322 146 338 L154 338 C154 322 156 310 160 296 Z\" fill=\"#fff\" /><path d=\"M146 332 L154 332\" stroke-width=\"1\"/><path d=\"M112 282 C114 258 120 244 130 238 C142 232 158 232 170 238 C180 244 186 258 188 282 L182 283 C180 262 176 250 168 246 C158 240 142 240 132 246 C124 250 120 262 118 283 Z\" fill=\"#fff\" /><rect x=\"183\" y=\"256\" width=\"9\" height=\"12\" rx=\"1\" fill=\"#fff\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 30 C170 80 208 150 206 200 C204 260 190 320 186 350 C180 372 120 372 114 350 C110 320 94 260 94 200 C92 150 130 80 150 30 Z\" fill=\"#fff\" /><path d=\"M150 200 C176 202 192 230 190 260 C188 300 180 340 176 352 C170 360 130 360 124 352 C120 340 112 300 110 260 C108 230 124 202 150 200\" stroke-width=\"0.8\"/><path d=\"M150 30 C170 80 208 150 206 200 C186 194 168 190 150 190 C132 190 114 194 94 200 C92 150 130 80 150 30 Z\" fill=\"#fff\" /><path d=\"M100 196 C118 190 134 186 150 186 C166 186 182 190 200 196\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M98 262 C102 320 118 358 150 368 C182 358 198 320 202 262 L195 262 C192 316 178 350 150 360 C122 350 108 316 105 262 Z\" fill=\"#fff\" /><rect x=\"193\" y=\"300\" width=\"12\" height=\"10\" rx=\"1\" fill=\"#fff\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Full-grain calf leather, semi-aniline",
+   "composition": "Bovine calf, chrome-tanned",
+   "weight": "1.0-1.2 mm",
+   "consumption": 2.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "alternatives": [
+    "Kid suede",
+    "Goat nappa",
+    "Patent calf"
+   ],
+   "notes": "Per pair: vamps, straps, heel covers, with ~35% cutting waste. Straps cut along the backbone direction (least stretch)."
+  },
+  {
+   "role": "lining",
+   "name": "Kid or goat lining leather",
+   "composition": "Goat, chrome-tanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 1.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ],
+   "notes": "Vamp and strap lining plus sock lining, per pair."
+  },
+  {
+   "role": "outsole",
+   "name": "Vegetable-tanned sole leather, pre-cut pair",
+   "composition": "Bovine bend, vegetable tanned",
+   "weight": "3.5 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    5,
+    12
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board",
+   "composition": "Cellulose/latex board, 2 mm, fibreboard heel section",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "heel",
+   "name": "Kitten heel, 35 mm, steel pin",
+   "composition": "ABS with steel pin, covered in upper leather",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "alternatives": [
+    "Stacked leather kitten heel (natural edge)"
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Toe puff",
+   "composition": "Thermoplastic, 0.6 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    0.5,
+    1.5
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buckle",
+   "spec": "12 mm inside width, plain rectangular frame with prong, solid brass plated or stainless, no logo",
+   "qty": 2,
+   "placement": "Lateral strap end",
+   "est_cost_each": [
+    0.6,
+    2.5
+   ]
+  },
+  {
+   "name": "Strap elastic",
+   "spec": "20 mm shoe gusset elastic, colour matched",
+   "qty": 0.06,
+   "placement": "Medial strap section (metres per pair)",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Steel shank",
+   "spec": "Short tempered steel shank for low heel",
+   "qty": 1,
+   "placement": "Pair",
+   "est_cost_each": [
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "name": "Top lifts",
+   "spec": "PU, 12 x 10 mm, with pin",
+   "qty": 1,
+   "placement": "Pair",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Padded sock lining with heel grip",
+   "spec": "Full kid sock over 3 mm foam; suede heel grip patch",
+   "qty": 1,
+   "placement": "Pair",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU cement, primer, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bag and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Pointed-toe slingback last pitched for 35 mm, with a slightly deeper heel seat so the open back grips. Toe spring 10 mm."
+  },
+  {
+   "area": "Clicking",
+   "spec": "Vamps cut stretch across the foot; straps cut along least stretch, paired left/right from the same skin area."
+  },
+  {
+   "area": "Closing",
+   "spec": "Vamp topline and side edges turned 4 mm over stay tape and stitched 12-14 SPI from the lining side. Strap: leather and lining cemented, edges turned (or folded) and stitched 1 mm from edge both sides; holes punched 1.5 cm apart; buckle mounted with a turned loop and stitched keeper. Elastic gusset set into medial strap section between leather and lining."
+  },
+  {
+   "area": "Strap anchoring",
+   "spec": "Strap ends lasted under the insole at the waist on both sides, between upper and lining of the vamp quarters, and reinforced with a nylon tape bridge across the seat so they do not pull out."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Cement-lasted: toe puff activated, vamp lasted toe first then sides; strap set to last's heel back height (45 mm above seat) during lasting. Leave on last 24-48 h."
+  },
+  {
+   "area": "Soling and heel",
+   "spec": "Shank fitted, leather outsole cemented and pressed, edge trimmed, inked and burnished. Leather-covered heel nailed and screwed through the insole from inside."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Insert sock with suede heel grip, fit top lifts, clean and cream. Check strap length on the 3 holes against the client's heel."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at back",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip",
+   "base": 26.2,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints",
+   "base": 22.5,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "TS",
+   "name": "Toe spring",
+   "how": "Height of toe tip above ground",
+   "base": 1,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "VL",
+   "name": "Vamp length",
+   "how": "Toe tip to throat point, following the upper",
+   "base": 14,
+   "tol": 0.3,
+   "grade": 0.3
+  },
+  {
+   "code": "SL",
+   "name": "Strap length",
+   "how": "Medial anchor to buckle prong at middle hole, around the heel back",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "SW",
+   "name": "Strap width",
+   "how": "Across strap at the back",
+   "base": 1,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "SB",
+   "name": "Strap height at back",
+   "how": "Insole at back to lower edge of strap",
+   "base": 4.5,
+   "tol": 0.3,
+   "grade": 0.05
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel height",
+   "default": "h35",
+   "choices": [
+    {
+     "id": "h20",
+     "label": "20 mm almost-flat",
+     "instructions": "Last pitched for 20 mm; short block heel 20 mm.",
+     "pom_delta": {
+      "HH": -1.5,
+      "TS": 0.2
+     }
+    },
+    {
+     "id": "h35",
+     "label": "35 mm kitten (base)"
+    },
+    {
+     "id": "h50",
+     "label": "50 mm kitten",
+     "instructions": "Last pitched for 50 mm; longer steel shank; strap height +0.3 cm.",
+     "pom_delta": {
+      "HH": 1.5,
+      "SB": 0.3
+     },
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toe",
+   "label": "Toe shape",
+   "default": "pointed",
+   "choices": [
+    {
+     "id": "pointed",
+     "label": "Pointed (base)"
+    },
+    {
+     "id": "almond",
+     "label": "Almond",
+     "instructions": "Almond last of same pitch.",
+     "pom_delta": {
+      "LL": -1,
+      "VL": -0.8
+     },
+     "material_delta": -0.1
+    },
+    {
+     "id": "square",
+     "label": "Soft square",
+     "instructions": "Square-toe last of same pitch, toe puff re-cut.",
+     "pom_delta": {
+      "LL": -1.2,
+      "VL": -1
+     },
+     "material_delta": -0.1
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Strap closure",
+   "default": "buckle",
+   "choices": [
+    {
+     "id": "buckle",
+     "label": "Buckle with hidden elastic (base)"
+    },
+    {
+     "id": "elastic",
+     "label": "All-elastic back strap, no buckle",
+     "instructions": "Fixed strap length to client's heel; 6 cm elastic insert under lining; omit buckle and holes.",
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "fixed",
+     "label": "Fixed leather strap, no elastic",
+     "instructions": "Strap cut to client's measured length, buckle kept for adjustment, no elastic.",
+     "labour_delta_minutes": -5
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Buckle finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Soft gold plated (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Palladium/silver plated"
+    },
+    {
+     "id": "covered",
+     "label": "Leather-covered buckle",
+     "instructions": "Buckle frame wrapped in upper leather, edges glued and burnished.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper",
+   "label": "Upper leather",
+   "default": "calf",
+   "choices": [
+    {
+     "id": "calf",
+     "label": "Full-grain calf (base)"
+    },
+    {
+     "id": "suede",
+     "label": "Kid suede",
+     "instructions": "Kid suede, backed with thin fusible on vamp; suede-covered heel.",
+     "material_delta": 0.2,
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "patent",
+     "label": "Patent calf",
+     "instructions": "Patent calf; low lasting temperature.",
+     "material_delta": 0.2,
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      3,
+      10
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black calf",
+  "Taupe suede",
+  "Navy calf",
+  "Bone calf",
+  "Black patent"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing",
+  "Ball girth, left and right",
+  "Instep girth",
+  "Heel girth around the back of the heel at 4-5 cm above the floor (for strap length)",
+  "Foot outline tracing",
+  "Usual shoe size and a slingback/pump that fits",
+  "Whether the heel tends to slip out of open-back shoes"
+ ],
+ "labour_minutes": [
+  200,
+  310
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Made-to-order or bespoke shoemaker. Stock slingback last with build-ups is usually enough at this heel height; check strap height and heel grip in a fitting shoe, because an open back shows fit faults quickly."
+  },
+  "mtm_factory": {
+   "notes": "Made-to-order factory with a slingback last in half sizes; send heel-girth measurement for strap length. Elastic insert covers small errors."
+  },
+  "bulk_factory": {
+   "notes": "Tooling per size (lasts, heel moulds, knives) dominates setup; single-client orders go to mtm or atelier.",
+   "moq": [
+    60,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Heel identical on both shoes, tip under heel seat centre, shoe stands without rocking",
+  "Strap anchors secure: 10 kg pull test without movement at the waist",
+  "Buckle prong aligns with holes; holes clean-punched and evenly spaced; elastic recovers fully",
+  "Toe points symmetrical left vs right; no lasting wrinkles; no glue on upper",
+  "Measurements within tolerance on POM HH-SB"
+ ],
+ "care": "Use shoe trees; clean and condition calf with neutral cream; brush suede. Do not stretch the elastic strap insert over heat. Replace top lifts as they wear.",
+ "labels": "Size and country of origin blind-stamped on the sock; footwear composition labelling as required by destination market.",
+ "packaging": "Tissue-stuffed toes, strap fastened on the middle hole, each shoe in a cotton dust bag, in a rigid box.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Kitten-heel slingback is a generic archetype. Avoids the well-known two-tone beige body with black toe cap combination (offered only in single colours), any vamp bow or decorative square buckle on the vamp, logo buckles and monogram heels. The small side buckle is a plain stock frame."
+ },
+ "open_questions": [
+  "Stock slingback last availability in half sizes and narrow width.",
+  "Client preference between buckle and all-elastic strap if they dislike fiddly fastenings."
+ ]
+}

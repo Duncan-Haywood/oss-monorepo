@@ -1,0 +1,364 @@
+{
+  "id": "TP-005",
+  "name": "Draped cowl-neck satin top",
+  "category": "top",
+  "occasion": [
+    "evening",
+    "cocktail",
+    "work"
+  ],
+  "description": "Sleeveless shell top with a soft draped cowl at the front neckline, cut on the bias in heavy silk satin. The cowl is a self-faced grown-on fold, so there are no seams at the drape. High round back neck with a CB seam and a single button-and-loop opening.",
+  "design_details": [
+    "Front cut on the true bias with grown-on cowl facing folded back 18 cm; four to five soft folds falling to ~11 cm below the base neckline",
+    "Narrow cut-on shoulders 7 cm wide, sitting on the shoulder; shoulder seams taped with silk organza selvedge",
+    "Small lead or fabric-covered weight tacked inside the cowl at CF to hold the drape",
+    "Back bias-cut in two halves with CB seam, high round neck with a 0.6 cm rouleau loop and 10 mm covered button",
+    "Armholes finished with 1 cm self bias facing, understitched",
+    "Slightly A-line hip-length body with 1.5 cm hand-rolled or blind hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 36 L98 46 C100 70 104 90 110 104 C108 160 106 220 106 266 C130 272 170 272 194 266 C194 220 192 160 190 104 C196 90 200 70 202 46 L182 36 Q150 84 118 36 Z\" fill=\"#fff\"/><path d=\"M122 42 Q150 96 178 42\" stroke-width=\"1\"/><path d=\"M127 50 Q150 110 173 50\" stroke-width=\"0.9\"/><path d=\"M133 62 Q150 124 167 62\" stroke-width=\"0.8\"/><path d=\"M140 80 Q150 132 160 80\" stroke-width=\"0.7\"/><path d=\"M101 50 C103 72 107 90 113 104 M199 50 C197 72 193 90 187 104\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M108 260 C130 265 170 265 192 260\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M106 200 L110 202 M194 200 L190 202\" stroke-width=\"0.6\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 36 L98 46 C100 70 104 90 110 104 C108 160 106 220 106 266 C130 272 170 272 194 266 C194 220 192 160 190 104 C196 90 200 70 202 46 L182 36 Q150 52 118 36 Z\" fill=\"#fff\"/><path d=\"M121 42 Q150 57 179 42\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M150 44 L150 268\" stroke-width=\"0.9\"/><path d=\"M101 50 C103 72 107 90 113 104 M199 50 C197 72 193 90 187 104\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M108 260 C130 265 170 265 192 260\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M150 44 L150 54\" stroke-width=\"1.2\"/><rect x=\"146\" y=\"46\" width=\"8\" height=\"4\" rx=\"2\" stroke-width=\"0.9\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M50 40 L110 40 Q150 120 190 40 L250 40 L250 360 L50 360 Z\" fill=\"#fff\"/><path d=\"M52 44 L108 44 M192 44 L248 44\" stroke-dasharray=\"4 2\" stroke-width=\"0.8\"/><path d=\"M50 150 Q150 250 250 150\" stroke-dasharray=\"5 3\" stroke-width=\"1\"/><path d=\"M112 46 Q150 128 188 46 M118 56 Q150 140 182 56\" stroke-width=\"0.7\"/><rect x=\"140\" y=\"132\" width=\"20\" height=\"16\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"140\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 148 L150 200\" stroke-width=\"0.5\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Heavy silk satin (charmeuse or crepe-back satin)",
+      "composition": "100% mulberry silk",
+      "weight": "22-30 momme (~95-130 gsm)",
+      "width_cm": 114,
+      "consumption": 1.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        60
+      ],
+      "alternatives": [
+        "Silk crepe-back satin (matte or satin face out)",
+        "Triacetate satin for a washable version",
+        "Silk jersey for a softer drape"
+      ],
+      "notes": "Bias front with grown-on facing is fabric-hungry. Heavier silk drapes the cowl better; avoid lightweight charmeuse."
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza selvedge strips",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Shoulder stay tape and back neck stabilising."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Cowl weight",
+      "spec": "Small flat weight (~5-8 g) enclosed in a self-fabric pouch; or a chain weight",
+      "qty": 1,
+      "placement": "Inside cowl at CF",
+      "est_cost_each": [
+        0.3,
+        2
+      ]
+    },
+    {
+      "name": "Covered button",
+      "spec": "10 mm, self-covered metal shank",
+      "qty": 1,
+      "placement": "CB neck",
+      "est_cost_each": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Front and back on true bias, single ply, weights; front includes grown-on cowl facing. Mark CF on the facing fold."
+    },
+    {
+      "area": "Cowl",
+      "spec": "Facing folded back along neckline fold line and pressed lightly (no hard crease); facing edges caught into shoulder and armhole facings; weight pouch hand-tacked at CF on the facing 2 cm below the fold."
+    },
+    {
+      "area": "Shoulders",
+      "spec": "Shoulder seams 1 cm, taped with silk organza selvedge to stop the bias stretching; pressed open and edges overlocked or pinked."
+    },
+    {
+      "area": "Back",
+      "spec": "CB seam 1 cm French seam to 8 cm below neck; opening above it faced, with rouleau loop and covered button."
+    },
+    {
+      "area": "Armholes and back neck",
+      "spec": "1 cm self bias facing, understitched, hand-catchstitched at seams."
+    },
+    {
+      "area": "Sides and hem",
+      "spec": "Side seams 1 cm French seams; hem after 24 h hang, 1.5 cm hand blind hem or 3 mm rolled hem."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, 60/8-70/10 microtex needle; ease, never stretch, at neckline."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "40 cm below HPS, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width",
+      "how": "Across hem, doubled",
+      "base": 104,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck to hem",
+      "base": 60,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Cowl drop",
+      "how": "HPS level to lowest point of first cowl fold at CF, on the form",
+      "base": 11,
+      "tol": 1,
+      "grade": 0.3
+    },
+    {
+      "code": "F",
+      "name": "Shoulder width",
+      "how": "Neck edge to armhole edge along shoulder seam",
+      "base": 7,
+      "tol": 0.5,
+      "grade": 0.2
+    },
+    {
+      "code": "G",
+      "name": "Armhole depth",
+      "how": "HPS to underarm point, straight down",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 0.6
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "cowl",
+      "label": "Cowl depth",
+      "default": "soft",
+      "choices": [
+        {
+          "id": "shallow",
+          "label": "Shallow cowl",
+          "instructions": "Reduce cowl extension at CF so the drape sits 5 cm lower than base neckline; facing 14 cm.",
+          "pom_delta": {
+            "E": -5
+          },
+          "material_delta": -0.1
+        },
+        {
+          "id": "soft",
+          "label": "Soft cowl (base)"
+        },
+        {
+          "id": "deep",
+          "label": "Deep cowl with camisole",
+          "instructions": "Increase drape to 20 cm below HPS; add an internal self-satin camisole layer attached at shoulders and armholes for modesty.",
+          "pom_delta": {
+            "E": 9
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 40
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "sleeveless",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless (base)"
+        },
+        {
+          "id": "cap",
+          "label": "Cap sleeve",
+          "instructions": "Extend shoulder 6 cm as a grown-on cap; armhole facing reshaped.",
+          "pom_delta": {
+            "F": 6
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 5
+        },
+        {
+          "id": "long",
+          "label": "Long bias sleeve",
+          "instructions": "Set-in bias sleeve 60 cm with 0.6 cm rouleau loops and buttons at wrist; armhole bound.",
+          "material_delta": 0.9,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped (to waist)",
+          "instructions": "Shorten 14 cm; reduce flare.",
+          "pom_delta": {
+            "D": -14,
+            "C": -8
+          },
+          "material_delta": -0.3
+        },
+        {
+          "id": "hip",
+          "label": "Hip length (base)"
+        },
+        {
+          "id": "tunic",
+          "label": "Long tunic",
+          "instructions": "Lengthen 15 cm with 2 cm extra flare per side; side slits 10 cm.",
+          "pom_delta": {
+            "D": 15,
+            "C": 8
+          },
+          "material_delta": 0.35,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "default": "high",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High round back with button (base)"
+        },
+        {
+          "id": "cowl_back",
+          "label": "Back cowl instead of front",
+          "instructions": "Front becomes high round neck; cowl moved to back dropping to mid-back with a weight.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 10
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Pewter",
+    "Bordeaux",
+    "Bottle green"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "High bust",
+    "Waist",
+    "High hip",
+    "Shoulder width",
+    "Neck to shoulder point",
+    "Armhole depth (HPS to underarm)",
+    "Nape to desired hem",
+    "Preferred cowl depth (show on the body)"
+  ],
+  "labour_minutes": [
+    90,
+    140
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal route; drape tested in toile in the actual weight of satin. One fitting to set cowl depth and armhole height (bra visibility)."
+    },
+    "mtm_factory": {
+      "notes": "Needs a factory experienced with bias silk; pressing the cowl without crushing it is the risk. Ship on a hanger, not folded."
+    },
+    "bulk_factory": {
+      "notes": "Bias and fabric-hungry; cowl must be finished on the form. Plan 5-8% fabric reject allowance.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Cowl folds fall symmetrically about CF on a size-correct form, weight not visible from outside",
+    "No hard press line at the cowl fold",
+    "Shoulder seams taped, no stretching; armhole facing does not roll to outside",
+    "Hem level within 0.5 cm after 24 h hang",
+    "No needle holes or water spots on satin face",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Dry clean recommended; or hand wash cold with silk detergent, do not wring; cool iron on reverse, steam the cowl rather than pressing.",
+  "labels": "Main woven label at CB neck facing; care/content label at left side seam 8 cm above hem.",
+  "packaging": "On a padded hanger in a breathable garment bag, tissue under the cowl.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Bias cowl-neck top is a public-domain 1930s technique. Plain covered button, no branded hardware, logo or print."
+  },
+  "open_questions": [
+    "Satin face or matte crepe face out (crepe-back satin allows either)?"
+  ]
+}
