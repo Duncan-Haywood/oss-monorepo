@@ -206,9 +206,14 @@ who and when, one row per quote, a newer download replacing it.
   QuickBooks Online also warns on a duplicate invoice number; Desktop does not.
 - Written after the file is built, so a refused download (a quote not ready, a name too long)
   records nothing. Rows go 12 a statement (8 columns, under D1's 100 bound parameters) in one batch.
+- "Not imported" (2026-11-30): when the import failed or the file was never used, the quote's note
+  has "Mark as not imported" and the batch row a "not imported" link. Both call
+  `DELETE /quotes/:id/quickbooks-file` (any member, like the download it undoes; another shop's
+  quote is a 404), which deletes the quote's row and returns the quote card's data; a quote with no
+  row is a no-op. The batch card then ticks the quote by default again.
 
 Tests: `test/worker/quickbooks-batch.test.ts` ("remembers which quotes went into a file", "records a
-single-quote file too").
+single-quote file too", "forgets a file record on 'not imported'").
 
 ## Turning it on (owner)
 
