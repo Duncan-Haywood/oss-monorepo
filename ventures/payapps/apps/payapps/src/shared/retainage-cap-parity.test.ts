@@ -28,7 +28,7 @@ const text = (html: string) =>
 function pageRows(): Map<string, { cap: string; notes: string }> {
   const html = readFileSync(PAGE, "utf8");
   const rows = new Map<string, { cap: string; notes: string }>();
-  for (const tr of html.match(/<tr role="row"[^>]*>[\s\S]*?<\/tr>/g) ?? []) {
+  for (const tr of html.match(/<tr role="row">[\s\S]*?<\/tr>/g) ?? []) {
     const cell = (label: string) =>
       text(tr.match(new RegExp(`data-label="${label}">([\\s\\S]*?)</td>`))?.[1] ?? "");
     const state = cell("State");

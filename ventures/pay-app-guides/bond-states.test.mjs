@@ -67,7 +67,7 @@ test("each state page with a retainage cap row shows it and links the table row,
     assert.ok(html.includes(esc(cap.cap)), `${file}: cap text`);
     assert.ok(html.includes(`href="${esc(cap.url)}"`), `${file}: cap statute link`);
     assert.ok(html.includes(`href="${retainageAnchor(code)}"`), `${file}: table anchor`);
-    assert.ok(table.includes(`<tr role="row" id="ret-${code.toLowerCase()}">`), `retainage-explained.html has no row #ret-${code.toLowerCase()}`);
+    assert.ok(table.includes(`<td role="cell" id="ret-${code.toLowerCase()}" data-label="State">`), `retainage-explained.html has no row #ret-${code.toLowerCase()}`);
     assert.match(html, new RegExp(`How much retainage can be held on a ${cap.name} public job\\?`), `${file}: FAQ`);
   }
   assert.ok(withCap >= 30, `${withCap} state pages carry a cap`);
