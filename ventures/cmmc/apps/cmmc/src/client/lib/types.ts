@@ -81,6 +81,11 @@ export interface Evidence {
   sizeBytes: number;
   sha256: string;
   createdAt: string;
+  /**
+   * On a requirement's page: set when the file was uploaded to another requirement and linked to
+   * this one (Unlink removes the link, not the file); null or absent when uploaded here.
+   */
+  linkId?: string | null;
 }
 
 /** A file the shop keeps on its own systems: only its name, size and SHA-256 are recorded here. */

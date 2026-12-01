@@ -29,12 +29,16 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 11,
+  "tests_added": 12,
   "outcome": "success",
   "errors": [
     {
       "what": "GitHub REST rate limit (15000/h) exhausted by the fleet when opening the PR",
       "fix": "waited for the reset"
+    },
+    {
+      "what": "merge conflict with a parallel run's shared evidence links PR on the same growth topic",
+      "fix": "merged main, counted control_evidence_link rows"
     }
   ],
   "integrity_issues": [],
@@ -61,7 +65,7 @@
     "ventures/cmmc/apps/cmmc-site/src/pages.mjs features list"
   ],
   "goal": "north star: table-stakes depth in the CMMC wedge (evidence per control growth topic) before paid plans go live",
-  "notes": "Verified locally: pnpm typecheck clean; biome no fixes; test:unit 89 files/887 pass; test:worker 42 files/264 pass; cmmc-site node --test 295 pass; risk_review.py nothing blocked. venture-preflight: its only failure was this record's null pr before the PR was open (main_health/promptctl); rest stopped before build.",
+  "notes": "Verified locally: pnpm typecheck clean; biome no fixes; test:unit 89 files/887 pass; test:worker 42 files/264 pass; cmmc-site node --test 295 pass; risk_review.py nothing blocked. venture-preflight: its only failure was this record's null pr before the PR was open (main_health/promptctl); rest stopped before build. Merge conflict with PR for evidence-per-control-shared-files (control_evidence_link, landed meanwhile): resolved, and linked files now count as evidence (new worker test). After merge: test:worker 43 files/270 pass, test:unit 887 pass, cmmc-site 295 pass, typecheck clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

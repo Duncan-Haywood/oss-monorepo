@@ -69,6 +69,32 @@ def flagships(path: Path = FLAGSHIPS) -> list[str]:
     return re.findall(r"^\s*-\s*venture:\s*([A-Za-z0-9._-]+)\s*$", path.read_text(), re.M)
 
 
+APP_VENTURE_RE = re.compile(r"^ventures/([A-Za-z0-9._-]+)/")
+
+
+def flagship_subjects(path: Path = FLAGSHIPS) -> list[str]:
+    """The subject each flagship is audited as, in file order: the venture directory of its `app:` when that lies
+    under ventures/, otherwise `ventures/<name>`.
+
+    The name alone sent the rotation to the frozen free editions after the 2026-11-27 moves: bet 3's
+    `venture: einvoice-preflight` and bet 6's `venture: wall-framing-takeoff` were each audited six times
+    while their paid apps (`app: ventures/einvoice-pro/...`, `ventures/residential-takeoff/...`) never were
+    (reflection 4, portfolio/quality/reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md)."""
+    if not path.exists():
+        return []
+    out: list[str] = []
+    for block in re.split(r"^\s*-\s*(?=venture:)", path.read_text(), flags=re.M)[1:]:
+        name = re.match(r"venture:\s*([A-Za-z0-9._-]+)\s*$", block, re.M)
+        if not name:
+            continue
+        app = re.search(r"^\s+app:\s*(\S+)\s*$", block, re.M)
+        m = APP_VENTURE_RE.match(app.group(1)) if app else None
+        subject = f"ventures/{m.group(1)}" if m else f"ventures/{name.group(1)}"
+        if subject not in out:
+            out.append(subject)
+    return out
+
+
 def subdirs(parent: Path) -> list[str]:
     if not parent.is_dir():
         return []
@@ -77,7 +103,7 @@ def subdirs(parent: Path) -> list[str]:
 
 def population(root: Path = ROOT) -> dict[str, list[str]]:
     return {
-        "flagship": [f"ventures/{n}" for n in flagships(root / "portfolio" / "flagships.yaml")],
+        "flagship": flagship_subjects(root / "portfolio" / "flagships.yaml"),
         "venture": [f"ventures/{n}" for n in subdirs(root / "ventures")],
         "research": [f"research/{n}" for n in subdirs(root / "research")],
         "platform": [f"platform/{n}" for n in subdirs(root / "platform")],
@@ -337,7 +363,7 @@ def validate_audit(a: dict) -> list[str]:
     subj = a.get("subject", "")
     # A flagship whose app lives in private-monorepo (flagships.yaml `app:`)
     # has no public path; `sample` still draws it as ventures/<name>.
-    if subj and not (ROOT / subj).exists() and subj not in {f"ventures/{n}" for n in flagships(FLAGSHIPS)}:
+    if subj and not (ROOT / subj).exists() and subj not in set(flagship_subjects(FLAGSHIPS)) | {f"ventures/{n}" for n in flagships(FLAGSHIPS)}:
         errs.append(f"{name}: subject {subj} is not a path in the repository")
     if a.get("status") == "audited":
         if not a.get("professional"):

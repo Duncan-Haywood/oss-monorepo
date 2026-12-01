@@ -8,7 +8,7 @@ def load_all():
     base = list(designs.REG)
     for e in base:
         e.setdefault('source', 'designs.py')
-    for sub in ('new', 'overrides'):
+    for sub in ('new', 'overrides', 'sets'):
         for f in sorted(glob.glob(os.path.join(HERE, sub, '*.py'))):
             if f.endswith('__init__.py'):
                 continue

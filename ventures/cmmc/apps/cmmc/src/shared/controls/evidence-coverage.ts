@@ -8,8 +8,8 @@
 // the score: a requirement can be implemented and met with its evidence kept somewhere this
 // workspace does not see. It only lists what has nothing attached here.
 //
-// Counted as evidence: files uploaded on the requirement and artifacts kept on the shop's own
-// systems with only their hash recorded (both carry the requirement's id). For a Level 2
+// Counted as evidence: files uploaded on the requirement or linked to it from another requirement,
+// and artifacts kept on the shop's own systems with only their hash recorded. For a Level 2
 // requirement, a file on a Level 1 requirement mapped to the same NIST number counts too, so a
 // shop that started on Level 1 is not told to upload the same file twice.
 //

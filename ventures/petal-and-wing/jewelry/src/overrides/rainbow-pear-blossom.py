@@ -15,7 +15,7 @@ A17_PR = 0.5
 
 
 def a17_pr(m):
-    return max(0.5, 0.085 * m)
+    return prong_radius(m)
 
 
 def a17_outline(name, L, W):

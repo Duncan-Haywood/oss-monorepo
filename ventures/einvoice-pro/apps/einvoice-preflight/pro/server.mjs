@@ -66,7 +66,7 @@
 //                                            saving, costs one unit
 //   GET    /v1/clients | POST /v1/clients {name, country?, vatId?, reference?}
 //   GET    /v1/clients/:id | DELETE /v1/clients/:id
-//   PATCH  /v1/clients/:id {name?, country?, vatId?, reference?, size?: "large"|"small"|""}
+//   PATCH  /v1/clients/:id {name?, country?, vatId?, reference?, size?: "large"|"small"|"micro"|""}
 //          (size: the class for the client's e-invoicing start date, pro/mandate.mjs)
 //   POST   /v1/clients/:id/batches?lang=&profile=&fix=1   {documents:[{name, content, encoding?}]}
 //                                            -> 201 {run, results, jobs?}      (1 unit per document; jobs: final vs progress invoices, pro/progress.mjs)
@@ -279,11 +279,11 @@ function json(body) {
 /** @param {unknown} v @param {number} max */
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-/** A client's size class (pro/mandate.mjs): "large", "small", or "" (not set); anything else is refused. @param {unknown} v */
+/** A client's size class (pro/mandate.mjs): "large", "small", "micro", or "" (not set); anything else is refused. @param {unknown} v */
 function sizeOf(v) {
   if (v === undefined || v === null || v === "") return "";
   const s = clientSize(v);
-  if (!s) throw new HttpError(400, "invalid", 'size must be "large", "small" or "".');
+  if (!s) throw new HttpError(400, "invalid", 'size must be "large", "small", "micro" or "".');
   return s;
 }
 

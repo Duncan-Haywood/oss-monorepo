@@ -1107,13 +1107,21 @@ export const invoiceCsvSchema = z
   .object({
     choices: sendQuoteInvoiceSchema.shape.choices,
     dueDays: z.number().int().min(0).max(365),
+    /**
+     * The customer as the shop's QuickBooks names it, remembered for this customer's later files
+     * (docs/QUICKBOOKS.md, "Customer names as your books spell them"). Omitted: the remembered
+     * name, else the quote's company; blank: the quote's company, and the remembered name is
+     * forgotten.
+     */
+    customerName: z.string().trim().max(41).optional(),
   })
   .strict();
 
 /**
  * POST /quotes/:id/quickbooks.iif: the same invoice for QuickBooks Desktop. The names are the ones
  * the shop's QuickBooks lists use (Desktop adds any name it lacks as a new list entry); blank means
- * the quote's customer company, "Machined parts" and "Sales".
+ * the remembered customer name (else the quote's company), "Machined parts" and "Sales"; the customer
+ * name follows the CSV's rule.
  */
 export const invoiceIifSchema = z
   .object({
@@ -1130,10 +1138,28 @@ export const invoiceIifSchema = z
  * (docs/QUICKBOOKS.md, "Several won quotes in one file"). Each quote is billed at the quantities its
  * customer accepted online, else its lines' only breaks; one due date for every invoice.
  */
+/**
+ * Customer names typed on the batch card, one per customer company: each is used for that
+ * customer's invoices in the file and remembered (blank forgets it). Customers not listed use the
+ * remembered name, else the quote's company.
+ */
+const batchCustomerNames = z
+  .array(
+    z
+      .object({
+        customer: z.string().trim().min(1).max(200),
+        name: z.string().trim().max(41),
+      })
+      .strict(),
+  )
+  .max(100)
+  .optional();
+
 export const invoiceBatchCsvSchema = z
   .object({
     quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
     dueDays: z.number().int().min(0).max(365),
+    customerNames: batchCustomerNames,
   })
   .strict();
 
@@ -1141,6 +1167,7 @@ export const invoiceBatchIifSchema = z
   .object({
     quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
     dueDays: z.number().int().min(0).max(365),
+    customerNames: batchCustomerNames,
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),
   })
@@ -1153,6 +1180,8 @@ export interface InvoiceBatchItemDto {
   /** The invoice number in QuickBooks: "Q1001", "Q1001-R2". */
   docNumber: string;
   customerCompany: string;
+  /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
+  booksCustomer: string | null;
   poNumber: string | null;
   decidedAt: string | null;
   /** The invoice total, or null when it cannot be planned without a pick on the quote. */
@@ -1246,6 +1275,8 @@ export interface QuoteQuickBooksDto {
   defaultDueDays: number;
   /** The latest import file this quote went into, if any. */
   inFile: QuickBooksFileExportDto | null;
+  /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
+  booksCustomer: string | null;
 }
 
 // ---- Billing (docs/BILLING.md) --------------------------------------------------------------------

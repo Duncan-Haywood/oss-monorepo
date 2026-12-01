@@ -13,6 +13,7 @@ async function upload(t: Tenant, controlId: string) {
   fd.set("controlId", controlId);
   const res = await api(path(t, "/evidence"), { method: "POST", as: t.userId, body: fd });
   expect(res.status, await res.clone().text()).toBe(201);
+  return ((await res.json()) as { id: string }).id;
 }
 
 const implement = async (t: Tenant, id: string) => {
@@ -62,6 +63,22 @@ describe("evidence coverage on the score", () => {
     expect(c.percentWithEvidence).toBe(67);
     const l1 = await coverage(t, 1);
     expect(l1.implemented).toBe(0);
+  });
+
+  it("counts a file linked from another requirement", async () => {
+    const t = await setupTenant();
+    for (const id of ["AC.L2-3.1.1", "AC.L2-3.1.2"]) await implement(t, id);
+    const fileId = await upload(t, "AC.L2-3.1.1");
+    expect((await coverage(t, 2)).withoutEvidence.map((m) => m.id)).toEqual(["AC.L2-3.1.2"]);
+    const link = await api(path(t, "/controls/AC.L2-3.1.2/evidence-links"), {
+      method: "POST",
+      as: t.userId,
+      json: { evidenceId: fileId },
+    });
+    expect(link.status, await link.clone().text()).toBeLessThan(300);
+    const c = await coverage(t, 2);
+    expect(c.withoutEvidence).toEqual([]);
+    expect(c.withEvidence).toBe(2);
   });
 
   it("never counts another organization's files", async () => {

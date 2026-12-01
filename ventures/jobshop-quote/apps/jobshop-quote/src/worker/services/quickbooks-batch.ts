@@ -14,6 +14,9 @@
 //   quote that went into a file is never refused (a download is not proof of an import).
 // - D1 allows 50 queries a request on the free plan, so the list reads quotes, lines, acceptances
 //   and sent invoices in a fixed handful of statements, not one per quote.
+// - Each invoice's customer is the name the shop's QuickBooks uses for it
+//   (services/quickbooks-customers.ts): typed on the card in this request, else remembered from an
+//   earlier file, else the quote's company. Typed names are remembered once the file is built.
 // - Logs carry ids and counts, never customer names or amounts.
 
 import type { InvoiceBatchDto, InvoiceBatchItemDto } from "@shared/api";
@@ -36,6 +39,14 @@ import { allInChunks } from "../db/in-chunks";
 import { qboQuoteInvoices, quoteLines, quoteResponses, quotes, rfqs } from "../db/schema";
 import { badRequest } from "../lib/errors";
 import { onlineImportItemName } from "./quickbooks";
+import {
+  booksNamesFor,
+  customerKey,
+  rememberBooksNames,
+  resolveBooksName,
+  type TypedBooksName,
+  typedByKey,
+} from "./quickbooks-customers";
 import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getSettings } from "./ratecard";
 
@@ -68,7 +79,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         .limit(BATCH_LIST_LIMIT)
         .all();
   const quoteIds = rows.map((r) => r.q.id);
-  const [lines, responses, sent, files] = await Promise.all([
+  const [lines, responses, sent, files, booksNames] = await Promise.all([
     allInChunks(quoteIds, (slice) =>
       ctx.db
         .select()
@@ -96,6 +107,11 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         .all(),
     ),
     fileExportsFor(ctx, orgId, quoteIds),
+    booksNamesFor(
+      ctx,
+      orgId,
+      rows.map((r) => r.q.customerCompany),
+    ),
   ]);
   const linesBy = new Map<string, (typeof lines)[number][]>();
   for (const l of lines) linesBy.set(l.quoteId, [...(linesBy.get(l.quoteId) ?? []), l]);
@@ -125,6 +141,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         label: quoteLabel(q.quoteNumber, q.revNumber),
         docNumber: qboDocNumber(q.quoteNumber, q.revNumber),
         customerCompany: q.customerCompany,
+        booksCustomer: booksNames.get(customerKey(q.customerCompany)) ?? null,
         poNumber: q.poNumber,
         decidedAt: q.decidedAt?.toISOString() ?? null,
         totalCents: plan.ok ? plan.totalCents : null,
@@ -183,6 +200,25 @@ async function readyQuotes(ctx: AppContext, orgId: string, quoteIds: readonly st
   return out;
 }
 
+type BatchNames = { customerNames?: { customer: string; name: string }[] | undefined };
+
+/** The typed names for customers in the file, and each chosen quote's customer as the books name it. */
+function namesFor(chosen: readonly Planned[], body: BatchNames) {
+  const inFile = new Set(chosen.map((p) => customerKey(p.quote.customer)));
+  // Only names for customers in this file are used or saved.
+  const typedList: TypedBooksName[] = (body.customerNames ?? [])
+    .filter((n) => inFile.has(customerKey(n.customer)))
+    .map((n) => ({ company: n.customer, booksName: n.name }));
+  const typed = typedByKey(typedList);
+  const remembered = new Map(
+    chosen.flatMap((p) =>
+      p.item.booksCustomer ? [[customerKey(p.quote.customer), p.item.booksCustomer] as const] : [],
+    ),
+  );
+  const customerOf = (p: Planned) => resolveBooksName(p.quote.customer, typed, remembered);
+  return { typedList, customerOf };
+}
+
 /** What a file records for each quote it carries. */
 const exported = (p: Planned) => ({
   quoteId: p.item.quoteId,
@@ -194,7 +230,7 @@ const exported = (p: Planned) => ({
 export async function invoiceBatchCsv(
   ctx: AppContext,
   orgId: string,
-  body: { quoteIds: string[]; dueDays: number },
+  body: { quoteIds: string[]; dueDays: number } & BatchNames,
   userId: string | null = null,
 ): Promise<{ csv: string; count: number }> {
   const [chosen, settings, itemName] = await Promise.all([
@@ -203,10 +239,11 @@ export async function invoiceBatchCsv(
     onlineImportItemName(ctx, orgId),
   ]);
   const invoiceDay = shopDay(ctx.now(), settings.timeZone);
+  const { typedList, customerOf } = namesFor(chosen, body);
   const csv = invoicesImportCsv(
     chosen.map((p) => ({
       docNumber: p.item.docNumber,
-      customer: p.quote.customer,
+      customer: customerOf(p),
       invoiceDay,
       dueDays: body.dueDays,
       memo: invoiceMemo(p.quote),
@@ -216,6 +253,7 @@ export async function invoiceBatchCsv(
   );
   ctx.logger.info("quickbooks.invoice_batch_csv", { orgId, invoices: chosen.length });
   await recordFileExports(ctx, orgId, userId, "csv", "batch", chosen.map(exported));
+  await rememberBooksNames(ctx, orgId, userId, typedList);
   return { csv, count: chosen.length };
 }
 
@@ -228,7 +266,7 @@ export async function invoiceBatchIif(
     dueDays: number;
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
-  },
+  } & BatchNames,
   userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; count: number }> {
   const [chosen, settings] = await Promise.all([
@@ -236,9 +274,10 @@ export async function invoiceBatchIif(
     getSettings(ctx, orgId),
   ]);
   // Desktop keeps 41 characters of a customer name and would add a longer one as a new customer:
-  // name each quote over it, so the estimator downloads that one from its page with the books' name.
+  // name each quote over it, so the estimator types the books' name for that customer on the card.
+  const { typedList, customerOf } = namesFor(chosen, body);
   const long = chosen.filter(
-    (p) => iifField(p.quote.customer.replace(/\s+/g, " ")).length > QBD_LIMITS.customer,
+    (p) => iifField(customerOf(p).replace(/\s+/g, " ")).length > QBD_LIMITS.customer,
   );
   if (long.length > 0) {
     throw badRequest(
@@ -246,7 +285,7 @@ export async function invoiceBatchIif(
         .map((p) => p.item.label)
         .join(
           ", ",
-        )}. Download ${long.length === 1 ? "that quote" : "those quotes"} alone from the quote page, where the customer name can be typed as your books spell it.`,
+        )}. Type the name your books use for ${long.length === 1 ? "that customer" : "those customers"} under "Customer names in your QuickBooks", then download again.`,
     );
   }
   const invoiceDay = shopDay(ctx.now(), settings.timeZone);
@@ -255,7 +294,7 @@ export async function invoiceBatchIif(
     iif = invoicesIif(
       chosen.map((p) => ({
         docNumber: p.item.docNumber,
-        customer: p.quote.customer,
+        customer: customerOf(p),
         invoiceDay,
         dueDays: body.dueDays,
         memo: invoiceMemo(p.quote),
@@ -270,5 +309,6 @@ export async function invoiceBatchIif(
   }
   ctx.logger.info("quickbooks.invoice_batch_iif", { orgId, invoices: chosen.length });
   await recordFileExports(ctx, orgId, userId, "iif", "batch", chosen.map(exported));
+  await rememberBooksNames(ctx, orgId, userId, typedList);
   return { bytes: toWindows1252(iif), count: chosen.length };
 }

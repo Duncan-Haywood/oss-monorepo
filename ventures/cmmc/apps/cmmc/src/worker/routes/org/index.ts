@@ -254,9 +254,11 @@ import {
   deleteKeptArtifact,
   downloadEvidence,
   evidenceCountsByControl,
+  linkControlEvidence,
   listEvidence,
   listKeptArtifacts,
   recordKeptArtifact,
+  unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
 import { gettingStartedFor } from "../../services/getting-started";
@@ -733,6 +735,34 @@ routes.get("/evidence/:id/download", async (c) => {
       "Cache-Control": "private, no-store",
     },
   });
+});
+
+// One file, several requirements: link a file the org already holds to another requirement.
+// Linking to a Level 2 requirement needs the Level 2 plan, as uploading to one does; unlinking
+// never does (it only removes a pointer, the file stays).
+routes.post(
+  "/controls/:controlId/evidence-links",
+  requireRole("editor"),
+  validate("json", z.object({ evidenceId: z.string().min(1).max(64) })),
+  async (c) => {
+    const t = c.var.tenant;
+    const def = requireControl(c.req.param("controlId"));
+    await assertCanRecord(c.var.ctx, t.orgId, def.id);
+    const out = await linkControlEvidence(
+      c.var.ctx,
+      t.orgId,
+      t.userId,
+      def.id,
+      c.req.valid("json").evidenceId,
+    );
+    return c.json({ ok: true, ...out }, out.linked ? 201 : 200);
+  },
+);
+
+routes.delete("/evidence-links/:linkId", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await unlinkControlEvidence(c.var.ctx, t.orgId, t.userId, c.req.param("linkId"));
+  return c.json({ ok: true });
 });
 
 routes.delete("/evidence/:id", requireRole("editor"), async (c) => {

@@ -577,6 +577,7 @@ function EvidencePanel({
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [noCui, setNoCui] = useState(false);
+  const qc = useQueryClient();
   const upload = useMutation({
     mutationFn: () => {
       const fd = new FormData();
@@ -590,13 +591,42 @@ function EvidencePanel({
       setFile(null);
       setTitle("");
       setNoCui(false);
+      qc.invalidateQueries({ queryKey: ["evidence", orgId] });
       onChange();
     },
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/api/orgs/${orgId}/evidence/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["evidence", orgId] });
+      onChange();
+    },
+  });
+  // One file, several requirements: the policy behind 3.1.1 is often the evidence for 3.1.2 too.
+  const files = useQuery({
+    queryKey: ["evidence", orgId, "all"],
+    queryFn: () => api<{ items: Evidence[] }>(`/api/orgs/${orgId}/evidence`),
+    enabled: canEdit,
+  });
+  const [pick, setPick] = useState("");
+  const link = useMutation({
+    mutationFn: (evidenceId: string) =>
+      api(`/api/orgs/${orgId}/controls/${controlId}/evidence-links`, {
+        method: "POST",
+        json: { evidenceId },
+      }),
+    onSuccess: () => {
+      setPick("");
+      onChange();
+    },
+  });
+  const unlink = useMutation({
+    mutationFn: (linkId: string) =>
+      api(`/api/orgs/${orgId}/evidence-links/${linkId}`, { method: "DELETE" }),
     onSuccess: onChange,
   });
+  const shown = new Set(items.map((e) => e.id));
+  const linkable = (files.data?.items ?? []).filter((f) => !shown.has(f.id));
   return (
     <Card title={`Evidence (${items.length})`}>
       <ul className="mb-3 divide-y divide-stone-100 text-sm">
@@ -609,12 +639,24 @@ function EvidencePanel({
               {e.title}
             </a>
             <span className="text-xs text-stone-500">
+              {e.linkId ? `linked from ${e.controlId ?? "the evidence list"} · ` : ""}
               {(e.sizeBytes / 1024).toFixed(0)} KB · sha256 {e.sha256.slice(0, 10)}…
             </span>
-            {canEdit && (
+            {canEdit && e.linkId && (
+              <button
+                type="button"
+                className="text-xs text-stone-700 underline"
+                title="Removes the link only; the file stays where it was uploaded"
+                onClick={() => e.linkId && unlink.mutate(e.linkId)}
+              >
+                Unlink
+              </button>
+            )}
+            {canEdit && !e.linkId && (
               <button
                 type="button"
                 className="text-xs text-red-700 underline"
+                title="Deletes the file from every requirement and clause it serves"
                 onClick={() => remove.mutate(e.id)}
               >
                 Delete
@@ -623,6 +665,38 @@ function EvidencePanel({
           </li>
         ))}
       </ul>
+      <ErrorText error={unlink.error ?? remove.error} />
+      {canEdit && linkable.length > 0 && (
+        <div className="mb-3 space-y-2 border-b border-stone-100 pb-3">
+          <Field label="Link a file you already uploaded">
+            <div className="flex flex-wrap gap-2">
+              <select
+                className={`${inputCls} min-w-0 flex-1`}
+                value={pick}
+                onChange={(e) => setPick(e.target.value)}
+                aria-label="File to link"
+              >
+                <option value="">Choose a file…</option>
+                {linkable.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.title}
+                    {f.controlId ? ` (${f.controlId})` : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={btnGhostCls}
+                disabled={!pick || link.isPending}
+                onClick={() => link.mutate(pick)}
+              >
+                Link
+              </button>
+            </div>
+          </Field>
+          <ErrorText error={link.error} />
+        </div>
+      )}
       {canEdit && (
         <form
           className="space-y-2"

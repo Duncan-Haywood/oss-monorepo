@@ -567,6 +567,30 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   garage week show the path, and the start rule would have moved the cost to
   twelve hangers walking 1.1 km in the dark. Construction setting serves the
   bets' trade readers.
+- *(Done: All Four by Friday, Thornley & Lund (invented), Brindle Fold (invented), near Preston, Lancashire, Mon 6 Jul to Thu 3 Sep 2065; text only.)* **All four by Friday** (merge bias,
+  merge-event bias in PERT schedules). A builder's office agent averages four
+  above-ceiling trades' on-time records (ductwork 17/20, sprinklers 16/20,
+  electrical 18/24, data 9/10) to tell a primary school its reception wing is
+  82% likely to be ready for the close-up, and advises against a £3,400 cabin
+  extension and a £2,900 second electrical crew. The site manager's "no": her
+  book has 4 of 11 four-trade ceilings closed on the day. Multiplied, 46%;
+  making the weakest trade certain buys at most 61%; within-a-week records
+  give 83% for a close-up moved into the decorators' week of float (90% with
+  electrical certain). The school buys the cabin; the late trade turns out to
+  be the sprinklers (a lowered library ceiling, eleven drops re-cut), not the
+  electricians everyone watched; the cabin goes unused.
+- *(Done: Sixteen Hours of Slack, Batchley & Webb Precision (invented), Redditch, Worcestershire, Mon 2 Mar to Fri 3 Jul 2071; text only.)* **Sixteen hours of slack** (Kingman's
+  formula, utilisation and queueing at a bottleneck machine). A machine shop's
+  agent is asked whether a bracket contract (240 a week, 9.6 hours) can be
+  taken on the five-axis without moving the ten-day lead time, and scales the
+  32-hour queue by the 15% added load: 37 hours, lead time 7.8 days, yes. The
+  setter's "no": the spring of 2069 at 90%, nothing under three weeks. The
+  shop's own waits (20, 32, 69 hours at 70%, 80%, 90%) fit Kingman's
+  V x u/(1-u) x t with V = 1 and t = 8 hours, and give 92 hours at 92%
+  (11.25-day lead time). Slack falls from 16 to 6.4 hours a week. A Saturday
+  morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
+  memo promised, for about £15,000 a year against £41,500. Observed after:
+  43 hours. Job-shop setting serves the quoting bet's readers.
 
 ## Little Lamps
 
