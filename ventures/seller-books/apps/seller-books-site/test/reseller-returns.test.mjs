@@ -80,7 +80,7 @@ describe("the returns and refunds page", () => {
       assert.ok(h.includes(usd(c)), usd(c));
     assert.ok(!/\d+(\.\d+)?\s?%/.test(page().text), "no percentage");
     const hosts = [...h.matchAll(/href="(https?:[^"]+)"/g)].map((m) => new URL(m[1]).hostname);
-    assert.ok(hosts.includes("www.irs.gov"));
+    assert.ok(hosts.some((host) => host === "www.irs.gov"));
   });
 
   test("linked from every footer, llms.txt and the sitemap", () => {
