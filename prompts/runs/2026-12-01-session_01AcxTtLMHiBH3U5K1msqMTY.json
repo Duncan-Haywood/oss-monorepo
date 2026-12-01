@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "A unit test's bidi fixture (U+202E) ended up as a literal character and failed check_hidden_unicode (caught by venture-preflight); rewritten as String.fromCharCode.",
-    "pnpm sync:legal left legal-docs.ts unformatted; jobshop-site CI lint went red; restored main's copy (the site does not bundle privacy.md)."
+    "pnpm sync:legal left legal-docs.ts unformatted; jobshop-site CI lint went red; restored main's copy (the site does not bundle privacy.md).",
+    "Edited docs/legal/privacy.md without running node docs/legal/sync-documents.mjs; jobshop-quote CI caught the stale bundled copy; synced."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "ventures/jobshop-quote/apps/jobshop-site/README.md",
       "issue": "'After editing a document: pnpm sync:legal && pnpm export:catalogue' \u2014 sync:legal writes legal-docs.ts unformatted, so biome ci in jobshop-site CI went red; the script should run biome format, or the README should say to."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "The personal-data check asks whether the privacy line says so, but does not mention that jobshop-quote's privacy.md has a bundled copy (sync-documents.mjs) that must be regenerated; risk_review could name the sync step when a docs/legal file changes."
     }
   ],
   "deviations": [
