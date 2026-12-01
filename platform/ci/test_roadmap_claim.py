@@ -1062,6 +1062,23 @@ class ClaimRaceTest(unittest.TestCase):
                          [(5, "a checklist like X's"), (3, "holidays, public jobs")])
         self.assertEqual(notes[1][1], "Lien deadlines")
 
+    def test_not_done_notes_drop_items_a_later_entry_or_claim_closed(self):
+        # 2026-11-30: five runs took "Not done:" notes a newer Done entry had already shipped
+        # (seller-books' "a return in a later year") or an open PR held, then released the claim.
+        roadmap = ("## Done\n\n"
+                   '- "Returned to the store" in a later year (2026-11-30, return-later-year): done.\n'
+                   '- "Returned to the store" on a lot item (2026-11-29, return-to-store): a lot.\n'
+                   "  Not done: a return in a later year than the purchase (it belongs to that year),\n"
+                   "  a refund above the lot. Tests in x.\n"
+                   "- Certified payroll, part 3e: New Jersey MW-562 (2026-11-29, nj-mw562): a form.\n"
+                   "- RFI files (2026-11-29, rfis-part-2-attachments): files per RFI.\n"
+                   "- State bond claims, Colorado (2026-11-28, bond-co): dates. Not done: New Jersey,\n"
+                   "  files attached to a notice, a record (landed next entry), a getting-started\n"
+                   "  checklist, the count landed in digest-jobs.\n")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap, ["getting-started-checklist"])}
+        # Topic words keep "New Jersey" (payroll, not bond claims) and the RFI files match out.
+        self.assertEqual(notes, {4: "a refund above the lot", 9: "New Jersey, files attached to a notice"})
+
     def test_bets_overview_names_not_done_gaps_when_front_doors_are_crowded(self):
         t = Path(self.tmp.name)
         bets = t / "bets.md"

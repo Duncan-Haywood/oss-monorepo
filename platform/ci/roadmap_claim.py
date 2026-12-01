@@ -39,7 +39,8 @@ merged PRs and open ones (GitHub search, as slug_dupe.py uses), so a bet whose p
 in open PRs is not named the least worked. Both picks (the free item and the
 untouched topic) rotate per session among the first three, so parallel runs spread out.
 It then lists the "Not done:" notes past runs left in ROADMAP Done entries (newest first, a
-few per session), saying front doors are crowded when the least-worked bet has CROWDED or more.
+few per session), saying front doors are crowded when the least-worked bet has CROWDED or more,
+leaving out items a newer Done entry's title or a live or merged claim's slug already names.
 Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
@@ -979,7 +980,54 @@ _NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)(?:\.(?=\s+[A
 _ISO_DAY = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
 
-def not_done_notes(roadmap: str) -> list[tuple[int, str, str]]:
+# "(done below)", "(since done, ...)", "(landed next entry)": a later run closed it and said so in place.
+_CLOSED_IN_PLACE = re.compile(r"\((?:since |now )?(?:done|landed)\b|\bdone below\b|\blanded (?:in|next|below)\b", re.I)
+_NOTE_STOP = frozenset(
+    "a an the and or of in on to for with from by as at is are be not no its it this that than "
+    "which who what when each per one any all yet still also only more part crew plan plans every "
+    "done added new".split())  # "new": New Jersey, New Mexico are one word each
+
+
+def _note_keys(text: str) -> set[str]:
+    """Content words of a note item or entry title, cut to five letters ("returned" ~ "return")."""
+    return {w[:5] for w in re.findall(r"[a-z0-9]+", text.lower().replace("-", " "))
+            if len(w) > 2 and w not in _NOTE_STOP and not w.isdigit()}
+
+
+def _note_items(note: str) -> list[str]:
+    """A note split at its top-level commas and semicolons ("holidays, public jobs (x, y)")."""
+    items, depth, cur = [], 0, ""
+    for ch in note:
+        depth += (ch == "(") - (ch == ")")
+        if ch in ",;" and depth <= 0:
+            items.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    items.append(cur.strip())
+    return [i for i in items if i]
+
+
+def _covered(item: str, heads: list[set[str]], topic: set[str] = frozenset()) -> bool:
+    """True when one title or claim slug holds at least two thirds (and two) of the item's words.
+
+    Parentheses are left out of the item: they explain it ("(it belongs to the lot's year)") and
+    would dilute the match. Unless it names every word of the item (three or more), the title
+    also needs a word of the item's own entry title (`topic`): words such as "files" and
+    "notice" recur across features, and on payapps' ROADMAP "files attached to a notice" (public
+    jobs) would otherwise be closed by "RFI files (..., rfis-part-2-attachments)". Claim slugs
+    carry no topic, so they must name the whole item.
+    """
+    keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
+    if len(keys) < 2:
+        return False
+    need = max(2, -(-2 * len(keys) // 3))
+    rest = topic - keys
+    return any(len(keys & h) >= need and (not rest or rest & h or (len(keys) > 2 and keys <= h))
+               for h in heads)
+
+
+def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = ()) -> list[tuple[int, str, str]]:
     """(line, entry lead, note) for each "Not done: ..." a Done entry records, newest entry first.
 
     Runs that ship a slice of a feature write what they left out into its Done entry ("Not done:
@@ -987,7 +1035,12 @@ def not_done_notes(roadmap: str) -> list[tuple[int, str, str]]:
     every Next item waiting on demand and 46 to 76 front-door PRs per bet in six days, runs found
     their real work in those notes after 10 to 25 minutes of reading (2026-11-29 to 30 records:
     "this gap sat in fai-ocr-zones' entry, not in Next"; seller-books Part IV, payapps bond states).
-    A later entry may have closed a note, so the caller says to check it first.
+    A later entry may have closed a note, so the caller says to check it first. Items a later
+    run closed are dropped: one marked in place ("(landed next entry)"), one a Done entry dated
+    the same day or later names in its title or slug, and one a claim in `claimed` (live or merged
+    slugs) names. 2026-11-30: five runs took notes a newer entry had already shipped ("a return in
+    a later year" under '"Returned to the store" in a later year (..., return-later-year)') or an
+    open PR held (jobshop's getting-started checklist), and claimed and released them.
     """
     entries: list[tuple[int, list[str]]] = []
     skip = False
@@ -1003,6 +1056,13 @@ def not_done_notes(roadmap: str) -> list[tuple[int, str, str]]:
             entries.append((n, [line[2:].strip()]))
         elif entries and entries[-1][1] and line.startswith("  ") and line.strip():
             entries[-1][1].append(line.strip())
+    heads = []  # (day, line, words of the title and its parenthesis, which carries the slug)
+    for n, parts in entries:
+        if parts:
+            text = " ".join(parts)
+            dated = _ISO_DAY.search(text)
+            heads.append((dated.group(1) if dated else "", n, _note_keys(text.split(")", 1)[0])))
+    claims = [_note_keys(c) for c in claimed]
     out = []
     for n, parts in entries:
         if not parts:
@@ -1011,10 +1071,13 @@ def not_done_notes(roadmap: str) -> list[tuple[int, str, str]]:
         lead = re.split(r"\s\(|:", text, maxsplit=1)[0][:60]
         dated = _ISO_DAY.search(text)
         day = dated.group(1) if dated else ""
+        later = [k for d, ln, k in heads if ln != n and day and d >= day] + claims
+        topic = _note_keys(re.split(r"\s\(|:", text, maxsplit=1)[0])
         for m in _NOT_DONE.finditer(text):
-            note = m.group(1).strip()
-            # "(done below)", "(since done, ...)": a later run closed it and said so in place.
-            if len(note) > 3 and not re.search(r"\((?:since |now )?done\b|\bdone below\b", note):
+            items = [i for i in _note_items(m.group(1).strip())
+                     if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)]
+            note = ", ".join(items)
+            if len(note) > 3:
                 out.append((day, n, lead, note))
     out.sort(key=lambda r: (r[0], r[1]), reverse=True)
     return [(n, lead, note) for _, n, lead, note in out]
@@ -1719,7 +1782,8 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             continue
         roadmap_text = roadmap.read_text(encoding="utf-8")
         done_lists[app] = roadmap_done(roadmap_text)
-        gaps[app] = (rank, roadmap, not_done_notes(roadmap_text))
+        held = [s for s, (ts, _) in info.items() if s in merged or (ts and now - ts < stale_s)]
+        gaps[app] = (rank, roadmap, not_done_notes(roadmap_text, held))
         items = next_items(roadmap_text)
         reach = probe_hosts(h for _, t in items for h in hosts_in(t)) if probe else None
         rows, open_now = item_marks(app, items, claims, info, merged, now, stale_s, tag, reach)
