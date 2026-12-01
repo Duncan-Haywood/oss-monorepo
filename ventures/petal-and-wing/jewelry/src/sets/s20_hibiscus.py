@@ -11,6 +11,9 @@ Scale ladder of one motif family:
   M   hibiscus  petals 3.8 mm, 2 mm centre, short column with a metal bead tip
   S   floret    5 flat petals 2.6 mm, 1.5 mm centre (bands, accents)
   bud           a pear stone (6x4 / 5x3) in prongs, cupped by two sepals
+The bud sits on a solid pear-shaped calyx that reaches down to the prong head's base plate: without it
+the seat's light hole left thin walls under flat pieces (pendant, station necklace: 9-18% thin surface).
+All 15 pieces pass `jtool.py check` (2026-12-01).
 """
 import math
 import shapely.affinity as sa
