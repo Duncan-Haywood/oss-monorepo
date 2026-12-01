@@ -1,6 +1,6 @@
 out/
 render/
-node_modules/
+node_modules
 package*.json
 deliverable/
 gallery/
