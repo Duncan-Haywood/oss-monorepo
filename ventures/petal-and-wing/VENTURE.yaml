@@ -3,8 +3,8 @@ description: >-
   Petal & Wing: a collection of 138 original, parametric sterling silver
   jewellery designs (mostly rings, some cuffs and bangles) in a girly
   floral, butterfly, heart and bow style with pastel fancy-cut stones.
-  Each design is code that builds casting-ready STL files, with and without
-  stone settings, for one-off lost-wax casting by an outside caster.
+  Jewelry lives in jewelry/ (each design is code that builds casting-ready STL files, with and without
+  stone settings, for one-off lost-wax casting by an outside caster); an apparel line joins in apparel/.
 stage: prototype
 owner: duncan
 
