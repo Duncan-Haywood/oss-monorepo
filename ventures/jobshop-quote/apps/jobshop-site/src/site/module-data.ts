@@ -224,6 +224,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Quoted before: N earlier quotes" on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations',
       "\"Use these inputs\" copies an earlier line's cost inputs onto a draft and re-prices it from today's rates",
       '"Use clocked cycle times" does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation\'s time less its quoted setup, over the parts started',
+      "\"Use average of N jobs\" pools the part's last five won, clocked jobs: each operation's clocked minutes less each job's quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision",
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
@@ -231,6 +232,7 @@ export const MODULES: readonly ModuleData[] = [
     limits: [
       "Routings hold operations and times, never prices: a routing always prices at today's rate card",
       "Suggestions come only from your shop's own records, so a new shop has none until it has quoted",
+      "Clocked cycle times take the quoted setup as right: one job's clock cannot split a long setup from slow cycles, and clocked times do not yet update saved routings",
     ],
     guides: [
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
