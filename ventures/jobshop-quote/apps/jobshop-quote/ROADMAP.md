@@ -1276,7 +1276,9 @@ checks the pair. No customers yet.
   before. The /machining-tolerances guide prints all eight columns, and its new "Ø80 ISO 2768-f"
   example runs through the reader (`test/unit/site-tolerance-example.test.ts` now holds the whole
   table to the reader's). Values: ISO 2768-1:1989 table 1, as the guide already printed for the first
-  five ranges; the three larger ranges are the same table's. Tests: `src/shared/tolerance.test.ts`
+  five ranges; the three larger ranges (400 to 4000 mm) are the same table's, written from the
+  standard as widely reproduced and not re-read against a copy this run (the proxy refused outside
+  hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
   ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
   text (each untoleranced dimension at its own range).
 
