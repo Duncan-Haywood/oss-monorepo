@@ -95,6 +95,22 @@ nothing to copy. No customers yet. Paid plans are dark
   responses of 1, 2 and 5 lines, with and without a change order, and checks the answered line, the
   change order line and the response's last line share a page above the footer band; all six cases
   fail on the previous printer (first at a 26 to 30 line question).
+- OSHA 300A summary as a page to sign and post (2026-12-01, every plan, editors only,
+  osha-300a-pdf; the first "Not done" of the OSHA 300 log entry below). "Print the 2026 300A summary
+  (PDF)" on the log page, `GET .../osha-log/:year-300a.pdf`: one landscape page laid out like OSHA's
+  Form 300A, the log's totals under the 300's column letters (cases G to J, days K and L, types M1 to
+  M6, zeros when there were none), and the establishment, address, industry (from the NAICS code's
+  construction subsector), NAICS, annual average employees, hours worked, and the executive's name,
+  title and date with a line to sign. Part 1904 allows an equivalent form with "the same information"
+  (§ 1904.29(a), (b)(4), now in `docs/sources/29-cfr-1904-excerpts.txt` with (b)(4) and (b)(5) of
+  § 1904.32); the certification sentence is § 1904.32(b)(3)'s in the first person. No seal or agency
+  mark, no names. While anything the summary needs is missing, a "DRAFT - not ready to post" band
+  names it. `src/worker/services/export/osha-300a-pdf.ts`; tests beside it (totals, zeros, draft,
+  industry, the quotes in the source) and in `test/worker/osha-log.test.ts` (download, viewer 403,
+  another company's draft counts none of A's cases). The licenses page on the marketing site says so.
+  Not done: the company phone (saved since company-address-prefill) on the signature line, one summary per
+  establishment for a site lasting a year or more.
+
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
@@ -116,7 +132,7 @@ nothing to copy. No customers yet. Paid plans are dark
   page says. `src/shared/osha-log.ts`, `services/payapps/osha-log.ts`, `routes/org/osha-log.ts`, migration
   0120; tests `src/shared/osha-log.test.ts`, `test/worker/osha-log.test.ts` (numbering, refusals, totals,
   CSV without the private name, coverage, viewer 403, tenant isolation, another company's job refused).
-  Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
+  Not done: the 301 incident report (the 300A PDF is done, osha-300a-pdf, entry above), a CSV in the Injury Tracking
   Application's upload format (done 2026-12-01, osha-ita-csv, above), one log per establishment for a company with a site lasting a year or more.
 
 - The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
@@ -2892,6 +2908,27 @@ nothing to copy. No customers yet. Paid plans are dark
   by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
   names PO-88213.
 
+- Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
+  costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
+  ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
+  carries `knownVendors` (the same grouped query the estimate editor uses, moved from
+  `services/payapps/estimates.ts` to `services/payapps/job-cost.ts`, which estimates imports, so no
+  circular import). The vendor boxes on the job-cost page (a new purchase order or subcontract, a saved
+  one's Edit row, and a new cost) suggest those names, and a typed spelling of one ("A.B.C. Supply Co"
+  for "ABC Supply", matched on `vendorKey` by the shared `knownSpelling`) shows "On your jobs as ABC
+  Supply. Use that name": one click puts the company's spelling in the box. Nothing is rewritten
+  without the click, unlike the won bid's automatic match, because a person typing a name may mean a
+  different company the key would merge, and a "Use" button is reversible where a silent rewrite is
+  not. `src/client/components/known-vendor.tsx` (`KnownVendorsList`, `KnownVendorHint`). Tests:
+  `test/unit/job-cost-known-vendor.test.tsx` (the list, no hint for the exact or an unknown company,
+  the click, a typed name sent as typed, the Edit row, an older response with no list),
+  `test/worker/job-cost-commitments.test.ts` (most used first, another company's never listed). The
+  job-cost section of the marketing site says so (catalogue re-exported). Why: lower-tier waivers,
+  certificate gaps and the job-cost totals group by the commitment's vendor, and the commitments typed
+  on this page bypassed the matching the won bid gets. Merging two spellings already saved landed in
+  parallel (vendor-spellings-merge, PR #21041). Not done: the same hint on the lower-tier waiver and
+  certificate pages.
+
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
   sub whose quote it carries (`estimate_lines.vendor`, migration 0095; ignored on other categories,
@@ -4023,6 +4060,35 @@ nothing to copy. No customers yet. Paid plans are dark
   (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
   subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
   Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
+- Subcontractors' insurance, part 4, flow-down limits (2026-12-01, every plan,
+  sub-insurance-flow-down-limits): the "limits checked against what the GC's contract flows down"
+  Not done of part 1. A job's insurance requirement line (Insurance the subcontract requires) gains
+  "Your subs on this job must carry it too (flows down)"; each subcontract on that job is then
+  checked for that coverage (joining GL and workers' comp, so a flowed-down auto line asks subs for
+  an auto certificate) and the sub's current certificate against its limits and endorsements, with
+  the same rules as the company's own (`checkRequirements`: a limit not typed is "not recorded",
+  never met; the sub's umbrella counts only when the line says so). A short certificate is the new
+  problem "short" ("Below requirements" on Subs to chase, with each shortfall listed; ranked after
+  expired and before expiring, and shown instead of expiring), in the weekly email ("general
+  liability below the job's requirements (Mesa Clinic)", counted in the summary) and in the
+  drafted request ("- General liability: each occurrence $1,000,000, additional insured for Mesa
+  Clinic (the certificate we have does not show all of it)"). Sub certificates gain the each
+  occurrence and aggregate limits and primary and non-contributory (typed, optional). Nothing flows
+  down until ticked: many subcontracts accept lower limits from lower tiers. Migration 0123
+  (`project_insurance_requirements.flows_down`; `sub_certificates.each_occurrence_cents`,
+  `aggregate_cents`, `primary_noncontributory`); no new kind of data (the privacy policy already
+  covers what is typed from each certificate). `flowDownShortfalls` and `FlowDowns` in
+  `src/shared/sub-certificates.ts`, `flowDownRequirements` in `services/insurance-requirements.ts`.
+  Why: GCs' subcontracts make the contractor flow the same insurance to its subs, and a sub at
+  $500,000 on a job that requires $1,000,000 is the gap a GC's or the insurer's audit finds; COI
+  tools for small GCs check limits, not just dates. Tests: `src/shared/sub-certificates.test.ts`
+  ("with flowed-down requirements": met, short limit and endorsement, not recorded, one job only,
+  umbrella, an added coverage, expired vs short vs expiring, order, email and phrase),
+  `test/worker/sub-certificates.test.ts` (a requirement not flowed down is quiet, flowed down is
+  short, the renewal clears it, a negative limit refused), `test/worker/insurance-requirements.test.ts`.
+  The insurance section of the marketing site says so (catalogue re-exported). Not done, if people
+  ask: the warning on a commitment's cost entry when its sub has a gap (claimed by another run),
+  reading limits from the sub's uploaded ACORD 25.
 
 ## Must do before a public launch
 

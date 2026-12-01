@@ -4,6 +4,7 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
+import type { CalendarFeedStatus } from "@shared/estimate-ics";
 import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -280,6 +281,7 @@ export function EstimatedTaxPage() {
       )}
 
       {savesToShop && <ReminderCard orgId={orgId} />}
+      {savesToShop && <CalendarFeedCard orgId={orgId} />}
 
       <section className="card space-y-3">
         <div className="flex flex-wrap items-baseline gap-2">
@@ -625,6 +627,111 @@ function ReminderCard({ orgId }: { orgId: string }) {
           This copy of Seller Books has no mail sender set up yet, so nothing is sent.
         </p>
       )}
+      {(error || q.error) && <ErrorText error={error ?? q.error} />}
+    </section>
+  );
+}
+
+/**
+ * The same due dates as a private calendar link (services/books/estimate-calendar.ts on the worker): a
+ * calendar app subscribes to it and shows each upcoming date with what is still to pay, worked out again
+ * on each refresh. Per member, like the email. The link is shown once, when it is made.
+ */
+function CalendarFeedCard({ orgId }: { orgId: string }) {
+  const qc = useQueryClient();
+  const path = orgPath(orgId, "/reports/estimated-tax/calendar-feed");
+  const key = ["estimate-calendar-feed", orgId];
+  const q = useQuery({ queryKey: key, queryFn: () => api<CalendarFeedStatus>(path) });
+  const [url, setUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (method: "POST" | "DELETE") => {
+    if (
+      method === "POST" &&
+      q.data?.on &&
+      !window.confirm("Make a new link? The old one stops working in every calendar that uses it.")
+    )
+      return;
+    setPending(true);
+    setError(null);
+    setCopied(false);
+    try {
+      const r = await api<CalendarFeedStatus>(path, { method });
+      qc.setQueryData(key, { ...r, url: null });
+      setUrl(r.url);
+    } catch {
+      setError("Not saved: try again.");
+    } finally {
+      setPending(false);
+    }
+  };
+  const copy = async () => {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  const f = q.data;
+  return (
+    <section className="card space-y-2">
+      <h2 className="font-medium">Due dates in your calendar</h2>
+      <p className="text-sm text-stone-600">
+        A private link for Google Calendar, Apple Calendar or Outlook: each due date shows what is
+        still to pay by then, worked out again from your books whenever the calendar refreshes
+        (Google can take up to a day). Anyone with the link can see this shop's name, the dates and
+        the amounts, so keep it to yourself; make a new link if it gets out.
+      </p>
+      {url && (
+        <div className="space-y-2 rounded border border-stone-300 bg-stone-50 p-3">
+          <p className="text-sm font-medium">Your link (shown once: copy it now)</p>
+          <input
+            readOnly
+            aria-label="Calendar link"
+            value={url}
+            className="w-full font-mono text-xs"
+            onFocus={(ev) => ev.target.select()}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn" onClick={copy}>
+              {copied ? "Copied" : "Copy link"}
+            </button>
+          </div>
+          <p className="text-xs text-stone-600">
+            Google Calendar: Other calendars, +, From URL. Apple Calendar: File, New Calendar
+            Subscription. Outlook: Add calendar, Subscribe from web.
+          </p>
+        </div>
+      )}
+      {f?.on && !url && (
+        <p className="text-sm text-stone-700">
+          On since {f.createdAt?.slice(0, 10)}.{" "}
+          {f.lastFetchedAt
+            ? `Last read by a calendar on ${f.lastFetchedAt.slice(0, 10)}.`
+            : "No calendar has read it yet."}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn" disabled={!f || pending} onClick={() => run("POST")}>
+          {f?.on ? "Make a new link" : "Make a calendar link"}
+        </button>
+        {f?.on && (
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={pending}
+            onClick={() => {
+              setUrl(null);
+              run("DELETE");
+            }}
+          >
+            Turn off
+          </button>
+        )}
+      </div>
       {(error || q.error) && <ErrorText error={error ?? q.error} />}
     </section>
   );

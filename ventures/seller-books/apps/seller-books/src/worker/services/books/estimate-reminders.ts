@@ -5,6 +5,7 @@
 // sends nothing. Sent by the Worker's daily cron (index.ts, wrangler.jsonc). Which date a day reminds of:
 // src/shared/estimate-reminder.ts. Pattern from apps/payapps (services/payapps/digest.ts).
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import type { DueFigures } from "@shared/estimate-ics";
 import {
   longDate,
   nextDueDate,
@@ -14,7 +15,7 @@ import {
   reminderTarget,
   whenText,
 } from "@shared/estimate-reminder";
-import { ESTIMATED_TAX_DISCLAIMER, estimate } from "@shared/estimated-tax";
+import { ESTIMATED_TAX_DISCLAIMER, type Estimate, estimate } from "@shared/estimated-tax";
 import { and, asc, eq, isNull, ne, or } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { estimateReminders, member, organization, user } from "../../db/schema";
@@ -32,7 +33,7 @@ const addDays = (iso: string, n: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
 /** Only these roles may have the email: the amount comes from the taxpayer's own saved figures. */
-const canHaveReminder = (role: string) =>
+export const canHaveReminder = (role: string) =>
   ROLE_RANK[(role in ROLE_RANK ? role : "viewer") as MemberRole] >= ROLE_RANK.admin;
 
 export interface ReminderSetting {
@@ -130,28 +131,27 @@ export async function reminderUnsubscribeLinks(
 }
 
 /** What the reminder says about the amount, from the shop's books and the year's saved figures. */
-export type ReminderFigures =
-  | { kind: "no-figures" }
-  | { kind: "no-amount" }
-  | { kind: "covered"; exempt: boolean; credited: number }
-  | { kind: "amount"; stillToPay: number; target: number; credited: number };
+export type ReminderFigures = DueFigures;
 
-/** The amount still to pay by the target's due date, read as the Estimated tax page reads it today. */
-export async function reminderFigures(
+/**
+ * The year's estimate as the Estimated tax page reads it on `today`, or null with no figures saved for
+ * the year. Shared by the reminder email and the calendar feed (estimate-calendar.ts).
+ */
+export async function yearEstimate(
   ctx: AppContext,
   orgId: string,
-  t: ReminderTarget,
+  year: number,
   today: string,
-): Promise<ReminderFigures> {
-  const s = await getEstimateSettings(ctx, orgId, t.year);
-  if (!s) return { kind: "no-figures" };
+): Promise<Estimate | null> {
+  const s = await getEstimateSettings(ctx, orgId, year);
+  if (!s) return null;
   const cents = (d: number) => Math.round(d * 100);
   const [books, carry] = await Promise.all([
-    profitToDateByPeriod(ctx, orgId, t.year, today, s.mileageRate),
-    qbiCarryIn(ctx, orgId, t.year, s.qbiLossCarryforward),
+    profitToDateByPeriod(ctx, orgId, year, today, s.mileageRate),
+    qbiCarryIn(ctx, orgId, year, s.qbiLossCarryforward),
   ]);
-  const est = estimate({
-    year: t.year,
+  return estimate({
+    year,
     asOf: today,
     filing: s.filing,
     wages: cents(s.wages),
@@ -164,7 +164,12 @@ export async function reminderFigures(
     homeOffice: books.homeOffice != null,
     qbiLossCarryforward: carry.cents,
   });
-  const row = est.rows[t.quarter];
+}
+
+/** One due date's amount from the year's estimate (null: no figures saved for the year). */
+export function quarterFigures(est: Estimate | null, quarter: number): DueFigures {
+  if (!est) return { kind: "no-figures" };
+  const row = est.rows[quarter];
   if (!row || row.stillToPay == null || row.cumulativeTarget == null) return { kind: "no-amount" };
   if (est.exempt || row.stillToPay === 0)
     return { kind: "covered", exempt: est.exempt, credited: row.credited };
@@ -174,6 +179,16 @@ export async function reminderFigures(
     target: row.cumulativeTarget,
     credited: row.credited,
   };
+}
+
+/** The amount still to pay by the target's due date, read as the Estimated tax page reads it today. */
+export async function reminderFigures(
+  ctx: AppContext,
+  orgId: string,
+  t: ReminderTarget,
+  today: string,
+): Promise<ReminderFigures> {
+  return quarterFigures(await yearEstimate(ctx, orgId, t.year, today), t.quarter);
 }
 
 export interface RenderedReminder {

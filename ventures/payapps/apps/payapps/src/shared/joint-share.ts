@@ -9,6 +9,8 @@
  * spread over the bills picked.
  */
 
+import { vendorKey } from "./sub-certificates";
+
 export interface ShareBill {
   id: string;
   balanceCents: number;
@@ -21,16 +23,10 @@ export interface ShareVendor {
   displayName: string;
 }
 
-/** Lower case, "&" as "and", punctuation and company suffixes dropped, single spaces. */
-export function vendorKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\b(inc|llc|l l c|co|corp|corporation|company|ltd|incorporated)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+// One vendor key for the whole app: the certificate check, the vendor merge and the waiver list
+// match names the same way, so a supplier matched on a joint check is the one those pages show. A
+// copy here had drifted: it stripped "co" anywhere in a name ("Co-Op Supply" matched "Op Supply").
+export { vendorKey };
 
 /**
  * The vendor whose name is the supplier named on the check, ignoring case, punctuation and suffixes

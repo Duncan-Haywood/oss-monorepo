@@ -7613,7 +7613,7 @@ ${events.map(row).join("\n")}
   <h3>The 1099-K is not your sales</h3>
   <p>Forms 1099-K come by ${esc(dueDate(form1099kDate(y)))}, and box 1a counts what buyers paid before fees and refunds. Checking it month by month against your books before you file is the step that catches a missing report or a double-counted sale: <a href="${href("/1099-k")}">why your 1099-K is higher than your sales</a>.</p>
   <h2>The calendar in ${esc(SITE_NAME)}</h2>
-  <p>The app keeps the dates and the amounts together. Its estimated tax page reads your profit to each period's end from your imported marketplace reports, fees, cost of goods and mileage, and shows what to have paid by the next date; turn on the reminder and it emails you a week before each date with what is still to pay, and stays quiet when the date is covered. The year-end count sheet lists what your books say is on the shelf, and the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> is ready for the April date.</p>
+  <p>The app keeps the dates and the amounts together. Its estimated tax page reads your profit to each period's end from your imported marketplace reports, fees, cost of goods and mileage, and shows what to have paid by the next date; turn on the reminder and it emails you a week before each date with what is still to pay, and stays quiet when the date is covered. Or make a private calendar link from the same page: Google Calendar, Apple Calendar or Outlook then shows each estimated-tax date with your own amount on it, worked out again from your books whenever the calendar refreshes, where the download above has the dates only. The year-end count sheet lists what your books say is on the shelf, and the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> is ready for the April date.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -13730,6 +13730,462 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /quickbooks-for-resellers: the searches resellers make about QuickBooks ("quickbooks for resellers",
+// "quickbooks for ebay sellers", "how to record ebay sales in quickbooks", "poshmark quickbooks"). The page's
+// point: a bank feed sees each payout net of fees and labels, and sees a sourcing trip as one card charge, so
+// books kept from the feed alone understate gross receipts against a 1099-K, hide the fees, and lose cost per
+// item. The fix accountants use is a summary journal entry per platform per month through a clearing account,
+// which is what the app's QuickBooks Online export writes (apps/seller-books/src/worker/services/books/journal.ts).
+// QB_MONTH is one invented March; qbJournal mirrors the app's buildJournal with its default account names, and
+// test/quickbooks-for-resellers.test.mjs runs the same rows through the app's buildJournal and journalCsvRows so
+// the page and the export cannot drift. No Intuit plan, price or feature is quoted: every amount is invented.
+export const QB_MONTH = {
+  month: "2026-03",
+  /** The sales-ledger rows the app would read from each platform's own report (invented amounts). */
+  rows: [
+    {
+      platform: "ebay",
+      date: "2026-03-01",
+      what: "Store subscription",
+      itemSalesCents: 0,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 0,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 2000,
+      cogsCents: 0,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-04",
+      what: "Wool coat",
+      itemSalesCents: 4500,
+      shippingChargedCents: 800,
+      refundCents: 0,
+      feesCents: 690,
+      advertisingCents: 225,
+      postageCents: 735,
+      subscriptionCents: 0,
+      cogsCents: 1200,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-12",
+      what: "Leather boots",
+      itemSalesCents: 2800,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 370,
+      advertisingCents: 0,
+      postageCents: 590,
+      subscriptionCents: 0,
+      cogsCents: 600,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-20",
+      what: "Vintage camera",
+      itemSalesCents: 6200,
+      shippingChargedCents: 1000,
+      refundCents: 0,
+      feesCents: 950,
+      advertisingCents: 310,
+      postageCents: 980,
+      subscriptionCents: 0,
+      cogsCents: 1800,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-26",
+      what: "Partial refund on the boots (a scuff the listing missed), with the fee credit",
+      itemSalesCents: 0,
+      shippingChargedCents: 0,
+      refundCents: 500,
+      feesCents: -60,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 0,
+    },
+    {
+      platform: "poshmark",
+      date: "2026-03-08",
+      what: "Silk blouse",
+      itemSalesCents: 3500,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 700,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 800,
+    },
+    {
+      platform: "poshmark",
+      date: "2026-03-22",
+      what: "Denim skirt",
+      itemSalesCents: 2200,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 440,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 500,
+    },
+  ],
+  /** Deposits the bank feed shows in March: each pays out the rows dated up to `covers` not already paid. */
+  payouts: [
+    { platform: "ebay", date: "2026-03-14", covers: "2026-03-12" },
+    { platform: "ebay", date: "2026-03-28", covers: "2026-03-26" },
+    { platform: "poshmark", date: "2026-03-13", covers: "2026-03-08" },
+  ],
+};
+
+/** The app's default QuickBooks account names (apps/seller-books/src/shared/journal-accounts.ts). */
+export const QB_ACCOUNTS = {
+  sales: "Sales",
+  shipping: "Shipping Income",
+  refunds: "Refunds and Allowances",
+  advertising: "Advertising",
+  fees: "Marketplace Fees",
+  postage: "Postage and Shipping",
+  subscriptions: "Software and Subscriptions",
+  cogs: "Cost of Goods Sold",
+  inventory: "Inventory Asset",
+  clearing: "{platform} Clearing",
+};
+const QB_LABELS = { ebay: "eBay", poshmark: "Poshmark" };
+const qbLabel = (p) => (Object.hasOwn(QB_LABELS, p) ? QB_LABELS[p] : p);
+
+/** What a row moves through the platform's balance: everything but cost of goods. */
+const qbNet = (r) =>
+  r.itemSalesCents +
+  r.shippingChargedCents -
+  r.refundCents -
+  r.feesCents -
+  r.postageCents -
+  r.subscriptionCents;
+
+/** One summary entry per platform per month, as the app's buildJournal writes it with the default accounts. */
+export function qbJournal(rows = QB_MONTH.rows, { includeCogs = false } = {}) {
+  const a = QB_ACCOUNTS;
+  const groups = new Map();
+  for (const r of rows) {
+    const key = `${r.platform}|${r.date.slice(0, 7)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const sum = (list, f) => list.reduce((s, r) => s + f(r), 0);
+  const line = (account, cents, side, description) => {
+    const debit = (side === "debit") === cents >= 0;
+    const abs = Math.abs(cents);
+    return { account, debitCents: debit ? abs : 0, creditCents: debit ? 0 : abs, description };
+  };
+  const entries = [];
+  for (const [key, list] of groups) {
+    const [platform, month] = key.split("|");
+    const label = qbLabel(platform);
+    const desc = (what) => `${label} ${month}: ${what} (Seller Books)`;
+    const cogs = sum(list, (r) => r.cogsCents);
+    const lines = [
+      line(
+        a.sales,
+        sum(list, (r) => r.itemSalesCents),
+        "credit",
+        desc("item sales"),
+      ),
+      line(
+        a.shipping,
+        sum(list, (r) => r.shippingChargedCents),
+        "credit",
+        desc("shipping charged to buyers"),
+      ),
+      line(
+        a.refunds,
+        sum(list, (r) => r.refundCents),
+        "debit",
+        desc("refunds"),
+      ),
+      line(
+        a.advertising,
+        sum(list, (r) => r.advertisingCents),
+        "debit",
+        desc("ads and promoted listings"),
+      ),
+      line(
+        a.fees,
+        sum(list, (r) => r.feesCents - r.advertisingCents),
+        "debit",
+        desc("marketplace fees"),
+      ),
+      line(
+        a.postage,
+        sum(list, (r) => r.postageCents),
+        "debit",
+        desc("postage and shipping labels"),
+      ),
+      line(
+        a.subscriptions,
+        sum(list, (r) => r.subscriptionCents),
+        "debit",
+        desc("platform subscriptions"),
+      ),
+    ];
+    if (includeCogs) {
+      lines.push(line(a.cogs, cogs, "debit", desc("cost of goods sold")));
+      lines.push(line(a.inventory, cogs, "credit", desc("cost of goods sold")));
+    }
+    const nonZero = lines.filter((l) => l.debitCents !== 0 || l.creditCents !== 0);
+    if (nonZero.length === 0) continue;
+    const balance = sum(nonZero, (l) => l.creditCents) - sum(nonZero, (l) => l.debitCents);
+    if (balance !== 0)
+      nonZero.push(
+        line(
+          a.clearing.replaceAll("{platform}", label),
+          balance,
+          "debit",
+          desc("net to the platform balance"),
+        ),
+      );
+    const [y, m] = month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    entries.push({
+      journalNo: `SB-${platform.toUpperCase()}-${month}`.slice(0, 21),
+      platform,
+      month,
+      date: `${month}-${String(last).padStart(2, "0")}`,
+      lines: nonZero,
+    });
+  }
+  entries.sort((x, y) => x.month.localeCompare(y.month) || x.platform.localeCompare(y.platform));
+  return entries;
+}
+
+/** The CSV rows QuickBooks Online's journal-entry import reads, as the app's journalCsvRows writes them. */
+export function qbCsvRows(entries = qbJournal()) {
+  const money = (c) => (c === 0 ? "" : (c / 100).toFixed(2));
+  const us = (iso) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
+  return [
+    ["Journal No.", "Journal Date", "Account Name", "Journal/Description", "Debits", "Credits"],
+    ...entries.flatMap((e) =>
+      e.lines.map((l) => [
+        e.journalNo,
+        us(e.date),
+        l.account,
+        l.description,
+        money(l.debitCents),
+        money(l.creditCents),
+      ]),
+    ),
+  ];
+}
+
+/** The month's figures the page states: what the bank feed sees, what the books say, what the platforms hold. */
+export function qbFigures(ex = QB_MONTH) {
+  const sum = (list, f) => list.reduce((s, r) => s + f(r), 0);
+  const payouts = ex.payouts.map((p, i) => {
+    const prev = ex.payouts
+      .slice(0, i)
+      .filter((q) => q.platform === p.platform)
+      .map((q) => q.covers)
+      .sort()
+      .pop();
+    const rows = ex.rows.filter(
+      (r) => r.platform === p.platform && r.date <= p.covers && (!prev || r.date > prev),
+    );
+    return { ...p, cents: sum(rows, qbNet) };
+  });
+  const platforms = Object.keys(QB_LABELS).map((platform) => {
+    const rows = ex.rows.filter((r) => r.platform === platform);
+    const net = sum(rows, qbNet);
+    const paid = sum(
+      payouts.filter((p) => p.platform === platform),
+      (p) => p.cents,
+    );
+    return { platform, label: qbLabel(platform), net, paid, held: net - paid };
+  });
+  return {
+    payouts,
+    platforms,
+    deposits: sum(payouts, (p) => p.cents),
+    gross: sum(ex.rows, (r) => r.itemSalesCents + r.shippingChargedCents),
+    refunds: sum(ex.rows, (r) => r.refundCents),
+    fees: sum(ex.rows, (r) => r.feesCents),
+    advertising: sum(ex.rows, (r) => r.advertisingCents),
+    postage: sum(ex.rows, (r) => r.postageCents),
+    subscriptions: sum(ex.rows, (r) => r.subscriptionCents),
+    cogs: sum(ex.rows, (r) => r.cogsCents),
+  };
+}
+
+function quickbooksForResellers() {
+  const path = "/quickbooks-for-resellers";
+  const title = "QuickBooks for resellers: what the bank feed misses";
+  const description =
+    "Recording eBay and Poshmark sales in QuickBooks: why bank-feed payouts understate sales and hide fees, and the monthly journal entry that fixes it.";
+  const ex = QB_MONTH;
+  const f = qbFigures(ex);
+  const entries = qbJournal(ex.rows);
+  const csv = qbCsvRows(entries);
+  const by = Object.fromEntries(f.platforms.map((p) => [p.platform, p]));
+  const ebayEntry = entries.find((e) => e.platform === "ebay");
+  const lowered = f.gross - f.deposits;
+  const rowsTable = ex.rows
+    .map(
+      (r) =>
+        `        <tr><th scope="row">${esc(rateDate(r.date))}</th><td>${esc(qbLabel(r.platform))}</td><td>${esc(r.what)}</td><td>${dollars(r.itemSalesCents + r.shippingChargedCents)}</td><td>${dollars(r.refundCents)}</td><td>${dollars(r.feesCents)}</td><td>${dollars(r.postageCents + r.subscriptionCents)}</td><td>${dollars(r.cogsCents)}</td></tr>`,
+    )
+    .join("\n");
+  const payoutRows = f.payouts
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(rateDate(p.date))}</th><td>${esc(qbLabel(p.platform))} payout</td><td>${dollars(p.cents)}</td></tr>`,
+    )
+    .join("\n");
+  const csvTable = csv
+    .slice(1)
+    .map(
+      (r) =>
+        `        <tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join("")}</tr>`,
+    )
+    .join("\n");
+  const heldRows = f.platforms
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.label)} Clearing</th><td>${dollars(p.net)}</td><td>${dollars(p.paid)}</td><td>${dollars(p.held)}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "How do I record eBay sales in QuickBooks?",
+      a: `Not from the deposit alone. An eBay payout is the sales and the shipping buyers paid, less fees, labels and refunds, so booking it as income records a net figure and loses the fees. Instead post a summary journal entry per platform per month: sales and shipping as income, refunds, fees, ads, labels and subscriptions on their own accounts, and the net to an eBay clearing account. Then record each payout as a transfer from that clearing account to the bank. ${SITE_NAME} writes those entries as a CSV for QuickBooks Online's journal-entry import.`,
+    },
+    {
+      q: "Why don't my QuickBooks income and my 1099-K match?",
+      a: `A Form 1099-K reports gross payments, before fees, and a bank feed shows payouts after them. In the example on this page the bank saw ${dollars(f.deposits)} of payouts in March against ${dollars(f.gross)} of sales and buyer-paid shipping, and the difference is not missing income: it is fees, labels, a refund, a subscription and money the platforms had not paid out yet.`,
+    },
+    {
+      q: "Should I post cost of goods sold to QuickBooks?",
+      a: `Only if your purchases go to an inventory asset account in QuickBooks. Many small resellers expense stock when they buy it, from the bank feed; posting cost of goods sold on top of that counts the cost twice. ${SITE_NAME} leaves cost of goods out of the journal unless you tick the box for it, and keeps cost per item on its own side either way, for profit per item and the Schedule C worksheet.`,
+    },
+    {
+      q: "Do I need QuickBooks to sell on eBay or Poshmark?",
+      a: `No. A Schedule C needs gross receipts, cost of goods sold and expenses by line, not a particular program. ${SITE_NAME} keeps those from the platforms' own reports and ends in a Schedule C worksheet; the QuickBooks journal is there for sellers whose accountant keeps the books in QuickBooks Online.`,
+    },
+    {
+      q: "Is the journal a live connection to QuickBooks?",
+      a: "No. It is a CSV file you download and import (Settings, Import data, Journal entries), with the accounts created in QuickBooks first. Each entry's number repeats for the same platform and month, so QuickBooks can warn you before a month is imported twice.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most resellers who keep QuickBooks connect it to their bank and categorise what comes in. For a marketplace seller that loses three things: the sales (the bank sees payouts, net of fees), the fees themselves, and what each item cost. This page shows why with one invented month, and the summary journal entry accountants use to put it right.</p>
+  <h2>What the bank feed sees</h2>
+  <p>A marketplace collects the buyer's money, takes its fees, its label charges and any refund out of it, and pays you the rest, often in several deposits that do not line up with the month. A bank feed sees only those deposits. Categorise one as sales and three things go wrong:</p>
+  ${list([
+    `Income is understated. A <a href="${href("/1099-k")}">Form 1099-K</a> reports gross payments, so your books and the form disagree, and the difference is fees you never recorded.`,
+    "Fees, ads and labels disappear. They were taken out before the money reached the bank, so they never show as expenses: deductible costs, missing from Schedule C.",
+    "Timing drifts. Money sold in March and paid out in April lands in April, and a balance the platform still holds at year end is nowhere.",
+  ])}
+  <p>The purchase side has its own gap. A thrift run or a storage unit shows as one card charge; nothing in the feed says which item it bought or when that item sold. Tying each item's cost to its sale is a separate job, which is what <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> is about.</p>
+  <h2>The fix: one journal entry per platform per month</h2>
+  <p>Accountants who keep books for marketplace sellers post a summary entry per payout period rather than one per order. Income and each kind of cost land on their own accounts, and the net goes to a clearing account for the platform. When the platform pays out, the deposit is a transfer from that clearing account to the bank, not income. What stays in the clearing account is money the platform still holds, or a difference worth a look.</p>
+  <h2>One invented March</h2>
+  <div class="worked">
+    <p class="muted">An invented reseller selling on eBay and Poshmark. Every price, fee, label and payout here is invented, not either platform's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>What the platforms' own reports say</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Platform</th><th scope="col">What</th><th scope="col">Sale and buyer's shipping</th><th scope="col">Refund</th><th scope="col">Fees and ads</th><th scope="col">Labels and subscription</th><th scope="col">Item's cost</th></tr></thead>
+      <tbody>
+${rowsTable}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>What the bank feed shows in March</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Deposit</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${payoutRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Booked from the bank feed, March's sales would be the ${dollars(f.deposits)} deposited. The platforms' reports say ${dollars(f.gross)} of sales and buyer-paid shipping, ${dollars(lowered)} more. That gap is ${dollars(f.fees)} of fees (${dollars(f.advertising)} of it promoted listings), ${dollars(f.postage)} of labels, a ${dollars(f.refunds)} refund, a ${dollars(f.subscriptions)} store subscription, and ${dollars(by.ebay.held + by.poshmark.held)} the platforms had not paid out by March 31. None of it is missing income, and most of it is deductible.</p>
+  <h2>The entries ${esc(SITE_NAME)} writes for that month</h2>
+  <p>These are the rows of the CSV, exactly as the app's QuickBooks Online export writes them with its default account names. Debits equal credits in each entry; the clearing line is the balance.</p>
+  <div class="table-scroll"><table>
+    <caption>quickbooks-journal.csv, March ${esc(ex.month.slice(0, 4))}</caption>
+    <thead><tr>${csv[0].map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>
+${csvTable}
+    </tbody>
+  </table></div>
+  <p>Then each deposit in the bank feed is matched as a transfer from its clearing account, not added as income. After March's three payouts the clearing accounts hold what the platforms still owe:</p>
+  <div class="table-scroll"><table>
+    <caption>Clearing accounts on March 31</caption>
+    <thead><tr><th scope="col">Account</th><th scope="col">Net from the entry</th><th scope="col">Paid out in March</th><th scope="col">Still held</th></tr></thead>
+    <tbody>
+${heldRows}
+    </tbody>
+  </table></div>
+  <p>The eBay entry carries ${ebayEntry.lines.length} lines because ads, labels and the subscription each have their own account; Poshmark's report charged no labels in this example, so its entry has only sales, fees and the clearing line. A line that comes to zero is left out. The ${dollars(f.cogs)} the five items cost is not in these entries: the export leaves cost of goods sold out unless you ask for it, because most small resellers already expense stock from the bank feed, and posting it again would count it twice. When your purchases go to an inventory asset instead, tick the box and each entry gains a cost of goods sold debit and an inventory credit for the same amount.</p>
+  <h2>What stays in the bank feed</h2>
+  <p>The journal covers what the platforms' reports know: sales, shipping charged, refunds, fees, ads, labels and subscriptions. Supplies, a storage unit's rent and stock bought by card still come in through the feed, and mileage is a log rather than a payment (<a href="${href("/mileage-deduction")}">the mileage deduction</a>). Checking each month's deposits against what the books expect is <a href="${href("/reconcile-payouts")}">reconciling payouts</a>.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's own report and the P&amp;L page has a &ldquo;QuickBooks Online journal entries&rdquo; panel: type the account names you use in QuickBooks (or keep the defaults above), choose whether to post cost of goods sold, and download the CSV for whole months. In QuickBooks Online it goes in through Settings, Import data, Journal entries, with the accounts created first. If you do not keep QuickBooks at all, the same numbers end in a <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> without it. Other tools that post payouts into QuickBooks are on <a href="${href("/compare")}">bookkeeping software for resellers, compared</a> and <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((q) => `  <h3>${esc(q.q)}</h3>\n  <p>${esc(q.a)}</p>`).join("\n")}
+  <p class="muted">The entries above are the app's own arithmetic: <code>test/quickbooks-for-resellers.test.mjs</code> runs this month through its journal export. QuickBooks is Intuit's trademark; Intuit does not endorse ${esc(SITE_NAME)}, and this page quotes none of its plans or prices.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "quickbooks" })}</div>`;
+  const text = `# ${title}
+
+A bank feed sees marketplace payouts, net of fees, labels and refunds. Booked as sales, they understate income against a 1099-K (which reports gross payments), hide deductible fees, and drift across months. A thrift run shows as one card charge, with no cost per item.
+
+## The fix
+
+One summary journal entry per platform per month: item sales and buyer-paid shipping as income; refunds, fees, ads, labels and subscriptions on their own accounts; the net to a clearing account per platform. Each payout is then a transfer from the clearing account to the bank. What stays in it is money the platform still holds.
+
+## One invented March (eBay and Poshmark; every amount invented)
+
+${mdList(ex.rows.map((r) => `${r.date}, ${qbLabel(r.platform)}, ${r.what}: sale and shipping ${dollars(r.itemSalesCents + r.shippingChargedCents)}, refund ${dollars(r.refundCents)}, fees ${dollars(r.feesCents)}, labels and subscription ${dollars(r.postageCents + r.subscriptionCents)}, cost ${dollars(r.cogsCents)}.`))}
+
+Deposits: ${f.payouts.map((p) => `${p.date} ${qbLabel(p.platform)} ${dollars(p.cents)}`).join("; ")}; ${dollars(f.deposits)} in all, against ${dollars(f.gross)} of sales and buyer-paid shipping.
+
+The CSV ${SITE_NAME} writes for QuickBooks Online's journal-entry import:
+
+${csv.map((r) => r.join(" | ")).join("\n")}
+
+Still held on March 31: ${f.platforms.map((p) => `${p.label} ${dollars(p.held)}`).join(", ")}. Cost of goods sold (${dollars(f.cogs)}) is posted only on request, so stock expensed from the bank feed is not counted twice.
+
+## Questions
+
+${faqs.map((q) => `### ${q.q}\n\n${q.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "QuickBooks for resellers", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((q) => ({
+          "@type": "Question",
+          name: q.q,
+          acceptedAnswer: { "@type": "Answer", text: q.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /shipping-costs: the searches resellers make about shipping ("are shipping costs tax deductible for resellers",
 // "where do shipping labels go on Schedule C", "is shipping the buyer paid income", "ebay shipping labels
 // taxes"). Shipping runs two ways and lands on different lines: what the buyer paid for shipping is a sale (line
@@ -14760,6 +15216,7 @@ export function allPages() {
     qbiDeductionPage(),
     compare(),
     sellerLedgerAlternative(),
+    quickbooksForResellers(),
     a2xAlternative(),
     linkMyBooksAlternative(),
     myResellerGenieAlternative(),
