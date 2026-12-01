@@ -12,6 +12,8 @@ export interface Inputs {
   priorYearTax: string;
   priorAgiOver150k: boolean;
   mileageRate: string;
+  /** Qualified business loss carried in (Form 8995 line 3); blank = worked out from the books. */
+  qbiLossCarryforward: string;
   paid: [string, string, string, string];
 }
 
@@ -23,6 +25,7 @@ export const EMPTY: Inputs = {
   priorYearTax: "",
   priorAgiOver150k: false,
   mileageRate: "",
+  qbiLossCarryforward: "",
   paid: ["", "", "", ""],
 };
 
@@ -40,8 +43,16 @@ export interface Saved {
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
   mileageRate: number | null;
+  /** Null = worked out from the books (older saved figures have no such field). */
+  qbiLossCarryforward?: number | null;
   paid: [number, number, number, number];
 }
+
+/** A loss typed with or without its parentheses or minus sign is the same loss: kept as a positive figure. */
+export const carryIn = (s: string) => {
+  const v = num(s.replace(/[()]/g, ""));
+  return v == null ? null : Math.abs(v);
+};
 
 const text = (n: number | null) => (n == null || n === 0 ? "" : String(n));
 
@@ -54,6 +65,7 @@ export function fromSaved(s: Saved): Inputs {
     priorYearTax: s.priorYearTax == null ? "" : String(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
     mileageRate: s.mileageRate == null ? "" : String(s.mileageRate),
+    qbiLossCarryforward: s.qbiLossCarryforward == null ? "" : String(s.qbiLossCarryforward),
     paid: s.paid.map(text) as Inputs["paid"],
   };
 }
@@ -67,6 +79,7 @@ export function toSaved(i: Inputs): Saved {
     priorYearTax: num(i.priorYearTax),
     priorAgiOver150k: i.priorAgiOver150k,
     mileageRate: num(i.mileageRate),
+    qbiLossCarryforward: carryIn(i.qbiLossCarryforward),
     paid: i.paid.map((p) => Math.max(0, num(p) ?? 0)) as Saved["paid"],
   };
 }
