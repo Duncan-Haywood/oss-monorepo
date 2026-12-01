@@ -244,6 +244,56 @@ class ChecksTest(unittest.TestCase):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)
 
+    def test_wait_backs_off_to_three_minutes(self):
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": [
+                           {"name": "b", "status": "queued"}]}})
+        t, slept = [0.0], []
+
+        def sleep(s):
+            slept.append(s)
+            t[0] += s
+
+        with redirect_stdout(io.StringIO()):
+            code = lp.cmd_checks(args(number=7, wait=1800), api, sleep=sleep, clock=lambda: t[0])
+        self.assertEqual(code, 3)
+        self.assertEqual(slept[:4], [60, 90, 135, 180])
+        self.assertEqual(max(slept), 180)
+        polls = sum(1 for _, p, _ in api.calls if "check-runs" in p)
+        self.assertLessEqual(polls, 13)  # a flat 60 s poll took 31 in the same 30 min
+
+    def test_rate_limit_mid_wait_pauses_and_polls_again(self):
+        calls = {"n": 0}
+
+        def runs(_):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise lp.ApiError("gh api GET x: API rate limit exceeded for user ID 1")
+            return {"check_runs": [{"name": "a", "status": "completed", "conclusion": "success"}]}
+
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): runs})
+        t, slept = [0.0], []
+
+        def sleep(s):
+            slept.append(s)
+            t[0] += s
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+            code = lp.cmd_checks(args(number=7, wait=1800), api, sleep=sleep, clock=lambda: t[0])
+        self.assertEqual(code, 0)
+        self.assertEqual(slept, [lp.RATE_PAUSE])
+        self.assertIn("rate limited while waiting", err.getvalue())
+
+    def test_rate_limit_without_wait_still_raises(self):
+        def runs(_):
+            raise lp.ApiError("gh api GET x: API rate limit exceeded")
+
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): runs})
+        with self.assertRaises(lp.ApiError):
+            lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+
     def test_ready_flag_readies_draft_before_polling(self):
         api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=True),
                        ("POST", "repos/o/r/pulls/7/ccr/ready_for_review"): {},
