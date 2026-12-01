@@ -28,13 +28,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 0,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
   "errors": [
     "platform/pages faq-visible.test.mjs failed: a FAQ answer's JSON-LD carried an <a> link the visible text rendered as plain words; the link was dropped from that answer. Then run_venture_tests --changed: wall-framing-takeoff 1495, residential-takeoff 1715, open-house-plans 43 tests ok; site page checks 38/38 after the fix.",
-    "GitHub REST rate limit exhausted by my own wait_for --until polling loop; stopped it and waited for the reset."
+    "GitHub REST rate limit exhausted by my own wait_for --until polling loop; stopped it and waited for the reset.",
+    "Portfolio Pages 'test' job failed 3 build tests (canonical, share card, service worker) on how-much-j-channel.html: my generated page lacked </head> (I cut the template at </style>), so injectChrome's locateBody found no body and skipped it. Added </head>; reproduced and confirmed fixed with a local buildSite run."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,6 +50,10 @@
     {
       "file": "platform/ci/wait_for.py",
       "issue": "Using `--until \"<gh api check-runs ...>\"` to wait out starved CI (as CLAUDE.md suggests) polls the API so often that it used up the account's shared 5,000/h REST limit in about 25 minutes (403 at 10:15 UTC), which also blocks every other session. --until should take a poll interval, or land_pr.py checks --wait should keep waiting past a cancelled run superseded by a newer one with the same name (it returned at once on the cancelled risk-review)."
+    },
+    {
+      "file": "platform/pages/build.mjs",
+      "issue": "injectChrome silently returns the page unchanged when locateBody finds no </head>/<body>, so a malformed venture page surfaces only as three unrelated-looking build-test failures in CI (canonical, og tags, service worker). A venture-level check that every page has </head> and <body> would catch it in the venture's own tests."
     }
   ],
   "deviations": [
