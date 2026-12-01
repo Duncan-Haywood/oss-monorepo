@@ -260,13 +260,29 @@ file at all. So the name is typed once and remembered per customer (`qbo_custome
   customers and jobs, and is never created (one made through the API would be a top-level customer,
   not a job under the parent): the send is refused with "add the job under its customer in
   QuickBooks". A typed name is remembered only once the invoice is in QuickBooks.
-- Not yet: reading the connected company's customer list to pick from.
+- Picking from the connected company's customer list (2026-12-01, claim `qbo-customer-picker`):
+  `GET /api/orgs/:orgId/quickbooks/customers` (estimators and up, the people who can send; 409
+  without a connection) reads the active customers and jobs live (`listCustomers` in
+  `packages/qbo-sync`, paged past QuickBooks' 1,000-row query limit up to 10,000, `truncated`
+  beyond), each as its display name or, for a job, `Customer:Job` from `FullyQualifiedName`. The
+  send card offers them as the field's suggestions and says, as the name is typed, whether the
+  name the send would use is in the books, a job the books lack (the send would refuse it), new
+  (the send adds it), or close to a books name (`matchBooksName`, `src/shared/qbo-customer.ts`:
+  case, punctuation, "&"/"and", a leading "The" and trailing legal forms such as Inc, LLC or Co.
+  ignored, and the books' company names compared too), with a "Use" button per suggestion (at
+  most three, customers before jobs). Nothing is picked without the estimator, and reading the
+  list writes nothing. The list is cached five minutes per shop in the browser; names never reach
+  the logs (the count does).
 
 Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
 long name typed on the batch card, blank forgets, a refused download saves nothing, per shop);
 `test/worker/quickbooks.test.ts`, "the send's customer, as the books name it" (a remembered name
 reaches an existing customer without editing it, a typed one is added and remembered, blank goes
-back to the company, `Customer:Job` only to a job that exists).
+back to the company, `Customer:Job` only to a job that exists). The customer list: `test/worker/quickbooks.test.ts`, "the company's customer list for the send
+card" (customers and jobs by full name, estimators only, per shop, a send to a picked job);
+`src/shared/qbo-customer.test.ts` (the close-name rules); `test/e2e/31-quickbooks-customer-picker.spec.ts`
+(the card's "not in your QuickBooks yet", the one-click books spelling, a missing job, one
+customer in the books after two sends).
 
 ## Turning it on (owner)
 

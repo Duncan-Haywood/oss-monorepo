@@ -236,5 +236,13 @@ class TermsInvoiceIntegrationTest(unittest.TestCase):
             self.assertNotIn("Customer GmbH", report)
 
 
+    def test_terms_days_past_year_9999_does_not_crash(self):
+        # Red team 2026-12-01: issue date + terms_days past year 9999 raised OverflowError.
+        for days in (3000000, 99999999999, "9007199254740993"):
+            findings = inspect_payment_terms(_invoice({"terms_days": days}))
+            self.assertEqual([item["rule"] for item in findings], ["INV-054"], days)
+            self.assertIn("terms_days", findings[0]["fix"])
+            self.assertNotIn("Set due_date to", findings[0]["fix"])
+
 if __name__ == "__main__":
     unittest.main()

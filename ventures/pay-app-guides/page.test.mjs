@@ -2,11 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { APP_URL, apply as applyCta } from "./cta.mjs";
+import { sitemap as navSitemap } from "./nav.mjs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 // Read from the folder, not a literal list: parallel PRs that each add a page
 // all edited the same one-line array and conflicted on every merge of main.
 const PAGES = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWith(".html")).sort();
+const SCRIPTS = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs")).sort();
 
 test("every page carries the no-warranty clause, sponsor link, opt-out and honest CTA", () => {
   for (const name of PAGES) {
@@ -30,7 +32,8 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "allowance.mjs", "unitprice.mjs", "mobilization.mjs", "shortpay.mjs", "backcharge.mjs", "pencil.mjs", "escalation.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  // Every script in the folder, not a hand-kept list: new page scripts were added without it.
+  for (const name of [...PAGES, ...SCRIPTS]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -85,7 +88,15 @@ test("change order log inputs are labelled and the guide pages link to it", () =
 test("robots and sitemap list every page", () => {
   assert.match(page("robots.txt"), /Allow: \//);
   const sitemap = page("sitemap.xml");
-  for (const name of PAGES) assert.match(sitemap, new RegExp(name.replace(".", "\\.")));
+  for (const name of PAGES) assert.match(sitemap, new RegExp(name.replace(".", "\\.")), `${name}: run node nav.mjs`);
+  assert.equal(sitemap, navSitemap(), "sitemap.xml is out of date: run node nav.mjs");
+});
+
+test("llms.txt's page list names every page", () => {
+  const llms = page("llms.txt");
+  const list = llms.slice(llms.indexOf("## Pages"), llms.indexOf("\n## ", llms.indexOf("## Pages") + 1));
+  const missing = PAGES.filter((name) => !list.includes(`/pay-app-guides/${name === "index.html" ? ")" : name}`));
+  assert.deepEqual(missing, [], `add an entry under "## Pages" in llms.txt for: ${missing.join(", ")}`);
 });
 
 // Phone layout for the guide tables (style.css, "Guide tables on a phone"): each body row becomes a
@@ -385,39 +396,15 @@ test("Miller Act page: inputs labelled, statute and FAR linked with a read date,
   for (const name of ["prompt-payment-laws.html", "joint-checks.html", "conditional-vs-unconditional-lien-waivers.html"]) assert.match(page(name), /href="miller-act-payment-bond-claims\.html"/, name);
 });
 
-// Guides that carry FAQPage markup (polish, 2026-11-25; every guide since the
-// second pass the same day). The list may only
-// grow: a guide that answers the question people search should keep saying
-// so in a form an answer engine can lift. Each question must also be an h3 in
-// the page's visible "Common questions" section.
-const FAQ_PAGES = [
-  "california-preliminary-notice.html", "arizona-preliminary-notice.html", "florida-notice-to-owner.html", "michigan-notice-of-furnishing.html", "ohio-notice-of-furnishing.html", "notice-of-intent-to-lien.html", "utah-preliminary-notice.html", "washington-notice-to-owner.html", "oregon-notice-of-right-to-lien.html", "nevada-notice-of-right-to-lien.html", "texas-lien-notice.html", "north-carolina-notice-to-lien-agent.html", "certificate-of-insurance-for-subcontractors.html", "change-order-log.html", "change-orders-schedule-of-values.html",
-  "conditional-vs-unconditional-lien-waivers.html", "gc-portal-billing.html",
-  "electrical-contractor-billing.html", "mechanical-contractor-billing.html", "drywall-contractor-billing.html", "concrete-contractor-billing.html",
-  "site-work-contractor-billing.html", "roofing-contractor-billing.html", "masonry-contractor-billing.html", "painting-contractor-billing.html",
-  "finish-carpentry-contractor-billing.html", "flooring-contractor-billing.html", "glazing-contractor-billing.html", "steel-contractor-billing.html",
-  "fire-protection-contractor-billing.html", "low-voltage-contractor-billing.html", "framing-contractor-billing.html", "plumbing-contractor-billing.html", "insulation-contractor-billing.html", "landscaping-contractor-billing.html", "demolition-contractor-billing.html",
-  "front-loading-schedule-of-values.html", "how-to-fill-out-a-pay-application.html", "progress-billing.html",
-  "how-to-write-an-rfi.html", "index.html", "joint-checks.html", "lien-waiver-forms-by-state.html",
-  "lien-waiver-log.html", "lien-waiver-form.html", "miller-act-payment-bond-claims.html", "state-payment-bond-claims.html",
-  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pencil-draw.html", "material-price-escalation.html", "pay-app-cash-forecast.html",
-  "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "buildertrend-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
-  "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
-  "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",
-  "schedule-of-values-template.html", "construction-invoice-template.html", "change-order-template.html", "wip-schedule-template.html", "three-week-lookahead-template.html", "stored-materials-billing.html", "allowance-billing.html", "unit-price-billing.html", "mobilization-billing.html",
-  "sworn-statement.html", "final-payment-affidavit.html", "tm-tickets.html", "punch-list.html", "daily-report-template.html", "submittal-log-template.html",
-  "es-como-llenar-una-solicitud-de-pago.html",
-  "es-renuncia-de-gravamen-condicional-e-incondicional.html",
-  // state-forms.mjs: one page per state with statutory waiver forms
-  ...["arizona", "california", "florida", "georgia", "massachusetts", "michigan", "mississippi", "missouri", "nevada", "texas", "utah", "wyoming"].map((s) => `${s}-lien-waiver-forms.html`),
-  // bond-states.mjs: one page per state with public job bond claim steps (named in its nav group)
-  ...readdirSync(new URL("./", import.meta.url)).filter((f) => /-payment-bond-claims\.html$|-public-job-lien-on-funds\.html$/.test(f) && f !== "state-payment-bond-claims.html" && f !== "miller-act-payment-bond-claims.html"),
-];
-
-test("guides with an FAQ keep FAQPage markup that matches visible questions", () => {
+// Every page carries FAQPage markup (polish, 2026-11-25; every guide since the second pass the
+// same day): a guide that answers the question people search should keep saying so in a form an
+// answer engine can lift. Each question must also be an h3 in the page's visible "Common
+// questions" section. Read from the folder: the hand-kept list of FAQ pages was one more line
+// every new page had to add, and it only ever equalled the folder.
+test("every page keeps FAQPage markup that matches visible questions (a new guide ships with one)", () => {
   // Compare in the HTML's own escaped form: no tag stripping or entity decoding here.
   const escape = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  for (const name of FAQ_PAGES) {
+  for (const name of PAGES) {
     const html = page(name);
     const block = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .flatMap((m) => { const d = JSON.parse(m[1]); return Array.isArray(d) ? d : d["@graph"] || [d]; })
@@ -428,12 +415,6 @@ test("guides with an FAQ keep FAQPage markup that matches visible questions", ()
     const visible = [...faq[1].matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => m[1].trim());
     for (const q of block.mainEntity) assert.ok(visible.includes(escape(q.name)), `${name}: "${q.name}" not shown on the page`);
   }
-});
-
-test("every guide page carries an FAQ (a new guide ships with one)", () => {
-  const all = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html"));
-  const missing = all.filter((f) => !FAQ_PAGES.includes(f));
-  assert.deepEqual(missing, [], `add a "Common questions" section and FAQPage JSON-LD, then list the page in FAQ_PAGES: ${missing.join(", ")}`);
 });
 
 test("certificate of insurance guide: says the certificate is not the coverage, names each endorsement, cites and dates its sources", () => {

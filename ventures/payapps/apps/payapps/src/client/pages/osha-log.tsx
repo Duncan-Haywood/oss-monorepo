@@ -407,6 +407,9 @@ export function OshaLogPage() {
         <a className="underline" href={`${base}/${year}.csv`}>
           Download the {year} log (CSV)
         </a>
+        <a className="underline" href={`${base}/${year}-300a.pdf`}>
+          Print the {year} 300A summary (PDF)
+        </a>
       </div>
 
       <section className="card space-y-2">

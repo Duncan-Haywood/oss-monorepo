@@ -21,6 +21,7 @@ import {
   type TokenStore,
 } from "@qbo-sync";
 import type {
+  QuickBooksCustomersDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteInvoiceLineDto,
@@ -514,6 +515,32 @@ export async function listInvoiceItems(
     };
   } catch (e) {
     rethrowQbo(e, "the item list");
+  }
+}
+
+/**
+ * The connected company's active customers and jobs, read live, so the estimator picks the name the
+ * books already use instead of typing a near-copy that QuickBooks would add as a second customer.
+ * Names go to the browser only; logs carry the count.
+ */
+export async function listBooksCustomers(
+  ctx: AppContext,
+  orgId: string,
+): Promise<QuickBooksCustomersDto> {
+  const { books } = await connectedBooks(ctx, orgId);
+  try {
+    const { customers, truncated } = await books.listCustomers();
+    ctx.logger.info("quickbooks.customers_listed", { orgId, count: customers.length, truncated });
+    return {
+      customers: customers.map((c) => ({
+        name: c.fullName,
+        company: c.companyName ?? null,
+        job: c.job,
+      })),
+      truncated,
+    };
+  } catch (e) {
+    rethrowQbo(e, "the customer list");
   }
 }
 

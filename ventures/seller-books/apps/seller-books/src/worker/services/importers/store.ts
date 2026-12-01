@@ -10,7 +10,13 @@ import { badRequest } from "../../lib/errors";
 import { newId, sha256Hex } from "../../lib/ids";
 import { assertImportAllowed } from "../billing/service";
 import { type FreeUnit, takeUnits } from "../books/units";
-import { ImportFormatError, type ImportParseResult, REPORTS, type ReportKey } from "./index";
+import {
+  betterReport,
+  ImportFormatError,
+  type ImportParseResult,
+  REPORTS,
+  type ReportKey,
+} from "./index";
 import { parseMappedCsv } from "./mapped";
 
 /** A fixed report layout, or another marketplace's file read with the columns the seller chose. */
@@ -30,6 +36,21 @@ export interface ImportSummary {
   warnings: string[];
 }
 
+/**
+ * Refuses a file that is plainly another supported report than the one chosen (the form's Report list
+ * starts on eBay, so a first Poshmark upload often goes in as "eBay"), naming the right one. `details`
+ * carries its key so the form can switch to it. Called when the chosen report's parser refused the file,
+ * and also when it accepted it: a Cash App file reads as an eBay report with one sale and ten charges.
+ */
+function wrongReport(chosen: ReportKey, text: string, missing?: unknown) {
+  const better = betterReport(text, chosen);
+  if (!better) return null;
+  return badRequest(
+    `This file looks like “${REPORTS[better.key].label}”, not “${REPORTS[chosen].label}”. Choose that report and import again.`,
+    { suggestedReport: better.key, suggestedLabel: REPORTS[better.key].label, missing },
+  );
+}
+
 export async function importReport(
   ctx: AppContext,
   orgId: string,
@@ -37,6 +58,7 @@ export async function importReport(
   source: ImportSource,
   fileName: string,
   text: string,
+  opts: { keepReport?: boolean } = {},
 ): Promise<ImportSummary> {
   let parsed: ImportParseResult;
   let platform: Platform;
@@ -51,8 +73,22 @@ export async function importReport(
       platform = source.platform;
     }
   } catch (e) {
-    if (e instanceof ImportFormatError) throw badRequest(e.message, e.details);
+    if (e instanceof ImportFormatError) {
+      if (typeof source === "string") {
+        const wrong = wrongReport(source, text, e.details);
+        if (wrong) throw wrong;
+        throw badRequest(
+          `${e.message} If the file comes from a marketplace that is not in the Report list, use “Another platform: match the columns yourself”.`,
+          e.details,
+        );
+      }
+      throw badRequest(e.message, e.details);
+    }
     throw e;
+  }
+  if (typeof source === "string" && !opts.keepReport) {
+    const wrong = wrongReport(source, text);
+    if (wrong) throw wrong;
   }
   const db = ctx.db;
 

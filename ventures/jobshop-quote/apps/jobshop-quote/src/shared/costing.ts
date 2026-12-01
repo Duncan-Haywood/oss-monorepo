@@ -127,6 +127,10 @@ export const emptyCostInputs = (quantities: number[] = [1]): CostInputs => ({
 export const cycleText = (cycleMinutesPerPart: number | null) =>
   cycleMinutesPerPart === null ? "cycle not entered" : `cycle ${cycleMinutesPerPart} min/part`;
 
+/** "setup 45 min", or "setup not entered" for an operation whose Setup box was cleared. */
+export const setupText = (setupMinutes: number | null) =>
+  setupMinutes === null ? "setup not entered" : `setup ${setupMinutes} min`;
+
 /**
  * The quote editor's "Fallout %" box: "" is none (undefined), "3" or "2.5%" is 300 or 250 bps.
  * "invalid" for anything else, or above MAX_FALLOUT_BPS, so the line keeps its last good value.
@@ -242,6 +246,7 @@ export type CostIssueCode =
   | "material_not_chosen"
   | "no_operations"
   | "operation_needs_cycle_time"
+  | "operation_needs_setup_time"
   | "operation_has_no_time";
 
 export interface CostIssue {
@@ -352,6 +357,12 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       issues.push({
         code: "operation_needs_cycle_time",
         message: `Enter the cycle minutes per part for operation ${i + 1} (${name}); 0 for a setup-only operation`,
+      });
+    }
+    if (op.setupMinutes === null) {
+      issues.push({
+        code: "operation_needs_setup_time",
+        message: `Enter the setup minutes for operation ${i + 1} (${name}); 0 if the machine is already set up`,
       });
     } else if (op.setupMinutes === 0 && op.cycleMinutesPerPart === 0) {
       issues.push({
@@ -489,7 +500,7 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
     if (!machine) continue;
     const setupRate = machine.setupRateCents ?? machine.hourlyRateCents;
     basis.push(
-      `${op.label || machine.name} on ${machine.name}: ${fmt(op.setupMinutes, 1)} min setup at ${money(
+      `${op.label || machine.name} on ${machine.name}: ${fmt(op.setupMinutes ?? 0, 1)} min setup at ${money(
         setupRate,
       )}/h, ${fmt(op.cycleMinutesPerPart ?? 0, 2)} min per part at ${money(machine.hourlyRateCents)}/h`,
     );
@@ -547,7 +558,7 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
     for (const { op, machine } of ops) {
       if (!machine) continue;
       setupCents += roundCents(
-        (op.setupMinutes / 60) * (machine.setupRateCents ?? machine.hourlyRateCents),
+        ((op.setupMinutes ?? 0) / 60) * (machine.setupRateCents ?? machine.hourlyRateCents),
       );
       runCents += roundCents(
         ((op.cycleMinutesPerPart ?? 0) / 60) * machine.hourlyRateCents * starts,
