@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI run red: platform/pages/title-length.test.mjs (titles over 70 chars) caught the new page's 76-char title; shortened and re-pushed. The venture's own tests don't run that repo-wide check, so run `node --test platform/pages/title-length.test.mjs` after adding a route."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
