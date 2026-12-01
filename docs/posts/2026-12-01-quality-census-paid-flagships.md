@@ -318,5 +318,38 @@ Still open, both low: the Miller page's countdown runs to the statute's date, no
 date. And 33 of 39 bond jurisdictions are checked only against the paid app's source, a
 check that is skipped outside the monorepo.
 
+## Re-audit the same evening: the residential takeoff's seven defects
+
+Eleven product commits landed on the residential takeoff after its first audit. A
+[re-audit](../../portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json)
+checked all seven earlier defects against `main`.
+
+**Four are closed:**
+- **Rake framing is counted.** A 28 x 40 ft 6:12 gable with a 12 in rake now gets 4 barge
+  rafters of 200-7/16 in and 36 ladder blocks of 10-1/2 in. We worked both out by hand: the
+  block is the rake less the 1-1/2 in barge, and each 200-7/16 in barge takes
+  floor(200.4375 / 24) + 1 = 9 blocks. At an 18 in rake it switches to 36 flat 2x4 lookouts of
+  47-3/4 in, reaching back to the rafter 31-1/4 in in from the wall. They are on the
+  supplier material list too.
+- **Wall sheathing.** The 12 ft wall with one window now takes three 4x9 sheets, not four.
+- **The licence row and the dates claim** in the README, fixed in the first audit's PR.
+
+**Three are still open:**
+- the fork of the free edition, with 222 modules that are byte copies and 50 that have diverged;
+- a 1,986-line engine and a 270 KB page with the whole app inline;
+- the PDF wall finder, never measured on a residential permit set.
+
+The PDF finder is why fitness stays at 2.
+
+Every quantity we recomputed matched, and 1,743 of 1,745 tests pass (2 skipped). We seeded five
+bugs in the new rake code. One survived: dropping the block at one end of a barge whose length
+is an exact multiple of the spacing. No test roof had a barge like that. This PR adds that
+boundary case, and the same bug now fails it. One new low finding: lookouts reach back only as
+far as the rake overhang. At a 24 in rake that gives a back span of about 1.4 times the
+overhang, while the common rule of thumb is about twice. The note says the method is not
+checked against code, but it does not name this rule.
+
+**Verdict: still meets the bar, fitness 2.**
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*

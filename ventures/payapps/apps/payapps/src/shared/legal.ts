@@ -18,7 +18,9 @@
 // injuries or illnesses a company enters, readable by its editors only).
 // "2026-12-01.2": the Privacy Policy covers the company's mailing address and telephone
 // (Company details).
-export const POLICY_VERSION = "2026-12-01.2";
+// "2026-12-01.3": the company's mailing address and telephone are also printed on the pay
+// application summary and change order requests, and fill a new sworn statement.
+export const POLICY_VERSION = "2026-12-01.3";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

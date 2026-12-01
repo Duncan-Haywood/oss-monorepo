@@ -176,4 +176,28 @@ describe("year-end README", () => {
     expect(t).toContain("no line 9 amount");
     expect(t).not.toContain("WARNINGS");
   });
+
+  it("names each rebuilt purchase record, and says one in the singular", () => {
+    const names = [
+      "purchase-receipts/2026-03-04 Smith estate sale 30.00 REBUILT prc_a.pdf",
+      "purchase-receipts/2026-05-06 Goodwill 8.00 REBUILT prc_b.jpg",
+    ];
+    const two = yearEndReadme({
+      ...base,
+      purchaseReceipts: { files: 3, lots: 1, items: 1, rebuilt: names },
+    });
+    expect(two).toContain("2 of these files are marked REBUILT in their names");
+    expect(two).toContain("not the receipts from the seller:");
+    for (const n of names) expect(two).toContain(`\r\n      ${n}\r\n`);
+    const one = yearEndReadme({
+      ...base,
+      purchaseReceipts: { files: 3, lots: 1, items: 1, rebuilt: names.slice(0, 1) },
+    });
+    expect(one).toContain("1 of these files is marked REBUILT in its name");
+    const none = yearEndReadme({
+      ...base,
+      purchaseReceipts: { files: 3, lots: 1, items: 1, rebuilt: [] },
+    });
+    expect(none).not.toContain("REBUILT");
+  });
 });
