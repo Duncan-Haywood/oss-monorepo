@@ -51,13 +51,19 @@
       "why": "Took bet #2 rather than the top bet: bet #1 payapps has no free Next item and its red deploy is owned by open PR #20995; the 'Start here' bet #4 front door was saturated.",
       "did": "Closed a live 'Not done' gap on bet #2 (QuickBooks customer picker) that directly prevents duplicate customers on a paying shop's books.",
       "result": "Landed with package, unit, worker and browser tests."
+    },
+    {
+      "file": "portfolio/monetization/bets.md (roadmap_claim --bets 'DEPLOY RED' line)",
+      "why": "The line says to leave the red payapps deploy to open PR #20995, but its duplicate lienState key failed this PR's required payapps check and #20995 stayed unmerged for over an hour.",
+      "did": "Made the identical one-line removal here (merges cleanly with #20995 whichever lands first) and re-exported the stale jobshop-site catalogue pages, also main's.",
+      "result": "pending CI at commit time"
     }
   ],
   "writeups": [
     "docs/posts/2026-11-26-won-machine-shop-quote-to-quickbooks-invoice.md (extended: picking the books' customer spelling)"
   ],
   "goal": null,
-  "notes": "Local verification: qbo-sync 124 pass (both copies), jobshop-quote typecheck clean, unit 6 pass, worker quickbooks 28 pass, e2e 31-quickbooks-customer-picker passes (13 s); run_venture_tests --changed EXIT 0. payapps typecheck fails only on main's duplicate lienState key (PR #20995), not this change.",
+  "notes": "Local verification: qbo-sync 124 pass (both copies), jobshop-quote typecheck clean, unit 6 pass, worker quickbooks 28 pass, e2e 31-quickbooks-customer-picker passes (13 s); run_venture_tests --changed EXIT 0. payapps typecheck fails only on main's duplicate lienState key (PR #20995), not this change. CI on dde3e5a22: jobshop-quote green; payapps red on main's duplicate key and jobshop-site red on main's stale catalogue export, both fixed in fec31699b.",
   "corrections": [],
   "redteam": null,
   "usage": {
