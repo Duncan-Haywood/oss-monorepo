@@ -283,6 +283,105 @@ describe("purchase receipts", () => {
     expect(files.get(itemName)).toEqual(jacketBody);
     const readme = new TextDecoder().decode(files.get("README.txt"));
     expect(readme).toContain("2 file(s) on 1 lot(s) and 1 item(s)");
+    expect(readme).not.toContain("REBUILT");
+  });
+
+  it("marks a rebuilt record on upload or later, counts items with only one, and names it in the ZIP", async () => {
+    const { userId, orgId } = await setupTenant();
+    const lot = await addLot(orgId, userId, "2026-03-04"); // three items, $30.00
+    const jacket = await addItem(orgId, userId, "Denim jacket", 800, "2026-05-06");
+    const note = pdf("rebuilt from the March 4 withdrawal, the sale listing and photos");
+    const upRebuilt = (path: string, name: string, body: Uint8Array<ArrayBuffer>) =>
+      api(
+        `/api/orgs/${orgId}/inventory/${path}/receipts?name=${encodeURIComponent(name)}&rebuilt=1`,
+        {
+          method: "POST",
+          as: userId,
+          headers: { "Content-Type": "application/octet-stream" },
+          body,
+        },
+      );
+    const res = await upRebuilt(`lots/${lot}`, "estate-note.pdf", note);
+    expect(res.status).toBe(201);
+    const onLot = await json<{ id: string; rebuilt: boolean }>(res);
+    expect(onLot.rebuilt).toBe(true);
+    const plain = await json<{ id: string; rebuilt: boolean }>(
+      await upload(orgId, `items/${jacket}`, "statement.pdf", pdf("card line"), userId),
+    );
+    expect(plain.rebuilt).toBe(false);
+
+    const listed = await json<{ items: { id: string; rebuilt: boolean }[] }>(
+      await api(`/api/orgs/${orgId}/inventory/lots/${lot}/receipts`, { as: userId }),
+    );
+    expect(listed.items).toEqual([expect.objectContaining({ id: onLot.id, rebuilt: true })]);
+
+    // Rebuilt files still cover the cost; the proof says which items have nothing else.
+    let p = await proof(orgId, userId);
+    expect(p).toMatchObject({ covered: 4, missing: 0, rebuiltOnly: 3, rebuiltOnlyCents: 3000 });
+
+    // Marked later, from the list; and an original receipt on the lot ends "rebuilt only".
+    const patch = (path: string, id: string, body: unknown, as = userId) =>
+      api(`/api/orgs/${orgId}/inventory/${path}/receipts/${id}`, {
+        method: "PATCH",
+        as,
+        json: body,
+      });
+    expect((await patch(`items/${jacket}`, plain.id, { rebuilt: true })).status).toBe(200);
+    p = await proof(orgId, userId);
+    expect(p).toMatchObject({ rebuiltOnly: 4, rebuiltOnlyCents: 3800 });
+    expect((await patch(`items/${jacket}`, plain.id, { rebuilt: "yes" })).status).toBe(400);
+    expect((await patch(`lots/${lot}`, plain.id, { rebuilt: false })).status).toBe(404);
+    const receipt = await json<{ id: string }>(
+      await upload(orgId, `lots/${lot}`, "found-it.pdf", pdf("the sale's own slip"), userId),
+    );
+    p = await proof(orgId, userId);
+    expect(p).toMatchObject({ covered: 4, rebuiltOnly: 1, rebuiltOnlyCents: 800 });
+
+    // Another shop cannot change it, and a viewer cannot either.
+    const other = await setupTenant();
+    expect(
+      (
+        await api(`/api/orgs/${other.orgId}/inventory/items/${jacket}/receipts/${plain.id}`, {
+          method: "PATCH",
+          as: other.userId,
+          json: { rebuilt: false },
+        })
+      ).status,
+    ).toBe(404);
+    const viewer = await createTestUser();
+    await testDb()
+      .insert(member)
+      .values({ id: newId("mem"), organizationId: orgId, userId: viewer.id, role: "viewer" });
+    expect((await patch(`items/${jacket}`, plain.id, { rebuilt: false }, viewer.id)).status).toBe(
+      403,
+    );
+
+    const exported = await json<{ records: Record<string, Record<string, unknown>[]> }>(
+      await api(`/api/orgs/${orgId}/export`, { as: userId }),
+    );
+    expect(
+      exported.records.purchaseReceipts
+        ?.filter((r) => r.rebuilt === true)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual([onLot.id, plain.id].sort());
+
+    const zipRes = await api(`/api/orgs/${orgId}/reports/year-end.zip?year=2026`, { as: userId });
+    expect(zipRes.status).toBe(200);
+    const files = unzipStoredBytes(new Uint8Array(await zipRes.arrayBuffer()));
+    const lotRebuilt = `purchase-receipts/2026-03-04 Smith estate sale 30.00 REBUILT ${onLot.id}.pdf`;
+    const lotOriginal = `purchase-receipts/2026-03-04 Smith estate sale 30.00 ${receipt.id}.pdf`;
+    const jacketRebuilt = `purchase-receipts/2026-05-06 Goodwill 8.00 REBUILT ${plain.id}.pdf`;
+    expect([...files.keys()].filter((k) => k.startsWith("purchase-receipts/")).sort()).toEqual(
+      [lotOriginal, lotRebuilt, jacketRebuilt].sort(),
+    );
+    expect(files.get(lotRebuilt)).toEqual(note);
+    const readme = new TextDecoder().decode(files.get("README.txt"));
+    expect(readme).toContain("3 file(s) on 1 lot(s) and 1 item(s)");
+    expect(readme).toContain("2 of these files are marked REBUILT in their names");
+    expect(readme).toContain(`      ${lotRebuilt}\r\n`);
+    expect(readme).toContain(`      ${jacketRebuilt}\r\n`);
+    expect(readme).not.toContain(`      ${lotOriginal}`);
   });
 });
 

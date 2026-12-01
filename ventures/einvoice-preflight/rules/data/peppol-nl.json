@@ -1,0 +1,591 @@
+[
+  {
+    "id": "NL-R-001",
+    "source": "peppol",
+    "terms": [
+      "BT-25"
+    ],
+    "en": {
+      "title": "Dutch credit note without the invoice it corrects",
+      "meaning": "When the seller's address is in the Netherlands, a Peppol credit note must name the invoice it corrects (Preceding invoice reference, BT-25). In UBL the rule runs on every CreditNote document; in CII on type codes 81, 83, 381, 396 and 532. The buyer's country does not matter.",
+      "causes": [
+        "The software issues the credit note as a free-standing document, for example a goodwill credit, with no link to an invoice.",
+        "The original invoice number was put in a note or in the order reference instead of the billing reference.",
+        "An invoice template was copied to make the credit note and the reference block was never added."
+      ],
+      "fix": [
+        "Put the number of the invoice being corrected in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) or ram:InvoiceReferencedDocument/ram:IssuerAssignedID in the header settlement (CII).",
+        "If the credit covers several invoices, add one billing reference per invoice.",
+        "For a credit with no invoice behind it, agree with the buyer which invoice to refer to; the Dutch rules do not accept a credit note without one."
+      ]
+    },
+    "de": {
+      "title": "Niederländische Gutschrift ohne die korrigierte Rechnung",
+      "meaning": "Liegt die Anschrift des Verkäufers in den Niederlanden, muss eine Peppol-Gutschrift die Rechnung nennen, die sie korrigiert (Referenz auf eine vorausgegangene Rechnung, BT-25). In UBL gilt die Regel für jedes CreditNote-Dokument, in CII für die Typcodes 81, 83, 381, 396 und 532. Das Land des Käufers spielt keine Rolle.",
+      "causes": [
+        "Die Software stellt die Gutschrift als eigenständiges Dokument aus, etwa als Kulanzgutschrift ohne Bezug zu einer Rechnung.",
+        "Die ursprüngliche Rechnungsnummer steht in einem Hinweis oder in der Bestellreferenz statt in der Rechnungsreferenz.",
+        "Die Gutschrift wurde aus einer Rechnungsvorlage kopiert, und der Referenzblock wurde nie ergänzt."
+      ],
+      "fix": [
+        "Tragen Sie die Nummer der korrigierten Rechnung in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) bzw. ram:InvoiceReferencedDocument/ram:IssuerAssignedID in den Kopf-Abrechnungsdaten (CII) ein.",
+        "Betrifft die Gutschrift mehrere Rechnungen, fügen Sie je Rechnung eine Rechnungsreferenz hinzu.",
+        "Steht keine Rechnung dahinter, stimmen Sie mit dem Käufer ab, auf welche Rechnung Sie sich beziehen; die niederländischen Regeln lassen keine Gutschrift ohne Referenz zu."
+      ]
+    },
+    "fr": {
+      "title": "Avoir néerlandais sans la facture qu'il corrige",
+      "meaning": "Lorsque l'adresse du vendeur est aux Pays-Bas, un avoir Peppol doit indiquer la facture qu'il corrige (référence à une facture antérieure, BT-25). En UBL, la règle s'applique à tout document CreditNote ; en CII, aux codes de type 81, 83, 381, 396 et 532. Le pays de l'acheteur n'entre pas en compte.",
+      "causes": [
+        "Le logiciel émet l'avoir comme un document autonome, par exemple un avoir commercial sans lien avec une facture.",
+        "Le numéro de la facture d'origine figure dans une note ou dans la référence de commande au lieu de la référence de facturation.",
+        "L'avoir a été copié d'un modèle de facture et le bloc de référence n'a jamais été ajouté."
+      ],
+      "fix": [
+        "Indiquez le numéro de la facture corrigée dans cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) ou ram:InvoiceReferencedDocument/ram:IssuerAssignedID dans le règlement d'en-tête (CII).",
+        "Si l'avoir porte sur plusieurs factures, ajoutez une référence de facturation par facture.",
+        "Pour un avoir sans facture d'origine, convenez avec l'acheteur de la facture à citer ; les règles néerlandaises n'acceptent pas d'avoir sans référence."
+      ]
+    },
+    "nl": {
+      "title": "Nederlandse creditnota zonder de factuur die ze corrigeert",
+      "meaning": "Als het adres van de verkoper in Nederland ligt, moet een Peppol-creditnota de factuur noemen die ze corrigeert (verwijzing naar voorgaande factuur, BT-25). In UBL geldt de regel voor elk CreditNote-document, in CII voor de typecodes 81, 83, 381, 396 en 532. Het land van de koper doet er niet toe.",
+      "causes": [
+        "De software maakt de creditnota als losstaand document, bijvoorbeeld een coulancecreditering zonder koppeling aan een factuur.",
+        "Het oorspronkelijke factuurnummer staat in een notitie of in de orderreferentie in plaats van in de factuurverwijzing.",
+        "De creditnota is gekopieerd van een factuursjabloon en het verwijzingsblok is nooit toegevoegd."
+      ],
+      "fix": [
+        "Zet het nummer van de gecorrigeerde factuur in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) of ram:InvoiceReferencedDocument/ram:IssuerAssignedID in de afrekengegevens van de kop (CII).",
+        "Gaat de creditnota over meerdere facturen, voeg dan per factuur een factuurverwijzing toe.",
+        "Staat er geen factuur achter, spreek met de koper af naar welke factuur u verwijst; de Nederlandse regels aanvaarden geen creditnota zonder verwijzing."
+      ]
+    },
+    "ubl": "<cac:BillingReference>\n  <cac:InvoiceDocumentReference>\n    <cbc:ID>INV-2026-0042</cbc:ID>\n    <cbc:IssueDate>2026-08-24</cbc:IssueDate>\n  </cac:InvoiceDocumentReference>\n</cac:BillingReference>",
+    "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceReferencedDocument>\n    <ram:IssuerAssignedID>INV-2026-0042</ram:IssuerAssignedID>\n  </ram:InvoiceReferencedDocument>\n</ram:ApplicableHeaderTradeSettlement>"
+  },
+  {
+    "id": "NL-R-002",
+    "source": "peppol",
+    "terms": [
+      "BT-35",
+      "BT-37",
+      "BT-38"
+    ],
+    "en": {
+      "title": "Dutch seller's address lacks street, city or post code",
+      "meaning": "For a seller in the Netherlands the seller's postal address must contain three elements: street name (BT-35), city (BT-37) and post code (BT-38). Plain EN 16931 asks only for the country, so files that pass elsewhere fail here. A second address line does not stand in for the street name.",
+      "causes": [
+        "The street and house number were typed into a second address line (cbc:AdditionalStreetName or cac:AddressLine) and the street name field was left out.",
+        "The company record in the accounting software has only a city, or a post office box with no post code.",
+        "An empty element was written; that fails PEPPOL-EN16931-R008 (no empty elements) instead."
+      ],
+      "fix": [
+        "Fill in the street and house number, the city and the post code in your company details in the invoicing software.",
+        "In UBL use cbc:StreetName, cbc:CityName and cbc:PostalZone; in CII ram:LineOne, ram:CityName and ram:PostcodeCode, inside the seller's postal address.",
+        "Send the invoice again and check that none of the three is empty."
+      ]
+    },
+    "de": {
+      "title": "Anschrift des niederländischen Verkäufers ohne Straße, Ort oder PLZ",
+      "meaning": "Bei einem Verkäufer in den Niederlanden muss die Postanschrift des Verkäufers drei Elemente enthalten: Straße (BT-35), Ort (BT-37) und Postleitzahl (BT-38). Die reine EN 16931 verlangt nur das Land, daher scheitern hier Dateien, die anderswo bestehen. Eine zweite Adresszeile ersetzt die Straße nicht.",
+      "causes": [
+        "Straße und Hausnummer stehen in einer zweiten Adresszeile (cbc:AdditionalStreetName oder cac:AddressLine), das Feld für die Straße fehlt.",
+        "Im Firmenstammsatz der Buchhaltungssoftware steht nur ein Ort oder ein Postfach ohne Postleitzahl.",
+        "Es wurde ein leeres Element geschrieben; das scheitert stattdessen an PEPPOL-EN16931-R008 (keine leeren Elemente)."
+      ],
+      "fix": [
+        "Ergänzen Sie in den Firmendaten der Rechnungssoftware Straße und Hausnummer, Ort und Postleitzahl.",
+        "In UBL verwenden Sie cbc:StreetName, cbc:CityName und cbc:PostalZone, in CII ram:LineOne, ram:CityName und ram:PostcodeCode, jeweils in der Postanschrift des Verkäufers.",
+        "Senden Sie die Rechnung erneut und prüfen Sie, dass keines der drei Elemente leer ist."
+      ]
+    },
+    "fr": {
+      "title": "Adresse du vendeur néerlandais sans rue, ville ou code postal",
+      "meaning": "Pour un vendeur établi aux Pays-Bas, l'adresse postale du vendeur doit contenir trois éléments : la rue (BT-35), la ville (BT-37) et le code postal (BT-38). L'EN 16931 seule n'exige que le pays, si bien que des fichiers acceptés ailleurs échouent ici. Une deuxième ligne d'adresse ne remplace pas la rue.",
+      "causes": [
+        "La rue et le numéro ont été saisis dans une ligne d'adresse complémentaire (cbc:AdditionalStreetName ou cac:AddressLine) et le champ de la rue est absent.",
+        "La fiche de l'entreprise dans le logiciel comptable ne contient qu'une ville, ou une boîte postale sans code postal.",
+        "Un élément vide a été écrit ; c'est alors PEPPOL-EN16931-R008 (pas d'éléments vides) qui échoue."
+      ],
+      "fix": [
+        "Complétez la rue et le numéro, la ville et le code postal dans les coordonnées de l'entreprise du logiciel de facturation.",
+        "En UBL, utilisez cbc:StreetName, cbc:CityName et cbc:PostalZone ; en CII, ram:LineOne, ram:CityName et ram:PostcodeCode, dans l'adresse postale du vendeur.",
+        "Renvoyez la facture en vérifiant qu'aucun des trois n'est vide."
+      ]
+    },
+    "nl": {
+      "title": "Adres van Nederlandse verkoper mist straat, plaats of postcode",
+      "meaning": "Bij een verkoper in Nederland moet het postadres van de verkoper drie elementen bevatten: straatnaam (BT-35), plaats (BT-37) en postcode (BT-38). De kale EN 16931 vraagt alleen het land, dus bestanden die elders slagen, falen hier. Een tweede adresregel telt niet als straatnaam.",
+      "causes": [
+        "Straat en huisnummer staan in een tweede adresregel (cbc:AdditionalStreetName of cac:AddressLine) en het veld voor de straatnaam ontbreekt.",
+        "In de bedrijfsgegevens van het boekhoudpakket staat alleen een plaats, of een postbus zonder postcode.",
+        "Er is een leeg element geschreven; dan faalt PEPPOL-EN16931-R008 (geen lege elementen) in plaats daarvan."
+      ],
+      "fix": [
+        "Vul in de bedrijfsgegevens van het factuurpakket straat en huisnummer, plaats en postcode in.",
+        "Gebruik in UBL cbc:StreetName, cbc:CityName en cbc:PostalZone, in CII ram:LineOne, ram:CityName en ram:PostcodeCode, binnen het postadres van de verkoper.",
+        "Verstuur de factuur opnieuw en controleer dat geen van de drie leeg is."
+      ]
+    },
+    "ubl": "<cac:PostalAddress>\n  <cbc:StreetName>Damrak 1</cbc:StreetName>\n  <cbc:CityName>Amsterdam</cbc:CityName>\n  <cbc:PostalZone>1012 LG</cbc:PostalZone>\n  <cac:Country><cbc:IdentificationCode>NL</cbc:IdentificationCode></cac:Country>\n</cac:PostalAddress>",
+    "cii": "<ram:PostalTradeAddress>\n  <ram:PostcodeCode>1012 LG</ram:PostcodeCode>\n  <ram:LineOne>Damrak 1</ram:LineOne>\n  <ram:CityName>Amsterdam</ram:CityName>\n  <ram:CountryID>NL</ram:CountryID>\n</ram:PostalTradeAddress>"
+  },
+  {
+    "id": "NL-R-003",
+    "source": "peppol",
+    "terms": [
+      "BT-30"
+    ],
+    "en": {
+      "title": "Dutch seller's legal ID is not a KVK or OIN number",
+      "meaning": "For a seller in the Netherlands, the Seller legal registration identifier (BT-30), when it is given, must carry schemeID 0106 (a KVK number from the Chamber of Commerce) or 0190 (an OIN, the Dutch government organisation number) and must not be empty. A KVK number under 0106 should also be 8 digits; otherwise Peppol's warning PEPPOL-COMMON-R054 is raised.",
+      "causes": [
+        "The VAT number (BTW-id) was put in the legal registration field; it belongs in the seller's VAT identifier (BT-31).",
+        "The KVK number was sent with no schemeID, or with another scheme such as 0208 (the Belgian enterprise number).",
+        "The scheme is right but the value is empty."
+      ],
+      "fix": [
+        "Put the company's 8-digit KVK number in cac:PartyLegalEntity/cbc:CompanyID with schemeID=\"0106\" (UBL) or ram:SpecifiedLegalOrganization/ram:ID with schemeID=\"0106\" (CII).",
+        "A government body uses its 20-digit OIN with schemeID=\"0190\".",
+        "Keep the VAT number in cac:PartyTaxScheme/cbc:CompanyID (UBL) or ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "de": {
+      "title": "Rechtliche Kennung des niederländischen Verkäufers ist keine KVK oder OIN",
+      "meaning": "Bei einem Verkäufer in den Niederlanden muss die rechtliche Registrierungskennung des Verkäufers (BT-30), wenn sie angegeben ist, die schemeID 0106 (KVK-Nummer der Handelskammer) oder 0190 (OIN, die Nummer niederländischer Behörden) tragen und darf nicht leer sein. Eine KVK-Nummer unter 0106 sollte außerdem 8 Ziffern haben, sonst meldet Peppol die Warnung PEPPOL-COMMON-R054.",
+      "causes": [
+        "Die Umsatzsteuer-ID (BTW-id) steht im Feld für die rechtliche Registrierung; sie gehört in die USt-IdNr. des Verkäufers (BT-31).",
+        "Die KVK-Nummer wurde ohne schemeID oder mit einem anderen Schema wie 0208 (belgische Unternehmensnummer) gesendet.",
+        "Das Schema stimmt, aber der Wert ist leer."
+      ],
+      "fix": [
+        "Tragen Sie die 8-stellige KVK-Nummer in cac:PartyLegalEntity/cbc:CompanyID mit schemeID=\"0106\" (UBL) bzw. ram:SpecifiedLegalOrganization/ram:ID mit schemeID=\"0106\" (CII) ein.",
+        "Eine Behörde verwendet ihre 20-stellige OIN mit schemeID=\"0190\".",
+        "Die Umsatzsteuer-ID bleibt in cac:PartyTaxScheme/cbc:CompanyID (UBL) bzw. ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "fr": {
+      "title": "Identifiant légal du vendeur néerlandais ni KVK ni OIN",
+      "meaning": "Pour un vendeur établi aux Pays-Bas, l'identifiant d'enregistrement légal du vendeur (BT-30), s'il est fourni, doit porter le schemeID 0106 (numéro KVK de la Chambre de commerce) ou 0190 (OIN, le numéro des organismes publics néerlandais) et ne pas être vide. Un numéro KVK sous 0106 doit en outre compter 8 chiffres, faute de quoi Peppol émet l'avertissement PEPPOL-COMMON-R054.",
+      "causes": [
+        "Le numéro de TVA (BTW-id) a été mis dans le champ d'enregistrement légal ; il va dans l'identifiant TVA du vendeur (BT-31).",
+        "Le numéro KVK a été envoyé sans schemeID, ou avec un autre schéma comme 0208 (numéro d'entreprise belge).",
+        "Le schéma est correct mais la valeur est vide."
+      ],
+      "fix": [
+        "Indiquez le numéro KVK à 8 chiffres dans cac:PartyLegalEntity/cbc:CompanyID avec schemeID=\"0106\" (UBL) ou ram:SpecifiedLegalOrganization/ram:ID avec schemeID=\"0106\" (CII).",
+        "Un organisme public utilise son OIN à 20 chiffres avec schemeID=\"0190\".",
+        "Gardez le numéro de TVA dans cac:PartyTaxScheme/cbc:CompanyID (UBL) ou ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "nl": {
+      "title": "Juridische id van Nederlandse verkoper is geen KVK- of OIN-nummer",
+      "meaning": "Bij een verkoper in Nederland moet de juridische registratie-identificatie van de verkoper (BT-30), als die is opgegeven, schemeID 0106 (KVK-nummer van de Kamer van Koophandel) of 0190 (OIN, het Organisatie-identificatienummer van de overheid) hebben en mag ze niet leeg zijn. Een KVK-nummer onder 0106 hoort bovendien 8 cijfers te hebben, anders geeft Peppol de waarschuwing PEPPOL-COMMON-R054.",
+      "causes": [
+        "Het btw-id staat in het veld voor de juridische registratie; het hoort in het btw-identificatienummer van de verkoper (BT-31).",
+        "Het KVK-nummer is verstuurd zonder schemeID, of met een ander schema zoals 0208 (Belgisch ondernemingsnummer).",
+        "Het schema klopt, maar de waarde is leeg."
+      ],
+      "fix": [
+        "Zet het 8-cijferige KVK-nummer in cac:PartyLegalEntity/cbc:CompanyID met schemeID=\"0106\" (UBL) of ram:SpecifiedLegalOrganization/ram:ID met schemeID=\"0106\" (CII).",
+        "Een overheidsorganisatie gebruikt haar 20-cijferige OIN met schemeID=\"0190\".",
+        "Laat het btw-id in cac:PartyTaxScheme/cbc:CompanyID (UBL) of ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "ubl": "<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Voorbeeld B.V.</cbc:RegistrationName>\n  <cbc:CompanyID schemeID=\"0106\">12345678</cbc:CompanyID>\n</cac:PartyLegalEntity>",
+    "cii": "<ram:SpecifiedLegalOrganization>\n  <ram:ID schemeID=\"0106\">12345678</ram:ID>\n</ram:SpecifiedLegalOrganization>"
+  },
+  {
+    "id": "NL-R-004",
+    "source": "peppol",
+    "terms": [
+      "BT-50",
+      "BT-52",
+      "BT-53"
+    ],
+    "en": {
+      "title": "Dutch buyer's address lacks street, city or post code",
+      "meaning": "When both the seller and the buyer are in the Netherlands, the buyer's postal address must contain street name (BT-50), city (BT-52) and post code (BT-53). A buyer in another country is not checked by this rule, so the same customer record can pass for a Belgian buyer and fail for a Dutch one.",
+      "causes": [
+        "The customer record holds only a city or a country.",
+        "The street and house number were typed into a second address line (cbc:AdditionalStreetName or cac:AddressLine) instead of the street name.",
+        "The post code was kept in the city field, as in \"3511 AB Utrecht\"."
+      ],
+      "fix": [
+        "Complete the customer's street and house number, city and post code in the customer record.",
+        "In UBL use cbc:StreetName, cbc:CityName and cbc:PostalZone; in CII ram:LineOne, ram:CityName and ram:PostcodeCode, inside the buyer's postal address.",
+        "Split a combined \"post code and city\" field into the two elements."
+      ]
+    },
+    "de": {
+      "title": "Anschrift des niederländischen Käufers ohne Straße, Ort oder PLZ",
+      "meaning": "Sind Verkäufer und Käufer beide in den Niederlanden, muss die Postanschrift des Käufers Straße (BT-50), Ort (BT-52) und Postleitzahl (BT-53) enthalten. Ein Käufer in einem anderen Land wird von dieser Regel nicht geprüft; derselbe Kundenstammsatz kann also bei einem belgischen Käufer bestehen und bei einem niederländischen scheitern.",
+      "causes": [
+        "Im Kundenstammsatz stehen nur Ort oder Land.",
+        "Straße und Hausnummer stehen in einer zweiten Adresszeile (cbc:AdditionalStreetName oder cac:AddressLine) statt im Feld für die Straße.",
+        "Die Postleitzahl steht im Ortsfeld, etwa \"3511 AB Utrecht\"."
+      ],
+      "fix": [
+        "Ergänzen Sie im Kundenstammsatz Straße und Hausnummer, Ort und Postleitzahl.",
+        "In UBL verwenden Sie cbc:StreetName, cbc:CityName und cbc:PostalZone, in CII ram:LineOne, ram:CityName und ram:PostcodeCode, jeweils in der Postanschrift des Käufers.",
+        "Teilen Sie ein kombiniertes Feld \"PLZ und Ort\" in die beiden Elemente auf."
+      ]
+    },
+    "fr": {
+      "title": "Adresse de l'acheteur néerlandais sans rue, ville ou code postal",
+      "meaning": "Lorsque le vendeur et l'acheteur sont tous deux aux Pays-Bas, l'adresse postale de l'acheteur doit contenir la rue (BT-50), la ville (BT-52) et le code postal (BT-53). Un acheteur d'un autre pays n'est pas contrôlé par cette règle : la même fiche client peut passer pour un acheteur belge et échouer pour un acheteur néerlandais.",
+      "causes": [
+        "La fiche client ne contient qu'une ville ou un pays.",
+        "La rue et le numéro ont été saisis dans une ligne d'adresse complémentaire (cbc:AdditionalStreetName ou cac:AddressLine) au lieu de la rue.",
+        "Le code postal est resté dans le champ de la ville, par exemple « 3511 AB Utrecht »."
+      ],
+      "fix": [
+        "Complétez la rue et le numéro, la ville et le code postal dans la fiche client.",
+        "En UBL, utilisez cbc:StreetName, cbc:CityName et cbc:PostalZone ; en CII, ram:LineOne, ram:CityName et ram:PostcodeCode, dans l'adresse postale de l'acheteur.",
+        "Séparez un champ combiné « code postal et ville » en deux éléments."
+      ]
+    },
+    "nl": {
+      "title": "Adres van Nederlandse koper mist straat, plaats of postcode",
+      "meaning": "Als verkoper en koper allebei in Nederland zitten, moet het postadres van de koper straatnaam (BT-50), plaats (BT-52) en postcode (BT-53) bevatten. Een koper in een ander land wordt door deze regel niet gecontroleerd, dus hetzelfde klantrecord kan slagen voor een Belgische koper en falen voor een Nederlandse.",
+      "causes": [
+        "In het klantrecord staat alleen een plaats of een land.",
+        "Straat en huisnummer staan in een tweede adresregel (cbc:AdditionalStreetName of cac:AddressLine) in plaats van in de straatnaam.",
+        "De postcode staat in het plaatsveld, zoals \"3511 AB Utrecht\"."
+      ],
+      "fix": [
+        "Vul in het klantrecord straat en huisnummer, plaats en postcode aan.",
+        "Gebruik in UBL cbc:StreetName, cbc:CityName en cbc:PostalZone, in CII ram:LineOne, ram:CityName en ram:PostcodeCode, binnen het postadres van de koper.",
+        "Splits een gecombineerd veld \"postcode en plaats\" in de twee elementen."
+      ]
+    },
+    "ubl": "<cac:PostalAddress>\n  <cbc:StreetName>Kerkstraat 5</cbc:StreetName>\n  <cbc:CityName>Utrecht</cbc:CityName>\n  <cbc:PostalZone>3511 AB</cbc:PostalZone>\n  <cac:Country><cbc:IdentificationCode>NL</cbc:IdentificationCode></cac:Country>\n</cac:PostalAddress>"
+  },
+  {
+    "id": "NL-R-005",
+    "source": "peppol",
+    "terms": [
+      "BT-47"
+    ],
+    "en": {
+      "title": "Dutch buyer's legal ID is not a KVK or OIN number",
+      "meaning": "When both the seller and the buyer are in the Netherlands, the Buyer legal registration identifier (BT-47), when it is given, must carry schemeID 0106 (KVK number) or 0190 (OIN) and must not be empty. For a buyer outside the Netherlands the rule does not apply.",
+      "causes": [
+        "The buyer's VAT number (BTW-id) was put in the legal registration field instead of the buyer's VAT identifier (BT-48).",
+        "The buyer's KVK number was sent with no schemeID or with another scheme such as 0208.",
+        "A government buyer's OIN was sent under the KVK scheme 0106 or with no scheme."
+      ],
+      "fix": [
+        "Put the buyer's KVK number in cac:PartyLegalEntity/cbc:CompanyID with schemeID=\"0106\" (UBL) or ram:SpecifiedLegalOrganization/ram:ID schemeID=\"0106\" (CII); a KVK number is 8 digits.",
+        "For a Dutch government buyer, use its OIN with schemeID=\"0190\".",
+        "Move a VAT number to cac:PartyTaxScheme/cbc:CompanyID (UBL) or ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "de": {
+      "title": "Rechtliche Kennung des niederländischen Käufers ist keine KVK oder OIN",
+      "meaning": "Sind Verkäufer und Käufer beide in den Niederlanden, muss die rechtliche Registrierungskennung des Käufers (BT-47), wenn sie angegeben ist, die schemeID 0106 (KVK-Nummer) oder 0190 (OIN) tragen und darf nicht leer sein. Für einen Käufer außerhalb der Niederlande gilt die Regel nicht.",
+      "causes": [
+        "Die Umsatzsteuer-ID des Käufers (BTW-id) steht im Feld für die rechtliche Registrierung statt in der USt-IdNr. des Käufers (BT-48).",
+        "Die KVK-Nummer des Käufers wurde ohne schemeID oder mit einem anderen Schema wie 0208 gesendet.",
+        "Die OIN einer Behörde wurde unter dem KVK-Schema 0106 oder ohne Schema gesendet."
+      ],
+      "fix": [
+        "Tragen Sie die KVK-Nummer des Käufers in cac:PartyLegalEntity/cbc:CompanyID mit schemeID=\"0106\" (UBL) bzw. ram:SpecifiedLegalOrganization/ram:ID schemeID=\"0106\" (CII) ein; eine KVK-Nummer hat 8 Ziffern.",
+        "Für eine niederländische Behörde verwenden Sie deren OIN mit schemeID=\"0190\".",
+        "Verschieben Sie eine Umsatzsteuer-ID nach cac:PartyTaxScheme/cbc:CompanyID (UBL) bzw. ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "fr": {
+      "title": "Identifiant légal de l'acheteur néerlandais ni KVK ni OIN",
+      "meaning": "Lorsque le vendeur et l'acheteur sont tous deux aux Pays-Bas, l'identifiant d'enregistrement légal de l'acheteur (BT-47), s'il est fourni, doit porter le schemeID 0106 (numéro KVK) ou 0190 (OIN) et ne pas être vide. Pour un acheteur hors des Pays-Bas, la règle ne s'applique pas.",
+      "causes": [
+        "Le numéro de TVA de l'acheteur (BTW-id) a été mis dans le champ d'enregistrement légal au lieu de l'identifiant TVA de l'acheteur (BT-48).",
+        "Le numéro KVK de l'acheteur a été envoyé sans schemeID ou avec un autre schéma comme 0208.",
+        "L'OIN d'un acheteur public a été envoyé sous le schéma KVK 0106 ou sans schéma."
+      ],
+      "fix": [
+        "Indiquez le numéro KVK de l'acheteur dans cac:PartyLegalEntity/cbc:CompanyID avec schemeID=\"0106\" (UBL) ou ram:SpecifiedLegalOrganization/ram:ID schemeID=\"0106\" (CII) ; un numéro KVK compte 8 chiffres.",
+        "Pour un acheteur public néerlandais, utilisez son OIN avec schemeID=\"0190\".",
+        "Déplacez un numéro de TVA vers cac:PartyTaxScheme/cbc:CompanyID (UBL) ou ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "nl": {
+      "title": "Juridische id van Nederlandse koper is geen KVK- of OIN-nummer",
+      "meaning": "Als verkoper en koper allebei in Nederland zitten, moet de juridische registratie-identificatie van de koper (BT-47), als die is opgegeven, schemeID 0106 (KVK-nummer) of 0190 (OIN) hebben en mag ze niet leeg zijn. Voor een koper buiten Nederland geldt de regel niet.",
+      "causes": [
+        "Het btw-id van de koper staat in het veld voor de juridische registratie in plaats van in het btw-identificatienummer van de koper (BT-48).",
+        "Het KVK-nummer van de koper is verstuurd zonder schemeID of met een ander schema zoals 0208.",
+        "Het OIN van een overheidskoper is verstuurd onder het KVK-schema 0106 of zonder schema."
+      ],
+      "fix": [
+        "Zet het KVK-nummer van de koper in cac:PartyLegalEntity/cbc:CompanyID met schemeID=\"0106\" (UBL) of ram:SpecifiedLegalOrganization/ram:ID schemeID=\"0106\" (CII); een KVK-nummer heeft 8 cijfers.",
+        "Gebruik voor een Nederlandse overheidskoper haar OIN met schemeID=\"0190\".",
+        "Verplaats een btw-id naar cac:PartyTaxScheme/cbc:CompanyID (UBL) of ram:SpecifiedTaxRegistration/ram:ID schemeID=\"VA\" (CII)."
+      ]
+    },
+    "ubl": "<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Klant B.V.</cbc:RegistrationName>\n  <cbc:CompanyID schemeID=\"0106\">87654321</cbc:CompanyID>\n</cac:PartyLegalEntity>"
+  },
+  {
+    "id": "NL-R-006",
+    "source": "peppol",
+    "terms": [
+      "BT-64",
+      "BT-66",
+      "BT-67"
+    ],
+    "en": {
+      "title": "Dutch tax representative's address is incomplete",
+      "meaning": "When the seller is in the Netherlands and its tax representative (BG-11) has a Dutch address, that address must contain street name (BT-64), city (BT-66) and post code (BT-67). EN 16931 itself asks only for the representative's country.",
+      "causes": [
+        "The representative block was filled from a short record with a name, VAT number and country only.",
+        "The street was typed into a second address line instead of the street name.",
+        "The representative was added by hand to one invoice and the address was left for later."
+      ],
+      "fix": [
+        "Complete the representative's street and house number, city and post code.",
+        "In UBL use cbc:StreetName, cbc:CityName and cbc:PostalZone inside cac:TaxRepresentativeParty/cac:PostalAddress; in CII ram:LineOne, ram:CityName and ram:PostcodeCode inside ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress.",
+        "If the seller has no tax representative, leave the whole block out rather than sending a partial one."
+      ]
+    },
+    "de": {
+      "title": "Anschrift des niederländischen Steuervertreters unvollständig",
+      "meaning": "Sitzt der Verkäufer in den Niederlanden und hat sein Steuervertreter (BG-11) eine niederländische Anschrift, muss diese Straße (BT-64), Ort (BT-66) und Postleitzahl (BT-67) enthalten. Die EN 16931 selbst verlangt beim Steuervertreter nur das Land.",
+      "causes": [
+        "Der Block des Steuervertreters wurde aus einem kurzen Stammsatz mit nur Name, USt-IdNr. und Land befüllt.",
+        "Die Straße steht in einer zweiten Adresszeile statt im Feld für die Straße.",
+        "Der Steuervertreter wurde von Hand in eine Rechnung eingefügt und die Anschrift auf später verschoben."
+      ],
+      "fix": [
+        "Ergänzen Sie Straße und Hausnummer, Ort und Postleitzahl des Steuervertreters.",
+        "In UBL verwenden Sie cbc:StreetName, cbc:CityName und cbc:PostalZone in cac:TaxRepresentativeParty/cac:PostalAddress, in CII ram:LineOne, ram:CityName und ram:PostcodeCode in ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress.",
+        "Hat der Verkäufer keinen Steuervertreter, lassen Sie den ganzen Block weg, statt ihn unvollständig zu senden."
+      ]
+    },
+    "fr": {
+      "title": "Adresse du représentant fiscal néerlandais incomplète",
+      "meaning": "Lorsque le vendeur est aux Pays-Bas et que son représentant fiscal (BG-11) a une adresse néerlandaise, cette adresse doit contenir la rue (BT-64), la ville (BT-66) et le code postal (BT-67). L'EN 16931 elle-même n'exige que le pays du représentant.",
+      "causes": [
+        "Le bloc du représentant a été rempli à partir d'une fiche courte : nom, numéro de TVA et pays seulement.",
+        "La rue a été saisie dans une ligne d'adresse complémentaire au lieu du champ de la rue.",
+        "Le représentant a été ajouté à la main sur une facture et l'adresse laissée pour plus tard."
+      ],
+      "fix": [
+        "Complétez la rue et le numéro, la ville et le code postal du représentant.",
+        "En UBL, utilisez cbc:StreetName, cbc:CityName et cbc:PostalZone dans cac:TaxRepresentativeParty/cac:PostalAddress ; en CII, ram:LineOne, ram:CityName et ram:PostcodeCode dans ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress.",
+        "Si le vendeur n'a pas de représentant fiscal, omettez tout le bloc plutôt que d'en envoyer une partie."
+      ]
+    },
+    "nl": {
+      "title": "Adres van Nederlandse fiscaal vertegenwoordiger onvolledig",
+      "meaning": "Als de verkoper in Nederland zit en zijn fiscaal vertegenwoordiger (BG-11) een Nederlands adres heeft, moet dat adres straatnaam (BT-64), plaats (BT-66) en postcode (BT-67) bevatten. De EN 16931 zelf vraagt bij de vertegenwoordiger alleen het land.",
+      "causes": [
+        "Het blok van de vertegenwoordiger is gevuld uit een kort record met alleen naam, btw-id en land.",
+        "De straat staat in een tweede adresregel in plaats van in de straatnaam.",
+        "De vertegenwoordiger is met de hand aan één factuur toegevoegd en het adres is voor later gelaten."
+      ],
+      "fix": [
+        "Vul straat en huisnummer, plaats en postcode van de vertegenwoordiger aan.",
+        "Gebruik in UBL cbc:StreetName, cbc:CityName en cbc:PostalZone in cac:TaxRepresentativeParty/cac:PostalAddress, in CII ram:LineOne, ram:CityName en ram:PostcodeCode in ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress.",
+        "Heeft de verkoper geen fiscaal vertegenwoordiger, laat dan het hele blok weg in plaats van een half blok te versturen."
+      ]
+    },
+    "ubl": "<cac:TaxRepresentativeParty>\n  <cac:PartyName><cbc:Name>Fiscaal Vertegenwoordiger B.V.</cbc:Name></cac:PartyName>\n  <cac:PostalAddress>\n    <cbc:StreetName>Coolsingel 1</cbc:StreetName>\n    <cbc:CityName>Rotterdam</cbc:CityName>\n    <cbc:PostalZone>3011 AD</cbc:PostalZone>\n    <cac:Country><cbc:IdentificationCode>NL</cbc:IdentificationCode></cac:Country>\n  </cac:PostalAddress>\n  <cac:PartyTaxScheme>\n    <cbc:CompanyID>NL123456789B01</cbc:CompanyID>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:PartyTaxScheme>\n</cac:TaxRepresentativeParty>"
+  },
+  {
+    "id": "NL-R-007",
+    "source": "peppol",
+    "terms": [
+      "BG-16",
+      "BT-81"
+    ],
+    "en": {
+      "title": "Dutch invoice with an amount due but no payment instructions",
+      "meaning": "For a seller in the Netherlands, an invoice with an amount due above zero must contain payment instructions (BG-16, cac:PaymentMeans in UBL). An invoice with nothing left to pay (amount due 0 or less) and a credit note whose amount is 0 or more are not checked. The buyer's country does not matter.",
+      "causes": [
+        "The invoicing software writes payment details only into a note or the PDF, not as structured payment instructions.",
+        "Payment means are left out because the customer pays by standing arrangement.",
+        "A part payment template was used and the remaining amount due was not set to zero."
+      ],
+      "fix": [
+        "Add cac:PaymentMeans (UBL) or ram:SpecifiedTradeSettlementPaymentMeans (CII) with a payment means code and, for a credit transfer, your IBAN.",
+        "For a SEPA credit transfer use code 58 with the account in cac:PayeeFinancialAccount/cbc:ID.",
+        "If the invoice is already paid in full, the amount due (BT-115) should be 0; then the rule does not ask for payment instructions."
+      ]
+    },
+    "de": {
+      "title": "Niederländische Rechnung mit Zahlbetrag, aber ohne Zahlungsanweisung",
+      "meaning": "Bei einem Verkäufer in den Niederlanden muss eine Rechnung mit einem fälligen Betrag über null Zahlungsanweisungen enthalten (BG-16, cac:PaymentMeans in UBL). Eine Rechnung ohne offenen Betrag (fälliger Betrag 0 oder weniger) und eine Gutschrift mit Betrag 0 oder mehr werden nicht geprüft. Das Land des Käufers spielt keine Rolle.",
+      "causes": [
+        "Die Rechnungssoftware schreibt die Zahlungsdaten nur in einen Hinweis oder ins PDF, nicht als strukturierte Zahlungsanweisung.",
+        "Die Zahlungsart fehlt, weil der Kunde per Dauerauftrag oder Vereinbarung zahlt.",
+        "Es wurde eine Vorlage für Teilzahlungen verwendet und der fällige Restbetrag nicht auf null gesetzt."
+      ],
+      "fix": [
+        "Fügen Sie cac:PaymentMeans (UBL) bzw. ram:SpecifiedTradeSettlementPaymentMeans (CII) mit einem Zahlungsartcode und bei Überweisung Ihrer IBAN hinzu.",
+        "Für eine SEPA-Überweisung verwenden Sie Code 58 mit dem Konto in cac:PayeeFinancialAccount/cbc:ID.",
+        "Ist die Rechnung bereits voll bezahlt, sollte der fällige Betrag (BT-115) 0 sein; dann verlangt die Regel keine Zahlungsanweisung."
+      ]
+    },
+    "fr": {
+      "title": "Facture néerlandaise avec un montant dû mais sans moyens de paiement",
+      "meaning": "Pour un vendeur établi aux Pays-Bas, une facture dont le montant à payer est supérieur à zéro doit contenir des instructions de paiement (BG-16, cac:PaymentMeans en UBL). Une facture sans reste à payer (montant dû nul ou négatif) et un avoir dont le montant est nul ou positif ne sont pas contrôlés. Le pays de l'acheteur n'entre pas en compte.",
+      "causes": [
+        "Le logiciel de facturation n'écrit les coordonnées de paiement que dans une note ou le PDF, pas en instructions de paiement structurées.",
+        "Les moyens de paiement sont omis parce que le client paie selon un accord permanent.",
+        "Un modèle d'acompte a été utilisé et le montant restant dû n'a pas été ramené à zéro."
+      ],
+      "fix": [
+        "Ajoutez cac:PaymentMeans (UBL) ou ram:SpecifiedTradeSettlementPaymentMeans (CII) avec un code de moyen de paiement et, pour un virement, votre IBAN.",
+        "Pour un virement SEPA, utilisez le code 58 avec le compte dans cac:PayeeFinancialAccount/cbc:ID.",
+        "Si la facture est déjà entièrement payée, le montant à payer (BT-115) doit être 0 ; la règle ne demande alors pas d'instructions de paiement."
+      ]
+    },
+    "nl": {
+      "title": "Nederlandse factuur met te betalen bedrag maar zonder betaalinstructies",
+      "meaning": "Bij een verkoper in Nederland moet een factuur met een te betalen bedrag boven nul betaalinstructies bevatten (BG-16, cac:PaymentMeans in UBL). Een factuur waarop niets meer te betalen is (te betalen bedrag 0 of minder) en een creditnota met een bedrag van 0 of meer worden niet gecontroleerd. Het land van de koper doet er niet toe.",
+      "causes": [
+        "Het factuurpakket zet de betaalgegevens alleen in een notitie of in de pdf, niet als gestructureerde betaalinstructie.",
+        "De betaalwijze ontbreekt omdat de klant via een vaste afspraak betaalt.",
+        "Er is een sjabloon voor deelbetalingen gebruikt en het resterende te betalen bedrag is niet op nul gezet."
+      ],
+      "fix": [
+        "Voeg cac:PaymentMeans (UBL) of ram:SpecifiedTradeSettlementPaymentMeans (CII) toe met een betaalwijzecode en, bij een overboeking, uw IBAN.",
+        "Gebruik voor een SEPA-overboeking code 58 met de rekening in cac:PayeeFinancialAccount/cbc:ID.",
+        "Is de factuur al volledig betaald, dan hoort het te betalen bedrag (BT-115) 0 te zijn; dan vraagt de regel geen betaalinstructies."
+      ]
+    },
+    "ubl": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n  <cbc:PaymentID>INV-2026-0042</cbc:PaymentID>\n  <cac:PayeeFinancialAccount><cbc:ID>DE02120300000000202051</cbc:ID></cac:PayeeFinancialAccount>\n</cac:PaymentMeans>"
+  },
+  {
+    "id": "NL-R-008",
+    "source": "peppol",
+    "terms": [
+      "BT-81"
+    ],
+    "en": {
+      "title": "Payment means code not allowed between two Dutch parties",
+      "meaning": "When both the seller and the buyer are in the Netherlands, every payment means code (BT-81) must be one of 30 (credit transfer), 48 (bank card), 49 (direct debit), 57 (standing agreement), 58 (SEPA credit transfer) or 59 (SEPA direct debit). Common codes such as 1, 10 (cash), 31 (debit transfer), 42 (payment to bank account) and 97 fail. Codes 49 and 59 also need the mandate reference (PEPPOL-EN16931-R061).",
+      "causes": [
+        "The software sends 31 or 42 for a bank transfer, codes that other countries accept.",
+        "A default of 1 (instrument not defined) or ZZZ was never changed.",
+        "A cash or cheque payment code was sent for a domestic invoice."
+      ],
+      "fix": [
+        "For a bank transfer to your IBAN use 58 (SEPA credit transfer) or 30.",
+        "For a direct debit use 59 (SEPA) or 49, and give the mandate reference.",
+        "Check every cac:PaymentMeans block (UBL) or ram:SpecifiedTradeSettlementPaymentMeans (CII); each one is checked."
+      ]
+    },
+    "de": {
+      "title": "Zahlungsartcode zwischen zwei niederländischen Parteien nicht erlaubt",
+      "meaning": "Sind Verkäufer und Käufer beide in den Niederlanden, muss jeder Zahlungsartcode (BT-81) einer der folgenden sein: 30 (Überweisung), 48 (Bankkarte), 49 (Lastschrift), 57 (Dauervereinbarung), 58 (SEPA-Überweisung) oder 59 (SEPA-Lastschrift). Übliche Codes wie 1, 10 (bar), 31 (Belastung), 42 (Zahlung auf Bankkonto) und 97 scheitern. Die Codes 49 und 59 brauchen außerdem die Mandatsreferenz (PEPPOL-EN16931-R061).",
+      "causes": [
+        "Die Software sendet für eine Überweisung 31 oder 42, Codes, die andere Länder akzeptieren.",
+        "Ein Standardwert 1 (nicht definiert) oder ZZZ wurde nie geändert.",
+        "Für eine inländische Rechnung wurde ein Code für Barzahlung oder Scheck gesendet."
+      ],
+      "fix": [
+        "Für eine Überweisung auf Ihre IBAN verwenden Sie 58 (SEPA-Überweisung) oder 30.",
+        "Für eine Lastschrift verwenden Sie 59 (SEPA) oder 49 und geben die Mandatsreferenz an.",
+        "Prüfen Sie jeden cac:PaymentMeans-Block (UBL) bzw. jedes ram:SpecifiedTradeSettlementPaymentMeans (CII); jeder wird geprüft."
+      ]
+    },
+    "fr": {
+      "title": "Code de moyen de paiement refusé entre deux parties néerlandaises",
+      "meaning": "Lorsque le vendeur et l'acheteur sont tous deux aux Pays-Bas, chaque code de moyen de paiement (BT-81) doit être 30 (virement), 48 (carte bancaire), 49 (prélèvement), 57 (accord permanent), 58 (virement SEPA) ou 59 (prélèvement SEPA). Des codes courants comme 1, 10 (espèces), 31 (débit), 42 (paiement sur compte bancaire) et 97 échouent. Les codes 49 et 59 exigent en outre la référence du mandat (PEPPOL-EN16931-R061).",
+      "causes": [
+        "Le logiciel envoie 31 ou 42 pour un virement, codes acceptés dans d'autres pays.",
+        "Une valeur par défaut 1 (non défini) ou ZZZ n'a jamais été modifiée.",
+        "Un code d'espèces ou de chèque a été envoyé pour une facture nationale."
+      ],
+      "fix": [
+        "Pour un virement sur votre IBAN, utilisez 58 (virement SEPA) ou 30.",
+        "Pour un prélèvement, utilisez 59 (SEPA) ou 49, avec la référence du mandat.",
+        "Vérifiez chaque bloc cac:PaymentMeans (UBL) ou ram:SpecifiedTradeSettlementPaymentMeans (CII) ; chacun est contrôlé."
+      ]
+    },
+    "nl": {
+      "title": "Betaalwijzecode niet toegestaan tussen twee Nederlandse partijen",
+      "meaning": "Als verkoper en koper allebei in Nederland zitten, moet elke betaalwijzecode (BT-81) een van deze zijn: 30 (overboeking), 48 (bankkaart), 49 (incasso), 57 (vaste afspraak), 58 (SEPA-overboeking) of 59 (SEPA-incasso). Gangbare codes zoals 1, 10 (contant), 31 (debitering), 42 (betaling op bankrekening) en 97 falen. Codes 49 en 59 vragen daarnaast het machtigingskenmerk (PEPPOL-EN16931-R061).",
+      "causes": [
+        "De software stuurt 31 of 42 voor een overboeking, codes die andere landen wel aanvaarden.",
+        "Een standaardwaarde 1 (niet gedefinieerd) of ZZZ is nooit aangepast.",
+        "Voor een binnenlandse factuur is een code voor contant of cheque verstuurd."
+      ],
+      "fix": [
+        "Gebruik voor een overboeking naar uw IBAN 58 (SEPA-overboeking) of 30.",
+        "Gebruik voor een incasso 59 (SEPA) of 49 en geef het machtigingskenmerk op.",
+        "Controleer elk cac:PaymentMeans-blok (UBL) of ram:SpecifiedTradeSettlementPaymentMeans (CII); elk blok wordt gecontroleerd."
+      ]
+    },
+    "ubl": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n  <cbc:PaymentID>INV-2026-0042</cbc:PaymentID>\n  <cac:PayeeFinancialAccount><cbc:ID>DE02120300000000202051</cbc:ID></cac:PayeeFinancialAccount>\n</cac:PaymentMeans>",
+    "cii": "<ram:SpecifiedTradeSettlementPaymentMeans>\n  <ram:TypeCode>58</ram:TypeCode>\n  <ram:PayeePartyCreditorFinancialAccount>\n    <ram:IBANID>DE02120300000000202051</ram:IBANID>\n  </ram:PayeePartyCreditorFinancialAccount>\n</ram:SpecifiedTradeSettlementPaymentMeans>"
+  },
+  {
+    "id": "NL-R-009",
+    "source": "peppol",
+    "terms": [
+      "BT-132",
+      "BT-13"
+    ],
+    "en": {
+      "title": "Order line reference without an order number on the invoice",
+      "meaning": "For a seller in the Netherlands, an invoice line that refers to a line of the buyer's order (Referenced purchase order line reference, BT-132) is only accepted when the invoice also gives the order number itself (Purchase order reference, BT-13) at document level.",
+      "causes": [
+        "The ERP copies the order line number onto each invoice line but leaves the header order reference empty.",
+        "The order number was put in the buyer reference (BT-10) or a note instead of the order reference.",
+        "Lines from several orders were combined on one invoice, so the header order reference was dropped."
+      ],
+      "fix": [
+        "Add the buyer's order number in cac:OrderReference/cbc:ID (UBL) or ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID in the header trade agreement (CII).",
+        "If the invoice covers several orders, split it into one invoice per order, since the header holds only one order number.",
+        "If the line references are not needed, leave out cac:OrderLineReference (UBL) or the line's ram:BuyerOrderReferencedDocument (CII)."
+      ]
+    },
+    "de": {
+      "title": "Bestellpositionsreferenz ohne Bestellnummer auf der Rechnung",
+      "meaning": "Bei einem Verkäufer in den Niederlanden wird eine Rechnungsposition, die auf eine Position der Bestellung des Käufers verweist (Referenz auf die Bestellposition, BT-132), nur akzeptiert, wenn die Rechnung auf Dokumentebene auch die Bestellnummer selbst angibt (Bestellreferenz, BT-13).",
+      "causes": [
+        "Das ERP übernimmt die Bestellpositionsnummer in jede Rechnungsposition, lässt aber die Bestellreferenz im Kopf leer.",
+        "Die Bestellnummer steht in der Käuferreferenz (BT-10) oder in einem Hinweis statt in der Bestellreferenz.",
+        "Positionen aus mehreren Bestellungen wurden auf einer Rechnung zusammengefasst, und die Bestellreferenz im Kopf entfiel."
+      ],
+      "fix": [
+        "Tragen Sie die Bestellnummer des Käufers in cac:OrderReference/cbc:ID (UBL) bzw. ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID in den Kopf-Vertragsdaten (CII) ein.",
+        "Betrifft die Rechnung mehrere Bestellungen, teilen Sie sie in eine Rechnung je Bestellung auf, da der Kopf nur eine Bestellnummer aufnimmt.",
+        "Werden die Positionsreferenzen nicht gebraucht, lassen Sie cac:OrderLineReference (UBL) bzw. das ram:BuyerOrderReferencedDocument der Position (CII) weg."
+      ]
+    },
+    "fr": {
+      "title": "Référence de ligne de commande sans numéro de commande sur la facture",
+      "meaning": "Pour un vendeur établi aux Pays-Bas, une ligne de facture qui renvoie à une ligne de la commande de l'acheteur (référence de ligne de bon de commande, BT-132) n'est acceptée que si la facture indique aussi le numéro de commande lui-même (référence du bon de commande, BT-13) au niveau du document.",
+      "causes": [
+        "L'ERP recopie le numéro de ligne de commande sur chaque ligne de facture mais laisse vide la référence de commande en en-tête.",
+        "Le numéro de commande a été mis dans la référence acheteur (BT-10) ou dans une note au lieu de la référence de commande.",
+        "Des lignes de plusieurs commandes ont été regroupées sur une facture et la référence de commande en en-tête a disparu."
+      ],
+      "fix": [
+        "Indiquez le numéro de commande de l'acheteur dans cac:OrderReference/cbc:ID (UBL) ou ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID dans l'accord commercial d'en-tête (CII).",
+        "Si la facture couvre plusieurs commandes, faites une facture par commande, l'en-tête ne portant qu'un numéro de commande.",
+        "Si les références de ligne ne sont pas utiles, retirez cac:OrderLineReference (UBL) ou le ram:BuyerOrderReferencedDocument de la ligne (CII)."
+      ]
+    },
+    "nl": {
+      "title": "Orderregelverwijzing zonder ordernummer op de factuur",
+      "meaning": "Bij een verkoper in Nederland wordt een factuurregel die verwijst naar een regel van de order van de koper (verwijzing naar orderregel, BT-132) alleen aanvaard als de factuur op documentniveau ook het ordernummer zelf vermeldt (orderreferentie, BT-13).",
+      "causes": [
+        "Het ERP neemt het orderregelnummer over op elke factuurregel, maar laat de orderreferentie in de kop leeg.",
+        "Het ordernummer staat in de kopersreferentie (BT-10) of in een notitie in plaats van in de orderreferentie.",
+        "Regels uit meerdere orders zijn op één factuur samengevoegd, waardoor de orderreferentie in de kop is weggevallen."
+      ],
+      "fix": [
+        "Zet het ordernummer van de koper in cac:OrderReference/cbc:ID (UBL) of ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID in de handelsafspraak van de kop (CII).",
+        "Gaat de factuur over meerdere orders, maak dan één factuur per order, want de kop bevat maar één ordernummer.",
+        "Zijn de regelverwijzingen niet nodig, laat dan cac:OrderLineReference (UBL) of het ram:BuyerOrderReferencedDocument van de regel (CII) weg."
+      ]
+    },
+    "ubl": "<cac:OrderReference>\n  <cbc:ID>PO-4711</cbc:ID>\n</cac:OrderReference>\n<!-- and on the invoice line: -->\n<cac:OrderLineReference>\n  <cbc:LineID>10</cbc:LineID>\n</cac:OrderLineReference>",
+    "cii": "<ram:ApplicableHeaderTradeAgreement>\n  <ram:BuyerOrderReferencedDocument>\n    <ram:IssuerAssignedID>PO-4711</ram:IssuerAssignedID>\n  </ram:BuyerOrderReferencedDocument>\n</ram:ApplicableHeaderTradeAgreement>"
+  }
+]

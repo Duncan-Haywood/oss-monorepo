@@ -4,6 +4,11 @@
 # their fixes (code-scanning alerts #1808-#1823); the Alpine base has no fixable
 # high in its OS packages. To move the pin: pull node:22-alpine and replace the digest.
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+# Alpine publishes security fixes faster than the node image is rebuilt: on 2026-12-01
+# every node:22-alpine tag still shipped libssl3/libcrypto3 3.5.9-r0 while Alpine 3.24
+# had the fix (3.5.9-r2, code-scanning alerts #1861-#1862). Upgrading the OS packages
+# at build time installs whatever Alpine has fixed since the pinned base was built.
+RUN apk upgrade --no-cache
 # The server runs on node alone (every import is a node: built-in or a local module):
 # drop the package managers the base ships and the dependencies bundled with them
 # (brace-expansion, ip-address, pacote, picomatch, sigstore: the rest of the alerts).
