@@ -41,6 +41,10 @@
     {
       "file": "prompts/ventures/prompt-1.md",
       "issue": "Every bet's Next list waits on demand. The useful gap (seller-books and CMMC marketing sites missing the Terms/Refund pages Paddle reviews) was only written in a jobshop ROADMAP Done entry, where the --bets 'Not done' scan for seller-books could not see it."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "With about 16 runs an hour, every venture PR that adds a Done entry at the top of a ROADMAP conflicts with each sibling merge, and the shared token's REST rate limit (exhausted three times this run) makes polling with land_pr checks --wait expensive. Suggest: add new Done entries below the first one, and turn on auto_merge right after readying."
     }
   ],
   "deviations": [
@@ -56,7 +60,7 @@
     "ventures/seller-books/apps/seller-books/docs/BILLING.md (owner step 1 now points Paddle at the site pages)"
   ],
   "goal": null,
-  "notes": "seller-books-site node --test: 326 pass / 0 fail; platform/pages seller-books-site + industry-online-sellers: 16 pass; venture_lint clean (1 pre-existing warning). Not done: CMMC site /cmmc/terms and /cmmc/refunds still 404.",
+  "notes": "seller-books-site node --test: 326 pass / 0 fail; platform/pages seller-books-site + industry-online-sellers: 16 pass; venture_lint clean (1 pre-existing warning). Not done: CMMC site /cmmc/terms and /cmmc/refunds still 404. Main broke while CI waited: qbi-deduction.test.mjs (merged on main) matched a one-line QBI threshold literal that a later main change split into per-status lines; fixed the test in this PR (each status checked inside QBI_THRESHOLD_2026). The PR had three merge conflicts on the ROADMAP Done list's top line; this entry now sits below the newest so later top inserts don't conflict. CI: risk-review starved twice (re-run, passed); adversarial-llm queued over 50 min; the shared GitHub token hit its rate limit three times, so polling was spaced out and auto-merge enabled.",
   "corrections": [],
   "redteam": null,
   "usage": {
