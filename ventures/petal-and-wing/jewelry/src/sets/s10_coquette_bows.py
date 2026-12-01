@@ -112,7 +112,8 @@ def bow_parts(size='M', knot='pink', loops=('blush', 'pink'), tails=True, tail_s
     # knot: a domed oval wrap over the centre
     metal.append(M.sphere(1.0, 40).scale([kr, kr * 1.12, 1.0]).translate([0, 0, t - 0.1]))
     if knot_shape == 'heart' or (knot_shape is None and size == 'XL'):
-        seats.append(dict(kind='prong', shape='heart', d=(kd, kd), pos=(0, 0, t + 0.43 * kd + 0.55), rot=-90, color=knot))
+        hd = 5.0 if kd >= 5 else 4.0  # stocked heart sizes only (4, 5, 6, 8)
+        seats.append(dict(kind='prong', shape='heart', d=(hd, hd), pos=(0, 0, t + 0.43 * hd + 0.55), rot=-90, color=knot))
     else:
         seats.append(dict(kind='bezel', d=kd, pos=(0, 0, t + 0.43 * kd + 0.3), color=knot))
     return union(metal), seats, (Lx, b['puff'], kr * 0.8)
