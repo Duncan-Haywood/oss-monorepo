@@ -9,8 +9,11 @@ Palette: white bodies, blush upper wing eyes, lavender lower wing eyes, aqua as 
 Scale ladder (one motif, four sizes; k scales the scroll geometry, bars stay full width):
   XL  k 0.95, eyes 2.5 / 2.0, white marquise 8x4 body   (statement ring, pendant, tiara centre)
   L   k 0.80, eyes 2.0 / 1.8, white marquise 6x3 body   (cuff centre, bypass, tiara, drops)
-  M   k 0.64, eyes 1.8 / 1.5, white marquise 5x2.5 body (studs, stations, bands)
-  S   k 0.56, eyes 1.5 / 1.5, beaded body, no fill      (stacker, bangle, anklet)
+  M   k 0.64, eyes 1.8 / 1.5, white marquise 5x2.5 body (stations, drops, bar)
+  S   k 0.56, eye 1.5 upper only (the lower wing is an open scroll with a ball end), white 1.5 mm
+      stone in a beaded body                             (stacker, studs, bangle, anklet, bypass)
+The scroll's start radius is kept at least `mu` mm beyond the eye stone's radius, so each wing keeps an
+open crescent of lace between its edge and the stone at every size.
 Helpers adapted from new/b14.py (castable filigree lattice + half-round wire + milgrain).
 """
 from pieces import *  # noqa: F401,F403
@@ -26,10 +29,10 @@ BAR = 0.9          # filigree bar width
 T8 = 0.95          # base lattice thickness (plate rule); the half-round wire on top rounds it off
 
 LADDER = dict(
-    XL=dict(k=0.95, up=2.5, lo=2.0, body=('marquise', (8, 4))),
-    L=dict(k=0.80, up=2.0, lo=1.8, body=('marquise', (6, 3))),
-    M=dict(k=0.64, up=1.8, lo=1.5, body=('marquise', (5, 2.5))),
-    S=dict(k=0.56, up=1.5, lo=1.5, body=None, mu=2.0),
+    XL=dict(k=0.95, up=2.5, lo=2.0, body=('marquise', (8, 4)), mu=1.6),
+    L=dict(k=0.80, up=2.0, lo=1.8, body=('marquise', (6, 3)), mu=2.6),
+    M=dict(k=0.64, up=1.8, lo=1.5, body=('marquise', (5, 2.5)), mu=2.4),
+    S=dict(k=0.56, up=1.5, lo=None, body=None, mu=2.5),
 )
 
 
@@ -127,12 +130,13 @@ def lace_fly(size='M', up_col='blush', lo_col='lavender', body_col='white', fill
     """C-scroll-winged filigree butterfly, head toward +y, base at z=0. returns (metal, seats)."""
     P = LADDER[size]
     k, du, dl = P['k'], P['up'], P['lo']
-    fill = (size != 'S') if fill is None else fill
+    fill = False if fill is None else fill
     parts, seats = [], []
-    # (root, eye centre, r0, r_end, sweep, axis, stretch, stone d, colour)
-    mu = P.get('mu', 1.6)       # wing eye margin: keeps the scroll clear of the stone pad, so the wing stays open
+    mu = P['mu']
+    r0l = max(3.6 * k, (dl / 2 + mu) if dl else mu - 0.1)
+    # (root, eye centre, r0, r_end, sweep, axis, stretch, stone d or None, colour)
     up = ((0.8 * k, 0.9 * k), (5.7 * k, 3.7 * k), max(4.3 * k, du / 2 + mu), du / 2 + 1.05, -310, 32, 1.2, du, up_col)
-    lo = ((0.8 * k, -0.9 * k), (4.0 * k, -3.9 * k), max(3.6 * k, dl / 2 + mu - 0.2), dl / 2 + 1.05, 305, -45, 1.12, dl, lo_col)
+    lo = ((0.8 * k, -0.9 * k), (4.0 * k, -3.9 * k), r0l, (dl / 2 + 1.05) if dl else 0.35 * r0l, 305, -45, 1.12, dl, lo_col)
     zt = T8 - 0.12
     for side in (1, -1):
         f = (lambda Q: Q) if side > 0 else s08_mx
@@ -141,8 +145,9 @@ def lace_fly(size='M', up_col='blush', lo_col='lavender', body_col='white', fill
             ln = f(s08_scroll_wing(root, c, r0, re, sw, axis, st))
             lines.append(ln)
             polys.append(sg.Polygon(ln).buffer(0))
-            pads.append(sg.Point(side * c[0], c[1]).buffer(d / 2 + 0.68, 40))
-            seats.append(dict(kind='bezel', d=d, pos=(side * c[0], c[1], T8 + 0.08), color=col))
+            if d:
+                pads.append(sg.Point(side * c[0], c[1]).buffer(d / 2 + 0.68, 40))
+                seats.append(dict(kind='bezel', d=d, pos=(side * c[0], c[1], T8 + 0.08), color=col))
         if fill:
             bars = so.unary_union([sg.LineString(l) for l in lines])
             region = so.unary_union(polys).buffer(-BAR / 2).difference(so.unary_union(pads))
@@ -150,7 +155,8 @@ def lace_fly(size='M', up_col='blush', lo_col='lavender', body_col='white', fill
         rootpad = sg.Point(side * 0.6 * k, 0).buffer(max(1.0, 1.3 * k))
         lat = s08_lattice(lines, solids=pads + [rootpad])
         parts.append(plate(lat, T8, refine=None))
-        parts.append(s08_wire(lines[:2], zt, ball=0))
+        parts.append(s08_wire(lines[:1], zt, ball=0))
+        parts.append(s08_wire(lines[1:2], zt, ball=0 if dl else 0.62))
         if len(lines) > 2:
             parts.append(s08_wire(lines[2:], zt, ball=0.55))
         for l in lines[:2]:   # milgrain riding the outer edge of each scroll-wing

@@ -31,16 +31,18 @@ def stone_clover(s, colors=('mint', 'mint', 'pink', 'mint'), plate_t=0.9, kind='
     """four heart stones, points meeting at the centre, on a shaped plate. returns (metal, seats)."""
     r = (0.72 if kind == 'prong' else 0.68) * s
     # prong heads hang a base plate ~1.8 mm under the seat cone: on a flat piece it pokes out the back and is
-    # drilled hollow (thin). bezels end 0.43*m + 0.35 under the girdle, so they sit on the plate cleanly.
-    gz = plate_t + (fz(s) - 0.3 if kind == 'prong' else 0.43 * s + 0.3)
+    # drilled hollow (thin). Bezel hearts sit low on a heart-shaped plate (open back under each stone), so the
+    # no-gem variant's domed hearts rest on metal instead of overhanging with knife edges.
+    gz = plate_t + (fz(s) - 0.3 if kind == 'prong' else 0.35)
     seats, discs = [], [sg.Point(0, 0).buffer(0.9)]
     for i, a in enumerate(LEAF_ANGLES):
         ca, sa_ = math.cos(math.radians(a)), math.sin(math.radians(a))
         x, y = r * ca, r * sa_
         seats.append(dict(kind=kind, shape='heart', d=(s, s), pos=(x, y, gz), rot=a + 180,
                           color=colors[i % len(colors)]))
-        discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), 0.55, 0.55, origin=(0, 0)), a + 180, origin=(0, 0)),
-                                  x, y).buffer(0.6))
+        k = 0.55 if kind == 'prong' else 0.9   # bezel: the plate carries the whole heart, so the no-gem dome sits on it
+        discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), k, k, origin=(0, 0)), a + 180, origin=(0, 0)),
+                                  x, y).buffer(0.6 if kind == 'prong' else 0.35))
     base = so.unary_union(discs).buffer(0.3).buffer(-0.3)
     return plate(base, plate_t, refine=None), seats
 

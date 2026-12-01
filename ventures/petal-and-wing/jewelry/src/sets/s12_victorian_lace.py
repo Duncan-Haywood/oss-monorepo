@@ -211,13 +211,14 @@ def build_s12_ring_stacker(size=6.0):
 
 
 @set_piece('s12-ring-bypass', 'Victorian Lace Bypass Ring', 'ring', SET,
-           'Open bypass ending in a champagne oval medallion and a blush round medallion.')
+           'Open bypass ending in a champagne oval medallion in a white halo and a small blush medallion with scrolls.')
 def build_s12_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); put_medallion(L, 'L', color='champagne'); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); put_medallion(L, 'M', color='blush'); return union(L.parts), L.seats
-    return bypass('s12-ring-bypass', size, end_a, end_b, leaves=False)
+        L = Layout(); put_medallion(L, 'S', color='blush', lyres='scroll', spin=90); return union(L.parts), L.seats
+    # bypass() recolours 'white' seats to `color`; passing white keeps the halos white
+    return bypass('s12-ring-bypass', size, end_a, end_b, leaves=False, color='white')
 
 
 @set_piece('s12-ring-toi-et-moi', 'Victorian Lace Toi et Moi', 'ring', SET,

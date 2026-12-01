@@ -164,19 +164,19 @@ def build_s13_ring_bypass(size=6.0):
 
 
 @set_piece('s13-ring-sprinkles', 'Stardust Sprinkles Eternity', 'ring', SET,
-           'Full eternity of 2 mm pastel stones at alternating heights, each pair split by two silver dots.')
+           'Full eternity of 2.5 mm pastel stones at alternating heights, each pair split by two silver dots.')
 def build_s13_ring_sprinkles(size=6.0):
     def lay(L):
         R = us_size_to_inner_d(size) / 2 + 1.5 - 0.35
         C = 2 * math.pi * R
-        n = int(C // 4.4)
+        n = int(C // 5.1)
         cols = ['pink', 'aqua', 'peach', 'lavender', 'mint', 'yellow', 'blush']
         for i in range(n):
             x = (i * C / n + math.pi * R) % C - math.pi * R
-            L.seat('bead', 2.0, x, 0, 0.95 + fz(2.0) - 0.55 + (0.35 if i % 2 else 0.0), cols[i % len(cols)], 'dome_gran')
+            L.seat('prong4', 2.5, x, 0, 0.35 + fz(2.5) - 0.2 + (0.3 if i % 2 else 0.0), cols[i % len(cols)], 'dome_gran')
             xg = x + C / n / 2
-            for dy in (-0.55, 0.55):
-                L.put(M.sphere(0.45, 14).translate([xg, dy, 0.0]))
+            for dy in (-0.5, 0.5):
+                L.put(M.sphere(0.45, 14).translate([xg, dy, 0.45]))
     return ring('s13-ring-sprinkles', lay, size, 'slim', w_bot=1.9, w_top=2.0, t_bot=1.5, t_top=1.5)
 
 

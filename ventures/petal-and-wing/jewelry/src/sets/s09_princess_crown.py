@@ -212,7 +212,7 @@ def build_s09_ring_half_eternity(size=6.0):
            'Dainty band with the smallest crown: three points with polished bead tips and a pink stone in the rail.')
 def build_s09_ring_stacker(size=6.0):
     return ring('s09-ring-stacker', lambda L: put_centred(L, 'S'), size, 'slim',
-                w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+                w_bot=1.7, w_top=2.0, t_bot=1.45, t_top=1.55)
 
 
 @set_piece('s09-ring-bypass', 'Two Crowns Bypass Ring', 'ring', SET,
@@ -368,10 +368,12 @@ def _tiara_parts(plate_t=1.2):
     swags = []
     for i in range(n - 1):
         (x0, y0), (x1, y1) = tips[i], tips[i + 1]
-        ya, yb = band + 0.55 * (y0 - band), band + 0.55 * (y1 - band)
+        if min(y0, y1) < 13:
+            continue
+        ya, yb = band + 0.6 * (y0 - band), band + 0.6 * (y1 - band)
         t = np.linspace(0, 1, 30)
         xs_ = x0 + (x1 - x0) * t
-        ys_ = ya + (yb - ya) * t - 2.2 * np.sin(np.pi * t)
+        ys_ = ya + (yb - ya) * t - 1.6 * np.sin(np.pi * t)
         swags.append(sg.LineString(list(zip(xs_, ys_))).buffer(0.5, 12))
     swag = so.unary_union(swags)
     geom.append(swag)

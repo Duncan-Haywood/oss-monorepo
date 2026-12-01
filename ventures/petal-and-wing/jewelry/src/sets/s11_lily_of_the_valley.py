@@ -209,17 +209,25 @@ def raceme(L, B, pts, spec, yaw=-90, elev=24, tip=True):
         bud(L, pts[-1], yaw)
 
 
+def quad(p0, c, p1, n=16, z=0.5):
+    """quadratic Bezier p0 -> p1 pulled toward control point c."""
+    p0, c, p1 = (np.array(q, float) for q in (p0, c, p1))
+    return [[*((1 - t) ** 2 * p0 + 2 * t * (1 - t) * c + t ** 2 * p1), z] for t in np.linspace(0, 1, n)]
+
+
 # ------------------------------------------------------------------ rings (6)
+# ring frame: x runs round the finger, y along it; bells nod toward -y from a stem on the +y side so they
+# sit over the band rather than hanging off its edge.
 
 @set_piece('s11-ring-spray', 'Lily of the Valley Spray Ring', 'ring', SET,
            'Statement ring: an arching stem across the top with four graduated nodding bells holding white '
            'stones, a bud at the tip and two long leaves.')
 def build_s11_ring_spray(size=6.0):
     def body(L, B):
-        pts = arc((-9.4, 1.6), (8.6, 0.2), 1.3, 18)
-        raceme(L, B, pts, [(-6.2, 'L'), (-1.4, 'M'), (3.0, 'M'), (6.2, 'S')], tip=True)
-        blade(L, -10.4, 2.2, -3, 10.5, 2.6)
-        blade(L, -1.6, 2.8, -10, 8.0, 2.2)
+        pts = arc((-9.6, 2.4), (8.8, 1.8), 1.3, 18)
+        raceme(L, B, pts, [(-6.4, 'L'), (-1.6, 'M'), (2.8, 'M'), (6.4, 'S')], tip=True)
+        blade(L, -10.4, 2.8, -4, 10.0, 2.4)
+        blade(L, -2.0, 3.6, -9, 7.5, 2.1)
     lay, hold = bells_layout(body)
     p = ring('s11-ring-spray', lay, size, 'slim', w_top=2.6, t_top=1.6)
     return finish(p, hold, Wrap(p.Rtop - 0.35))
@@ -229,59 +237,60 @@ def build_s11_ring_spray(size=6.0):
            'Cluster ring: three bells fanning from one knot of stems, framed by a pair of leaves.')
 def build_s11_ring_posy(size=6.0):
     def body(L, B):
-        k = [0.0, 1.6, 0.5]
-        for (sx, yaw, s) in ((-2.2, -128, 'M'), (0.0, -90, 'L'), (2.2, -52, 'M')):
-            sp = [sx, 0.4 if sx else 0.6, 0.5]
-            stem(L, [k, [sx * 0.5, 1.1, 0.55], sp], 0.45)
-            hang(L, B, sp, s, yaw, 34, drop=0.9)
-        blade(L, -0.6, 1.9, 165, 8.0, 2.3)
-        blade(L, 0.6, 1.9, 15, 8.0, 2.3)
-        L.parts.append(M.sphere(0.9, 20).scale([1.2, 1.0, 0.8]).translate([0, 1.7, 0.7]))
+        k = [0.0, 3.0, 0.5]
+        for (sx, yaw, s) in ((-2.4, -132, 'M'), (0.0, -90, 'L'), (2.4, -48, 'M')):
+            sp = [sx, 1.8 if sx else 2.0, 0.5]
+            stem(L, [k, [sx * 0.5, 2.5, 0.55], sp], 0.45)
+            hang(L, B, sp, s, yaw, 26, drop=0.9)
+        blade(L, -0.6, 3.2, 168, 7.5, 2.2)
+        blade(L, 0.6, 3.2, 12, 7.5, 2.2)
+        L.parts.append(M.sphere(0.9, 20).scale([1.2, 1.0, 0.8]).translate([0, 3.1, 0.7]))
     lay, hold = bells_layout(body)
     p = ring('s11-ring-posy', lay, size, 'taper', w_top=3.0)
     return finish(p, hold, Wrap(p.Rtop - 0.35))
 
 
 @set_piece('s11-ring-half-eternity', 'Lily of the Valley Half Eternity', 'ring', SET,
-           'Half-eternity band: seven small bells in a row along one edge of a fine stem, white stones in every mouth.')
+           'Half-eternity band: seven small bells in a row along a fine stem, a white stone in every mouth.')
 def build_s11_ring_half_eternity(size=6.0):
     def body(L, B):
-        n, step = 7, 4.3
+        n, step = 7, 4.2
         xs = [(i - (n - 1) / 2) * step for i in range(n)]
-        pts = [[x, 1.1, 0.5] for x in np.linspace(xs[0] - 1.8, xs[-1] + 1.8, 20)]
+        pts = [[x, 2.0, 0.5] for x in np.linspace(xs[0] - 1.6, xs[-1] + 1.6, 20)]
         stem(L, pts, 0.5)
         for x in xs:
-            hang(L, B, [x, 1.1, 0.5], 'S', -90, 30, drop=0.6)
+            hang(L, B, [x, 2.0, 0.5], 'S', -90, 24, drop=0.6)
     lay, hold = bells_layout(body)
     p = ring('s11-ring-half-eternity', lay, size, 'slim', w_bot=1.8, w_top=2.0, t_bot=1.5, t_top=1.5)
     return finish(p, hold, Wrap(p.Rtop - 0.35))
 
 
 @set_piece('s11-ring-stacker', 'Lily of the Valley Stacker', 'ring', SET,
-           'Dainty stacking band with one small bell on a curl of stem and a single leaf.')
+           'Dainty stacking band with one small bell on a curl of stem, a bud and a single leaf.')
 def build_s11_ring_stacker(size=6.0):
     def body(L, B):
-        pts = arc((-3.6, 0.8), (2.4, 0.8), 0.8, 10)
+        pts = arc((-3.4, 2.0), (2.4, 2.0), 0.8, 10)
         stem(L, pts, 0.45)
-        hang(L, B, pts[6], 'S', -80, 30, drop=0.8)
-        bud(L, pts[-1], -40, 0.7, 0.75)
-        blade(L, -3.4, 0.6, 175, 5.0, 1.6)
+        hang(L, B, pts[5], 'S', -90, 24, drop=0.7)
+        bud(L, pts[-1], -30, 0.7, 0.75)
+        blade(L, -3.2, 1.8, 182, 5.0, 1.6)
     lay, hold = bells_layout(body)
     p = ring('s11-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
     return finish(p, hold, Wrap(p.Rtop - 0.35))
 
 
 @set_piece('s11-ring-twin', 'Lily of the Valley Twin Bells', 'ring', SET,
-           'Toi et moi: two bells nodding apart from one bowed stem, a leaf sweeping down each shoulder.')
+           'Toi et moi: two bells nodding apart from one bowed stem with a bud between, a leaf sweeping down '
+           'each shoulder.')
 def build_s11_ring_twin(size=6.0):
     def body(L, B):
-        pts = arc((-3.2, 0.2), (3.2, 0.2), 1.6, 14)
+        pts = arc((-3.4, 1.8), (3.4, 1.8), 1.4, 14)
         stem(L, pts, 0.5)
-        hang(L, B, pts[2], 'L', -140, 34, drop=1.0)
-        hang(L, B, pts[-3], 'L', -40, 34, drop=1.0)
-        L.parts.append(M.sphere(0.85, 20).scale([1.0, 1.0, 0.8]).translate([0, 1.9, 0.7]))
-        blade(L, -2.6, 1.2, 172, 7.5, 2.0)
-        blade(L, 2.6, 1.2, 8, 7.5, 2.0)
+        hang(L, B, pts[2], 'L', -125, 26, drop=1.0)
+        hang(L, B, pts[-3], 'L', -55, 26, drop=1.0)
+        L.parts.append(M.sphere(0.85, 20).scale([1.0, 1.15, 0.8]).translate([0, 3.4, 0.7]))
+        blade(L, -2.8, 2.4, 176, 7.5, 2.0)
+        blade(L, 2.8, 2.4, 4, 7.5, 2.0)
     lay, hold = bells_layout(body)
     p = ring('s11-ring-twin', lay, size, 'taper', w_top=2.8)
     return finish(p, hold, Wrap(p.Rtop - 0.35))
@@ -292,7 +301,7 @@ def _s11_bypass_R(size, wire_r=0.85):
 
 
 @set_piece('s11-ring-bypass', 'Lily of the Valley Bypass', 'ring', SET,
-           'Open bypass: one end a nodding bell over a leaf, the other a smaller bell with a bud.')
+           'Open bypass: one end a nodding bell with a leaf, the other a smaller bell with a bud.')
 def build_s11_ring_bypass(size=6.0):
     holds = []
 
@@ -300,15 +309,16 @@ def build_s11_ring_bypass(size=6.0):
         def fn():
             L, B = Layout(), Bells()
             if big:
-                pts = arc((-1.2, 0.6), (1.6, 0.4), 0.6, 8)
+                pts = arc((-1.6, 1.4), (1.6, 1.2), 0.6, 8)
                 stem(L, pts, 0.5)
-                hang(L, B, pts[4], 'M', -95, 32, drop=0.9)
-                blade(L, -1.0, 0.6, 160, 5.5, 1.8)
+                hang(L, B, pts[4], 'M', -95, 24, drop=0.8)
+                blade(L, -1.4, 1.4, 165, 5.5, 1.8)
             else:
-                pts = arc((1.2, -0.4), (-1.4, -0.2), 0.6, 8)
+                pts = arc((1.6, -1.4), (-1.6, -1.2), 0.6, 8)
                 stem(L, pts, 0.5)
-                hang(L, B, pts[4], 'S', 85, 32, drop=0.8)
-                bud(L, pts[-1], 120, 0.7, 0.8)
+                hang(L, B, pts[4], 'S', 85, 24, drop=0.7)
+                bud(L, pts[-1], 150, 0.7, 0.8)
+                blade(L, 1.4, -1.4, -15, 4.5, 1.6)
             holds.append(B)
             return union(L.parts + B.metal), []
         return fn
@@ -330,11 +340,11 @@ def build_s11_ring_bypass(size=6.0):
 def build_s11_cuff_spray(size=None):
     def body(L, B):
         xs = np.linspace(-30, 30, 60)
-        pts = [[x, 1.2 + 0.5 * math.sin(x / 6.0), 0.5] for x in xs]
+        pts = [[x, 1.6 + 0.5 * math.sin(x / 6.0), 0.5] for x in xs]
         stem(L, pts, 0.55)
         spec = [(-24, 'S'), (-18, 'M'), (-12, 'M'), (-6, 'L'), (0, 'L'), (6, 'L'), (12, 'M'), (18, 'M'), (24, 'S')]
         for x, s in spec:
-            hang(L, B, at(pts, x), s, -90, 30, drop=0.9)
+            hang(L, B, at(pts, x), s, -90, 24, drop=0.9)
         bud(L, pts[0], -150, 0.8, 0.85); bud(L, pts[-1], -30, 0.8, 0.85)
         for x, r in ((-28, 4), (-15, -4), (-3, 3), (9, -3), (21, 4)):
             blade(L, x, at(pts, x)[1] + 0.8, r, 8.0, 2.0)
@@ -344,7 +354,7 @@ def build_s11_cuff_spray(size=None):
 
 
 @set_piece('s11-bangle', 'Lily of the Valley Bangle', 'bracelet', SET,
-           'Slim closed bangle with eight small nodding bells spaced round it on short stems.')
+           'Slim closed bangle with eight nodding bells spaced round it, each on a short stem with a leaf.')
 def build_s11_bangle(size=None):
     t = 1.6
 
@@ -352,12 +362,12 @@ def build_s11_bangle(size=None):
         R = SIZES['bangle_inner_d'] / 2 + t - 0.35
         for i in range(8):
             x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            pts = arc((x - 2.2, 0.9), (x + 2.2, 0.9), 0.5, 8)
+            pts = arc((x - 2.4, 1.9), (x + 2.4, 1.9), 0.5, 8)
             stem(L, pts, 0.45)
-            hang(L, B, pts[4], 'S', -90, 30, drop=0.7)
-            blade(L, x + 2.0, 1.0, 10, 4.0, 1.5)
+            hang(L, B, pts[4], 'M', -90, 24, drop=0.7)
+            blade(L, x + 2.2, 2.0, 8, 4.5, 1.6)
     lay, hold = bells_layout(body)
-    p = bangle('s11-bangle', lay, w=2.6, t=t)
+    p = bangle('s11-bangle', lay, w=3.0, t=t)
     return finish(p, hold, Wrap(SIZES['bangle_inner_d'] / 2 + t - 0.35))
 
 
@@ -366,9 +376,9 @@ def build_s11_bangle(size=None):
            bom=BOM['chain_bracelet'])
 def build_s11_chain_bracelet(size=None):
     def body(L, B):
-        pts = arc((-4.6, 0.4), (4.4, 0.2), 1.0, 14)
-        raceme(L, B, pts, [(-2.4, 'M'), (1.6, 'S')])
-        blade(L, -4.2, 1.0, 8, 6.5, 1.8)
+        pts = arc((-5.0, 0.4), (4.8, 0.2), 1.0, 14)
+        raceme(L, B, pts, [(-2.4, 'M'), (2.0, 'S')])
+        blade(L, -4.6, 1.0, 8, 6.5, 1.8)
     lay, hold = bells_layout(body)
     return finish(station('s11-chain-bracelet', 'bracelet', lay), hold, IDENT)
 
@@ -376,31 +386,31 @@ def build_s11_chain_bracelet(size=None):
 # ------------------------------------------------------------------ necklaces (2)
 
 @set_piece('s11-pendant', 'Lily of the Valley Pendant', 'necklace', SET,
-           'A curved spray of four graduated bells with white stones, a bud at the tip and a long leaf rising '
-           'behind, on an 18 in chain.', bom=BOM['necklace18'])
+           'A curved spray of four graduated bells with white stones, a bud at the tip and two long leaves '
+           'sweeping from the top, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s11_pendant(size=None):
     def body(L, B):
-        pts = arc((-5.0, 4.0), (7.0, -6.5), 2.6, 22)
+        pts = quad((0.0, 5.0), (8.5, 4.0), (8.0, -9.0), 22)
         stem(L, pts, 0.55)
-        for i, s in ((3, 'XL'), (8, 'L'), (13, 'M'), (17, 'S')):
-            hang(L, B, pts[i], s, -105 + i * 1.5, 38, drop=1.0)
-        bud(L, pts[-1], -80, 0.8, 0.9)
-        blade(L, -5.2, 3.6, 120, 9.0, 2.4)
-        blade(L, -4.6, 3.4, 200, 7.0, 2.0)
+        for i, s, yaw in ((5, 'XL', -100), (10, 'L', -120), (15, 'M', -140), (19, 'S', -150)):
+            hang(L, B, pts[i], s, yaw, 28, drop=1.1)
+        bud(L, pts[-1], -100, 0.8, 0.9)
+        blade(L, -0.2, 4.6, 215, 10.0, 2.5)
+        blade(L, 0.2, 4.4, 250, 8.0, 2.1)
     lay, hold = bells_layout(body)
     return finish(pendant('s11-pendant', lay), hold, IDENT)
 
 
 @set_piece('s11-station-necklace', 'Lily of the Valley Station Necklace', 'necklace', SET,
-           'An arching stem bar with five graduated bells and a bud, on a 16 in chain (stations at each end).',
+           'An arching stem bar with five graduated bells and a leaf, on a 16 in chain (stations at each end).',
            bom=BOM['necklace16'])
 def build_s11_station_necklace(size=None):
     def body(L, B):
-        pts = arc((-11.0, 0.0), (11.0, 0.0), 1.6, 26)
+        pts = arc((-12.0, 0.0), (12.0, 0.0), 1.6, 28)
         stem(L, pts, 0.55)
-        for x, s in ((-8.0, 'M'), (-3.8, 'L'), (0.6, 'L'), (4.8, 'M'), (8.4, 'S')):
-            hang(L, B, at(pts, x), s, -90, 34, drop=1.0)
-        blade(L, -10.6, 0.6, 10, 9.0, 2.0)
+        for x, s in ((-8.6, 'M'), (-4.0, 'L'), (1.0, 'L'), (5.8, 'M'), (9.6, 'S')):
+            hang(L, B, at(pts, x), s, -90, 26, drop=1.0)
+        blade(L, -11.6, 0.6, 10, 9.0, 2.0)
     lay, hold = bells_layout(body)
     return finish(station('s11-station-necklace', 'necklace', lay), hold, IDENT)
 
@@ -413,23 +423,23 @@ def build_s11_studs(size=None):
     def body(L, B):
         pts = arc((-0.4, 2.2), (0.6, 0.4), 0.4, 6)
         stem(L, pts, 0.45)
-        hang(L, B, pts[-1], 'M', -90, 52, drop=0.5)
+        hang(L, B, pts[-1], 'M', -90, 45, drop=0.5)
         blade(L, 0.0, 2.0, 25, 4.2, 1.6)
     lay, hold = bells_layout(body)
     return finish(earring('s11-studs', lay, 'stud'), hold, IDENT)
 
 
 @set_piece('s11-drops', 'Lily of the Valley Drops', 'earrings', SET,
-           'Drops on ear wires: a stem curving down from the wire with three graduated bells and a bud, a long '
-           'leaf beside it (pair).', bom=BOM['drop'], qty=2)
+           'Drops on ear wires: a stem curving down from the wire with three graduated bells nodding to one side, '
+           'a bud at the tip and a long leaf on the other side (pair).', bom=BOM['drop'], qty=2)
 def build_s11_drops(size=None):
     def body(L, B):
-        pts = arc((0.0, 0.0), (1.2, -13.0), 1.8, 20)
+        pts = quad((0.0, 0.0), (-1.2, -8.0), (1.0, -15.0), 22)
         stem(L, pts, 0.5)
-        for i, s in ((5, 'L'), (11, 'M'), (16, 'S')):
-            hang(L, B, pts[i], s, -20, 36, drop=0.9)
-        bud(L, pts[-1], -60, 0.7, 0.85)
-        blade(L, -0.3, -0.6, -112, 10.0, 2.2)
+        for i, s, yaw in ((4, 'L', -22), (11, 'M', -40), (17, 'S', -55)):
+            hang(L, B, pts[i], s, yaw, 28, drop=1.0)
+        bud(L, pts[-1], -70, 0.7, 0.85)
+        blade(L, -0.4, -1.0, -108, 10.0, 2.2)
     lay, hold = bells_layout(body)
     return finish(earring('s11-drops', lay, 'drop'), hold, IDENT)
 
@@ -441,38 +451,36 @@ def build_s11_drops(size=None):
            bom=BOM['anklet'])
 def build_s11_anklet(size=None):
     def body(L, B):
-        pts = arc((-3.6, 0.3), (3.6, 0.3), 0.8, 12)
-        raceme(L, B, pts, [(-1.8, 'S'), (1.6, 'S')])
+        pts = arc((-3.8, 0.3), (3.8, 0.3), 0.8, 12)
+        raceme(L, B, pts, [(-1.9, 'S'), (1.8, 'S')])
     lay, hold = bells_layout(body)
     return finish(station('s11-anklet', 'anklet', lay), hold, IDENT)
 
 
 @set_piece('s11-tiara', 'Lily of the Valley Tiara', 'tiara', SET,
-           'Bridal tiara: arching stems rise from the band like a fountain, hung with graduated nodding bells and '
-           'white stones, between tall upright leaves; a large bell at the centre. For a stock tiara band.',
-           bom=BOM['tiara'])
+           'Bridal tiara: arching stems rise from the band and fall away like a fountain, hung with graduated '
+           'nodding bells and white stones between tall leaves, a large bell under the centre bud. '
+           'For a stock tiara band.', bom=BOM['tiara'])
 def build_s11_tiara(size=None):
     def body(L, B):
-        # centre: a stem rising to a crown bud, two arcs falling away with bells, an XL bell under the top
-        top = 22.0
-        stem(L, [[0, 1.2, 0.5], [0, top, 0.5]], 0.6)
-        L.parts.append(M.sphere(1.2, 20).scale([1.0, 1.25, 0.85]).translate([0, top + 0.9, 0.8]))
-        hang(L, B, [0, top - 5.5, 0.5], 'XL', -90, 30, drop=1.0)
+        top = 24.0
+        stem(L, [[0, 1.2, 0.5], [0, top, 0.5]], 0.65)
+        L.parts.append(M.sphere(1.25, 20).scale([1.0, 1.3, 0.85]).translate([0, top + 1.0, 0.8]))
+        hang(L, B, [0, top - 4.0, 0.5], 'XL', -90, 40, drop=0.8)
         for sg_ in (-1, 1):
-            pts = arc((0, top - 1.0), (sg_ * 16.0, 9.0), sg_ * -4.0, 22)
-            raceme(L, B, pts[2:], [(sg_ * 5.0, 'L'), (sg_ * 9.5, 'M'), (sg_ * 13.4, 'M')])
-            # side sprays, each rising from the rail and arching outward
-            for x0, h, w, sizes in ((26.0, 15.0, 11.0, ('M', 'S', 'S')), (46.0, 10.0, 9.0, ('S', 'S'))):
-                p0 = (sg_ * x0, 1.2)
-                up = [[sg_ * x0, 1.2, 0.5], [sg_ * x0, h, 0.5]]
-                stem(L, up, 0.55)
-                pts = arc((sg_ * x0, h), (sg_ * (x0 + w), h - 4.0), sg_ * -2.4, 16)
-                spec = [(sg_ * (x0 + w * f), s) for f, s in zip((0.3, 0.62, 0.85), sizes)]
-                raceme(L, B, pts, spec)
-                del p0
-            # tall upright leaves between sprays, rising from the rail
-            for x0, ln, r in ((19.0, 15.0, 84), (36.0, 12.0, 96), (56.0, 8.0, 84), (8.0, 9.0, 98)):
-                rr = r if sg_ > 0 else 180 - r
-                blade(L, sg_ * x0, 1.4, rr, ln, 2.6)
+            # the main arch from the centre stem, falling outward with four bells
+            pts = quad((0, top - 1.5), (sg_ * 12.0, top + 2.0), (sg_ * 20.0, 8.0), 26)
+            raceme(L, B, pts[3:], [(sg_ * 6.5, 'L'), (sg_ * 11.5, 'L'), (sg_ * 15.5, 'M'), (sg_ * 18.6, 'M')])
+            # outer sprays: each rises from the rail and arches outward
+            for x0, h, w, spec in ((24.0, 18.0, 13.0, (('M', 0.45), ('M', 0.68), ('S', 0.88))),
+                                   (44.0, 12.0, 11.0, (('S', 0.5), ('S', 0.8)))):
+                pts = quad((sg_ * x0, 1.2), (sg_ * (x0 + 1.0), h + 5.0), (sg_ * (x0 + w), h - 5.0), 24)
+                stem(L, pts, 0.55)
+                for s, f in spec:
+                    hang(L, B, pts[int(f * 23)], s, -90, 30, drop=1.0)
+                bud(L, pts[-1], -90, 0.8, 0.9)
+            # tall leaves standing up from the rail between the sprays
+            for x0, ln, lean in ((9.0, 13.0, 6), (20.0, 17.0, -4), (36.0, 14.0, -6), (56.0, 9.0, -8)):
+                blade(L, sg_ * x0, 1.4, 90 + sg_ * lean, ln, 2.8)
     lay, hold = bells_layout(body)
     return finish(tiara('s11-tiara', lay), hold, HeadArc(SIZES['head_front_r']))
