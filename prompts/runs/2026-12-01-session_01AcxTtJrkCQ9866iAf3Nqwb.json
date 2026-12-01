@@ -41,6 +41,10 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "For payapps it ran biome and site checks but no vitest suite; ran `npx vitest run -c vitest.unit.config.ts` by hand (206 files, 2106 passed)."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "Parallel front-door PRs each regenerate nav for their own page only, so main ends stale and every payapps PR's changed-ventures goes red until someone reruns nav.mjs."
     }
   ],
   "deviations": [
@@ -53,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "payapps bet #1 rfi-answered-keep: RFI PDF's Answered/CO lines kept with the response's last line. New test fails 6/6 on old printer, passes on new. Full payapps unit suite green, biome ok, risk_review: nothing blocked.",
+  "notes": "payapps bet #1 rfi-answered-keep: RFI PDF's Answered/CO lines kept with the response's last line. New test fails 6/6 on old printer, passes on new. Full payapps unit suite green, biome ok, risk_review: nothing blocked. CI: changed-ventures failed on main's pay-app-guides nav (three parallel front-door pages left nevada/pencil-draw/lookahead nav stale); regenerated with node nav.mjs in this PR (570/570 pass). risk-review job starved once (ci_starvation exit 1), re-ran. codeql (python) failed in autobuild: NotADirectoryError on platform/security/codeql_scope.py, not this diff.",
   "corrections": [],
   "redteam": null,
   "usage": {
