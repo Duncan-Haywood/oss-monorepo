@@ -30,16 +30,17 @@ def rb(i, k=0):
     return RAINBOW[(i + k) % len(RAINBOW)]
 
 
-def collar(pl, pw, gz):
+def collar(pl, pw, gz, wall=0.95):
     """Solid pear-shaped collar round the lower part of a pear head (library heads have a wall only
-    about one prong radius thick round the light hole, which reads as thin metal on 5x3 stones)."""
+    about one prong radius thick round the light hole, which reads as thin metal on 5x3 stones).
+    wall: collar wall outside the head's footprint (studs use a slimmer one to stay under 1 g)."""
     m = min(pl, pw)
     z0 = gz - (0.43 * m + 0.6) - 1.8
-    g = sa.scale(fancy_outline('pear', pl, pw), 0.42, 0.42, origin=(0, 0)).convex_hull.buffer(0.95)
+    g = sa.scale(fancy_outline('pear', pl, pw), 0.42, 0.42, origin=(0, 0)).convex_hull.buffer(wall)
     return plate(g, PLATE_T - z0, z0, refine=None)
 
 
-def bloom_parts(size='M', k=0, center='white', dew=True):
+def bloom_parts(size='M', k=0, center='white', dew=True, wall=0.95):
     """(metal, seats) of one pear blossom in its own frame. k rotates the rainbow start colour."""
     pl, pw, n, r, cd, dr = SCALE[size]
     seats, discs, dews = [], [sg.Point(0, 0).buffer(cd * 0.4 + 0.6)], []
@@ -50,7 +51,7 @@ def bloom_parts(size='M', k=0, center='white', dew=True):
         rot = a + 180  # pear point toward the centre
         gz = PLATE_T + fz(pw) - DROP
         seats.append(dict(kind='prong', shape='pear', d=(pl, pw), pos=(x, y, gz), rot=rot, color=rb(i, k)))
-        dews.append(collar(pl, pw, gz).rotate([0, 0, rot]).translate([x, y, 0]))
+        dews.append(collar(pl, pw, gz, wall=wall).rotate([0, 0, rot]).translate([x, y, 0]))
         out = sa.rotate(sa.scale(fancy_outline('pear', pl, pw), 0.55, 0.55, origin=(0, 0)), rot, origin=(0, 0))
         discs.append(sa.translate(out, x, y).buffer(0.6))
         if dew:
@@ -67,8 +68,8 @@ def bloom_parts(size='M', k=0, center='white', dew=True):
     return metal, seats
 
 
-def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, k=0, center='white', dew=True):
-    m, s = bloom_parts(size, k, center, dew)
+def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, k=0, center='white', dew=True, wall=0.95):
+    m, s = bloom_parts(size, k, center, dew, wall)
     L.put(m, s, x=x, y=y, rot=rot)
 
 
@@ -128,11 +129,11 @@ def build_s01_ring_half_eternity(size=6.0):
            'Dainty band with one pink pear petal and a white round, a dewdrop either side.')
 def build_s01_ring_stacker(size=6.0):
     def lay(L):
-        L.put(plate(sg.Point(0, 0).buffer(1.5), PLATE_T, refine=None),
-              [dict(kind='prong4', d=2.0, pos=(0, 0, PLATE_T + fz(2.0)), color='white')])
-        petal(L, -4.1, 0, 0, 'pink', dew=False)
-        dewdrop(L, 3.0, 0, 0.55, (1.0, 0))
-        dewdrop(L, -7.6, 0, 0.55, (-5.6, 0))
+        L.put(plate(sg.Point(2.9, 0).buffer(1.5), PLATE_T, refine=None),
+              [dict(kind='prong4', d=2.0, pos=(2.9, 0, PLATE_T + fz(2.0)), color='white')])
+        petal(L, -1.2, 0, 0, 'pink', dew=False)
+        dewdrop(L, 5.6, 0, 0.55, (3.9, 0))
+        dewdrop(L, -5.5, 0, 0.55, (-3.2, 0))
     return ring('s01-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
 
 
@@ -147,11 +148,11 @@ def build_s01_ring_bypass(size=6.0):
 
 
 @set_piece('s01-ring-toi-et-moi', 'Rainbow Pear Blossom Toi et Moi', 'ring', SET,
-           'Two small pear blossoms side by side, offset like a pair, on a tapered band.')
+           'Toi et moi: a small pear blossom and the big 8x5 peach pear petal falling from it, a dewdrop between.')
 def build_s01_ring_toi_et_moi(size=6.0):
     def lay(L):
-        bloom(L, 'M', -4.6, 1.3, 10, k=0)
-        bloom(L, 'M', 4.6, -1.3, -10, k=3)
+        bloom(L, 'M', -5.2, 0.6, 18, k=0)
+        petal(L, 5.4, -0.6, 180, 'peach', d=(8, 5), dew=False)
     return ring('s01-ring-toi-et-moi', lay, size, 'taper', w_top=3.2)
 
 
@@ -200,12 +201,14 @@ def build_s01_pendant(size=None):
 
 
 @set_piece('s01-station-necklace', 'Rainbow Pear Blossom Station Necklace', 'necklace', SET,
-           'Three-blossom bar, small-medium-small, on a 16 in chain (stations at each end).', bom=BOM['necklace16'])
+           'Bar of a pear blossom between two fallen pear petals pointing in, dewdrops at the tips, on a 16 in chain.',
+           bom=BOM['necklace16'])
 def build_s01_station_necklace(size=None):
     def lay(L):
-        bloom(L, 'S', -11.0, 0, 45, k=4)
-        bloom(L, 'L', 0, 0, 0, k=0)
-        bloom(L, 'S', 11.0, 0, 45, k=2)
+        bloom(L, 'M', 0, 0, 0, k=0)
+        petal(L, -10.4, 0, 0, 'peach')
+        petal(L, 10.4, 0, 180, 'peach')
+        dewdrop(L, -14.6, 0, 0.6, (-12.4, 0)); dewdrop(L, 14.6, 0, 0.6, (12.4, 0))
     return station('s01-station-necklace', 'necklace', lay)
 
 
@@ -214,7 +217,7 @@ def build_s01_station_necklace(size=None):
 @set_piece('s01-studs', 'Rainbow Pear Blossom Studs', 'earrings', SET,
            'Small pear blossom studs (pair): four pastel 5x3 pears round a white centre.', bom=BOM['stud'], qty=2)
 def build_s01_studs(size=None):
-    return earring('s01-studs', lambda L: bloom(L, 'S', rot=45, k=0), 'stud')
+    return earring('s01-studs', lambda L: bloom(L, 'S', rot=45, k=0, dew=False, wall=0.8), 'stud')
 
 
 @set_piece('s01-drops', 'Rainbow Pear Blossom Drops', 'earrings', SET,
