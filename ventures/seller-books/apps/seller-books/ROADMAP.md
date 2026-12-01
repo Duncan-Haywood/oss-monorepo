@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
+  purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
+  days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
+  Now a same-named group with no cost on any row joins the one same-named group that has a cost, bought within three
+  days (`JOIN_DAYS`) in the same calendar year (a lot never spans two Schedule Cs); the lot takes the earliest date,
+  each item keeps its own, and the preview note lists the joined dates. Only rows that would otherwise be skipped
+  move: same-named days that each carry a cost stay separate purchases (two $20 Goodwill bins on Monday and Tuesday),
+  a costless day between two paid days is skipped with both dates named, and two same-named lots a few days apart
+  with the same shared total get a warning that one cost written on each day's rows is counted twice. Tests:
+  `test/unit/inventory-sheet-lots.test.ts` (six cases, hand-worked shares; a JOIN_DAYS mutant fails one). Built
+  without a seller asking (every Next item waits on demand); not checked on a real seller's sheet. Not done: a
+  per-lot "these days are one purchase" choice in the preview for the ambiguous cases.
 - The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
   previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
   estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)
@@ -415,8 +427,6 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   sellers ask ("Returned to the store" done 2026-11-30)
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
-- Sourcing-sheet lots, part 2: a lot whose items sit on rows with
-  different purchase dates (a haul bought over a weekend) read as one lot, if sellers ask
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
 - Purchase receipts, part 3b (part 2, a receipt photo read in the browser into the "Add a lot" form, done
