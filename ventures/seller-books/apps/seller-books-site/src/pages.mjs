@@ -7388,7 +7388,7 @@ ${dueRows}
 ${exRows}
       </tbody>
     </table></div>
-    <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the qualified business income deduction; credits, itemized deductions and state tax are left out.</p>
+    <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the <a href="${href("/qbi-deduction")}">qualified business income deduction</a>; credits, itemized deductions and state tax are left out.</p>
   </div>
   <h2>Mistakes that make the payments wrong</h2>
   <div class="table-scroll"><table>
@@ -7767,6 +7767,241 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Self-employment tax", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /qbi-deduction: the search for "QBI deduction reseller" / "does eBay income qualify for QBI". Every figure in
+// the tables is the app's own: test/qbi-deduction.test.mjs runs apps/seller-books src/shared/estimated-tax.ts
+// (yearTax, bracketTax) on these profits and wages and checks it gives these cents, so this page and the app's
+// quarterly estimates never disagree. Sources, read on QBI_CHECKED_ON:
+//  - Rev. Proc. 2025-32, section 4.26 (2026 thresholds and phase-in ranges) and section 2.12 (the OBBBA's
+//    $400 minimum and $1,000 of QBI, for tax years beginning after 2025): irs.gov/pub/irs-drop/rp-25-32.pdf.
+//  - Instructions for Form 8995 (2025): what QBI includes and leaves out, the taxable-income cap, the loss
+//    carryforward (line 16) and where the deduction goes (Form 1040 line 13a): irs.gov/pub/irs-pdf/i8995.pdf.
+export const QBI_CHECKED_ON = "2026-12-01";
+export const QBI_RP_URL = "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf";
+export const QBI_8995_URL = "https://www.irs.gov/forms-pubs/about-form-8995";
+export const QBI_8995_INSTRUCTIONS_URL = "https://www.irs.gov/instructions/i8995";
+/** Form 8995 instructions (2025), "Purpose of Form": the cap, quoted by the test against the PDF text. */
+export const QBI_CAP_QUOTE =
+  "limited to 20% of your taxable income, calculated before the QBI deduction, minus net capital gain";
+/** Rev. Proc. 2025-32 section 4.26, 2026, in dollars: threshold and where the phase-in range ends. */
+export const QBI_2026 = {
+  single: { threshold: 201750, top: 276750 },
+  joint: { threshold: 403500, top: 553500 },
+};
+/** A single 2026 seller with no W-2 job and no other income, at several Schedule C profits (cents). */
+export const QBI_TABLE = [
+  { profit: 300000, qbiIncome: 278806, beforeQbi: 0, qbi: 0, saved: 0 },
+  { profit: 1000000, qbiIncome: 929352, beforeQbi: 0, qbi: 0, saved: 0 },
+  { profit: 2000000, qbiIncome: 1858704, beforeQbi: 248704, qbi: 49741, saved: 4974 },
+  { profit: 4000000, qbiIncome: 3717409, beforeQbi: 2107409, qbi: 421482, saved: 50578 },
+  { profit: 8000000, qbiIncome: 7434818, beforeQbi: 5824818, qbi: 1164964, saved: 218278 },
+  { profit: 20000000, qbiIncome: 18588285, beforeQbi: 16978285, qbi: 3395657, saved: 814957 },
+  { profit: 30000000, qbiIncome: 28454377, beforeQbi: 26844377, qbi: 630263, saved: 220592 },
+];
+/** The largest 2026 profit (cents) a single seller with no other income has no taxable income at. */
+export const QBI_ZERO_UP_TO_CENTS = 1732390;
+/** Side sellers with a W-2 job (single, 2026): one small enough for the $400 minimum, one ordinary. */
+export const QBI_WAGES_EXAMPLES = [
+  {
+    profit: 150000,
+    wages: 3000000,
+    qbiIncome: 139403,
+    beforeQbi: 1529403,
+    qbi: 40000,
+    saved: 4800,
+  },
+  {
+    profit: 1000000,
+    wages: 5000000,
+    qbiIncome: 929352,
+    beforeQbi: 4319352,
+    qbi: 185870,
+    saved: 22304,
+  },
+];
+
+function qbiDeductionPage() {
+  const path = "/qbi-deduction";
+  const title = "The QBI deduction for resellers";
+  const description =
+    "The 20% QBI deduction on reselling profit in 2026: what counts, why small sellers often get $0, the new $400 minimum and the $201,750 line.";
+  const s = QBI_2026.single;
+  const j = QBI_2026.joint;
+  const [small, side] = QBI_WAGES_EXAMPLES;
+  const pct = (part, whole) => `${((part / whole) * 100).toFixed(1)}%`;
+  const phased = QBI_TABLE[QBI_TABLE.length - 1];
+  const below = QBI_TABLE[QBI_TABLE.length - 2];
+  const firstPaid = QBI_TABLE.find((r) => r.qbi > 0);
+  const tableRows = QBI_TABLE.map(
+    (r) =>
+      `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.qbiIncome)}</td><td>${dollars(r.beforeQbi)}</td><td>${dollars(r.qbi)}</td><td>${dollars(r.saved)}</td></tr>`,
+  ).join("\n");
+  const counts = [
+    [
+      "In QBI",
+      "Schedule C net profit (line 31), after fees, cost of goods sold, mileage and other expenses, less the deductible half of self-employment tax, the self-employed health insurance deduction and retirement plan contributions that come from the business.",
+    ],
+    [
+      "Not in QBI",
+      "W-2 wages, interest, dividends, and capital gains, such as on a coin or stock you held as an investment.",
+    ],
+    [
+      "Loss years",
+      "A Schedule C loss is negative QBI. It is carried forward and reduces the next year's QBI (Form 8995, line 16), even though the same loss also lowered this year's income.",
+    ],
+  ];
+  const mistakes = [
+    [
+      "Taking 20% of sales or of the 1099-K",
+      "It is 20% of profit, after cost of goods and expenses, and after the half of self-employment tax. A seller with $20,000 of sales and $6,000 of profit starts from under $6,000.",
+    ],
+    [
+      "Expecting it to lower self-employment tax",
+      "It comes off taxable income for income tax only. Schedule SE is figured on Schedule C profit with no QBI deduction.",
+    ],
+    [
+      "Expecting a deduction when the standard deduction already covers everything",
+      "It cannot be more than 20% of taxable income before it. A seller with no other income and a profit near the standard deduction has little or nothing for it to reduce.",
+    ],
+    [
+      "Forgetting last year's loss",
+      "A reselling loss carries forward against the next year's QBI. Tax software asks for it on Form 8995; it is easy to leave blank when you change software or preparer.",
+    ],
+    [
+      "Thinking it needs itemizing",
+      "It does not. It is taken on top of the standard deduction, on Form 1040, with Form 8995 attached.",
+    ],
+  ];
+  const faqs = [
+    {
+      q: "Does eBay, Poshmark or Mercari income qualify for the QBI deduction?",
+      a: "Profit from a reselling business reported on Schedule C is qualified business income, whatever platform it came through. Selling goods is not one of the specified service trades (law, health, accounting, consulting and the like) that lose the deduction at high incomes. Selling your own used things for less than you paid is not a business and has no profit to count.",
+    },
+    {
+      q: "Why is my QBI deduction $0?",
+      a: `Usually because taxable income before it is $0: with no other income, the 2026 standard deduction covers a single seller's whole profit up to ${dollars(QBI_ZERO_UP_TO_CENTS)}, so there is nothing for the deduction to reduce (the table above). A loss carried from last year, or a Schedule C loss this year, does the same.`,
+    },
+    {
+      q: "What is the $400 minimum QBI deduction?",
+      a: `From 2026, anyone with at least $1,000 of QBI from a business they actively run gets at least $400 (Rev. Proc. 2025-32; both amounts are indexed after 2026). A side seller with ${dollars(small.profit)} of profit and a W-2 job has ${dollars(small.qbiIncome)} of QBI; 20% of that is ${dollars(Math.round(small.qbiIncome * 0.2))}, so the minimum lifts the deduction to ${dollars(small.qbi)}, which saves ${dollars(small.saved)} in the 12% bracket. It still cannot lower taxable income below zero.`,
+    },
+    {
+      q: "What are the 2026 QBI income limits?",
+      a: `Taxable income before the deduction of $${num(s.threshold)} ($${num(j.threshold)} married filing jointly). Below that, a reseller simply gets 20% of QBI, capped at 20% of taxable income. Above it, the deduction is limited by W-2 wages the business pays and its depreciable property, and the limit phases in fully by $${num(s.top)} ($${num(j.top)} jointly). A seller with no employees then loses most or all of it.`,
+    },
+    {
+      q: "Which form do I use?",
+      a: `Form 8995 when taxable income before the deduction is at or under the threshold, which is most resellers; Form 8995-A above it. The result goes on Form 1040 (line 13a on the 2025 form).`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Reselling profit on Schedule C is qualified business income, so up to 20% of it comes off your taxable income before income tax is figured. It is the largest deduction most sellers never see, because tax software takes it on its own. What it is worth depends less on your profit than on your other income: plenty of small sellers get nothing from it, and from 2026 some get a $400 minimum.</p>
+  <h2>The rule in one line</h2>
+  <p>The smaller of 20% of qualified business income and 20% of taxable income before the deduction (less net capital gain), for taxable income up to $${num(s.threshold)} in 2026 ($${num(j.threshold)} married filing jointly). It lowers income tax only, not self-employment tax, and it does not need itemizing. Form 8995 figures it.</p>
+  <h2>What counts as QBI for a reseller</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col"></th><th scope="col">What</th></tr></thead>
+    <tbody>
+${counts.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">From the <a href="${QBI_8995_INSTRUCTIONS_URL}">Instructions for Form 8995</a> (2025), read ${esc(QBI_CHECKED_ON)}: the deduction is &ldquo;${esc(QBI_CAP_QUOTE)}&rdquo; (increased by qualified dividends).</p>
+  <h2>What 2026 looks like at seven profits</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Schedule C profit</th><th scope="col">QBI (less half of SE tax)</th><th scope="col">Taxable income before it</th><th scope="col">QBI deduction</th><th scope="col">Income tax it saves</th></tr></thead>
+    <tbody>
+${tableRows}
+    </tbody>
+  </table></div>
+  <p class="muted">A single seller, no W-2 job and no other income, standard deduction, 2026 brackets. Figured by the same function as the quarterly estimates in ${esc(SITE_NAME)}, in cents. Up to ${dollars(QBI_ZERO_UP_TO_CENTS)} of profit the standard deduction leaves no taxable income, so the deduction is $0. Above that, the cap binds on every row: with no other income, taxable income before the deduction is the QBI less the standard deduction, so the deduction is 20% of that (at ${dollars(firstPaid.profit)}, 20% of ${dollars(firstPaid.beforeQbi)}), never 20% of the whole QBI. At ${dollars(phased.profit)} taxable income is past $${num(s.threshold)}, and with no payroll the deduction falls to ${dollars(phased.qbi)} from ${dollars(below.qbi)} at ${dollars(below.profit)}.</p>
+  <h2>With a W-2 job</h2>
+  <p>A paycheck uses up the standard deduction, so a side seller's whole QBI counts from the first dollar:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Reselling profit</th><th scope="col">W-2 wages</th><th scope="col">QBI</th><th scope="col">QBI deduction</th><th scope="col">Income tax it saves</th></tr></thead>
+    <tbody>
+${QBI_WAGES_EXAMPLES.map((r) => `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.wages)}</td><td>${dollars(r.qbiIncome)}</td><td>${dollars(r.qbi)}</td><td>${dollars(r.saved)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Single, 2026. The first row is the new minimum: 20% of ${dollars(small.qbiIncome)} is ${dollars(Math.round(small.qbiIncome * 0.2))}, under $400, and QBI is at least $1,000, so the deduction is $400. The second is 20% of ${dollars(side.qbiIncome)}, saving ${pct(side.saved, side.qbi)} of the deduction in the 12% bracket.</p>
+  <h2>The 2026 limits</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Filing status</th><th scope="col">Plain 20% up to</th><th scope="col">Limit fully in by</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single, head of household</th><td>$${num(s.threshold)}</td><td>$${num(s.top)}</td></tr>
+      <tr><th scope="row">Married filing jointly</th><td>$${num(j.threshold)}</td><td>$${num(j.top)}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Taxable income before the QBI deduction, from <a href="${QBI_RP_URL}">Rev. Proc. 2025-32</a>, section 4.26, read ${esc(QBI_CHECKED_ON)} (married filing separately: $201,775 to $276,775). Above the first figure the deduction is limited to the greater of 50% of W-2 wages the business pays, or 25% of them plus 2.5% of the cost of its depreciable property; Form 8995-A works it out. A seller with employees or a lot of equipment keeps more than the table above shows. The same revenue procedure (section 2.12) sets the $400 minimum and the $1,000 of QBI it needs for tax years after 2025.</p>
+  <h2>Mistakes that make it wrong</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
+    <tbody>
+${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
+  <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It does not fill in Form 8995, model the wage and property limit for a business with employees, or carry a loss forward for you; your tax preparer or tax software does that.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "qbi" })}</div>`;
+  const text = `# ${title}
+
+Reselling profit on Schedule C is qualified business income (section 199A). Up to 20% of it comes off taxable income for income tax (not self-employment tax), with no need to itemize, figured on Form 8995 (${QBI_8995_URL}).
+
+## The rule
+
+The smaller of 20% of QBI and 20% of taxable income before the deduction less net capital gain. Plain 20% up to taxable income of $${num(s.threshold)} in 2026 ($${num(j.threshold)} married filing jointly); above it, limited by W-2 wages and depreciable property, fully by $${num(s.top)} ($${num(j.top)}). From 2026, at least $400 when QBI from an actively run business is $1,000 or more. Source: Rev. Proc. 2025-32 (${QBI_RP_URL}), sections 4.26 and 2.12, read ${QBI_CHECKED_ON}.
+
+## What counts
+
+${mdList(counts.map(([a, b]) => `${a}: ${b}`))}
+
+## 2026, single, no W-2 job, no other income
+
+${mdList(QBI_TABLE.map((r) => `Profit ${dollars(r.profit)}: QBI ${dollars(r.qbiIncome)}, taxable income before it ${dollars(r.beforeQbi)}, deduction ${dollars(r.qbi)}, income tax saved ${dollars(r.saved)}`))}
+
+## With a W-2 job (single, 2026)
+
+${mdList(QBI_WAGES_EXAMPLES.map((r) => `Profit ${dollars(r.profit)} and wages ${dollars(r.wages)}: QBI ${dollars(r.qbiIncome)}, deduction ${dollars(r.qbi)}, income tax saved ${dollars(r.saved)}`))}
+
+## Mistakes
+
+${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
+
+## In ${SITE_NAME}
+
+The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It does not fill in Form 8995, model the wage and property limit, or carry a loss forward.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "QBI deduction", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -13784,6 +14019,7 @@ export function allPages() {
     estimatedTax(),
     resellerTaxCalendar(),
     selfEmploymentTaxPage(),
+    qbiDeductionPage(),
     compare(),
     sellerLedgerAlternative(),
     a2xAlternative(),

@@ -261,6 +261,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   out of the admin shop counts (README, "Trying it on a sample shop"). Next, if sellers ask: a second
   platform's report in the sample (needs a paid plan's limits, so not on Free), and the banner naming the year
   when the sample is dated last year.
+- QBI deduction page (2026-12-01, reseller-qbi-deduction): the site's `/qbi-deduction` shows `yearTax`'s QBI
+  deduction at seven profits with no other income and two W-2 cases, with the 2026 thresholds and phase-in ranges
+  read from Rev. Proc. 2025-32 this day ($201,750 to $276,750 single, $403,500 to $553,500 joint, matching
+  `QBI_THRESHOLD[2026]`) and the $400 minimum. Finding: with no other income the taxable-income cap binds on every
+  row below the threshold, so a single seller gets nothing up to $17,323.90 of profit. Not done: the app does not
+  carry a prior-year QBI loss forward or model the W-2 wage and property limit (the page says so).
 - Self-employment tax page (2026-11-29, self-employment-tax): the site's `/self-employment-tax` walks the 2026
   Schedule SE (read from irs.gov's PDF this day: line 7 is $184,500, matching `SS_WAGE_BASE[2026]`) and shows
   `selfEmploymentTax` at six profits, the $433.13 line where the tax starts, and a $20,000 profit with and without
