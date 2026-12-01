@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "first ad-hoc node script passed a bare path to new URL(); fixed with file://"
+    "first ad-hoc node script passed a bare path to new URL(); fixed with file://",
+    "section h2 repeated the FAQ question; faq-duplicate.test.mjs caught it locally; renamed the h2"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
     "ventures/pay-app-guides/lien-waiver-forms-by-state.html (new section 'Do lien waivers need to be notarized?')"
   ],
   "goal": null,
-  "notes": "Security queue: 15 alerts all claimed (exit 3). Ideas inbox empty. Seller-books deploy red is owned by open PR #21023, left alone. Tests: run_venture_tests pay-app-guides 587 pass; site page checks pass after llms-answers regen; notary/state-forms/page tests 47/47.",
+  "notes": "Security queue: 15 alerts all claimed (exit 3). Ideas inbox empty. Seller-books deploy red is owned by open PR #21023, left alone. Tests: run_venture_tests pay-app-guides 587 pass; site page checks pass after llms-answers regen; notary/state-forms/page tests 47/47. CI runners starved (18 checks queued 15+ min, risk-review's first run had no runner). Local: run_workflow_locally --for-changes 11/11 passed, page checks 1902/0, codeql and security-gate no local verdict.",
   "corrections": [],
   "redteam": null,
   "usage": {
