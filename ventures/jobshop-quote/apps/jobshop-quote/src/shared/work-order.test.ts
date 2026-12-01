@@ -46,7 +46,10 @@ describe("a shop's series", () => {
     for (const prefix of ["WO-", "J", "26-", "A#", "WO ", "x".repeat(16)]) {
       const s = normalizeWorkOrder(prefix) ?? "";
       expect(workOrderPrefixError(s), s).toBeNull();
-      expect(workOrderError(nextWorkOrder("9".repeat(15), { prefix: s, start: null })), s).toBeNull();
+      expect(
+        workOrderError(nextWorkOrder("9".repeat(15), { prefix: s, start: null })),
+        s,
+      ).toBeNull();
     }
   });
   it("checks the settings fields", () => {
