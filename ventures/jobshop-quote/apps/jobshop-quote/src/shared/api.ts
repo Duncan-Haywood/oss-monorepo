@@ -1148,6 +1148,8 @@ export const invoiceIifSchema = z
     customerName: z.string().trim().max(41).optional(),
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),
+    /** Payment terms as the shop's Terms list names them; omitted or blank writes none. */
+    terms: z.string().trim().max(31).optional(),
   })
   .strict();
 
@@ -1188,6 +1190,7 @@ export const invoiceBatchIifSchema = z
     customerNames: batchCustomerNames,
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),
+    terms: z.string().trim().max(31).optional(),
   })
   .strict();
 

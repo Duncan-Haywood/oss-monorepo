@@ -16,6 +16,20 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
+  `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
+  imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements
+  even though its due date says Net 30, so each one was opened and fixed by hand. The single and
+  batch Desktop cards have a **Terms** field (placeholder "e.g. Net 30", from the chosen due days,
+  never written unless typed); it goes in a new `TERMS` column after `DUEDATE` on every TRNS row,
+  as the shop's Terms list names it, refused over 31 characters rather than cut. The due date stays
+  in `DUEDATE` (imports do not compute it from terms). docs/QUICKBOOKS.md, "Payment terms"; tests:
+  `src/shared/qbd-iif.test.ts` ("payment terms"), `test/worker/quickbooks.test.ts`,
+  `test/worker/quickbooks-batch.test.ts`. Not done: the bill-to address (quotes keep no customer
+  address, so there is nothing to write until they do); not imported into a real Desktop company
+  file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
+  the list has).
+
 - Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
   https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
   buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
