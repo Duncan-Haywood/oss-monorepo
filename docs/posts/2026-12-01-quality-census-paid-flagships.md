@@ -393,5 +393,42 @@ Fixed in [#21126](https://github.com/Duncan-Haywood/oss-monorepo/pull/21126):
 **Verdict: claims rises to 3; correctness and verification stay at 2** until a later round
 re-scores the fixes. Print Atelier still misses the bar.
 
+## Re-audit late the same night: the machine shop guides' six defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-machine-shop-guides-reaudit.json)
+checked all six defects the morning's audit found on the machine shop guides, the free
+front door to Job Shop Quote (bet #2) and CMMC Workspace (bet #4).
+
+**One was marked fixed, and it is.** A shop scoring exactly 88 on SPRS can reach Conditional
+Level 2 status (32 CFR 170.21 sets the floor at 80% of 110). In the morning, changing `>=` to
+`>` at either of the two places that rule sits left all 402 tests green. Both changes now fail
+a test that pins 88 as qualifying and 87 as not.
+
+**The other five were all still there on arrival.** This PR closes or narrows four:
+- **The gauge list was not missing, only unlinked.** The morning's audit said a shop quality
+  manager would find no gauge calibration tool. CMMC Workspace has had a gauge register
+  since 2026-11-28, and its site serves a free
+  [gauge calibration log template](https://marisstella.app/cmmc/gauge-calibration-log-template).
+  Nothing on the machine shop guides linked to either. The index, its footer and `llms.txt`
+  now do, and a test fails if the link goes.
+- **The 304 stainless density was not 1% heavy.** The audit compared the 8.00 g/cm³ preset
+  with a textbook 7.93. Two mill data sheets read today give 8.03 for 304 and 8.027 for
+  316/316L. Published values run from 7.90 to 8.03, and 8.00 sits inside that range. The
+  real gap was the missing source, which `SOURCES.md` now names, with file hashes.
+- **VENTURE.yaml** no longer calls CMMC Workspace "in development". It has been open free on
+  Level 1 for days.
+- **The 68-part accuracy line.** The page body already said 9 test parts and 59 generated
+  ones. Its FAQ, structured data and `llms.txt` did not say the 59 need OpenCascade to
+  regenerate. They do now. The 59 are still not in the tree, so this defect stays open.
+
+**Still open:** the formula-safe CSV guard is copied into 12 modules.
+
+Three bar-stock outputs recomputed by hand matched to four decimals: a 2 in x 0.25 in wall
+steel tube at 4.6775 lb/ft, a 2 x 0.5 in 6061 flat at 1.1705 lb/ft, and 64 parts per bar.
+404 tests pass, and all four seeded bugs were caught.
+
+**Verdict: still meets the bar, at 3 on every dimension.** No score was raised for fixes
+made in the same round.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
