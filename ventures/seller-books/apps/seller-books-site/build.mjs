@@ -121,6 +121,9 @@ ${["/platforms", ...PLATFORMS.map((p) => `/platforms/${p.slug}`)].map(link).join
 ## Optional
 
 ${link("/privacy")}
+${link("/terms")}
+${link("/refunds")}
+${link("/acceptable-use")}
 - [Full text of these pages](${SITE_URL}/llms-full.txt)
 - Contact: ${CONTACT_EMAIL}
 `;

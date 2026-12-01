@@ -27,6 +27,7 @@ import { NIST_ID as OFFBOARDING_ID, OFFBOARDING_PATH } from "./offboarding-check
 import { PATCH_LOG_PATH, NIST_IDS as SI_IDS } from "./patch-antivirus-log.mjs";
 import { NIST_IDS as PE_IDS, PHYSICAL_PATH } from "./physical-access.mjs";
 import { POAM_PATH } from "./poam-rules.mjs";
+import { NIST_IDS as REMOTE_IDS, REMOTE_PATH } from "./remote-access.mjs";
 import { crosswalk, REV3_PATH } from "./rev2-vs-rev3.mjs";
 import { NIST_IDS as RA_IDS, RISK_PATH } from "./risk-assessment.mjs";
 import { NIST_IDS as SC_IDS, SC_PATH } from "./sc-protection.mjs";
@@ -164,6 +165,7 @@ export function requirementPages({ cite, statusBox, sourcesList, cta }) {
 not apply counts as met (${cite("cfr-170-24", "32 CFR 170.24")}). Objectives from ${cite("nist-800-171a", "NIST SP 800-171A")},
 lettered as there.</p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> Determine if ${esc(o.text)}</li>`).join("")}</ul>
+${REMOTE_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${REMOTE_PATH}">remote access and wireless template</a> (.xlsx): every way in from outside with its access control point, encryption, MFA, session control and monitoring, split tunneling and authorized admin work, and every Wi-Fi network with its authorization, authentication and encryption, with a check on each row.</p>\n` : ""}
 <h2>What a small shop usually shows for ${r.familyName}</h2>
 <p>${esc(Object.hasOwn(FAMILY_SHOWS, r.family) ? FAMILY_SHOWS[r.family] : "")}</p>
 ${r.nistId === OFFBOARDING_ID ? `<p>For each person who leaves or transfers, use the free <a href="${OFFBOARDING_PATH}">offboarding checklist</a> (.xlsx): access removed, shared passwords changed, devices, keys and CUI files back, and a transfer's new access set, each dated, with a check on each row.</p>` : ""}
