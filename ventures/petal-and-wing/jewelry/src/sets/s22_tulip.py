@@ -3,7 +3,7 @@
 Theme: fresh and simple. Two forms of one flower, at a ladder of scales:
   bud    a closed tulip: a pear stone standing point-up in a cup of two cast petals that hug its sides
   bloom  an open tulip: three cast cup petals (two flaring sides, one centre) round a pink or peach round
-Slim wire stems and long, narrow leaves join them. Palette: pink and peach, with blush.
+Slim wire stems and long, narrow leaves join them. Palette: pink and peach.
 Scale ladder (bud pear / bloom round and petal L x W):
   XL  pear 8x5   bloom 5 mm, petals 7.0 x 4.0   (statement ring, pendant, tiara centre)
   L   pear 7x5   bloom 4 mm, petals 6.0 x 3.4   (cluster, cuff, drops, tiara)
@@ -168,19 +168,23 @@ def build_s22_cuff_tulip_bed(size=None):
                 ('bloom', 'XL', 0, 'pink'), ('bud', 'L', 8, 'peach'), ('bloom', 'L', 16, 'pink'), ('bud', 'M', 24, 'peach')]
         for kind, s, x, c in spec:
             (bud if kind == 'bud' else bloom)(L, s, x, -3.0, 0, c)
-        for x in (-20, -12, -4, 4, 12, 20):
-            blade(L, x, -2.4, 90 + (14 if x > 0 else -14) * (1 if abs(x) % 8 == 4 else 1), 4.2, 1.6)
+        for x in (-20, -12, -4, 4, 12, 20):  # a leaf rising between each pair of tulips, leaning outward
+            sg_ = 1 if x > 0 else -1
+            blade(L, x - sg_ * 1.6, -3.4, 90 - sg_ * 38, 5.6, 1.8)
     return cuff('s22-cuff-tulip-bed', lay, w=4.0, t=1.7)
 
 
 @set_piece('s22-bangle', 'Tulip Bangle', 'bracelet', SET,
-           'Slim closed bangle with eight small open tulips spaced round it, pink and peach.')
+           'Slim closed bangle set round with five small open pink tulips and five peach buds lying along it.')
 def build_s22_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        for i in range(8):
-            x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            bloom(L, 'M', x, -1.7, 0, 'pink' if i % 2 else 'peach')
+        for i in range(10):
+            x = (i * 2 * math.pi * R / 10 + math.pi * R) % (2 * math.pi * R) - math.pi * R
+            if i % 2:
+                bud(L, 'M', x - 3.0, 0, -90, 'peach')
+            else:
+                bloom(L, 'M', x, -1.9, 0, 'pink')
     return bangle('s22-bangle', lay, w=2.6, t=1.6)
 
 
@@ -254,15 +258,20 @@ def build_s22_anklet(size=None):
            bom=BOM['tiara'])
 def build_s22_tiara(size=None):
     def lay(L):
-        for i, x in enumerate(range(-56, 57, 8)):
+        xs = [i * 7.5 for i in range(-8, 9)]
+        for i, x in enumerate(xs):
             ax = abs(x)
-            s = 'XL' if ax == 0 else 'L' if ax <= 16 else 'M' if ax <= 40 else 'S'
-            h = 2.0 + (14 - ax / 4.0)
-            h = max(h, 2.4)
-            is_bud = (i % 2 == 1)
-            c = 'pink' if (ax // 8) % 2 == 0 else 'peach'
-            (bud(L, s, x, h, 0, c, True) if is_bud else bloom(L, s, x, h, 0, c))
-            stem(L, [(x, 0.8), (x, h + 0.3)], 0.55)
-        for x, r in ((-4, 120), (4, 60), (-28, 115), (28, 65)):
-            blade(L, x, 1.6, r, 7.0 if abs(x) < 10 else 5.4, 2.0)
+            s = 'XL' if ax == 0 else 'L' if ax <= 15 else 'M' if ax <= 38 else 'S'
+            h = 3.2 + 13.0 * (1 - (ax / 64.0) ** 1.4)
+            c = 'pink' if i % 2 == 0 else 'peach'
+            if i % 2 == 0:  # buds on the even stems, the tall centre one included
+                bud(L, s, x, h, 0, c, True)
+            else:
+                bloom(L, s, x, h, 0, c)
+            stem(L, [(x, 0.8), (x, h + 0.3)], 0.6)
+        for i, x in enumerate(xs[:-1]):  # a long leaf leaning from each stem to the next ties the row together
+            x2 = x + 7.5
+            sgn = 1 if x < 0 else -1
+            x0 = x if sgn > 0 else x2
+            blade(L, x0, 1.8, 90 - sgn * 42, 8.6 if abs(x + 3.75) < 30 else 7.2, 2.1)
     return tiara('s22-tiara', lay)
