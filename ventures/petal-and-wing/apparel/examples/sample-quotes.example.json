@@ -14,7 +14,7 @@
      "notes": "Example: two fittings included."},
     {"line": 2, "piece": "DR-001", "route": "mtm_factory", "qty": 2,
      "options": {"length": "knee"},
-     "unit_price": 150, "setup": 120, "lead_time_weeks": 5, "moq": 1,
+     "unit_price": 95, "setup": 20, "lead_time_weeks": 5, "moq": 1,
      "fabric": {"sourced_by": "us", "included_in_unit_price": false, "cost_per_unit": 38, "unit": "m"},
      "notes": "Example: we supply the silk; maker quotes cut, make and trim only."}
   ]

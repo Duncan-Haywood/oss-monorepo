@@ -24,6 +24,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
   page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
   in the app if shops ask.
+- Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
+  readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
+  An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
+  pieces found nonconforming (the NCR quantity) or cost of nonconforming parts (cents / 100, uncosted NCRs
+  counted as nothing and said so in the note). `quality_objective.feed`, migration 0032; `feed` on POST/PATCH.
+  Every ended month from the first month to the retired month takes the log's figure by found date (the current
+  month waits until it ends, so an at-most target is not "met" on the 3rd); a month with no NCRs is a zero. The
+  results are stored and re-derived on every read of the register, the CSV and the management review
+  (`syncFed`, written only when a figure changed, not audited; the switch is), so an NCR edited or backdated
+  shows at once; a corrective action raised on a run of missed months keeps its link. Typed results are refused
+  (409) on a fed objective; switching back to typed keeps the log's figures. Picking a feed on the form fills
+  the log's measure and unit and an at-most target. `feedMonth`/`feedResults` in
+  `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
+  `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
+  time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
 - NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
   ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
   worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import

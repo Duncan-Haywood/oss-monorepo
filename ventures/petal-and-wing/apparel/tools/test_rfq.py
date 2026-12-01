@@ -102,7 +102,7 @@ class QuotesTest(unittest.TestCase):
         self.assertEqual(recs[0]["actual_unit_cost"], 640 + 300)
         p = W.load(["DR-001"])[0]
         cons = rfq.shell_consumption(p, {"length": "knee"})
-        self.assertAlmostEqual(recs[1]["actual_unit_cost"], round(150 + 120 / 2 + cons * 38, 2))
+        self.assertAlmostEqual(recs[1]["actual_unit_cost"], round(95 + 20 / 2 + cons * 38, 2))
         self.assertIn("within estimate", out)
 
     def test_merge_and_replace(self):

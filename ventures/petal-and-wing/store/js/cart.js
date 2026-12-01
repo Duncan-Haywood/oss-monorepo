@@ -31,9 +31,9 @@ import * as usage from '../assets/usage.js';
 
 export const CLIENT_KEY = 'pw.checkout.v1';
 export const ROUTE_LABELS = {
-  atelier_one_off: 'One-off atelier make',
-  mtm_factory: 'Made-to-measure workroom',
-  bulk_factory: 'Small-batch workroom',
+  mtm_factory: 'Made-to-measure factory',
+  atelier_one_off: 'Atelier finish',
+  bulk_factory: 'Bulk factory run',
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -206,14 +206,14 @@ export function buildQuote({ lines, cat, profile, client, config = {}, totals = 
 export function nextSteps({ contactEmail = null, number = '', measuresComplete = true } = {}) {
   const send = contactEmail
     ? `Email the file to ${contactEmail} with your order number ${number} in the subject line.`
-    : 'Send the file to Petal & Wing with your order number in the subject line. (The contact address is being set up; it will appear here.)';
+    : 'Send the file to Für Leya with your order number in the subject line. (The contact address is being set up; it will appear here.)';
   const steps = [
     `Keep the downloaded file: it holds your pieces, options and measurements for order ${number}.`,
     send,
   ];
   if (!measuresComplete) steps.push('Finish your measurements before the pattern is cut; the maker can wait for them.');
   steps.push('A maker reviews the order and replies with a written quote and lead time. Prices on this page are estimates until then.');
-  steps.push('When you accept the quote, you pay the deposit by the link that comes with it, and the maker starts the pattern and toile.');
+  steps.push('When you accept the quote, you pay the deposit by the link that comes with it. On your first garment order the maker starts your fit block (one toile and one fitting); every piece is then cut from your corrected block, with no toile per piece.');
   return steps;
 }
 
@@ -285,6 +285,7 @@ export function summaryHTML(totals, depositPct) {
     : '';
   return `<dl class="summary">
   <dt>Pieces</dt><dd>${totals.units}</dd>
+  ${(totals.orderLevel || []).map((x) => `<dt>${esc(x.label)}<br><span class="muted">${esc(x.covers)}</span></dt><dd>${esc(formatRange(x.price))}</dd>`).join('\n  ')}
   <dt>Subtotal (estimate)</dt><dd>${esc(formatRange(totals.price))}</dd>
   <dt>Deposit after you accept the quote (${pct}%)</dt><dd>${esc(formatRange(totals.deposit))}</dd>
   <dt>Balance (when your quote says)</dt><dd>${esc(formatRange(totals.balance))}</dd>

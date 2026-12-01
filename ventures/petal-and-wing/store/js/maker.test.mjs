@@ -54,7 +54,11 @@ test('apparel checklist uses piece QC when given, generic otherwise', () => {
   const line = { kind: 'apparel', id: 'X', qty: 3, colour: 'Black', options: {} };
   const withQc = checklistFor(line, null, ['Hem level', 'Straps equal']);
   assert.deepEqual(withQc.filter((i) => i.group === 'qc').map((i) => i.label), ['Hem level', 'Straps equal']);
-  assert.ok(withQc.some((i) => i.id === 'toile:fitting'));
+  // Default route (made-to-measure factory): pattern from the fit block, no per-piece toile or fitting.
+  assert.ok(withQc.some((i) => i.id === 'toile:pattern' && /fit block/.test(i.label)));
+  assert.ok(!withQc.some((i) => i.id === 'toile:fitting' || i.id === 'toile:sewn'));
+  const atelier = checklistFor({ ...line, route: 'atelier_one_off' }, null, []);
+  assert.ok(atelier.some((i) => i.id === 'toile:fitting'));
   assert.ok(withQc.some((i) => /all 3 units/.test(i.label)));
   assert.ok(withQc.some((i) => /in Black/.test(i.label)));
   const generic = checklistFor(line, null, []);
