@@ -95,6 +95,22 @@ nothing to copy. No customers yet. Paid plans are dark
   responses of 1, 2 and 5 lines, with and without a change order, and checks the answered line, the
   change order line and the response's last line share a page above the footer band; all six cases
   fail on the previous printer (first at a 26 to 30 line question).
+- OSHA 300A summary as a page to sign and post (2026-12-01, every plan, editors only,
+  osha-300a-pdf; the first "Not done" of the OSHA 300 log entry below). "Print the 2026 300A summary
+  (PDF)" on the log page, `GET .../osha-log/:year-300a.pdf`: one landscape page laid out like OSHA's
+  Form 300A, the log's totals under the 300's column letters (cases G to J, days K and L, types M1 to
+  M6, zeros when there were none), and the establishment, address, industry (from the NAICS code's
+  construction subsector), NAICS, annual average employees, hours worked, and the executive's name,
+  title and date with a line to sign. Part 1904 allows an equivalent form with "the same information"
+  (§ 1904.29(a), (b)(4), now in `docs/sources/29-cfr-1904-excerpts.txt` with (b)(4) and (b)(5) of
+  § 1904.32); the certification sentence is § 1904.32(b)(3)'s in the first person. No seal or agency
+  mark, no names. While anything the summary needs is missing, a "DRAFT - not ready to post" band
+  names it. `src/worker/services/export/osha-300a-pdf.ts`; tests beside it (totals, zeros, draft,
+  industry, the quotes in the source) and in `test/worker/osha-log.test.ts` (download, viewer 403,
+  another company's draft counts none of A's cases). The licenses page on the marketing site says so.
+  Not done: the company phone (saved since company-address-prefill) on the signature line, one summary per
+  establishment for a site lasting a year or more.
+
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
@@ -116,7 +132,7 @@ nothing to copy. No customers yet. Paid plans are dark
   page says. `src/shared/osha-log.ts`, `services/payapps/osha-log.ts`, `routes/org/osha-log.ts`, migration
   0120; tests `src/shared/osha-log.test.ts`, `test/worker/osha-log.test.ts` (numbering, refusals, totals,
   CSV without the private name, coverage, viewer 403, tenant isolation, another company's job refused).
-  Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
+  Not done: the 301 incident report (the 300A PDF is done, osha-300a-pdf, entry above), a CSV in the Injury Tracking
   Application's upload format (done 2026-12-01, osha-ita-csv, above), one log per establishment for a company with a site lasting a year or more.
 
 - The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
