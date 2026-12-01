@@ -50,6 +50,38 @@ class GhTest(unittest.TestCase):
         with self.assertRaisesRegex(lp.ApiError, "405"):
             lp.gh("x", runner=runner)
 
+    def test_rate_limit_error_says_when_it_resets(self):
+        calls = []
+
+        def runner(cmd, input, capture_output, text):
+            calls.append(cmd)
+            if cmd[2] == "rate_limit":
+                return SimpleNamespace(returncode=0, stdout='{"remaining": 0, "reset": 1764590400}', stderr="")
+            return SimpleNamespace(returncode=1, stdout="", stderr="HTTP 403: API rate limit exceeded for installation")
+
+        with unittest.mock.patch.object(lp.time, "time", return_value=1764590400 - 600):
+            with self.assertRaises(lp.ApiError) as cm:
+                lp.gh("repos/o/r/pulls", runner=runner)
+        msg = str(cm.exception)
+        self.assertIn("resets at 12:00 UTC (in 11 min)", msg)
+        self.assertIn("wait_for.py --timeout 660 --until", msg)
+        self.assertEqual(calls[1][:3], ["gh", "api", "rate_limit"])
+
+    def test_rate_limit_hint_survives_unreadable_rate_limit(self):
+        runner = lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="boom")
+        self.assertIn("rerun this command after the reset", lp.rate_limit_hint(runner))
+
+    def test_other_errors_do_not_query_rate_limit(self):
+        calls = []
+
+        def runner(cmd, **k):
+            calls.append(cmd)
+            return SimpleNamespace(returncode=1, stdout="", stderr="HTTP 405")
+
+        with self.assertRaises(lp.ApiError):
+            lp.gh("x", runner=runner)
+        self.assertEqual(len(calls), 1)
+
     def test_repo_from_url(self):
         self.assertEqual(lp.repo_from_url("https://github.com/A/b.git"), "A/b")
         self.assertEqual(lp.repo_from_url("git@github.com:A/b"), "A/b")
