@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wardrobe piece spec",
+  "description": "One base style. Tech packs, costing and client orders are generated from this file. All costs are planning estimates in USD as [low, high] ranges, to be replaced by supplier quotes.",
+  "type": "object",
+  "required": ["id", "name", "category", "description", "design_details", "flats", "base_size", "size_range", "materials", "trims", "construction", "pom", "tailoring_options", "mtm_measurements", "labour_minutes", "environments", "qc", "care", "inspiration"],
+  "additionalProperties": false,
+  "$defs": {
+    "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+    "svg": {"type": "string", "pattern": "^<svg[\\s\\S]*</svg>\\s*$"},
+    "env": {
+      "type": "object", "additionalProperties": false, "required": ["notes"],
+      "properties": {
+        "notes": {"type": "string", "description": "What this production route needs to know about this piece: maker skills, fittings, risks."},
+        "moq": {"$ref": "#/$defs/range", "description": "Typical minimum order quantity (bulk only)."}
+      }
+    }
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^(DR|TP|KN|TR|SK|OW|SU|LG|SW|SH|BG|AC)-[0-9]{3}$", "description": "Category prefix: DR dress, TP top/blouse, KN knit, TR trouser, SK skirt, OW outerwear, SU suit/tailoring, LG lounge/sleep, SW swim, SH shoe, BG bag, AC accessory"},
+    "name": {"type": "string"},
+    "category": {"enum": ["dress", "top", "knit", "trouser", "skirt", "outerwear", "suit", "lounge", "swim", "shoe", "bag", "accessory"]},
+    "occasion": {"type": "array", "items": {"enum": ["evening", "cocktail", "day", "work", "travel", "resort", "lounge", "active"]}},
+    "description": {"type": "string", "description": "2-4 sentences a factory and a client can both read."},
+    "design_details": {"type": "array", "items": {"type": "string"}, "minItems": 3},
+    "flats": {
+      "type": "object", "required": ["front", "back"], "additionalProperties": false,
+      "properties": {"front": {"$ref": "#/$defs/svg"}, "back": {"$ref": "#/$defs/svg"}, "detail": {"$ref": "#/$defs/svg"}},
+      "description": "Technical flat sketches, viewBox 0 0 300 400, black 1.5px strokes on white fill, dashed lines for topstitching, no shading, no logos."
+    },
+    "base_size": {"type": "string"},
+    "size_range": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "materials": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["role", "name", "composition", "consumption", "unit", "est_cost_per_unit"],
+        "properties": {
+          "role": {"type": "string", "description": "shell, lining, interfacing, upper, sole, ..."},
+          "name": {"type": "string"},
+          "composition": {"type": "string"},
+          "weight": {"type": "string", "description": "gsm, momme, oz or leather thickness"},
+          "width_cm": {"type": "number"},
+          "consumption": {"type": "number", "description": "Per finished unit at base size, including cutting waste"},
+          "unit": {"enum": ["m", "sq_ft", "pair", "piece", "kg"]},
+          "est_cost_per_unit": {"$ref": "#/$defs/range"},
+          "alternatives": {"type": "array", "items": {"type": "string"}},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "trims": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "spec", "qty", "est_cost_each"],
+        "properties": {
+          "name": {"type": "string"}, "spec": {"type": "string"}, "qty": {"type": "number"},
+          "placement": {"type": "string"}, "est_cost_each": {"$ref": "#/$defs/range"}
+        }
+      }
+    },
+    "construction": {
+      "type": "array", "minItems": 4,
+      "items": {"type": "object", "additionalProperties": false, "required": ["area", "spec"], "properties": {"area": {"type": "string"}, "spec": {"type": "string"}}}
+    },
+    "pom": {
+      "type": "array", "minItems": 4,
+      "description": "Points of measure at base size, in cm. grade = change per size step. Shoes/bags: dimensions, grade per size step (0 for one-size).",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["code", "name", "how", "base", "tol", "grade"],
+        "properties": {
+          "code": {"type": "string"}, "name": {"type": "string"}, "how": {"type": "string", "description": "How to measure"},
+          "base": {"type": "number"}, "tol": {"type": "number"}, "grade": {"type": "number"}
+        }
+      }
+    },
+    "tailoring_options": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label", "default", "choices"],
+        "properties": {
+          "id": {"type": "string"}, "label": {"type": "string"}, "default": {"type": "string"},
+          "choices": {
+            "type": "array", "minItems": 2,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "label"],
+              "properties": {
+                "id": {"type": "string"}, "label": {"type": "string"},
+                "instructions": {"type": "string", "description": "What the maker changes"},
+                "pom_delta": {"type": "object", "additionalProperties": {"type": "number"}, "description": "POM code -> cm change"},
+                "material_delta": {"type": "number", "description": "Change in shell consumption, same unit"},
+                "labour_delta_minutes": {"type": "number"},
+                "cost_delta": {"$ref": "#/$defs/range", "description": "Extra trims/hardware"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "colourways": {"type": "array", "items": {"type": "string"}},
+    "mtm_measurements": {"type": "array", "items": {"type": "string"}, "minItems": 3, "description": "Body (or foot) measurements needed from the client for a one-off."},
+    "labour_minutes": {"$ref": "#/$defs/range", "description": "Cut, make, trim minutes per unit at a skilled factory; the costing applies each environment's rate and efficiency."},
+    "environments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["atelier_one_off", "mtm_factory", "bulk_factory"],
+      "properties": {
+        "atelier_one_off": {"$ref": "#/$defs/env"},
+        "mtm_factory": {"$ref": "#/$defs/env"},
+        "bulk_factory": {"$ref": "#/$defs/env"}
+      }
+    },
+    "qc": {"type": "array", "items": {"type": "string"}, "minItems": 4},
+    "care": {"type": "string"},
+    "labels": {"type": "string"},
+    "packaging": {"type": "string"},
+    "inspiration": {
+      "type": "object", "additionalProperties": false, "required": ["source", "ip_notes"],
+      "properties": {
+        "source": {"type": "string", "description": "'generic archetype' or the pin URL"},
+        "ip_notes": {"type": "string", "description": "What was changed or avoided so this is not a copy of a protected design (logos, signature hardware, trade dress, copyrighted prints, patented features)."}
+      }
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  }
+}

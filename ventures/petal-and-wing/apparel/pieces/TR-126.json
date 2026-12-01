@@ -1,0 +1,368 @@
+{
+  "id": "TR-126",
+  "name": "Lace-yoke gauze harem trouser",
+  "category": "trouser",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Low-rise, very full harem trouser in crinkled cotton gauze, hung from a deep guipure-lace hip yoke with a scalloped lower edge that dips to a point at centre front. The legs gather softly under the yoke, drop to a low knee-level crotch and are caught into narrow elastic ankle cuffs so the fabric balloons. Pull-on, with a concealed elastic at the back yoke only.",
+  "design_details": [
+    "Deep guipure-lace yoke, 7 cm at the sides dipping to 11 cm at CF, scalloped lower edge with three round medallions across the front",
+    "Yoke backed with self-colour cotton voile so the lace reads clearly but is not see-through",
+    "Leg fabric gathered into the yoke seam, ~1.8x fullness at front, 1.6x at back",
+    "Dropped harem crotch: crotch point ~36 cm below the yoke seam, about knee height at base size",
+    "3 cm self-fabric ankle cuffs with 1.5 cm elastic, fabric blousing over the cuff",
+    "Back yoke has a 2 cm elastic channel inside the lace backing so the trouser pulls on with no fastening",
+    "Leg fabric is a pale blush crinkled gauze with a fine vertical crinkle; yoke lace matched to the same blush"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M95 70 C60 120 34 210 40 280 C44 330 60 352 72 364 L118 364 C124 340 136 310 150 296 C164 310 176 340 182 364 L228 364 C240 352 256 330 260 280 C266 210 240 120 205 70 Z\" fill=\"#fff\"/><path d=\"M72 364 L70 380 L120 380 L118 364 M182 364 L180 380 L230 380 L228 364\" fill=\"#fff\"/><path d=\"M72 370 L119 370 M181 370 L228 370\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M80 352 L82 364 M92 350 L93 364 M104 350 L104 364 M196 350 L196 364 M208 350 L207 364 M220 352 L218 364\" stroke-width=\"0.8\"/><path d=\"M110 82 L106 110 M125 86 L122 118 M140 88 L139 122 M160 88 L161 122 M175 86 L178 118 M190 82 L194 110\" stroke-width=\"0.8\"/><path d=\"M70 150 C64 220 70 290 88 350 M230 150 C236 220 230 290 212 350 M120 160 C118 230 126 280 134 304 M180 160 C182 230 174 280 166 304\" stroke-width=\"0.7\"/><path d=\"M93 66 Q100.1 77.2 107.2 68.2 Q114.4 81.8 121.5 72.8 Q128.6 86.2 135.8 77.2 Q142.9 90.8 150.0 81.8 Q157.1 90.8 164.2 81.8 Q171.4 86.2 178.5 77.2 Q185.6 81.8 192.8 72.8 Q199.9 77.2 207.0 68.2 L205 38 Q150 46 95 38 Z\" fill=\"#fff\"/><circle cx=\"150\" cy=\"64\" r=\"11\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"64\" r=\"5\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"58\" r=\"9\" stroke-width=\"1\"/><circle cx=\"118\" cy=\"58\" r=\"4\" stroke-width=\"0.8\"/><circle cx=\"182\" cy=\"58\" r=\"9\" stroke-width=\"1\"/><circle cx=\"182\" cy=\"58\" r=\"4\" stroke-width=\"0.8\"/><path d=\"M96 43 Q150 51 204 43\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M95 70 C60 120 34 210 40 280 C44 330 60 352 72 364 L118 364 C124 340 136 310 150 296 C164 310 176 340 182 364 L228 364 C240 352 256 330 260 280 C266 210 240 120 205 70 Z\" fill=\"#fff\"/><path d=\"M72 364 L70 380 L120 380 L118 364 M182 364 L180 380 L230 380 L228 364\" fill=\"#fff\"/><path d=\"M72 370 L119 370 M181 370 L228 370\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M80 352 L82 364 M92 350 L93 364 M104 350 L104 364 M196 350 L196 364 M208 350 L207 364 M220 352 L218 364\" stroke-width=\"0.8\"/><path d=\"M110 76 L106 106 M125 78 L122 112 M140 80 L139 116 M160 80 L161 116 M175 78 L178 112 M190 76 L194 106\" stroke-width=\"0.8\"/><path d=\"M150 80 L150 296\" stroke-width=\"0.8\"/><path d=\"M70 150 C64 220 70 290 88 350 M230 150 C236 220 230 290 212 350\" stroke-width=\"0.7\"/><path d=\"M93 66 Q100.1 76.2 107.2 67.2 Q114.4 78.8 121.5 69.8 Q128.6 81.2 135.8 72.2 Q142.9 83.8 150.0 74.8 Q157.1 83.8 164.2 74.8 Q171.4 81.2 178.5 72.2 Q185.6 78.8 192.8 69.8 Q199.9 76.2 207.0 67.2 L205 36 Q150 32 95 36 Z\" fill=\"#fff\"/><path d=\"M96 42 Q150 38 204 42\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M96 48 Q150 44 204 48\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"60\" r=\"7\" stroke-width=\"1\"/><circle cx=\"118\" cy=\"58\" r=\"7\" stroke-width=\"1\"/><circle cx=\"182\" cy=\"58\" r=\"7\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Crinkled cotton gauze (crepon)",
+      "composition": "100% cotton",
+      "weight": "~70-90 gsm",
+      "width_cm": 140,
+      "consumption": 3.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        18
+      ],
+      "alternatives": [
+        "Silk crepon for an evening version",
+        "Cotton-viscose crinkle voile"
+      ],
+      "notes": "Pre-wash and tumble dry before cutting; crinkle relaxes up to 8% in length. Cut with crinkle running vertically."
+    },
+    {
+      "role": "yoke lace",
+      "name": "Guipure (chemical) cotton lace, scalloped edge, round-medallion motif",
+      "composition": "100% cotton or cotton/polyester",
+      "weight": "~250-350 gsm",
+      "width_cm": 25,
+      "consumption": 1.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        40
+      ],
+      "notes": "Buy as wide galloon or allover and cut around motifs; dye to match the gauze if no stock match."
+    },
+    {
+      "role": "yoke backing",
+      "name": "Cotton voile",
+      "composition": "100% cotton",
+      "weight": "~60 gsm",
+      "width_cm": 145,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        12
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Waist elastic",
+      "spec": "2 cm soft woven elastic",
+      "qty": 1,
+      "placement": "Back yoke channel, ~38 cm cut",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Ankle elastic",
+      "spec": "1.5 cm soft knit elastic",
+      "qty": 2,
+      "placement": "Ankle cuffs, ~22 cm cut each",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester or cotton-wrapped poly Tex 24-27, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label in back yoke, care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Gauze cut single-layer after pre-wash; lace yoke cut motif-by-motif so the CF medallion sits centred and scallops run unbroken. Yoke backing cut from the yoke pattern."
+    },
+    {
+      "area": "Lace yoke",
+      "spec": "Lace overlaid on voile backing and basted; side seams of lace lapped and hand-appliquéd along motif outlines so no seam line shows. Top edge bound with a 1 cm bias strip of voile, turned inside."
+    },
+    {
+      "area": "Leg gathers",
+      "spec": "Two rows of gathering stitches, gathers distributed evenly (heavier at CF and CB), legs stitched to the voile backing along the scallop line, then lace scallops hand-slipstitched over the seam so the scallop stays free and visible."
+    },
+    {
+      "area": "Inseam / crotch",
+      "spec": "French seams 1 cm on inseams, crotch and outseams."
+    },
+    {
+      "area": "Back waist",
+      "spec": "2 cm elastic channel stitched through backing only, 1 cm below top edge, elastic secured at side seams."
+    },
+    {
+      "area": "Ankle cuffs",
+      "spec": "Self-fabric cuffs 3 cm finished, legs gathered into cuff, elastic enclosed; topstitch 3 mm from the cuff seam."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12 SPI, 70/10 universal needle; walking foot for the lace."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Yoke top edge (relaxed)",
+      "how": "Across top edge, side to side, doubled, elastic relaxed",
+      "base": 84,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Yoke top edge (stretched)",
+      "how": "Doubled, elastic fully extended",
+      "base": 104,
+      "tol": 2,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Yoke depth at CF",
+      "how": "Top edge to lowest point of CF scallop",
+      "base": 11,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Yoke depth at side",
+      "how": "Top edge to scallop at side seam",
+      "base": 7,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Outseam",
+      "how": "Top edge to bottom of ankle cuff along side",
+      "base": 102,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Crotch drop",
+      "how": "Yoke seam at CF to crotch point",
+      "base": 36,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Max leg width",
+      "how": "Widest point of one leg, flat, doubled",
+      "base": 150,
+      "tol": 3,
+      "grade": 4
+    },
+    {
+      "code": "H",
+      "name": "Ankle cuff (relaxed)",
+      "how": "Cuff edge, doubled",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Leg length",
+      "default": "ankle",
+      "choices": [
+        {
+          "id": "ankle",
+          "label": "Ankle cuff (base)"
+        },
+        {
+          "id": "floor",
+          "label": "Floor-skimming",
+          "instructions": "Lengthen leg 6 cm at lengthen line; cuff unchanged, so more blousing over the foot.",
+          "pom_delta": {
+            "E": 6
+          },
+          "material_delta": 0.15
+        },
+        {
+          "id": "calf",
+          "label": "Calf cuff",
+          "instructions": "Shorten 14 cm; enlarge cuff to fit calf (+6 cm).",
+          "pom_delta": {
+            "E": -14,
+            "H": 6
+          },
+          "material_delta": -0.3
+        }
+      ]
+    },
+    {
+      "id": "crotch",
+      "label": "Crotch drop",
+      "default": "low",
+      "choices": [
+        {
+          "id": "low",
+          "label": "Low harem drop (base)"
+        },
+        {
+          "id": "moderate",
+          "label": "Moderate drop",
+          "instructions": "Raise crotch point 14 cm; reduce leg width 20 cm; easier to walk and sit in.",
+          "pom_delta": {
+            "F": -14,
+            "G": -20
+          },
+          "material_delta": -0.3
+        }
+      ]
+    },
+    {
+      "id": "yoke",
+      "label": "Yoke",
+      "default": "guipure",
+      "choices": [
+        {
+          "id": "guipure",
+          "label": "Guipure lace (base)"
+        },
+        {
+          "id": "self",
+          "label": "Self-fabric smocked yoke",
+          "instructions": "Replace lace with gauze yoke, 6 rows of shirring elastic; drop backing. Straight lower edge.",
+          "pom_delta": {
+            "C": -4
+          },
+          "material_delta": 0.25,
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "embroidered",
+          "label": "Cotton broderie-anglaise yoke",
+          "instructions": "Cut yoke from scalloped broderie galloon, keep backing.",
+          "cost_delta": [
+            0,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pockets",
+      "label": "Pockets",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No pockets (base)"
+        },
+        {
+          "id": "side",
+          "label": "In-seam side pockets",
+          "instructions": "Add voile in-seam pockets below the yoke at side seams, 16 cm opening.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 20
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush pink",
+    "Ivory",
+    "Sage",
+    "Powder blue"
+  ],
+  "mtm_measurements": [
+    "Low hip (at intended yoke line)",
+    "Full hip",
+    "Low-waist to floor (outseam, with shoes)",
+    "Ankle circumference",
+    "Calf circumference",
+    "Height"
+  ],
+  "labour_minutes": [
+    160,
+    240
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Good route: hand appliqué of lace seams and scallops is the main time. One fitting on a toile to set the yoke height and crotch drop."
+    },
+    "mtm_factory": {
+      "notes": "Ask for lace-handling experience; motif placement must be checked on the first cut. Hand slipstitching of scallops may be swapped for a narrow zigzag along motif edges if agreed."
+    },
+    "bulk_factory": {
+      "notes": "Lace yield and motif matching drive cost; agree a lace with a repeat that fits the yoke width. Pre-wash gauze in bulk before cutting.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "CF medallion centred within 0.5 cm; scallops unbroken across side seams",
+    "Gathers evenly distributed, no pleats or tucks at the yoke seam",
+    "Lace backing not visible below scallop edge",
+    "Both legs and cuffs equal length within 0.5 cm",
+    "Elastic stretches fully without popped stitches",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Hand wash or gentle machine wash cold in a laundry bag; reshape and dry flat or hang; do not iron the crinkle flat (steam the lace lightly from the reverse).",
+  "labels": "Main woven label at CB inside yoke backing; care/content label at left side seam 10 cm below yoke.",
+  "packaging": "Twisted and rolled to keep the crinkle, in a cotton bag; lace yoke folded on tissue.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzfwC-VXcduPCiKl1PKyRSPF9ypG3SwdHsejvz-iNauNWtt/ (cloths-03.jpg)",
+    "ip_notes": "The pin shows a matching lace-trim camisole and harem trouser set; the trouser was chosen as the more distinctive piece. Harem trousers and lace yokes are generic. The lace is a stock guipure with a generic round-medallion motif; the maker should not copy a specific lace from the photo."
+  },
+  "open_questions": [
+    "Source a guipure galloon with medallions that fit an 84 cm yoke without awkward joins, or dye an ivory lace to match.",
+    "Client may want the matching cropped lace camisole spec'd as a separate top."
+  ]
+}

@@ -1,0 +1,429 @@
+{
+ "id": "BG-149",
+ "name": "Quilted pink denim flap bag with embroidered border",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "travel",
+  "resort"
+ ],
+ "description": "Medium shoulder bag in channel-quilted pink cotton denim with a full-width flap carrying an embroidered panel: a teal-blue floral border around a pale pink centre with an open rose and trailing ivy. Closes with a fabric-wrapped brass toggle through a leather tab; carried on a brass curb chain threaded with a braided leather strap. Lined in cotton twill with one inner slip pocket.",
+ "design_details": [
+  "East-west rectangular body, 26 x 16 x 7 cm, horizontal channel quilting at 16 mm spacing (front below flap and full back)",
+  "Full-width flap with rounded lower corners, embroidered panel set 1 cm inside a pink denim surround, edges bound in smooth pink leather piping",
+  "Original embroidery: teal and cornflower-blue scrolling leaf border, pale pink centre with a central open rose, trailing ivy sprays and small yellow buds",
+  "Closure: oval brass toggle bar wrapped in matching embroidered fabric, passes through a pink leather loop on the body; hidden magnetic snap behind",
+  "Brass curb chain strap 110 cm with a 1 cm braided pink leather lace woven through the links, attached by square brass rings in leather tabs",
+  "Back: flat slip pocket in the quilted denim",
+  "Optional plain leather tag with no marks"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"56.0\" cy=\"142.0\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-65.0 56.0 142.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"61.5\" cy=\"130.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-63.7 61.5 130.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"67.1\" cy=\"119.6\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-62.2 67.1 119.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"72.6\" cy=\"109.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-60.5 72.6 109.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"78.1\" cy=\"100.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-58.7 78.1 100.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"83.6\" cy=\"91.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-56.6 83.6 91.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"89.2\" cy=\"83.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-54.3 89.2 83.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"94.7\" cy=\"75.9\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-51.7 94.7 75.9)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"100.2\" cy=\"69.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-48.7 100.2 69.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"105.8\" cy=\"63.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-45.3 105.8 63.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"111.3\" cy=\"58.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-41.5 111.3 58.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"116.8\" cy=\"53.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-37.2 116.8 53.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"122.4\" cy=\"49.7\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-32.3 122.4 49.7)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"127.9\" cy=\"46.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-26.8 127.9 46.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"133.4\" cy=\"44.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-20.8 133.4 44.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"138.9\" cy=\"42.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-14.2 138.9 42.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"144.5\" cy=\"41.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-7.2 144.5 41.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"41.0\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(0.0 150.0 41.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"155.5\" cy=\"41.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(7.2 155.5 41.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"161.1\" cy=\"42.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(14.2 161.1 42.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"166.6\" cy=\"44.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(20.8 166.6 44.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"172.1\" cy=\"46.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(26.8 172.1 46.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"177.6\" cy=\"49.7\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(32.3 177.6 49.7)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"183.2\" cy=\"53.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(37.2 183.2 53.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"188.7\" cy=\"58.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(41.5 188.7 58.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"194.2\" cy=\"63.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(45.3 194.2 63.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"199.8\" cy=\"69.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(48.7 199.8 69.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"205.3\" cy=\"75.9\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(51.7 205.3 75.9)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"210.8\" cy=\"83.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(54.3 210.8 83.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"216.4\" cy=\"91.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(56.6 216.4 91.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"221.9\" cy=\"100.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(58.7 221.9 100.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"227.4\" cy=\"109.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(60.5 227.4 109.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"232.9\" cy=\"119.6\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(62.2 232.9 119.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"238.5\" cy=\"130.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(63.7 238.5 130.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"244.0\" cy=\"142.0\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(65.0 244.0 142.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"44\" y=\"132\" width=\"212\" height=\"158\" rx=\"10\" fill=\"#fff\"/><path d=\"M50 250 L250 250 M50 266 L250 266\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M48 282 L252 282\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M44 140 L256 140 L256 222 C256 232 250 238 240 238 L60 238 C50 238 44 232 44 222 Z\" fill=\"#fff\"/><path d=\"M54 148 L246 148 L246 220 C246 226 242 229 236 229 L64 229 C58 229 54 226 54 220 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M66 156 L234 156 L234 214 C234 218 231 220 228 220 L72 220 C69 220 66 218 66 214 Z\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"188\" r=\"13\" stroke-width=\"0.9\"/><path d=\"M150 178 C157 182 157 194 150 198 C143 194 143 182 150 178 M140 188 C144 181 156 181 160 188\" stroke-width=\"0.8\"/><path d=\"M137 190 C118 200 100 180 80 192 M163 190 C182 200 200 180 220 192 M137 184 C120 170 104 176 90 166 M163 184 C180 170 196 176 210 166\" stroke-width=\"0.9\"/><ellipse cx=\"118\" cy=\"196\" rx=\"4\" ry=\"2.2\" transform=\"rotate(-30 118 196)\" stroke-width=\"0.7\"/><ellipse cx=\"100\" cy=\"184\" rx=\"4\" ry=\"2.2\" transform=\"rotate(30 100 184)\" stroke-width=\"0.7\"/><ellipse cx=\"110\" cy=\"174\" rx=\"4\" ry=\"2.2\" transform=\"rotate(-20 110 174)\" stroke-width=\"0.7\"/><ellipse cx=\"96\" cy=\"168\" rx=\"4\" ry=\"2.2\" transform=\"rotate(20 96 168)\" stroke-width=\"0.7\"/><ellipse cx=\"182\" cy=\"196\" rx=\"4\" ry=\"2.2\" transform=\"rotate(30 182 196)\" stroke-width=\"0.7\"/><ellipse cx=\"200\" cy=\"184\" rx=\"4\" ry=\"2.2\" transform=\"rotate(-30 200 184)\" stroke-width=\"0.7\"/><ellipse cx=\"190\" cy=\"174\" rx=\"4\" ry=\"2.2\" transform=\"rotate(20 190 174)\" stroke-width=\"0.7\"/><ellipse cx=\"204\" cy=\"168\" rx=\"4\" ry=\"2.2\" transform=\"rotate(-20 204 168)\" stroke-width=\"0.7\"/><circle cx=\"80\" cy=\"192\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"220\" cy=\"192\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"126\" cy=\"166\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"174\" cy=\"166\" r=\"2.4\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"208\" r=\"2.4\" stroke-width=\"0.7\"/><rect x=\"138\" y=\"232\" width=\"24\" height=\"9\" rx=\"4.5\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M144 241 L144 252 L156 252 L156 241\" stroke-width=\"1.1\"/><rect x=\"50\" y=\"134\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"240\" y=\"134\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"56.0\" cy=\"142.0\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-65.0 56.0 142.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"61.5\" cy=\"130.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-63.7 61.5 130.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"67.1\" cy=\"119.6\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-62.2 67.1 119.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"72.6\" cy=\"109.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-60.5 72.6 109.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"78.1\" cy=\"100.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-58.7 78.1 100.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"83.6\" cy=\"91.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-56.6 83.6 91.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"89.2\" cy=\"83.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-54.3 89.2 83.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"94.7\" cy=\"75.9\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-51.7 94.7 75.9)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"100.2\" cy=\"69.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-48.7 100.2 69.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"105.8\" cy=\"63.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-45.3 105.8 63.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"111.3\" cy=\"58.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-41.5 111.3 58.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"116.8\" cy=\"53.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-37.2 116.8 53.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"122.4\" cy=\"49.7\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-32.3 122.4 49.7)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"127.9\" cy=\"46.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-26.8 127.9 46.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"133.4\" cy=\"44.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-20.8 133.4 44.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"138.9\" cy=\"42.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-14.2 138.9 42.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"144.5\" cy=\"41.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-7.2 144.5 41.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"41.0\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(0.0 150.0 41.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"155.5\" cy=\"41.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(7.2 155.5 41.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"161.1\" cy=\"42.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(14.2 161.1 42.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"166.6\" cy=\"44.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(20.8 166.6 44.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"172.1\" cy=\"46.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(26.8 172.1 46.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"177.6\" cy=\"49.7\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(32.3 177.6 49.7)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"183.2\" cy=\"53.6\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(37.2 183.2 53.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"188.7\" cy=\"58.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(41.5 188.7 58.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"194.2\" cy=\"63.4\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(45.3 194.2 63.4)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"199.8\" cy=\"69.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(48.7 199.8 69.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"205.3\" cy=\"75.9\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(51.7 205.3 75.9)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"210.8\" cy=\"83.3\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(54.3 210.8 83.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"216.4\" cy=\"91.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(56.6 216.4 91.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"221.9\" cy=\"100.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(58.7 221.9 100.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"227.4\" cy=\"109.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(60.5 227.4 109.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"232.9\" cy=\"119.6\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(62.2 232.9 119.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"238.5\" cy=\"130.5\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(63.7 238.5 130.5)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"244.0\" cy=\"142.0\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(65.0 244.0 142.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"44\" y=\"132\" width=\"212\" height=\"158\" rx=\"10\" fill=\"#fff\"/><path d=\"M50 152 L250 152\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 168 L250 168\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 184 L250 184\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 200 L250 200\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 216 L250 216\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 232 L250 232\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 248 L250 248\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M50 264 L250 264\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M48 282 L252 282 M48 140 L252 140\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"70\" y=\"160\" width=\"160\" height=\"96\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M74 166 L226 166\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"50\" y=\"134\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"240\" y=\"134\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"110\" y=\"120\" width=\"80\" height=\"170\" rx=\"8\" fill=\"#fff\"/><path d=\"M150 124 L150 286\" stroke-width=\"0.8\"/><path d=\"M116 286 L184 286 M116 126 L184 126\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><rect x=\"140\" y=\"106\" width=\"20\" height=\"14\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150 106 L150 70\" stroke-width=\"1.2\"/><ellipse cx=\"150.0\" cy=\"104.0\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-90.0 150.0 104.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"94.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-90.0 150.0 94.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"84.6\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-90.0 150.0 84.6)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"75.1\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-90.0 150.0 75.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"65.7\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-90.0 150.0 65.7)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"56.3\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-90.0 150.0 56.3)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"47.1\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-90.0 150.0 47.1)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"38.0\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-90.0 150.0 38.0)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"28.9\" rx=\"4.2\" ry=\"1.3\" transform=\"rotate(-90.0 150.0 28.9)\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"150.0\" cy=\"20.0\" rx=\"4.2\" ry=\"2.4\" transform=\"rotate(-90.0 150.0 20.0)\" fill=\"#fff\" stroke-width=\"1.1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Cotton denim, pink",
+   "composition": "100% cotton",
+   "weight": "~12 oz (400 gsm)",
+   "width_cm": 145,
+   "consumption": 0.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    22
+   ],
+   "notes": "Pre-wash and pre-shrink before quilting."
+  },
+  {
+   "role": "quilting wadding",
+   "name": "Polyester needle-punch wadding",
+   "composition": "100% polyester",
+   "weight": "~100 gsm",
+   "width_cm": 150,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "embroidery ground",
+   "name": "Cotton twill",
+   "composition": "100% cotton",
+   "weight": "~250 gsm",
+   "width_cm": 145,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Pale pink; framed for embroidery with tear-away stabiliser."
+  },
+  {
+   "role": "trim leather",
+   "name": "Smooth pink cowhide (piping, tabs, toggle loop, strap lace)",
+   "composition": "Chrome-tanned cowhide",
+   "weight": "0.8-1.0 mm",
+   "consumption": 2.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    14
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Cotton twill lining",
+   "composition": "100% cotton",
+   "weight": "~200 gsm",
+   "width_cm": 145,
+   "consumption": 0.45,
+   "unit": "m",
+   "est_cost_per_unit": [
+    7,
+    14
+   ]
+  },
+  {
+   "role": "stiffener",
+   "name": "Bag interfacing / foam stabiliser",
+   "composition": "Polyester",
+   "width_cm": 140,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    18
+   ],
+   "notes": "Flap and base only so the quilting stays soft."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Chain strap",
+   "spec": "Brass curb chain, ~10 mm links, 110 cm, gold finish",
+   "qty": 1,
+   "placement": "Shoulder strap",
+   "est_cost_each": [
+    8,
+    25
+   ]
+  },
+  {
+   "name": "Square rings",
+   "spec": "Brass 15 mm square rings, gold finish",
+   "qty": 2,
+   "placement": "Strap anchors",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Toggle bar",
+   "spec": "Oval brass bar 30 x 12 mm with two sew holes, to be fabric-wrapped",
+   "qty": 1,
+   "placement": "Flap closure",
+   "est_cost_each": [
+    2,
+    8
+   ]
+  },
+  {
+   "name": "Magnetic snap",
+   "spec": "14 mm sew-in or prong magnetic snap",
+   "qty": 1,
+   "placement": "Under flap",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Embroidery thread",
+   "spec": "Rayon or polyester 40 wt, 7 colours (teal, cornflower, sky blue, pale pink, rose, ochre, leaf green)",
+   "qty": 7,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Bonded nylon thread",
+   "spec": "Tex 70 for assembly, pink",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Pink edge paint for leather tabs",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Embroidery",
+   "spec": "Digitise the original motif (setup), then machine embroider on framed cotton twill with tear-away stabiliser, approx. 45,000-60,000 stitches. Hand crewelwork is a tailoring option."
+  },
+  {
+   "area": "Quilting",
+   "spec": "Denim layered with wadding and a muslin backing, horizontal channels stitched 16 mm apart at 3 mm stitch length, then panels recut to pattern."
+  },
+  {
+   "area": "Flap",
+   "spec": "Embroidered panel appliquéd into the denim flap, flap backed with stiffener and lining, edges bound with 6 mm pink leather piping; toggle bar wrapped in an embroidered offcut and hand-stitched at centre front."
+  },
+  {
+   "area": "Body",
+   "spec": "Front, back and a single 7 cm gusset strip (sides and base) sewn turned with leather piping in the seams; base reinforced with stiffener."
+  },
+  {
+   "area": "Strap",
+   "spec": "Leather lace (1 cm wide, folded and stitched) woven through the chain, chain ends finished on square rings held in double-layer leather tabs riveted and stitched to the gusset tops."
+  },
+  {
+   "area": "Lining",
+   "spec": "Cotton twill lining with one 15 x 12 cm slip pocket, dropped in and slip-stitched or turned through a gap in the base."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the base, seam to seam",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to top edge at centre",
+   "base": 16,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "Gusset width at base",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Flap drop",
+   "how": "Top fold to lowest flap edge at CF",
+   "base": 11,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap length",
+   "how": "Ring to ring along the chain",
+   "base": 110,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Quilt channel",
+   "how": "Stitch line to stitch line",
+   "base": 1.6,
+   "tol": 0.1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "medium",
+   "choices": [
+    {
+     "id": "small",
+     "label": "Small (21 x 13 x 6 cm)",
+     "instructions": "Scale pattern 80%; re-digitise the embroidery to keep stitch density.",
+     "pom_delta": {
+      "A": -5,
+      "B": -3,
+      "C": -1,
+      "D": -2
+     },
+     "material_delta": -0.1,
+     "labour_delta_minutes": -40
+    },
+    {
+     "id": "medium",
+     "label": "Medium (base)"
+    },
+    {
+     "id": "large",
+     "label": "Large (31 x 19 x 8 cm)",
+     "instructions": "Scale pattern 120%; add a zipped inner pocket.",
+     "pom_delta": {
+      "A": 5,
+      "B": 3,
+      "C": 1,
+      "D": 2
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "embroidery",
+   "label": "Embroidery",
+   "default": "machine",
+   "choices": [
+    {
+     "id": "machine",
+     "label": "Machine embroidery (base)"
+    },
+    {
+     "id": "hand",
+     "label": "Hand crewelwork in wool and silk",
+     "instructions": "Same motif worked by hand in long-and-short, stem and French knots on linen twill; 20-40 hours.",
+     "labour_delta_minutes": 1800,
+     "cost_delta": [
+      20,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "chain_leather",
+   "choices": [
+    {
+     "id": "chain_leather",
+     "label": "Chain with braided leather (base)"
+    },
+    {
+     "id": "long_crossbody",
+     "label": "Long crossbody chain",
+     "instructions": "Chain 130 cm; add a 4 cm shoulder pad in pink leather.",
+     "pom_delta": {
+      "E": 20
+     },
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      4,
+      10
+     ]
+    },
+    {
+     "id": "leather",
+     "label": "All-leather strap",
+     "instructions": "Replace chain with a 2 cm folded leather strap, 110 cm, adjustable buckle.",
+     "labour_delta_minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "fabric",
+   "label": "Body fabric",
+   "default": "denim",
+   "choices": [
+    {
+     "id": "denim",
+     "label": "Pink cotton denim (base)"
+    },
+    {
+     "id": "linen",
+     "label": "Heavy linen canvas",
+     "instructions": "Swap denim for 380 gsm linen canvas, same quilting.",
+     "cost_delta": [
+      5,
+      15
+     ]
+    },
+    {
+     "id": "leather",
+     "label": "Quilted lambskin",
+     "instructions": "Quilt 0.7 mm lambskin with the same channels; use leather needle, 3.5 mm stitch.",
+     "material_delta": 0,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      30,
+      70
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Pink denim / teal-pink embroidery",
+  "Washed blue denim / red-blue embroidery",
+  "Ecru denim / green-gold embroidery"
+ ],
+ "mtm_measurements": [
+  "Preferred strap drop (shoulder to bag top)",
+  "Carry style (shoulder or crossbody)",
+  "Height",
+  "Items to fit (phone size, wallet)"
+ ],
+ "labour_minutes": [
+  360,
+  540
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A leather/bag workshop with a quilting machine; the embroidery is digitised and run by an embroidery bureau (setup ~ one digitising fee). Mock up in calico to confirm flap proportions and strap drop."
+  },
+  "mtm_factory": {
+   "notes": "Bag factory with an embroidery partner. Approve an embroidery strike-off on the twill and a chain sample."
+  },
+  "bulk_factory": {
+   "notes": "Efficient at volume: embroidery runs on multi-head machines and quilting is fast. Hardware (toggle bar) is a stock casting finished to spec.",
+   "moq": [
+    50,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Quilting channels parallel and evenly spaced within 1 mm; no puckers",
+  "Embroidery registration: outlines meet fills, no gaps or loose jump stitches",
+  "Flap sits square and centred on the body, toggle closes without strain",
+  "Chain attached securely; pull test 15 kg at each ring",
+  "Leather piping continuous, edges painted smooth, no glue marks",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Spot clean only with a damp cloth; do not machine wash. Keep out of prolonged sunlight to avoid fading of the denim.",
+ "labels": "Small woven label in the lining slip pocket; care/content label sewn in the lining seam.",
+ "packaging": "Stuffed with tissue, chain wrapped in tissue inside, in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwE2miJKpXNVy8I4uPssZtLLAcYgs7BUr_8ONxZKLtJyU3-/ (purses-01.jpg)",
+  "ip_notes": "The pin shows a branded quilted denim shoulder bag with that brand's signature C-shaped turn-lock, notched tab flap and logo hangtag. This design keeps the mood (pink quilted denim, blue-and-pink embroidered flap, gold chain with braided leather) but changes: a full-width rounded flap with no centre tab notch; horizontal channel quilting instead of the pin's chevron quilting; an original fabric-wrapped oval toggle bar instead of the signature C hardware; square rings instead of branded fittings; no hangtag or logo; and an original embroidery motif (open rose, ivy, scrolling leaf border) instead of the pin's printed artwork."
+ },
+ "open_questions": [
+  "Embroidery bureau digitising fee and per-piece run cost need a quote.",
+  "Confirm toggle bar casting or a stock oval bar; specialist hardware maker for a custom casting if a unique shape is wanted."
+ ]
+}
