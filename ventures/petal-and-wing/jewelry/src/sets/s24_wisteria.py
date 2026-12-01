@@ -52,7 +52,7 @@ def collar(d, zs):
     """Metal round a floret's seat. Bead-set stones (< 2.3 mm) get a cup up to just under the girdle, so the
     wall round the drilled seat is about 0.6 mm rather than the bead post's bare 0.32 mm rim."""
     if d < 2.3:
-        return M.cylinder(zs - 0.12, d / 2 + 0.85, d / 2 + 0.62, 32)
+        return M.cylinder(zs - 0.04, d / 2 + 0.85, d / 2 + 0.7, 32)
     return M.cylinder(T, d / 2 + 0.32, d / 2 + 0.32, 32)
 
 
@@ -235,16 +235,16 @@ def build_s24_ring_bypass(size=6.0):
     def end_b():
         L = Layout(); floret(L, 2.5, 0, 0, 'lavender'); leaflets(L, 1.2, -1.0, -40, 1, 2.0)
         return union(L.parts), L.seats
-    return bypass('s24-ring-bypass', size, end_a, end_b, leaves=False)
+    return bypass('s24-ring-bypass', size, end_a, end_b, leaves=False, color='white')
 
 
 @set_piece('s24-ring-toi-et-moi', 'Wisteria Toi et Moi', 'ring', SET,
            'Two racemes, one lavender and one blush, crossing past each other from a twisted-vine knot.')
 def build_s24_ring_toi_et_moi(size=6.0):
     def lay(L):
-        vine(L, [[-2.6, -1.4], [0, 0], [2.6, 1.4]], r=0.45)
-        raceme(L, 'M', -2.2, 1.0, 90, sway=-0.6)
-        raceme(L, 'M', 2.2, -1.0, -90, sway=-0.6,
+        vine(L, [[-3.4, 2.4], [0, 0], [3.4, -2.4]], r=0.45)
+        raceme(L, 'M', -2.6, 2.3, 90, sway=-0.5)
+        raceme(L, 'M', 2.6, -2.3, -90, sway=-0.5,
                colors=['blush', 'blush', 'white', None])
     return ring('s24-ring-toi-et-moi', lay, size, 'taper', w_top=2.6)
 
@@ -320,11 +320,11 @@ def build_s24_station_necklace(size=None):
 
 # ------------------------------------------------------------------ earrings (2 pairs)
 
-@set_piece('s24-studs', 'Wisteria Floret Studs', 'earrings', SET,
-           'A single wisteria floret (pair): a 3 mm lavender stone cupped by two notched banner petals.',
+@set_piece('s24-studs', 'Wisteria Bud Studs', 'earrings', SET,
+           'A tiny wisteria raceme (pair): lavender and blush florets tapering to a metal bud.',
            bom=BOM['stud'], qty=2)
 def build_s24_studs(size=None):
-    return earring('s24-studs', lambda L: floret(L, 3.0, 0, 0, 'lavender'), 'stud')
+    return earring('s24-studs', lambda L: raceme(L, 'S', 0, 0), 'stud')
 
 
 @set_piece('s24-drops', 'Wisteria Drops', 'earrings', SET,
