@@ -4,6 +4,7 @@
 // a corrective action is kept for the record. The rules are pure, in @shared/nonconforming.
 import {
   correctiveActionFromNcr,
+  costWindowStart,
   type Disposition,
   MAX_NCRS_PER_ORG,
   type NcrFields,
@@ -93,8 +94,8 @@ const describe = (r: NcrRow) => ({ ...r, status: ncrStatus(r), reminders: ncrRem
 
 /**
  * The log, newest first, with each NCR's status and reminders, and, for the last twelve months, the
- * repeat parts and the cost of nonconforming parts (from the first day of the month a year ago, so
- * the months line up for a cost objective).
+ * repeat parts and the cost of nonconforming parts (this month and the eleven before it, from the
+ * 1st, so the twelve month rows line up for a cost objective and match the free NCR log template).
  */
 export async function ncrList(ctx: AppContext, orgId: string) {
   const on = today(ctx);
@@ -104,7 +105,7 @@ export async function ncrList(ctx: AppContext, orgId: string) {
     today: on,
     items: rows.map(describe).reverse(),
     repeats: repeatParts(rows, from, on),
-    cost: ncrCostSummary(rows, `${Number(on.slice(0, 4)) - 1}-${on.slice(5, 7)}-01`, on),
+    cost: ncrCostSummary(rows, costWindowStart(on), on),
   };
 }
 

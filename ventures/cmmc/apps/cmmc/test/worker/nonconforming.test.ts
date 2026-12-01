@@ -143,7 +143,7 @@ describe("nonconforming parts", () => {
       cost: { ncrs: number; costed: number; totalCents: number; byMonth: { cents: number }[] };
     }>(api(path(t, "/ncrs"), { as: t.userId }));
     expect(got.cost).toMatchObject({ ncrs: 2, costed: 2, totalCents: 50550 });
-    expect(got.cost.byMonth.length).toBeGreaterThanOrEqual(12);
+    expect(got.cost.byMonth.length).toBe(12);
     expect(got.cost.byMonth.reduce((s, m) => s + m.cents, 0)).toBe(50550);
 
     const review = await json<{ facts: Record<string, string[]> }>(

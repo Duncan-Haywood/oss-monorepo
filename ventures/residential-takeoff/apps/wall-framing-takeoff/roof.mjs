@@ -40,7 +40,7 @@ function roofingNails(squares, g, ridgeFeet = 0, eaveFeet = 0) {
   return { nails, nailLb, nailBoxes: Math.ceil(nailLb / g.nailBoxLb - 1e-9), ...(capNails || starterNails ? { capNails, starterNails } : {}) };
 }
 
-/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, hipStarts?: boolean, crossBands?: boolean, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, dripEdgeLap?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
+/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, hipStarts?: boolean, crossBands?: boolean, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, rakeFraming?: { method?: "auto" | "ladder" | "lookouts" | "none", spacing?: number, size?: string }, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, dripEdgeLap?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
 
 export function sampleRoof() {
   return { id: "Main roof", width: 336, length: 480, pitch: 4, overhang: 12, gableOverhang: 12, rafter: "2x8", spacing: 16, ridge: "2x10", ceilingJoist: "2x6", collarTies: true };
@@ -117,6 +117,14 @@ export function validateRoof(r, plan) {
     if (r.trusses.price != null && !(typeof r.trusses.price === "number" && Number.isFinite(r.trusses.price) && r.trusses.price >= 0 && r.trusses.price <= 1e9)) errors.push("Truss price (trusses.price) must be a number from 0 to 1,000,000,000.");
   }
   errors.push(...upliftSettingErrors(r));
+  const rf = r.rakeFraming;
+  if (rf != null && (typeof rf !== "object" || Array.isArray(rf))) errors.push("Rake framing settings (rakeFraming) are an object.");
+  else if (rf) {
+    if (rf.method != null && !["auto", "ladder", "lookouts", "none"].includes(rf.method)) errors.push('Rake framing method (rakeFraming.method) is "auto", "ladder", "lookouts" or "none".');
+    if (rf.spacing != null && !(typeof rf.spacing === "number" && rf.spacing >= 12 && rf.spacing <= 48)) errors.push("Rake framing spacing (rakeFraming.spacing) must be a number from 12 to 48 inches.");
+    if (rf.size != null && !(typeof rf.size === "string" && Object.hasOwn(DEPTH, rf.size))) errors.push(`Unknown rake lookout size ${String(rf.size)}.`);
+    else if (rf.size != null && !(Array.isArray(plan?.stock) && plan.stock.some((s) => s?.size === rf.size))) errors.push(`No ${rf.size} boards listed in the stock for the rake lookouts.`);
+  }
   if (r.wing2 && !r.wing) errors.push("`wing2` is the second cross wing; set `wing` first.");
   for (const w of [r.wing, r.wing2]) if (w) {
     if (r.shape === "hip") errors.push("A cross wing is framed on a gable main roof; set shape to gable.");
@@ -551,6 +559,57 @@ function upliftCheck(l, r) {
   return { ...l, uplift, notes: [...l.notes, note] };
 }
 
+/**
+ * Rake overhang framing at the gable ends (quality audit 2026-12-01: it was in the sheathing but not the order).
+ * Each gable end takes a barge (fly) rafter on each plane, the length of the common rafter it parallels, its outer
+ * face at the rake's edge. Between it and the roof, `rakeFraming.method` (typed; default "auto": a ladder up to a
+ * 12 in rake, lookouts past it, a common rule of thumb, not a code check):
+ * - "ladder": blocks of the rafter's size between the barge and the end rafter, rake - 1-1/2 in long;
+ * - "lookouts": flat `size` boards (default 2x4) from the barge, across the gable wall, back to the face of the
+ *   first rafter whose face is at least the rake in from the wall (back span at least the overhang);
+ * - "none": nothing counted (the note says so).
+ * Blocks or lookouts stand every `spacing` (default 24 in) along the slope, one at each end of the barge:
+ * floor(barge / spacing) + 1 per barge.
+ * @param {Roof} r @param {{stock: {size: string, length: number}[]}} plan
+ * @param {{ rake: number, barge: number, size: string, centres: number[], ends: number, label: string }} g
+ * @returns {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }}
+ */
+function rakeFramingRows(r, plan, g) {
+  const o = r.rakeFraming ?? {};
+  const asked = o.method ?? "auto";
+  if (!(g.rake > EPS) || asked === "none") return { barges: [], blocks: [], counted: null };
+  if (g.rake < 3 - EPS) return { barges: [], blocks: [], counted: null, note: `The ${formatInches(g.rake)} rake overhang is too narrow to frame (under 3 in, a barge and a block): it is trimmed, and nothing is counted for it${g.label}.` };
+  const method = asked === "auto" ? (g.rake <= 12 + EPS ? "ladder" : "lookouts") : asked;
+  const sp = o.spacing ?? 24;
+  const perBarge = Math.floor(g.barge / sp + 1e-9) + 1;
+  const longest = (sz) => Math.max(0, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));
+  const barges = [], blocks = [];
+  for (let i = 0; i < 2 * g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: "barge rafter" });
+  let backTo = null;
+  if (method === "ladder") {
+    const len = Math.round((g.rake - THICK) * 16) / 16;
+    for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size: g.size, length: len, kind: "rake ladder block" });
+  } else {
+    const size = o.size ?? "2x4";
+    const j = g.centres.findIndex((c, i) => i > 0 && c - THICK / 2 >= g.rake - EPS);
+    if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
+    backTo = g.centres[j] - THICK / 2;
+    const len = Math.round((g.rake - THICK + backTo) * 16) / 16;
+    if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
+    for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size, length: len, kind: "rake lookout" });
+  }
+  return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo } };
+}
+
+/** The note that says how the rake was framed. @param {number} rake @param {any} rk */
+function rakeNote(rake, rk) {
+  const c = rk.counted, b = rk.blocks[0];
+  const how = c.method === "ladder"
+    ? `a ladder: ${b.size} blocks of ${formatInches(b.length)} between the barge and the end rafter`
+    : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
+  return `Rake overhang (${formatInches(rake)}): a barge (fly) rafter on each plane at each gable end, framed with ${how}, every ${formatInches(c.spacing)} along the slope (${c.perBarge} per main-roof barge). ${c.method === "ladder" ? "A ladder" : "Lookouts"} ${c.method === "ladder" ? "is" : "are"} the ${c.typed ? "method you typed" : "default for this rake (a ladder up to 12 in, lookouts past it; set rakeFraming.method)"}; neither is checked against your code or the engineer, and their nails and hangers are not counted.`;
+}
+
 function layoutRoofCore(r, plan) {
   const errors = validateRoof(r, plan);
   if (errors.length) return { ok: false, errors };
@@ -593,6 +652,13 @@ function layoutRoofCore(r, plan) {
       if (len < r.width - 1) for (let i = 0; i < centres.length; i += 2) collarTies.push({ x: centres[i] - THICK / 2, length: len, size: "2x4" });
       else notes.push("The collar tie would be as long as the building is wide; lower the drop or skip them.");
     }
+  }
+
+  /** @type {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }} */
+  let rk = { barges: [], blocks: [], counted: null };
+  if (!truss) {
+    rk = rakeFramingRows(r, plan, { rake, barge: rafterLength, size: r.rafter ?? "2x8", centres, ends: 2, label: "" });
+    if (rk.error) return { ok: false, errors: [rk.error] };
   }
 
   // Sheathing: each plane is `planeLength` along the ridge by `slope` up the roof, in 4 ft courses from the eave.
@@ -650,13 +716,16 @@ function layoutRoofCore(r, plan) {
   if (r.pitch < 4) notes.push("Under 4:12 most shingle makers need a low-slope underlayment and special installation; check the product's rules.");
   if (truss) notes.push(`${trusses.count} trusses of ${formatLength(r.width)} span at ${sp} o.c. are a purchased line from the truss maker's drawings; the rake overhang, the truss design and the bracing are theirs and the engineer's.`);
   else notes.push("Rafter size, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; hurricane ties and bracing are not in the takeoff.");
-  if (!truss && rake > EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff; add it to the order.`);
+  if (!truss && rk.note) notes.push(rk.note);
+  else if (!truss && rk.counted) notes.push(rakeNote(rake, rk));
+  else if (!truss && rake > EPS) notes.push(`The ${formatInches(rake)} rake overhang is in the sheathing, shingles and ridge, but its framing (barge or fly rafters, lookouts or a ladder) is not in the takeoff (rakeFraming.method is "none"); add it to the order.`);
   notes.push("Shingle, felt, drip edge and ridge quantities use the coverage in `roofing` and ignore valleys, hips, vents and flashing; roofing nails use the typed rate in `roofing` (320 a square unless you set `nailsPerSquare`), not your shingle maker's nailing schedule.");
   const bm = truss ? null : birdsmouth(r.rafter ?? "2x8", r.pitch, r.plateWidth, r.maxNotchFraction);
   if (bm && !bm.ok) notes.push(`The birdsmouth on a ${bm.size} at ${r.pitch}:12 over a ${formatInches(bm.bearing)} plate is ${formatInches(bm.notch)} deep, ${(100 * bm.fraction).toFixed(0)}% of the rafter against your ${(100 * bm.maxFraction).toFixed(0)}% limit; the seat can bear at most ${formatInches(bm.maxBearing)}. Use a deeper rafter, a narrower seat with a raised heel, or trusses.`);
   const out = {
     ok: true, id, birdsmouth: bm, width: r.width, length: r.length, pitch: r.pitch, overhang, gableOverhang: rake, spacing: sp, rafterSize: truss ? null : r.rafter ?? "2x8",
     rafterLength: truss ? null : rafterLength, slope, rise, centres, rafters, ridges, ceilingJoists, collarTies, trusses, courses,
+    barges: rk.barges, rakeBlocks: rk.blocks, rakeFraming: rk.counted,
     sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 },
     roofing, notes,
   };
@@ -719,7 +788,10 @@ function addWing(base, r, plan, w) {
     const len = Math.round((ridgeT + 2 * drop * 12 / wp) * 16) / 16;
     if (len < w.width - 1) { const commons = uCentres.filter((u) => u <= eaveU + EPS); for (let i = 0; i < commons.length; i += 2) wingCollarTies.push({ u: commons[i], length: len, size: "2x4" }); }
     else wingNotes.push("The wing collar tie would be as long as the wing is wide; lower the drop or skip them.");
-  }
+  }  // the wing's own gable end has the same rake overhang: a barge on each plane and its ladder or lookouts
+  const wrk = rakeFramingRows(r, plan, { rake, barge: commonLen, size, centres: uCentres, ends: 1, label: " at the wing's gable end" });
+  if (wrk.error) return { ok: false, errors: [wrk.error] };
+
   const valleys = [0, 1].map((i) => ({ side: i ? "right" : "left", length: valleyLen, size: valleySize, kind: "valley rafter" }));
   // valley backing: a board the valley's length and size laid on each valley so the jacks have a face to nail to
   const valleyBacking = r.valleyBacking ? valleys.map((v) => ({ ...v, kind: "valley backing" })) : [];
@@ -812,7 +884,7 @@ function addWing(base, r, plan, w) {
   const ridgeRise = hw * wp / 12, mainRise = r.width / 2 * r.pitch / 12;
   const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 16) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };
   const cat = (a, b) => [...(a || []), ...b];
-  return { ...base, rafters, wing: base.wing ?? info, wings: [...(base.wings || []), info], wingRafters: cat(base.wingRafters, wingRafters), wingJacks: cat(base.wingJacks, wingJacks), wingCeilingJoists: cat(base.wingCeilingJoists, wingCeilingJoists), wingCollarTies: cat(base.wingCollarTies, wingCollarTies), valleys: cat(base.valleys, valleys), valleyBacking: cat(base.valleyBacking, valleyBacking), wingRidges: cat(base.wingRidges, wingRidges), wingCentres: base.wingCentres ?? uCentres, valleyLength: base.valleyLength ?? valleyLen, courses: [...base.courses, ...wingCourses], planeCourses, sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 }, roofing, notes };
+  return { ...base, rafters, wing: base.wing ?? info, wings: [...(base.wings || []), info], wingRafters: cat(base.wingRafters, wingRafters), wingJacks: cat(base.wingJacks, wingJacks), wingCeilingJoists: cat(base.wingCeilingJoists, wingCeilingJoists), wingCollarTies: cat(base.wingCollarTies, wingCollarTies), barges: cat(base.barges, wrk.barges), rakeBlocks: cat(base.rakeBlocks, wrk.blocks), valleys: cat(base.valleys, valleys), valleyBacking: cat(base.valleyBacking, valleyBacking), wingRidges: cat(base.wingRidges, wingRidges), wingCentres: base.wingCentres ?? uCentres, valleyLength: base.valleyLength ?? valleyLen, courses: [...base.courses, ...wingCourses], planeCourses, sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 }, roofing, notes };
 }
 
 /** Cut rows in the engine's shape, so `takeoff(plan, roofCuts(layout))` buys roof lumber with the walls'. */
@@ -834,6 +906,7 @@ export function roofCuts(l) {
   for (const x of l.ridges) add(x.size, x.length, "ridge board");
   for (const x of [...l.ceilingJoists, ...(l.wingCeilingJoists || [])]) add(x.size, x.length, "ceiling joist");
   for (const x of [...l.collarTies, ...(l.wingCollarTies || [])]) add(x.size, x.length, "collar tie");
+  for (const x of [...(l.barges || []), ...(l.rakeBlocks || [])]) add(x.size, x.length, x.kind);
   return [...map.values()];
 }
 
@@ -845,6 +918,11 @@ export function roofText(l) {
   else if (l.trusses) out.push(`  ${l.trusses.count} trusses, ${formatLength(l.trusses.span)} span, at ${l.spacing} o.c. (purchased)`);
   else if (l.birdsmouth) out.push(`  Birdsmouth: ${formatInches(l.birdsmouth.bearing)} seat, ${formatInches(l.birdsmouth.plumb)} plumb cut (${formatInches(l.birdsmouth.notch)} square to the edge, ${(100 * l.birdsmouth.fraction).toFixed(0)}% of the ${l.birdsmouth.size}; limit ${(100 * l.birdsmouth.maxFraction).toFixed(0)}% = ${formatInches(l.birdsmouth.maxBearing)} of bearing)`);
   if (l.shape !== "hip" && !l.trusses) out.push(`  ${l.rafters.length} ${l.rafterSize} rafters of ${formatInches(l.rafterLength)} at ${l.spacing} o.c., ${l.ridges.length} ridge board${l.ridges.length === 1 ? "" : "s"}${l.ceilingJoists.length ? `, ${l.ceilingJoists.length} ceiling joists` : ""}${l.collarTies.length ? `, ${l.collarTies.length} collar ties` : ""}`);
+  if (l.barges?.length) {
+    const kinds = new Map();
+    for (const b of l.rakeBlocks || []) { const k = `${b.size} ${b.kind}s of ${formatInches(b.length)}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+    out.push(`  Rake overhang framing: ${l.barges.length} barge rafters${[...kinds].map(([k, n]) => `, ${n} ${k}`).join("")}`);
+  }
   for (const wg of l.wings || []) out.push(`  Cross wing ${formatLength(wg.width)} x ${formatLength(wg.projection)}: ${wg.rafters} wing rafters, ${wg.jacks} valley jacks, ${wg.valleys} ${wg.valleySize} valleys of ${formatInches(wg.valleyLength)}, ridge ${formatInches(wg.ridgeRise)} over its plates and ${formatInches(wg.ridgeBelowMain)} below the main ridge, ${wg.ridges} wing ridge board${wg.ridges === 1 ? "" : "s"}${wg.collarTies ? `, ${wg.collarTies} wing collar ties` : ""}`);
   if (l.wing) out.push(`  ${l.rafters.filter((x) => x.kind).length} main rafters end at a valley`);
   out.push(`  Roof sheathing: ${l.sheets.count} sheets of ${SHEET.width} x ${SHEET.length} in for ${l.sheets.area.toFixed(0)} sq ft (${(100 * l.sheets.waste).toFixed(1)}% offcut)${l.sheets.nails ? `, ${l.sheets.nails} nails` : ""}${l.sheets.clips ? `, ${l.sheets.clips} H-clips${l.sheets.clipCost != null ? ` (${l.sheets.clipCost.toFixed(2)})` : ""}` : ""}`);

@@ -1,413 +1,445 @@
 {
- "id": "SH-186",
- "name": "Embroidered leather slide with tooled border",
- "category": "shoe",
- "occasion": [
-  "day",
-  "resort",
-  "travel"
- ],
- "description": "Flat slide on a tan leather footbed with a single wide vamp band in natural-white leather. The band carries satin-stitch flower embroidery in lilac, sky blue, pink and leaf green over a hand-tooled, brown-stained scroll border. Stitched-edge footbed, thin leather-and-rubber sole, no branding.",
- "design_details": [
-  "Single vamp band about 7 cm deep at centre, slightly curved top and bottom edges, edge-folded and stitched with a fine natural thread",
-  "Original embroidery motif: one large six-petal lilac flower with a gold centre at mid-band, flanked by two sky-blue five-petal flowers, smaller pink and blue flowers running to the edges, and single almond leaves in green; satin-stitch petals, French-knot or fill-stitch centres, medium density with the white leather showing between flowers",
-  "Tooled border: an original running scroll of open C-curls and small dots, hand-tooled into vegetable-tanned leather and stained mid-brown, framing the embroidery along the top and bottom of the band",
-  "Tan vegetable-tanned leather footbed with a slightly raised toe bar and 1 cm heel lift, white saddle-stitch line 6 mm inside the edge",
-  "Low 1.5 cm stacked sole (leather midsole with a thin rubber outsole) so it can be worn on hot pavement",
-  "Footbed left blank: size discreetly blind-stamped under the heel only"
- ],
- "flats": {
-  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 34 C192 34 210 76 210 128 C210 186 194 222 192 262 C190 310 194 342 178 364 C166 378 134 378 122 364 C106 342 110 310 108 262 C106 222 90 186 90 128 C90 76 108 34 150 34 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150 42 C186 42 202 80 202 128 C202 184 186 222 184 262 C182 306 186 336 172 356 C162 368 138 368 128 356 C114 336 118 306 116 262 C114 222 98 184 98 128 C98 80 114 42 150 42 Z\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><g transform=\"translate(0,-24)\"><path d=\"M84 132 C128 120 172 120 216 132 L212 238 C172 248 128 248 88 238 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M88 140 C128 129 172 129 212 140\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M91 231 C128 240 172 240 209 231\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><circle cx=\"150.0\" cy=\"175.0\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"159.5\" cy=\"180.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"159.5\" cy=\"191.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"150.0\" cy=\"197.0\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"140.5\" cy=\"191.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"140.5\" cy=\"180.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"150.0\" cy=\"186.0\" r=\"4.95\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"118.0\" cy=\"165.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"124.7\" cy=\"169.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"122.1\" cy=\"177.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"113.9\" cy=\"177.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"111.3\" cy=\"169.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"172.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"182.0\" cy=\"193.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"188.7\" cy=\"197.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"186.1\" cy=\"205.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"177.9\" cy=\"205.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"175.3\" cy=\"197.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"182.0\" cy=\"200.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"200.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"123.7\" cy=\"204.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"121.5\" cy=\"210.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"114.5\" cy=\"210.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"112.3\" cy=\"204.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"206.0\" r=\"2.7\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"184.0\" cy=\"160.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"189.7\" cy=\"164.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"187.5\" cy=\"170.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"180.5\" cy=\"170.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"178.3\" cy=\"164.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"184.0\" cy=\"166.0\" r=\"2.7\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"98.0\" cy=\"181.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"102.8\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"100.9\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"95.1\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"93.2\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"98.0\" cy=\"186.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"202.0\" cy=\"181.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"206.8\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"204.9\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"199.1\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"197.2\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"202.0\" cy=\"186.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M132.0 196.0 Q125.9 196.5 124.3 202.4 Q130.4 201.9 132.0 196.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M168.0 176.0 Q174.1 175.5 175.7 169.6 Q169.6 170.1 168.0 176.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M106.0 216.0 Q101.6 218.1 102.0 222.9 Q106.4 220.9 106.0 216.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M194.0 156.0 Q198.4 153.9 198.0 149.1 Q193.6 151.1 194.0 156.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M100 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M102 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M118 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M120 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M136 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M138 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M154 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M156 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M172 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M174 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M190 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M192 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/></g></svg>",
-  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M36 312 L264 312 C276 312 278 330 266 332 L42 332 C28 332 26 312 36 312 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M40 320 L262 320\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M150 312 C156 270 186 252 212 254 C232 256 244 280 248 312 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M157 308 C163 274 188 260 212 262 C228 264 238 284 241 308\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M36 312 C34 306 40 302 48 304\" stroke-width=\"1.0\"/><circle cx=\"200.0\" cy=\"275.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"206.7\" cy=\"279.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"204.1\" cy=\"287.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"195.9\" cy=\"287.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"193.3\" cy=\"279.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200.0\" cy=\"282.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"178.0\" cy=\"291.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"182.8\" cy=\"294.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180.9\" cy=\"300.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"175.1\" cy=\"300.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"173.2\" cy=\"294.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"178.0\" cy=\"296.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224.0\" cy=\"289.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"228.8\" cy=\"292.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"226.9\" cy=\"298.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"221.1\" cy=\"298.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"219.2\" cy=\"292.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224.0\" cy=\"294.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M188.0 272.0 Q185.9 267.6 181.1 268.0 Q183.1 272.4 188.0 272.0 Z\" fill=\"#fff\" stroke-width=\"0.7\"/></svg>",
-  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M24 120 L276 120 L276 280 L24 280 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M24 132 L276 132 M24 268 L276 268\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><circle cx=\"150.0\" cy=\"179.0\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"168.2\" cy=\"189.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"168.2\" cy=\"210.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"150.0\" cy=\"221.0\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"131.8\" cy=\"210.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"131.8\" cy=\"189.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"150.0\" cy=\"200.0\" r=\"9.45\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"90.0\" cy=\"158.0\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"103.3\" cy=\"167.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"98.2\" cy=\"183.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"81.8\" cy=\"183.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"76.7\" cy=\"167.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"90.0\" cy=\"172.0\" r=\"6.3\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"214.0\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"223.3\" cy=\"223.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"218.2\" cy=\"239.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"201.8\" cy=\"239.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"196.7\" cy=\"223.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"228.0\" r=\"6.3\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"92.0\" cy=\"224.0\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"103.4\" cy=\"232.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"99.1\" cy=\"245.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"84.9\" cy=\"245.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"80.6\" cy=\"232.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"92.0\" cy=\"236.0\" r=\"5.4\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"156.0\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"221.4\" cy=\"164.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"217.1\" cy=\"177.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"202.9\" cy=\"177.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"198.6\" cy=\"164.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"168.0\" r=\"5.4\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"44.0\" cy=\"192.0\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"53.5\" cy=\"198.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"49.9\" cy=\"210.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"38.1\" cy=\"210.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"34.5\" cy=\"198.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"44.0\" cy=\"202.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"256.0\" cy=\"190.0\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"265.5\" cy=\"196.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"261.9\" cy=\"208.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"250.1\" cy=\"208.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"246.5\" cy=\"196.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"256.0\" cy=\"200.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.0\"/><path d=\"M116.0 210.0 Q105.4 207.2 99.1 216.2 Q109.7 219.0 116.0 210.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M184.0 190.0 Q194.6 192.8 200.9 183.8 Q190.3 181.0 184.0 190.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M62.0 236.0 Q54.3 239.6 55.0 248.1 Q62.7 244.5 62.0 236.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M238.0 160.0 Q245.7 156.4 245.0 147.9 Q237.3 151.5 238.0 160.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M62.0 168.0 Q60.1 160.9 52.8 160.3 Q54.7 167.4 62.0 168.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M238.0 238.0 Q239.9 245.1 247.2 245.7 Q245.3 238.6 238.0 238.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M36 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M40 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M66 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M70 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M96 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M100 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M126 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M130 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M156 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M160 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M186 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M190 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M216 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M220 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M246 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M250 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/></svg>"
- },
- "base_size": "EU 38",
- "size_range": [
-  "EU 35",
-  "EU 36",
-  "EU 37",
-  "EU 38",
-  "EU 39",
-  "EU 40",
-  "EU 41",
-  "EU 42"
- ],
- "materials": [
-  {
-   "role": "upper (vamp band)",
-   "name": "Vegetable-tanned calf, natural white finish",
-   "composition": "Bovine leather, veg-tan, aniline white",
-   "weight": "1.4-1.6 mm (tools cleanly)",
-   "consumption": 0.8,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    6,
-    12
-   ],
-   "alternatives": [
-    "Chrome-tan white nappa with a printed border instead of tooling (cheaper, less depth)"
-   ],
-   "notes": "Must be veg-tan to take tooling and stain; cut from the back or butt for firm, even grain."
+  "id": "SH-186",
+  "name": "Embroidered leather slide with tooled border",
+  "category": "shoe",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Flat slide on a tan leather footbed with a single wide vamp band in natural-white leather. The band carries satin-stitch flower embroidery in lilac, sky blue, pink and leaf green over a hand-tooled, brown-stained scroll border. Stitched-edge footbed, thin leather-and-rubber sole, no branding.",
+  "design_details": [
+    "Single vamp band about 7 cm deep at centre, slightly curved top and bottom edges, edge-folded and stitched with a fine natural thread",
+    "Original embroidery motif: one large six-petal lilac flower with a gold centre at mid-band, flanked by two sky-blue five-petal flowers, smaller pink and blue flowers running to the edges, and single almond leaves in green; satin-stitch petals, French-knot or fill-stitch centres, medium density with the white leather showing between flowers",
+    "Tooled border: an original running scroll of open C-curls and small dots, hand-tooled into vegetable-tanned leather and stained mid-brown, framing the embroidery along the top and bottom of the band",
+    "Tan vegetable-tanned leather footbed with a slightly raised toe bar and 1 cm heel lift, white saddle-stitch line 6 mm inside the edge",
+    "Low 1.5 cm stacked sole (leather midsole with a thin rubber outsole) so it can be worn on hot pavement",
+    "Footbed left blank: size discreetly blind-stamped under the heel only"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 34 C192 34 210 76 210 128 C210 186 194 222 192 262 C190 310 194 342 178 364 C166 378 134 378 122 364 C106 342 110 310 108 262 C106 222 90 186 90 128 C90 76 108 34 150 34 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150 42 C186 42 202 80 202 128 C202 184 186 222 184 262 C182 306 186 336 172 356 C162 368 138 368 128 356 C114 336 118 306 116 262 C114 222 98 184 98 128 C98 80 114 42 150 42 Z\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><g transform=\"translate(0,-24)\"><path d=\"M84 132 C128 120 172 120 216 132 L212 238 C172 248 128 248 88 238 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M88 140 C128 129 172 129 212 140\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M91 231 C128 240 172 240 209 231\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><circle cx=\"150.0\" cy=\"175.0\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"159.5\" cy=\"180.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"159.5\" cy=\"191.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"150.0\" cy=\"197.0\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"140.5\" cy=\"191.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"140.5\" cy=\"180.5\" r=\"8.25\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"150.0\" cy=\"186.0\" r=\"4.95\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"118.0\" cy=\"165.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"124.7\" cy=\"169.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"122.1\" cy=\"177.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"113.9\" cy=\"177.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"111.3\" cy=\"169.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"172.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"182.0\" cy=\"193.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"188.7\" cy=\"197.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"186.1\" cy=\"205.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"177.9\" cy=\"205.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"175.3\" cy=\"197.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"182.0\" cy=\"200.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"200.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"123.7\" cy=\"204.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"121.5\" cy=\"210.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"114.5\" cy=\"210.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"112.3\" cy=\"204.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"118.0\" cy=\"206.0\" r=\"2.7\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"184.0\" cy=\"160.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"189.7\" cy=\"164.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"187.5\" cy=\"170.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"180.5\" cy=\"170.9\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"178.3\" cy=\"164.1\" r=\"4.5\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"184.0\" cy=\"166.0\" r=\"2.7\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"98.0\" cy=\"181.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"102.8\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"100.9\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"95.1\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"93.2\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"98.0\" cy=\"186.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"202.0\" cy=\"181.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"206.8\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"204.9\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"199.1\" cy=\"190.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"197.2\" cy=\"184.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.9\"/><circle cx=\"202.0\" cy=\"186.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M132.0 196.0 Q125.9 196.5 124.3 202.4 Q130.4 201.9 132.0 196.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M168.0 176.0 Q174.1 175.5 175.7 169.6 Q169.6 170.1 168.0 176.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M106.0 216.0 Q101.6 218.1 102.0 222.9 Q106.4 220.9 106.0 216.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M194.0 156.0 Q198.4 153.9 198.0 149.1 Q193.6 151.1 194.0 156.0 Z\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M100 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M102 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M118 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M120 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M136 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M138 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M154 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M156 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M172 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M174 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/><path d=\"M190 152 c3 -6 9 -6 10 0 c1 4 -4 6 -6 3\" stroke-width=\"0.7\"/><path d=\"M192 224 c3 6 9 6 10 0 c1 -4 -4 -6 -6 -3\" stroke-width=\"0.7\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M36 312 L264 312 C276 312 278 330 266 332 L42 332 C28 332 26 312 36 312 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M40 320 L262 320\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M150 312 C156 270 186 252 212 254 C232 256 244 280 248 312 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M157 308 C163 274 188 260 212 262 C228 264 238 284 241 308\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M36 312 C34 306 40 302 48 304\" stroke-width=\"1.0\"/><circle cx=\"200.0\" cy=\"275.0\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"206.7\" cy=\"279.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"204.1\" cy=\"287.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"195.9\" cy=\"287.7\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"193.3\" cy=\"279.8\" r=\"5.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200.0\" cy=\"282.0\" r=\"3.15\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"178.0\" cy=\"291.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"182.8\" cy=\"294.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180.9\" cy=\"300.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"175.1\" cy=\"300.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"173.2\" cy=\"294.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"178.0\" cy=\"296.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224.0\" cy=\"289.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"228.8\" cy=\"292.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"226.9\" cy=\"298.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"221.1\" cy=\"298.0\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"219.2\" cy=\"292.5\" r=\"3.75\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"224.0\" cy=\"294.0\" r=\"2.25\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M188.0 272.0 Q185.9 267.6 181.1 268.0 Q183.1 272.4 188.0 272.0 Z\" fill=\"#fff\" stroke-width=\"0.7\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M24 120 L276 120 L276 280 L24 280 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M24 132 L276 132 M24 268 L276 268\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><circle cx=\"150.0\" cy=\"179.0\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"168.2\" cy=\"189.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"168.2\" cy=\"210.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"150.0\" cy=\"221.0\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"131.8\" cy=\"210.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"131.8\" cy=\"189.5\" r=\"15.75\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"150.0\" cy=\"200.0\" r=\"9.45\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"90.0\" cy=\"158.0\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"103.3\" cy=\"167.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"98.2\" cy=\"183.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"81.8\" cy=\"183.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"76.7\" cy=\"167.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"90.0\" cy=\"172.0\" r=\"6.3\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"214.0\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"223.3\" cy=\"223.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"218.2\" cy=\"239.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"201.8\" cy=\"239.3\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"196.7\" cy=\"223.7\" r=\"10.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"228.0\" r=\"6.3\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"92.0\" cy=\"224.0\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"103.4\" cy=\"232.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"99.1\" cy=\"245.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"84.9\" cy=\"245.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"80.6\" cy=\"232.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"92.0\" cy=\"236.0\" r=\"5.4\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"156.0\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"221.4\" cy=\"164.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"217.1\" cy=\"177.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"202.9\" cy=\"177.7\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"198.6\" cy=\"164.3\" r=\"9.0\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"210.0\" cy=\"168.0\" r=\"5.4\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"44.0\" cy=\"192.0\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"53.5\" cy=\"198.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"49.9\" cy=\"210.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"38.1\" cy=\"210.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"34.5\" cy=\"198.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"44.0\" cy=\"202.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"256.0\" cy=\"190.0\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"265.5\" cy=\"196.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"261.9\" cy=\"208.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"250.1\" cy=\"208.1\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"246.5\" cy=\"196.9\" r=\"7.5\" fill=\"#fff\" stroke-width=\"1.0\"/><circle cx=\"256.0\" cy=\"200.0\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.0\"/><path d=\"M116.0 210.0 Q105.4 207.2 99.1 216.2 Q109.7 219.0 116.0 210.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M184.0 190.0 Q194.6 192.8 200.9 183.8 Q190.3 181.0 184.0 190.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M62.0 236.0 Q54.3 239.6 55.0 248.1 Q62.7 244.5 62.0 236.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M238.0 160.0 Q245.7 156.4 245.0 147.9 Q237.3 151.5 238.0 160.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M62.0 168.0 Q60.1 160.9 52.8 160.3 Q54.7 167.4 62.0 168.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M238.0 238.0 Q239.9 245.1 247.2 245.7 Q245.3 238.6 238.0 238.0 Z\" fill=\"#fff\" stroke-width=\"0.9\"/><path d=\"M36 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M40 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M66 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M70 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M96 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M100 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M126 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M130 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M156 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M160 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M186 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M190 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M216 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M220 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/><path d=\"M246 150 c5 -10 16 -10 18 0 c2 7 -7 10 -10 5\" stroke-width=\"0.8\"/><path d=\"M250 252 c5 10 16 10 18 0 c2 -7 -7 -10 -10 -5\" stroke-width=\"0.8\"/></svg>"
   },
-  {
-   "role": "band lining",
-   "name": "Natural lining leather",
-   "composition": "Goat or calf lining",
-   "weight": "0.7 mm",
-   "consumption": 0.6,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    3,
-    6
-   ]
-  },
-  {
-   "role": "footbed",
-   "name": "Vegetable-tanned sock leather, tan",
-   "composition": "Bovine veg-tan",
-   "weight": "1.2 mm",
-   "consumption": 1.2,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    4,
-    8
-   ]
-  },
-  {
-   "role": "bottom",
-   "name": "Leather midsole, rubber outsole, 1 cm heel lift",
-   "composition": "Bovine sole leather; natural rubber 3 mm",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    8,
-    18
-   ]
-  },
-  {
-   "role": "insole",
-   "name": "Leatherboard insole with steel-free shank and 3 mm latex padding",
-   "composition": "Leatherboard, latex",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    2,
-    5
-   ]
-  }
- ],
- "trims": [
-  {
-   "name": "Embroidery thread",
-   "spec": "Rayon or polyester 40 wt machine embroidery thread: lilac, sky blue, pink, gold, leaf green, white",
-   "qty": 6,
-   "placement": "Vamp band",
-   "est_cost_each": [
-    1,
-    3
-   ]
-  },
-  {
-   "name": "Embroidery stabiliser",
-   "spec": "Tear-away stabiliser for leather, one hoop per band",
-   "qty": 2,
-   "est_cost_each": [
-    0.3,
-    1
-   ]
-  },
-  {
-   "name": "Leather stain",
-   "spec": "Water-based leather stain, mid brown, plus resist and acrylic top finish",
-   "qty": 1,
-   "placement": "Tooled border",
-   "est_cost_each": [
-    3,
-    8
-   ]
-  },
-  {
-   "name": "Edge thread",
-   "spec": "Waxed polyester 0.6 mm, natural white",
-   "qty": 1,
-   "placement": "Footbed saddle stitch and band edges",
-   "est_cost_each": [
-    1,
-    3
-   ]
-  },
-  {
-   "name": "Adhesive",
-   "spec": "Neoprene or PU contact cement",
-   "qty": 1,
-   "est_cost_each": [
-    1,
-    3
-   ]
-  }
- ],
- "construction": [
-  {
-   "area": "Last",
-   "spec": "Flat slide last with 1 cm heel lift and gentle toe spring, round-square toe; band girth set on the last before cutting."
-  },
-  {
-   "area": "Tooling",
-   "spec": "Case (dampen) the veg-tan band blank, transfer the original scroll design, swivel-knife cut 0.5 mm deep, bevel and dot-stamp; dry, apply resist to the flower field, stain the border brown, seal with acrylic finish."
-  },
-  {
-   "area": "Embroidery",
-   "spec": "Machine embroider the flower field with a leather needle (size 75/11 sharp), low density (about 4 lines/mm satin) and longer stitches to avoid perforating the leather into a tear line; digitised from the original artwork with underlay kept light. Test on an offcut of the same hide first."
-  },
-  {
-   "area": "Band",
-   "spec": "Embroidered band lined with lining leather (cemented, then edge stitched 2 mm in); edges skived and folded or burnished; band wrapped under the insole and lasted 1.5 cm."
-  },
-  {
-   "area": "Footbed and sole",
-   "spec": "Sock leather cemented to padded insole, saddle-stitched 6 mm in from the edge; band lasted between insole and midsole; midsole and rubber outsole cemented and pressed; edges sanded, stained and burnished tan."
-  },
-  {
-   "area": "Finishing",
-   "spec": "Pair matched for band height and flower placement; clean embroidery backs, cover them with the lining; blind-stamp size under the heel."
-  }
- ],
- "pom": [
-  {
-   "code": "LL",
-   "name": "Footbed length",
-   "how": "Heel back point to toe tip, straight",
-   "base": 25.6,
-   "tol": 0.3,
-   "grade": 0.67
-  },
-  {
-   "code": "FW",
-   "name": "Footbed width at ball",
-   "how": "Widest point across the forefoot, edge to edge",
-   "base": 9.4,
-   "tol": 0.2,
-   "grade": 0.2
-  },
-  {
-   "code": "BG",
-   "name": "Band girth",
-   "how": "Footbed edge to footbed edge over the top of the band, at its centre line",
-   "base": 21.5,
-   "tol": 0.3,
-   "grade": 0.5
-  },
-  {
-   "code": "BD",
-   "name": "Band depth",
-   "how": "Band top edge to bottom edge at centre front, flat",
-   "base": 7,
-   "tol": 0.2,
-   "grade": 0.1
-  },
-  {
-   "code": "BP",
-   "name": "Band position",
-   "how": "Toe tip to front edge of band along footbed centre",
-   "base": 6.5,
-   "tol": 0.3,
-   "grade": 0.15
-  },
-  {
-   "code": "HL",
-   "name": "Heel lift",
-   "how": "Ground to footbed at heel back",
-   "base": 2.5,
-   "tol": 0.2,
-   "grade": 0
-  },
-  {
-   "code": "MF",
-   "name": "Main flower diameter",
-   "how": "Petal tip to petal tip, centre flower",
-   "base": 3.2,
-   "tol": 0.2,
-   "grade": 0
-  }
- ],
- "tailoring_options": [
-  {
-   "id": "band",
-   "label": "Band fit",
-   "default": "regular",
-   "choices": [
+  "base_size": "EU 38",
+  "size_range": [
+    "EU 35",
+    "EU 36",
+    "EU 37",
+    "EU 38",
+    "EU 39",
+    "EU 40",
+    "EU 41",
+    "EU 42"
+  ],
+  "materials": [
     {
-     "id": "snug",
-     "label": "Snug (low instep)",
-     "instructions": "Reduce band girth on the last by 0.8 cm; keep motif centred.",
-     "pom_delta": {
-      "BG": -0.8
-     }
+      "role": "upper (vamp band)",
+      "name": "Vegetable-tanned calf, natural white finish",
+      "composition": "Bovine leather, veg-tan, aniline white",
+      "weight": "1.4-1.6 mm (tools cleanly)",
+      "consumption": 0.8,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        12
+      ],
+      "alternatives": [
+        "Chrome-tan white nappa with a printed border instead of tooling (cheaper, less depth)"
+      ],
+      "notes": "Must be veg-tan to take tooling and stain; cut from the back or butt for firm, even grain."
     },
     {
-     "id": "regular",
-     "label": "Regular (base)"
+      "role": "band lining",
+      "name": "Natural lining leather",
+      "composition": "Goat or calf lining",
+      "weight": "0.7 mm",
+      "consumption": 0.6,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        6
+      ]
     },
     {
-     "id": "high",
-     "label": "High instep",
-     "instructions": "Increase band girth 1.2 cm and depth 0.5 cm; re-space edge flowers so the centre flower stays on the instep.",
-     "pom_delta": {
-      "BG": 1.2,
-      "BD": 0.5
-     },
-     "material_delta": 0.1,
-     "labour_delta_minutes": 10
+      "role": "footbed",
+      "name": "Vegetable-tanned sock leather, tan",
+      "composition": "Bovine veg-tan",
+      "weight": "1.2 mm",
+      "consumption": 1.2,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        4,
+        8
+      ]
+    },
+    {
+      "role": "bottom",
+      "name": "Leather midsole, rubber outsole, 1 cm heel lift",
+      "composition": "Bovine sole leather; natural rubber 3 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        8,
+        18
+      ]
+    },
+    {
+      "role": "insole",
+      "name": "Leatherboard insole with steel-free shank and 3 mm latex padding",
+      "composition": "Leatherboard, latex",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        2,
+        5
+      ]
     }
-   ]
-  },
-  {
-   "id": "embellish",
-   "label": "Band decoration",
-   "default": "embroidered_tooled",
-   "choices": [
+  ],
+  "trims": [
     {
-     "id": "embroidered_tooled",
-     "label": "Embroidered flowers with tooled border (base)"
+      "name": "Embroidery thread",
+      "spec": "Rayon or polyester 40 wt machine embroidery thread: lilac, sky blue, pink, gold, leaf green, white",
+      "qty": 6,
+      "placement": "Vamp band",
+      "est_cost_each": [
+        1,
+        3
+      ]
     },
     {
-     "id": "embroidered_only",
-     "label": "Embroidery only, plain white border",
-     "instructions": "Omit tooling and stain; band can be chrome-tan nappa.",
-     "labour_delta_minutes": -150
+      "name": "Embroidery stabiliser",
+      "spec": "Tear-away stabiliser for leather, one hoop per band",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
     },
     {
-     "id": "hand_embroidered",
-     "label": "Hand-embroidered flowers",
-     "instructions": "Hand satin stitch through pre-punched holes on a thinner (1.0 mm) veg-tan; slower, softer relief.",
-     "labour_delta_minutes": 600,
-     "cost_delta": [
-      2,
-      6
-     ]
+      "name": "Leather stain",
+      "spec": "Water-based leather stain, mid brown, plus resist and acrylic top finish",
+      "qty": 1,
+      "placement": "Tooled border",
+      "est_cost_each": [
+        3,
+        8
+      ]
     },
     {
-     "id": "plain",
-     "label": "Plain band",
-     "instructions": "No embroidery or tooling.",
-     "pom_delta": {
-      "MF": -3.2
-     },
-     "labour_delta_minutes": -240
+      "name": "Edge thread",
+      "spec": "Waxed polyester 0.6 mm, natural white",
+      "qty": 1,
+      "placement": "Footbed saddle stitch and band edges",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Adhesive",
+      "spec": "Neoprene or PU contact cement",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
     }
-   ]
-  },
-  {
-   "id": "sole",
-   "label": "Sole",
-   "default": "flat",
-   "choices": [
+  ],
+  "construction": [
     {
-     "id": "flat",
-     "label": "Flat 1.5 cm sole, 1 cm heel lift (base)"
+      "area": "Last",
+      "spec": "Flat slide last with 1 cm heel lift and gentle toe spring, round-square toe; band girth set on the last before cutting."
     },
     {
-     "id": "cushioned",
-     "label": "Cushioned footbed",
-     "instructions": "Add a 6 mm EVA/latex layer with a moulded arch under the sock leather.",
-     "pom_delta": {
-      "HL": 0.6
-     },
-     "labour_delta_minutes": 20,
-     "cost_delta": [
-      3,
-      8
-     ]
+      "area": "Tooling",
+      "spec": "Case (dampen) the veg-tan band blank, transfer the original scroll design, swivel-knife cut 0.5 mm deep, bevel and dot-stamp; dry, apply resist to the flower field, stain the border brown, seal with acrylic finish."
     },
     {
-     "id": "platform",
-     "label": "3 cm cork platform",
-     "instructions": "Cork platform wrapped in tan leather; raise band girth 0.4 cm for the deeper wrap.",
-     "pom_delta": {
-      "HL": 2,
-      "BG": 0.4
-     },
-     "labour_delta_minutes": 45,
-     "cost_delta": [
-      6,
-      14
-     ]
+      "area": "Embroidery",
+      "spec": "Machine embroider the flower field with a leather needle (size 75/11 sharp), low density (about 4 lines/mm satin) and longer stitches to avoid perforating the leather into a tear line; digitised from the original artwork with underlay kept light. Test on an offcut of the same hide first."
+    },
+    {
+      "area": "Band",
+      "spec": "Embroidered band lined with lining leather (cemented, then edge stitched 2 mm in); edges skived and folded or burnished; band wrapped under the insole and lasted 1.5 cm."
+    },
+    {
+      "area": "Footbed and sole",
+      "spec": "Sock leather cemented to padded insole, saddle-stitched 6 mm in from the edge; band lasted between insole and midsole; midsole and rubber outsole cemented and pressed; edges sanded, stained and burnished tan."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Pair matched for band height and flower placement; clean embroidery backs, cover them with the lining; blind-stamp size under the heel."
     }
-   ]
-  },
-  {
-   "id": "colour",
-   "label": "Palette",
-   "default": "spring",
-   "choices": [
+  ],
+  "pom": [
     {
-     "id": "spring",
-     "label": "White band, lilac/blue/pink flowers, brown border (base)"
+      "code": "LL",
+      "name": "Footbed length",
+      "how": "Heel back point to toe tip, straight",
+      "base": 25.6,
+      "tol": 0.3,
+      "grade": 0.67
     },
     {
-     "id": "tonal",
-     "label": "Tonal white-on-white embroidery, tan border"
+      "code": "FW",
+      "name": "Footbed width at ball",
+      "how": "Widest point across the forefoot, edge to edge",
+      "base": 9.4,
+      "tol": 0.2,
+      "grade": 0.2
     },
     {
-     "id": "black",
-     "label": "Black band with bright flowers",
-     "instructions": "Black veg-tan band; tooled border left unstained so it reads as a burnished line."
+      "code": "BG",
+      "name": "Band girth",
+      "how": "Footbed edge to footbed edge over the top of the band, at its centre line",
+      "base": 21.5,
+      "tol": 0.3,
+      "grade": 0.5
+    },
+    {
+      "code": "BD",
+      "name": "Band depth",
+      "how": "Band top edge to bottom edge at centre front, flat",
+      "base": 7,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "BP",
+      "name": "Band position",
+      "how": "Toe tip to front edge of band along footbed centre",
+      "base": 6.5,
+      "tol": 0.3,
+      "grade": 0.15
+    },
+    {
+      "code": "HL",
+      "name": "Heel lift",
+      "how": "Ground to footbed at heel back",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "MF",
+      "name": "Main flower diameter",
+      "how": "Petal tip to petal tip, centre flower",
+      "base": 3.2,
+      "tol": 0.2,
+      "grade": 0
     }
-   ]
-  }
- ],
- "colourways": [
-  "White band, lilac and sky-blue flowers, brown border, tan footbed",
-  "White on white, tan border",
-  "Black band, multicolour flowers",
-  "Natural tan band, coral and turquoise flowers"
- ],
- "mtm_measurements": [
-  "Foot length (both feet, standing)",
-  "Ball girth",
-  "Instep girth",
-  "Foot width at the ball",
-  "Heel width",
-  "Usual size and brand-agnostic fit notes (narrow, wide, high instep)",
-  "Any bunion, hammer toe or orthotic notes",
-  "Foot tracing on paper, standing"
- ],
- "labour_minutes": [
-  480,
-  840
- ],
- "environments": {
-  "atelier_one_off": {
-   "notes": "A sandal maker plus a leather tooler; embroidery can be done by a shop with a commercial embroidery machine that has worked leather before. Fit the band girth on the client's foot with a paper or offcut mock-up before tooling."
+  ],
+  "tailoring_options": [
+    {
+      "id": "band",
+      "label": "Band fit",
+      "default": "regular",
+      "choices": [
+        {
+          "id": "snug",
+          "label": "Snug (low instep)",
+          "instructions": "Reduce band girth on the last by 0.8 cm; keep motif centred.",
+          "pom_delta": {
+            "BG": -0.8
+          }
+        },
+        {
+          "id": "regular",
+          "label": "Regular (base)"
+        },
+        {
+          "id": "high",
+          "label": "High instep",
+          "instructions": "Increase band girth 1.2 cm and depth 0.5 cm; re-space edge flowers so the centre flower stays on the instep.",
+          "pom_delta": {
+            "BG": 1.2,
+            "BD": 0.5
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "embellish",
+      "label": "Band decoration",
+      "default": "embroidered_tooled",
+      "choices": [
+        {
+          "id": "embroidered_tooled",
+          "label": "Embroidered flowers with tooled border (base)"
+        },
+        {
+          "id": "embroidered_only",
+          "label": "Embroidery only, plain white border",
+          "instructions": "Omit tooling and stain; band can be chrome-tan nappa.",
+          "labour_delta_minutes": -150
+        },
+        {
+          "id": "hand_embroidered",
+          "label": "Hand-embroidered flowers",
+          "instructions": "Hand satin stitch through pre-punched holes on a thinner (1.0 mm) veg-tan; slower, softer relief.",
+          "labour_delta_minutes": 600,
+          "cost_delta": [
+            2,
+            6
+          ]
+        },
+        {
+          "id": "plain",
+          "label": "Plain band",
+          "instructions": "No embroidery or tooling.",
+          "pom_delta": {
+            "MF": -3.2
+          },
+          "labour_delta_minutes": -240
+        }
+      ]
+    },
+    {
+      "id": "sole",
+      "label": "Sole",
+      "default": "flat",
+      "choices": [
+        {
+          "id": "flat",
+          "label": "Flat 1.5 cm sole, 1 cm heel lift (base)"
+        },
+        {
+          "id": "cushioned",
+          "label": "Cushioned footbed",
+          "instructions": "Add a 6 mm EVA/latex layer with a moulded arch under the sock leather.",
+          "pom_delta": {
+            "HL": 0.6
+          },
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            3,
+            8
+          ]
+        },
+        {
+          "id": "platform",
+          "label": "3 cm cork platform",
+          "instructions": "Cork platform wrapped in tan leather; raise band girth 0.4 cm for the deeper wrap.",
+          "pom_delta": {
+            "HL": 2,
+            "BG": 0.4
+          },
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            6,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colour",
+      "label": "Palette",
+      "default": "spring",
+      "choices": [
+        {
+          "id": "spring",
+          "label": "White band, lilac/blue/pink flowers, brown border (base)"
+        },
+        {
+          "id": "tonal",
+          "label": "Tonal white-on-white embroidery, tan border"
+        },
+        {
+          "id": "black",
+          "label": "Black band with bright flowers",
+          "instructions": "Black veg-tan band; tooled border left unstained so it reads as a burnished line."
+        }
+      ]
+    },
+    {
+      "id": "embellishment_method",
+      "label": "Embellishment method",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand embellishment (as specified)",
+          "instructions": "Hand-sewn beads, sequins, crystals or embroidery as in the spec, by the factory's embroidery workshop."
+        },
+        {
+          "id": "machine",
+          "label": "Machine embroidery and hot-fix crystals",
+          "instructions": "Digitise the motif for multi-head machine embroidery; set crystals with hot-fix glue; hand-finish only edges and focal stones.",
+          "labour_delta_minutes": -294,
+          "cost_delta": [
+            15,
+            60
+          ]
+        },
+        {
+          "id": "ready",
+          "label": "Ready-embellished fabric or appliques",
+          "instructions": "Cut the embellished areas from pre-beaded or sequinned fabric, or apply beaded lace appliques, matched to the motif; hand-tack at seams.",
+          "labour_delta_minutes": -336,
+          "cost_delta": [
+            40,
+            180
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White band, lilac and sky-blue flowers, brown border, tan footbed",
+    "White on white, tan border",
+    "Black band, multicolour flowers",
+    "Natural tan band, coral and turquoise flowers"
+  ],
+  "mtm_measurements": [
+    "Foot length (both feet, standing)",
+    "Ball girth",
+    "Instep girth",
+    "Foot width at the ball",
+    "Heel width",
+    "Usual size and brand-agnostic fit notes (narrow, wide, high instep)",
+    "Any bunion, hammer toe or orthotic notes",
+    "Foot tracing on paper, standing"
+  ],
+  "labour_minutes": [
+    480,
+    840
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A sandal maker plus a leather tooler; embroidery can be done by a shop with a commercial embroidery machine that has worked leather before. Fit the band girth on the client's foot with a paper or offcut mock-up before tooling."
+    },
+    "mtm_factory": {
+      "notes": "Sandal factory with in-house or nearby embroidery; approve a sample band (tooling depth, stitch density, colours) before production. Band girth cut from the client's instep girth."
+    },
+    "bulk_factory": {
+      "notes": "Embroidery digitising, tooling plate or embossing die and slide last run per size. In bulk the hand-tooled border is usually replaced by an embossing plate; keep hand tooling for one-offs. Embroidery and tooling are the cost drivers.",
+      "moq": [
+        100,
+        300
+      ]
+    }
   },
-  "mtm_factory": {
-   "notes": "Sandal factory with in-house or nearby embroidery; approve a sample band (tooling depth, stitch density, colours) before production. Band girth cut from the client's instep girth."
+  "qc": [
+    "Flower placement matches on both shoes within 0.3 cm, centre flower on the band centre line",
+    "No tears, puckering or perforation lines in the leather around the embroidery",
+    "Tooled border cut to even depth, stain does not bleed into the white flower field",
+    "Band girth within tolerance and the same on both shoes; no gaping at the band edges",
+    "Footbed saddle stitch even, 6 mm from the edge all round; no glue on the footbed",
+    "No print or logo on footbed; measurements within tolerance on POM LL-MF"
+  ],
+  "care": "Keep dry; wipe the footbed with a barely damp cloth; condition the band with a neutral wax cream away from the embroidery; do not machine wash.",
+  "labels": "Size blind-stamped under the heel of the footbed; maker's small blind stamp on the outsole. No printed brand on the footbed.",
+  "packaging": "Pair in a box with tissue between the bands, each shoe in a cotton dust bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwGSCWDaWtfIMnq25XvA5SWxyM3fIfk-REYU_NQB57aMPOv/ (shoes-19.jpg)",
+    "ip_notes": "Pin shows an unbranded-looking handmade Mexican-style embroidered slide with a maker's stamp printed on the footbed. Footbed left blank (no stamp or text). The flower arrangement and tooled scroll are original artwork described above (six-petal lilac centre flower, open C-curl scroll), not traced from the pin's embroidery or tooling; only the type (satin-stitch flowers over a tooled, stained border), density, palette and placement are kept. The flat embroidered slide itself is a generic archetype."
   },
-  "bulk_factory": {
-   "notes": "Embroidery digitising, tooling plate or embossing die and slide last run per size. In bulk the hand-tooled border is usually replaced by an embossing plate; keep hand tooling for one-offs. Embroidery and tooling are the cost drivers.",
-   "moq": [
-    100,
-    300
-   ]
-  }
- },
- "qc": [
-  "Flower placement matches on both shoes within 0.3 cm, centre flower on the band centre line",
-  "No tears, puckering or perforation lines in the leather around the embroidery",
-  "Tooled border cut to even depth, stain does not bleed into the white flower field",
-  "Band girth within tolerance and the same on both shoes; no gaping at the band edges",
-  "Footbed saddle stitch even, 6 mm from the edge all round; no glue on the footbed",
-  "No print or logo on footbed; measurements within tolerance on POM LL-MF"
- ],
- "care": "Keep dry; wipe the footbed with a barely damp cloth; condition the band with a neutral wax cream away from the embroidery; do not machine wash.",
- "labels": "Size blind-stamped under the heel of the footbed; maker's small blind stamp on the outsole. No printed brand on the footbed.",
- "packaging": "Pair in a box with tissue between the bands, each shoe in a cotton dust bag.",
- "inspiration": {
-  "source": "https://www.pinterest.com/pin/e1_AfqPShwGSCWDaWtfIMnq25XvA5SWxyM3fIfk-REYU_NQB57aMPOv/ (shoes-19.jpg)",
-  "ip_notes": "Pin shows an unbranded-looking handmade Mexican-style embroidered slide with a maker's stamp printed on the footbed. Footbed left blank (no stamp or text). The flower arrangement and tooled scroll are original artwork described above (six-petal lilac centre flower, open C-curl scroll), not traced from the pin's embroidery or tooling; only the type (satin-stitch flowers over a tooled, stained border), density, palette and placement are kept. The flat embroidered slide itself is a generic archetype."
- },
- "open_questions": [
-  "Embroidery shop to confirm their machine and needle settings on 1.4-1.6 mm veg-tan, or whether a thinner band (1.0-1.2 mm) is needed.",
-  "Whether the client prefers machine embroidery (base) or the hand-embroidered option, which adds roughly 10 hours a pair."
- ]
+  "open_questions": [
+    "Embroidery shop to confirm their machine and needle settings on 1.4-1.6 mm veg-tan, or whether a thinner band (1.0-1.2 mm) is needed.",
+    "Whether the client prefers machine embroidery (base) or the hand-embroidered option, which adds roughly 10 hours a pair."
+  ]
 }

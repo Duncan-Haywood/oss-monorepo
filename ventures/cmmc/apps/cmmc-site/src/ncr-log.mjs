@@ -302,7 +302,11 @@ export const COST_MONTHS = 12;
  */
 export function summaryLines() {
   const count = (t) => `COUNTIF(${rng("status")},"${t}")`;
-  const yearAgo = `EDATE(TODAY(),-12)`;
+  // "The last twelve months" is this month and the eleven before it, from the 1st: the same window
+  // as the cost-by-month rows below and the workspace's NCRs tab (costWindowStart), so the twelve
+  // month rows add up to the twelve-month total (a rolling EDATE(TODAY(),-12) took in up to a
+  // thirteenth month the rows did not show).
+  const yearAgo = `DATE(YEAR(TODAY()),MONTH(TODAY())-${COST_MONTHS - 1},1)`;
   const pieces = (d) =>
     `SUMIFS(${rng("qty")},${rng("disposition")},"${d}",${rng("found")},">="&${yearAgo})`;
   const costBy = (d) =>

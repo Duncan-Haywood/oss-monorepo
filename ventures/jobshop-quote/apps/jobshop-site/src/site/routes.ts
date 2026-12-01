@@ -196,6 +196,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-passivation",
+      label: "How to quote passivation",
+      title: `How to quote passivation jobs · ${SITE_NAME}`,
+      description:
+        "Quote stainless passivation: parts per basket, each part's share of a trip down the line, citric vs nitric, lab tests, lot charges and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-anodizing",
       label: "How to quote anodizing",
       title: `How to quote anodizing jobs · ${SITE_NAME}`,

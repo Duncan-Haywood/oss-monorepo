@@ -69,9 +69,10 @@ test('lookbook teaser only uses AI images, each labelled', () => {
 });
 
 test('index.html: offer first, metadata, JSON-LD, no fake proof', () => {
-  const h1 = html.match(/<h1>([^<]+)<\/h1>/)[1];
-  assert.match(h1, /made-to-measure wardrobe and custom jewelry/i);
-  assert.match(h1, /cost-plus/i);
+  // Outfits lead (owner, 2026-12-01); the cost-plus offer is the first line under the heading.
+  const h1 = html.match(/<h1>([\s\S]*?)<\/h1>/)[1].replace(/<\/?em>/g, '');
+  assert.match(h1, /full outfits and jewelry/i);
+  assert.match(html.match(/<p class="lede">([^<]+)<\/p>/)[1], /cost-plus/i);
   assert.match(html, /<meta name="description"/);
   assert.match(html, /property="og:title"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

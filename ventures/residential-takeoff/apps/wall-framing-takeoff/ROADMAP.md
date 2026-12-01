@@ -665,10 +665,30 @@ From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audit
 the first audit of this paid edition (it met the bar; craft and fitness 2):
 
 - Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
-  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`); counting
-  the members is still to do.
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`).
+  **Counted 2026-12-01** (rake-overhang-framing): `roof.rakeFraming` ({method: auto, ladder,
+  lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
+  A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
+  too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
+  back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
+  example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
+  and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
+  editions, hand arithmetic). Not done: the rake's nails and hangers in `fasteners.mjs`; the outline
+  (all-hip and mixed) roofs' gable ends (`hipframe.mjs`); no real roof's rake order compared.
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
   more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
+  **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between
+  strips cut from one sheet, so a 32 and a 16 in strip took a sheet each; sheets go up with about a 1/8 in
+  gap at their edges, so the kerf is now 0 unless `sheathing.kerf` is typed (as the subfloor since
+  2026-11-30). (2) Joints went to the furthest stud in reach, which near a window's king leaves strips that
+  pack badly; `wholeSheetBreaks` now picks, among layouts with no more panels, the one with the most whole
+  48 in panels. Over 3,575 one-window walls (8 to 20 ft) 15,451 sheets became 15,079 against an area floor
+  of 15,070 (kerf alone 15,355, joints alone 15,295); the example ranch's walls 36 to 35 sheets, and the
+  counted page's houses now take perimeter / 4 ft plus 0 to 1 standing up. Every wall still passes the
+  edge-on-framing check. With prices at 1 per square foot (area), the horizontal layout of the calculator
+  page's house now picks 38 4x8s (1,216 sq ft) over 27 4x12s (1,296). Tests:
+  `sheathing-whole-sheets.test.mjs` (both editions). Not done: the choice is per wall, not across the
+  house's walls together; no real wall's sheathing order compared.
 - The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51

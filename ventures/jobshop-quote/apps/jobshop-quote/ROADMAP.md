@@ -24,6 +24,19 @@ checks the pair. No customers yet.
   Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
   the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
 
+- QuickBooks send by the books' customer name (2026-12-01, every plan, claim
+  `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send
+  still uses the quote's company"). Why: a shop that typed "Example Robotics, LLC" for its CSV and IIF
+  files still got a second customer, "Example Robotics", the first time it used the one-click send,
+  which is the duplicate the remembered name exists to stop. The send now takes `customerName` with
+  the files' rule (typed, else remembered, else the company), finds that customer and uses it
+  unedited, adds a missing one with the quote's company as its company name, and remembers a typed
+  name once the invoice is in QuickBooks. "Customer:Job" goes to the job by its own name and is never
+  created (an API-made job would land as a top-level customer), so a missing job is refused with
+  what to do. The card's customer field moved above the Send button. docs/QUICKBOOKS.md, "Customer
+  names as your books spell them"; tests: `test/worker/quickbooks.test.ts` ("the send's customer, as
+  the books name it"). Not done: picking from the connected company's customer list; a browser test.
+
 - Terms, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim `jobshop-site-legal`).
   Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant
   domain, and verification is the only step between the plans and a paying shop. Before this,
@@ -1101,7 +1114,7 @@ checks the pair. No customers yet.
   spaces collapsed and case folded) for every later CSV and IIF, single or batch. Blank forgets it;
   saved only after the file is built. `services/quickbooks-customers.ts`, `shared/qbo-customer.ts`;
   `test/worker/quickbooks-customers.test.ts`. Not done: the connection's one-click send still uses
-  the quote's company; picking from the connected company's customer list; a browser test.
+  the quote's company (landed: `qbo-send-saved-customer`, above); picking from the connected company's customer list; a browser test.
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won

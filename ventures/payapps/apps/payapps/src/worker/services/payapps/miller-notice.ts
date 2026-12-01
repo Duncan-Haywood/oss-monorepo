@@ -23,6 +23,7 @@ import {
   millerNoticeTiming,
 } from "@shared/miller-log";
 import { formatCents } from "@shared/money";
+import { jobAddress } from "@shared/property-place";
 import { millerDates } from "@shared/public-jobs";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -70,7 +71,7 @@ export async function millerNoticeOverview(
   const unpaid = cash.outstandingCents + cash.retainageHeldCents;
   const prefill: Record<string, string> = {
     noticeDate: isoDay(ctx.now()),
-    project: [p.name, p.location].filter(Boolean).join("\n"),
+    project: [p.name, jobAddress(p)].filter(Boolean).join("\n"),
     claimant,
     furnishedTo: [p.gcName, p.gcAddress].filter(Boolean).join("\n"),
   };
