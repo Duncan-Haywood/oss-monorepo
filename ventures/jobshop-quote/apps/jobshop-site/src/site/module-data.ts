@@ -223,6 +223,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       '"Quoted before: N earlier quotes" on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations',
       "\"Use these inputs\" copies an earlier line's cost inputs onto a draft and re-prices it from today's rates",
+      '"Use clocked cycle times" does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation\'s time less its quoted setup, over the parts started',
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
@@ -329,6 +330,7 @@ export const MODULES: readonly ModuleData[] = [
       'A "Follow up" card on the quote log: quotes due today, longest overdue first, with contact, total, sent day, valid-until, estimator and the last note',
       '"Log follow-up" records what happened and the next day: in 1 to 14 days, a date, or no more follow-ups',
       '"Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email\'s thread, with the PDF again if you like, and it is logged with the next day',
+      "A shop follow-up template on the rate card, with the contact, quote number, sent day and estimator filled in, so every follow-up starts in the shop's own words; an admin can save an edited follow-up as the template",
       "One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow",
       "Quotes expire the day after their valid-until day, and Revise starts the next revision",
       "The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
@@ -405,7 +407,7 @@ export const MODULES: readonly ModuleData[] = [
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
-      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under",
+      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under; the next quote of the same part can start from the clocked cycle times",
     ],
     limits: [
       "A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll",

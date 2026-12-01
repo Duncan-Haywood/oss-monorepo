@@ -20,9 +20,16 @@ import {
 } from "./enums";
 import type { FieldSource } from "./extraction";
 import { MAX_FOLLOW_UP_DAYS, MAX_FOLLOW_UP_NOTE } from "./follow-up";
+import {
+  cleanFollowUpTemplate,
+  type FollowUpTemplateFacts,
+  followUpTemplateError,
+  MAX_FOLLOW_UP_TEMPLATE,
+} from "./follow-up-template";
 import { CAD_UNITS, type GeometryFeatures } from "./geometry";
 import { MAX_PRICE_AGE_DAYS_LIMIT } from "./material-price";
 import type { MaterialImpact } from "./material-price-impact";
+import type { ClockedCycle } from "./op-time";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
@@ -52,6 +59,16 @@ export const shopSettingsPatchSchema = z
     defaultLeadTimeText: shortText.nullable(),
     quoteTerms: z.string().max(4000).nullable(),
     emailSignature: z.string().max(1000).nullable(),
+    /** The follow-up email form's starting message, with {contact}-style placeholders; null is the built-in draft. */
+    followUpTemplate: z
+      .string()
+      .max(MAX_FOLLOW_UP_TEMPLATE)
+      .superRefine((v, zctx) => {
+        const error = followUpTemplateError(v);
+        if (error) zctx.addIssue({ code: "custom", message: error });
+      })
+      .transform((v) => cleanFollowUpTemplate(v))
+      .nullable(),
     prefillRepeatParts: z.boolean(),
     /** Fallout every new quote line starts with, basis points (300 = 3%); null is none. */
     defaultFalloutBps: z.number().int().min(1).max(MAX_FALLOUT_BPS).nullable(),
@@ -624,6 +641,8 @@ export interface ShopSettingsDto {
   quoteTerms: string | null;
   /** Under the estimator's message on every quote email. */
   emailSignature: string | null;
+  /** The follow-up email form starts from this (placeholders filled, shared/follow-up-template.ts); null is the built-in draft. */
+  followUpTemplate: string | null;
   /** A new quote from an RFQ pre-fills lines from the last won quote of the same part and revision. */
   prefillRepeatParts: boolean;
   /** Fallout every new quote line starts with, basis points (300 = 3%); null is none. */
@@ -909,7 +928,17 @@ export interface QuoteDto {
 export type QuoteDetailDto = QuoteDto & { lines: QuoteLineDto[] };
 
 /** POST /quotes/:id/lines/:lineId/copy-from: copy an earlier line's cost inputs onto this one. */
-export const copyLineFromSchema = z.object({ sourceLineId: z.string().min(1).max(64) }).strict();
+export const copyLineFromSchema = z
+  .object({
+    sourceLineId: z.string().min(1).max(64),
+    /**
+     * "clocked": each operation's cycle time is the one the floor ran at on that won job (its
+     * clocked minutes less the quoted setup, over the parts started; shared/op-time.ts), where the
+     * operation is done and clocked; the rest copy as quoted. 409 when no operation has one.
+     */
+    cycleTimes: z.enum(["quoted", "clocked"]).default("quoted"),
+  })
+  .strict();
 
 /** One earlier quote of the same part number (GET /quotes/:id/lines/:lineId/history). */
 export interface PartHistoryItemDto {
@@ -937,7 +966,14 @@ export interface PartHistoryItemDto {
     setupMinutes: number | null;
     cycleMinutesPerPart: number | null;
     retired: boolean;
+    /**
+     * On a won job only: the cycle time this operation ran at by the time clock, or why there is
+     * none (shared/op-time.ts, `clockedCycle`); null on a quote that was not won.
+     */
+    clocked: ClockedCycle | null;
   }[];
+  /** Operations with a clocked cycle time ("Use clocked cycle times" needs at least one). */
+  clockedOps: number;
   material: string | null;
   poNumber: string | null;
   lostReason: string | null;
@@ -1084,6 +1120,12 @@ export interface FollowUpEmailFormDto {
   signature: string | null;
   /** Follow-up emails already sent for this quote. */
   followUpEmails: number;
+  /** True when defaultMessage came from the shop's follow-up template rather than the built-in draft. */
+  fromTemplate: boolean;
+  /** This quote's facts, so the form can turn an edited message back into a template. */
+  templateFacts: FollowUpTemplateFacts;
+  /** The signed-in member may save the shop's template (admins; PATCH /settings). */
+  canSaveTemplate: boolean;
 }
 
 export interface FollowUpEmailResultDto {

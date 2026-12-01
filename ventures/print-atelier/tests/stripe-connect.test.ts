@@ -26,3 +26,14 @@ test("simulateStripeConnectPayout flags negative economics", () => {
   assert.ok(result.readiness.blockers.length > 0);
   assert.equal(result.readiness.testModeReady, false);
 });
+
+// Quality re-audit 2026-12-01: dropping the $0.30 fixed fee survived the
+// suite. By hand: 45 x 2.9% + 0.30 = 1.605 -> 1.61; net 45 - 1.61 - 18 - 0.35
+// = 25.04; artist 30% = 7.51, platform 70% = 17.53.
+test("simulateStripeConnectPayout matches a hand-computed $45 order", () => {
+  const { perOrder } = simulateStripeConnectPayout({ retailPrice: 45, fulfillmentCost: 18, monthlyOrders: 1 });
+  assert.equal(perOrder.stripeProcessingFee, 1.61);
+  assert.equal(perOrder.netProfit, 25.04);
+  assert.equal(perOrder.artistTransfer, 7.51);
+  assert.equal(perOrder.platformRetained, 17.53);
+});
