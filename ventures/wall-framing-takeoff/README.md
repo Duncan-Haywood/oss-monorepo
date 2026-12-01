@@ -377,6 +377,9 @@ plus 0 to 2); the net-area rule is short on all 32 cases (2 to 19 sheets); laid 
 course on the 97-1/8 in wall and a 25-1/8 in top course on 10 ft walls put the gross rule 5 to 10
 short. The page `wall-sheathing-sheets.html` shows both tables; `wall-sheathing-bench.test.mjs` fails
 if a figure or summary sentence drifts. Generated houses, not a builder's order.
+Re-measured 2026-12-01 (wall-sheathing-no-rip-kerf: no rip kerf charged between strips unless `sheathing.kerf` is typed, and
+each wall's joints chosen for the most whole sheets, `wholeSheetBreaks`): standing up 32, 38, 46 and 54 (perimeter / 4 ft
+plus 0 to 1), the net-area rule 2 to 17 short; the figures above are the 2026-11-28 run.
 `ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.mjs` (in the paid folder,
 which is not published, so the served copy of this one never imports a file the site lacks) lays out
 4x8 roof sheathing on 16 rectangular roofs (24 x 36 to 36 x 60 ft, 4:12 to 10:12, 12 in overhang all

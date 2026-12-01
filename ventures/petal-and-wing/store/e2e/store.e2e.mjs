@@ -1,4 +1,4 @@
-// End-to-end walk of the Petal & Wing store in a real browser (Playwright).
+// End-to-end walk of the Für Leya store in a real browser (Playwright).
 //
 //   node --test store/e2e/store.e2e.mjs
 //

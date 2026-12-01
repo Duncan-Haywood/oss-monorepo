@@ -94,6 +94,42 @@ class CheckTests(unittest.TestCase):
         r = rr.review(rr.parse_unified_diff(diff("docs/x.md", ["el.innerHTML = q"])))
         self.assertNotIn("C-injection", ids(r))
 
+    # Lines run records reported as false positives, 2026-11-24 to 2026-12-01
+    # (doc_friction naming risk_review.py), and the real uses that must still fire.
+    QUIET = [
+        ("platform/ci/main_health.py", '"""Run every check on main from a cloud session."""', "C-auth-payments"),
+        ("platform/ci/roadmap_claim.py", 'print("claimed by this session")', "C-auth-payments"),
+        ("platform/ci/test_x.py", "# a sparse checkout of the tree", "C-auth-payments"),
+        ("platform/ci/test_x.py", 'g("git checkout -qb work")', "C-auth-payments"),
+        ("ventures/x/pages.mjs", '"@context": "https://schema.org",', "C-outbound"),
+        ("ventures/x/test_ids.py", 'NS = "http://standards.buildingsmart.org/IDS"', "C-outbound"),
+        ("ventures/x/msp.test.mjs", 'xmlns="http://schemas.microsoft.com/project"', "C-outbound"),
+        ("prompts/runs/2026-12-01-x.json", '"outbound": 3,', "L-email"),
+        ("ventures/x/roof.mjs", '<a href="/drip-edge/">drip edge</a>', "L-email"),
+    ]
+    LOUD = [
+        ("ventures/x/auth.ts", "const session = await getSession(req);", "C-auth-payments"),
+        ("ventures/x/auth.ts", "req.session.user = u;", "C-auth-payments"),
+        ("ventures/x/auth.ts", 'cookies.set("session", token);', "C-auth-payments"),
+        ("ventures/x/auth.ts", "const sessionId = crypto.randomUUID();", "C-auth-payments"),
+        ("ventures/x/pay.ts", "await stripe.checkout.sessions.create(o);", "C-auth-payments"),
+        ("ventures/x/api.mjs", 'fetch("https://api.example.net/x")', "C-outbound"),
+        ("ventures/x/api.mjs", 'fetch("https://schema.org.evil.net/x")', "C-outbound"),
+        ("ventures/x/api.mjs", 'fetch("https://schema.org@evil.net/x")', "C-outbound"),
+        ("ventures/x/mail.mjs", "// queue outbound emails to the lead list", "L-email"),
+        ("docs/posts/x.md", "Start a drip campaign for new trials.", "L-email"),
+    ]
+
+    def test_reported_false_positives_stay_quiet(self):
+        for path, line, check in self.QUIET:
+            r = rr.review(rr.parse_unified_diff(diff(path, [line])))
+            self.assertNotIn(check, ids(r), line)
+
+    def test_real_auth_outbound_and_outreach_lines_still_fire(self):
+        for path, line, check in self.LOUD:
+            r = rr.review(rr.parse_unified_diff(diff(path, [line])))
+            self.assertIn(check, ids(r), line)
+
     def test_plain_product_change_needs_no_owner(self):
         r = rr.review(rr.parse_unified_diff(diff("ventures/x/engine.mjs", ["export const a = 1;"])))
         self.assertEqual(r["escalate"], [])

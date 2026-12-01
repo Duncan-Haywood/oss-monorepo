@@ -30,8 +30,8 @@ The routes match the keys in `../environments.json`, and each piece's
 
 | Route (`routes`) | Who | Use it for | MOQ | Fittings |
 |---|---|---|---|---|
-| `atelier_one_off` | Independent dressmaker, tailor, cobbler, leather workshop | One-off pieces with a toile and fitting: the main case | 1 | In person or by video, with a fitting toile |
-| `mtm_factory` | Factory with a made-to-measure line: graded base pattern, altered per client | Repeats of a proven style; suits, shirts, trousers, shoes on stock lasts | Often 1 unit, sometimes a monthly minimum | Usually remote: measurements plus a fit sample on the first order |
+| `mtm_factory` (default) | Overseas made-to-measure factory (for example in China, Vietnam, India or Portugal) | Most pieces: cut from the client's corrected fit block and sewn with the rest of her order as one batch | Often 1 unit, sometimes a monthly minimum | None per piece: fit is settled once, on the client's fit block |
+| `atelier_one_off` ("Atelier finish") | Independent dressmaker, tailor, cobbler, leather workshop | Pieces that need hand finishing or an in-person fitting; also where the fit block itself is made and fitted | 1 | In person or by video, for that piece |
 | `bulk_factory` | Quality cut-make-trim (CMT) or full-package factory | A piece many clients order in graded sizes (knits, swim, lounge, basics) | Tens to hundreds per style, often per colour | None; size sets and production samples instead |
 
 **CMT versus full package.** A CMT maker cuts, makes and trims fabric you

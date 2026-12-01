@@ -151,26 +151,40 @@ Then ask what happens if it does not fit, and what the lead time includes
 ## Where Petal & Wing sits
 
 Petal & Wing makes every piece to order for one client and shows the price
-as an estimate built from cost: materials, trims, labour, overhead and a
-share of pattern set-up, plus 40 to 60%. It offers three production routes,
-and each one maps onto the terms above:
+as an estimate built from cost: materials, trims, labour, overhead, a small
+pattern charge and freight, plus 40 to 60%. Its model combines one
+bespoke-style step with made-to-measure production:
 
-- **Atelier or tailor one-off** (the main route): a pattern drafted or
-  adapted to your measurements, one toile and one fitting before the final
-  piece. In method this is closest to the bespoke column of the table above,
-  with one planned fitting rather than the two or more of traditional
-  bespoke tailoring; further fitting is covered by the alterations for fit
-  included with every piece. The pattern, toile and
-  fitting set-up is a planning estimate of about $150 to $450 per style, and
-  the lead time a planning estimate of 2 to 6 weeks.
-- **Made-to-measure factory:** a base pattern adjusted to your measurements,
-  good for simpler pieces and for repeats of a style that already fits you
-  (a toile only on the first order of a style).
-  Set-up is a planning estimate of about $60 to $200 per style, with a lead
-  time of 3 to 6 weeks.
-- **Bulk factory run:** graded sizes, for a piece many clients order. This is
-  closer to ready-to-wear, with the set-up spread across the run, and the
-  longest lead time (6 to 12 weeks, an estimate).
+- **A fit block, once per client.** On your first garment order your
+  measurements are reviewed and made into your own bodice, skirt and trouser
+  base patterns, which are sewn as a toile and corrected at one fitting. The
+  corrected block is kept and reused for every later piece. This is the
+  bespoke part of the method, a pattern corrected on your body, but it is
+  done once rather than for each garment. Its cost is a planning estimate
+  of about $250 to $600 before markup, charged once.
+- **Made-to-measure factory** (the default route): each piece's pattern is
+  generated from your corrected block, and an overseas made-to-measure
+  factory cuts and sews your whole order as one batch, with no toile or
+  fitting per piece. In the terms above this is made-to-measure, starting
+  from your own block rather than a house pattern. Planning estimates: a
+  pattern charge of about $5 to $25 and consolidated freight of about $6 to
+  $18 per piece, one batch setup of about $80 to $200 per factory order,
+  and a lead time of 3 to 6 weeks. Import duties depend on where you live
+  and are quoted separately.
+- **Atelier finish:** a local dressmaker or tailor for pieces that need hand
+  finishing or an in-person fitting, with one fitting for that piece. This
+  is the closest of the routes to traditional bespoke work, and the
+  dearest: labour is a planning estimate of about $45 to $75 an hour, and
+  the lead time 2 to 6 weeks.
+- **Bulk factory run:** graded sizes, for a piece made in a run of many.
+  This is closer to ready-to-wear, with the set-up spread across the run,
+  and the longest lead time (6 to 12 weeks, an estimate).
+
+For heavily beaded or embroidered pieces you can also choose how the
+embellishment is done: by hand in the factory's embroidery workshop, as
+specified; by machine embroidery with hot-fix crystals; or with
+ready-embellished fabric or appliques. The last two cost less and look
+different up close, so the choice is yours, not a silent substitution.
 
 All of these figures are planning assumptions until a maker quotes your
 piece and the price and date are confirmed in writing. Because every piece
