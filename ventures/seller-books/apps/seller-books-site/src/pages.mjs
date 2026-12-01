@@ -7516,7 +7516,7 @@ function resellerTaxCalendar() {
   const icsHref = href(`/${ICS_FILE}`);
   const moved = events.filter((e) => e.moved);
   const row = (e) =>
-    `      <tr><th scope="row">${esc(dueDate(e.date))}${e.moved ? `<br><span class="muted">moved from ${esc(rateDate(e.moved))}</span>` : ""}</th><td>${esc(KIND_LABEL[e.kind])}</td><td><strong>${esc(e.title)}</strong><br>${esc(e.what)}${e.guide ? ` <a href="${href(e.guide)}">More</a>` : ""}</td></tr>`;
+    `      <tr><th scope="row">${esc(dueDate(e.date))}${e.moved ? `<br><span class="muted">moved from ${esc(rateDate(e.moved))}</span>` : ""}</th><td>${esc(Object.hasOwn(KIND_LABEL, e.kind) ? KIND_LABEL[e.kind] : e.kind)}</td><td><strong>${esc(e.title)}</strong><br>${esc(e.what)}${e.guide ? ` <a href="${href(e.guide)}">More</a>` : ""}</td></tr>`;
   const es = estimatedDueDates(n);
   const faqs = [
     {
