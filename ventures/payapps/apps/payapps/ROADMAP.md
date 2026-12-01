@@ -28,7 +28,7 @@ nothing to copy. No customers yet. Paid plans are dark
   employees than cases) is listed as a warning. The file is built in the browser, because it needs
   the EIN and PayApps never keeps an EIN (the W-9 rule): the EIN is typed beside the button, used and
   dropped, and the year schema has no field for it (a worker test sends one and gets 400). The year's
-  facts now take the address in OSHA's parts (street, city, state, ZIP; migration 0121), joined into
+  facts now take the address in OSHA's parts (street, city, state, ZIP; migration 0122), joined into
   the 300A's one address line; a line saved before stays until the parts are typed.
   `src/shared/osha-ita.ts`, `src/client/components/osha-ita-upload.tsx`; tests
   `src/shared/osha-ita.test.ts`, `test/unit/osha-ita-upload.test.tsx` (the row as downloaded, no
@@ -37,6 +37,35 @@ nothing to copy. No customers yet. Paid plans are dark
   CSV for NAICS 2381 at 100 or more, and a check of the file on OSHA's test site
   (preview.osha.gov/injuryreporting/ita needs an ITA account, which only the owner can open).
 
+- The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
+  Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
+  and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
+  Florida Notice to Owner (`lienorAddress`), the Arizona, Michigan and Ohio notices, Wyoming's
+  "Name, address and telephone number" (`claimantContact`), California's "Your company: name,
+  address" (`claimant`), the Miller Act notice and the Texas lien affidavit (§ 53.054(a)(7), "the
+  claimant's name, mailing address"). PayApps filled only the name, so a sub typed its own address
+  on every form. Now `organization.mailing_address` and `organization.phone` (migration 0121) are set
+  by an admin under People and company → Company details (`GET`/`PATCH /api/orgs/:orgId/company`,
+  any member reads, admins write; a blank clears, a field left out is kept, 300 and 40 characters)
+  and fill those blanks (`src/shared/company-contact.ts`: the address blanks, and name then address
+  one per line in the one-blank fields). Forms that ask the name only (Texas notices of claim,
+  `claimantName`) keep the name. A form with an address blank and no saved address links to where to
+  save it (`CompanyAddressHint`). Tests: `src/shared/company-contact.test.ts` (each key is still a
+  field on some state's form, so a renamed field fails here), `test/worker/company-address.test.ts`
+  (MI, MO, FL, WY, CA, TX waivers, notices, affidavit and Miller prefills; editor refused; another
+  company refused). Not done: the sworn statement's "From" address and the G702's contractor block
+  do not read it yet; a separate physical address (Texas affidavit) is the user's to add.
+- The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
+  closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
+  line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
+  response's last line filled the page the answer's name and date, and "Priced by change order"
+  under it, opened the next page alone. `rfi-export.ts`'s `block` now takes the room what follows
+  needs (33 pt, 45 with a change order line) and moves the response's last line to the next page
+  with it; a one-line response takes the "Response" heading along, so the heading never sits alone
+  either. Test: `test/unit/rfi-pdf-keep.test.ts` lengthens the question from 1 to 110 lines for
+  responses of 1, 2 and 5 lines, with and without a change order, and checks the answered line, the
+  change order line and the response's last line share a page above the footer band; all six cases
+  fail on the previous printer (first at a 26 to 30 line question).
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
@@ -61,6 +90,19 @@ nothing to copy. No customers yet. Paid plans are dark
   Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
   Application's upload format (done 2026-12-01, osha-ita-csv, above), one log per establishment for a company with a site lasting a year or more.
 
+- The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
+  every plan, the panels Crew and up, waiver-notice-state-picker; closes the first "Not done" note
+  of new-job-state-picker-address below). Both panels asked the job's state again in a two-letter
+  box, so a sub who had set the state on the job typed it a second time, and a typo printed nothing.
+  Now each uses the same picker (`state-select.tsx`, new `lead` prop) led by the states the panel
+  covers: "Statutory waiver form in PayApps" (the package's `STATUTORY_STATES`, sent as
+  `statutoryStates` on the waiver overview) and "Statutory notice in PayApps" (the notice
+  overview's `states`). Both overviews now fall back to the job's `lienState` when no `?state=` is
+  given (the waiver panel still prefers the last waiver's state on the job); a saved code the
+  package does not know is ignored, not a 400. Tests: `src/shared/us-states.test.ts`
+  (`stateOptionGroupsLedBy`), `test/unit/state-select-lead.test.tsx`,
+  `test/worker/job-state-default.test.ts`. Not done: the address still does not prefill the state
+  forms' property-description blanks.
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
   keep rules checked against the change order, RFI and pay application printers, which lay out by
@@ -88,6 +130,23 @@ nothing to copy. No customers yet. Paid plans are dark
   piece down the page one paragraph at a time (61 positions) and checks it lands on one page; all
   three cases fail on the previous printer. (The change order, RFI and pay application PDFs: checked
   in the entry above.)
+- The job's address with its town and state on every form (2026-12-01, every plan,
+  job-address-prefills-forms; closes the second "Not done" of new-job-state-picker-address below).
+  Since new-job-place the job keeps its street address (`location`), city or town and state in
+  separate fields, so the waivers and notices printed "12 Elm St" with no town: Georgia's and
+  Mississippi's waivers take "the street address of the project" as the property description, and a
+  street alone identifies nothing. `jobAddress` (`src/shared/property-place.ts`) joins them,
+  "12 Elm St, Atlanta, GA", without repeating a town or state the typed address already names
+  (whole words, any case) and without inventing one when there is no street address. It fills every
+  waiver's job location and job description and the Georgia, Mississippi and Massachusetts property
+  description (`waivers.ts`), the Wyoming notice's address, California's and Texas' site and project
+  description, Ohio's property location (`notices.ts`, which now loads the job's state), California's
+  proof of notice and the Miller Act notice's project. The ZIP code stays whatever was typed. Legal
+  descriptions (Missouri, Arizona, the Texas affidavit) are still left to the user: a street address
+  is not one. Tests: `src/shared/property-place.test.ts` (`jobAddress`: joining, no repeats, whole
+  words only, no address from the town alone, regex characters in a town's name),
+  `test/worker/job-address-prefill.test.ts` (GA waiver and WY notice overviews before and after the
+  street is saved, an address already naming its town).
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
@@ -2675,9 +2734,52 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/estimates-page.test.ts` (which categories send a vendor), `test/worker/estimates.test.ts`
   (Crew win makes a material PO with its tax and an equipment PO on the right lines; opt-out). The
   estimating page on the marketing site says so (catalogue re-exported). Not done: a supplier column
-  read by the spreadsheet import (a takeoff material list names no supplier; a supplier's own quote is
-  one supplier for the whole file, which a "supplier for these lines" box would set), the PO number a
+  read by the spreadsheet import (landed next entry), the PO number a
   person gives the order once placed (edited on the job-cost page as for any commitment).
+
+- Estimates, part 2, the supplier or sub read by the spreadsheet import (2026-12-01, every plan,
+  estimate-import-supplier): the import now reads a "Supplier", "Vendor", "Quoted by", "Subcontractor
+  name", "Rental house" or "Distributor" column into the line's vendor, and a "Supplier or sub for
+  these lines" box sets one name for a file that has none (a supplier's own quote, the takeoff's
+  material list); a row's own cell wins over the box. Kept on material, equipment and subcontract lines
+  only (a cell on a labor or other line is left off and counted in the notes); a bid-sheet row with
+  costs in two of those categories (material and sub on one row) gets no name, flagged, since one name
+  cannot be both quotes' company; a name over 200 characters is shortened and flagged. The preview
+  shows a "Supplier or sub" column when any line has one; the price list's import has no box (its
+  items keep no supplier). From the editor the name rides the existing save, so the won bid's purchase
+  orders and subcontracts (entries above) come straight from the imported file. Pure, in
+  `src/shared/estimate-import.ts` (`defaultVendor` option, `vendor` field); `estimate-import.tsx`.
+  Tests: `src/shared/estimate-import.test.ts` (column on three categories and off labor, the box and a
+  row's own cell, the takeoff list, a two-category row, the length cap),
+  `test/unit/estimate-import-supplier.test.tsx` (typed box to `onAdd`, no box on the price list). The
+  estimating page on the marketing site says so (catalogue re-exported). Why: the purchase orders from
+  a won bid are only as good as the supplier names on its lines, and the lines mostly arrive by import.
+  Not done: matching a typed name against the suppliers already on the company's jobs (two spellings
+  of one supplier make two orders, as typed names do today); landed next entry.
+
+- Estimates, part 2, a bid's subs and suppliers matched to the company's own (2026-12-01, every plan
+  sees the suggestions, Crew and up makes the commitments, estimate-vendor-match-known): the Not done
+  of the entry above. A won bid's subcontracts and purchase orders now take the spelling the company
+  already uses on its jobs' commitments (typed or from QuickBooks; the most used spelling first, then
+  the most recent, at most 500), matched on the certificates' `vendorKey` (case, punctuation, "&" as
+  "and" and suffixes such as "Inc.", "LLC" and a dotted "L.L.C." ignored), so "abc supply, inc." and
+  "A.B.C. Supply Co" on two lines make one order written "ABC Supply". Within a bid the same key joins
+  lines too (before, only case-blind), and a name new to the company keeps the bid's first spelling
+  across every item. A different company is never merged ("ABC Supply West" stays its own), and no
+  amount moves (100 random spellings total exactly what one spelling does). The editor suggests the
+  known names on a line's supplier or sub box and says "On your jobs as ABC Supply; the won job uses
+  that name" when a typed name will be rewritten; the win panel's preview uses the same names.
+  `EstimateDetailDto.knownVendors`; pure `vendorSpeller` and `knownSpelling` in
+  `src/shared/estimate.ts`, an optional `knownVendors` argument on `subcontractsFromEstimate` and
+  `purchaseOrdersFromEstimate`; `knownVendors` (one grouped query) in
+  `src/worker/services/payapps/estimates.ts`. Tests: `src/shared/estimate.test.ts` (spellings,
+  suffix-only names, first known spelling wins, one order and one subcontract per company, the
+  random no-amount-change check, the editor hint), `test/worker/estimates.test.ts` (a second won bid
+  writes the first job's spellings; another company's vendors are never offered). The estimating
+  page on the marketing site says so (catalogue re-exported). Why: the job-cost page, lower-tier
+  waivers and certificate gaps all key on the commitment's vendor, so two spellings of one supplier
+  split its spend, its waivers and its insurance check in two. Not done: the same matching when a
+  person types a commitment on the job-cost page, and merging two spellings already saved.
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
@@ -3889,6 +3991,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
+- **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
 
 ## Next (suite, by promise)
 

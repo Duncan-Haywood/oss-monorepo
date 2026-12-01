@@ -13,6 +13,32 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
+  door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
+  (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
+  `DEPARTURE_LABEL` words), four Yes/No questions and a date per step: access removed, shared passwords changed,
+  devices and media back, keys collected or codes changed, CUI files handed over, a transfer's new access set. A
+  worked-out Check names the first open step; access more than one day after the last day is flagged unless Notes
+  says why (our default; SP 800-171 Rev. 2 sets no limit, and the page says so). The Read me maps 3.9.2's three
+  SP 800-171A objectives from `official-text.json`. Linked from PS.L2-3.9.2, the training records page and home.
+  `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
+  page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
+  in the app if shops ask.
+- Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
+  readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
+  An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
+  pieces found nonconforming (the NCR quantity) or cost of nonconforming parts (cents / 100, uncosted NCRs
+  counted as nothing and said so in the note). `quality_objective.feed`, migration 0032; `feed` on POST/PATCH.
+  Every ended month from the first month to the retired month takes the log's figure by found date (the current
+  month waits until it ends, so an at-most target is not "met" on the 3rd); a month with no NCRs is a zero. The
+  results are stored and re-derived on every read of the register, the CSV and the management review
+  (`syncFed`, written only when a figure changed, not audited; the switch is), so an NCR edited or backdated
+  shows at once; a corrective action raised on a run of missed months keeps its link. Typed results are refused
+  (409) on a fed objective; switching back to typed keeps the log's figures. Picking a feed on the form fills
+  the log's measure and unit and an at-most target. `feedMonth`/`feedResults` in
+  `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
+  `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
+  time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
 - NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
   ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
   worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import
@@ -43,7 +69,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   shop's own currency (`nonconforming_report.cost_cents`, migration 0030; `costCents` on POST/PATCH, null clears;
   shown with no currency sign and never converted). `ncrCostSummary` totals the NCRs found in a window by
   disposition, costliest part (case-insensitive part number) and calendar month, counting only costed NCRs and
-  saying how many are not; `GET /ncrs` returns it for the twelve months from the first of the month a year ago,
+  saying how many are not; `GET /ncrs` returns it for twelve calendar months (this month and the eleven before it, `costWindowStart`; thirteen before the 2026-12-01 re-audit),
   shown as a card on the NCRs tab whose monthly figures go straight into a scrap-cost objective; the management
   review's nonconformities input gains one line for its period. The CSV gains a Cost column, and the import reads
   a cost column ("Cost", "Scrap cost ($)", "COPQ", not "Cost center"), noting a cell that is not an amount and

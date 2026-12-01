@@ -94,6 +94,57 @@ the SIREN on the invoice is the right company's. The pages say what makes
 the file pass. They do not say which VAT treatment applies; that is a
 question for your accountant.
 
+## Which platform checks your invoice? (added 2026-12-01)
+
+The rules above are applied by your plateforme agréée, so the first
+question is which one. The DGFiP publishes the list. We counted the
+spreadsheet behind it on 1 December 2026 (page modified 23 November):
+159 operators have passed every condition, interoperability tests
+included; 116 have a French address and 43 are based abroad (8 in Germany, 6 each
+in Italy and Spain, 5 in Belgium). 147 of them had their
+registration number by 1 September 2026, most in two waves (58 in
+December 2025, 46 in January 2026); 12 more have joined since. A second
+list, of complete files still waiting for their interoperability tests,
+would not download, so it is not in these numbers.
+[Plateformes agréées : la liste officielle comptée](https://marisstella.app/einvoice-preflight/plateforme-agreee-facture-electronique.html)
+gives the counts by month, what a platform does in the DGFiP's own
+words, how it differs from a "solution compatible", and what to ask one
+before choosing. We do not rank operators or copy the list; the page
+links to it.
+
+## Rejetée (213) or refusée (210): the reason codes, run through FNFE's rules (added 2026-12-01)
+
+A BR-FR code is what a platform's validator says about the file. The
+answer you actually get back is a life-cycle status: 213 Rejetée from a
+platform, or 210 Refusée, 207 En litige and the rest from the buyer, each
+carrying a reason code such as `DOUBLON`. FNFE-MPE's BR-FR-CDV rules list
+51 reason codes and say which ones each status accepts. Rather than copy
+those lists by hand, we took FNFE's own example 213 message, swapped in
+every code with every status that has its own list (51 × 9 = 459 runs)
+and ran the official rules. What came out:
+
+- **A platform does not reject for a VAT rate.** `TX_TVA_ERR` is accepted
+  only with 210, 207 and the public-sector refusal. A 213 carries one of
+  12 codes: amounts, calculations, duplicates, the address, and seven
+  `REJ_…` codes of the platform's own checks.
+- **`CONTACT_ACHTR` is accepted by no status.** It is in the general list
+  and named in the message of the public-sector refusal rule, which lists
+  21 codes, but that rule's test accepts only 20 and leaves it out. A
+  public-sector refusal sent with it fails the rule that says it is allowed.
+- **Few codes have a published label.** FNFE's examples label two
+  (`DOUBLON`, `TX_TVA_ERR`). For 21 more we used the labels OVHcloud's
+  help page gives from annex A of AFNOR XP Z12-012. For the rest, the
+  `REJ_…` codes included, we found no label in the sources we read and
+  left the cell empty.
+
+[Facture électronique rejetée ou refusée](https://marisstella.app/einvoice-preflight/facture-electronique-rejetee-refusee.html)
+(in French) has the full table. For each code it also says whether a check
+of the file can catch it before sending: calculation errors yes, the
+address and identifiers only in form, duplicates and order disputes not
+at all. A test ties the table to FNFE's rule file, so a new FNFE release
+that changes a list fails the build before the page goes stale. We have
+not compared these lists with a real platform's messages.
+
 Check a file against the French rules for free, in the browser, with
 nothing uploaded:
 [Vérifier une facture électronique](https://marisstella.app/einvoice-preflight/verifier-facture-electronique.html).

@@ -20,10 +20,10 @@ const dress = { kind: 'apparel', id: 'DR-001', options: { length: 'maxi' }, colo
 test('normalizeLine fills defaults, validates and builds a stable key', () => {
   const ln = normalizeLine({ id: 'DR-001', options: { b: 'x', a: 'y', c: '' } });
   assert.equal(ln.kind, 'apparel');
-  assert.equal(ln.route, 'atelier_one_off');
+  assert.equal(ln.route, 'mtm_factory');
   assert.equal(ln.qty, 1);
   assert.deepEqual(Object.keys(ln.options), ['a', 'b']);
-  assert.equal(ln.key, lineKey({ kind: 'apparel', id: 'DR-001', options: { a: 'y', b: 'x' }, colour: '', route: 'atelier_one_off' }));
+  assert.equal(ln.key, lineKey({ kind: 'apparel', id: 'DR-001', options: { a: 'y', b: 'x' }, colour: '', route: 'mtm_factory' }));
   assert.equal(normalizeLine({ kind: 'shoes', id: 'X' }), null);
   assert.equal(normalizeLine({ kind: 'apparel' }), null);
   assert.equal(normalizeLine(null), null);
@@ -133,8 +133,11 @@ test('apparel totals match pricing parity values from wardrobe.py', () => {
     const t = cartTotals(lines, { env, pieces });
     close(t.lines[0].unitPrice[0], c.price.default[0]);
     close(t.lines[0].unitPrice[1], c.price.default[1]);
-    close(t.price[0], c.price.default[0] * c.qty);
-    close(t.deposit[1], c.price.default[1] * c.qty * 0.3);
+    // Pieces plus the order's one-time charges (fit block, batch setup), each once.
+    const once = (i) => t.orderLevel.reduce((s, x) => s + x.price[i], 0);
+    assert.equal(t.orderLevel.filter((x) => x.id === 'fit_block').length, 1);
+    close(t.price[0], c.price.default[0] * c.qty + once(0));
+    close(t.deposit[1], (c.price.default[1] * c.qty + once(1)) * 0.3);
     assert.equal(t.estimate, true);
   }
 });
@@ -150,8 +153,9 @@ test('totals combine apparel and jewelry, report unpriced lines', () => {
   assert.equal(t.unpriced.length, 3);
   assert.equal(t.units, 3);
   const app = t.lines.find((l) => l.kind === 'apparel');
-  close(t.price[0], app.price[0] + 100);
-  close(t.price[1], app.price[1] + 200);
+  const once = (i) => t.orderLevel.reduce((s, x) => s + x.price[i], 0);
+  close(t.price[0], app.price[0] + 100 + once(0));
+  close(t.price[1], app.price[1] + 200 + once(1));
   close(t.deposit[0], t.price[0] * 0.5);
   close(t.balance[1], t.price[1] * 0.5);
   assert.equal(t.markup, 0.4);
@@ -159,6 +163,15 @@ test('totals combine apparel and jewelry, report unpriced lines', () => {
   const t2 = cartTotals(lines, { env, pieces, jewelryPrice: (ln) => (ln.id === 'RING-2' ? [10, 20] : null) });
   assert.equal(t2.lines.filter((l) => l.kind === 'jewelry').length, 1);
   assert.equal(t2.markup, env.markup.default);
+});
+
+test('a returning client is not charged a second fit block', () => {
+  const lines = addLine([], { kind: 'apparel', id: 'DR-001', qty: 1 });
+  const first = cartTotals(lines, { env, pieces });
+  const again = cartTotals(lines, { env, pieces, firstGarmentOrder: false });
+  assert.ok(first.orderLevel.some((x) => x.id === 'fit_block'));
+  assert.ok(!again.orderLevel.some((x) => x.id === 'fit_block'));
+  assert.ok(again.price[0] < first.price[0]);
 });
 
 test('catalogue objects with get() work as the pieces source', () => {

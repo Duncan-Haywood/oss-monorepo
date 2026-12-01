@@ -27,7 +27,7 @@
 // Where the problem came from is a label for sorting: read from a cell, else Other, and the preview
 // says which.
 
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,

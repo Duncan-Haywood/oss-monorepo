@@ -100,6 +100,11 @@ test("ranks the higher-DPI master first and names it as the recommendation", () 
   assert.ok(impliedDpiForNamedSize(3600, 4800, "18x24") >= 150);
 });
 
+test("a portrait file between the size's ratio and square stays portrait", () => {
+  assert.equal(Math.round(impliedDpiForNamedSize(2400, 3000, "11x14")), 214);
+  assert.equal(Math.round(impliedDpiForNamedSize(4500, 5625, "24x36")), 156);
+});
+
 test("does not pick a winner when two passing files are a DPI tie", () => {
   const left = preflightImage(file("alpha-11x14.jpg"), 3300, 4200);
   const right = preflightImage(file("bravo-11x14.jpg"), 3300, 4200);

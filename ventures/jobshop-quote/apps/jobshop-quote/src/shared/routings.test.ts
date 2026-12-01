@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type CostInputs, costInputsSchema, emptyCostInputs } from "./costing";
+import { applyRouting } from "./routing-apply";
 import {
-  applyRouting,
   lineMatchesRouting,
   MAX_LINE_FINISHING,
   MAX_LINE_OPERATIONS,

@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqydmPXgoZopq1o81wF1",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T07:39:04Z",
+  "ended": "2026-12-01T07:45:34Z",
+  "wall_minutes": 6.62,
+  "tokens_in": 5044622,
+  "tokens_out": 34114,
+  "cost_usd": 2.6822,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20969",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First draft of the post had wrong 5-shell totals; caught by recomputing with the example module before commit.",
+    "Route description was 166 characters; site.test.ts head-tag check caught it, shortened to 155.",
+    "Page title was 77 characters; platform/pages/title-length.test.mjs (run by run_workflow_locally --for-changes, not by the site's own vitest) failed it. Shortened to 61; the app's own head-tag test only checks descriptions."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+      "issue": "The committed legal pages (terms, refunds, acceptable-use) were missing the broaching and laser-marking footer links, so an earlier export was stale for them. The drift test seems not to cover those pages."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/test/unit/site.test.ts",
+      "issue": "The site's head-tag test checks description length (70-160) but not the 70-character title limit that platform/pages/title-length.test.mjs enforces, so the venture's own suite passes a title CI rejects."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: plate rolling section)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; routed ventures/1. Took bet #2 front door per roadmap_claim --bets 'Start here' (fewest front-door PRs). Claimed claim/jobshop-quote/how-to-quote-plate-rolling. Local verification: jobshop-site tsc clean, vitest unit 271/271; jobshop-quote tsc clean, vitest unit 1219/1219. CI runners starved (risk-review run 46601063540 never got a runner; 21 checks pending 15+ min). Local: run_workflow_locally.py --for-changes 11/12 workflows passed; the one failure was the title length, fixed, then title-length.test.mjs 6/6 and site vitest 271/271. Local risk_review.py: blocked nothing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2121676-1813-589c-ac33-f90d3e944ed5",
+    "transcripts": 1,
+    "first": "2026-12-01T07:39:04Z",
+    "last": "2026-12-01T07:45:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 34114,
+        "thinking": 5375,
+        "cache_read": 4917531,
+        "cache_write_5m": 0,
+        "cache_write_1h": 127006,
+        "api_equivalent_usd": 2.6822,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 34114,
+      "thinking": 5375,
+      "cache_read": 4917531,
+      "cache_write_5m": 0,
+      "cache_write_1h": 127006,
+      "api_equivalent_usd": 2.6822,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 45,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.62,
+      "active_minutes": 6.62,
+      "model_minutes": 4.73,
+      "tool_minutes": 1.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator writing and checking a worked costing guide with two routes and a crossover",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 186.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

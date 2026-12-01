@@ -6478,7 +6478,7 @@ ${lineRows}
     INVENTORY_DOCS.map((d) => d.toLowerCase())
       .join(", ")
       .replace(/, ([^,]*)$/, " and $1"),
-  )}. A thrift-store or estate-sale receipt is the cash register tape; a pallet or wholesale order is the invoice. Photograph it the day you buy, because thermal paper fades.</p>
+  )}. A thrift-store or estate-sale receipt is the cash register tape; a pallet or wholesale order is the invoice. Photograph it the day you buy, because thermal paper fades. Already lost one, or bought with cash where none was printed? <a href="${href("/reseller-no-receipts")}">Rebuilding the record without a receipt</a>.</p>
   <p>In ${esc(SITE_NAME)} the receipt goes on the purchase it paid for: a lot's receipt covers every item in the lot, and an item bought on its own carries its own. The Inventory page counts the year's items that have one and lists the costliest without, so you know which receipts to find before you file, and the year-end ZIP has them in a <code>purchase-receipts/</code> folder named by date, vendor and amount.</p>
   <h2>Keeping an inventory, or not</h2>
   <p>The <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> start Part III with the general rule, that a business selling merchandise must take inventories into account at the start and end of the year, then an exception: &ldquo;${esc(NO_INVENTORY_QUOTE)}&rdquo; You are a small business taxpayer if you &ldquo;${esc(SMALL_BUSINESS_QUOTE)}&rdquo; and are not a tax shelter.</p>
@@ -7388,7 +7388,7 @@ ${dueRows}
 ${exRows}
       </tbody>
     </table></div>
-    <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the qualified business income deduction; credits, itemized deductions and state tax are left out.</p>
+    <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the <a href="${href("/qbi-deduction")}">qualified business income deduction</a>; credits, itemized deductions and state tax are left out.</p>
   </div>
   <h2>Mistakes that make the payments wrong</h2>
   <div class="table-scroll"><table>
@@ -7767,6 +7767,241 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Self-employment tax", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /qbi-deduction: the search for "QBI deduction reseller" / "does eBay income qualify for QBI". Every figure in
+// the tables is the app's own: test/qbi-deduction.test.mjs runs apps/seller-books src/shared/estimated-tax.ts
+// (yearTax, bracketTax) on these profits and wages and checks it gives these cents, so this page and the app's
+// quarterly estimates never disagree. Sources, read on QBI_CHECKED_ON:
+//  - Rev. Proc. 2025-32, section 4.26 (2026 thresholds and phase-in ranges) and section 2.12 (the OBBBA's
+//    $400 minimum and $1,000 of QBI, for tax years beginning after 2025): irs.gov/pub/irs-drop/rp-25-32.pdf.
+//  - Instructions for Form 8995 (2025): what QBI includes and leaves out, the taxable-income cap, the loss
+//    carryforward (line 16) and where the deduction goes (Form 1040 line 13a): irs.gov/pub/irs-pdf/i8995.pdf.
+export const QBI_CHECKED_ON = "2026-12-01";
+export const QBI_RP_URL = "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf";
+export const QBI_8995_URL = "https://www.irs.gov/forms-pubs/about-form-8995";
+export const QBI_8995_INSTRUCTIONS_URL = "https://www.irs.gov/instructions/i8995";
+/** Form 8995 instructions (2025), "Purpose of Form": the cap, quoted by the test against the PDF text. */
+export const QBI_CAP_QUOTE =
+  "limited to 20% of your taxable income, calculated before the QBI deduction, minus net capital gain";
+/** Rev. Proc. 2025-32 section 4.26, 2026, in dollars: threshold and where the phase-in range ends. */
+export const QBI_2026 = {
+  single: { threshold: 201750, top: 276750 },
+  joint: { threshold: 403500, top: 553500 },
+};
+/** A single 2026 seller with no W-2 job and no other income, at several Schedule C profits (cents). */
+export const QBI_TABLE = [
+  { profit: 300000, qbiIncome: 278806, beforeQbi: 0, qbi: 0, saved: 0 },
+  { profit: 1000000, qbiIncome: 929352, beforeQbi: 0, qbi: 0, saved: 0 },
+  { profit: 2000000, qbiIncome: 1858704, beforeQbi: 248704, qbi: 49741, saved: 4974 },
+  { profit: 4000000, qbiIncome: 3717409, beforeQbi: 2107409, qbi: 421482, saved: 50578 },
+  { profit: 8000000, qbiIncome: 7434818, beforeQbi: 5824818, qbi: 1164964, saved: 218278 },
+  { profit: 20000000, qbiIncome: 18588285, beforeQbi: 16978285, qbi: 3395657, saved: 814957 },
+  { profit: 30000000, qbiIncome: 28454377, beforeQbi: 26844377, qbi: 630263, saved: 220592 },
+];
+/** The largest 2026 profit (cents) a single seller with no other income has no taxable income at. */
+export const QBI_ZERO_UP_TO_CENTS = 1732390;
+/** Side sellers with a W-2 job (single, 2026): one small enough for the $400 minimum, one ordinary. */
+export const QBI_WAGES_EXAMPLES = [
+  {
+    profit: 150000,
+    wages: 3000000,
+    qbiIncome: 139403,
+    beforeQbi: 1529403,
+    qbi: 40000,
+    saved: 4800,
+  },
+  {
+    profit: 1000000,
+    wages: 5000000,
+    qbiIncome: 929352,
+    beforeQbi: 4319352,
+    qbi: 185870,
+    saved: 22304,
+  },
+];
+
+function qbiDeductionPage() {
+  const path = "/qbi-deduction";
+  const title = "The QBI deduction for resellers";
+  const description =
+    "The 20% QBI deduction on reselling profit in 2026: what counts, why small sellers often get $0, the new $400 minimum and the $201,750 line.";
+  const s = QBI_2026.single;
+  const j = QBI_2026.joint;
+  const [small, side] = QBI_WAGES_EXAMPLES;
+  const pct = (part, whole) => `${((part / whole) * 100).toFixed(1)}%`;
+  const phased = QBI_TABLE[QBI_TABLE.length - 1];
+  const below = QBI_TABLE[QBI_TABLE.length - 2];
+  const firstPaid = QBI_TABLE.find((r) => r.qbi > 0);
+  const tableRows = QBI_TABLE.map(
+    (r) =>
+      `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.qbiIncome)}</td><td>${dollars(r.beforeQbi)}</td><td>${dollars(r.qbi)}</td><td>${dollars(r.saved)}</td></tr>`,
+  ).join("\n");
+  const counts = [
+    [
+      "In QBI",
+      "Schedule C net profit (line 31), after fees, cost of goods sold, mileage and other expenses, less the deductible half of self-employment tax, the self-employed health insurance deduction and retirement plan contributions that come from the business.",
+    ],
+    [
+      "Not in QBI",
+      "W-2 wages, interest, dividends, and capital gains, such as on a coin or stock you held as an investment.",
+    ],
+    [
+      "Loss years",
+      "A Schedule C loss is negative QBI. It is carried forward and reduces the next year's QBI (Form 8995, line 16), even though the same loss also lowered this year's income.",
+    ],
+  ];
+  const mistakes = [
+    [
+      "Taking 20% of sales or of the 1099-K",
+      "It is 20% of profit, after cost of goods and expenses, and after the half of self-employment tax. A seller with $20,000 of sales and $6,000 of profit starts from under $6,000.",
+    ],
+    [
+      "Expecting it to lower self-employment tax",
+      "It comes off taxable income for income tax only. Schedule SE is figured on Schedule C profit with no QBI deduction.",
+    ],
+    [
+      "Expecting a deduction when the standard deduction already covers everything",
+      "It cannot be more than 20% of taxable income before it. A seller with no other income and a profit near the standard deduction has little or nothing for it to reduce.",
+    ],
+    [
+      "Forgetting last year's loss",
+      "A reselling loss carries forward against the next year's QBI. Tax software asks for it on Form 8995; it is easy to leave blank when you change software or preparer.",
+    ],
+    [
+      "Thinking it needs itemizing",
+      "It does not. It is taken on top of the standard deduction, on Form 1040, with Form 8995 attached.",
+    ],
+  ];
+  const faqs = [
+    {
+      q: "Does eBay, Poshmark or Mercari income qualify for the QBI deduction?",
+      a: "Profit from a reselling business reported on Schedule C is qualified business income, whatever platform it came through. Selling goods is not one of the specified service trades (law, health, accounting, consulting and the like) that lose the deduction at high incomes. Selling your own used things for less than you paid is not a business and has no profit to count.",
+    },
+    {
+      q: "Why is my QBI deduction $0?",
+      a: `Usually because taxable income before it is $0: with no other income, the 2026 standard deduction covers a single seller's whole profit up to ${dollars(QBI_ZERO_UP_TO_CENTS)}, so there is nothing for the deduction to reduce (the table above). A loss carried from last year, or a Schedule C loss this year, does the same.`,
+    },
+    {
+      q: "What is the $400 minimum QBI deduction?",
+      a: `From 2026, anyone with at least $1,000 of QBI from a business they actively run gets at least $400 (Rev. Proc. 2025-32; both amounts are indexed after 2026). A side seller with ${dollars(small.profit)} of profit and a W-2 job has ${dollars(small.qbiIncome)} of QBI; 20% of that is ${dollars(Math.round(small.qbiIncome * 0.2))}, so the minimum lifts the deduction to ${dollars(small.qbi)}, which saves ${dollars(small.saved)} in the 12% bracket. It still cannot lower taxable income below zero.`,
+    },
+    {
+      q: "What are the 2026 QBI income limits?",
+      a: `Taxable income before the deduction of $${num(s.threshold)} ($${num(j.threshold)} married filing jointly). Below that, a reseller simply gets 20% of QBI, capped at 20% of taxable income. Above it, the deduction is limited by W-2 wages the business pays and its depreciable property, and the limit phases in fully by $${num(s.top)} ($${num(j.top)} jointly). A seller with no employees then loses most or all of it.`,
+    },
+    {
+      q: "Which form do I use?",
+      a: `Form 8995 when taxable income before the deduction is at or under the threshold, which is most resellers; Form 8995-A above it. The result goes on Form 1040 (line 13a on the 2025 form).`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Reselling profit on Schedule C is qualified business income, so up to 20% of it comes off your taxable income before income tax is figured. It is the largest deduction most sellers never see, because tax software takes it on its own. What it is worth depends less on your profit than on your other income: plenty of small sellers get nothing from it, and from 2026 some get a $400 minimum.</p>
+  <h2>The rule in one line</h2>
+  <p>The smaller of 20% of qualified business income and 20% of taxable income before the deduction (less net capital gain), for taxable income up to $${num(s.threshold)} in 2026 ($${num(j.threshold)} married filing jointly). It lowers income tax only, not self-employment tax, and it does not need itemizing. Form 8995 figures it.</p>
+  <h2>What counts as QBI for a reseller</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col"></th><th scope="col">What</th></tr></thead>
+    <tbody>
+${counts.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">From the <a href="${QBI_8995_INSTRUCTIONS_URL}">Instructions for Form 8995</a> (2025), read ${esc(QBI_CHECKED_ON)}: the deduction is &ldquo;${esc(QBI_CAP_QUOTE)}&rdquo; (increased by qualified dividends).</p>
+  <h2>What 2026 looks like at seven profits</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Schedule C profit</th><th scope="col">QBI (less half of SE tax)</th><th scope="col">Taxable income before it</th><th scope="col">QBI deduction</th><th scope="col">Income tax it saves</th></tr></thead>
+    <tbody>
+${tableRows}
+    </tbody>
+  </table></div>
+  <p class="muted">A single seller, no W-2 job and no other income, standard deduction, 2026 brackets. Figured by the same function as the quarterly estimates in ${esc(SITE_NAME)}, in cents. Up to ${dollars(QBI_ZERO_UP_TO_CENTS)} of profit the standard deduction leaves no taxable income, so the deduction is $0. Above that, the cap binds on every row: with no other income, taxable income before the deduction is the QBI less the standard deduction, so the deduction is 20% of that (at ${dollars(firstPaid.profit)}, 20% of ${dollars(firstPaid.beforeQbi)}), never 20% of the whole QBI. At ${dollars(phased.profit)} taxable income is past $${num(s.threshold)}, and with no payroll the deduction falls to ${dollars(phased.qbi)} from ${dollars(below.qbi)} at ${dollars(below.profit)}.</p>
+  <h2>With a W-2 job</h2>
+  <p>A paycheck uses up the standard deduction, so a side seller's whole QBI counts from the first dollar:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Reselling profit</th><th scope="col">W-2 wages</th><th scope="col">QBI</th><th scope="col">QBI deduction</th><th scope="col">Income tax it saves</th></tr></thead>
+    <tbody>
+${QBI_WAGES_EXAMPLES.map((r) => `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.wages)}</td><td>${dollars(r.qbiIncome)}</td><td>${dollars(r.qbi)}</td><td>${dollars(r.saved)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Single, 2026. The first row is the new minimum: 20% of ${dollars(small.qbiIncome)} is ${dollars(Math.round(small.qbiIncome * 0.2))}, under $400, and QBI is at least $1,000, so the deduction is $400. The second is 20% of ${dollars(side.qbiIncome)}, saving ${pct(side.saved, side.qbi)} of the deduction in the 12% bracket.</p>
+  <h2>The 2026 limits</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Filing status</th><th scope="col">Plain 20% up to</th><th scope="col">Limit fully in by</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single, head of household</th><td>$${num(s.threshold)}</td><td>$${num(s.top)}</td></tr>
+      <tr><th scope="row">Married filing jointly</th><td>$${num(j.threshold)}</td><td>$${num(j.top)}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Taxable income before the QBI deduction, from <a href="${QBI_RP_URL}">Rev. Proc. 2025-32</a>, section 4.26, read ${esc(QBI_CHECKED_ON)} (married filing separately: $201,775 to $276,775). Above the first figure the deduction is limited to the greater of 50% of W-2 wages the business pays, or 25% of them plus 2.5% of the cost of its depreciable property; Form 8995-A works it out. A seller with employees or a lot of equipment keeps more than the table above shows. The same revenue procedure (section 2.12) sets the $400 minimum and the $1,000 of QBI it needs for tax years after 2025.</p>
+  <h2>Mistakes that make it wrong</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
+    <tbody>
+${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
+  <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It does not fill in Form 8995, model the wage and property limit for a business with employees, or carry a loss forward for you; your tax preparer or tax software does that.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "qbi" })}</div>`;
+  const text = `# ${title}
+
+Reselling profit on Schedule C is qualified business income (section 199A). Up to 20% of it comes off taxable income for income tax (not self-employment tax), with no need to itemize, figured on Form 8995 (${QBI_8995_URL}).
+
+## The rule
+
+The smaller of 20% of QBI and 20% of taxable income before the deduction less net capital gain. Plain 20% up to taxable income of $${num(s.threshold)} in 2026 ($${num(j.threshold)} married filing jointly); above it, limited by W-2 wages and depreciable property, fully by $${num(s.top)} ($${num(j.top)}). From 2026, at least $400 when QBI from an actively run business is $1,000 or more. Source: Rev. Proc. 2025-32 (${QBI_RP_URL}), sections 4.26 and 2.12, read ${QBI_CHECKED_ON}.
+
+## What counts
+
+${mdList(counts.map(([a, b]) => `${a}: ${b}`))}
+
+## 2026, single, no W-2 job, no other income
+
+${mdList(QBI_TABLE.map((r) => `Profit ${dollars(r.profit)}: QBI ${dollars(r.qbiIncome)}, taxable income before it ${dollars(r.beforeQbi)}, deduction ${dollars(r.qbi)}, income tax saved ${dollars(r.saved)}`))}
+
+## With a W-2 job (single, 2026)
+
+${mdList(QBI_WAGES_EXAMPLES.map((r) => `Profit ${dollars(r.profit)} and wages ${dollars(r.wages)}: QBI ${dollars(r.qbiIncome)}, deduction ${dollars(r.qbi)}, income tax saved ${dollars(r.saved)}`))}
+
+## Mistakes
+
+${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
+
+## In ${SITE_NAME}
+
+The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It does not fill in Form 8995, model the wage and property limit, or carry a loss forward.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "QBI deduction", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -12636,6 +12871,10 @@ function crosslistingTaxes() {
       a: `Cancel it and refund the buyer, and keep both rows in your books: the order and its refund. The platform's 1099-K counts the payment before the refund (box 1a is figured “${BOX_1A_QUOTE}”), so deleting the order would leave the books short of the form. On Schedule C the order is in line 1 and the refund in line 2, and they cancel. Link the item to the sale that kept it, not to the cancelled one.`,
     },
     {
+      q: "The double sale was on December 30 and the refund on January 2. Which year?",
+      a: `Each in its own year, on the cash method most resellers use: the order is income in the year the buyer paid, on that year's line 1, and the refund comes off the next year's sales on line 2. The 1099-K for the first year counts the payment as well. The two years do not cancel each other on one return, so the first year shows the sale with no cost against it; ${SITE_NAME} reads the later refund to see that nothing sold, so it does not ask you to link an item to it. If your books use another method, or the amounts are large, ask your preparer which year the refund belongs to.`,
+    },
+    {
       q: "Is a crosslisting tool's subscription deductible?",
       a: `It is a cost of running the business, and ${SITE_NAME} puts software and platform subscriptions on line 27a, other expenses, with the item listed in Part V. Where it goes is a convention your preparer may change; what matters is that it is counted once.`,
     },
@@ -12661,7 +12900,7 @@ ${formRows}
   <p>An item listed on three platforms is still one item with one cost. The ${esc(coat.title.toLowerCase())} below cost ${dollars(coat.costCents)} and was listed on ${esc(coat.listedOn.join(", "))}; it sold on ${esc(coat.soldOn)} for ${dollars(coat.soldCents)}. Its ${dollars(coat.costCents)} sat in inventory while the listings were up, and moves to <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> once, when that sale is linked to it. Unsold stock on December 31 is closing inventory (line 41) however many places it is listed: one count of the shelf, not one per platform. See <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
   <h2>The double sale</h2>
   <p>Crosslisting's own accident: the ${esc(ds.title.toLowerCase())} sold on ${esc(ds.keptBy)} and on ${esc(ds.cancelledOn)} within the hour. The ${esc(ds.keptBy)} buyer got them; the ${esc(ds.cancelledOn)} order (${dollars(ds.itemCents)} and ${dollars(ds.shippingChargedCents)} shipping) was cancelled and the buyer refunded ${dollars(ds.itemCents + ds.shippingChargedCents)}. Keep both rows. The IRS figures box 1a &ldquo;${esc(BOX_1A_QUOTE)}&rdquo; (<a href="${IRS_1099K_INSTRUCTIONS}">Form 1099-K instructions</a>), so a payment taken and then refunded can still be in the form's total; delete the order and your books fall short of the form. Kept, the order is in line 1 and the refund in line 2, and they cancel. The boots' ${dollars(ds.costCents)} goes to the ${esc(ds.keptBy)} sale. Whatever fee a platform keeps on a cancelled order stays on line 10 as its report shows it.</p>
-  <p>${esc(SITE_NAME)} reads it the same way: an order whose refunds on the same platform and order number give back the item and shipping in full is treated as nothing sold, so it is not flagged as a sale missing its item, and the boots stay linked to the sale that kept them.</p>
+  <p>${esc(SITE_NAME)} reads it the same way: an order whose refunds on the same platform and order number give back the item and shipping in full is treated as nothing sold, so it is not flagged as a sale missing its item, and the boots stay linked to the sale that kept them. That holds when the refund falls in the next year, too: an order on December 30 cancelled on January 2 is not flagged in either year, while the order stays in the year it was paid and the refund in the year it was made.</p>
   <h2>Which platform pays best</h2>
   <p>Fees and postage differ by platform, and so does what sells where, so the one with the most sales need not be the one that keeps you the most. The by-platform view of the profit and loss answers it from your own reports: each platform's sales, less its refunds, fees, labels and the cost of the items it sold. Rates and how each platform charges shipping are on its own page (<a href="${href("/platforms")}">by platform</a>) and side by side on <a href="${href("/reseller-fees-compared")}">reseller fees compared</a>; every amount here is invented.</p>
   <div class="table-scroll"><table>
@@ -13414,6 +13653,316 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-no-receipts: the search a reseller makes in tax season with a shoebox half full ("reselling no
+// receipts", "lost receipts cost of goods", "thrift store no receipt taxes"). Every rule is quoted from a
+// page read 2026-12-01: IRS "What kind of records should I keep" (purchases), Publication 583 (inventory,
+// "What if I don't have a canceled check?", how long to keep records), Publication 463 ("What if I Have
+// Incomplete Records?", which is about car, travel and gift expenses), IRC 274(d) (Cornell LII) and Treas.
+// Reg. 1.6001-1(a) (Cornell LII). No court case is cited: none was reachable from the build environment.
+// The worked year is invented and labelled so; test/reseller-no-receipts.test.mjs runs both of its steps
+// through the app's own receipt check (apps/seller-books/src/shared/receipts.ts, `purchaseProof`).
+export const NO_RECEIPTS_CHECKED_ON = "2026-12-01";
+export const IRS_RECORDS_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/what-kind-of-records-should-i-keep";
+export const PUB_583_URL = "https://www.irs.gov/publications/p583";
+export const PUB_463_URL = "https://www.irs.gov/publications/p463";
+export const IRC_274_URL = "https://www.law.cornell.edu/uscode/text/26/274";
+export const REG_6001_URL = "https://www.law.cornell.edu/cfr/text/26/1.6001-1";
+export const PURCHASES_DOCS_QUOTE =
+  "Your supporting documents should identify the payee, the amount paid, proof of payment, the date incurred, and include a description of the item to show that the amount was for purchases.";
+export const COMBINATION_QUOTE =
+  "A combination of supporting documents may be needed to substantiate all elements of the purchase.";
+export const STATEMENTS_QUOTE =
+  "If you do not have a canceled check, you may be able to prove payment with certain financial account statements prepared by financial institutions.";
+export const PAYMENT_ALONE_QUOTE =
+  "Proof of payment of an amount, by itself, does not establish you are entitled to a tax deduction.";
+export const REG_6001_QUOTE =
+  "as are sufficient to establish the amount of gross income, deductions, credits, or other matters required to be shown";
+export const IRC_274D_QUOTE =
+  "unless the taxpayer substantiates by adequate records or by sufficient evidence corroborating the taxpayer’s own statement";
+export const INCOMPLETE_QUOTE =
+  "Your own written or oral statement containing specific information about the element, and Other supporting evidence that is sufficient to establish the element.";
+export const KEEP_PROPERTY_QUOTE =
+  "Keep records relating to property until the period of limitations expires for the year in which you dispose of the property in a taxable";
+/**
+ * One invented 2026 of buying. `evidence` is what the seller can find for it; `receipt` is whether a file
+ * is attached in the app before (step 1) and after (step 2) the rebuilding.
+ */
+export const NO_RECEIPTS_EXAMPLE = {
+  year: 2026,
+  purchases: [
+    {
+      key: "estate",
+      what: "Estate sale, 6 pieces of stoneware",
+      date: "2026-03-14",
+      paid: "cash",
+      lot: true,
+      itemCents: [3000, 3000, 3000, 3000, 3000, 3000],
+      evidence:
+        "No receipt. A $200 ATM withdrawal that morning, the sale's online listing with its address and date, photos of the haul taken that afternoon, and the six items' listings.",
+      before: false,
+      after: true,
+    },
+    {
+      key: "bins",
+      what: "Thrift bins, 12 pieces of clothing",
+      date: "2026-04-02",
+      paid: "card",
+      lot: true,
+      itemCents: [360, 360, 360, 360, 360, 360, 360, 360, 360, 360, 360, 357],
+      evidence: "The receipt, photographed at the till.",
+      before: true,
+      after: true,
+    },
+    {
+      key: "record-player",
+      what: "Garage sale record player",
+      date: "2026-05-23",
+      paid: "cash",
+      lot: false,
+      itemCents: [2500],
+      evidence: "Nothing: no withdrawal that week, no photo, no note.",
+      before: false,
+      after: false,
+    },
+    {
+      key: "pallet",
+      what: "Liquidation pallet, 5 small appliances",
+      date: "2026-06-10",
+      paid: "card",
+      lot: true,
+      itemCents: [8200, 8200, 8200, 8200, 8200],
+      evidence: "The seller's emailed invoice.",
+      before: true,
+      after: true,
+    },
+    {
+      key: "curb",
+      what: "Side table from the curb",
+      date: "2026-07-04",
+      paid: "free",
+      lot: false,
+      itemCents: [0],
+      evidence: "None needed: it cost nothing.",
+      before: false,
+      after: false,
+    },
+    {
+      key: "jacket",
+      what: "Thrift store leather jacket",
+      date: "2026-09-19",
+      paid: "card",
+      lot: false,
+      itemCents: [1499],
+      evidence:
+        "The paper receipt faded blank. The card statement shows the store, the date and $14.99; the store's price tag is still on the jacket.",
+      before: false,
+      after: true,
+    },
+  ],
+};
+
+/** The example as the app's inventory: items with a lot id (or none) and a cost, and the receipts per step. */
+export function noReceiptsInventory(ex = NO_RECEIPTS_EXAMPLE) {
+  const items = [];
+  for (const p of ex.purchases) {
+    for (const [i, costCents] of p.itemCents.entries())
+      items.push({ id: `${p.key}-${i + 1}`, lotId: p.lot ? p.key : null, costCents });
+  }
+  const attached = (step) => {
+    const lots = new Set();
+    const loose = new Set();
+    for (const p of ex.purchases) {
+      if (!p[step]) continue;
+      if (p.lot) lots.add(p.key);
+      else loose.add(`${p.key}-1`);
+    }
+    return { lots, items: loose };
+  };
+  return { items, before: attached("before"), after: attached("after") };
+}
+
+/** The receipt check worked here without the app, as the Inventory page shows it; the test checks it against the app. */
+export function noReceiptsSteps(ex = NO_RECEIPTS_EXAMPLE) {
+  const { items, before, after } = noReceiptsInventory(ex);
+  const step = (w) => {
+    let covered = 0;
+    let coveredCents = 0;
+    let zeroCost = 0;
+    const missing = [];
+    for (const i of items) {
+      if (i.costCents <= 0) zeroCost++;
+      else if (w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId))) {
+        covered++;
+        coveredCents += i.costCents;
+      } else missing.push(i);
+    }
+    return {
+      items: items.length,
+      covered,
+      coveredCents,
+      zeroCost,
+      missing: missing.length,
+      missingCents: missing.reduce((s, i) => s + i.costCents, 0),
+    };
+  };
+  return [step(before), step(after)];
+}
+
+function resellerNoReceipts() {
+  const path = "/reseller-no-receipts";
+  const title = "No receipts? Rebuilding a reseller's cost records";
+  const description =
+    "Bought stock with cash at a garage sale, or the receipt faded? What the IRS asks for and how to rebuild the record from statements and photos.";
+  const ex = NO_RECEIPTS_EXAMPLE;
+  const [s1, s2] = noReceiptsSteps(ex);
+  const usd = (c) => `$${(c / 100).toFixed(2)}`;
+  const total = (p) => p.itemCents.reduce((s, c) => s + c, 0);
+  const allCost = ex.purchases.reduce((s, p) => s + total(p), 0);
+  const withCost = s1.items - s1.zeroCost;
+  const rows = ex.purchases
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.what)}</th><td>${esc(shortDate(p.date))}</td><td>${usd(total(p))} (${esc(p.paid)})</td><td>${esc(p.evidence)}</td><td>${p.before ? "yes" : "no"}</td><td>${p.after ? "yes" : "no"}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "Can I deduct inventory I bought without a receipt?",
+      a: `A receipt is the easiest proof, not the only one. The IRS lists canceled checks, register tapes, card slips, statements and invoices, and says “${COMBINATION_QUOTE}” What the law asks is records “${REG_6001_QUOTE}” on the return (Treas. Reg. 1.6001-1). A cost with nothing at all behind it is the one most at risk if the return is ever examined.`,
+    },
+    {
+      q: "Is a bank or card statement enough?",
+      a: `It proves you paid: Publication 583 says “${STATEMENTS_QUOTE}” It does not say what you bought: “${PAYMENT_ALONE_QUOTE}” Pair the statement line with something that shows the payment was for stock, such as photos of the haul or the listings of what came from it.`,
+    },
+    {
+      q: "Can I estimate my cost of goods?",
+      a: `A figure you can tie to evidence (a withdrawal, a sale listing, photos, the items themselves) is a reconstruction; a round number with nothing behind it is a guess. Write down how you rebuilt each figure and from what, and date the note. Car expenses are stricter: the tax code allows them only with records or “${IRC_274D_QUOTE}”, which is why the mileage log matters.`,
+    },
+    {
+      q: "Should I write myself a receipt?",
+      a: "Not one that pretends to be the seller's. A note in your own name, dated when you wrote it, saying what you bought, where, when and for how much, and that you wrote it later from the evidence you list, is an honest record. A document made to look like it came from the seller is not.",
+    },
+    {
+      q: "How long do I keep receipts for stock?",
+      a: `Publication 583: “${KEEP_PROPERTY_QUOTE} disposition.” For stock, that is counted from the year it sells, not the year you bought it: an item bought in 2024 and sold in 2026 needs its receipt until the period for the 2026 return runs out, generally 3 years after that return is filed, 6 if the income left off is more than 25% of the gross income the return shows.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A lot of good stock is bought where no receipt is printed: an estate sale, a garage sale, a cash bin price. Thermal receipts fade. Then tax season comes, cost of goods is the largest deduction a reseller has, and the shoebox is half empty. Leaving the cost off means paying tax on the full sale price; making a number up is worse. There is a middle path, and it starts with what the IRS actually asks for.</p>
+  <h2>What the IRS asks for</h2>
+  <p>The law asks every business for records &ldquo;${esc(REG_6001_QUOTE)}&rdquo; on its return (<a href="${REG_6001_URL}">Treas. Reg. 1.6001-1(a)</a>). For what you buy to resell, the IRS page on <a href="${IRS_RECORDS_URL}">what records to keep</a> spells it out: &ldquo;${esc(PURCHASES_DOCS_QUOTE)}&rdquo;</p>
+  <p>That is five things: who you paid, how much, proof you paid, when, and what it was. A till receipt carries all five at once, which is why it is the easy case. Without one, you show them separately, and the same page allows that: &ldquo;${esc(COMBINATION_QUOTE)}&rdquo;</p>
+  <h2>Where the five things are when the receipt is not</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">What to show</th><th scope="col">Where it may still be</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Proof you paid, and how much</th><td>The card or bank statement line; an ATM withdrawal the same day for a cash buy; the PayPal, Venmo or Cash App payment to the seller</td></tr>
+      <tr><th scope="row">Who you paid</th><td>The statement's payee name; the estate or garage sale's listing online, with its address; the seller's messages on Marketplace</td></tr>
+      <tr><th scope="row">When</th><td>The statement date; the sale listing's dates; the date on your phone's photos of the haul</td></tr>
+      <tr><th scope="row">What it was for</th><td>Photos of the haul; the store's price tags still on the items; the listings you made of what came from it; the order history at an online store or marketplace you sourced from</td></tr>
+    </tbody>
+  </table></div>
+  <p>Statements carry real weight. Publication 583 (<a href="${PUB_583_URL}">&ldquo;What if I don't have a canceled check?&rdquo;</a>): &ldquo;${esc(STATEMENTS_QUOTE)}&rdquo; For a card payment, the statement must show the amount charged, the payee's name and the transaction date. But it goes straight on: &ldquo;${esc(PAYMENT_ALONE_QUOTE)}&rdquo; A charge at a thrift store could be a shirt for you. The photos and listings are what tie it to stock.</p>
+  <h2>One year, rebuilt</h2>
+  <p>An invented 2026 of buying: six purchases, ${s1.items} items, ${usd(allCost)} of cost. &ldquo;Attached before&rdquo; is the receipts in the books in December; &ldquo;after&rdquo; is once the seller has gone looking.</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Purchase</th><th scope="col">Date</th><th scope="col">Paid</th><th scope="col">What can be found</th><th scope="col">Attached before</th><th scope="col">After</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>In December, ${s1.covered} of the ${withCost} items with a cost have a receipt behind them (${usd(s1.coveredCents)}); ${s1.missing} have none, ${usd(s1.missingCents)} of cost. The side table cost nothing and needs no record.</p>
+  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it.</p>
+  <p>The record player is the honest gap: ${usd(total(ex.purchases[2]))} in cash, and no trace of it. It still cost what it cost, but it is the figure least likely to stand if the return is examined. Whether to claim a cost with nothing behind it is a call to make with a tax professional; what not to do is make a record for it now that pretends to be from the time.</p>
+  <h2>Do not</h2>
+  <ul>
+    <li>Make a receipt that looks like it came from the seller. Your own note, dated when you wrote it and saying it is a reconstruction, is a record; a document dressed up as theirs is not.</li>
+    <li>Put a round number on a year's sourcing (&ldquo;about $3,000 at thrift stores&rdquo;) with nothing under it. Rebuild purchase by purchase, so each figure points at its evidence.</li>
+    <li>Rebuild your mileage from memory alone. A car is listed property (<a href="https://www.law.cornell.edu/uscode/text/26/280F">IRC 280F(d)(4)</a>: A car is listed property, and the tax codeldquo;any passenger automobileA car is listed property, and the tax coderdquo;), and the tax code allows its costs only with records or &ldquo;${esc(IRC_274D_QUOTE)}&rdquo; (<a href="${IRC_274_URL}">IRC 274(d)</a>). For incomplete records the IRS wants &ldquo;${esc(INCOMPLETE_QUOTE)}&rdquo; (<a href="${PUB_463_URL}">Publication 463</a>). Calendar entries, the estate sale listings and the statement lines for each stop are that evidence; more in <a href="${href("/mileage-deduction")}">the mileage deduction</a>.</li>
+  </ul>
+  <h2>How long to keep them</h2>
+  <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
+  <h2>Next year, in ${esc(SITE_NAME)}</h2>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough, so a rebuilt record is labelled as one by your own note, not by the app.</p>
+  <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
+  <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "noreceipts" })}</div>`;
+  const text = `# ${title}
+
+Stock bought at estate and garage sales often has no receipt, and thermal receipts fade. Leaving the cost off means paying tax on the full sale price; making a number up is worse.
+
+## What the IRS asks for
+
+Treas. Reg. 1.6001-1(a) (${REG_6001_URL}): records "${REG_6001_QUOTE}". IRS, what records to keep (${IRS_RECORDS_URL}): "${PURCHASES_DOCS_QUOTE}" And: "${COMBINATION_QUOTE}"
+
+## Where the five things are when the receipt is not
+
+${mdList([
+  "Proof you paid, and how much: the card or bank statement line; a same-day ATM withdrawal; the payment app's record.",
+  "Who you paid: the statement's payee; the sale's online listing; the seller's messages.",
+  "When: the statement date; the listing's dates; the photos' dates.",
+  "What it was for: photos of the haul; price tags; your listings of the items; online order history.",
+])}
+
+Publication 583 (${PUB_583_URL}): "${STATEMENTS_QUOTE}" But: "${PAYMENT_ALONE_QUOTE}"
+
+## One year, rebuilt (invented)
+
+${mdList(ex.purchases.map((p) => `${p.what}, ${p.date}, ${usd(total(p))} (${p.paid}): ${p.evidence} Attached before: ${p.before ? "yes" : "no"}; after: ${p.after ? "yes" : "no"}.`))}
+
+Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}). The record player has no trace; whether to claim it is a call for a tax professional.
+
+## Do not
+
+${mdList([
+  "Make a receipt that looks like it came from the seller. A dated note of your own that says it is a reconstruction is a record.",
+  "Put a round number on a year's sourcing with nothing under it.",
+  `Rebuild mileage from memory alone: IRC 274(d) (${IRC_274_URL}) allows car costs only with records or "${IRC_274D_QUOTE}". Publication 463 (${PUB_463_URL}): "${INCOMPLETE_QUOTE}"`,
+])}
+
+## How long to keep them
+
+Generally 3 years after the return is filed, 6 if the income left off is more than 25% of the gross income the return shows. Publication 583: "${KEEP_PROPERTY_QUOTE} disposition." For stock, that is counted from the year it sells.
+
+## In ${SITE_NAME}
+
+The Inventory page's "Receipts for what you paid" panel counts the year's purchases with a receipt behind their cost and names the costliest without one. Receipts go on a lot (covering every item in it) or an item; the check counts any file and does not judge it. "Fill from a receipt photo" reads a till receipt on your device. Wording read ${NO_RECEIPTS_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "No receipts", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -13449,6 +13998,7 @@ export function allPages() {
     storageUnitTaxes(),
     tradingCardTaxes(),
     unsoldInventory(),
+    resellerNoReceipts(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
     bookFlippingTaxes(),
@@ -13469,6 +14019,7 @@ export function allPages() {
     estimatedTax(),
     resellerTaxCalendar(),
     selfEmploymentTaxPage(),
+    qbiDeductionPage(),
     compare(),
     sellerLedgerAlternative(),
     a2xAlternative(),

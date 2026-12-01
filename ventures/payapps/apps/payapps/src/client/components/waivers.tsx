@@ -20,8 +20,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
+import { CompanyAddressHint } from "./company-details";
 import { ErrorText } from "./error";
 import { GaAffidavitFiling, GaAffidavitForm } from "./ga-affidavit";
+import { StateSelect } from "./state-select";
 
 const KIND_LABEL: Record<WaiverKind, string> = {
   "conditional-progress": "Conditional, progress",
@@ -321,14 +323,19 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
       {o?.enabled && (
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-3">
-            <label className="text-sm">
+            <label className="text-sm" htmlFor="waiver-state">
               <span className="text-slate-600">Job's state</span>
-              <input
-                className="input w-20 uppercase"
-                maxLength={2}
+              <StateSelect
+                id="waiver-state"
                 value={state}
-                onChange={(e) => setState(e.target.value.toUpperCase())}
-                aria-label="Job's state (two letters)"
+                onChange={setState}
+                saved={o.state}
+                ariaLabel="Job's state"
+                lead={{
+                  codes: o.statutoryStates,
+                  label: "Statutory waiver form in PayApps",
+                  otherLabel: "Tracked only (no statutory form in PayApps)",
+                }}
               />
             </label>
             <label className="text-sm">
@@ -435,6 +442,9 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   </a>{" "}
                   · PayApps tracks this waiver but does not print it yet.
                 </p>
+              )}
+              {form.printable && o && (
+                <CompanyAddressHint orgId={orgId} fields={form.fields} prefill={o.prefill} />
               )}
             </div>
           )}

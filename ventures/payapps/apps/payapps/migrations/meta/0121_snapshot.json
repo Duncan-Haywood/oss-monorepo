@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6db48ba6-8f99-49e2-a190-5b4b59223ba6",
+  "id": "4c4ca839-a716-4186-8ad7-064308fd78b6",
   "prevId": "e6fea1e9-cc53-48a1-8611-83638f89f4f7",
   "tables": {
     "account": {
@@ -406,6 +406,20 @@
         },
         "metadata": {
           "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mailing_address": {
+          "name": "mailing_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "phone": {
+          "name": "phone",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -3681,34 +3695,6 @@
         },
         "establishment_address": {
           "name": "establishment_address",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "establishment_street": {
-          "name": "establishment_street",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "establishment_city": {
-          "name": "establishment_city",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "establishment_state": {
-          "name": "establishment_state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "establishment_zip": {
-          "name": "establishment_zip",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
