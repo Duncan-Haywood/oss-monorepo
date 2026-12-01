@@ -72,7 +72,7 @@ def normalize_order(o):
                 continue
             if v > 0:
                 ms[labels.get(k, k)] = round(v * conv, 1)
-        route = o.get("route") or "atelier_one_off"
+        route = o.get("route") or W.DEFAULT_ROUTE
         lines = []
         for ln in o.get("lines") or []:
             if not isinstance(ln, dict) or ln.get("kind") != "apparel":
@@ -114,7 +114,7 @@ def resolve_lines(order, pieces):
         if pid not in pieces:
             raise RFQError(f"line {n}: unknown piece {pid!r}")
         p = pieces[pid]
-        route = ln.get("route", order.get("route", "atelier_one_off"))
+        route = ln.get("route", order.get("route", W.DEFAULT_ROUTE))
         if route not in W.ENV["environments"]:
             raise RFQError(f"line {n}: unknown route {route!r}")
         qty = ln.get("qty", 1)
@@ -320,7 +320,7 @@ def shell_consumption(p, options):
 def assess_line(q, p, n):
     """Validate one quoted line; return the record stored in apparel/quotes/ (without maker/rfq)."""
     where = f"line {n} ({q.get('piece')})"
-    route = q.get("route", "atelier_one_off")
+    route = q.get("route", W.DEFAULT_ROUTE)
     if route not in W.ENV["environments"]:
         raise RFQError(f"{where}: unknown route {route!r}")
     qty = q.get("qty", 1)
@@ -360,7 +360,8 @@ def assess_line(q, p, n):
             fabric_basis = f"{cons:g} m x ${per:,.2f} (quoted)"
         fabric_cost = cons * per
     actual = unit + setup / qty + fabric_cost
-    est = [c["low"]["unit_cost"], c["high"]["unit_cost"]]
+    # Maker quotes exclude freight, so compare against the estimate without it.
+    est = [c["low"]["unit_cost"] - c["low"].get("freight", 0), c["high"]["unit_cost"] - c["high"].get("freight", 0)]
     mid = sum(est) / 2
     status = "below estimate" if actual < est[0] else "above estimate" if actual > est[1] else "within estimate"
     if moq and moq > qty:

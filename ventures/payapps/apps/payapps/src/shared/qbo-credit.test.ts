@@ -48,6 +48,13 @@ describe("planQboCredit", () => {
     expect(plan.lines[1]?.description).toMatch(/\$43,000\.00, below the \$45,000\.00 billed/);
   });
 
+  it("accounts for, or refuses, a one-cent gap like any other", () => {
+    const plan = planQboCredit({ ...base, certifiedAmountCents: 4_499_999, openCents: 500_001 });
+    expect(plan.totalCents).toBe(500_001);
+    expect(plan.lines.map((l) => l.amountCents)).toEqual([500_000, 1]);
+    expect(() => planQboCredit({ ...base, openCents: 500_001 })).toThrow(/more than/);
+  });
+
   it("refuses when QuickBooks shows more or less open than PayApps can account for", () => {
     expect(() => planQboCredit({ ...base, openCents: 400_000 })).toThrow(/less than/);
     expect(() => planQboCredit({ ...base, openCents: 600_000 })).toThrow(QboCreditPlanError);

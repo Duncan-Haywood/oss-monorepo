@@ -56,6 +56,16 @@ function parseState(state: string) {
   }
 }
 
+/** The job's saved property state, when it is one the package knows (else null, never a 400). */
+function savedState(code: string | null | undefined): string | null {
+  if (!code) return null;
+  try {
+    return normalizeState(code);
+  } catch {
+    return null;
+  }
+}
+
 async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
   const p = await ctx.db
     .select({
@@ -69,6 +79,7 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       propertyCounty: projects.propertyCounty,
       propertyCity: projects.propertyCity,
       isSample: projects.isSample,
+      lienState: projects.lienState,
     })
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -121,7 +132,8 @@ export async function noticeOverview(
     orgPlan(ctx, orgId),
     orgName(ctx, orgId),
   ]);
-  const state = stateQuery ? parseState(stateQuery) : null;
+  // The query's state, else the job's property state (set on the new-job form or the lien panel).
+  const state = stateQuery ? parseState(stateQuery) : savedState(p.lienState);
   const prefill: Record<string, string> = {
     claimantContact: claimant,
     propertyDescription: p.name,

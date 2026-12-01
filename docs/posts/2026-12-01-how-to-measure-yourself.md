@@ -237,17 +237,27 @@ numbers) when:
   ask before you go.
 
 A professional measurement is not a guarantee of fit either. It is a better
-starting point, and the toile and fitting stage is still where the pattern
-is corrected on your body.
+starting point, and the fit-block toile and fitting is still where your
+pattern is corrected on your body.
 
 ## What happens to your measurements at Petal & Wing
 
-On the main production route, every piece has one toile (a test version in
-plain cloth) and one fitting before the final fabric is cut, and
-alterations for fit are included with every piece. So a measurement that is
-slightly off is caught at the toile, not discovered on the finished
-garment. That is the reason to measure carefully, not a reason to skip the
-fitting.
+Your measurements are used once, to build your **fit block**: your own
+bodice, skirt and trouser base patterns, made up as a toile (a test version
+in plain cloth) and corrected at one fitting before any final fabric is
+cut. That happens on your first garment order only. Every later piece's
+pattern is then generated from the corrected block, and on the default
+route a made-to-measure factory cuts and sews it, without a toile or
+fitting of its own. A piece sent to a local maker for hand finishing has a
+fitting of its own as well. Alterations for fit are included with every
+piece.
+
+So a measurement that is slightly off is caught once, at the fit-block
+toile, rather than discovered on a finished garment, and the corrected
+block carries that fix into everything made after it. That is the reason to
+measure carefully and to take the fitting seriously: it is the fitting that
+most of your later pieces rely on. If your body changes noticeably, ask for
+the block to be re-checked before the next order.
 
 The Measure yourself page saves your numbers to a profile in your own
 browser (`localStorage`), so you give them once and every later order
