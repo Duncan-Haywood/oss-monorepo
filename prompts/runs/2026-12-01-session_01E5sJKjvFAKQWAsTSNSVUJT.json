@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI run: changed-ventures went red. rake-wall-bench.test.mjs requires the paid and free editions' rake-wall-studs.html to match; I had edited only the paid copy. Fixed by mirroring the sentence into ventures/wall-framing-takeoff/rake-wall-studs.html."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The NEAR check on --slug caught the duplicate process claim. That worked as intended and saved a duplicate PR."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "The slug 'wall-framing-takeoff' runs only the paid edition's suite (1,487 tests). The 'residential-takeoff' slug (1,687 tests) holds the both-editions page check. Run both slugs locally when a page changes."
     }
   ],
   "deviations": [
@@ -59,7 +65,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-studs.html (extended with the vent's measured sheathing and siding figure)"
   ],
   "goal": null,
-  "notes": "Idea: close the 'Not done' of platform-gable-vent, so gable vents come off the gable sheathing and siding areas. Security queue empty (exit 3), ideas inbox empty. Verification: node --test gable-vent-area.test.mjs 6/6. run_venture_tests.py wall-framing-takeoff: ok, 1487 tests, 0 failed. risk_review.py: nothing triggered. About 25 min of the run went to finding unclaimed work: four candidates were already taken.",
+  "notes": "Idea: close the 'Not done' of platform-gable-vent, so gable vents come off the gable sheathing and siding areas. Security queue empty (exit 3), ideas inbox empty. Verification: node --test gable-vent-area.test.mjs 6/6. run_venture_tests.py wall-framing-takeoff: ok, 1487 tests, 0 failed. risk_review.py: nothing triggered. About 25 min of the run went to finding unclaimed work: four candidates were already taken. Re-verified with run_venture_tests.py residential-takeoff wall-framing-takeoff: 2 suites, 0 failed.",
   "corrections": [],
   "redteam": null,
   "usage": {
