@@ -52,6 +52,19 @@ async function highestInSeries(
   return row?.digits ?? null;
 }
 
+/**
+ * The number the shop's next won job would get under `series` (the saved series, or one typed on
+ * the rate card and not saved yet), without giving it to anything. The rate card shows it beside
+ * the series fields; a win between the preview and the save can still move it on by one.
+ */
+export async function previewWorkOrder(
+  ctx: AppContext,
+  orgId: string,
+  series: WorkOrderSeries,
+): Promise<string> {
+  return nextWorkOrder(await highestInSeries(ctx, orgId, series.prefix ?? ""), series);
+}
+
 async function holder(ctx: AppContext, orgId: string, quoteId: string, wo: string) {
   return ctx.db
     .select({ quoteNumber: quotes.quoteNumber, revNumber: quotes.revNumber })
