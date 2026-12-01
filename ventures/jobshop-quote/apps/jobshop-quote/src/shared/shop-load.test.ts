@@ -516,3 +516,102 @@ describe("time clocked on operations under way", () => {
     expect(behind({ 1: 480 })?.workingDays).toBe(1);
   });
 });
+
+describe("an operation in the machine now goes on it first", () => {
+  // Op 1: 8 h on the mill (60 + 100 x 4.2 min); op 2: 8 h on the 16 h/day lathe (100 x 4.8 min).
+  const line = (over: Partial<LoadJob["lines"][number]> = {}): LoadJob["lines"][number] => ({
+    partNumber: "BRK-1",
+    starts: 100,
+    operations: [op("mill", 60, 4.2), op("lathe", 0, 4.8)],
+    ...over,
+  });
+  const WED = "2026-12-02";
+
+  it("a running clock on the next operation puts it ahead of a job due earlier", () => {
+    const early = job("J1", "2026-12-02", [line()]);
+    // Due later, but 2 h into its 8 h mill op with the clock running: 6 h left, in the mill now.
+    const running = job("J2", "2026-12-10", [
+      line({ clockedMinutes: { 1: 120 }, runningOps: [1] }),
+    ]);
+    const load = shopLoad([early, running], [mill, lathe], MON);
+    // J2's mill 0 to 0.75, then J1's mill 0.75 to 1.75 and lathe to 2.25: day 3.
+    expect(load.jobs.find((j) => j.id === "J1")).toMatchObject({
+      finishOn: WED,
+      workingDays: 3,
+      opsOnMachineNow: 0,
+    });
+    // J2's lathe op is not in a machine, so it queues in due-date order behind J1's (the lathe is
+    // free at 2.25; the plan fills no gaps): 2.25 to 2.75, day 3.
+    expect(load.jobs.find((j) => j.id === "J2")).toMatchObject({
+      finishOn: WED,
+      workingDays: 3,
+      opsOnMachineNow: 1,
+      hours: 14,
+    });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({
+      hours: 14,
+      bookedDays: 1.75,
+      jobs: 2,
+    });
+    // The same clock stopped: due-date order as before (J1 first, done on day 2).
+    const stopped = shopLoad(
+      [early, job("J2", "2026-12-10", [line({ clockedMinutes: { 1: 120 } })])],
+      [mill, lathe],
+      MON,
+    );
+    expect(stopped.jobs.find((j) => j.id === "J1")).toMatchObject({ workingDays: 2 });
+    expect(stopped.jobs.find((j) => j.id === "J2")).toMatchObject({ opsOnMachineNow: 0 });
+  });
+
+  it("only the part's next operation counts as in the machine", () => {
+    const early = job("J1", "2026-12-02", [line()]);
+    // A clock on op 2 while op 1 is not marked done: not read as the lathe being busy.
+    const skipped = job("J2", "2026-12-10", [line({ runningOps: [2] })]);
+    const load = shopLoad([early, skipped], [mill, lathe], MON);
+    expect(load.jobs.find((j) => j.id === "J2")).toMatchObject({ opsOnMachineNow: 0 });
+    expect(load.jobs.find((j) => j.id === "J1")).toMatchObject({ workingDays: 2 });
+    // Op 1 marked done and the clock on op 2: that one is in the lathe now.
+    const onLathe = job("J2", "2026-12-10", [line({ doneOps: 1, runningOps: [2] })]);
+    const lathed = shopLoad([early, onLathe], [mill, lathe], MON);
+    expect(lathed.jobs.find((j) => j.id === "J2")).toMatchObject({
+      opsOnMachineNow: 1,
+      workingDays: 1,
+    });
+    // J1's lathe op waits for J2's: mill 0 to 1, lathe 1 to 1.5 (the lathe was free at 0.5).
+    expect(lathed.jobs.find((j) => j.id === "J1")).toMatchObject({ workingDays: 2 });
+    // Every operation done: nothing in the machine, whatever the clock says.
+    const done = job("J3", null, [line({ doneOps: 2, runningOps: [2] })]);
+    expect(shopLoad([done], [mill, lathe], MON).jobs[0]).toMatchObject({
+      opsOnMachineNow: 0,
+      machineWorkDone: true,
+    });
+  });
+
+  it("a job that can't be planned holds no machine", () => {
+    const noHours: LoadMachine = { ...mill, hoursPerDay: null };
+    const load = shopLoad([job("J2", null, [line({ runningOps: [1] })])], [noHours, lathe], MON);
+    expect(load.jobs[0]).toMatchObject({ opsOnMachineNow: 0, finishOn: null });
+  });
+
+  it("two jobs in the same machine go on it in due-date order", () => {
+    const a = job("A", "2026-12-20", [line({ clockedMinutes: { 1: 240 }, runningOps: [1] })]);
+    const b = job("B", "2026-12-05", [line({ clockedMinutes: { 1: 360 }, runningOps: [1] })]);
+    const load = shopLoad([a, b], [mill, lathe], MON);
+    // B (due first) 0 to 0.25, A 0.25 to 0.75; both lathes after: B 0.25 to 0.75, A 0.75 to 1.25.
+    expect(load.jobs.find((j) => j.id === "B")).toMatchObject({ workingDays: 1 });
+    expect(load.jobs.find((j) => j.id === "A")).toMatchObject({ workingDays: 2 });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({ bookedDays: 0.75 });
+  });
+
+  it("a new quote's lead time waits for what is in the machine", () => {
+    const inputs = { ...emptyCostInputs(), quantities: [100], operations: [op("mill", 60, 4.2)] };
+    const lt = leadTimes(
+      inputs,
+      "NEW",
+      [job("J", null, [line({ runningOps: [1] })])],
+      [mill, lathe],
+      MON,
+    )[0];
+    expect(lt?.workingDays).toBe(2);
+  });
+});

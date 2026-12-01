@@ -159,6 +159,53 @@ describe("subCertificateGaps", () => {
     ]);
   });
 
+  it("does not let a renewal that has not started hide a lapse", () => {
+    // GL lapsed yesterday; the renewal on file starts in two weeks. The sub is uninsured today.
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "old", expiresOn: "2026-11-29" }),
+        cert({ id: "new", effectiveOn: "2026-12-14", expiresOn: "2027-12-14" }),
+        cert({ id: "w", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "expired", "old"],
+    ]);
+    expect(gaps[0]?.message).toContain("The renewal on file starts 2026-12-14");
+  });
+
+  it("reports a sub whose only certificate has not started as missing cover today", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "g", effectiveOn: "2026-12-14", expiresOn: "2027-12-14" }),
+        cert({ id: "w", kind: "workers_comp", effectiveOn: TODAY }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "missing", "g"],
+    ]);
+    expect(gaps[0]?.message).toContain("starts 2026-12-14");
+  });
+
+  it("is quiet about an expiring certificate whose renewal starts by the expiry day, not after", () => {
+    const certs = (renewalStarts: string) => [
+      cert({ id: "old", expiresOn: "2026-12-10" }),
+      cert({ id: "new", effectiveOn: renewalStarts, expiresOn: "2027-12-10" }),
+      cert({ id: "w", kind: "workers_comp" }),
+    ];
+    expect(subCertificateGaps([job("Ace Drywall")], certs("2026-12-10"), TODAY)).toEqual([]);
+    expect(
+      subCertificateGaps([job("Ace Drywall")], certs("2026-12-20"), TODAY).map((g) => [
+        g.problem,
+        g.certificateId,
+      ]),
+    ).toEqual([["expiring", "old"]]);
+  });
+
   it("lists general liability before workers' compensation for one sub and job", () => {
     const gaps = subCertificateGaps(
       [job("Ace Drywall")],
@@ -434,6 +481,33 @@ describe("subCertificateGaps with flowed-down requirements", () => {
       ["A Short", "short"],
       ["B Soon", "expiring"],
     ]);
+  });
+
+  it("sorts a short row before an expiring one even when its vendor sorts later", () => {
+    const gaps = subCertificateGaps(
+      [job("A Soon"), job("Z Short")],
+      [
+        { ...fullGl, id: "a", vendor: "A Soon", expiresOn: "2026-12-10" },
+        cert({ id: "aw", vendor: "A Soon", kind: "workers_comp" }),
+        cert({ id: "z", vendor: "Z Short" }),
+        cert({ id: "zw", vendor: "Z Short", kind: "workers_comp" }),
+      ],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(gaps.map((g) => [g.vendor, g.problem])).toEqual([
+      ["Z Short", "short"],
+      ["A Soon", "expiring"],
+    ]);
+    expect(subsToChase(gaps).map((s) => s.vendor)).toEqual(["Z Short", "A Soon"]);
+  });
+
+  it("reads a waiver of subrogation not typed as not shown", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, {
+      p1: [{ ...GL, waiverOfSubrogation: true }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls?.join(" ")).toMatch(/[Ww]aiver of subrogation/);
   });
 
   it("names the requirement in the request email and the weekly phrase", () => {

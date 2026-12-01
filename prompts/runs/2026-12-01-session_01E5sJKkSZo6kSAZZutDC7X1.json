@@ -31,7 +31,12 @@
   "outcome": "success",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Two red-team runs claimed the same target file under different slugs (redteam-sub-certificates-2026-12-01 and redteam-payapps-sub-certificates-2026-12-01), so neither claim blocked the other and both fixed the same defect; a redteam claim keyed on the target file path would catch it."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/redteam/prompt-0.md",
@@ -358,8 +363,9 @@
     "real_defects": [
       {
         "file": "ventures/payapps/apps/payapps/src/shared/sub-certificates.ts",
-        "issue": "subCertificateGaps judged each coverage by the latest-expiring certificate even when its effective date was in the future, so a sub whose policy had lapsed and whose renewal starts next month read as current (no gap, no weekly-email line) for the weeks it was uninsured; a coverage whose only certificate had not started read as current too. Fixed with coverToday(): only started certificates count, a renewal that starts by the day the current one expires carries the cover on (no noise for a sub with its renewal in hand), and the expired/missing messages name the upcoming start date.",
-        "patched": true
+        "issue": "subCertificateGaps judged each coverage by the latest-expiring certificate even when its effective date was in the future, so a sub whose policy had lapsed and whose renewal starts next month read as current (no gap, no weekly-email line) for the weeks it was uninsured; a coverage whose only certificate had not started read as current too. Fixed with coverToday(): only started certificates count, a renewal that starts by the day the current one expires carries the cover on (no noise for a sub with its renewal in hand), and the expired/missing messages name the upcoming start date. Overlap: a concurrent red-team run landed an equivalent fix first (PR #21123, slug redteam-sub-certificates-2026-12-01, different from this run's claim slug); on merging main this PR kept #21123's source, plus this run's four regression tests (multi-case renewal timing) and the customer copy.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21123 (source) and https://github.com/Duncan-Haywood/oss-monorepo/pull/21132 (tests, copy)"
       }
     ]
   },

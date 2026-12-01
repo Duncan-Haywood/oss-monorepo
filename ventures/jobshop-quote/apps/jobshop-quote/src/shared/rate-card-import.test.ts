@@ -4,6 +4,7 @@ import {
   csvField,
   EXPORT_HEADERS,
   exportRateCsv,
+  isBlankCell,
   type MaterialImportValues,
   normHeader,
   plainDecimal,
@@ -69,10 +70,33 @@ describe("cells", () => {
     for (const s of ["-5", "(5)", "call", "#REF!", "95 per kg", "1.2.3"])
       expect(readMoneyCell(s).ok, s).toBe(false);
   });
+  it("reads Excel's accounting zero in the shop's currency, and nothing else, as 0", () => {
+    for (const [s, cur] of [
+      ["$ -", "USD"],
+      ["$  -  ", "USD"],
+      ["$—", null],
+      ["- €", "EUR"],
+      ["USD -", "USD"],
+    ] as const) {
+      const r = readMoneyCell(s, cur);
+      expect(r.ok && r.value, s).toBe(0);
+      expect(r.ok && r.warning, s).toMatch(/accounting format/);
+    }
+    // Another currency's zero is still refused, and a negative amount is still negative.
+    expect(readMoneyCell("€ -", "USD").ok).toBe(false);
+    for (const s of ["-", "-5", "$ -5", "- 5 €", "call -"])
+      expect(readMoneyCell(s, "USD").ok, s).toBe(false);
+  });
+  it("reads every kind of lone dash as a blank cell", () => {
+    for (const s of ["", "  ", "-", "\u2010", "\u2011", "\u2012", "–", "—", "−", " — "])
+      expect(isBlankCell(s), JSON.stringify(s)).toBe(true);
+    for (const s of ["0", "--", "-5", "n/a", "$ -"]) expect(isBlankCell(s), s).toBe(false);
+  });
   it("needs a % sign for a fraction, so 0.05 is never silently 0.05% or 5%", () => {
     expect(readPercentCell("5%")).toEqual({ ok: true, value: 500 });
     expect(readPercentCell("10")).toEqual({ ok: true, value: 1_000 });
     expect(readPercentCell("0")).toEqual({ ok: true, value: 0 });
+    expect(readPercentCell("1")).toEqual({ ok: true, value: 100 }); // a bare 1 is 1%, not ambiguous
     expect(readPercentCell("2,5 %")).toEqual({ ok: true, value: 250 });
     const r = readPercentCell("0.05");
     expect(r.ok).toBe(false);
@@ -128,6 +152,31 @@ describe("readRateSheet", () => {
       },
       { name: "Okuma LB3000", kind: "lathe", hourlyRateCents: 11_000, defaultSetupMinutes: 90 },
       { name: "Brother S700", hourlyRateCents: 8_500, defaultSetupMinutes: 30 },
+    ]);
+  });
+
+  it("skips a dash in any form, and reads an accounting-format zero (red team, 2026-12-01)", () => {
+    const sheet = readRateSheet(
+      "machines",
+      parseCsv(
+        [
+          "Machine,Shop rate ($/hr),Setup rate",
+          "Haas VF-2,95,-",
+          "Okuma LB3000,110,–",
+          "Brother S700,85,—",
+          "Mazak QTN,120,−",
+          "Saw,40,$ -",
+        ].join("\n"),
+      ),
+      "USD",
+    );
+    expect(sheet.errors).toEqual([]);
+    expect(sheet.rows.map((r) => r.values)).toEqual([
+      { name: "Haas VF-2", hourlyRateCents: 9_500 },
+      { name: "Okuma LB3000", hourlyRateCents: 11_000 },
+      { name: "Brother S700", hourlyRateCents: 8_500 },
+      { name: "Mazak QTN", hourlyRateCents: 12_000 },
+      { name: "Saw", hourlyRateCents: 4_000, setupRateCents: 0 },
     ]);
   });
 
