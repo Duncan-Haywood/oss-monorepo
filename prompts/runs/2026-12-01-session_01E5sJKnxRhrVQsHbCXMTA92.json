@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnxRhrVQsHbCXMTA92",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:24:47Z",
+  "ended": "2026-12-01T14:31:57Z",
+  "wall_minutes": 7.5,
+  "tokens_in": 4923389,
+  "tokens_out": 31511,
+  "cost_usd": 2.5215,
+  "tool_calls": 50,
+  "task": "seller-books (bet #5) front door: /estate-sale-flipping-taxes",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21074",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed a 'Not done' gap (payapps ROADMAP:139, waiver/notice state boxes) that PR #20878 had already closed; slug_dupe found it, but the gap list should drop items a merged PR names."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "seller-books' biome is not installed in a fresh clone (no node_modules); I installed @biomejs/biome@2.6.8 into the scratchpad with npm to format. The deploy red on main today is exactly an unformatted file, so a one-line recipe for running a venture's pinned biome without pnpm install would help."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "Step 0 security queue said 15 claimed, 0 workable; ideas inbox empty; deploy red for bet #5 already had two open PRs (#21023, #21069, one moved 13 min before), so per --bets I left the deploy to them.",
+      "did": "took the 'Start here' front-door pick for bet #5",
+      "result": "page landed with tests"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post or docs/reports agent doc: the deliverable is itself a customer-facing SEO page for the paid product (the 'For your business' kind of writing goals.md asks for), and nothing here needs a handoff note.",
+      "did": "README page list updated instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site: /estate-sale-flipping-taxes (customer SEO page)"
+  ],
+  "goal": "$10k MRR: search traffic to the seller-books paid app (bet #5), the bet with the fewest front-door PRs",
+  "notes": "Verification: node --test test/*.test.mjs in apps/seller-books-site: 340 pass, 0 fail. biome 2.6.8 check apps/seller-books-site: no fixes, 1 pre-existing warning. venture-preflight seller-books run in background (see PR). Sources: no new outside source (proxy refuses outside hosts); IRC 1014 rule as stated by ventures/gift-vs-inherit-basis-calculator; Pub 334/583, Treas. Reg. 1.61-6 quotes reused from site constants.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "739034d0-74d7-5a87-ae38-d4dd2ee4e8df",
+    "transcripts": 1,
+    "first": "2026-12-01T14:24:47Z",
+    "last": "2026-12-01T14:32:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 91,
+        "output": 31511,
+        "thinking": 6959,
+        "cache_read": 4807109,
+        "cache_write_5m": 0,
+        "cache_write_1h": 116189,
+        "api_equivalent_usd": 2.5215,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 91,
+      "output": 31511,
+      "thinking": 6959,
+      "cache_read": 4807109,
+      "cache_write_5m": 0,
+      "cache_write_1h": 116189,
+      "api_equivalent_usd": 2.5215,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 49,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.5,
+      "active_minutes": 7.5,
+      "model_minutes": 4.65,
+      "tool_minutes": 2.85,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a tax-content writer drafting a sourced SEO page with a worked example and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 119.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
