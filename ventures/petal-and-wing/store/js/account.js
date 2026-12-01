@@ -236,11 +236,12 @@ export const KNOWN_KEYS = [
 /** All of this store's data as one object, ready to download. */
 export function exportAll(storage, now = new Date()) {
   const data = {};
+  const rawKeys = [];
   for (const k of storeKeys(storage)) {
     let raw = null;
     try { raw = storage.getItem(k); } catch { raw = null; }
     if (raw == null) continue;
-    try { data[k] = JSON.parse(raw); } catch { data[k] = raw; }
+    try { data[k] = JSON.parse(raw); } catch { data[k] = raw; rawKeys.push(k); }
   }
   return {
     kind: EXPORT_KIND,
@@ -248,7 +249,13 @@ export function exportAll(storage, now = new Date()) {
     exportedAt: new Date(now).toISOString(),
     note: 'Petal & Wing data from one browser: cart, measurements, details, plans and order files. Keep it private: it holds your measurements and contact details.',
     data,
+    rawKeys,
   };
+}
+
+/** The stored text for one exported value (raw keys were not JSON in storage). */
+function storedText(k, v, rawKeys) {
+  return rawKeys.includes(k) && typeof v === 'string' ? v : JSON.stringify(v);
 }
 
 /** File name for the export. */
@@ -276,9 +283,10 @@ export function parseImport(input) {
   if (Number(obj.version) > EXPORT_VERSION) return fail('That export comes from a newer version of the store. Refresh the page and try again.');
   const entries = [];
   const skipped = [];
+  const rawKeys = Array.isArray(obj.rawKeys) ? obj.rawKeys.filter((k) => typeof k === 'string') : [];
   for (const [k, v] of Object.entries(obj.data)) {
     if (!KEY_RE.test(k) || v === undefined) { skipped.push(k); continue; }
-    const text = typeof v === 'string' && (k === usage.OPT_OUT_KEY) ? v : JSON.stringify(v);
+    const text = storedText(k, v, rawKeys);
     if (typeof text !== 'string' || text.length > MAX_IMPORT) { skipped.push(k); continue; }
     entries.push([k, text]);
   }
@@ -304,7 +312,7 @@ export function applyImport(storage, parsed, { mode = 'replace' } = {}) {
     // Put back what was there (quota errors land here).
     try {
       deleteAll(storage, { keep: new Set() });
-      for (const [k, v] of Object.entries(backup.data)) storage.setItem(k, typeof v === 'string' && k === usage.OPT_OUT_KEY ? v : JSON.stringify(v));
+      for (const [k, v] of Object.entries(backup.data)) storage.setItem(k, storedText(k, v, backup.rawKeys));
     } catch { /* best effort */ }
     return { ok: false, written: [], error: 'The import did not fit in this browser’s storage. Nothing was changed.' };
   }
