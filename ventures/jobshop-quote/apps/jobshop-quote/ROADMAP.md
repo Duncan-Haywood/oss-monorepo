@@ -1427,6 +1427,25 @@ checks the pair. No customers yet.
   `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
   done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
   part's, not a claim that the print leaves that dimension untoleranced.
+- Tolerance check, ISO 2768 at the drawing's own dimensions (2026-12-01, every plan, claim
+  `iso-2768-drawing-dims`; the entry above's "Not done"). Why: the title block's class governs the
+  dimensions the print leaves untoleranced, and the CAD file's box and holes are the part's sizes,
+  not those dimensions; a drawing PDF with a text layer names them. `drawingSizesFromText`
+  (`src/shared/drawing-sizes.ts`) reads a metric drawing's untoleranced linear dimensions: a number
+  counts only on a line that holds nothing but dimensions once the first article reader's
+  characteristics (toleranced dimensions, threads, GD&T, finishes) are taken out, so title blocks,
+  notes, dates, scales and part numbers never count. Left out and said so: inch drawings, radii and
+  chamfers (ISO 2768-1 table 2, not table 1), angles, reference dimensions in brackets, repeats
+  (4X 10), a border's zone numbers, bare whole numbers below 3 and 1900-2100. The RFQ detail carries
+  each PDF's `drawingSizes`; the RFQ review and the quote line read a class with no size at them
+  (the drawing named for the part, or the only drawing on a one-part RFQ, the CAD file rule), ahead
+  of the CAD sizes: "ISO 2768-m, a 0.0079 in (0.20 mm) zone, at the drawing's 1.5 mm dimension (text
+  line 11) (0.5-3 mm, ISO 2768-1); ±0.3 mm at its 80 mm dimension (text line 3)". Reads only. Tests:
+  `src/shared/drawing-sizes.test.ts` (values by hand from table 1), `test/worker/drawing-sizes.test.ts`
+  (the RFQ detail: metric drawing, inch drawing, CAD file). Not done: basic dimensions (their box is
+  not in the text, so a print full of them is read as untoleranced; every size names its text line
+  for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
+  chamfers; the angular table.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
@@ -1925,7 +1944,8 @@ checks the pair. No customers yet.
 
 16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
     callout's size, limit dimensions; ISO 2768 at the size written with the class done 2026-12-01,
-    iso-2768-at-size): the tolerances read from a drawing PDF's dimension text (not only the labelled
+    iso-2768-at-size; at the drawing's untoleranced dimensions done 2026-12-01,
+    iso-2768-drawing-dims): the tolerances read from a drawing PDF's dimension text (not only the labelled
     tolerance line; `fai-characteristics.ts` already finds them), and band limits an admin can set per
     shop, if shops ask.
 
