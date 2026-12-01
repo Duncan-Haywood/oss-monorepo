@@ -4,6 +4,7 @@
 // carry the uploader's attestation that the file contains no CUI (docs/SECURITY.md).
 
 import { type ArtifactLine, artifactLines, SHA256_HEX } from "@shared/artifact-list";
+import { normaliseObjectiveIds } from "@shared/controls";
 import { and, count, desc, eq, isNotNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { affirmation, controlEvidenceLink, evidence, keptArtifact } from "../../db/schema";
@@ -92,6 +93,7 @@ export async function uploadEvidence(
     sizeBytes: file.size,
     sha256,
     r2Key: key,
+    objectiveIds: null,
     uploadedBy: actorUserId,
     createdAt: ctx.now(),
   };
@@ -131,7 +133,11 @@ export async function listEvidence(ctx: AppContext, orgId: string, controlId?: s
       .orderBy(desc(evidence.createdAt))
       .all(),
     ctx.db
-      .select({ linkId: controlEvidenceLink.id, row: evidence })
+      .select({
+        linkId: controlEvidenceLink.id,
+        linkObjectiveIds: controlEvidenceLink.objectiveIds,
+        row: evidence,
+      })
       .from(controlEvidenceLink)
       .innerJoin(
         evidence,
@@ -148,8 +154,68 @@ export async function listEvidence(ctx: AppContext, orgId: string, controlId?: s
     ...own.map((r) => ({ ...toDto(r), linkId: null as string | null })),
     ...linked
       .filter((l) => !ownIds.has(l.row.id))
-      .map((l) => ({ ...toDto(l.row), linkId: l.linkId as string | null })),
+      // The file's own tags name objectives of the requirement it was uploaded to; on a linked
+      // requirement only the link's tags mean anything.
+      .map((l) => ({
+        ...toDto(l.row),
+        objectiveIds: l.linkObjectiveIds,
+        linkId: l.linkId as string | null,
+      })),
   ];
+}
+
+/**
+ * Tag a file to some of a requirement's SP 800-171A objectives ("3.1.1[a]"), or to the whole
+ * requirement with an empty list. The file must be on the requirement: uploaded to it (the tags go
+ * on the file) or linked to it (the tags go on the link, so one file can back 3.1.1[a] and
+ * 3.1.2[b] at once). Unknown objective ids are refused, not dropped.
+ */
+export async function setEvidenceObjectives(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  controlId: string,
+  evidenceId: string,
+  objectiveIds: readonly string[],
+) {
+  const def = requireControl(controlId);
+  const { ids, unknown } = normaliseObjectiveIds(def.objectives, objectiveIds);
+  if (unknown.length)
+    throw badRequest(`Not an objective of ${def.id}: ${unknown.slice(0, 5).join(", ")}`);
+  const stored = ids.length ? ids : null;
+  const file = await ctx.db
+    .select({ id: evidence.id, controlId: evidence.controlId })
+    .from(evidence)
+    .where(and(eq(evidence.orgId, orgId), eq(evidence.id, evidenceId)))
+    .get();
+  if (!file) throw notFound("Evidence");
+  if (file.controlId === def.id) {
+    await ctx.db
+      .update(evidence)
+      .set({ objectiveIds: stored })
+      .where(and(eq(evidence.orgId, orgId), eq(evidence.id, evidenceId)));
+  } else {
+    const where = and(
+      eq(controlEvidenceLink.orgId, orgId),
+      eq(controlEvidenceLink.controlId, def.id),
+      eq(controlEvidenceLink.evidenceId, evidenceId),
+    );
+    const link = await ctx.db
+      .select({ id: controlEvidenceLink.id })
+      .from(controlEvidenceLink)
+      .where(where)
+      .get();
+    if (!link) throw notFound("Evidence on this requirement");
+    await ctx.db.update(controlEvidenceLink).set({ objectiveIds: stored }).where(where);
+  }
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: "evidence.objectives",
+    targetType: "evidence",
+    targetId: evidenceId,
+  });
+  return { controlId: def.id, evidenceId, objectiveIds: ids };
 }
 
 /** Titles of every file that is evidence for one requirement, uploaded to it or linked. */
