@@ -71,6 +71,13 @@ in order:
    mixed lengths took 2.4 to 12.5% fewer feet but 2 to 11 more boards (`plates-bench.mjs`, pinned by its test).
    Not done: the material list does not yet show the treated/untreated plate split on its own line, and no
    second storey or rake plates in the bench.
+   Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
+   bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
+   with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
+   gable on the same footprint, and 3 of 4 hips missed the 1/300 option's 40% high; a full-length ridge vent took
+   12 to 20 soffit vents to stay balanced; sizing on sloped roof area ran 21 to 63% over (`roof-vents-bench.mjs`,
+   pinned by its test). Not done: box vents are bench arithmetic only (ventilation.mjs does not count them), no
+   gable or power vents, no outline (L or T) roofs.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
