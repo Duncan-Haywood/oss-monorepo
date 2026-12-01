@@ -235,6 +235,31 @@ method, write it down and keep using it; which suits your records is a
 question for you and your preparer, not something the app decides, and none
 of this is tax advice.
 
+### An estate sale bought over a weekend (added 2026-12-01)
+
+An estate sale often runs Friday to Sunday, and a sourcing sheet often
+records the haul the way it happened: Friday's rows carry the $300 receipt,
+and the pieces picked up on Saturday and Sunday are typed in with no cost.
+Seller Books groups a sheet's lot column by lot name and purchase date, so
+until today those weekend rows came back skipped, "no cost on any of its
+rows". Now rows with the same lot name, no cost of their own, bought within
+three days of the one day that has a cost and in the same calendar year,
+join that day's lot. The lot is dated the first day, each item keeps the day
+it was actually bought, and the import preview lists the days it joined.
+
+In the app's test example the $300 haul holds a dresser expected to sell for
+$150, a lamp for $30, a rug for $60 and a mirror for $60, on three days. With
+an expected price on every piece, the cost splits by value: $150.00, $30.00,
+$60.00 and $60.00, adding back to $300.00.
+
+What it does not guess. Two same-named days that each carry a cost stay two
+purchases, because "Goodwill bin" on Monday and again on Tuesday is usually
+two bins. A day with no cost that sits between two paid days is skipped,
+and the reason names both dates so you can say which one it belongs to. And
+if the same lot cost is written on each day's rows, the preview warns that
+it would be counted twice. A lot never crosses December 31, since each year's
+Schedule C counts its own purchases. None of this is tax advice.
+
 ### A storage unit, worked both ways (added 2026-11-29)
 
 Storage-unit, pallet and bins flippers buy everything this way: one price for
