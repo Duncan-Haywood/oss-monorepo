@@ -38,7 +38,7 @@ import type {
 } from "@shared/api/types";
 import { companyContactPrefill, nameAddressPhone, nameAndAddress } from "@shared/company-contact";
 import { formatCents } from "@shared/money";
-import { propertyPlacePrefill } from "@shared/property-place";
+import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { changeOrderItems, changeOrders, lienNoticeSends, projects } from "../../db/schema";
@@ -57,6 +57,16 @@ function parseState(state: string) {
   }
 }
 
+/** The job's saved property state, when it is one the package knows (else null, never a 400). */
+function savedState(code: string | null | undefined): string | null {
+  if (!code) return null;
+  try {
+    return normalizeState(code);
+  } catch {
+    return null;
+  }
+}
+
 async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
   const p = await ctx.db
     .select({
@@ -69,6 +79,7 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       caFirstFurnishedOn: projects.caFirstFurnishedOn,
       propertyCounty: projects.propertyCounty,
       propertyCity: projects.propertyCity,
+      lienState: projects.lienState,
       isSample: projects.isSample,
     })
     .from(projects)
@@ -123,7 +134,8 @@ export async function noticeOverview(
     orgContact(ctx, orgId),
   ]);
   const claimant = contact.name;
-  const state = stateQuery ? parseState(stateQuery) : null;
+  // The query's state, else the job's property state (set on the new-job form or the lien panel).
+  const state = stateQuery ? parseState(stateQuery) : savedState(p.lienState);
   const prefill: Record<string, string> = {
     // Wyoming's "Name, address and telephone number ... and contact person": the company's own,
     // saved once (migration 0121); the contact person is the user's to add.
@@ -133,13 +145,15 @@ export async function noticeOverview(
     propertyDescription: p.name,
     signedDate: ctx.now().toISOString().slice(0, 10),
   };
-  if (p.location) prefill.propertyAddress = p.location;
+  // The street address with the town and state the job keeps apart (`jobAddress`).
+  const address = jobAddress(p);
+  if (address) prefill.propertyAddress = address;
   // California's items (§§ 8102, 8202), from what the job already holds. The relationship to the
   // parties is left for the user: PayApps does not know whether they are a sub or a supplier.
   if (p.ownerName) prefill.ownerNameAddress = p.ownerName;
   prefill.directContractor = [p.gcName, p.gcAddress].filter(Boolean).join("\n");
   prefill.hiredBy = p.gcName;
-  prefill.siteDescription = [p.name, p.location].filter(Boolean).join(", ");
+  prefill.siteDescription = [p.name, address].filter(Boolean).join(", ");
   // California's "Your company: name, address and relationship to the parties".
   prefill.claimant = nameAndAddress(contact);
   // Florida's Notice to Owner (§ 713.06(2)(c)): the lienor's name, and the contractor as the first
@@ -158,7 +172,7 @@ export async function noticeOverview(
   // Ohio's notice of furnishing (§ 1311.05(B)): the original contractor's address and the property.
   // The designee and the date first furnished come from the notice of commencement and the user.
   if (p.gcAddress) prefill.originalContractorAddress = p.gcAddress;
-  prefill.propertyLocation = p.location || p.name;
+  prefill.propertyLocation = address || p.name;
   // Arizona's "____ County, Arizona" and Michigan's recording county, from the job.
   Object.assign(prefill, propertyPlacePrefill(p));
   prefill.estimate = formatCents(
@@ -377,7 +391,7 @@ export async function caProofDocument(
     tracking: r.tracking ?? undefined,
     declarant: declarant.trim() || claimant,
     claimant,
-    siteDescription: [p.name, p.location].filter(Boolean).join(", "),
+    siteDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
   });
   return { document, sample: p.isSample, recipient: r.recipient };
 }

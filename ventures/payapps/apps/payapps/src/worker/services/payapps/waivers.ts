@@ -22,6 +22,7 @@ import {
   listForms,
   normalizeState,
   render,
+  STATUTORY_STATES,
   type ValidationError,
   type WaiverData,
 } from "@lien-waivers";
@@ -37,7 +38,7 @@ import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
 import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
-import { propertyPlacePrefill } from "@shared/property-place";
+import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import {
   type WaiverFollowUpInput,
   type WaiverToSend,
@@ -60,6 +61,19 @@ function parseState(state: string) {
     throw badRequest(`Unknown US state code: ${state}`);
   }
 }
+
+/** The job's saved property state, when it is one the package knows (else null, never a 400). */
+function savedState(code: string | null | undefined): string | null {
+  if (!code) return null;
+  try {
+    return normalizeState(code);
+  } catch {
+    return null;
+  }
+}
+
+/** States whose statutory waiver text is encoded: the waiver panel's picker lists them first. */
+const STATUTORY_CODES: readonly string[] = STATUTORY_STATES.map((s) => s.state);
 
 /** The state's usual form of `kind`, or the one named by `formId` (it must be of that kind). */
 const formFor = (state: string, kind: WaiverKind, formId?: string | null): FormDefinition => {
@@ -218,8 +232,9 @@ export function prefillFor(
     claimantName: claimant,
     customerName: p.gcName,
     ownerName: p.ownerName,
-    jobLocation: p.location,
-    jobDescription: [p.name, p.location].filter(Boolean).join(", "),
+    // The street address with the town and state the job keeps apart (`jobAddress`).
+    jobLocation: jobAddress(p),
+    jobDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
     projectName: p.name,
     jobNumber: p.number,
     throughDate: app.periodTo,
@@ -276,7 +291,7 @@ function maPrefill(
     previousPaymentsCents: s.lessPreviousCertificatesCents,
     currentAmountDueCents: s.currentPaymentDueCents,
     pendingChangeOrders: formatCents(pending),
-    propertyDescription: [b.project.name, b.project.location].filter(Boolean).join(", "),
+    propertyDescription: [b.project.name, jobAddress(b.project)].filter(Boolean).join(", "),
     paymentAmountWords: amountInWords(paymentCents),
     invoiceDate: app.applicationDate,
   };
@@ -407,7 +422,10 @@ export async function waiverOverview(
       .orderBy(desc(lienWaivers.createdAt))
       .all(),
   ]);
-  const state = stateQuery ? parseState(stateQuery) : (onJob[0]?.state ?? null);
+  // The query's state, else the last waiver's on this job, else the job's property state.
+  const state = stateQuery
+    ? parseState(stateQuery)
+    : (onJob[0]?.state ?? savedState(b.project.lienState));
   const forms = state ? listForms(state) : [];
   const { app, computed } = findPayApp(b, payAppId);
   const paidCents = paidAmountOf(app, computed);
@@ -440,6 +458,7 @@ export async function waiverOverview(
       ...priorUnpaidConditional(b, payAppId, onJob, state),
     },
     state,
+    statutoryStates: [...STATUTORY_CODES],
     forms: forms.map(formDto),
     alternatives: state ? alternativeForms(state).map(formDto) : [],
     gaNoc: { filed: b.project.gaNocFiled, contractor: b.project.gaNocContractor },

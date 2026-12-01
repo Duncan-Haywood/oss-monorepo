@@ -83,6 +83,12 @@ for o in orders:
         for i, v in enumerate([c["low"]["unit_cost"] * ln["qty"], c["high"]["unit_cost"] * ln["qty"], pr[0] * ln["qty"], pr[1] * ln["qty"]]):
             tot[i] += v
         units += ln["qty"]
+    # Order-level charges (fit block, batch setup), as wardrobe.py's order() adds them.
+    extra = W.order_level([{"piece": l["piece"], "route": l["route"]} for l in o["lines"]], pieces)
+    for x in extra:
+        for i, v in enumerate([x["cost"][0], x["cost"][1], x["cost"][0] * (1 + o["markup"]), x["cost"][1] * (1 + o["markup"])]):
+            tot[i] += v
+    o["orderLevel"] = [{"id": x["id"], "cost": x["cost"]} for x in extra]
     o["depositPct"] = DEPOSIT
     o["expected"] = {"cost": tot[:2], "price": tot[2:], "units": units,
                      "deposit": [tot[2] * DEPOSIT, tot[3] * DEPOSIT],

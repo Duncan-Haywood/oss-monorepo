@@ -727,6 +727,7 @@ export interface NoticeFormDto {
 export interface NoticeOverviewDto {
   /** Whether the org's plan includes lien waivers and notices (Crew and up). */
   enabled: boolean;
+  /** The query's state, else the job's property state (`lienState`), else null. */
   state: string | null;
   notices: NoticeFormDto[];
   /** States with an encoded notice (Arizona, California, Florida, Michigan, Ohio, Texas and Wyoming today). */
@@ -989,8 +990,13 @@ export interface WaiverOverviewDto {
   suggestedKind: WaiverKind;
   /** Prefill from the job and pay app; the editor shows only the keys the chosen form declares. */
   prefill: Record<string, string | number>;
-  /** Forms for `state` (the query's, else the last waiver's on this job), or [] when none is known. */
+  /**
+   * Forms for `state` (the query's, else the last waiver's on this job, else the job's property
+   * state), or [] when none is known.
+   */
   state: string | null;
+  /** States whose statutory waiver text is encoded (the panel's picker lists them first). */
+  statutoryStates: string[];
   forms: WaiverFormDto[];
   /**
    * Forms offered beside `forms` for only some jobs in the state, each with `appliesTo`

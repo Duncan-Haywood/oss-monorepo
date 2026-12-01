@@ -1,0 +1,336 @@
+{
+  "id": "AC-004",
+  "name": "Satin evening gloves, elbow length, with pearl button",
+  "category": "accessory",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Elbow-length evening gloves in stretch silk satin, cut close to the hand and arm so they stay up without gathering. A short vent on the inner wrist closes with one pearl button and a satin rouleau loop, so the hand can slip out at dinner. Sewn with fourchettes for a fine finger fit and three lines of tonal points on the back of the hand.",
+  "design_details": [
+    "Elbow length (about 46 cm overall at M), cut with the stretch running around the hand and arm",
+    "Fourchettes between the fingers and a set-in thumb for a slim, accurate finger fit",
+    "Three rows of tonal points stitching on the back of the hand, 3.5 cm long",
+    "5 cm vent on the inner (palm-side) wrist, closed with one 10 mm pearl button and a self-satin rouleau loop",
+    "Top edge turned 1.5 cm and coverstitched; no elastic, so no ridge on the arm"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M118 170 C106 160 94 142 92 126 C91 114 104 110 109 122 L114 134 L114 64 C114 54 128 54 128 64 L128 108 L131 108 L131 52 C131 42 145 42 145 52 L145 106 L148 106 L148 58 C148 48 162 48 162 58 L162 108 L165 110 L165 78 C165 68 178 68 178 78 L178 128 C180 150 178 162 176 172 C180 240 188 320 190 390 L108 390 C110 320 116 240 118 170 Z\" fill=\"#fff\"/><path d=\"M134 116 L135 150 M146 114 L146 150 M158 116 L157 150\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M134 116 L135 150 M146 114 L146 150 M158 116 L157 150\" stroke-width=\"0.4\"/><path d=\"M109 381 L189 381\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M110 360 C140 364 170 364 189 360\" stroke-dasharray=\"2 2\" stroke-width=\"0.5\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M118 170 C106 160 94 142 92 126 C91 114 104 110 109 122 L114 134 L114 64 C114 54 128 54 128 64 L128 108 L131 108 L131 52 C131 42 145 42 145 52 L145 106 L148 106 L148 58 C148 48 162 48 162 58 L162 108 L165 110 L165 78 C165 68 178 68 178 78 L178 128 C180 150 178 162 176 172 C180 240 188 320 190 390 L108 390 C110 320 116 240 118 170 Z\" fill=\"#fff\"/><path d=\"M128 108 L129 130 M145 106 L146 130 M162 108 L162 130\" stroke-width=\"0.7\"/><path d=\"M109 122 C112 140 116 156 118 170\" stroke-width=\"0.8\"/><path d=\"M150 168 L150 200\" stroke-width=\"1.2\"/><path d=\"M147 170 L147 198 M153 170 L153 198\" stroke-dasharray=\"3 2\" stroke-width=\"0.7\"/><path d=\"M142 176 C136 172 136 182 142 180\" stroke-width=\"1\"/><circle cx=\"155\" cy=\"178\" r=\"3.6\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"155\" cy=\"178\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M109 381 L189 381\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></g></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M90 40 L210 40 L216 360 L84 360 Z\" fill=\"#fff\"/><path d=\"M150 40 L150 250\" stroke-width=\"1.5\"/><path d=\"M140 44 L140 246 M160 44 L160 246\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M150 250 L150 254\" stroke-width=\"0.8\"/><path d=\"M118 120 C100 104 100 140 118 132 L148 126\" stroke-width=\"1.4\"/><circle cx=\"172\" cy=\"124\" r=\"16\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"172\" cy=\"124\" r=\"5\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M160 112 C166 106 178 106 184 112\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "M (hand circumference 18-19.5 cm)",
+  "size_range": [
+    "S",
+    "M",
+    "L"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Stretch silk satin",
+      "composition": "~92% silk, 8% elastane",
+      "weight": "~19-22 momme (90-110 gsm)",
+      "width_cm": 135,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        32,
+        60
+      ],
+      "alternatives": [
+        "Polyamide-elastane stretch satin (machine washable, about a third of the cost)"
+      ],
+      "notes": "Per pair: two tranks, thumbs, fourchettes and the rouleau, with stretch across the hand. Pair cut from one length so the sheen matches."
+    },
+    {
+      "role": "stay",
+      "name": "Silk organza stay",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.05,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Behind the wrist vent and button."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Pearl buttons",
+      "spec": "10 mm glass pearl shank buttons (freshwater pearl with a sewn-on shank in the atelier route)",
+      "qty": 3,
+      "placement": "Wrist vent; 1 spare",
+      "est_cost_each": [
+        0.6,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester or silk thread Tex 18, colour matched; stretch stitch",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Small printed size/content label inside the top edge",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, stretch running across the hand; pair cut with tranks mirrored and nap matched. Fourchettes and thumbs cut from the same length."
+    },
+    {
+      "area": "Points",
+      "spec": "Three rows of points sewn flat on the back of the trank before assembly, 3.5 cm long, 6 mm apart, fine needle (65/9) and short stitch."
+    },
+    {
+      "area": "Fingers and thumb",
+      "spec": "Thumb set into the trank; fourchettes sewn in with a narrow 3-thread overlock or a 2 mm stretch stitch inseam and turned; fingertips rounded and sewn last."
+    },
+    {
+      "area": "Wrist vent",
+      "spec": "Organza stay behind the vent; vent faced with self satin, 5 cm long; rouleau loop caught into the facing; pearl button sewn with a thread shank through the stay."
+    },
+    {
+      "area": "Top edge",
+      "spec": "Turned 1.5 cm and coverstitched or hand-catch-stitched; long seam pressed with a silk cloth on a sleeve board."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Laid off on warm hand forms to set the shape; paired and inspected for sheen match."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Palm width",
+      "how": "Across palm at base of fingers, laid flat, unstretched",
+      "base": 8.2,
+      "tol": 0.2,
+      "grade": 0.6
+    },
+    {
+      "code": "B",
+      "name": "Middle finger length",
+      "how": "Fork to tip of middle finger",
+      "base": 8.0,
+      "tol": 0.2,
+      "grade": 0.25
+    },
+    {
+      "code": "C",
+      "name": "Thumb length",
+      "how": "Thumb crotch to tip",
+      "base": 6.0,
+      "tol": 0.2,
+      "grade": 0.2
+    },
+    {
+      "code": "D",
+      "name": "Overall length",
+      "how": "Tip of middle finger to top edge",
+      "base": 46,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Wrist width",
+      "how": "Across the wrist, vent closed, laid flat",
+      "base": 7.5,
+      "tol": 0.3,
+      "grade": 0.4
+    },
+    {
+      "code": "F",
+      "name": "Top opening",
+      "how": "Across the top edge, laid flat, relaxed",
+      "base": 11.5,
+      "tol": 0.4,
+      "grade": 0.6
+    },
+    {
+      "code": "G",
+      "name": "Vent length",
+      "how": "Top of vent to its lower end",
+      "base": 5,
+      "tol": 0.2,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "elbow",
+      "choices": [
+        {
+          "id": "wrist",
+          "label": "Short (to the wrist)",
+          "instructions": "Cut the trank at the wrist bone plus 4 cm; vent 3 cm with the same button.",
+          "pom_delta": {
+            "D": -26,
+            "F": -4,
+            "G": -2
+          },
+          "material_delta": -0.2,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "elbow",
+          "label": "Elbow length (base)"
+        },
+        {
+          "id": "opera",
+          "label": "Opera (above the elbow)",
+          "instructions": "Extend 14 cm above the elbow; needs the upper arm measurement; add a 1 cm silicone-free grip of self bias inside the top edge.",
+          "pom_delta": {
+            "D": 14,
+            "F": 3
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "label": "Wrist buttons",
+      "default": "one_pearl",
+      "choices": [
+        {
+          "id": "one_pearl",
+          "label": "One pearl button (base)"
+        },
+        {
+          "id": "three_pearl",
+          "label": "Three pearl buttons up a longer vent",
+          "instructions": "Lengthen the vent to 10 cm with three pearl buttons and rouleau loops 3 cm apart.",
+          "pom_delta": {
+            "G": 5
+          },
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1.5,
+            6
+          ]
+        },
+        {
+          "id": "covered",
+          "label": "Self-covered satin button",
+          "instructions": "Replace the pearl with a 10 mm self-covered button.",
+          "labour_delta_minutes": 3
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "unlined",
+      "choices": [
+        {
+          "id": "unlined",
+          "label": "Unlined (base)"
+        },
+        {
+          "id": "silk_jersey",
+          "label": "Silk jersey lined (winter)",
+          "instructions": "Glove-shaped silk jersey lining sewn separately and tacked at fingertips and top edge; size up the trank 0.3 cm across the palm.",
+          "pom_delta": {
+            "A": 0.3
+          },
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            6,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "points",
+      "label": "Back stitching",
+      "default": "points",
+      "choices": [
+        {
+          "id": "points",
+          "label": "Three rows of tonal points (base)"
+        },
+        {
+          "id": "plain",
+          "label": "Plain back",
+          "instructions": "Omit the points.",
+          "labour_delta_minutes": -8
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "Blush",
+    "Lilac",
+    "Powder blue",
+    "Black"
+  ],
+  "mtm_measurements": [
+    "Hand circumference around the knuckles (excluding thumb), dominant hand",
+    "Wrist circumference",
+    "Middle finger length (tip to base crease on palm side)",
+    "Hand length (wrist crease to middle fingertip)",
+    "Forearm circumference at the widest point",
+    "Arm circumference just below the elbow",
+    "Wrist to elbow length (inside of the arm, arm straight)",
+    "Upper arm circumference if the opera length is chosen"
+  ],
+  "labour_minutes": [
+    70,
+    120
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A dressmaker with fine-fabric experience can make these from a glove pattern adjusted to the client's hand tracing; a trial in cheap stretch satin is worth it for long or slim fingers."
+    },
+    "mtm_factory": {
+      "notes": "Use a glove or fine-lingerie factory: standard garment lines rarely sew fourchettes. Send the hand measurements and a hand tracing; they adjust the nearest S/M/L template. Ask for the sheen-matched pair photo before shipping."
+    },
+    "bulk_factory": {
+      "notes": "Fabric gloves are made in graded S/M/L routinely. Main risks: sheen mismatch across a pair and puckered fourchettes; approve both on the size set.",
+      "moq": [
+        60,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Pair matched in sheen, colour and length within 0.5 cm",
+    "Fourchettes flat, fingertips smooth and round, no skipped stitches",
+    "Points rows straight and parallel, equal length",
+    "Pearl button secure on a thread shank (pull test 2 kg), loop fits the button snugly",
+    "Top edge lies flat on the arm with no ripple",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Hand wash cool in mild silk detergent, roll in a towel and dry flat; reshape on the hand while slightly damp. Do not wring or tumble dry; store flat.",
+  "labels": "Small printed size/content label (fibres, country of origin) inside the top edge of the left glove.",
+  "packaging": "Laid flat as a pair, folded once at the wrist, interleaved with tissue in a flat box or envelope.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Elbow-length satin evening gloves with a wrist button are a generic, long-established accessory. No logo, branded button, monogram or signature cuff is used; the pearl button is a plain unbranded glass or freshwater pearl."
+  },
+  "open_questions": [
+    "Glass pearl (washable, consistent) or freshwater pearl (each one different, hand wash only): confirm with the client"
+  ]
+}

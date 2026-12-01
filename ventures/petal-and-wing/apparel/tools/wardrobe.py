@@ -5,6 +5,7 @@
   wardrobe.py render [ids...]        write out/html/<id>.html tech packs (then tools/pdf.mjs)
   wardrobe.py catalog                write out/catalog.xlsx, out/catalog.json (for the selector)
   wardrobe.py order <order.json>     write a client order pack: per-line tech packs + order sheet
+  wardrobe.py embellish-options      add/refresh the embellishment-method option on embellished pieces
 
 Costs are planning estimates from environments.json and each piece's ranges.
 """
@@ -16,7 +17,7 @@ PIECES = ROOT / "pieces"
 OUT = ROOT / "out"
 ENV = json.loads((ROOT / "environments.json").read_text())
 SCHEMA = json.loads((ROOT / "schema.json").read_text())
-ENV_ORDER = ["atelier_one_off", "mtm_factory", "bulk_factory"]
+ENV_ORDER = ["mtm_factory", "atelier_one_off", "bulk_factory"]
 SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL"]
 
 
@@ -59,21 +60,92 @@ def cost(p, env_key, qty=1, selected=None):
             cons = m["consumption"] + (d_mat if k == 0 else 0)
             mat += max(cons, 0) * m["est_cost_per_unit"][i]
         trims = sum(t["qty"] * t["est_cost_each"][i] for t in p["trims"]) + d_cost[i]
-        mins = (p["labour_minutes"][i] + d_lab) * e["efficiency"]
+        # Options can cut labour (a simpler finish, machine embellishment), but
+        # never below a floor share of the spec's own minutes.
+        base_min = p["labour_minutes"][i]
+        mins = max(base_min + d_lab, base_min * ENV.get("labour_floor_pct", 0)) * e["efficiency"]
         lab = mins * e["labour_rate_per_min"][i]
         sub = mat + trims + lab
         unit = sub * (1 + e["overhead_pct"])
         run = qty if env_key != "bulk_factory" else max(qty, e.get("default_run_qty", 1))
         setup = e["setup_per_style"][i] / run
+        freight = (e.get("freight_per_unit") or [0, 0])[i]
         res[side] = {"materials": mat, "trims": trims, "labour": lab, "labour_min": mins,
-                     "overhead": sub * e["overhead_pct"], "setup_share": setup,
-                     "unit_cost": unit + setup}
+                     "overhead": sub * e["overhead_pct"], "setup_share": setup, "freight": freight,
+                     "unit_cost": unit + setup + freight}
     return res
+
+
+DEFAULT_ROUTE = ENV.get("default_route", "mtm_factory")
+
+
+def order_level(lines, pieces, first_garment_order=True):
+    """One-time charges for an order: the client's fit block (her first garment
+    order only) and one batch setup per factory route used. Returns a list of
+    {id, label, covers, cost:[low, high]}."""
+    ol = ENV.get("order_level", {})
+    out = []
+    fb = ol.get("fit_block")
+    if fb and first_garment_order and any(pieces[l["piece"]]["category"] in fb["applies_to_categories"] for l in lines):
+        out.append({"id": "fit_block", "label": fb["label"], "covers": fb["covers"], "cost": list(fb["cost"])})
+    bs = ol.get("batch_setup")
+    if bs:
+        routes = sorted({l.get("route", DEFAULT_ROUTE) for l in lines} & set(bs["applies_to_routes"]))
+        for r in routes:
+            out.append({"id": f"batch_setup:{r}", "label": f'{bs["label"]}: {ENV["environments"][r]["label"]}',
+                        "covers": bs["covers"], "cost": list(bs["cost"])})
+    return out
 
 
 def price(c, markup=None):
     m = ENV["markup"]["default"] if markup is None else markup
     return [c["low"]["unit_cost"] * (1 + m), c["high"]["unit_cost"] * (1 + m)]
+
+
+EMBELLISH_WORDS = ("bead", "sequin", "crystal", "pearl", "embroider", "appliqu", "paillette", "rhinestone", "diamante", "bugle")
+
+
+def embellishment_minutes(p):
+    """Estimated hand-embellishment minutes in a spec: its mid labour minus a
+    plain-construction baseline for its category, when the spec names beads,
+    sequins, crystals, pearls or embroidery. 0 when it has none to speak of."""
+    em = ENV.get("embellishment_methods", {})
+    text = " ".join([p["name"], p["description"], *p["design_details"],
+                     *(t["name"] + " " + t["spec"] for t in p["trims"])]).lower()
+    if not any(w in text for w in EMBELLISH_WORDS):
+        return 0
+    base = em.get("baseline_minutes", {}).get(p["category"], 300)
+    e = (p["labour_minutes"][0] + p["labour_minutes"][1]) / 2 - base
+    return e if e >= em.get("min_embellishment_minutes", 300) else 0
+
+
+def embellish_options(write=True):
+    """Add (or refresh) an 'embellishment_method' tailoring option on every
+    spec with substantial hand embellishment: hand (as specified), machine
+    embroidery with hot-fix crystals, or ready-embellished fabric/appliques.
+    Idempotent. Returns the ids changed."""
+    methods = ENV.get("embellishment_methods", {}).get("methods", [])
+    changed = []
+    for f in sorted(PIECES.glob("*.json")):
+        p = json.loads(f.read_text())
+        e = embellishment_minutes(p)
+        opts = [o for o in p["tailoring_options"] if o["id"] != "embellishment_method"]
+        if e and methods:
+            choices = []
+            for m in methods:
+                c = {"id": m["id"], "label": m["label"], "instructions": m["instructions"]}
+                if m["labour_share"] != 1.0:
+                    c["labour_delta_minutes"] = -round(e * (1 - m["labour_share"]))
+                if m["cost_delta"] != [0, 0]:
+                    c["cost_delta"] = list(m["cost_delta"])
+                choices.append(c)
+            opts.append({"id": "embellishment_method", "label": "Embellishment method", "default": "hand", "choices": choices})
+        if opts != p["tailoring_options"]:
+            p["tailoring_options"] = opts
+            changed.append(p["id"])
+            if write:
+                f.write_text(json.dumps(p, indent=2, ensure_ascii=False) + "\n")
+    return changed
 
 
 # ---------- validation ----------
@@ -115,7 +187,7 @@ def validate(ids=None):
                 if "viewBox" not in s: errs.append(f"flat {side}: no viewBox")
                 if "<script" in s.lower() or "href=" in s.lower(): errs.append(f"flat {side}: scripts/links not allowed")
             try:
-                c = cost(p, "atelier_one_off")
+                c = cost(p, DEFAULT_ROUTE)
                 if c["low"]["unit_cost"] <= 0: errs.append("cost <= 0")
             except SystemExit as ex:
                 errs.append(str(ex))
@@ -327,7 +399,7 @@ def order(path):
     lines, tot = [], [0, 0, 0, 0]
     for n, ln in enumerate(o["lines"], 1):
         p = ps[ln["piece"]]
-        env_key = ln.get("route", o.get("route", "atelier_one_off"))
+        env_key = ln.get("route", o.get("route", DEFAULT_ROUTE))
         qty = ln.get("qty", 1)
         c = cost(p, env_key, qty=qty, selected=ln.get("options"))
         pr = price(c, markup)
@@ -338,7 +410,12 @@ def order(path):
                       "unit_price": [round(pr[0], 2), round(pr[1], 2)], "techpack": f"html/{fn}"})
         for i, v in enumerate([c["low"]["unit_cost"] * qty, c["high"]["unit_cost"] * qty, pr[0] * qty, pr[1] * qty]):
             tot[i] += v
-    summary = {"client": client.get("name"), "markup": markup, "lines": lines,
+    extra = order_level([{"piece": l["piece"], "route": l["route"]} for l in lines], ps,
+                        first_garment_order=o.get("first_garment_order", True))
+    for x in extra:
+        for i, v in enumerate([x["cost"][0], x["cost"][1], x["cost"][0] * (1 + markup), x["cost"][1] * (1 + markup)]):
+            tot[i] += v
+    summary = {"client": client.get("name"), "markup": markup, "lines": lines, "order_level": extra,
                "total_cost": [round(tot[0]), round(tot[1])], "total_price": [round(tot[2]), round(tot[3])]}
     (d / "order-summary.json").write_text(json.dumps(summary, indent=2))
     rows = "".join(f"<tr><td>{l['line']}</td><td>{E(l['piece'])}</td><td>{E(l['name'])}</td><td>{E(l['colour'])}</td><td>{l['qty']}</td><td>{E(ENV['environments'][l['route']]['label'])}</td>"
@@ -347,7 +424,9 @@ def order(path):
         f"<!doctype html><html><head><meta charset='utf-8'><title>Order: {E(client.get('name',''))}</title><style>{CSS}</style></head><body><section class='page'>"
         f"<header class='tp'><div><h1>Wardrobe order: {E(client.get('name',''))}</h1><div>{len(lines)} lines · {sum(l['qty'] for l in lines)} units · markup +{markup*100:.0f}% on cost</div></div>"
         f"<div class='meta'>Est. cost {money(summary['total_cost'])}<br><b>Est. price {money(summary['total_price'])}</b></div></header>"
-        f"<table><tr><th>#</th><th>ID</th><th>Piece</th><th>Colour</th><th>Qty</th><th>Route</th><th>Options</th><th class=n>Unit cost</th><th class=n>Unit price</th><th></th></tr>{rows}</table>"
+        f"<table><tr><th>#</th><th>ID</th><th>Piece</th><th>Colour</th><th>Qty</th><th>Route</th><th>Options</th><th class=n>Unit cost</th><th class=n>Unit price</th><th></th></tr>{rows}"
+        + "".join(f"<tr><td></td><td></td><td><b>{E(x['label'])}</b><br><span class=note>{E(x['covers'])}</span></td><td></td><td>1</td><td></td><td></td><td class=n>{money(x['cost'])}</td><td class=n>{money([x['cost'][0]*(1+markup), x['cost'][1]*(1+markup)])}</td><td></td></tr>" for x in extra)
+        + "</table>"
         f"<p class=note>Planning estimates; confirm with maker quotes before quoting the client.</p></section></body></html>")
     print(f"wrote {d}/order-sheet.html, order-summary.json and {len(lines)} tech packs; est. price {money(summary['total_price'])}")
 
@@ -359,4 +438,7 @@ if __name__ == "__main__":
     elif cmd == "catalog": catalog()
     elif cmd == "order": order(args[0])
     elif cmd == "selector": selector()
+    elif cmd == "embellish-options":
+        ids = embellish_options()
+        print(f"embellishment option added or refreshed on {len(ids)} piece(s)" + (f": {' '.join(ids)}" if ids else " (all already up to date)"))
     else: print(__doc__)

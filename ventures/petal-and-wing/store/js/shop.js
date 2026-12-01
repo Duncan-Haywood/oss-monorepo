@@ -5,7 +5,7 @@
 // through esc(); flat sketches only after sanitizeSvg() (via imageFor()).
 //
 // Prices are the default configuration (every tailoring option at its
-// default) on the default route (atelier_one_off), priced with pricing.mjs at
+// default) on the default route (mtm_factory), priced with pricing.mjs at
 // the store's markup. They are planning estimates and always carry the
 // estimate badge.
 
@@ -121,11 +121,17 @@ export function formatRange(r) {
 
 // ---------- filtering and sorting ----------
 
+// "Featured" leads with the full get-up: dresses, then the shoes, coat and
+// accessories that complete a look, then everything else.
+export const FEATURED_ORDER = ['dress', 'shoe', 'outerwear', 'accessory', 'bag', 'top', 'skirt', 'trouser', 'knit', 'suit', 'lounge', 'swim'];
+const featuredRank = (p) => { const i = FEATURED_ORDER.indexOf(p && p.category); return i < 0 ? FEATURED_ORDER.length : i; };
+
 /** Sort a copy. Unpriced pieces go last on price sorts; ties fall back to catalogue order. */
 export function sortPieces(list, sort = 'featured', priceOf = () => null) {
   const indexed = list.map((p, i) => [p, i]);
   const low = (p) => { const r = priceOf(p); return r ? r[0] : null; };
   const cmp = {
+    featured: (a, b) => featuredRank(a) - featuredRank(b),
     'price-asc': (a, b) => nullLast(low(a), low(b), 1),
     'price-desc': (a, b) => nullLast(low(a), low(b), -1),
     name: (a, b) => a.name.localeCompare(b.name),
