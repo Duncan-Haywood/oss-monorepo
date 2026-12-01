@@ -59,8 +59,7 @@ import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
 import { connectedBooks, rethrowQbo } from "../quickbooks";
 import { getProjectRow, loadBundle } from "./bundle";
-import { knownVendors } from "./estimates";
-import { runBatches } from "./job-cost";
+import { knownVendors, runBatches } from "./job-cost";
 
 type Window = z.infer<typeof jobCostQboWindowSchema>;
 

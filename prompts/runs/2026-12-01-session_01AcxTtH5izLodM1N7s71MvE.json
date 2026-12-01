@@ -36,6 +36,10 @@
     {
       "what": "First push rejected: the remote work branch still held this session's abandoned re-land merge of PR #21000; force-with-lease was refused by the auto-mode classifier",
       "fix": "git merge -s ours of the old head (tree unchanged; PR diff is only this work)"
+    },
+    {
+      "what": "After merging main, PR #21036 had moved knownVendors from estimates.ts to job-cost.ts, so the merged tree failed typecheck (CI had been green on the pre-merge head)",
+      "fix": "import from ./job-cost; re-ran typecheck, unit 2263 pass, worker 788 pass"
     }
   ],
   "integrity_issues": [],
@@ -79,7 +83,7 @@
     "ventures/payapps/apps/payapps-site/src/site/pages.ts (job-costing feature list)"
   ],
   "goal": null,
-  "notes": "Security queue: 12 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets: every bet's Next items gated; took the payapps 'Not done' from vendor-spellings-merge (QuickBooks vendor id). Another candidate (commitment-vendor-match) was already claimed and in PR #21036. Verification: qbo-sync 124 pass (both copies), payapps typecheck+biome clean, unit 2240 pass/4 skipped, worker 787 pass, payapps-site unit 58 pass, jobshop-quote typecheck clean, check_shared_package_drift OK, risk_review nothing blocked.",
+  "notes": "Security queue: 12 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1 by draw. roadmap_claim --bets: every bet's Next items gated; took the payapps 'Not done' from vendor-spellings-merge (QuickBooks vendor id). Another candidate (commitment-vendor-match) was already claimed and in PR #21036. Verification: qbo-sync 124 pass (both copies), payapps typecheck+biome clean, unit 2240 pass/4 skipped, worker 787 pass, payapps-site unit 58 pass, jobshop-quote typecheck clean, check_shared_package_drift OK, risk_review nothing blocked. Second pass after main moved: merge conflict in payapps-site feature list (kept both lines, re-exported catalogue); fixed knownVendors import.",
   "corrections": [],
   "redteam": null,
   "usage": {
