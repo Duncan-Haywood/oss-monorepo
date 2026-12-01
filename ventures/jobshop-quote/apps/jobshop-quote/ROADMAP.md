@@ -33,6 +33,15 @@ checks the pair. No customers yet.
   lead time and whole order; the running-clock test's lathe op now fills its gap, day 2). Not done:
   the plan is still greedy (each job placed once, in due-date order, never re-sequenced to cut
   lateness), and today still counts in full (no shift start time).
+- ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
+  "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
+  ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
+  that mostly needs faster quotes was only being shown a 16 to 18 week ERP rollout. Every ProShop row
+  quotes ProShop's own ERP, pricing, estimating and quoting, integrations, implementation, CMMC and home
+  pages, read 2026-12-01 (ProShop publishes no price; the `/compare` table's figure is a G2 listing and
+  stays there). The page says when ProShop is the better buy (a quality system, CUI or ITAR work, one
+  system for the whole shop, an established vendor) and that there is no ProShop connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/proshop-alternative"). Not done: a QuotedPart page.
 - Clocked cycle times on the next quote of the part (2026-12-01, every plan, claim
   `use-clocked-cycle-time`; the time clock entry's "Not done: a 'use the clocked cycle time' button on
   the next quote of the same part"; bets.md wedge "learning each shop's rates"). Why: the time clock
@@ -111,6 +120,22 @@ checks the pair. No customers yet.
   address, so there is nothing to write until they do); not imported into a real Desktop company
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
+
+- Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
+  `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
+  a browser test" notes of the two entries below). Why: the remembered name only helps after
+  someone has typed the books' exact spelling once, and an estimator rarely knows whether the books
+  say "Example Robotics", "Example Robotics, LLC" or "Example Robotics Inc", so the first send for
+  each customer could still add a duplicate. The send card's customer field now suggests the
+  company's own customers and jobs (`GET /api/orgs/:orgId/quickbooks/customers`, estimators and up;
+  `listCustomers` in `packages/qbo-sync`, paged to 10,000) and says before the click whether the
+  name is in the books, new, a job the books lack, or close to a books name, with a one-click "Use"
+  for each close one (`matchBooksName`, `src/shared/qbo-customer.ts`). docs/QUICKBOOKS.md,
+  "Customer names as your books spell them". Tests: `packages/qbo-sync/test/qbo.test.ts` and
+  `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
+  `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
+  `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
+  suggestions on the quote log's batch card, which has no connection to read from today.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in

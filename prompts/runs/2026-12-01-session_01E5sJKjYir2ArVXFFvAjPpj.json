@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjYir2ArVXFFvAjPpj",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:24:35Z",
+  "ended": "2026-12-01T19:30:07Z",
+  "wall_minutes": 5.7,
+  "tokens_in": 5239753,
+  "tokens_out": 22795,
+  "cost_usd": 2.2309,
+  "tool_calls": 62,
+  "task": "seller-books first-run-empty-states: empty P&L and Schedule C explain why and offer the year with books",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21148",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "roadmap_claim.py --bets pointed at front-door pages for bet #3, but this session's proxy refuses every outside host, so those pages could not be sourced; it took a ROADMAP 'Not done' gap instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended post: a small onboarding fix in the app gives a customer post nothing new to say.",
+      "did": "Recorded it in the ROADMAP Done entry and the PR only",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The venture preflight (5+ min, site-wide checks) was skipped: the change is app-only, with no site pages, VENTURE.yaml or llms.txt touched.",
+      "did": "Ran the app's full unit and worker suites and 5 e2e specs",
+      "result": "all green"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Local verification: tsc clean; biome clean (5 pre-existing warnings); pnpm test 657 unit + 235 worker tests pass; e2e 25-empty-range (new), 01-books-to-schedule-c and 04-phone-width: 5 pass in Chromium. Security queue: all 12 alerts claimed (exit 3). Ideas inbox: empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c77c80bf-d2b1-547a-8dba-3792275343d2",
+    "transcripts": 1,
+    "first": "2026-12-01T19:24:35Z",
+    "last": "2026-12-01T19:30:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 109,
+        "output": 22795,
+        "thinking": 4272,
+        "cache_read": 5146482,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93162,
+        "api_equivalent_usd": 2.2309,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 109,
+      "output": 22795,
+      "thinking": 4272,
+      "cache_read": 5146482,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93162,
+      "api_equivalent_usd": 2.2309,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 57,
+      "Write": 4,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.7,
+      "active_minutes": 5.7,
+      "model_minutes": 3.37,
+      "tool_minutes": 2.33,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "endpoint, shared helper, two page changes, unit/worker/e2e tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 179.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
