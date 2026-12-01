@@ -75,6 +75,8 @@ export function createProfile(init = {}) {
   return normalizeProfile({ ...init });
 }
 
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']); // never copied into a dictionary
+
 /** Coerce anything (e.g. parsed localStorage JSON) into a valid profile. Bad values are dropped. */
 export function normalizeProfile(p) {
   const src = isObj(p) ? p : {};
@@ -83,7 +85,7 @@ export function normalizeProfile(p) {
     for (const [k, v] of Object.entries(src.values)) {
       const id = str(k);
       const n = typeof v === 'string' ? parseNumber(v) : Number(v);
-      if (id && v !== null && v !== '' && Number.isFinite(n) && n >= 0) values[id] = n;
+      if (id && !BAD_KEYS.has(id) && v !== null && v !== '' && Number.isFinite(n) && n >= 0) values[id] = n;
     }
   }
   return {

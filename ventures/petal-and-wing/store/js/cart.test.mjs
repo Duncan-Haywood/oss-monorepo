@@ -85,7 +85,7 @@ test('rendering escapes visitor and catalogue text', () => {
 test('summary shows deposit and the estimate note', () => {
   const t = { units: 2, unpriced: [{ key: 'x' }], price: [1000, 1200], deposit: [300, 360], balance: [700, 840], markup: 0.5 };
   const h = summaryHTML(t, 0.3);
-  assert.match(h, /Deposit to start \(30%\)/);
+  assert.match(h, /Deposit after you accept the quote \(30%\)/);
   assert.match(h, /\$300–\$360/);
   assert.match(h, /estimates until a maker quotes/);
   assert.match(h, /1 line is priced on request/);

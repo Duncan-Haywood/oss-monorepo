@@ -9,7 +9,8 @@
 // Every page visited must log no console errors and no uncaught page errors.
 // Playwright is resolved from the Node install (createRequire(process.execPath)),
 // so there is no npm install in this tree. Skips cleanly when Playwright or
-// its Chromium is missing.
+// its Chromium is missing, unless PW_E2E_REQUIRED=1 is set (set it in CI, so
+// a runner without a browser fails instead of showing green).
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,8 +105,16 @@ for (const vp of VIEWPORTS) {
     // Dark mode is only walked at phone width to keep the run short.
     if (scheme === 'dark' && vp.name !== 'phone') continue;
     test(`journey: ${vp.name} / ${scheme}`, { timeout: 120_000 }, async (t) => {
-      if (!playwright) { t.skip('playwright is not installed'); return; }
-      if (!browser) { t.skip(`chromium could not launch: ${launchError && launchError.message}`); return; }
+      const required = process.env.PW_E2E_REQUIRED === '1';
+      if (!playwright) {
+        if (required) assert.fail('PW_E2E_REQUIRED=1 but playwright is not installed');
+        t.skip('playwright is not installed'); return;
+      }
+      if (!browser) {
+        const why = `chromium could not launch: ${launchError && launchError.message}`;
+        if (required) assert.fail(`PW_E2E_REQUIRED=1 but ${why}`);
+        t.skip(why); return;
+      }
 
       const context = await browser.newContext({
         viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch,
@@ -134,12 +143,19 @@ for (const vp of VIEWPORTS) {
         await page.waitForSelector('#shop-grid a.card');
         const before = await page.locator('#shop-grid a.card').count();
         assert.ok(before > 0, 'shop shows pieces');
-        // first non-"All" chip with a non-zero count
+        // prefer dresses (a garment that needs several body measurements for
+        // step 5; the first chip is now accessories, whose belt needs only two),
+        // else the first non-"All" chip with a non-zero count
         const chips = page.locator('#f-cat .chip[data-cat]:not([data-cat=""])');
         const nChips = await chips.count();
         assert.ok(nChips > 0, 'shop has category chips');
         let chosen = null;
-        for (let i = 0; i < nChips; i++) {
+        const dress = page.locator('#f-cat .chip[data-cat="dress"]');
+        if (await dress.count()) {
+          const dc = Number((await dress.locator('.chip__count').innerText()).trim());
+          if (dc > 0 && dc < before) chosen = dress;
+        }
+        for (let i = 0; i < nChips && !chosen; i++) {
           const c = chips.nth(i);
           const count = Number((await c.locator('.chip__count').innerText()).trim());
           if (count > 0 && count < before) { chosen = c; break; }
@@ -238,7 +254,7 @@ for (const vp of VIEWPORTS) {
         await page.locator('#c-name').fill('Test Client');
         await page.locator('#c-email').fill('client@example.com');
         await page.locator('#c-terms').check();
-        assert.match(await page.locator('#cart-submit').innerText(), /Request your quote/i, 'checkout falls back to a quote request');
+        assert.match(await page.locator('#cart-submit').innerText(), /Request your quote/i, 'checkout is always a quote request (deposit only after the quote)');
         const [download] = await Promise.all([
           page.waitForEvent('download'),
           page.locator('#cart-submit').click(),

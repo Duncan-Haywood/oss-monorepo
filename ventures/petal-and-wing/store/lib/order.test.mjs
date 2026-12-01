@@ -192,3 +192,13 @@ print("ok", len(o["lines"]))
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /ok 2/);
 });
+
+test('dictionary copies skip __proto__ and friends', async () => {
+  const { normMeasurements } = await import('./order.mjs');
+  const { normalizeProfile } = await import('./measurements.mjs');
+  const m = normMeasurements(JSON.parse('{"__proto__": 5, "constructor": 3, "bust": 88}'));
+  assert.deepEqual(Object.keys(m), ['bust']);
+  assert.equal(Object.getPrototypeOf(m), Object.prototype);
+  const p = normalizeProfile(JSON.parse('{"values": {"__proto__": 1, "waist": 70}}'));
+  assert.deepEqual(Object.keys(p.values), ['waist']);
+});

@@ -37,6 +37,8 @@ export function clampQty(q) {
   return Math.min(n, MAX_QTY);
 }
 
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']); // never copied into a dictionary
+
 /** Options as a plain {string: string} object with sorted keys; empty values dropped. */
 function normOptions(o) {
   if (!isObj(o)) return {};
@@ -45,7 +47,7 @@ function normOptions(o) {
     const v = o[k];
     if (v == null || v === '') continue;
     const sk = str(k);
-    if (!sk) continue;
+    if (!sk || BAD_KEYS.has(sk)) continue;
     out[sk] = typeof v === 'number' || typeof v === 'boolean' ? v : str(v);
   }
   return out;

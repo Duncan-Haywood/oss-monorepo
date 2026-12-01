@@ -144,6 +144,8 @@ export function createProgress(order, now = null) {
   };
 }
 
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']); // never copied into a dictionary
+
 /** Clean a progress record read from a file or storage. Unknown shapes become empty. */
 export function normalizeProgress(p, number = '') {
   const out = createProgress({ number: str(number) || str(p && p.number) });
@@ -151,11 +153,11 @@ export function normalizeProgress(p, number = '') {
   out.updatedAt = str(p.updatedAt).slice(0, 40);
   const lines = isObj(p.lines) ? p.lines : {};
   for (const [key, entry] of Object.entries(lines)) {
-    if (!isObj(entry) || key.length > 2000) continue;
+    if (!isObj(entry) || key.length > 2000 || BAD_KEYS.has(key)) continue;
     const checks = {};
     if (isObj(entry.checks)) {
       for (const [id, at] of Object.entries(entry.checks)) {
-        if (id.length <= 80 && at) checks[id] = typeof at === 'string' ? at.slice(0, 40) : true;
+        if (id.length <= 80 && at && !BAD_KEYS.has(id)) checks[id] = typeof at === 'string' ? at.slice(0, 40) : true;
       }
     }
     out.lines[key] = { checks, note: str(entry.note).slice(0, MAX_NOTE) };

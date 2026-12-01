@@ -167,6 +167,8 @@ const clip = (v, n) => str(v).slice(0, n);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Measurements as {key: number}; accepts {key: n} or {key: {value: n}}; drops non-positive/non-numeric. */
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']); // never copied into a dictionary
+
 export function normMeasurements(m) {
   const out = {};
   if (!isObj(m)) return out;
@@ -175,7 +177,7 @@ export function normMeasurements(m) {
     if (raw == null || raw === '') continue;
     const v = Number(raw);
     const key = clip(k, 80);
-    if (key && Number.isFinite(v) && v > 0) out[key] = v;
+    if (key && !BAD_KEYS.has(key) && Number.isFinite(v) && v > 0) out[key] = v;
   }
   return out;
 }

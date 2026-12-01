@@ -220,3 +220,10 @@ test('jewelry worksheet has no wardrobe download', () => {
   assert.match(html, /CAD pipeline/);
   assert.match(html, /no measurements/);
 });
+
+test('normalizeProgress ignores __proto__ line keys', () => {
+  const n = normalizeProgress(JSON.parse('{"lines": {"__proto__": {"checks": {"x": true}}, "a": {"checks": {"__proto__": true, "y": true}}}}'), 'PW-1');
+  assert.deepEqual(Object.keys(n.lines), ['a']);
+  assert.equal(Object.getPrototypeOf(n.lines), Object.prototype);
+  assert.deepEqual(Object.keys(n.lines.a.checks), ['y']);
+});
