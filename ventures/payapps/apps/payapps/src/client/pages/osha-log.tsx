@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorText } from "../components/error";
+import { OshaItaUpload } from "../components/osha-ita-upload";
 import { api, orgPath } from "../lib/api";
 
 export interface CaseForm {
@@ -238,7 +239,10 @@ function SummaryFacts(props: {
 }) {
   const [f, setF] = useState(() => ({
     establishmentName: props.s.establishmentName ?? "",
-    establishmentAddress: props.s.establishmentAddress ?? "",
+    establishmentStreet: props.s.establishmentStreet ?? "",
+    establishmentCity: props.s.establishmentCity ?? "",
+    establishmentState: props.s.establishmentState ?? "",
+    establishmentZip: props.s.establishmentZip ?? "",
     naics: props.s.naics ?? "",
     peakEmployees: props.s.peakEmployees?.toString() ?? "",
     averageEmployees: props.s.averageEmployees?.toString() ?? "",
@@ -266,7 +270,12 @@ function SummaryFacts(props: {
         e.preventDefault();
         props.save({
           establishmentName: f.establishmentName.trim() || null,
-          establishmentAddress: f.establishmentAddress.trim() || null,
+          // A line saved before the address had parts stays until the parts are typed.
+          establishmentAddress: props.s.establishmentStreet ? null : props.s.establishmentAddress,
+          establishmentStreet: f.establishmentStreet.trim() || null,
+          establishmentCity: f.establishmentCity.trim() || null,
+          establishmentState: f.establishmentState.trim().toUpperCase() || null,
+          establishmentZip: f.establishmentZip.trim() || null,
           naics: f.naics.trim() || null,
           peakEmployees: num(f.peakEmployees),
           averageEmployees: num(f.averageEmployees),
@@ -278,7 +287,18 @@ function SummaryFacts(props: {
       }}
     >
       {field("establishmentName", "Establishment name")}
-      {field("establishmentAddress", "Establishment address")}
+      {field("establishmentStreet", "Street address (not a PO box)")}
+      {field("establishmentCity", "City")}
+      <div className="grid grid-cols-2 gap-3">
+        {field("establishmentState", "State (two letters)", { maxLength: "2" })}
+        {field("establishmentZip", "ZIP code", { inputMode: "numeric" })}
+      </div>
+      {props.s.establishmentAddress && !props.s.establishmentStreet && (
+        <p className="text-xs text-slate-500 sm:col-span-3">
+          Saved address: {props.s.establishmentAddress}. Type it in the parts above for OSHA's file
+          upload.
+        </p>
+      )}
       {field("naics", "NAICS code (e.g. 238220)", { inputMode: "numeric" })}
       {field("peakEmployees", "Most employees at any one time", { inputMode: "numeric" })}
       {field("averageEmployees", "Annual average number of employees", { inputMode: "numeric" })}
@@ -570,10 +590,17 @@ export function OshaLogPage() {
           busy={saveYear.isPending}
         />
         {saveYear.error && <ErrorText error={saveYear.error} />}
+        <OshaItaUpload
+          settings={d.settings}
+          summary={s}
+          companyName={d.companyName}
+          mustFile={d.coverage.file300A}
+          submitBy={d.dates.submitBy}
+        />
         <p className="text-xs text-slate-500">
-          These are the totals and facts OSHA's Form 300A asks for. Copy them onto the 300A (or into
-          OSHA's Injury Tracking Application) and have a company executive sign it. Not legal
-          advice: check part 1904 or your state plan's rules for your company.
+          These are the totals and facts OSHA's Form 300A asks for. Copy them onto the 300A (or
+          upload the file above to OSHA's Injury Tracking Application) and have a company executive
+          sign it. Not legal advice: check part 1904 or your state plan's rules for your company.
         </p>
       </section>
     </div>
