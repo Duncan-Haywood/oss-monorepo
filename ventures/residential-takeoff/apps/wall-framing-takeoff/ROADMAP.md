@@ -74,8 +74,8 @@ in order:
    (both editions): what a rake overhang takes (4 barges of the common's length, floor(barge / 24) + 1 blocks or
    lookouts per barge), a 28 x 40 ft roof at 6:12 worked at 6 to 24 in rakes, and 12 gable roofs' orders with and
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
-   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). Not done: the rake's nails
-   (claimed by rake-overhang-fasteners the same day); a real roof's rake order compared.
+   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and
+   hangers: done 2026-12-01 (rake-overhang-fasteners). Not done: a real roof's rake order compared.
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -680,6 +680,20 @@ Ticked items are on `main`.
   vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
   done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
 
+- Rake overhang nails and hangers (2026-12-01, rake-overhang-fasteners): with roof framing nails on
+  (`fasteners.roofNails`, now also a page select "Roof framing nails"), a framed rake overhang adds
+  `rakeBlockEnd` nails at each end of every ladder block or lookout (default 3), `lookoutToPlate` toenails
+  where each lookout crosses the gable wall plate (default 2) and `rafterToRidge` at each barge's ridge
+  end, as three connection rows and a `rakeNails` record; a cross wing's gable end is counted too.
+  `fasteners.rakeHangers` (`true` or `{perPiece: 1 or 2, price}`; page select and price) counts a hanger
+  at the inside end of each block or lookout, or at both ends, with a "Rake hangers" budget line (price
+  `rakeHanger`). Trusses get neither. The roof note that said "their nails and hangers are not counted"
+  now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
+  its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
+  schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
+  `fasteners.mjs` is frozen). Not done: the barge's eave end at the fascia; the outline (hip and mixed)
+  roofs' gable ends, which have no rake framing yet.
+
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
 From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
@@ -694,10 +708,10 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
-  editions, hand arithmetic). Not done: the rake's nails
-  and hangers in `fasteners.mjs`; no real roof's rake order compared. (An outline that frames as a gable goes
-  through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
-  2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
+  editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
+  (rake-overhang-fasteners, above). Not done: no real roof's rake order compared. (An outline that frames
+  as a gable goes through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no
+  gable end. Checked 2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
   more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
   **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between
