@@ -1050,6 +1050,8 @@ export const txNoticeSendSchema = z
     workMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM")
+      // From 1900 on, as isoDate: "0026-03" is a two-digit year typo (red team 2026-12-01).
+      .refine((m) => m >= "1900", "Use YYYY-MM with a four-digit year")
       .nullish(),
     recipient: z.enum(TX_NOTICE_RECIPIENTS),
     recipientNameAddress: z.string().trim().min(1, "Enter who it went to").max(500),
