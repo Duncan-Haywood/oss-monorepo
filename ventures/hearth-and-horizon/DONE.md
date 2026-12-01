@@ -579,6 +579,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   electrical certain). The school buys the cabin; the late trade turns out to
   be the sprinklers (a lowered library ceiling, eleven drops re-cut), not the
   electricians everyone watched; the cabin goes unused.
+- *(Done: The Lowest of Five, Warwick, Queensland, 2026-12-01.)* **The lowest of five**  The winner's curse in construction tendering. A Warwick, Queensland builder's estimating agent proved its prices unbiased by re-pricing 40 finished jobs (mean error under 1%), then won 11 of 48 live tenders and lost money on the renovations. The jobs you win are the ones you priced lowest of five; a site walk (a screwdriver on the bearers) cuts the spread, and padding the price does not.
 
 ## Little Lamps
 
