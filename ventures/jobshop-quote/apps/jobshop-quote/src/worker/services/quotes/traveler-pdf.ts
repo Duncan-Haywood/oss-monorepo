@@ -200,7 +200,7 @@ export function renderTravelerPdf(
       text(cOp, String(op.sequence), 10, true);
       text(cCenter, clip(op.machine, cDesc - cCenter - 6, 9), 9);
       text(cDesc, clip(op.label || "-", cSetup - 34 - cDesc, 9), 9);
-      text(cSetup, minutesText(op.setupMinutes), 9, false, true);
+      text(cSetup, op.setupMinutes === null ? "-" : minutesText(op.setupMinutes), 9, false, true);
       text(
         cCycle,
         op.cycleMinutesPerPart === null ? "not set" : `${num(op.cycleMinutesPerPart)} min`,

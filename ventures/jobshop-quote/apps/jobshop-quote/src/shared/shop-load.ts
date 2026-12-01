@@ -187,12 +187,12 @@ export function weeksAro(startOn: string, endOn: string): number {
 
 const weeksText = (weeks: number) => `${weeks} week${weeks === 1 ? "" : "s"} ARO`;
 
-/** Machine minutes for one operation on `starts` parts; null when the cycle time is blank. */
+/** Machine minutes for one operation on `starts` parts; null when the setup or cycle time is blank. */
 export function operationMinutes(
   op: CostInputs["operations"][number],
   starts: number,
 ): number | null {
-  if (op.cycleMinutesPerPart === null) return null;
+  if (op.cycleMinutesPerPart === null || op.setupMinutes === null) return null;
   return op.setupMinutes + op.cycleMinutesPerPart * starts;
 }
 
