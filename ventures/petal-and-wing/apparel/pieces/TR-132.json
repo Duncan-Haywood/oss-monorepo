@@ -1,0 +1,438 @@
+{
+  "id": "TR-132",
+  "name": "Wide-leg light-wash jeans with embroidered lace flare inserts",
+  "category": "trouser",
+  "occasion": [
+    "day",
+    "resort"
+  ],
+  "description": "High-rise, wide-leg five-pocket jeans in pre-washed light-blue rigid denim, with the outseam opened from high hip to hem and filled with a long triangular godet of white embroidered tulle lace. The sheer lace widens the leg into a dramatic flare and finishes in a scalloped border, while the denim hems are left raw and fringed to floor length.",
+  "design_details": [
+    "High rise (front rise 30 cm), fitted through hip, wide straight leg 30 cm across at hem before the insert",
+    "Outseam split from 22 cm below the waistband to hem, filled with a triangular sheer lace godet 34 cm wide at the hem (each leg)",
+    "Lace: white embroidered polyester tulle with an original trailing 'meadow vine' motif of small almond leaves and five-petal florets, scalloped border used as the godet hem",
+    "Godet apex secured with a bar tack and a denim-coloured inside reinforcement patch",
+    "Raw fringed denim hem (2 cm fray, stay-stitched 2.5 cm above the edge), floor length with a platform",
+    "Five-pocket construction: scoop front pockets, coin pocket omitted, yoke and patch back pockets, button fly with 4-bar shank button, 5 belt loops (3 back, 2 front)",
+    "Tonal gold-tan contrast topstitching Tex 70, double needle on yoke, CB and outseam above the split"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M84 112 L16 392 Q19.5 396.3 23.0 390.7 Q26.5 395.0 30.0 389.3 Q33.5 393.7 37.0 388.0 Q40.5 392.3 44.0 386.7 Q47.5 391.0 51.0 385.3 Q54.5 389.7 58.0 384.0  Z\" fill=\"#fff\"/><path d=\"M216 112 L284 392 Q280.5 396.3 277.0 390.7 Q273.5 395.0 270.0 389.3 Q266.5 393.7 263.0 388.0 Q259.5 392.3 256.0 386.7 Q252.5 391.0 249.0 385.3 Q245.5 389.7 242.0 384.0  Z\" fill=\"#fff\"/><path d=\"M88 44 L212 44 C214 70 216 92 216 112 L242 384 L154 384 L151 136 L149 136 L146 384 L58 384 L84 112 C84 92 86 70 88 44 Z\" fill=\"#fff\"/><path d=\"M70.0 200.0 Q73.9 198.2 73.5 193.9 Q69.6 195.7 70.0 200.0 Z\" stroke-width=\"0.7\"/><path d=\"M52.0 270.0 Q52.4 265.7 48.5 263.9 Q48.1 268.2 52.0 270.0 Z\" stroke-width=\"0.7\"/><path d=\"M40.0 330.0 Q43.5 327.5 42.4 323.4 Q38.9 325.9 40.0 330.0 Z\" stroke-width=\"0.7\"/><path d=\"M48.0 360.0 Q50.5 363.5 54.6 362.4 Q52.1 358.9 48.0 360.0 Z\" stroke-width=\"0.7\"/><path d=\"M230.0 200.0 Q230.4 195.7 226.5 193.9 Q226.1 198.2 230.0 200.0 Z\" stroke-width=\"0.7\"/><path d=\"M248.0 270.0 Q251.9 268.2 251.5 263.9 Q247.6 265.7 248.0 270.0 Z\" stroke-width=\"0.7\"/><path d=\"M260.0 330.0 Q261.1 325.9 257.6 323.4 Q256.5 327.5 260.0 330.0 Z\" stroke-width=\"0.7\"/><path d=\"M252.0 360.0 Q247.9 358.9 245.4 362.4 Q249.5 363.5 252.0 360.0 Z\" stroke-width=\"0.7\"/><path d=\"M78 150 C66 220 50 290 36 370\" stroke-width=\"0.6\"/><path d=\"M222 150 C234 220 250 290 264 370\" stroke-width=\"0.6\"/><circle cx=\"62.0\" cy=\"232.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"64.3\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63.4\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"60.6\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"59.7\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"62\" cy=\"235\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44.0\" cy=\"302.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"46.3\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"45.4\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"42.6\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"41.7\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"305\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"238.0\" cy=\"232.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"240.3\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"239.4\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"236.6\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"235.7\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"238\" cy=\"235\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"256.0\" cy=\"302.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"258.3\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"257.4\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"254.6\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253.7\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"256\" cy=\"305\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M86 28 L214 28 L212 44 L88 44 Z\" fill=\"#fff\"/><path d=\"M87 31 L213 31 M88 41 L212 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"36\" r=\"3\"/><rect x=\"98\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"128\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"167\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"197\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 44 L150 112 C150 122 158 124 162 116 L162 44\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 44 L150 136\" stroke-width=\"1\"/><path d=\"M108 44 C108 64 98 76 86 80 M192 44 C192 64 202 76 214 80\" stroke-width=\"1\"/><path d=\"M111 44 C111 66 100 79 86 83 M189 44 C189 66 200 79 214 83\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M84 112 L88 116 M216 112 L212 116\" stroke-width=\"2\"/><path d=\"M86 114 L60 380 M214 114 L240 380\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M60 385 L59 390\" stroke-width=\"0.6\"/><path d=\"M64 385 L65 390\" stroke-width=\"0.6\"/><path d=\"M68 385 L67 390\" stroke-width=\"0.6\"/><path d=\"M72 385 L73 390\" stroke-width=\"0.6\"/><path d=\"M76 385 L75 390\" stroke-width=\"0.6\"/><path d=\"M80 385 L81 390\" stroke-width=\"0.6\"/><path d=\"M84 385 L83 390\" stroke-width=\"0.6\"/><path d=\"M88 385 L89 390\" stroke-width=\"0.6\"/><path d=\"M92 385 L91 390\" stroke-width=\"0.6\"/><path d=\"M96 385 L97 390\" stroke-width=\"0.6\"/><path d=\"M100 385 L99 390\" stroke-width=\"0.6\"/><path d=\"M104 385 L105 390\" stroke-width=\"0.6\"/><path d=\"M108 385 L107 390\" stroke-width=\"0.6\"/><path d=\"M112 385 L113 390\" stroke-width=\"0.6\"/><path d=\"M116 385 L115 390\" stroke-width=\"0.6\"/><path d=\"M120 385 L121 390\" stroke-width=\"0.6\"/><path d=\"M124 385 L123 390\" stroke-width=\"0.6\"/><path d=\"M128 385 L129 390\" stroke-width=\"0.6\"/><path d=\"M132 385 L131 390\" stroke-width=\"0.6\"/><path d=\"M136 385 L137 390\" stroke-width=\"0.6\"/><path d=\"M140 385 L139 390\" stroke-width=\"0.6\"/><path d=\"M144 385 L145 390\" stroke-width=\"0.6\"/><path d=\"M156 385 L155 390\" stroke-width=\"0.6\"/><path d=\"M160 385 L161 390\" stroke-width=\"0.6\"/><path d=\"M164 385 L163 390\" stroke-width=\"0.6\"/><path d=\"M168 385 L169 390\" stroke-width=\"0.6\"/><path d=\"M172 385 L171 390\" stroke-width=\"0.6\"/><path d=\"M176 385 L177 390\" stroke-width=\"0.6\"/><path d=\"M180 385 L179 390\" stroke-width=\"0.6\"/><path d=\"M184 385 L185 390\" stroke-width=\"0.6\"/><path d=\"M188 385 L187 390\" stroke-width=\"0.6\"/><path d=\"M192 385 L193 390\" stroke-width=\"0.6\"/><path d=\"M196 385 L195 390\" stroke-width=\"0.6\"/><path d=\"M200 385 L201 390\" stroke-width=\"0.6\"/><path d=\"M204 385 L203 390\" stroke-width=\"0.6\"/><path d=\"M208 385 L209 390\" stroke-width=\"0.6\"/><path d=\"M212 385 L211 390\" stroke-width=\"0.6\"/><path d=\"M216 385 L217 390\" stroke-width=\"0.6\"/><path d=\"M220 385 L219 390\" stroke-width=\"0.6\"/><path d=\"M224 385 L225 390\" stroke-width=\"0.6\"/><path d=\"M228 385 L227 390\" stroke-width=\"0.6\"/><path d=\"M232 385 L233 390\" stroke-width=\"0.6\"/><path d=\"M236 385 L235 390\" stroke-width=\"0.6\"/><path d=\"M240 385 L241 390\" stroke-width=\"0.6\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M84 112 L16 392 Q19.5 396.3 23.0 390.7 Q26.5 395.0 30.0 389.3 Q33.5 393.7 37.0 388.0 Q40.5 392.3 44.0 386.7 Q47.5 391.0 51.0 385.3 Q54.5 389.7 58.0 384.0  Z\" fill=\"#fff\"/><path d=\"M216 112 L284 392 Q280.5 396.3 277.0 390.7 Q273.5 395.0 270.0 389.3 Q266.5 393.7 263.0 388.0 Q259.5 392.3 256.0 386.7 Q252.5 391.0 249.0 385.3 Q245.5 389.7 242.0 384.0  Z\" fill=\"#fff\"/><path d=\"M88 44 L212 44 C214 70 216 92 216 112 L242 384 L154 384 L151 136 L149 136 L146 384 L58 384 L84 112 C84 92 86 70 88 44 Z\" fill=\"#fff\"/><path d=\"M70.0 200.0 Q73.9 198.2 73.5 193.9 Q69.6 195.7 70.0 200.0 Z\" stroke-width=\"0.7\"/><path d=\"M52.0 270.0 Q52.4 265.7 48.5 263.9 Q48.1 268.2 52.0 270.0 Z\" stroke-width=\"0.7\"/><path d=\"M40.0 330.0 Q43.5 327.5 42.4 323.4 Q38.9 325.9 40.0 330.0 Z\" stroke-width=\"0.7\"/><path d=\"M48.0 360.0 Q50.5 363.5 54.6 362.4 Q52.1 358.9 48.0 360.0 Z\" stroke-width=\"0.7\"/><path d=\"M230.0 200.0 Q230.4 195.7 226.5 193.9 Q226.1 198.2 230.0 200.0 Z\" stroke-width=\"0.7\"/><path d=\"M248.0 270.0 Q251.9 268.2 251.5 263.9 Q247.6 265.7 248.0 270.0 Z\" stroke-width=\"0.7\"/><path d=\"M260.0 330.0 Q261.1 325.9 257.6 323.4 Q256.5 327.5 260.0 330.0 Z\" stroke-width=\"0.7\"/><path d=\"M252.0 360.0 Q247.9 358.9 245.4 362.4 Q249.5 363.5 252.0 360.0 Z\" stroke-width=\"0.7\"/><path d=\"M78 150 C66 220 50 290 36 370\" stroke-width=\"0.6\"/><path d=\"M222 150 C234 220 250 290 264 370\" stroke-width=\"0.6\"/><circle cx=\"62.0\" cy=\"232.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"64.3\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"63.4\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"60.6\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"59.7\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"62\" cy=\"235\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44.0\" cy=\"302.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"46.3\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"45.4\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"42.6\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"41.7\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"44\" cy=\"305\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"238.0\" cy=\"232.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"240.3\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"239.4\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"236.6\" cy=\"237.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"235.7\" cy=\"234.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"238\" cy=\"235\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"256.0\" cy=\"302.6\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"258.3\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"257.4\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"254.6\" cy=\"307.0\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"253.7\" cy=\"304.3\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"256\" cy=\"305\" r=\"1.1\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M86 28 L214 28 L212 44 L88 44 Z\" fill=\"#fff\"/><path d=\"M87 31 L213 31 M88 41 L212 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"98\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"147\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"197\" y=\"26\" width=\"5\" height=\"20\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M87 62 L150 76 L213 62\" stroke-width=\"1\"/><path d=\"M87 65 L150 79 L213 65\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 44 L150 136\" stroke-width=\"1\"/><path d=\"M147 76 L147 132 M153 76 L153 132\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 84 L138 86 L136 124 L119 132 L102 122 Z\" fill=\"#fff\"/><path d=\"M103 88 L135 90 L133 121 L119 128 L105 119 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M200 84 L162 86 L164 124 L181 132 L198 122 Z\" fill=\"#fff\"/><path d=\"M197 88 L165 90 L167 121 L181 128 L195 119 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M84 112 L88 116 M216 112 L212 116\" stroke-width=\"2\"/><path d=\"M86 114 L60 380 M214 114 L240 380\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M60 385 L59 390\" stroke-width=\"0.6\"/><path d=\"M64 385 L65 390\" stroke-width=\"0.6\"/><path d=\"M68 385 L67 390\" stroke-width=\"0.6\"/><path d=\"M72 385 L73 390\" stroke-width=\"0.6\"/><path d=\"M76 385 L75 390\" stroke-width=\"0.6\"/><path d=\"M80 385 L81 390\" stroke-width=\"0.6\"/><path d=\"M84 385 L83 390\" stroke-width=\"0.6\"/><path d=\"M88 385 L89 390\" stroke-width=\"0.6\"/><path d=\"M92 385 L91 390\" stroke-width=\"0.6\"/><path d=\"M96 385 L97 390\" stroke-width=\"0.6\"/><path d=\"M100 385 L99 390\" stroke-width=\"0.6\"/><path d=\"M104 385 L105 390\" stroke-width=\"0.6\"/><path d=\"M108 385 L107 390\" stroke-width=\"0.6\"/><path d=\"M112 385 L113 390\" stroke-width=\"0.6\"/><path d=\"M116 385 L115 390\" stroke-width=\"0.6\"/><path d=\"M120 385 L121 390\" stroke-width=\"0.6\"/><path d=\"M124 385 L123 390\" stroke-width=\"0.6\"/><path d=\"M128 385 L129 390\" stroke-width=\"0.6\"/><path d=\"M132 385 L131 390\" stroke-width=\"0.6\"/><path d=\"M136 385 L137 390\" stroke-width=\"0.6\"/><path d=\"M140 385 L139 390\" stroke-width=\"0.6\"/><path d=\"M144 385 L145 390\" stroke-width=\"0.6\"/><path d=\"M156 385 L155 390\" stroke-width=\"0.6\"/><path d=\"M160 385 L161 390\" stroke-width=\"0.6\"/><path d=\"M164 385 L163 390\" stroke-width=\"0.6\"/><path d=\"M168 385 L169 390\" stroke-width=\"0.6\"/><path d=\"M172 385 L171 390\" stroke-width=\"0.6\"/><path d=\"M176 385 L177 390\" stroke-width=\"0.6\"/><path d=\"M180 385 L179 390\" stroke-width=\"0.6\"/><path d=\"M184 385 L185 390\" stroke-width=\"0.6\"/><path d=\"M188 385 L187 390\" stroke-width=\"0.6\"/><path d=\"M192 385 L193 390\" stroke-width=\"0.6\"/><path d=\"M196 385 L195 390\" stroke-width=\"0.6\"/><path d=\"M200 385 L201 390\" stroke-width=\"0.6\"/><path d=\"M204 385 L203 390\" stroke-width=\"0.6\"/><path d=\"M208 385 L209 390\" stroke-width=\"0.6\"/><path d=\"M212 385 L211 390\" stroke-width=\"0.6\"/><path d=\"M216 385 L217 390\" stroke-width=\"0.6\"/><path d=\"M220 385 L219 390\" stroke-width=\"0.6\"/><path d=\"M224 385 L225 390\" stroke-width=\"0.6\"/><path d=\"M228 385 L227 390\" stroke-width=\"0.6\"/><path d=\"M232 385 L233 390\" stroke-width=\"0.6\"/><path d=\"M236 385 L235 390\" stroke-width=\"0.6\"/><path d=\"M240 385 L241 390\" stroke-width=\"0.6\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M120 40 L120 360 L270 380 Z\" fill=\"#fff\"/><path d=\"M120 40 L60 360 L120 360\" fill=\"#fff\"/><path d=\"M118 40 L58 360 M122 40 L122 360\" stroke-width=\"0.6\"/><path d=\"M114 52 L126 52\" stroke-width=\"3\"/><path d=\"M124 60 L124 358\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M116 60 L62 352\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M120 360 Q129.4 369.2 138.8 362.5 Q148.1 371.8 157.5 365.0 Q166.9 374.2 176.2 367.5 Q185.6 376.8 195.0 370.0 Q204.4 379.2 213.8 372.5 Q223.1 381.8 232.5 375.0 Q241.9 384.2 251.2 377.5 Q260.6 386.8 270.0 380.0 \" stroke-width=\"1.5\"/><path d=\"M150.0 140.0 Q157.3 139.4 159.2 132.3 Q151.9 132.9 150.0 140.0 Z\" stroke-width=\"0.7\"/><path d=\"M165.0 200.0 Q168.1 206.6 175.4 206.0 Q172.3 199.4 165.0 200.0 Z\" stroke-width=\"0.7\"/><path d=\"M185.0 260.0 Q192.1 258.1 192.7 250.8 Q185.6 252.7 185.0 260.0 Z\" stroke-width=\"0.7\"/><path d=\"M215.0 320.0 Q219.2 326.0 226.3 324.1 Q222.1 318.1 215.0 320.0 Z\" stroke-width=\"0.7\"/><path d=\"M150.0 300.0 Q145.8 294.0 138.7 295.9 Q142.9 301.9 150.0 300.0 Z\" stroke-width=\"0.7\"/><path d=\"M132 90 C150 170 175 250 225 340\" stroke-width=\"0.8\"/><circle cx=\"170.0\" cy=\"225.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"174.2\" cy=\"228.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"172.6\" cy=\"233.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"167.4\" cy=\"233.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"165.8\" cy=\"228.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"230\" r=\"2.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200.0\" cy=\"295.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"204.2\" cy=\"298.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"202.6\" cy=\"303.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"197.4\" cy=\"303.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"195.8\" cy=\"298.6\" r=\"4.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"300\" r=\"2.0\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"145.0\" cy=\"176.2\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"148.7\" cy=\"178.8\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"147.3\" cy=\"183.1\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"142.7\" cy=\"183.1\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"141.3\" cy=\"178.8\" r=\"3.5\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"145\" cy=\"180\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M60 362 L59 367\" stroke-width=\"0.6\"/><path d=\"M64 362 L65 367\" stroke-width=\"0.6\"/><path d=\"M68 362 L67 367\" stroke-width=\"0.6\"/><path d=\"M72 362 L73 367\" stroke-width=\"0.6\"/><path d=\"M76 362 L75 367\" stroke-width=\"0.6\"/><path d=\"M80 362 L81 367\" stroke-width=\"0.6\"/><path d=\"M84 362 L83 367\" stroke-width=\"0.6\"/><path d=\"M88 362 L89 367\" stroke-width=\"0.6\"/><path d=\"M92 362 L91 367\" stroke-width=\"0.6\"/><path d=\"M96 362 L97 367\" stroke-width=\"0.6\"/><path d=\"M100 362 L99 367\" stroke-width=\"0.6\"/><path d=\"M104 362 L105 367\" stroke-width=\"0.6\"/><path d=\"M108 362 L107 367\" stroke-width=\"0.6\"/><path d=\"M112 362 L113 367\" stroke-width=\"0.6\"/><path d=\"M116 362 L115 367\" stroke-width=\"0.6\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40, waist 28-29 in)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Rigid cotton denim, light-stone pre-washed",
+      "composition": "100% cotton",
+      "weight": "12 oz (~400 gsm)",
+      "width_cm": 150,
+      "consumption": 2.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        9,
+        20
+      ],
+      "alternatives": [
+        "98/2 cotton-elastane comfort denim for a softer waist fit",
+        "Organic cotton light-wash denim"
+      ],
+      "notes": "Buy already washed to the target shade: the garment cannot be stone-washed after the lace is inserted. Wash and dry the length once more before cutting to remove residual shrink."
+    },
+    {
+      "role": "insert",
+      "name": "Embroidered tulle lace with scalloped border",
+      "composition": "100% polyester embroidery on polyester or nylon tulle",
+      "width_cm": 130,
+      "consumption": 0.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        45
+      ],
+      "notes": "Godet hem placed on the scalloped border; two godets per pair nest along the border. Choose a stock lace with a small trailing leaf-and-floret design, or commission the original motif."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing twill",
+      "composition": "100% cotton",
+      "weight": "120 gsm",
+      "width_cm": 150,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        8
+      ]
+    },
+    {
+      "role": "waistband interfacing",
+      "name": "Woven fusible",
+      "composition": "Cotton/polyester",
+      "width_cm": 112,
+      "consumption": 0.15,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Shank button",
+      "spec": "17 mm 4-part tack button, antique silver, unbranded",
+      "qty": 1,
+      "placement": "Waistband",
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Fly buttons",
+      "spec": "14 mm tack buttons, matching",
+      "qty": 4,
+      "placement": "Button fly",
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Rivets",
+      "spec": "Copper/silver burrs 9 mm, plain",
+      "qty": 4,
+      "placement": "Front pocket corners",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Topstitch thread",
+      "spec": "Polyester-core Tex 70, gold-tan; Tex 27 for construction",
+      "qty": 2,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Lace seam binding",
+      "spec": "1 cm white nylon tulle bias binding",
+      "qty": 6,
+      "placement": "Inside lace-to-denim seams (metres)",
+      "est_cost_each": [
+        0.4,
+        1.2
+      ]
+    },
+    {
+      "name": "Reinforcement patch",
+      "spec": "4 x 6 cm denim offcut",
+      "qty": 2,
+      "placement": "Behind each insert apex",
+      "est_cost_each": [
+        0,
+        0.1
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Denim single ply, legs on straight grain; lace godets cut with the scalloped border as the hem and the motif mirrored left and right. Notch insert start on the outseam."
+    },
+    {
+      "area": "Fly and pockets",
+      "spec": "Button fly with J-stitch double topstitch, scoop pockets bagged in pocketing, rivets at corners; yoke and CB seams felled, double needle."
+    },
+    {
+      "area": "Outseam and insert",
+      "spec": "Outseam joined and topstitched down to the insert notch, then left open. Lace godet set in with a 1 cm seam, the seam allowance bound in tulle binding and pressed to the denim; single row of edgestitch on the denim side only. Bar tack (42 stitches, 1 cm) across the apex through a denim reinforcement patch."
+    },
+    {
+      "area": "Inseam",
+      "spec": "Safety-stitched (5-thread overlock), lap-felled appearance not required; single topstitch."
+    },
+    {
+      "area": "Waistband",
+      "spec": "Two-piece interfaced band, attached with chain stitch, belt loops bar-tacked top and bottom."
+    },
+    {
+      "area": "Hem",
+      "spec": "Denim: straight stitch at 2.5 cm above raw edge, then fray 2 cm by brushing; lace godet: border scallop left as is, lace to denim joins at hem hand-tacked flat."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Denim 9-10 SPI with 100/16 jeans needle; lace seams 12 SPI, 70/10 needle, tissue under the lace."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Waist",
+      "how": "Along top of waistband, closed, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Hip",
+      "how": "18 cm below waistband top, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front rise",
+      "how": "Waistband top at CF to crotch seam",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "D",
+      "name": "Back rise",
+      "how": "Waistband top at CB to crotch seam",
+      "base": 39,
+      "tol": 0.5,
+      "grade": 0.8
+    },
+    {
+      "code": "E",
+      "name": "Thigh",
+      "how": "2.5 cm below crotch, across leg, doubled",
+      "base": 64,
+      "tol": 1,
+      "grade": 2.5
+    },
+    {
+      "code": "F",
+      "name": "Inseam",
+      "how": "Crotch to raw hem",
+      "base": 86,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Denim leg opening",
+      "how": "Across denim hem only, excluding insert, doubled",
+      "base": 60,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "H",
+      "name": "Insert height",
+      "how": "Bar tack to scalloped hem along the outseam",
+      "base": 92,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "J",
+      "name": "Insert hem width",
+      "how": "Across the lace at hem, flat",
+      "base": 34,
+      "tol": 1,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "insert",
+      "label": "Lace inserts",
+      "default": "both",
+      "choices": [
+        {
+          "id": "both",
+          "label": "Both outseams (base)"
+        },
+        {
+          "id": "one",
+          "label": "One leg only (asymmetric)",
+          "instructions": "Insert on the left outseam only; right outseam closed and topstitched to hem; lace need drops to about 0.5 m.",
+          "material_delta": 0,
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "inseam_too",
+          "label": "Outseam and inseam",
+          "instructions": "Add a 20 cm wide, 60 cm high lace godet in each inseam from knee.",
+          "material_delta": 0,
+          "labour_delta_minutes": 50,
+          "cost_delta": [
+            12,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "id": "underlay",
+      "label": "Lace underlay",
+      "default": "sheer",
+      "choices": [
+        {
+          "id": "sheer",
+          "label": "Sheer, no underlay (base)"
+        },
+        {
+          "id": "nude",
+          "label": "Nude tulle underlay",
+          "instructions": "Back each godet with a nude soft tulle layer, caught into the same seams.",
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            4,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hem",
+      "label": "Denim hem",
+      "default": "raw",
+      "choices": [
+        {
+          "id": "raw",
+          "label": "Raw fringed (base)"
+        },
+        {
+          "id": "clean",
+          "label": "Clean 2 cm turned hem",
+          "instructions": "Add 4 cm length allowance, double-turn 2 cm hem, topstitch.",
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor with platform (base)"
+        },
+        {
+          "id": "heel",
+          "label": "Grazing a mid heel",
+          "instructions": "Shorten 4 cm at hem; reduce insert height and keep scallop.",
+          "pom_delta": {
+            "F": -4,
+            "H": -4
+          }
+        },
+        {
+          "id": "flat",
+          "label": "Flats length",
+          "instructions": "Shorten 8 cm at hem.",
+          "pom_delta": {
+            "F": -8,
+            "H": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "label": "Rise",
+      "default": "high",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High rise (base)"
+        },
+        {
+          "id": "mid",
+          "label": "Mid rise",
+          "instructions": "Drop the rise 4 cm front and back; re-true waistband curve.",
+          "pom_delta": {
+            "C": -4,
+            "D": -4,
+            "A": 4
+          }
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Light stone wash with white lace",
+    "Mid indigo with ivory lace",
+    "Ecru denim with ecru lace",
+    "Black denim with black lace"
+  ],
+  "mtm_measurements": [
+    "Waist (where the waistband sits)",
+    "High hip",
+    "Full hip",
+    "Thigh",
+    "Knee",
+    "Crotch depth (seated)",
+    "Total crotch length front to back",
+    "Inseam with chosen shoes",
+    "Outseam waist to floor with chosen shoes"
+  ],
+  "labour_minutes": [
+    160,
+    240
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Needs a maker with an industrial lockstitch and bar-tacker or a jeans workshop; domestic machines struggle with the felled seams. One toile in cheap denim to fix rise and seat, one fitting in shoes to set length and insert start."
+    },
+    "mtm_factory": {
+      "notes": "A denim MTM line handles the jeans; the lace inserting is an extra operation done by a sample room. Confirm they will not garment-wash after assembly."
+    },
+    "bulk_factory": {
+      "notes": "Straightforward denim CMT with one extra insert operation. Wash shade must be fabric-dyed/washed before cutting, which limits wash effects.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Insert apex bar-tacked, flat, with no denim fraying into the lace; tug test passes",
+    "Lace motif mirrored left and right; scallop border intact along the full insert hem",
+    "Denim fringe even at 2 cm, stay stitch unbroken all round",
+    "Waist button holds; fly lies flat; belt loops bar-tacked both ends",
+    "Shade of the two legs and the waistband matches (same fabric lot)",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Wash cold inside out on a delicate cycle in a mesh bag, or hand wash; line dry; do not tumble dry (the lace and fringe will distort); cool iron on the denim only.",
+  "labels": "Main woven label inside back waistband; care/content label (shell 100% cotton, insert 100% polyester, origin, RN/CA no. where required) at the left inside waistband.",
+  "packaging": "Folded in thirds with the lace inserts laid flat over tissue, in a cotton bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwWB2AQP3Us7aS-yqBALiOEVmo0I-1mQEVawNbNjRyR5hn_/ (cloths-09.jpg)",
+    "ip_notes": "Five-pocket wide-leg jeans with lace godet inserts are a generic upcycle/bohemian archetype. The pin's lace pattern is not reproduced: a stock or commissioned lace with an original trailing leaf-and-floret vine is specified. Buttons and rivets are plain, with no brand back-patch, tab or pocket stitching signature."
+  },
+  "open_questions": [
+    "The pin shows the insert on one visible leg: confirm the client wants both legs (base) or the asymmetric option.",
+    "Lace sourcing: choose a stock embroidered tulle with a small vine motif or commission an original design; agree the scallop depth."
+  ]
+}

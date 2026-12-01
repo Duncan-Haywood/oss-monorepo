@@ -1,0 +1,457 @@
+{
+ "id": "DR-119",
+ "name": "Pistachio embroidered corset gown with draped tulle and open overskirt",
+ "category": "dress",
+ "occasion": [
+  "evening"
+ ],
+ "description": "Strapless corset gown in pistachio green: a visibly boned sheer bodice and a straight tulle column with a high left-leg slit and soft diagonal draping, all hand embroidered with an original wildflower motif in sequins and beads. A separate matte faille overskirt opens at the front from the waist and falls into a train behind.",
+ "design_details": [
+  "Straight-across strapless neckline; corset bodice with 7 visible boning channels on the front, bodice dipping slightly to a point at CF waist",
+  "Bodice in tulle over pistachio mesh so channels show through; skirt in tulle over a nude-green slip",
+  "Column skirt with soft diagonal drape: tulle gathered at the right hip and swept across the front",
+  "High slit at left front from about 25 cm below the hip, edges faced in self tulle",
+  "Open-front overskirt in pistachio faille attached at the waist side seams, flaring into a 40 cm train at CB",
+  "Original wildflower motif: cosmos and wild-geranium heads in lilac, pink and white sequins with yellow bead centres, gold sequin leaf clusters, green bead leaves on fine vines; dense on the bodice, scattering to sparse at the hem and onto the overskirt hem"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 116 C96 180 70 280 40 390 C70 396 92 396 112 392 L120 140 Z\" fill=\"#fff\"/><path d=\"M188 116 C204 180 230 280 260 390 C230 396 208 396 188 392 L180 140 Z\" fill=\"#fff\"/><path d=\"M112 130 C96 220 80 300 66 388 M188 130 C204 220 220 300 234 388\" stroke-width=\"0.6\"/><path d=\"M114 42 L186 42 C188 70 186 96 184 114 C190 160 194 260 196 390 L104 390 C106 260 110 160 116 114 C114 96 112 70 114 42 Z\" fill=\"#fff\"/><path d=\"M176 230 C178 300 180 350 182 390 L196 390 C194 330 186 280 176 230 Z\" fill=\"#fff\"/><path d=\"M114 47 L186 47\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M126 46 L126 112 M138 44 L138 118 M150 44 L150 122 M162 44 L162 118 M174 46 L174 112\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"0.7\"/><path d=\"M116 114 L150 122 L184 114\" stroke-width=\"0.9\"/><path d=\"M120 130 C140 140 170 150 186 126 M118 150 C140 170 166 176 186 132 M118 176 C140 200 166 200 184 140 M116 210 C140 236 168 226 180 160\" stroke-width=\"0.6\"/><circle cx=\"124\" cy=\"54\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"127.8\" cy=\"56.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"126.4\" cy=\"61.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"121.6\" cy=\"61.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"120.2\" cy=\"56.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"124\" cy=\"58\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170\" cy=\"51.5\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"174.3\" cy=\"54.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172.6\" cy=\"59.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"167.4\" cy=\"59.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"165.7\" cy=\"54.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170\" cy=\"56\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"162\" cy=\"86.5\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"165.3\" cy=\"88.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"164.1\" cy=\"92.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"159.9\" cy=\"92.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"158.7\" cy=\"88.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"162\" cy=\"90\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"122\" cy=\"94\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"125.8\" cy=\"96.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"124.4\" cy=\"101.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"119.6\" cy=\"101.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"118.2\" cy=\"96.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"122\" cy=\"98\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"106\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"153.8\" cy=\"108.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"152.4\" cy=\"113.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"147.6\" cy=\"113.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"146.2\" cy=\"108.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"110\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"132\" cy=\"145.5\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"136.3\" cy=\"148.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"134.6\" cy=\"153.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"129.4\" cy=\"153.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"127.7\" cy=\"148.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"132\" cy=\"150\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"176\" cy=\"156\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"179.8\" cy=\"158.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"178.4\" cy=\"163.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"173.6\" cy=\"163.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172.2\" cy=\"158.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"176\" cy=\"160\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"128\" cy=\"225.5\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"132.3\" cy=\"228.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"130.6\" cy=\"233.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"125.4\" cy=\"233.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"123.7\" cy=\"228.6\" r=\"2.8\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"128\" cy=\"230\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172\" cy=\"210\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"175.8\" cy=\"212.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"174.4\" cy=\"217.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"169.6\" cy=\"217.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"168.2\" cy=\"212.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172\" cy=\"214\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"266.5\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"153.3\" cy=\"268.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"152.1\" cy=\"272.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"147.9\" cy=\"272.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"146.7\" cy=\"268.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150\" cy=\"270\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"118\" cy=\"296.5\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"121.3\" cy=\"298.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"120.1\" cy=\"302.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"115.9\" cy=\"302.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"114.7\" cy=\"298.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"118\" cy=\"300\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"164\" cy=\"327\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"166.9\" cy=\"329.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"165.8\" cy=\"332.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"162.2\" cy=\"332.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"161.1\" cy=\"329.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"164\" cy=\"330\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"140\" cy=\"359\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"142.9\" cy=\"361.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"141.8\" cy=\"364.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"138.2\" cy=\"364.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"137.1\" cy=\"361.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"140\" cy=\"362\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"60\" cy=\"357\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"62.9\" cy=\"359.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"61.8\" cy=\"362.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"58.2\" cy=\"362.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"57.1\" cy=\"359.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"60\" cy=\"360\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"244\" cy=\"347\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"246.9\" cy=\"349.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"245.8\" cy=\"352.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"242.2\" cy=\"352.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"241.1\" cy=\"349.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"244\" cy=\"350\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><path d=\"M138 66 Q141 63.9 140.1 60.4 Q137.1 62.5 138 66 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M150 70 Q150.9 66.5 147.9 64.4 Q147 67.9 150 70 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M140 96 Q137.9 93 134.4 93.9 Q136.5 96.9 140 96 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M170 100 Q173.6 99.7 174.6 96.1 Q170.9 96.5 170 100 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M118 120 Q120.1 123 123.6 122.1 Q121.5 119.1 118 120 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M160 136 Q158.5 132.7 154.8 133 Q156.4 136.3 160 136 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M144 172 Q145.5 175.3 149.2 175 Q147.6 171.7 144 172 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M124 190 Q127.3 188.5 127 184.8 Q123.7 186.4 124 190 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M166 190 Q163.9 187 160.4 187.9 Q162.5 190.9 166 190 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M140 214 Q140.9 217.5 144.6 217.9 Q143.6 214.3 140 214 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M156 240 Q158.6 237.4 157 234.1 Q154.5 236.7 156 240 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M128 262 Q129.5 265.3 133.2 265 Q131.6 261.7 128 262 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M170 280 Q168.5 276.7 164.8 277 Q166.4 280.3 170 280 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M136 320 Q139.3 318.5 139 314.8 Q135.7 316.4 136 320 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M150 340 Q152.1 343 155.6 342.1 Q153.5 339.1 150 340 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M124 346 Q121.9 343 118.4 343.9 Q120.5 346.9 124 346 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M80 300 Q82.6 297.4 81 294.1 Q78.5 296.7 80 300 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M220 300 Q221.5 296.7 219 294.1 Q217.4 297.4 220 300 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M120 62 C130 80 146 80 150 92 C154 104 170 104 172 112\" stroke-width=\"0.6\"/><path d=\"M128 152 C140 180 150 180 152 196 C154 220 140 226 132 232\" stroke-width=\"0.6\"/><path d=\"M150 272 C140 290 130 300 124 320\" stroke-width=\"0.6\"/><path d=\"M168 330 C160 344 150 350 146 360\" stroke-width=\"0.6\"/><circle cx=\"118\" cy=\"80\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182\" cy=\"78\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"146\" cy=\"138\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182\" cy=\"190\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"114\" cy=\"250\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"160\" cy=\"300\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130\" cy=\"380\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176\" cy=\"370\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"110\" cy=\"340\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"90\" cy=\"240\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"210\" cy=\"250\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 116 C92 180 64 280 34 392 C100 400 200 400 266 392 C236 280 208 180 188 116 Z\" fill=\"#fff\"/><path d=\"M124 140 C110 220 92 300 78 394 M150 140 L150 398 M176 140 C190 220 208 300 222 394\" stroke-width=\"0.6\"/><path d=\"M114 42 L186 42 C188 70 186 96 184 114 L116 114 C114 96 112 70 114 42 Z\" fill=\"#fff\"/><path d=\"M114 47 L186 47\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M128 46 L128 112 M140 44 L140 114 M160 44 L160 114 M172 46 L172 112\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"0.7\"/><path d=\"M112 116 L188 116\" stroke-width=\"1\"/><path d=\"M150 42 L150 116\" stroke-width=\"0.8\"/><rect x=\"148.5\" y=\"42\" width=\"3\" height=\"5\" rx=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"126\" cy=\"56\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"129.8\" cy=\"58.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"128.4\" cy=\"63.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"123.6\" cy=\"63.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"122.2\" cy=\"58.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"126\" cy=\"60\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"174\" cy=\"58\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"177.8\" cy=\"60.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"176.4\" cy=\"65.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"171.6\" cy=\"65.2\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170.2\" cy=\"60.8\" r=\"2.5\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"174\" cy=\"62\" r=\"1.4\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"130\" cy=\"94.5\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"133.3\" cy=\"96.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"132.1\" cy=\"100.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"127.9\" cy=\"100.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"126.7\" cy=\"96.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"130\" cy=\"98\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170\" cy=\"92.5\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"173.3\" cy=\"94.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172.1\" cy=\"98.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"167.9\" cy=\"98.8\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"166.7\" cy=\"94.9\" r=\"2.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170\" cy=\"96\" r=\"1.2\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"90\" cy=\"327\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"92.9\" cy=\"329.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"91.8\" cy=\"332.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"88.2\" cy=\"332.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"87.1\" cy=\"329.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"90\" cy=\"330\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"210\" cy=\"337\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"212.9\" cy=\"339.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"211.8\" cy=\"342.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"208.2\" cy=\"342.4\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"207.1\" cy=\"339.1\" r=\"1.9\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"210\" cy=\"340\" r=\"1\" fill=\"#fff\" stroke-width=\"0.7\"/><path d=\"M136 70 Q139.3 68.5 139 64.8 Q135.7 66.4 136 70 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M164 72 Q164.3 68.4 161 66.8 Q160.7 70.5 164 72 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M140 104 Q142.1 107 145.6 106.1 Q143.5 103.1 140 104 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M160 104 Q156.5 103.1 154.4 106.1 Q157.9 107 160 104 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M100 300 Q102.6 297.4 101 294.1 Q98.5 296.7 100 300 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M200 300 Q201.5 296.7 199 294.1 Q197.4 297.4 200 300 Z\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M126 64 C132 80 140 84 140 96\" stroke-width=\"0.6\"/><path d=\"M174 66 C168 80 160 84 160 96\" stroke-width=\"0.6\"/><circle cx=\"118\" cy=\"84\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182\" cy=\"84\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"150\" cy=\"80\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"250\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180\" cy=\"260\" r=\"0.9\" fill=\"#fff\" stroke-width=\"0.6\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell (embroidery ground)",
+   "name": "Fine nylon tulle, pistachio",
+   "composition": "100% nylon",
+   "weight": "~15 gsm",
+   "width_cm": 150,
+   "consumption": 4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "notes": "Extra for drape and frame margin."
+  },
+  {
+   "role": "overskirt",
+   "name": "Polyester faille",
+   "composition": "100% polyester",
+   "weight": "~200 gsm",
+   "width_cm": 150,
+   "consumption": 4.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    18
+   ],
+   "alternatives": [
+    "Silk faille (heavier, richer, roughly 3x the cost)"
+   ]
+  },
+  {
+   "role": "bodice underlay",
+   "name": "Power mesh, pistachio",
+   "composition": "Nylon / elastane",
+   "weight": "~80 gsm",
+   "width_cm": 150,
+   "consumption": 0.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ]
+  },
+  {
+   "role": "skirt slip",
+   "name": "Stretch satin, nude-green",
+   "composition": "Polyester / elastane",
+   "weight": "~140 gsm",
+   "width_cm": 145,
+   "consumption": 2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    7,
+    16
+   ]
+  },
+  {
+   "role": "bodice foundation",
+   "name": "Cotton coutil (internal, at side and back panels only)",
+   "composition": "100% cotton",
+   "weight": "~250 gsm",
+   "width_cm": 140,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    18,
+    32
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Polyester satin lining (overskirt)",
+   "composition": "100% polyester",
+   "weight": "~90 gsm",
+   "width_cm": 150,
+   "consumption": 4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Sequins",
+   "spec": "Cup and flat sequins 3-6 mm: lilac, pink, white, gold, green, iridescent",
+   "qty": 16,
+   "placement": "Flowers and leaves (per 10 g pack)",
+   "est_cost_each": [
+    3,
+    10
+   ]
+  },
+  {
+   "name": "Seed and bugle beads",
+   "spec": "Glass 11/0 and 3-6 mm bugles: green, yellow, gold",
+   "qty": 10,
+   "placement": "Leaves, vines, flower centres (per 25 g pack)",
+   "est_cost_each": [
+    3,
+    9
+   ]
+  },
+  {
+   "name": "Embroidery thread",
+   "spec": "Nylon beading thread size B/D",
+   "qty": 5,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Boning",
+   "spec": "Synthetic whalebone (visible channels) 6 mm plus spiral steel at side and CB",
+   "qty": 16,
+   "placement": "Bodice seams and CB either side of zip",
+   "est_cost_each": [
+    0.6,
+    1.8
+   ]
+  },
+  {
+   "name": "Boning channel tape",
+   "spec": "Self tulle bias, 1 cm, or 1 cm satin channel tape",
+   "qty": 6,
+   "placement": "Visible bodice channels (per metre)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Invisible zip",
+   "spec": "45 cm invisible coil zip, colour matched, heavy-duty slider",
+   "qty": 1,
+   "placement": "CB",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Hook and eye",
+   "spec": "Size 2 brass, colour matched, at top of zip",
+   "qty": 2,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Waist stay",
+   "spec": "2.5 cm grosgrain petersham, hook-and-bar closure",
+   "qty": 1,
+   "placement": "Inside waist seam",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Overskirt hooks",
+   "spec": "Size 2 hooks and bars",
+   "qty": 6,
+   "placement": "Overskirt waistband",
+   "est_cost_each": [
+    0.1,
+    0.3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Fine polyester (Tex 18-24), colour matched; silk thread for hand finishing",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Embroidery",
+   "spec": "Pattern pieces marked on framed tulle with 3 cm margin; motif transferred by pouncing. Sequin flowers built from the outside in, bead centres; leaves in gold sequins or green bugles; vines couched seed-bead lines. Leave 8 mm clear zones on seams and boning channels; bridge after assembly."
+  },
+  {
+   "area": "Bodice",
+   "spec": "Tulle and power-mesh mounted together; 7 front boning channels stitched on the outside so they read through; coutil at side back panels; waist stay; slight CF point at waist."
+  },
+  {
+   "area": "Skirt",
+   "spec": "Column slip cut straight; tulle cut 40% wider at right hip and pleated/gathered into the waist and side seam to create diagonal drape across the front; left-front slit faced in self tulle and bar-tacked at the top."
+  },
+  {
+   "area": "Overskirt",
+   "spec": "Faille overskirt cut as two side-back gores and one CB gore with train, lined, attached to its own waistband with hooks so it can be removed; front edges and hem finished with a 1 cm turned and blind-stitched hem; light embroidery scatter at hem."
+  },
+  {
+   "area": "Closure",
+   "spec": "Invisible zip CB 45 cm in the gown; overskirt closes separately over it with hooks."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12 SPI, 60/8 needle on tulle; zipper foot near beads."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across bodice 2.5 cm below top edge, doubled",
+   "base": 88,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "At waist seam, doubled",
+   "base": 70,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waist, doubled",
+   "base": 98,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "Top edge at CF to hem, in shoes",
+   "base": 140,
+   "tol": 1.5,
+   "grade": 1.2
+  },
+  {
+   "code": "E",
+   "name": "Slit height",
+   "how": "Top of slit to hem",
+   "base": 75,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Overskirt train",
+   "how": "CB waist to train end minus front length",
+   "base": 40,
+   "tol": 2,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Bodice length CF",
+   "how": "Top edge to CF waist point",
+   "base": 27,
+   "tol": 0.5,
+   "grade": 0.6
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "slit",
+   "label": "Slit",
+   "default": "high",
+   "choices": [
+    {
+     "id": "high",
+     "label": "High slit (base)"
+    },
+    {
+     "id": "low",
+     "label": "Knee slit",
+     "instructions": "Close the slit to 45 cm from hem.",
+     "pom_delta": {
+      "E": -30
+     }
+    },
+    {
+     "id": "none",
+     "label": "No slit",
+     "instructions": "Close slit; add a 30 cm walking pleat at CB.",
+     "pom_delta": {
+      "E": -75
+     },
+     "labour_delta_minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "overskirt",
+   "label": "Overskirt",
+   "default": "train",
+   "choices": [
+    {
+     "id": "train",
+     "label": "Detachable faille overskirt with train (base)"
+    },
+    {
+     "id": "none",
+     "label": "No overskirt",
+     "instructions": "Omit the overskirt; gown only.",
+     "pom_delta": {
+      "F": -40
+     },
+     "material_delta": 0,
+     "labour_delta_minutes": -240
+    },
+    {
+     "id": "tulle",
+     "label": "Tulle overskirt",
+     "instructions": "Replace faille with 3 layers of tulle, embroidered scatter at hem.",
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      0,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "density",
+   "label": "Embroidery density",
+   "default": "graded",
+   "choices": [
+    {
+     "id": "graded",
+     "label": "Dense bodice, scattered skirt (base)"
+    },
+    {
+     "id": "bodice",
+     "label": "Bodice only",
+     "instructions": "Embroider bodice only, skirt plain tulle with a few scattered sequins.",
+     "labour_delta_minutes": -3600
+    }
+   ]
+  },
+  {
+   "id": "neckline",
+   "label": "Neckline",
+   "default": "straight",
+   "choices": [
+    {
+     "id": "straight",
+     "label": "Straight across (base)"
+    },
+    {
+     "id": "sweetheart",
+     "label": "Soft sweetheart",
+     "instructions": "Cut a 2 cm sweetheart dip at CF.",
+     "pom_delta": {
+      "G": -2
+     },
+     "labour_delta_minutes": 15
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Pistachio with pastel florals",
+  "Powder pink with lilac florals",
+  "Ivory with gold florals"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "High bust",
+  "Underbust",
+  "Waist",
+  "High hip",
+  "Full hip",
+  "Shoulder to waist (front)",
+  "Bust point to bust point",
+  "Waist to floor (with shoes worn)",
+  "Height (with shoes worn)"
+ ],
+ "labour_minutes": [
+  5600,
+  11000
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Corset and drape need a toile and two fittings; embroidery (80-160 hours) to a hand-embroidery workshop after toile approval. Final fitting before bridging seam motifs."
+  },
+  "mtm_factory": {
+   "notes": "Only with an in-house couture embroidery room; approve a strike-off first. Visible boning channels must be straight: ask for close-up photos."
+  },
+  "bulk_factory": {
+   "notes": "Bulk versions use machine-embroidered sequin net with hand accents; quality and depth drop.",
+   "moq": [
+    20,
+    60
+   ]
+  }
+ },
+ "qc": [
+  "Visible boning channels straight and evenly spaced within 0.3 cm",
+  "Embroidery matches approved strike-off; motifs bridged across seams",
+  "Slit lies closed when standing; bar tack secure",
+  "Overskirt hooks hold under its weight; train lies flat",
+  "No loose sequins on a 10-point tug test",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Specialist dry clean only. Store gown and overskirt separately, hanging by waist loops in breathable bags.",
+ "labels": "Main woven label at CB bodice lining; care/content label at left side seam; overskirt carries its own care label.",
+ "packaging": "Gown and overskirt hung separately in breathable bags; bodice tissue-stuffed; travel in a gown box with tissue between embroidery layers.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShw2U4UpPcQLhvox3AHN-9pr5ymZryF4AyHjes5b-J35QQQJ/ (fancy-dresses-20.jpg)",
+  "ip_notes": "Strapless corset gown with visible boning, draped slit column and open overskirt is a generic couture eveningwear archetype. The pin's embroidery artwork is not copied: an original cosmos and wild-geranium motif is specified in the same technique (sequins and beads), palette, density and placement. No designer name, label or logo used."
+ },
+ "open_questions": [
+  "Confirm overskirt fabric: the pin reads as matte faille or silk gazar; client to choose by swatch."
+ ]
+}

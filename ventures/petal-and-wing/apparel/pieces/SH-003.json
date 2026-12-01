@@ -1,0 +1,414 @@
+{
+  "id": "SH-003",
+  "name": "Strappy evening sandal, 100 mm heel",
+  "category": "shoe",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Open evening sandal on a slim 100 mm heel with two fine toe straps, a diagonal instep strap and a buckled ankle strap carried by a narrow back strap. Uppers are 8-10 mm turned-edge calf or kid straps lined in thin kid, on a leather sole with a full sock lining. Built on a high-heel open-toe last with a steel shank.",
+  "design_details": [
+    "Two crossing toe straps, 8 mm finished width, turned (folded) edges with a 1 mm edge stitch",
+    "Diagonal instep strap from the ankle strap to the lateral waist of the sole",
+    "10 mm ankle strap with a single-pin roller buckle, five punched holes at 10 mm centres",
+    "Narrow back strap (12 mm) carrying the ankle strap, reinforced with a thin leather stiffener",
+    "Covered slim heel, 100 mm, with a replaceable polyurethane top lift",
+    "Leather outsole with a lightly buffed natural finish and painted edge; sock lining in kid with a padded forepart"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 206 L80 207 C77 240 73 272 71 300 L63 300 C61 272 56 240 50 206 Z\" fill=\"#fff\"/><path d=\"M62 300 L72 300 L72 305 L62 305 Z\" fill=\"#fff\"/><path d=\"M46 197 C62 192 82 195 98 206 C132 234 166 274 196 288 L252 290 C268 290 276 296 270 302 L198 302 C168 298 134 262 100 228 C86 215 66 206 46 207 Z\" fill=\"#fff\"/><path d=\"M50 202 C66 199 84 202 98 212 C132 240 166 279 196 295 L262 296\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M50 198 C46 182 50 162 58 146 L72 146 C66 162 64 182 68 196 Z\" fill=\"#fff\"/><path d=\"M52 138 C70 132 104 132 124 140 L122 152 C102 145 70 145 54 150 Z\" fill=\"#fff\"/><path d=\"M55 142 C72 137 102 137 122 144\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"104\" y=\"132\" width=\"11\" height=\"18\" rx=\"2\" fill=\"#fff\"/><path d=\"M109.5 134 L109.5 148\" stroke-width=\"1\"/><path d=\"M115 136 L132 139 C135 140 135 146 132 147 L115 146\" fill=\"#fff\"/><path d=\"M116 150 C128 180 146 222 166 270 L178 280 C160 228 140 182 126 152 Z\" fill=\"#fff\"/><path d=\"M206 289 C214 270 232 262 246 270 C252 276 256 284 256 290 L248 290 C246 282 240 276 234 276 C224 276 216 282 214 290 Z\" fill=\"#fff\"/><path d=\"M188 285 C194 266 204 254 214 252 L220 258 C210 262 202 272 198 288 Z\" fill=\"#fff\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 338 C96 336 94 328 102 324 L198 324 C206 328 204 336 196 338 Z\" fill=\"#fff\"/><path d=\"M118 236 C118 230 182 230 182 236 L180 246 C170 250 130 250 120 246 Z\" fill=\"#fff\"/><path d=\"M128 246 L172 246 C164 280 158 310 156 338 L144 338 C142 310 136 280 128 246 Z\" fill=\"#fff\"/><path d=\"M143 338 L157 338 L157 345 L143 345 Z\" fill=\"#fff\"/><path d=\"M140 236 L138 160 L162 160 L160 236 Z\" fill=\"#fff\"/><path d=\"M143 232 L142 164 M157 232 L158 164\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 150 C130 158 170 158 188 150 L188 164 C170 172 130 172 112 164 Z\" fill=\"#fff\"/><path d=\"M115 154 C132 161 168 161 185 154\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"184\" y=\"146\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#fff\"/><path d=\"M189 148 L189 166\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 378 C122 378 113 352 114 322 C115 282 108 242 104 202 C100 152 100 110 112 72 C122 42 140 28 158 30 C186 33 198 62 198 102 C198 152 190 202 186 242 C182 292 186 332 182 352 C178 370 166 378 150 378 Z\" fill=\"#fff\"/><path d=\"M150 371 C127 371 121 350 121 322 C122 282 115 242 111 202 C107 152 107 112 118 76 C127 50 142 37 158 37 C181 40 191 64 191 102 C191 152 183 202 179 242 C175 292 179 332 175 350 C172 365 162 371 150 371 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 92 C130 80 172 78 198 90 L198 102 C172 92 130 94 106 106 Z\" fill=\"#fff\"/><path d=\"M104 134 C128 122 176 122 198 134 L197 146 C176 136 128 136 104 148 Z\" fill=\"#fff\"/><path d=\"M108 200 L186 162 L188 176 L110 214 Z\" fill=\"#fff\"/><path d=\"M112 310 C112 280 188 280 188 310 C188 340 112 340 112 310 Z\"/><rect x=\"183\" y=\"301\" width=\"10\" height=\"18\" rx=\"2\" fill=\"#fff\"/></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Smooth calf or kid strap leather",
+      "composition": "Chrome-tanned calfskin or kidskin",
+      "weight": "0.8-1.0 mm",
+      "consumption": 1.6,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        14
+      ],
+      "alternatives": [
+        "Metallic laminated kid (evening)",
+        "Satin-backed silk on leather straps"
+      ],
+      "notes": "Straps are cut in long thin pieces along the backbone; allow ~40% waste for selection and turned edges."
+    },
+    {
+      "role": "lining",
+      "name": "Thin kid or goat lining",
+      "composition": "Chrome-tanned goatskin",
+      "weight": "0.5-0.6 mm",
+      "consumption": 1.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "sock lining",
+      "name": "Kid sock lining with 2 mm latex forepart pad",
+      "composition": "Goatskin over latex foam",
+      "weight": "0.7 mm",
+      "consumption": 0.8,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Leather outsole, high-heel",
+      "composition": "Vegetable-tanned bend leather",
+      "weight": "3.5-4 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "notes": "Pre-cut sole pair; edges trimmed and painted after attaching."
+    },
+    {
+      "role": "heel",
+      "name": "100 mm slim heel, covered",
+      "composition": "ABS heel with steel spigot, covered in upper leather",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        5,
+        14
+      ],
+      "notes": "Steel-reinforced heel is essential at 100 mm; wooden heels are not strong enough at this section."
+    },
+    {
+      "role": "insole",
+      "name": "Cellulose insole board with steel shank",
+      "composition": "Cellulose board, tempered steel shank",
+      "weight": "2 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        2,
+        5
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Roller buckle",
+      "spec": "10 mm inside width, solid brass or zinc alloy, plated (gold, silver or gunmetal), unbranded",
+      "qty": 2,
+      "placement": "Lateral ankle strap",
+      "est_cost_each": [
+        0.8,
+        3
+      ]
+    },
+    {
+      "name": "Heel top lift",
+      "spec": "Polyurethane with steel pin, 9 x 11 mm",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 40 for straps, Tex 70 for closing",
+      "qty": 1,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Adhesive and edge paint",
+      "spec": "PU cement for lasting, solvent-free where possible; water-based edge paint",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Sock lining stamp",
+      "spec": "Blind or foil size stamp only (no logo)",
+      "qty": 2,
+      "est_cost_each": [
+        0.1,
+        0.5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last",
+      "spec": "Open-toe high-heel last, 100 mm heel height, 9-10 mm toe spring. Cut a paper pattern from a taped last; check strap positions on the client's foot tracing."
+    },
+    {
+      "area": "Clicking",
+      "spec": "Straps cut along the backbone with minimal stretch; upper and lining cut oversize for turned edges."
+    },
+    {
+      "area": "Closing",
+      "spec": "Straps skived 50% at edges, lined with kid, edges turned 4 mm with water-based contact cement, edge-stitched 1 mm at 12 SPI. Back strap reinforced with 0.6 mm leatherboard stiffener."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Cement-lasted: strap ends lasted under the insole at 12-14 mm overlap, glued and tacked, steel shank fixed to insole with cement and one rivet."
+    },
+    {
+      "area": "Bottoming",
+      "spec": "Leather outsole cemented and pressed 30 s; edge trimmed, sanded, painted and burnished. Heel attached with screws through the insole and nails, then top lift fitted."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Sock lining cemented in; buckle set with a stitched keeper; holes punched at 10 mm centres; cream and polish."
+    }
+  ],
+  "pom": [
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Back of heel, ground to top of insole at the heel seat",
+      "base": 10,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel point to toe point along the last bottom",
+      "base": 25.3,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "TS",
+      "name": "Toe spring",
+      "how": "Ground to underside of toe tip with heel on ground",
+      "base": 0.9,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "AS",
+      "name": "Ankle strap length",
+      "how": "Strap end to buckle pin, middle hole",
+      "base": 23.5,
+      "tol": 0.3,
+      "grade": 0.5
+    },
+    {
+      "code": "BS",
+      "name": "Back strap height",
+      "how": "Insole at heel seat to top of ankle strap",
+      "base": 7,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "TW",
+      "name": "Toe strap width",
+      "how": "Finished width of each toe strap",
+      "base": 0.8,
+      "tol": 0.05,
+      "grade": 0
+    },
+    {
+      "code": "BW",
+      "name": "Ball width (sole)",
+      "how": "Straight across sole at the joints",
+      "base": 8.2,
+      "tol": 0.15,
+      "grade": 0.2
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "100",
+      "choices": [
+        {
+          "id": "75",
+          "label": "75 mm",
+          "instructions": "Use a 75 mm last and heel; reduce toe spring to 7 mm; back strap 6.5 cm.",
+          "pom_delta": {
+            "HH": -2.5,
+            "TS": -0.2,
+            "BS": -0.5
+          },
+          "labour_delta_minutes": 0
+        },
+        {
+          "id": "100",
+          "label": "100 mm (base)"
+        },
+        {
+          "id": "block90",
+          "label": "90 mm slim block heel",
+          "instructions": "Use a 90 mm last and a 30 x 25 mm top-lift block heel, covered; more stable for long evenings.",
+          "pom_delta": {
+            "HH": -1
+          },
+          "cost_delta": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Strap style",
+      "default": "base",
+      "choices": [
+        {
+          "id": "base",
+          "label": "Two toe straps + instep strap (base)"
+        },
+        {
+          "id": "minimal",
+          "label": "Single toe strap, no instep strap",
+          "instructions": "Widen remaining toe strap to 12 mm; check foot holds by fitting test; omit instep strap.",
+          "pom_delta": {
+            "TW": 0.4
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "ankle_wrap",
+          "label": "Double-wrap ankle strap",
+          "instructions": "Extend ankle strap to wrap twice; add a second keeper and two holes.",
+          "pom_delta": {
+            "AS": 20
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Buckle finish",
+      "default": "gold",
+      "choices": [
+        {
+          "id": "gold",
+          "label": "Pale gold plate (base)"
+        },
+        {
+          "id": "silver",
+          "label": "Palladium / silver plate"
+        },
+        {
+          "id": "covered",
+          "label": "Leather-covered buckle",
+          "instructions": "Cover buckle frame in skived upper leather before setting.",
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comfort",
+      "label": "Comfort build",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "standard",
+          "label": "2 mm latex forepart pad (base)"
+        },
+        {
+          "id": "cushioned",
+          "label": "4 mm memory-foam forepart and heel pad",
+          "instructions": "Increase sock-lining pad to 4 mm forepart, 3 mm heel; re-check strap tension on the last with the thicker pad.",
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black calf",
+    "Nude kid",
+    "Silver metallic kid",
+    "Pale gold metallic kid",
+    "Deep red calf"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth (joint girth round 1st and 5th metatarsal heads), both feet",
+    "Ball width (straight across the joints, standing)",
+    "Waist and instep girth",
+    "Ankle girth at the strap line",
+    "Height of ankle bone from floor (sets back strap height)",
+    "Foot tracing standing, with toe position marked",
+    "Preferred heel height and any bunion or toe-length differences"
+  ],
+  "labour_minutes": [
+    240,
+    360
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best for a true one-off: bespoke maker adapts a stock last with leather build-ups and makes a fitting sandal in scrap leather. One fitting for strap tension."
+    },
+    "mtm_factory": {
+      "notes": "Feasible with an evening-shoe factory that offers half sizes and width options; straps are set by size from a graded pattern and fine-tuned to the client's ankle girth."
+    },
+    "bulk_factory": {
+      "notes": "Standard evening-sandal production. Heels and soles are bought in by size; strap tension consistency is the main reject cause.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Heel stands vertical: heel pitch within 1 mm of last; shoe does not rock on a flat surface",
+    "Heel attachment pull test passes (no movement under firm hand load); top lift seated flush",
+    "Turned strap edges even, no glue showing, no gaping on the turn",
+    "Pair matched for colour, strap position and heel height within 1 mm",
+    "Buckle holes centred within 0.5 mm; buckle pin lands in the middle hole on the base ankle girth",
+    "Sole edge painted evenly, no adhesive at the welt line or on the sock lining"
+  ],
+  "care": "Wipe with a damp cloth; condition calf with neutral cream. Keep leather soles dry; add a thin rubber half-sole for wet streets. Replace top lifts as they wear.",
+  "labels": "Size and country of origin blind-stamped on the sock lining; content label (upper leather, lining leather, sole leather) on the box where required.",
+  "packaging": "Each shoe in a cotton dust bag, tissue-stuffed toes, in a rigid shoe box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Strappy high-heel sandal is a public-domain archetype. Plain unbranded roller buckle, natural or black leather sole (never red-lacquered), no logo plaques, no signature strap geometry from any house."
+  },
+  "open_questions": [
+    "Whether the client wants a half-size or width-adjusted last, or a fully bespoke last for this pair",
+    "Heel supplier: confirm steel-reinforced 100 mm heel availability in small quantities"
+  ]
+}

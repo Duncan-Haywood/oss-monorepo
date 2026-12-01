@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HUB, RULES_JS, build, esc, packagePresent, pages } from "./bond-states.mjs";
+import { HUB, RULES_JS, build, esc, packagePresent, pages, retainageAnchor } from "./bond-states.mjs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 // The pages are built from ventures/payapps/apps/payapps/src/shared/public-jobs.ts. Outside this
@@ -45,4 +45,30 @@ test("the served rules module dates a Texas job as the app does", async () => {
 
 test("the rules modules make no network calls", () => {
   for (const f of [RULES_JS, "bondholidays.mjs"]) assert.doesNotMatch(page(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, f);
+});
+
+// A sub on a public job asks the bond question and the retainage question together, so each state
+// page with a row in RETAINAGE_CAPS carries that row's cap and statute and links its anchor in the
+// 31-state table; a state with no row gets no retainage section (no guessed cap).
+test("each state page with a retainage cap row shows it and links the table row, which exists", async () => {
+  const m = await import(`./${RULES_JS}`);
+  const table = page("retainage-explained.html");
+  const list = await pages();
+  let withCap = 0;
+  for (const [code, , file] of list) {
+    const html = page(file);
+    const cap = m.RETAINAGE_CAPS[code];
+    if (!cap) {
+      assert.doesNotMatch(html, /id="retainage"/, `${file}: retainage section without a cap row`);
+      continue;
+    }
+    withCap++;
+    assert.match(html, /<section class="card" id="retainage">/, file);
+    assert.ok(html.includes(esc(cap.cap)), `${file}: cap text`);
+    assert.ok(html.includes(`href="${esc(cap.url)}"`), `${file}: cap statute link`);
+    assert.ok(html.includes(`href="${retainageAnchor(code)}"`), `${file}: table anchor`);
+    assert.ok(table.includes(`<td role="cell" id="ret-${code.toLowerCase()}" data-label="State">`), `retainage-explained.html has no row #ret-${code.toLowerCase()}`);
+    assert.match(html, new RegExp(`How much retainage can be held on a ${cap.name} public job\\?`), `${file}: FAQ`);
+  }
+  assert.ok(withCap >= 30, `${withCap} state pages carry a cap`);
 });

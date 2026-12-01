@@ -28,6 +28,14 @@ import {
   compareBlanket,
 } from "./blanket-example";
 import {
+  EXAMPLE as BROACH_EXAMPLE,
+  type BroachBreak,
+  type BroachQuote,
+  broachPaysFrom,
+  quoteRoute as broachQuoteRoute,
+  priceBroachingExample,
+} from "./broaching-example";
+import {
   absorbedFalloutBps,
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
@@ -83,6 +91,14 @@ import {
   cutCostPerPartCents as laserCutCostPerPartCents,
   priceLaserExample,
 } from "./laser-example";
+import {
+  EXAMPLE as MARKING_EXAMPLE,
+  type MarkingBreak,
+  type MarkingQuote,
+  quoteRoute as markingQuoteRoute,
+  plateFrom,
+  priceLaserMarkingExample,
+} from "./laser-marking-example";
 import {
   type MarkupBreak,
   marginFromMarkup,
@@ -5385,6 +5401,475 @@ ${ctaBand(ctx, "Quote your next gear job this way", ctx.launch.open ? "The Early
 }
 
 /**
+ * A guide aimed at the searches machine shops make about keyways ("how to quote broaching", "keyway
+ * broaching cost", "push broach vs single point broaching", "how long does it take to broach a
+ * keyway"). Method plus one made-up 1018 hub whose keyway is cut two ways: push broached on the arbor
+ * press with a broach bought for the job (passes from the depth a pass, a load, a setup, the broach as
+ * a cost on the order) and single-point broached on the CNC lathe (strokes from the depth a stroke and
+ * spring strokes, each stroke's travel at a cut and a return feed plus a reversal, the insert's wear a
+ * hub), priced in ./broaching-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-broaching-example.test.ts), with the quantity where buying the
+ * broach becomes the cheaper quote. No industry figures are quoted.
+ */
+export function broachingGuidePage(ctx: RenderContext): Html {
+  const e = BROACH_EXAMPLE;
+  const r = priceBroachingExample(e);
+  const p = e.push;
+  const s = e.singlePoint;
+  const from = broachPaysFrom(e);
+  const [pSmall, pMid, pLarge] = r.pushed;
+  const [lSmall, lMid, lLarge] = r.lathe;
+  if (!pSmall || !pMid || !pLarge || !lSmall || !lMid || !lLarge || from === null || from < 2)
+    throw new Error("the broaching guide example quotes three quantities both ways");
+  const pBefore = broachQuoteRoute(e, from - 1, true).break;
+  const lBefore = broachQuoteRoute(e, from - 1, false).break;
+  const pAt = broachQuoteRoute(e, from, true).break;
+  const lAt = broachQuoteRoute(e, from, false).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const latheRate = e.machines[s.machine]?.hourlyRateCents ?? 0;
+  const pressRate = e.machines[p.machine]?.hourlyRateCents ?? 0;
+  const latheKeywayCents = (r.singlePoint.minutesPerHub / 60) * latheRate;
+  const pressKeywayCents = (r.push.minutesPerHub / 60) * pressRate;
+  const broachWithMarkup = Math.round(p.broachCents * (1 + e.materialMarkupBps / 10_000));
+  const lines: [string, (b: BroachBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (broach or insert wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly BroachQuote[],
+    minutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Keyway minutes a hub</th>${quotes.map(() => html`<td>${minutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote broaching</h1>
+    <p class="lead">A keyway is a small feature with a big choice behind it: push it through with a
+    broach on the arbor press in a couple of passes, or stroke it out with a single-point tool on the
+    lathe that already made the part, a few thousandths at a time. The press is fast and cheap per
+    hour but needs the broach; the lathe needs nothing new but spends its own rate on every stroke.
+    Here is the method, one worked hub quoted both ways at ${qty(pSmall.break.quantity)},
+    ${qty(pMid.break.quantity)} and ${qty(pLarge.break.quantity)} ${plural(pLarge.break.quantity)}, the
+    quantity where buying the broach starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the keyway off the drawing.</strong> Its width, its depth (and whether it is
+      given from the bore or as a dimension across the bore and keyway), the hub length it runs
+      through, the material and hardness, and how it is checked: a gauge key, a pin or a measurement
+      across.</li>
+      <li><strong>Decide what tool you have.</strong> A push broach of the right width and a bushing
+      for the bore, already on the shelf, cost this job nothing but wear. One bought for this job is a
+      cost on the order, or tooling on its own line. Single-point broaching on a lathe or mill with a
+      locked spindle needs only a holder and an insert.</li>
+      <li><strong>Time the push broach.</strong> Passes = keyway depth ÷ the depth a pass cuts (the
+      broach's rise, with one more shim behind it each pass), rounded up. Each pass is handling: seat
+      the hub on the bushing, oil, push the broach through, catch it, add the shim. Add a load per
+      hub.</li>
+      <li><strong>Time the single-point route.</strong> Strokes = keyway depth ÷ the depth a stroke,
+      rounded up, plus spring strokes at full depth. Each stroke travels the hub length plus a
+      clearance in front and an overtravel past the far face, cutting at the cut feed, back at the
+      return feed, plus a reversal at each end. Strokes × stroke time is the keyway, at the lathe's
+      rate.</li>
+      <li><strong>Add the rest of the part.</strong> The turning and boring both routes share, the
+      deburring and gauging, the material with its minimum, the insert's wear a hub on the lathe, and
+      the broach on the press route.</li>
+      <li><strong>Quote every quantity both ways.</strong> The bought broach is paid once whatever
+      the quantity, and the lathe's strokes are paid on every hub, so the cheaper route changes with
+      the quantity. Repeat the sum at each break and quote the cheaper way of running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A hub in ${e.materialName}: ${e.blank.diameterIn} in across, ${e.hubLengthIn} in long, a
+    ${e.boreIn.toFixed(3)} in bore with a ${e.keywayWidthIn} in keyway ${e.keywayDepthIn} in deep
+    through it. <strong>Every number here is made up to show the arithmetic</strong>; they are not
+    typical depths, feeds, times, broach prices or rates for any press, lathe, tool, material or region,
+    and the keyway is not taken from a keyway standard. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${e.densityLbPerIn3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a hub to face, turn,
+      drill and bore, chamfer and part off. Both routes.</li>
+      <li><strong>${machineName(e.deburr.machine)}:</strong> ${rateOf(e.deburr.machine)} an hour,
+      ${e.deburr.cycleMinutesPerPart} min a hub to deburr the keyway, check it with a gauge key and pack.
+      Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought
+      (the broach, the inserts), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: push broach on the arbor press</h3>
+    <ul>
+      <li><strong>Passes:</strong> ${e.keywayDepthIn} ÷ ${p.depthPerPassIn} in a pass =
+      ${r.push.passes} passes, the second with a shim behind the broach.</li>
+      <li><strong>Time:</strong> ${p.loadMinutes} min to load and unload plus ${r.push.passes} ×
+      ${p.minutesPerPass} min a pass = ${r.push.minutesPerHub.toFixed(2)} min a hub on the
+      ${machineName(p.machine).toLowerCase()} at ${rateOf(p.machine)} an hour, about
+      ${usdCents(Math.round(pressKeywayCents))} a hub. ${p.setupMinutes} min to set up.</li>
+      <li><strong>The broach:</strong> the shop has no ${e.keywayWidthIn} in broach and bushing for this
+      bore, so it buys one for ${usdCents(p.broachCents)}, a cost on this order:
+      ${usdCents(broachWithMarkup)} with the markup on purchases.</li>
+    </ul>
+
+    <h3>Route 2: single-point broach on the lathe</h3>
+    <ul>
+      <li><strong>Strokes:</strong> ${e.keywayDepthIn} ÷ ${s.depthPerStrokeIn} in a stroke =
+      ${r.singlePoint.feedStrokes} strokes, plus ${s.springStrokes} spring strokes = ${r.singlePoint.strokes} strokes.</li>
+      <li><strong>A stroke:</strong> ${s.clearanceIn} + ${e.hubLengthIn} + ${s.overtravelIn} =
+      ${r.singlePoint.strokeLengthIn.toFixed(2)} in, cut at ${s.cutInPerMin} in/min and back at
+      ${s.returnInPerMin} in/min, plus ${s.reversalMinutes} min to lift, step in and reverse:
+      ${r.singlePoint.strokeMinutes.toFixed(4)} min a stroke.</li>
+      <li><strong>Time:</strong> ${r.singlePoint.strokes} × ${r.singlePoint.strokeMinutes.toFixed(4)} =
+      ${r.singlePoint.minutesExact.toFixed(3)} min, typed as ${r.singlePoint.minutesPerHub.toFixed(2)} min
+      a hub at ${rateOf(s.machine)} an hour, about ${usdCents(Math.round(latheKeywayCents))} a hub.
+      ${s.setupMinutes} min to load the tool, touch it off and prove a first keyway.</li>
+      <li><strong>The insert:</strong> a ${usdCents(s.insertCents)} edge lasting ${qty(s.keywaysPerInsert)}
+      keyways is ${usdCents(r.insertPerHubCents)} a hub.</li>
+    </ul>
+    ${table("The made-up hub with its keyway push broached, the broach bought for the job. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.pushed, r.push.minutesPerHub)}
+    ${table("The same hub with its keyway single-point broached on the lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.lathe, r.singlePoint.minutesPerHub)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The broach is the short run's price.</strong> At ${qty(pSmall.break.quantity)} hubs
+      the bought broach is ${usdCents(pSmall.break.extrasCents)} of a ${usdCents(pSmall.break.costCents)}
+      cost on the press route, and the hub is ${usdCents(pSmall.break.unitPriceCents)} each against
+      ${usdCents(lSmall.break.unitPriceCents)} on the lathe.</li>
+      <li><strong>The lathe pays its rate on every stroke.</strong> The keyway is
+      ${r.singlePoint.minutesPerHub.toFixed(2)} min of lathe against ${r.push.minutesPerHub.toFixed(2)} min of
+      press, about ${usdCents(Math.round(latheKeywayCents - pressKeywayCents))} more a hub, so the broach
+      earns itself back as the quantity grows.</li>
+      <li><strong>Buying the broach pays from ${qty(from)} hubs.</strong> At ${qty(from - 1)} the
+      lathe is still cheaper (${usdCents(lBefore.totalCents)} against ${usdCents(pBefore.totalCents)}
+      pushed); from ${qty(from)} hubs push broaching is cheaper (${usdCents(pAt.totalCents)} against
+      ${usdCents(lAt.totalCents)}).</li>
+      <li><strong>Either way, quote the right one.</strong> At ${qty(pMid.break.quantity)} hubs the
+      lathe is ${usdCents(lMid.break.unitPriceCents)} each against ${usdCents(pMid.break.unitPriceCents)};
+      at ${qty(pLarge.break.quantity)}, the press is ${usdCents(pLarge.break.unitPriceCents)} against
+      ${usdCents(lLarge.break.unitPriceCents)}. A broach already on the shelf moves the crossover
+      down to the first few hubs.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing the cut and not the strokes.</strong> On a lathe the keyway is dozens of
+      strokes, each with a return and a reversal; time one stroke from a real job and multiply.</li>
+      <li><strong>Leaving out the spring strokes and the deburr.</strong> Strokes at full depth to clean
+      up, and a burr on both ends of the keyway, are on every hub.</li>
+      <li><strong>Pricing a broach you do not own as free.</strong> A width or bushing you do not stock
+      is a cost on this job, or tooling on its own line. Spread it over the customer's forecast only
+      if the forecast is real.</li>
+      <li><strong>Forgetting the depth reference.</strong> A keyway given across the bore and keyway is
+      deeper from the bore than it looks if you read it as from the surface; read the drawing twice.</li>
+      <li><strong>One quote for every material.</strong> Harder material, a blind keyway or a long hub
+      change the depth a pass or a stroke and the number of them; time them from your own jobs.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover the lathe is cheaper; above it
+      the press is. Quote the route you will run at that quantity.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out broaching passes, strokes or crossovers: you type the minutes a
+    hub as an operation on your press or lathe, as above, and can quote the hub twice to compare. What
+    it does: each quote line carries the bar from your rate card priced by the pound with its minimum,
+    the lathe, press and bench each at its own rate, the broach as a bought cost per lot and the insert
+    wear as a bought cost a part. Every quantity break follows, every figure showing the rate it came
+    from, and a line missing a time or a material is blocked rather than priced as if it were free.
+    Both routes above are priced to the cent the app gives for the same inputs, checked by a test in
+    its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>The hub before the keyway:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; a
+    gear with a broached keyway:
+    <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>; a
+    broach bought for one job:
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and
+    NRE</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the depths, feeds, times, prices and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next keyway job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches job shops and marking shops make ("how to quote laser marking", "laser
+ * engraving cost per part", "laser marking pricing", "how to price laser engraving serial numbers",
+ * "UID marking cost"). Method plus one made-up batch of customer-supplied anodized housings marked
+ * with a part number, a serial and a Data Matrix code: the mark time from a test mark, one part at a
+ * time against a fixture plate of several pockets (a door cycle per plate, a load per part, a galvo
+ * jump between parts, a last plate that is not full), the plate made once on the mill, the code graded
+ * and the serial logged, priced in ./laser-marking-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-laser-marking-example.test.ts), with the quantity where a new plate
+ * pays and where a kept one does. No industry figures are quoted.
+ */
+export function laserMarkingGuidePage(ctx: RenderContext): Html {
+  const e = MARKING_EXAMPLE;
+  const r = priceLaserMarkingExample(e);
+  const m = e.marker;
+  const fromNew = plateFrom(e, "plate");
+  const fromKept = plateFrom(e, "plateRepeat");
+  const [oSmall, oMid, oLarge] = r.single;
+  const [pSmall, pMid, pLarge] = r.plate;
+  const [kSmall, kMid, kLarge] = r.plateRepeat;
+  if (
+    !oSmall ||
+    !oMid ||
+    !oLarge ||
+    !pSmall ||
+    !pMid ||
+    !pLarge ||
+    !kSmall ||
+    !kMid ||
+    !kLarge ||
+    fromNew === null ||
+    fromKept === null ||
+    fromNew < 2 ||
+    fromKept < 2
+  )
+    throw new Error("the laser marking guide example quotes three quantities three ways");
+  const before = (q: number, route: "plate" | "plateRepeat") => ({
+    plate: markingQuoteRoute(e, q, route).break,
+    single: markingQuoteRoute(e, q, "single").break,
+  });
+  const newBefore = before(fromNew - 1, "plate");
+  const newAt = before(fromNew, "plate");
+  const keptBefore = before(fromKept - 1, "plateRepeat");
+  const keptAt = before(fromKept, "plateRepeat");
+  const full = markingQuoteRoute(e, m.pockets, "plate").plan;
+  const odd = markingQuoteRoute(e, m.pockets + 1, "plate").plan;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const markerRate = e.machines[m.machine]?.hourlyRateCents ?? 0;
+  const fixtureCents = Math.round(
+    (e.fixture.minutes / 60) * (e.machines[e.fixture.machine]?.hourlyRateCents ?? 0),
+  );
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const secs = (x: number) => `${Number(x.toFixed(2))} s`;
+  const markMin = r.markSeconds / 60;
+  const singleExact = m.singleHandlingMinutes + markMin;
+  const fullExact = full.markerMinutesExact / m.pockets;
+  const markShareSingle = Math.round((markMin / singleExact) * 100);
+  const lines: [string, (b: MarkingBreak) => string][] = [
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Up to the line minimum", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly MarkingQuote[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Marker minutes a part</th>${quotes.map((q) => html`<td>${q.plan.markerMinutesPerPart.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const rounding =
+    "Each component is rounded to the cent, then summed; the price each is rounded up to the cent.";
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote laser marking</h1>
+    <p class="lead">A laser mark takes seconds; the part around it takes most of the minute. Opening the
+    door, setting the part in the nest, checking the code and logging the serial is where a marking
+    quote is won or lost, and a fixture plate that holds many parts is how the handling comes down.
+    Here is the method, one worked job of serialized ${plural(2)} with a Data Matrix code quoted one
+    at a time and ${m.pockets} to a plate at ${qty(oSmall.break.quantity)}, ${qty(oMid.break.quantity)}
+    and ${qty(oLarge.break.quantity)} parts, the quantity where a new plate pays and where a kept one
+    does, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read what has to be marked.</strong> The drawing or purchase order names the content
+      (part number, revision, serial, date code, a logo, a 2D code), the location, the character
+      height, and whether each mark must be unique. When it names a marking specification (for US
+      defense work that may be unique identification under MIL-STD-130), read it: it says what goes in
+      the code and how the mark's quality has to be checked.</li>
+      <li><strong>Time the mark from a test mark.</strong> Mark one sample with the real settings; the
+      laser software reports the time. Write it as seconds a character for each text line at its height
+      and fill, and seconds for each code or logo, so the next job with more characters can be timed
+      without a new test.</li>
+      <li><strong>Time the handling.</strong> One part at a time is a door cycle, a load and an unload
+      for every part. On a fixture plate each part still has to be put in its pocket and taken out, but
+      the door opens once a plate and the laser jumps from pocket to pocket.</li>
+      <li><strong>Decide whether a plate pays.</strong> A plate is time on the mill and a longer
+      setup at the marker; it saves handling on every part. Work out the quantity where it pays, and
+      keep the plate: on the repeat order it costs nothing to make.</li>
+      <li><strong>Add the work around the mark.</strong> Scanning and grading each code, checking each
+      serial against the log, cleaning, masking and packing are timed steps per part. Serial numbers
+      need a log the customer can trust, so its time belongs on the quote.</li>
+      <li><strong>Quote every quantity, and agree the spares.</strong> Customer-supplied parts cannot be
+      remade by the shop. Ask for spares or agree in writing who pays for a part marked wrong, then
+      price each break with the route you will run.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partDescription}, sent in by the customer to be laser marked with three things, then each
+    code scanned and graded and each serial logged. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical marking speeds, handling times, prices or rates for any
+    laser, material or region. Use your own.</p>
+    <ul>
+      ${e.elements.map(
+        (el) =>
+          html`<li><strong>${el.label}</strong> (${el.sample}): ${
+            el.characters === null
+              ? `${secs(el.seconds)} from the test mark`
+              : `${el.characters} characters × ${secs(el.seconds)} = ${secs(el.characters * el.seconds)}`
+          }.</li>`,
+      )}
+      <li><strong>Mark time:</strong> ${secs(r.markSeconds)} a part, ${markMin.toFixed(3)} min.</li>
+      <li><strong>${machineName(m.machine)}:</strong> ${rateOf(m.machine)} an hour. One at a time:
+      ${m.singleSetupMinutes} min to set up (job file, focus, test mark, first part checked) and
+      ${m.singleHandlingMinutes} min a part to open the door, load, close and unload.</li>
+      <li><strong>On a fixture plate of ${m.pockets} pockets:</strong> ${m.plateSetupMinutes} min to set
+      up (locate the plate, set each pocket's offset, first plate checked), ${m.plateLoadMinutesPerPart}
+      min a part to load and unload its pocket, ${m.plateCycleMinutes} min a plate for the door and the
+      plate swap, and ${secs(m.jumpSeconds)} for the laser to jump between parts.</li>
+      <li><strong>The plate:</strong> ${e.fixture.minutes} min on the ${machineName(e.fixture.machine).toLowerCase()}
+      at ${rateOf(e.fixture.machine)} an hour, ${usdCents(fixtureCents)}, typed as a setup-only operation
+      on the first order.</li>
+      <li><strong>${machineName(e.verify.machine)}:</strong> ${rateOf(e.verify.machine)} an hour,
+      ${e.verify.setupMinutes} min to set up the reader and open the serial log, ${e.verify.minutesPerPart}
+      min a part to scan and grade the code and check the serial.</li>
+      <li><strong>No fallout and no material:</strong> the parts are the customer's, so nothing is
+      bought, and the spares are agreed rather than priced. No markup on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Timing the marker</h3>
+    <ul>
+      <li><strong>One at a time:</strong> ${m.singleHandlingMinutes} + ${markMin.toFixed(3)} =
+      ${singleExact.toFixed(3)} min a part, typed as ${oSmall.plan.markerMinutesPerPart.toFixed(2)}. The
+      laser is marking for ${markShareSingle}% of it.</li>
+      <li><strong>A full plate:</strong> ${m.plateCycleMinutes} + ${m.pockets} × (${m.plateLoadMinutesPerPart}
+      + ${markMin.toFixed(3)}) + ${m.pockets - 1} × ${secs(m.jumpSeconds)} =
+      ${full.markerMinutesExact.toFixed(3)} min, ${fullExact.toFixed(3)} min a part, typed as
+      ${full.markerMinutesPerPart.toFixed(2)}.</li>
+      <li><strong>A plate that is not full:</strong> ${qty(m.pockets + 1)} parts are one full plate and
+      one part on its own, which pays a whole door cycle alone: ${odd.markerMinutesPerPart.toFixed(2)} min
+      a part against ${full.markerMinutesPerPart.toFixed(2)} for ${qty(m.pockets)}. At
+      ${qty(oMid.break.quantity)} parts that is ${pMid.plan.plates} plates; at ${qty(oLarge.break.quantity)},
+      ${pLarge.plan.plates}.</li>
+    </ul>
+    ${table(`The made-up ${plural(2)} marked one at a time. ${rounding}`, r.single)}
+    ${table(`The same ${plural(2)} on a new fixture plate, made on this order. ${rounding}`, r.plate)}
+    ${table(`The same ${plural(2)} on the plate kept from an earlier order. ${rounding}`, r.plateRepeat)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The mark is the small part.</strong> ${secs(r.markSeconds)} of marking sits inside
+      ${singleExact.toFixed(2)} min at the marker and ${e.verify.minutesPerPart} min at the bench: at
+      ${qty(oLarge.break.quantity)} parts one at a time, checking codes and serials is
+      ${Math.round((((e.verify.minutesPerPart / 60) * (e.machines[e.verify.machine]?.hourlyRateCents ?? 0) * oLarge.break.starts) / oLarge.break.runCents) * 100)}%
+      of the run time.</li>
+      <li><strong>A new plate pays from ${qty(fromNew)} parts.</strong> At ${qty(fromNew - 1)} the plate
+      and its longer setup are no cheaper (${usdCents(newBefore.plate.totalCents)} on the plate against
+      ${usdCents(newBefore.single.totalCents)} one at a time); from ${qty(fromNew)} the plate is cheaper
+      (${usdCents(newAt.plate.totalCents)} against ${usdCents(newAt.single.totalCents)}).</li>
+      <li><strong>A kept plate pays from ${qty(fromKept)}.</strong> With the plate already on the shelf
+      only the longer setup is left to win back: ${usdCents(keptBefore.plate.totalCents)} against
+      ${usdCents(keptBefore.single.totalCents)} at ${qty(fromKept - 1)}, ${usdCents(keptAt.plate.totalCents)}
+      against ${usdCents(keptAt.single.totalCents)} at ${qty(fromKept)}. A plate made for one order of
+      ${qty(oMid.break.quantity)} costs more on that order (${usdCents(pMid.break.totalCents)} against
+      ${usdCents(oMid.break.totalCents)}) and saves on every repeat (${usdCents(kMid.break.totalCents)}).</li>
+      <li><strong>At volume the gap is handling.</strong> At ${qty(oLarge.break.quantity)} parts the plate
+      is ${usdCents(pLarge.break.unitPriceCents)} each, or ${usdCents(kLarge.break.unitPriceCents)} kept,
+      against ${usdCents(oLarge.break.unitPriceCents)} one at a time: about
+      ${(singleExact - fullExact).toFixed(2)} min of marker a part, ${usdCents(Math.round(((singleExact - fullExact) / 60) * markerRate))}
+      at ${usdCents(markerRate)} an hour.</li>
+      <li><strong>The minimum binds the short run.</strong> At ${qty(oSmall.break.quantity)} parts one at a
+      time the work costs ${usdCents(oSmall.break.costCents)} and the line minimum adds
+      ${usdCents(oSmall.break.minimumAdjustmentCents)}; a new plate at that quantity would be
+      ${usdCents(pSmall.break.totalCents)}.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting the mark time as the cycle.</strong> The laser software's seconds leave out the
+      door, the load and the unload; here those are ${100 - markShareSingle}% of the time at the marker.</li>
+      <li><strong>Leaving out the check.</strong> A unique serial and a graded code mean a reader, a log
+      and a person on every part. Time it, or the bench works for free.</li>
+      <li><strong>Charging the plate to every order, or to none.</strong> Make it once, quote it on the
+      first order or as tooling on its own line, and keep it for the repeat.</li>
+      <li><strong>Pricing a full-plate time on a quantity that does not fill the plates.</strong> A last
+      short plate still pays the door cycle; price the plates you will actually run.</li>
+      <li><strong>No spares on customer parts.</strong> A part marked wrong cannot be remade by the shop
+      and can cost more than the whole job. Agree spares or the liability before the first mark.</li>
+      <li><strong>One speed for every mark.</strong> A deeper engrave, a different material or finish, a
+      smaller character or a code on a curved face each change the time; take it from a test mark.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not time laser marks or plan fixture plates: you type the minutes a part as
+    operations on your marker, as above, and can quote the job more than once to compare. What it
+    does: each quote line can be set to customer-supplied material so nothing is bought, carries the
+    marker, the mill and the inspection bench each at its own rate, and applies your line minimum.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a
+    time is blocked rather than priced as if it were free. All three routes above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Etching the part number while the part is cut:
+    <a class="link" href="${href(ctx, "/how-to-quote-laser-cutting")}">how to quote laser cutting</a>;
+    the anodize before the mark:
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; the
+    fixture as tooling on its own line:
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and
+    NRE</a>; the short run:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">how to set a machine shop minimum
+    charge</a>; where the setups are spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, legal or financial advice, and the marking times, handling times, prices and rates in
+    it are made up. Check every quote, and the marking specification on the order, before you send
+    it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next marking job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches laser shops make ("how to quote laser cutting", "laser cutting cost
  * per part", "fiber laser pricing", "nitrogen vs oxygen cutting cost"). Method plus one made-up
  * 10 ga mild steel mounting plate: path length per profile with a lead-in at each pierce, the holes
@@ -5624,7 +6109,9 @@ export function laserGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
     cutting</a>; hardware pressed into the parts:
     <a class="link" href="${href(ctx, "/how-to-quote-hardware-insertion")}">how to quote hardware
-    insertion</a>; the powder coat and its minimum:
+    insertion</a>; a serial number or code marked on each part:
+    <a class="link" href="${href(ctx, "/how-to-quote-laser-marking")}">how to quote laser
+    marking</a>; the powder coat and its minimum:
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
     processing</a>; the shop rates themselves:
     <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
@@ -6445,6 +6932,8 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
     and centerless grinding</a>; gears cut from a turned blank:
     <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>;
+    a keyway through the bore:
+    <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>;
     stainless parts passivated in house:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
@@ -9143,6 +9632,8 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-cylindrical-grinding": cylindricalGrindingGuidePage,
   "/how-to-quote-gear-hobbing": gearHobbingGuidePage,
+  "/how-to-quote-laser-marking": laserMarkingGuidePage,
+  "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

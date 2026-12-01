@@ -1,0 +1,396 @@
+{
+ "id": "KN-001",
+ "name": "Cashmere crewneck sweater",
+ "category": "knit",
+ "occasion": [
+  "day",
+  "work",
+  "travel"
+ ],
+ "description": "Classic regular-fit crewneck in 12-gauge two-ply cashmere, knitted fully fashioned so the shaping is in the knit rather than cut. Set-in sleeves, 1x1 rib at neck, cuffs and hem, all trims linked on stitch for stitch. Light milling gives a soft hand without felting.",
+ "design_details": [
+  "Fully fashioned body and sleeves with visible fashioning marks at armhole and sleeve head",
+  "Set-in sleeves, linked (not overlocked) at armhole and shoulders",
+  "1x1 rib crew neckband 2.5 cm, single layer with tubular edge, linked on loop for loop",
+  "1x1 rib cuffs and hem 6 cm, tubular cast-on edge",
+  "Regular fit with ~10 cm ease at chest",
+  "Spare yarn card and wash instructions with each piece"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 C171 77 129 77 123 60 Z\" fill=\"#fff\"/><path d=\"M118 62 C126 86 174 86 182 62\" stroke-width=\"1\"/><path d=\"M131 72 L129 78 M150 77 L150 84 M169 72 L171 78\" stroke-width=\"0.6\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/></g></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 C170 65 130 65 123 60 Z\" fill=\"#fff\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/><path d=\"M118 62 C130 71 170 71 182 62\" stroke-width=\"1\"/><path d=\"M150 65 L150 70\" stroke-width=\"0.6\"/></g></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M286.0 40.0 L285.5 53.1 L283.9 66.0 L281.4 78.8 L277.8 91.3 L273.3 103.4 L267.8 115.0 L261.4 126.0 L254.2 136.4 L246.2 146.1 L237.4 154.9 L228.0 162.9 L218.0 169.9 L207.5 175.9 L196.5 181.0 L185.2 184.9 L173.6 187.7 L161.9 189.4 L150.0 190.0 L138.1 189.4 L126.4 187.7 L114.8 184.9 L103.5 181.0 L92.5 175.9 L82.0 169.9 L72.0 162.9 L62.6 154.9 L53.8 146.1 L45.8 136.4 L38.6 126.0 L32.2 115.0 L26.7 103.4 L22.2 91.3 L18.6 78.8 L16.1 66.0 L14.5 53.1 L14.0 40.0 L14 40 L286 40 Z\" fill=\"#fff\"/><path d=\"M254.0 40.0 L253.6 50.3 L252.4 60.5 L250.5 70.5 L247.7 80.4 L244.3 89.9 L240.1 99.0 L235.2 107.7 L229.7 115.8 L223.5 123.4 L216.8 130.4 L209.7 136.7 L202.0 142.2 L194.0 146.9 L185.6 150.9 L176.9 154.0 L168.1 156.2 L159.1 157.6 L150.0 158.0 L140.9 157.6 L131.9 156.2 L123.1 154.0 L114.4 150.9 L106.0 146.9 L98.0 142.2 L90.3 136.7 L83.2 130.4 L76.5 123.4 L70.3 115.8 L64.8 107.7 L59.9 99.0 L55.7 89.9 L52.3 80.4 L49.5 70.5 L47.6 60.5 L46.4 50.3 L46.0 40.0\" stroke-width=\"1.5\"/><path d=\"M278.0 40.0 L277.5 52.4 L276.1 64.7 L273.6 76.8 L270.3 88.6 L266.0 100.0 L260.9 111.0 L254.9 121.4 L248.1 131.3 L240.5 140.4 L232.3 148.8 L223.4 156.3 L214.0 163.0 L204.1 168.7 L193.8 173.4 L183.1 177.2 L172.2 179.8 L161.2 181.5 L150.0 182.0 L138.8 181.5 L127.8 179.8 L116.9 177.2 L106.2 173.4 L95.9 168.7 L86.0 163.0 L76.6 156.3 L67.7 148.8 L59.5 140.4 L51.9 131.3 L45.1 121.4 L39.1 111.0 L34.0 100.0 L29.7 88.6 L26.4 76.8 L23.9 64.7 L22.5 52.4 L22.0 40.0\" stroke-width=\"1\"/><path d=\"M282.0 40.0 L281.5 52.7 L280.0 65.4 L277.5 77.8 L274.0 89.9 L269.6 101.7 L264.3 113.0 L258.1 123.7 L251.1 133.8 L243.3 143.2 L234.8 151.8 L225.7 159.6 L216.0 166.4 L205.8 172.3 L195.1 177.2 L184.2 181.0 L172.9 183.8 L161.5 185.4 L150.0 186.0 L138.5 185.4 L127.1 183.8 L115.8 181.0 L104.9 177.2 L94.2 172.3 L84.0 166.4 L74.3 159.6 L65.2 151.8 L56.7 143.2 L48.9 133.8 L41.9 123.7 L35.7 113.0 L30.4 101.7 L26.0 89.9 L22.5 77.8 L20.0 65.4 L18.5 52.7 L18.0 40.0\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M255.7 48.4 L275.7 49.8\" stroke-width=\"0.5\"/><path d=\"M255.0 56.7 L274.8 59.5\" stroke-width=\"0.5\"/><path d=\"M253.7 64.9 L273.2 69.1\" stroke-width=\"0.5\"/><path d=\"M251.9 73.1 L271.1 78.6\" stroke-width=\"0.5\"/><path d=\"M249.6 81.0 L268.4 87.9\" stroke-width=\"0.5\"/><path d=\"M246.8 88.8 L265.1 96.9\" stroke-width=\"0.5\"/><path d=\"M243.6 96.3 L261.3 105.7\" stroke-width=\"0.5\"/><path d=\"M239.9 103.6 L256.9 114.2\" stroke-width=\"0.5\"/><path d=\"M235.8 110.5 L251.9 122.3\" stroke-width=\"0.5\"/><path d=\"M231.2 117.1 L246.5 130.0\" stroke-width=\"0.5\"/><path d=\"M226.3 123.4 L240.6 137.3\" stroke-width=\"0.5\"/><path d=\"M220.9 129.2 L234.3 144.0\" stroke-width=\"0.5\"/><path d=\"M215.3 134.6 L227.6 150.3\" stroke-width=\"0.5\"/><path d=\"M209.3 139.5 L220.5 156.1\" stroke-width=\"0.5\"/><path d=\"M203.0 143.9 L213.0 161.2\" stroke-width=\"0.5\"/><path d=\"M196.5 147.9 L205.2 165.8\" stroke-width=\"0.5\"/><path d=\"M189.7 151.3 L197.2 169.8\" stroke-width=\"0.5\"/><path d=\"M182.8 154.1 L188.9 173.1\" stroke-width=\"0.5\"/><path d=\"M175.6 156.4 L180.5 175.8\" stroke-width=\"0.5\"/><path d=\"M168.4 158.2 L171.9 177.9\" stroke-width=\"0.5\"/><path d=\"M161.1 159.3 L163.2 179.2\" stroke-width=\"0.5\"/><path d=\"M153.7 159.9 L154.4 179.9\" stroke-width=\"0.5\"/><path d=\"M146.3 159.9 L145.6 179.9\" stroke-width=\"0.5\"/><path d=\"M138.9 159.3 L136.8 179.2\" stroke-width=\"0.5\"/><path d=\"M131.6 158.2 L128.1 177.9\" stroke-width=\"0.5\"/><path d=\"M124.4 156.4 L119.5 175.8\" stroke-width=\"0.5\"/><path d=\"M117.2 154.1 L111.1 173.1\" stroke-width=\"0.5\"/><path d=\"M110.3 151.3 L102.8 169.8\" stroke-width=\"0.5\"/><path d=\"M103.5 147.9 L94.8 165.8\" stroke-width=\"0.5\"/><path d=\"M97.0 143.9 L87.0 161.2\" stroke-width=\"0.5\"/><path d=\"M90.7 139.5 L79.5 156.1\" stroke-width=\"0.5\"/><path d=\"M84.7 134.6 L72.4 150.3\" stroke-width=\"0.5\"/><path d=\"M79.1 129.2 L65.7 144.0\" stroke-width=\"0.5\"/><path d=\"M73.7 123.4 L59.4 137.3\" stroke-width=\"0.5\"/><path d=\"M68.8 117.1 L53.5 130.0\" stroke-width=\"0.5\"/><path d=\"M64.2 110.5 L48.1 122.3\" stroke-width=\"0.5\"/><path d=\"M60.1 103.6 L43.1 114.2\" stroke-width=\"0.5\"/><path d=\"M56.4 96.3 L38.7 105.7\" stroke-width=\"0.5\"/><path d=\"M53.2 88.8 L34.9 96.9\" stroke-width=\"0.5\"/><path d=\"M50.4 81.0 L31.6 87.9\" stroke-width=\"0.5\"/><path d=\"M48.1 73.1 L28.9 78.6\" stroke-width=\"0.5\"/><path d=\"M46.3 64.9 L26.8 69.1\" stroke-width=\"0.5\"/><path d=\"M45.0 56.7 L25.2 59.5\" stroke-width=\"0.5\"/><path d=\"M44.3 48.4 L24.3 49.8\" stroke-width=\"0.5\"/><path d=\"M150 158 L150 182\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "yarn",
+   "name": "2/26 Nm cashmere, two ends knitted together",
+   "composition": "100% cashmere (Mongolian or Inner Mongolian fibre, 15-16 micron, 34-36 mm staple)",
+   "weight": "12 gauge, finished fabric ~300 g/m2",
+   "consumption": 0.36,
+   "unit": "kg",
+   "est_cost_per_unit": [
+    110,
+    200
+   ],
+   "alternatives": [
+    "2/28 Nm cashmere at 12 gg for a lighter version",
+    "Cashmere-silk 70/30 for a cooler, smoother hand",
+    "Recycled cashmere blend (lower cost, slightly harsher hand)"
+   ],
+   "notes": "Finished garment at M weighs ~300 g; consumption includes ~15-20% knitting, linking and swatching waste. Dye lot per client order."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Main label",
+   "spec": "Woven label, soft damask, hand-tacked at CB neck",
+   "qty": 1,
+   "placement": "CB neck",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Care/content label",
+   "spec": "Printed satin label",
+   "qty": 1,
+   "placement": "Left side seam 8 cm above hem",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Spare yarn card",
+   "spec": "2 m of each yarn lot wound on a card, in packaging",
+   "qty": 1,
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Knitting",
+   "spec": "12 gg V-bed flat machine, fully fashioned panels (front, back, 2 sleeves). Tubular start for rib edges, 2-3 needle fashioning marks at armhole and sleeve cap."
+  },
+  {
+   "area": "Shoulders",
+   "spec": "Linked stitch for stitch on a 12 gg linker; no overlock."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Sleeve head linked into armhole, matched at shoulder point; side and underarm seams linked or mattress-stitched by hand."
+  },
+  {
+   "area": "Neckband",
+   "spec": "1x1 rib knitted separately to finished length (~95% of neckline), linked on loop for loop and finished with a single-layer tubular edge; CB join hidden."
+  },
+  {
+   "area": "Hem and cuffs",
+   "spec": "1x1 rib 6 cm knitted on with the panel (integral), tubular cast-on."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Ends darned in by hand (no knots); light milling in soft water with cashmere softener, tumble with care, dried flat; steam blocked to size on a board."
+  },
+  {
+   "area": "Stitching",
+   "spec": "Any lockstitch only for label tacking; all structural joins linked."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hem width (relaxed)",
+   "how": "Across top of hem rib, relaxed, doubled",
+   "base": 94,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Body length",
+   "how": "HPS to bottom edge of hem rib",
+   "base": 62,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "D",
+   "name": "Across shoulder",
+   "how": "Shoulder linking point to shoulder linking point",
+   "base": 39,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Sleeve length",
+   "how": "Shoulder point to cuff edge along top of sleeve",
+   "base": 60,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Bicep",
+   "how": "2.5 cm below underarm, perpendicular to sleeve fold, doubled",
+   "base": 32,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "G",
+   "name": "Cuff width (relaxed)",
+   "how": "Across cuff, relaxed, doubled",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Hem rib height",
+   "how": "Finished hem rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Cuff rib height",
+   "how": "Finished cuff rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Neck width",
+   "how": "HPS to HPS, inside of neck trim",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "L",
+   "name": "Front neck drop",
+   "how": "HPS level to inside edge of neckband at CF",
+   "base": 8,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "M",
+   "name": "Neckband height",
+   "how": "Finished neckband at CF",
+   "base": 2.5,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "regular",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim (~5 cm ease)",
+     "instructions": "Reduce chest and hem 5 cm, bicep 2 cm; reprogramme fashioning.",
+     "pom_delta": {
+      "A": -5,
+      "B": -5,
+      "F": -2
+     },
+     "material_delta": -0.02
+    },
+    {
+     "id": "regular",
+     "label": "Regular (base, ~10 cm ease)"
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed / slightly boxy (~18 cm ease)",
+     "instructions": "Add 8 cm chest, drop shoulder 2 cm each side, widen bicep 3 cm.",
+     "pom_delta": {
+      "A": 8,
+      "B": 8,
+      "D": 4,
+      "F": 3
+     },
+     "material_delta": 0.04
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "label": "Body length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to waist",
+     "instructions": "Shorten body 8 cm; keep rib height.",
+     "pom_delta": {
+      "C": -8
+     },
+     "material_delta": -0.03
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, below hip",
+     "instructions": "Lengthen body 6 cm; rib to 8 cm.",
+     "pom_delta": {
+      "C": 6,
+      "H": 2
+     },
+     "material_delta": 0.03
+    }
+   ]
+  },
+  {
+   "id": "neck",
+   "label": "Neckline",
+   "default": "crew",
+   "choices": [
+    {
+     "id": "crew",
+     "label": "Crew (base)"
+    },
+    {
+     "id": "mock",
+     "label": "Mock neck, 6 cm rib, folded single layer",
+     "instructions": "Raise neckline 2 cm, knit 6 cm 1x1 rib collar, linked on.",
+     "pom_delta": {
+      "L": -2,
+      "M": 3.5
+     },
+     "material_delta": 0.01,
+     "labour_delta_minutes": 6
+    },
+    {
+     "id": "saddle",
+     "label": "Saddle shoulder",
+     "instructions": "Replace set-in sleeve with 5 cm saddle extension knitted with sleeve; reprogramme sleeve head.",
+     "pom_delta": {
+      "D": -1
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "long",
+   "choices": [
+    {
+     "id": "three_quarter",
+     "label": "Three-quarter",
+     "instructions": "Shorten 14 cm, cuff widened 2 cm.",
+     "pom_delta": {
+      "E": -14,
+      "G": 2
+     },
+     "material_delta": -0.03
+    },
+    {
+     "id": "long",
+     "label": "Full length (base)"
+    },
+    {
+     "id": "long_cuff",
+     "label": "Long with 10 cm fold-back cuff",
+     "instructions": "Extend cuff rib to 10 cm, sleeve body unchanged.",
+     "pom_delta": {
+      "E": 4,
+      "J": 4
+     },
+     "material_delta": 0.01
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Oatmeal",
+  "Camel",
+  "Charcoal melange",
+  "Navy",
+  "Black",
+  "Ivory"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Waist",
+  "High hip",
+  "Across shoulder (back)",
+  "Bicep",
+  "Wrist",
+  "HPS to desired hem",
+  "Shoulder point to wrist (arm slightly bent)",
+  "Preferred ease (try-on of base sample)"
+ ],
+ "labour_minutes": [
+  70,
+  110
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A one-off needs a hand-frame or domestic-machine knitter (12 gg is fine on a fine-gauge domestic) or a hand knitter, not a dressmaker. Knit and wash a 20 x 20 cm swatch first to fix gauge after milling. Expect the labour minutes to be at the high end."
+  },
+  "mtm_factory": {
+   "notes": "Use a knitwear maker with programmable V-bed machines that can re-run fashioning per client; ask whether they link by hand or semi-automatic. Fitting is on a size sample, not a toile."
+  },
+  "bulk_factory": {
+   "notes": "Standard fully fashioned cashmere line. Yarn is usually bought by the factory in lots of 25-50 kg per colour, which drives the MOQ.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Linking is stitch for stitch with no dropped loops at shoulders, armholes or neckband",
+  "Fashioning marks symmetric left/right within 1 needle",
+  "No holes, thin spots, slubs or colour bars; even milling with no felted patches",
+  "Neckband stretches over a 58 cm head form and recovers",
+  "Pilling test on a sample per lot (Martindale or ICI box), target grade 3-4 or better",
+  "Measurements within tolerance on POM A-M after steam blocking"
+ ],
+ "care": "Hand wash cold with wool/cashmere detergent or machine wool cycle at 30 C; do not wring; dry flat in shape; store folded with cedar; de-pill with a cashmere comb.",
+ "labels": "Woven main label hand-tacked at CB neck; care/content label (100% cashmere, country of origin, RN/CA no. where required) at left side seam.",
+ "packaging": "Folded around tissue, sleeves crossed behind, in a cotton dust bag with the spare yarn card.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Fully fashioned cashmere crewneck is a generic garment type. No logo, contrast tipping signature, branded elbow patches or label-on-cuff device."
+ },
+ "open_questions": [
+  "Yarn count: 2/26 Nm at 12 gg (warmer, denser) or 2/28 at 14 gg (finer, lighter) per client climate.",
+  "Whether the client wants milled (soft, slightly hazy) or unmilled (crisper stitch) finish."
+ ]
+}
