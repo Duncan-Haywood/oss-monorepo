@@ -133,7 +133,7 @@ test('order-level charges: fit block once per client, batch setup per factory or
   assert.match(h, /first garment order only/);
   assert.match(h, /Batch setup/);
   assert.match(h, /estimates/);
-  assert.match(h, new RegExp(pp.formatRange([fb.cost[0] * 1.5, fb.cost[1] * 1.5]).replace(/\$/g, '\\$')));
+  assert.ok(h.includes(pp.formatRange([fb.cost[0] * 1.5, fb.cost[1] * 1.5])), 'fit block shown at the store markup');
   assert.doesNotMatch(pp.orderChargesHTML(env, garment, 'atelier_one_off', 0.5), /Batch setup/);
   const shoe = cat.apparel.find((p) => p.category === 'shoe');
   if (shoe) assert.doesNotMatch(pp.orderChargesHTML(env, shoe, 'mtm_factory', 0.5), /Fit block/);
