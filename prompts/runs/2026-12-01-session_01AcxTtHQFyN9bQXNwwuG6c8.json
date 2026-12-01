@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "First pay-app-guides run failed 2 tests (README bond page count, llms.txt Answers out of date); fixed by updating the README count and running platform/pages/llms-answers.mjs.",
-    "land_pr.py open hit the shared token's hourly REST budget (0 left); waited ~3 min with wait_for.py."
+    "land_pr.py open hit the shared token's hourly REST budget (0 left); waited ~3 min with wait_for.py.",
+    "CI red on payapps worker test test/worker/admin.test.ts ('state coverage'), which used WV as its uncovered bond state; I ran only the unit suite locally. Switched the example to CT."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "ventures/pay-app-guides/bond-states.mjs",
       "issue": "Adding a state touches nav.mjs (manual GROUPS entry), the hand-written hub table and counts, llms.txt, README count and page.test.mjs's host regex and row list; none of this is listed in one place, each found by a failing test."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/test/worker/admin.test.ts",
+      "issue": "Uses a real state code as 'not covered'; any run adding that state breaks it. Only the worker suite (not unit) catches it."
     }
   ],
   "deviations": [
