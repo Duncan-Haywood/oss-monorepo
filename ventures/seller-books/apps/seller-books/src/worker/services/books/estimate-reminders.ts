@@ -21,7 +21,7 @@ import { estimateReminders, member, organization, user } from "../../db/schema";
 import { unsubscribeQuery, unsubscribeSecret } from "../../lib/unsubscribe-token";
 import { escapeHtml } from "../auth/emails";
 import { getEstimateSettings } from "./estimate-settings";
-import { profitToDateByPeriod } from "./service";
+import { profitToDateByPeriod, qbiCarryIn } from "./service";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const appUrl = (env: { APP_URL: string }) => env.APP_URL.replace(/\/+$/, "");
@@ -146,7 +146,10 @@ export async function reminderFigures(
   const s = await getEstimateSettings(ctx, orgId, t.year);
   if (!s) return { kind: "no-figures" };
   const cents = (d: number) => Math.round(d * 100);
-  const books = await profitToDateByPeriod(ctx, orgId, t.year, today, s.mileageRate);
+  const [books, carry] = await Promise.all([
+    profitToDateByPeriod(ctx, orgId, t.year, today, s.mileageRate),
+    qbiCarryIn(ctx, orgId, t.year, s.qbiLossCarryforward),
+  ]);
   const est = estimate({
     year: t.year,
     asOf: today,
@@ -159,6 +162,7 @@ export async function reminderFigures(
     paid: s.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
+    qbiLossCarryforward: carry.cents,
   });
   const row = est.rows[t.quarter];
   if (!row || row.stillToPay == null || row.cumulativeTarget == null) return { kind: "no-amount" };

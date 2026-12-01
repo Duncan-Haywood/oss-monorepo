@@ -55,6 +55,7 @@ import {
   putFiledInventory,
   putHomeOffice,
   putVehicle,
+  qbiCarryIn,
   salesLedger,
   scheduleCWorksheet,
   stockReport,
@@ -384,6 +385,8 @@ const etBody = z.object({
   withholding: dollarsIn.min(0).default(0),
   priorYearTax: dollarsIn.min(0).nullable().optional(),
   priorAgiOver150k: z.boolean().default(false),
+  /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
+  qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -392,13 +395,10 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
   const q = c.req.valid("json");
   const asOf = q.asOf ?? new Date().toISOString().slice(0, 10);
   const cents = (d: number) => Math.round(d * 100);
-  const books = await profitToDateByPeriod(
-    c.var.ctx,
-    c.var.tenant.orgId,
-    q.year,
-    asOf,
-    q.mileageRate ?? null,
-  );
+  const [books, carry] = await Promise.all([
+    profitToDateByPeriod(c.var.ctx, c.var.tenant.orgId, q.year, asOf, q.mileageRate ?? null),
+    qbiCarryIn(c.var.ctx, c.var.tenant.orgId, q.year, q.qbiLossCarryforward ?? null),
+  ]);
   const est = estimate({
     year: q.year,
     asOf,
@@ -411,12 +411,14 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     paid: q.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
+    qbiLossCarryforward: carry.cents,
   });
   return c.json({
     ...est,
     rows: est.rows.map((r, i) => ({ ...r, homeOfficeToDate: books.homeOfficeToDate[i] ?? null })),
     homeOffice: books.homeOffice,
-    warnings: [...est.warnings, ...books.warnings],
+    qbiLossCarryIn: carry,
+    warnings: [...est.warnings, ...carry.warnings, ...books.warnings],
   });
 });
 
@@ -432,6 +434,7 @@ const estimateSettingsBody = z.object({
   priorYearTax: dollarsIn.min(0).nullable(),
   priorAgiOver150k: z.boolean(),
   mileageRate: z.number().min(0).max(500).nullable(),
+  qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 

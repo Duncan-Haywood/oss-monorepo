@@ -7,6 +7,24 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- A qualified business loss carried forward (2026-12-01, qbi-loss-carryforward), closing the QBI page entry's
+  "Not done: the app does not carry a prior-year QBI loss forward". A reseller's loss year (a first year of
+  sourcing, a bad season) is negative QBI that comes off the next year's QBI before the 20% (Form 8995 line 3);
+  the estimated-tax page ignored it, so it overstated the QBI deduction and understated the payments. Now
+  `yearTax` takes `qbiLossCarryforward` and returns line 2 (`qbi`), the part used and line 16
+  (`qbiLossCarriedOut`) through `qbiCarry` (`src/shared/estimated-tax.ts`), in the projection and in each
+  Schedule AI period. With nothing typed the carry-in is worked out from the shop's own earlier books
+  (`services/books/qbi-carryforward.ts`, pure, and `priorQbiLoss` in `service.ts`: up to five years back, each
+  year's line 31 less half its SE tax, starting from a year whose carry-in the seller typed); a typed figure
+  (last year's line 16, saved per year with the other figures, migration 0027) replaces it, and the reminder
+  email uses the same figure. The $400 minimum is tested on QBI after the carry-in (the lower reading; the
+  statute does not say). Form 8995 (2025) lines 2, 3, 4 and 16 read from irs.gov this day. Tests:
+  `test/unit/qbi-carryforward.test.ts` (hand-worked: $5,000 carried off a $40,000 profit is $1,000 less
+  deduction; a larger loss carries $12,825.91 on; the minimum; the chain from a typed year; the lookback) and
+  `test/worker/qbi-loss-carryforward.test.ts` (a $3,000 2025 loss carried from the books, a typed 0 and a typed
+  2025 carry-in, another shop's books never read). `/qbi-deduction` on the site now says the app does this.
+  Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF; self-employed health
+  insurance and retirement deductions (which also reduce QBI) are still not modelled.
 - The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
   previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
   estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)
