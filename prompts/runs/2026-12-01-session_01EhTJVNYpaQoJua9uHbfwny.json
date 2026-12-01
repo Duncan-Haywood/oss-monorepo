@@ -32,7 +32,12 @@
   "review_findings": null,
   "tests_added": 7,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "first push edited only the paid edition (residential-takeoff/apps/wall-framing-takeoff); the free edition ventures/wall-framing-takeoff keeps byte-identical copies of shared pages, so its compare-quotes page drifted and yard-quotes-bench.test.mjs failed; a 165-char meta description failed description-length.test.mjs",
+      "fix": "mirrored the page and registrations into the free edition, re-ran more-tools --write in both, shortened the description"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -42,6 +47,10 @@
     {
       "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.mjs",
       "issue": "--write skips a new page with no block ('add one by hand'); copying the nav from a sibling page and re-running --write worked, but the tool could insert it before </body> itself."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Two editions (free ventures/wall-framing-takeoff and paid residential-takeoff/apps/wall-framing-takeoff) each have their own more-tools GROUPS; nothing in either file says the other exists or that shared pages must stay byte-identical. Found only by venture-preflight/run_venture_tests."
     }
   ],
   "deviations": [
@@ -57,7 +66,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (16 claimed). Ideas: none. PayApps deploy red was being handled by PR #20995 (another run, in CI). Verification: payapps pnpm test:unit 213 files / 2182 passed / 4 skipped; biome clean on changed files; typecheck clean on changed files (only error is main's notices.ts duplicate key, PR #20995); takeoff node --test page/more-tools/title-length/bid-guide-bench 169 pass 1 skip; more-tools no drift. Figures computed with bun running payapps TS against the takeoff .mjs, then pinned in vitest.",
+  "notes": "Security queue: none to take (16 claimed). Ideas: none. PayApps deploy red was being handled by PR #20995 (another run, in CI). Verification: payapps pnpm test:unit 213 files / 2182 passed / 4 skipped; biome clean on changed files; typecheck clean on changed files (only error is main's notices.ts duplicate key, PR #20995); takeoff node --test page/more-tools/title-length/bid-guide-bench 169 pass 1 skip; more-tools no drift. Figures computed with bun running payapps TS against the takeoff .mjs, then pinned in vitest. After the free-edition mirror: run_venture_tests residential-takeoff (1717 tests) and wall-framing-takeoff (1502) ok, site page checks ok; venture-preflight's first run caught the description length.",
   "corrections": [],
   "redteam": null,
   "usage": {

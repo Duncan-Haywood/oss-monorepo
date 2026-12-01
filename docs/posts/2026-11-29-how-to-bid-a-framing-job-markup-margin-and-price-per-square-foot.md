@@ -114,7 +114,7 @@ $1,510.66, Framing labor $5,673.69. Running that end to end found a bug in the h
 15 "Members cut from those boards" rows, which are a check on the board order and not more to buy,
 came in as $0 lines with a prompt to price them, which would bill the lumber twice. The import now
 leaves them out and says so. The walk-through, with tables, is
-[how to turn a takeoff into an estimate](../../ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html);
+[how to turn a takeoff into an estimate](../../ventures/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html);
 those figures are computed by PayApps' own code in its `takeoff-handoff-parity.test.ts`.
 
 ## How the figures are checked
