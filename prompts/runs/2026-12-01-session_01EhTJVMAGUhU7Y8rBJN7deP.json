@@ -32,7 +32,7 @@
   "errors": [
     "First worker test used a TN conditional waiver with empty fields; TN has a generic form with required fields (400). Switched to UT unconditional-final (tracked only).",
     "CI payapps typecheck failed on test/unit/state-select-lead.test.tsx (HTMLElement -> HTMLSelectElement cast, TS2352): my local tsc ran before that file was written. Fixed with `as unknown as`; local tsc and biome ci clean.",
-    "CI payapps (browser e2e) failed on 03-phone-width.spec.ts:81/86 in two of three attempts. This is a pre-existing flake: the same lines failed on main (run 46501804360) and on two other branches. It never reproduced locally (6 repeats plus 3 full suites, warm and cold Vite cache). Re-ran the failed jobs and filed prompts/process/backlog/P118."
+    "CI payapps (browser e2e) failed on 03-phone-width.spec.ts:81/86 in two of three attempts. This is a pre-existing flake: the same lines failed on main (run 46501804360) and on two other branches. It never reproduced locally (6 repeats plus 3 full suites, warm and cold Vite cache). Re-ran the failed jobs and filed prompts/process/backlog/P119."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,7 +42,7 @@
     },
     {
       "file": "ventures/payapps/apps/payapps/test/e2e/03-phone-width.spec.ts",
-      "issue": "Flaky in CI (typed form input lost before Add) on main and on several branches; it cost about 25 minutes to rule out this PR. P118 filed; CI throws away the error-context and screenshots."
+      "issue": "Flaky in CI (typed form input lost before Add) on main and on several branches; it cost about 25 minutes to rule out this PR. P119 filed; CI throws away the error-context and screenshots."
     }
   ],
   "deviations": [
