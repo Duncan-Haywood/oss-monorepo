@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -499,6 +499,23 @@ application's backup, so it goes into the single PDF packet sent to the
 GC. The files count against the same storage limit as other attachments,
 and they are deleted with the certificate. (Added 2026-11-26; still in
 development.)
+
+**Your own subs' certificates.** The same question runs one tier down. A
+sub that hires its own lower-tier subs usually answers for their
+insurance too: an uninsured lower-tier sub's injury can land on your
+workers' comp policy, and your insurer's premium audit can bill you for
+that sub's payroll. The build's sub insurance page keeps the certificates
+your subs send you, typed from each ACORD 25 with the PDF and
+endorsements attached, and checks every subcontract on your open jobs'
+cost pages for a current general liability and workers' compensation
+certificate from that sub. The optional weekly email now lists the subs
+to chase, one line a sub: which coverage is missing, expired or expiring,
+on which jobs, with a link to the page that drafts the request for you
+to send from your own email. A missing certificate is listed only once
+you keep any sub certificate in PayApps, so a company that tracks its
+subs' insurance somewhere else is not told every week about subs it
+never entered. It reads what was typed from each certificate and does
+not check with the insurer. (Added 2026-12-01; still in development.)
 
 **The other papers a GC asks for.** Insurance is not the only file a GC
 keeps on a sub. Before the first payment, and again when something
