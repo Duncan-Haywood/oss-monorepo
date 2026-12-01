@@ -665,8 +665,16 @@ From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audit
 the first audit of this paid edition (it met the bar; craft and fitness 2):
 
 - Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
-  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`); counting
-  the members is still to do.
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`).
+  **Counted 2026-12-01** (rake-overhang-framing): `roof.rakeFraming` ({method: auto, ladder,
+  lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
+  A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
+  too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
+  back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
+  example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
+  and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
+  editions, hand arithmetic). Not done: the rake's nails and hangers in `fasteners.mjs`; the outline
+  (all-hip and mixed) roofs' gable ends (`hipframe.mjs`); no real roof's rake order compared.
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
   more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
   **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between
