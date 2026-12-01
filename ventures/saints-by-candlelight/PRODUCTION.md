@@ -151,8 +151,8 @@ Script text starts here. Paragraphs are separated by blank lines.
 Front matter values are single lines (no wrapping). `sources` is the only
 list. Keep `summary` to about 140 characters: the page's og:description is the
 summary plus a fixed suffix, and `platform/pages/og-description-length.test.mjs`
-fails a new page over 200 (older episodes are in its baseline; episode 180's
-first CI run failed on it, and `--check-script` does not catch it).
+fails a new page over 200 (older episodes are in its baseline). `--check-script`
+renders the page and runs that check and the title and meta-description ones.
 
 ## Making an episode
 
@@ -162,7 +162,7 @@ Which creative project is due, and whether audio fits under the 400 MB cap:
 ```
 cd ventures/saints-by-candlelight
 # 1. write episodes/<NNN>-<slug>.md following this file
-node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off present
+node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off, page title/description lengths
 python3 render_audio.py <slug>              # Kokoro TTS, offline, ~1/4 real time on 4 CPU cores; re-renders reuse unchanged sentences
 node generate.mjs                           # pages, feed.xml, sitemap
 node --test
