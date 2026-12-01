@@ -65,6 +65,12 @@
       "why": "payapps CI was red on main's duplicate lienState key (biome + tsc); PR #20995 fixing it was green but unmerged for 1h40m, and merging another session's PR was refused by the permission classifier",
       "did": "carried the identical one-line deletion in this PR",
       "result": "typecheck and biome ci clean locally; identical change merges cleanly with #20995 whichever lands first"
+    },
+    {
+      "file": "ventures/pay-app-guides",
+      "why": "main went red on pay-app-guides (two parallel merges, #20994 and #21043, each added a page without the other's nav entry), blocking the required changed-ventures check",
+      "did": "ran node nav.mjs in pay-app-guides in this PR",
+      "result": "pay-app-guides 595 tests pass"
     }
   ],
   "writeups": [
@@ -72,7 +78,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-turn-a-takeoff-into-an-estimate.html"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (16 claimed). Ideas: none. PayApps deploy red was being handled by PR #20995 (another run, in CI). Verification: payapps pnpm test:unit 213 files / 2182 passed / 4 skipped; biome clean on changed files; typecheck clean on changed files (only error is main's notices.ts duplicate key, PR #20995); takeoff node --test page/more-tools/title-length/bid-guide-bench 169 pass 1 skip; more-tools no drift. Figures computed with bun running payapps TS against the takeoff .mjs, then pinned in vitest. After the free-edition mirror: run_venture_tests residential-takeoff (1717 tests) and wall-framing-takeoff (1502) ok, site page checks ok; venture-preflight's first run caught the description length.",
+  "notes": "Security queue: none to take (16 claimed). Ideas: none. PayApps deploy red was being handled by PR #20995 (another run, in CI). Verification: payapps pnpm test:unit 213 files / 2182 passed / 4 skipped; biome clean on changed files; typecheck clean on changed files (only error is main's notices.ts duplicate key, PR #20995); takeoff node --test page/more-tools/title-length/bid-guide-bench 169 pass 1 skip; more-tools no drift. Figures computed with bun running payapps TS against the takeoff .mjs, then pinned in vitest. After the free-edition mirror: run_venture_tests residential-takeoff (1717 tests) and wall-framing-takeoff (1502) ok, site page checks ok; venture-preflight's first run caught the description length. Merged main three times (nav-block conflicts from parallel takeoff runs, resolved by taking main and re-running more-tools --write in both editions).",
   "corrections": [],
   "redteam": null,
   "usage": {
