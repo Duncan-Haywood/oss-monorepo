@@ -632,17 +632,52 @@ Ticked items are on `main`.
   driven in Chromium. The CLI help now names the gable keys (`framing`, `openings`). The 28 ft 6:12
   platform gable with an 18 x 24 vent: 60 pieces from 36 boards (`rake-wall-studs.html`, pinned by
   `platform-gable.test.mjs`). Not done: an off-centre or second vent on the page (the plan key takes
-  any number), the vent's area taken off the gable sheathing and siding, and the framer's cut-list check
+  any number), the vent's area taken off the gable sheathing and siding (landed next entry), and the framer's cut-list check
   above.
+
+- Gable vent area off the sheathing and siding (2026-12-01, gable-vent-area-sheathing-siding): a vent or
+  window in a platform gable triangle (`gable.openings`) is now cut out of the gable sheathing panels it
+  crosses (`areaCovered` down, `areaCutOut` up, the panel's `cutouts` name it; panel breaks do not move,
+  since its kings are full gable studs and only cripples stand inside it) and out of the siding: lap
+  courses the vent clears run short by its width, vertical columns it spans leave a piece above and below,
+  and the house wrap's net area drops by its area. The vent's sill sits `bottom` above the gable bottom
+  plate on the eave line. Why: the takeoff framed the vent but still bought sheathing and siding as if the
+  triangle were solid, so the net areas a sub checks against a supplier's quote were high by the vents.
+  The 28 ft 6:12 gable's 18 x 24 vent: 325.5 to 322.5 sq ft sheathed, 566 to 561.5 ft of lap runs, the
+  same 9 sheets and 53 boards (`rake-wall-studs.html`). Tests: `gable-vent-area.test.mjs`. Paid edition
+  only. Not done: J-channel, trim, tape and caulk round a gable vent (louvered vents bring their own
+  flange), and the framer's cut-list check above.
+
+## Known gaps (quality audit 2026-12-01, the paid edition)
+
+From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
+the first audit of this paid edition (it met the bar; craft and fitness 2):
+
+- Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`); counting
+  the members is still to do.
+- Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
+  more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
+- The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
+  and opening heights and headers are still typed. That is the bet's wedge; measure it first.
+- The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
+  diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
 
 ## Known gaps (quality audit 2026-11-19)
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
 
-- Two-face outlet cable holes: dropping the two-face multiplier survives the suite; the only cable-hole test is single-face.
-- Jack geometry is guarded by two tests; a hand-checked jack/king assertion in the CLI layer would harden it.
-- No default header span table, even as a labelled example.
-- `layoutGable` still repeats `layoutWall`'s opening loop (engine.mjs is 1,718 lines).
+- No default header span table, even as a labelled example. Kept on purpose: the code tables are
+  ICC's text and the sizing is the engineer's call, so the user types their own (`headers.mjs`).
+
+Closed: two-face outlet cable holes (hand test in `electrical.test.mjs`, 2026-11-28); the
+hand-checked jack/king assertion through the CLI and `layoutGable`'s copy of the opening loop
+(2026-12-01, takeoff-known-gaps): kings, jacks, header plies, spacers, sills and bottom cripples
+now come from one `frameOpening`/`frameSill` pair in `engine.mjs` used by both wall kinds, with
+output byte-identical to before on 1,516 generated flat and gable walls, and
+`opening-by-hand.test.mjs` checks a window on a flat wall and in a 6/12 gable member by member
+from hand arithmetic (the r5 jack mutant, a right-king, right-jack, side-cripple and sill-height
+mutant each fail it).
 
 ## Next
 

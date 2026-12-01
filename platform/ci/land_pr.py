@@ -9,11 +9,22 @@ cluster 1). This wraps the four calls every run makes, so the finish line is
 one command per step:
 
     python3 platform/ci/land_pr.py open --title "..." --body-file body.md [--ready]
+    (open first regenerates and pushes portfolio/monetization/{transition,verticals}.json
+    when the branch changes a VENTURE.yaml; --no-regen skips that.)
     python3 platform/ci/land_pr.py body  [N] --body-file body.md   # update the body
     (--body "text" works in place of --body-file; --draft is the default and
     may be written out: two sessions on 2026-11-30 guessed both flags.)
-    python3 platform/ci/land_pr.py checks [N] [--wait 900]         # check runs on the head
+    python3 platform/ci/land_pr.py checks [N] [--ready] [--wait 900]  # check runs on the head
     python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
+
+Mark the PR ready when the work is pushed, not at the merge: `checks --ready
+--wait 1800`. Readying fires `ready_for_review`, which restarts the required
+checks (risk-review, security-scan, adversarial-gate) on the same head. Done
+before the wait, the restart cancels the run still queued (both gates use
+`cancel-in-progress`) and costs nothing; done by `merge` after the checks
+went green, it starts a second full round and the merge waits for it. On
+2026-12-01 that second round took PR #20877 from green at +73 min to merged
+at +135 min (docs/reports/2026-12-01-venture-fast-lane.md).
 
 N defaults to the open PR whose head is the current branch. `open` first looks
 for that PR and returns it instead of creating a duplicate (a create that
@@ -114,7 +125,48 @@ def read_body(path, text=None):
         return fh.read()
 
 
-def cmd_open(a, api=gh):
+# Generated indexes a VENTURE.yaml change makes stale. `portfolio-validate`
+# fails a PR that adds or edits a venture without them; every such PR then took
+# a red run, a local --write, a commit and a second CI round (PR 20872 and PR
+# 20910, 2026-11-30). Owner, 2026-12-01: regenerate them automatically.
+INDEX_SCRIPTS = ("portfolio/monetization/transition.py", "portfolio/monetization/verticals.py")
+INDEX_FILES = ("portfolio/monetization/transition.json", "portfolio/monetization/verticals.json")
+VENTURE_YAML = re.compile(r"^ventures/[^/]+/VENTURE\.yaml$")
+
+
+def regen_indexes(run=subprocess.run, git=None):
+    """Rewrite the monetization indexes when the branch touches a VENTURE.yaml.
+
+    Commits and pushes only those two files, so the PR's first CI run sees them.
+    Returns the files it committed ([] when nothing was stale or nothing applies).
+    """
+    git = git or globals()["git"]
+    changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
+    if not any(VENTURE_YAML.match(f) for f in changed):
+        return []
+    for script in INDEX_SCRIPTS:
+        r = run([sys.executable, script, "--write"], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"land_pr: {script} --write failed; run it by hand:\n{r.stderr}", file=sys.stderr)
+            return []
+    stale = [ln[3:] for ln in git("status", "--porcelain", "--", *INDEX_FILES).splitlines() if ln.strip()]
+    if not stale:
+        return []
+    run(["git", "add", "--", *stale], check=True)
+    run(["git", "commit", "-q", "-m", "Regenerate the monetization indexes for the changed VENTURE.yaml",
+         "--", *stale], check=True)
+    pushed = run(["git", "push", "-q", "origin", "HEAD"], capture_output=True, text=True)
+    if pushed.returncode != 0:
+        print(f"land_pr: regenerated {', '.join(stale)} and committed them, but the push failed; "
+              f"push by hand:\n{pushed.stderr}", file=sys.stderr)
+    else:
+        print(f"regenerated and pushed: {', '.join(stale)}")
+    return stale
+
+
+def cmd_open(a, api=gh, regen=regen_indexes):
+    if not getattr(a, "no_regen", False):
+        regen()
     branch = git("branch", "--show-current")
     pr = find_pr(a.repo, branch, api)
     if pr:
@@ -138,8 +190,19 @@ def cmd_body(a, api=gh):
     return 0
 
 
+def ready(repo, pr, api=gh):
+    """Mark a draft ready for review; True when it was a draft."""
+    if not pr.get("draft"):
+        return False
+    api(f"repos/{repo}/pulls/{pr['number']}/ccr/ready_for_review", "POST", {})
+    print(f"ready: #{pr['number']}")
+    return True
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
+    if getattr(a, "ready", False):
+        ready(a.repo, resolve(a.repo, a.number, api), api)
     while True:
         pr = resolve(a.repo, a.number, api)
         state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
@@ -153,9 +216,10 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
 def cmd_merge(a, api=gh):
     pr = resolve(a.repo, a.number, api)
     n = pr["number"]
-    if pr.get("draft"):
-        api(f"repos/{a.repo}/pulls/{n}/ccr/ready_for_review", "POST", {})
-        print(f"ready: #{n}")
+    if ready(a.repo, pr, api):
+        print("note: readying restarts the required checks on this head; if the merge "
+              "is refused, run `checks --wait 1800` and merge again (next time, "
+              "`checks --ready` before the wait)", file=sys.stderr)
     res = api(f"repos/{a.repo}/pulls/{n}/merge", "PUT",
               {"merge_method": a.method, "sha": pr["head"]["sha"]})
     print(f"merged: #{n} {res.get('sha', '')[:9]} {pr['html_url']}")
@@ -175,6 +239,8 @@ def main(argv=None):
     od = o.add_mutually_exclusive_group()
     od.add_argument("--ready", action="store_true", help="open ready, not draft")
     od.add_argument("--draft", action="store_true", help="open as a draft (the default)")
+    o.add_argument("--no-regen", action="store_true",
+                   help="skip regenerating the monetization indexes for a changed VENTURE.yaml")
     b = sub.add_parser("body")
     b.add_argument("number", nargs="?", type=int)
     bb = b.add_mutually_exclusive_group(required=True)
@@ -184,6 +250,8 @@ def main(argv=None):
     c = sub.add_parser("checks")
     c.add_argument("number", nargs="?", type=int)
     c.add_argument("--wait", type=int, default=0, help="poll up to N seconds while pending")
+    c.add_argument("--ready", action="store_true",
+                   help="mark a draft ready first, so the gates' restart overlaps the wait")
     m = sub.add_parser("merge")
     m.add_argument("number", nargs="?", type=int)
     m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])

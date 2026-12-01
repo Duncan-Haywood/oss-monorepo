@@ -1899,3 +1899,38 @@ Quote's code prices both routes with the app's costing engine, hob regrinds
 included as a bought cost a gear, checks every figure to the cent and checks
 the crossover at 4 and 5. The app has no gear model, so that arithmetic is
 the estimator's, and the guide says so.
+
+## Update, 1 December 2026: quoting barrel plating by the hundred
+
+Platers are asked for a price per pound or per piece, but a barrel runs a
+whole load whether it holds a thousand pins or a full barrel, and on parts
+worth a few cents each a price rounded to the cent is a large share of the
+job. A new guide, [how to quote
+plating](https://marisstella.app/jobshop/how-to-quote-plating), works a
+made-up job of plain steel pins (1/4 × 1-1/2 in, the customer's own parts)
+through barrel zinc plating with a clear chromate at 1,000, 10,000 and
+100,000 pins, as plated and with a relief bake, priced per hundred:
+
+- **The barrel's weight limit sets the load.** A hundred pins weigh 2.091 lb,
+  so a 40 lb barrel takes 19 hundreds, though the example's 150 A rectifier
+  could drive 21 at 8 amps per square foot.
+- **Faraday's law times the plating.** At that current density and a made-up
+  75% cathode efficiency, zinc builds about 7.24 millionths of an inch a
+  minute, so 0.0003 in takes 41.4 minutes under current, called 42.
+- **Per hundred, not per pin.** The line's share per pin, 0.0379 minutes,
+  becomes 0.04 when typed to the hundredth: 5.6% more than ran. Per hundred
+  it is 3.79 minutes, and 100,000 pins come to $7.45 a hundred.
+- **The lot charge pays for the small barrel.** 1,000 pins are 11 hundreds in
+  one 72-minute load whose shares charge 41.69 minutes: $42.94 of line time
+  unpaid. The $250 lot charge covers it, and plated and baked then cost the
+  same.
+- **A bake is a lot of its own.** 10,000 pins fill the oven about half (103
+  of 191 hundreds) but it runs the whole 4-hour cycle: $55.11 of oven time
+  the per-hundred share does not charge.
+
+Every current, efficiency, thickness, bake time and rate in it is made up,
+and the guide does not say what a plating specification requires or whether
+a part needs a bake. A test in Job Shop Quote's code prices both variants
+with the app's costing engine and checks every figure to the cent; the
+barrel load, plating time and load counts are the estimator's arithmetic,
+and the guide says so.

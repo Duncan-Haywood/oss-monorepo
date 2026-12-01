@@ -21,9 +21,16 @@ import {
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
 import { type Form8829Input, form8829Through } from "./form-8829";
+import {
+  carryoverWarnings,
+  type EarlierYear,
+  findPriorCarryover,
+  type PriorForm8829Carryover,
+} from "./form-8829-carryover";
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
 import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
+import { fullyRefundedOrderIds } from "./refunded";
 import {
   buildScheduleC,
   type CostAddition,
@@ -78,8 +85,12 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
     orgId,
     rows.filter((r) => r.kind === "refund").map((r) => r.id),
   );
+  // Orders the buyer got all their money back on (a crosslisted item sold twice, the second cancelled): nothing
+  // sold, so no cost is missing (refunded.ts).
+  const fullyRefunded = fullyRefundedOrderIds(rows);
   return rows.map((r) => {
     const sold = itemsBySale.get(r.id) ?? [];
+    const refundedInFull = r.kind === "order" && fullyRefunded.has(r.id);
     return {
       row: r,
       fees: feesBySale.get(r.id) ?? [],
@@ -87,7 +98,10 @@ async function loadSaleRows(ctx: AppContext, orgId: string, from: string, to: st
       /** Refunds: the items the buyer sent back, now in stock again (their cost comes back on the refund). */
       returned: returnedBySale.get(r.id) ?? [],
       /** Units the order sold that no item is linked to (their cost is missing). */
-      unitsWithoutItem: r.kind === "order" ? Math.max(0, r.quantity - sold.length) : 0,
+      unitsWithoutItem:
+        r.kind === "order" && !refundedInFull ? Math.max(0, r.quantity - sold.length) : 0,
+      /** An order refunded in full: no cost belongs to it, and none is missing. */
+      refundedInFull,
     };
   });
 }
@@ -192,7 +206,7 @@ async function loadSoldItems(
 
 async function loadSales(ctx: AppContext, orgId: string, from: string, to: string) {
   return (await loadSaleRows(ctx, orgId, from, to)).map(
-    ({ row: r, fees, items, returned, unitsWithoutItem }): PnlSaleInput => ({
+    ({ row: r, fees, items, returned, unitsWithoutItem, refundedInFull }): PnlSaleInput => ({
       platform: r.platform,
       kind: r.kind === "refund" ? "refund" : "order",
       date: r.date,
@@ -209,7 +223,9 @@ async function loadSales(ctx: AppContext, orgId: string, from: string, to: strin
             : null
           : items.length > 0
             ? sumCost(items)
-            : null,
+            : refundedInFull
+              ? 0
+              : null,
       unitsWithoutCost: items.length > 0 ? unitsWithoutItem : 0,
     }),
   );
@@ -479,11 +495,12 @@ export async function scheduleCWorksheet(
   year: number,
   mileageRateCents: number | null,
 ) {
-  const [input, miles, home, vehicle] = await Promise.all([
+  const [input, miles, home, vehicle, priorForm8829] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
     getVehicle(ctx, orgId, year),
+    priorForm8829Carryover(ctx, orgId, year),
   ]);
   const ws = buildScheduleC({
     ...input,
@@ -491,6 +508,9 @@ export async function scheduleCWorksheet(
     mileage: miles.byTrip,
     homeOffice: home,
   });
+  const carryWarnings = priorForm8829
+    ? carryoverWarnings(year, home?.regular, home != null, priorForm8829)
+    : [];
   const firstTrip = miles.byTrip.reduce<string | null>(
     (min, t) => (min == null || t.date < min ? t.date : min),
     null,
@@ -502,13 +522,49 @@ export async function scheduleCWorksheet(
   });
   return {
     ...ws,
-    warnings: [...ws.warnings, ...partIV.warnings],
+    warnings: [...ws.warnings, ...carryWarnings, ...partIV.warnings],
     mileageRateCents,
     businessMiles: miles.miles,
     homeOffice: home,
+    /** An earlier year's Form 8829 lines 43 and 44 for this year's lines 25 and 31; null = none. */
+    priorForm8829,
     vehicle,
     partIV,
   };
+}
+
+/**
+ * What an earlier year's Form 8829 in the app carries into `year` (form-8829-carryover.ts has the rules).
+ * That year's Form 8829 is worked out from its own books, since its line 8 limit is its own line 29; its
+ * mileage is priced at the IRS table's rates (the rate typed on the page is for the year being viewed).
+ */
+export async function priorForm8829Carryover(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+): Promise<PriorForm8829Carryover | null> {
+  return findPriorCarryover(year, async (y): Promise<EarlierYear> => {
+    const home = await getHomeOffice(ctx, orgId, y);
+    if (!home) return { kind: "none" };
+    if (!home.regular) return { kind: "simplified" };
+    const [input, miles] = await Promise.all([
+      loadScheduleCInput(ctx, orgId, y, null),
+      businessMiles(ctx, orgId, `${y}-01-01`, `${y}-12-31`),
+    ]);
+    const f = buildScheduleC({
+      ...input,
+      businessMiles: miles.miles,
+      mileage: miles.byTrip,
+      homeOffice: home,
+    }).form8829;
+    // No whole-home square feet that year: line 30 fell back to the simplified method.
+    if (!f) return { kind: "simplified" };
+    return {
+      kind: "form8829",
+      line43Cents: f.carryoverOperatingCents,
+      line44Cents: f.carryoverDepreciationCents,
+    };
+  });
 }
 
 const fromTenths = (n: number | null) => (n == null ? null : n / 10);

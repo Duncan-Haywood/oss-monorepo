@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
+  is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
+  PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,
+  its CSV and the summary email count those clients as starting within 180 days (31 days on 2026-12-01).
+  `pro/mandate.mjs` (`micro`, `microLimit`, `hasMicro`; `micro` reads as `small` outside Poland),
+  `PATCH`/`POST /v1/clients` accept it, the workspace picker offers it for PL only, labelled in
+  EN/DE/FR/PL/NL (`web/workspace-lib.mjs` `MICRO_LIMITS`, `sizeChoices`). 5 new tests and 3 extended
+  (`pro/mandate.test.mjs`, which ties the date and limit to `whichapplies.mjs`'s note and the Poland page).
+  Not done: native reads of the new DE/FR/PL/NL labels; the PLN 450 single-invoice rule is not a client
+  class and is not placed.
+
 - Each client's e-invoicing start date (2026-12-01, accountant-client-dashboard-mandate-dates): the firm
   sets a size class per client (`large`/`small`, never a turnover figure) and the dashboard, its CSV and the
   summary email show when each client must start issuing e-invoices (DE, FR, ES, PL, AE, OM by size; BE one
@@ -586,6 +597,25 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   line allowances, BR-CL-23 units) are unchanged. Tests: `generate-doc-types.test.mjs` (17),
   `generate-france.test.mjs` (11, ported). Not done (closed: the fields landed on `create.html` in PR #20565, creator-form-part-2): the fields on `create.html` (the free edition moved its
   form into `create-form.mjs`; Next item below).
+
+## Known gaps (quality audit 2026-12-01)
+
+From [`2026-12-01-einvoice-pro.json`](../../../../portfolio/quality/audits/2026-12-01-einvoice-pro.json),
+the first audit of the paid edition (claims 2, the only gate it missed):
+
+- None of the 154 explanation templates covers an official CEN or KoSIT BR-* rule; those need a
+  language model, and the deploy configures no model key, so they come back with the original
+  message and a notice. `ventures/einvoice-pro/README.md` says so since 2026-12-01; the site copy
+  ("Your users see BR-CO-15 ...", `apps/einvoice-site/content/i18n/*.mjs`) still promises more.
+  Either template the common BR-CO/BR-S/BR-DE rules or soften the copy in all four languages.
+- The sample audit pack (`build-sample-pack.mjs`) is built without the official rules, so it shows
+  `examples/ubl-invoice.xml` as PASS although XRechnung's BR-DE-2 and BR-DE-9 fail it.
+- `examples/xrechnung-cii-invoice.xml` uses KoSIT's placeholder Leitweg-ID with wrong check digits
+  (XR-002 fails it); `examples/ubl-invoice.xml:17` has a stale comment about discounts; the German
+  fallback notice in `pro/explain.mjs` calls KoSIT's German BR-DE messages "Englisch".
+
+Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
+failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
 
 ## Next (by what stands between the bet and a paying accountant)
 

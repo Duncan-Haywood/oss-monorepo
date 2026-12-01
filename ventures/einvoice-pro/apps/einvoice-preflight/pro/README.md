@@ -24,7 +24,7 @@ meters an API.
 
 | File | What it does |
 |---|---|
-| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: all 92 built-in INV/XR/PP/FR/PDF ids (a test checks none is missing) plus the PRO rules. |
+| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: every built-in INV/XR/PP/FR/PDF id (a test checks none is missing) plus the PRO rules. |
 | `explain-catalog-ksef.mjs` | Poland's KSeF FA(3) rules (PL-001..PL-025): EN/DE/FR and Polish templates, merged into the catalog. `lang=pl` explains these in Polish; any other rule in Polish gets the English template with a Polish notice (`pro/explain-ksef.test.mjs`). |
 | `explain-catalog-nl.mjs` | Dutch (`lang=nl`) text for every rule except the KSeF ones (111 ids), for Flemish and Dutch accountants: Belgium has required structured B2B e-invoices over Peppol since 1 January 2026. Codes, BT numbers, URNs and amounts are copied unchanged from the English text, and a test holds them to it (`pro/explain-nl.test.mjs`); a KSeF rule in Dutch gets the English template with a Dutch notice. Drafted by the agent, not yet read by a native speaker. |
 | `explain.mjs` | Template, else model (long tail, guarded, cached), else checker text. |
@@ -574,8 +574,14 @@ it); the turnover itself is never asked for or stored.
   (1 January 2026). The dates are the free tool's (`whichapplies.mjs` and the country pages);
   `pro/mandate.test.mjs` fails if the two disagree or if the workspace's labels
   (`web/workspace-lib.mjs` `SIZE_THRESHOLDS`) drift. Countries outside the table (NL has no B2B
-  issuing mandate yet) show no date and are never asked for a size. Poland's smallest wave
-  (1 January 2027, defined by monthly sales) is not placed: `small` reads 1 April 2026.
+  issuing mandate yet) show no date and are never asked for a size.
+- Poland has a third class, `micro` (added 2026-12-01): invoiced sales of PLN 10,000 or less a
+  month, gross, the KSeF's last wave, due 1 January 2027 (`BY_SIZE.PL.micro`, checked against the
+  free tool's note and the Poland page). The picker offers it only for Polish clients; elsewhere a
+  stored `micro` reads as `small`. The class is still a size class, never a sales figure, so the
+  Privacy Policy's wording stands. The single-invoice limit of PLN 450 is not a client class and
+  is not placed; a client that passes the monthly limit during 2026 must start then, which only
+  the accountant can see.
 - The dashboard gives each client `mandate` ({date, basis, size, page}), `mandateInDays` and
   `sizeMissing`, and the totals `issuing` (started), `issuingSoon` (within 180 days),
   `nextIssuingDate` and `sizeMissing`. The table has a "Must issue e-invoices from" column (a

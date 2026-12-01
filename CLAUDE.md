@@ -128,8 +128,11 @@ the harness default. A pushed branch
 nobody opens a PR for is invisible to every check and every later session.
 
 1. push, and open the PR right away (draft while you work);
-2. verify (CI, or the local checks your change reaches);
-3. mark it ready (a draft merge returns 405) and merge it yourself;
+2. mark it ready once the last commit is pushed, *then* verify (CI, or the
+   local checks your change reaches): readying reruns the required gates, so
+   doing it at the merge doubles the wait (`land_pr.py checks --ready --wait
+   1800`);
+3. merge it yourself (a draft merge returns 405);
 4. confirm `python3 platform/ci/unlanded_work.py` exits 0;
 5. end your reply with the merged PR's link.
 
@@ -138,7 +141,7 @@ In cloud sessions `gh auth status` fails and `gh pr` (GraphQL) is refused, but
 steps 1 to 3 (GitHub MCP tools, when offered, also work). The
 container's other quirks are in
 [`.github/prompts/cloud-session.md`](.github/prompts/cloud-session.md)
-(a bare `python3` often lacks `pytest`/`numpy`; only if your task runs Python (a node-only change needs neither), `PY=$(python3 platform/ci/pyenv.py pytest numpy)` finds or installs one (the first install can take over 120 s: run it with `run_in_background`); venture test suites and `node --test '*.test.mjs'` (not `node --test .`, which Node 22 rejects) can outlast the 120 s tool timeout (the ai-bookkeeper suite did not), so start the long ones with `run_in_background` and wait with `python3 platform/ci/wait_for.py <log>` (a custom last line: `--marker <text>`; `--until` takes a shell command) (a foreground `sleep` is blocked), see "Long commands"; irs.gov, ssa.gov and data hosts often 403 through the proxy: probe first, see "Outbound hosts"; a hook refuses `pkill -f`/`pgrep -f` unless the first letter is bracketed, `'[n]ame'`, and the plain name appears nowhere else in that call, so give the kill its own call).
+(a bare `python3` often lacks `pytest`/`numpy`; only if your task runs Python (a node-only change needs neither), `python3 platform/ci/pyenv.py pytest numpy -- -m pytest <path>` finds or installs one and runs with it (a `PY=$(...)` is empty in the next tool call) (the first install can take over 120 s: run it with `run_in_background`); venture test suites and `node --test '*.test.mjs'` (not `node --test .`, which Node 22 rejects) can outlast the 120 s tool timeout (the ai-bookkeeper suite did not), so start the long ones with `run_in_background` and wait with `python3 platform/ci/wait_for.py <log>` (a custom last line: `--marker <text>`; `--until` takes a shell command) (a foreground `sleep` is blocked), see "Long commands"; irs.gov, ssa.gov and data hosts often 403 through the proxy: probe first, see "Outbound hosts"; a hook refuses `pkill -f`/`pgrep -f` unless the first letter is bracketed, `'[n]ame'`, and the plain name appears nowhere else in that call, so give the kill its own call).
 Details, including other sessions' stalled PRs:
 [`.github/prompts/land-your-work.md`](.github/prompts/land-your-work.md).
 

@@ -6,7 +6,7 @@
 
 The sheet PNG (path printed) shows: with-gems 3/4 view | with-gems top view | no-gems 3/4 view.
 Pass criteria printed under "verdict": one connected part in both variants, bridges <= 1.5 mm,
-under 4% of surface thinner than 0.5 mm (thin_p1_p5_mm = [p0.5, p5, fraction<0.5]), rings stand <= 9 mm off the finger, weight sensible.
+under 4% of surface thinner than 0.5 mm (7% with bead/flush-set stones, whose drilled seat edges are thin by nature) (thin_p1_p5_mm = [p0.5, p5, fraction<0.5]), rings stand <= 9 mm off the finger, weight sensible.
 """
 import fcntl, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,7 +62,8 @@ def main():
     for k, v in (('with-gems', g), ('no-gems', n)):
         if v['parts'] != 1: problems.append(f'{k}: {v["parts"]} separate parts')
         if v['bridges_mm'] and max(v['bridges_mm']) > 1.5: problems.append(f'{k}: auto-bridge {max(v["bridges_mm"])} mm (parts not touching)')
-        if v['thin_p1_p5_mm'][2] > 0.04: problems.append(f'{k}: thin metal on {v["thin_p1_p5_mm"][2]*100:.0f}% of surface (<0.5 mm; check petal tips, prongs, slivers)')
+        limit = 0.07 if (k == 'with-gems' and any(st.get('setting') in ('bead', 'flush') for st in spec.get('stones', []))) else 0.04
+        if v['thin_p1_p5_mm'][2] > limit: problems.append(f'{k}: thin metal on {v["thin_p1_p5_mm"][2]*100:.0f}% of surface (<0.5 mm; check petal tips, prongs, slivers)')
         if v.get('top_height_mm') and v['top_height_mm'] > 9: problems.append(f'{k}: stands {v["top_height_mm"]} mm off finger')
     spec['verdict'] = 'PASS' if not problems else problems
     spec['sheet_png'] = sp

@@ -90,7 +90,7 @@ hashed chunk name. Repeat visits on one deploy were already served from the cach
 
 ## Not changed (ranked, for the next run)
 
-1. **The service worker precaches all 1.76 MB (534 kB gz) of scripts on the first visit**, sign-in
+1. **Done 2026-12-01** (`payapps-sw-after-sign-in-perf-2026-12-01.md`: the worker registers only once signed in; signed-out first visit 706,594 -> 126,779 bytes gz). **The service worker precaches all 1.76 MB (534 kB gz) of scripts on the first visit**, sign-in
    page included. On a slow link that competes with the sign-up itself. Deferring the install until
    after sign-in, or precaching only the pages a role can open, would cut it; it changes offline
    behaviour (`service-worker.ts` header), so it needs the offline flows checked.
