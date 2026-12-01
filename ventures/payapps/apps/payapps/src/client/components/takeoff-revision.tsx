@@ -49,6 +49,8 @@ export function TakeoffRevisionPanel(props: {
     onChangeOrder: (co: RevisionChangeOrder) => void;
     pending: boolean;
     created: boolean;
+    /** The plan has job costing: approving the change order moves the job's cost budgets. */
+    budgets?: boolean;
   };
   /** Open estimate: put the revised lines in the editor. */
   onApply?: (lines: EstimateLineInput[]) => void;
@@ -95,6 +97,7 @@ export function TakeoffRevisionPanel(props: {
       })
     : null;
   const coItems = rev && won ? changeOrderItemsFromRevision(rev, won.sov) : [];
+  const coBudgetCents = coItems.reduce((s, i) => s + (i.budgetCents ?? 0), 0);
   const coNumber = number ?? (won ? nextChangeOrderNumber(won.changeOrderNumbers) : "");
 
   return (
@@ -287,6 +290,13 @@ export function TakeoffRevisionPanel(props: {
               >
                 Create pending change order for {signed(rev.priceDeltaCents)}
               </button>
+              {won.budgets && coBudgetCents !== 0 && (
+                <p className="w-full text-xs text-slate-500" data-testid="revision-budget-note">
+                  When the GC approves it, the job's cost budgets move by {signed(coBudgetCents)}{" "}
+                  (the cost with tax, by cost type), so the job-cost report counts the new scope
+                  against a budget that includes it.
+                </p>
+              )}
               {won.created && (
                 <span className="text-emerald-700">
                   Change order {coNumber} is on the job, pending. Send it to the GC from the job

@@ -2942,6 +2942,35 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Change orders carry their cost, and approval moves the job's cost budgets (2026-12-01, the
+  budget on every plan's change orders, the move on plans with job costing, Crew and up;
+  change-order-budget-move): the first Not done of the revised-takeoff entry above ("the job's cost
+  budgets moved with the change order"). Each change order item takes an optional `budgetCents`
+  (cost with tax, no markup: the figure a won bid budgets the line at) and `budgetSplit` by cost
+  type (must add up, else 400). A change order made from a revised takeoff fills both from
+  `budgetByCategory` after minus before per bid item (`budgetDeltaCents`, `budgetDeltaByCategory`
+  on `TakeoffItemDelta`); the job page's change order form has an optional "Cost budget change"
+  box. Approving moves each line's budget in the same D1 batch as the approval
+  (`planBudgetMoves`): a split line type by type (the split still sums), an unsplit change on a
+  split line moves the line only (the rest shows "not split", as a hand-typed change does), a line
+  the change order created gets the change as its budget; a line with no budget, or a move taking
+  the line or a type below $0, is left and the change order says "moved the cost budgets +$250.00
+  of +$500.00: re-budget the rest by hand". Pending and rejected change orders and plans without
+  job costing move nothing. `change_orders.budget_moved_cents` records what moved (migration
+  0124, with `change_order_items.budget_cents`/`budget_split`). Pure
+  `src/shared/change-order-budget.ts`. Tests: `src/shared/change-order-budget.test.ts` (split,
+  unsplit, several items on a line, new line, no budget, below $0, the note, and 200 random
+  revisions where each line's budget after approval equals what `jobFromEstimate` on the revised
+  bid sets), `test/worker/change-order-budget.test.ts` (approve moves split, unsplit and new-line
+  budgets; skips; rejected, none stated and the free plan move nothing; a split that does not add
+  up is refused), `test/unit/takeoff-revision-ui.test.tsx` (the change order carries the budget,
+  the note). The change order and job-cost sections of the marketing site say so (catalogue
+  re-exported). Why: the price side of a change order moved the contract while the cost side
+  stayed at the bid, so every approved extra read as an overrun on the job-cost report and the WIP
+  schedule until someone re-budgeted the line by hand. Not done: a cost to complete the PM typed is
+  not moved (it is a forecast dated when typed); the budget box takes one figure, not a split, on a
+  hand-typed change order; labor scaled from the material change.
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now

@@ -278,6 +278,25 @@ export const openingSchema = z.object({
 /** Contract time a change order asks for, in calendar days (up to five years). */
 const scheduleDays = z.number().int().min(0).max(1825);
 
+/**
+ * A change order item's cost budget change (cost with tax), moved onto the line's job-cost budget
+ * when the change order is approved, and that change by cost type (signed: a deduct takes off).
+ * Omitted or null: none stated (src/shared/change-order-budget.ts).
+ */
+const coBudgetSplitSchema = z
+  .object({
+    labor: cents.optional(),
+    material: cents.optional(),
+    equipment: cents.optional(),
+    subcontract: cents.optional(),
+    other: cents.optional(),
+  })
+  .strict();
+const coBudgetFields = {
+  budgetCents: cents.nullish(),
+  budgetSplit: coBudgetSplitSchema.nullish(),
+};
+
 export const changeOrderSchema = z
   .object({
     number: text(30),
@@ -289,10 +308,11 @@ export const changeOrderSchema = z
     items: z
       .array(
         z.union([
-          z.object({ sovLineId: z.string().min(1), amountCents: cents }),
+          z.object({ sovLineId: z.string().min(1), amountCents: cents, ...coBudgetFields }),
           z.object({
             newLine: z.object({ itemNumber: text(20), description: text(300) }),
             amountCents: cents,
+            ...coBudgetFields,
           }),
         ]),
       )
@@ -301,7 +321,21 @@ export const changeOrderSchema = z
     /** An answered RFI on the same job with no change order yet: linked to the new one. */
     rfiId: z.string().min(1).max(64).nullish(),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    v.items.forEach((item, i) => {
+      const split = item.budgetSplit;
+      if (!split) return;
+      const sum = Object.values(split).reduce((s, c) => s + (c ?? 0), 0);
+      if (item.budgetCents == null || sum !== item.budgetCents) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", i, "budgetSplit"],
+          message: "A budget split by cost type must add up to the item's budget change",
+        });
+      }
+    });
+  });
 export const approveChangeOrderSchema = z.object({ approvedOn: isoDate });
 /** Record (or clear) the date a pending change order went to the GC. */
 export const changeOrderSentSchema = z.object({ submittedOn: isoDate.nullable() }).strict();

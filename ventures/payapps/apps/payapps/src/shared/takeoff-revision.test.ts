@@ -60,9 +60,13 @@ describe("compareTakeoff", () => {
         taxDeltaCents: -850,
         markupDeltaCents: -1785,
         priceDeltaCents: -19635,
+        // The cost budget moves by the cost with tax, all of it material.
+        budgetDeltaCents: -17850,
+        budgetDeltaByCategory: { material: -17850 },
       },
     ]);
     expect(rev.priceDeltaCents).toBe(-19635);
+    expect(rev.budgetDeltaCents).toBe(-17850);
     // Labor (not in the file) and Siding (no rows in the file) are left as bid.
     expect(rev.missingItems).toEqual(["Siding"]);
     expect(rev.lines.map((l) => l.description)).toEqual([
@@ -191,6 +195,8 @@ describe("changeOrderItemsFromRevision", () => {
           taxDeltaCents: 0,
           markupDeltaCents: 0,
           priceDeltaCents: 12000,
+          budgetDeltaCents: 10000,
+          budgetDeltaByCategory: { material: 10000 },
         },
         {
           bidItem: "Deck",
@@ -200,6 +206,8 @@ describe("changeOrderItemsFromRevision", () => {
           taxDeltaCents: 0,
           markupDeltaCents: 0,
           priceDeltaCents: 5000,
+          budgetDeltaCents: 4000,
+          budgetDeltaByCategory: null,
         },
         {
           bidItem: "Alt",
@@ -209,6 +217,8 @@ describe("changeOrderItemsFromRevision", () => {
           taxDeltaCents: 0,
           markupDeltaCents: 0,
           priceDeltaCents: 9,
+          budgetDeltaCents: 7,
+          budgetDeltaByCategory: { material: 7 },
         },
       ],
     };
@@ -218,8 +228,18 @@ describe("changeOrderItemsFromRevision", () => {
       { id: "sov_3", itemNumber: "CO-1", description: "Extra" },
     ];
     expect(changeOrderItemsFromRevision(rev, sov)).toEqual([
-      { sovLineId: "sov_1", amountCents: 12000 },
-      { newLine: { itemNumber: "3", description: "Deck" }, amountCents: 5000 },
+      {
+        sovLineId: "sov_1",
+        amountCents: 12000,
+        budgetCents: 10000,
+        budgetSplit: { material: 10000 },
+      },
+      {
+        newLine: { itemNumber: "3", description: "Deck" },
+        amountCents: 5000,
+        budgetCents: 4000,
+        budgetSplit: null,
+      },
     ]);
     expect(revisionDescription(rev, "EST-0007")).toBe(
       "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00",

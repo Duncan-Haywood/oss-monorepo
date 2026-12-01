@@ -11,6 +11,7 @@ import type {
   TxNoticeKind,
   TxNoticeRecipient,
 } from "@lien-waivers";
+import type { BudgetSplit } from "../change-order-budget";
 import type {
   CloseoutKind,
   CloseoutReadiness,
@@ -261,7 +262,17 @@ export interface ChangeOrderDto {
   /** Date it was entered here (YYYY-MM-DD, UTC). */
   createdOn: string;
   totalCents: number;
-  items: { id: string; sovLineId: string; amountCents: number }[];
+  /** The items' cost budget changes added up; null when none is stated. */
+  budgetCents: number | null;
+  /** The job-cost budget its approval moved; null: none moved (src/shared/change-order-budget.ts). */
+  budgetMovedCents: number | null;
+  items: {
+    id: string;
+    sovLineId: string;
+    amountCents: number;
+    budgetCents: number | null;
+    budgetSplit: BudgetSplit | null;
+  }[];
 }
 
 export interface RfiDto {
