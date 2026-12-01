@@ -37,7 +37,7 @@ import { normalShiftStart, SHIFT_START_RE } from "./shop-load";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { PartSize } from "./tolerance";
-import type { WinLossReport } from "./win-loss";
+import { WIN_LOSS_WINDOWS, type WinLossReport, type WinLossWindow } from "./win-loss";
 import { workOrderInput, workOrderPrefixInput, workOrderStartInput } from "./work-order";
 
 const cents = z.number().int().min(0).max(1_000_000_000);
@@ -1028,8 +1028,8 @@ export interface QuoteStatsDto {
 
 // ---- Win/loss analytics (services/quotes/analytics.ts, shared/win-loss.ts) ----------------------
 
-export const WIN_LOSS_WINDOWS = ["90", "365", "all"] as const;
-export type WinLossWindow = (typeof WIN_LOSS_WINDOWS)[number];
+// The windows live in win-loss.ts, so the Win/loss page imports them without this file (and zod).
+export { WIN_LOSS_WINDOWS, type WinLossWindow } from "./win-loss";
 export const winLossQuerySchema = z.object({ window: z.enum(WIN_LOSS_WINDOWS).default("365") });
 
 export interface WinLossDto extends WinLossReport {
@@ -1505,3 +1505,14 @@ export interface ClosedDayDto {
   day: string;
   name: string;
 }
+
+// ---- Customers (services/customers.ts, shared/customers.ts) ------------------------------------------
+
+/** Save a listed customer's address from the customers page (the quote's card uses its own route). */
+export const listedCustomerAddressSchema = z
+  .object({
+    company: z.string().min(1).max(200),
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
+  .strict();
