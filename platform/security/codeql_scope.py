@@ -54,11 +54,13 @@ FAST_LANE_EXTRA = re.compile(
     r"|portfolio/monetization/verticals\.json"
     r"|prompts/runs/[^/]+\.json")
 SCOPED_LANGUAGES = {"javascript-typescript", "python"}
-# One small file per language, always analysed, so a scoped database is never
-# empty (CodeQL fails a language it finds no code for).
+# One small path per language, always analysed, so a scoped database is never
+# empty (CodeQL fails a language it finds no code for). Python's must be a
+# directory: its autobuild calls os.listdir on each `paths:` entry and died
+# with NotADirectoryError on a file (PR #20938, 2026-12-01).
 ANCHORS = {
     "javascript-typescript": "platform/security/codeql-anchor.mjs",
-    "python": "platform/security/codeql_scope.py",
+    "python": "platform/security/codeql_anchor",
 }
 # A sweep across many ventures is a refactor, not a venture change: full run.
 MAX_VENTURES = 12

@@ -46,7 +46,7 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("paths:\n  - ventures/a\n  - ventures/b\n  - platform/security/codeql-anchor.mjs\n", out)
         self.assertIn("node_modules", out)  # paths-ignore kept
         py = cs.scoped_config(BASE, "python", {"a"})
-        self.assertIn("  - platform/security/codeql_scope.py\n", py)
+        self.assertIn("  - platform/security/codeql_anchor\n", py)
 
     def test_actions_and_full_lane_keep_base_unchanged(self):
         self.assertEqual(cs.scoped_config(BASE, "actions", {"a"}), BASE)
@@ -59,7 +59,11 @@ class ConfigTest(unittest.TestCase):
     def test_anchors_exist(self):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         for path in cs.ANCHORS.values():
-            self.assertTrue(os.path.isfile(os.path.join(root, path)), path)
+            self.assertTrue(os.path.exists(os.path.join(root, path)), path)
+        # Python's autobuild os.listdir()s each `paths:` entry: a file crashed it (PR #20938).
+        py = os.path.join(root, cs.ANCHORS["python"])
+        self.assertTrue(os.path.isdir(py), py)
+        self.assertTrue(any(n.endswith(".py") for n in os.listdir(py)), py)
 
 
 class DependentsTest(unittest.TestCase):
