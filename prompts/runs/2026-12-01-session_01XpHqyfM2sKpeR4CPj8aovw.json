@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfM2sKpeR4CPj8aovw",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T00:39:46Z",
+  "ended": "2026-12-01T00:43:52Z",
+  "wall_minutes": 4.34,
+  "tokens_in": 3067376,
+  "tokens_out": 14443,
+  "cost_usd": 1.484,
+  "tool_calls": 37,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/541",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Counts front-door PRs only from oss-monorepo main, so bet #7 (grants, built in private-monorepo) showed '0 front-door PRs' although private-monorepo PR #492 (grant budget guide) landed 2026-11-29; the 'Start here' pick is still right but the count is misleading."
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "Searches oss-monorepo PRs only; for a bet built in private-monorepo a manual search/issues query on that repo was needed to rule out duplicates."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md (writeups)",
+      "why": "The deliverable is itself a customer-facing guide for the paid product, so no separate blog post or agent doc was written.",
+      "did": "Recorded sources and verification in the PR body and this record.",
+      "result": "private-monorepo PR 541."
+    },
+    {
+      "file": "CLAUDE.md (Every session lands its own work)",
+      "why": "The work lives in private-monorepo, so this oss-monorepo PR carries only the run record.",
+      "did": "Two PRs: the guide in private-monorepo, the record here.",
+      "result": "both merged"
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/logic-model.ts (customer guide, /grants/resources/logic-model-for-grant-proposals)"
+  ],
+  "goal": null,
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. --bets: no bet has a free ungated Next item; Start here pointed at bet #7 front-door pages. Claimed claim/grants/grants-logic-model-guide. Sources fetched 2026-12-01: CDC evaluation framework action guide steps 2 and 4, CDC framework page, eCFR 200.301 and 200.329 (Kellogg Foundation guide 404/403 and ACF 202, so not cited). Local checks: resources + marketing unit tests 39 passed, typecheck 0, build 24/24 prerendered, check:seo 24 pages OK, biome clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c1684ee0-4be3-523f-b03a-01d1243c79fb",
+    "transcripts": 1,
+    "first": "2026-12-01T00:39:46Z",
+    "last": "2026-12-01T00:44:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 70,
+        "output": 14443,
+        "thinking": 2226,
+        "cache_read": 2992762,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74544,
+        "api_equivalent_usd": 1.484,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 70,
+      "output": 14443,
+      "thinking": 2226,
+      "cache_read": 2992762,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74544,
+      "api_equivalent_usd": 1.484,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 36,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.34,
+      "active_minutes": 4.34,
+      "model_minutes": 2.34,
+      "tool_minutes": 2.0,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a grant writer researching sources and writing a ~1,300-word sourced guide",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 202.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
