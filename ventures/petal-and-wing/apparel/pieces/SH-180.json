@@ -1,366 +1,398 @@
 {
- "id": "SH-180",
- "name": "Iridescent lace-up stiletto with appliqued butterflies",
- "category": "shoe",
- "occasion": [
-  "evening",
-  "cocktail"
- ],
- "description": "Square-toe stiletto sandal on an 11 cm heel in pink iridescent metallic leather. A toe strap carries two layered laser-cut leather butterflies with glitter wings, a fine strap crosses the instep, and long rouleau ties wrap up the leg and finish with a third butterfly at the back of the ankle. Unbranded nude footbed.",
- "design_details": [
-  "Square toe, 1.5 cm toe strap 3 cm deep cut from iridescent pink metallic leather",
-  "Original butterfly motif: rounded upper wings, short round lower wings, dotted vein lines and a single round eye-spot per upper wing; two layers per butterfly (iridescent leather over glitter fabric), wings lifted slightly off the strap",
-  "Two butterflies (about 5 cm and 4.5 cm across) overlapping on the toe strap, one 4 cm butterfly tacked near the tie ends at the back of the ankle",
-  "6 mm rouleau instep strap from the midfoot sides crossing to the ankle",
-  "Two 1.4 m rouleau leg ties (6 mm) anchored at the heel cup, wrapped and tied at mid-calf",
-  "11 cm covered stiletto in the same leather, low heel cup",
-  "Nude leather footbed, padded, no print"
- ],
- "flats": {
-  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M34 370 C30 366 30 360 36 360 L60 360 C100 362 120 366 140 360 C176 346 214 312 246 286 L250 292 C222 316 186 352 150 370 C120 380 80 378 40 378 C34 378 32 374 34 370 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M40 365 C90 366 120 368 142 364 C178 350 214 318 244 292\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M226 296 L250 290 C248 320 246 350 245 376 L240 376 C238 350 234 322 226 296 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M240 372 L245 372\" stroke-width=\"1.0\"/><path d=\"M220 298 C222 286 236 278 252 276 C253 282 252 288 250 291 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M40 360 C44 344 60 336 80 336 C96 336 106 346 108 358 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M46 356 C50 346 62 341 80 341 C94 341 101 348 103 356\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M150 352 C160 330 176 300 196 270 L202 272 C184 302 166 334 157 356 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M196 270 L210 252 M204 274 L216 252\" stroke-width=\"2.0\"/><path d=\"M210 252 L262 234\" stroke-width=\"3.0\"/><path d=\"M210 252 L262 234\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 234 L176 214\" stroke-width=\"3.0\"/><path d=\"M262 234 L176 214\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M176 214 L262 192\" stroke-width=\"3.0\"/><path d=\"M176 214 L262 192\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 192 L180 172\" stroke-width=\"3.0\"/><path d=\"M262 192 L180 172\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M180 172 L262 150\" stroke-width=\"3.0\"/><path d=\"M180 172 L262 150\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 150 L184 130\" stroke-width=\"3.0\"/><path d=\"M262 150 L184 130\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M184 130 L262 110\" stroke-width=\"3.0\"/><path d=\"M184 130 L262 110\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 110 L188 90\" stroke-width=\"3.0\"/><path d=\"M262 110 L188 90\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M188 90 L256 70\" stroke-width=\"3.0\"/><path d=\"M188 90 L256 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M256 70 L196 54\" stroke-width=\"3.0\"/><path d=\"M256 70 L196 54\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M196 54 C190 46 184 40 180 34 M196 54 C198 44 200 36 204 30\" stroke-width=\"2.6\"/><path d=\"M80.0 342.0 C74.1 328.7 55.2 323.3 54.6 333.5 C53.7 341.7 64.2 344.2 80.0 342.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.0 342.0 C82.0 327.6 98.7 317.2 102.1 326.8 C105.2 334.4 95.8 339.8 80.0 342.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.1 343.0 C68.4 345.7 63.3 352.4 67.1 358.0 C70.8 362.5 75.7 354.7 80.1 343.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.1 343.0 C92.2 342.3 98.9 347.4 96.8 353.8 C94.5 359.1 87.6 353.0 80.1 343.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M79.4 338.0 L81.1 349.9\" stroke-width=\"1.92\"/><path d=\"M76.8 340.4 C71.0 335.2 64.5 332.1 58.5 332.9 M82.7 339.6 C86.8 333.0 92.2 328.2 98.1 327.3 M77.4 345.4 L69.5 353.6 M83.4 344.6 L93.3 350.2\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"61.9\" cy=\"335.5\" r=\"1.8\" stroke-width=\"0.72\"/><circle cx=\"95.6\" cy=\"330.7\" r=\"1.8\" stroke-width=\"0.72\"/><path d=\"M104.0 336.0 C103.6 322.9 89.6 312.0 85.7 320.3 C82.2 326.8 90.0 332.5 104.0 336.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M104.0 336.0 C110.5 324.6 128.0 321.6 127.6 330.7 C127.6 338.2 118.0 339.5 104.0 336.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M103.8 336.9 C93.1 335.1 86.5 339.1 87.9 345.0 C89.4 350.0 96.1 345.2 103.8 336.9 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M103.8 336.9 C114.0 340.4 118.0 346.9 114.1 351.5 C110.3 355.2 106.6 347.8 103.8 336.9 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M104.9 332.5 L102.3 343.0\" stroke-width=\"1.92\"/><path d=\"M101.8 333.6 C98.8 327.3 94.4 322.5 89.1 321.2 M107.1 334.9 C112.7 330.8 118.8 328.6 124.1 329.9 M100.7 338.0 L91.3 342.1 M106.0 339.3 L112.3 347.3\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"91.1\" cy=\"324.4\" r=\"1.62\" stroke-width=\"0.72\"/><circle cx=\"120.8\" cy=\"331.8\" r=\"1.62\" stroke-width=\"0.72\"/><path d=\"M260.0 74.0 C260.9 60.9 248.2 48.6 243.4 56.5 C239.2 62.6 246.5 69.1 260.0 74.0 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M260.0 74.0 C267.7 63.4 285.4 62.2 284.0 71.2 C283.2 78.6 273.5 78.9 260.0 74.0 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M259.7 74.8 C249.2 72.0 242.3 75.2 243.0 81.2 C244.0 86.4 251.2 82.3 259.7 74.8 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M259.7 74.8 C269.5 79.4 272.8 86.3 268.4 90.5 C264.3 93.8 261.4 86.0 259.7 74.8 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M261.2 70.6 L257.5 80.8\" stroke-width=\"1.7600000000000002\"/><path d=\"M258.1 71.4 C255.7 64.8 251.9 59.5 246.8 57.7 M263.2 73.2 C269.2 69.7 275.5 68.2 280.6 70.0 M256.5 75.6 L246.8 78.8 M261.6 77.5 L267.1 86.2\" stroke-width=\"0.55\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"248.4\" cy=\"61.2\" r=\"1.62\" stroke-width=\"0.66\"/><circle cx=\"277.1\" cy=\"71.6\" r=\"1.62\" stroke-width=\"0.66\"/></svg>",
-  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M128 250 C126 270 134 290 140 300 L160 300 C166 290 174 270 172 250 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M132 254 C132 270 138 286 144 296 M168 254 C168 270 162 286 156 296\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M144 300 L156 300 L153 378 L147 378 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M147 374 L153 374\" stroke-width=\"1.0\"/><path d=\"M128 248 L174 226\" stroke-width=\"3.0\"/><path d=\"M128 248 L174 226\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M172 248 L124 226\" stroke-width=\"3.0\"/><path d=\"M172 248 L124 226\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M126 222 L176 196\" stroke-width=\"3.0\"/><path d=\"M126 222 L176 196\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M174 222 L124 196\" stroke-width=\"3.0\"/><path d=\"M174 222 L124 196\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M124 192 L176 164\" stroke-width=\"3.0\"/><path d=\"M124 192 L176 164\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M176 192 L124 164\" stroke-width=\"3.0\"/><path d=\"M176 192 L124 164\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M126 160 L174 132\" stroke-width=\"3.0\"/><path d=\"M126 160 L174 132\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M174 160 L126 132\" stroke-width=\"3.0\"/><path d=\"M174 160 L126 132\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M128 128 L172 100\" stroke-width=\"3.0\"/><path d=\"M128 128 L172 100\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M172 128 L128 100\" stroke-width=\"3.0\"/><path d=\"M172 128 L128 100\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M130 96 L170 70\" stroke-width=\"3.0\"/><path d=\"M130 96 L170 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M170 96 L130 70\" stroke-width=\"3.0\"/><path d=\"M170 96 L130 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M150 76 C144 64 138 52 134 42 M150 76 C156 64 162 52 166 42\" stroke-width=\"2.6\"/><path d=\"M150.0 84.0 C144.8 65.8 121.4 55.4 118.8 68.4 C116.2 78.8 129.2 84.0 150.0 84.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 84.0 C155.2 65.8 178.6 55.4 181.2 68.4 C183.8 78.8 170.8 84.0 150.0 84.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 85.3 C134.4 86.6 126.6 94.4 130.5 102.2 C134.4 108.7 142.2 99.6 150.0 85.3 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 85.3 C165.6 86.6 173.4 94.4 169.5 102.2 C165.6 108.7 157.8 99.6 150.0 85.3 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 78.8 L150.0 94.4\" stroke-width=\"1.92\"/><path d=\"M146.1 81.4 C139.6 73.6 131.8 68.4 124.0 68.4 M153.9 81.4 C160.4 73.6 168.2 68.4 176.0 68.4 M146.1 87.9 L134.4 97.0 M153.9 87.9 L165.6 97.0\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"127.9\" cy=\"72.3\" r=\"2.3400000000000003\" stroke-width=\"0.72\"/><circle cx=\"172.1\" cy=\"72.3\" r=\"2.3400000000000003\" stroke-width=\"0.72\"/></svg>",
-  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150.0 210.0 C129.2 137.2 35.6 95.6 25.2 147.6 C14.8 189.2 66.8 210.0 150.0 210.0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 210.0 C170.8 137.2 264.4 95.6 274.8 147.6 C285.2 189.2 233.2 210.0 150.0 210.0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 215.2 C87.6 220.4 56.4 251.6 72.0 282.8 C87.6 308.8 118.8 272.4 150.0 215.2 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 215.2 C212.4 220.4 243.6 251.6 228.0 282.8 C212.4 308.8 181.2 272.4 150.0 215.2 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 189.2 L150.0 251.6\" stroke-width=\"2.5600000000000005\"/><path d=\"M134.4 199.6 C108.4 168.4 77.2 147.6 46.0 147.6 M165.6 199.6 C191.6 168.4 222.8 147.6 254.0 147.6 M134.4 225.6 L87.6 262.0 M165.6 225.6 L212.4 262.0\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"61.6\" cy=\"163.2\" r=\"9.360000000000001\" stroke-width=\"0.96\"/><circle cx=\"238.4\" cy=\"163.2\" r=\"9.360000000000001\" stroke-width=\"0.96\"/></svg>"
- },
- "base_size": "EU 38",
- "size_range": [
-  "EU 35",
-  "EU 36",
-  "EU 37",
-  "EU 38",
-  "EU 39",
-  "EU 40",
-  "EU 41",
-  "EU 42"
- ],
- "materials": [
-  {
-   "role": "upper",
-   "name": "Iridescent metallic lamb, pink",
-   "composition": "Ovine leather with iridescent foil finish",
-   "consumption": 2.0,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    7,
-    14
-   ],
-   "weight": "0.8 mm",
-   "notes": "Foil finish cracks if over-stretched; turn rouleaux over a cord, do not stretch."
+  "id": "SH-180",
+  "name": "Iridescent lace-up stiletto with appliqued butterflies",
+  "category": "shoe",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Square-toe stiletto sandal on an 11 cm heel in pink iridescent metallic leather. A toe strap carries two layered laser-cut leather butterflies with glitter wings, a fine strap crosses the instep, and long rouleau ties wrap up the leg and finish with a third butterfly at the back of the ankle. Unbranded nude footbed.",
+  "design_details": [
+    "Square toe, 1.5 cm toe strap 3 cm deep cut from iridescent pink metallic leather",
+    "Original butterfly motif: rounded upper wings, short round lower wings, dotted vein lines and a single round eye-spot per upper wing; two layers per butterfly (iridescent leather over glitter fabric), wings lifted slightly off the strap",
+    "Two butterflies (about 5 cm and 4.5 cm across) overlapping on the toe strap, one 4 cm butterfly tacked near the tie ends at the back of the ankle",
+    "6 mm rouleau instep strap from the midfoot sides crossing to the ankle",
+    "Two 1.4 m rouleau leg ties (6 mm) anchored at the heel cup, wrapped and tied at mid-calf",
+    "11 cm covered stiletto in the same leather, low heel cup",
+    "Nude leather footbed, padded, no print"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M34 370 C30 366 30 360 36 360 L60 360 C100 362 120 366 140 360 C176 346 214 312 246 286 L250 292 C222 316 186 352 150 370 C120 380 80 378 40 378 C34 378 32 374 34 370 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M40 365 C90 366 120 368 142 364 C178 350 214 318 244 292\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M226 296 L250 290 C248 320 246 350 245 376 L240 376 C238 350 234 322 226 296 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M240 372 L245 372\" stroke-width=\"1.0\"/><path d=\"M220 298 C222 286 236 278 252 276 C253 282 252 288 250 291 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M40 360 C44 344 60 336 80 336 C96 336 106 346 108 358 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M46 356 C50 346 62 341 80 341 C94 341 101 348 103 356\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M150 352 C160 330 176 300 196 270 L202 272 C184 302 166 334 157 356 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M196 270 L210 252 M204 274 L216 252\" stroke-width=\"2.0\"/><path d=\"M210 252 L262 234\" stroke-width=\"3.0\"/><path d=\"M210 252 L262 234\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 234 L176 214\" stroke-width=\"3.0\"/><path d=\"M262 234 L176 214\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M176 214 L262 192\" stroke-width=\"3.0\"/><path d=\"M176 214 L262 192\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 192 L180 172\" stroke-width=\"3.0\"/><path d=\"M262 192 L180 172\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M180 172 L262 150\" stroke-width=\"3.0\"/><path d=\"M180 172 L262 150\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 150 L184 130\" stroke-width=\"3.0\"/><path d=\"M262 150 L184 130\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M184 130 L262 110\" stroke-width=\"3.0\"/><path d=\"M184 130 L262 110\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M262 110 L188 90\" stroke-width=\"3.0\"/><path d=\"M262 110 L188 90\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M188 90 L256 70\" stroke-width=\"3.0\"/><path d=\"M188 90 L256 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M256 70 L196 54\" stroke-width=\"3.0\"/><path d=\"M256 70 L196 54\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M196 54 C190 46 184 40 180 34 M196 54 C198 44 200 36 204 30\" stroke-width=\"2.6\"/><path d=\"M80.0 342.0 C74.1 328.7 55.2 323.3 54.6 333.5 C53.7 341.7 64.2 344.2 80.0 342.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.0 342.0 C82.0 327.6 98.7 317.2 102.1 326.8 C105.2 334.4 95.8 339.8 80.0 342.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.1 343.0 C68.4 345.7 63.3 352.4 67.1 358.0 C70.8 362.5 75.7 354.7 80.1 343.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M80.1 343.0 C92.2 342.3 98.9 347.4 96.8 353.8 C94.5 359.1 87.6 353.0 80.1 343.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M79.4 338.0 L81.1 349.9\" stroke-width=\"1.92\"/><path d=\"M76.8 340.4 C71.0 335.2 64.5 332.1 58.5 332.9 M82.7 339.6 C86.8 333.0 92.2 328.2 98.1 327.3 M77.4 345.4 L69.5 353.6 M83.4 344.6 L93.3 350.2\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"61.9\" cy=\"335.5\" r=\"1.8\" stroke-width=\"0.72\"/><circle cx=\"95.6\" cy=\"330.7\" r=\"1.8\" stroke-width=\"0.72\"/><path d=\"M104.0 336.0 C103.6 322.9 89.6 312.0 85.7 320.3 C82.2 326.8 90.0 332.5 104.0 336.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M104.0 336.0 C110.5 324.6 128.0 321.6 127.6 330.7 C127.6 338.2 118.0 339.5 104.0 336.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M103.8 336.9 C93.1 335.1 86.5 339.1 87.9 345.0 C89.4 350.0 96.1 345.2 103.8 336.9 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M103.8 336.9 C114.0 340.4 118.0 346.9 114.1 351.5 C110.3 355.2 106.6 347.8 103.8 336.9 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M104.9 332.5 L102.3 343.0\" stroke-width=\"1.92\"/><path d=\"M101.8 333.6 C98.8 327.3 94.4 322.5 89.1 321.2 M107.1 334.9 C112.7 330.8 118.8 328.6 124.1 329.9 M100.7 338.0 L91.3 342.1 M106.0 339.3 L112.3 347.3\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"91.1\" cy=\"324.4\" r=\"1.62\" stroke-width=\"0.72\"/><circle cx=\"120.8\" cy=\"331.8\" r=\"1.62\" stroke-width=\"0.72\"/><path d=\"M260.0 74.0 C260.9 60.9 248.2 48.6 243.4 56.5 C239.2 62.6 246.5 69.1 260.0 74.0 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M260.0 74.0 C267.7 63.4 285.4 62.2 284.0 71.2 C283.2 78.6 273.5 78.9 260.0 74.0 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M259.7 74.8 C249.2 72.0 242.3 75.2 243.0 81.2 C244.0 86.4 251.2 82.3 259.7 74.8 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M259.7 74.8 C269.5 79.4 272.8 86.3 268.4 90.5 C264.3 93.8 261.4 86.0 259.7 74.8 Z\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M261.2 70.6 L257.5 80.8\" stroke-width=\"1.7600000000000002\"/><path d=\"M258.1 71.4 C255.7 64.8 251.9 59.5 246.8 57.7 M263.2 73.2 C269.2 69.7 275.5 68.2 280.6 70.0 M256.5 75.6 L246.8 78.8 M261.6 77.5 L267.1 86.2\" stroke-width=\"0.55\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"248.4\" cy=\"61.2\" r=\"1.62\" stroke-width=\"0.66\"/><circle cx=\"277.1\" cy=\"71.6\" r=\"1.62\" stroke-width=\"0.66\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M128 250 C126 270 134 290 140 300 L160 300 C166 290 174 270 172 250 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M132 254 C132 270 138 286 144 296 M168 254 C168 270 162 286 156 296\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M144 300 L156 300 L153 378 L147 378 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M147 374 L153 374\" stroke-width=\"1.0\"/><path d=\"M128 248 L174 226\" stroke-width=\"3.0\"/><path d=\"M128 248 L174 226\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M172 248 L124 226\" stroke-width=\"3.0\"/><path d=\"M172 248 L124 226\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M126 222 L176 196\" stroke-width=\"3.0\"/><path d=\"M126 222 L176 196\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M174 222 L124 196\" stroke-width=\"3.0\"/><path d=\"M174 222 L124 196\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M124 192 L176 164\" stroke-width=\"3.0\"/><path d=\"M124 192 L176 164\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M176 192 L124 164\" stroke-width=\"3.0\"/><path d=\"M176 192 L124 164\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M126 160 L174 132\" stroke-width=\"3.0\"/><path d=\"M126 160 L174 132\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M174 160 L126 132\" stroke-width=\"3.0\"/><path d=\"M174 160 L126 132\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M128 128 L172 100\" stroke-width=\"3.0\"/><path d=\"M128 128 L172 100\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M172 128 L128 100\" stroke-width=\"3.0\"/><path d=\"M172 128 L128 100\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M130 96 L170 70\" stroke-width=\"3.0\"/><path d=\"M130 96 L170 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M170 96 L130 70\" stroke-width=\"3.0\"/><path d=\"M170 96 L130 70\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M150 76 C144 64 138 52 134 42 M150 76 C156 64 162 52 166 42\" stroke-width=\"2.6\"/><path d=\"M150.0 84.0 C144.8 65.8 121.4 55.4 118.8 68.4 C116.2 78.8 129.2 84.0 150.0 84.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 84.0 C155.2 65.8 178.6 55.4 181.2 68.4 C183.8 78.8 170.8 84.0 150.0 84.0 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 85.3 C134.4 86.6 126.6 94.4 130.5 102.2 C134.4 108.7 142.2 99.6 150.0 85.3 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 85.3 C165.6 86.6 173.4 94.4 169.5 102.2 C165.6 108.7 157.8 99.6 150.0 85.3 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150.0 78.8 L150.0 94.4\" stroke-width=\"1.92\"/><path d=\"M146.1 81.4 C139.6 73.6 131.8 68.4 124.0 68.4 M153.9 81.4 C160.4 73.6 168.2 68.4 176.0 68.4 M146.1 87.9 L134.4 97.0 M153.9 87.9 L165.6 97.0\" stroke-width=\"0.6\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"127.9\" cy=\"72.3\" r=\"2.3400000000000003\" stroke-width=\"0.72\"/><circle cx=\"172.1\" cy=\"72.3\" r=\"2.3400000000000003\" stroke-width=\"0.72\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150.0 210.0 C129.2 137.2 35.6 95.6 25.2 147.6 C14.8 189.2 66.8 210.0 150.0 210.0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 210.0 C170.8 137.2 264.4 95.6 274.8 147.6 C285.2 189.2 233.2 210.0 150.0 210.0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 215.2 C87.6 220.4 56.4 251.6 72.0 282.8 C87.6 308.8 118.8 272.4 150.0 215.2 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 215.2 C212.4 220.4 243.6 251.6 228.0 282.8 C212.4 308.8 181.2 272.4 150.0 215.2 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150.0 189.2 L150.0 251.6\" stroke-width=\"2.5600000000000005\"/><path d=\"M134.4 199.6 C108.4 168.4 77.2 147.6 46.0 147.6 M165.6 199.6 C191.6 168.4 222.8 147.6 254.0 147.6 M134.4 225.6 L87.6 262.0 M165.6 225.6 L212.4 262.0\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 1.5\"/><circle cx=\"61.6\" cy=\"163.2\" r=\"9.360000000000001\" stroke-width=\"0.96\"/><circle cx=\"238.4\" cy=\"163.2\" r=\"9.360000000000001\" stroke-width=\"0.96\"/></svg>"
   },
-  {
-   "role": "butterfly underlayer",
-   "name": "Glitter fabric, pink",
-   "composition": "Polyester glitter on fabric backing",
-   "consumption": 0.1,
-   "unit": "m",
-   "est_cost_per_unit": [
-    12,
-    30
-   ],
-   "width_cm": 137
-  },
-  {
-   "role": "lining",
-   "name": "Nude leather lining",
-   "composition": "Bovine or goat lining leather",
-   "consumption": 1.0,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    3,
-    7
-   ],
-   "weight": "0.7 mm"
-  },
-  {
-   "role": "bottom",
-   "name": "Leather sole with 11 cm stiletto and steel spigot",
-   "composition": "Leather sole; ABS stiletto with steel spigot; rubber top-piece",
-   "consumption": 1,
-   "unit": "pair",
-   "est_cost_per_unit": [
-    15,
-    40
-   ]
-  }
- ],
- "trims": [
-  {
-   "name": "Butterflies",
-   "spec": "Laser-cut two-layer appliques (metallic leather over glitter fabric), hand-stitched at the body",
-   "qty": 6,
-   "est_cost_each": [
-    1.5,
-    5
-   ],
-   "placement": "Two per toe strap, one at the back ties"
-  },
-  {
-   "name": "Rouleau cord filler",
-   "spec": "2 mm cotton cord inside rouleaux",
-   "qty": 6,
-   "est_cost_each": [
-    0.2,
-    0.6
-   ],
-   "placement": "Ties and instep strap (metres per pair)"
-  },
-  {
-   "name": "Aglet ends",
-   "spec": "Tie ends folded and stitched, no metal",
-   "qty": 4,
-   "est_cost_each": [
-    0.05,
-    0.2
-   ]
-  },
-  {
-   "name": "Insock padding",
-   "spec": "3 mm latex foam full length",
-   "qty": 2,
-   "est_cost_each": [
-    1,
-    3
-   ]
-  },
-  {
-   "name": "Thread and adhesive",
-   "spec": "Polyester thread Tex 40 pink; neoprene cement",
-   "qty": 1,
-   "est_cost_each": [
-    2,
-    5
-   ]
-  }
- ],
- "construction": [
-  {
-   "area": "Last",
-   "spec": "Square-toe stiletto sandal last for an 11 cm heel; EU 35-42 run."
-  },
-  {
-   "area": "Butterflies",
-   "spec": "Leather and glitter layers laser-cut from an original vector file; layered, wings lightly formed over a heated ball, body bar-tacked."
-  },
-  {
-   "area": "Straps",
-   "spec": "Toe strap two-layer and edge-folded; rouleaux turned over 2 mm cord; instep strap and ties anchored inside the heel cup between upper and lining."
-  },
-  {
-   "area": "Lasting",
-   "spec": "Toe strap and heel cup lasted to the insole; sole cemented; stiletto attached with steel spigot and screws through the seat."
-  },
-  {
-   "area": "Finishing",
-   "spec": "Butterflies hand-stitched to the toe strap and the ties; nude insock set; pair matched for butterfly placement."
-  }
- ],
- "pom": [
-  {
-   "code": "A",
-   "name": "Insole length",
-   "how": "Heel to toe along insole centre line",
-   "base": 24.8,
-   "tol": 0.3,
-   "grade": 0.67
-  },
-  {
-   "code": "B",
-   "name": "Heel height",
-   "how": "Floor to seat at back",
-   "base": 11,
-   "tol": 0.2,
-   "grade": 0
-  },
-  {
-   "code": "C",
-   "name": "Toe strap girth",
-   "how": "Footbed edge to footbed edge over the strap at the toes",
-   "base": 15,
-   "tol": 0.3,
-   "grade": 0.4
-  },
-  {
-   "code": "D",
-   "name": "Tie length",
-   "how": "Anchor to tie end, flat",
-   "base": 140,
-   "tol": 2,
-   "grade": 2
-  },
-  {
-   "code": "E",
-   "name": "Heel cup height",
-   "how": "Seat to cup top at back seam",
-   "base": 5,
-   "tol": 0.2,
-   "grade": 0.1
-  },
-  {
-   "code": "F",
-   "name": "Butterfly span",
-   "how": "Wing tip to wing tip, larger toe butterfly",
-   "base": 5,
-   "tol": 0.3,
-   "grade": 0
-  }
- ],
- "tailoring_options": [
-  {
-   "id": "heel",
-   "label": "Heel height",
-   "default": "h11",
-   "choices": [
+  "base_size": "EU 38",
+  "size_range": [
+    "EU 35",
+    "EU 36",
+    "EU 37",
+    "EU 38",
+    "EU 39",
+    "EU 40",
+    "EU 41",
+    "EU 42"
+  ],
+  "materials": [
     {
-     "id": "h8",
-     "label": "8 cm stiletto",
-     "instructions": "Lower-pitch last.",
-     "pom_delta": {
-      "B": -3
-     }
+      "role": "upper",
+      "name": "Iridescent metallic lamb, pink",
+      "composition": "Ovine leather with iridescent foil finish",
+      "consumption": 2.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        7,
+        14
+      ],
+      "weight": "0.8 mm",
+      "notes": "Foil finish cracks if over-stretched; turn rouleaux over a cord, do not stretch."
     },
     {
-     "id": "h11",
-     "label": "11 cm stiletto (base)"
+      "role": "butterfly underlayer",
+      "name": "Glitter fabric, pink",
+      "composition": "Polyester glitter on fabric backing",
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        30
+      ],
+      "width_cm": 137
+    },
+    {
+      "role": "lining",
+      "name": "Nude leather lining",
+      "composition": "Bovine or goat lining leather",
+      "consumption": 1.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ],
+      "weight": "0.7 mm"
+    },
+    {
+      "role": "bottom",
+      "name": "Leather sole with 11 cm stiletto and steel spigot",
+      "composition": "Leather sole; ABS stiletto with steel spigot; rubber top-piece",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        15,
+        40
+      ]
     }
-   ]
-  },
-  {
-   "id": "ties",
-   "label": "Tie length",
-   "default": "midcalf",
-   "choices": [
+  ],
+  "trims": [
     {
-     "id": "ankle",
-     "label": "Ankle wrap",
-     "instructions": "Shorten ties to wrap twice at the ankle.",
-     "pom_delta": {
-      "D": -70
-     },
-     "material_delta": -0.3,
-     "labour_delta_minutes": -15
+      "name": "Butterflies",
+      "spec": "Laser-cut two-layer appliques (metallic leather over glitter fabric), hand-stitched at the body",
+      "qty": 6,
+      "est_cost_each": [
+        1.5,
+        5
+      ],
+      "placement": "Two per toe strap, one at the back ties"
     },
     {
-     "id": "midcalf",
-     "label": "Mid-calf wrap (base)"
+      "name": "Rouleau cord filler",
+      "spec": "2 mm cotton cord inside rouleaux",
+      "qty": 6,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ],
+      "placement": "Ties and instep strap (metres per pair)"
     },
     {
-     "id": "knee",
-     "label": "Knee-high wrap",
-     "instructions": "Lengthen ties; add a hidden silicone grip strip on the inside of the top wrap.",
-     "pom_delta": {
-      "D": 60
-     },
-     "material_delta": 0.3,
-     "labour_delta_minutes": 15,
-     "cost_delta": [
-      1,
-      3
-     ]
+      "name": "Aglet ends",
+      "spec": "Tie ends folded and stitched, no metal",
+      "qty": 4,
+      "est_cost_each": [
+        0.05,
+        0.2
+      ]
+    },
+    {
+      "name": "Insock padding",
+      "spec": "3 mm latex foam full length",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread and adhesive",
+      "spec": "Polyester thread Tex 40 pink; neoprene cement",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
     }
-   ]
-  },
-  {
-   "id": "butterflies",
-   "label": "Butterflies",
-   "default": "three",
-   "choices": [
+  ],
+  "construction": [
     {
-     "id": "three",
-     "label": "Two on toe strap, one at the back (base)"
+      "area": "Last",
+      "spec": "Square-toe stiletto sandal last for an 11 cm heel; EU 35-42 run."
     },
     {
-     "id": "toe_only",
-     "label": "Toe strap only",
-     "instructions": "Omit the back butterfly.",
-     "labour_delta_minutes": -20
+      "area": "Butterflies",
+      "spec": "Leather and glitter layers laser-cut from an original vector file; layered, wings lightly formed over a heated ball, body bar-tacked."
     },
     {
-     "id": "none",
-     "label": "Plain",
-     "instructions": "No appliques.",
-     "pom_delta": {
-      "F": -5
-     },
-     "labour_delta_minutes": -60
+      "area": "Straps",
+      "spec": "Toe strap two-layer and edge-folded; rouleaux turned over 2 mm cord; instep strap and ties anchored inside the heel cup between upper and lining."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Toe strap and heel cup lasted to the insole; sole cemented; stiletto attached with steel spigot and screws through the seat."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Butterflies hand-stitched to the toe strap and the ties; nude insock set; pair matched for butterfly placement."
     }
-   ]
-  },
-  {
-   "id": "finish",
-   "label": "Finish",
-   "default": "iridescent",
-   "choices": [
+  ],
+  "pom": [
     {
-     "id": "iridescent",
-     "label": "Pink iridescent (base)"
+      "code": "A",
+      "name": "Insole length",
+      "how": "Heel to toe along insole centre line",
+      "base": 24.8,
+      "tol": 0.3,
+      "grade": 0.67
     },
     {
-     "id": "silver",
-     "label": "Silver metallic"
+      "code": "B",
+      "name": "Heel height",
+      "how": "Floor to seat at back",
+      "base": 11,
+      "tol": 0.2,
+      "grade": 0
     },
     {
-     "id": "satin",
-     "label": "Satin with glitter butterflies",
-     "instructions": "Upper in satin bonded to lining.",
-     "labour_delta_minutes": 30,
-     "cost_delta": [
-      8,
-      20
-     ]
+      "code": "C",
+      "name": "Toe strap girth",
+      "how": "Footbed edge to footbed edge over the strap at the toes",
+      "base": 15,
+      "tol": 0.3,
+      "grade": 0.4
+    },
+    {
+      "code": "D",
+      "name": "Tie length",
+      "how": "Anchor to tie end, flat",
+      "base": 140,
+      "tol": 2,
+      "grade": 2
+    },
+    {
+      "code": "E",
+      "name": "Heel cup height",
+      "how": "Seat to cup top at back seam",
+      "base": 5,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "F",
+      "name": "Butterfly span",
+      "how": "Wing tip to wing tip, larger toe butterfly",
+      "base": 5,
+      "tol": 0.3,
+      "grade": 0
     }
-   ]
-  }
- ],
- "colourways": [
-  "Pink iridescent",
-  "Silver metallic",
-  "Lilac iridescent",
-  "Black satin with silver butterflies"
- ],
- "mtm_measurements": [
-  "Foot length (both feet, standing)",
-  "Ball girth",
-  "Instep girth",
-  "Heel width",
-  "Usual size in a heeled shoe",
-  "Any bunion, width or arch notes",
-  "Calf circumference at mid-calf",
-  "Ankle circumference"
- ],
- "labour_minutes": [
-  540,
-  840
- ],
- "environments": {
-  "atelier_one_off": {
-   "notes": "Shoemaker plus an appliqu\u00e9 maker for the butterflies; fit tie length on the client's leg."
+  ],
+  "tailoring_options": [
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "h11",
+      "choices": [
+        {
+          "id": "h8",
+          "label": "8 cm stiletto",
+          "instructions": "Lower-pitch last.",
+          "pom_delta": {
+            "B": -3
+          }
+        },
+        {
+          "id": "h11",
+          "label": "11 cm stiletto (base)"
+        }
+      ]
+    },
+    {
+      "id": "ties",
+      "label": "Tie length",
+      "default": "midcalf",
+      "choices": [
+        {
+          "id": "ankle",
+          "label": "Ankle wrap",
+          "instructions": "Shorten ties to wrap twice at the ankle.",
+          "pom_delta": {
+            "D": -70
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "midcalf",
+          "label": "Mid-calf wrap (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Knee-high wrap",
+          "instructions": "Lengthen ties; add a hidden silicone grip strip on the inside of the top wrap.",
+          "pom_delta": {
+            "D": 60
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "butterflies",
+      "label": "Butterflies",
+      "default": "three",
+      "choices": [
+        {
+          "id": "three",
+          "label": "Two on toe strap, one at the back (base)"
+        },
+        {
+          "id": "toe_only",
+          "label": "Toe strap only",
+          "instructions": "Omit the back butterfly.",
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "none",
+          "label": "Plain",
+          "instructions": "No appliques.",
+          "pom_delta": {
+            "F": -5
+          },
+          "labour_delta_minutes": -60
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "label": "Finish",
+      "default": "iridescent",
+      "choices": [
+        {
+          "id": "iridescent",
+          "label": "Pink iridescent (base)"
+        },
+        {
+          "id": "silver",
+          "label": "Silver metallic"
+        },
+        {
+          "id": "satin",
+          "label": "Satin with glitter butterflies",
+          "instructions": "Upper in satin bonded to lining.",
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            8,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embellishment_method",
+      "label": "Embellishment method",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand embellishment (as specified)",
+          "instructions": "Hand-sewn beads, sequins, crystals or embroidery as in the spec, by the factory's embroidery workshop."
+        },
+        {
+          "id": "machine",
+          "label": "Machine embroidery and hot-fix crystals",
+          "instructions": "Digitise the motif for multi-head machine embroidery; set crystals with hot-fix glue; hand-finish only edges and focal stones.",
+          "labour_delta_minutes": -315,
+          "cost_delta": [
+            15,
+            60
+          ]
+        },
+        {
+          "id": "ready",
+          "label": "Ready-embellished fabric or appliques",
+          "instructions": "Cut the embellished areas from pre-beaded or sequinned fabric, or apply beaded lace appliques, matched to the motif; hand-tack at seams.",
+          "labour_delta_minutes": -360,
+          "cost_delta": [
+            40,
+            180
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Pink iridescent",
+    "Silver metallic",
+    "Lilac iridescent",
+    "Black satin with silver butterflies"
+  ],
+  "mtm_measurements": [
+    "Foot length (both feet, standing)",
+    "Ball girth",
+    "Instep girth",
+    "Heel width",
+    "Usual size in a heeled shoe",
+    "Any bunion, width or arch notes",
+    "Calf circumference at mid-calf",
+    "Ankle circumference"
+  ],
+  "labour_minutes": [
+    540,
+    840
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Shoemaker plus an appliqué maker for the butterflies; fit tie length on the client's leg."
+    },
+    "mtm_factory": {
+      "notes": "Sandal factory with laser cutting; butterflies are hand assembled, approve a sample butterfly before production."
+    },
+    "bulk_factory": {
+      "notes": "Butterfly laser file, stiletto spigot heels and last run; appliqué labour is the cost driver.",
+      "moq": [
+        200,
+        500
+      ]
+    }
   },
-  "mtm_factory": {
-   "notes": "Sandal factory with laser cutting; butterflies are hand assembled, approve a sample butterfly before production."
+  "qc": [
+    "Butterflies match in size and placement on both shoes within 0.3 cm",
+    "No cracks in the iridescent finish on rouleaux or toe strap",
+    "Ties secure at the anchor (pull test), ends finished",
+    "Stiletto straight and spigot secure",
+    "Footbed has no print or label visible",
+    "Measurements within tolerance on POM A-F"
+  ],
+  "care": "Wipe gently with a dry cloth; avoid water on glitter; store butterflies padded with tissue in dust bags.",
+  "labels": "Size printed under the heel of the footbed only, small and tonal; maker's blind stamp on the sole.",
+  "packaging": "Pair in a box with tissue, butterflies padded, each shoe in a cotton dust bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShx_9Li96VIa-q4YfirLlApuDBTrmQE-PrT5Fb2SDJciTcjV/ (shoes-12.jpg)",
+    "ip_notes": "Pin shows a branded sandal with the brand name printed on the footbed and the brand's own butterfly appliques. Removed the footbed print entirely (no name anywhere). Butterflies are an original drawing: rounded upper wings, short round lower wings, dotted veins and eye-spots, two-layer build, not traced from the pin's wing cut-out pattern. Lace-up stiletto with square toe is a generic archetype."
   },
-  "bulk_factory": {
-   "notes": "Butterfly laser file, stiletto spigot heels and last run; appliqu\u00e9 labour is the cost driver.",
-   "moq": [
-    200,
-    500
-   ]
-  }
- },
- "qc": [
-  "Butterflies match in size and placement on both shoes within 0.3 cm",
-  "No cracks in the iridescent finish on rouleaux or toe strap",
-  "Ties secure at the anchor (pull test), ends finished",
-  "Stiletto straight and spigot secure",
-  "Footbed has no print or label visible",
-  "Measurements within tolerance on POM A-F"
- ],
- "care": "Wipe gently with a dry cloth; avoid water on glitter; store butterflies padded with tissue in dust bags.",
- "labels": "Size printed under the heel of the footbed only, small and tonal; maker's blind stamp on the sole.",
- "packaging": "Pair in a box with tissue, butterflies padded, each shoe in a cotton dust bag.",
- "inspiration": {
-  "source": "https://www.pinterest.com/pin/e1_AfqPShx_9Li96VIa-q4YfirLlApuDBTrmQE-PrT5Fb2SDJciTcjV/ (shoes-12.jpg)",
-  "ip_notes": "Pin shows a branded sandal with the brand name printed on the footbed and the brand's own butterfly appliques. Removed the footbed print entirely (no name anywhere). Butterflies are an original drawing: rounded upper wings, short round lower wings, dotted veins and eye-spots, two-layer build, not traced from the pin's wing cut-out pattern. Lace-up stiletto with square toe is a generic archetype."
- },
- "open_questions": [
-  "Appliqu\u00e9 maker to confirm the glitter fabric holds up when laser cut and lightly formed."
- ]
+  "open_questions": [
+    "Appliqué maker to confirm the glitter fabric holds up when laser cut and lightly formed."
+  ]
 }

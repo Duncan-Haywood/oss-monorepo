@@ -1,0 +1,1 @@
+ALTER TABLE `quality_objective` ADD `feed` text DEFAULT 'manual' NOT NULL;

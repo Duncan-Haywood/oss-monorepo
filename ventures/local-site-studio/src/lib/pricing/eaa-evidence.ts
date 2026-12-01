@@ -75,11 +75,19 @@ export type BuyerSizeInput = {
    * missing either half leaves obligation unknown rather than assumed.
    */
   turnoverEur: number | null;
+  /**
+   * Annual balance sheet total in EUR if stated. Optional. Recommendation
+   * 2003/361/EC Art. 2(3) counts a business under 10 staff as a
+   * microenterprise when turnover OR balance sheet is at most €2M, so turnover
+   * above €2M alone does not make a small shop obligated (quality audit
+   * 2026-12-01-local-site-studio, defect 0).
+   */
+  balanceSheetEur?: number | null;
 };
 
 /**
- * Recommendation 2003/361/EC microenterprise: fewer than 10 employees AND
- * turnover or balance sheet ≤ €2M. EAA Art. 4(5) and Germany's BFSG §3
+ * Recommendation 2003/361/EC Art. 2(3) microenterprise: fewer than 10
+ * employees AND turnover or balance sheet ≤ €2M (either one suffices). EAA Art. 4(5) and Germany's BFSG §3
  * exempt those service providers from the accessibility obligation this
  * product cites. Selling deadline-urgency to that segment is the
  * ethical-robustness failure the pipeline exists to refuse.
@@ -106,11 +114,19 @@ export function qualifyEaaBuyer(input: BuyerSizeInput): BuyerObligation {
     turnover != null && turnover <= MICROENTERPRISE_TURNOVER_EUR_MAX;
   const turnoverKnownLarge =
     turnover != null && turnover > MICROENTERPRISE_TURNOVER_EUR_MAX;
+  const balance = input.balanceSheetEur ?? null;
+  if (balance != null && (!Number.isFinite(balance) || balance < 0)) {
+    throw new Error("balanceSheetEur must be null or a non-negative finite number");
+  }
+  const balanceKnownSmall = balance != null && balance <= MICROENTERPRISE_TURNOVER_EUR_MAX;
+  const balanceKnownLarge = balance != null && balance > MICROENTERPRISE_TURNOVER_EUR_MAX;
 
-  if (employeesKnownLarge || turnoverKnownLarge) {
+  // Not a microenterprise: 10 or more staff, or both financial ceilings exceeded.
+  if (employeesKnownLarge || (turnoverKnownLarge && balanceKnownLarge)) {
     return "obligated";
   }
-  if (employeesKnownSmall && turnoverKnownSmall) {
+  // A microenterprise: under 10 staff and turnover OR balance sheet within €2M.
+  if (employeesKnownSmall && (turnoverKnownSmall || balanceKnownSmall)) {
     return "exempt-microenterprise";
   }
   return "unknown";
@@ -150,6 +166,7 @@ export type EaaInquiryDraft = {
   shopUrl: string;
   employees: number | null;
   turnoverEur: number | null;
+  balanceSheetEur?: number | null;
   contactEmail: string;
   notes: string;
 };
@@ -173,6 +190,7 @@ export function buildEaaInquiryMailto(
   const obligation = qualifyEaaBuyer({
     employees: draft.employees,
     turnoverEur: draft.turnoverEur,
+    balanceSheetEur: draft.balanceSheetEur ?? null,
   });
   if (obligation !== "obligated") {
     return { ok: false, reason: obligation, obligation };
@@ -190,7 +208,8 @@ export function buildEaaInquiryMailto(
     `Contact: ${contactEmail}`,
     `Employees: ${draft.employees ?? "(unknown)"}`,
     `Turnover EUR: ${draft.turnoverEur ?? "(unknown)"}`,
-    `Qualification: obligated (≥10 employees or >€2M turnover).`,
+    `Balance sheet EUR: ${draft.balanceSheetEur ?? "(unknown)"}`,
+    `Qualification: obligated (≥10 employees, or turnover and balance sheet both above €2M).`,
     `Indicative price: ${eaaJobPriceRangeLabel()} job, ${eaaRetestPriceRangeLabel()} re-test.`,
     `Checkout: not live — no Stripe Price IDs have been created.`,
     draft.notes.trim() ? `Notes: ${draft.notes.trim()}` : "Notes: (none)",
