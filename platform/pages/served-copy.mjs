@@ -34,6 +34,7 @@ import {
   publishedPages,
   readMeta,
   renderProductLlmsTxt,
+  productLicenceLabel,
   renderVentureSitemap,
 } from './build.mjs';
 
@@ -49,7 +50,7 @@ export async function servedCopy(surface, outDir, baseUrl = DEFAULT_BASE_URL) {
     const { title, description, fullDescription } = readMeta(html, surface.slug);
     await fs.writeFile(
       path.join(destination, 'llms.txt'),
-      renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription }, baseUrl),
+      renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, licence: productLicenceLabel(surface.sourceDir) }, baseUrl),
     );
   }
   return destination;

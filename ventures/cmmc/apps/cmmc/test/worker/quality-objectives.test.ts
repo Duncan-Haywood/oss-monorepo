@@ -199,12 +199,124 @@ describe("quality objectives", () => {
     expect(again.correctiveAction.ref).toBe("CA-0001");
   });
 
+  it("fills an objective's months from the NCR log and refuses typed results on it", async () => {
+    const t = await setupTenant();
+    const ncr = (foundOn: string, quantity: number, costCents: number | null) =>
+      json<{ id: string }>(
+        api(path(t, "/ncrs"), {
+          method: "POST",
+          as: t.userId,
+          json: {
+            foundOn,
+            source: "in_process",
+            partNumber: "BRKT-114",
+            partRev: "C",
+            jobRef: "J5512",
+            quantity,
+            description: "Bore undersize",
+            containment: "Tagged red",
+            costCents,
+          },
+        }),
+        201,
+      );
+    await ncr(`${monthsAgo(2)}-10`, 6, 12_050);
+    await ncr(`${monthsAgo(2)}-20`, 4, null);
+    const late = await ncr(`${monthsAgo(1)}-05`, 2, 3_000);
+    // This month's NCR does not fill a month that has not ended.
+    await ncr(day(0), 9, 99_900);
+
+    const o = await json<Objective & { feed: string }>(
+      create(
+        t,
+        body({
+          title: "Scrap cost",
+          measure: "Cost on NCRs",
+          unit: "",
+          direction: "at_most",
+          target: 100,
+          feed: "ncr_cost",
+        }),
+      ),
+      201,
+    );
+    expect(o.feed).toBe("ncr_cost");
+    expect(o.results.map((r) => [r.month, r.value])).toEqual([
+      [monthsAgo(3), 0],
+      [monthsAgo(2), 120.5],
+      [monthsAgo(1), 30],
+    ]);
+    expect(o.results[1]?.note).toContain("1 with no cost recorded");
+    expect(o.standing).toMatchObject({ met: 2, recorded: 3, missing: [] });
+
+    // Typed results are refused while the log fills it.
+    expect((await setResult(t, o.id, monthsAgo(1), 5)).status).toBe(409);
+    expect(
+      (
+        await api(path(t, `/quality-objectives/${o.id}/results/${monthsAgo(1)}`), {
+          method: "DELETE",
+          as: t.userId,
+        })
+      ).status,
+    ).toBe(409);
+
+    // An NCR edited in the log shows on the next read.
+    await json(
+      api(path(t, `/ncrs/${late.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { costCents: 25_000 },
+      }),
+    );
+    const after = (await list(t)).items.find((x) => x.id === o.id);
+    expect(after?.results.at(-1)?.value).toBe(250);
+
+    // Two months over the ceiling: a corrective action can be raised on the log's figures.
+    const ca = await json<{ correctiveAction: { ref: string } }>(
+      api(path(t, `/quality-objectives/${o.id}/corrective-action`), {
+        method: "POST",
+        as: t.userId,
+        json: {},
+      }),
+      201,
+    );
+    const linked = (await list(t)).items.find((x) => x.id === o.id);
+    expect(linked?.results.at(-1)?.correctiveActionRef).toBe(ca.correctiveAction.ref);
+
+    // The management review reads the log's figures.
+    const review = await json<{ facts: Record<string, string[]> }>(
+      api(path(t, "/reviews"), { method: "POST", as: t.userId, json: { heldOn: day(0) } }),
+      201,
+    );
+    expect(review.facts.objectives?.join(" ")).toContain("latest " + monthsAgo(1) + " at 250");
+
+    // Counting pieces instead rewrites the months; back to typed keeps them and allows typing.
+    const pieces = await json<Objective>(
+      api(path(t, `/quality-objectives/${o.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { feed: "ncr_pieces" },
+      }),
+    );
+    expect(pieces.results.map((r) => r.value)).toEqual([0, 10, 2]);
+    const typed = await json<Objective>(
+      api(path(t, `/quality-objectives/${o.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { feed: "manual" },
+      }),
+    );
+    expect(typed.results.map((r) => r.value)).toEqual([0, 10, 2]);
+    await json(setResult(t, o.id, monthsAgo(1), 3));
+  });
+
   it("validates the body", async () => {
     const t = await setupTenant();
     expect((await create(t, body({ title: "" }))).status).toBe(400);
     expect((await create(t, body({ direction: "about" }))).status).toBe(400);
     expect((await create(t, body({ startMonth: "2026-13" }))).status).toBe(400);
     expect((await create(t, body({ target: "95" }))).status).toBe(400);
+    expect((await create(t, body({ feed: "erp" }))).status).toBe(400);
   });
 
   it("is readable on every plan; recording needs Level 2 + Quality", async () => {

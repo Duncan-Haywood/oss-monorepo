@@ -46,6 +46,10 @@ See `/docs/legal` in the running app.
 
 Next.js 16 · TypeScript · Tailwind v4 · Vercel · Stripe
 
+## Known gaps
+
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-local-site-studio.json) (correctness and claims 2; below the bar). Open: outreach email falls back to a placeholder postal address when the business address is unset (CAN-SPAM needs a real one); operator auth is open when `OPERATOR_DASHBOARD_PASSWORD` is unset, including under `next start`; the home page sells the site tiers with no "checkout not live" notice; unsubscribe tokens are signed with the Resend key; Stripe's `paused` status is unhandled; `llms.txt` omits the Commerce $49/mo fee. Fixed in PR #20971: the EAA buyer check now follows Recommendation 2003/361/EC Art. 2(3) (turnover or balance sheet, so turnover above €2M alone no longer marks a small shop obligated), and the Complete tier no longer lists a live AI phone agent or appointment booking that do not exist.
+
 ## License
 
 All rights reserved — see [`LICENSE`](LICENSE).

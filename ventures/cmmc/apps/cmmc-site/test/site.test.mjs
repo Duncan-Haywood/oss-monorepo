@@ -24,6 +24,7 @@ import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
 import { MR_FILE } from "../src/management-review.mjs";
 import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
 import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
+import { MOBILE_FILE } from "../src/mobile-devices.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
@@ -185,6 +186,7 @@ for (const [mode, launch] of MODES) {
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,
       `/${MEDIA_LOG_FILE}`,
+      `/${MOBILE_FILE}`,
       `/${IR_PLAN_FILE}`,
       `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,

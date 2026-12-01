@@ -62,6 +62,15 @@ describe("millerNoticeTiming", () => {
       ),
     ).toThrow("Delivered before it was sent");
   });
+
+  it("takes a courier delivered the day it was sent", () => {
+    const t = millerNoticeTiming(
+      { method: "courier", sentOn: "2026-05-10", deliveredOn: "2026-05-10" },
+      DUE,
+    );
+    expect(t.givenOn).toBe("2026-05-10");
+    expect(t.onTime).toBe(true);
+  });
 });
 
 describe("millerNoticeGivenOn", () => {

@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHMfT4sGLMF4qBfBee",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:06:29Z",
+  "ended": "2026-12-01T05:12:33Z",
+  "wall_minutes": 14.19,
+  "tokens_in": 4644500,
+  "tokens_out": 20693,
+  "cost_usd": 2.07,
+  "tool_calls": 51,
+  "task": "jobshop-quote: one-click QuickBooks send uses the books' customer name (claim qbo-send-saved-customer)",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20931",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (403) hit on the first land_pr.py open; waited for the reset and retried."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Not done' list surfaced the work-order-series gaps that a same-day entry above them had already closed; reading the entry first (as it says) was needed."
+    },
+    {
+      "file": "ventures/jobshop-quote/packages/qbo-sync",
+      "issue": "The package is a drift-checked copy shared with payapps, so a port change (e.g. a FullyQualifiedName lookup) means editing both copies; not documented in the app's QUICKBOOKS.md. Kept the change in the app instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is an in-app QuickBooks fix with no search-facing angle; the product doc (docs/QUICKBOOKS.md) carries the write-up.",
+      "did": "Extended docs/QUICKBOOKS.md and ROADMAP.md instead of a post.",
+      "result": "Docs say what the send does now."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/docs/QUICKBOOKS.md (Customer names as your books spell them)"
+  ],
+  "goal": null,
+  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. Routed ventures/1; --bets showed no free Next items; took the jobshop-quote ROADMAP 'Not done' that the one-click send ignored remembered customer names (duplicate customers in QBO). Local: vitest unit 1208 passed, worker 424 passed (5 new in test/worker/quickbooks.test.ts); pnpm typecheck clean; biome check apps/jobshop-quote clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "20a3dd0a-46b1-55ca-b402-54fdf15f772a",
+    "transcripts": 1,
+    "first": "2026-12-01T05:06:29Z",
+    "last": "2026-12-01T05:20:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 95,
+        "output": 20693,
+        "thinking": 3035,
+        "cache_read": 4551221,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93184,
+        "api_equivalent_usd": 2.07,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 95,
+      "output": 20693,
+      "thinking": 3035,
+      "cache_read": 4551221,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93184,
+      "api_equivalent_usd": 2.07,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 51
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.19,
+      "active_minutes": 14.19,
+      "model_minutes": 4.28,
+      "tool_minutes": 9.91,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior dev: read QBO send path, change service+route+UI, 5 integration tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 144.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
