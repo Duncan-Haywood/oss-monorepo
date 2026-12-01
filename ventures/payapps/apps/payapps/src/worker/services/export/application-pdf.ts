@@ -298,6 +298,25 @@ const COLS: Col[] = [
   { key: "I", title: "Retainage", w: 60, align: "right" },
 ];
 
+/**
+ * The continuation sheet's rows split into pages of at most `perPage`, never starting a page with a
+ * line's quantity row (`isSub`): a page that would end between a unit-price line and its quantities
+ * ends one row early, so the quantities print under their line. Always at least one page. Exported
+ * for the tests.
+ */
+export function continuationChunks<T>(rows: readonly T[], perPage: number, isSub: (r: T) => boolean) {
+  const chunks: T[][] = [];
+  let i = 0;
+  do {
+    let end = Math.min(i + perPage, rows.length);
+    const next = rows[end];
+    if (end < rows.length && next !== undefined && isSub(next) && end - 1 > i) end--;
+    chunks.push(rows.slice(i, end));
+    i = end;
+  } while (i < rows.length);
+  return chunks;
+}
+
 function continuationPages(
   doc: PdfDocument,
   data: ApplicationDocumentData,
@@ -347,9 +366,7 @@ function continuationPages(
   const headerH = 42;
   const bodyTop = headerTop + headerH;
   const perPage = Math.floor((H - bodyTop - 70) / rowH);
-  const chunks: string[][][] = [];
-  for (let i = 0; i < Math.max(rows.length, 1); i += perPage)
-    chunks.push(rows.slice(i, i + perPage));
+  const chunks = continuationChunks(rows, perPage, (r) => subRows.has(r));
   const pageCount = chunks.length;
 
   chunks.forEach((chunk, pageIndex) => {
