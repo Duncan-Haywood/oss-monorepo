@@ -27,12 +27,15 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 7,
   "outcome": "success",
   "errors": [
-    "GitHub REST API rate limit exhausted (0 remaining) at 11:00 UTC while opening the PR; waited for the reset"
+    "GitHub REST API rate limit exhausted (0 remaining) at 11:00 UTC while opening the PR; waited for the reset",
+    "CodeQL js/double-escaping on the test's plain() helper (&amp; decoded before &lt;); fixed",
+    "Portfolio Pages check.mjs: /terms and /privacy-policy descriptions over 160 chars; shortened and pinned in test/legal.test.mjs",
+    "Merge conflict with main (least-privilege import, ROADMAP Done), resolved"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +46,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "DEPLOY RED pointed to PR #20995: its checks were green except adversarial-llm, which sat queued for a runner; the merge returned 405 'Required status check adversarial-gate is expected'. Nothing for this session to fix, so I went on to other work."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "I ran venture-preflight.mjs after CI had already caught the 160-char description rule. Running it before the first push, as the prompt says, would have saved a CI round of about an hour on starved runners."
     }
   ],
   "deviations": [
@@ -58,7 +65,7 @@
     "ventures/cmmc/apps/cmmc-site/README.md (layout row)"
   ],
   "goal": "bet #4 CMMC: pass Paddle's website verification so Level 2 checkout can go live",
-  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. PayApps deploy red: fix PR #20995 waits on the queued adversarial-llm job; merge attempted, 405; it merged later in the session without me. Verification: cmmc-site node --test 312/312 pass; platform/pages cmmc-site + analytics-claims tests 8/8; biome check clean.",
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. PayApps deploy red: fix PR #20995 waits on the queued adversarial-llm job; merge attempted, 405; it merged later in the session without me. Verification: cmmc-site node --test 312/312 pass; platform/pages cmmc-site + analytics-claims tests 8/8; biome check clean. After the fixes: venture-preflight.mjs cmmc clean; cmmc-site 325/325.",
   "corrections": [],
   "redteam": null,
   "usage": {
