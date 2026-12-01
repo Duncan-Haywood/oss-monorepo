@@ -90,7 +90,7 @@ def arc_pts(x0, x1, sag, y0=0.0, n=9):
 def build_s23_ring_statement(size=6.0):
     def lay(L):
         orchid(L, 'XL', 0, 0.3, 0, 'blush')
-        bud(L, 7.4, -2.0, 165, 1.15, 1.6); bud(L, -7.4, -2.0, 15, 1.15, 1.6)
+        bud(L, 6.2, -0.8, -8, 1.1, 1.3); bud(L, -6.2, -0.8, 188, 1.1, 1.3)
     return ring('s23-ring-statement', lay, size, 'taper', w_top=3.0)
 
 
@@ -121,8 +121,8 @@ def build_s23_ring_eternity(size=6.0):
 def build_s23_ring_stacker(size=6.0):
     def lay(L):
         orchid(L, 'S', 0, 0.2, 0, 'blush')
-        bud(L, 3.0, -0.4, 170, 0.75, 0.6); bud(L, -3.0, -0.4, 10, 0.75, 0.6)
-    return ring('s23-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+        bud(L, 2.6, -0.2, 0, 0.75, 0.7); bud(L, -2.6, -0.2, 180, 0.75, 0.7)
+    return ring('s23-ring-stacker', lay, size, 'slim', w_bot=1.8, w_top=2.0, t_bot=1.5, t_top=1.6)
 
 
 @set_piece('s23-ring-bypass', 'Orchid Bypass Ring', 'ring', SET,
@@ -131,7 +131,7 @@ def build_s23_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); orchid(L, 'L', color='blush'); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); orchid(L, 'M', color='lavender'); bud(L, 1.6, -2.4, -70, 0.85, 0.8); return union(L.parts), L.seats
+        L = Layout(); orchid(L, 'M', color='lavender'); bud(L, 2.4, -0.9, -15, 0.85, 0.8); return union(L.parts), L.seats
     return bypass('s23-ring-bypass', size, end_a, end_b, leaves=False)
 
 
@@ -169,7 +169,7 @@ def build_s23_bangle_orchids(size=None):
             x = (i * C / 6 + math.pi * R) % C - math.pi * R
             orchid(L, 'M', x, 0, 0, ('white', 'blush', 'lavender')[i % 3])
             xb = (x + C / 12 + math.pi * R) % C - math.pi * R
-            bud(L, xb - 1.6, 0, 0, 0.85, 0.6)
+            bud(L, xb - 2.2, 0, 0, 1.05, 0.9)
     return bangle('s23-bangle-orchids', lay, w=2.6, t=1.6)
 
 
@@ -236,7 +236,7 @@ def build_s23_anklet(size=None):
 
 
 @set_piece('s23-tiara', 'Orchid Tiara', 'tiara', SET,
-           'Two arching orchid sprays rising to a large centre orchid, graduated flowers and buds, for a stock tiara band.',
+           'Two arching orchid sprays rising to a large centre orchid over a garland of small orchids, for a stock tiara band.',
            bom=BOM['tiara'])
 def build_s23_tiara(size=None):
     def lay(L):
@@ -244,8 +244,15 @@ def build_s23_tiara(size=None):
         hy = lambda x: 5.0 + 14.0 * (1 - (abs(x) / 62.0) ** 1.5)
         xs = np.linspace(-60, 60, 41)
         stem(L, [(float(x), hy(x) + 1.0) for x in xs], 0.6)
-        spec = [(0, 'XL', 'blush'), (9.5, 'L', 'white'), (18.5, 'L', 'lavender'), (27, 'M', 'blush'),
-                (34, 'M', 'white'), (41, 'M', 'lavender'), (47.5, 'S', 'blush'), (53.5, 'S', 'white')]
+        spec = [(0, 'XL', 'blush'), (9.8, 'L', 'white'), (19.2, 'L', 'lavender'), (28.4, 'L', 'blush'),
+                (36.4, 'M', 'white'), (43.2, 'M', 'lavender'), (49.4, 'S', 'blush'), (55.0, 'S', 'white')]
+        xs_top = [x0 for x0, _, _ in spec]
+        for i in range(len(xs_top) - 1):   # lower garland: small orchids resting on the rail between the stalks
+            xm = (xs_top[i] + xs_top[i + 1]) / 2
+            if xm > 50:
+                continue
+            for sg_ in (1, -1):
+                orchid(L, 'S', sg_ * xm, 3.9, 0, 'white' if i % 2 else 'lavender')
         for x0, s, c in spec:
             for sg_ in ((1, -1) if x0 else (1,)):
                 x = sg_ * x0
