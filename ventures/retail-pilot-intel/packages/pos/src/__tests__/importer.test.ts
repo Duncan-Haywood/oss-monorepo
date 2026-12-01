@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { importSaleEventsFromCsv } from "../importer.js";
+import { importSaleEventsFromCsv, posTimeToUtcIso } from "../importer.js";
 
 const SAMPLE_CSV =
   "receipt_id,closed_at,sku,quantity,unit_price_cents\n" +
@@ -244,4 +244,15 @@ test("importSaleEventsFromCsv reports missing header columns once, naming them",
   assert.equal(issues.length, 1);
   assert.equal(issues[0].rowNumber, 1);
   assert.match(issues[0].reason, /missing column\(s\) receipt_id, closed_at, sku, quantity, unit_price_cents; found: scontrino, data/);
+});
+
+// Expected values from Python's zoneinfo with fold=0 (Temporal's
+// "compatible" rule), not from this code. 2026-12-01 re-audit: Rome 02:30 on
+// the autumn night occurs twice and was read as the later one (01:30Z).
+test("posTimeToUtcIso reads repeated and skipped wall times like zoneinfo fold=0", () => {
+  assert.equal(posTimeToUtcIso("2026-10-25T02:30:00"), "2026-10-25T00:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-03-29T02:30:00"), "2026-03-29T01:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-08-19T23:30:00.250"), "2026-08-19T21:30:00.250Z");
+  assert.equal(posTimeToUtcIso("2026-11-01T00:30:00", "America/Havana"), "2026-11-01T04:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-03-08T00:30:00", "America/Havana"), "2026-03-08T05:30:00.000Z");
 });
