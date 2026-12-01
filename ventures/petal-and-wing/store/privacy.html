@@ -156,6 +156,7 @@
   </main>
 
   <script type="module">
+    import { setHTML } from './assets/layout.js';
     import * as usage from './assets/usage.js';
     import { esc } from './assets/layout.js';
 
@@ -188,12 +189,12 @@
       toggle.textContent = on ? 'Turn off and delete counts' : 'Turn on';
       const rows = usage.summary();
       clear.hidden = !rows.length;
-      list.innerHTML = rows.length
+      setHTML(list, rows.length
         ? `<div class="table-wrap lg-usage-table"><table class="table"><caption class="visually-hidden">Usage counts kept in this browser</caption>
 <thead><tr><th scope="col">Day</th><th scope="col">Event</th><th scope="col" class="num">Count</th></tr></thead><tbody>${
             rows.slice(-50).reverse().map((r) => `<tr><td>${esc(r.day)}</td><td>${esc(r.event)}</td><td class="num">${esc(r.n)}</td></tr>`).join('')
           }</tbody></table></div>`
-        : '<p class="lg-meta">No counts are kept in this browser.</p>';
+        : '<p class="lg-meta">No counts are kept in this browser.</p>');
     }
 
     $('[data-pv-usage-toggle]').addEventListener('click', () => {

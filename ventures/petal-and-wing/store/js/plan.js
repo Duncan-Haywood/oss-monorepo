@@ -28,7 +28,7 @@ import { loadCatalog, categories } from '../lib/catalog.mjs';
 import { createCart, cartTotals, DEFAULT_ROUTE } from '../lib/cart.mjs';
 import { DEFAULT_DEPOSIT_PCT, DEFAULT_MARKUP } from '../lib/pricing.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { makePriceOf, categoryLabel, occasionLabel, formatRange, formatMoney } from './shop.js';
 
@@ -639,13 +639,13 @@ export async function init(doc = document) {
   const storage = storageOrNull();
 
   // questionnaire controls
-  $('#pl-mix').innerHTML = OCCASIONS.map((o) => `<div class="field plan-mix__row">
+  setHTML($('#pl-mix'), OCCASIONS.map((o) => `<div class="field plan-mix__row">
     <label class="field__label" for="pl-mix-${o}">${esc(occasionLabel(o))} <output class="plan-mix__pct" id="pl-mix-${o}-out" for="pl-mix-${o}"></output></label>
     <input type="range" id="pl-mix-${o}" min="0" max="100" step="5" value="0">
-  </div>`).join('');
-  $('#pl-climate').innerHTML = `<legend>Climate where you live</legend>${CLIMATES.map((c) => `<label class="option">
-    <input type="radio" name="pl-climate" value="${esc(c.id)}"><span class="option__box">${esc(c.label)}<small>${esc(c.hint)}</small></span></label>`).join('')}`;
-  $('#pl-colours').innerHTML = COLOUR_FAMILIES.map((f) => `<button type="button" class="chip" data-family="${esc(f.id)}" aria-pressed="false"><span class="swatch" style="--swatch:${esc(f.swatch)}"></span>${esc(f.label)}</button>`).join('');
+  </div>`).join(''));
+  setHTML($('#pl-climate'), `<legend>Climate where you live</legend>${CLIMATES.map((c) => `<label class="option">
+    <input type="radio" name="pl-climate" value="${esc(c.id)}"><span class="option__box">${esc(c.label)}<small>${esc(c.hint)}</small></span></label>`).join('')}`);
+  setHTML($('#pl-colours'), COLOUR_FAMILIES.map((f) => `<button type="button" class="chip" data-family="${esc(f.id)}" aria-pressed="false"><span class="swatch" style="--swatch:${esc(f.swatch)}"></span>${esc(f.label)}</button>`).join(''));
 
   const saved = loadPlan(storage, cat);
   let plan = saved && saved.items.length ? saved : null;
@@ -678,15 +678,15 @@ export async function init(doc = document) {
       b.textContent = s.fits === 'fits' ? `Within ${formatMoney(s.budget)}`
         : s.fits === 'maybe' ? `May exceed ${formatMoney(s.budget)}` : `Over ${formatMoney(s.budget)}`;
     }
-    $('#pl-cats').innerHTML = Object.keys(s.counts).filter((c) => s.counts[c] > 0)
+    setHTML($('#pl-cats'), Object.keys(s.counts).filter((c) => s.counts[c] > 0)
       .sort((x, y) => s.counts[y] - s.counts[x] || cmpId(x, y))
-      .map((c) => `<span class="chip chip--static">${esc(categoryLabel(c))} <span class="chip__count">${s.counts[c]}</span></span>`).join('');
-    $('#pl-occ').innerHTML = s.occasions.map((o) => `<tr>
+      .map((c) => `<span class="chip chip--static">${esc(categoryLabel(c))} <span class="chip__count">${s.counts[c]}</span></span>`).join(''));
+    setHTML($('#pl-occ'), s.occasions.map((o) => `<tr>
       <td data-label="Occasion">${esc(occasionLabel(o.id))}</td>
       <td class="num" data-label="Your mix">${o.wanted}%</td>
       <td class="num" data-label="Pieces that suit it">${o.pieces}</td>
-    </tr>`).join('');
-    $('#pl-groups').innerHTML = groupsHTML(cat, plan, priceOf, images);
+    </tr>`).join(''));
+    setHTML($('#pl-groups'), groupsHTML(cat, plan, priceOf, images));
     $('#pl-unpriced').hidden = !t.unpriced.length;
     $('#pl-add').disabled = plan.items.length >= MAX_SIZE;
     status.textContent = `Your plan has ${s.size} pieces.`;
@@ -700,8 +700,8 @@ export async function init(doc = document) {
 
   function openDialog(title, listHTML, onPick, extraHTML = '') {
     $('#pl-dialog-title').textContent = title;
-    $('#pl-dialog-extra').innerHTML = extraHTML;
-    $('#pl-dialog-list').innerHTML = listHTML || '<li class="plan-alt">Nothing else in this category is left to choose.</li>';
+    setHTML($('#pl-dialog-extra'), extraHTML);
+    setHTML($('#pl-dialog-list'), listHTML || '<li class="plan-alt">Nothing else in this category is left to choose.</li>');
     dialog._onPick = onPick;
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
   }
@@ -723,7 +723,7 @@ export async function init(doc = document) {
       commit(addItem(plan, { id, colour, category: cat.get(id).category }));
       usage.count('plan:add');
     }, sel);
-    $('#pl-add-cat').addEventListener('change', (e) => { $('#pl-dialog-list').innerHTML = addList(e.target.value); });
+    $('#pl-add-cat').addEventListener('change', (e) => { setHTML($('#pl-dialog-list'), addList(e.target.value)); });
   }
 
   // events

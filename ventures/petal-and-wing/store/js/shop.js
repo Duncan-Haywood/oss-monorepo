@@ -13,7 +13,7 @@ import { loadCatalog, categories, occasions, filter } from '../lib/catalog.mjs';
 import { cost, price, cents, DEFAULT_MARKUP } from '../lib/pricing.mjs';
 import { DEFAULT_ROUTE } from '../lib/cart.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 
 export const SORTS = [
@@ -201,7 +201,7 @@ export async function init(doc = document) {
     getJSON('config.json', {}),
   ]);
   if (!raw) {
-    grid.innerHTML = '';
+    setHTML(grid, '');
     status.textContent = 'The catalogue could not be loaded. Please refresh the page.';
     return;
   }
@@ -218,18 +218,18 @@ export async function init(doc = document) {
 
   // static controls
   const occSel = $('#f-occ');
-  occSel.innerHTML = '<option value="">Any occasion</option>'
-    + occasions(cat).map((o) => `<option value="${esc(o)}">${esc(occasionLabel(o))}</option>`).join('');
+  setHTML(occSel, '<option value="">Any occasion</option>'
+    + occasions(cat).map((o) => `<option value="${esc(o)}">${esc(occasionLabel(o))}</option>`).join(''));
   if (state.occ && !occasions(cat).includes(state.occ)) state.occ = '';
 
   const maxSel = $('#f-max');
   const steps = priceCeilings(cat.apparel.map((p) => priceOf(p)?.[0]));
   if (state.max && !steps.includes(state.max)) steps.push(state.max), steps.sort((a, b) => a - b);
-  maxSel.innerHTML = '<option value="">Any price</option>'
-    + steps.map((s) => `<option value="${s}">Starts at ${esc(formatMoney(s))} or less</option>`).join('');
+  setHTML(maxSel, '<option value="">Any price</option>'
+    + steps.map((s) => `<option value="${s}">Starts at ${esc(formatMoney(s))} or less</option>`).join(''));
 
   const sortSel = $('#f-sort');
-  sortSel.innerHTML = SORTS.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('');
+  setHTML(sortSel, SORTS.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join(''));
 
   const q = $('#f-q');
   const chips = $('#f-cat');
@@ -243,9 +243,9 @@ export async function init(doc = document) {
 
   function render({ push = false } = {}) {
     const { results, counts } = view(cat, state, priceOf);
-    chips.innerHTML = chipHTML('', 'All', counts.all, !state.cat)
-      + cats.map((c) => chipHTML(c, categoryLabel(c), counts[c] || 0, state.cat === c)).join('');
-    grid.innerHTML = results.map((p) => cardHTML(p, priceOf(p), images)).join('');
+    setHTML(chips, chipHTML('', 'All', counts.all, !state.cat)
+      + cats.map((c) => chipHTML(c, categoryLabel(c), counts[c] || 0, state.cat === c)).join(''));
+    setHTML(grid, results.map((p) => cardHTML(p, priceOf(p), images)).join(''));
     const empty = $('#shop-empty');
     empty.hidden = results.length > 0;
     status.textContent = `${results.length} piece${results.length === 1 ? '' : 's'}`

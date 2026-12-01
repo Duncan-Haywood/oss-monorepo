@@ -12,7 +12,7 @@
 
 import { loadCatalog } from '../lib/catalog.mjs';
 import { cost, price, cents, ROUTES, DEFAULT_MARKUP } from '../lib/pricing.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 
 export const ESTIMATE_NOTE = 'Planning estimates until a maker quotes in writing.';
@@ -334,20 +334,20 @@ export async function init(doc = document) {
   const markups = markupChoices(config || {}, env);
 
   // The markup-vs-margin example needs no catalogue.
-  $('#pp-example').innerHTML = workedExampleHTML(markups);
+  setHTML($('#pp-example'), workedExampleHTML(markups));
   $('#pp-default-markup').textContent = pct(typeof config.markup === 'number' ? config.markup : (env && env.markup && env.markup.default) || DEFAULT_MARKUP);
 
   if (!cat || !env || !cat.apparel.length) {
     status.textContent = 'The catalogue could not be loaded, so the piece-by-piece explorer is unavailable. Please refresh the page.';
     return;
   }
-  $('#pp-assumptions').innerHTML = routeAssumptionsHTML(env);
+  setHTML($('#pp-assumptions'), routeAssumptionsHTML(env));
 
   let state = normalizeState(parseQuery(globalThis.location.search), cat, markups);
   const select = $('#pp-piece');
-  select.innerHTML = pieceOptionsHTML(cat, state.id);
-  $('#pp-routes').innerHTML = routesHTML(env, state.route);
-  $('#pp-markups').innerHTML = markupsHTML(markups, state.markup);
+  setHTML(select, pieceOptionsHTML(cat, state.id));
+  setHTML($('#pp-routes'), routesHTML(env, state.route));
+  setHTML($('#pp-markups'), markupsHTML(markups, state.markup));
   $('#pp-qty').value = String(state.qty);
 
   const render = () => {
@@ -356,9 +356,9 @@ export async function init(doc = document) {
     const chosen = x && (x.prices.find((p) => p.markup === state.markup) || x.prices[0]);
     $('#pp-price').textContent = chosen ? formatRange(chosen.price) : 'Price on request';
     $('#pp-cost').textContent = x ? `Our cost to make it: ${formatRange(x.cost)} per piece` : '';
-    $('#pp-breakdown').innerHTML = breakdownHTML(x, state.markup);
-    $('#pp-bar').innerHTML = barHTML(x);
-    $('#pp-compare').innerHTML = compareHTML(x, state.markup);
+    setHTML($('#pp-breakdown'), breakdownHTML(x, state.markup));
+    setHTML($('#pp-bar'), barHTML(x));
+    setHTML($('#pp-compare'), compareHTML(x, state.markup));
     const link = $('#pp-configure');
     link.href = productLink(state);
     link.textContent = `Configure the ${piece ? piece.name : 'piece'}`;

@@ -15,7 +15,7 @@ import {
 } from '../lib/order.mjs';
 import { lineKey } from '../lib/cart.mjs';
 import { loadCatalog } from '../lib/catalog.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import { formatRange } from './shop.js';
 import { ROUTE_LABELS, optionSummary, loadClient, checkoutHref } from './cart.js';
 import * as usage from '../assets/usage.js';
@@ -374,7 +374,7 @@ export async function init(doc = document) {
   }
 
   function renderSaved() {
-    savedBox.innerHTML = savedHTML(loadSavedOrders(store), current ? current.number : '');
+    setHTML(savedBox, savedHTML(loadSavedOrders(store), current ? current.number : ''));
     const hint = $('#os-last');
     const last = loadClient(store).number;
     const known = loadSavedOrders(store).some((o) => o.number === last);
@@ -388,7 +388,7 @@ export async function init(doc = document) {
 
   function show(order, { scroll = true } = {}) {
     current = order;
-    view.innerHTML = orderHTML(order, cat, opts);
+    setHTML(view, orderHTML(order, cat, opts));
     view.hidden = false;
     status.textContent = `Showing order ${order.number}: ${STATUS_LABELS[order.status]}.`;
     renderSaved();
@@ -446,7 +446,7 @@ export async function init(doc = document) {
       const n = forget.dataset.forget;
       if (globalThis.confirm && !globalThis.confirm(`Forget order ${n} in this browser? Your downloaded file is not affected.`)) return;
       removeSavedOrder(store, n);
-      if (current && current.number === n) { current = null; view.hidden = true; view.innerHTML = ''; status.textContent = `Order ${n} removed from this browser.`; }
+      if (current && current.number === n) { current = null; view.hidden = true; setHTML(view, ''); status.textContent = `Order ${n} removed from this browser.`; }
       renderSaved();
     }
   });

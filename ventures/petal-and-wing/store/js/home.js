@@ -14,7 +14,7 @@
 import { loadCatalog } from '../lib/catalog.mjs';
 import { lineTotal, cents, DEFAULT_MARKUP, DEFAULT_DEPOSIT_PCT } from '../lib/pricing.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 
 export const EXAMPLE_ID = 'DR-001';
@@ -228,17 +228,17 @@ export async function init(doc = globalThis.document) {
   const featured = $('[data-home-featured]');
   if (featured && env) {
     const picks = pickFeatured(cat);
-    if (picks.length) featured.innerHTML = picks.map((p) => featuredCardHTML(p, env, images, markup)).join('');
+    if (picks.length) setHTML(featured, picks.map((p) => featuredCardHTML(p, env, images, markup)).join(''));
   }
 
   const example = $('[data-home-example]');
   const ex = env ? costPlusExample(cat, env, { config }) : null;
-  if (example && ex) example.innerHTML = exampleHTML(ex);
+  if (example && ex) setHTML(example, exampleHTML(ex));
 
   const look = $('[data-home-lookbook]');
   const items = lookbookItems(cat, images);
   if (look && items.length) {
-    look.innerHTML = lookbookHTML(items);
+    setHTML(look, lookbookHTML(items));
     look.hidden = false;
     const empty = $('[data-home-lookbook-empty]');
     if (empty) empty.hidden = true;

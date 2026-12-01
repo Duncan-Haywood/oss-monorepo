@@ -17,7 +17,7 @@
 
 import { loadCatalog, byCategory } from '../lib/catalog.mjs';
 import { imageFor, sanitizeSvg, AI_LABEL } from '../lib/images.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { categoryLabel, formatRange } from './shop.js';
 
@@ -220,7 +220,7 @@ function initSizer(doc) {
 
 export async function init(doc = document) {
   const tbody = doc.getElementById('jw-chart-body');
-  if (tbody) tbody.innerHTML = chartRowsHTML();
+  if (tbody) setHTML(tbody, chartRowsHTML());
   initSizer(doc);
 
   const status = doc.getElementById('jw-status');
@@ -233,7 +233,7 @@ export async function init(doc = document) {
   const coll = doc.getElementById('jw-collection');
   const atelier = doc.getElementById('jw-atelier-note');
   if (html) {
-    doc.getElementById('jw-list').innerHTML = html;
+    setHTML(doc.getElementById('jw-list'), html);
     coll.hidden = false;
     atelier.hidden = true;
     const n = cat.jewelry.length;

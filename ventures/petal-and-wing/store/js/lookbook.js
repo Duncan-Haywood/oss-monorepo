@@ -15,7 +15,7 @@
 
 import { loadCatalog, categories } from '../lib/catalog.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { categoryLabel, occasionLabel } from './shop.js';
 
@@ -151,9 +151,9 @@ export async function init(doc = document) {
 
   function render(push = false) {
     const { shown, counts } = view(list, current);
-    chips.innerHTML = chipHTML('', 'All', counts.all, !current)
-      + present.map((c) => chipHTML(c, categoryLabel(c), counts[c] || 0, current === c)).join('');
-    grid.innerHTML = shown.map(figureHTML).join('');
+    setHTML(chips, chipHTML('', 'All', counts.all, !current)
+      + present.map((c) => chipHTML(c, categoryLabel(c), counts[c] || 0, current === c)).join(''));
+    setHTML(grid, shown.map(figureHTML).join(''));
     const noun = mode === 'ai' ? 'image' : 'flat sketch';
     const plural = mode === 'ai' ? 'images' : 'flat sketches';
     status.textContent = `${shown.length} ${shown.length === 1 ? noun : plural}`

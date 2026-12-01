@@ -24,7 +24,7 @@ import {
   validateOrder, orderFileName, parseOrderNumber, STATUS_LABELS, ESTIMATE_NOTE,
 } from '../lib/order.mjs';
 import { DEFAULT_DEPOSIT_PCT } from '../lib/pricing.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { loadClient, saveClient } from './cart.js';
 import { figureSVG, figureGeometry } from './measure.js';
@@ -456,8 +456,8 @@ export async function init(doc = document) {
 
   function renderMeasure() {
     const box = $('#ac-measure');
-    if (!cat || !cat.measure) { box.innerHTML = '<p>The measurement guide could not load. Please refresh the page.</p>'; return; }
-    box.innerHTML = measureHTML(measureSummary(loadProfile(store), cat.measure));
+    if (!cat || !cat.measure) { setHTML(box, '<p>The measurement guide could not load. Please refresh the page.</p>'); return; }
+    setHTML(box, measureHTML(measureSummary(loadProfile(store), cat.measure)));
   }
 
   let plan = null;
@@ -467,12 +467,12 @@ export async function init(doc = document) {
     if (plan && plan.items.length) {
       try { sum = summarize(cat, plan, { env: cat.env, markup, depositPct }); } catch { sum = null; }
     }
-    $('#ac-plan').innerHTML = planHTML(plan, sum);
-    $('#ac-plans').innerHTML = savedPlansHTML(loadSavedPlans(store));
+    setHTML($('#ac-plan'), planHTML(plan, sum));
+    setHTML($('#ac-plans'), savedPlansHTML(loadSavedPlans(store)));
   }
 
   function renderOrders() {
-    $('#ac-orders').innerHTML = ordersHTML(loadOrders(store).map((r) => orderView(r, cat)));
+    setHTML($('#ac-orders'), ordersHTML(loadOrders(store).map((r) => orderView(r, cat))));
     $('#ac-estimate-note').textContent = ESTIMATE_NOTE;
   }
 

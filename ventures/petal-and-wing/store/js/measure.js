@@ -23,7 +23,7 @@ import {
   neededItems, completeness, validate, pieceExtras, parseNumber, convert, roundFor,
   formatValue, UNITS,
 } from '../lib/measurements.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import { apparelPieces } from './cart.js';
 import * as usage from '../assets/usage.js';
 
@@ -354,7 +354,7 @@ export async function init(doc = document) {
   const store = storageOrNull();
   const raw = await getJSON('data/catalog.json', null);
   if (!raw || !raw.measure) {
-    app.innerHTML = '<div class="empty"><h2>The measurement guide could not load</h2><p>Please refresh the page.</p></div>';
+    setHTML(app, '<div class="empty"><h2>The measurement guide could not load</h2><p>Please refresh the page.</p></div>');
     return;
   }
   const cat = loadCatalog(raw);
@@ -469,7 +469,7 @@ ${toileHTML()}`;
   function render(focus = true) {
     if (!plan.items.length) step = -1;
     if (step >= plan.items.length) step = plan.items.length;
-    app.innerHTML = step < 0 ? introHTML() : step < plan.items.length ? stepHTML() : reviewHTML();
+    setHTML(app, step < 0 ? introHTML() : step < plan.items.length ? stepHTML() : reviewHTML());
     if (step >= 0 && step < plan.items.length) say(`${progress(step, plan.items.length).text}: ${plan.items[step].label}`);
     else if (step >= plan.items.length) say('Review your measurements.');
     if (focus) focusHeading();
@@ -484,7 +484,7 @@ ${toileHTML()}`;
 
   function showWarn(html) {
     const w = app.querySelector('[data-warn]');
-    if (w) w.innerHTML = html;
+    if (w) setHTML(w, html);
   }
 
   function submitStep() {

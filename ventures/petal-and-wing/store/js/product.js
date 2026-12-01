@@ -14,7 +14,7 @@ import { createCart, DEFAULT_ROUTE, clampQty, MAX_QTY } from '../lib/cart.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
 import { productJsonLd as buildProductJsonLd, jsonLdText } from '../lib/product-ld.mjs';
 import { neededItems, pieceExtras, loadProfile, completeness } from '../lib/measurements.mjs';
-import { esc, refreshCartCount } from '../assets/layout.js';
+import { esc, refreshCartCount, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 
 export const ESTIMATE_NOTE = 'A planning estimate until a maker confirms in writing.';
@@ -420,29 +420,29 @@ export async function init(doc = document) {
   $('#pd-eyebrow').textContent = [categoryLabel(piece.category), (piece.occasion || []).map(cap).join(', ')].filter(Boolean).join(' · ');
   $('#pd-name').textContent = piece.name;
   $('#pd-desc').textContent = piece.description;
-  $('#pd-media').innerHTML = mediaHTML(piece, images);
+  setHTML($('#pd-media'), mediaHTML(piece, images));
   const prov = provenanceLine(piece);
   const provEl = $('#pd-provenance');
   provEl.textContent = prov;
   provEl.hidden = !prov;
 
-  $('#pd-details').innerHTML = (piece.designDetails || []).map((d) => `<li>${esc(d)}</li>`).join('') || '<li>Details agreed with your maker.</li>';
-  $('#pd-materials').innerHTML = (piece.materials || []).map((m) => {
+  setHTML($('#pd-details'), (piece.designDetails || []).map((d) => `<li>${esc(d)}</li>`).join('') || '<li>Details agreed with your maker.</li>');
+  setHTML($('#pd-materials'), (piece.materials || []).map((m) => {
     const bits = [m.composition, m.weight].filter(Boolean).join(', ');
     return `<li><strong>${esc(cap(m.role || 'material'))}:</strong> ${esc(m.name || '')}${bits ? ` <span class="muted">(${esc(bits)})</span>` : ''}${m.notes ? `<br><span class="muted">${esc(m.notes)}</span>` : ''}</li>`;
   }).join('') + (piece.trims || []).filter((t) => t.name && !/^(thread|labels?)$/i.test(t.name)).map((t) =>
-    `<li><strong>Trim:</strong> ${esc(t.name)}${t.spec ? ` <span class="muted">(${esc(t.spec)})</span>` : ''}</li>`).join('');
+    `<li><strong>Trim:</strong> ${esc(t.name)}${t.spec ? ` <span class="muted">(${esc(t.spec)})</span>` : ''}</li>`).join(''));
   $('#pd-sizes').textContent = (piece.sizeRange || []).length
     ? `Cut to your measurements. Graded sizes for a bulk run: ${piece.sizeRange.join(', ')}.`
     : 'Cut to your measurements.';
 
   const need = measurementsNeeded(piece, cat.measure);
-  const renderMeasure = () => { $('#pd-measure').innerHTML = measurementsHTML(need, loadProfile(storageOrNull())); };
+  const renderMeasure = () => { setHTML($('#pd-measure'), measurementsHTML(need, loadProfile(storageOrNull()))); };
   renderMeasure();
 
   // controls
-  $('#pd-routes').innerHTML = routesHTML(env, cfg);
-  $('#pd-colours').innerHTML = coloursHTML(piece, cfg);
+  setHTML($('#pd-routes'), routesHTML(env, cfg));
+  setHTML($('#pd-colours'), coloursHTML(piece, cfg));
   const qtyInput = $('#pd-qty');
   qtyInput.max = String(MAX_QTY);
 
@@ -456,7 +456,7 @@ export async function init(doc = document) {
   }));
 
   function render() {
-    $('#pd-options').innerHTML = optionsHTML(piece, cfg, env, priceOpts);
+    setHTML($('#pd-options'), optionsHTML(piece, cfg, env, priceOpts));
     qtyInput.value = String(cfg.qty);
     const q = quote(piece, cfg, env, priceOpts);
     const pct = Math.round(markupOf(env, priceOpts.markup) * 100);
@@ -474,7 +474,7 @@ export async function init(doc = document) {
       $('#pd-sticky-price').textContent = 'Price on request';
     }
     $('#pd-price-note').textContent = `Cost plus ${pct}%. ${ESTIMATE_NOTE}`;
-    $('#pd-breakdown').innerHTML = breakdownHTML(q);
+    setHTML($('#pd-breakdown'), breakdownHTML(q));
     const bulkWarn = $('#pd-bulk-note');
     const runQty = env?.environments?.bulk_factory?.default_run_qty;
     bulkWarn.hidden = !(cfg.route === 'bulk_factory' && runQty && cfg.qty < runQty);
@@ -516,7 +516,7 @@ export async function init(doc = document) {
   };
   $('#pd-add').addEventListener('click', add);
   $('#pd-sticky-add').addEventListener('click', add);
-  $('#pd-reset').addEventListener('click', () => { cfg = normalizeConfig(piece, {}, env); $('#pd-routes').innerHTML = routesHTML(env, cfg); $('#pd-colours').innerHTML = coloursHTML(piece, cfg); render(); });
+  $('#pd-reset').addEventListener('click', () => { cfg = normalizeConfig(piece, {}, env); setHTML($('#pd-routes'), routesHTML(env, cfg)); setHTML($('#pd-colours'), coloursHTML(piece, cfg)); render(); });
 
   globalThis.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('pw.measure')) renderMeasure(); });
 

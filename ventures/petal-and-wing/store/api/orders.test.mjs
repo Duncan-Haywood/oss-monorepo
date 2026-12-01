@@ -143,7 +143,7 @@ test('getOrder needs the right token unless staff, and hides which part was wron
   assert.equal(json(ok).order.number, b.number);
   assert.equal(json(ok).timeline[0].status, 'quote_requested');
   assert.equal(json(ok).tokenHash, undefined);
-  const wrong = await h.getOrder(get(b.number, { 'x-order-token': 'tok999abcdefghijklmnop' }));
+  const wrong = await h.getOrder(get(b.number, { 'x-order-token': 'not-the-right-token' }));
   const missing = await h.getOrder(get('PW-20261201-0099', { 'x-order-token': b.token }));
   assert.equal(wrong.statusCode, 404);
   assert.equal(missing.statusCode, 404);

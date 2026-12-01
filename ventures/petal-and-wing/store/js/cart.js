@@ -25,7 +25,7 @@ import {
   buildOrder, toWardrobeOrder, orderFileName, parseOrderNumber, orderNumber,
   ESTIMATE_NOTE, OrderError, MAX_COUNTER,
 } from '../lib/order.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import { formatRange } from './shop.js';
 import * as usage from '../assets/usage.js';
 
@@ -375,10 +375,10 @@ export async function init(doc = document) {
     empty.hidden = lines.length > 0;
     if (!lines.length) { status.textContent = 'Your cart is empty.'; return; }
     const t = totals();
-    list.innerHTML = lines.map((l, i) => lineHTML(lineView(l, cat, t), l, cat.get(l.id), i)).join('');
-    $('#cart-summary').innerHTML = summaryHTML(t, depositPct);
+    setHTML(list, lines.map((l, i) => lineHTML(lineView(l, cat, t), l, cat.get(l.id), i)).join(''));
+    setHTML($('#cart-summary'), summaryHTML(t, depositPct));
     const prof = loadProfile(store);
-    $('#cart-measure').innerHTML = measureHTML(measureStatus(lines, cat, prof));
+    setHTML($('#cart-measure'), measureHTML(measureStatus(lines, cat, prof)));
     const n = cart.count();
     status.textContent = `${n} piece${n === 1 ? '' : 's'} in your cart.`;
     if (!cart.persisted) status.textContent += ' This browser is not saving the cart, so it will be lost when you close the tab.';
@@ -478,7 +478,7 @@ export async function init(doc = document) {
     $('#cart-done-number').textContent = number;
     $('#cart-done-file').textContent = quote.filename;
     const ol = $('#cart-done-steps');
-    ol.innerHTML = '';
+    setHTML(ol, '');
     const steps = nextSteps({ contactEmail, number, measuresComplete: st.complete });
     for (const s of steps) { const li = doc.createElement('li'); li.textContent = s; ol.appendChild(li); }
     done.hidden = false;

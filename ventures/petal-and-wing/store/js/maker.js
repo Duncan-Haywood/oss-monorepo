@@ -20,7 +20,7 @@ import {
 } from '../lib/order.mjs';
 import { lineKey } from '../lib/cart.mjs';
 import { loadCatalog } from '../lib/catalog.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import { ROUTE_LABELS, optionSummary } from './cart.js';
 import { parseOrderFile, lastUpdate, formatDate, timelineHTML, historyHTML, MAX_FILE_BYTES } from './order-status.js';
 import * as usage from '../assets/usage.js';
@@ -617,7 +617,7 @@ export async function init(doc = document) {
   let current = null; // {order, progress, qc, models}
 
   const showError = (msg) => { errBox.textContent = msg; errBox.hidden = !msg; };
-  const renderSaved = () => { savedBox.innerHTML = savedHTML(loadSaved(store), current ? current.order.number : ''); };
+  const renderSaved = () => { setHTML(savedBox, savedHTML(loadSaved(store), current ? current.order.number : '')); };
   const persist = () => {
     const res = saveEntry(store, current.order, current.progress);
     renderSaved();
@@ -639,7 +639,7 @@ export async function init(doc = document) {
   }
 
   function render() {
-    view.innerHTML = orderHTML(current.order, current.progress, cat, current.qc, measureItems);
+    setHTML(view, orderHTML(current.order, current.progress, cat, current.qc, measureItems));
     view.hidden = false;
     renderSaved();
   }
@@ -701,7 +701,7 @@ export async function init(doc = document) {
       const n = forget.dataset.forget;
       if (globalThis.confirm && !globalThis.confirm(`Forget order ${n} and its checklist in this browser? Export the maker file first if you need it.`)) return;
       removeSaved(store, n);
-      if (current && current.order.number === n) { current = null; view.hidden = true; view.innerHTML = ''; status.textContent = `Order ${n} removed from this browser.`; }
+      if (current && current.order.number === n) { current = null; view.hidden = true; setHTML(view, ''); status.textContent = `Order ${n} removed from this browser.`; }
       renderSaved();
     }
   });

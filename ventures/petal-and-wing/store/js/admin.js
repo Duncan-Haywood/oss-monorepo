@@ -18,7 +18,7 @@
 import { STATUSES, STATUS_LABELS, statusTimes, ESTIMATE_NOTE } from '../lib/order.mjs';
 import { orderTotals, ROUTES, DEFAULT_MARKUP, DEFAULT_DEPOSIT_PCT } from '../lib/pricing.mjs';
 import { loadCatalog } from '../lib/catalog.mjs';
-import { esc } from '../assets/layout.js';
+import { esc, setHTML } from '../assets/layout.js';
 import { formatRange, formatMoney } from './shop.js';
 import { ROUTE_LABELS } from './cart.js';
 import { parseOrderFile, lastUpdate, formatDate, ORDERS_KEY as CUSTOMER_ORDERS_KEY, MAX_FILE_BYTES } from './order-status.js';
@@ -455,10 +455,10 @@ export async function init(doc = document) {
 
   function render() {
     const d = dashboardHTML(orders, cat, { status, cap });
-    $('#adm-kpis').innerHTML = d.kpis;
-    $('#adm-pipe').innerHTML = d.pipeline;
-    $('#adm-orders').innerHTML = d.orders;
-    $('#adm-capacity').innerHTML = d.capacity;
+    setHTML($('#adm-kpis'), d.kpis);
+    setHTML($('#adm-pipe'), d.pipeline);
+    setHTML($('#adm-orders'), d.orders);
+    setHTML($('#adm-capacity'), d.capacity);
     $('#adm-filter').textContent = status ? `Showing ${STATUS_LABELS[status]} only. Select the stage again to show all.` : '';
     $('#adm-export').disabled = !orders.length;
     $('#adm-clear').disabled = !orders.length;
@@ -574,7 +574,7 @@ export async function init(doc = document) {
     render();
   });
 
-  $('#adm-assumptions').innerHTML = ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join('');
+  setHTML($('#adm-assumptions'), ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join(''));
   $('#adm-note').textContent = ESTIMATE_NOTE;
   render();
   msg.textContent = orders.length

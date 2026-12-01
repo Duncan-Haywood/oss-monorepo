@@ -42,6 +42,18 @@ export const FOOTER_LINKS = [
 ];
 
 /** Escape text for HTML (used only on our own fixed copy, as a belt and braces). */
+/**
+ * The store's one HTML sink. Every caller passes markup built from esc()-escaped
+ * text (or SVG already run through images.mjs sanitizeSvg), so this is the line
+ * to audit. DOMParser leaves any <script> inert, as innerHTML does; the parsed
+ * nodes replace el's children.
+ */
+export function setHTML(el, html) {
+  if (!el) return;
+  const doc = new DOMParser().parseFromString(`<body>${String(html ?? '')}</body>`, 'text/html');
+  el.replaceChildren(...doc.body.childNodes);
+}
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -168,7 +180,7 @@ export function mount(doc = globalThis.document) {
   const current = currentKey(globalThis.location?.pathname || '', doc.body.dataset.page);
   const header = doc.createElement('header');
   header.className = 'pw-header';
-  header.innerHTML = headerHTML(current, cartCount(storageOrNull()));
+  setHTML(header, headerHTML(current, cartCount(storageOrNull())));
   doc.body.prepend(header);
 
   const main = doc.querySelector('main');
@@ -182,7 +194,7 @@ export function mount(doc = globalThis.document) {
 
   const footer = doc.createElement('footer');
   footer.className = 'pw-footer';
-  footer.innerHTML = footerHTML(usage.isEnabled(), usage.browserOptedOut());
+  setHTML(footer, footerHTML(usage.isEnabled(), usage.browserOptedOut()));
   // Each page carries the no-warranty clause in its static HTML (so it is
   // there without JavaScript and for the site's clause check); move it into
   // the footer in place of the script-rendered disclaimer.
