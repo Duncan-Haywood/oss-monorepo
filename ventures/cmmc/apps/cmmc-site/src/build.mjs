@@ -16,6 +16,7 @@ import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
 import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
 import { AUDIT_LOG_FILE, buildAuditLogWorkbook } from "./audit-log.mjs";
+import { AUDIT_SCHEDULE_FILE, buildAuditScheduleWorkbook } from "./audit-schedule.mjs";
 import { AUTH_FILE, buildAuthWorkbook } from "./authentication.mjs";
 import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
@@ -417,6 +418,7 @@ export function build({
   files[SSP_FILE] = buildSspDocx();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
+  files[AUDIT_SCHEDULE_FILE] = buildAuditScheduleWorkbook();
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
