@@ -51,7 +51,7 @@ def flo(L, size='M', x=0.0, y=0.0, rot=0.0, eye='yellow', z=0.0):
 
 def sprig(L, x, y, rot, length=3.6):
     """narrow oblong forget-me-not leaf (base at the given point, pointing along rot)."""
-    L.put(leaf(length, length * 0.42), x=x, y=y, rot=rot)
+    L.put(leaf(length, length * 0.42, tilt=2), x=x, y=y, rot=rot)  # near-flat: tilted sprigs read as spikes
 
 
 # ------------------------------------------------------------------ rings (6)
@@ -73,7 +73,7 @@ def build_s06_ring_posy(size=6.0):
         gem(L, 'L')
         for i, (x, y, e) in enumerate([(-5.4, 1.9, 'aqua'), (5.2, 2.2, 'yellow'), (-4.8, -3.2, 'yellow'), (5.0, -2.8, 'aqua')]):
             flo(L, 'S', x, y, i * 31, e)
-        sprig(L, 0.6, 3.4, 80, 3.2); sprig(L, -0.6, -3.4, -100, 3.2)
+        sprig(L, 7.0, -0.4, -8, 3.0); sprig(L, -7.0, 0.4, 172, 3.0)
     return ring('s06-ring-posy', lay, size, 'split', gap_top=4.2)
 
 
@@ -105,7 +105,7 @@ def build_s06_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); gem(L, 'L'); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); flo(L, 'M', eye='aqua'); sprig(L, 2.2, -2.0, -55, 3.0); return union(L.parts), L.seats
+        L = Layout(); flo(L, 'M', eye='aqua'); sprig(L, 2.6, 0.4, 10, 3.0); return union(L.parts), L.seats
     return bypass('s06-ring-bypass', size, end_a, end_b, leaves=False)
 
 
@@ -117,7 +117,7 @@ def build_s06_ring_spray(size=6.0):
         flo(L, 'M', 1.6, 0.6, 30, 'aqua')
         flo(L, 'S', 6.2, 0.9, 60, 'yellow')
         flo(L, 'S', 10.2, -0.3, 90, 'aqua')
-        sprig(L, -8.6, 1.2, 160, 3.4); sprig(L, -2.0, 3.3, 75, 2.8)
+        sprig(L, -8.6, 1.2, 160, 3.4); sprig(L, -0.8, -2.5, -15, 2.8)
     return ring('s06-ring-spray', lay, size, 'slim', w_top=2.2)
 
 
@@ -131,8 +131,8 @@ def build_s06_cuff_meadow(size=None):
         gem(L, 'L', -9.6, 0.4, 20); gem(L, 'L', 9.6, -0.4, -20)
         for i, (s, x) in enumerate([('M', -16.2), ('S', -21.8), ('S', -26.4), ('M', 16.2), ('S', 21.8), ('S', 26.4)]):
             flo(L, s, x, 0.5 if i % 2 else -0.5, i * 29, 'yellow' if s == 'M' else 'aqua')
-        for x in (-13.0, -19.0, 13.0, 19.0):
-            sprig(L, x, 2.0 if x > 0 else -2.0, 70 if x > 0 else -110, 3.2)
+        for x in (-12.6, -19.0, 12.6, 19.0):
+            sprig(L, x, -1.0 if x > 0 else 1.0, -12 if x > 0 else 168, 3.0)
     return cuff('s06-cuff-meadow', lay, w=4.0, t=1.7)
 
 
@@ -148,7 +148,7 @@ def build_s06_bangle(size=None):
             flo(L, 'M', x, 0, i * 37, 'aqua' if i % 2 else 'yellow')
             xl = x + circ / n / 2
             xl = (xl + math.pi * R) % circ - math.pi * R
-            L.put(leaf(3.4, 1.4, tilt=4).rotate([0, 0, 90 if i % 2 else -90]), x=xl, y=-1.4 if i % 2 else 1.4)
+            L.put(leaf(3.4, 1.4, tilt=2), x=xl - 1.7, y=0.3 if i % 2 else -0.3, rot=8 if i % 2 else -8)
     return bangle('s06-bangle', lay, w=2.6, t=1.6)
 
 
@@ -181,7 +181,7 @@ def build_s06_pendant(size=None):
 def build_s06_station_necklace(size=None):
     def lay(L):
         flo(L, 'M', -7.4, 0, 0, 'aqua'); gem(L, 'L'); flo(L, 'M', 7.4, 0, 36, 'aqua')
-        sprig(L, -3.4, -2.4, -110, 2.6); sprig(L, 3.4, 2.4, 70, 2.6)
+        sprig(L, -3.6, -1.5, 190, 2.6); sprig(L, 3.6, 1.5, 10, 2.6)
     return station('s06-station-necklace', 'necklace', lay)
 
 
@@ -194,13 +194,12 @@ def build_s06_studs(size=None):
 
 
 @set_piece('s06-drops', 'Forget-me-not Drops', 'earrings', SET,
-           'A little cascade (pair): a floret above a pave aqua bloom, a leaf at the side, on ear wires.',
+           'A little cascade (pair): a floret above a pave aqua bloom, on ear wires.',
            bom=BOM['drop'], qty=2)
 def build_s06_drops(size=None):
     def lay(L):
         flo(L, 'S', 0, 4.4, 0, 'aqua')
         gem(L, 'L', 0, -1.6, 36)
-        sprig(L, 1.6, 2.6, -20, 2.8)
     return earring('s06-drops', lay, 'drop')
 
 
@@ -211,7 +210,7 @@ def build_s06_drops(size=None):
 def build_s06_anklet(size=None):
     def lay(L):
         flo(L, 'S', -2.3, 0, 0, 'aqua'); flo(L, 'S', 2.3, 0.3, 36, 'yellow')
-        sprig(L, 0.2, -1.5, -80, 2.6)
+        sprig(L, -1.0, -1.7, -8, 2.4)
     return station('s06-anklet', 'anklet', lay)
 
 
@@ -219,20 +218,23 @@ def build_s06_anklet(size=None):
            'A meadow of forget-me-nots rising to a large aqua bloom, florets and leaves on stems, for a stock tiara band.',
            bom=BOM['tiara'])
 def build_s06_tiara(size=None):
+    H = {0: 22.0, 8: 18.0, 16: 14.5, 24: 11.5, 32: 9.0, 40: 7.0, 48: 5.4, 56: 4.4}
     def lay(L):
         for x in range(-56, 57, 8):
-            ax = abs(x)
+            ax = abs(x); h = H[ax]
+            e = 'aqua' if (ax // 8) % 2 else 'yellow'
             if ax == 0:
-                h = 14.0; gem(L, 'XL', x, h)
+                gem(L, 'XL', x, h)
             elif ax <= 16:
-                h = 12.0 - ax / 8.0; gem(L, 'L', x, h, x * 5)
-            elif ax <= 40:
-                h = 7.4 - (ax - 24) / 10.0; flo(L, 'M', x, h, x * 7, 'aqua' if (ax // 8) % 2 else 'yellow')
+                gem(L, 'L', x, h, x * 5)
+            elif ax <= 32:
+                flo(L, 'M', x, h, x * 7, e)
             else:
-                h = 4.2; flo(L, 'S', x, h, x * 7, 'aqua' if (ax // 8) % 2 else 'yellow')
-            L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - 1.6), 0.5]], 0.55, 10))
-        for x in (-20, 20, -36, 36):
-            sprig(L, x + (2.0 if x > 0 else -2.0), 2.6, 60 if x > 0 else 120, 3.6)
-        for x in (-4.6, 4.6):
-            sprig(L, x, 6.6, 65 if x > 0 else 115, 3.6)
+                flo(L, 'S', x, h, x * 7, e)
+            if h > 5.0:
+                L.put(capsule_chain([[x, 0.8, 0.5], [x, h - 1.6, 0.5]], 0.55, 10))
+        # leaves on the taller stems, pointing up and out like the real plant's
+        for x, y in ((0.3, 8.0), (-0.3, 10.0), (8.3, 6.4), (16.3, 5.0), (24.3, 4.0)):
+            for xx in ((x,) if abs(x) < 1 else (x, -x)):
+                sprig(L, xx, y, 35 if xx > 0 else 145, 3.6)
     return tiara('s06-tiara', lay)
