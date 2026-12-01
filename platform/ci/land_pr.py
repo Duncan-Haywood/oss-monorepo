@@ -15,7 +15,10 @@ one command per step:
     (--body "text" works in place of --body-file; --draft is the default and
     may be written out: two sessions on 2026-11-30 guessed both flags.)
     python3 platform/ci/land_pr.py checks [N] [--ready] [--wait 900]  # check runs on the head
-    python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
+    python3 platform/ci/land_pr.py merge [N] [--allow-red NAME]    # ready + squash-merge
+    (merge refuses a head whose latest run of any check is red, required or
+    not; --allow-red NAME, repeatable, merges past that one check: say why in
+    the run record.)
 
 Mark the PR ready when the work is pushed, not at the merge: `checks --ready
 --wait 1800`. Readying fires `ready_for_review`, which restarts the required
@@ -239,9 +242,37 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
         sleep(min(60, max(1, deadline - clock())))
 
 
+# A red check that is not required still lets GitHub merge. PR #20992 merged
+# with `seller-books (lint, types, tests, build, migrations)` red on one
+# unformatted line; the production deploy runs the same `biome ci .`, so it
+# failed on every merge after it (five runs on 2026-12-01, PR #21023 the fix)
+# and nothing merged to bet #5 went live. Superseded runs end "cancelled", so
+# only the newest run of each check counts, and a cancelled one does not.
+MERGE_RED = RED - {"cancelled", "stale"}
+
+
+def red_at_merge(runs, allowed=()):
+    """Names whose newest check run ended red, minus the allowed ones."""
+    newest = {}
+    for r in runs:
+        name = r.get("name")
+        if name not in newest or (r.get("id") or 0) > (newest[name].get("id") or 0):
+            newest[name] = r
+    return sorted(name for name, r in newest.items()
+                  if r.get("status") == "completed" and r.get("conclusion") in MERGE_RED
+                  and name not in set(allowed))
+
+
 def cmd_merge(a, api=gh):
     pr = resolve(a.repo, a.number, api)
     n = pr["number"]
+    red = red_at_merge(check_runs(a.repo, pr["head"]["sha"], api), getattr(a, "allow_red", None) or ())
+    if red:
+        print(f"land_pr: not merging #{n}: red on head {pr['head']['sha'][:9]}: " + ", ".join(red)
+              + ". A red check GitHub does not require still breaks what runs it after the merge "
+              "(a deploy, the next PR). Fix it, or rerun a flaky one; --allow-red NAME merges past "
+              "a check you have shown is unrelated (say why in the run record).", file=sys.stderr)
+        return 1
     if ready(a.repo, pr, api):
         print("note: readying restarts the required checks on this head; if the merge "
               "is refused, run `checks --wait 1800` and merge again (next time, "
@@ -281,6 +312,8 @@ def main(argv=None):
     m = sub.add_parser("merge")
     m.add_argument("number", nargs="?", type=int)
     m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
+    m.add_argument("--allow-red", action="append", default=[], metavar="NAME",
+                   help="merge even though this check's newest run is red (repeatable)")
     a = p.parse_args(argv)
     a.repo = a.repo or repo_from_url(git("remote", "get-url", "origin")) or DEFAULT_REPO
     try:

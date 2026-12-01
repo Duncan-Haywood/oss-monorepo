@@ -1,6 +1,6 @@
 // /orgs/$orgId/vendors : the company's subs and suppliers, one row per company with every spelling
-// saved on its jobs' purchase orders, subcontracts, costs and sub certificates; a company saved two
-// ways is listed first and merged into one spelling here (services/payapps/vendors.ts).
+// saved on its jobs' purchase orders, subcontracts, costs and sub certificates and on its open
+// estimates' bid lines; a company saved two ways is listed first and merged into one spelling here (services/payapps/vendors.ts).
 import type { VendorDirectoryDto, VendorMergeResultDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import type { VendorGroup } from "@shared/vendor-spellings";
@@ -14,18 +14,24 @@ const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** "3 orders and subcontracts · 5 costs · 1 certificate": where a spelling or company is saved. */
-export function usesText(u: { commitments: number; costs: number; certificates: number }): string {
+export function usesText(u: {
+  commitments: number;
+  costs: number;
+  certificates: number;
+  bidLines?: number;
+}): string {
   const parts: string[] = [];
   if (u.commitments)
     parts.push(plural(u.commitments, "order or subcontract", "orders and subcontracts"));
   if (u.costs) parts.push(plural(u.costs, "cost"));
   if (u.certificates) parts.push(plural(u.certificates, "certificate"));
+  if (u.bidLines) parts.push(plural(u.bidLines, "line on an open bid", "lines on open bids"));
   return parts.join(" · ") || "not used";
 }
 
 /** What a merge did, for the line under the list. */
 export function mergedText(r: VendorMergeResultDto): string {
-  const rows = r.commitments + r.costs + r.certificates;
+  const rows = r.commitments + r.costs + r.certificates + r.bidLines;
   return `Merged ${r.merged.map((n) => `“${n}”`).join(", ")} into “${r.into}”: ${plural(rows, "saved row")} renamed (${usesText(r)}).`;
 }
 
@@ -108,6 +114,10 @@ export function VendorsPage() {
           <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
             sub certificates
           </Link>
+          , and on the lines of your open{" "}
+          <Link to="/orgs/$orgId/estimates" params={{ orgId }} className="underline">
+            estimates
+          </Link>
           , one row per company. Names that differ only by case, punctuation, “&amp;” or a suffix
           such as “Inc.” or “LLC” are the same company.
           {d.duplicates > 0 &&
@@ -169,7 +179,7 @@ export function VendorsPage() {
               <tr>
                 <td className="td text-slate-500" colSpan={3}>
                   No subs or suppliers yet: they come from the purchase orders, subcontracts and
-                  costs on a job's job-cost page, a won estimate, a QuickBooks import, or a sub
+                  costs on a job's job-cost page, an estimate, a QuickBooks import, or a sub
                   certificate.
                 </td>
               </tr>
@@ -178,8 +188,9 @@ export function VendorsPage() {
         </table>
       </section>
       <p className="text-xs text-slate-500">
-        Merging renames the saved purchase orders, subcontracts, costs and sub certificates; no
-        amount or date changes. Lower-tier waivers keep the name they were requested under.
+        Merging renames the saved purchase orders, subcontracts, costs and sub certificates, and the
+        lines of draft and sent estimates; no amount or date changes. Won and lost estimates keep
+        their lines as bid, and lower-tier waivers keep the name they were requested under.
       </p>
     </div>
   );

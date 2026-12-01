@@ -29,6 +29,14 @@ different files.
 `node nav.mjs` on main: one line added to each of the two pages. No other
 files change.
 
+## Outcome
+
+While this PR waited on starved runners and a spent API budget, PR #21034
+(mobilization billing) landed and ran `node nav.mjs` on top of the same main,
+which carried the same two lines. Merging main into this branch left no
+pay-app-guides diff; this PR lands only the reading and the ranked list below.
+Main is green on pay-app-guides either way (605 pass, 0 fail after the merge).
+
 ## Verification
 
 - `node --test` in `ventures/pay-app-guides`: before 1 fail (of 595), after

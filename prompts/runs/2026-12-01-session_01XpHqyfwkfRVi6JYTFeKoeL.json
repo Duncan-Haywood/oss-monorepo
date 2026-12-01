@@ -28,13 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Item 2 (runner pool) sends runs to the largest consumer; the two most checkout-heavy ones (Conflict markers, CI policy) are priv-* owner rows, which the prompt only warns about for item 1. A note that ci_profile's checkout-heavy list is mostly priv-* would save the lookup."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait exits on the first red check even when it is a cancelled run superseded by a queued re-run (risk-review), so the wait ends immediately while 18 checks are pending."
     }
   ],
   "deviations": [
@@ -49,7 +53,7 @@
     "docs/history/ci-perf-2026-12-01-pay-app-guides-nav-red.md"
   ],
   "goal": null,
-  "notes": "Metric: ventures-tests failures caused by main. Before: last 15 ventures-tests.yml runs = 5 failure (5 branches, all pay-app-guides page.test.mjs 'run node nav.mjs'), 10 cancelled; local node --test on origin/main 953f811f1 594 pass/1 fail. After: 595 pass/0 fail locally. ci_profile --runs 400: ventures tests 36.2 job-min in 8 jobs (largest consumer). No post: a two-line regeneration is not a reader-facing finding; the history doc carries it.",
+  "notes": "Metric: ventures-tests failures caused by main. Before: last 15 ventures-tests.yml runs = 5 failure (5 branches, all pay-app-guides page.test.mjs 'run node nav.mjs'), 10 cancelled; local node --test on origin/main 953f811f1 594 pass/1 fail. After: 595 pass/0 fail locally. ci_profile --runs 400: ventures tests 36.2 job-min in 8 jobs (largest consumer). No post: a two-line regeneration is not a reader-facing finding; the history doc carries it. Superseded: PR #21034 regenerated the same nav on main while this PR's checks were queued (runner starvation, then two exhausted REST budgets); after merging main the PR carries only the write-up. pay-app-guides 605/605 on merged tree.",
   "corrections": [],
   "redteam": null,
   "usage": {
