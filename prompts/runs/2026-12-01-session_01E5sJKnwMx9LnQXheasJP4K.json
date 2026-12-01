@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKnwMx9LnQXheasJP4K",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:09:30Z",
+  "ended": "2026-12-01T23:15:24Z",
+  "wall_minutes": 6.13,
+  "tokens_in": 5162378,
+  "tokens_out": 30154,
+  "cost_usd": 2.5981,
+  "tool_calls": 50,
+  "task": "Bet #5 front door: /consignment-taxes page on the Seller Books site",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21209",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    "The first full site test run failed 1 of 359 tests: site.test.mjs compares the raw title against the HTML-escaped <title>, so an apostrophe in the title broke it. I took the apostrophe out of the title."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "`roadmap_claim.py --bets` said 'Start here: bet #5' because it had the fewest front-door PRs, but bet #5 already had 7 live claims and about 60 pages. Finding a search no page covered took a grep through pages.mjs (15k lines) for slugs. A list of covered topics per bet would save that step."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
+      "issue": "The title check compares the raw string with the escaped HTML, so any title with an apostrophe fails with a confusing diff."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "The run record asks for a new post; the page itself is the customer-facing marketing post for bet #5. No separate dev-blog post was written.",
+      "did": "I shipped the customer page and its llms.txt and sitemap entries only.",
+      "result": "I kept to the consolidate-posts direction (CLAUDE.md, 2026-11-24)."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /consignment-taxes (customer page)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. The route drew ventures/1. Egress probe: irs.gov refused, so the page quotes only IRS text the site already had, with the dates it was read. The consignee side is left to a preparer rather than citing from memory. Tests: the new test passed 4 of 4. The full site suite passed 359 and failed 1 (the title apostrophe). After the fix, site plus new tests passed 112 of 112. venture_lint is clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "01b92494-d7e4-5714-83b4-1a2edf30c3a6",
+    "transcripts": 1,
+    "first": "2026-12-01T23:09:30Z",
+    "last": "2026-12-01T23:15:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 92,
+        "output": 30154,
+        "thinking": 7390,
+        "cache_read": 5038931,
+        "cache_write_5m": 0,
+        "cache_write_1h": 123355,
+        "api_equivalent_usd": 2.5981,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 92,
+      "output": 30154,
+      "thinking": 7390,
+      "cache_read": 5038931,
+      "cache_write_5m": 0,
+      "cache_write_1h": 123355,
+      "api_equivalent_usd": 2.5981,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 50
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.13,
+      "active_minutes": 6.13,
+      "model_minutes": 4.4,
+      "tool_minutes": 1.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a tax-content writer drafting and checking a worked page against the app",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 115.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
