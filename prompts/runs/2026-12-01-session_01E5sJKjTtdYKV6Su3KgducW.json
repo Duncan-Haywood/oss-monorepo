@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI 'Portfolio Pages / test' failed: platform/pages/title-length.test.mjs flagged the new page title at 71+ chars; shortened to 67 and re-pushed. The venture's own unit tests do not check title length, so the site-wide check is only seen in CI (venture-preflight.mjs would have caught it, not run locally: >5 min)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
