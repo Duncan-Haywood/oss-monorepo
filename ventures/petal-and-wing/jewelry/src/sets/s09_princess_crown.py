@@ -24,18 +24,18 @@ PT = 1.0  # plate thickness for the small crowns
 
 # per scale: width, n points, centre height, edge height, rail height, tips, valley stones, hearts, bead r
 CROWN = dict(
-    XL=dict(W=17.0, n=5, hc=10.0, he=6.8, rh=2.3, conc=0.9,
+    XL=dict(W=16.0, n=5, band=4.4, hc=9.2, he=6.8, conc=0.95,
             tips=[('round', 1.8, 'white'), ('pear', (5, 3), 'white'), ('pear', (6, 4), 'pink')],
-            valley=('round', 1.5, 'pink'), hearts=True, bead=0.48),
-    L=dict(W=12.0, n=3, hc=8.6, he=5.6, rh=2.0, conc=0.9,
+            valley=None, heart=2.6, bead=0.42),
+    L=dict(W=12.0, n=3, band=3.9, hc=8.2, he=6.0, conc=0.95,
            tips=[('round', 2.0, 'white'), ('pear', (5, 3), 'pink')],
-           valley=None, hearts=True, bead=0.45),
-    M=dict(W=8.6, n=3, hc=7.4, he=4.3, rh=1.8, conc=0.9,
-           tips=[('fin', 0.62, None), ('pear', (5, 3), 'pink')],
-           valley=None, hearts=True, bead=0.42),
-    S=dict(W=6.0, n=3, hc=4.4, he=3.4, rh=2.0, conc=1.1,
+           valley=('round', 1.5, 'white'), heart=2.4, bead=0.42),
+    M=dict(W=8.6, n=3, band=3.4, hc=7.0, he=5.0, conc=0.95,
+           tips=[('fin', 0.6, None), ('pear', (5, 3), 'pink')],
+           valley=None, heart=1.9, bead=0.4),
+    S=dict(W=6.0, n=3, band=2.3, hc=4.8, he=3.8, conc=0.95,
            tips=[('fin', 0.55, None), ('fin', 0.6, None)],
-           valley=None, hearts=False, bead=0.4, rail_stone=('round', 1.5, 'pink')),
+           valley=None, heart=0, bead=0.38, rail_stone=('round', 1.5, 'pink')),
 )
 
 
@@ -73,74 +73,74 @@ def crown(L, size='M', x=0.0, y=0.0, rot=0.0, colors=None, plate_t=PT, tips=None
 
 
 def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
+    """one crown front in the flat frame: band from y=0 to `band` (beaded along the bottom, a heart pierced
+    under every point), points rising to the tips. Returns metal, seats, top y."""
     c = CROWN[size]
-    W, n, rh = c['W'], c['n'], c['rh']
+    W, n, band = c['W'], c['n'], c['band']
     tips = tips or c['tips']
+    col_of = lambda col: (colors or {}).get(col, col)
     hw = W / (2 * n)
     xs = [(-W / 2 + hw + i * 2 * hw) for i in range(n)]
     mid = (n - 1) / 2
-    geom = [sg.box(-W / 2, 0, W / 2, rh).buffer(0.35, join_style=1).intersection(sg.box(-W, 0, W, rh + 1))]
+    br = c['bead']
+    bead_top = 2 * br + 0.45
+    bandp = sg.box(-W / 2, 0, W / 2, band).buffer(0.4, join_style=1).buffer(-0.4, join_style=1)
+    geom = [bandp]
     holes, seats, extra = [], [], []
     for i, xc in enumerate(xs):
         k = abs(i - mid) / max(mid, 1)
         yt = c['he'] + (c['hc'] - c['he']) * (1 - k) ** 1.3
-        spk = _spike(xc, hw + 0.05, rh, yt, c['conc'])
+        spk = _spike(xc, hw + 0.05, band - 0.2, yt, c['conc'])
         geom.append(spk)
-        tip = tips[min(len(tips) - 1, int(round(mid - abs(i - mid))))]
-        kind, d, col = tip
-        if colors and col:
-            col = colors.get(col, col)
+        kind, d, col = tips[min(len(tips) - 1, int(round(mid - abs(i - mid))))]
+        col = col_of(col)
         if kind == 'pear':
             l, w = d
             cy = yt + l / 2 - w * 0.55
-            geom.append(_pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.25))
-            m_ = min(l, w)
-            seats.append(dict(kind='prong', shape='pear', d=(l, w), pos=(xc, cy, plate_t + 0.43 * m_ + 0.45), rot=90,
+            pad = _pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.25)
+            seats.append(dict(kind='prong', shape='pear', d=(l, w), pos=(xc, cy, plate_t + 0.43 * w + 0.45), rot=90,
                               color=col))
         elif kind == 'round':
-            cy = yt
-            geom.append(sg.Point(xc, cy).buffer(d / 2 + 0.45, 32))
+            pad = sg.Point(xc, yt).buffer(d / 2 + 0.45, 32)
             z = plate_t + 0.25 if d < 2.3 else plate_t + 0.43 * d + 0.45
-            seats.append(dict(kind='bezel' if d < 2.3 else 'prong4', d=d, pos=(xc, cy, z), color=col))
+            seats.append(dict(kind='bezel' if d < 2.3 else 'prong4', d=d, pos=(xc, yt, z), color=col))
         else:  # polished bead finial
-            geom.append(sg.Point(xc, yt).buffer(d + 0.1, 24))
+            pad = sg.Point(xc, yt).buffer(d + 0.1, 24)
             extra.append(M.sphere(d, 18).translate([xc, yt, plate_t - 0.05]))
-        if c['hearts']:
-            h = fit_heart(geom[0].union(spk).difference(geom[-1].buffer(0.2)), xc, rh, yt, 2 * hw)
+        geom.append(pad)
+        if c['heart']:
+            region = bandp.union(spk).difference(pad.buffer(0.3)).intersection(
+                sg.box(-W, bead_top - 0.85, W, yt))
+            h = fit_heart(region, xc, bead_top - 0.85, yt, min(c['heart'], 2 * hw - 0.9) / 0.7)
             if h is not None:
                 holes.append(h)
-    # valley stones between points, sitting on the rail top
     if c.get('valley'):
         _, d, col = c['valley']
-        if colors:
-            col = colors.get(col, col)
         for i in range(n - 1):
             xv = (xs[i] + xs[i + 1]) / 2
-            yv = rh + 0.25
+            yv = band - 0.25
             geom.append(sg.Point(xv, yv).buffer(d / 2 + 0.5, 32))
-            seats.append(dict(kind='bezel', d=d, pos=(xv, yv, plate_t + 0.25), color=col))
+            seats.append(dict(kind='bezel', d=d, pos=(xv, yv, plate_t + 0.25), color=col_of(col)))
     shape = so.unary_union(geom)
     if holes:
         shape = shape.difference(so.unary_union(holes))
     shape = shape.buffer(0.35).buffer(-0.35).buffer(-0.38).buffer(0.38)
     _DBG[size] = (shape, seats)
     metal = plate(shape, plate_t, refine=None)
-    # beaded rail: polished beads along the rail (a stone in the middle at the S scale)
-    br = c['bead']
-    pitch = 2 * br + 0.22
+    # beaded rail along the bottom of the band (a stone in the middle at the S scale)
+    pitch = 2 * br + 0.2
     rs = c.get('rail_stone')
-    nb = int((W - 1.0) / pitch)
+    yb = br + 0.4 if not rs else band / 2
+    nb = int((W - 0.9) / pitch)
     for j in range(nb):
         bx = -(nb - 1) * pitch / 2 + j * pitch
-        if rs and abs(bx) < rs[1] / 2 + br + 0.1:
+        if rs and abs(bx) < rs[1] / 2 + br + 0.15:
             continue
-        extra.append(M.sphere(br, 14).translate([bx, rh / 2, plate_t - 0.1]))
+        extra.append(M.sphere(br, 14).translate([bx, yb, plate_t - 0.1]))
     if rs:
-        col = colors.get(rs[2], rs[2]) if colors else rs[2]
-        seats.append(dict(kind='bezel', d=rs[1], pos=(0.0, rh / 2, plate_t + 0.25), color=col))
+        seats.append(dict(kind='bezel', d=rs[1], pos=(0.0, yb, plate_t + 0.25), color=col_of(rs[2])))
     metal = union([metal] + extra)
-    H = max(sb[3] for sb in [shape.bounds])
-    return metal, seats, H
+    return metal, seats, shape.bounds[3]
 
 
 def centred(size, colors=None, tips=None, plate_t=PT):
@@ -331,51 +331,80 @@ def build_s09_anklet(size=None):
 
 
 def _tiara_parts(plate_t=1.2):
-    n, pitch, rh = 13, 9.6, 3.0
+    """13 crown points over a 4.4 mm band. Swagged wires tie the points together at mid height (strength,
+    and the classic crown arches); hearts are pierced through the band and the points."""
+    n, pitch, band = 13, 9.6, 4.4
     W = n * pitch
-    geom = [sg.box(-W / 2, 0, W / 2, rh).buffer(0.6, join_style=1).intersection(sg.box(-W, 0, W, rh + 1))]
-    holes, seats, extra = [], [], []
+    bandp = sg.box(-W / 2, 0, W / 2, band).buffer(0.8, join_style=1).buffer(-0.8, join_style=1)
+    geom, holes, seats, extra, pads, spikes = [bandp], [], [], [], [], []
     mid = (n - 1) / 2
     pears = {0: ((8, 5), 'pink'), 1: ((7, 5), 'white'), 2: ((6, 4), 'pink'), 3: ((6, 4), 'white'),
              4: ((5, 3), 'pink'), 5: ((5, 3), 'white')}
+    tips = []
     for i in range(n):
         xc = -W / 2 + pitch / 2 + i * pitch
         k = abs(i - mid)
-        yt = 6.5 + 17.5 * (1 - k / mid) ** 1.6
-        hw = pitch / 2 + 0.05
-        geom.append(_spike(xc, hw, rh, yt, 1.15))
+        yt = 8.0 + 17.0 * (1 - k / mid) ** 1.5
+        spk = _spike(xc, pitch / 2 + 0.05, band - 0.3, yt, 1.05)
+        spikes.append((xc, yt, spk))
+        geom.append(spk)
         if int(k) in pears:
             (l, w), col = pears[int(k)]
             cy = yt + l / 2 - w * 0.55
-            geom.append(_pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.3))
+            pad = _pear_outline(l, w, xc, cy, 90).buffer(-w * 0.18).buffer(0.3)
             seats.append(dict(kind='prong', shape='pear', d=(l, w), pos=(xc, cy, plate_t + 0.43 * w + 0.45), rot=90,
                               color=col))
             # polished finial bead just past the pear tip
             fy = cy + l / 2 + 0.95
             extra.append(M.sphere(0.7, 18).translate([xc, fy, plate_t + 0.43 * w - 0.2]))
-            geom.append(sg.box(xc - 0.45, cy + l / 2 - 1.2, xc + 0.45, fy))
+            pad = pad.union(sg.box(xc - 0.45, cy + l / 2 - 1.2, xc + 0.45, fy))
         else:
-            geom.append(sg.Point(xc, yt).buffer(1.6, 32))
+            pad = sg.Point(xc, yt).buffer(1.75, 32)
             seats.append(dict(kind='prong4', d=2.5, pos=(xc, yt, plate_t + 0.43 * 2.5 + 0.45), color='white'))
-        # pierced hearts: one big heart in each point, a second small heart above it in the tall ones
-        hgt = yt - rh
-        hs = min(pitch * 0.6, hgt * 0.45)
-        holes.append(sa.translate(heart(hs), xc, rh + 0.9 + hs * 0.45))
-        if hgt > 15:
-            hs2 = hs * 0.42
-            holes.append(sa.translate(heart(hs2), xc, rh + 0.9 + hs + 1.2 + hs2 * 0.45))
-    # pink rounds in every valley, white beads along the rail
+        pads.append(pad)
+        geom.append(pad)
+        tips.append((xc, yt))
+    # swags: a sagging 0.95 mm wire from point to point at about half height, beaded at its low point
+    swags = []
+    for i in range(n - 1):
+        (x0, y0), (x1, y1) = tips[i], tips[i + 1]
+        ya, yb = band + 0.55 * (y0 - band), band + 0.55 * (y1 - band)
+        t = np.linspace(0, 1, 30)
+        xs_ = x0 + (x1 - x0) * t
+        ys_ = ya + (yb - ya) * t - 2.2 * np.sin(np.pi * t)
+        swags.append(sg.LineString(list(zip(xs_, ys_))).buffer(0.5, 12))
+    swag = so.unary_union(swags)
+    geom.append(swag)
+    # valley stones: pink rounds in the V between points, on the band
     for i in range(n - 1):
         xv = -W / 2 + (i + 1) * pitch
-        geom.append(sg.Point(xv, rh + 0.6).buffer(1.5, 32))
-        seats.append(dict(kind='bezel', d=2.0, pos=(xv, rh + 0.6, plate_t + 0.25), color='pink'))
-    shape = so.unary_union(geom).difference(so.unary_union(holes))
+        pads.append(sg.Point(xv, band - 0.1).buffer(1.5, 32))
+        geom.append(pads[-1])
+        seats.append(dict(kind='bezel', d=2.0, pos=(xv, band - 0.1, plate_t + 0.25), color='pink'))
+    solid = so.unary_union(geom)
+    keep = so.unary_union(pads).buffer(0.35).union(swag.buffer(0.1))
+    bead_top = 2.15
+    for xc, yt, spk in spikes:
+        region = solid.difference(keep).intersection(sg.box(xc - 4.8, bead_top - 0.9, xc + 4.8, yt))
+        h = fit_heart(region, xc, bead_top - 0.9, yt, 6.0 / 0.7, rim=1.0)
+        if h is None:
+            continue
+        holes.append(h)
+        hb = h.bounds
+        if yt - hb[3] > 6:  # a second, smaller heart higher in the tall points
+            h2 = fit_heart(region.difference(h.buffer(1.0)), xc, hb[3] + 0.2, yt, 3.2 / 0.7, rim=1.0)
+            if h2 is not None:
+                holes.append(h2)
+    shape = solid.difference(so.unary_union(holes))
     shape = shape.buffer(0.4).buffer(-0.4).buffer(-0.42).buffer(0.42)
+    _DBG['tiara'] = (shape, seats)
     br, bp = 0.55, 1.35
     nb = int((W - 2) / bp)
     for j in range(nb):
-        extra.append(M.sphere(br, 14).translate([-(nb - 1) * bp / 2 + j * bp, 1.2, plate_t - 0.12]))
+        extra.append(M.sphere(br, 14).translate([-(nb - 1) * bp / 2 + j * bp, 1.15, plate_t - 0.12]))
     return union([plate(shape, plate_t, refine=None)] + extra), seats, W
+
+
 
 
 @set_piece('s09-tiara', 'Princess Crown Tiara', 'tiara', SET,

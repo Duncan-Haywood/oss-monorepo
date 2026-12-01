@@ -10,7 +10,7 @@ Scale ladder (one motif, four sizes; k scales the scroll geometry, bars stay ful
   XL  k 0.95, eyes 2.5 / 2.0, white marquise 8x4 body   (statement ring, pendant, tiara centre)
   L   k 0.80, eyes 2.0 / 1.8, white marquise 6x3 body   (cuff centre, bypass, tiara, drops)
   M   k 0.64, eyes 1.8 / 1.5, white marquise 5x2.5 body (studs, stations, bands)
-  S   k 0.50, eyes 1.5 / 1.5, beaded body, no fill      (stacker, bangle, anklet)
+  S   k 0.56, eyes 1.5 / 1.5, beaded body, no fill      (stacker, bangle, anklet)
 Helpers adapted from new/b14.py (castable filigree lattice + half-round wire + milgrain).
 """
 from pieces import *  # noqa: F401,F403
@@ -29,7 +29,7 @@ LADDER = dict(
     XL=dict(k=0.95, up=2.5, lo=2.0, body=('marquise', (8, 4))),
     L=dict(k=0.80, up=2.0, lo=1.8, body=('marquise', (6, 3))),
     M=dict(k=0.64, up=1.8, lo=1.5, body=('marquise', (5, 2.5))),
-    S=dict(k=0.50, up=1.5, lo=1.5, body=None),
+    S=dict(k=0.56, up=1.5, lo=1.5, body=None, mu=2.0),
 )
 
 
@@ -130,8 +130,9 @@ def lace_fly(size='M', up_col='blush', lo_col='lavender', body_col='white', fill
     fill = (size != 'S') if fill is None else fill
     parts, seats = [], []
     # (root, eye centre, r0, r_end, sweep, axis, stretch, stone d, colour)
-    up = ((0.8 * k, 0.9 * k), (5.7 * k, 3.7 * k), max(4.3 * k, du / 2 + 1.6), du / 2 + 1.05, -310, 32, 1.2, du, up_col)
-    lo = ((0.8 * k, -0.9 * k), (4.0 * k, -3.9 * k), max(3.6 * k, dl / 2 + 1.4), dl / 2 + 1.05, 305, -45, 1.12, dl, lo_col)
+    mu = P.get('mu', 1.6)       # wing eye margin: keeps the scroll clear of the stone pad, so the wing stays open
+    up = ((0.8 * k, 0.9 * k), (5.7 * k, 3.7 * k), max(4.3 * k, du / 2 + mu), du / 2 + 1.05, -310, 32, 1.2, du, up_col)
+    lo = ((0.8 * k, -0.9 * k), (4.0 * k, -3.9 * k), max(3.6 * k, dl / 2 + mu - 0.2), dl / 2 + 1.05, 305, -45, 1.12, dl, lo_col)
     zt = T8 - 0.12
     for side in (1, -1):
         f = (lambda Q: Q) if side > 0 else s08_mx
@@ -308,7 +309,7 @@ def build_s08_ring_bypass(size=6.0):
     def end_b():
         m, s = lace_fly('S', 'aqua', 'lavender')
         return m.rotate([0, 0, 205]), [dict(q, pos=_rot(q['pos'], 205), rot=q.get('rot', 0) + 205) for q in s]
-    return bypass('s08-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.4)
+    return bypass('s08-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.4, color='white')
 
 
 def _rot(p, deg):

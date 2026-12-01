@@ -51,7 +51,7 @@ def _milgrain(poly, z, r=0.4, pitch=1.05):
 
 
 def _starburst(n, outer, outer_colors, center, inner=None, inner_colors=('white',),
-               plate_t=0.95, step=0.7, rim=0.7, gap=0.45, rot0=90.0):
+               plate_t=0.95, step=0.7, rim=0.7, gap=0.75, rot0=90.0):
     """(metal, seats) of a marquise starburst at the origin. inner=None gives one tier."""
     cd, cc = center
     c_out = sg.Point(0, 0).buffer(cd / 2, 48)
@@ -133,8 +133,8 @@ def build_s14_ring_statement(size=6.0):
            'Two starbursts side by side on a diagonal: a two-tier aqua-centred star and a smaller pink-centred one.')
 def build_s14_ring_toi_et_moi(size=6.0):
     def lay(L):
-        star(L, 'L', -5.2, 2.4, 0)
-        star(L, 'M', 7.0, -3.2, 36, center=(2.5, 'pink'), k=2)
+        star(L, 'L', -5.6, 2.6, 0)
+        star(L, 'M', 7.4, -3.4, 36, center=(2.5, 'pink'), k=2)
     return ring('s14-ring-toi-et-moi', lay, size, 'split', gap_top=4.0)
 
 
@@ -144,7 +144,7 @@ def build_s14_ring_eternity(size=6.0):
     def lay(L):
         R = us_size_to_inner_d(size) / 2 + 1.5 - 0.35
         C = 2 * math.pi * R
-        n = int(C // 7.2)
+        n = int(C // 8.0)
         pitch = C / n
         for i in range(n):
             x = (i * pitch + math.pi * R) % C - math.pi * R
@@ -171,7 +171,7 @@ def build_s14_ring_bypass(size=6.0):
         L = Layout(); star(L, 'L', center=(3.0, 'pink')); return union(L.parts), L.seats
     def end_b():
         L = Layout(); star(L, 'M', center=(2.5, 'lavender'), k=3); return union(L.parts), L.seats
-    return bypass('s14-ring-bypass', size, end_a, end_b, leaves=False, color='white', y_sep=3.6)
+    return bypass('s14-ring-bypass', size, end_a, end_b, leaves=False, color='white', y_sep=4.6)
 
 
 @set_piece('s14-ring-garland', 'Rainbow Starburst Garland Band', 'ring', SET,
@@ -193,7 +193,7 @@ def build_s14_ring_garland(size=6.0):
            'Cuff with a graduated row of starbursts, a two-tier star in the middle.')
 def build_s14_cuff(size=None):
     def lay(L):
-        for i, (s, x) in enumerate([('M', -29.4), ('L', -16.4), ('XL', 0), ('L', 16.4), ('M', 29.4)]):
+        for i, (s, x) in enumerate([('M', -32.0), ('L', -17.8), ('XL', 0), ('L', 17.8), ('M', 32.0)]):
             star(L, s, x, 0, 0, k=i)
     return cuff('s14-cuff', lay, w=4.0, t=1.7)
 
@@ -229,9 +229,9 @@ def build_s14_pendant(size=None):
            bom=BOM['necklace16'])
 def build_s14_station_necklace(size=None):
     def lay(L):
-        star(L, 'M', -13.6, 0, 0, center=(2.5, 'pink'), k=1)
+        star(L, 'M', -14.2, 0, 0, center=(2.5, 'pink'), k=1)
         star(L, 'L', 0, 0, 0)
-        star(L, 'M', 13.6, 0, 0, center=(2.5, 'lavender'), k=3)
+        star(L, 'M', 14.2, 0, 0, center=(2.5, 'lavender'), k=3)
     return station('s14-station-necklace', 'necklace', lay)
 
 
@@ -248,7 +248,7 @@ def build_s14_studs(size=None):
 def build_s14_drops(size=None):
     def lay(L):
         star(L, 'L', 0, 0)
-        dot(L, 0, 9.9, 2.5, 'aqua')
+        dot(L, 0, 10.6, 2.5, 'aqua')
     return earring('s14-drops', lay, 'drop')
 
 
@@ -258,7 +258,7 @@ def build_s14_drops(size=None):
            'Anklet chain with a station of two little marquise stars (9 in chain for a 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s14_anklet(size=None):
-    return station('s14-anklet', 'anklet', lambda L: (star(L, 'S', -5.8, 0, 0, k=0), star(L, 'S', 5.8, 0, 45, k=2)))
+    return station('s14-anklet', 'anklet', lambda L: (star(L, 'S', -6.2, 0, 0, k=0), star(L, 'S', 6.2, 0, 45, k=2)))
 
 
 @set_piece('s14-tiara', 'Rainbow Starburst Tiara', 'tiara', SET,
@@ -266,8 +266,8 @@ def build_s14_anklet(size=None):
            bom=BOM['tiara'])
 def build_s14_tiara(size=None):
     def lay(L):
-        row = [('XL', 0, 14.5)] + [(sz, sgn * x, h) for sgn in (-1, 1)
-                                    for sz, x, h in (('L', 18, 11.2), ('M', 33, 8.6), ('M', 46, 7.6), ('S', 58.6, 6.6))]
+        row = [('XL', 0, 15.0)] + [(sz, sgn * x, h) for sgn in (-1, 1)
+                                    for sz, x, h in (('L', 19, 11.4), ('M', 34, 8.8), ('M', 47, 7.8), ('S', 59.5, 6.8))]
         for i, (sz, x, h) in enumerate(row):
             star(L, sz, x, h, 0 if sz != 'S' else 45, k=i)
             L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - 1.5), 0.5]], 0.6, 10))

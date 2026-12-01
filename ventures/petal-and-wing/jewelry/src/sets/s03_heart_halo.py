@@ -29,7 +29,7 @@ def halo_heart_parts(size='M', color='pink', halo_color='white'):
     """(metal, seats): heart stone in prongs inside a ring of bead-set stones; the rim scallops round each one."""
     s, d = HALO[size]
     o = heart_stone_outline(s)
-    off = d / 2 + 0.5
+    off = d / 2 + 0.6
     path = o.buffer(off + 1.2, join_style=1).buffer(-1.2, join_style=1)  # soften the notch so stones don't crowd
     ring = path.exterior
     n = max(6, int(ring.length // (d + 0.5)))
@@ -39,8 +39,11 @@ def halo_heart_parts(size='M', color='pink', halo_color='white'):
         seats.append(dict(kind='cup', d=d, pos=(p.x, p.y, PT + 0.12), color=halo_color))
         discs.append(p.buffer(d / 2 + 0.55, 24))
     base = so.unary_union(discs).buffer(0.02)
-    metal = plate(base, PT, refine=None)
-    seats.append(dict(kind='prong', shape='heart', d=(s, s), pos=(0, 0, PT + 0.43 * s + 0.35), rot=-90, color=color))
+    # under-gallery: a rail beneath the halo that the bead-setting posts stand in, so the back reads as a basket
+    gz = PT + 0.12 - (0.43 * d + 1.6)
+    gallery = plate(ring.buffer(0.8, join_style=1), -gz + 0.05, z0=gz, refine=None)
+    metal = union([plate(base, PT, refine=None), gallery])
+    seats.append(dict(kind='prong', shape='heart', d=(s, s), pos=(0, 0, PT + 0.43 * s + 0.15), rot=-90, color=color))
     return metal, seats
 
 

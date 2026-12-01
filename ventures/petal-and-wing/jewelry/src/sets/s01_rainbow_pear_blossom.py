@@ -23,6 +23,7 @@ RAINBOW = ['pink', 'lavender', 'aqua', 'yellow', 'mint', 'peach']
 SCALE = dict(XL=(7, 5, 5, 4.55, 4.0, 0.85), L=(6, 4, 5, 3.75, 3.0, 0.75),
              M=(5, 3, 5, 3.0, 2.5, 0.62), S=(5, 3, 4, 2.75, 2.0, 0.6))
 PLATE_T = 0.95
+DROP = 0.65  # seat pears lower so each prong head's base sits inside the plate (no thin tube round the light hole)
 
 
 def rb(i, k=0):
@@ -38,7 +39,7 @@ def bloom_parts(size='M', k=0, center='white', dew=True):
         ca, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
         x, y = r * ca, r * sn
         rot = a + 180  # pear point toward the centre
-        seats.append(dict(kind='prong', shape='pear', d=(pl, pw), pos=(x, y, PLATE_T + fz(pw)), rot=rot,
+        seats.append(dict(kind='prong', shape='pear', d=(pl, pw), pos=(x, y, PLATE_T + fz(pw) - DROP), rot=rot,
                           color=rb(i, k)))
         out = sa.rotate(sa.scale(fancy_outline('pear', pl, pw), 0.55, 0.55, origin=(0, 0)), rot, origin=(0, 0))
         discs.append(sa.translate(out, x, y).buffer(0.6))
@@ -64,7 +65,7 @@ def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, k=0, center='white', dew=True):
 def petal(L, x=0.0, y=0.0, rot=0.0, color='pink', d=(5, 3), dew=True):
     """A single 'fallen petal': one pear stone (point toward +x before rot) with a dewdrop at its tip."""
     pl, pw = d
-    seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, PLATE_T + fz(pw)), rot=0, color=color)]
+    seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, PLATE_T + fz(pw) - DROP), rot=0, color=color)]
     g = sa.scale(fancy_outline('pear', pl, pw), 0.7, 0.7, origin=(0, 0)).buffer(0.7)
     parts = []
     if dew:
@@ -101,12 +102,14 @@ def build_s01_ring_cluster(size=6.0):
 
 
 @set_piece('s01-ring-half-eternity', 'Rainbow Petal Half-eternity Band', 'ring', SET,
-           'Five pastel pear petals in a row across the top of the band, a silver dewdrop at each point.')
+           'Four pastel pear petals along the band pointing in to a white 3 mm round, a silver dewdrop at each point.')
 def build_s01_ring_half_eternity(size=6.0):
     def lay(L):
-        n = 5
-        for i in range(n):
-            petal(L, (i - (n - 1) / 2) * 6.9 - 0.9, 0, 0, rb(i))
+        L.put(plate(sg.Point(0, 0).buffer(1.9), PLATE_T, refine=None),
+              [dict(kind='prong4', d=3.0, pos=(0, 0, PLATE_T + fz(3.0) - 0.3), color='white')])
+        for i, x in enumerate((-13.0, -6.4)):
+            petal(L, x, 0, 0, rb(i))
+            petal(L, -x, 0, 180, rb(i + 2))
     return ring('s01-ring-half-eternity', lay, size, 'slim', w_bot=2.0, w_top=2.4, t_bot=1.5, t_top=1.6)
 
 
@@ -133,12 +136,12 @@ def build_s01_ring_bypass(size=6.0):
 
 
 @set_piece('s01-ring-toi-et-moi', 'Rainbow Pear Blossom Toi et Moi', 'ring', SET,
-           'Two small pear blossoms side by side, offset like a pair, on a split shank.')
+           'Two small pear blossoms side by side, offset like a pair, on a tapered band.')
 def build_s01_ring_toi_et_moi(size=6.0):
     def lay(L):
         bloom(L, 'M', -4.6, 1.3, 10, k=0)
         bloom(L, 'M', 4.6, -1.3, -10, k=3)
-    return ring('s01-ring-toi-et-moi', lay, size, 'split', gap_top=4.0)
+    return ring('s01-ring-toi-et-moi', lay, size, 'taper', w_top=3.2)
 
 
 # ------------------------------------------------------------------ bracelets (3)

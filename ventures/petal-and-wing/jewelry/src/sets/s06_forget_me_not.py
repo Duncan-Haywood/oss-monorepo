@@ -31,9 +31,9 @@ def gem_bloom_parts(size='XL', petal='aqua', eye='yellow'):
         a = math.radians(90 + 72 * i)
         x, y = r * math.cos(a), r * math.sin(a)
         discs.append(sg.Point(x, y).buffer(pd / 2 + (0.55 if pd >= 2.3 else 0.75), 32))
-        z = t + 0.43 * pd + 0.35 if pd >= 2.3 else t + 0.15   # pave stones sink into the thicker plate
+        z = t + 0.43 * pd + 0.35 if pd >= 2.3 else t - 0.1   # pave stones sink into the thicker plate
         seats.append(dict(kind=kind, d=pd, pos=(x, y, z), color=petal))
-    seats.append(dict(kind='bezel', d=ed, pos=(0, 0, t + 0.43 * ed + 0.55 if pd >= 2.3 else t + 0.3), color=eye))
+    seats.append(dict(kind='bezel', d=ed, pos=(0, 0, t + 0.43 * ed + 0.55 if pd >= 2.3 else t - 0.05), color=eye))
     outline = so.unary_union(discs).buffer(0.25).buffer(-0.25)
     return plate(outline, t, refine=None), seats
 

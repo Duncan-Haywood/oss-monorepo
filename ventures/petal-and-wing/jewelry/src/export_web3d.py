@@ -3,7 +3,7 @@
 
     python3 export_web3d.py <slug> [<slug> ...]      # after build.py / jtool.py check <slug>
     python3 export_web3d.py --all                    # every design with an out/<slug>/spec.json
-    options: --tris 22000  --no-gems  --out web3d
+    options: --tris 20000  --no-gems  --out web3d
 
 Writes web3d/<slug>.glb and web3d/<slug>.anchors.json (see ../AR_TRYON.md for how the store uses them).
 
@@ -86,7 +86,8 @@ def torus_fit(mesh, center, axis, R, r):
     v = np.cross(a, u)
     t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
     pts = np.asarray(center) + R * (np.outer(np.cos(t), u) + np.outer(np.sin(t), v))
-    sd = trimesh.proximity.signed_distance(mesh, pts)  # + inside
+    with np.errstate(divide='ignore', invalid='ignore'):
+        sd = trimesh.proximity.signed_distance(mesh, pts)  # + inside
     return round(float(np.mean(np.abs(sd - r) < 0.25)), 2)
 
 
@@ -204,6 +205,8 @@ def to_glb_frame(A, R):
             if k.endswith(('point', 'center')):
                 out[k + '_m'] = (p / 1000).round(6).tolist()
             else:
+                if k.endswith('axis') and p[np.argmax(np.abs(p))] < 0:
+                    p = -p  # an axis is a line: report it pointing the positive way
                 out[k] = (p + 0.0).round(4).tolist()
         else:
             out[k] = v
@@ -226,12 +229,30 @@ def load_stones(slug, spec, gems):
     return res
 
 
-def decimate(m, target):
+def weld(m, cell=0.04):
+    """vertex clustering on a `cell` mm grid. The CSG output is full of zero-length edges and needle
+    triangles (1% of triangles have a smallest angle under 0.01 deg) that quadric decimation refuses to
+    collapse, so it stalls at ~60% of the input; welding them first lets it reach any target."""
+    key = np.round(m.vertices / cell).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    V = np.zeros((inv.max() + 1, 3))
+    np.add.at(V, inv, m.vertices)
+    V /= np.bincount(inv)[:, None]
+    F = inv[m.faces]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    return trimesh.Trimesh(V, F, process=True)
+
+
+def decimate(m, target, cell=0.04):
+    """quadric edge collapse (fast-simplification) to `target` triangles, after a fine weld."""
     if len(m.faces) <= target:
         return m
     import fast_simplification as fs
-    v, f = fs.simplify(m.vertices.astype(np.float32), m.faces.astype(np.int32),
-                       target_reduction=1 - target / len(m.faces), agg=6)
+    w = weld(m, cell)
+    if len(w.faces) <= target:
+        return w
+    v, f = fs.simplify(w.vertices, w.faces, target_count=int(target), agg=7)
     out = trimesh.Trimesh(v, f, process=True)
     out.remove_unreferenced_vertices()
     return out
@@ -314,7 +335,7 @@ class GLB:
 
 # ------------------------------------------------------------------ main
 
-def export(slug, outdir, tris=22000, gems=True, D=None):
+def export(slug, outdir, tris=20000, gems=True, D=None):
     D = D or builder_defaults()
     d = os.path.join(OUT, slug)
     spec = json.load(open(os.path.join(d, 'spec.json')))
@@ -370,7 +391,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('slugs', nargs='*')
     ap.add_argument('--all', action='store_true')
-    ap.add_argument('--tris', type=int, default=22000, help='triangle budget, metal + stones')
+    ap.add_argument('--tris', type=int, default=20000, help='triangle budget, metal + stones')
     ap.add_argument('--no-gems', action='store_true', help='export the no-gems (domed cabochon) variant')
     ap.add_argument('--out', default=os.path.join(HERE, 'web3d'))
     a = ap.parse_args()

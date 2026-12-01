@@ -134,7 +134,7 @@ def build_s17_ring_stacker(size=6.0):
     def top(L):
         ivy(L, 'S', 1.6, 0.3, 14, z=-0.1); ivy(L, 'S', -1.6, -0.3, 194, z=-0.1)
         bloom(L, 'S')
-    return vine_ring('s17-ring-stacker', size, top, 'S', reach=12.0, keep_top=4.0, wire_r=0.5, amp=0.6,
+    return vine_ring('s17-ring-stacker', size, top, 'S', reach=17.0, keep_top=4.0, wire_r=0.64, amp=0.65,
                      waves=9, buds=False, ang=24)
 
 
@@ -146,7 +146,7 @@ def build_s17_ring_bypass(size=6.0):
 
     def end_b():
         L = Layout(); ivy(L, 'M', -1.0, -0.6, 205, z=-0.1); bloom(L, 'M', color='white'); return union(L.parts), L.seats
-    return bypass('s17-ring-bypass', size, end_a, end_b, wire_r=0.8, leaves=False, color='mint')
+    return bypass('s17-ring-bypass', size, end_a, end_b, wire_r=0.8, leaves=False, color='white')
 
 
 @set_piece('s17-ring-toi-et-moi', 'Ivy Toi et Moi Ring', 'ring', SET,
@@ -154,15 +154,15 @@ def build_s17_ring_bypass(size=6.0):
 def build_s17_ring_toi_et_moi(size=6.0):
     def top(L):
         for sg_, col in ((-1, 'mint'), (1, 'white')):
-            cx, cy = sg_ * 2.6, -sg_ * 0.6
-            rot = 90 + sg_ * 20  # point up and slightly outward: the two drops lean apart
-            for s2 in (-1, 1):
-                a = math.radians(rot + 180 + s2 * 32)
-                ivy(L, 'M', cx + 1.2 * math.cos(a), cy + 1.2 * math.sin(a), rot + 180 + s2 * 32, z=-0.1)
+            cx, cy = sg_ * 3.3, -sg_ * 0.7
+            rot = (0 if sg_ > 0 else 180) - sg_ * 14  # points outward along the vine, leaning apart
+            a = math.radians(rot)
+            # a leaf tucked under each point, trailing on along the vine
+            ivy(L, 'M', cx + 2.0 * math.cos(a), cy + 2.0 * math.sin(a), rot + sg_ * 12, z=-0.1)
             L.put(M.cylinder(0.9, 1.7, 1.5, 32), x=cx, y=cy)
             L.seats.append(dict(kind='prong', shape='pear', d=(6, 4), pos=(cx, cy, 0.9 + fz(4) - 0.2),
                                 rot=rot, color=col))
-        L.put(plate(sg.box(-2.8, -0.9, 2.8, 0.9), 0.9, refine=None))
+        L.put(plate(sg.box(-3.4, -1.0, 3.4, 1.0), 0.9, refine=None))
     return vine_ring('s17-ring-toi-et-moi', size, top, 'M', reach=18.0, keep_top=8.0, wire_r=0.62)
 
 

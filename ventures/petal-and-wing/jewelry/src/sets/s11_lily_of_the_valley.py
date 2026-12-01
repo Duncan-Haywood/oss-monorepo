@@ -20,29 +20,36 @@ from pieces import *  # noqa: F401,F403
 
 SET = 's11'
 THEME = 'Lily of the Valley'
-BELL = dict(XL=(4.7, 2.35, 2.95, 3.0), L=(4.3, 2.15, 2.7, 2.5), M=(3.9, 1.95, 2.45, 2.0), S=(3.3, 1.65, 2.1, 1.5))
+BELL = dict(XL=(5.0, 2.75, 2.3, 2.65, 3.0), L=(4.5, 2.45, 2.05, 2.4, 2.5), M=(4.0, 2.2, 1.85, 2.15, 2.0),
+            S=(3.4, 1.85, 1.6, 1.85, 1.5))  # H, globe r, waist r, mouth r, stone
 IDENT = lambda P: np.asarray(P, float)  # noqa: E731  (flat pieces: no warp)
 
 
 # ------------------------------------------------------------------ the bell (adapted from new/b07.py)
 
-def _s11_profile(H, Rb, Rm, n=40):
+def _s11_profile(H, Rg, Rw, Rm, n=48):
+    """outer (z, r) of a lily bell: round globe, a soft waist, then the flared mouth."""
     zs = np.linspace(0, H, n)
     rs = []
     for z in zs:
         u = z / H
-        dome = math.sqrt(max(0.0, 1 - (1 - min(u, 0.42) / 0.42) ** 2))
-        r = Rb * dome
-        if u > 0.62:
-            r = Rb + (Rm - Rb) * ((u - 0.62) / 0.38) ** 2.2
+        if u <= 0.5:
+            r = Rg * math.sqrt(max(0.0, 1 - (1 - u / 0.5) ** 2))
+        elif u <= 0.8:
+            s = (u - 0.5) / 0.3
+            r = Rg + (Rw - Rg) * (3 * s * s - 2 * s ** 3)
+        else:
+            s = (u - 0.8) / 0.2
+            r = Rw + (Rm - Rw) * s * s
         rs.append(max(r, 0.0))
     rs[0] = 0.0
     return zs, np.array(rs)
 
 
-def _s11_bell(H, Rb, Rm, d, lobes=6):
-    """solid bell, crown at z=0, mouth at z=H; the flared mouth is a flush bezel for the stone."""
-    zs, rs = _s11_profile(H, Rb, Rm)
+def _s11_bell(H, Rg, Rw, Rm, d, lobes=6):
+    """solid bell, crown at z=0, mouth at z=H; the flared mouth is a flush bezel for the stone, and six
+    recurved petal tips curl back from the rim."""
+    zs, rs = _s11_profile(H, Rg, Rw, Rm)
     pts = [(0.0, 0.0)] + [(float(r), float(z)) for z, r in zip(zs[1:], rs[1:])] + [(0.0, float(H))]
     m = CS([np.array(pts)]).revolve(72)
     lip = 0.1 * d + 0.35 if d else 0.6
@@ -68,15 +75,16 @@ def _s11_bell(H, Rb, Rm, d, lobes=6):
     m = m - M.cube([40, 40, 10]).translate([-20, -20, H - 0.3])
     tips = []
     for i in range(lobes):
-        b = 2 * math.pi * i / lobes
-        tips.append(M.sphere(0.55, 16).scale([1.15, 0.95, 0.8]).rotate([0, 0, math.degrees(b)])
-                    .translate([(rc + 0.25) * math.cos(b), (rc + 0.25) * math.sin(b), H - 0.3]))
+        b = math.degrees(2 * math.pi * i / lobes)
+        # a petal tip: an oval pad pointing outward, tipped back toward the crown (recurved)
+        tip = M.sphere(0.55, 18).scale([1.45, 1.05, 0.88]).translate([0.55, 0, 0]).rotate([0, 28, 0])
+        tips.append(tip.translate([rc + 0.05, 0, H - 0.32]).rotate([0, 0, b]))
     m = union([m, tor] + tips)
     seams = []
     for i in range(lobes):
         a = 2 * math.pi * (i + 0.5) / lobes
         pp = []
-        for z in np.linspace(H * 0.3, H * 0.8, 6):
+        for z in np.linspace(H * 0.25, H * 0.78, 7):
             r = float(np.interp(z, zs, rs))
             pp.append([(r + 0.1) * math.cos(a), (r + 0.1) * math.sin(a), z])
         seams.append(capsule_chain(pp, 0.16, 8))
@@ -102,8 +110,8 @@ class Bells:
         self.metal, self.seats = [], []
 
     def bell(self, attach, yaw, elev, size, color='white', sink=0.35):
-        H, Rb, Rm, d = BELL[size]
-        m, zg = _s11_bell(H, Rb, Rm, d)
+        H, Rg, Rw, Rm, d = BELL[size]
+        m, zg = _s11_bell(H, Rg, Rw, Rm, d)
         R = _s11_rot(yaw, elev)
         T = np.concatenate([R, np.zeros((3, 1))], 1)
         mm = m.transform(T)
@@ -169,7 +177,7 @@ def at_y(pts, y):
     return pts[int(np.argmin([abs(q[1] - y) for q in pts]))]
 
 
-def hang(L, B, sp, size, yaw=-90, elev=32, drop=1.1, color='white'):
+def hang(L, B, sp, size, yaw=-90, elev=24, drop=1.1, color='white'):
     """a bell nodding from stem point sp on a short curved pedicel."""
     a = math.radians(yaw)
     ca, sa_ = math.cos(a), math.sin(a)
@@ -192,7 +200,7 @@ def blade(L, x, y, rot, length, w=None):
     L.put(leaf(length, w or max(1.6, length * 0.24), 0.0, 2), x=x, y=y, rot=rot)
 
 
-def raceme(L, B, pts, spec, yaw=-90, elev=32, tip=True):
+def raceme(L, B, pts, spec, yaw=-90, elev=24, tip=True):
     """bells along a stem: spec = [(x, size), ...]; a bud on the end."""
     stem(L, pts)
     for x, s in spec:

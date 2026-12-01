@@ -118,8 +118,8 @@ class JFlower:
 def peony_xl(rot=0.0, color='pink'):
     F = JFlower()
     F.tier(6, 8.0, 6.0, tilt=10, cup=0.16, cross=0.25, shape=RUFFLE, rot=rot,
-           rib=[(2.8, 0.0), (6.55, 0.0)], stones=[(4.0, 0.0), (5.85, 0.0)], colors=('blush', 'white'))
-    F.tier(6, 5.0, 4.4, tilt=22, cup=0.2, cross=0.35, shape=RUFFLE, rot=rot + 30, z=0.5)
+           rib=[(3.1, 0.0), (6.75, 0.0)], stones=[(4.35, 0.0), (6.1, 0.0)], colors=('blush', 'white'))
+    F.tier(6, 4.2, 3.8, tilt=22, cup=0.2, cross=0.35, shape=RUFFLE, rot=rot + 30, z=0.5)
     F.tier(6, 3.3, 3.0, tilt=40, cup=0.22, cross=0.45, shape=RUFFLE, rot=rot, z=1.0)
     d = 5.0
     return F.centre(d, 1.0 + 0.43 * d + 1.0, color)

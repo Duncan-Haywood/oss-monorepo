@@ -36,26 +36,28 @@ def swallow(L, size='M', x=0.0, y=0.0, rot=0.0, wing='aqua', body='sapphire', ha
 
 
 def curl_pts(R0, sx, y0, d=1, z=WIRE):
-    """One breaking-wave curl starting on the baseline at (sx, y0), curling forward (direction d)."""
-    cx, cy = 0.707 * R0, 0.707 * R0
+    """One breaking wave starting on the baseline at (sx, y0): a long back rising to the crest, which
+    curls forward (direction d) and down into a closing spiral."""
     pts = []
-    th0, th1 = 1.25 * math.pi, -0.5 * math.pi
-    for u in np.linspace(0, 1, 26):
-        th = th0 + (th1 - th0) * u
-        r = R0 * (1 - 0.55 * u)
-        pts.append([sx + d * (cx + r * math.cos(th)), y0 + cy + r * math.sin(th), z])
-    return pts
+    for s in np.linspace(0, 1, 14):
+        pts.append([-1.8 * R0 + 2.0 * R0 * s, 1.7 * R0 * math.sin(math.pi / 2 * s) ** 2])
+    R1, cx, cy = 0.85 * R0, 0.2 * R0, 0.85 * R0
+    for u in np.linspace(0, 1, 22)[1:]:
+        th = math.pi / 2 - 1.6 * math.pi * u
+        r = R1 * (1 - 0.55 * u)
+        pts.append([cx + r * math.cos(th), cy + r * math.sin(th)])
+    return [[sx + d * (px + 1.8 * R0), y0 + py, z] for px, py in pts]
 
 
 def wave(L, x0, n, size='M', y0=0.0, d=1, r=WIRE, tail=0.0):
-    """Running wave scroll: n curls from x0 in direction d on a baseline wire."""
+    """Running wave scroll: n breaking waves from x0 in direction d on a baseline wire."""
     R0 = WAVE[size]
-    p = 3.2 * R0
+    p = 3.6 * R0
     parts = [capsule_chain(curl_pts(R0, x0 + d * i * p, y0, d, r), r, 10) for i in range(n)]
-    x_end = x0 + d * ((n - 1) * p + 1.5 * R0 + tail)
+    x_end = x0 + d * ((n - 1) * p + 2.9 * R0 + tail)
     parts.append(capsule_chain([[x0 - d * 0.2, y0, r], [x_end, y0, r]], r, 10))
     L.put(union(parts))
-    return 1.707 * R0 + r  # height above baseline
+    return 1.7 * R0 + r  # height above baseline
 
 
 def drop(L, x=0.0, y=0.0, d=(6, 4), color='aqua', rot=90.0, t=0.9):
@@ -101,7 +103,7 @@ def build_s19_ring_cocktail(size=6.0):
 def build_s19_ring_tide_band(size=6.0):
     def lay(L):
         for i in range(9):
-            x = (i - 4) * 2.9
+            x = (i - 4) * 3.2
             big = i % 2 == 0
             gem(L, 2.5 if big else 2.0, x, 0, 'sapphire' if big else 'aqua', 'prong4' if big else 'bezel')
     return ring('s19-ring-tide-band', lay, size, 'scallop', w=2.8, t=1.6)
@@ -131,8 +133,8 @@ def build_s19_ring_bypass(size=6.0):
            'Two swallowtails in flight together, a large aqua stained-glass one and a small sapphire-bodied one, on a split shank.')
 def build_s19_ring_toi_et_moi(size=6.0):
     def lay(L):
-        swallow(L, 'L', -3.0, 1.4, 22)
-        swallow(L, 'M', 5.0, -2.0, -22, wing='sapphire')
+        swallow(L, 'L', -4.6, 1.6, 18)
+        swallow(L, 'M', 6.4, -2.0, -18, wing='sapphire')
     return ring('s19-ring-toi-et-moi', lay, size, 'split', dihedral=10, gap_top=3.0)
 
 
@@ -144,7 +146,7 @@ def build_s19_cuff_wave(size=None):
     def lay(L):
         swallow(L, 'XL')
         for d in (1, -1):
-            wave(L, d * 9.0, 6, 'M', -1.4, d)
+            wave(L, d * 9.0, 5, 'M', -1.25, d)
             gem(L, 2.5, d * 31.0, 0, 'sapphire')
     return cuff('s19-cuff-wave', lay, w=4.0, t=1.7)
 
@@ -159,7 +161,8 @@ def build_s19_bangle_tide(size=None):
         for k in range(8):
             xs = -math.pi * R + (k + 0.5) * seg
             gem(L, 2.5, xs, 0, 'aqua' if k % 2 else 'sapphire')
-            wave(L, xs + 2.2, 5, 'S', -1.0, 1, tail=seg - 2.2 - 4 * 3.2 * WAVE['S'] - 1.5 * WAVE['S'])
+            stem(L, (xs, -1.0), (xs + seg, -1.0), WIRE, WIRE)
+            wave(L, xs + 3.95, 5, 'S', -1.0, 1)
     return bangle('s19-bangle-tide', lay, w=2.6, t=1.6)
 
 
@@ -191,8 +194,8 @@ def build_s19_station_necklace(size=None):
     def lay(L):
         swallow(L, 'S', 0, 1.2)
         for d in (1, -1):
-            wave(L, d * 2.8, 2, 'S', -1.6, d)
-            gem(L, 2.0, d * 11.6, -1.6, 'sapphire')
+            wave(L, d * 2.8, 2, 'S', -0.2, d, tail=1.2)
+            gem(L, 2.0, d * 11.6, 0, 'sapphire')
     return station('s19-station-necklace', 'necklace', lay)
 
 
@@ -224,7 +227,7 @@ def build_s19_anklet(size=None):
     def lay(L):
         drop(L, 0, 0, (6, 4), 'aqua', 90)
         for d in (1, -1):
-            wave(L, d * 2.4, 1, 'S', -1.4, d)
+            wave(L, d * 2.2, 1, 'S', -0.2, d)
     return station('s19-anklet', 'anklet', lay)
 
 
@@ -234,7 +237,7 @@ def build_s19_anklet(size=None):
 def build_s19_tiara(size=None):
     def lay(L):
         for d in (1, -1):
-            wave(L, d * 2.0, 13, 'M', 1.9, d)
+            wave(L, d * 2.0, 14, 'M', 1.9, d)
         flyers = [(0, 15.5, 'XL', 0), (24, 11.0, 'L', -14), (44, 7.6, 'M', -24)]
         for x, h, s, r in flyers:
             for sg_ in ((1, -1) if x else (1,)):
