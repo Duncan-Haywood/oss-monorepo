@@ -92,6 +92,12 @@ export const shopSettings = sqliteTable("shop_settings", {
    * warning (shared/material-price.ts). Null turns it off.
    */
   materialPriceMaxAgeDays: integer("material_price_max_age_days").default(90),
+  /**
+   * Work order series (shared/work-order.ts): the prefix written before the count ("WO-") and the
+   * number to count from, digits kept as typed ("0001"). Null is no prefix and the default, 1001.
+   */
+  workOrderPrefix: text("work_order_prefix"),
+  workOrderStart: text("work_order_start"),
   updatedAt: updatedAt(),
 });
 

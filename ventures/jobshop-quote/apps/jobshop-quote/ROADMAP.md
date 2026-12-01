@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Work order series (2026-12-01, every plan, claim `work-order-prefix`; the work order entry's first
+  "Not done: a shop setting for the first number or a prefix"). Why: a shop moving over from an ERP or a
+  whiteboard already numbers its jobs ("WO-4410", "26-117"), and typing each won job's number by hand
+  was the only way to keep that series. The rate card's "Shop and pricing rules" gains "Work order
+  prefix" and "Count work orders from" (`shop_settings.work_order_prefix`, `work_order_start`,
+  migration 0058; admins only, like every setting). A won quote with no typed number now gets the
+  prefix and one past the highest number the shop has with that prefix and only digits after it, or
+  the number to count from when that is higher (a new year's series, or a jump past an old system's
+  numbers); a start written with leading zeros sets the width (`0001`, then `0002`). Numbers with
+  another prefix, or letters after it, do not move the count, so clearing the series goes back to the
+  plain count where it left off. Unset, nothing changes (1001, then the next after the highest plain
+  number). A prefix starts with a letter or digit and is at most 16 characters, so the longest number
+  it can produce still fits the 32-character limit. Tests: `src/shared/work-order.test.ts` ("a shop's
+  series"), `test/worker/work-order.test.ts` ("numbers from the shop's prefix and start"). jobshop-site's
+  traveler page says so. Not done: a preview of the next number beside the fields (the hint names the
+  first one only), and the series in the settings CSV import and export.
+
 - Work order on the QuickBooks invoice (2026-11-30, every plan, claim `work-order-on-qbo-invoice`;
   the work order entry's "Not done"). Why: the job's number is on the traveler and the packing slip
   but the bill said only the PO and the quote, so the customer's receiving dock and accounts payable
