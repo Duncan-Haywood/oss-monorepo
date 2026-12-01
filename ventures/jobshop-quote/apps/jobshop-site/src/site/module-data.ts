@@ -103,6 +103,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote thread rolling", path: "/how-to-quote-thread-rolling" },
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
+      { label: "How to quote honing", path: "/how-to-quote-honing" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -330,6 +331,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email\'s thread, with the PDF again if you like, and it is logged with the next day',
       "One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow",
       "Quotes expire the day after their valid-until day, and Revise starts the next revision",
+      "The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
     ],
     limits: [
       "Nothing goes to a customer on its own: a follow-up email is sent only when an estimator clicks Send",
@@ -363,6 +365,7 @@ export const MODULES: readonly ModuleData[] = [
       "Win rate and won value by customer, material, machine and markup band, over 90 days, 12 months or all time",
       "Win rate by month and by estimator, by the routing a line was built from, and by part family",
       "The cost-weighted markup of won against lost quotes, and lost reasons tallied",
+      "Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
     ],

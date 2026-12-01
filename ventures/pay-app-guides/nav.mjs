@@ -35,6 +35,7 @@ export const GROUPS = [
     ["material-price-escalation.html", "Material price escalation calculator"],
     ["stored-materials-billing.html", "Billing stored materials"],
     ["allowance-billing.html", "Allowances: bill and reconcile"],
+    ["unit-price-billing.html", "Unit-price billing calculator (quantities)"],
     ["progress-billing.html", "Progress billing and draw schedules"],
     ["overbilling-underbilling.html", "Overbilling and underbilling"],
     ["retainage-explained.html", "Retainage explained, with state caps"],

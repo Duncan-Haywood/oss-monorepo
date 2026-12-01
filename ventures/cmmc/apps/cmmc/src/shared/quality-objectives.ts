@@ -326,35 +326,77 @@ export function objectivesCsv(objectives: readonly QualityObjectiveLike[]): stri
   return `${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
-// ---- objectives that fill themselves from the NCR log ----
-// Three objectives most shops track are already in the NCR log: how many NCRs were raised, how many
-// pieces were found wrong, and what they cost. An objective can take its monthly results from the
-// log instead of being typed in. Only months that have ended are filled (a running figure for the
-// current month would read as "met" for an at-most target until the month's NCRs came in), from the
-// objective's first month to the month it was retired. A month with no NCRs is a real zero, not a
-// gap: the log is the record. The figure counts NCRs by the day the parts were found.
+// ---- objectives that fill themselves from the NCR log or the gauge list ----
+// Several objectives most shops track are already in the app's own records. From the NCR log: how
+// many NCRs were raised, how many pieces were found wrong, and what they cost. From the gauge list
+// (ISO 9001 7.1.5): the share of calibrations that fell due in the month and were done on time, and
+// how many gauges were found out of tolerance. An objective can take its monthly results from one of
+// these instead of being typed in. Only months that have ended are filled (a running figure for the
+// current month would read as "met" for an at-most target until the month's records came in), from
+// the objective's first month to the month it was retired. A month with nothing in the record is a
+// real figure, not a gap: the record is the record. NCRs count by the day the parts were found,
+// calibrations by the day they were done or fell due.
 
-export const OBJECTIVE_FEEDS = ["manual", "ncr_count", "ncr_pieces", "ncr_cost"] as const;
+export const OBJECTIVE_FEEDS = [
+  "manual",
+  "ncr_count",
+  "ncr_pieces",
+  "ncr_cost",
+  "cal_on_time",
+  "cal_out_of_tolerance",
+] as const;
 export type ObjectiveFeed = (typeof OBJECTIVE_FEEDS)[number];
-export type NcrFeed = Exclude<ObjectiveFeed, "manual">;
+export type DerivedFeed = Exclude<ObjectiveFeed, "manual">;
+export type NcrFeed = Extract<DerivedFeed, `ncr_${string}`>;
+export type GaugeFeed = Extract<DerivedFeed, `cal_${string}`>;
+
+export const isNcrFeed = (f: ObjectiveFeed): f is NcrFeed => f.startsWith("ncr_");
+export const isGaugeFeed = (f: ObjectiveFeed): f is GaugeFeed => f.startsWith("cal_");
 
 export const FEED_LABEL: Record<ObjectiveFeed, string> = {
   manual: "Typed in each month",
   ncr_count: "NCRs raised (from the NCR log)",
   ncr_pieces: "Pieces found nonconforming (from the NCR log)",
   ncr_cost: "Cost of nonconforming parts (from the NCR log)",
+  cal_on_time: "Calibrations done on time (from the gauge list)",
+  cal_out_of_tolerance: "Gauges found out of tolerance (from the gauge list)",
 };
 
+/** The record a derived feed reads, as the register names it on screen. */
+export function feedSource(f: ObjectiveFeed): string {
+  return isGaugeFeed(f) ? "the gauge list" : "the NCR log";
+}
+
 /** What the form fills in when a feed is picked; the shop can still change all of it. */
-export const FEED_DEFAULTS: Record<NcrFeed, { measure: string; unit: string }> = {
-  ncr_count: { measure: "NCRs logged with a found date in the month", unit: "NCRs" },
+export const FEED_DEFAULTS: Record<
+  DerivedFeed,
+  { measure: string; unit: string; direction: ObjectiveDirection }
+> = {
+  ncr_count: {
+    measure: "NCRs logged with a found date in the month",
+    unit: "NCRs",
+    direction: "at_most",
+  },
   ncr_pieces: {
     measure: "Pieces found nonconforming in the month (the quantity on each NCR)",
     unit: "pieces",
+    direction: "at_most",
   },
   ncr_cost: {
     measure: "Cost recorded on NCRs found in the month, in the shop's currency",
     unit: "",
+    direction: "at_most",
+  },
+  cal_on_time: {
+    measure:
+      "Calibrations that fell due in the month and were done on or before the due date / calibrations that fell due",
+    unit: "%",
+    direction: "at_least",
+  },
+  cal_out_of_tolerance: {
+    measure: "Calibrations done in the month that found the gauge out of tolerance",
+    unit: "gauges",
+    direction: "at_most",
   },
 };
 
@@ -365,10 +407,28 @@ export interface FeedNcr {
   costCents: number | null;
 }
 
+/** One recorded calibration, as the gauge feeds read it. */
+export interface FeedCalibration {
+  gaugeId: string;
+  /** The id on the gauge's sticker, for the note. */
+  tag: string;
+  /** Whether the gauge is in use today (a gauge taken out of use has nothing falling due). */
+  inUse: boolean;
+  calibratedOn: string;
+  /** The due date this calibration gave (recorded with it, or its interval after it); null if none. */
+  dueOn: string | null;
+  asFound: "in_tolerance" | "out_of_tolerance";
+}
+
+export interface FeedSources {
+  ncrs?: readonly FeedNcr[];
+  calibrations?: readonly FeedCalibration[];
+}
+
 const refsListed = (refs: string[]) =>
   refs.length > 3 ? `${refs.slice(0, 3).join(", ")} and ${refs.length - 3} more` : refs.join(", ");
 
-/** One ended month's figure for a feed, with a note saying which NCRs it came from. */
+/** One ended month's figure for an NCR feed, with a note saying which NCRs it came from. */
 export function feedMonth(
   feed: NcrFeed,
   ncrs: readonly FeedNcr[],
@@ -394,6 +454,80 @@ export function feedMonth(
 }
 
 /**
+ * Each calibration due date that fell in `month`, with whether it was met: the gauge's next
+ * calibration was done on or before that date. A due date with no later calibration is late while
+ * the gauge is still in use; if the gauge has since been taken out of use (reference only, out of
+ * service, retired) and was never calibrated again, it is left out, since the list does not say
+ * whether it left use before or after the date.
+ */
+export function calibrationsDue(
+  calibrations: readonly FeedCalibration[],
+  month: string,
+): { tag: string; dueOn: string; onTime: boolean }[] {
+  const byGauge = new Map<string, FeedCalibration[]>();
+  for (const c of calibrations) {
+    const list = byGauge.get(c.gaugeId);
+    if (list) list.push(c);
+    else byGauge.set(c.gaugeId, [c]);
+  }
+  const out: { tag: string; dueOn: string; onTime: boolean }[] = [];
+  for (const list of byGauge.values()) {
+    const sorted = [...list].sort((a, b) => a.calibratedOn.localeCompare(b.calibratedOn));
+    sorted.forEach((c, i) => {
+      if (!c.dueOn || monthOf(c.dueOn) !== month) return;
+      const next = sorted.slice(i + 1).find((n) => n.calibratedOn > c.calibratedOn);
+      if (!next && !c.inUse) return;
+      out.push({ tag: c.tag, dueOn: c.dueOn, onTime: !!next && next.calibratedOn <= c.dueOn });
+    });
+  }
+  return out.sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.tag.localeCompare(b.tag));
+}
+
+/** One ended month's figure for a gauge feed, with a note naming the gauges behind it. */
+export function gaugeFeedMonth(
+  feed: GaugeFeed,
+  calibrations: readonly FeedCalibration[],
+  month: string,
+): { value: number; note: string } {
+  if (feed === "cal_out_of_tolerance") {
+    const out = calibrations.filter(
+      (c) => monthOf(c.calibratedOn) === month && c.asFound === "out_of_tolerance",
+    );
+    const done = calibrations.filter((c) => monthOf(c.calibratedOn) === month).length;
+    if (!out.length)
+      return {
+        value: 0,
+        note: `From the gauge list: ${done ? `${plural(done, "calibration")}, none found out of tolerance` : "no calibrations done this month"}.`,
+      };
+    return {
+      value: out.length,
+      note: `From the gauge list: ${out.length} of ${plural(done, "calibration")} found out of tolerance (${refsListed(out.map((c) => c.tag))}).`,
+    };
+  }
+  const due = calibrationsDue(calibrations, month);
+  // Nothing falling due is nothing late: the month met any on-time target, and the note says why.
+  if (!due.length)
+    return { value: 100, note: "From the gauge list: no calibrations fell due this month." };
+  const late = due.filter((d) => !d.onTime);
+  const pct = Math.round(((due.length - late.length) / due.length) * 1000) / 10;
+  return {
+    value: pct,
+    note: `From the gauge list: ${due.length - late.length} of ${plural(due.length, "calibration")} due done on time${late.length ? `; late: ${refsListed(late.map((d) => `${d.tag} (due ${d.dueOn})`))}` : ""}.`,
+  };
+}
+
+/** One ended month's figure for any derived feed. */
+export function derivedMonth(
+  feed: DerivedFeed,
+  sources: FeedSources,
+  month: string,
+): { value: number; note: string } {
+  return isGaugeFeed(feed)
+    ? gaugeFeedMonth(feed, sources.calibrations ?? [], month)
+    : feedMonth(feed, sources.ncrs ?? [], month);
+}
+
+/**
  * Every result a fed objective should hold today: one per ended month from its first month to the
  * month it was retired (the latest MAX_OBJECTIVE_RESULTS of them). A corrective action already
  * raised on a month stays linked to it.
@@ -402,8 +536,8 @@ export function feedResults(
   o: Pick<QualityObjectiveFields, "startMonth" | "retiredOn"> & {
     results: readonly MonthlyResult[];
   },
-  feed: NcrFeed,
-  ncrs: readonly FeedNcr[],
+  feed: DerivedFeed,
+  sources: FeedSources,
   today: string,
 ): MonthlyResult[] {
   if (!isMonth(o.startMonth)) return [];
@@ -416,7 +550,11 @@ export function feedResults(
   );
   return months.slice(-MAX_OBJECTIVE_RESULTS).map((month) => {
     const ref = refs.get(month);
-    return { month, ...feedMonth(feed, ncrs, month), ...(ref ? { correctiveActionRef: ref } : {}) };
+    return {
+      month,
+      ...derivedMonth(feed, sources, month),
+      ...(ref ? { correctiveActionRef: ref } : {}),
+    };
   });
 }
 
