@@ -88,6 +88,15 @@ in order:
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
    24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
    done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
+   Hurricane (rafter) ties: **front door 2026-12-01** (hurricane-ties). `how-many-hurricane-ties.html` (both
+   editions): the takeoff's `fasteners.rafterTies` count (one per rafter and jack heel, two per truss) on four
+   houses as 16 in gables, 24 in truss gables and 16 in hips at 6:12: 2 x (length / spacing + 1) is the gable and
+   truss count on all four; a hip takes 54% and 61% more than a gable on the same walls; perimeter / 16 lands
+   within 3 ties on 665 of 901 hip footprints (-4 to +6) but orders 57 to 65% too many for a gable; pitch moves
+   nothing (`hurricane-ties-bench.mjs`, pinned by its test). Also fixed: both roof notes said hurricane ties were
+   "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
+   labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
+   gable-end truss clips (both left to the engineer, listed beside the count).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
