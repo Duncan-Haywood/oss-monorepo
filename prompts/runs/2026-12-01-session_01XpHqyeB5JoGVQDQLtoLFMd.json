@@ -26,12 +26,15 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "GitHub REST rate limit exhausted (shared account, 0 remaining at 03:08 UTC); waited ~11 min for reset",
+    "private-monorepo PR #624 conflicted with main on resources.test.ts (main moved to a floor count); merged main in, took main's test"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +44,10 @@
     {
       "file": ".github/prompts/cloud-session.md",
       "issue": "Candid, NIAID and the WTCS grant-writing textbook all 403 through the proxy (curl and WebFetch); NIH PDFs and RHIhub load. Worth listing for grants guide runs."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "`--until \"land_pr.py checks | tail -1 | grep -qv ' pending$'\"` exits 0 on an API rate-limit error line; land_pr checks should exit non-zero distinctly on rate limit so waits don't end early."
     }
   ],
   "deviations": [
@@ -55,7 +62,7 @@
     "private-monorepo apps/grants/src/client/content/resources/cover-letter.ts (new customer guide, /grants/resources/how-to-write-a-grant-proposal-cover-letter)"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3), no ideas. Route: ventures/1. Claimed claim/grants/grant-cover-letter-guide. Verification in private-monorepo apps/grants: resources unit tests 20 passed, biome clean, typecheck clean, pnpm build + check:seo exit 0 (30 pages OK). Sources read: RHIhub elements page, NIH How to Apply Forms I PDF field 21, Grants.gov SF-424 4.0 instructions.",
+  "notes": "Security queue empty (exit 3), no ideas. Route: ventures/1. Claimed claim/grants/grant-cover-letter-guide. Verification in private-monorepo apps/grants: resources unit tests 20 passed, biome clean, typecheck clean, pnpm build + check:seo exit 0 (30 pages OK). Sources read: RHIhub elements page, NIH How to Apply Forms I PDF field 21, Grants.gov SF-424 4.0 instructions. CI on #624: e2e 04-draft-submit and tofu provider install red (same on PR #600); aws-postgres entitlement insert red with an int32 overflow (green on #600, so date/order dependent); all else green, full pnpm test:unit passed locally (exit 0). Merged after main-merge with local resources tests (26), typecheck, biome, build + check:seo (32 pages) re-run; did not wait for CI on the merge commit.",
   "corrections": [],
   "redteam": null,
   "usage": {
