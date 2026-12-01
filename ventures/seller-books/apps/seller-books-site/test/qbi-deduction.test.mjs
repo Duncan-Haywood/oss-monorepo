@@ -84,7 +84,8 @@ describe("the QBI deduction page", () => {
       new URL("../../seller-books/src/shared/estimated-tax.ts", import.meta.url),
       "utf8",
     );
-    assert.match(src, /2026: \{ single: D\(201750\), hoh: D\(201750\), mfj: D\(403500\) \}/);
+    // The 2026 table names every filing status since PR #20950; these are the rows this page uses.
+    assert.match(src, /QBI_THRESHOLD_2026[^}]*single: D\(201750\),[^}]*hoh: D\(201750\),[^}]*mfj: D\(403500\),/);
     assert.match(src, /c\.year >= 2026 \? 75000 : 50000/);
     assert.equal(QBI_2026.single.top - QBI_2026.single.threshold, 75000);
     assert.equal(QBI_2026.joint.top - QBI_2026.joint.threshold, 150000);
