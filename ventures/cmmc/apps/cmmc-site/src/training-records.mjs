@@ -619,7 +619,8 @@ ${obj.map((o, i) => `<tr><td>${o.nistId}</td><td>${xml(o.text.charAt(0).toUpperC
   <li><strong>No interval written down.</strong> The rule sets none, so an assessor reads yours: put it in the policy and
   in the Summary sheet, and keep to it.</li>
   <li><strong>Departed people deleted.</strong> The row of someone who left is the evidence for 3.9.2. Keep it, with the
-  date their accounts, keys and badges were switched off.</li>
+  date their accounts, keys and badges were switched off (the free <a href="/cmmc-offboarding-checklist">offboarding
+  checklist</a> keeps each step of a departure, dated).</li>
 </ul>
 <h2>Moving it into the workspace</h2>
 <p>${SHORT_NAME} keeps the same records on its People page, next to the SSP and the SPRS score: each person's refresher

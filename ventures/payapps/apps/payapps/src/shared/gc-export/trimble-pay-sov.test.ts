@@ -167,3 +167,18 @@ it("names the file after the job", () => {
     `${"A".repeat(60)}-trimble-pay-sov.xlsx`,
   );
 });
+
+// Red team 2026-12-01: guards for mutants that escaped this suite.
+describe("guessRoles and readTrimblePayGrid, column edges", () => {
+  it("fills column A when it is the one left", () => {
+    expect(guessRoles(["", "Description", "Scheduled Value"])).toEqual([
+      "item",
+      "description",
+      "value",
+    ]);
+  });
+  it("reads column C's own header, not column D's", () => {
+    const r = readTrimblePayGrid([[], ["Item", "Description", "Scheduled Value", "Cost Code"]]);
+    expect(r.ok && r.template.roles).toEqual(["item", "description", "value"]);
+  });
+});

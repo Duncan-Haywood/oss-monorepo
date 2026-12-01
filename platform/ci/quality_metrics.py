@@ -841,6 +841,9 @@ MODES = {
 # "fixed" reading it resolves was right for only 11 of 27 defects re-checked.
 MODE_WEIGHTS = {"sample": 0.30, "census": 0.15, "fix": 0.25, "reaudit": 0.20, "reflect": 0.10}
 REFLECT_EVERY_DAYS = 7
+# The seeded draw leaves `reflect` out for this many days after a reflection: on 2026-12-01 a reflection had landed
+# that morning and the date-seeded draw still sent every later quality session that day to write another one.
+REFLECT_MIN_GAP_DAYS = 3
 
 
 def last_reflection(directory: Path = REFLECTIONS) -> str | None:
@@ -853,11 +856,14 @@ def last_reflection(directory: Path = REFLECTIONS) -> str | None:
 def mode_for(date: str, seed: str | None = None, last_reflect: str | None = None, open_high: int = 0,
              reaudit_waiting: int | None = None) -> dict:
     """Software for the routine: which mode today's quality session runs. A reflection is forced when none has been
-    written for a week; otherwise a seeded draw by MODE_WEIGHTS, with `fix` doubled while high defects are open."""
+    written for a week; otherwise a seeded draw by MODE_WEIGHTS, with `fix` doubled while high defects are open and
+    `reflect` left out within REFLECT_MIN_GAP_DAYS of the last reflection."""
     day = dt.date.fromisoformat(date)
     if last_reflect is None or (day - dt.date.fromisoformat(last_reflect)).days >= REFLECT_EVERY_DAYS:
         return {"mode": "reflect", "why": f"no reflection in portfolio/quality/reflections/ since {last_reflect or 'ever'}"}
     weights = dict(MODE_WEIGHTS)
+    if (day - dt.date.fromisoformat(last_reflect)).days < REFLECT_MIN_GAP_DAYS:
+        del weights["reflect"]
     if open_high:
         weights["fix"] *= 2
     if reaudit_waiting == 0:

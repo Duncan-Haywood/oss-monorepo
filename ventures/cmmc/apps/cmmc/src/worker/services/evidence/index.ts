@@ -4,7 +4,7 @@
 // carry the uploader's attestation that the file contains no CUI (docs/SECURITY.md).
 
 import { type ArtifactLine, artifactLines, SHA256_HEX } from "@shared/artifact-list";
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { affirmation, controlEvidenceLink, evidence, keptArtifact } from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
@@ -335,6 +335,42 @@ export async function recordKeptArtifact(
     targetId: row.id,
   });
   return keptDto(row);
+}
+
+/**
+ * Files (uploaded on or linked to the requirement) plus kept artifacts per requirement id, for the evidence coverage check
+ * (`evidenceCoverage` in @shared/controls). Counts only; no names or contents leave the query.
+ */
+export async function evidenceCountsByControl(
+  ctx: AppContext,
+  orgId: string,
+): Promise<Map<string, number>> {
+  const [files, kept, linked] = await Promise.all([
+    ctx.db
+      .select({ controlId: evidence.controlId, n: count() })
+      .from(evidence)
+      .where(and(eq(evidence.orgId, orgId), isNotNull(evidence.controlId)))
+      .groupBy(evidence.controlId)
+      .all(),
+    ctx.db
+      .select({ controlId: keptArtifact.controlId, n: count() })
+      .from(keptArtifact)
+      .where(and(eq(keptArtifact.orgId, orgId), isNotNull(keptArtifact.controlId)))
+      .groupBy(keptArtifact.controlId)
+      .all(),
+    // A file uploaded on one requirement and linked to others (migration 0031) backs each of them.
+    ctx.db
+      .select({ controlId: controlEvidenceLink.controlId, n: count() })
+      .from(controlEvidenceLink)
+      .where(eq(controlEvidenceLink.orgId, orgId))
+      .groupBy(controlEvidenceLink.controlId)
+      .all(),
+  ]);
+  const out = new Map<string, number>();
+  for (const r of [...files, ...kept, ...linked]) {
+    if (r.controlId) out.set(r.controlId, (out.get(r.controlId) ?? 0) + r.n);
+  }
+  return out;
 }
 
 export async function listKeptArtifacts(ctx: AppContext, orgId: string, controlId?: string) {
