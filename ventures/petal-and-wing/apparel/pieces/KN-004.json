@@ -1,0 +1,414 @@
+{
+ "id": "KN-004",
+ "name": "Cashmere V-neck cardigan",
+ "category": "knit",
+ "occasion": [
+  "work",
+  "day",
+  "travel"
+ ],
+ "description": "Fine 12-gauge cashmere cardigan with a mid-depth V neck and six small buttons, cut close to the body so it layers over a shirt or under a jacket. Fully fashioned with set-in sleeves; the 2.5 cm button band is knitted in one piece around the neck and backed with silk ribbon so it never stretches.",
+ "design_details": [
+  "V neck dropping to 24 cm below HPS, first button at the V point",
+  "2.5 cm 1x1 rib front band, linked on in one piece hem to hem",
+  "Six 15 mm (24L) mother-of-pearl or corozo buttons, knitted-in buttonholes",
+  "Silk grosgrain or petersham backing behind both bands",
+  "6 cm 1x1 rib hem and cuffs, tubular edges",
+  "Slim fit with ~8 cm ease, hip length"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 L150 128 Z\" fill=\"#fff\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/><path d=\"M118 62 L145 136 L145 250 M182 62 L155 136 L155 250\" stroke-width=\"1\"/><path d=\"M150 128 L150 250\" stroke-width=\"0.6\"/><circle cx=\"150\" cy=\"142\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"162\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"182\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"202\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"222\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"242\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/></g></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"translate(0 40)\"><path d=\"M123 60 L91 70 C88 84 80 100 75 118 L75 250 L225 250 L225 118 C220 100 212 84 209 70 L177 60 C170 65 130 65 123 60 Z\" fill=\"#fff\"/><path d=\"M91 70 C70 78 42 108 32 146 L38 244 L66 248 L75 118 C80 100 88 84 91 70 Z\" fill=\"#fff\"/><path d=\"M 209 70 C 230 78 258 108 268 146 L 262 244 L 234 248 L 225 118 C 220 100 212 84 209 70 Z\" fill=\"#fff\"/><path d=\"M38 244 L66 248 L66 268 L39 266 Z\" fill=\"#fff\"/><path d=\"M 262 244 L 234 248 L 234 268 L 261 266 Z\" fill=\"#fff\"/><path d=\"M42 244.6 L42 266.2 M46 245.1 L46 266.5 M50 245.7 L50 266.8 M54 246.3 L54 267.1 M58 246.9 L58 267.4 M62 247.4 L62 267.7\" stroke-width=\"0.6\"/><path d=\"M 258 244.6 L 258 266.2 M 254 245.1 L 254 266.5 M 250 245.7 L 250 266.8 M 246 246.3 L 246 267.1 M 242 246.9 L 242 267.4 M 238 247.4 L 238 267.7\" stroke-width=\"0.6\"/><path d=\"M75 232 L225 232\" stroke-width=\"1\"/><path d=\"M79 232 L79 250 M83 232 L83 250 M87 232 L87 250 M91 232 L91 250 M95 232 L95 250 M99 232 L99 250 M103 232 L103 250 M107 232 L107 250 M111 232 L111 250 M115 232 L115 250 M119 232 L119 250 M123 232 L123 250 M127 232 L127 250 M131 232 L131 250 M135 232 L135 250 M139 232 L139 250 M143 232 L143 250 M147 232 L147 250 M151 232 L151 250 M155 232 L155 250 M159 232 L159 250 M163 232 L163 250 M167 232 L167 250 M171 232 L171 250 M175 232 L175 250 M179 232 L179 250 M183 232 L183 250 M187 232 L187 250 M191 232 L191 250 M195 232 L195 250 M199 232 L199 250 M203 232 L203 250 M207 232 L207 250 M211 232 L211 250 M215 232 L215 250 M219 232 L219 250 M223 232 L223 250\" stroke-width=\"0.6\"/><path d=\"M86 82 L89 87 M84 92 L87 97 M 214 82 L 211 87 M 216 92 L 213 97\" stroke-width=\"0.8\"/><path d=\"M118 62 C130 71 170 71 182 62\" stroke-width=\"1\"/><path d=\"M150 65 L150 70\" stroke-width=\"0.6\"/></g></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 40 L260 40 L260 360 L40 360 Z\" fill=\"#fff\"/><path d=\"M120 40 L120 360 M180 40 L180 360\" stroke-width=\"1\"/><path d=\"M126 40 L126 360 M132 40 L132 360 M138 40 L138 360 M144 40 L144 360 M150 40 L150 360 M156 40 L156 360 M162 40 L162 360 M168 40 L168 360 M174 40 L174 360\" stroke-width=\"0.6\"/><path d=\"M135 40 L135 360 M165 40 L165 360\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"110\" r=\"13\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"230\" r=\"13\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"146\" cy=\"106\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"106\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"114\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"114\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"226\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"226\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"146\" cy=\"234\" r=\"1.6\" stroke-width=\"0.8\"/><circle cx=\"154\" cy=\"234\" r=\"1.6\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "yarn",
+   "name": "2/26 Nm cashmere, two ends at 12 gg",
+   "composition": "100% cashmere, 15-16 micron",
+   "weight": "12 gauge, finished fabric ~300 g/m2",
+   "consumption": 0.37,
+   "unit": "kg",
+   "est_cost_per_unit": [
+    110,
+    200
+   ],
+   "alternatives": [
+    "2/28 Nm cashmere at 14 gg for a lighter version",
+    "Cashmere-silk 70/30"
+   ],
+   "notes": "Finished M weighs ~300 g; consumption includes ~20% waste (band strip knitted separately). Same yarn lot as KN-001 where both are ordered, to share dye minimums."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buttons",
+   "spec": "15 mm (24L) four-hole, mother-of-pearl, corozo or horn",
+   "qty": 7,
+   "placement": "6 on band, 1 spare",
+   "est_cost_each": [
+    0.5,
+    3.5
+   ]
+  },
+  {
+   "name": "Band backing ribbon",
+   "spec": "1.5 cm silk petersham or cotton grosgrain, pre-shrunk, colour matched",
+   "qty": 1.3,
+   "placement": "Behind button and buttonhole bands (m)",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Main label",
+   "spec": "Woven label at CB neck",
+   "qty": 1,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Care/content label",
+   "spec": "Printed satin label at left side seam",
+   "qty": 1,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Knitting",
+   "spec": "12 gg V-bed, fully fashioned fronts with V shaping decreases 3 needles in from the edge; back and sleeves fully fashioned; tubular cast-on rib."
+  },
+  {
+   "area": "Seams",
+   "spec": "Shoulders, armholes, sides and sleeves linked stitch for stitch."
+  },
+  {
+   "area": "Front band",
+   "spec": "1x1 rib strip with 6 knitted-in horizontal buttonholes, linked on from right hem, round V and back neck, to left hem; band slightly eased (~3%) around back neck to sit flat."
+  },
+  {
+   "area": "Band backing",
+   "spec": "Ribbon hand-slipstitched behind both bands; buttonholes opened through ribbon and hand-finished."
+  },
+  {
+   "area": "Buttons",
+   "spec": "Sewn with matching silk or cashmere yarn, 2 mm shank."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Ends darned; light milling; steam blocked flat on a board with the band pinned straight."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, doubled",
+   "base": 96,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hem width (relaxed)",
+   "how": "Across top of hem rib, relaxed, doubled",
+   "base": 90,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Body length",
+   "how": "HPS to bottom edge of hem rib",
+   "base": 60,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "D",
+   "name": "Across shoulder",
+   "how": "Shoulder linking point to shoulder linking point",
+   "base": 39,
+   "tol": 0.8,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Sleeve length",
+   "how": "Shoulder point to cuff edge along top of sleeve",
+   "base": 60,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Bicep",
+   "how": "2.5 cm below underarm, perpendicular to sleeve fold, doubled",
+   "base": 32,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "G",
+   "name": "Cuff width (relaxed)",
+   "how": "Across cuff, relaxed, doubled",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Hem rib height",
+   "how": "Finished hem rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Cuff rib height",
+   "how": "Finished cuff rib",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Neck width",
+   "how": "HPS to HPS, inside of neck trim",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "L",
+   "name": "V depth",
+   "how": "HPS level to inside of band at V point",
+   "base": 24,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "M",
+   "name": "Front band width",
+   "how": "Finished band, flat",
+   "base": 2.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "N",
+   "name": "Button spacing",
+   "how": "Centre to centre, average of buttons 1-6",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0.2
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "v_depth",
+   "label": "V depth",
+   "default": "mid",
+   "choices": [
+    {
+     "id": "high",
+     "label": "High V, 7 buttons",
+     "instructions": "Raise V point 6 cm, add one button.",
+     "pom_delta": {
+      "L": -6,
+      "N": -0.8
+     },
+     "cost_delta": [
+      0.5,
+      3.5
+     ]
+    },
+    {
+     "id": "mid",
+     "label": "Mid V (base)"
+    },
+    {
+     "id": "deep",
+     "label": "Deep V, 5 buttons",
+     "instructions": "Drop V point 6 cm, remove one button.",
+     "pom_delta": {
+      "L": 6,
+      "N": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "label": "Body length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to waist, 5 buttons",
+     "instructions": "Shorten 8 cm, remove one button, keep spacing.",
+     "pom_delta": {
+      "C": -8
+     },
+     "material_delta": -0.03
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, below hip, 7 buttons",
+     "instructions": "Lengthen 8 cm, add one button.",
+     "pom_delta": {
+      "C": 8
+     },
+     "material_delta": 0.03,
+     "cost_delta": [
+      0.5,
+      3.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "slim",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim (base, ~8 cm ease)"
+    },
+    {
+     "id": "regular",
+     "label": "Regular, for over a shirt (~14 cm ease)",
+     "instructions": "Add 6 cm chest and hem, 2.5 cm bicep, 1 cm across shoulder.",
+     "pom_delta": {
+      "A": 6,
+      "B": 6,
+      "D": 1,
+      "F": 2.5
+     },
+     "material_delta": 0.02
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Pockets",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No pockets (base)"
+    },
+    {
+     "id": "patch",
+     "label": "Small patch pockets 11 x 12 cm",
+     "instructions": "Knit to shape with 1.5 cm rib top, mattress-stitch 14 cm above hem.",
+     "material_delta": 0.02,
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "buttons",
+   "label": "Buttons",
+   "default": "mop",
+   "choices": [
+    {
+     "id": "mop",
+     "label": "Mother-of-pearl (base)"
+    },
+    {
+     "id": "corozo",
+     "label": "Dyed corozo to match yarn"
+    },
+    {
+     "id": "covered",
+     "label": "Self-covered knit buttons",
+     "instructions": "Cover 15 mm metal blanks with a knitted 12 gg disc of the shell yarn.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Navy",
+  "Camel",
+  "Grey melange",
+  "Ivory",
+  "Black",
+  "Burgundy"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Waist",
+  "High hip",
+  "Across shoulder (back)",
+  "Bicep",
+  "Wrist",
+  "HPS to desired hem",
+  "Shoulder point to wrist",
+  "Preferred V depth (mark on a worn top)"
+ ],
+ "labour_minutes": [
+  95,
+  140
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a fine-gauge machine knitter or knitwear studio, not a dressmaker. Ribbon facing and buttonhole finishing are hand work a good knitwear finisher does well."
+  },
+  "mtm_factory": {
+   "notes": "Programmable knitwear MTM; send V depth and button spacing per client so buttonholes are re-placed in the band program."
+  },
+  "bulk_factory": {
+   "notes": "Standard cashmere cardigan line; can share yarn lot and setup with KN-001.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Band lies flat with no flare at hem or ripple around back neck",
+  "Buttonholes align with buttons within 0.2 cm; bands equal length within 0.5 cm",
+  "V shaping symmetric and fully fashioned marks mirrored",
+  "Ribbon fully hidden; slipstitches invisible on the face",
+  "Linking clean; no holes or thin areas; even milling",
+  "Measurements within tolerance on POM A-N"
+ ],
+ "care": "Hand wash cold with cashmere detergent or machine wool cycle 30 C, buttoned; dry flat; store folded; de-pill with a cashmere comb.",
+ "labels": "Woven main label at CB neck; care/content label (100% cashmere, country of origin, RN/CA no. where required) at left side seam.",
+ "packaging": "Buttoned, folded around tissue, spare button on the care label, cotton dust bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Fine V-neck cardigan is a generic garment type. No logo buttons, monogram embroidery, contrast striped band or other signature trims."
+ },
+ "open_questions": [
+  "Mother-of-pearl vs corozo buttons (MOP is animal-derived and costs more).",
+  "Whether to pair with KN-001 in the same colour as a twinset, which shares yarn lot and setup."
+ ]
+}

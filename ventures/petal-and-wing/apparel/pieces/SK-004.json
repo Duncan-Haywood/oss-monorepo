@@ -1,0 +1,409 @@
+{
+ "id": "SK-004",
+ "name": "Knife-pleated midi skirt",
+ "category": "skirt",
+ "occasion": [
+  "day",
+  "work",
+  "evening",
+  "travel"
+ ],
+ "description": "Mid-calf skirt of all-round knife pleats facing one direction, edge-stitched flat from waist to high hip so the pleats sit close over the stomach and swing open below. Made in a crisp wool crepe with heat-set pleats, on a 3 cm waistband with a concealed left-side zip, and lined with a slim A-line silk-blend underskirt.",
+ "design_details": [
+  "About 36 knife pleats all round, each 2.5 cm deep at waist (7.5 cm fabric per pleat), all turning towards the wearer's left",
+  "Pleats edge-stitched 2 mm from the fold from waistband to 18 cm below waist (high hip), released below",
+  "Pleats heat-set by a pleating service on hem-finished panels so they hold through wear and dry cleaning",
+  "3 cm straight waistband with hook-and-bar; 20 cm invisible zip hidden in a pleat at the left side seam",
+  "Separate A-line lining 5 cm shorter than the shell, attached at waist only",
+  "Narrow 1.5 cm machine-blind hem finished before pleating"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M80 58 L220 58 C230 84 240 108 244 132 L262 356 L262.0 356 L248.0 351 L248.0 356 L234.0 351 L234.0 356 L220.0 351 L220.0 356 L206.0 351 L206.0 356 L192.0 351 L192.0 356 L178.0 351 L178.0 356 L164.0 351 L164.0 356 L150.0 351 L150.0 356 L136.0 351 L136.0 356 L122.0 351 L122.0 356 L108.0 351 L108.0 356 L94.0 351 L94.0 356 L80.0 351 L80.0 356 L66.0 351 L66.0 356 L52.0 351 L52.0 356 L38.0 351 L56 132 C60 108 70 84 80 58 Z\" fill=\"#fff\"/><rect x=\"78\" y=\"46\" width=\"144\" height=\"12\" fill=\"#fff\"/><path d=\"M88.8 58 L67.8 132 L52.0 351 M97.5 58 L79.5 132 L66.0 351 M106.2 58 L91.2 132 L80.0 351 M115.0 58 L103.0 132 L94.0 351 M123.8 58 L114.8 132 L108.0 351 M132.5 58 L126.5 132 L122.0 351 M141.2 58 L138.2 132 L136.0 351 M150.0 58 L150.0 132 L150.0 351 M158.8 58 L161.8 132 L164.0 351 M167.5 58 L173.5 132 L178.0 351 M176.2 58 L185.2 132 L192.0 351 M185.0 58 L197.0 132 L206.0 351 M193.8 58 L208.8 132 L220.0 351 M202.5 58 L220.5 132 L234.0 351 M211.2 58 L232.2 132 L248.0 351\" stroke-width=\"0.9\"/><path d=\"M91.2 60 L70.8 130 M100.0 60 L82.5 130 M108.8 60 L94.2 130 M117.5 60 L106.0 130 M126.2 60 L117.8 130 M135.0 60 L129.5 130 M143.8 60 L141.2 130 M152.5 60 L153.0 130 M161.2 60 L164.8 130 M170.0 60 L176.5 130 M178.8 60 L188.2 130 M187.5 60 L200.0 130 M196.2 60 L211.8 130 M205.0 60 L223.5 130 M213.8 60 L235.2 130\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M244 62 L244 128\" stroke-width=\"0.6\" stroke-dasharray=\"1 2\"/><rect x=\"241\" y=\"126\" width=\"6\" height=\"8\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M80 58 L220 58 C230 84 240 108 244 132 L262 356 L262.0 356 L248.0 351 L248.0 356 L234.0 351 L234.0 356 L220.0 351 L220.0 356 L206.0 351 L206.0 356 L192.0 351 L192.0 356 L178.0 351 L178.0 356 L164.0 351 L164.0 356 L150.0 351 L150.0 356 L136.0 351 L136.0 356 L122.0 351 L122.0 356 L108.0 351 L108.0 356 L94.0 351 L94.0 356 L80.0 351 L80.0 356 L66.0 351 L66.0 356 L52.0 351 L52.0 356 L38.0 351 L56 132 C60 108 70 84 80 58 Z\" fill=\"#fff\"/><rect x=\"78\" y=\"46\" width=\"144\" height=\"12\" fill=\"#fff\"/><path d=\"M88.8 58 L67.8 132 L52.0 351 M97.5 58 L79.5 132 L66.0 351 M106.2 58 L91.2 132 L80.0 351 M115.0 58 L103.0 132 L94.0 351 M123.8 58 L114.8 132 L108.0 351 M132.5 58 L126.5 132 L122.0 351 M141.2 58 L138.2 132 L136.0 351 M150.0 58 L150.0 132 L150.0 351 M158.8 58 L161.8 132 L164.0 351 M167.5 58 L173.5 132 L178.0 351 M176.2 58 L185.2 132 L192.0 351 M185.0 58 L197.0 132 L206.0 351 M193.8 58 L208.8 132 L220.0 351 M202.5 58 L220.5 132 L234.0 351 M211.2 58 L232.2 132 L248.0 351\" stroke-width=\"0.9\"/><path d=\"M91.2 60 L70.8 130 M100.0 60 L82.5 130 M108.8 60 L94.2 130 M117.5 60 L106.0 130 M126.2 60 L117.8 130 M135.0 60 L129.5 130 M143.8 60 L141.2 130 M152.5 60 L153.0 130 M161.2 60 L164.8 130 M170.0 60 L176.5 130 M178.8 60 L188.2 130 M187.5 60 L200.0 130 M196.2 60 L211.8 130 M205.0 60 L223.5 130 M213.8 60 L235.2 130\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><rect x=\"80\" y=\"49\" width=\"7\" height=\"6\" rx=\"1\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 60 L260 60 L260 340 L40 340 Z\" fill=\"#fff\"/><path d=\"M40 60 L260 60 L260 90 L40 90\" fill=\"#fff\"/><path d=\"M90 90 L90 340 M150 90 L150 340 M210 90 L210 340\" stroke-width=\"1.2\"/><path d=\"M96 92 L96 220 M156 92 L156 220 M216 92 L216 220\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M90 220 L96 220 M150 220 L156 220 M210 220 L216 220\" stroke-width=\"1\"/><path d=\"M60 90 L90 340 M120 90 L150 340 M180 90 L210 340\" stroke-width=\"0.5\" stroke-dasharray=\"1 3\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm, hip 98 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Wool crepe or wool/poly pleating crepe",
+   "composition": "100% wool crepe (or 55/45 wool/polyester for sharper permanent pleats)",
+   "weight": "200-240 gsm",
+   "width_cm": 150,
+   "consumption": 2.9,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    48
+   ],
+   "alternatives": [
+    "Silk crepe de chine 16-18 momme (softer, pleats need re-setting after cleaning)",
+    "Polyester georgette for a fully permanent, washable pleat",
+    "Wool challis for a softer, more fluid pleat"
+   ],
+   "notes": "Pleated hem circumference ~3x hip: about 300 cm of fabric width per round at base, cut as 2 crossgrain panels of 75 cm skirt length plus hem and pleating allowance; includes ~10% for pleating shrinkage and test strip. 100% wool holds a heat-set pleat less permanently than a blend: put this in open questions."
+  },
+  {
+   "role": "lining",
+   "name": "Cupro or silk/viscose lining",
+   "composition": "100% cupro or silk/viscose",
+   "weight": "70-90 gsm",
+   "width_cm": 140,
+   "consumption": 1.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    22
+   ]
+  },
+  {
+   "role": "waistband interfacing",
+   "name": "Woven fusible interfacing",
+   "composition": "Cotton/viscose",
+   "weight": "~90 gsm",
+   "width_cm": 90,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    10
+   ]
+  },
+  {
+   "role": "pleating service",
+   "name": "Heat-set knife pleating (outsourced)",
+   "composition": "Service, per skirt",
+   "consumption": 1,
+   "unit": "piece",
+   "est_cost_per_unit": [
+    20,
+    60
+   ],
+   "notes": "Pleating houses charge per metre or per panel with a minimum per job; a one-off often hits the minimum. Hand-pressed pleats with steam and press cloth are the atelier fallback (+60-90 min labour, less durable)."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "20 cm, no. 3 coil, colour-matched",
+   "qty": 1,
+   "placement": "Left side seam, inside a pleat",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Flat hook and bar, nickel-free",
+   "qty": 1,
+   "placement": "Waistband left side",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 24-27, colour-matched",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Panel prep",
+   "spec": "Cut 2 crossgrain panels to skirt length + 2 cm hem + 3 cm top allowance. Join panels with 1 cm seams overlocked and pressed open, placing joins on a pleat underfold (inside a pleat back). Leave left side seam open 20 cm for zip."
+  },
+  {
+   "area": "Hem before pleating",
+   "spec": "Overlock raw edge, 1.5 cm machine blind hem (or 1 cm double-turn with fine topstitch for blends), pressed flat; hem finished before pleating so the pleat line runs through it."
+  },
+  {
+   "area": "Pleating",
+   "spec": "Send hemmed panel to pleating service: knife pleats 2.5 cm face / 7.5 cm repeat, direction marked, test strip first. For an atelier hand version: thread-trace fold and placement lines, press each pleat with steam and vinegar-dampened cloth, leave to cool on the board."
+  },
+  {
+   "area": "Fitting the pleats",
+   "spec": "Lay pleated tube on the waist pattern; take in each pleat underfold slightly from hip to waist so the waist reduces from ~100 to 72 cm without changing the pleat face. Thread-baste pleats in place."
+  },
+  {
+   "area": "Edge-stitching",
+   "spec": "Edge-stitch each pleat fold 2 mm from fold from waist to 18 cm below waist, backtacked by hand-pulled threads tied off at the release point."
+  },
+  {
+   "area": "Zip and lining",
+   "spec": "Invisible zip in left side seam, concealed under the adjacent pleat. Lining: A-line, 2 side seams, dart-shaped at waist, 5 cm shorter than shell, double-turned 1 cm hem; joined to skirt at waist; left side seam lining hand-felled to zip tape."
+  },
+  {
+   "area": "Waistband",
+   "spec": "3 cm finished, interfaced; stitched on, folded, inside edge hand-felled or stitched in the ditch; 3 cm underlap with hook and bar."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Final press only from the inside on a pleat board; never press across pleats on the face. Hang 24 h before QC."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, fastened, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip (pleats closed)",
+   "how": "20 cm below waistband seam, pleats lying closed, doubled",
+   "base": 102,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hem sweep (pleats open)",
+   "how": "Along hem, pleats fully extended",
+   "base": 300,
+   "tol": 5,
+   "grade": 8
+  },
+  {
+   "code": "D",
+   "name": "Length",
+   "how": "Top of waistband at side to hem",
+   "base": 78,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "E",
+   "name": "Pleat stitch-down depth",
+   "how": "Waistband seam to release point, at CF",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Pleat face width",
+   "how": "At hem, fold to fold, pleats closed",
+   "base": 2.8,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten panel 16 cm before hemming and pleating.",
+     "pom_delta": {
+      "D": -16
+     },
+     "material_delta": -0.3
+    },
+    {
+     "id": "midi",
+     "label": "Mid-calf (base)"
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle",
+     "instructions": "Lengthen panel 14 cm; check pleating house maximum panel depth.",
+     "pom_delta": {
+      "D": 14
+     },
+     "material_delta": 0.3,
+     "cost_delta": [
+      3,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pleat_release",
+   "label": "Pleat release point",
+   "default": "high_hip",
+   "choices": [
+    {
+     "id": "waist",
+     "label": "Released from waist (fuller, softer)",
+     "instructions": "Omit edge-stitching; pleats basted only at waistband.",
+     "pom_delta": {
+      "E": -18,
+      "B": 4
+     },
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "high_hip",
+     "label": "Stitched to high hip (base)"
+    },
+    {
+     "id": "low_hip",
+     "label": "Stitched to low hip (slimmer)",
+     "instructions": "Edge-stitch to 26 cm below waist; take in underfolds through hip to body measurement + 4 cm ease.",
+     "pom_delta": {
+      "E": 8,
+      "B": -2
+     },
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "pleat_size",
+   "label": "Pleat size",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "fine",
+     "label": "Fine 1.2 cm pleats",
+     "instructions": "Pleat repeat 3.6 cm, ~75 pleats; more stitch-down time.",
+     "pom_delta": {
+      "F": -1.6
+     },
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      5,
+      20
+     ]
+    },
+    {
+     "id": "standard",
+     "label": "2.5 cm pleats (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide 4 cm pleats",
+     "instructions": "Pleat repeat 12 cm, ~22 pleats; same fabric consumption.",
+     "pom_delta": {
+      "F": 1.5
+     },
+     "labour_delta_minutes": -15
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist",
+   "default": "band",
+   "choices": [
+    {
+     "id": "band",
+     "label": "3 cm waistband (base)"
+    },
+    {
+     "id": "elastic_back",
+     "label": "Flat front band, elastic back",
+     "instructions": "Back half of band carries 2.5 cm firm elastic; zip omitted; waist cut to hip measurement over back.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "yoke",
+     "label": "Smooth 10 cm hip yoke, pleats below",
+     "instructions": "Fitted yoke with lining facing replaces stitch-down; pleats start at yoke seam.",
+     "pom_delta": {
+      "E": -8
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 20
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Navy",
+  "Camel",
+  "Forest green",
+  "Ivory",
+  "Rust"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "High hip (10 cm below waist)",
+  "Full hip and its distance below waist",
+  "Stomach projection note",
+  "Waist to desired hem (side)",
+  "Height (with shoes worn)"
+ ],
+ "labour_minutes": [
+  150,
+  230
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Feasible; the atelier either outsources pleating or hand-presses. One fitting on a calico mock-up with paper-pleated top to set the release point; pleating is not reversible so length must be final before sending out."
+  },
+  "mtm_factory": {
+   "notes": "Works if the factory has a pleating partner; the MTM change is mainly in waist take-in and length, cut before pleating. Lead time +1 week for pleating."
+  },
+  "bulk_factory": {
+   "notes": "Bulk-friendly with an in-house or partner pleating line; pleat direction and repeat must be approved on a strike-off. Risk: pleats splaying at panel joins.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "All pleats turn the same way; seam joins hidden in pleat underfolds",
+  "Pleat faces equal width within 0.2 cm at hem with pleats closed",
+  "Edge-stitching ends level all round within 0.5 cm and tied off cleanly",
+  "Hem level within 0.5 cm hanging, no pleats kicking out",
+  "Zip concealed by adjacent pleat; lining not visible below hem",
+  "No press shine or cross-pleat creases on face",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Dry clean only and ask the cleaner to re-press pleats on a pleat board. Hang by the waistband; store loosely twisted or in a pleat sleeve.",
+ "labels": "Main woven label at back waistband inside; care/content label at left side seam of lining. Care label states 'pleats heat-set; do not press across pleats'.",
+ "packaging": "Hung by loops on a clip hanger inside a long garment bag; or rolled lengthwise (pleats twisted) in a tube of tissue for shipping.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Knife-pleated skirts are a generic construction. Not based on any patented pleating process or any brand's micro-pleat garment line; standard heat-set pleating only, no logo or signature print."
+ },
+ "open_questions": [
+  "100% wool vs wool/polyester blend: blend holds permanent pleats far better; pure wool needs re-pressing after cleaning.",
+  "Pleating partner and their minimum charge for a single skirt."
+ ]
+}
