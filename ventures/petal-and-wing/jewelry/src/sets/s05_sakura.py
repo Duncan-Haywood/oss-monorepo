@@ -344,7 +344,7 @@ def build_s05_cuff_branch(size=None):
         bloom(L, 'M', 23.0, float(yy(23.0)), 30, 'blush')
         for (x, y, d, c, back) in [(-7.0, 5.0, 2.5, 'pink', -60), (8.2, -4.6, 2.0, 'blush', 120)]:
             bud(L, x, y, d, c, back)
-        for (x, y, rot) in [(5.8, 3.2, 40), (-5.6, -3.4, 220)]:
+        for (x, y, rot) in [(5.8, 3.2, 40), (-4.3, -2.5, 220)]:
             sprig(L, x, y, rot, 4.0, -0.1)
         for (x, dy, rot) in [(18.2, 1.0, 25), (-18.2, -1.0, 205)]:
             sprig(L, x, float(yy(x)) + dy, rot, 4.0, 0.1)
