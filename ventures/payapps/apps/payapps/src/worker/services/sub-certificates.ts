@@ -17,6 +17,7 @@ import type { AppContext } from "../context";
 import { jobCostCommitments, projects, subCertificates } from "../db/schema";
 import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/ids";
+import { flowDownRequirements } from "./insurance-requirements";
 import type { AttachmentDto } from "./payapps/attachments";
 import { isoDay } from "./payapps/cash";
 import {
@@ -42,6 +43,9 @@ export interface SubCertificateFields {
   notes?: string | null;
   additionalInsured?: boolean;
   waiverOfSubrogation?: boolean;
+  primaryNoncontributory?: boolean;
+  eachOccurrenceCents?: number | null;
+  aggregateCents?: number | null;
 }
 
 const blank = (v: string | null | undefined) => (v ? v : null);
@@ -66,6 +70,9 @@ function dto(
     expiresOn: row.expiresOn,
     additionalInsured: row.additionalInsured,
     waiverOfSubrogation: row.waiverOfSubrogation,
+    primaryNoncontributory: row.primaryNoncontributory,
+    eachOccurrenceCents: row.eachOccurrenceCents,
+    aggregateCents: row.aggregateCents,
     notes: row.notes,
     archived: row.archived,
     files: files.get(row.id) ?? [],
@@ -116,18 +123,25 @@ const toInput = (r: Row): SubCertificateInput => ({
   projectId: r.projectId,
   expiresOn: r.expiresOn,
   archived: r.archived,
+  effectiveOn: r.effectiveOn,
+  eachOccurrenceCents: r.eachOccurrenceCents,
+  aggregateCents: r.aggregateCents,
+  additionalInsured: r.additionalInsured,
+  waiverOfSubrogation: r.waiverOfSubrogation,
+  primaryNoncontributory: r.primaryNoncontributory,
 });
 
 /**
  * What the weekly email checks (shared/cash-digest.ts): the subcontracts on open jobs and every
- * sub certificate the company keeps. The sample job is left out of the email: its subs are invented.
+ * sub certificate the company keeps, with the requirements each job flows down. The sample job is
+ * left out of the email: its subs are invented.
  */
 export async function companySubInsuranceInputs(
   ctx: AppContext,
   orgId: string,
   opts: { excludeSample?: boolean } = {},
 ): Promise<CompanySubInsuranceInput> {
-  const [rows, jobs] = await Promise.all([
+  const [rows, jobs, flowDowns] = await Promise.all([
     ctx.db.select().from(subCertificates).where(eq(subCertificates.orgId, orgId)),
     ctx.db
       .select({
@@ -138,11 +152,13 @@ export async function companySubInsuranceInputs(
       })
       .from(projects)
       .where(eq(projects.orgId, orgId)),
+    flowDownRequirements(ctx, orgId),
   ]);
   const kept = opts.excludeSample ? jobs.filter((j) => !j.isSample) : jobs;
   return {
     subcontracts: await openSubcontracts(ctx, orgId, kept),
     certificates: rows.map(toInput),
+    flowDowns,
   };
 }
 
@@ -151,10 +167,11 @@ export async function listSubCertificates(
   orgId: string,
 ): Promise<SubCertificateListDto> {
   const today = isoDay(ctx.now());
-  const [rows, jobs, files] = await Promise.all([
+  const [rows, jobs, files, flowDowns] = await Promise.all([
     ctx.db.select().from(subCertificates).where(eq(subCertificates.orgId, orgId)),
     jobsOf(ctx, orgId),
     subCertificateFilesByCertificate(ctx, orgId),
+    flowDownRequirements(ctx, orgId),
   ]);
   const names = new Map(jobs.map((j) => [j.id, j.name]));
   const subcontracts = await openSubcontracts(ctx, orgId, jobs);
@@ -163,7 +180,7 @@ export async function listSubCertificates(
   );
   return {
     items: rows.sort(byListOrder).map((r) => dto(r, today, names, files)),
-    gaps: subCertificateGaps(subcontracts, rows.map(toInput), today),
+    gaps: subCertificateGaps(subcontracts, rows.map(toInput), today, flowDowns),
     vendors,
     today,
   };
@@ -232,6 +249,9 @@ export async function createSubCertificate(
     expiresOn: input.expiresOn,
     additionalInsured: input.additionalInsured ?? false,
     waiverOfSubrogation: input.waiverOfSubrogation ?? false,
+    primaryNoncontributory: input.primaryNoncontributory ?? false,
+    eachOccurrenceCents: input.eachOccurrenceCents ?? null,
+    aggregateCents: input.aggregateCents ?? null,
     notes: blank(input.notes),
   };
   checkDates(values.effectiveOn, values.expiresOn);
@@ -270,6 +290,10 @@ export async function updateSubCertificate(
     notes: pick("notes"),
     additionalInsured: patch.additionalInsured ?? row.additionalInsured,
     waiverOfSubrogation: patch.waiverOfSubrogation ?? row.waiverOfSubrogation,
+    primaryNoncontributory: patch.primaryNoncontributory ?? row.primaryNoncontributory,
+    eachOccurrenceCents:
+      patch.eachOccurrenceCents === undefined ? row.eachOccurrenceCents : patch.eachOccurrenceCents,
+    aggregateCents: patch.aggregateCents === undefined ? row.aggregateCents : patch.aggregateCents,
     archived: patch.archived ?? row.archived,
   };
   checkDates(next.effectiveOn, next.expiresOn);

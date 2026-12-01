@@ -19,6 +19,29 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/inventory-sheet-lots.test.ts` (six cases, hand-worked shares; a JOIN_DAYS mutant fails one). Built
   without a seller asking (every Next item waits on demand); not checked on a real seller's sheet. Not done: a
   per-lot "these days are one purchase" choice in the preview for the ambiguous cases.
+
+- A file uploaded under the wrong report is named, not refused or misread (2026-12-01, first-run-walkthrough). A
+  walk from sign-up to a first import, in Chromium against the e2e server, found the Imports form's Report
+  list starts on eBay, and a Poshmark file uploaded on that default got "This doesn't look like a eBay
+  Transaction report: missing required columns". Worse, a Cash App file has eBay's three required columns
+  (Date, Transaction Type, Net Amount), so it was imported as one eBay sale and ten eBay charges without a
+  word. Now `detectReports` (`services/importers/index.ts`) runs every report's parser on the file's first
+  64 KB and ranks the ones that find a row by how many of their known columns the header has
+  (`measureHeaderFit` in `parse.ts`, fed by `readTable`). `betterReport` names one only when it shares at
+  least `MIN_REPORT_FIT` (6) columns and beats the chosen report and every other strictly. Each fixture fits
+  its own report with 8 to 25 columns and any other with 5 or fewer; a Vinted sheet fits Depop's with 4, so it
+  is not named. `importReport` refuses with the named report (`details.suggestedReport`, the missing columns
+  under `details.missing`) both when the chosen parser refuses the file and when it accepts it;
+  `keepReport: true` imports as chosen anyway. The form shows "Import as <report>" (switches the list and
+  imports) and "Import as <chosen> anyway". A file that fits nothing is pointed at the column-matched import.
+  "a eBay" now reads "an eBay" (`withArticle`). Tests: `test/unit/detect-report.test.ts` (every report's
+  fixture against every chosen report, the files of unlisted marketplaces, a 200 KB file),
+  `test/worker/wrong-report.test.ts`, `test/e2e/24-wrong-report.spec.ts`; `books.test.ts`'s wrong-file
+  case now expects the named report. Also fixed: `01-books-to-schedule-c.spec.ts` looked for a "Line 44a
+  business miles" sentence that mileage-log-part-iv had turned into a Part IV row. Not done: no real
+  seller's export has been run through the detection; the empty P&L tables show bare headers with no "nothing
+  imported yet" line (seen on the same walk).
+
 - The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
   previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
   estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)

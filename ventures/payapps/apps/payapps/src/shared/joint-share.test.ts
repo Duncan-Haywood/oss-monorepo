@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allocateJointShare, matchVendor, suggestBills, vendorKey } from "./joint-share";
 import { formatCents } from "./money";
+import { vendorKey as appVendorKey } from "./sub-certificates";
 
 const bills = [
   { id: "12", balanceCents: 300_000, txnDate: "2026-10-20", docNumber: "INV-2" },
@@ -29,6 +30,19 @@ describe("matchVendor", () => {
     ];
     expect(matchVendor("ABC Supply", vendors)).toBeNull();
   });
+
+  it("uses the app's one vendor key, not a copy that can drift", () => {
+    expect(vendorKey).toBe(appVendorKey);
+  });
+
+  it("strips a suffix only at the end and keeps letters outside A to Z", () => {
+    // "co" inside a name is part of it; "Øst" is not "St"; "Müller" is "Muller".
+    expect(matchVendor("Op Supply", [{ id: "1", displayName: "Co-Op Supply" }])).toBeNull();
+    expect(matchVendor("St. Supply", [{ id: "1", displayName: "Øst Supply" }])).toBeNull();
+    expect(
+      matchVendor("Muller Electric", [{ id: "1", displayName: "Müller Electric, Inc." }])?.id,
+    ).toBe("1");
+  });
 });
 
 describe("suggestBills", () => {
@@ -36,6 +50,15 @@ describe("suggestBills", () => {
     expect(suggestBills(400_000, bills)).toEqual(["10"]);
     expect(suggestBills(600_000, bills)).toEqual(["10", "12"]);
     expect(suggestBills(5_000_000, bills)).toEqual(["10", "12", "14"]);
+  });
+
+  it("orders bills of one day by QuickBooks id as numbers, and skips paid ones", () => {
+    const sameDay = [
+      { id: "10", balanceCents: 100, txnDate: "2026-10-01" },
+      { id: "9", balanceCents: 100, txnDate: "2026-10-01" },
+      { id: "8", balanceCents: 0, txnDate: "2026-09-01" },
+    ];
+    expect(suggestBills(100, sameDay)).toEqual(["9"]);
   });
 });
 
@@ -63,5 +86,24 @@ describe("allocateJointShare", () => {
     expect(allocateJointShare(100, bills, ["10", "10"], formatCents).ok).toBe(false);
     expect(allocateJointShare(100, bills, [], formatCents).ok).toBe(false);
     expect(allocateJointShare(0, bills, ["10"], formatCents).ok).toBe(false);
+  });
+
+  it("refuses a share that is not a whole number of cents, and takes a one-cent share", () => {
+    expect(allocateJointShare(Number.NaN, bills, ["10"], formatCents).ok).toBe(false);
+    expect(allocateJointShare(12.5, bills, ["10"], formatCents).ok).toBe(false);
+    expect(allocateJointShare(1, bills, ["10"], formatCents)).toEqual({
+      ok: true,
+      applyTo: [{ billId: "10", amountCents: 1 }],
+    });
+  });
+
+  it("refuses a picked bill that QuickBooks shows as paid", () => {
+    const paid = [
+      ...bills,
+      { id: "11", balanceCents: 0, txnDate: "2026-08-01", docNumber: "INV-0" },
+    ];
+    const r = allocateJointShare(100, paid, ["11", "10"], formatCents);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.problem).toContain("no longer open");
   });
 });
