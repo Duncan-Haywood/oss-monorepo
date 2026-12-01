@@ -39,3 +39,16 @@ The sibling [IRIS 1099 CSV check](https://marisstella.app/irs-iris-1099-csv-chec
 The 2026 forms change. The December 2026 instructions add boxes for cash tips and overtime (P.L. 119-21) and number the 1099-NEC's nonemployee compensation box 1a. The IRS lists IRIS guidelines only through TY2025 so far, so a 2026 file from either export says it uses the 2025 layout and should be checked against the 2026 template when it appears. Nobody has uploaded one of these files to IRIS yet either. And as before, the recipient's tax ID and address columns stay blank, because the books never store them: they come from each W-9.
 
 Everything here is a worksheet and a file to check, not tax advice. Whether a payment is rent, and whether an exemption applies, is for you or your preparer to decide.
+
+## 2026-12-01: holding the checker to the same guidelines
+
+A quality re-audit ([audit file](https://github.com/duncan-haywood/oss-monorepo/blob/main/portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json)) checked the [IRIS 1099 CSV check](https://marisstella.app/irs-iris-1099-csv-check/) against the same TY2025 guidelines, downloaded again from irs.gov, and against the 2025 and December 2026 form instructions. Of the 11 faults the November audit listed, **4 had been fixed, 2 only in part, and 5 were still open**. 9 of 16 checks failed before the fix (the audit file lists each one). The ones a filer would hit:
+
+- A 1099-NEC row with Box 1 blank and **Box 2 checked** (direct sales of $5,000 or more) was refused as "no reportable amount". The guidelines say "Box 1 must be filled in or Box 2 must be checked".
+- The **Combined Federal/State Filing** column was read as a Y/N box. The guidelines define it as a list of states, and their own example, `"AL,CA,DE"`, drew a warning.
+- **Names and addresses** IRIS rejects passed without a warning: `Acme, Inc.` (no commas or periods in a business name), a 36-character street (the limit is 35), `St. Louis` (a city is letters and spaces only). `Sam #7 (East)` drew a warning even though the guidelines allow `#` and parentheses.
+- A ZIP+4 written `75201-1234` passed. The template takes digits only: 5, 9 or 12 of them. The safe fixes now remove the dash.
+- Payer TIN Type accepted ITIN. Only SSN and EIN are allowed there.
+- For years before 2026, 409A deferrals (box 12) and nonqualified deferred compensation (box 15) were flagged from the first cent. The 2025 instructions say at least $600.
+
+All of these are fixed, and 15 new tests pin them to the guideline columns they come from. The page no longer says its rules are "from memory". It now says which rules were read on irs.gov and which were not: the SSN, ITIN and EIN number ranges and the upload limit are still unverified. Still open: no TY2026 template guidelines have been published yet (the December 2026 instructions number the 1099-NEC box 1a), and the state-number, special-data and phone rules are not checked. A later audit will re-check the fixes. Until then, the scores in the audit file are the scores from before the fix.

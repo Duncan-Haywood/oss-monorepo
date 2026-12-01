@@ -29,6 +29,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
   register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
 
+- Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
+  evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
+  A requirement whose files are all tagged to other objectives passed the dashboard's check while its own page
+  warned "Marked met with no evidence", so a shop working from the dashboard never saw it. `evidenceCoverage`
+  (`src/shared/controls/evidence-coverage.ts`) takes per-requirement backing and returns
+  `objectivesWithoutEvidence` (requirement, NIST number, the met objectives no tagged file names) and
+  `objectivesMetWithoutEvidence`: any status but not applicable, left out when the requirement is already in
+  `withoutEvidence`; anything untagged (a file, a link, a kept artifact, a provider's CRM) backs every objective,
+  and for Level 2 a Level 1 file on the same NIST number counts whole or by its tags.
+  `evidenceBackingByControl` (services/evidence) replaces `evidenceCountsByControl` and returns count, whole and
+  tagged per requirement in one pass; `GET /score` passes it. The dashboard's missing-evidence note gains a second
+  list, and the requirements filter gains "Objective met, no evidence". The requirement page now counts a kept
+  artifact as backing the whole requirement, as the dashboard does (it warned before). Tests:
+  `evidence-coverage.test.ts` (unit and worker: tagged file, tagged and untagged link, kept artifact),
+  `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
+  warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
+  assessor).
 - On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
   preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
   left, and the objective most small shops track first and primes score them on. The app holds no shipments, so

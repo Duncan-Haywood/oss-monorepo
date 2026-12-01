@@ -271,7 +271,7 @@ import {
   deleteEvidence,
   deleteKeptArtifact,
   downloadEvidence,
-  evidenceCountsByControl,
+  evidenceBackingByControl,
   linkControlEvidence,
   listEvidence,
   listKeptArtifacts,
@@ -1753,12 +1753,13 @@ routes.put(
 routes.get("/score", validate("query", levelQuery), async (c) => {
   const level = await levelOf(c, c.req.valid("query").level);
   const orgId = c.var.tenant.orgId;
-  const [rows, counts] = await Promise.all([
+  const [rows, backing] = await Promise.all([
     recordsFor(c.var.ctx, orgId),
-    evidenceCountsByControl(c.var.ctx, orgId),
+    evidenceBackingByControl(c.var.ctx, orgId),
   ]);
   const states = statesFrom(rows);
-  const coverage = evidenceCoverage(level, states, counts);
+  const counts = new Map([...backing].map(([id, b]) => [id, b.count]));
+  const coverage = evidenceCoverage(level, states, counts, backing);
   if (level === 1)
     return c.json({ level, level1: scoreLevel1(states), evidenceCoverage: coverage });
   return c.json({
