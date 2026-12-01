@@ -266,6 +266,7 @@ export async function invoiceBatchIif(
     dueDays: number;
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
+    terms?: string | undefined;
   } & BatchNames,
   userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; count: number }> {
@@ -300,6 +301,7 @@ export async function invoiceBatchIif(
         memo: invoiceMemo(p.quote),
         itemName: body.itemName || QBD_DEFAULTS.item,
         incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
+        terms: body.terms,
         lines: p.lines,
       })),
     );
