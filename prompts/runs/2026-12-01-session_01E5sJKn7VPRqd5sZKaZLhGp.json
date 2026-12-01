@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "The first push failed platform/pages/title-length.test.mjs because the new page's <title> was over 70 characters. The site's own suite does not check title length. Shortened it to 'How to quote gun drilling vs peck drilling' and re-ran that test locally (6/6)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {

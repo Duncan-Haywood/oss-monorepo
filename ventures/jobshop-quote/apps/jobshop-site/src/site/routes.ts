@@ -386,7 +386,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-gun-drilling",
       label: "How to quote gun drilling",
-      title: `How to quote gun drilling: deep holes, pecks and the crossover · ${SITE_NAME}`,
+      title: `How to quote gun drilling vs peck drilling · ${SITE_NAME}`,
       description:
         "Quote a deep hole: peck cycle time with full retracts, gun drill time, tool wear a part, the setup, and the quantity where gun drilling beats pecking.",
       changefreq: "monthly",
