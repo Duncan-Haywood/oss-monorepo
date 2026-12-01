@@ -1152,7 +1152,21 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc._claimed_by_slug("the waiver and notice panels' state boxes", "waiver-notice-state-picker", topic))
         # Only the entry's title matches: its own slug does not close its notes.
         self.assertFalse(rc._claimed_by_slug("a preview of the next number", "new-job-state-picker-address", topic))
-        self.assertFalse(rc._claimed_by_slug("state boxes", "state-picker", topic))  # under three words
+        self.assertFalse(rc._claimed_by_slug("state boxes", "state-picker", topic))  # "picker" is not the item's
+
+    def test_two_word_slug_holds_the_item_it_names(self):
+        topic = rc._note_keys("Implemented with no evidence")
+        item = "evidence per assessment objective (a file tagged to 3.1.1[a] rather than the requirement)"
+        self.assertTrue(rc._claimed_by_slug(item, "evidence-per-objective", topic))
+        # Two words lost in a long item are not that item.
+        self.assertFalse(rc._claimed_by_slug("files attached through other tabs to a policy or provider evidence objective",
+                                             "evidence-objective", topic))
+        # A topic word does not stand in for one of the item's own.
+        self.assertFalse(rc._claimed_by_slug("files attached through other tabs", "evidence-files", topic))
+        roadmap = ("## Done\n\n- Implemented with no evidence (2026-12-01, x): flagged. Not done: evidence per assessment\n"
+                   "  objective (a file tagged to 3.1.1[a]), the line in the SSP's self-assessment summary.\n")
+        notes = [note for _, _, note in rc.not_done_notes(roadmap, [], [("evidence-per-objective", "")])]
+        self.assertEqual(notes, ["the line in the SSP's self-assessment summary"])
 
     def test_bets_overview_names_not_done_gaps_when_front_doors_are_crowded(self):
         t = Path(self.tmp.name)

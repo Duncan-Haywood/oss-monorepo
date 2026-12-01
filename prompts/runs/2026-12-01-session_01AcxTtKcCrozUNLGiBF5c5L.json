@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
@@ -39,6 +39,10 @@
     {
       "file": ".github/workflows/priv-payapps-deploy.yml",
       "issue": "Two PRs merged 20 minutes apart (#20878, #20984) each added the same object key, and git merged both cleanly. Per-PR CI cannot catch this kind of merge race, so it only shows up when the deploy fails on main. A post-merge biome check on main, or a merge queue, would catch it before the deploy does."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The REST rate limit (5000/h) is shared by every session on the account. `checks --wait` polling ran out of calls twice in 45 minutes, and a two-minute fix took 100 minutes to land, by which time another PR had fixed the same thing. A longer poll interval, or checking rate_limit before polling, would help."
     }
   ],
   "deviations": [
@@ -46,12 +50,12 @@
       "file": "prompts/goals.md",
       "why": "No post or agent doc was written. The work was a one-line fix to unblock the deploy, and the PR body and this record carry the explanation.",
       "did": "Shipped the fix only",
-      "result": "The deploy is unblocked as soon as this merges"
+      "result": "Not needed in the end: #20934 fixed the same line first, at 11:12"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "The security queue had nothing workable (16 claimed). IDEAS was empty. The router picked ventures/1, and --bets flagged DEPLOY RED on payapps (run 46615555433, a real failure, not runner starvation). The cause was biome noDuplicateObjectKeys in notices.ts, from a merge race between #20878 and #20984. Local checks: biome ci 0 errors; typecheck passes; test:unit 2175 passed and 4 skipped; test:worker 769 passed.",
+  "notes": "The security queue had nothing workable (16 claimed). IDEAS was empty. The router picked ventures/1, and --bets flagged DEPLOY RED on payapps (run 46615555433, a real failure, not runner starvation). The cause was biome noDuplicateObjectKeys in notices.ts, from a merge race between #20878 and #20984. Local checks: biome ci 0 errors; typecheck passes; test:unit 2175 passed and 4 skipped; test:worker 769 passed. CORRECTION after merge: while this PR waited ~70 min on the slow adversarial-llm check and two fleet-wide GitHub API rate-limit lockouts, PR #20934 (company-address-prefill) merged main at 11:12 and removed the same duplicate key. The deploy went green at 11:12 and 11:14. #20995's squash therefore landed only this record; the code change was already on main.",
   "corrections": [],
   "redteam": null,
   "usage": {

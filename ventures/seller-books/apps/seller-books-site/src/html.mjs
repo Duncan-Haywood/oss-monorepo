@@ -203,6 +203,8 @@ ${stackTables(page.body)}
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>
       <a href="${href("/privacy")}">Privacy</a>
+      <a href="${href("/terms")}">Terms</a>
+      <a href="${href("/refunds")}">Refunds</a>
       <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
     </nav>
   </div>
