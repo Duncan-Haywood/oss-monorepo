@@ -207,7 +207,8 @@
       "what": "No test covered the pro-rata weights of the carried opening difference: max(net,0) + 1 survived every unit and worker test, so a fully released line could be handed part of the carry (negative retainage on that line in small cases).",
       "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:706",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20911"
     },
     {
       "severity": "low",
@@ -221,9 +222,10 @@
       "what": "The prior audit's fix_prs listed only PR 20572, while its main defect (line 7) was closed by PR 20567, so the record pointed at the wrong fix for its only medium defect.",
       "where": "portfolio/quality/audits/2026-11-30-payapps.json:1",
       "category": "other",
-      "origin": "audit"
+      "origin": "audit",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20911"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20911"],
   "verdict": "Meets the bar, and the fixes hold. Of the prior audit's 5 defects, all counted fixed by the blanket rule, 3 are closed (line 7 now counts the GC's certificates, by PR 20567, which the prior record did not name; the mid-job carry and the stale comment, by PR 20572), 1 is a documented design choice I agree with, and 1 (large modules) is open and worse. Five hand cases against the shipped engine pass, including a cut billed again on the next line 8, a late certificate that never rewrites a sent application, and a QuickBooks invoice and credit memo that keep the cut open exactly once. 2,842 tests pass and typecheck is clean; 4 of 5 seeded mutants on the fixed code were caught, and the survivor (pro-rata weights of the opening carry) gets a test in this PR."
 }
