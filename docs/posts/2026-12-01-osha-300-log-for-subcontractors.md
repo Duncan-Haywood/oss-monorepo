@@ -3,7 +3,7 @@ title: "The OSHA 300 log for subcontractors: who keeps it, what the 300A totals,
 seo_title: "OSHA 300 log and 300A for subcontractors: rules and dates"
 date: 2026-12-01
 tags: [payapps, for-customers, construction, subcontractors, osha, safety]
-description: "29 CFR 1904 for a trade contractor: more than ten employees means a log, 20 or more means filing the 300A by March 2, and every case needs a 301 incident report. What counts, what to post, what to keep."
+description: "29 CFR 1904 for a trade contractor: more than ten employees means a 300 log, 20 or more means filing the 300A by March 2, and every case needs a 301."
 ---
 
 A GC's prequalification form asks for your OSHA 300A. The 300A is the year-end summary of a log you
