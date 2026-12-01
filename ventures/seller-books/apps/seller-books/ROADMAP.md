@@ -14,7 +14,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   still to pay ("Estimated tax: $812.50 due") and a reminder a week before. The amount is the reminder email's own
   (`yearEstimate` and `quarterFigures`, split out of `reminderFigures` so both read one calculation), worked out on
   every fetch; a covered date says so, a year with no saved figures says that. Per member, like the email: the
-  token is 32 random bytes, only its SHA-256 is stored (`estimate_calendar_feed`, migration 0027), the link is
+  token is 32 random bytes, only its SHA-256 is stored (`estimate_calendar_feed`, migration 0028), the link is
   shown once, a new link stops the old one, and a member who drops below admin or leaves gets the same 404 as an
   unknown token. Ported from apps/cmmc's affirmation feed. The site's `/reseller-tax-calendar` names it. Tests:
   `test/unit/estimate-ics.test.ts` (dates listed by day, titles, RFC 5545 lines, folding), and
@@ -83,6 +83,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   worksheets, the P&L and the ledger CSV. `/crosslisting-taxes` gained the cross-year paragraph and a FAQ.
   Not done: a refund dated in the next year before that year's report is imported is still unseen (import the
   January report before filing); a partial refund across the year end is unchanged (nothing to flag).
+- Rebuilt records labelled (2026-12-01, rebuilt-receipt-label): the "Not done" of the "No receipts?" entry below.
+  A purchase receipt can be marked as a rebuilt record (a statement line, a listing, photos or a dated note put
+  together after the purchase, not the seller's receipt): a "Rebuilt record" box when attaching a file, and
+  "Mark rebuilt" / "Not rebuilt" on each file in the list (`purchase_receipt.rebuilt`, migration 0027;
+  `PATCH /inventory/{lots,items}/:id/receipts/:receiptId`, editors only; `?rebuilt=1` on upload). Such a file
+  still counts as covering the cost, but the "Receipts for what you paid" panel says how many covered items
+  have only rebuilt records (`purchaseProof`'s `rebuiltOnly`, `rebuiltOnlyCents`), and the year-end ZIP puts
+  REBUILT in each such file's name and lists them by name in its README. The shop export carries the flag. The
+  "No receipts?" page's worked year now ticks its two step-2 files as rebuilt (7 items, $194.99, checked
+  against the app's `purchaseProof`). Tests: `test/unit/receipts.test.ts`, `test/unit/zip.test.ts`,
+  `test/worker/purchase-receipts.test.ts` (upload, mark, unmark, proof, other shop, viewer, export, ZIP and
+  README), `../seller-books-site/test/reseller-no-receipts.test.mjs`. Not done: expense receipts have no such
+  mark (an expense rebuilt from a statement is common too); no e2e spec clicks the new box.
 - "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
   the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
   purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),
@@ -95,7 +108,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `../seller-books-site/test/reseller-no-receipts.test.mjs` (both steps against `purchaseProof`, every quote word
   for word, the links). All quotes read 2026-12-01 from irs.gov and Cornell LII; no court case is cited, since
   none was reachable. Not done: a "rebuilt" label on a purchase receipt in the app, so the year-end ZIP's README
-  can say which files are reconstructions (the check counts any file today).
+  can say which files are reconstructions (the check counts any file today). Done 2026-12-01 (rebuilt-receipt-label, above).
 - Reseller tax calendar page and download (2026-12-01, reseller-tax-calendar): the site's `/reseller-tax-calendar`
   is the front door for the "reseller tax deadlines" and "self-employed tax calendar 2027" searches. It lists the
   eleven federal dates from December 31, 2026 to January 31, 2028: both year-end stock counts (line 41), the

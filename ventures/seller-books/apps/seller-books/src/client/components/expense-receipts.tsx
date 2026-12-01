@@ -19,10 +19,17 @@ interface Receipt {
   fileName: string;
   contentType: string;
   size: number;
+  /** Purchase receipts only: a record put together after the fact, not the seller's own receipt. */
+  rebuilt?: boolean;
 }
 
 /** One receipt file sent to an expense, lot or item (`base`, e.g. "/inventory/lots/<id>"). */
-export async function uploadReceipt(orgId: string, base: string, file: File): Promise<Receipt> {
+export async function uploadReceipt(
+  orgId: string,
+  base: string,
+  file: File,
+  opts: { rebuilt?: boolean } = {},
+): Promise<Receipt> {
   if (file.size > MAX_RECEIPT_BYTES) {
     throw new Error(
       `A receipt can be up to ${megabytes(MAX_RECEIPT_BYTES)}; ${file.name} is ${megabytes(file.size)}.`,
@@ -32,7 +39,12 @@ export async function uploadReceipt(orgId: string, base: string, file: File): Pr
   const check = checkReceipt(file.name, bytes);
   if (!check.ok) throw new Error(check.reason);
   const res = await fetch(
-    apiUrl(orgPath(orgId, `${base}/receipts?name=${encodeURIComponent(file.name)}`)),
+    apiUrl(
+      orgPath(
+        orgId,
+        `${base}/receipts?name=${encodeURIComponent(file.name)}${opts.rebuilt ? "&rebuilt=1" : ""}`,
+      ),
+    ),
     {
       method: "POST",
       credentials: "include",
@@ -92,6 +104,7 @@ export function PurchaseReceipts({
       max={MAX_RECEIPTS_PER_PURCHASE}
       what={target.kind}
       listKeys={["lots", "items"]}
+      rebuiltOption
     />
   );
 }
@@ -103,6 +116,7 @@ function Receipts({
   max,
   what,
   listKeys,
+  rebuiltOption = false,
 }: {
   orgId: string;
   base: string;
@@ -111,37 +125,45 @@ function Receipts({
   what: string;
   /** The lists that show a receipt count, refreshed after a change. */
   listKeys: string[];
+  /** Offer to mark a file as a rebuilt record (purchase receipts, rebuilt-receipt-label). */
+  rebuiltOption?: boolean;
 }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rebuilt, setRebuilt] = useState(false);
+  const refresh = () =>
+    qc
+      .invalidateQueries({ queryKey: ["receipts", orgId] })
+      .then(() => Promise.all(listKeys.map((k) => qc.invalidateQueries({ queryKey: [k, orgId] }))));
   const list = useQuery({
     queryKey: ["receipts", orgId, base],
     queryFn: () => api<{ items: Receipt[] }>(orgPath(orgId, `${base}/receipts`)),
   });
   const add = useMutation({
     mutationFn: async (files: File[]) => {
-      for (const f of files) await uploadReceipt(orgId, base, f);
+      for (const f of files) await uploadReceipt(orgId, base, f, { rebuilt });
     },
     onMutate: () => setError(null),
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
     onSettled: () => {
       if (input.current) input.current.value = "";
-      return qc
-        .invalidateQueries({ queryKey: ["receipts", orgId] })
-        .then(() =>
-          Promise.all(listKeys.map((k) => qc.invalidateQueries({ queryKey: [k, orgId] }))),
-        );
+      setRebuilt(false);
+      return refresh();
     },
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(orgPath(orgId, `${base}/receipts/${id}`), { method: "DELETE" }),
-    onSettled: () =>
-      qc
-        .invalidateQueries({ queryKey: ["receipts", orgId] })
-        .then(() =>
-          Promise.all(listKeys.map((k) => qc.invalidateQueries({ queryKey: [k, orgId] }))),
-        ),
+    onSettled: refresh,
+  });
+  const mark = useMutation({
+    mutationFn: (r: { id: string; rebuilt: boolean }) =>
+      api(orgPath(orgId, `${base}/receipts/${r.id}`), {
+        method: "PATCH",
+        body: { rebuilt: r.rebuilt },
+      }),
+    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onSettled: refresh,
   });
   const items = list.data?.items ?? [];
   const full = items.length >= max;
@@ -157,6 +179,24 @@ function Receipts({
               {r.fileName}
             </a>
             <span className="text-xs text-stone-500">{megabytes(r.size)}</span>
+            {r.rebuilt && (
+              <span
+                className="rounded bg-amber-100 px-1.5 text-xs text-amber-900"
+                title="A record put together after the purchase, not the seller's receipt"
+              >
+                Rebuilt record
+              </span>
+            )}
+            {canEdit && rebuiltOption && (
+              <button
+                type="button"
+                className="text-xs underline"
+                disabled={mark.isPending}
+                onClick={() => mark.mutate({ id: r.id, rebuilt: !r.rebuilt })}
+              >
+                {r.rebuilt ? "Not rebuilt" : "Mark rebuilt"}
+              </button>
+            )}
             {canEdit && (
               <button
                 type="button"
@@ -187,6 +227,21 @@ function Receipts({
           />
           <span className="text-xs text-stone-500">
             PDF or photo (JPEG, PNG, WebP, HEIC), up to {megabytes(MAX_RECEIPT_BYTES)}
+          </span>
+        </label>
+      )}
+      {canEdit && !full && rebuiltOption && (
+        <label className="flex items-start gap-2 text-xs text-stone-600">
+          <input
+            type="checkbox"
+            checked={rebuilt}
+            disabled={add.isPending}
+            onChange={(e) => setRebuilt(e.target.checked)}
+          />
+          <span>
+            Rebuilt record: no receipt from the seller, so this is what I put together after the
+            purchase (a statement line, the sale's listing, photos, a dated note). The year-end ZIP
+            names it as one.
           </span>
         </label>
       )}

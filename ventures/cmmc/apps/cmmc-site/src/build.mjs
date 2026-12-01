@@ -27,6 +27,7 @@ import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { buildLeastPrivilegeWorkbook, LP_FILE } from "./least-privilege.mjs";
+import { BANNER_PATH, BANNER_SCRIPT } from "./login-banner.mjs";
 import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mjs";
 import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs";
 import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
@@ -43,6 +44,7 @@ import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
 import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
+import { buildSecurityAssessmentWorkbook, CA_FILE } from "./security-assessment.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -236,6 +238,7 @@ ${indexable ? `<script type="application/ld+json">${jsonLd(page, siteUrl)}</scri
 ${launch.open && page.path === "/sprs-score-calculator" ? SPRS_SCRIPT : ""}
 ${launch.open && page.path === CRM_PATH ? CRM_SCRIPT : ""}
 ${launch.open && page.path === HASH_PATH ? HASH_SCRIPT : ""}
+${launch.open && page.path === BANNER_PATH ? BANNER_SCRIPT : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -403,6 +406,9 @@ export function build({
     // The artifact hasher: its pure part as written, and the page script.
     files["artifact-hash-lib.js"] = readFileSync(join(HERE, "artifact-hash-lib.mjs"), "utf8");
     files["artifact-hash-page.js"] = readFileSync(join(HERE, "artifact-hash-page.js"), "utf8");
+    // The login banner builder: its pure part as written, and the page script.
+    files["login-banner-lib.js"] = readFileSync(join(HERE, "login-banner-lib.mjs"), "utf8");
+    files["login-banner-page.js"] = readFileSync(join(HERE, "login-banner-page.js"), "utf8");
     files["crm-example.js"] =
       `// Built from src/crm-reader.mjs EXAMPLE_CSV; do not edit.\nexport const EXAMPLE_CSV = ${JSON.stringify(EXAMPLE_CSV)};\n`;
   }
@@ -432,6 +438,7 @@ export function build({
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[AUTH_FILE] = buildAuthWorkbook();
   files[LP_FILE] = buildLeastPrivilegeWorkbook();
+  files[CA_FILE] = buildSecurityAssessmentWorkbook();
   files[AUDIT_LOG_FILE] = buildAuditLogWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();

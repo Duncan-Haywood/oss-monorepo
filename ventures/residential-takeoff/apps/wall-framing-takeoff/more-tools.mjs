@@ -94,6 +94,7 @@ export const GROUPS = [
     ["subfloor-sheets.html", "Subfloor sheets, counted"],
     ["how-many-floor-joists.html", "Floor joists and boards, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
+    ["how-many-rafters.html", "Gable rafters: count and length chart"],
     ["hip-roof-rafters.html", "Hip and jack rafters, paired"],
     ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
     ["gable-overhang-framing.html", "Gable overhang framing (barge rafters), counted"],
@@ -104,6 +105,7 @@ export const GROUPS = [
     ["how-much-step-flashing.html", "Step flashing pieces, counted"],
     ["how-much-soffit-and-fascia.html", "Soffit panels and fascia boards, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
+    ["how-much-j-channel.html", "J-channel round openings and rakes, counted"],
   ]],
 ];
 

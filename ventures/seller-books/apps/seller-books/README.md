@@ -35,6 +35,9 @@ The stock bought for resale carries its receipts the same way (purchase receipts
 pallet receipt covers every item in it, or on an item bought on its own. The Inventory page counts the year's purchases
 that have a receipt behind their cost and lists the costliest that do not, and the year-end ZIP has them in
 `purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
+A file the seller put together after the fact (a statement line, a listing, a dated note) can be marked as a rebuilt
+record: the panel counts the items with only rebuilt records, and the ZIP puts REBUILT in each such file's name and
+lists them in its README (migration 0027).
 A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
 seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
 item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).

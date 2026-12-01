@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
+  security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
+  `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
+  (`apps/cmmc-site/src/security-assessment.mjs`). A Schedule sheet prefilled with the 14 families (requirement
+  count and points from `sprs.mjs`) for the shop's own frequency in days, whose Check reads the Assessments log
+  (a complete row for the family or for All within the frequency: Never assessed, Assessment overdue, In order);
+  an Assessments log (date, family, requirements, SP 800-171A method, assessor, result, findings, POA&M item: a
+  result short of Effective is not complete until both are written); a Monitoring sheet (activity, requirements
+  watched, every N days, owner, last done, last result, follow-up). SP 800-171 sets no frequency: the yearly cycle
+  and the nine suggested checks are labelled ours. Linked from CA.L2-3.12.1, CA.L2-3.12.3 and home; the SSP post
+  gains a section. `test/security-assessment.test.mjs` (LibreOffice recalculates every Check and the Summary). Not
+  done: the app has no per-family assessment schedule or monitoring list (it keeps the three-yearly
+  self-assessment and annual affirmation dates); build one if shops ask.
 - Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
   template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
   on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
@@ -1039,6 +1052,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
   audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
   the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
+- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
+  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
+  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
+  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
+  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
+  AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  banner field in the app's SSP for 3.1.9, if shops ask.
 
 ## Must do before a public launch
 
