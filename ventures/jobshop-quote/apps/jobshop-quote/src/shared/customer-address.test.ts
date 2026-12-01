@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AddressError, deliveryLines, parseAddressLines, shipToBlock } from "./customer-address";
 
+const RLO = String.fromCharCode(0x202e);
+
 describe("customer address lines", () => {
   it("cleans and splits typed lines", () => {
-    expect(parseAddressLines(" 100  Main St\r\n\n‮Springfield\tOH ", "bill-to")).toEqual([
+    expect(parseAddressLines(` 100  Main St\r\n\n${RLO}Springfield\tOH `, "bill-to")).toEqual([
       "100 Main St",
       "Springfield OH",
     ]);
