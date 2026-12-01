@@ -471,6 +471,43 @@ export function correctiveActionLogCsv(
   return `${[head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
+/**
+ * The audit programme as CSV, oldest planned first. The columns are the ones the programme import
+ * reads (src/shared/audit-import.ts), so this file read back in changes nothing. The auditor is the
+ * name recorded on the audit (a member's at the time, or an outside auditor's).
+ */
+export function auditProgrammeCsv(
+  list: (Pick<
+    AuditLike,
+    "title" | "clauseIds" | "process" | "plannedOn" | "status" | "completedOn" | "auditorName"
+  > & { summary: string })[],
+  clauseNumber: (clauseId: string) => string,
+): string {
+  const head = [
+    "Audit",
+    "Process",
+    "ISO 9001 clauses",
+    "Planned",
+    "Auditor",
+    "Status",
+    "Done on",
+    "Summary",
+  ];
+  const rows = [...list]
+    .sort((a, b) => a.plannedOn.localeCompare(b.plannedOn) || a.title.localeCompare(b.title))
+    .map((a) => [
+      a.title,
+      a.process,
+      a.clauseIds.map(clauseNumber).join("; "),
+      a.plannedOn,
+      a.auditorName,
+      AUDIT_STATUS_LABEL[a.status],
+      a.completedOn ?? "",
+      a.summary,
+    ]);
+  return `${[head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
 // ---------- dates for the calendar file and the dashboard ----------
 
 /** What a quality date is: a planned internal audit, a corrective action's due date, or its check. */

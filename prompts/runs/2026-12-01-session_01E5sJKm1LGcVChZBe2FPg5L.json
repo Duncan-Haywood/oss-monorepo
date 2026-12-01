@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKm1LGcVChZBe2FPg5L",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T11:27:57Z",
+  "ended": "2026-12-01T11:31:45Z",
+  "wall_minutes": 3.98,
+  "tokens_in": 4979961,
+  "tokens_out": 16904,
+  "cost_usd": 2.0928,
+  "tool_calls": 55,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21024",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at gaps and topics (rebuilt-receipt-label, qbo-customer-picker) that already had open PRs; slug_dupe only showed it after a separate call. Listing the open-PR slugs beside each Not-done line would save the round trips."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "DEPLOY RED for seller-books named PR #21023, which was minutes old with CI queued; correct to leave it, but the line could print the PR's age so a run can tell an active fix from a stalled one without an API call."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended post: the change is an in-app consistency fix for shop members, and the bet's site already has a page per search on mileage and Form 8829; a post about a role-permission fix would be thin.",
+      "did": "Recorded the change in ROADMAP Done and ARCHITECTURE instead.",
+      "result": "PR carries code, tests and docs only."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)",
+    "ventures/seller-books/apps/seller-books/docs/ARCHITECTURE.md (route)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 15 claimed, none workable. Ideas inbox empty. Routed ventures/1. Seller-books deploy red is being fixed by PR #21023 (active, CI queued), left alone. Claimed seller-books --slug saved-mileage-rate-viewers. Local verification: pnpm typecheck pass; biome clean on changed files; worker suite 48 files / 225 tests pass; e2e 24-saved-mileage-rate.spec.ts 1 passed (25.2s).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3b580b31-a5b6-5905-8149-ed12f2eafea5",
+    "transcripts": 1,
+    "first": "2026-12-01T11:27:57Z",
+    "last": "2026-12-01T11:31:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 102,
+        "output": 16904,
+        "thinking": 3124,
+        "cache_read": 4882642,
+        "cache_write_5m": 0,
+        "cache_write_1h": 97217,
+        "api_equivalent_usd": 2.0928,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 102,
+      "output": 16904,
+      "thinking": 3124,
+      "cache_read": 4882642,
+      "cache_write_5m": 0,
+      "cache_write_1h": 97217,
+      "api_equivalent_usd": 2.0928,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 55
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.98,
+      "active_minutes": 3.98,
+      "model_minutes": 2.62,
+      "tool_minutes": 1.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "endpoint, client change, worker test and e2e for a role-visibility fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 95.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

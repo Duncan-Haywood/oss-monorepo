@@ -11,7 +11,7 @@
 //              12 in of eave, packed into 12 ft panels (eaves.mjs, `panelRun: "across"`)
 //   area       soffit square feet x 1.1 / 12 sq ft a panel, rounded up
 //   courses    panels run parallel to the wall in courses, one per 12 in of overhang depth
-//              (eaves.mjs's default, `panelRun: "along"`)
+//              (eaves.mjs, `panelRun: "along"`, its default until 2026-12-01)
 // Fascia:
 //   laid       eave runs (wall plus overhang at each end) and, on a gable, the four rakes along the
 //              slope, packed into 16 ft boards (eaves.mjs)
@@ -44,7 +44,7 @@ export function house(shape, L, W, oh) {
   if (!roof.ok) throw new Error(`${shape} ${L} x ${W} at ${oh} in: ${(roof.errors || []).join("; ")}`);
   const base = { panelWidth: PANEL_WIDTH, panelStock: PANEL_STOCK, fasciaStock: FASCIA_STOCK, waste: WASTE };
   const across = /** @type {any} */ (layoutEaves({ ...base, panelRun: "across" }, roof));
-  const along = /** @type {any} */ (layoutEaves(base, roof));
+  const along = /** @type {any} */ (layoutEaves({ ...base, panelRun: "along" }, roof));
   return {
     shape, L, W, oh, sqFt: across.soffitSqFt, pieces: across.soffitPieces, perPanel: Math.floor(PANEL_STOCK / oh + EPS),
     across: across.panels, area: up((across.soffitSqFt * (1 + WASTE)) / ((PANEL_WIDTH * PANEL_STOCK) / 144)), courses: along.panels,
