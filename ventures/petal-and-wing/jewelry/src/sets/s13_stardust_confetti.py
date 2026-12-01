@@ -74,7 +74,7 @@ def min_gap(sizes, n_gran, aspect, seed):
     return min(out)
 
 
-def confetti(sizes, n_gran, seed=1, aspect=1.25, colors=None, flat=False, plate_t=0.95, stagger=0.7, rim=0.7):
+def confetti(sizes, n_gran, seed=1, aspect=1.25, colors=None, flat=False, plate_t=0.95, stagger=0.55, rim=1.3, lead='pink'):
     """One confetti cluster as (metal, seats) in a local frame. flat=True (pendants, studs, stations, tiara)
     raises the stones so the prong heads stay above the plate's flat back."""
     P, d, is_g = relax_pack(sizes, n_gran, aspect, seed)
@@ -97,10 +97,10 @@ def confetti(sizes, n_gran, seed=1, aspect=1.25, colors=None, flat=False, plate_
         extra = 0.35 * dome + st
         if flat and di >= 2.3:
             extra = max(extra, 1.75 - plate_t)        # prong head stub stays above the back
-        L.seat('prong4' if di < 3.5 else 'prong6', di, x, y, plate_t + fz(di) + extra,
-               cols[(off + 3 * i) % len(cols)], 'dome_gran')
+        col = lead if (i == 0 and lead and not colors) else cols[(off + 3 * i) % len(cols)]
+        L.seat('prong4' if di < 3.5 else 'prong6', di, x, y, plate_t + fz(di) + extra, col, 'dome_gran')
         discs.append(sg.Point(x, y).buffer(di / 2 + 0.1, 32))
-    base = so.unary_union(discs).buffer(rim).buffer(-(rim + 0.2))
+    base = so.unary_union(discs).buffer(rim, 32).buffer(-(rim - 0.15), 32)
     if flat:
         pl = plate(base, plate_t, refine=None)
     else:

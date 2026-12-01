@@ -3,7 +3,7 @@
 Motif language: the forget-me-not's flat five-round-petal flower with a yellow eye, grown in little
 clusters and sprays. Two kinds of bloom share one outline, so every piece reads as the same meadow:
   XL  gem bloom: five 3.0 mm aqua stones in touching bezels as the petals, 2.0 mm yellow eye (~10.7 mm)
-  L   gem bloom: five 2.0 mm aqua stones pave set as the petals, 1.5 mm yellow eye          (~6.8 mm)
+  L   gem bloom: five 1.8 mm aqua stones pave set as the petals, 1.5 mm yellow eye          (~7.8 mm)
   M   metal floret: 2.8 mm round petals, 2.0 mm stone eye (aqua or yellow)                 (~5.9 mm)
   S   metal floret: 2.2 mm round petals, 1.5 mm stone eye (aqua or yellow)                 (~4.7 mm)
 Leaves are narrow and oblong like the real plant's. Palette: aqua, yellow, a touch of white.
@@ -15,7 +15,7 @@ SET = 's06'
 THEME = 'Forget-me-not'
 
 # gem blooms: (petal stone d, eye d, petal ring radius, plate t)
-GEM = dict(XL=(3.0, 2.0, 3.3, 1.0), L=(2.0, 1.5, 2.2, 1.4))
+GEM = dict(XL=(3.0, 2.0, 3.3, 1.0), L=(1.8, 1.5, 2.25, 1.4))
 # metal florets: (petal length, petal width, eye d)
 FLO = dict(M=(2.8, 2.6, 2.0), S=(2.2, 2.1, 1.5))
 
@@ -30,7 +30,7 @@ def gem_bloom_parts(size='XL', petal='aqua', eye='yellow'):
     for i in range(5):
         a = math.radians(90 + 72 * i)
         x, y = r * math.cos(a), r * math.sin(a)
-        discs.append(sg.Point(x, y).buffer(pd / 2 + 0.55, 32))
+        discs.append(sg.Point(x, y).buffer(pd / 2 + (0.55 if pd >= 2.3 else 0.75), 32))
         z = t + 0.43 * pd + 0.35 if pd >= 2.3 else t + 0.15   # pave stones sink into the thicker plate
         seats.append(dict(kind=kind, d=pd, pos=(x, y, z), color=petal))
     seats.append(dict(kind='bezel', d=ed, pos=(0, 0, t + 0.43 * ed + 0.55 if pd >= 2.3 else t + 0.3), color=eye))

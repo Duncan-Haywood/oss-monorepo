@@ -39,7 +39,11 @@ def stone_clover(s, colors=('mint', 'mint', 'pink', 'mint'), plate_t=0.9):
         discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), 0.55, 0.55, origin=(0, 0)), a + 180, origin=(0, 0)),
                                   x, y).buffer(0.6))
     base = so.unary_union(discs).buffer(0.3).buffer(-0.3)
-    return plate(base, plate_t, refine=None), seats
+    gz = plate_t + fz(s) - 0.3
+    # the clover's heart: a small domed boss where the four points meet, tying the tip prongs together
+    boss = union([M.cylinder(gz, 0.8, 0.7, 32).translate([0, 0, 0.2]),
+                  M.sphere(0.75, 20).scale([1, 1, 0.8]).translate([0, 0, gz + 0.15])])
+    return union([plate(base, plate_t, refine=None), boss]), seats
 
 
 def metal_clover(s, pierced=False, center_d=1.5, color='pink', t=1.0):

@@ -19,17 +19,18 @@ from pieces import *  # noqa: F401,F403
 
 SET = 's09'
 THEME = 'Princess Crown'
+_DBG = {}
 PT = 1.0  # plate thickness for the small crowns
 
 # per scale: width, n points, centre height, edge height, rail height, tips, valley stones, hearts, bead r
 CROWN = dict(
-    XL=dict(W=17.0, n=5, hc=10.0, he=6.8, rh=2.3, conc=1.25,
+    XL=dict(W=17.0, n=5, hc=10.0, he=6.8, rh=2.3, conc=0.9,
             tips=[('round', 1.8, 'white'), ('pear', (5, 3), 'white'), ('pear', (6, 4), 'pink')],
             valley=('round', 1.5, 'pink'), hearts=True, bead=0.48),
-    L=dict(W=12.0, n=3, hc=8.6, he=5.6, rh=2.0, conc=1.2,
+    L=dict(W=12.0, n=3, hc=8.6, he=5.6, rh=2.0, conc=0.9,
            tips=[('round', 2.0, 'white'), ('pear', (5, 3), 'pink')],
            valley=None, hearts=True, bead=0.45),
-    M=dict(W=8.6, n=3, hc=7.4, he=4.3, rh=1.8, conc=1.15,
+    M=dict(W=8.6, n=3, hc=7.4, he=4.3, rh=1.8, conc=0.9,
            tips=[('fin', 0.62, None), ('pear', (5, 3), 'pink')],
            valley=None, hearts=True, bead=0.42),
     S=dict(W=6.0, n=3, hc=4.4, he=3.4, rh=2.0, conc=1.1,
@@ -52,6 +53,18 @@ def _spike(xc, hw, y0, yt, conc, n=40):
     return sg.Polygon([(xc - hw, y0 - 0.3)] + left + right + [(xc + hw, y0 - 0.3)]).buffer(0)
 
 
+def fit_heart(region, xc, y0, yt, wmax, rim=0.9, smin=1.5):
+    """largest upright heart window inside `region` with a rim of at least `rim` all round, or None."""
+    inner = region.buffer(-rim)
+    best = None
+    for hs in np.arange(min(wmax * 0.7, (yt - y0) * 0.6), smin - 1e-6, -0.1):
+        for f in np.linspace(0.15, 0.6, 10):
+            h = sa.translate(heart(hs), xc, y0 + (yt - y0) * f)
+            if h.within(inner):
+                return h
+    return best
+
+
 def crown(L, size='M', x=0.0, y=0.0, rot=0.0, colors=None, plate_t=PT, tips=None, flip_rail=False):
     """Place one crown (base centre at x, y; points toward +y before rotation). Returns its height."""
     m, seats, H = crown_parts(size, colors, plate_t, tips)
@@ -71,7 +84,8 @@ def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
     for i, xc in enumerate(xs):
         k = abs(i - mid) / max(mid, 1)
         yt = c['he'] + (c['hc'] - c['he']) * (1 - k) ** 1.3
-        geom.append(_spike(xc, hw + 0.05, rh, yt, c['conc']))
+        spk = _spike(xc, hw + 0.05, rh, yt, c['conc'])
+        geom.append(spk)
         tip = tips[min(len(tips) - 1, int(round(mid - abs(i - mid))))]
         kind, d, col = tip
         if colors and col:
@@ -91,10 +105,10 @@ def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
         else:  # polished bead finial
             geom.append(sg.Point(xc, yt).buffer(d + 0.1, 24))
             extra.append(M.sphere(d, 18).translate([xc, yt, plate_t - 0.05]))
-        if c['hearts'] and yt - rh > 4.0:
-            hs = min(2 * hw * 0.62, (yt - rh) * 0.5)
-            hy = rh + (yt - rh) * 0.27 + hs * 0.05
-            holes.append(sa.translate(heart(hs), xc, hy))
+        if c['hearts']:
+            h = fit_heart(geom[0].union(spk).difference(geom[-1].buffer(0.2)), xc, rh, yt, 2 * hw)
+            if h is not None:
+                holes.append(h)
     # valley stones between points, sitting on the rail top
     if c.get('valley'):
         _, d, col = c['valley']
@@ -109,6 +123,7 @@ def crown_parts(size='M', colors=None, plate_t=PT, tips=None):
     if holes:
         shape = shape.difference(so.unary_union(holes))
     shape = shape.buffer(0.35).buffer(-0.35).buffer(-0.38).buffer(0.38)
+    _DBG[size] = (shape, seats)
     metal = plate(shape, plate_t, refine=None)
     # beaded rail: polished beads along the rail (a stone in the middle at the S scale)
     br = c['bead']

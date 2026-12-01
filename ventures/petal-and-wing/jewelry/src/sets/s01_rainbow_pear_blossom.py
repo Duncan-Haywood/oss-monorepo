@@ -65,7 +65,7 @@ def petal(L, x=0.0, y=0.0, rot=0.0, color='pink', d=(5, 3), dew=True):
     """A single 'fallen petal': one pear stone (point toward +x before rot) with a dewdrop at its tip."""
     pl, pw = d
     seats = [dict(kind='prong', shape='pear', d=(pl, pw), pos=(0, 0, PLATE_T + fz(pw)), rot=0, color=color)]
-    g = sa.scale(fancy_outline('pear', pl, pw), 0.6, 0.6, origin=(0, 0)).buffer(0.55)
+    g = sa.scale(fancy_outline('pear', pl, pw), 0.7, 0.7, origin=(0, 0)).buffer(0.7)
     parts = []
     if dew:
         g = g.union(sg.LineString([(0, 0), (pl / 2 + 0.9, 0)]).buffer(0.55)).union(sg.Point(pl / 2 + 0.9, 0).buffer(0.65))
@@ -101,12 +101,12 @@ def build_s01_ring_cluster(size=6.0):
 
 
 @set_piece('s01-ring-half-eternity', 'Rainbow Petal Half-eternity Band', 'ring', SET,
-           'Seven pastel pear petals in a row across the top of the band, a silver dewdrop at each point.')
+           'Five pastel pear petals in a row across the top of the band, a silver dewdrop at each point.')
 def build_s01_ring_half_eternity(size=6.0):
     def lay(L):
-        n = 7
+        n = 5
         for i in range(n):
-            petal(L, (i - (n - 1) / 2) * 7.0 - 0.9, 0, 0, rb(i))
+            petal(L, (i - (n - 1) / 2) * 6.9 - 0.9, 0, 0, rb(i))
     return ring('s01-ring-half-eternity', lay, size, 'slim', w_bot=2.0, w_top=2.4, t_bot=1.5, t_top=1.6)
 
 
