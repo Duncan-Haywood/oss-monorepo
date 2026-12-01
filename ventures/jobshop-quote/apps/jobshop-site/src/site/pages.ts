@@ -97,7 +97,6 @@ import {
   cutCostPerPartCents as laserCutCostPerPartCents,
   priceLaserExample,
 } from "./laser-example";
-import { acceptableUsePage, refundsPage, termsPage } from "./legal";
 import {
   EXAMPLE as MARKING_EXAMPLE,
   type MarkingBreak,
@@ -106,6 +105,7 @@ import {
   plateFrom,
   priceLaserMarkingExample,
 } from "./laser-marking-example";
+import { acceptableUsePage, refundsPage, termsPage } from "./legal";
 import {
   type MarkupBreak,
   marginFromMarkup,
