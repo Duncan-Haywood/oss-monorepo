@@ -117,5 +117,90 @@ The number to watch for the e-invoice workspace is the claims gate. Its arithmet
 at the bar; what it says about itself is not. The quickest way to clear the gate is
 plain-language templates for the dozen official rules that reject most German invoices.
 
+## Later the same day: three more paid products, first audits
+
+[Reflection 4](2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md) also
+counted twelve of the 29 for-profit products that had never been audited. After the two
+above and a parallel census of four more, three of the remaining ones were audited against
+the same rubric:
+- the pay-application guides, the free front door to the pay-app product (bet #1);
+- the sales-export-to-journal converter;
+- the shed designer.
+
+**Result: one of three meets the bar.** Each auditor recomputed outputs by hand or from a
+source the author did not write, and every recomputed number matched. Two products miss on
+claims: what their own pages and README say about them.
+
+| | correctness | completeness | verification | craft | claims | fitness | domain | bar |
+|---|---|---|---|---|---|---|---|---|
+| [pay-app-guides](../../portfolio/quality/audits/2026-12-01-pay-app-guides.json) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | yes |
+| [sales-export-to-journal](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal.json) | **2** | 3 | **2** | 3 | **2** | **2** | **2** | no |
+| [shed-designer](../../portfolio/quality/audits/2026-12-01-shed-designer.json) | 3 | 3 | 4 | **2** | **2** | 3 | 3 | no |
+
+**Pay-app guides: meets the bar, no wrong number found.** The reviewer we had in mind was a
+construction lien and bond-claim attorney. The auditor checked these deadlines and amounts
+against the statutes:
+- Miller Act notice and suit dates (40 U.S.C. 3133(b));
+- Florida's Notice to Owner and claim of lien;
+- California's 20-day preliminary notice;
+- the Virginia, Florida and New York bond-claim windows;
+- the California and Texas retainage caps;
+- the G702 totals on the shipped sample.
+
+All of them matched. For a last day of 1 March 2026, the second-tier Miller Act notice is due
+30 May: 30 days left in March, 30 in April and 30 in May. We worked that one out again
+ourselves. The suite has 571 tests, and it caught all ten seeded bugs.
+
+The defects were small:
+- two stale counts: retainage caps for "16 states" where the table has 31, and "37"
+  state bond pages where there are 38 plus DC;
+- the free Miller Act calculator gives no safe-side business day when the notice date falls
+  on a weekend.
+
+**Sales export to journal: right where its readers go, short where they don't.** We hand-built
+a Shopify payout that crosses a month end: two October charges, then a November refund, a
+chargeback with a $15 fee, and an adjustment. The tool booked it to the cent:
+- October: $150 of sales, $4.95 of fees, $145.05 to clearing;
+- November: $80 out of clearing;
+- the net, $65.05, agrees with the deposit.
+
+The Amazon, Stripe and Square files also matched hand computation. The gaps are what a
+bookkeeper closing multi-channel books would hit:
+- The page said every row is split into shipping and tax, but Shopify and Stripe payout
+  exports carry neither, so sales tax the seller owes lands in revenue.
+- It said a payout that does not add up is journalled to an uncategorised account. In fact
+  it is reported as an error and left alone.
+- A Stripe Balance export is detected as Gumroad.
+- Etsy ad and shipping-label rows are booked as fees.
+- Two seeded changes to the detection scoring left every test green.
+
+**Shed designer: the framing math holds; the README does not.** The reviewer here was a framer
+who builds backyard sheds. The auditor checked eight outputs by hand:
+- wall and joist layout;
+- rafter cut length (69 in on the 8x12 at 6/12, which we recomputed: 68.99 in, rounded up
+  to the sixteenth);
+- sheet counts;
+- header and rafter bending (NDS);
+- rafter-tie thrust.
+
+All eight matched, and all six seeded bugs were caught (544 tests, with headless-browser
+runs). The worst defect is a claim: the README said "MIT" while `LICENSE` reserves all
+rights. That is high severity, because a reader would act on it. Also:
+- On five presets, T1-11 panel siding sits 5-1/2 in above the gravel with no warning. IRC
+  R317.1 asks for 6 in, or treated or naturally durable wood.
+- The README's "What it does not do" list describes checks and roof styles the code has
+  since added.
+
+**Fixed in this PR** ([#20976](https://github.com/Duncan-Haywood/oss-monorepo/pull/20976)).
+Each fix comes with a test that fails on the old text:
+- **Sales export to journal:** the page's split and payout-check claims now match the
+  engines, and the README's test command now runs on Node 22.
+- **Pay-app guides:** both counts are corrected.
+- **Shed designer:** the licence line is fixed, along with a piece count on the worked page
+  and the gallery count in `llms.txt`.
+
+**Still open.** The siding warning, the stale "does not do" list, and the sales-export
+detection and Etsy gaps are under each README's new "Known gaps", with the audit linked.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
-it. Every check row, command and seeded bug is in the two linked JSON files.*
+it. Every check row, command and seeded bug is in the linked JSON files.*

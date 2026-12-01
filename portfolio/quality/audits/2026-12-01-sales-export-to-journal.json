@@ -158,7 +158,8 @@
       "what": "The hero, FAQ and JSON-LD promise every row is split into 'sales, shipping, tax, fees and refunds', but the Shopify and Stripe readers have no tax or shipping category: the gross charge, including sales tax the seller must remit and shipping the buyer paid, is credited to Sales, overstating revenue and omitting the sales tax liability; the page does not say this for those platforms",
       "where": "ventures/sales-export-to-journal/index.html:70",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
     },
     {
       "severity": "medium",
@@ -179,7 +180,8 @@
       "what": "The model section says a payout whose rows do not add up has 'the difference journalled to an uncategorised account'; the readers raise an error and journal the rows' sum (65.05 against a stated 60.00), with no uncategorised line. Refusing is the safer behaviour; the sentence is wrong",
       "where": "ventures/sales-export-to-journal/index.html:121",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
     },
     {
       "severity": "medium",
@@ -193,7 +195,8 @@
       "what": "README's test command 'node --test ventures/sales-export-to-journal/' fails on Node 22 (Cannot find module, fail 1); the working command is 'cd ventures/sales-export-to-journal && node --test \"*.test.mjs\"'",
       "where": "ventures/sales-export-to-journal/README.md:20",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"
     },
     {
       "severity": "low",
@@ -210,6 +213,6 @@
       "origin": "spec"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"],
   "verdict": "The hub gets the arithmetic right where it reads the file as intended: on hand-built Shopify, Amazon V2, Stripe reconciliation and Square exports every journal matched a hand computation to the cent, debits equalled credits, month-end splits were dated correctly and the payout proof agreed, and the 17 engines are byte-identical to their single-platform tools. It misses the bar on correctness, verification and claims (all 2): a Stripe balance-history export is detected as Gumroad and its refunds and chargebacks are booked as negative sales, Etsy ads and shipping labels collapse into Fees when the statement carries them in 'Fees & Taxes', the page promises a tax and shipping split that the Shopify and Stripe readers do not make (sales tax collected lands in revenue), it says unbalanced payouts are journalled to an uncategorised account when they are not, and two of three seeded mutants in the hub's own scoring survive 92 green tests."
 }
