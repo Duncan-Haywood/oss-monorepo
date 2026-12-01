@@ -134,6 +134,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-waterjet-cutting")}">How to quote waterjet cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-surface-grinding")}">How to quote surface grinding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">How to quote cylindrical grinding</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-gear-hobbing")}">How to quote gear hobbing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-routing")}">How to quote CNC routing</a></li>

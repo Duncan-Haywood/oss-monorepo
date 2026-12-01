@@ -147,6 +147,10 @@ class WaitFor(unittest.TestCase):
         self.assertTrue(is_marker("exit: 1", "exit:"))
         self.assertFalse(is_marker("the rc=0 line", "rc="))
         self.assertFalse(is_marker("rc0", "rc="))
+        # Friction 2026-11-30 22:15: `--marker DONE-` on a log ending `DONE-0`.
+        self.assertTrue(is_marker("DONE-0", "DONE-"))
+        self.assertTrue(is_marker("BUILD#3", "BUILD#"))
+        self.assertFalse(is_marker("not DONE-0", "DONE-"))
 
     def test_bare_marker_matches_name_equals_value(self):
         # friction 2026-11-16: --marker BUILD_EXIT timed out on a log ending BUILD_EXIT=0
@@ -154,13 +158,6 @@ class WaitFor(unittest.TestCase):
         self.assertTrue(is_marker("BUILD_EXIT=0", "BUILD_EXIT"))
         self.assertFalse(is_marker("BUILD_EXIT_CODE=0", "BUILD_EXIT"))
         self.assertFalse(is_marker("the BUILD_EXIT=0 line", "BUILD_EXIT"))
-
-    def test_marker_ending_in_dash_is_a_prefix(self):
-        # friction 2026-11-30 22:15: --marker DONE- timed out on a log ending DONE-0
-        from wait_for import is_marker
-        self.assertTrue(is_marker("DONE-0", "DONE-"))
-        self.assertTrue(is_marker("DONE-", "DONE-"))
-        self.assertFalse(is_marker("not DONE-0", "DONE-"))
 
     def test_default_accepts_the_harness_task_file_ending_and_a_dash(self):
         with tempfile.TemporaryDirectory() as d:

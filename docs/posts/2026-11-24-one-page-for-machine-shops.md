@@ -2,7 +2,7 @@
 title: "One page for machine shops: quoting, CMMC and the free tools already here"
 seo_title: "Software for CNC job shops: quoting, CMMC, ISO 9001"
 date: 2026-11-24
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [manufacturing, machine-shops, cmmc, quoting, iso-9001, for-customers]
 description: "Quoting software (Job Shop Quote) and a CMMC workspace, both free to start, and free tools for CNC shops, mapped to four shop problems."
 ---
@@ -1847,3 +1847,28 @@ Job Shop Quote's code prices both routes with the app's costing engine, checks
 every figure to the cent and checks the crossover at 17 and 18. The app does
 not time grinding or pick the route, so that arithmetic is the estimator's,
 and the guide says so.
+
+## Update, 1 December 2026: hobbing gears one at a time or stacked
+
+On a narrow gear the hob spends a large part of every cycle running in to
+full depth, and stacking blanks on the arbor shares that run-in. A new guide,
+[how to quote gear hobbing](https://marisstella.app/jobshop/how-to-quote-gear-hobbing),
+works a made-up 1045 spur gear (36 teeth, 12 diametral pitch, 0.75 in face,
+bored and keyed, black oxided by a vendor) one blank at a time and five to a
+stack at 10, 50 and 250 gears:
+
+- **The approach is 44% of a single gear's travel.** A 2.5 in hob cutting
+  0.1875 in deep reaches full depth after √(0.1875 × 2.3125) = 0.658 in, so
+  one gear is 1.508 in of travel and 8.89 min at the made-up feed; five on the
+  arbor are 5.32 min a gear.
+- **A short last stack pays the whole approach.** Six gears are one full
+  stack and one gear on its own: 5.91 min a gear against 5.32 for five.
+- **Stacking pays from 5 gears.** At 4 the longer stack setup still costs
+  more ($418.20 against $411.68); at 50 gears stacked is $28.56 each against
+  $33.76, and at 250, $24.87 against $30.52.
+
+Every speed, feed, hob size and rate in it is made up. A test in Job Shop
+Quote's code prices both routes with the app's costing engine, hob regrinds
+included as a bought cost a gear, checks every figure to the cent and checks
+the crossover at 4 and 5. The app has no gear model, so that arithmetic is
+the estimator's, and the guide says so.

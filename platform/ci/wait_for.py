@@ -87,18 +87,18 @@ def is_marker(line, marker):
     `EXIT 0` (an `echo EXIT $?` line), `DONE` matches `DONE in 42 s`. A marker
     inside a line (`not DONE yet`) does not count (friction 2026-11-11: `--marker
     EXIT` waited its full 540 s timeout on a log that ended `EXIT 0`). A marker
-    that ends in `=` or `:` is a prefix: `rc=` matches `rc=0` (an `echo rc=$?`
+    that ends in punctuation is a prefix: `rc=` matches `rc=0` (an `echo rc=$?`
     line; friction 2026-11-13, the same 540 s wait). A bare word followed by `=`
     counts too: `--marker BUILD_EXIT` matches `BUILD_EXIT=0` (friction 2026-11-16,
-    a full timeout on a log whose last line was exactly that). A marker ending
-    in `-` is a prefix as well: `DONE-` matches `DONE-0` (an `echo DONE-$?`
-    line; friction 2026-11-30 22:15, a full timeout on a log ending so)."""
+    a full timeout on a log whose last line was exactly that)."""
     s = line.strip()
     # A marker given with trailing space (`--marker 'exit '`) meant "exit, then
     # anything", but no stripped line ends in a space, so it never matched: a full
     # 540 s wait on a log ending `exit 0` (friction 2026-11-19). Strip it here.
     marker = marker.strip() or marker
-    if marker[-1] in "=:-" and s.startswith(marker):
+    # Any punctuation at the end makes it a prefix, not only `=` and `:`: `--marker DONE-`
+    # timed out on a log whose last line was `DONE-0` (friction 2026-11-30 22:15).
+    if not (marker[-1].isalnum() or marker[-1] == "_") and s.startswith(marker):
         return True
     return s == marker or (s.startswith(marker) and s[len(marker)] in " \t:-=")
 

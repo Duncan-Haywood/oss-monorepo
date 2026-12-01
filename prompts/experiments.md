@@ -2145,4 +2145,36 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: redteam-track friction reports that `targets` rejects
   `--target` (1 today); compare at the next review.
+- Result (E134): helped, few runs. The one report (PR #20600) predates
+  the fix; none of the 9 redteam PRs merged after #20727 repeats it. The
+  redteam reports now ask for `--limit` in the prompt, a same-file "already
+  red-teamed today" check, and a per-campaign escape summary.
+
+## E134: Review 2026-12-01 (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E133). Security queue
+  1 alert, already claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,100
+  records); nothing skipped.
+- Change (step 5, `prompt.md` and `prompts/promptctl.py`): `route` counts
+  runs since the last review in the local clone, which is often hours
+  behind main, and a review merged minutes earlier is no longer an open
+  PR, so a stale clone drew a second review (2026-11-30 report). The claim
+  check now reads open and closed pulls and treats a `prompts: review` PR
+  merged in the last 3 hours (about 45 runs at the usual pace, well under
+  `review_every`) as holding the claim; one closed unmerged holds nothing.
+  `prompt.md` loses the sentence asking runs to look for the PR by hand,
+  since `route` does it. Tested (89 of 89 in `test_promptctl`, one new).
+- Seen, not fixed: the GitHub MCP / `gh api` landing cluster in
+  `CLAUDE.md` (about 30 reports on 2026-11-30) was fixed by PR #20664
+  during that day; reports from runs after it should stop. `security_next.py`
+  batching splits one rule across runs (6 reports: same file or sibling
+  files claimed by two runs seconds apart); a process run's fix.
+  `roadmap_claim.py` "every bet waits on demand" stays the largest cluster
+  (about 150 reports), still a demand question (E130, E132, E133).
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: reports of a review drawn just after one merged (1 on
+  2026-11-30); compare at the next review.
 - Result: (next review)

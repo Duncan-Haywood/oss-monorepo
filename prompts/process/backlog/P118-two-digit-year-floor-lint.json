@@ -1,0 +1,25 @@
+{
+  "id": "P118",
+  "title": "Lint YYYY-MM / YYYY-MM-DD parsers that feed Date.UTC with no year floor",
+  "status": "open",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 2,
+  "problem": "A browser date or month box keeps a year typed as '26' as 0026, and Date.UTC reads years 0-99 as 1900-1999, so a deadline tool prints dates in the 1920s. Red-team runs have now fixed the same class three times by hand, one parser at a time.",
+  "evidence": [
+    "2026-11-28: isoDate / isCalendarDate (payapps): 0026-05-01 dated a Miller Act suit in 1927",
+    "2026-12-01: tx-dates.ts parseMonth and pay-app-guides/txnotice.mjs parseMonth: 0026-03 work had a notice due 1926-06-15 (docs/reports/redteam-2026-12-01-two-digit-year-months.md)"
+  ],
+  "change": "A platform/ci/check_year_floor.py that finds a regex capturing a 4-digit year (/^(\\d{4})-(\\d{2})/) whose groups reach Date.UTC (or new Date(y, ...)) in the same function with no year floor (>= 1900, < 100, or a toISOString round trip), over ventures/ (excluding demoted tools or allowlisting them), with a test of a failing and a passing sample. Starts green after fixing or allowlisting the hits listed in the report.",
+  "touches": [
+    "platform/ci/check_year_floor.py",
+    "platform/ci/test_check_year_floor.py"
+  ],
+  "metric": "two-digit-year defects found by red-team runs",
+  "baseline": "3 parsers fixed by hand, 2026-11-28 to 2026-12-01",
+  "opened": "2026-12-01",
+  "source": "prompts/runs/2026-12-01-session_01AcxTtGTyRxYmsgMBycEBTU.json",
+  "pr": null,
+  "result": null,
+  "history": []
+}
