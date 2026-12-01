@@ -95,7 +95,14 @@ in order:
    calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
    test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
    fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
-   moves pinned totals: a later run should flip it and re-pin), no channel allowance off the piece length.
+   moves pinned totals: a later run should flip it and re-pin; **done 2026-12-01**, soffit-across-default:
+   `layoutEaves` hangs panels across unless `panelRun: "along"`, so the CLI, the material list, the
+   priced list and the takeoff page all count across; the page gained a "Soffit panels hung" select,
+   saved with the plan; both editions), no channel allowance off the piece length. What moved: 12 in
+   overhangs within a panel (the Z outline 12 to 11 panels), 16 to 20 in overhangs up to a third fewer
+   (the 16 in example gable 14 to 10, the 18 in hip 27 to 20); pins re-derived by hand in
+   `eaves.test.mjs`, `page.test.mjs`, `materiallist.test.mjs`, `ventilation.test.mjs`, the bench's
+   "along" column now asks for it by name; `eval-material-list-click.mjs` clicks the select.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
@@ -304,6 +311,13 @@ Ticked items are on `main`.
       below; off by default), a "Butt joints" select on the free siding calculator, and the free edition's
       `how-much-siding.html` re-measured with `studs()` in `siding-bench.mjs`: 10.5% over net at 16 in centres,
       11.5% at 24 in, against 7.8% with joints anywhere; net + 10% short on 5 and 11 of 20 houses.
+      Waste factors by material, **done 2026-12-01** (waste-factors-by-material): `construction-waste-factors.html`
+      (both editions) puts the eleven measured pages side by side, each row against its rule of thumb, for the
+      "construction waste factor" searches; it measures nothing itself, and `construction-waste-factors.test.mjs`
+      checks every figure in a row appears on the page the row links to (a changed source figure fails it).
+      The paid edition's `how-much-siding.html`, `siding-bench.mjs` and its test lacked the 2026-11-30
+      joints-on-studs section; ported from the free edition. Not done: drywall, trim and flooring waste are
+      not measured, so they are not on the hub.
 - [x] **How to do a framing takeoff, worked** (2026-11-28, free edition: `takeoff-example.mjs`,
       `how-to-do-a-framing-takeoff.html`, a front-door guide for the "framing takeoff" searches):
       Open House Plans 1 taken off in six steps, 436 pieces to a 276-board order; every count pinned

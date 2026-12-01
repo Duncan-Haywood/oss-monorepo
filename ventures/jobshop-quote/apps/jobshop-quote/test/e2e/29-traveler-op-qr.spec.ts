@@ -72,12 +72,21 @@ test("a traveler code marks the operation done from a phone, through sign-in", a
   await expect(c.getByText("Saved. Shop load plans only what is left.")).toBeVisible();
   await expect(c.getByText("Recorded done through Op 20.")).toBeVisible();
   await expect(c.getByRole("button", { name: "Undo: back to through Op 10" })).toBeVisible();
+  // The clock on the same operation: start, see it running, stop (op-time-clock).
+  await c.getByRole("button", { name: "Start the clock on Op 20" }).click();
+  await expect(c.getByText(/Your clock is running since/)).toBeVisible();
+  await expect(c.getByText(/1 clock running/)).toBeVisible();
+  await c.getByRole("button", { name: "Stop the clock on Op 20" }).click();
+  await expect(c.getByRole("button", { name: "Start the clock on Op 20" })).toBeVisible();
   if (process.env.OP_QR_SHOT) await p.screenshot({ path: process.env.OP_QR_SHOT, fullPage: true });
 
   // The office sees it on the quote's Job card, and shop load counts the rest only.
   await page.goto(`/app/${orgId}/quotes/${q.id}`);
   const job = card(page, "Job");
   await expect(job.getByRole("combobox", { name: "BRK-1001: operations done" })).toHaveValue("2");
+  // The clocked stretch shows on the quote's "Time on the floor" card beside the quoted time.
+  const floor = card(page, "Time on the floor");
+  await expect(floor.getByText("Clocked stretches (1)")).toBeVisible();
   const load = await api<{ jobs: { opsDone: number; opsTotal: number }[] }>(
     page.request,
     base,

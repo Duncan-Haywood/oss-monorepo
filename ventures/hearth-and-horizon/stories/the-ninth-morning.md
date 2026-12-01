@@ -28,7 +28,7 @@ That was true, and he had no answer to it, so he lit his coals.
 
 * * *
 
-The parish of Nuestra Señora de la Paz had Mass at half past four. People came from a quarter to four in the dark, by tricycle and on foot and in the back of a farm truck from the barrios out past the irrigation canal, and some bought before Mass and most bought after, when it was still dark and they were hungry and the bell was still going. From five forty to about half past six both stalls had queues. Then the sky went grey over the rice fields and the queues thinned to stragglers and children sent back for a second piece, and by seven it was over.
+The parish of Nuestra Señora de la Paz had Mass at half past four. People came from a quarter to four in the dark, by tricycle and on foot and in the back of a farm truck from the barrios out past the irrigation canal, and some bought before Mass and most bought after, when it was still dark and they were hungry and the bell was still going. From five forty to about half past six both stalls had queues. Then the sun came up over the rice fields and the queues thinned to stragglers and children sent back for a second piece, and by seven it was over.
 
 Jomar could do forty-four pieces an hour if nothing went wrong. Eleven pots, a round every fifteen minutes, coals under the pot and coals on the lid, banana leaf, batter, then the egg and the cheese pressed on top halfway through, so the cheese browned and the edge of the leaf blackened and curled. On the ship he had run a station that did eggs to order for four hundred an hour. This was slower and much harder. Clay is not steel. Every pot ran at its own heat. The third pot from the left burned on one side.
 
@@ -242,7 +242,7 @@ Jomar thought about Liezel's *one morning*. He thought about the third pot. He t
 
 "That is a fair way to put it to her. I would put it to her before you do it, not after."
 
-He did. He rang her at the hospital on her break, at half past one, and said it in about those words. There was a long silence on the line, and somebody paging a doctor in the background.
+He did. He rang her at the hospital on her break, in the evening, and said it in about those words. There was a long silence on the line, and somebody paging a doctor in the background.
 
 "If she's at eighty-five tomorrow," Liezel said, "you'll tell me the truth about it."
 
@@ -290,7 +290,7 @@ Jomar looked at the phone on the table.
 
 "He's right about the arithmetic," Kuwenta said. "If she stays at a hundred tomorrow and you cut, you make about five thousand two hundred and fifty instead of four and a half thousand. Seven hundred and fifty pesos. She makes about two thousand instead of four and a half: she loses two and a half thousand. And it is true that the rule she follows cannot answer a cut on the last morning, because there is no morning after it to answer on.
 
-"There is an older argument that goes further than Bong. If you would both cut on the last morning, because nothing comes after it, then the eighth morning is really the last one where anything can be answered, so you would cut on that one too. And then the seventh. And so on back to the first. Worked through properly, the theory says two careful players who both know exactly when the game ends should cut on every morning of it, and never trust each other at all. That is the theory. People who actually play it, over and over, mostly do not do that, and do better than the theory says they will."
+"There is an older argument that goes further than Bong. If you would both cut on the last morning, because nothing comes after it, then nothing done on the eighth morning can be answered either, so it is really the last one, and you would cut on that one too. And then the seventh. And so on back to the first. Worked through properly, the theory says two careful players who both know exactly when the game ends should cut on every morning of it, and never trust each other at all. That is the theory. People who actually play it, over and over, mostly do not do that, and do better than the theory says they will."
 
 "See," said Bong. "Even the theory."
 
