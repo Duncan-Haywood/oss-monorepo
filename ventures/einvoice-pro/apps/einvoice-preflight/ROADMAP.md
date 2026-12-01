@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
+  the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
+  may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
+  out one § 33 omission at a time: no invoice number BR-02, no buyer BR-07/BR-10/BR-11, no VAT ID or tax number
+  BR-CO-26/BR-S-02 (+BR-DE-16 as XRechnung), no BT-10 BR-DE-15 and no payment means BR-DE-1 (XRechnung only), no
+  delivery date only BR-DE-TMP-32 (information); the § 33 fields alone fail nine rules as XRechnung, six as
+  ZUGFeRD. The page's test binds every row. Linked from the German checker, Pflicht 2027, Kleinunternehmer page,
+  sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
+  ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
+  FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
 - Rundungsdifferenz in der E-Rechnung (2026-12-01, e-rechnung-rundung): a German front-door page in the free
   edition, `e-rechnung-rundungsdifferenz.html`, for the rounding errors a gross-priced trade invoice runs into.
   `rundung-bench.mjs` writes one correct XRechnung (UBL and CII) and fifteen rounding habits: one cent off in any

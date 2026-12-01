@@ -309,6 +309,30 @@ line amounts, a three-decimal VAT amount) or compare the header line total
 with the lines; the official rules catch all three, so the page's button
 always turns them on.
 
+## Update, 2026-12-01: small invoices up to 250 euro (§ 33 UStDV)
+
+German invoices whose gross total is at most 250 euro (Kleinbetragsrechnungen,
+§ 33 UStDV) may stay paper or PDF after the 2027 and 2028 deadlines, and need
+far fewer details: no invoice number, no customer name, no tax number, no
+delivery date. A German page,
+[Kleinbetragsrechnung und E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-kleinbetragsrechnung.html),
+measures what happens when such an invoice goes out as an e-invoice anyway.
+`kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD
+(EN 16931, CII) and leaves out one thing § 33 does not require at a time:
+
+- **No invoice number** fails `BR-02`; **no customer** fails `BR-07`,
+  `BR-10` and `BR-11`; **no VAT ID or tax number** fails `BR-CO-26` and
+  `BR-S-02` (and `BR-DE-16` as XRechnung). Both formats.
+- **No buyer reference** (`BR-DE-15`) and **no payment means** (`BR-DE-1`)
+  fail as XRechnung only.
+- **No delivery date** gives only an information message as XRechnung
+  (`BR-DE-TMP-32`) and nothing as ZUGFeRD.
+- **Only the § 33 fields** fails nine official rules as XRechnung and six as
+  ZUGFeRD.
+
+The relief in § 33 is about what a paper or PDF invoice must say; an
+e-invoice has to meet EN 16931 whatever its amount.
+
 ## Update, 2026-12-01: the code lists (BR-CL)
 
 A `BR-CL` rule fires when a field's value is not on the official list it
