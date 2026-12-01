@@ -14,6 +14,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
+  the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
+  may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
+  out one § 33 omission at a time: no invoice number BR-02, no buyer BR-07/BR-10/BR-11, no VAT ID or tax number
+  BR-CO-26/BR-S-02 (+BR-DE-16 as XRechnung), no BT-10 BR-DE-15 and no payment means BR-DE-1 (XRechnung only), no
+  delivery date only BR-DE-TMP-32 (information); the § 33 fields alone fail nine rules as XRechnung, six as
+  ZUGFeRD. The page's test binds every row. Linked from the German checker, Pflicht 2027, Kleinunternehmer page,
+  sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
+  ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
+  FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
