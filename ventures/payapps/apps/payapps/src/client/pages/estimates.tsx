@@ -28,7 +28,9 @@ import {
   MAX_ESTIMATE_LINES,
   MAX_MARKUP_BPS,
   MAX_VENDOR_LENGTH,
+  purchaseOrdersFromEstimate,
   subcontractsFromEstimate,
+  VENDOR_CATEGORIES,
 } from "@shared/estimate";
 import type { ImportedEstimateLine } from "@shared/estimate-import";
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
@@ -371,7 +373,7 @@ export interface LineForm {
   quantity: string;
   unit: string;
   unitCost: string;
-  /** The sub whose quote a subcontract line carries (kept only on subcontract lines). */
+  /** Whose quote the line carries: the sub, or the supplier on material and equipment lines. */
   vendor: string;
 }
 
@@ -404,7 +406,7 @@ export function withImported(rows: LineForm[], lines: ImportedEstimateLine[]): L
       quantity: quantityDecimal(l.quantityMilli),
       unit: l.unit ?? "",
       unitCost: unitPriceDecimal(l.unitCostMicros),
-      vendor: "",
+      vendor: l.vendor ?? "",
     })),
   ].slice(0, MAX_ESTIMATE_LINES);
 }
@@ -484,6 +486,8 @@ export function EstimatePage() {
     accepted: string[];
     /** Make each sub's quote a subcontract on the job. */
     subcontracts: boolean;
+    /** Make each supplier's quote a purchase order on the job. */
+    purchaseOrders: boolean;
   } | null>(null);
   const [alts, setAlts] = useState<Alternates | null>(null);
   const [pick, setPick] = useState<{ query: string; category: CostCategory | "" } | null>(null);
@@ -543,6 +547,7 @@ export function EstimatePage() {
         project: ProjectDto;
         budgetsSet: boolean;
         subcontractsAdded: number;
+        purchaseOrdersAdded: number;
       }>(`${path}/win`, { method: "POST", body }),
     onSuccess: async (r) => {
       await refresh(r.estimate);
@@ -585,13 +590,13 @@ export function EstimatePage() {
   const job = win
     ? jobFromEstimate({ bidItems: e.bidItems, totals: e.totals, lineCostCents: [] }, win.accepted)
     : null;
-  const subs = win
-    ? subcontractsFromEstimate(
-        e.lines,
-        { bidItems: e.bidItems, totals: e.totals, lineCostCents: e.lines.map((l) => l.costCents) },
-        win.accepted,
-      )
-    : [];
+  const saved = {
+    bidItems: e.bidItems,
+    totals: e.totals,
+    lineCostCents: e.lines.map((l) => l.costCents),
+  };
+  const subs = win ? subcontractsFromEstimate(e.lines, saved, win.accepted) : [];
+  const orders = win ? purchaseOrdersFromEstimate(e.lines, saved, win.accepted) : [];
   const dirtyLines =
     "lines" in parsed &&
     (!sameAlts(liveAlts, e.alternates) ||
@@ -725,11 +730,17 @@ export function EstimatePage() {
                       value={r.description}
                       onChange={(ev) => setRow(i, { description: ev.target.value })}
                     />
-                    {r.category === "subcontract" && (
+                    {VENDOR_CATEGORIES.includes(r.category) && (
                       <input
                         className="input mt-1"
-                        aria-label="Subcontractor"
-                        placeholder="Sub (from the quote)"
+                        aria-label={r.category === "subcontract" ? "Subcontractor" : "Supplier"}
+                        placeholder={
+                          r.category === "subcontract"
+                            ? "Sub (from the quote)"
+                            : r.category === "equipment"
+                              ? "Rental house (from the quote)"
+                              : "Supplier (from the quote)"
+                        }
                         maxLength={MAX_VENDOR_LENGTH}
                         disabled={locked}
                         value={r.vendor}
@@ -1084,7 +1095,13 @@ export function EstimatePage() {
               className="btn"
               disabled={e.winProblems.length > 0 || dirtyLines}
               onClick={() =>
-                setWin({ contractDate: "", retainage: "10", accepted: [], subcontracts: true })
+                setWin({
+                  contractDate: "",
+                  retainage: "10",
+                  accepted: [],
+                  subcontracts: true,
+                  purchaseOrders: true,
+                })
               }
             >
               Won: start the job
@@ -1186,6 +1203,26 @@ export function EstimatePage() {
                   </span>
                 </label>
               )}
+              {e.budgetsOnWin && orders.length > 0 && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={win.purchaseOrders}
+                    onChange={(ev) => setWin({ ...win, purchaseOrders: ev.target.checked })}
+                  />
+                  <span>
+                    Add the suppliers' quotes as purchase orders on the job ({orders.length}:{" "}
+                    {orders
+                      .slice(0, 3)
+                      .map((o) => `${o.vendor} ${formatCents(o.amountCents)}`)
+                      .join(", ")}
+                    {orders.length > 3 ? `, and ${orders.length - 3} more` : ""}), so job costing
+                    counts the material and rentals as cost to come. Material includes its share of
+                    the sales tax. Change the amounts once the orders are placed.
+                  </span>
+                </label>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field
                   label="Contract date"
@@ -1211,6 +1248,7 @@ export function EstimatePage() {
                     retainagePctBps: bps,
                     acceptedAlternates: win.accepted,
                     subcontracts: win.subcontracts,
+                    purchaseOrders: win.purchaseOrders,
                   });
                 }}
               >

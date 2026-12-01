@@ -65,6 +65,11 @@ describe("tmTicketEvents", () => {
     ).toEqual([
       "T&M 8 changed: renumbered from 7, work date changed from 2026-11-23 to 2026-11-22, markups",
     ]);
+    // Each of a renumbering and a moved date is an edit on its own, with nothing else touched.
+    expect(texts(ticket(), ticket({ number: 8 }))).toEqual(["T&M 8 changed: renumbered from 7"]);
+    expect(texts(ticket(), ticket({ workDate: "2026-11-22" }))).toEqual([
+      "T&M 7 changed: work date changed from 2026-11-23 to 2026-11-22",
+    ]);
     expect(texts(ticket(), ticket({ equipment: [] }))).toEqual([
       "T&M 7 changed: equipment (items or hours), equipment rates",
     ]);
@@ -88,6 +93,11 @@ describe("tmTicketEvents", () => {
     expect(texts(signed(), signed({ signedName: "Lee Park", signedTitle: "PM" }))).toEqual([
       "T&M 7: signature by Dana Ortiz (Superintendent) dated 2026-11-24 taken off",
       "T&M 7 signed for the GC by Lee Park (PM) on 2026-11-24, signature drawn on the device",
+    ]);
+    // Same signer, new date: the old dated signature is evidence too, so its removal is recorded.
+    expect(texts(signed(), signed({ signedOn: "2026-11-25" }))).toEqual([
+      "T&M 7: signature by Dana Ortiz (Superintendent) dated 2026-11-24 taken off",
+      "T&M 7 signed for the GC by Dana Ortiz (Superintendent) on 2026-11-25, signature drawn on the device",
     ]);
   });
 

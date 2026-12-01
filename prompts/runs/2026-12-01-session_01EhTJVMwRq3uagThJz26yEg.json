@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVMwRq3uagThJz26yEg",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:55:26Z",
+  "ended": "2026-12-01T06:04:33Z",
+  "wall_minutes": 25.55,
+  "tokens_in": 10981507,
+  "tokens_out": 43796,
+  "cost_usd": 4.241,
+  "tool_calls": 93,
+  "task": "seller-books front door: /reseller-tax-calendar page and .ics download [reseller-tax-calendar]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20944",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    "site.test.mjs failed twice on the first full run: its link checker did not know .ics files and the new page's description was 183 characters (limit 160); both fixed",
+    "GitHub REST rate limit hit (0 remaining) when opening the PR; waited for the reset",
+    "CI seller-books-site job failed: tax-calendar.test.mjs imported two sibling ventures (1099-k-threshold-checker, ai-bookkeeper) that CI's sparse checkout lacks; replaced with self-contained hand-checked January 31 dates (also removes cross-venture coupling)",
+    "codeql (python) failed on this PR, as it does on any venture-only PR: platform/security/codeql_scope.py (#20918) puts a file in CodeQL's paths: list and the Python extractor runs os.listdir on every entry (NotADirectoryError). Not a required check; fixed in a follow-up PR from this session"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at a 'Not done' gap (crosslisting refund across Dec 31) and the payapps state-picker gap, but both were already claimed (77 min and 4 h earlier). The listing could leave out gaps that a live claim already covers, which cost three claim attempts."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--claim of pdf-keep-together-co-rfi-payapp succeeded even though open PR #20926 (payapp-pdf-keep-together) covers the same work; slug_dupe flagged it, but the claim's NEAR check did not, so I had to release it by hand"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the deliverable is itself a search-aimed marketing page for the paid product (CLAUDE.md: SEO/marketing pages over short posts)",
+      "did": "Shipped the page plus the ROADMAP Done entry",
+      "result": "Page live on merge"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /reseller-tax-calendar (marketing page)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
+  ],
+  "goal": "$10k MRR: demand for bet #5 Seller Books (every Next item waits on demand)",
+  "notes": "Security queue had nothing to take (exit 3); IDEAS empty; route drew ventures. The top gaps were already claimed, so I took bet #5's least-worked lever, front-door pages. The dates are computed from rules already in the repo (the app's due-dates.ts, 1099-k-threshold-checker furnishDeadline, ai-bookkeeper fileAndPayDeadline); no outside host was reachable or needed. Verification: node --test test/*.test.mjs in seller-books-site gave 314/316 on the first run, and both failures were fixed (site + calendar suites then 118/118); venture_lint clean; venture-preflight.mjs seller-books: 'preflight clean for seller-books' (it first flagged an unguarded KIND_LABEL lookup, now fixed; the record was moved aside for that run because it fails validation until the PR number is known).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "997a884c-e4b5-5023-9048-7c2bcffd7a2a",
+    "transcripts": 1,
+    "first": "2026-12-01T05:55:26Z",
+    "last": "2026-12-01T06:20:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 89,
+        "input": 169,
+        "output": 43796,
+        "thinking": 9891,
+        "cache_read": 10831577,
+        "cache_write_5m": 0,
+        "cache_write_1h": 149761,
+        "api_equivalent_usd": 4.241,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 89,
+      "input": 169,
+      "output": 43796,
+      "thinking": 9891,
+      "cache_read": 10831577,
+      "cache_write_5m": 0,
+      "cache_write_1h": 149761,
+      "api_equivalent_usd": 4.241,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 93,
+    "tools": {
+      "Bash": 90,
+      "Write": 2,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 25.55,
+      "active_minutes": 25.55,
+      "model_minutes": 8.19,
+      "tool_minutes": 17.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a developer writing the date module, ics export, page and tests by hand",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 94.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

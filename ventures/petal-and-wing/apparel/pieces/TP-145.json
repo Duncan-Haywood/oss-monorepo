@@ -1,0 +1,420 @@
+{
+  "id": "TP-145",
+  "name": "Crystal-trellis denim bralette top",
+  "category": "top",
+  "occasion": [
+    "evening",
+    "cocktail",
+    "resort"
+  ],
+  "description": "Cropped straight-neck bralette top in light-wash denim, hand-embellished all over the front with an original elongated-hexagon trellis of couched silver beads and freshwater-style pearls at every node. Top and bottom edges and the 2 cm straps are banded with rows of clear baguette crystals. Boned, lined, closing with a concealed zip at CB. Designed as a set with a matching mini skirt (spec separately).",
+  "design_details": [
+    "Straight neckline and straight lower edge; cropped bandeau body 13 cm deep at CF",
+    "2 cm wide fixed straps, set straight up from the front edge, fully encrusted with baguette crystals",
+    "Baguette crystal border 1.2 cm deep (rows of 5x2.5 mm stones set vertically, side by side) along top and bottom edges, all round",
+    "Original trellis motif on front and sides: elongated hexagons ~3.5 cm wide in couched 2 mm silver-tone beads, a 5 mm white pearl at every node",
+    "Back band plain denim with crystal borders only, 18 cm concealed zip at CB",
+    "Light boning at side seams and side fronts; cotton lining; underbust elastic stay inside lining",
+    "Embellishment worked on a frame before construction; stones kept clear of seam allowances"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 40 L100 40 L100 130 L90 130 Z M200 40 L210 40 L210 130 L200 130 Z\" fill=\"#fff\"/><path d=\"M91 46 L99 46 M91 51 L99 51 M91 56 L99 56 M91 61 L99 61 M91 66 L99 66 M91 71 L99 71 M91 76 L99 76 M91 81 L99 81 M91 86 L99 86 M91 91 L99 91 M91 96 L99 96 M91 101 L99 101 M91 106 L99 106 M91 111 L99 111 M91 116 L99 116 M91 121 L99 121 M91 126 L99 126 M201 46 L209 46 M201 51 L209 51 M201 56 L209 56 M201 61 L209 61 M201 66 L209 66 M201 71 L209 71 M201 76 L209 76 M201 81 L209 81 M201 86 L209 86 M201 91 L209 91 M201 96 L209 96 M201 101 L209 101 M201 106 L209 106 M201 111 L209 111 M201 116 L209 116 M201 121 L209 121 M201 126 L209 126\" stroke-width=\"0.6\"/><path d=\"M75 130 L225 130 L225 200 L75 200 Z\" fill=\"#fff\"/><path d=\"M75 140 L225 140 M75 191 L225 191\" stroke-width=\"0.8\"/><path d=\"M78 131 L78 139 M82 131 L82 139 M86 131 L86 139 M90 131 L90 139 M94 131 L94 139 M98 131 L98 139 M102 131 L102 139 M106 131 L106 139 M110 131 L110 139 M114 131 L114 139 M118 131 L118 139 M122 131 L122 139 M126 131 L126 139 M130 131 L130 139 M134 131 L134 139 M138 131 L138 139 M142 131 L142 139 M146 131 L146 139 M150 131 L150 139 M154 131 L154 139 M158 131 L158 139 M162 131 L162 139 M166 131 L166 139 M170 131 L170 139 M174 131 L174 139 M178 131 L178 139 M182 131 L182 139 M186 131 L186 139 M190 131 L190 139 M194 131 L194 139 M198 131 L198 139 M202 131 L202 139 M206 131 L206 139 M210 131 L210 139 M214 131 L214 139 M218 131 L218 139 M222 131 L222 139 M78 192 L78 199 M82 192 L82 199 M86 192 L86 199 M90 192 L90 199 M94 192 L94 199 M98 192 L98 199 M102 192 L102 199 M106 192 L106 199 M110 192 L110 199 M114 192 L114 199 M118 192 L118 199 M122 192 L122 199 M126 192 L126 199 M130 192 L130 199 M134 192 L134 199 M138 192 L138 199 M142 192 L142 199 M146 192 L146 199 M150 192 L150 199 M154 192 L154 199 M158 192 L158 199 M162 192 L162 199 M166 192 L166 199 M170 192 L170 199 M174 192 L174 199 M178 192 L178 199 M182 192 L182 199 M186 192 L186 199 M190 192 L190 199 M194 192 L194 199 M198 192 L198 199 M202 192 L202 199 M206 192 L206 199 M210 192 L210 199 M214 192 L214 199 M218 192 L218 199 M222 192 L222 199\" stroke-width=\"0.6\"/><path d=\"M150 140 L150 191\" stroke-width=\"0.5\" stroke-dasharray=\"1 3\"/><path d=\"M80 142 L90 147 L100 142 L110 147 L120 142 L130 147 L140 142 L150 147 L160 142 L170 147 L180 142 L190 147 L200 142 L210 147 L220 142 M90 147 L90 155 M110 147 L110 155 M130 147 L130 155 M150 147 L150 155 M170 147 L170 155 M190 147 L190 155 M210 147 L210 155 M80 160 L90 155 L100 160 L110 155 L120 160 L130 155 L140 160 L150 155 L160 160 L170 155 L180 160 L190 155 L200 160 L210 155 L220 160 M80 160 L80 168 M100 160 L100 168 M120 160 L120 168 M140 160 L140 168 M160 160 L160 168 M180 160 L180 168 M200 160 L200 168 M220 160 L220 168 M80 168 L90 173 L100 168 L110 173 L120 168 L130 173 L140 168 L150 173 L160 168 L170 173 L180 168 L190 173 L200 168 L210 173 L220 168 M90 173 L90 181 M110 173 L110 181 M130 173 L130 181 M150 173 L150 181 M170 173 L170 181 M190 173 L190 181 M210 173 L210 181 M80 186 L90 181 L100 186 L110 181 L120 186 L130 181 L140 186 L150 181 L160 186 L170 181 L180 186 L190 181 L200 186 L210 181 L220 186\" stroke-width=\"0.7\"/><circle cx=\"80\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"210\" cy=\"147\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"142\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"210\" cy=\"155\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"160\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"210\" cy=\"173\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"168\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"100\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"130\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"160\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"200\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"210\" cy=\"181\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"220\" cy=\"186\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M75 130 L75 200 M225 130 L225 200\" stroke-width=\"1.5\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M95 40 L105 40 L103 140 L93 140 Z M195 40 L205 40 L207 140 L197 140 Z\" fill=\"#fff\"/><path d=\"M94.9 46 L104.9 46 M195.1 46 L205.1 46 M94.8 51 L104.8 51 M195.2 51 L205.2 51 M94.7 56 L104.7 56 M195.3 56 L205.3 56 M94.6 61 L104.6 61 M195.4 61 L205.4 61 M94.5 66 L104.5 66 M195.5 66 L205.5 66 M94.4 71 L104.4 71 M195.6 71 L205.6 71 M94.3 76 L104.3 76 M195.7 76 L205.7 76 M94.2 81 L104.2 81 M195.8 81 L205.8 81 M94.1 86 L104.1 86 M195.9 86 L205.9 86 M94.0 91 L104.0 91 M196.0 91 L206.0 91 M93.9 96 L103.9 96 M196.1 96 L206.1 96 M93.8 101 L103.8 101 M196.2 101 L206.2 101 M93.7 106 L103.7 106 M196.3 106 L206.3 106 M93.6 111 L103.6 111 M196.4 111 L206.4 111 M93.5 116 L103.5 116 M196.5 116 L206.5 116 M93.4 121 L103.4 121 M196.6 121 L206.6 121 M93.3 126 L103.3 126 M196.7 126 L206.7 126 M93.2 131 L103.2 131 M196.8 131 L206.8 131 M93.1 136 L103.1 136 M196.9 136 L206.9 136\" stroke-width=\"0.6\"/><path d=\"M75 140 L225 140 L225 190 L75 190 Z\" fill=\"#fff\"/><path d=\"M75 150 L225 150 M75 181 L225 181\" stroke-width=\"0.8\"/><path d=\"M78 141 L78 149 M82 141 L82 149 M86 141 L86 149 M90 141 L90 149 M94 141 L94 149 M98 141 L98 149 M102 141 L102 149 M106 141 L106 149 M110 141 L110 149 M114 141 L114 149 M118 141 L118 149 M122 141 L122 149 M126 141 L126 149 M130 141 L130 149 M134 141 L134 149 M138 141 L138 149 M142 141 L142 149 M146 141 L146 149 M150 141 L150 149 M154 141 L154 149 M158 141 L158 149 M162 141 L162 149 M166 141 L166 149 M170 141 L170 149 M174 141 L174 149 M178 141 L178 149 M182 141 L182 149 M186 141 L186 149 M190 141 L190 149 M194 141 L194 149 M198 141 L198 149 M202 141 L202 149 M206 141 L206 149 M210 141 L210 149 M214 141 L214 149 M218 141 L218 149 M222 141 L222 149 M78 182 L78 189 M82 182 L82 189 M86 182 L86 189 M90 182 L90 189 M94 182 L94 189 M98 182 L98 189 M102 182 L102 189 M106 182 L106 189 M110 182 L110 189 M114 182 L114 189 M118 182 L118 189 M122 182 L122 189 M126 182 L126 189 M130 182 L130 189 M134 182 L134 189 M138 182 L138 189 M142 182 L142 189 M146 182 L146 189 M150 182 L150 189 M154 182 L154 189 M158 182 L158 189 M162 182 L162 189 M166 182 L166 189 M170 182 L170 189 M174 182 L174 189 M178 182 L178 189 M182 182 L182 189 M186 182 L186 189 M190 182 L190 189 M194 182 L194 189 M198 182 L198 189 M202 182 L202 189 M206 182 L206 189 M210 182 L210 189 M214 182 L214 189 M218 182 L218 189 M222 182 L222 189\" stroke-width=\"0.6\"/><path d=\"M150 140 L150 190\" stroke-width=\"2\"/><path d=\"M146 190 L154 190\" stroke-width=\"1\"/><path d=\"M146 150 L146 181\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M94 146 L102 146 M198 146 L206 146\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M30 40 L270 40 L270 370 L30 370 Z\" fill=\"#fff\"/><path d=\"M30 52 L270 52\" stroke-width=\"1\"/><rect x=\"32\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"42\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"52\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"62\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"72\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"82\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"92\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"102\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"112\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"122\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"132\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"142\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"152\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"162\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"172\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"182\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"192\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"202\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"212\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"222\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"232\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"242\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><rect x=\"252\" y=\"42\" width=\"8\" height=\"9\" stroke-width=\"0.8\" fill=\"#fff\"/><path d=\"M40 66 L76 84 L112 66 L148 84 L184 66 L220 84 L256 66 M76 84 L76 110 M148 84 L148 110 M220 84 L220 110 M40 128 L76 110 L112 128 L148 110 L184 128 L220 110 L256 128 M40 128 L40 154 M112 128 L112 154 M184 128 L184 154 M256 128 L256 154 M40 154 L76 172 L112 154 L148 172 L184 154 L220 172 L256 154 M76 172 L76 198 M148 172 L148 198 M220 172 L220 198 M40 216 L76 198 L112 216 L148 198 L184 216 L220 198 L256 216 M40 216 L40 242 M112 216 L112 242 M184 216 L184 242 M256 216 L256 242 M40 242 L76 260 L112 242 L148 260 L184 242 L220 260 L256 242 M76 260 L76 286 M148 260 L148 286 M220 260 L220 286 M40 304 L76 286 L112 304 L148 286 L184 304 L220 286 L256 304 M40 304 L40 330 M112 304 L112 330 M184 304 L184 330 M256 304 L256 330 M40 330 L76 348 L112 330 L148 348 L184 330 L220 348 L256 330\" stroke-width=\"2.5\" stroke-dasharray=\"1.5 2\"/><circle cx=\"40\" cy=\"66\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"84\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"66\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"84\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"66\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"84\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"66\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"128\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"110\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"128\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"110\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"128\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"110\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"128\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"154\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"172\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"154\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"172\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"154\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"172\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"154\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"216\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"198\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"216\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"198\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"216\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"198\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"216\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"242\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"260\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"242\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"260\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"242\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"260\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"242\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"304\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"286\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"304\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"286\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"304\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"286\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"304\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"330\" r=\"5\" fill=\"#fff\"/><circle cx=\"76\" cy=\"348\" r=\"5\" fill=\"#fff\"/><circle cx=\"112\" cy=\"330\" r=\"5\" fill=\"#fff\"/><circle cx=\"148\" cy=\"348\" r=\"5\" fill=\"#fff\"/><circle cx=\"184\" cy=\"330\" r=\"5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"348\" r=\"5\" fill=\"#fff\"/><circle cx=\"256\" cy=\"330\" r=\"5\" fill=\"#fff\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Light-wash denim, non-stretch",
+      "composition": "100% cotton",
+      "weight": "~8 oz (270 gsm)",
+      "width_cm": 150,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        20
+      ],
+      "alternatives": [
+        "Light-blue cotton chambray (lighter, sits closer)",
+        "Pale blue silk dupion (dressier)"
+      ],
+      "notes": "Includes allowance for framing the embroidery panel (extra 8 cm all round). Pre-wash before embellishing so it does not shrink after."
+    },
+    {
+      "role": "lining",
+      "name": "Cotton batiste",
+      "composition": "100% cotton",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        15
+      ]
+    },
+    {
+      "role": "embroidery backing",
+      "name": "Cotton coutil or cotton twill backing",
+      "composition": "100% cotton",
+      "width_cm": 140,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        28
+      ],
+      "notes": "Mounted under the denim on the frame to carry the bead weight; becomes the interlining."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Baguette crystals",
+      "spec": "Clear glass baguettes ~5x2.5 mm, sew-on settings or flat-back in metal claw cup chain; about 1,100 stones for borders and straps at base size",
+      "qty": 1100,
+      "placement": "Top and bottom borders (2 rows), straps",
+      "est_cost_each": [
+        0.03,
+        0.2
+      ]
+    },
+    {
+      "name": "Silver-tone beads",
+      "spec": "2 mm silver-lined glass seed or metal beads, strung and couched",
+      "qty": 1,
+      "placement": "Trellis lines; ~5.5 m of bead line, about 30 g",
+      "est_cost_each": [
+        5,
+        20
+      ]
+    },
+    {
+      "name": "Pearl beads",
+      "spec": "5 mm white glass or freshwater-style pearls, centre-drilled",
+      "qty": 90,
+      "placement": "Every trellis node",
+      "est_cost_each": [
+        0.05,
+        0.4
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon beading thread (e.g. size D) and beeswax, clear/white",
+      "qty": 2,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "6 mm spiral steel, 10 cm lengths, tipped, in casings",
+      "qty": 4,
+      "placement": "Side seams and side-front seams",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Concealed zip",
+      "spec": "18 cm invisible zip (or 13 cm for crop), light blue",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Elastic stay",
+      "spec": "12 mm plush-back elastic",
+      "qty": 1,
+      "placement": "Inside lower edge",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining; care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Pattern and marking",
+      "spec": "Pattern fitted on a toile first. Front and side panels traced onto pre-washed denim mounted with coutil on a slate or roller frame; trellis grid transferred with prick-and-pounce so nodes are placed exactly, starting from CF."
+    },
+    {
+      "area": "Embellishment: trellis",
+      "spec": "String 2 mm beads on doubled beading thread and couch every 3 beads along trellis lines. Stop 1.5 cm short of seam lines; finish lines after seaming."
+    },
+    {
+      "area": "Embellishment: pearls and borders",
+      "spec": "Pearls stitched twice through at each node. Baguettes stitched or cup chain couched every link, two rows along top and bottom edge bands and the full strap length; borders worked on straps and edge bands separately, before assembly where possible."
+    },
+    {
+      "area": "Assembly",
+      "spec": "Seams 1 cm sewn with zipper foot alongside beads, pressed open from the back on a towel. Boning casings on lining side at side seams and side fronts."
+    },
+    {
+      "area": "Edges",
+      "spec": "Top and bottom edges bagged out with lining, understitched by hand, elastic stay inside lower edge. Straps made as tubes with coutil, stitched between shell and lining at front, adjustable fitting point at back, then fixed."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip at CB; hand-close bead lines and borders across zip edges after setting."
+    },
+    {
+      "area": "Finishing",
+      "spec": "All bead ends secured with knots and a back stitch every 5 cm so a broken thread loses at most a few beads."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across at fullest point, closed, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Lower edge",
+      "how": "Along lower edge, closed, all round",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "CF height",
+      "how": "Top edge to lower edge at CF",
+      "base": 13,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "D",
+      "name": "CB height",
+      "how": "Top edge to lower edge at CB",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "E",
+      "name": "Strap length",
+      "how": "Front top edge to back top edge over shoulder",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Strap width",
+      "how": "Across strap",
+      "base": 2,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Border depth",
+      "how": "Crystal border band, top and bottom",
+      "base": 1.2,
+      "tol": 0.1,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Strap spread",
+      "how": "Between strap centres at front top edge",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "embellishment",
+      "label": "Embellishment coverage",
+      "default": "front",
+      "choices": [
+        {
+          "id": "borders",
+          "label": "Crystal borders and straps only",
+          "instructions": "Omit trellis and pearls; keep baguette borders and straps.",
+          "labour_delta_minutes": -540
+        },
+        {
+          "id": "front",
+          "label": "Trellis front and sides (base)"
+        },
+        {
+          "id": "all",
+          "label": "Trellis all round",
+          "instructions": "Continue trellis across back band; place nodes to match across zip.",
+          "labour_delta_minutes": 240,
+          "cost_delta": [
+            6,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Body depth",
+      "default": "crop",
+      "choices": [
+        {
+          "id": "crop",
+          "label": "13 cm crop (base)"
+        },
+        {
+          "id": "longline",
+          "label": "Longline to just above waist",
+          "instructions": "Extend 8 cm with one more trellis row; add boning lengths; elastic stay replaced with waist tape.",
+          "pom_delta": {
+            "C": 8,
+            "D": 8,
+            "B": -6
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 200,
+          "cost_delta": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "fixed",
+      "choices": [
+        {
+          "id": "fixed",
+          "label": "Fixed 2 cm crystal straps (base)"
+        },
+        {
+          "id": "fine",
+          "label": "Fine 1 cm crystal straps",
+          "instructions": "Single row of baguettes on 1 cm straps.",
+          "pom_delta": {
+            "F": -1
+          },
+          "labour_delta_minutes": -60
+        },
+        {
+          "id": "strapless",
+          "label": "Strapless",
+          "instructions": "Omit straps; raise CB 2 cm; add silicone grip tape and full boning at CF and side fronts.",
+          "pom_delta": {
+            "D": 2,
+            "E": -40
+          },
+          "labour_delta_minutes": -60,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base_fabric",
+      "label": "Base fabric",
+      "default": "denim",
+      "choices": [
+        {
+          "id": "denim",
+          "label": "Light-wash denim (base)"
+        },
+        {
+          "id": "silk",
+          "label": "Pale blue silk dupion",
+          "instructions": "Mount on coutil as before; silk is more fragile under heavy beads, so couch more often.",
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            10,
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Light-wash denim / silver and pearl",
+    "Black denim / silver and pearl",
+    "White denim / silver and pearl",
+    "Mid-wash / gold and ivory"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Bust point to bust point",
+    "Shoulder to bust point",
+    "Underbust to desired lower edge",
+    "Strap length over shoulder (front to back edge)",
+    "Back width at band",
+    "Bra size worn (for cup shaping)"
+  ],
+  "labour_minutes": [
+    900,
+    1500
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Needs a hand-embroidery/beading specialist plus a dressmaker, or an atelier with both. Toile fitting is essential before marking the trellis, since the motif cannot move after beading. Expect 12-20 hours of hand beading alone."
+    },
+    "mtm_factory": {
+      "notes": "Only if the factory has a hand-embellishment room. Send the marked, fitted pattern to the embroidery room first; assemble after. Lead time dominated by beading."
+    },
+    "bulk_factory": {
+      "notes": "Heavy hand beading suits specialist embroidery houses; per-unit labour stays high in bulk. Machine-couched bead line can cut time but changes the look; sample both.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Trellis nodes on the marked grid within 2 mm; motif symmetrical about CF",
+    "Every pearl and stone secure: gentle tug test across the piece; no loose thread ends on the face",
+    "Bead lines continuous across seams and closure with no gaps over 3 mm",
+    "No stones under seam lines; zip runs freely past beads",
+    "Edges lie flat, no rolling; boning tips do not poke through",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Spot clean or specialist dry clean only. Do not machine wash or tumble; store flat, wrapped in tissue.",
+  "labels": "Main woven label at CB lining; care/content label (shell, lining, embellishment materials, country of origin, RN/CA no. where required) at left side seam of lining.",
+  "packaging": "Flat in a rigid box, tissue between every layer and a tissue roll inside to keep shape; never folded across the beading.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShx2ZBk5_9tFSy4FHziaBxs0fPAEhL-hBs5ELHpbG-TR1-SZ/ (cloths-23.jpg)",
+    "ip_notes": "The pin shows a pearl and crystal diamond lattice on denim. Type (couched bead lines, pearls at nodes, baguette crystal borders), density, silver/pearl/light-blue palette and placement are kept; the diamond lattice is replaced by an original elongated-hexagon trellis motif, and no logo or brand mark is used. The wristbands in the pin are ignored."
+  },
+  "open_questions": [
+    "Embroidery house to quote hours and confirm couching versus cup-chain for borders",
+    "Whether the client wants the matching mini skirt specified as a separate SK piece",
+    "Crystal grade (glass vs. premium cut crystal) changes cost significantly; confirm budget"
+  ]
+}

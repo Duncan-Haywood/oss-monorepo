@@ -188,6 +188,14 @@ the number in the article URL), and `.../help_center/articles/search.json?query=
 finds ids. It is the vendor's own page, so it can be cited like one (2026-11-26: Whatnot's
 weekly orders report columns, `private-monorepo` PR 312).
 
+The eCFR versioner API gives one section's text as XML:
+`curl -s --compressed "https://www.ecfr.gov/api/versioner/v1/full/<YYYY-MM-DD>/title-2.xml?part=200&section=200.306"`
+(without `--compressed` it answers 406), and `.../versions/title-2.json?part=200&section=<s>`
+lists the dates it changed. Fetch only the sections you cite: on 2026-12-01 it blocked the
+session's IP after about fifteen requests. Cite the short form
+`https://www.ecfr.gov/current/title-2/section-200.306`; the long form has a subject-group id
+that differs by section, so a copied one can be wrong.
+
 ## Scheduled tasks
 
 A `create_trigger` task may store no repository or connectors, so its sessions
