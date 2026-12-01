@@ -304,7 +304,11 @@ const COLS: Col[] = [
  * ends one row early, so the quantities print under their line. Always at least one page. Exported
  * for the tests.
  */
-export function continuationChunks<T>(rows: readonly T[], perPage: number, isSub: (r: T) => boolean) {
+export function continuationChunks<T>(
+  rows: readonly T[],
+  perPage: number,
+  isSub: (r: T) => boolean,
+) {
   const chunks: T[][] = [];
   let i = 0;
   do {
