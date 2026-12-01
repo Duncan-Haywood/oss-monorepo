@@ -9,6 +9,8 @@ cluster 1). This wraps the four calls every run makes, so the finish line is
 one command per step:
 
     python3 platform/ci/land_pr.py open --title "..." --body-file body.md [--ready]
+    (open first regenerates and pushes portfolio/monetization/{transition,verticals}.json
+    when the branch changes a VENTURE.yaml; --no-regen skips that.)
     python3 platform/ci/land_pr.py body  [N] --body-file body.md   # update the body
     (--body "text" works in place of --body-file; --draft is the default and
     may be written out: two sessions on 2026-11-30 guessed both flags.)
@@ -114,7 +116,48 @@ def read_body(path, text=None):
         return fh.read()
 
 
-def cmd_open(a, api=gh):
+# Generated indexes a VENTURE.yaml change makes stale. `portfolio-validate`
+# fails a PR that adds or edits a venture without them; every such PR then took
+# a red run, a local --write, a commit and a second CI round (PR 20872 and PR
+# 20910, 2026-11-30). Owner, 2026-12-01: regenerate them automatically.
+INDEX_SCRIPTS = ("portfolio/monetization/transition.py", "portfolio/monetization/verticals.py")
+INDEX_FILES = ("portfolio/monetization/transition.json", "portfolio/monetization/verticals.json")
+VENTURE_YAML = re.compile(r"^ventures/[^/]+/VENTURE\.yaml$")
+
+
+def regen_indexes(run=subprocess.run, git=None):
+    """Rewrite the monetization indexes when the branch touches a VENTURE.yaml.
+
+    Commits and pushes only those two files, so the PR's first CI run sees them.
+    Returns the files it committed ([] when nothing was stale or nothing applies).
+    """
+    git = git or globals()["git"]
+    changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
+    if not any(VENTURE_YAML.match(f) for f in changed):
+        return []
+    for script in INDEX_SCRIPTS:
+        r = run([sys.executable, script, "--write"], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"land_pr: {script} --write failed; run it by hand:\n{r.stderr}", file=sys.stderr)
+            return []
+    stale = [ln[3:] for ln in git("status", "--porcelain", "--", *INDEX_FILES).splitlines() if ln.strip()]
+    if not stale:
+        return []
+    run(["git", "add", "--", *stale], check=True)
+    run(["git", "commit", "-q", "-m", "Regenerate the monetization indexes for the changed VENTURE.yaml",
+         "--", *stale], check=True)
+    pushed = run(["git", "push", "-q", "origin", "HEAD"], capture_output=True, text=True)
+    if pushed.returncode != 0:
+        print(f"land_pr: regenerated {', '.join(stale)} and committed them, but the push failed; "
+              f"push by hand:\n{pushed.stderr}", file=sys.stderr)
+    else:
+        print(f"regenerated and pushed: {', '.join(stale)}")
+    return stale
+
+
+def cmd_open(a, api=gh, regen=regen_indexes):
+    if not getattr(a, "no_regen", False):
+        regen()
     branch = git("branch", "--show-current")
     pr = find_pr(a.repo, branch, api)
     if pr:
@@ -175,6 +218,8 @@ def main(argv=None):
     od = o.add_mutually_exclusive_group()
     od.add_argument("--ready", action="store_true", help="open ready, not draft")
     od.add_argument("--draft", action="store_true", help="open as a draft (the default)")
+    o.add_argument("--no-regen", action="store_true",
+                   help="skip regenerating the monetization indexes for a changed VENTURE.yaml")
     b = sub.add_parser("body")
     b.add_argument("number", nargs="?", type=int)
     bb = b.add_mutually_exclusive_group(required=True)

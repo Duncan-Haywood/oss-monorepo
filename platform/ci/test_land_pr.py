@@ -28,7 +28,7 @@ class FakeApi:
 
 def args(**kw):
     base = dict(repo="o/r", number=None, title="t", body_file=None, base="main", ready=False,
-                wait=0, method="squash")
+                wait=0, method="squash", no_regen=True)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -158,3 +158,44 @@ class ChecksTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegenTest(unittest.TestCase):
+    def fake_git(self, diff, status):
+        return lambda *a: {"diff": diff, "status": status}[a[0]]
+
+    def test_no_venture_yaml_change_does_nothing(self):
+        run = unittest.mock.Mock()
+        self.assertEqual(lp.regen_indexes(run, self.fake_git("platform/x.py\nventures/a/x.py", "")), [])
+        run.assert_not_called()
+
+    def test_stale_indexes_are_committed_and_pushed(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
+        git = self.fake_git("ventures/a/VENTURE.yaml", " M portfolio/monetization/verticals.json")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(lp.regen_indexes(run, git), ["portfolio/monetization/verticals.json"])
+        cmds = [c.args[0] for c in run.call_args_list]
+        self.assertTrue(cmds[0][1].endswith("transition.py") and cmds[1][1].endswith("verticals.py"))
+        self.assertEqual(cmds[2][:2], ["git", "add"])
+        self.assertEqual(cmds[3][:2], ["git", "commit"])
+        self.assertEqual(cmds[4][:2], ["git", "push"])
+        self.assertEqual(cmds[3][-1], "portfolio/monetization/verticals.json")
+
+    def test_fresh_indexes_commit_nothing(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
+        self.assertEqual(lp.regen_indexes(run, self.fake_git("ventures/a/VENTURE.yaml", "")), [])
+        self.assertEqual(len(run.call_args_list), 2)
+
+    def test_failed_script_stops_before_committing(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=1, stdout="", stderr="boom"))
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(lp.regen_indexes(run, self.fake_git("ventures/a/VENTURE.yaml", "x")), [])
+        self.assertEqual(len(run.call_args_list), 1)
+
+    def test_open_runs_regen_unless_told_not_to(self):
+        api = FakeApi({("GET", "repos/o/r/pulls?head="): [pr()]})
+        regen = unittest.mock.Mock()
+        with unittest.mock.patch.object(lp, "git", return_value="feat"), redirect_stdout(io.StringIO()):
+            lp.cmd_open(args(no_regen=False), api, regen=regen)
+            lp.cmd_open(args(), api, regen=regen)
+        self.assertEqual(regen.call_count, 1)
