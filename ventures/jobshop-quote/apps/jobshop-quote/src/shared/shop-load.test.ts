@@ -10,7 +10,9 @@ import {
   type LoadMachine,
   leadTimes,
   leadTimeText,
+  MAX_PLAN_WORKING_DAYS,
   orderLeadTime,
+  PAST_HORIZON,
   shopLoad,
   weeksAro,
 } from "./shop-load";
@@ -245,6 +247,49 @@ describe("orderLeadTime", () => {
   });
 });
 
+describe("planning horizon", () => {
+  // The schema's largest line: 1,000,000 parts × 100,000 min on a machine run 0.5 h a day is about
+  // 3.3 billion working days. Counting to it day by day hung the page for minutes (red team,
+  // 2026-12-01); past ten years the plan says why instead of giving a date.
+  const slow: LoadMachine = { id: "slow", name: "Manual mill", hoursPerDay: 0.5, active: true };
+  const huge = [op("slow", 0, 100_000)];
+
+  it("refuses a date past the horizon for a quote, quickly", () => {
+    const t = Date.now();
+    const inputs = { ...emptyCostInputs([1_000_000]), operations: huge };
+    const [lt] = leadTimes(inputs, "TYPO-1", [], [slow], MON);
+    expect(lt).toMatchObject({ finishOn: null, workingDays: null, problems: [PAST_HORIZON] });
+    const order = orderLeadTime([{ partNumber: "TYPO-1", inputs }], [], [slow], MON, 5);
+    expect(order).toMatchObject({ machineDoneOn: null, shipOn: null, text: null });
+    expect(order.problems).toEqual([PAST_HORIZON]);
+    expect(Date.now() - t).toBeLessThan(1000);
+  });
+
+  it("keeps a typo job off the machines so later jobs still get dates", () => {
+    const typo = job("T", "2026-12-01", [
+      { partNumber: "T-1", starts: 1_000_000, operations: huge },
+    ]);
+    const next = job("N", "2026-12-15", [
+      { partNumber: "N-1", starts: 1, operations: [op("slow", 30, 0)] },
+    ]);
+    const load = shopLoad([typo, next], [slow], MON);
+    expect(load.jobs[0]).toMatchObject({ id: "T", finishOn: null, problems: [PAST_HORIZON] });
+    expect(load.jobs[1]).toMatchObject({ id: "N", finishOn: MON, workingDays: 1, problems: [] });
+    expect(load.machines[0]).toMatchObject({ bookedDays: 1, hours: 0.5 });
+  });
+
+  it("still dates work right up to the horizon", () => {
+    // 2,600 days × 8 h on the mill, exactly at the horizon: planned, not refused.
+    const inputs = {
+      ...emptyCostInputs([1]),
+      operations: [op("mill", MAX_PLAN_WORKING_DAYS * 480, 0)],
+    };
+    const [lt] = leadTimes(inputs, "BIG", [], [mill], MON);
+    expect(lt).toMatchObject({ workingDays: MAX_PLAN_WORKING_DAYS, problems: [] });
+    expect(lt?.finishOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
 describe("days the shop is closed", () => {
   // 2026: Thanksgiving Thu 11-26, the day after 11-27; Christmas Fri 12-25; New Year Fri 2027-01-01.
   const winter = new Set(["2026-11-26", "2026-11-27", "2026-12-24", "2026-12-25", "2027-01-01"]);
@@ -264,6 +309,8 @@ describe("days the shop is closed", () => {
       "2027-01-01",
     ]);
     expect(closedBetween(MON, "2026-12-04", winter)).toEqual([]);
+    // Both ends are included: a promise that lands on a closed day counts it.
+    expect(closedBetween("2026-12-24", "2026-12-25", winter)).toEqual(["2026-12-24", "2026-12-25"]);
   });
 
   it("weeks ARO equal working days over 5 when nothing is closed, from any start", () => {
