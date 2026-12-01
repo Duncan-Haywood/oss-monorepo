@@ -407,6 +407,13 @@
       "when": 1796080188063,
       "tag": "0057_qbo_file_exports",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1796084509334,
+      "tag": "0058_work_order_series",
+      "breakpoints": true
     }
   ]
 }
