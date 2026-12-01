@@ -82,6 +82,24 @@ job that failed for lack of a runner. Every job ran in the end.
   `cancel-in-progress` is now true for `pull_request` runs only. On `main`
   and on the schedule it stays false, so a deploy is never cut off half-way.
 
+`priv-conflict-markers-ci.yml` and `platform/ci/check_conflict_markers.py`:
+
+- **A pull request no longer checks out the tree.** The job clones two
+  commits, blob-less, with only `platform/ci` checked out, and runs
+  `check_conflict_markers.py --changed HEAD^1`. That reads only the files
+  the merge commit changed, straight from git objects. A marker in the merge
+  commit can only be in a file that differs from its first parent (the
+  base). Every other file is byte-identical to the base, which the push run
+  on `main` still scans whole. If git cannot list or read a changed file,
+  the check fails.
+- In a local simulation (`git clone --depth 2 --sparse`, then
+  `sparse-checkout set platform/ci`), the working tree was 6.2 MB instead of
+  2.5 GB, and the check and its 16 unit tests passed. The checkout had been
+  59 of the job's 75 s median.
+- The same shape applies to any check that judges only what a PR changes.
+  `ci-policy` does not fit as written: it checks that files named in
+  workflows exist anywhere in the tree.
+
 ## Practices proposed for the scale
 
 Ranked by queue time saved per unit of risk. Items 1 and 2 are in-repo work
