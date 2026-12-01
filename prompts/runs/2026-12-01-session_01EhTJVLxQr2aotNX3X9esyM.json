@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed Portfolio Pages build: check.mjs rejected generate.mjs's static import of ../../platform/pages/page-lengths.mjs (venture .mjs files ship with the site). Fixed by a dynamic import of a runtime-built path inside the --check-script branch."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/process/prompt-1.md",
       "issue": "friction_rank's top cluster (security_next.py, 8x, 'queue saturated by claims') was stale by this run: the queue held 1 alert, so --live still lists clusters a changed queue state (not a changed file) has settled."
+    },
+    {
+      "file": "platform/pages/build.mjs",
+      "issue": "Build scripts like a venture's generate.mjs are copied to the public site, so a repo-only CLI cannot import platform/ helpers statically; nothing in ventures/CLAUDE.md says so, and only the 2.5-minute Pages build finds it."
     }
   ],
   "deviations": [

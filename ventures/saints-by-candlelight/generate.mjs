@@ -8,8 +8,7 @@
 //                                           or its page would fail a catalogue length ratchet
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { lengthProblems } from '../../platform/pages/page-lengths.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkScript, parseEpisode, renderEpisodePage, renderFeed, renderIndex, renderLlmsTxt, renderSitemap, withAudioStatus, wordCount } from './episodes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +51,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (args[0] === '--check-script') {
     const episodes = loadEpisodes().filter((ep) => !args[1] || ep.slug === args[1]);
     if (!episodes.length) throw new Error(`no episode "${args[1]}"`);
+    // The catalogue's length ratchets (platform/pages/page-lengths.mjs), loaded by a built path: this file
+    // ships with the site, and check.mjs fails a static import that points outside it. Only the repo CLI runs this.
+    const { lengthProblems } = await import(pathToFileURL(path.join(ROOT, '..', '..', 'platform', 'pages', 'page-lengths.mjs')).href);
     const audio = loadAudio();
     let bad = 0;
     for (const ep of episodes) {
