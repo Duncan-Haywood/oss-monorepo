@@ -25,7 +25,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   reference then name, skipped or updated with non-empty values, new clients capped at the plan; the workspace card
   previews before it writes, in five languages. einvoice-site's accountants page says so in EN/DE/FR/NL. 10 tests
   (`pro/client-import.test.mjs`). pro/README.md "Importing the client list". Not done: native reads of the new
-  DE/FR/NL/PL strings; no Excel (.xlsx) file, only CSV; not tried on a real DATEV export (headers taken from
+  DE/FR/NL/PL strings; ~~no Excel (.xlsx) file, only CSV~~ (Excel .xlsx read since 2026-12-01, accountant-client-dashboard-xlsx-import: the first visible sheet, read in the page with no library, row numbers kept; pro/README.md "Excel workbooks"; not yet tried on a file Microsoft Excel itself saved); not tried on a real DATEV export (headers taken from
   DATEV's documented column names as the agent knows them). Size words `micro`/`mikro`/`TPE` keep the `micro` class added by
   pl-smallest-wave-client-size.
 

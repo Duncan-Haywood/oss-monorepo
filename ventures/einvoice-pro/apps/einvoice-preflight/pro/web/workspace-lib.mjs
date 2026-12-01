@@ -521,6 +521,239 @@ export function decodeCsvBytes(bytes) {
   }
 }
 
+/** Largest Excel file the client list import opens (a 1,000-client list is well under 1 MB). */
+export const MAX_XLSX_BYTES = 5 * 1024 * 1024;
+/** Most bytes one part of the workbook may inflate to (a zip bomb stops here, not in memory). */
+const MAX_XLSX_PART = 16 * 1024 * 1024;
+
+/** An Excel import problem the page names in the user's language. */
+export class XlsxError extends Error {
+  /** @param {"xlsx_old" | "xlsx_bad" | "xlsx_too_large" | "xlsx_empty"} code @param {string} message */
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/** True for a zip container (an .xlsx, but also .docx or .ods): the bytes start "PK\x03\x04". @param {Uint8Array} b */
+export const isZip = (b) => b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04;
+/** True for an old binary Office file (.xls) or a password-protected workbook, which Excel also writes in this container. @param {Uint8Array} b */
+export const isOle = (b) => b.length >= 8 && b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 && b[4] === 0xa1 && b[5] === 0xb1 && b[6] === 0x1a && b[7] === 0xe1;
+
+/**
+ * The entries of a zip file by name: where each one's data starts, how it is stored and its sizes.
+ * Reads the central directory; zip64, split archives and encrypted entries are refused.
+ * @param {Uint8Array} b
+ * @returns {Map<string, { method: number, size: number, data: Uint8Array }>}
+ */
+function zipEntries(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let eocd = -1;
+  for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new XlsxError("xlsx_bad", "Not a readable .xlsx file (no zip directory).");
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  if (count === 0xffff || p === 0xffffffff) throw new XlsxError("xlsx_bad", "Zip64 workbooks are not read.");
+  /** @type {Map<string, { method: number, size: number, data: Uint8Array }>} */
+  const out = new Map();
+  const dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > b.length || dv.getUint32(p, true) !== 0x02014b50) throw new XlsxError("xlsx_bad", "The zip directory is damaged.");
+    const flags = dv.getUint16(p + 8, true);
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const size = dv.getUint32(p + 24, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extra = dv.getUint16(p + 30, true);
+    const comment = dv.getUint16(p + 32, true);
+    const local = dv.getUint32(p + 42, true);
+    const name = dec.decode(b.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extra + comment;
+    if (local + 30 > b.length || dv.getUint32(local, true) !== 0x04034b50) throw new XlsxError("xlsx_bad", "A zip entry is damaged.");
+    const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    if (start + csize > b.length) throw new XlsxError("xlsx_bad", "A zip entry runs past the end of the file.");
+    if (flags & 1) throw new XlsxError("xlsx_old", "The workbook is encrypted.");
+    out.set(name, { method, size, data: b.subarray(start, start + csize) });
+  }
+  return out;
+}
+
+/** One zip entry's bytes, inflated, capped at MAX_XLSX_PART. @param {{ method: number, size: number, data: Uint8Array }} e @returns {Promise<Uint8Array>} */
+async function inflateEntry(e) {
+  if (e.method === 0) return e.data;
+  if (e.method !== 8) throw new XlsxError("xlsx_bad", `Zip compression method ${e.method} is not read.`);
+  if (e.size > MAX_XLSX_PART) throw new XlsxError("xlsx_too_large", "The workbook is too large to read.");
+  const stream = new Blob([/** @type {BlobPart} */ (e.data)]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  const reader = stream.getReader();
+  /** @type {Uint8Array[]} */
+  const parts = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > MAX_XLSX_PART) {
+        await reader.cancel();
+        throw new XlsxError("xlsx_too_large", "The workbook is too large to read.");
+      }
+      parts.push(value);
+    }
+  } catch (err) {
+    if (err instanceof XlsxError) throw err;
+    throw new XlsxError("xlsx_bad", "A part of the workbook could not be unpacked.");
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/** XML text with its five entities and numeric references decoded. @param {string} s */
+const xmlText = (s) =>
+  s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (_, e) => {
+    if (e[0] === "#") {
+      const cp = e[1] === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    }
+    return /** @type {Record<string, string>} */ ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" })[e];
+  });
+
+/** An attribute's value from one tag's text ("" if absent). @param {string} tag @param {string} name */
+function attr(tag, name) {
+  const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`).exec(tag);
+  return m ? xmlText(m[2] ?? m[3] ?? "") : "";
+}
+
+/** The text runs (<t>) inside one element, joined; phonetic runs (<rPh>) left out. @param {string} xml */
+const runsText = (xml) =>
+  [...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g)].map((m) => xmlText(m[1] ?? "")).join("");
+
+/** A cell reference's zero-based column ("A1" -> 0, "AB7" -> 27); -1 if none. @param {string} ref */
+function columnOf(ref) {
+  const m = /^([A-Z]{1,3})\d+$/.exec(ref);
+  if (!m) return -1;
+  let c = 0;
+  for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64);
+  return c - 1;
+}
+
+/** A zip part's path resolved against the folder of the part that names it ("worksheets/sheet1.xml" from "xl/"). @param {string} base @param {string} target */
+function resolvePart(base, target) {
+  if (target.startsWith("/")) return target.slice(1);
+  const parts = base.split("/").filter(Boolean);
+  for (const seg of target.split("/")) {
+    if (seg === "..") parts.pop();
+    else if (seg && seg !== ".") parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+/**
+ * The first visible sheet of an Excel workbook (.xlsx) as rows of cell text, each row at its
+ * spreadsheet row number (row 1 is index 0; rows with nothing in them are empty arrays), so the
+ * import's "Row N" is the row Excel shows. Shared and inline strings, numbers as Excel stored them,
+ * TRUE/FALSE, a formula's cached result; error cells read as empty. No dependency: the zip is read
+ * here and inflated with the platform's DecompressionStream (browsers, Node 18+, Workers).
+ * @param {Uint8Array} bytes
+ * @returns {Promise<{ sheet: string, rows: string[][] }>}
+ */
+export async function readXlsxRows(bytes) {
+  if (isOle(bytes)) throw new XlsxError("xlsx_old", "An old .xls file or a password-protected workbook.");
+  if (!isZip(bytes)) throw new XlsxError("xlsx_bad", "Not an .xlsx file.");
+  if (bytes.length > MAX_XLSX_BYTES) throw new XlsxError("xlsx_too_large", `The file is larger than ${MAX_XLSX_BYTES / 1024 / 1024} MB.`);
+  const entries = zipEntries(bytes);
+  const dec = new TextDecoder();
+  /** @param {string} name @returns {Promise<string | null>} */
+  const part = async (name) => {
+    const e = entries.get(name);
+    return e ? dec.decode(await inflateEntry(e)) : null;
+  };
+  const rootRels = (await part("_rels/.rels")) ?? "";
+  const docRel = [...rootRels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]).find((t) => /\/officeDocument"/.test(attr(t, "Type")) || attr(t, "Type").endsWith("/officeDocument"));
+  const wbPath = docRel ? resolvePart("", attr(docRel, "Target")) : "xl/workbook.xml";
+  const wb = await part(wbPath);
+  if (wb === null) throw new XlsxError("xlsx_bad", "Not an Excel workbook (no workbook part).");
+  const wbDir = wbPath.includes("/") ? wbPath.slice(0, wbPath.lastIndexOf("/") + 1) : "";
+  const rels = (await part(`${wbDir}_rels/${wbPath.slice(wbDir.length)}.rels`)) ?? "";
+  /** @type {Map<string, { type: string, target: string }>} */
+  const relById = new Map();
+  for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) relById.set(attr(m[0], "Id"), { type: attr(m[0], "Type"), target: resolvePart(wbDir, attr(m[0], "Target")) });
+  const sheets = [...wb.matchAll(/<sheet\b[^>]*>/g)].map((m) => m[0]);
+  const first = sheets.find((t) => !/^(hidden|veryHidden)$/.test(attr(t, "state")));
+  if (!first) throw new XlsxError("xlsx_empty", "The workbook has no visible sheet.");
+  const rid = attr(first, "r:id") || (/\s[\w]+:id\s*=\s*"([^"]*)"/.exec(first)?.[1] ?? "");
+  const sheetPath = relById.get(rid)?.target;
+  const sheetXml = sheetPath ? await part(sheetPath) : null;
+  if (sheetXml === null) throw new XlsxError("xlsx_bad", "The first sheet's part is missing.");
+  const ssPath = [...relById.values()].find((r) => r.type.endsWith("/sharedStrings"))?.target ?? `${wbDir}sharedStrings.xml`;
+  const ssXml = (await part(ssPath)) ?? "";
+  const shared = [...ssXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>|<si\b[^>]*\/>/g)].map((m) => runsText(m[1] ?? ""));
+  /** @type {string[][]} */
+  const rows = [];
+  let nextRow = 0;
+  for (const rm of sheetXml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    const r = Number(attr(`<row${rm[1]}>`, "r"));
+    const index = Number.isInteger(r) && r > 0 ? r - 1 : nextRow;
+    if (index > 1_048_575) break;
+    nextRow = index + 1;
+    /** @type {string[]} */
+    const cells = [];
+    let nextCol = 0;
+    for (const cm of (rm[2] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const tag = `<c${cm[1]}>`;
+      const ref = columnOf(attr(tag, "r"));
+      const col = ref >= 0 ? ref : nextCol;
+      nextCol = col + 1;
+      if (col > 255) continue;
+      const body = cm[2] ?? "";
+      const type = attr(tag, "t");
+      const v = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body)?.[1];
+      let text = "";
+      if (type === "s") text = shared[Number(v)] ?? "";
+      else if (type === "inlineStr") text = runsText(/<is\b[^>]*>([\s\S]*?)<\/is>/.exec(body)?.[1] ?? "");
+      else if (type === "b") text = v === "1" ? "TRUE" : v === "0" ? "FALSE" : "";
+      else if (type === "e") text = "";
+      else text = xmlText(v ?? "");
+      while (cells.length < col) cells.push("");
+      cells[col] = text;
+    }
+    while (rows.length < index) rows.push([]);
+    rows[index] = cells;
+  }
+  if (!rows.some((r) => r.some((c) => c.trim() !== ""))) throw new XlsxError("xlsx_empty", "The first sheet is empty.");
+  return { sheet: attr(first, "name"), rows };
+}
+
+/**
+ * Rows of cells as CSV text that `POST /v1/clients/import` reads, one line per spreadsheet row so
+ * its "Row N" is the row Excel shows: tab-separated, every cell quoted, a tab or line break inside
+ * a cell turned into a space. Commas and semicolons in the header are spaced out, so the importer's
+ * separator guess sees only the tabs (header names are matched without punctuation anyway).
+ * @param {string[][]} rows @returns {string}
+ */
+export function rowsToCsv(rows) {
+  return rows
+    .map((cells, i) =>
+      cells
+        .map((c) => {
+          let s = String(c).replace(/[\t\r\n]+/g, " ");
+          if (i === 0) s = s.replace(/[;,]/g, " ");
+          return `"${s.replace(/"/g, '""')}"`;
+        })
+        .join("\t"),
+    )
+    .join("\n");
+}
+
 /** Key of the workspace string for each import problem and skip reason (`POST /v1/clients/import`). */
 export const IMPORT_TEXT = /** @type {const} */ ({
   no_name: "impNoName",
