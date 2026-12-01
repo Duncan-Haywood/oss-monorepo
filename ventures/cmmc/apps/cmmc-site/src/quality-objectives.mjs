@@ -300,8 +300,18 @@ function objectivesSheet(objectives, cached) {
         r,
         OBJ_COLUMNS.map((c) => {
           const ref = `${OC[c.key]}${r}`;
-          if (c.key in OBJ_INPUT_STYLE) return cell(ref, own[c.key] ?? "", OBJ_INPUT_STYLE[c.key]);
-          return fcell(ref, f[c.key], OBJ_WORKED_STYLE[c.key] ?? S.text, cached);
+          if (Object.hasOwn(OBJ_INPUT_STYLE, c.key))
+            return cell(
+              ref,
+              own[c.key] ?? "",
+              Object.hasOwn(OBJ_INPUT_STYLE, c.key) ? OBJ_INPUT_STYLE[c.key] : S.input,
+            );
+          return fcell(
+            ref,
+            f[c.key],
+            Object.hasOwn(OBJ_WORKED_STYLE, c.key) ? OBJ_WORKED_STYLE[c.key] : S.text,
+            cached,
+          );
         }),
       ),
     );
@@ -364,7 +374,12 @@ function resultsSheet(results, cached) {
         r,
         RES_COLUMNS.map((c) => {
           const ref = `${RC[c.key]}${r}`;
-          if (c.key in RES_INPUT_STYLE) return cell(ref, own[c.key] ?? "", RES_INPUT_STYLE[c.key]);
+          if (Object.hasOwn(RES_INPUT_STYLE, c.key))
+            return cell(
+              ref,
+              own[c.key] ?? "",
+              Object.hasOwn(RES_INPUT_STYLE, c.key) ? RES_INPUT_STYLE[c.key] : S.input,
+            );
           return fcell(ref, f[c.key], c.key === "check" ? S.wrap : S.text, cached);
         }),
       ),
