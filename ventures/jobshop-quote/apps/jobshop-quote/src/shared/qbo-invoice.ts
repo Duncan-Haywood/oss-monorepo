@@ -78,17 +78,28 @@ export function invoiceLineDescription(
 }
 
 /**
- * The message printed on the invoice: the customer's PO and the quote it came from. QuickBooks
- * prints `CustomerMemo` on the customer's copy ("Message displayed on invoice").
+ * The message printed on the invoice: the customer's PO, the job's work order number and the quote
+ * it came from. QuickBooks prints `CustomerMemo` on the customer's copy ("Message displayed on
+ * invoice"), so the number on the traveler and the packing slip is the one the customer's
+ * receiving dock and accounts payable see on the bill too.
  */
 export function invoiceMemo(q: {
   quoteNumber: number;
   revNumber: number;
   poNumber: string | null;
+  workOrderNumber?: string | null;
 }) {
   const po = q.poNumber?.replace(/\s+/g, " ").trim();
-  const ref = `Per our quote ${quoteLabel(q.quoteNumber, q.revNumber)}.`;
-  return (po ? `Your PO ${po}. ${ref}` : ref).slice(0, 1000);
+  const wo = q.workOrderNumber?.replace(/\s+/g, " ").trim();
+  const parts = [
+    po ? `Your PO ${po}.` : null,
+    wo ? `Work order ${wo}.` : null,
+    `Per our quote ${quoteLabel(q.quoteNumber, q.revNumber)}.`,
+  ];
+  return parts
+    .filter((p): p is string => p !== null)
+    .join(" ")
+    .slice(0, 1000);
 }
 
 export function planQuoteInvoice(

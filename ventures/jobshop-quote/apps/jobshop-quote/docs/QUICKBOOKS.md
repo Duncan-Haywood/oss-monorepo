@@ -1,8 +1,8 @@
 # QuickBooks Online
 
 A won quote goes to the shop's QuickBooks Online company as an invoice in one click: the customer,
-each part at the quantity it was quoted at and that quantity's price, and the customer's PO printed
-on the invoice. It is on every plan while the product is in early access, and dark until the owner
+each part at the quantity it was quoted at and that quantity's price, and the customer's PO and the
+job's work order number printed on the invoice. It is on every plan while the product is in early access, and dark until the owner
 sets the Intuit keys (below).
 
 Code: `src/shared/qbo-invoice.ts` (what the invoice says, pure), `src/worker/services/quickbooks.ts`
@@ -39,7 +39,10 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   created only if missing), description `BRK-114 Rev C, Mounting bracket` as the PDF names the part,
   quantity, unit price and amount from the quoted break exactly. A quantity that was not quoted is
   refused, never priced between breaks (the no-invented-prices rule of ARCHITECTURE.md).
-- **Message on the invoice** (`CustomerMemo`): `Your PO 4500123. Per our quote Q-1001 Rev 2.`
+- **Message on the invoice** (`CustomerMemo`): `Your PO 4500123. Work order 1042. Per our quote Q-1001 Rev 2.`
+  The work order is the number the win gave the job (ROADMAP, "Work order numbers"), the same one on
+  the traveler and the packing slip, so the customer's receiving dock and accounts payable match the
+  bill to the parts. A part left blank is left out ("Per our quote Q-1001." with neither).
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
 - Nothing internal: no costs, rates, markups, operations or notes.
@@ -107,7 +110,7 @@ What the file says (`invoiceImportCsv`, `src/shared/qbo-invoice.ts`):
   stored unit price and amount, as plain decimals (`1234.50`). A line whose amount is not quantity
   × unit price is refused, as on the send.
 - **Number, customer, memo:** `Q1001`/`Q1001-R2`, the quote's customer company, and "Your PO ...
-  Per our quote ...". QuickBooks keeps the number only with custom transaction numbers turned on,
+  Work order ... Per our quote ...". QuickBooks keeps the number only with custom transaction numbers turned on,
   and adds a new customer only with "Add new customers" ticked ([Intuit, import guide PDF](https://digitalasset.intuit.com/DOCUMENT/A5EA0szyV/import-invoices-quickbooks-online-guide.pdf)).
 - **Product/Service:** "Machined parts", or the shop's chosen item when QuickBooks is connected.
   QuickBooks bills a name it does not have as its generic "Sales" item (Intuit's help).
@@ -130,7 +133,7 @@ What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
 
 - **Rows:** the headers `!TRNS`, `!SPL`, `!ENDTRNS`; one `TRNS` row (type INVOICE) posting the
   total to the receivables account (`Accounts Receivable`) as a positive amount, with the number
-  (`Q1001`), customer, memo ("Your PO ... Per our quote ...") and due date; one `SPL` row per line
+  (`Q1001`), customer, memo ("Your PO ... Work order ... Per our quote ...") and due date; one `SPL` row per line
   posting to the income account as a negative amount, with a negative quantity, the exact rate,
   the line's description and the item; then `ENDTRNS`. The amounts sum to zero to the cent, and
   every row carries the invoice date: QuickBooks refuses an out-of-balance transaction, and one
