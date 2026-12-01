@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First scripted edit of routings.ts/costing.ts hit an off-by-one line assertion (caught by the asserts, nothing written wrong)"
+    "First scripted edit of routings.ts/costing.ts hit an off-by-one line assertion (caught by the asserts, nothing written wrong)",
+    "PR CI: jobshop-site lint red from a pre-existing unsorted import in apps/jobshop-site/src/site/pages.ts (same file on main); fixed forward in this PR with biome --write."
   ],
   "integrity_issues": [],
   "doc_friction": [
