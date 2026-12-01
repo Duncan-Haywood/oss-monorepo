@@ -14,10 +14,9 @@
   Prepaid                         -98.50
   Due                             300.00
 
-  A document-level discount is deliberately not exercised here: the checker
-  currently applies header allowances to the net total but not to the VAT
-  breakdown, so such an invoice would be reported as defective when it is not.
-  See the PR discussion; this fixture stays clean until that is closed.
+  It also carries what XRechnung 3.0 asks on top of EN 16931: a Leitweg-ID
+  as buyer reference (BT-10), a seller contact (BG-6), the buyer's post code
+  (BT-53) and the date of supply (BT-72), so KoSIT's rules pass it too.
 -->
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
@@ -45,6 +44,11 @@
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:PartyTaxScheme>
       <cac:PartyLegalEntity><cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName></cac:PartyLegalEntity>
+      <cac:Contact>
+        <cbc:Name>Accounts receivable</cbc:Name>
+        <cbc:Telephone>+49 30 1234567</cbc:Telephone>
+        <cbc:ElectronicMail>invoices@supplier.example</cbc:ElectronicMail>
+      </cac:Contact>
     </cac:Party>
   </cac:AccountingSupplierParty>
 
@@ -53,12 +57,16 @@
       <cbc:EndpointID schemeID="0088">4098765000003</cbc:EndpointID>
       <cac:PartyName><cbc:Name>Customer AG</cbc:Name></cac:PartyName>
       <cac:PostalAddress>
+        <cbc:StreetName>Hafenstrasse 5</cbc:StreetName>
         <cbc:CityName>Hamburg</cbc:CityName>
+        <cbc:PostalZone>20457</cbc:PostalZone>
         <cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>
       <cac:PartyLegalEntity><cbc:RegistrationName>Customer AG</cbc:RegistrationName></cac:PartyLegalEntity>
     </cac:Party>
   </cac:AccountingCustomerParty>
+
+  <cac:Delivery><cbc:ActualDeliveryDate>2026-08-21</cbc:ActualDeliveryDate></cac:Delivery>
 
   <cac:PaymentMeans>
     <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>

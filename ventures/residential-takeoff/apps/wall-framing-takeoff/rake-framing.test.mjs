@@ -132,3 +132,13 @@ test("sweep: at both gable ends every lookout ends on the face of a rafter at le
   }
   assert.ok(checked > 400, `${checked} roofs checked`);
 });
+
+test("a barge that is a whole number of spacings long still takes a block at each end", () => {
+  // quality re-audit 2026-12-01: a mutant counting ceil(barge / spacing) in place of floor(barge / spacing) + 1
+  // passed every rake test, since no test roof had a barge that divides evenly. 188-15/16 in / 23.6171875 in = 8
+  // exactly, so blocks stand at 0, 1 ... 8 spacings: 9 per barge, 36 on the four barges (8 per barge is one end bare).
+  const l = layoutRoof({ ...sampleRoof(), rakeFraming: { method: "ladder", spacing: 188.9375 / 8 } }, plan());
+  assert.equal(l.rafterLength, 188.9375);
+  assert.equal(l.rakeFraming.perBarge, 9);
+  assert.equal(qty(l, "rake ladder block"), 36);
+});

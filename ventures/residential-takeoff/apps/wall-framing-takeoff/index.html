@@ -393,7 +393,7 @@
       <div><label for="faWbPrice">Price per brace (blank: none)</label><input id="faWbPrice" type="number" min="0" step="0.01" placeholder="e.g. 12"></div>
       <div><label for="faRtOn">Rafter ties (needs the roof option)</label><select id="faRtOn"><option value="" selected>none</option><option value="1">1 per rafter bearing (2 per truss)</option><option value="2">2 per rafter bearing (4 per truss)</option></select></div>
       <div><label for="faRtPrice">Price per rafter tie (blank: none)</label><input id="faRtPrice" type="number" min="0" step="0.01" placeholder="e.g. 1.5"></div>
-      <div><label for="faRnOn">Roof framing nails (needs the roof option)</label><select id="faRnOn"><option value="" selected>none</option><option value="1">count them: rafters at plate and ridge, collar ties, the rake's barges, blocks and lookouts</option></select></div>
+      <div><label for="faRnOn">Roof framing nails (needs the roof option)</label><select id="faRnOn"><option value="" selected>none</option><option value="1">count them: rafters at plate and ridge, collar ties, the rake's barges, blocks and lookouts</option><option value="2">the same, plus 2 nails at each barge's eave end (fascia)</option></select></div>
       <div><label for="faRhOn">Rake hangers (needs a framed rake overhang)</label><select id="faRhOn"><option value="" selected>none</option><option value="1">1 per block or lookout, at the inside rafter</option><option value="2">2 per block or lookout, both ends</option></select></div>
       <div><label for="faRhPrice">Price per rake hanger (blank: none)</label><input id="faRhPrice" type="number" min="0" step="0.01" placeholder="e.g. 1.2"></div>
     </div>
@@ -1074,7 +1074,7 @@
         if ($("#faHdPrice").value.trim()) hd.price = Number($("#faHdPrice").value);
         if (hd.wallEnds || hd.openingMinWidth != null) fa.holdDowns = hd;
         if ($("#faRtOn").value) { fa.rafterTies = { perBearing: Number($("#faRtOn").value) }; if ($("#faRtPrice").value.trim()) fa.rafterTies.price = Number($("#faRtPrice").value); }
-        if ($("#faRnOn").value) fa.roofNails = true;
+        if ($("#faRnOn").value) fa.roofNails = $("#faRnOn").value === "2" ? { bargeToFascia: 2 } : true;
         if ($("#faRhOn").value) { fa.rakeHangers = { perPiece: Number($("#faRhOn").value) }; if ($("#faRhPrice").value.trim()) fa.rakeHangers.price = Number($("#faRhPrice").value); }
         if ($("#faPsOn").value) { fa.plateStraps = { perJoint: Number($("#faPsOn").value) }; if ($("#faPsPrice").value.trim()) fa.plateStraps.price = Number($("#faPsPrice").value); }
         if ($("#faWbOn").value) { const wb = {}; if ($("#faWbSpacing").value.trim()) wb.spacing = Number($("#faWbSpacing").value); if ($("#faWbPrice").value.trim()) wb.price = Number($("#faWbPrice").value); fa.wallBracing = Object.keys(wb).length ? wb : true; }
@@ -1684,7 +1684,7 @@
       for (const [id, key] of [["faStudEnd", "studEndNails"], ["faPlate", "plateSpacing"], ["faEdge", "edgeSpacing"], ["faField", "fieldSpacing"], ["faWaste", "waste"], ["faBox", "nailsPerBox"], ["faPrice", "price"]]) $("#" + id).value = fa?.[key] != null ? String(fa[key]) : "";
       $("#faHdEnds").value = fa?.holdDowns?.wallEnds ? "true" : ""; $("#faHdOpen").value = fa?.holdDowns?.openingMinWidth != null ? String(fa.holdDowns.openingMinWidth) : ""; $("#faHdPrice").value = fa?.holdDowns?.price != null ? String(fa.holdDowns.price) : "";
       $("#faRtOn").value = fa?.rafterTies ? String(fa.rafterTies.perBearing ?? 1) : ""; $("#faRtPrice").value = fa?.rafterTies?.price != null ? String(fa.rafterTies.price) : "";
-      $("#faRnOn").value = fa?.roofNails ? "1" : "";
+      $("#faRnOn").value = fa?.roofNails ? (typeof fa.roofNails === "object" && fa.roofNails.bargeToFascia ? "2" : "1") : "";
       $("#faRhOn").value = fa?.rakeHangers ? String(fa.rakeHangers.perPiece ?? 1) : ""; $("#faRhPrice").value = fa?.rakeHangers?.price != null ? String(fa.rakeHangers.price) : "";
       $("#faPsOn").value = fa?.plateStraps ? String(fa.plateStraps.perJoint ?? 1) : ""; $("#faPsPrice").value = fa?.plateStraps?.price != null ? String(fa.plateStraps.price) : "";
       { const wb = fa?.wallBracing; $("#faWbOn").value = wb ? "1" : ""; $("#faWbSpacing").value = wb && wb.spacing != null ? String(wb.spacing) : ""; $("#faWbPrice").value = wb && wb.price != null ? String(wb.price) : ""; }

@@ -169,6 +169,7 @@ export type ClockedCycleGap =
   | "running"
   | "not-clocked"
   | "no-quantity"
+  | "no-setup"
   | "under-setup";
 
 export type ClockedCycle =
@@ -181,6 +182,7 @@ export const CLOCKED_GAP_TEXT: Record<ClockedCycleGap, string> = {
   running: "a clock is still running",
   "not-clocked": "not clocked",
   "no-quantity": "no quantity ordered saved",
+  "no-setup": "no setup quoted to take out of it",
   "under-setup": "clocked less than its quoted setup",
 };
 
@@ -191,7 +193,7 @@ export const CLOCKED_GAP_TEXT: Record<ClockedCycleGap, string> = {
  * second, finer than a clock read by hand).
  */
 export function clockedCycle(
-  op: { setupMinutes: number },
+  op: { setupMinutes: number | null },
   row: Pick<OpTimeRow, "actualMinutes" | "running" | "entries"> | undefined,
   starts: number | null,
   done: boolean,
@@ -201,6 +203,8 @@ export function clockedCycle(
   if (row.running > 0) return { cycleMinutesPerPart: null, gap: "running" };
   if (!done) return { cycleMinutesPerPart: null, gap: "not-done" };
   if (starts === null || starts <= 0) return { cycleMinutesPerPart: null, gap: "no-quantity" };
+  // A blank setup (not entered) cannot be told apart from the run time in the clocked minutes.
+  if (op.setupMinutes === null) return { cycleMinutesPerPart: null, gap: "no-setup" };
   const cycle = Math.round(((row.actualMinutes - op.setupMinutes) * 100) / starts) / 100;
   if (cycle <= 0) return { cycleMinutesPerPart: null, gap: "under-setup" };
   return { cycleMinutesPerPart: cycle, clockedMinutes: row.actualMinutes, starts };

@@ -157,6 +157,8 @@ describe("clocked cycle time for the next quote", () => {
     expect(gap(clockedCycle({ setupMinutes: 60 }, row(255, 1), 25, false))).toBe("running");
     expect(gap(clockedCycle({ setupMinutes: 60 }, row(255), 25, false))).toBe("not-done");
     expect(gap(clockedCycle({ setupMinutes: 60 }, row(255), null, true))).toBe("no-quantity");
+    // A blank setup: the clocked minutes cannot be split into setup and run.
+    expect(gap(clockedCycle({ setupMinutes: null }, row(255), 25, true))).toBe("no-setup");
     // 50 min clocked against a 60 min setup: no positive cycle time to take.
     expect(gap(clockedCycle({ setupMinutes: 60 }, row(50), 25, true))).toBe("under-setup");
     expect(gap(clockedCycle({ setupMinutes: 60 }, row(60), 25, true))).toBe("under-setup");

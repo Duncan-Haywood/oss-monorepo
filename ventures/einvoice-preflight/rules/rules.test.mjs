@@ -166,7 +166,13 @@ test("every rule page's title names the rule's own explanation, never a generic 
 const { runPlain, plainAvailable } = await import("../plain-node.mjs");
 const engine = plainAvailable() ? false : "npm i --no-save slimdom fontoxpath (rules are in ../plain/)";
 const byId = new Map(rules.map((r) => [r.id, r]));
-const example = fs.readFileSync(new URL("../examples/ubl-invoice.xml", import.meta.url), "utf8");
+// The shipped example is complete since 2026-12-01 (it passes KoSIT's rules); these tests start from
+// it as it was before, without the seller contact, the buyer's street and post code and the delivery.
+const example = fs.readFileSync(new URL("../examples/ubl-invoice.xml", import.meta.url), "utf8")
+  .replace(/\n      <cac:Contact>[\s\S]*?<\/cac:Contact>/, "")
+  .replace("        <cbc:StreetName>Hafenstrasse 5</cbc:StreetName>\n", "")
+  .replace("        <cbc:PostalZone>20457</cbc:PostalZone>\n", "")
+  .replace("  <cac:Delivery><cbc:ActualDeliveryDate>2026-08-21</cbc:ActualDeliveryDate></cac:Delivery>\n\n", "");
 const fired = async (xml) => (await runPlain(xml)).findings.map((f) => f.rule);
 const part = (xml, tag) => xml.match(new RegExp(`<${tag}>[\\s\\S]*?</${tag}>`))[0];
 

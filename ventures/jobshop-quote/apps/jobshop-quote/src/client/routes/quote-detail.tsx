@@ -12,7 +12,7 @@ import type {
   RfqDetailDto,
 } from "@shared/api";
 import type { Blank, CostInputs, CostOutcome } from "@shared/costing";
-import { cycleText, falloutBpsFromText } from "@shared/costing";
+import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
 import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
@@ -735,8 +735,13 @@ function LineEditor({
                   <Field label="Setup" hint="min">
                     <Input
                       inputMode="decimal"
-                      defaultValue={op.setupMinutes}
-                      onChange={(e) => update({ setupMinutes: num(e.target.value) })}
+                      defaultValue={op.setupMinutes ?? ""}
+                      placeholder="required"
+                      onChange={(e) =>
+                        update({
+                          setupMinutes: e.target.value.trim() === "" ? null : num(e.target.value),
+                        })
+                      }
                     />
                   </Field>
                   <Field label="Cycle" hint="min/pc">
@@ -1266,7 +1271,7 @@ function Routings({
           {chosen.operations
             .map(
               (o) =>
-                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}`,
+                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}`,
             )
             .join("; ")}
           {chosen.finishing.length > 0 &&
@@ -1488,7 +1493,7 @@ function PartHistory({
                   {h.operations
                     .map(
                       (o) =>
-                        `${o.machine}${o.retired ? " (retired)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}`,
+                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}`,
                     )
                     .join("; ")}
                 </div>

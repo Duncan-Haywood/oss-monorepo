@@ -22,7 +22,7 @@ checks the pair. No customers yet.
   showed an estimator which cycle times were wrong on a won job, but the next quote of that part
   still copied the guess. A won quote in a line's "Quoted before" list now shows, per operation,
   "ran at 7.8 min a part (clocked 4 h 15 min for 25)", or why it has no figure (not clocked, a clock
-  still running, not marked done, no quantity saved, or clocked less than its quoted setup), and a
+  still running, not marked done, no quantity saved, a blank setup, or clocked less than its quoted setup), and a
   "Use clocked cycle times" button beside "Use these inputs" when at least one operation has one.
   The figure is (clocked minutes - quoted setup) / parts started, to 0.01 min: one job's clock cannot
   split a long setup from slow cycles, so the setup stays as quoted. Only a finished operation
@@ -1052,10 +1052,10 @@ checks the pair. No customers yet.
   length, parting kerf and remnant instead of typed by hand; a shop-wide default fallout (done
   2026-11-27, below).
   Re-audited 2026-11-28 (`portfolio/quality/audits/2026-11-28-jobshop-quote-reaudit.json` in the
-  public repository): the fixes above hold. Still open: clearing an operation's "Setup min" box sends 0
-  (`num("")` in `src/client/routes/quote-detail.tsx`) and prices no setup with no issue; make setup
-  nullable like the cycle time (blank blocks, a typed 0 is a second operation on a machine already set
-  up).
+  public repository): the fixes above hold. The open item it named, a cleared "Setup min" box sending 0
+  and pricing no setup with no issue, was fixed 2026-12-01 (re-audit
+  `2026-12-01-jobshop-quote-reaudit.json`): `setupMinutes` is nullable like the cycle time, a cleared
+  box blocks pricing with `operation_needs_setup_time`, a typed 0 (a machine already set up) prices.
 - Customer links: accept or decline online (2026-11-26, claim `quote-acceptance-link`). The quote
   email has a box (on by default) that adds "Accept or decline this quote online: <link>" under the
   footer, a clickable link in the HTML; "Copy a customer link" on the quote page makes one to send
