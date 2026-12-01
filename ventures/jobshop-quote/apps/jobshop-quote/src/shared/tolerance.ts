@@ -11,10 +11,11 @@
 //   unequal     +.002/-.000, +0.1/-0.05 mm, -0.000 +0.002              zone = upper + lower
 //   general     ISO 2768-f / -m / -c / -v (with or without the K/H/L geometry class): the class's
 //               linear value (ISO 2768-1, table 1) at the size written with it (Ø40 ISO 2768-m,
-//               "120 mm per ISO 2768-f", "ISO 2768-m at 40"); with no size written, at the part's own
-//               sizes measured from its CAD file when the caller passes them (partSizesFromGeometry:
-//               the box's sides and the hole diameters, read at the one whose ± is smallest), else
-//               for a 6-30 mm feature
+//               "120 mm per ISO 2768-f", "ISO 2768-m at 40"); with no size written, at the sizes the
+//               caller passes, read at the one whose ± is smallest: the untoleranced dimensions in
+//               the drawing's text (drawing-sizes.ts) or, without them, the part's sizes measured
+//               from its CAD file (partSizesFromGeometry: the box's sides and the hole diameters);
+//               else for a 6-30 mm feature
 //   fits        H7, g6, H7/g6, js6 (ISO 286): the IT grade's zone at the feature's nominal size when
 //               the callout gives it (Ø20 H7, 50g6, DIA 8 H7: millimetres, ISO 286-1 table 1 to
 //               500 mm), else for an 18-30 mm feature
@@ -49,13 +50,23 @@ export interface ToleranceRead {
    * read is at (the one with the smallest ±) and, when the part has a size where the class allows
    * more, that size and its ± in mm.
    */
-  partSize?: { label: string; loosest: { label: string; plusMinusMm: number } | null };
+  partSize?: {
+    label: string;
+    loosest: { label: string; plusMinusMm: number } | null;
+    /** Where the sizes came from: the CAD file (the default) or the drawing's own dimensions. */
+    from?: "cad" | "drawing";
+  };
 }
 
-/** A size measured on the part, in mm, with how to name it to the estimator ("Ø6.6 mm hole"). */
+/**
+ * A size on the part, in mm, with how to name it to the estimator ("Ø6.6 mm hole"): measured from its
+ * CAD file (partSizesFromGeometry), or an untoleranced dimension in its drawing's text
+ * (shared/drawing-sizes.ts, `from: "drawing"`).
+ */
 export interface PartSize {
   label: string;
   mm: number;
+  from?: "cad" | "drawing";
 }
 
 const fmtMm = (mm: number) => String(Number(mm.toFixed(mm < 10 ? 2 : 1)));
@@ -380,6 +391,7 @@ export function readTolerances(
           iso2768Class: letter,
           partSize: {
             label: atPart.tightest.label,
+            from: atPart.tightest.from ?? "cad",
             loosest:
               loosest.plusMinusMm > half
                 ? { label: loosest.label, plusMinusMm: loosest.plusMinusMm }
@@ -492,7 +504,11 @@ export function toleranceNote(
   const assumed =
     tightest.kind === "general"
       ? ps && tightest.sizeMm != null
-        ? `, at the part's ${ps.label} from its CAD file (${iso2768RangeLabel(tightest.sizeMm)}, ISO 2768-1)${
+        ? `${
+            ps.from === "drawing"
+              ? `, at the drawing's ${ps.label}`
+              : `, at the part's ${ps.label} from its CAD file`
+          } (${iso2768RangeLabel(tightest.sizeMm)}, ISO 2768-1)${
             ps.loosest ? `; ±${ps.loosest.plusMinusMm} mm at its ${ps.loosest.label}` : ""
           }`
         : tightest.sizeMm != null
