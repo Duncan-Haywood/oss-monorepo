@@ -64,15 +64,14 @@ takes 4.1 min; its 58 unit-test steps take 105 s in total.
   round after green. `merge` still readies a draft, and now warns that the
   gates will rerun. `CLAUDE.md` and `.github/prompts/land-your-work.md` say to
   ready the PR before waiting.
-- **Generated indexes before the push** (`platform/ci/generated_indexes.py`,
-  run by `land_pr.py open`). A new or moved venture makes `verticals.json` and
-  `transition.json` stale. `portfolio-validate` then failed a full CI round
-  later, after which every check (CodeQL and the gates too) started again.
-  `run_workflow_locally.py --for-changes` leaves portfolio-validate to CI on a
-  venture-only diff, so nothing caught this locally. `open` now regenerates a
-  stale index (both generators run in under a second) and stops so it goes in
-  the first push. A bot that regenerates on the PR was not built: an
-  unattended workflow that pushes commits needs the owner's approval.
+- **Generated indexes and the gate's `ready_for_review` trigger: PR #20917**
+  (another session, same day). Its `land_pr.py open` regenerates
+  `transition.json` and `verticals.json`, then commits and pushes them, when
+  the branch changes a `VENTURE.yaml`. The security gate stops running on
+  `ready_for_review`, and the verdict job uses `!cancelled()`. This PR
+  dropped its own index check to avoid duplicating that work. `checks
+  --ready` still matters after #20917: `risk-review` keeps the
+  `ready_for_review` trigger.
 
 ## Expected time to merge for a venture-only PR
 
@@ -109,11 +108,8 @@ Nothing was removed from any of them.
   58 unit-test suites reference `ventures/` paths. Without reading each one,
   skipping them risks a venture PR leaving `main` red, so they stay as they
   are.
-- **Dropping `ready_for_review` from the gates' triggers.** That would remove
-  the duplicate round completely, but it changes the required gates. It is
-  only proposed here: a change to a gate goes in its own PR, judged by the
-  old gate (`docs/security/agent-hardening.md`). The `checks --ready` habit
-  gets the same result on the client side.
+- **Dropping `ready_for_review` from the security gate's triggers:** done in
+  PR #20917, as a separate PR judged by the old gate.
 - **The `adversarial-gate` verdict job queues again after its inputs** (15
   min on #20872). Folding the verdict into the last input job would remove
   one queue wait per PR. Proposed only, for the same reason.

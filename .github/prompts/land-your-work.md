@@ -45,9 +45,7 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    `ready_for_review`, which restarts the required gates on the same head;
    done first, it cancels the queued run and costs nothing, done at the merge
    it starts a second full round (PR #20877: green at +73 min, merged at
-   +135 min). `land_pr.py open` already regenerated any stale portfolio index
-   (`generated_indexes.py`), so a new venture does not fail
-   `portfolio-validate` a round later. CI should be green on the current head. If
+   +135 min). CI should be green on the current head. If
    `python3 platform/ci/ci_starvation.py --run <id>` says runners are starved,
    run the local checklist in `CLAUDE.md` ("Ship without review ceremony")
    instead and paste its results into the PR.

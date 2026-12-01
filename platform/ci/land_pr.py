@@ -29,17 +29,11 @@ for that PR and returns it instead of creating a duplicate (a create that
 errored can still have made the PR). The repository comes from `origin`'s URL;
 pass `--repo owner/name` for another (e.g. private-monorepo).
 
-`open` first regenerates the portfolio indexes a new or moved venture makes
-stale (platform/ci/generated_indexes.py: verticals.json, transition.json)
-and stops if it rewrote any, so they go in the first push instead of a
-second CI round after portfolio-validate fails.
-
 Exit codes: 0 done (checks: all finished green), 1 failed (checks: a red
 check run), 2 usage or API error, 3 checks still pending after --wait.
 """
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
@@ -129,24 +123,7 @@ def read_body(path, text=None):
         return fh.read()
 
 
-def index_check():
-    """Regenerate stale portfolio indexes; returns the files it rewrote."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import generated_indexes as gi
-    todo = gi.stale()
-    if todo:
-        gi.regenerate(todo)
-    return todo
-
-
-def cmd_open(a, api=gh, indexes=index_check):
-    if a.repo == DEFAULT_REPO and not getattr(a, "skip_index_check", False):
-        rewrote = indexes()
-        if rewrote:
-            print("land_pr: regenerated " + ", ".join(rewrote) + " (portfolio-validate would fail "
-                  "on them a full CI round later); commit and push them, then run `open` again. "
-                  "--skip-index-check skips this.", file=sys.stderr)
-            return 2
+def cmd_open(a, api=gh):
     branch = git("branch", "--show-current")
     pr = find_pr(a.repo, branch, api)
     if pr:
@@ -219,8 +196,6 @@ def main(argv=None):
     od = o.add_mutually_exclusive_group()
     od.add_argument("--ready", action="store_true", help="open ready, not draft")
     od.add_argument("--draft", action="store_true", help="open as a draft (the default)")
-    o.add_argument("--skip-index-check", action="store_true",
-                   help="do not regenerate stale portfolio indexes first (generated_indexes.py)")
     b = sub.add_parser("body")
     b.add_argument("number", nargs="?", type=int)
     bb = b.add_mutually_exclusive_group(required=True)

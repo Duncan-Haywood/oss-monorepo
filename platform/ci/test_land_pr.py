@@ -28,7 +28,7 @@ class FakeApi:
 
 def args(**kw):
     base = dict(repo="o/r", number=None, title="t", body_file=None, base="main", ready=False,
-                wait=0, method="squash", skip_index_check=False)
+                wait=0, method="squash")
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -75,22 +75,6 @@ class CommandTest(unittest.TestCase):
             lp.cmd_open(args(), api)
         post = [f for m, _, f in api.calls if m == "POST"][0]
         self.assertEqual((post["head"], post["draft"], post["base"]), ("feat", True, "main"))
-
-    def test_open_stops_when_it_regenerated_an_index(self):
-        api = FakeApi({("GET", "repos/o/r/pulls?head="): [], ("POST", "repos/o/r/pulls"): pr(9)})
-        a = args(repo=lp.DEFAULT_REPO)
-        with redirect_stderr(io.StringIO()) as err:
-            code = lp.cmd_open(a, api, indexes=lambda: ["portfolio/monetization/verticals.json"])
-        self.assertEqual(code, 2)
-        self.assertIn("verticals.json", err.getvalue())
-        self.assertEqual(api.calls, [])
-
-    def test_open_proceeds_when_indexes_current_or_skipped(self):
-        for kw, idx in (({}, lambda: []), ({"skip_index_check": True}, lambda: self.fail("ran"))):
-            api = FakeApi({("GET", "repos/Duncan-Haywood/oss-monorepo/pulls?head="): [],
-                           ("POST", "repos/Duncan-Haywood/oss-monorepo/pulls"): pr(9)})
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(lp.cmd_open(args(repo=lp.DEFAULT_REPO, **kw), api, indexes=idx), 0)
 
     def test_open_takes_inline_body(self):
         api = FakeApi({("GET", "repos/o/r/pulls?head="): [], ("POST", "repos/o/r/pulls"): pr(9)})
