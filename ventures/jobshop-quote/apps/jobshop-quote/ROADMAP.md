@@ -16,6 +16,25 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Clocked cycle times on the next quote of the part (2026-12-01, every plan, claim
+  `use-clocked-cycle-time`; the time clock entry's "Not done: a 'use the clocked cycle time' button on
+  the next quote of the same part"; bets.md wedge "learning each shop's rates"). Why: the time clock
+  showed an estimator which cycle times were wrong on a won job, but the next quote of that part
+  still copied the guess. A won quote in a line's "Quoted before" list now shows, per operation,
+  "ran at 7.8 min a part (clocked 4 h 15 min for 25)", or why it has no figure (not clocked, a clock
+  still running, not marked done, no quantity saved, a blank setup, or clocked less than its quoted setup), and a
+  "Use clocked cycle times" button beside "Use these inputs" when at least one operation has one.
+  The figure is (clocked minutes - quoted setup) / parts started, to 0.01 min: one job's clock cannot
+  split a long setup from slow cycles, so the setup stays as quoted. Only a finished operation
+  counts (marked done on the traveler, no clock running), so a half-run job never halves a cycle
+  time; the others copy as quoted. `POST .../copy-from` takes `cycleTimes: "quoted" | "clocked"`
+  (409 when no operation has a clocked figure). No migration. `clockedCycle`, `withClockedCycles`,
+  `clockedCount` in `src/shared/op-time.ts`; `clockedCycles` in `services/quotes/op-time.ts`. Tests:
+  `src/shared/op-time.test.ts` (hand-worked figures, every gap, the copy), and
+  `test/worker/clocked-cycle-times.test.ts` (won and clocked, running, not done, both copies,
+  viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
+  parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
+  saved routings, and several won jobs of the part are not averaged (the button takes one job).
 - An operation in the machine now goes on it first (2026-12-01, every plan, claim
   `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
   placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
@@ -172,8 +191,8 @@ checks the pair. No customers yet.
   minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
   trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
   once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
-  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
-  same part), and there is no clock on
+  rate card or the routing templates (the next quote of the same part: done 2026-12-01,
+  `use-clocked-cycle-time`, above), and there is no clock on
   finishing steps or on the page without a scan.
 - Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
   `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an

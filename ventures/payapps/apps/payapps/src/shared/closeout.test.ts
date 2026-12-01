@@ -76,6 +76,11 @@ describe("closeout status", () => {
       /before the date sent/,
     );
     expect(closeoutDateProblem({ sentOn: null, acceptedOn: "2026-11-19" }, TODAY)).toBeNull();
+    // Sent and not accepted yet is the normal state, not a date problem (2026-12-01 red-team guard).
+    expect(closeoutDateProblem({ sentOn: "2026-11-20", acceptedOn: null }, TODAY)).toBeNull();
+    expect(
+      closeoutDateProblem({ sentOn: "2026-11-20", acceptedOn: "2026-11-20" }, TODAY),
+    ).toBeNull();
   });
 
   it("adds only the standard kinds a job lacks", () => {
@@ -175,6 +180,48 @@ describe("retainage readiness and the release email", () => {
   });
 });
 
+// Guards from the 2026-12-01 red-team run: the punch list count with one item left or one item
+// accepted, where off-by-one and sign mutants escaped the tests above.
+describe("readiness and the release email with a one-item punch list", () => {
+  const punchItem = (over: { completedOn?: string | null; acceptedOn?: string | null }) => ({
+    number: 1,
+    description: "Trim at panel",
+    location: null,
+    source: null,
+    listedOn: null,
+    dueOn: null,
+    completedOn: null,
+    completedBy: null,
+    acceptedOn: null,
+    acceptedBy: null,
+    disputeNote: null,
+    ...over,
+  });
+  const sent = [item({ title: "Warranty letter", sentOn: "2026-11-20" })];
+
+  it("one item accepted and one still to fix: one item is not accepted", () => {
+    const punch = summarizePunchList(
+      [
+        punchItem({ completedOn: "2026-11-20", acceptedOn: "2026-11-21" }),
+        { ...punchItem({}), number: 2 },
+      ],
+      TODAY,
+    );
+    expect(closeoutReadiness(summarizeCloseout(sent, TODAY), punch, held).blockers).toEqual([
+      "1 punch list item is not accepted yet (1 to fix).",
+    ]);
+  });
+
+  it("a single accepted punch item is named in the email", () => {
+    const punch = summarizePunchList(
+      [punchItem({ completedOn: "2026-11-20", acceptedOn: "2026-11-21" })],
+      TODAY,
+    );
+    const email = retainageReleaseEmail(job, sent, punch, held, from, TODAY);
+    expect(email?.body).toContain("Every punch list item on our scope has been accepted (1 item).");
+  });
+});
+
 describe("closeoutOverdueByJob", () => {
   const doc = (over: Partial<CompanyCloseoutInput> = {}): CompanyCloseoutInput => ({
     projectId: "p1",
@@ -231,6 +278,15 @@ describe("closeoutOverdueByJob", () => {
     ).toEqual([]);
     // A blank waiver note is not a waiver.
     expect(closeoutOverdueByJob([doc({ waivedNote: "  " })], TODAY)).toHaveLength(1);
+  });
+
+  it("states any retainage held, down to a cent, and none when nothing is held", () => {
+    const text = (cents: number) => {
+      const [j] = closeoutOverdueByJob([doc()], TODAY, new Map([["p1", cents]]));
+      return j ? closeoutOverdueText(j) : "";
+    };
+    expect(text(1)).toMatch(/ \$0\.01 retainage held on the job\.$/);
+    expect(text(0)).not.toContain("retainage");
   });
 
   it("says yesterday for one day overdue", () => {

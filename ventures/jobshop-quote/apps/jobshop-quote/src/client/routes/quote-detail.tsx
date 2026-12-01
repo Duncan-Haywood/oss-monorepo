@@ -16,6 +16,7 @@ import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
 import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
+import { CLOCKED_GAP_TEXT, type ClockedCycle, hoursText } from "@shared/op-time";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
 import { isRevisable, quoteLabel } from "@shared/quote-label";
 import { isLookupablePartNumber, wonAtOtherRevision } from "@shared/repeat-parts";
@@ -1364,10 +1365,16 @@ function PartHistory({
     enabled: lookup,
   });
   const copy = useMutation({
-    mutationFn: (sourceLineId: string) =>
+    mutationFn: ({
+      sourceLineId,
+      cycleTimes,
+    }: {
+      sourceLineId: string;
+      cycleTimes: "quoted" | "clocked";
+    }) =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quoteId}/lines/${line.id}/copy-from`), {
         method: "POST",
-        body: { sourceLineId },
+        body: { sourceLineId, cycleTimes },
       }),
     onSuccess: onCopied,
   });
@@ -1455,24 +1462,34 @@ function PartHistory({
                 {h.poNumber && <span className="text-stone-600">PO {h.poNumber}</span>}
                 {h.lostReason && <span className="text-stone-600">Lost: {h.lostReason}</span>}
                 {editable && (
-                  <Button
-                    variant="secondary"
-                    className="ml-auto"
-                    disabled={copy.isPending}
-                    title="Copy material, blank, operations, finishing and extras; keep this line's quantities; price from today's rate card"
-                    onClick={() => {
-                      if (
-                        dirty &&
-                        !window.confirm(
-                          `Replace this line's unsaved inputs with ${quoteLabel(h.quoteNumber, h.revNumber)}'s?`,
-                        )
-                      )
-                        return;
-                      copy.mutate(h.lineId);
-                    }}
-                  >
-                    Use these inputs
-                  </Button>
+                  <span className="ml-auto flex flex-wrap gap-2">
+                    {(["quoted", "clocked"] as const)
+                      .filter((cycleTimes) => cycleTimes === "quoted" || h.clockedOps > 0)
+                      .map((cycleTimes) => (
+                        <Button
+                          key={cycleTimes}
+                          variant="secondary"
+                          disabled={copy.isPending}
+                          title={
+                            cycleTimes === "quoted"
+                              ? "Copy material, blank, operations, finishing and extras; keep this line's quantities; price from today's rate card"
+                              : "The same copy, with each finished, clocked operation's cycle time set to the one the floor ran at on this job (clocked minutes less the quoted setup, over the parts started)"
+                          }
+                          onClick={() => {
+                            if (
+                              dirty &&
+                              !window.confirm(
+                                `Replace this line's unsaved inputs with ${quoteLabel(h.quoteNumber, h.revNumber)}'s?`,
+                              )
+                            )
+                              return;
+                            copy.mutate({ sourceLineId: h.lineId, cycleTimes });
+                          }}
+                        >
+                          {cycleTimes === "quoted" ? "Use these inputs" : "Use clocked cycle times"}
+                        </Button>
+                      ))}
+                  </span>
                 )}
               </div>
               <div className="mt-1 text-stone-700">
@@ -1486,7 +1503,7 @@ function PartHistory({
                   {h.operations
                     .map(
                       (o) =>
-                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}`,
+                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}`,
                     )
                     .join("; ")}
                 </div>
@@ -1498,6 +1515,13 @@ function PartHistory({
       <ErrorText error={history.error ?? copy.error} />
     </div>
   );
+}
+
+/** ", ran at 9.4 min a part (clocked 4 h 15 min for 25)", or why there is no clocked figure. */
+function clockedText(c: ClockedCycle | null): string {
+  if (!c) return "";
+  if (c.cycleMinutesPerPart === null) return ` (clock: ${CLOCKED_GAP_TEXT[c.gap]})`;
+  return `, ran at ${c.cycleMinutesPerPart} min a part (clocked ${hoursText(c.clockedMinutes)} for ${c.starts})`;
 }
 
 function Extras({ inputs, setInputs }: { inputs: CostInputs; setInputs: (i: CostInputs) => void }) {
