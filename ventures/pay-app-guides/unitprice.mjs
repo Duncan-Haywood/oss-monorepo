@@ -32,7 +32,8 @@ export function extendCents(quantityMilli, unitPriceMicros) {
   const abs = neg ? -p : p;
   let q = abs / DIV_CENTS;
   if ((abs % DIV_CENTS) * 2n >= DIV_CENTS) q += 1n;
-  return Number(neg ? -q : q);
+  const n = parseInt(q.toString(), 10); // q is a BigInt of digits only
+  return neg ? -n : n;
 }
 
 function parseFixed(input, decimals, max) {
@@ -41,7 +42,7 @@ function parseFixed(input, decimals, max) {
   if (!m || (m[2] === undefined && !m[3])) return null;
   const frac = m[3] ?? "";
   if (frac.length > decimals) return null;
-  const v = Number(m[2] ?? "0") * 10 ** decimals + Number(frac.padEnd(decimals, "0") || "0");
+  const v = parseInt(m[2] ?? "0", 10) * 10 ** decimals + parseInt(frac.padEnd(decimals, "0") || "0", 10); // digits only: the regex above admits nothing else
   if (!Number.isSafeInteger(v) || Math.abs(v) > max) return null;
   return m[1] && v !== 0 ? -v : v;
 }
