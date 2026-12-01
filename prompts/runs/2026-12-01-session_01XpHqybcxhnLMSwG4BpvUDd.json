@@ -27,7 +27,7 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 3,
+  "tests_added": 2,
   "outcome": "success",
   "errors": [
     {
@@ -47,7 +47,7 @@
     },
     {
       "file": "platform/ci/land_pr.py",
-      "issue": "rate_limit_hint said 'budget is spent (15000 left) ... in 60 min' right after the window reset; fixed in this PR."
+      "issue": "polling `checks` every 45-120 s from a loop while runners were starved spent part of the shared 15000/h REST budget, which other sessions then hit; checks --wait could back off or use one call per poll."
     }
   ],
   "deviations": [
@@ -60,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 15 alerts, all claimed (exit 3). IDEAS and requests empty. Route: process/1 (draw). Backlog: no agent-owned workable row. main_health.py: 368/368 green. Friction clusters checked and already fixed on main: quality_audit mode/reflect (#21002), reaudit same-day ordering (chronological stems), queue slowness (P121, quality-queue-slow claim). stalled_prs rate-limit hint was claimed by another run (stalled-prs-rate-limit). Shipped: redteam.py campaign_summary (labelled per-campaign line, one ESCAPED line per escape, whole-record line with --record) + 2 tests; prompts/redteam/prompt-0.md step 3 names it. Verified: unittest test_redteam 37 OK; promptctl validate ok; unittest discover -s prompts: 200 tests OK. Second fix, found while landing: land_pr.rate_limit_hint read rate_limit after the hourly window rolled over and printed 'spent (15000 left) ... resets in 60 min'; it now says 'has just reset: rerun now' when more than 100 remain (+1 test; test_land_pr 26 OK). CI: first risk-review run got no runner (ci_starvation.py exit 1); run_workflow_locally --for-changes: 7/7 selected workflows passed, CodeQL/security gate no local verdict (left to PR CI).",
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). IDEAS and requests empty. Route: process/1 (draw). Backlog: no agent-owned workable row. main_health.py: 368/368 green. Friction clusters checked and already fixed on main: quality_audit mode/reflect (#21002), reaudit same-day ordering (chronological stems), queue slowness (P121, quality-queue-slow claim). stalled_prs rate-limit hint was claimed by another run (stalled-prs-rate-limit). Shipped: redteam.py campaign_summary (labelled per-campaign line, one ESCAPED line per escape, whole-record line with --record) + 2 tests; prompts/redteam/prompt-0.md step 3 names it. Verified: unittest test_redteam 37 OK; promptctl validate ok; unittest discover -s prompts: 200 tests OK. While landing: land_pr.rate_limit_hint printed 'spent (15000 left) ... in 60 min'; I fixed it here, but main's #21055 had already fixed the same case (a fixed 5-min wait), so the merge of main took main's version and dropped my change and test. CI: the first risk-review run got no runner (ci_starvation.py exit 1); head 71c70d791 went green, 26/26 check runs. run_workflow_locally --for-changes: 7/7 passed, with no local verdict for CodeQL or the security gate.",
   "corrections": [],
   "redteam": null,
   "usage": {

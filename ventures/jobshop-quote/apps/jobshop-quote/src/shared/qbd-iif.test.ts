@@ -5,6 +5,7 @@ import {
   invoicesIif,
   QBD_BATCH_MAX_INVOICES,
   QBD_DEFAULTS,
+  suggestedTermsName,
   toWindows1252,
 } from "./qbd-iif";
 
@@ -55,6 +56,7 @@ describe("invoiceIif", () => {
       "N",
       "N",
       "12/30/2026",
+      "",
     ]);
     expect(r[4]).toEqual([
       "SPL",
@@ -103,6 +105,26 @@ describe("invoiceIif", () => {
     expect(invoiceIif({ ...base, incomeAccount: "S".repeat(31) })).toContain("S".repeat(31));
     expect(() => invoiceIif({ ...base, incomeAccount: " " })).toThrow(/empty/);
     expect(() => invoiceIif({ ...base, docNumber: "Q123456789-R2" })).toThrow(/at most 11/);
+  });
+
+  it("writes the payment terms as the shop's Terms list names them, beside the due date", () => {
+    const head = rows(invoiceIif(base))[0] ?? [];
+    expect(head.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
+    const r = rows(invoiceIif({ ...base, dueDays: 0, terms: "  Due on receipt " }));
+    expect(r[3]?.slice(-2)).toEqual(["11/30/2026", "Due on receipt"]);
+    expect(r[3]).toHaveLength(head.length);
+    // Blank writes none: the invoice keeps its due date and the column stays empty.
+    expect(rows(invoiceIif({ ...base, terms: "  " }))[3]?.slice(-2)).toEqual(["12/30/2026", ""]);
+    expect(rows(invoiceIif({ ...base, terms: "2%\t10 Net 30" }))[3]?.at(-1)).toBe("2% 10 Net 30");
+    // A longer name would be a new Terms entry: refused, never cut.
+    expect(() => invoiceIif({ ...base, terms: "T".repeat(32) })).toThrow(/at most 31/);
+    expect(invoiceIif({ ...base, terms: "T".repeat(31) })).toContain("T".repeat(31));
+  });
+
+  it("suggests QuickBooks' own terms names, never writing them unasked", () => {
+    expect(suggestedTermsName(0)).toBe("Due on receipt");
+    expect(suggestedTermsName(30)).toBe("Net 30");
+    expect(rows(invoiceIif(base))[3]?.at(-1)).toBe("");
   });
 
   it("refuses what is not an invoice we priced", () => {
