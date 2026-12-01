@@ -1,9 +1,9 @@
 ---
 title: "What does a bespoke wardrobe actually cost?"
-seo_title: "Bespoke wardrobe cost: made-to-measure prices per piece and for 100 pieces"
+seo_title: "Bespoke wardrobe cost: per piece and for 100 pieces"
 date: 2026-12-01
 tags: [for-customers, petal-and-wing, made-to-measure, bespoke, pricing, wardrobe]
-description: "Planning ranges from a 177-piece made-to-measure catalogue: a median piece at $1,085 to $3,131, a 100-piece wardrobe from about $48k, and why one-offs cost more than bulk."
+description: "Planning ranges from a 177-piece made-to-measure catalogue: a median piece at $1,085 to $3,131, 100 pieces from about $48k, and why one-offs cost more."
 ---
 
 # What does a bespoke wardrobe actually cost?

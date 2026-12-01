@@ -161,7 +161,8 @@ and each one maps onto the terms above:
   fitting set-up is a planning estimate of about $150 to $450 per style, and
   the lead time a planning estimate of 2 to 6 weeks.
 - **Made-to-measure factory:** a base pattern adjusted to your measurements,
-  good for simpler pieces and for repeats of a style that already fits you.
+  good for simpler pieces and for repeats of a style that already fits you
+  (a toile only on the first order of a style).
   Set-up is a planning estimate of about $60 to $200 per style, with a lead
   time of 3 to 6 weeks.
 - **Bulk factory run:** graded sizes, for a piece many clients order. This is
