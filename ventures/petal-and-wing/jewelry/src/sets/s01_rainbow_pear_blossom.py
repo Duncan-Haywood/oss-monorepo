@@ -20,8 +20,8 @@ SET = 's01'
 THEME = 'Rainbow Pear Blossom'
 RAINBOW = ['pink', 'lavender', 'aqua', 'yellow', 'mint', 'peach']
 # size: (pear L, pear W, petals, petal-centre radius, centre d, dewdrop r)
-SCALE = dict(XL=(7, 5, 5, 4.55, 4.0, 0.7), L=(6, 4, 5, 3.75, 3.0, 0.62),
-             M=(5, 3, 5, 3.0, 2.5, 0.55), S=(5, 3, 4, 2.75, 2.0, 0.5))
+SCALE = dict(XL=(7, 5, 5, 4.55, 4.0, 0.85), L=(6, 4, 5, 3.75, 3.0, 0.75),
+             M=(5, 3, 5, 3.0, 2.5, 0.62), S=(5, 3, 4, 2.75, 2.0, 0.6))
 PLATE_T = 0.95
 
 
@@ -44,7 +44,7 @@ def bloom_parts(size='M', k=0, center='white', dew=True):
         discs.append(sa.translate(out, x, y).buffer(0.6))
         if dew:
             b = math.radians(a + 180.0 / n)
-            rd = r + pl * 0.32
+            rd = r + pl * 0.5 + 0.1
             dx, dy = rd * math.cos(b), rd * math.sin(b)
             discs.append(sg.Point(dx, dy).buffer(dr + 0.15))
             discs.append(sg.LineString([(0, 0), (dx, dy)]).buffer(0.55))

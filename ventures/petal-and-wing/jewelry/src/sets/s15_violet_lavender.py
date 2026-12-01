@@ -212,7 +212,7 @@ def build_s15_station_necklace(size=None):
 @set_piece('s15-studs', 'Violet Studs', 'earrings', SET, 'Sweet-violet studs (pair) with lavender centres.',
            bom=BOM['stud'], qty=2)
 def build_s15_studs(size=None):
-    return earring('s15-studs', lambda L: violet(L, 'M'), 'stud')
+    return earring('s15-studs', lambda L: violet(L, 'L'), 'stud')
 
 
 @set_piece('s15-drops', 'Lavender & Violet Drops', 'earrings', SET,

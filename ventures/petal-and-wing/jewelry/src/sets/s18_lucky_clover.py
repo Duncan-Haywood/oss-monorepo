@@ -29,12 +29,12 @@ def heart_poly(s):
 
 def stone_clover(s, colors=('mint', 'mint', 'pink', 'mint'), plate_t=0.9):
     """four heart stones, points meeting at the centre, on a shaped plate. returns (metal, seats)."""
-    r = 0.66 * s
+    r = 0.72 * s
     seats, discs = [], [sg.Point(0, 0).buffer(0.9)]
     for i, a in enumerate(LEAF_ANGLES):
         ca, sa_ = math.cos(math.radians(a)), math.sin(math.radians(a))
         x, y = r * ca, r * sa_
-        seats.append(dict(kind='prong', shape='heart', d=(s, s), pos=(x, y, plate_t + fz(s)), rot=a + 180,
+        seats.append(dict(kind='prong', shape='heart', d=(s, s), pos=(x, y, plate_t + fz(s) - 0.3), rot=a + 180,
                           color=colors[i % len(colors)]))
         discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), 0.55, 0.55, origin=(0, 0)), a + 180, origin=(0, 0)),
                                   x, y).buffer(0.6))

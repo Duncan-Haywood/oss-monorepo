@@ -15,7 +15,7 @@ SET = 's06'
 THEME = 'Forget-me-not'
 
 # gem blooms: (petal stone d, eye d, petal ring radius, plate t)
-GEM = dict(XL=(3.0, 2.0, 3.3, 1.0), L=(2.0, 1.5, 2.1, 1.0))
+GEM = dict(XL=(3.0, 2.0, 3.3, 1.0), L=(2.0, 1.5, 2.2, 1.4))
 # metal florets: (petal length, petal width, eye d)
 FLO = dict(M=(2.8, 2.6, 2.0), S=(2.2, 2.1, 1.5))
 
@@ -31,8 +31,9 @@ def gem_bloom_parts(size='XL', petal='aqua', eye='yellow'):
         a = math.radians(90 + 72 * i)
         x, y = r * math.cos(a), r * math.sin(a)
         discs.append(sg.Point(x, y).buffer(pd / 2 + 0.55, 32))
-        seats.append(dict(kind=kind, d=pd, pos=(x, y, t + 0.43 * pd + 0.35), color=petal))
-    seats.append(dict(kind='bezel', d=ed, pos=(0, 0, t + 0.43 * ed + 0.55), color=eye))
+        z = t + 0.43 * pd + 0.35 if pd >= 2.3 else t + 0.15   # pave stones sink into the thicker plate
+        seats.append(dict(kind=kind, d=pd, pos=(x, y, z), color=petal))
+    seats.append(dict(kind='bezel', d=ed, pos=(0, 0, t + 0.43 * ed + 0.55 if pd >= 2.3 else t + 0.3), color=eye))
     outline = so.unary_union(discs).buffer(0.25).buffer(-0.25)
     return plate(outline, t, refine=None), seats
 
