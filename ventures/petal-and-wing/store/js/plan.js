@@ -372,7 +372,7 @@ export function fitBudget(cat, plan, { priceOf }) {
   let items = plan.items.map((it) => ({ ...it }));
   const hi = (it) => (priceOf(cat.get(it.id)) || [0, 0])[1];
   for (let guard = 0; guard < items.length * 2; guard++) {
-    if (lowHigh(priceOf, cat, items)[1] <= a.budget) break;
+    if (lowHigh(priceOf, cat, items)[1] + fixedHigh(cat, items) <= a.budget) break;
     const order = items.map((it, i) => [i, hi(it)]).sort((x, y) => y[1] - x[1] || x[0] - y[0]);
     let swapped = false;
     for (const [i, h] of order) {
@@ -394,12 +394,20 @@ export function fitBudget(cat, plan, { priceOf }) {
   return { ...plan, items };
 }
 
+/** High estimate of the plan's one-time charges (fit block, batch setup), which count against a budget. */
+function fixedHigh(cat, items) {
+  if (!items.length) return 0;
+  const t = cartTotals(items.map((it) => ({ kind: 'apparel', id: it.id, colour: it.colour, options: {}, qty: 1, route: DEFAULT_ROUTE, key: `${it.id}|${it.colour}` })),
+    { env: cat.env, pieces: cat });
+  return (t.orderLevel || []).reduce((sum, x) => sum + x.price[1], 0);
+}
+
 /** Remove the dearest pieces until the high estimate fits the budget. */
 export function trimToBudget(cat, plan, { priceOf }) {
   const b = plan.answers.budget;
   if (!b || !priceOf) return plan;
   let items = plan.items.slice();
-  while (items.length && lowHigh(priceOf, cat, items)[1] > b) {
+  while (items.length && lowHigh(priceOf, cat, items)[1] + fixedHigh(cat, items) > b) {
     let worst = 0, wh = -1;
     items.forEach((it, i) => { const h = (priceOf(cat.get(it.id)) || [0, 0])[1]; if (h > wh) { wh = h; worst = i; } });
     items = items.filter((_, i) => i !== worst);

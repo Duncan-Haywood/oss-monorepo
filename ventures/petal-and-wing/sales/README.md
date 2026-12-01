@@ -35,7 +35,11 @@ them if those files change):
 | Price = estimated cost x (1 + markup), markup 40-60%, default 50% | `store/config.json`, `apparel/environments.json` |
 | Deposit 30% (default) | `store/config.json` `depositPct` |
 | Prices are estimates until a maker quotes in writing | `GOALS.md` ground rules |
-| Lead time planning range: 2-6 weeks per atelier one-off, 3-6 weeks made-to-measure factory | `apparel/README.md` "Production routes" |
+| Fitted once: a fit block (block toile and one fitting) on the first garment order; every later piece is cut from the corrected block | `apparel/environments.json` `order_level.fit_block`, `apparel/README.md` |
+| Default making route: an overseas made-to-measure factory sews the whole order as one batch; atelier finish by a local maker is the upgrade for hand finishing | `apparel/environments.json` `default_route`, `apparel/README.md` "Production routes" |
+| Fit block and batch setup are one-time charges shown as their own lines, at the same markup | `store/lib/pricing.mjs` `orderLevel()`, `apparel/tools/wardrobe.py` `order_level()` |
+| Lead time planning range: 3-6 weeks made-to-measure factory batch, 2-6 weeks per atelier-finish piece, plus the quote, the fit block fitting, shipping and customs | `apparel/environments.json` `lead_time_weeks` |
+| Heavily embellished pieces offer hand, machine-embroidery or ready-embellished methods, each with its own estimate | `apparel/environments.json` `embellishment_methods` |
 | Alterations for fit included; no returns for change of mind on made-to-order pieces | `GOALS.md` ground rules, `store/terms.html` |
 | Measurements and cart stay in the client's browser until they send an order | `GOALS.md` "Privacy, stated honestly" |
 
@@ -82,9 +86,10 @@ age or their body. Nobody is a "whale" or a "target"; they are clients.
   party wearing one colour in different cuts.
 - **What they want.** Pieces that suit different bodies while looking
   like a set; one point of contact; dates that work.
-- **Watch for.** Timing first. Count back from the event: lead time per
-  piece plus fittings plus a margin for shipping. If the date does not
-  work, say so on the first call. Each person gives their own
+- **Watch for.** Timing first. Count back from the event: each person's
+  fit block fitting, plus the factory batch lead time, plus a margin for
+  shipping and customs. If the date does not work, say so on the first
+  call. Each person gives their own
   measurements and consents to it; the organiser does not collect
   other adults' measurements for them unless each person agrees.
 
@@ -138,15 +143,20 @@ fit. Have the catalogue and a pricing estimate open.
 2. She gives measurements once, guided, at home or with us.
 3. She sees an **estimate**: cost plus our markup, which we state.
 4. A maker quotes; she confirms; a 30% deposit starts the work.
-5. Pattern and toile, a fitting, production, finishing, shipped. Fit
-   alterations are included. Made-to-order pieces are not returnable for
-   change of mind.
+5. On her first order she is fitted once for her **fit block** (a block
+   toile in plain cloth and one fitting). Every piece's pattern is then
+   generated from the corrected block, and by default a made-to-measure
+   factory sews her order as one batch. Pieces she wants hand-finished can
+   have an atelier finish by a local maker, with a fitting for that piece.
+   Then finishing and shipping. Fit alterations are included.
+   Made-to-order pieces are not returnable for change of mind.
 
 **5. Propose (5 min).** Suggest a first stage, not the whole wardrobe:
-> "From what you've said, I'd start with these four pieces: they cover
-> most of your week and they'll tell us how the fit works for you before
-> we make more. The estimate is between $A and $B. That's an estimate
-> until the maker quotes, and I'll send it in writing."
+> "From what you've said, I'd start with your fit block and these four
+> pieces: the fit block settles your fit once, the pieces cover most of
+> your week, and they'll show you how the fit works before we make more.
+> The estimate is between $A and $B, including the fit block. That's an
+> estimate until the maker quotes, and I'll send it in writing."
 
 **6. Questions and next step (5 min).**
 > "What would you need to know to feel comfortable going ahead?"
@@ -292,7 +302,8 @@ is a promise until it is in a signed written agreement.
 >
 > Thanks for asking about pieces for [event]. The first thing to check
 > is timing: for [N] people, our planning estimate is [range] weeks
-> including a fitting, which means starting by about [date]. That is an
+> including each person's fit block fitting, which means starting by
+> about [date]. That is an
 > estimate; we confirm dates in writing once a maker quotes.
 >
 > Each person gives their own measurements through our guide, and they
@@ -314,13 +325,15 @@ are not the right fit", say that.
 
 | Objection | Honest response |
 |---|---|
-| "It's expensive." | "It can be. Made-to-order costs more than mass production because one person cuts and sews one piece. What we can show you is the estimate: what we think it costs to make and the markup we add. If a smaller first stage suits your budget better, let's start there." |
-| "How do I know it'll fit?" | "We work from your measurements, make a toile (a test version) for fitting, and fit alterations are included. I won't promise perfection, but fit is the reason we exist." |
+| "It's expensive." | "It can be. Made-to-order costs more than mass production because every piece is cut for one person. What we can show you is the estimate: what we think it costs to make and the markup we add. If a smaller first stage suits your budget better, let's start there." |
+| "How do I know it'll fit?" | "We start with your fit block: a bodice, skirt and trouser in plain cloth, made to your measurements and fitted on you once. We correct it, and every piece is cut from the corrected block. Fit alterations are included. I won't promise perfection, but fit is the reason we exist." |
+| "Do I need a fitting for every piece?" | "No. You're fitted once, for your fit block. Only a piece with an atelier finish has its own fitting." |
+| "Is the beading done by hand?" | "On the hand option, yes. Some pieces can also be made with machine embroidery and hot-fix crystals, or ready-beaded fabric, for less; the estimate shows each, and the quote says which method is used." |
 | "Why can't you give me a fixed price now?" | "Because a maker hasn't quoted yet, and I'd rather give you a range that holds than a number that changes. You get the written quote before paying anything." |
 | "I can't return it?" | "Not for change of mind, because it's made for you and can't be resold. Fit problems we alter at no charge. That's in the terms, in plain words." |
 | "Do you have reviews?" | "We're new, so no, and we won't invent any. I can send you the tech pack for a piece so you can see exactly how it would be made." |
 | "Can you copy this designer piece?" | "We can make something in a similar silhouette, made our way, without the logo, hardware or signature details. Cuts are fair game; brand features aren't." |
-| "Who makes it? Where?" | "We're onboarding makers now; I'll tell you who and where in writing before you pay a deposit." (Only name a maker once one is confirmed.) |
+| "Who makes it? Where?" | "By default a made-to-measure factory overseas sews your order; a local maker does any atelier finish. We're onboarding makers now; I'll tell you who and where in writing before you pay a deposit." (Only name a maker once one is confirmed.) |
 | "I need it in two weeks." | "Then I don't think we can do it well, and I'd rather not promise it. Our planning range is [range] weeks. If there's a later date, let's plan for that." |
 | "What do you do with my measurements?" | "Until you send an order they stay in your browser on your device. When you order, they go to us and the maker for that order." |
 | "I'll think about it." | "Of course. I'll send the summary in writing. No follow-up unless you ask for one." |

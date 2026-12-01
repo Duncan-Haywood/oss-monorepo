@@ -8,6 +8,7 @@ import {
   parseQuery, configToQuery, defaultOptions, normalizeConfig, quote, choiceDelta, routeList,
   productJsonLd, jsonLdText, provenanceLine, measurementsNeeded, mediaHTML, optionsHTML,
   coloursHTML, cartItem, formatRange, swatchFor, forPricing, breakdownHTML,
+  fitBlockRange, fitBlockNoteHTML, setupLabel,
 } from './product.js';
 
 const raw = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
@@ -27,7 +28,7 @@ test('parseQuery validates id and reads options', () => {
 test('normalizeConfig drops unknown choices and routes', () => {
   const c = normalizeConfig(piece, { options: { length: 'nope', zzz: 'x' }, route: 'evil', colour: 'Nope', qty: 0 }, env);
   assert.deepEqual(c.options, defaultOptions(piece));
-  assert.equal(c.route, 'atelier_one_off');
+  assert.equal(c.route, 'mtm_factory');
   assert.equal(c.colour, piece.colourways[0]);
   assert.equal(c.qty, 1);
 });
@@ -45,10 +46,10 @@ test('configToQuery round-trips and omits defaults', () => {
 test('quote matches pricing.mjs for the default configuration', () => {
   const cfg = normalizeConfig(piece, {}, env);
   const q = quote(piece, cfg, env, { markup: 0.5, depositPct: 0.3 });
-  const [lo, hi] = price(cost(forPricing(piece), 'atelier_one_off', { env, qty: 1 }), 0.5);
+  const [lo, hi] = price(cost(forPricing(piece), 'mtm_factory', { env, qty: 1 }), 0.5);
   assert.deepEqual(q.unit, [cents(lo), cents(hi)]);
   assert.deepEqual(q.deposit, [cents(lo * 0.3), cents(hi * 0.3)]);
-  assert.deepEqual(q.leadWeeks, env.environments.atelier_one_off.lead_time_weeks);
+  assert.deepEqual(q.leadWeeks, env.environments.mtm_factory.lead_time_weeks);
   const b = q.breakdown;
   assert.ok(Math.abs(b.cost[0] + b.margin[0] - q.unit[0]) < 0.02);
 });
@@ -125,10 +126,28 @@ test('AI images are labelled', () => {
 
 test('cart item, formatting, swatches, breakdown', () => {
   const cfg = normalizeConfig(piece, { qty: 2 }, env);
-  assert.deepEqual(cartItem(piece, cfg), { kind: 'apparel', id: piece.id, options: cfg.options, colour: cfg.colour, qty: 2, route: 'atelier_one_off' });
+  assert.deepEqual(cartItem(piece, cfg), { kind: 'apparel', id: piece.id, options: cfg.options, colour: cfg.colour, qty: 2, route: 'mtm_factory' });
   assert.equal(formatRange([1000.4, 1000.2]), '$1,000');
   assert.equal(formatRange([10, 20]), '$10–$20');
   assert.equal(swatchFor('Ink navy'), '#1f2a44');
   assert.equal(swatchFor('Client-supplied print'), null);
   assert.match(breakdownHTML(quote(piece, cfg, env)), /estimate/);
+});
+
+test('fit block is shown once, at markup, only for garments; no toile per piece', () => {
+  const fb = env.order_level.fit_block;
+  const m = env.markup.default;
+  const garment = cat.apparel.find((p) => fb.applies_to_categories.includes(p.category));
+  assert.deepEqual(fitBlockRange(env, garment), [cents(fb.cost[0] * (1 + m)), cents(fb.cost[1] * (1 + m))]);
+  const note = fitBlockNoteHTML(env, garment);
+  assert.match(note, /first garment order/);
+  assert.match(note, /estimate/);
+  assert.match(note, /not added to each piece/);
+  const shoe = cat.apparel.find((p) => p.category === 'shoe');
+  if (shoe) assert.equal(fitBlockNoteHTML(env, shoe), '');
+  assert.equal(fitBlockNoteHTML({}, garment), '');
+  assert.equal(setupLabel({ qty: 1, route: 'mtm_factory' }), 'Pattern from your fit block');
+  assert.match(setupLabel({ qty: 1, route: 'atelier_one_off' }), /fitting for this piece/);
+  const cfg = normalizeConfig(garment, {}, env);
+  assert.doesNotMatch(breakdownHTML(quote(garment, cfg, env)), /toile/);
 });

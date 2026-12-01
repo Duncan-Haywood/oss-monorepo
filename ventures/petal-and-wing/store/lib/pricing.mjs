@@ -11,7 +11,7 @@
 // `python3 store/lib/fixtures/make_pricing_fixture.py`). Keep the order of
 // arithmetic the same as the Python so floats match bit for bit.
 
-export const ROUTES = ['atelier_one_off', 'mtm_factory', 'bulk_factory'];
+export const ROUTES = ['mtm_factory', 'atelier_one_off', 'bulk_factory'];
 export const DEFAULT_MARKUP = 0.5;
 export const DEFAULT_DEPOSIT_PCT = 0.3;
 
@@ -88,16 +88,20 @@ export function cost(p, envKey, { env, qty = 1, selected = null } = {}) {
     let trimSum = 0;
     for (const t of p.trims || []) trimSum += t.qty * t.est_cost_each[i];
     const trims = trimSum + dCost[i];
-    const mins = (p.labour_minutes[i] + dLab) * e.efficiency;
+    // Options can cut labour, never below a floor share of the spec's minutes.
+    const baseMin = p.labour_minutes[i];
+    const floorPct = env && env.labour_floor_pct != null ? env.labour_floor_pct : 0;
+    const mins = Math.max(baseMin + dLab, baseMin * floorPct) * e.efficiency;
     const lab = mins * e.labour_rate_per_min[i];
     const sub = mat + trims + lab;
     const unit = sub * (1 + e.overhead_pct);
     const run = envKey !== 'bulk_factory' ? qty : Math.max(qty, e.default_run_qty ?? 1);
     const setup = e.setup_per_style[i] / run;
+    const freight = (e.freight_per_unit || [0, 0])[i];
     res[side] = {
       materials: mat, trims, labour: lab, labour_min: mins,
-      overhead: sub * e.overhead_pct, setup_share: setup,
-      unit_cost: unit + setup,
+      overhead: sub * e.overhead_pct, setup_share: setup, freight,
+      unit_cost: unit + setup + freight,
     };
   });
   return res;
@@ -130,7 +134,7 @@ function lineQty(line) {
  */
 export function lineTotal(line, env, markup = null, pieces = null) {
   const p = resolvePiece(line, pieces);
-  const route = line.route || 'atelier_one_off';
+  const route = line.route || (env && env.default_route) || ROUTES[0];
   const qty = lineQty(line);
   const c = cost(p, route, { env, qty, selected: line.options || null });
   const pr = price(c, markup, env);
@@ -145,11 +149,36 @@ export function lineTotal(line, env, markup = null, pieces = null) {
 }
 
 /**
- * Whole order, summed line by line as wardrobe.py's order() does.
+ * One-time charges for an order, as wardrobe.py's order_level(): the client's
+ * fit block (her first garment order only) and one batch setup per factory
+ * route used. Returns [{id, label, covers, cost:[low, high]}].
+ */
+export function orderLevel(lines, env, pieces = null, { firstGarmentOrder = true } = {}) {
+  const ol = (env && env.order_level) || {};
+  const out = [];
+  const defRoute = (env && env.default_route) || ROUTES[0];
+  const fb = ol.fit_block;
+  if (fb && firstGarmentOrder && (lines || []).some((ln) => {
+    try { return fb.applies_to_categories.includes(resolvePiece(ln, pieces).category); } catch { return false; }
+  })) out.push({ id: 'fit_block', label: fb.label, covers: fb.covers, cost: [fb.cost[0], fb.cost[1]] });
+  const bs = ol.batch_setup;
+  if (bs) {
+    const used = [...new Set((lines || []).map((ln) => ln.route || defRoute))].filter((r) => bs.applies_to_routes.includes(r)).sort();
+    for (const r of used) {
+      const label = envRoute(env, r).label;
+      out.push({ id: `batch_setup:${r}`, label: `${bs.label}: ${label}`, covers: bs.covers, cost: [bs.cost[0], bs.cost[1]] });
+    }
+  }
+  return out;
+}
+
+/**
+ * Whole order, summed line by line as wardrobe.py's order() does, plus the
+ * order-level charges (fit block, batch setup).
  * Returns {lines, units, cost, price, mid, deposit, balance, markup, depositPct}
  * with [low, high] ranges, unrounded (format with cents()).
  */
-export function orderTotals(lines, env, markup = null, depositPct = DEFAULT_DEPOSIT_PCT, pieces = null) {
+export function orderTotals(lines, env, markup = null, depositPct = DEFAULT_DEPOSIT_PCT, pieces = null, { firstGarmentOrder = true } = {}) {
   const m = markup == null ? (env && env.markup && env.markup.default != null ? env.markup.default : DEFAULT_MARKUP) : markup;
   const d = depositPct == null ? DEFAULT_DEPOSIT_PCT : depositPct;
   if (!(d >= 0 && d <= 1)) throw new Error(`depositPct must be between 0 and 1, got ${depositPct}`);
@@ -162,10 +191,15 @@ export function orderTotals(lines, env, markup = null, depositPct = DEFAULT_DEPO
     units += t.qty;
     out.push(t);
   }
+  const extra = out.length ? orderLevel(lines, env, pieces, { firstGarmentOrder }) : [];
+  for (const x of extra) {
+    x.price = [x.cost[0] * (1 + m), x.cost[1] * (1 + m)];
+    [x.cost[0], x.cost[1], x.price[0], x.price[1]].forEach((v, i) => { tot[i] += v; });
+  }
   const priceR = [tot[2], tot[3]];
   const deposit = [priceR[0] * d, priceR[1] * d];
   return {
-    lines: out, units, markup: m, depositPct: d,
+    lines: out, orderLevel: extra, units, markup: m, depositPct: d,
     cost: [tot[0], tot[1]],
     price: priceR,
     mid: (priceR[0] + priceR[1]) / 2,
