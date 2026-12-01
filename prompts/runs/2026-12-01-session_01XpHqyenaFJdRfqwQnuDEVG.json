@@ -36,7 +36,7 @@
     },
     {
       "what": "codeql (python) red on this PR: NotADirectoryError on platform/security/codeql_scope.py from main's new fast lane",
-      "fix": "python anchor is now a directory, in this PR"
+      "fix": "fixed in this PR, then superseded by #20943 (same fix) which merged first; took main's version"
     }
   ],
   "integrity_issues": [],
@@ -66,7 +66,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean. CI: changed-ventures went red on pay-app-guides page.test.mjs ('every page is in the all-guides list'): main's nav block was stale on three pages after #20907 and siblings; ran node nav.mjs, suite 38/38. Also fixed main's CodeQL fast lane (python anchor must be a directory); the unit test fails on the old anchor.",
+  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean. CI: changed-ventures went red on pay-app-guides page.test.mjs ('every page is in the all-guides list'): main's nav block was stale on three pages after #20907 and siblings; ran node nav.mjs, suite 38/38. Also fixed main's CodeQL fast lane (python anchor must be a directory); PR #20943 merged the same fix first, so this PR took main's copy.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -451,7 +451,7 @@
         "file": "platform/security/codeql_scope.py",
         "issue": "Venture fast lane (#20918) anchored the python CodeQL analysis on a file; CodeQL's python autobuild os.listdir()s every paths: entry and crashed with NotADirectoryError, so every venture-only PR's codeql (python) job went red. Anchor moved to the directory platform/security/codeql_anchor/; test asserts it is a directory.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20938"
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20943 (landed first with the same fix, a folder anchor; this PR's copy dropped at merge)"
       }
     ]
   },

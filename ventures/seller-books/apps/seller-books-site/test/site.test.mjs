@@ -137,7 +137,7 @@ after(() => rmSync(out, { recursive: true, force: true }));
 function fileForServed(path) {
   const rel = path.slice(BASE_PATH.length) || "/";
   if (rel.startsWith("/api/")) return null;
-  if (/\.(txt|xml|css|svg|xlsx|webp)$/.test(rel)) return rel.slice(1);
+  if (/\.(txt|xml|css|svg|xlsx|webp|ics)$/.test(rel)) return rel.slice(1);
   return fileFor(rel.replace(/\/$/, "") || "/");
 }
 
