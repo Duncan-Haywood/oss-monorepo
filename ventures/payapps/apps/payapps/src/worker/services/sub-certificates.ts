@@ -4,6 +4,7 @@
 // open jobs (job_cost_commitments of kind "subcontract"). Every plan: any contractor that hires subs
 // is asked about their insurance at its premium audit. Every query filters by org.
 import type { SubCertificateDto, SubCertificateListDto } from "@shared/api/types";
+import type { CompanySubInsuranceInput } from "@shared/cash-digest";
 import type { InsuranceKind } from "@shared/insurance";
 import { certificateStatus } from "@shared/insurance";
 import {
@@ -116,6 +117,34 @@ const toInput = (r: Row): SubCertificateInput => ({
   expiresOn: r.expiresOn,
   archived: r.archived,
 });
+
+/**
+ * What the weekly email checks (shared/cash-digest.ts): the subcontracts on open jobs and every
+ * sub certificate the company keeps. The sample job is left out of the email: its subs are invented.
+ */
+export async function companySubInsuranceInputs(
+  ctx: AppContext,
+  orgId: string,
+  opts: { excludeSample?: boolean } = {},
+): Promise<CompanySubInsuranceInput> {
+  const [rows, jobs] = await Promise.all([
+    ctx.db.select().from(subCertificates).where(eq(subCertificates.orgId, orgId)),
+    ctx.db
+      .select({
+        id: projects.id,
+        name: projects.name,
+        status: projects.status,
+        isSample: projects.isSample,
+      })
+      .from(projects)
+      .where(eq(projects.orgId, orgId)),
+  ]);
+  const kept = opts.excludeSample ? jobs.filter((j) => !j.isSample) : jobs;
+  return {
+    subcontracts: await openSubcontracts(ctx, orgId, kept),
+    certificates: rows.map(toInput),
+  };
+}
 
 export async function listSubCertificates(
   ctx: AppContext,

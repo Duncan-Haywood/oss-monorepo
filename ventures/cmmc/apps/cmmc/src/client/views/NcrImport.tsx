@@ -66,6 +66,7 @@ const COLUMN_LABEL: Record<NcrColumnKind, string> = {
   correctiveAction: "Corrective action",
   status: "Status (not read)",
   closedOn: "Closed on",
+  cost: "Cost",
 };
 
 interface SheetOption {

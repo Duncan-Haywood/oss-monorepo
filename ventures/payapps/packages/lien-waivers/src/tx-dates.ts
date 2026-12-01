@@ -56,8 +56,11 @@ function parseDate(iso: string): number {
 function parseMonth(month: string): { y: number; m: number } {
   const x = ISO_MONTH.exec(month);
   const m = x ? Number(x[2]) : 0;
-  if (!x || m < 1 || m > 12) throw new RangeError(`Not a month (YYYY-MM): ${month}`);
-  return { y: Number(x[1]), m };
+  const y = x ? Number(x[1]) : 0;
+  // Date.UTC reads years 0-99 as 1900-1999, so "0026-03" (a month field with "26" typed for the
+  // year) would come out in 1926; parseDate refuses those years by its round trip, and so does this.
+  if (!x || m < 1 || m > 12 || y < 100) throw new RangeError(`Not a month (YYYY-MM): ${month}`);
+  return { y, m };
 }
 
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
