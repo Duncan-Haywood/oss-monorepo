@@ -67,6 +67,22 @@ describe("closeoutEvents", () => {
     ]);
   });
 
+  it("an accepted document saved with only its note changed logs no new acceptance row", () => {
+    // Guard from the 2026-12-01 red-team run: `acceptedOn && acceptedBy changed` read as `||`
+    // logged "accepted" again on every save of an accepted document.
+    const accepted = doc({
+      sentOn: "2026-12-01",
+      acceptedOn: "2026-12-04",
+      acceptedBy: "Dana Ruiz",
+    });
+    expect(
+      closeoutEvents(accepted, { ...accepted, note: "Original mailed 12/05" }).map((e) => e.action),
+    ).toEqual(["closeout_item_changed"]);
+    expect(closeoutEvents(accepted, { ...accepted })).toEqual([]);
+    // A name typed with no acceptance date is not an acceptance.
+    expect(closeoutEvents(doc(), doc({ acceptedBy: "Dana Ruiz" }))).toEqual([]);
+  });
+
   it("not required and required again keep the reason; whitespace alone is no change", () => {
     const waived = doc({ waivedNote: "GC email 11/20: owner keeps its own as-builts" });
     expect(texts(doc(), waived)).toEqual([
