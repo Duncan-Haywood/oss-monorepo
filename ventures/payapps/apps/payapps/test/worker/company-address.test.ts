@@ -101,6 +101,13 @@ describe("the company's mailing address and phone", () => {
     expect(tx.prefill.claimant).toBe(`Test Mechanical\n${address}`);
     const miller = await call<Prefilled>(`${job}/notices/miller`, { as });
     expect(miller.prefill.claimant).toBe(`Test Mechanical\n${address}`);
+
+    // The G702 summary prints it under "From (contractor)", on one line with the phone.
+    const pdf = await api(`${job}/pay-apps/${appId}/application.pdf`, { as });
+    expect(pdf.status).toBe(200);
+    expect(new TextDecoder().decode(await pdf.arrayBuffer())).toContain(
+      "(12 Shop Rd, Lansing, MI 48906 - Tel. 517-555-0100) Tj",
+    );
   });
 
   it("keep a field left out, clear a blank, refuse an overlong value", async () => {

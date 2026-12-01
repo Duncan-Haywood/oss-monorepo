@@ -12,6 +12,21 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's address on the G702, the change order request and the sworn statement (2026-12-01,
+  every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
+  address and phone saved under People and company → Company details filled the state forms only; the
+  G702 summary and the change order request printed the contractor's name alone under "From
+  (contractor)", and a new sworn statement opened with "Your address" blank. Now both PDFs print one
+  small line under the name, the address on one line and "Tel." with the phone after it, the phone
+  dropped first when the column is too narrow for both, nothing when neither is saved
+  (`contactLine` in `src/shared/company-contact.ts`, `contractorContact` in
+  `services/export/application-pdf.ts`; `loadApplicationDocument` and `loadChangeOrderRequest` read
+  the two columns), and a new sworn statement's "From" takes the saved address (a saved draft keeps
+  its own). Nothing new is stored. Tests: `test/unit/contractor-address-pdf.test.ts` (the line, its
+  place inside the parties box, the long address, nothing when unset), `test/unit/change-order.test.ts`,
+  `src/shared/sworn-statement.test.ts`, `test/worker/company-address.test.ts` (the real G702 route).
+  Not done: the CSV summary has no address row (its rows are a stable layout spreadsheets read); the
+  estimate, closeout transmittal and daily report PDFs still print the name alone.
 - The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
   Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
   and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
