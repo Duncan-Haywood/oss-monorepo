@@ -185,6 +185,27 @@ export interface Table<F extends string> {
   matched: Partial<Record<F, string>>;
 }
 
+/** "a Poshmark My Sales Report", "an eBay Transaction report". */
+export const withArticle = (label: string) => `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
+
+// How well a file's header fits a report: the number of the report's known columns its header row has.
+// readTable reports it here while `measureHeaderFit` runs a parser. Parsers are synchronous, so nothing
+// else can run readTable in between.
+let fitSink: number[] | null = null;
+
+/** Runs `parse` and returns its result with the most columns any of its header rows matched. */
+export function measureHeaderFit<T>(parse: () => T): { result: T; fit: number } {
+  const outer = fitSink;
+  const sink: number[] = [];
+  fitSink = sink;
+  try {
+    const result = parse();
+    return { result, fit: sink.length ? Math.max(...sink) : 0 };
+  } finally {
+    fitSink = outer;
+  }
+}
+
 /**
  * Finds the header row (the first row, within the first 30, that contains every required column; eBay
  * puts a few lines of preamble above it), then maps each field to its column by any of its known names.
@@ -220,10 +241,11 @@ export function readTable<F extends string>(
   }
   if (headerIdx < 0) {
     throw new ImportFormatError(
-      `This doesn't look like a ${label}: missing required columns.`,
+      `This doesn't look like ${withArticle(label)}: missing required columns.`,
       required.map((f) => ({ field: f, expectedOneOf: spec[f].names })),
     );
   }
+  if (fitSink) fitSink.push(Object.keys(index).length);
   const header = all[headerIdx] ?? [];
   const matched: Partial<Record<F, string>> = {};
   for (const f of fields) {

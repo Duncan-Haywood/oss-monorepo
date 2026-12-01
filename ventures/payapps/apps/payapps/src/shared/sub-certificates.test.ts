@@ -48,6 +48,12 @@ describe("vendorKey", () => {
     expect(vendorKey("Ace Drywall L.P.")).toBe("ace drywall");
     expect(vendorKey("A.B.C. Drywall Inc")).toBe(vendorKey("ABC Drywall"));
   });
+  it("folds accents and keeps letters outside A to Z, so two companies never share a key", () => {
+    expect(vendorKey("Müller Electric")).toBe(vendorKey("Muller Electric"));
+    expect(vendorKey("Øst Drywall")).not.toBe(vendorKey("St. Drywall"));
+    expect(vendorKey("Ñandú Glass")).not.toBe(vendorKey("Glass"));
+    expect(vendorKey("É. L. Supply LLC")).toBe("el supply");
+  });
   it("keeps a name that is only a suffix word", () => {
     expect(vendorKey("Co")).toBe("co");
     expect(vendorKey("")).toBe("");

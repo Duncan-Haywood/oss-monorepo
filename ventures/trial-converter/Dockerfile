@@ -1,4 +1,8 @@
 FROM node:22-alpine
+# The base image can lag Alpine's security fixes (openssl libcrypto3/libssl3 3.5.9-r0, trivy alerts
+# #1859-#1860, fixed in 3.5.9-r2): upgrade the installed packages at build time so each rebuild
+# picks up patched system libraries without waiting for a new node tag.
+RUN apk upgrade --no-cache
 # The server runs on node alone: drop the package managers the base image ships, and the
 # dependencies bundled with them (sigstore, brace-expansion, ip-address, pacote, picomatch: trivy alerts
 # #1749-#1758). server.mjs imports only Node built-ins.

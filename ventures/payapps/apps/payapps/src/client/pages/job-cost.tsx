@@ -25,6 +25,7 @@ import {
 import { CostTypeBudgets } from "../components/cost-type-budgets";
 import { ErrorText } from "../components/error";
 import { CostsFromQuickBooks } from "../components/job-cost-qbo";
+import { KNOWN_VENDORS_LIST, KnownVendorHint, KnownVendorsList } from "../components/known-vendor";
 import { meQuery } from "../components/layout";
 import { PayrollImport } from "../components/payroll-import";
 import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/phone-row";
@@ -466,6 +467,7 @@ export function Commitments({
     description: "",
   });
   const [editing, setEditing] = useState<CommitmentDraft | null>(null);
+  const known = d.knownVendors ?? [];
   const lineName = new Map(
     d.report.lines.map((l) => [l.sovLineId, `${l.itemNumber} ${l.description}`]),
   );
@@ -519,6 +521,7 @@ export function Commitments({
   return (
     <section id="commitments" className="card space-y-3">
       <h2 className="font-semibold">Purchase orders and subcontracts</h2>
+      {canChange && <KnownVendorsList names={known} />}
       <p className="text-sm text-slate-600">
         Money the job is already bound to spend. What is not yet invoiced on each one counts as cost
         still to come, so the estimate at completion never falls below cost to date plus the open
@@ -565,14 +568,23 @@ export function Commitments({
               onChange={(e) => setForm({ ...form, reference: e.target.value })}
             />
           </label>
-          <label className="text-sm">
-            Vendor or subcontractor
-            <input
-              className="input block w-44"
-              value={form.vendor}
-              onChange={(e) => setForm({ ...form, vendor: e.target.value })}
+          <div className="text-sm">
+            <label>
+              Vendor or subcontractor
+              <input
+                className="input block w-44"
+                maxLength={200}
+                list={known.length ? KNOWN_VENDORS_LIST : undefined}
+                value={form.vendor}
+                onChange={(e) => setForm({ ...form, vendor: e.target.value })}
+              />
+            </label>
+            <KnownVendorHint
+              typed={form.vendor}
+              known={known}
+              onUse={(vendor) => setForm({ ...form, vendor })}
             />
-          </label>
+          </div>
           <label className="text-sm">
             Date
             <input
@@ -680,8 +692,14 @@ export function Commitments({
                           className="input"
                           placeholder="Vendor or subcontractor"
                           maxLength={200}
+                          list={known.length ? KNOWN_VENDORS_LIST : undefined}
                           value={editing.vendor}
                           onChange={(e) => setEditing({ ...editing, vendor: e.target.value })}
+                        />
+                        <KnownVendorHint
+                          typed={editing.vendor}
+                          known={known}
+                          onUse={(vendor) => setEditing({ ...editing, vendor })}
                         />
                         <input
                           aria-label={`Note for ${commitmentLabel(c)}`}
@@ -1000,14 +1018,22 @@ function Costs({
               </select>
             </label>
           )}
-          <label className="text-sm">
-            Vendor
-            <input
-              className="input block w-36"
-              value={form.vendor}
-              onChange={(e) => setForm({ ...form, vendor: e.target.value })}
+          <div className="text-sm">
+            <label>
+              Vendor
+              <input
+                className="input block w-36"
+                list={(d.knownVendors ?? []).length ? KNOWN_VENDORS_LIST : undefined}
+                value={form.vendor}
+                onChange={(e) => setForm({ ...form, vendor: e.target.value })}
+              />
+            </label>
+            <KnownVendorHint
+              typed={form.vendor}
+              known={d.knownVendors ?? []}
+              onUse={(vendor) => setForm({ ...form, vendor })}
             />
-          </label>
+          </div>
           <label className="text-sm">
             Description
             <input

@@ -56,12 +56,18 @@ const SUFFIXES = new Set([
   "pc",
 ]);
 
-/** "ACE Drywall, Inc." and "Ace Drywall" are one vendor; "&" reads as "and". */
+/**
+ * "ACE Drywall, Inc." and "Ace Drywall" are one vendor; "&" reads as "and"; "Müller" and "Muller"
+ * are one. Letters outside A to Z are kept (accents folded off), never dropped: dropping them made
+ * "Øst Drywall" the same company as "St. Drywall", which a merge would then fold together.
+ */
 export function vendorKey(name: string): string {
   let words = name
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .toLowerCase()
     .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(" ")
     .filter(Boolean);
@@ -70,7 +76,7 @@ export function vendorKey(name: string): string {
   const joined: string[] = [];
   let inRun = false;
   for (const w of words) {
-    const letter = /^[a-z]$/.test(w);
+    const letter = /^\p{L}$/u.test(w);
     if (letter && inRun) joined[joined.length - 1] += w;
     else joined.push(w);
     inRun = letter;

@@ -14,6 +14,7 @@ import {
   type CreditMemoInput,
   type Customer,
   type CustomerInput,
+  type CustomerList,
   DEFAULT_RETAINAGE_ACCOUNT_NAME,
   DEFAULT_RETAINAGE_ITEM_NAME,
   type Invoice,
@@ -38,6 +39,8 @@ import {
 
 export class FakeAccountingSync implements AccountingSync {
   readonly customers = new Map<string, Customer>();
+  /** Jobs (sub-customers) by customer id: the parent's id (tests add them; the port never does). */
+  readonly jobParents = new Map<string, string>();
   readonly items = new Map<string, Item>();
   readonly accounts = new Map<string, Account>();
   readonly invoices = new Map<string, Invoice>();
@@ -109,6 +112,35 @@ export class FakeAccountingSync implements AccountingSync {
     });
     this.customers.set(updated.id, updated);
     return { ...updated };
+  }
+
+  /** Adds a job (sub-customer) under `parentId`, as a shop would in QuickBooks (tests). */
+  addJob(parentId: string, displayName: string): Customer {
+    if (!this.customers.has(parentId))
+      throw new AccountingValidationError(`unknown customer ${parentId}`);
+    const c: Customer = { id: this.nextId(), syncToken: "0", displayName };
+    this.customers.set(c.id, c);
+    this.jobParents.set(c.id, parentId);
+    return { ...c };
+  }
+
+  private fullName(id: string): string {
+    const c = this.customers.get(id);
+    const parent = this.jobParents.get(id);
+    return parent ? `${this.fullName(parent)}:${c?.displayName ?? ""}` : (c?.displayName ?? "");
+  }
+
+  async listCustomers(): Promise<CustomerList> {
+    const customers = [...this.customers.values()]
+      .map((c) => ({
+        id: c.id,
+        displayName: c.displayName,
+        fullName: this.fullName(c.id),
+        ...(c.companyName ? { companyName: c.companyName } : {}),
+        job: this.jobParents.has(c.id),
+      }))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    return { customers, truncated: false };
   }
 
   async findItemByName(name: string): Promise<Item | null> {
