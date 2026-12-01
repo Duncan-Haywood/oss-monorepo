@@ -33,6 +33,10 @@
     {
       "what": "pay-app-guides nav block stale on main (3 pages), red in changed-ventures",
       "fix": "node nav.mjs in this PR"
+    },
+    {
+      "what": "codeql (python) red on this PR: NotADirectoryError on platform/security/codeql_scope.py from main's new fast lane",
+      "fix": "python anchor is now a directory, in this PR"
     }
   ],
   "integrity_issues": [],
@@ -40,6 +44,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "Flags 'personal data' on the word 'address' in a test fixture's fictional rows; a test-only false positive costs a PR-body answer every venture run."
+    },
+    {
+      "file": ".github/workflows/priv-codeql.yml",
+      "issue": "The fast lane shipped with an untested assumption (a file is a valid CodeQL python paths entry); its own PR could not exercise the lane because it touched platform/, so the first venture PR found it."
     }
   ],
   "deviations": [
@@ -58,7 +66,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean. CI: changed-ventures went red on pay-app-guides page.test.mjs ('every page is in the all-guides list'): main's nav block was stale on three pages after #20907 and siblings; ran node nav.mjs, suite 38/38.",
+  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean. CI: changed-ventures went red on pay-app-guides page.test.mjs ('every page is in the all-guides list'): main's nav block was stale on three pages after #20907 and siblings; ran node nav.mjs, suite 38/38. Also fixed main's CodeQL fast lane (python anchor must be a directory); the unit test fails on the old anchor.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -436,6 +444,12 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
         "issue": "Sworn statement row names capped at 160 characters while job-costing commitments accept a 200-character vendor; prefilling rows from such a commitment (swornRowsFromCommitments) produced rows that failed both swornDraftSchema (draft save) and swornStatementSchema (print). Raised the row name cap to 200; test added.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20938"
+      },
+      {
+        "file": "platform/security/codeql_scope.py",
+        "issue": "Venture fast lane (#20918) anchored the python CodeQL analysis on a file; CodeQL's python autobuild os.listdir()s every paths: entry and crashed with NotADirectoryError, so every venture-only PR's codeql (python) job went red. Anchor moved to the directory platform/security/codeql_anchor/; test asserts it is a directory.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20938"
       }
