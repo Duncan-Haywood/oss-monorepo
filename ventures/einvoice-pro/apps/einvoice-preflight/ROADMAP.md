@@ -14,6 +14,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
+  `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
+  letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
+  `vermietung-bench.mjs`: a commercial rent XRechnung written 8 ways. A start-only period passes every official rule
+  (BR-CO-19), end before start is BR-29, an exempt line without reason BR-E-10, no period only BR-DE-TMP-32. Fix in
+  both editions: INV-042 refused a start-only (or end-only) period the official rules accept; it is now a warning,
+  and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
+  summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
+  check that a Dauerrechnung says it is one.
 - Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
   the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
   may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
@@ -437,6 +446,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `XR-015` (error, BR-CO-26), explained in EN/DE/FR/NL; BR-CO-26 and XR-015 sort as "unbeachtlich" in the
   BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
   measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
+
+- Client upload links (2026-12-01, listed here, below the dated order, to keep it out of the top-of-list merge conflicts; accountant-client-dashboard-client-upload-link): the firm gives each client a
+  private link (`/app/upload#t=...`, 1 to 365 days, 90 by default, one per client, stored as SHA-256, shown once)
+  and the client drops its invoices there without an account, instead of emailing them; each file is checked with
+  the built-in texts (no model, no fixes), metered to the firm's plan like a batch and saved to the client's history
+  marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
+  stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
+  Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
+  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
+  workspace (copied by the firm today). Both pages driven in Chromium (README).
 
 ## Must do before a public launch
 

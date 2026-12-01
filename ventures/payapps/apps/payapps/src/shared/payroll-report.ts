@@ -21,7 +21,7 @@
 // `skipExistingReferences`), so importing the same report again adds nothing.
 
 import { parseCostDate } from "./job-cost";
-import { parseDollarsToCents } from "./money";
+import { parseDollarsToCents, withoutThousandsCommas } from "./money";
 
 export const PAYROLL_FIELDS = [
   "date",
@@ -238,9 +238,14 @@ export function parsePayrollMoney(s: string): number | null {
   return parseDollarsToCents(t);
 }
 
-/** Hours to hundredths ("40", "7.5", "38.25"); "" to 0; null when it does not read. */
+/**
+ * Hours to hundredths ("40", "7.5", "38.25", "1,234.5"); "" to 0; null when it does not read.
+ * Commas only as thousands separators: a comma-decimal cell ("7,5" from a European-locale export)
+ * used to lose the comma and read as 75 hours, which certified payroll reads too.
+ */
 export function parseHours(s: string): number | null {
-  const t = s.trim().replace(/,/g, "");
+  const t = withoutThousandsCommas(s.trim());
+  if (t === null) return null;
   if (t === "" || t === "-") return 0;
   const m = /^(-?)(\d+)(?:\.(\d{1,4}))?$/.exec(t);
   if (!m) return null;
@@ -251,8 +256,12 @@ export function parseHours(s: string): number | null {
 const cell = (cells: readonly string[], i: number | null) =>
   i === null ? "" : (cells[i] ?? "").trim();
 
-/** A subtotal or total line: reports put "Total", "Total for <name>" or "Grand total" in the first column. */
-const isTotalCell = (dateCell: string) => /\btotals?\b/i.test(dateCell);
+/**
+ * A subtotal or total line: reports put "Total", "Total for <name>", "Subtotal" or "Grand total" in
+ * the first column. "Subtotal" used to read as a date that does not parse, an error that blocked the
+ * whole import.
+ */
+export const isTotalCell = (dateCell: string) => /\b(?:sub[- ]?)?totals?\b/i.test(dateCell);
 
 /** The jobs named in the report's job column, with how many rows and how much gross pay each has. */
 export function payrollJobs(
