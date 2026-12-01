@@ -17,7 +17,15 @@ import {
   type MachineDto,
   type MaterialDto,
 } from "./api";
-import { clean, csvField, type Grid, nameKey, normHeader, readNumber } from "./rate-card-import";
+import {
+  clean,
+  csvField,
+  type Grid,
+  nameKey,
+  normHeader,
+  plainDecimal,
+  readNumber,
+} from "./rate-card-import";
 
 export interface CutSpeedImportValues {
   machine: string;
@@ -386,8 +394,7 @@ export function cutSpeedTemplateCsv(): string {
   return `${CUT_SPEED_TEMPLATE_HEADERS.join(",")}\r\n`;
 }
 
-const real = (n: number | null) =>
-  n === null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 
 /**
  * The shop's cut speeds as a CSV (UTF-8 with a byte-order mark), sorted by machine then material,

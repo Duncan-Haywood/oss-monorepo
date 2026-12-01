@@ -15,6 +15,12 @@ import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import {
+  awaitingPoNumber,
+  type CommitmentDraft,
+  commitmentDraft,
+  commitmentPatch,
+} from "../components/commitment-edit";
 import { CostTypeBudgets } from "../components/cost-type-budgets";
 import { ErrorText } from "../components/error";
 import { CostsFromQuickBooks } from "../components/job-cost-qbo";
@@ -403,7 +409,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const commitmentLabel = (c: JobCostCommitmentDto) =>
   `${c.kind === "purchase_order" ? "PO" : "Sub"} ${c.reference ? `${c.reference} ` : ""}${c.vendor}`;
 
-function Commitments({
+export function Commitments({
   d,
   base,
   canChange,
@@ -426,7 +432,7 @@ function Commitments({
     reference: "",
     description: "",
   });
-  const [editing, setEditing] = useState<{ id: string; amount: string } | null>(null);
+  const [editing, setEditing] = useState<CommitmentDraft | null>(null);
   const lineName = new Map(
     d.report.lines.map((l) => [l.sovLineId, `${l.itemNumber} ${l.description}`]),
   );
@@ -456,11 +462,13 @@ function Commitments({
     },
   });
 
-  const changeAmount = useMutation({
-    mutationFn: (e: { id: string; amount: string }) => {
-      const amountCents = parseDollarsToCents(e.amount);
-      if (amountCents === null || amountCents <= 0) throw new Error("Enter the committed amount");
-      return api(`${base}/commitments/${e.id}`, { method: "PATCH", body: { amountCents } });
+  const change = useMutation({
+    mutationFn: async (e: CommitmentDraft) => {
+      const c = d.commitments.find((x) => x.id === e.id);
+      if (!c) throw new Error("That PO or subcontract is gone: reload the page");
+      const body = commitmentPatch(c, e);
+      if (Object.keys(body).length === 0) return;
+      await api(`${base}/commitments/${e.id}`, { method: "PATCH", body });
     },
     onSuccess: async () => {
       setEditing(null);
@@ -622,13 +630,52 @@ function Commitments({
                     {c.committedOn}
                   </td>
                   <td className={`td ${PHONE_CELL} max-sm:basis-full max-sm:font-medium`}>
-                    {commitmentLabel(c)}
-                    <span className="block text-xs font-normal text-slate-500">
-                      {[COST_CATEGORY_LABELS[c.category], c.description]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      {c.afterAsOf && " · dated after the billing period, not counted yet"}
-                    </span>
+                    {editing?.id === c.id ? (
+                      <span className="flex flex-col gap-1 font-normal">
+                        <input
+                          aria-label={`${c.kind === "purchase_order" ? "PO" : "Subcontract"} number for ${commitmentLabel(c)}`}
+                          className="input"
+                          placeholder={
+                            c.kind === "purchase_order" ? "PO number" : "Subcontract number"
+                          }
+                          maxLength={100}
+                          value={editing.reference}
+                          onChange={(e) => setEditing({ ...editing, reference: e.target.value })}
+                        />
+                        <input
+                          aria-label={`Vendor for ${commitmentLabel(c)}`}
+                          className="input"
+                          placeholder="Vendor or subcontractor"
+                          maxLength={200}
+                          value={editing.vendor}
+                          onChange={(e) => setEditing({ ...editing, vendor: e.target.value })}
+                        />
+                        <input
+                          aria-label={`Note for ${commitmentLabel(c)}`}
+                          className="input"
+                          placeholder="Note (optional)"
+                          maxLength={300}
+                          value={editing.description}
+                          onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                        />
+                      </span>
+                    ) : (
+                      <>
+                        {commitmentLabel(c)}
+                        <span className="block text-xs font-normal text-slate-500">
+                          {[COST_CATEGORY_LABELS[c.category], c.description]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          {c.afterAsOf && " · dated after the billing period, not counted yet"}
+                          {canChange && awaitingPoNumber(c) && (
+                            <span className="block text-amber-700">
+                              Made from the bid: once the order is placed, click Edit and type its
+                              PO number.
+                            </span>
+                          )}
+                        </span>
+                      </>
+                    )}
                   </td>
                   <td
                     className={`td ${PHONE_CELL} max-sm:order-1 max-sm:min-w-0 max-sm:basis-2/3 max-sm:grow max-sm:text-xs max-sm:text-slate-500`}
@@ -643,7 +690,7 @@ function Commitments({
                         className="input w-28 text-right max-sm:w-full"
                         inputMode="decimal"
                         value={editing.amount}
-                        onChange={(e) => setEditing({ id: c.id, amount: e.target.value })}
+                        onChange={(e) => setEditing({ ...editing, amount: e.target.value })}
                       />
                     ) : (
                       formatCents(c.amountCents)
@@ -670,8 +717,8 @@ function Commitments({
                         <button
                           type="button"
                           className="text-sm underline"
-                          disabled={changeAmount.isPending}
-                          onClick={() => changeAmount.mutate(editing)}
+                          disabled={change.isPending}
+                          onClick={() => change.mutate(editing)}
                         >
                           Save
                         </button>{" "}
@@ -689,12 +736,13 @@ function Commitments({
                           <button
                             type="button"
                             className="text-sm underline"
-                            title="A change order to the PO or subcontract: enter the new total"
-                            onClick={() =>
-                              setEditing({ id: c.id, amount: (c.amountCents / 100).toFixed(2) })
-                            }
+                            title="Type the PO or subcontract number once placed, fix the vendor, or enter a change order's new total"
+                            onClick={() => {
+                              change.reset();
+                              setEditing(commitmentDraft(c));
+                            }}
                           >
-                            Change amount
+                            Edit
                           </button>
                         )}{" "}
                         {canDelete && (
@@ -723,7 +771,7 @@ function Commitments({
           </table>
         </div>
       )}
-      <ErrorText error={changeAmount.error} />
+      <ErrorText error={change.error} />
       <ErrorText error={remove.error} />
     </section>
   );

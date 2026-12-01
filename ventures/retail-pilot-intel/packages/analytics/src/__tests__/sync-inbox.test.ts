@@ -29,7 +29,7 @@ test("syncInbox reads aggregate and sale JSON files and inserts them", () => {
     writeFileSync(join(salesDir, "s1.json"), JSON.stringify(saleEvent({ event_id: "s1" })));
 
     const result = syncInbox({ dbPath, aggregatesDir, salesDir });
-    assert.deepEqual(result, { aggregates: 2, sales: 1 });
+    assert.deepEqual(result, { aggregates: 2, sales: 1, rejected: [] });
 
     const db = openDb(dbPath);
     const aggCount = db.prepare("SELECT COUNT(*) AS c FROM aggregate_events").get() as { c: number };
@@ -46,7 +46,7 @@ test("syncInbox ignores non-.json files in the inbox directories", () => {
     writeFileSync(join(salesDir, ".DS_Store"), "junk");
 
     const result = syncInbox({ dbPath, aggregatesDir, salesDir });
-    assert.deepEqual(result, { aggregates: 1, sales: 0 });
+    assert.deepEqual(result, { aggregates: 1, sales: 0, rejected: [] });
   });
 });
 
@@ -69,10 +69,10 @@ test("syncInbox re-run after archiving does not re-count already-processed files
     writeFileSync(join(aggregatesDir, "a1.json"), JSON.stringify(aggregateEvent({ event_id: "a1" })));
 
     const first = syncInbox({ dbPath, aggregatesDir, salesDir });
-    assert.deepEqual(first, { aggregates: 1, sales: 0 });
+    assert.deepEqual(first, { aggregates: 1, sales: 0, rejected: [] });
 
     const second = syncInbox({ dbPath, aggregatesDir, salesDir });
-    assert.deepEqual(second, { aggregates: 0, sales: 0 });
+    assert.deepEqual(second, { aggregates: 0, sales: 0, rejected: [] });
   });
 });
 
@@ -94,8 +94,26 @@ test("syncInbox returns zero counts (not throw) when inbox directories don't exi
       aggregatesDir: join(root, "does-not-exist-aggregates"),
       salesDir: join(root, "does-not-exist-sales"),
     });
-    assert.deepEqual(result, { aggregates: 0, sales: 0 });
+    assert.deepEqual(result, { aggregates: 0, sales: 0, rejected: [] });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+// 2026-11-28 quality audit: one malformed file used to abort the whole sync
+// with a SyntaxError that named no file.
+test("syncInbox names a malformed file, leaves it in the inbox and syncs the rest", () => {
+  withInboxDirs(({ dbPath, aggregatesDir, salesDir }) => {
+    writeFileSync(join(aggregatesDir, "a1.json"), JSON.stringify(aggregateEvent({ event_id: "a1" })));
+    writeFileSync(join(salesDir, "bad.json"), "{bad");
+    writeFileSync(join(salesDir, "s1.json"), JSON.stringify(saleEvent({ event_id: "s1" })));
+
+    const result = syncInbox({ dbPath, aggregatesDir, salesDir });
+    assert.equal(result.aggregates, 1);
+    assert.equal(result.sales, 1);
+    assert.equal(result.rejected.length, 1);
+    assert.equal(result.rejected[0]?.file, join(salesDir, "bad.json"));
+    assert.ok(result.rejected[0]?.reason.length);
+    assert.deepEqual(readdirSync(salesDir), ["bad.json"]);
+  });
 });

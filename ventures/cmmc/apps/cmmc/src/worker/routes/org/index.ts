@@ -37,6 +37,7 @@ import {
 import {
   type CmmcLevel,
   conditionalReadiness,
+  evidenceCoverage,
   IMPLEMENTATION_STATUSES,
   IMPORT_MAX_BYTES,
   LEVEL2_BASELINE,
@@ -253,6 +254,7 @@ import {
   deleteEvidence,
   deleteKeptArtifact,
   downloadEvidence,
+  evidenceCountsByControl,
   linkControlEvidence,
   listEvidence,
   listKeptArtifacts,
@@ -1570,9 +1572,21 @@ routes.put(
 // ---- score + SSP ----
 routes.get("/score", validate("query", levelQuery), async (c) => {
   const level = await levelOf(c, c.req.valid("query").level);
-  const states = statesFrom(await recordsFor(c.var.ctx, c.var.tenant.orgId));
-  if (level === 1) return c.json({ level, level1: scoreLevel1(states) });
-  return c.json({ level, level2: scoreLevel2(states), conditional: conditionalReadiness(states) });
+  const orgId = c.var.tenant.orgId;
+  const [rows, counts] = await Promise.all([
+    recordsFor(c.var.ctx, orgId),
+    evidenceCountsByControl(c.var.ctx, orgId),
+  ]);
+  const states = statesFrom(rows);
+  const coverage = evidenceCoverage(level, states, counts);
+  if (level === 1)
+    return c.json({ level, level1: scoreLevel1(states), evidenceCoverage: coverage });
+  return c.json({
+    level,
+    level2: scoreLevel2(states),
+    conditional: conditionalReadiness(states),
+    evidenceCoverage: coverage,
+  });
 });
 
 routes.get("/ssp", validate("query", levelQuery), async (c) => {

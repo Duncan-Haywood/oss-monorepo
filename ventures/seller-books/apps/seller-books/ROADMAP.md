@@ -29,6 +29,31 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   seller's export has been run through the detection; the empty P&L tables show bare headers with no "nothing
   imported yet" line (seen on the same walk).
 
+- Form 8829 carryover priced at the earlier year's own mileage rate (2026-12-01, prior-year-mileage-rate), closing
+  the carryover entry's second "Not done". An earlier year's Form 8829 (worked out for this year's lines 25 and
+  31) priced that year's trips at the IRS table even when the seller had saved one rate with that year's
+  estimated-tax figures; at 20 cents a mile against the table's, the car expense moves line 29 and so the line 8
+  limit and the carryover. Now `priorForm8829Carryover` reads that year's saved rate (the only rate the app keeps
+  per year), returns it as `mileageRateCents`, and the worksheet note and the home office form name it. The
+  Schedule C page fills its "one rate" box from the year's saved rate for owners and admins until the seller
+  types one, so the earlier year's own worksheet and the carryover agree. Tests: `test/unit/form-8829-carryover.test.ts`
+  (the rate passed on, the note) and `test/worker/form-8829-carryover.test.ts` (a $1,000 sale and 1,000 miles in
+  2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
+  Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
+  saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
+- An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
+  crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
+  the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
+  counted), so a double sale ordered on December 30 and refunded on January 2 is no longer a sale missing its
+  item in the first year's P&L or Schedule C worksheet. The figures stay on the cash method: the order in the
+  first year's line 1, the refund in the next year's line 2. The sales ledger now carries the refunded-in-full
+  flag too: such an order reads "Refunded in full: nothing sold" instead of "No inventory item linked" and no
+  longer counts in the ledger's orders without cost (the 2026-12-01 entry below said the ledger did this; it
+  did not). Tests: a unit case in `test/unit/refunded-in-full.test.ts` and a worker test in
+  `test/worker/unlinked-sales.test.ts` importing the order and its January refund, checking both years'
+  worksheets, the P&L and the ledger CSV. `/crosslisting-taxes` gained the cross-year paragraph and a FAQ.
+  Not done: a refund dated in the next year before that year's report is imported is still unseen (import the
+  January report before filing); a partial refund across the year end is unchanged (nothing to flag).
 - "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
   the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
   purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),
@@ -270,6 +295,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   out of the admin shop counts (README, "Trying it on a sample shop"). Next, if sellers ask: a second
   platform's report in the sample (needs a paid plan's limits, so not on Free), and the banner naming the year
   when the sample is dated last year.
+- QBI deduction page (2026-12-01, reseller-qbi-deduction): the site's `/qbi-deduction` shows `yearTax`'s QBI
+  deduction at seven profits with no other income and two W-2 cases, with the 2026 thresholds and phase-in ranges
+  read from Rev. Proc. 2025-32 this day ($201,750 to $276,750 single, $403,500 to $553,500 joint, matching
+  `QBI_THRESHOLD[2026]`) and the $400 minimum. Finding: with no other income the taxable-income cap binds on every
+  row below the threshold, so a single seller gets nothing up to $17,323.90 of profit. Not done: the app does not
+  carry a prior-year QBI loss forward or model the W-2 wage and property limit (the page says so).
 - Self-employment tax page (2026-11-29, self-employment-tax): the site's `/self-employment-tax` walks the 2026
   Schedule SE (read from irs.gov's PDF this day: line 7 is $184,500, matching `SS_WAGE_BASE[2026]`) and shows
   `selfEmploymentTax` at six profits, the $433.13 line where the tax starts, and a $20,000 profit with and without

@@ -41,6 +41,10 @@ switch (command) {
   case "sync": {
     const r = syncInbox({});
     console.log(`Synced ${r.aggregates} aggregates, ${r.sales} sales into ${DEFAULT_DB}`);
+    for (const bad of r.rejected) {
+      console.error(`Skipped ${bad.file} (left in the inbox): ${bad.reason}`);
+    }
+    if (r.rejected.length > 0) process.exitCode = 1;
     break;
   }
   case "report": {
