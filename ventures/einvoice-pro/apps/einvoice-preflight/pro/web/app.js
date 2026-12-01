@@ -23,6 +23,7 @@ import {
   setPath,
   shiftLineFields,
   shiftLinePaths,
+  sizeLabels,
   summarizeResult,
   toBase64,
   usageShare,
@@ -142,6 +143,15 @@ const T = {
     jobSettles: "Settles",
     jobNote: "Read across the files of this batch; it does not change any file's result.",
     jobsToCheck: "Final invoices to check",
+    size: "Size (sets the e-invoicing start date)",
+    sizeNone: "not set",
+    sizeLarge: "Prior-year turnover above {t}",
+    sizeSmall: "Prior-year turnover of {t} or less",
+    sizeLargeFR: "Large or mid-size company (GE, ETI)",
+    sizeSmallFR: "Small or micro business (PME, TPE)",
+    issuesFrom: "Must issue e-invoices from",
+    sizeMissing: "set the size",
+    issuesNote: "Start dates come from the published national timetables for domestic B2B invoices (Germany, France, Belgium, Poland, Spain, UAE, Oman); they are estimates for planning, not tax advice.",
     jobFinal: "Final invoice",
     tooLarge: "larger than 1 MB",
     empty: "empty file",
@@ -290,6 +300,15 @@ const T = {
     jobSettles: "Rechnet ab",
     jobNote: "Aus den Dateien dieses Stapels zusammen gelesen; das Ergebnis der einzelnen Dateien ändert sich nicht.",
     jobsToCheck: "Schlussrechnungen zu prüfen",
+    size: "Größe (bestimmt den Start der E-Rechnungspflicht)",
+    sizeNone: "nicht angegeben",
+    sizeLarge: "Vorjahresumsatz über {t}",
+    sizeSmall: "Vorjahresumsatz bis {t}",
+    sizeLargeFR: "Großes oder mittleres Unternehmen (GE, ETI)",
+    sizeSmallFR: "Kleines oder Kleinstunternehmen (PME, TPE)",
+    issuesFrom: "E-Rechnungen ausstellen ab",
+    sizeMissing: "Größe angeben",
+    issuesNote: "Die Startdaten stammen aus den veröffentlichten nationalen Zeitplänen für inländische B2B-Rechnungen (Deutschland, Frankreich, Belgien, Polen, Spanien, VAE, Oman); sie sind Schätzungen zur Planung, keine Steuerberatung.",
     jobFinal: "Schlussrechnung",
     tooLarge: "größer als 1 MB",
     empty: "leere Datei",
@@ -438,6 +457,15 @@ const T = {
     jobSettles: "Solde",
     jobNote: "Lu sur l'ensemble des fichiers de ce lot ; le résultat de chaque fichier ne change pas.",
     jobsToCheck: "Factures finales à vérifier",
+    size: "Taille (fixe la date de début de la facturation électronique)",
+    sizeNone: "non renseignée",
+    sizeLarge: "Chiffre d'affaires de l'année précédente supérieur à {t}",
+    sizeSmall: "Chiffre d'affaires de l'année précédente de {t} ou moins",
+    sizeLargeFR: "Grande entreprise ou ETI",
+    sizeSmallFR: "PME ou microentreprise (TPE)",
+    issuesFrom: "Doit émettre des factures électroniques à partir du",
+    sizeMissing: "indiquer la taille",
+    issuesNote: "Les dates de début viennent des calendriers nationaux publiés pour les factures B2B domestiques (Allemagne, France, Belgique, Pologne, Espagne, Émirats arabes unis, Oman) ; ce sont des estimations pour planifier, pas un conseil fiscal.",
     jobFinal: "Facture finale",
     tooLarge: "plus de 1 Mo",
     empty: "fichier vide",
@@ -587,6 +615,15 @@ const T = {
     jobSettles: "Rozlicza",
     jobNote: "Odczytane łącznie z plików tej partii; wynik poszczególnych plików się nie zmienia.",
     jobsToCheck: "Faktury końcowe do sprawdzenia",
+    size: "Wielkość (wyznacza datę startu e-fakturowania)",
+    sizeNone: "nie podano",
+    sizeLarge: "Sprzedaż w poprzednim roku powyżej {t}",
+    sizeSmall: "Sprzedaż w poprzednim roku do {t}",
+    sizeLargeFR: "Duże lub średnie przedsiębiorstwo (GE, ETI)",
+    sizeSmallFR: "Małe lub mikroprzedsiębiorstwo (PME, TPE)",
+    issuesFrom: "Obowiązek wystawiania e-faktur od",
+    sizeMissing: "podaj wielkość",
+    issuesNote: "Daty startu pochodzą z opublikowanych krajowych harmonogramów dla krajowych faktur B2B (Niemcy, Francja, Belgia, Polska, Hiszpania, ZEA, Oman); są szacunkami do planowania, nie poradą podatkową.",
     jobFinal: "Faktura końcowa",
     tooLarge: "większy niż 1 MB",
     empty: "pusty plik",
@@ -735,6 +772,15 @@ const T = {
     jobSettles: "Verrekent",
     jobNote: "Gelezen over de bestanden van deze batch; het resultaat van elk bestand verandert niet.",
     jobsToCheck: "Eindfacturen te controleren",
+    size: "Grootte (bepaalt de startdatum van e-facturatie)",
+    sizeNone: "niet ingevuld",
+    sizeLarge: "Omzet vorig jaar boven {t}",
+    sizeSmall: "Omzet vorig jaar van {t} of minder",
+    sizeLargeFR: "Grote of middelgrote onderneming (GE, ETI)",
+    sizeSmallFR: "Kleine of micro-onderneming (PME, TPE)",
+    issuesFrom: "E-facturen uitreiken vanaf",
+    sizeMissing: "grootte invullen",
+    issuesNote: "De startdata komen uit de gepubliceerde nationale tijdschema's voor binnenlandse B2B-facturen (Duitsland, Frankrijk, België, Polen, Spanje, VAE, Oman); het zijn schattingen voor de planning, geen belastingadvies.",
     jobFinal: "Eindfactuur",
     tooLarge: "groter dan 1 MB",
     empty: "leeg bestand",
@@ -1520,6 +1566,16 @@ function dashboardPanel() {
               ? h("details", {}, h("summary", {}, String(c.jobsToCheck)), h("ul", { class: "small" }, ...c.openJobs.map((/** @type {any} */ j) => h("li", {}, `${j.file}${j.rules.length ? ` · ${j.rules.join(", ")}` : ""}`))))
               : String(c.jobsToCheck ?? 0),
           ),
+          // When the client must start issuing structured e-invoices (pro/mandate.mjs, added 2026-12-01).
+          h(
+            "td",
+            {},
+            c.mandate
+              ? h("span", { class: c.mandateInDays !== null && c.mandateInDays > 0 && c.mandateInDays <= 180 ? "badge warn" : "" }, new Date(`${c.mandate.date}T00:00:00Z`).toLocaleDateString(state.lang, { timeZone: "UTC" }))
+              : c.sizeMissing
+                ? h("span", { class: "small" }, t("sizeMissing"))
+                : "–",
+          ),
         );
       });
       const tt = d.totals;
@@ -1531,10 +1587,11 @@ function dashboardPanel() {
           h(
             "table",
             { class: "dash" },
-            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules"), t("jobsToCheck")].map((x) => h("th", { scope: "col" }, x)))),
+            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules"), t("jobsToCheck"), t("issuesFrom")].map((x) => h("th", { scope: "col" }, x)))),
             h("tbody", {}, ...rows),
           ),
         ),
+        h("p", { class: "small" }, t("issuesNote")),
       );
     } catch (e) {
       body.replaceChildren(errorBox(e));
@@ -1548,6 +1605,41 @@ function dashboardPanel() {
   );
   load();
   return section;
+}
+
+/**
+ * An existing client's size class, saved on change (PATCH /v1/clients/:id); nothing for a country
+ * whose e-invoicing start does not depend on size.
+ * @param {any} c @param {HTMLElement} msg
+ */
+function clientSizeSelect(c, msg) {
+  const labels = sizeLabels(c.country ?? "", /** @type {any} */ (T[state.lang]), state.lang);
+  if (!labels) return "";
+  const id = `size-${c.id}`;
+  const sel = /** @type {HTMLSelectElement} */ (
+    h(
+      "select",
+      {
+        id,
+        onchange: async () => {
+          msg.replaceChildren();
+          try {
+            const updated = await api("PATCH", `/v1/clients/${encodeURIComponent(c.id)}`, { size: sel.value });
+            c.size = updated.size;
+            await clientsView();
+          } catch (err) {
+            sel.value = c.size ?? "";
+            msg.replaceChildren(errorBox(err));
+          }
+        },
+      },
+      h("option", { value: "" }, t("sizeNone")),
+      h("option", { value: "large" }, labels.large),
+      h("option", { value: "small" }, labels.small),
+    )
+  );
+  sel.value = c.size ?? "";
+  return h("label", { for: id, class: "small" }, `${t("size")} `, sel);
 }
 
 async function clientsView() {
@@ -1565,9 +1657,21 @@ async function clientsView() {
     msg.replaceChildren(errorBox(e));
   }
   const name = /** @type {HTMLInputElement} */ (h("input", { id: "cname", required: true, maxlength: "200" }));
-  const country = /** @type {HTMLInputElement} */ (h("input", { id: "ccountry", maxlength: "2", size: "3" }));
+  const country = /** @type {HTMLInputElement} */ (h("input", { id: "ccountry", maxlength: "2", size: "3", oninput: () => sizeOptions() }));
   const vat = /** @type {HTMLInputElement} */ (h("input", { id: "cvat", maxlength: "30" }));
   const ref = /** @type {HTMLInputElement} */ (h("input", { id: "cref", maxlength: "100" }));
+  // The size class sets the client's e-invoicing start date (pro/mandate.mjs); shown only for
+  // countries where the date depends on it.
+  const size = /** @type {HTMLSelectElement} */ (h("select", { id: "csize" }));
+  const sizeLabel = h("label", { for: "csize", hidden: true }, t("size"), size);
+  function sizeOptions() {
+    const labels = sizeLabels(country.value, /** @type {any} */ (T[state.lang]), state.lang);
+    sizeLabel.hidden = !labels;
+    if (!labels) return size.replaceChildren();
+    const keep = size.value;
+    size.replaceChildren(h("option", { value: "" }, t("sizeNone")), h("option", { value: "large" }, labels.large), h("option", { value: "small" }, labels.small));
+    size.value = keep;
+  }
   const add = h(
     "form",
     {
@@ -1576,7 +1680,7 @@ async function clientsView() {
         e.preventDefault();
         msg.replaceChildren();
         try {
-          await api("POST", "/v1/clients", { name: name.value, country: country.value, vatId: vat.value, reference: ref.value });
+          await api("POST", "/v1/clients", { name: name.value, country: country.value, vatId: vat.value, reference: ref.value, size: sizeLabel.hidden ? "" : size.value });
           await clientsView();
         } catch (err) {
           msg.replaceChildren(errorBox(err));
@@ -1591,6 +1695,7 @@ async function clientsView() {
       h("label", { for: "ccountry" }, t("country"), country),
       h("label", { for: "cvat" }, t("vatId"), vat),
       h("label", { for: "cref" }, t("reference"), ref),
+      sizeLabel,
     ),
     h("button", { type: "submit" }, t("addClient")),
   );
@@ -1606,6 +1711,7 @@ async function clientsView() {
             h(
               "span",
               { class: "row" },
+              clientSizeSelect(c, msg),
               h(
                 "button",
                 {

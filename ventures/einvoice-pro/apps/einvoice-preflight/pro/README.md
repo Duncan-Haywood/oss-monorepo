@@ -90,7 +90,8 @@ POST /v1/check?explain=0           plain validation: verdict + the checker's Eng
                                    schematron=1 the official Schematron where installed (the workspace sends it)
 POST /v1/convert?profile=en16931   raw plain-PDF body -> {draft, fields, missing, checks, ready}: the creator's draft
                                    read from the PDF, every value with its source line (not metered; "PDF to ZUGFeRD")
-POST /v1/clients                   an accountant's client
+POST /v1/clients                   an accountant's client {name, country?, vatId?, reference?, size?: large|small}
+PATCH /v1/clients/:id              change any of those fields (size: the class for the e-invoicing start date)
 POST /v1/clients/:id/batches       {documents:[{name, content, encoding?}]} -> run + results
 GET  /v1/clients/:id/history       runs, newest first
 GET  /v1/dashboard?days=30         every client at a glance, attention first; &format=csv&lang=de|fr|en for a spreadsheet
@@ -559,6 +560,42 @@ address stops it whatever the setting says.
 Tests: `pro/digest.test.mjs` (periods, the text in five languages, the opt-in and the send on a
 socket: once per period, retry after a failure, the limit, off without a mailer) and the client
 summary case in `pro/store-contract.test.mjs`.
+
+## Each client's e-invoicing start date (2026-12-01, accountant client dashboard part 4)
+
+The question an accounting firm gets from every client before 2027 is "from when do *we* have to
+send e-invoices?". In Germany the answer depends on the client's prior-year turnover (above
+€800,000: 1 January 2027, otherwise 1 January 2028), in France on its size class (large and
+mid-size: 1 September 2026, SMEs and micro: 1 September 2027), and so on. The firm sets one
+**size class** per client (`large`: above the country's first threshold, `small`: at or below
+it); the turnover itself is never asked for or stored.
+
+- `pro/mandate.mjs` holds the table: DE, FR, ES, PL, AE and OM by size, BE one date for all
+  (1 January 2026). The dates are the free tool's (`whichapplies.mjs` and the country pages);
+  `pro/mandate.test.mjs` fails if the two disagree or if the workspace's labels
+  (`web/workspace-lib.mjs` `SIZE_THRESHOLDS`) drift. Countries outside the table (NL has no B2B
+  issuing mandate yet) show no date and are never asked for a size. Poland's smallest wave
+  (1 January 2027, defined by monthly sales) is not placed: `small` reads 1 April 2026.
+- The dashboard gives each client `mandate` ({date, basis, size, page}), `mandateInDays` and
+  `sizeMissing`, and the totals `issuing` (started), `issuingSoon` (within 180 days),
+  `nextIssuingDate` and `sizeMissing`. The table has a "Must issue e-invoices from" column (a
+  date starting within 180 days is marked), the CSV the same column in five languages.
+- The summary email adds two lines when there is something to say: how many clients start
+  issuing within 180 days and the first date, and how many have no size class. Counts and a date
+  only, never which client.
+- The workspace asks for the size when a client is added (only for a country in the table, with
+  the threshold in the page's currency format) and offers it next to each client for changes.
+- The size class is a stored client field, so the Privacy Policy and the DPA's Annex I.B list it
+  (version 2026-12-01, EN, DE and FR). Nothing is deployed yet, so no account needs the advance
+  notice the DPA's section 10.4 asks for; once accounts exist, a change like this one is announced
+  in the workspace first.
+- **Not done:** the start dates are planning estimates from secondary guides on the country
+  pages, several marked there as unread primary texts; the receiving duties (DE since 2025, FR
+  from September 2026) are not shown per client, since they apply to everyone.
+
+Tests: `pro/mandate.test.mjs` (13: the table against `whichapplies.mjs`, labels, the dashboard,
+the CSV, the email in five languages, the memory and SQL stores including a database created
+before the column, and the PATCH route with another account's client).
 
 ## Paid path: dark
 

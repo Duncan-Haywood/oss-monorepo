@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Each client's e-invoicing start date (2026-12-01, accountant-client-dashboard-mandate-dates): the firm
+  sets a size class per client (`large`/`small`, never a turnover figure) and the dashboard, its CSV and the
+  summary email show when each client must start issuing e-invoices (DE, FR, ES, PL, AE, OM by size; BE one
+  date), with counts of clients starting within 180 days and of clients with no size set. `pro/mandate.mjs`,
+  checked against the free tool's `whichapplies.mjs`; `PATCH /v1/clients/:id`; `clients.size` added on start
+  in the SQL stores; Privacy Policy and DPA Annex I.B list the field (version 2026-12-01, EN/DE/FR). 13 new
+  tests (`pro/mandate.test.mjs`). pro/README.md "Each client's e-invoicing start date". Not done: native
+  reads of the new DE/FR/NL/PL strings; Poland's smallest wave (monthly sales) is not placed.
+
 - Final invoices in the summary email (2026-11-30, digest-final-invoice-jobs): closes the first "Not done" of
   the final-invoice history entry below. `pro/digest.mjs` adds a line in DE/FR/EN/NL/PL with how many final
   invoices' deductions need checking and their PRO-JOB rule ids (most frequent first, ids only: the dashboard
