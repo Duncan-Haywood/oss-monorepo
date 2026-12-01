@@ -4,10 +4,12 @@ One motif, seen from the front as a painter draws it:
   iris   three upright standards (narrow, cupped and lifted, fanned at the top) over three broad,
          ruffled falls that droop down and out; a round stone where they meet and, on the lower
          fall, a tiny 1.5 mm yellow "beard" stone. Scale ladder (fall length, centre stone):
-           XL 5.4 mm, 3.0 mm  (statement ring, pendant, cuff and tiara centres)
-           L  4.3 mm, 2.5 mm  (toi et moi, bypass, drops, cuff, tiara)
-           M  3.4 mm, 2.0 mm  (studs, stations, bangle)       flat petals: cast cleanly at this size
-           S  2.7 mm, 1.5 mm  (eternity, stacker, anklet)     flat petals, no beard
+           XL 6.0 mm, 3.0 mm  (statement ring, pendant, cuff and tiara centres)
+           L  4.8 mm, 2.5 mm  (toi et moi, bypass, drops, cuff, tiara)
+           M  3.8 mm, 2.0 mm  (studs, stations, bangle)       flat petals, bead-set stones in walled collars
+           S  3.0 mm, 1.5 mm  (eternity, stacker, anklet)     flat petals, no beard
+  stone iris  the same flower drawn in stones (cocktail ring): lavender pear falls, sapphire pear
+         standards, a yellow round heart.
   sword  the iris leaf: a slim, slightly curved blade with a raised midrib.
 Palette: lavender and sapphire stones, a yellow beard on every iris large enough to carry one.
 Flower 'up' (standards) is +y in the local frame.
@@ -51,6 +53,7 @@ def iris_motif(size='M', color='lavender', beard=True):
         kind = 'bezel'
         zb = 0.43 * d + 1.6 - zc + 0.2  # back boss: walls the bead post and its light hole
         parts.append(M.cylinder(zb + 0.5, 0.36 * d + 0.6, 0.36 * d + 0.6, 32).translate([0, 0, -zb]))
+        parts.append(M.cylinder(zc - 0.05, d / 2 + 0.6, d / 2 + 0.6, 40))  # collar: a 0.55 mm wall round the seat
     else:
         zc = 0.9 * k + 0.43 * d + 0.35
         kind = 'prong4'
@@ -62,10 +65,11 @@ def iris_motif(size='M', color='lavender', beard=True):
         if flat:
             g = 0.95 + 0.25
             parts.append(M.cylinder(1.65, 1.1, 1.1, 24).translate([0, -r, -1.25]))   # boss behind the fall
+            parts.append(M.cylinder(g - 0.05, 1.35, 1.35, 32).translate([0, -r, 0]))  # collar round the seat
         else:
             top = 0.95 + rf * math.sin(math.radians(4)) + 0.08 * 6.0 * k * (rf / (6.0 * k)) ** 2
-            parts.append(M.cylinder(top + 0.3, 1.15, 1.15, 24).translate([0, -r, 0]))
             g = top + 0.45
+            parts.append(M.cylinder(g - 0.05, 1.3, 1.3, 32).translate([0, -r, 0]))  # collar round the seat
         seats.append(dict(kind='bead', d=1.5, pos=(0, -r, g), color='yellow'))
     return union(parts), seats
 
@@ -93,6 +97,13 @@ def sword_motif(length=6.0, w=1.5, bend=0.1, rib=True):
 
 def sword(L, x, y, rot, length=6.0, w=1.5, bend=0.1, rib=True):
     L.put(sword_motif(length, w, bend, rib), x=x, y=y, rot=rot)
+
+
+def bail_tab(L):
+    """A short stem from the lifted top standard down to the bail / ear-wire loop, so they meet in metal
+    (the tilted standard's tip otherwise floats over the builder's loop stem)."""
+    y = union(L.parts).bounding_box()[4]
+    L.put(capsule_chain([[0, y - 2.4, 1.2], [0, y - 0.2, 0.6]], 0.6, 10))
 
 
 def stone_iris(L, x=0.0, y=0.0, rot=0.0, plate_t=0.95):
@@ -167,9 +178,9 @@ def build_s21_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); iris(L, 'L', rot=-90, color='sapphire'); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); iris(L, 'M', rot=90, color='lavender'); sword(L, 1.0, -1.6, -40, 4.0, 1.3, 0.1, rib=False)
+        L = Layout(); iris(L, 'M', rot=90, color='lavender'); sword(L, 1.0, -1.6, -40, 4.0, 1.5, 0.1)
         return union(L.parts), L.seats
-    return bypass('s21-ring-bypass', size, end_a, end_b, leaves=False)
+    return bypass('s21-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.4)
 
 
 @set_piece('s21-ring-toi-et-moi', 'Iris Toi et Moi', 'ring', SET,
@@ -220,12 +231,14 @@ def build_s21_chain_bracelet(size=None):
 # ------------------------------------------------------------------ necklaces (2)
 
 @set_piece('s21-pendant', 'Iris Pendant', 'necklace', SET,
-           'Large bearded iris above two crossing sword leaves, on an 18 in chain.', bom=BOM['necklace18'])
+           'Large bearded iris above a fan of three sword leaves, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s21_pendant(size=None):
     def lay(L):
         iris(L, 'XL', 0, 0, 0, 'sapphire')
-        sword(L, 0.6, -2.6, -100, 9.0, 1.7, -0.1)
-        sword(L, -0.6, -2.6, -80, 7.5, 1.6, 0.1)
+        sword(L, 0.5, -2.2, -98, 10.0, 2.0, -0.12)
+        sword(L, -0.5, -2.2, -74, 8.0, 1.8, 0.1)
+        sword(L, 0.9, -2.2, -118, 6.5, 1.6, -0.1)
+        bail_tab(L)
     return pendant('s21-pendant', lay)
 
 
@@ -250,7 +263,8 @@ def build_s21_studs(size=None):
 def build_s21_drops(size=None):
     def lay(L):
         iris(L, 'L', 0, 0, 0, 'lavender')
-        sword(L, 0.4, -2.4, -95, 6.0, 1.4, -0.1)
+        sword(L, 0.3, -1.9, -95, 6.5, 1.5, -0.1)
+        bail_tab(L)
     return earring('s21-drops', lay, 'drop')
 
 
@@ -264,20 +278,23 @@ def build_s21_anklet(size=None):
 
 
 @set_piece('s21-tiara', 'Iris Tiara', 'tiara', SET,
-           'A bed of irises on stems with fans of sword leaves rising between, tallest at the centre.',
+           'Nine irises on stems among rising sword leaves, the tallest and largest at the centre.',
            bom=BOM['tiara'])
 def build_s21_tiara(size=None):
     def lay(L):
-        for x in range(-52, 53, 13):
+        xs = [-54, -40.5, -27, -13.5, 0, 13.5, 27, 40.5, 54]
+        size_of = lambda ax: 'XL' if ax == 0 else 'L' if ax <= 27 else 'M'
+        hs = {0: 21.0, 13.5: 17.5, 27: 14.5, 40.5: 11.0, 54: 8.5}
+        for x in xs:
             ax = abs(x)
-            s = 'XL' if ax == 0 else 'L' if ax <= 13 else 'M' if ax <= 39 else 'S'
-            h = {'XL': 18.0, 'L': 14.0, 'M': 10.5, 'S': 7.0}[s] - (ax / 13 - 2) * 0.8 * (ax > 26)
-            iris(L, s, x, h, 0, 'sapphire' if s in ('XL', 'L') else 'lavender')
-            L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - 2.0), 0.5]], 0.55, 10))
-        for x in range(-58, 59, 13):
-            x = x + 6.5 if x < 0 else x - 6.5 if x > 0 else 0
-        for xm in [(-52 + 13 * i) + 6.5 for i in range(8)]:
-            hh = 9.5 - abs(xm) / 13 * 0.9
-            sword(L, xm - 0.6, 0.8, 76, hh, 1.5, 0.06)
-            sword(L, xm + 0.6, 0.8, 104, hh * 0.85, 1.4, -0.06)
+            s, h = size_of(ax), hs[ax]
+            # each iris on its stem, with a sword leaf either side of it rising from the rail
+            L.put(capsule_chain([[x, 1.2, 0.5], [x, h - 2.0, 0.5]], 0.6, 10))
+            for sgn in (-1, 1):
+                sword(L, x + sgn * 0.9, 1.4, 90 - sgn * 13, h * 0.84, 1.8, sgn * 0.05)  # tips tuck under the falls: braces the stem
+            iris(L, s, x, h, 0, 'sapphire' if s != 'M' else 'lavender', z=0.3)
+        for i in range(len(xs) - 1):
+            xm = (xs[i] + xs[i + 1]) / 2
+            hm = (hs[abs(xs[i])] + hs[abs(xs[i + 1])]) / 2
+            sword(L, xm, 1.2, 90, hm * 0.78, 2.0, 0.0)          # tall blade between two irises
     return tiara('s21-tiara', lay)
