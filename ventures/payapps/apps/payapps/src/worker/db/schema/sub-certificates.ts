@@ -33,6 +33,12 @@ export const subCertificates = sqliteTable(
     waiverOfSubrogation: integer("waiver_of_subrogation", { mode: "boolean" })
       .notNull()
       .default(false),
+    /** The limits the certificate shows in cents, or null when not typed (migration 0123). */
+    eachOccurrenceCents: integer("each_occurrence_cents"),
+    aggregateCents: integer("aggregate_cents"),
+    primaryNoncontributory: integer("primary_noncontributory", { mode: "boolean" })
+      .notNull()
+      .default(false),
     notes: text("notes"),
     archived: integer("archived", { mode: "boolean" }).notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),

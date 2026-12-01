@@ -32,12 +32,16 @@ routes.post(
       report: z.enum(REPORT_KEYS),
       fileName: z.string().trim().min(1).max(200),
       csv: z.string().min(1).max(MAX_IMPORT_BYTES),
+      // Import as `report` even though the file fits another report better (the seller said so).
+      keepReport: z.boolean().optional(),
     }),
   ),
   async (c) => {
     const { orgId, userId } = c.var.tenant;
-    const { report, fileName, csv } = c.req.valid("json");
-    const summary = await importReport(c.var.ctx, orgId, userId, report, fileName, csv);
+    const { report, fileName, csv, keepReport } = c.req.valid("json");
+    const summary = await importReport(c.var.ctx, orgId, userId, report, fileName, csv, {
+      keepReport,
+    });
     return c.json(summary, 201);
   },
 );

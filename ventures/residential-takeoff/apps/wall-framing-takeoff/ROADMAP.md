@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
+   bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
+   with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
+   gable on the same footprint, and 3 of 4 hips missed the 1/300 option's 40% high; a full-length ridge vent took
+   12 to 20 soffit vents to stay balanced; sizing on sloped roof area ran 21 to 63% over (`roof-vents-bench.mjs`,
+   pinned by its test). Not done: box vents are bench arithmetic only (ventilation.mjs does not count them), no
+   gable or power vents, no outline (L or T) roofs.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
@@ -79,8 +86,8 @@ in order:
    (both editions): what a rake overhang takes (4 barges of the common's length, floor(barge / 24) + 1 blocks or
    lookouts per barge), a 28 x 40 ft roof at 6:12 worked at 6 to 24 in rakes, and 12 gable roofs' orders with and
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
-   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). Not done: the rake's nails
-   (claimed by rake-overhang-fasteners the same day); a real roof's rake order compared.
+   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
+   done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -703,7 +710,13 @@ Ticked items are on `main`.
   now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
   its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
   schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
-  `fasteners.mjs` is frozen). Not done: the barge's eave end at the fascia.
+  `fasteners.mjs` is frozen). The barge's eave end at the fascia: **done 2026-12-01** (barge-fascia-nails):
+  `roofNails.bargeToFascia` (0 to 20, default 0, off like `trussToPlate`) adds that many nails at each barge's
+  eave end, a "Barge rafters at the fascia" row and `rakeNails.bargeToFascia`; the page's "Roof framing nails"
+  select gains "the same, plus 2 nails at each barge's eave end (fascia)". Sample roof at 2: 4 x 2 = 8 more
+  (204 to 212); with a cross wing at 3: 6 x 3 = 18. Off by default because whether the fascia is nailed into
+  the barge, the barge into a sub-fascia, or both, and with what, is the builder's detail, not a count we can
+  default. Tests: `rake-fasteners.test.mjs`.
 
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
@@ -749,6 +762,10 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
   diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
+- Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
+  lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a
+  24 in rake cantilevers 22-1/2 in on a 31-1/4 in back span (about 1.4 : 1). The common rule of thumb is
+  about 2 : 1. Either reach further back or name the rule in the rake note.
 
 ## Known gaps (quality audit 2026-11-19)
 

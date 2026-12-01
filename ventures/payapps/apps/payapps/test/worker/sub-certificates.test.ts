@@ -93,6 +93,61 @@ describe("subcontractors' insurance", () => {
     ]);
   });
 
+  it("checks subs' limits against the job requirements marked as flowing down", async () => {
+    const { orgId, as, base, add, job } = await company();
+    const clinic = await job("Mesa Clinic", ["Desert Insulation"]);
+    const gl = await add({
+      vendor: "Desert Insulation",
+      kind: "general_liability",
+      expiresOn: inDays(200),
+      eachOccurrenceCents: 50_000_000,
+      aggregateCents: 200_000_000,
+      primaryNoncontributory: true,
+    });
+    expect(gl).toMatchObject({
+      eachOccurrenceCents: 50_000_000,
+      aggregateCents: 200_000_000,
+      primaryNoncontributory: true,
+    });
+    await add({ vendor: "Desert Insulation", kind: "workers_comp", expiresOn: inDays(200) });
+    const reqPath = `/api/orgs/${orgId}/insurance/requirements/${clinic.id}`;
+    const gl1m = { kind: "general_liability", eachOccurrenceCents: 100_000_000 };
+    // Not flowed down: the company's own requirement says nothing about its subs.
+    await call(reqPath, { method: "PUT", as, json: { requirements: [gl1m] } });
+    expect((await call<SubCertificateListDto>(base, { as })).gaps).toEqual([]);
+
+    const saved = await call<{ requirements: { flowsDown?: boolean }[] }>(reqPath, {
+      method: "PUT",
+      as,
+      json: { requirements: [{ ...gl1m, flowsDown: true }] },
+    });
+    expect(saved.requirements[0]?.flowsDown).toBe(true);
+    const short = await call<SubCertificateListDto>(base, { as });
+    expect(short.gaps.map((g) => [g.vendor, g.kind, g.problem, g.shortfalls])).toEqual([
+      [
+        "Desert Insulation",
+        "general_liability",
+        "short",
+        ["Each occurrence $500,000; the job's requirements ask for $1,000,000."],
+      ],
+    ]);
+
+    // The renewal at the right limit clears it; a blank limit clears the typed one.
+    const fixed = await call<SubCertificateDto>(`${base}/${gl.id}`, {
+      method: "PATCH",
+      as,
+      json: { eachOccurrenceCents: 100_000_000, aggregateCents: null },
+    });
+    expect(fixed).toMatchObject({ eachOccurrenceCents: 100_000_000, aggregateCents: null });
+    expect((await call<SubCertificateListDto>(base, { as })).gaps).toEqual([]);
+    await call(base, {
+      method: "POST",
+      as,
+      expect: 400,
+      json: { vendor: "X", kind: "general_liability", expiresOn: inDays(9), aggregateCents: -1 },
+    });
+  });
+
   it("drops a closed job's subs from the check", async () => {
     const { orgId, as, base, job } = await company();
     const p = await job("Old Job", ["Bay Paint"]);

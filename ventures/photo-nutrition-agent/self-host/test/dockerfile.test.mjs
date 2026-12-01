@@ -13,6 +13,13 @@ test("the base image is node:22-alpine pinned by digest, not the Debian 12 slim 
   assert.match(from, /^node:22-alpine@sha256:[0-9a-f]{64}$/);
 });
 
+test("the build upgrades the Alpine OS packages, so fixes newer than the pinned base ship", () => {
+  // The base digest lags Alpine's security fixes (openssl 3.5.9-r0 vs the fixed r2, alerts #1861-#1862).
+  const fromAt = dockerfile.search(/^FROM /m), upAt = dockerfile.search(/^RUN apk upgrade --no-cache\b/m);
+  assert.ok(upAt > fromAt, "expected RUN apk upgrade --no-cache after FROM");
+  assert.ok(upAt < dockerfile.search(/^USER /m), "the upgrade needs root, so it must run before USER");
+});
+
 test("the runtime image drops npm, corepack and yarn, whose bundled deps carry CVEs", () => {
   const rm = dockerfile.match(/^RUN rm -rf ((?:.*\\\n)*.*)$/m);
   assert.ok(rm, "expected a RUN rm -rf step");

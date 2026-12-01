@@ -9200,6 +9200,7 @@ Start free
 - A "Follow up" card on the quote log: quotes due today, longest overdue first, with contact, total, sent day, valid-until, estimator and the last note
 - "Log follow-up" records what happened and the next day: in 1 to 14 days, a date, or no more follow-ups
 - "Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email's thread, with the PDF again if you like, and it is logged with the next day
+- A shop follow-up template on the rate card, with the contact, quote number, sent day and estimator filled in, so every follow-up starts in the shop's own words; an admin can save an edited follow-up as the template
 - One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow
 - Quotes expire the day after their valid-until day, and Revise starts the next revision
 - The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
@@ -9657,7 +9658,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; one with a clock running now goes on its machine first, ahead of jobs due earlier, since the floor finishes what is in the machine; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
@@ -9725,7 +9726,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at the part's own sizes measured from its CAD file (the box's sides and hole diameters, naming the tightest and loosest), else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 

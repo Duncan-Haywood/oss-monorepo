@@ -1,0 +1,24 @@
+// Hours and pay arithmetic (pure, no imports): hours are integer hundredths of an hour, money integer
+// cents. Shared by the certified payroll forms and crew timesheets. A leaf on purpose: the Timesheets
+// page needs these three helpers, and taking them from certified-payroll.ts also brought that file's
+// zod schemas (and zod, about 24 kB gzipped) into the page (perf, 2026-12-01).
+
+/** hundredths of an hour x cents per hour, rounded half up to the cent. */
+export function payFor(hundredths: number, rate: number): number {
+  return Math.round((hundredths * rate) / 100);
+}
+
+/** 850 -> "8.5", 800 -> "8", 825 -> "8.25". */
+export function formatHours(hundredths: number): string {
+  const s = (hundredths / 100).toFixed(2);
+  return s.replace(/\.?0+$/, "");
+}
+
+/** "8.5" -> 850; "" -> 0; null when not a number of hours with up to two decimals. */
+export function parseHours(input: string): number | null {
+  const s = input.trim();
+  if (s === "") return 0;
+  const m = /^(\d{1,2})(?:\.(\d{0,2}))?$/.exec(s);
+  if (!m) return null;
+  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
+}

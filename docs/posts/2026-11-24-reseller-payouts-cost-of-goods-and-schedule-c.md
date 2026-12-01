@@ -1237,6 +1237,33 @@ as on the other rows and has not been checked against a real business
 export yet. The buyer's name in the file is never stored: the sale is titled
 from your note, or "Cash App payment".
 
+## Picked the wrong report? Seller Books says which one it is (added 2026-12-01)
+
+The Imports page asks which report you are uploading, and the list starts
+on eBay. We walked through sign-up as a new seller would, and a Poshmark file
+uploaded with the list left on eBay got this answer: "This doesn't look like
+a eBay Transaction report: missing required columns." That is true, but it
+doesn't help, and the grammar is wrong too. A Cash App file was worse. It has
+a Date, a Transaction Type and a Net Amount column, which are all eBay's
+report requires, so Seller Books imported it as one eBay sale and ten eBay
+charges and said nothing.
+
+Now, before it imports, Seller Books checks your file against every report it
+reads and counts the known columns each one finds in the header. Each test
+file shares 8 to 25 columns with its own report and 5 or fewer with any
+other. When the file plainly belongs to a different report, the import stops
+and names it: "This file looks like 'Poshmark: My Sales Report', not 'eBay:
+Transaction report'." One button imports it as Poshmark. A second button
+imports it as the report you picked anyway, if you are sure. When a file
+fits no report well, the message points you to "Another platform: match the
+columns yourself" instead. A Vinted sheet is one: the Depop reader accepts
+it, but only 4 columns match, too few to call it a Depop download.
+
+What to check: the counts come from our test files, which follow each
+platform's published or sample column names. They are not real sellers'
+downloads. If a real export of yours gets the wrong name, the "anyway"
+button still imports it as you chose.
+
 ## Grailed, StockX, Vinted, or a marketplace nobody supports (added 2026-11-27)
 
 Most bookkeeping tools for resellers read a fixed list of marketplaces. Sell
