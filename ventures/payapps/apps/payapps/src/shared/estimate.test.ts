@@ -11,6 +11,7 @@ import {
   jobFromEstimate,
   lineProblems,
   lineVendor,
+  MAX_BID_ITEMS,
   subcontractsFromEstimate,
   winProblems,
 } from "./estimate";
@@ -141,6 +142,18 @@ describe("checks", () => {
     expect(lineProblems([{ ...line("  ", "labor", 1, 1) }, line("A", "labor", -1, 1)])).toEqual([
       "Line 1: name its bid item.",
       "Line 2: the quantity is below 0.",
+    ]);
+  });
+  // Red team 2026-12-01: the two boundaries below let seeded mutants through.
+  it("takes a zero quantity (a placeholder line) without complaint", () => {
+    expect(lineProblems([line("A", "labor", 0, 1)])).toEqual([]);
+  });
+  it("a job with exactly the maximum number of bid items can be won, one more cannot", () => {
+    const items = (n: number) =>
+      Array.from({ length: n }, (_, i) => line(`Item ${i}`, "labor", 1, 1));
+    expect(winProblems(computeEstimate(items(MAX_BID_ITEMS), rates))).toEqual([]);
+    expect(winProblems(computeEstimate(items(MAX_BID_ITEMS + 1), rates))).toEqual([
+      `A job takes at most ${MAX_BID_ITEMS} schedule-of-values lines; combine bid items.`,
     ]);
   });
   it("labels and keys", () => {
