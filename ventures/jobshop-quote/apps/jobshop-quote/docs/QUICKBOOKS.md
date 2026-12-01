@@ -126,8 +126,8 @@ and no invoice import at all in a company that has set up sales tax; the card sa
 QuickBooks Desktop (Pro, Premier, Enterprise) has no connection here; it imports transactions from
 IIF files (File, Utilities, Import, IIF Files). The won quote's card offers **Download for
 QuickBooks Desktop (.iif)** under the CSV. `POST /quotes/:id/quickbooks.iif` takes the CSV's
-`choices` and `dueDays` plus optional `customerName` (up to 41 characters), `itemName` and
-`incomeAccount` (up to 31 each); any member may download it, and nothing is recorded.
+`choices` and `dueDays` plus optional `customerName` (up to 41 characters), `itemName`,
+`incomeAccount` and `terms` (up to 31 each); any member may download it, and nothing is recorded.
 
 What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
 
@@ -145,11 +145,21 @@ What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
   "Machined parts", "Sales"). Desktop adds a name its lists lack, so a name over Desktop's length
   (41 for customers, 31 for items and accounts) is refused rather than shortened into a new entry.
   `Customer:Job` and `Parent:Sub` names pass through.
+- **Payment terms:** the card's **Terms** field (single and batch) goes in the `TERMS` column
+  of the `TRNS` row, after `DUEDATE`, as typed: the name of an entry in the company's Terms list
+  ("Net 30", "Due on receipt", "2% 10 Net 30"). Blank writes none. The placeholder suggests
+  QuickBooks' own name for the chosen due days ("Net 15"); it is never written unless typed.
+  The due date is still written in `DUEDATE`: an imported invoice does not compute it from its
+  terms. Type a name your list already has. We have not checked what Desktop does with one it
+  lacks, so a name over 31 characters is refused rather than cut. Header order from an
+  invoice example on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-invoices-qb2018-pro-desktop/00/1521800)
+  (`... ADDR4 DUEDATE TERMS ...`, read 2026-12-01).
 - **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
   and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
   Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
 
-Not written: terms, class, sales tax (`AUTOSTAX`) lines, the bill-to address, and the "to be
+Not written: class, sales tax (`AUTOSTAX`) lines, the bill-to address (quotes keep no address
+yet), and the "to be
 printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 
@@ -166,7 +176,7 @@ an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
   is downloaded); it came from the sample RFQ (invented customer); it was already sent through the
   connection (`inQuickBooks`: importing it too would bill it twice).
 - `POST /quotes/quickbooks-batch.csv` `{ quoteIds, dueDays }` and `POST
-  /quotes/quickbooks-batch.iif` `{ quoteIds, dueDays, itemName?, incomeAccount? }`: any member, as
+  /quotes/quickbooks-batch.iif` `{ quoteIds, dueDays, itemName?, incomeAccount?, terms? }`: any member, as
   for the single files; each download is recorded (next section). Every quote must be ready, or the answer is a 400
   naming each one that is not and why; nothing partial is written. The same quote twice is refused.
 - Each invoice is planned exactly as the single-quote file plans it with no picks (the accepted

@@ -1,0 +1,128 @@
+// Time clock per operation: every figure below is worked by hand in the comment beside it.
+import { describe, expect, it } from "vitest";
+import {
+  entryMinutes,
+  hoursText,
+  type OpTimeEntry,
+  type OpTimeLine,
+  opTimeSummary,
+  overPercent,
+} from "./op-time";
+
+const MIN = 60_000;
+const T0 = Date.UTC(2026, 11, 1, 14, 0); // 2026-12-01 14:00 UTC
+const op = (label: string, setupMinutes: number, cycle: number | null) => ({
+  machineId: "mill",
+  label,
+  setupMinutes,
+  cycleMinutesPerPart: cycle,
+});
+// Bracket: 10 parts started. Op 10: 60 + 8 x 10 = 140 min. Op 20: 30 + 3 x 10 = 60 min.
+// Op 30 (deburr): blank cycle time, so no quoted figure.
+const bracket: OpTimeLine = {
+  id: "l1",
+  partNumber: "BRKT-1",
+  operations: [op("Mill side 1", 60, 8), op("Mill side 2", 30, 3), op("Deburr", 0, null)],
+  starts: 10,
+};
+// Spacer: quantity not known (several breaks, none saved), so nothing is quoted.
+const spacer: OpTimeLine = {
+  id: "l2",
+  partNumber: "SPCR-2",
+  operations: [op("Turn", 45, 2)],
+  starts: null,
+};
+let seq = 0;
+const entry = (lineId: string, o: number, from: number, to: number | null): OpTimeEntry => ({
+  id: `e${++seq}`,
+  lineId,
+  op: o,
+  userId: "u1",
+  userName: "Sam",
+  startedAt: T0 + from * MIN,
+  endedAt: to === null ? null : T0 + to * MIN,
+});
+
+describe("op time", () => {
+  it("lists every operation with its quoted minutes, clocked or not", () => {
+    const s = opTimeSummary([bracket, spacer], [], T0);
+    expect(s.rows.map((r) => [r.partNumber, r.op, r.quotedMinutes, r.actualMinutes])).toEqual([
+      ["BRKT-1", 1, 140, 0],
+      ["BRKT-1", 2, 60, 0],
+      ["BRKT-1", 3, null, 0],
+      ["SPCR-2", 1, null, 0],
+    ]);
+    expect(s.overPercent).toBeNull();
+    expect(s.quotedMinutes).toBe(0);
+  });
+
+  it("adds closed stretches and counts a running clock up to now", () => {
+    const now = T0 + 300 * MIN;
+    const s = opTimeSummary(
+      [bracket, spacer],
+      [
+        // Op 10: 0-90 and 120-200 = 90 + 80 = 170 min against 140 quoted: +21% (170/140 = 1.214).
+        entry("l1", 1, 0, 90),
+        entry("l1", 1, 120, 200),
+        // Op 20: running since minute 255, now is 300: 45 min against 60 quoted: -25%.
+        entry("l1", 2, 255, null),
+        // Spacer: 30 min clocked, nothing quoted.
+        entry("l2", 1, 200, 230),
+      ],
+      now,
+    );
+    const [op10, op20, op30, turn] = s.rows;
+    expect(op10).toMatchObject({ actualMinutes: 170, overPercent: 21, entries: 2, running: 0 });
+    expect(op20).toMatchObject({ actualMinutes: 45, overPercent: -25, entries: 1, running: 1 });
+    expect(op30).toMatchObject({ actualMinutes: 0, overPercent: null, entries: 0 });
+    expect(turn).toMatchObject({ actualMinutes: 30, quotedMinutes: null, overPercent: null });
+    // Total over operations both quoted and clocked: (170 + 45) / (140 + 60) = 215 / 200: +8%.
+    // The spacer's 30 min (nothing quoted) is left out, so it cannot skew the comparison.
+    expect(s.actualMinutes).toBe(215);
+    expect(s.quotedMinutes).toBe(200);
+    expect(s.overPercent).toBe(8);
+    expect(s.longRunning).toBe(0);
+  });
+
+  it("sets aside stretches on an operation the estimate no longer has", () => {
+    // Op 4 of the bracket and a deleted line: neither is in the table.
+    const s = opTimeSummary([bracket], [entry("l1", 4, 0, 10), entry("gone", 1, 0, 10)], T0);
+    expect(s.orphanEntries).toBe(2);
+    expect(s.rows.every((r) => r.actualMinutes === 0)).toBe(true);
+  });
+
+  it("flags a clock running more than 12 hours", () => {
+    // Started 13 h before now: flagged; another started 11 h before: not.
+    const now = T0 + 13 * 60 * MIN;
+    const s = opTimeSummary(
+      [bracket],
+      [entry("l1", 1, 0, null), entry("l1", 2, 2 * 60, null)],
+      now,
+    );
+    expect(s.longRunning).toBe(1);
+    expect(s.rows[0]?.actualMinutes).toBe(780);
+  });
+
+  it("never counts negative time", () => {
+    // A stretch whose end is before its start (a device clock off) is 0, not negative.
+    expect(entryMinutes({ startedAt: T0, endedAt: T0 - 5 * MIN }, T0)).toBe(0);
+    // A running clock whose start is after "now" (the same) is 0.
+    expect(entryMinutes({ startedAt: T0 + MIN, endedAt: null }, T0)).toBe(0);
+  });
+
+  it("reads percent over only with both figures", () => {
+    expect(overPercent(150, 100)).toBe(50);
+    expect(overPercent(100, 100)).toBe(0);
+    expect(overPercent(0, 100)).toBeNull();
+    expect(overPercent(50, null)).toBeNull();
+    expect(overPercent(50, 0)).toBeNull();
+  });
+
+  it("writes hours and minutes", () => {
+    expect(hoursText(0)).toBe("0 min");
+    expect(hoursText(45)).toBe("45 min");
+    expect(hoursText(59.6)).toBe("1 h");
+    expect(hoursText(125)).toBe("2 h 05 min");
+    expect(hoursText(180)).toBe("3 h");
+  });
+});

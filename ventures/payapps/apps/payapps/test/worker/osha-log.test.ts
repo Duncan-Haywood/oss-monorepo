@@ -211,6 +211,56 @@ describe("OSHA 300 log", () => {
     await call(`${base}?year=26`, { as, expect: 400 });
   });
 
+  it("keeps the address in the parts OSHA's file upload asks, and joins them for the 300A", async () => {
+    const { base, as } = await tenant();
+    const saved = await call<OshaYearDto>(`${base}/years/2026`, {
+      method: "PUT",
+      as,
+      json: {
+        establishmentName: "Test Mechanical",
+        establishmentStreet: "12 Shop Rd",
+        establishmentCity: "Springfield",
+        establishmentState: "il",
+        establishmentZip: "62704",
+      },
+    });
+    expect(saved).toMatchObject({
+      establishmentStreet: "12 Shop Rd",
+      establishmentCity: "Springfield",
+      establishmentState: "IL",
+      establishmentZip: "62704",
+      establishmentAddress: "12 Shop Rd, Springfield, IL 62704",
+    });
+    const log = await call<OshaLogDto>(`${base}?year=2026`, { as });
+    expect(log.missing).not.toContain("the establishment's address");
+    // Clearing the parts clears the line they made.
+    const cleared = await call<OshaYearDto>(`${base}/years/2026`, {
+      method: "PUT",
+      as,
+      json: { establishmentName: "Test Mechanical", establishmentAddress: null },
+    });
+    expect(cleared.establishmentAddress).toBeNull();
+    // An EIN has no field to land in: the schema is strict, and PayApps never keeps one.
+    await call(`${base}/years/2026`, {
+      method: "PUT",
+      as,
+      expect: 400,
+      json: { ein: "123456789" },
+    });
+    await call(`${base}/years/2026`, {
+      method: "PUT",
+      as,
+      expect: 400,
+      json: { establishmentZip: "6270" },
+    });
+    await call(`${base}/years/2026`, {
+      method: "PUT",
+      as,
+      expect: 400,
+      json: { establishmentState: "Illinois" },
+    });
+  });
+
   it("is for editors only and keeps companies apart", async () => {
     const a = await tenant();
     const c = await call<OshaCaseDto>(`${a.base}/cases`, {
