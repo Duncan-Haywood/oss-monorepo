@@ -174,6 +174,63 @@ describe("subCertificateGaps", () => {
   it("skips a subcontract with a blank vendor", () => {
     expect(subCertificateGaps([job("  ")], [], TODAY)).toEqual([]);
   });
+
+  // Red team 2026-12-01: the newest certificate was read as in force even when its effective date
+  // had not come, so a sub whose policy lapsed and whose renewal starts next month read as current
+  // for the weeks it was uninsured.
+  it("does not count a renewal that has not started as cover today", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "old", expiresOn: "2026-11-20" }),
+        cert({ id: "next", effectiveOn: "2026-12-15", expiresOn: "2027-12-15" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "expired", "old"],
+    ]);
+    expect(gaps[0]?.message).toContain("2026-12-15");
+  });
+  it("reports a coverage whose only certificate starts later as missing today, naming the start", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "next", effectiveOn: "2026-12-15", expiresOn: "2027-12-15" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem])).toEqual([["general_liability", "missing"]]);
+    expect(gaps[0]?.message).toContain("starts 2026-12-15");
+  });
+  it("is quiet when a renewal on file starts by the day the current one expires", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "now", expiresOn: "2026-12-10" }),
+        cert({ id: "next", effectiveOn: "2026-12-10", expiresOn: "2027-12-10" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps).toEqual([]);
+  });
+  it("still warns of the expiry when the renewal on file leaves a gap after it", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "now", expiresOn: "2026-12-10" }),
+        cert({ id: "next", effectiveOn: "2026-12-20", expiresOn: "2027-12-20" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.problem, g.certificateId, g.daysLeft])).toEqual([
+      ["expiring", "now", 10],
+    ]);
+  });
 });
 
 describe("certificateRequestEmail", () => {

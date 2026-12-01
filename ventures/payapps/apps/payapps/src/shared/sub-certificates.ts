@@ -172,6 +172,38 @@ export function flowDownShortfalls(
 }
 
 /**
+ * The certificate that decides one coverage's status today. A certificate whose effective date has
+ * not come is not cover yet (insurance-requirements.ts inForce reads it the same way): the newest
+ * one that has started is the base, and a renewal on file that starts by the day it expires
+ * carries the cover on (the renewal then decides the expiry, so a sub with its renewal in hand is
+ * not warned). `upcoming` is the earliest certificate that has not started, when the cover lapses
+ * before it (or nothing has started).
+ */
+export function coverToday(
+  certificates: SubCertificateInput[],
+  today: string,
+): { best: SubCertificateInput | undefined; upcoming: SubCertificateInput | undefined } {
+  const notStarted = (c: SubCertificateInput) => !!c.effectiveOn && c.effectiveOn > today;
+  const later = certificates
+    .filter(notStarted)
+    .sort((a, b) => (a.effectiveOn as string).localeCompare(b.effectiveOn as string));
+  let best = certificates
+    .filter((c) => !notStarted(c))
+    .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0];
+  if (!best) return { best: undefined, upcoming: later[0] };
+  // A lapsed certificate is not carried on: the gap is today.
+  if (best.expiresOn > today) {
+    for (const c of later) {
+      if ((c.effectiveOn as string) <= best.expiresOn && c.expiresOn > best.expiresOn) best = c;
+    }
+  }
+  const upcoming = later.find(
+    (c) => (c.effectiveOn as string) > best.expiresOn || best.expiresOn <= today,
+  );
+  return { best, upcoming };
+}
+
+/**
  * Each open-job subcontract's required coverages with no current certificate from that vendor for
  * that job (or a blanket one), or a current one short of a requirement the job flows down: missing
  * first, then expired, then short, then expiring, then by vendor and job.
@@ -202,10 +234,12 @@ export function subCertificateGaps(
       const id = `${key}\u0000${s.projectId}\u0000${kind}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      const best = theirs
-        .filter((c) => c.kind === kind)
-        .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0];
+      const { best, upcoming } = coverToday(
+        theirs.filter((c) => c.kind === kind),
+        today,
+      );
       const label = INSURANCE_KIND_LABELS[kind].toLowerCase();
+      const starts = upcoming ? ` A certificate starting ${upcoming.effectiveOn} is on file.` : "";
       if (!best) {
         out.push({
           vendor: s.vendor,
@@ -216,7 +250,9 @@ export function subCertificateGaps(
           certificateId: null,
           expiresOn: null,
           daysLeft: null,
-          message: `No ${label} certificate from ${s.vendor} on file for ${s.projectName}.`,
+          message: upcoming
+            ? `${s.vendor}'s ${label} certificate for ${s.projectName} starts ${upcoming.effectiveOn}; nothing on file covers today.`
+            : `No ${label} certificate from ${s.vendor} on file for ${s.projectName}.`,
         });
         continue;
       }
@@ -254,7 +290,7 @@ export function subCertificateGaps(
         daysLeft: st.daysLeft,
         message:
           st.status === "expired"
-            ? `${s.vendor}'s ${label} certificate expired ${best.expiresOn} (${s.projectName}). Get the renewal before paying them again.`
+            ? `${s.vendor}'s ${label} certificate expired ${best.expiresOn} (${s.projectName}).${starts} Get cover for the gap before paying them again.`
             : `${s.vendor}'s ${label} certificate expires ${best.expiresOn}, in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"} (${s.projectName}).`,
       });
     }
