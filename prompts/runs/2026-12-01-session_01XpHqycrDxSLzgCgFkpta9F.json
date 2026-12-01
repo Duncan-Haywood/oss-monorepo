@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycrDxSLzgCgFkpta9F",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T12:39:05Z",
+  "ended": "2026-12-01T12:45:57Z",
+  "wall_minutes": 7.16,
+  "tokens_in": 8697253,
+  "tokens_out": 25602,
+  "cost_usd": 3.2045,
+  "tool_calls": 82,
+  "task": "bet #7 Grant Autopilot front door: grant tracking spreadsheet guide [grant-tracking-spreadsheet]",
+  "projects": [
+    "grants"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/686",
+  "repo": "Duncan-Haywood/private-monorepo",
+  "commits": [
+    "ef995f7"
+  ],
+  "lines_added": 110,
+  "lines_removed": 1,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' sent me to bet #4 (fewest front-door PRs), but 3 picks in a row there (8d-report, objective-feed-gauges, evidence-per-objective) were already covered or claimed by other runs (one with an open PR). 'Fewest front-door PRs' doesn't count live claims, so the advice herds parallel runs onto the same bet."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "The crosslisting-taxes entry's 'Not done: a refund dated in the next year is not seen' is stale: refunded.ts already takes laterRefunds. --bets still lists it as a gap."
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc/ROADMAP.md",
+      "issue": "'Not done' items (quality objective feeds from gauges, evidence per objective) have live claims or open PRs, but --bets doesn't mark them, so each run has to try a claim to find out."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Bet #4 was saturated (every 'Not done' gap and new topic I tried was claimed or covered), so I took bet #7 Grant Autopilot, which had 0 live claims, rather than keep looking on #4.",
+      "did": "Grant tracking spreadsheet guide in private-monorepo apps/grants, describing only what the app's code does",
+      "result": "landed in PR #686"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The venture-preflight step is for oss-monorepo ventures; this change is in private-monorepo apps/grants.",
+      "did": "Ran the app's own build, prerender and check:seo, plus its tests and typecheck",
+      "result": "35/35 pages OK"
+    }
+  ],
+  "writeups": [
+    "apps/grants/src/client/content/resources/grant-tracking.ts (private-monorepo, customer guide /resources/grant-tracking-spreadsheet)"
+  ],
+  "goal": null,
+  "notes": "Security queue: exit 3 (15 queued, all claimed). Ideas inbox empty. The seller-books deploy was red; its fix, PR #21023, had CI rerunning at 12:34-12:39, so I left it to that run. The CFR text (200.329, 200.344, 200.334) was checked on eCFR's versioner API (it needs --compressed). grants.gov returned 000 through the proxy, so nothing in the guide relies on it. Verification: grants vitest (resources, resources route, markdown) 62 passed; pnpm typecheck exit 0; pnpm build && check:seo: 35 pages OK, the new page renders 2 tables with 19 rows. private-monorepo CI starved (ci_starvation.py: runner_id 0 on 'lint, types, tests, build, evals (fake)' and 'Postgres adapters', failed in 8-25 s), so verified locally: pnpm test:unit 162 files, 1679 passed, 9 skipped, EXIT 0. Merged PR #686 as a77db5a.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "416d5a70-7fd4-5e47-81a0-b1ffa20ea5a1",
+    "transcripts": 1,
+    "first": "2026-12-01T12:39:05Z",
+    "last": "2026-12-01T12:46:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 80,
+        "input": 152,
+        "output": 25602,
+        "thinking": 5155,
+        "cache_read": 8574994,
+        "cache_write_5m": 0,
+        "cache_write_1h": 122107,
+        "api_equivalent_usd": 3.2045,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 80,
+      "input": 152,
+      "output": 25602,
+      "thinking": 5155,
+      "cache_read": 8574994,
+      "cache_write_5m": 0,
+      "cache_write_1h": 122107,
+      "api_equivalent_usd": 3.2045,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 81,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.16,
+      "active_minutes": 7.16,
+      "model_minutes": 4.53,
+      "tool_minutes": 2.64,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "researching CFR report dates and app behaviour, writing a 1,200-word guide, build and SEO checks",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 93.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

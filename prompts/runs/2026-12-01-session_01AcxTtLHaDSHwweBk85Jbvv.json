@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtLHaDSHwweBk85Jbvv",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:07:12Z",
+  "ended": "2026-12-01T14:17:28Z",
+  "wall_minutes": 21.5,
+  "tokens_in": 7616235,
+  "tokens_out": 42674,
+  "cost_usd": 3.4361,
+  "tool_calls": 63,
+  "task": "cmmc (bet #4) front door: free internal audit schedule template whose columns the app's audit import reads and its export writes",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21072",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget (shared 15,000/h token) was at 0 when the run started and again right after the reset; the PR open was delayed ~15 min. One retry got a 403 while rate_limit reported 15000 remaining (likely a secondary limit)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'DEPLOY RED' for seller-books pointed at PR #21023, but with the API spent the PR could not be read; the line could say what to do when gh api is rate limited (skip to the bet items)."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "Its rate-limit message said '15000 left ... resets in 61 min' while refusing, which contradicts itself; a secondary-limit 403 should be told apart from the hourly budget."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Did not take the seller-books DEPLOY RED first: it is owned by open PR #21023 (another session), and the GitHub API was rate limited so the PR could not be read.",
+      "did": "Took a cmmc product-gap front door instead (a 'Not done' left by internal-audit-schedule-import).",
+      "result": "Shipped; deploy left to #21023."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No separate blog post: the deliverable is itself a search-aimed marketing page (internal audit schedule template, ISO 9001) for bet #4's buyers, and a short post would be the thin kind the 2026-11-24 consolidation direction discourages.",
+      "did": "The template page plus links from home, What it does and the management review page.",
+      "result": "Page builds, in sitemap and llms.txt."
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc-site/src/audit-schedule.mjs (page /internal-audit-schedule-template)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Verification: cmmc-site node --test 'test/*.test.mjs' 328 pass 0 fail (new audit-schedule.test.mjs recalculates in LibreOffice: 12 rows covering every Check case, section coverage table, blank file, 'All'); apps/cmmc vitest audit-schedule-template.test.ts + ncr-log-import.test.ts 8 pass; biome clean; venture-preflight cmmc clean. Security queue: 15 alerts all claimed (exit 3). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "36167979-841c-5456-b40e-7e6270e60b32",
+    "transcripts": 1,
+    "first": "2026-12-01T14:07:12Z",
+    "last": "2026-12-01T14:28:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 62,
+        "input": 120,
+        "output": 42674,
+        "thinking": 9102,
+        "cache_read": 7480359,
+        "cache_write_5m": 0,
+        "cache_write_1h": 135756,
+        "api_equivalent_usd": 3.4361,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 62,
+      "input": 120,
+      "output": 42674,
+      "thinking": 9102,
+      "cache_read": 7480359,
+      "cache_write_5m": 0,
+      "cache_write_1h": 135756,
+      "api_equivalent_usd": 3.4361,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 60,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.5,
+      "active_minutes": 21.5,
+      "model_minutes": 7.67,
+      "tool_minutes": 13.83,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an engineer building a formula-driven xlsx template with LibreOffice tests, a page and an app-side import test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 174.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

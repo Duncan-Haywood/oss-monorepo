@@ -10,7 +10,8 @@
 //   bilateral   ±.005, +/- 0.005, +- .01", ± 0,02 mm, ±5 µm            zone = 2 × value
 //   unequal     +.002/-.000, +0.1/-0.05 mm, -0.000 +0.002              zone = upper + lower
 //   general     ISO 2768-f / -m / -c / -v (with or without the K/H/L geometry class): the class's
-//               linear value for a 6-30 mm feature (ISO 2768-1, table 1), since the size is unknown
+//               linear value (ISO 2768-1, table 1) at the size written with it (Ø40 ISO 2768-m,
+//               "120 mm per ISO 2768-f", "ISO 2768-m at 40"), else for a 6-30 mm feature
 //   fits        H7, g6, H7/g6, js6 (ISO 286): the IT grade's zone at the feature's nominal size when
 //               the callout gives it (Ø20 H7, 50g6, DIA 8 H7: millimetres, ISO 286-1 table 1 to
 //               500 mm), else for an 18-30 mm feature
@@ -32,10 +33,12 @@ export interface ToleranceRead {
   /** True when the zone is the typical value for an assumed size (general classes and fits). */
   sizeAssumed: boolean;
   band: ToleranceBand;
-  /** Fits: the nominal size read from the callout, mm ("Ø20 H7" is 20); null when assumed. */
+  /** Fits and general classes: the nominal size read from the callout, mm ("Ø20 H7" is 20); null when assumed. */
   sizeMm?: number | null;
   /** Fits: the ISO 286 grade (7 for H7). */
   grade?: number;
+  /** General classes: the ISO 2768 class letter, lowercase ("m"). */
+  iso2768Class?: string;
 }
 
 export interface ToleranceSummary {
@@ -73,8 +76,41 @@ export const BAND_ADVICE: Record<ToleranceBand, string> = {
     "Often means grinding, honing, a temperature-stable check or a CMM; confirm the shop can hold and measure it before quoting.",
 };
 
-/** ISO 2768-1 table 1, linear dimensions over 6 up to 30 mm: the class's ± value, mm. */
-const ISO2768_6_30_MM: Record<string, number> = { f: 0.1, m: 0.2, c: 0.5, v: 1 };
+/**
+ * ISO 2768-1 table 1, permissible deviations for linear dimensions: the class's ± value in mm for each
+ * nominal size range, "over" the previous limit "up to and including" this one (the first range is
+ * over 0.5 mm). null where the standard gives no value (fine over 2000 mm, very coarse up to 3 mm).
+ */
+export const ISO2768_SIZE_LIMITS_MM = [3, 6, 30, 120, 400, 1000, 2000, 4000] as const;
+export const ISO2768_LINEAR_MM: Record<string, readonly (number | null)[]> = {
+  f: [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, null],
+  m: [0.1, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2],
+  c: [0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4],
+  v: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8],
+};
+/** The 6-30 mm column, used when the callout gives no size. */
+const ISO2768_ASSUMED_RANGE = 2;
+
+/** "30-120 mm": the ISO 2768-1 size range a nominal size falls in, or null outside 0.5-4000 mm. */
+export function iso2768RangeLabel(sizeMm: number): string | null {
+  if (!(sizeMm > 0.5)) return null;
+  const i = ISO2768_SIZE_LIMITS_MM.findIndex((hi) => sizeMm <= hi);
+  if (i < 0) return null;
+  return `${i === 0 ? 0.5 : ISO2768_SIZE_LIMITS_MM[i - 1]}-${ISO2768_SIZE_LIMITS_MM[i]} mm`;
+}
+
+/**
+ * The class's ± value in mm at a nominal size (null: no size, the 6-30 mm value), or null when the
+ * class is unknown, the size is outside the table, or the standard gives no value there.
+ */
+export function iso2768PlusMinusMm(cls: string, sizeMm: number | null): number | null {
+  const row = ISO2768_LINEAR_MM[cls.toLowerCase()];
+  if (!row) return null;
+  if (sizeMm == null) return row[ISO2768_ASSUMED_RANGE] ?? null;
+  if (!(sizeMm > 0.5)) return null;
+  const i = ISO2768_SIZE_LIMITS_MM.findIndex((hi) => sizeMm <= hi);
+  return i < 0 ? null : (row[i] ?? null);
+}
 
 /**
  * ISO 286-1 table 1, standard tolerance grades IT5 to IT11: the zone in µm for each nominal size
@@ -210,11 +246,54 @@ export function readTolerances(text: string | null | undefined): ToleranceSummar
     found.push({ at, read: read(whole, "bilateral", zone, false) });
   }
 
-  for (const m of src.matchAll(/ISO\s*2768\s*[-–]?\s*([fmcv])(?:[KHL])?(?![a-z])/gi)) {
-    const half = ISO2768_6_30_MM[(m[1] ?? "").toLowerCase()];
+  // ISO 2768 general classes. A size written with the class is its nominal size: before it ("Ø40 ISO
+  // 2768-m", "120 mm per ISO 2768-f", "40: ISO 2768-c") or after it ("ISO 2768-m at 40", "@ Ø120 mm").
+  // The size is read as for a fit: millimetres unless marked in inches, or written inch-style (two or
+  // more decimals) in an inch text. A number that is part of another read (±.01) is not a size. Where
+  // the table has no value at that size (fine over 2000 mm, very coarse up to 3 mm, outside 0.5-4000
+  // mm), the class is read at the 6-30 mm value as before, flagged as assumed.
+  const sizeToMm = (raw: string | undefined, unit: string | undefined): number | null => {
+    if (!raw) return null;
+    const n = toNumber(raw);
+    const inches =
+      unit === "in" ||
+      unit === "inch" ||
+      unit === "inches" ||
+      unit === '"' ||
+      (!unit && fallback === "in" && decimalsOf(raw) >= 2);
+    const mm = inches ? n * MM_PER_IN : n;
+    return mm > 0 ? mm : null;
+  };
+  const general = new RegExp(
+    String.raw`(?:(?<![\w.,:+\-±/×])((?:[Øø⌀]|\bDIA\.?)\s*)?(\d+(?:[.,]\d+)?|[.,]\d+)\s*(mm|in\b|inch(?:es)?\b|")?\s*(?:[:,]\s*|\b(?:per|to)\s+)?)?` +
+      String.raw`ISO\s*2768\s*[-–]?\s*([fmcv])(?:[KHL])?(?![a-z])` +
+      String.raw`(?:\s*(?:\bat\b|@|\bfor\b)\s*(?:[Øø⌀]\s*|\bDIA\.?\s*)?(\d+(?:[.,]\d+)?|[.,]\d+)(?![\d.,]|\s*(?:°|deg\b))\s*(mm|in\b|inch(?:es)?\b|")?)?`,
+    "giu",
+  );
+  for (const m of src.matchAll(general)) {
+    const [whole, , rawBefore, unitBefore, cls, rawAfter, unitAfter] = m;
+    let at = m.index ?? 0;
+    let text = whole;
+    let sizeMm: number | null = null;
+    const isoAt = whole.search(/ISO\s*2768/i);
+    if (rawBefore && free(at, at + isoAt)) {
+      sizeMm = sizeToMm(rawBefore, unitBefore?.toLowerCase());
+    } else if (rawBefore) {
+      // The number before belongs to another read: start at "ISO".
+      at += isoAt;
+      text = whole.slice(isoAt);
+    }
+    if (sizeMm == null && rawAfter) sizeMm = sizeToMm(rawAfter, unitAfter?.toLowerCase());
+    const letter = (cls ?? "").toLowerCase();
+    let half = iso2768PlusMinusMm(letter, sizeMm);
+    if (half == null) {
+      sizeMm = null;
+      half = iso2768PlusMinusMm(letter, null);
+    }
     if (!half) continue;
     const zone = (2 * half) / MM_PER_IN;
-    found.push({ at: m.index ?? 0, read: read(m[0], "general", zone, true) });
+    const r = read(text, "general", zone, sizeMm == null);
+    found.push({ at, read: { ...r, sizeMm, iso2768Class: letter } });
   }
 
   // ISO 286 fits. Case matters: lowercase is a shaft, uppercase a hole; only the deviations common on
@@ -308,7 +387,9 @@ export function toleranceNote(text: string | null | undefined): {
   if (!tightest) return null;
   const assumed =
     tightest.kind === "general"
-      ? ", for a 6-30 mm feature (ISO 2768-1)"
+      ? tightest.sizeMm != null
+        ? `, for ${iso2768RangeLabel(tightest.sizeMm)} (ISO 2768-1)`
+        : ", for a 6-30 mm feature (ISO 2768-1)"
       : tightest.kind === "fit"
         ? tightest.sizeMm != null
           ? `, IT${tightest.grade} for ${itRangeLabel(tightest.sizeMm)} (ISO 286)`

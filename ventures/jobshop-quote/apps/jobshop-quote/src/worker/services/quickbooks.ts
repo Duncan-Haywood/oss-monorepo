@@ -445,6 +445,7 @@ export async function quoteInvoiceIif(
     customerName?: string | undefined;
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
+    terms?: string | undefined;
   },
   userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; docNumber: string }> {
@@ -470,6 +471,7 @@ export async function quoteInvoiceIif(
       memo: invoiceMemo(q),
       itemName: body.itemName || QBD_DEFAULTS.item,
       incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
+      terms: body.terms,
       lines: plan.lines,
     });
   } catch (e) {
