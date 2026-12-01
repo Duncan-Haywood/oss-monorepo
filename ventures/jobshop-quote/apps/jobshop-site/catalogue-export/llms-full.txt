@@ -3696,6 +3696,205 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote laser marking
+
+Source: https://marisstella.app/jobshop/how-to-quote-laser-marking
+
+Guide
+
+## How to quote laser marking
+
+A laser mark takes seconds; the part around it takes most of the minute. Opening the
+door, setting the part in the nest, checking the code and logging the serial is where a marking
+quote is won or lost, and a fixture plate that holds many parts is how the handling comes down.
+Here is the method, one worked job of serialized housings with a Data Matrix code quoted one
+at a time and 12 to a plate at 25, 250
+and 1,000 parts, the quantity where a new plate pays and where a kept one
+does, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read what has to be marked. The drawing or purchase order names the content
+(part number, revision, serial, date code, a logo, a 2D code), the location, the character
+height, and whether each mark must be unique. When it names a marking specification (for US
+defense work that may be unique identification under MIL-STD-130), read it: it says what goes in
+the code and how the mark's quality has to be checked.
+
+- Time the mark from a test mark. Mark one sample with the real settings; the
+laser software reports the time. Write it as seconds a character for each text line at its height
+and fill, and seconds for each code or logo, so the next job with more characters can be timed
+without a new test.
+
+- Time the handling. One part at a time is a door cycle, a load and an unload
+for every part. On a fixture plate each part still has to be put in its pocket and taken out, but
+the door opens once a plate and the laser jumps from pocket to pocket.
+
+- Decide whether a plate pays. A plate is time on the mill and a longer
+setup at the marker; it saves handling on every part. Work out the quantity where it pays, and
+keep the plate: on the repeat order it costs nothing to make.
+
+- Add the work around the mark. Scanning and grading each code, checking each
+serial against the log, cleaning, masking and packing are timed steps per part. Serial numbers
+need a log the customer can trust, so its time belongs on the quote.
+
+- Quote every quantity, and agree the spares. Customer-supplied parts cannot be
+remade by the shop. Ask for spares or agree in writing who pays for a part marked wrong, then
+price each break with the route you will run.
+
+### A worked example
+
+A 6061 housing about 3 × 2 in, anodized black, sent in by the customer to be laser marked with three things, then each
+code scanned and graded and each serial logged. Every number here is made up to show the
+arithmetic; they are not typical marking speeds, handling times, prices or rates for any
+laser, material or region. Use your own.
+
+- Part number and revision (PN 40-1182-03 REV C): 16 characters × 0.45 s = 7.2 s.
+- Serial number (SN 000417): 8 characters × 0.45 s = 3.6 s.
+- Data Matrix code (the part number and serial, encoded): 5.5 s from the test mark.
+
+- Mark time: 16.3 s a part, 0.272 min.
+
+- Fiber laser marker: $95.00 an hour. One at a time:
+20 min to set up (job file, focus, test mark, first part checked) and
+0.4 min a part to open the door, load, close and unload.
+
+- On a fixture plate of 12 pockets: 35 min to set
+up (locate the plate, set each pocket's offset, first plate checked), 0.12
+min a part to load and unload its pocket, 0.6 min a plate for the door and the
+plate swap, and 0.4 s for the laser to jump between parts.
+
+- The plate: 75 min on the vertical machining center
+at $110.00 an hour, $137.50, typed as a setup-only operation
+on the first order.
+
+- Inspection bench: $65.00 an hour,
+10 min to set up the reader and open the serial log, 0.4
+min a part to scan and grade the code and check the serial.
+
+- No fallout and no material: the parts are the customer's, so nothing is
+bought, and the spares are agreed rather than priced. No markup on labor (the shop rates are taken
+to hold the margin already); a $150.00 minimum per line.
+
+#### Timing the marker
+
+- One at a time: 0.4 + 0.272 =
+0.672 min a part, typed as 0.68. The
+laser is marking for 40% of it.
+
+- A full plate: 0.6 + 12 × (0.12
++ 0.272) + 11 × 0.4 s =
+5.373 min, 0.448 min a part, typed as
+0.45.
+
+- A plate that is not full: 13 parts are one full plate and
+one part on its own, which pays a whole door cycle alone: 0.49 min
+a part against 0.45 for 12. At
+250 parts that is 21 plates; at 1,000,
+84.
+
+The made-up housings marked one at a time. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 housings250 housings1,000 housings
+
+Marker minutes a part0.680.680.68
+Setups$42.50$42.50$42.50Run time$37.75$377.50$1,510.00Cost$80.25$420.00$1,552.50Up to the line minimum$69.75$0.00$0.00Price each$6.00$1.68$1.56Line total$150.00$420.00$1,560.00
+
+The same housings on a new fixture plate, made on this order. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 housings250 housings1,000 housings
+
+Marker minutes a part0.470.450.45
+Setups$203.75$203.75$203.75Run time$29.43$286.46$1,145.83Cost$233.18$490.21$1,349.58Up to the line minimum$0.00$0.00$0.00Price each$9.33$1.97$1.35Line total$233.25$492.50$1,350.00
+
+The same housings on the plate kept from an earlier order. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 housings250 housings1,000 housings
+
+Marker minutes a part0.470.450.45
+Setups$66.25$66.25$66.25Run time$29.43$286.46$1,145.83Cost$95.68$352.71$1,212.08Up to the line minimum$54.32$0.00$0.00Price each$6.00$1.42$1.22Line total$150.00$355.00$1,220.00
+
+What the tables show:
+
+- The mark is the small part. 16.3 s of marking sits inside
+0.67 min at the marker and 0.4 min at the bench: at
+1,000 parts one at a time, checking codes and serials is
+29%
+of the run time.
+
+- A new plate pays from 449 parts. At 448 the plate
+and its longer setup are no cheaper ($721.28 on the plate against
+$721.28 one at a time); from 449 the plate is cheaper
+($718.40 against $722.89).
+
+- A kept plate pays from 72. With the plate already on the shelf
+only the longer setup is left to win back: $150.52 against
+$150.52 at 71, $150.48
+against $151.92 at 72. A plate made for one order of
+250 costs more on that order ($492.50 against
+$420.00) and saves on every repeat ($355.00).
+
+- At volume the gap is handling. At 1,000 parts the plate
+is $1.35 each, or $1.22 kept,
+against $1.56 one at a time: about
+0.22 min of marker a part, $0.35
+at $95.00 an hour.
+
+- The minimum binds the short run. At 25 parts one at a
+time the work costs $80.25 and the line minimum adds
+$69.75; a new plate at that quantity would be
+$233.25.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting the mark time as the cycle. The laser software's seconds leave out the
+door, the load and the unload; here those are 60% of the time at the marker.
+
+- Leaving out the check. A unique serial and a graded code mean a reader, a log
+and a person on every part. Time it, or the bench works for free.
+
+- Charging the plate to every order, or to none. Make it once, quote it on the
+first order or as tooling on its own line, and keep it for the repeat.
+
+- Pricing a full-plate time on a quantity that does not fill the plates. A last
+short plate still pays the door cycle; price the plates you will actually run.
+
+- No spares on customer parts. A part marked wrong cannot be remade by the shop
+and can cost more than the whole job. Agree spares or the liability before the first mark.
+
+- One speed for every mark. A deeper engrave, a different material or finish, a
+smaller character or a code on a curved face each change the time; take it from a test mark.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not time laser marks or plan fixture plates: you type the minutes a part as
+operations on your marker, as above, and can quote the job more than once to compare. What it
+does: each quote line can be set to customer-supplied material so nothing is bought, carries the
+marker, the mill and the inspection bench each at its own rate, and applies your line minimum.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a
+time is blocked rather than priced as if it were free. All three routes above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+Etching the part number while the part is cut:
+how to quote laser cutting;
+the anodize before the mark:
+how to quote anodizing; the
+fixture as tooling on its own line:
+how to quote tooling and
+NRE; the short run:
+how to set a machine shop minimum
+charge; where the setups are spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, legal or financial advice, and the marking times, handling times, prices and rates in
+it are made up. Check every quote, and the marking specification on the order, before you send
+it.
+
+### Quote your next marking job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plasma cutting
 
 Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
@@ -4083,7 +4282,9 @@ a material the laser should not cut:
 how to quote waterjet
 cutting; hardware pressed into the parts:
 how to quote hardware
-insertion; the powder coat and its minimum:
+insertion; a serial number or code marked on each part:
+how to quote laser
+marking; the powder coat and its minimum:
 how to quote outside
 processing; the shop rates themselves:
 how to work out a machine shop
@@ -6891,6 +7092,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote anodizing
 - How to quote cylindrical grinding
 - How to quote gear hobbing
+- How to quote laser marking
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order

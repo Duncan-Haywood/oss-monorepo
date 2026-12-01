@@ -1872,3 +1872,28 @@ Quote's code prices both routes with the app's costing engine, hob regrinds
 included as a bought cost a gear, checks every figure to the cent and checks
 the crossover at 4 and 5. The app has no gear model, so that arithmetic is
 the estimator's, and the guide says so.
+
+## Update, 1 December 2026: laser marking one at a time or on a fixture plate
+
+A laser mark takes seconds, and the handling around it takes most of the
+minute. A new guide,
+[how to quote laser marking](https://marisstella.app/jobshop/how-to-quote-laser-marking),
+works a made-up batch of customer-supplied anodized housings, each marked
+with a part number, a serial and a Data Matrix code, then the code graded and
+the serial logged, at 25, 250 and 1,000 parts:
+
+- **The laser marks for 40% of the cycle.** 16.3 s of marking sits inside
+  0.672 min a part one at a time; the rest is the door, the load and the
+  unload.
+- **A 12-pocket plate cuts that to 0.448 min a part**, one door cycle a plate
+  and a short jump between parts; a 13th part pays a whole door cycle alone.
+- **A new plate pays from 449 parts, a kept one from 72.** Made on this
+  order, the plate costs more at 250 ($492.50 against $420.00 one at a time);
+  kept from an earlier order, the same 250 are $355.00. At 1,000 the plate is
+  $1.35 each, or $1.22 kept, against $1.56.
+
+Every time and rate in it is made up. A test in Job Shop Quote's code prices
+all three routes with the app's costing engine as customer-supplied parts,
+checks every figure to the cent and checks both crossovers either side. The
+app does not time marks or plan fixtures, so that arithmetic is the
+estimator's, and the guide says so.
