@@ -40,11 +40,12 @@ const page = () => pages.find((p) => p.path === P);
 const html = () => read(fileFor(P));
 const usd = (c) =>
   `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// &amp; last, so "&amp;#39;" stays "&#39;" rather than becoming an apostrophe.
 const decode = (s) =>
   s
-    .replace(/&amp;/g, "&")
     .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
 
 before(() => {
   out = mkdtempSync(join(tmpdir(), "seller-books-site-taxsoftware-"));
