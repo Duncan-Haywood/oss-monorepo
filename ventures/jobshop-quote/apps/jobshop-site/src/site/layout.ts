@@ -141,6 +141,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-deburring")}">How to quote deburring</a></li>
             <li><a href="${href(ctx, "/how-to-quote-gear-hobbing")}">How to quote gear hobbing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-broaching")}">How to quote broaching</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-honing")}">How to quote honing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-marking")}">How to quote laser marking</a></li>
