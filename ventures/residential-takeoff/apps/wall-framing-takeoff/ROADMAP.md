@@ -737,6 +737,14 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   page's house now picks 38 4x8s (1,216 sq ft) over 27 4x12s (1,296). Tests:
   `sheathing-whole-sheets.test.mjs` (both editions). Not done: the choice is per wall, not across the
   house's walls together; no real wall's sheathing order compared.
+- Roof sheathing nails, H-clips and attic baffles read the roof's spacing with their own defaults, not
+  the framing's. **Fixed 2026-12-01** (red team, redteam-roof-2026-12-01): a rafter roof with no typed
+  `spacing` is laid at 16 in but its sheathing nails and clips were counted at 24 in (56 nails and 4 clips
+  a sheet, not 64 and 6), a truss roof at 24 in with a leftover `spacing: 16` was counted at 16, and attic
+  baffles on `trusses: {}` counted 16 in bays (30 on a 40 ft roof, not 20). One `roofSpacing(roof)` in
+  `roof.mjs` now gives every reader the spacing the roof is laid at (trusses 24 in, rafters 16 in by
+  default). Tests: `roof.test.mjs`, `insulation.test.mjs` (both editions). No published page quoted a
+  figure that changed (the example roofs type `spacing: 16`).
 - The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
