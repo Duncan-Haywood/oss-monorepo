@@ -31,14 +31,16 @@ test('markup choices from config, env, fallback', () => {
 });
 
 test('query round trip and normalisation', () => {
-  const q = pp.parseQuery('?id=DR-001&route=mtm_factory&qty=3&m=60');
-  assert.deepEqual(q, { id: 'DR-001', route: 'mtm_factory', qty: 3, markup: 0.6 });
-  assert.equal(pp.stateToQuery(q), '?id=DR-001&route=mtm_factory&qty=3&m=60');
+  const q = pp.parseQuery('?id=DR-001&route=atelier_one_off&qty=3&m=60');
+  assert.deepEqual(q, { id: 'DR-001', route: 'atelier_one_off', qty: 3, markup: 0.6 });
+  assert.equal(pp.stateToQuery(q), '?id=DR-001&route=atelier_one_off&qty=3&m=60');
+  // the default route is left out of the query
+  assert.equal(pp.stateToQuery({ ...q, route: 'mtm_factory' }), '?id=DR-001&qty=3&m=60');
   const bad = pp.parseQuery('?id=<script>&route=nope&qty=-4');
   assert.deepEqual(bad, { id: '', route: '', qty: 1, markup: null });
   const s = pp.normalizeState(bad, cat, [0.4, 0.5, 0.6]);
   assert.equal(s.id, cat.apparel[0].id);
-  assert.equal(s.route, 'atelier_one_off');
+  assert.equal(s.route, 'mtm_factory');
   assert.equal(s.markup, 0.5);
   assert.equal(pp.normalizeState({ ...q, markup: 0.58 }, cat, [0.4, 0.5, 0.6]).markup, 0.6);
   assert.equal(pp.clampQty(10_000), pp.MAX_QTY);
@@ -55,7 +57,7 @@ test('explain matches pricing.mjs for every piece and route', () => {
       assert.deepEqual(x.prices[1].price, [cents(pr[0]), cents(pr[1])]);
       // parts add up to the cost (to rounding)
       for (const i of [0, 1]) {
-        const sum = x.materials[i] + x.trims[i] + x.labour[i] + x.overhead[i] + x.setup[i];
+        const sum = x.materials[i] + x.trims[i] + x.labour[i] + x.overhead[i] + x.setup[i] + x.freight[i];
         assert.ok(Math.abs(sum - x.cost[i]) < 0.05, `${p.id} ${r} sum`);
         assert.ok(x.cost[i] > 0);
       }
@@ -101,10 +103,11 @@ test('HTML escapes catalogue text and labels estimates', () => {
   assert.match(t, /cost \+ 50%/);
   assert.match(pp.compareHTML(x, 0.6), /shown/);
   assert.match(pp.breakdownHTML(null, 0.5), /quote/);
-  assert.match(pp.routeAssumptionsHTML(env), /\$60–\$120\/hour/);
+  assert.match(pp.routeAssumptionsHTML(env), /\$45–\$75\/hour/);
   assert.match(pp.routesHTML(env, 'mtm_factory'), /value="mtm_factory" checked/);
   assert.match(pp.markupsHTML([0.4, 0.5, 0.6], 0.4), /value="0.4" checked/);
-  assert.equal(pp.productLink({ id: 'DR-001', route: 'mtm_factory', qty: 2 }), 'product.html?id=DR-001&route=mtm_factory&qty=2');
+  assert.equal(pp.productLink({ id: 'DR-001', route: 'atelier_one_off', qty: 2 }), 'product.html?id=DR-001&route=atelier_one_off&qty=2');
+  assert.equal(pp.productLink({ id: 'DR-001', route: 'mtm_factory', qty: 2 }), 'product.html?id=DR-001&qty=2', 'the default route is left out');
 });
 
 test('page carries the estimate wording, no competitor figures, and the ids the script needs', () => {
@@ -120,4 +123,19 @@ test('page carries the estimate wording, no competitor figures, and the ids the 
   // No numeric claims about other retailers: the comparison section has no digits.
   const retail = html.split('id="pp-retail-h"')[1].split('</section>')[0];
   assert.ok(!/\d/.test(stripTags(retail).replace(/40 to 60%/, '')), 'retail comparison must stay in general words');
+});
+
+test('order-level charges: fit block once per client, batch setup per factory order', () => {
+  const fb = env.order_level.fit_block;
+  const garment = cat.apparel.find((p) => fb.applies_to_categories.includes(p.category));
+  const h = pp.orderChargesHTML(env, garment, 'mtm_factory', 0.5);
+  assert.match(h, /Fit block, once per client/);
+  assert.match(h, /first garment order only/);
+  assert.match(h, /Batch setup/);
+  assert.match(h, /estimates/);
+  assert.ok(h.includes(pp.formatRange([fb.cost[0] * 1.5, fb.cost[1] * 1.5])), 'fit block shown at the store markup');
+  assert.doesNotMatch(pp.orderChargesHTML(env, garment, 'atelier_one_off', 0.5), /Batch setup/);
+  const shoe = cat.apparel.find((p) => p.category === 'shoe');
+  if (shoe) assert.doesNotMatch(pp.orderChargesHTML(env, shoe, 'mtm_factory', 0.5), /Fit block/);
+  assert.equal(pp.orderChargesHTML({}, garment, 'mtm_factory', 0.5), '');
 });

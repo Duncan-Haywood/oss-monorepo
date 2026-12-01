@@ -241,11 +241,22 @@ file at all. So the name is typed once and remembered per customer (`qbo_custome
   file are ignored). `GET /quotes/:id/quickbooks` and the batch list carry `booksCustomer`.
 - Saved after the file is built, so a refused download changes nothing; a name equal to the
   company, or blank, deletes the entry. Upserts go 16 rows a statement in one D1 batch.
-- Not yet: the one-click send through the connection still finds or creates the customer by the
-  quote's company (`sendQuoteInvoice`); reading the connected company's customer list to pick from.
+- The one-click send through the connection uses the same name (2026-12-01; `sendCustomer` in
+  `src/worker/services/quickbooks.ts`): `customerName` on `POST /quotes/:id/quickbooks` with the
+  CSV's rule, and the card's field now sits above the Send button. The customer is found by that
+  display name and used as it is (its company name and email are never edited); a name QuickBooks
+  lacks is added with the quote's company as its company name, as the import would. A
+  `Customer:Job` name is found by the job's own name, which QuickBooks Online keeps unique across
+  customers and jobs, and is never created (one made through the API would be a top-level customer,
+  not a job under the parent): the send is refused with "add the job under its customer in
+  QuickBooks". A typed name is remembered only once the invoice is in QuickBooks.
+- Not yet: reading the connected company's customer list to pick from.
 
 Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
-long name typed on the batch card, blank forgets, a refused download saves nothing, per shop).
+long name typed on the batch card, blank forgets, a refused download saves nothing, per shop);
+`test/worker/quickbooks.test.ts`, "the send's customer, as the books name it" (a remembered name
+reaches an existing customer without editing it, a typed one is added and remembered, blank goes
+back to the company, `Customer:Job` only to a job that exists).
 
 ## Turning it on (owner)
 

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>How our prices work: cost plus 40–60% | Petal &amp; Wing</title>
-  <meta name="description" content="See what any piece costs to make (materials, trims, labour, overhead, fitting) and the markup we add: cost plus 40, 50 or 60%, explained plainly.">
+  <title>How our prices work: cost plus 40–60% | Für Leya</title>
+  <meta name="description" content="See what any piece costs to make (materials, trims, labour, overhead, freight, your fit block) and the markup we add: cost plus 40, 50 or 60%.">
   <meta property="og:title" content="How our prices work: cost plus 40–60%">
   <meta property="og:description" content="Every piece itemised: what it costs to make and what we add. Planning estimates until a maker quotes.">
   <link rel="stylesheet" href="assets/theme.css">
@@ -47,7 +47,7 @@
       <h1>What it costs to make, and what we add</h1>
       <p class="lede">Every piece is priced at what it costs us to make, plus a stated markup of 40 to 60%.
         Pick any piece below to see every line: cloth, trims, the maker's time, the workshop, the pattern
-        and fitting, and our share.</p>
+        generated from your fit block, freight, and our share.</p>
       <p class="notice notice--estimate">All figures here are planning estimates built from our costing
         assumptions, not supplier quotes. Your price is confirmed in writing by the maker before you pay
         the balance.</p>
@@ -73,8 +73,8 @@
               <input type="number" id="pp-qty" value="1" min="1" max="500" inputmode="numeric">
               <button type="button" id="pp-qty-plus" aria-label="More">+</button>
             </div>
-            <span class="field__hint">Pattern and setup are paid once per order, so they are shared across every
-              piece made from them.</span>
+            <span class="field__hint">A piece's pattern setup is paid once per order, so it is shared across every
+              copy made from it.</span>
           </div>
           <div id="pp-markups"></div>
         </div>
@@ -93,6 +93,10 @@
           <div id="pp-compare"></div>
           <p class="muted">Each figure is a range because cloth, trims and labour rates vary between makers.
             The low end uses the cheaper end of every assumption; the high end the dearer.</p>
+          <p class="muted">Two one-time charges are not in the per-piece price: your fit block ($250–600 before
+            markup), charged once on your first garment order, and a batch setup ($80–200 before markup) once per
+            factory order. Your cart shows each as its own line. Import duties depend on where you live and are
+            quoted separately.</p>
           <div class="btn-row">
             <a class="btn btn--primary" id="pp-configure" href="shop.html">Configure this piece</a>
             <a class="btn btn--ghost" href="shop.html">Browse the collection</a>
@@ -126,8 +130,9 @@
         </div>
         <div class="card">
           <h3>Getting the fit right</h3>
-          <p>Alterations for fit are included. Made-to-order pieces can't be returned for a change of mind,
-            so the markup also carries the cost of fixing fit when a piece needs it.</p>
+          <p>Your fit is settled once, on your fit block, and alterations for fit are included. Made-to-order
+            pieces can't be returned for a change of mind, so the markup also carries the cost of fixing fit when
+            a piece needs it.</p>
         </div>
         <div class="card">
           <h3>Keeping the lights on</h3>
@@ -147,20 +152,24 @@
           to discount, and there are no shops or wholesale partners between the maker and you. That is how
           a markup of 40 to 60% can work. We don't quote other brands' figures, because we can't check them;
           we show our own instead, line by line.</p>
-        <p>One honest caveat: one-off making is dearer per piece than factory production. A cost-plus price
-          for a piece cut for one person can still be more than a mass-produced garment, even one with a
-          big markup. You are paying for the fit and the making, not for a label.</p>
+        <p>One honest caveat: cutting a piece for one person is dearer than mass production, even in a
+          made-to-measure factory that sews your order as one batch. A cost-plus price for a piece cut from your
+          fit block can still be more than a mass-produced garment, even one with a big markup, and an atelier
+          finish costs more again. You are paying for the fit and the making, not for a label.</p>
       </div>
     </section>
 
     <section class="container section" aria-labelledby="pp-assume-h">
       <h2 id="pp-assume-h">The assumptions behind every estimate</h2>
       <p>Each making route has its own labour rate, a time factor (how long it takes relative to a skilled
-        factory line), a workshop overhead and a one-off setup cost for pattern, toile and fitting. These are
-        our planning figures, in US dollars, until real makers quote.</p>
+        factory line), a workshop overhead, a setup cost for each piece and a freight cost per piece. On the
+        made-to-measure factory route, the default, setup is the piece's pattern generated from your fit block;
+        on an atelier finish it is the pattern adapted from your fit block and one fitting for that piece. These
+        are our planning figures, in US dollars, until real makers quote.</p>
       <div id="pp-assumptions"><p class="muted">Loading…</p></div>
       <p class="muted">Labour cost = making minutes × time factor × rate per minute. Overhead is a percentage of
-        materials, trims and labour. Setup is divided by the number of pieces sharing it.</p>
+        materials, trims and labour. Setup is divided by the number of pieces sharing it. The fit block and the batch setup are charged once,
+        on the order, not per piece.</p>
       <p class="notice notice--estimate">Prices and lead times are planning estimates until a maker quotes in
         writing. You pay a deposit to start; the balance follows the confirmed quote.</p>
     </section>

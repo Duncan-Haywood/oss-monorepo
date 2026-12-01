@@ -76,7 +76,7 @@ test('real catalogue: prices match pricing.mjs at default route and options', { 
   const cat = loadCatalog(raw);
   const p = cat.apparel[0];
   const raw0 = { ...p, tailoring_options: p.tailoringOptions, labour_minutes: p.labourMinutes };
-  const want = price(cost(raw0, 'atelier_one_off', { env: cat.env }), 0.5).map(cents);
+  const want = price(cost(raw0, 'mtm_factory', { env: cat.env }), 0.5).map(cents);
   assert.deepEqual(piecePrice(p, cat.env, 0.5), want);
   for (const q of cat.apparel) assert.ok(piecePrice(q, cat.env, 0.5), `${q.id} unpriced`);
 });

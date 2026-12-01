@@ -618,13 +618,15 @@ export const quoteRoutes = new Hono<AppEnv>()
   )
   .post("/:quoteId/quickbooks", est, validate("json", sendQuoteInvoiceSchema), async (c) => {
     const t = c.var.tenant;
+    const body = c.req.valid("json");
     return c.json(
       await sendQuoteInvoice(
         c.var.ctx,
         t.orgId,
         c.req.param("quoteId"),
         t.userId,
-        c.req.valid("json").choices,
+        body.choices,
+        body.customerName,
       ),
     );
   })
