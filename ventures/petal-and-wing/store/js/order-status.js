@@ -173,7 +173,9 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
   const reach = contact ? `email ${contact} with ${number} in the subject line` : 'reply to Petal & Wing quoting your order number';
   const apparel = Array.isArray(order && order.lines) && order.lines.some((l) => l && l.kind === 'apparel');
   const pay = checkoutHref(checkoutUrl, number);
-  const nexts = nextStatuses(order).map((s) => STATUS_LABELS[s]);
+  // Only stages this order's own timeline has (jewelry skips toile and fitting).
+  const path = timeline(order).map((t) => t.status);
+  const nexts = nextStatuses(order).filter((s) => path.includes(s)).map((s) => STATUS_LABELS[s]);
   const then = nexts.length ? ` Next stage: ${nexts.join(' or ')}.` : '';
   switch (order && order.status) {
     case 'quote_requested':
