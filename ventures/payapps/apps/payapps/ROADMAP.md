@@ -12,6 +12,31 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The 300A as OSHA's Injury Tracking Application upload file (2026-12-01, every plan, editors only,
+  osha-ita-csv; closes "a CSV in the Injury Tracking Application's upload format" from the entry below).
+  A construction company with 20 to 249 employees files the 300A electronically by March 2 (§ 1904.41),
+  and the log already held every total, so filing meant retyping them into OSHA's web form. The 300A
+  section now builds the CSV ITA's "Upload CSV" takes: OSHA's 28 columns in the order of its
+  "Establishment and Form 300A" data dictionary (`docs/sources/osha-ita-300a-csv-dictionary.txt`,
+  read from osha.gov 2026-12-01; the test checks the column list against the dictionary's table and
+  each quoted rule word for word), the size class from the peak headcount (1, 21, 22, 3), 1 or 2 for
+  "had cases", the totals G to M(6), values with commas or quotes quoted. Every dictionary check runs
+  before the download: what OSHA rejects (EIN not nine digits, PO box, ZIP not five or nine digits,
+  NAICS not six digits, no average or hours, 8,760 hours or more per average employee, days away
+  without a days-away case, as when a death has days typed) keeps the button off with the reason;
+  what OSHA only questions (under 500 hours per employee, an average of 25,000 or more, no more
+  employees than cases) is listed as a warning. The file is built in the browser, because it needs
+  the EIN and PayApps never keeps an EIN (the W-9 rule): the EIN is typed beside the button, used and
+  dropped, and the year schema has no field for it (a worker test sends one and gets 400). The year's
+  facts now take the address in OSHA's parts (street, city, state, ZIP; migration 0121), joined into
+  the 300A's one address line; a line saved before stays until the parts are typed.
+  `src/shared/osha-ita.ts`, `src/client/components/osha-ita-upload.tsx`; tests
+  `src/shared/osha-ita.test.ts`, `test/unit/osha-ita-upload.test.tsx` (the row as downloaded, no
+  fetch made), `test/worker/osha-log.test.ts` (the parts saved and joined, an EIN refused). Not done:
+  a file for several establishments (PayApps keeps one log per company), the 300 and 301 case-data
+  CSV for NAICS 2381 at 100 or more, and a check of the file on OSHA's test site
+  (preview.osha.gov/injuryreporting/ita needs an ITA account, which only the owner can open).
+
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
@@ -34,7 +59,7 @@ nothing to copy. No customers yet. Paid plans are dark
   0120; tests `src/shared/osha-log.test.ts`, `test/worker/osha-log.test.ts` (numbering, refusals, totals,
   CSV without the private name, coverage, viewer 403, tenant isolation, another company's job refused).
   Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
-  Application's upload format, one log per establishment for a company with a site lasting a year or more.
+  Application's upload format (done 2026-12-01, osha-ita-csv, above), one log per establishment for a company with a site lasting a year or more.
 
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
