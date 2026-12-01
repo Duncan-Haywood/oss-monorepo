@@ -58,7 +58,8 @@ export function feedDueDates(today: string): { due: string; year: number; quarte
 const usd = (cents: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
-const esc = (t: string) =>
+/** RFC 5545 TEXT escaping: backslash first, then ";", ",", and line breaks as "\\n". */
+export const escapeText = (t: string) =>
   t
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
@@ -141,7 +142,7 @@ export function renderEstimateCalendar(input: CalendarInput): string {
     "PRODID:-//Seller Books//Estimated tax//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${esc(`Estimated tax: ${input.orgName}`)}`,
+    `X-WR-CALNAME:${escapeText(`Estimated tax: ${input.orgName}`)}`,
     // Calendar apps that honour it refresh twice a day; Google Calendar sets its own pace.
     "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
     "X-PUBLISHED-TTL:PT12H",
@@ -154,8 +155,8 @@ export function renderEstimateCalendar(input: CalendarInput): string {
       `DTSTAMP:${stamp(input.now)}`,
       `DTSTART;VALUE=DATE:${compact(e.due)}`,
       `DTEND;VALUE=DATE:${dayAfter(e.due)}`,
-      `SUMMARY:${esc(title)}`,
-      `DESCRIPTION:${esc(eventDescription(e, asOf, input.pageUrl))}`,
+      `SUMMARY:${escapeText(title)}`,
+      `DESCRIPTION:${escapeText(eventDescription(e, asOf, input.pageUrl))}`,
       `URL:${input.pageUrl}`,
       "TRANSP:TRANSPARENT",
     );
@@ -164,7 +165,7 @@ export function renderEstimateCalendar(input: CalendarInput): string {
         "BEGIN:VALARM",
         "TRIGGER:-P7D",
         "ACTION:DISPLAY",
-        `DESCRIPTION:${esc(`${title}: ${longDate(e.due)}, in 7 days`)}`,
+        `DESCRIPTION:${escapeText(`${title}: ${longDate(e.due)}, in 7 days`)}`,
         "END:VALARM",
       );
     }

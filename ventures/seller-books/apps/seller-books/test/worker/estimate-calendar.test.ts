@@ -4,6 +4,7 @@
 // turning it off stops it, a member who drops below admin or leaves loses it, and an unknown or malformed
 // token answers the same 404.
 import { env } from "cloudflare:workers";
+import { escapeText } from "@shared/estimate-ics";
 import { createAppContext } from "@worker/context";
 import { member } from "@worker/db/schema";
 import type { Env } from "@worker/env";
@@ -145,7 +146,7 @@ describe("the feed", () => {
     const events = ics.split("BEGIN:VEVENT").slice(1);
     const jan = events.find((e) => e.includes("DTSTART;VALUE=DATE:20270115")) ?? "";
     // iCalendar text escapes the comma in "$2,722.38".
-    expect(jan).toContain(`SUMMARY:Estimated tax: ${dollars.replace(/,/g, "\\,")} due`);
+    expect(jan).toContain(`SUMMARY:${escapeText(`Estimated tax: ${dollars} due`)}`);
     expect(jan).toContain("UID:estimated-tax-2026-q4-");
     expect(jan).toContain("TRIGGER:-P7D");
     // September has passed: listed, no amount, no reminder.

@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
+  template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
+  on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
+  ones "Download programme (CSV)" writes (`auditProgrammeCsv`), so template, import and export are one layout; a
+  worked-out Check per row in the import's order (no planned date, scope or auditor: left out; done only with a date
+  done not in the future; cancelled; a month typed as text flagged; then overdue, due within 30 days or planned); a
+  Summary with done in the last 12 months, still to do, overdue, and a table of sections 4 to 10 covered when audited
+  in the last 12 months or planned (`AUDIT_COVERAGE_MONTHS`, per section rather than the app's per clause); a Read me.
+  Linked from home, What it does and the management review template. Tests: `apps/cmmc-site/test/audit-schedule.test.mjs`
+  (headers are the export's, LibreOffice recalculates twelve rows and the coverage table, "All" covers every section,
+  the build serves it in the sitemap and llms.txt), `test/unit/audit-schedule-template.test.ts` (the browser's reader
+  picks the sheet, each header on its own field, statuses, sections and window are the app's, filled rows import as
+  the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
+  the import reads; the month-grid layout is still refused by the import.
+
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
@@ -45,6 +60,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
   first), a per-org currency label.
+- Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
+  files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
+  requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than
+  "once assessors ask": a C3PAO decides MET per SP 800-171A objective and asks for the artifact behind each, so a
+  workspace that only knows "this requirement has a file" leaves the shop to map objectives by hand the week before.
+  A file on a requirement backs the whole requirement until it is tagged to some of its objectives; the tags live
+  on the file for the requirement it was uploaded to and on the link for a linked requirement (`objective_ids` on
+  `evidence` and `control_evidence_link`, migration 0033), so one policy can back 3.1.1[a] and 3.1.2[b].
+  `PUT /controls/:controlId/evidence/:evidenceId/objectives {objectiveIds}` (editor; empty list = whole
+  requirement; ids from another requirement are a 400, a file not on the requirement a 404). The requirement
+  page's objectives list names the files behind each objective (or how many whole-requirement files back it) and
+  warns on every objective marked met with nothing behind it; each file has a "Backs ..." picker.
+  `objectiveEvidence`/`normaliseObjectiveIds` in `src/shared/controls/objective-evidence.ts`; tests in
+  `objective-evidence.test.ts` and `test/worker/evidence-objectives.test.ts`. Not done: objective tags on kept
+  artifacts (hash only) and on the artifact hash list, objective-level gaps on the dashboard (it still checks per
+  requirement), and a tag picker at upload time.
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
