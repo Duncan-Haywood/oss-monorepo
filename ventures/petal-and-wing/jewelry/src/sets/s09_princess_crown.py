@@ -268,6 +268,7 @@ def build_s09_ring_half_eternity(size=6.0):
         shape = so.unary_union(geom).buffer(0.3).buffer(-0.3)
         m = union([plate(shape, PT, refine=None)] + extra)
         L.put(m.translate([0, -0.2, 0]), [dict(q, pos=(q['pos'][0], q['pos'][1] - 0.2, q['pos'][2])) for q in seats])
+        backing(L)
     return ring('s09-ring-half-eternity', lay, size, 'slim', w_bot=1.8, w_top=2.0, t_bot=1.4, t_top=1.5)
 
 
@@ -284,9 +285,9 @@ def build_s09_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); put_centred(L, 'M', rot=0); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); put_centred(L, 'M', rot=180, tips=[('fin', 0.6, None), ('round', 2.0, 'white')])
+        L = Layout(); put_centred(L, 'M', tips=[('fin', 0.6, None), ('round', 2.0, 'white')])
         return union(L.parts), L.seats
-    return bypass('s09-ring-bypass', size, end_a, end_b, leaves=False, y_sep=5.0, overlap_deg=36)
+    return bypass('s09-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.0, overlap_deg=36)
 
 
 @set_piece('s09-ring-tiara-band', 'Little Tiara Band', 'ring', SET,

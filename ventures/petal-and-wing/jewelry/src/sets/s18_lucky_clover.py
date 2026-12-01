@@ -85,21 +85,20 @@ def clover(L, size='M', x=0.0, y=0.0, rot=0.0, colors=None, center='pink', z=0.0
     L.put(m, ss, x=x, y=y, z=z, rot=rot)
 
 
-def reach(size):
-    """distance from clover centre to the bottom leaf gap (where the stem starts)."""
-    return {'XL': 2.2, 'L': 1.9, 'M': 1.6, 'PL': 1.6, 'PM': 1.0, 'S': 0.8}[size]
+EDGE = {'XL': 5.6, 'L': 4.7, 'M': 3.8, 'PL': 4.4, 'PM': 2.9, 'S': 2.1}   # clover centre to its lower edge
 
 
-def stem(L, size, x, y, rot, length=4.0, curl=0.35, r=0.5):
-    """a little curving stem leaving the clover's bottom gap; rot = clover rotation."""
+def stem(L, size, x, y, rot, length=3.0, curl=0.35, r=0.5, z=0.8):
+    """a little curving stem from the clover's bottom gap, reaching `length` mm past its edge.
+    rot = clover rotation (0: stem runs toward -y)."""
     c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     pts = []
-    y0 = reach(size) * 0.3
-    for i in range(7):
-        u = i / 6
-        lx = curl * length * u * u
-        ly = -(y0 + length * u)
-        pts.append([x + c * lx - s_ * ly, y + s_ * lx + c * ly, 0.5])
+    y0, total = 1.0, EDGE[size] + length
+    for i in range(9):
+        u = i / 8
+        ly = -(y0 + (total - y0) * u)
+        lx = curl * length * max(0.0, (-ly - EDGE[size] * 0.7) / (total - EDGE[size] * 0.7)) ** 2
+        pts.append([x + c * lx - s_ * ly, y + s_ * lx + c * ly, z])
     L.put(capsule_chain(pts, r, 10))
 
 
@@ -110,7 +109,7 @@ def stem(L, size, x, y, rot, length=4.0, curl=0.35, r=0.5):
 def build_s18_ring_statement(size=6.0):
     def lay(L):
         clover(L, 'XL', rot=-90)
-        stem(L, 'XL', 0, 0, -90, 4.6, 0.3, 0.55)
+        stem(L, 'XL', 0, 0, -90, 3.6, 0.35, 0.55)
     return ring('s18-ring-statement', lay, size, 'taper', w_top=3.0, t_top=1.9)
 
 
@@ -119,7 +118,7 @@ def build_s18_ring_statement(size=6.0):
 def build_s18_ring_cluster(size=6.0):
     def lay(L):
         clover(L, 'L', rot=0)
-        clover(L, 'PM', -6.6, -0.4, 20, center='mint'); clover(L, 'PM', 6.6, -0.4, -20, center='mint')
+        clover(L, 'PM', -7.2, -0.4, 20, center='mint'); clover(L, 'PM', 7.2, -0.4, -20, center='mint')
     return ring('s18-ring-cluster', lay, size, 'split', gap_top=4.0)
 
 
@@ -140,8 +139,8 @@ def build_s18_ring_eternity(size=6.0):
 def build_s18_ring_stacker(size=6.0):
     def lay(L):
         clover(L, 'S', rot=-90)
-        stem(L, 'S', 0, 0, -90, 2.4, 0.4, 0.45)
-    return ring('s18-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
+        stem(L, 'S', 0, 0, -90, 2.6, 0.45, 0.45)
+    return ring('s18-ring-stacker', lay, size, 'slim', w_bot=1.8, w_top=2.0, t_bot=1.5, t_top=1.6)
 
 
 @set_piece('s18-ring-bypass', 'Lucky Clover Bypass Ring', 'ring', SET,
@@ -158,8 +157,8 @@ def build_s18_ring_bypass(size=6.0):
            'Two heart-stone clovers side by side on a split shank, one mint and one pink.')
 def build_s18_ring_toi_et_moi(size=6.0):
     def lay(L):
-        clover(L, 'M', -3.9, 0.6, 0, ('mint', 'mint', 'mint', 'mint'))
-        clover(L, 'M', 3.9, -0.6, 45, ('pink', 'pink', 'pink', 'pink'))
+        clover(L, 'M', -3.9, 0.6, 12, ('mint', 'mint', 'mint', 'mint'))
+        clover(L, 'M', 3.9, -0.6, -12, ('pink', 'pink', 'pink', 'pink'))
     return ring('s18-ring-toi-et-moi', lay, size, 'split', gap_top=4.0)
 
 
@@ -190,7 +189,7 @@ def build_s18_bangle(size=None):
            'Fine chain bracelet with one heart-stone clover station on its stem (one casting on a 7 in chain).',
            bom=BOM['chain_bracelet'])
 def build_s18_chain_bracelet(size=None):
-    return station('s18-chain-bracelet', 'bracelet', lambda L: (clover(L, 'M'), stem(L, 'M', 0, 0, 0, 3.0, 0.5, 0.5)))
+    return station('s18-chain-bracelet', 'bracelet', lambda L: (clover(L, 'M'), stem(L, 'M', 0, 0, 0, 2.6, 0.5, 0.5)))
 
 
 # ------------------------------------------------------------------ necklaces (2)
@@ -198,7 +197,7 @@ def build_s18_chain_bracelet(size=None):
 @set_piece('s18-pendant', 'Lucky Clover Pendant', 'necklace', SET,
            'Four-leaf clover of 6 mm heart stones with a curling stem, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s18_pendant(size=None):
-    return pendant('s18-pendant', lambda L: (clover(L, 'XL'), stem(L, 'XL', 0, 0, 0, 5.0, 0.4, 0.55)))
+    return pendant('s18-pendant', lambda L: (clover(L, 'XL'), stem(L, 'XL', 0, 0, 0, 3.6, 0.4, 0.55)))
 
 
 @set_piece('s18-station-necklace', 'Lucky Clover Station Necklace', 'necklace', SET,
@@ -222,7 +221,7 @@ def build_s18_studs(size=None):
 def build_s18_drops(size=None):
     def lay(L):
         clover(L, 'M', 0, 0, 0)
-        stem(L, 'M', 0, 0, 0, 2.8, 0.45, 0.5)
+        stem(L, 'M', 0, 0, 0, 2.4, 0.45, 0.5)
     return earring('s18-drops', lay, 'drop')
 
 
@@ -245,6 +244,6 @@ def build_s18_tiara(size=None):
             s = 'XL' if ax == 0 else 'L' if ax == 8 else 'PL' if ax <= 24 else 'PM' if ax <= 40 else 'S'
             h = {'XL': 13.0, 'L': 10.5, 'PL': 9.0, 'PM': 6.8, 'S': 4.6}[s] + (4 - ax / 10.0 if ax < 40 else 0)
             clover(L, s, x, h, 0 if s in STONE else (x // 8 % 2) * 45, center='pink' if (x // 8) % 2 else 'mint')
-            L.put(capsule_chain([[x, 0.8, 0.5], [x + 0.6 * math.copysign(1, x or 1), h * 0.5, 0.5], [x, h - reach(s), 0.5]],
+            L.put(capsule_chain([[x, 0.8, 0.5], [x + 0.6 * math.copysign(1, x or 1), h * 0.5, 0.5], [x, h - EDGE[s] * 0.5, 0.5]],
                                 0.5, 10))
     return tiara('s18-tiara', lay)

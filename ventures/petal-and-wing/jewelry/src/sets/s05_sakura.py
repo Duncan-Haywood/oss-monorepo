@@ -344,8 +344,10 @@ def build_s05_cuff_branch(size=None):
         bloom(L, 'M', 23.0, float(yy(23.0)), 30, 'blush')
         for (x, y, d, c, back) in [(-7.0, 5.0, 2.5, 'pink', -60), (8.2, -4.6, 2.0, 'blush', 120)]:
             bud(L, x, y, d, c, back)
-        for (x, y, rot) in [(5.8, 3.2, 40), (-5.6, -3.4, 220), (18.2, 2.6, 20), (-18.2, -2.4, 200)]:
+        for (x, y, rot) in [(5.8, 3.2, 40), (-5.6, -3.4, 220)]:
             sprig(L, x, y, rot, 4.0, -0.1)
+        for (x, dy, rot) in [(18.2, 1.0, 25), (-18.2, -1.0, 205)]:
+            sprig(L, x, float(yy(x)) + dy, rot, 4.0, 0.1)
         for sgn in (-1, 1):
             xs = sgn * 31.0
             yb = float(yy(xs))
@@ -359,21 +361,21 @@ def build_s05_cuff_branch(size=None):
 
 
 @set_piece('s05-bangle-branch', 'Sakura Branch Bangle', 'bracelet', SET,
-           'Closed bangle shaped as a twining cherry branch, blossoming at the top with florets and buds round it.')
+           'Closed bangle shaped as a twining cherry branch: a pear-stone blossom on top, metal blossoms and leaves round it.')
 def build_s05_bangle_branch(size=None):
     def lay(L):
-        bloom(L, 'M', 0, 0.3, 0, 'pink')
-        bud(L, 5.6, -1.6, 2.0, 'blush', back=160)
-        bud(L, -5.6, 1.6, 2.0, 'blush', back=-20)
-        sprig(L, 4.6, 2.6, 30, 3.4)
-        sprig(L, -4.6, -2.6, 210, 3.4)
-        for x in (-52.0, -26.0, 26.0, 52.0):
+        twig(L, [(-9.0, 0.6), (-5.0, 0.2), (0, 0.4), (5.0, 0.0), (9.0, -0.4)], 0.7, 0.55)
+        bloom(L, 'L', 0, 0.3, 0)
+        bud(L, 7.6, -1.0, 2.0, 'blush', back=160)
+        bud(L, -7.6, 1.4, 2.0, 'blush', back=-20)
+        for x in (-50.0, -25.0, 25.0, 50.0):
             th = math.pi / 2 - x / 34.4
             yb = 0.45 * math.sin(2 * th + 0.3) + 0.25 * math.sin(5 * th + 1.7)
-            bloom(L, 'S', x, yb, x * 3, 'pink' if abs(x) < 40 else 'blush')
-            sprig(L, x + 3.6, yb + 1.4, 30, 3.0)
+            bloom(L, 'M' if abs(x) < 40 else 'S', x, yb, x * 3, 'pink' if abs(x) < 40 else 'blush')
+            sprig(L, x + (4.4 if abs(x) < 40 else 3.6), yb + 1.0, 30, 3.0)
+            sprig(L, x - (4.4 if abs(x) < 40 else 3.6), yb - 1.0, 210, 3.0)
     p, _ = branch_bangle('s05-bangle-branch', lay)
-    return p
+    return s05(p)
 
 
 @set_piece('s05-chain-bracelet', 'Sakura Chain Bracelet', 'bracelet', SET,
