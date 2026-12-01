@@ -223,7 +223,13 @@ describe("op time clock", () => {
 
 describe("clocked time on the shop load", () => {
   interface LoadDto {
-    jobs: { id: string; hours: number; clockedHours: number; opsPastQuote: number }[];
+    jobs: {
+      id: string;
+      hours: number;
+      clockedHours: number;
+      opsPastQuote: number;
+      opsOnMachineNow: number;
+    }[];
   }
 
   it("takes clocked time off operations not marked done, this shop's clocks only", async () => {
@@ -284,5 +290,48 @@ describe("clocked time on the shop load", () => {
       }),
     );
     expect(await load()).toMatchObject({ hours: 0, clockedHours: 1, opsPastQuote: 1 });
+  });
+
+  it("counts an operation with a clock running now as in the machine", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const q = await wonQuote(t, r.mill);
+    // The mill needs hours a day to be planned (a job that can't be planned holds no machine).
+    await json(
+      api(t.path(`/shop-load/machines/${r.mill}`), {
+        method: "PUT",
+        as: t.userId,
+        json: { hoursPerDay: 8 },
+      }),
+    );
+    const lineId = q.lines[0]?.id as string;
+    await json(
+      api(t.path(`/quotes/${q.id}/job`), {
+        method: "PUT",
+        as: t.userId,
+        json: { dueOn: null, quantities: { [lineId]: 10 }, shippedOn: null, opsDone: {} },
+      }),
+    );
+    const load = async () =>
+      (await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }))).jobs.find(
+        (j) => j.id === q.id,
+      );
+    const clock = (op: number, action: "start" | "stop") =>
+      json(
+        api(t.path(`/quotes/${q.id}/job/op-time`), {
+          method: "POST",
+          as: t.userId,
+          json: { lineId, op, action },
+        }),
+      );
+    expect(await load()).toMatchObject({ opsOnMachineNow: 0 });
+    // A clock on Op 20 while Op 10 is not marked done is not read as the machine being busy.
+    await clock(2, "start");
+    expect(await load()).toMatchObject({ opsOnMachineNow: 0 });
+    // The clock moves to Op 10 (one clock a member): the part's next operation, in the machine.
+    await clock(1, "start");
+    expect(await load()).toMatchObject({ opsOnMachineNow: 1 });
+    await clock(1, "stop");
+    expect(await load()).toMatchObject({ opsOnMachineNow: 0 });
   });
 });

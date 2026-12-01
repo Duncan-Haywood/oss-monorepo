@@ -70,6 +70,14 @@ test("a hand-entered part picks up a STEP uploaded afterwards, and the quote get
   await bracket.scrollIntoViewIfNeeded();
   await bracket.screenshot({ path: "test-results/cad-hand-part.png" });
 
+  // A general tolerance class with no size is read at the part's measured sizes (4 x 3 x 0.5 in:
+  // 101.6, 76.2 and 12.7 mm). ISO 2768-f is ±0.1 mm at 12.7 mm (6-30) and ±0.15 at 101.6 (30-120).
+  await field(bracket, "Tolerances").fill("ISO 2768-f");
+  const check = bracket.getByTestId("tolerance-check");
+  await expect(check).toContainText(
+    "ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's 12.7 mm side (overall) from its CAD file (6-30 mm, ISO 2768-1); ±0.15 mm at its 101.6 mm side (overall).",
+  );
+
   await bracket.getByRole("button", { name: "Confirm" }).click();
   await expect(card(page, /^BRK-1001/).getByText("confirmed", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Quote 1 confirmed part" }).click();
@@ -78,4 +86,8 @@ test("a hand-entered part picks up a STEP uploaded afterwards, and the quote get
   await expect(field(line, "Blank")).toHaveValue("rect");
   await expect(field(line, "Length in")).toHaveValue("4.25");
   await expect(field(line, "Width in")).toHaveValue("3.25");
+  // The quote line reads the class at the same measured sizes.
+  await expect(line.getByTestId("tolerance-check")).toContainText(
+    "Part tolerance: ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's 12.7 mm side (overall) from its CAD file",
+  );
 });

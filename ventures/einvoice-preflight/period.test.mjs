@@ -162,3 +162,11 @@ test("UBL reversed period is INV-043", () => {
   assert.ok(errors.every((item) => !item.message.includes("2026-07-31")));
   assert.ok(errors.every((item) => !item.message.includes("2026-07-01")));
 });
+
+// Red team 2026-12-01: an array period is "not an object", not "missing both dates".
+test("array period is reported as not an object", () => {
+  const findings = inspectInvoicePeriod({ period: ["2026-07-01", "2026-07-31"] });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, "INV-042");
+  assert.match(findings[0].message, /not an object/);
+});
