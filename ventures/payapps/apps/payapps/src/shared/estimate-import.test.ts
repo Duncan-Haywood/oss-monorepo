@@ -223,6 +223,98 @@ describe("the takeoff's material list", () => {
   });
 });
 
+describe("the supplier or sub whose quote a line carries", () => {
+  it("reads a Supplier column onto material, equipment and subcontract lines only", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Bid item", "Category", "Description", "Qty", "Unit", "Unit cost", "Supplier"],
+        ["Ductwork", "Material", "26 ga duct", "1200", "LB", "2.15", "ABC Supply"],
+        ["Ductwork", "Equipment", "Scissor lift", "1", "WK", "450", "Sunbelt  Rentals"],
+        ["Ductwork", "Sub", "Duct insulation", "", "", "", ""],
+        ["Ductwork", "Labor", "Hang duct", "40", "HR", "68", "Own crew"],
+        ["Ductwork", "Subcontract", "Balancing", "1", "LS", "1800", "Acme TAB"],
+      ]),
+    );
+    expect(r.lines.map((l) => [l.category, l.vendor ?? null])).toEqual([
+      ["material", "ABC Supply"],
+      ["equipment", "Sunbelt Rentals"],
+      ["labor", null],
+      ["subcontract", "Acme TAB"],
+    ]);
+    expect(r.columns).toContain('Supplier or sub: "Supplier"');
+    expect(r.notes).toContain(
+      "1 supplier cell is on labor or other lines and was left off: only material, equipment and subcontract lines carry a supplier or sub.",
+    );
+  });
+
+  it("puts the file's one supplier on lines with no supplier cell, and the row's own cell wins", () => {
+    const r = ok(
+      readEstimatePaste(
+        "Description\tQty\tUnit\tUnit cost\tVendor\n2x4 8 ft\t146\tpcs\t4.10\t\n" +
+          "Tyvek\t3\tRL\t189.50\tCity Lumber\n",
+        { defaultVendor: "  84 Lumber ", defaultBidItem: "Framing" },
+      ),
+    );
+    expect(r.lines.map((l) => l.vendor)).toEqual(["84 Lumber", "City Lumber"]);
+  });
+
+  it("gives a takeoff material list, which names no supplier, the one the estimator typed", () => {
+    const r = ok(
+      readEstimatePaste(
+        `section,item,size,length,qty,unit,note,cost\nWalls,stud,2x4,"8' 0""",146,pcs,,598.60`,
+        { defaultVendor: "ABC Supply" },
+      ),
+    );
+    expect(r.lines[0]?.vendor).toBe("ABC Supply");
+    expect(r.notes).toContain(
+      'No supplier column: material, equipment and subcontract lines carry "ABC Supply".',
+    );
+    // With no name typed, nothing is guessed.
+    expect(
+      ok(readEstimatePaste("Description,Qty,Unit cost\nstud,1,4", {})).lines[0]?.vendor,
+    ).toBeUndefined();
+  });
+
+  it("leaves the name off a bid-sheet row with material and sub costs, and says why", () => {
+    const r = ok(
+      readEstimateGrid(
+        [
+          ["Description", "Qty", "Mat unit", "Labor unit", "Sub", "Vendor"],
+          ["Roof drains", "4", "210", "95", "", "Ferguson"],
+          ["Fire caulk", "", "", "", "4500", "Ferguson"],
+          ["Roof curbs", "2", "300", "", "", ""],
+        ],
+        { defaultVendor: "Ferguson" },
+      ),
+    );
+    // Row 2: material and labor, one vendor-carrying cost; row 3: subcontract only; row 4 uses the
+    // default. None has two vendor-carrying costs, so all carry it.
+    expect(r.lines.map((l) => [l.category, l.vendor ?? null])).toEqual([
+      ["labor", null],
+      ["material", "Ferguson"],
+      ["subcontract", "Ferguson"],
+      ["material", "Ferguson"],
+    ]);
+    const two = ok(
+      readEstimateGrid([
+        ["Description", "Qty", "Mat unit", "Sub unit", "Vendor"],
+        ["Roof drains", "4", "210", "150", "Ferguson"],
+      ]),
+    );
+    expect(two.lines.map((l) => l.vendor ?? null)).toEqual([null, null]);
+    expect(two.lines[0]?.flags).toContain(
+      'supplier "Ferguson" not set: the row has costs in more than one of material, equipment and subcontract',
+    );
+  });
+
+  it("shortens a name past 200 characters and flags it", () => {
+    const long = "A".repeat(250);
+    const r = ok(readEstimatePaste(`Description,Qty,Unit cost,Supplier\nstud,1,4,${long}`));
+    expect(r.lines[0]?.vendor).toHaveLength(200);
+    expect(r.lines[0]?.flags).toContain("supplier shortened to 200 characters");
+  });
+});
+
 describe("limits and failures", () => {
   it("stops at the estimate's 1,000 lines, counting the ones already there", () => {
     const rows = [

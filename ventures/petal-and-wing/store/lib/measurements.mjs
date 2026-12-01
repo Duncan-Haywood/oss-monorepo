@@ -171,9 +171,35 @@ function categoryOf(x) {
  * pieces ({category}), cart-line/piece pairs, or bare category strings.
  * 'always' is always included; 'both' is included when upper or lower is.
  */
+// Accessories differ too much for one group (a belt needs a waist and hip,
+// gloves a hand and wrist, a scarf nothing), so an accessory adds only the
+// canonical items its own spec's measurement list names.
+const ACCESSORY_ITEMS = [
+  [/\bwaist\b/i, ['waist']],
+  [/\bhip\b/i, ['high_hip', 'hip']],
+  [/\b(hand|knuckle|finger)/i, ['hand']],
+  [/\bwrist\b/i, ['wrist']],
+  [/\bneck circumference\b/i, ['neck']],
+  [/\bhead circumference\b/i, ['head']],
+  [/\b(shoe size|foot length)\b/i, ['foot_length']],
+  [/\bcalf\b/i, ['calf']],
+];
+
+export function accessoryItems(pieces) {
+  const ids = new Set();
+  for (const p of (Array.isArray(pieces) ? pieces : [pieces]).filter(Boolean)) {
+    if (categoryOf(p) !== 'accessory') continue;
+    const list = p.mtmMeasurements || p.mtm_measurements || [];
+    const text = (Array.isArray(list) ? list : []).join(' ');
+    for (const [re, items] of ACCESSORY_ITEMS) if (re.test(text)) items.forEach((i) => ids.add(i));
+  }
+  return ids;
+}
+
 export function neededGroups(pieces, measure) {
   const m = measureOf(measure);
-  const cats = new Set((Array.isArray(pieces) ? pieces : [pieces]).map(categoryOf).filter(Boolean));
+  const all = (Array.isArray(pieces) ? pieces : [pieces]).filter(Boolean);
+  const cats = new Set(all.map(categoryOf).filter((c) => c && c !== 'accessory'));
   const groups = new Set(['always']);
   for (const [g, list] of Object.entries(isObj(m.groups) ? m.groups : {})) {
     if (Array.isArray(list) && list.some((c) => cats.has(c))) groups.add(g);
@@ -190,7 +216,8 @@ export function neededGroups(pieces, measure) {
 export function neededItems(pieces, measure) {
   const m = measureOf(measure);
   const groups = neededGroups(pieces, m);
-  return (Array.isArray(m.items) ? m.items : []).filter((i) => i && groups.has(i.group));
+  const extra = accessoryItems(pieces);
+  return (Array.isArray(m.items) ? m.items : []).filter((i) => i && (groups.has(i.group) || extra.has(i.id)));
 }
 
 /**

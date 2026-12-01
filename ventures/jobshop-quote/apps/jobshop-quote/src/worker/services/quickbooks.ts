@@ -588,6 +588,33 @@ async function partsItem(books: AccountingSync, conn: ConnectionRow) {
   });
 }
 
+/**
+ * The QuickBooks customer a sent invoice goes to: the name the shop's books use (typed on the card,
+ * else remembered, else the quote's company), found by its display name. An existing customer is
+ * used as it is: the shop's own record in QuickBooks is never edited. A name QuickBooks lacks is
+ * added, with the quote's company as its company name, as the import would add it. A
+ * "Customer:Job" name (the form Desktop files use) is found by the job's own name, which QuickBooks
+ * Online keeps unique across customers and jobs, and is never created: a job made here would be a
+ * top-level customer, not a job under the parent, so the estimator is asked to add it in
+ * QuickBooks first.
+ */
+async function sendCustomer(books: AccountingSync, booksName: string, company: string) {
+  const name = booksName.trim().slice(0, 500);
+  const colon = name.lastIndexOf(":");
+  if (colon >= 0) {
+    const job = name.slice(colon + 1).trim();
+    const found = job ? await books.findCustomerByDisplayName(job) : null;
+    if (found) return found;
+    throw conflict(
+      `QuickBooks has no customer or job named "${job || name}". Add the job under its customer in QuickBooks, then send again, or type the customer's name without a job.`,
+    );
+  }
+  return (
+    (await books.findCustomerByDisplayName(name)) ??
+    (await books.upsertCustomer({ displayName: name, companyName: company.trim().slice(0, 100) }))
+  );
+}
+
 /** Stable per quote and shop, so a retry after a lost response is the same create to QuickBooks. */
 async function invoiceRequestId(orgId: string, quoteId: string) {
   return (await sha256Hex(`jobshop-quote/qbo-invoice/${orgId}/${quoteId}`)).slice(0, 32);
@@ -599,6 +626,7 @@ export async function sendQuoteInvoice(
   quoteId: string,
   userId: string,
   choices: InvoiceChoice[],
+  customerName?: string | undefined,
 ): Promise<QuoteQuickBooksDto> {
   const qbo = gatewayOrThrow(ctx);
   const q = await getQuote(ctx, orgId, quoteId);
@@ -614,7 +642,10 @@ export async function sendQuoteInvoice(
   const accepted = await acceptedChoices(ctx, orgId, quoteId);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
-  const settings = await getSettings(ctx, orgId);
+  const [settings, booksName] = await Promise.all([
+    getSettings(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, customerName),
+  ]);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const billed: QuoteInvoiceLineDto[] = plan.lines.map((l) => ({
     lineId: l.lineId,
@@ -640,11 +671,7 @@ export async function sendQuoteInvoice(
     }
     if (!invoice) {
       const item = await partsItem(books, conn);
-      // An existing customer is used as it is: the shop's own record in QuickBooks is never edited.
-      const name = q.customerCompany.trim().slice(0, 500);
-      const customer =
-        (await books.findCustomerByDisplayName(name)) ??
-        (await books.upsertCustomer({ displayName: name, companyName: name.slice(0, 100) }));
+      const customer = await sendCustomer(books, booksName, q.customerCompany);
       invoice = await books.createInvoice({
         customerId: customer.id,
         docNumber,
@@ -680,6 +707,7 @@ export async function sendQuoteInvoice(
       sentBy: userId,
     })
     .onConflictDoNothing();
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, customerName);
   ctx.logger.info("quickbooks.quote_invoice_sent", { orgId, quoteId, invoiceId });
   return quoteQuickBooks(ctx, orgId, quoteId);
 }

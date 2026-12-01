@@ -65,7 +65,8 @@ export function mediaFor(piece, images) {
 }
 
 export function cardHTML(piece, images = null) {
-  const href = `product.html?id=${encodeURIComponent(piece.id)}&kind=jewelry`;
+  // No jewelry product page yet (it arrives with the jewelry catalogue v2), so
+  // a card is not a link: a link here opened "We couldn't find that piece".
   const m = mediaFor(piece, images);
   let media;
   if (m && m.ai) {
@@ -74,7 +75,8 @@ export function cardHTML(piece, images = null) {
   } else if (m) {
     media = `<div class="card__flat" role="img" aria-label="${esc(m.alt)}">${m.svg}</div><span class="flat-label">CAD preview</span>`;
   } else {
-    media = '<div class="jw-noimg" aria-hidden="true"><span class="ornament"></span></div>';
+    // No render yet: a compact band instead of a large blank image area.
+    media = null;
   }
   const { metals, stones } = choices(piece);
   const meta = [categoryLabel(piece.category)];
@@ -85,15 +87,15 @@ export function cardHTML(piece, images = null) {
     ? `<span class="price"><span class="price__amount">${esc(formatRange(range))}</span></span>
       <span class="badge badge--estimate" title="A planning estimate until a maker quotes in writing">Estimate</span>`
     : '<span class="price"><span class="price__amount">Quoted per piece</span></span>';
-  return `<li><a class="card" href="${esc(href)}" data-id="${esc(piece.id)}">
-  <div class="card__media">${media}</div>
+  return `<li><article class="card" data-id="${esc(piece.id)}">
+  ${media ? `<div class="card__media">${media}</div>` : '<p class="jw-soon">CAD preview coming</p>'}
   <div class="card__body">
     <h3 class="card__title">${esc(piece.name)}</h3>
     <p class="card__meta">${esc(meta.join(' · '))}</p>
     ${piece.description ? `<p class="jw-desc">${esc(piece.description)}</p>` : ''}
     <div class="card__foot">${priceHTML}</div>
   </div>
-</a></li>`;
+</article></li>`;
 }
 
 /** The whole collection, grouped by category. '' when there are no pieces. */

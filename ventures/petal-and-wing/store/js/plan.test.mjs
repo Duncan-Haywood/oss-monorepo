@@ -85,10 +85,12 @@ test('budget ceiling lowers the plan cost, and trim fits it', () => {
   const tight = buildPlan(cat, { size: 30, budget }, { priceOf });
   assert.equal(tight.items.length, 30);
   assert.ok(summarize(cat, tight).totals.price[1] < freeHi);
-  const tiny = buildPlan(cat, { size: 30, budget: 1000 }, { priceOf });
+  // $2,000 is under 30 pieces' low estimate but above the one-time charges.
+  const tiny = buildPlan(cat, { size: 30, budget: 2000 }, { priceOf });
   assert.equal(summarize(cat, tiny).fits, 'over');
   const trimmed = trimToBudget(cat, tiny, { priceOf });
-  assert.ok(summarize(cat, trimmed).totals.price[1] <= 1000);
+  assert.ok(trimmed.items.length > 0, 'the trim keeps some pieces');
+  assert.ok(summarize(cat, trimmed).totals.price[1] <= 2000, 'pieces plus one-time charges fit');
 });
 
 test('edits: swap, remove, add, colour choices', () => {
