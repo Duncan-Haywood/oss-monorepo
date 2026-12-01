@@ -18,12 +18,15 @@ export const DEFAULT_DEPOSIT_PCT = 0.3;
 // Python's round(x, nd): round half to even on the exact binary value.
 export function pyRound(x, nd = 0) {
   if (!Number.isFinite(x)) return x;
-  const f = 10 ** nd;
-  const y = x * f;
-  // An exact tie (e.g. 0.25 to 1 place): Python rounds half to even.
-  if (y / f === x && !Number.isInteger(y) && Number.isInteger(y * 2)) {
-    const lo = Math.floor(y);
-    return (lo % 2 === 0 ? lo : lo + 1) / f;
+  // toFixed(100) prints the exact binary value; a tie is "5" then only zeros.
+  const exact = Math.abs(x).toFixed(100);
+  const dot = exact.indexOf('.');
+  const rest = exact.slice(dot + 1 + nd);
+  if (/^50*$/.test(rest)) {
+    const f = 10 ** nd;
+    const lo = Math.floor(Math.abs(x) * f); // exact: a tie sits on k + 0.5
+    const even = lo % 2 === 0 ? lo : lo + 1;
+    return (Math.sign(x) * even) / f;
   }
   // Otherwise toFixed, like Python, rounds the exact binary value.
   return Number(x.toFixed(nd));
