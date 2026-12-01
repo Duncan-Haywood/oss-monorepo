@@ -9200,6 +9200,7 @@ Start free
 - A "Follow up" card on the quote log: quotes due today, longest overdue first, with contact, total, sent day, valid-until, estimator and the last note
 - "Log follow-up" records what happened and the next day: in 1 to 14 days, a date, or no more follow-ups
 - "Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email's thread, with the PDF again if you like, and it is logged with the next day
+- A shop follow-up template on the rate card, with the contact, quote number, sent day and estimator filled in, so every follow-up starts in the shop's own words; an admin can save an edited follow-up as the template
 - One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow
 - Quotes expire the day after their valid-until day, and Revise starts the next revision
 - The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
