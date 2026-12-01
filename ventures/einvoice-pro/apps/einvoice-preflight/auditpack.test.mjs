@@ -52,8 +52,25 @@ test("stays dark until a checkout link is set, and unlock never throws", async (
   assert.equal((await checkLicence("ABCD-1234-EFGH", { url: "https://x.test/v", fetch: boom })).valid, false);
 });
 
-test("the committed sample pack is what the code produces today", async () => {
+test("the committed sample pack is what the code produces today", async (t) => {
   const { samplePack } = await import("./build-sample-pack.mjs");
   const { readFileSync } = await import("node:fs");
-  assert.equal(readFileSync(new URL("./sample-audit-pack.html", import.meta.url), "utf8"), await samplePack());
+  let html;
+  try {
+    html = await samplePack();
+  } catch (e) {
+    if (/official rules unavailable/.test(String(e))) return t.skip("official rules need slimdom and fontoxpath");
+    throw e;
+  }
+  assert.equal(readFileSync(new URL("./sample-audit-pack.html", import.meta.url), "utf8"), html);
+});
+
+// Quality audit 2026-12-01: the pack was built without the official rules and showed
+// examples/ubl-invoice.xml as PASS although KoSIT's BR-DE-2 and BR-DE-9 failed it.
+test("the examples the sample pack calls clean pass the official rules too", async (t) => {
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => new Uint8Array(readFileSync(new URL(`./examples/${f}`, import.meta.url)));
+  const r = await preflightDocuments([{ name: "ubl-invoice.xml", source: read("ubl-invoice.xml") }, { name: "xrechnung-cii-invoice.xml", source: read("xrechnung-cii-invoice.xml") }], { schematron: true });
+  if (r.reports.some((x) => x.schematron !== "ok")) return t.skip("official rules need slimdom and fontoxpath");
+  for (const x of r.reports) assert.deepEqual(x.errors.filter((e) => e.severity !== "information").map((e) => e.rule), [], x.file);
 });

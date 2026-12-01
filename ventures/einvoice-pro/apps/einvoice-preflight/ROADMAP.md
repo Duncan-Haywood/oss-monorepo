@@ -649,16 +649,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 From [`2026-12-01-einvoice-pro.json`](../../../../portfolio/quality/audits/2026-12-01-einvoice-pro.json),
 the first audit of the paid edition (claims 2, the only gate it missed):
 
-- None of the 154 explanation templates covers an official CEN or KoSIT BR-* rule; those need a
-  language model, and the deploy configures no model key, so they come back with the original
-  message and a notice. `ventures/einvoice-pro/README.md` says so since 2026-12-01; the site copy
-  ("Your users see BR-CO-15 ...", `apps/einvoice-site/content/i18n/*.mjs`) still promises more.
-  Either template the common BR-CO/BR-S/BR-DE rules or soften the copy in all four languages.
-- The sample audit pack (`build-sample-pack.mjs`) is built without the official rules, so it shows
-  `examples/ubl-invoice.xml` as PASS although XRechnung's BR-DE-2 and BR-DE-9 fail it.
-- `examples/xrechnung-cii-invoice.xml` uses KoSIT's placeholder Leitweg-ID with wrong check digits
-  (XR-002 fails it); `examples/ubl-invoice.xml:17` has a stale comment about discounts; the German
-  fallback notice in `pro/explain.mjs` calls KoSIT's German BR-DE messages "Englisch".
+Closed since (2026-12-01): the official rules are explained without a model (official-rule-templates,
+official-code-list-explain: 206 rules in DE/FR/NL/EN; the long tail of BR-CO and Peppol still needs a
+model, see the Done entries); the German fallback notice no longer says "Englisch" for KoSIT's German
+BR-DE messages (`CHECKER_NOTICE_ORIGINAL`). And (audit-gaps-sample-pack): the sample audit pack is
+built with the official rules and refuses to build without them; `examples/ubl-invoice.xml` now carries
+a seller contact, the buyer's post code and a delivery date, so it passes KoSIT's rules (it failed
+BR-DE-2 and BR-DE-9 while the pack called it PASS); the stale discount comment is gone; the XRechnung
+CII invoice and credit note carry a Leitweg-ID with valid check digits (`04011000-12345-03`, was `-34`),
+and einvoice-site's worked example puts its one wrong digit on that (`-04`). The same fixes are in the
+free edition. `auditpack.test.mjs` holds both clean examples to zero official errors. Open: the site copy
+still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
+template the rest of BR-CO and Peppol.
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
