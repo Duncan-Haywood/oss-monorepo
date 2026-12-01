@@ -99,19 +99,22 @@ export function rfiPdf(doc: RfiDocument): Uint8Array {
   const ensure = (h: number) => {
     if (y + h > FOOTER_TOP - 10) newPage();
   };
-  const block = (head: string, body: string) => {
+  // `tail` is the room, below the body's last line, that what follows needs on the same page (the
+  // response's "Answered:" line): the last line moves to the next page with it rather than leave it
+  // starting a page alone, and a one-line body takes its heading along too.
+  const block = (head: string, body: string, tail = 0) => {
+    const lines = body
+      .split(/\r?\n/)
+      .flatMap((para) => (para.trim() ? wrapText(para, width, 9.5) : [""]));
     y += 26;
-    ensure(32);
+    ensure(lines.length === 1 ? Math.max(32, 16 + tail) : 32);
     page.text(M, y, head, { size: 11, font: "bold" });
     y += 2;
-    for (const para of body.split(/\r?\n/)) {
-      const lines = para.trim() ? wrapText(para, width, 9.5) : [""];
-      for (const l of lines) {
-        ensure(14);
-        y += 13;
-        page.text(M, y, l, { size: 9.5 });
-      }
-    }
+    lines.forEach((l, i) => {
+      ensure(i === lines.length - 1 ? 14 + tail : 14);
+      y += 13;
+      page.text(M, y, l, { size: 9.5 });
+    });
   };
 
   y = 204;
@@ -149,7 +152,9 @@ export function rfiPdf(doc: RfiDocument): Uint8Array {
   page.text(M + 6, y, impactText("Time", rfi.timeImpact), { size: 9.5 });
 
   if (rfi.answeredOn) {
-    block("Response", rfi.answer ?? "(answer not entered here)");
+    // The "Answered:" line (18 below the last line, 16 tall) and the change order line under it
+    // stay on the page of the response's last line.
+    block("Response", rfi.answer ?? "(answer not entered here)", rfi.changeOrderNumber ? 45 : 33);
     y += 18;
     ensure(16);
     const by = [rfi.answeredBy, rfi.answeredOn].filter(Boolean).join(", ");

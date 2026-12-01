@@ -38,7 +38,7 @@ export const STATUSES = [
 export const STATUS_LABELS = {
   quote_requested: 'Quote requested',
   deposit_paid: 'Deposit paid',
-  pattern_toile: 'Pattern and toile',
+  pattern_toile: 'Fit block and patterns',
   fitting: 'Fitting',
   production: 'Production',
   finishing: 'Finishing',

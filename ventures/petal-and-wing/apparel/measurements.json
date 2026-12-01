@@ -1,46 +1,306 @@
 {
   "_note": "Canonical client measurements, in cm unless stated. groups decide which pieces need them. Take over light underwear, standing relaxed, tape snug but not tight, with a helper.",
   "groups": {
-    "upper": ["dress", "top", "knit", "outerwear", "suit", "lounge", "swim"],
-    "lower": ["dress", "trouser", "skirt", "outerwear", "suit", "lounge", "swim"],
-    "foot": ["shoe"],
-    "hand": ["accessory"]
+    "upper": [
+      "dress",
+      "top",
+      "knit",
+      "outerwear",
+      "suit",
+      "lounge",
+      "swim"
+    ],
+    "lower": [
+      "dress",
+      "trouser",
+      "skirt",
+      "outerwear",
+      "suit",
+      "lounge",
+      "swim"
+    ],
+    "foot": [
+      "shoe"
+    ],
+    "hand": [
+      "accessory"
+    ],
+    "head": []
   },
   "items": [
-    {"id": "height", "label": "Height (barefoot)", "group": "always", "how": "Stand against a wall, heels touching it; mark the top of the head with a book held level.", "min": 130, "max": 210},
-    {"id": "heel_height", "label": "Usual heel height worn", "group": "lower", "how": "Height of the heel you will most often wear with long pieces (0 for flats).", "min": 0, "max": 15},
-    {"id": "neck", "label": "Neck", "group": "upper", "how": "Around the base of the neck, where a shirt collar sits; one finger under the tape.", "min": 25, "max": 50},
-    {"id": "shoulder", "label": "Shoulder width", "group": "upper", "how": "Across the back from the bony tip of one shoulder to the other.", "min": 30, "max": 52},
-    {"id": "bust", "label": "Full bust", "group": "upper", "how": "Around the fullest part of the bust, tape level across the back, wearing the bra you'd wear with the pieces.", "min": 70, "max": 150},
-    {"id": "underbust", "label": "Underbust", "group": "upper", "how": "Directly under the bust, around the ribcage, tape level.", "min": 60, "max": 130},
-    {"id": "bust_point", "label": "Shoulder to bust point", "group": "upper", "how": "From the shoulder at the neck base straight down to the fullest point of the bust.", "min": 18, "max": 40},
-    {"id": "bust_span", "label": "Bust point to bust point", "group": "upper", "how": "Straight across between the two fullest points.", "min": 12, "max": 30},
-    {"id": "front_waist", "label": "Shoulder to waist (front)", "group": "upper", "how": "From the shoulder at the neck base, over the bust point, down to the natural waist.", "min": 32, "max": 60},
-    {"id": "back_waist", "label": "Nape to waist (back)", "group": "upper", "how": "From the bone at the base of the neck straight down the spine to the natural waist.", "min": 32, "max": 52},
-    {"id": "waist", "label": "Natural waist", "group": "both", "how": "Around the narrowest part of the torso (bend sideways: it's the crease). Tie a ribbon there for the next measurements.", "min": 50, "max": 140},
-    {"id": "high_hip", "label": "High hip", "group": "lower", "how": "Around the top of the hip bones, about 10 cm below the waist.", "min": 65, "max": 150},
-    {"id": "hip", "label": "Full hip", "group": "lower", "how": "Around the fullest part of the seat, feet together, tape level.", "min": 75, "max": 160},
-    {"id": "arm_length", "label": "Arm length", "group": "upper", "how": "Shoulder tip, over a slightly bent elbow, to the wrist bone.", "min": 45, "max": 72},
-    {"id": "bicep", "label": "Upper arm", "group": "upper", "how": "Around the fullest part of the upper arm, arm relaxed.", "min": 20, "max": 50},
-    {"id": "wrist", "label": "Wrist", "group": "upper", "how": "Around the wrist bone.", "min": 12, "max": 22},
-    {"id": "waist_to_knee", "label": "Waist to knee", "group": "lower", "how": "From the waist ribbon down the side to the middle of the knee.", "min": 45, "max": 75},
-    {"id": "waist_to_floor", "label": "Waist to floor (barefoot)", "group": "lower", "how": "From the waist ribbon down the side to the floor.", "min": 80, "max": 130},
-    {"id": "rise", "label": "Crotch depth (seated)", "group": "lower", "how": "Sit on a hard chair; measure at the side from the waist ribbon straight down to the seat.", "min": 18, "max": 38},
-    {"id": "inseam", "label": "Inside leg", "group": "lower", "how": "From the crotch down the inside of the leg to the floor, barefoot.", "min": 60, "max": 95},
-    {"id": "thigh", "label": "Thigh", "group": "lower", "how": "Around the fullest part of one thigh, just below the crotch.", "min": 35, "max": 85},
-    {"id": "calf", "label": "Calf", "group": "foot", "how": "Around the fullest part of the calf (needed for boots).", "min": 25, "max": 55},
-    {"id": "foot_length", "label": "Foot length (each foot)", "group": "foot", "how": "Standing, heel against a wall on paper; mark the longest toe. Measure both feet and enter the longer.", "min": 20, "max": 30},
-    {"id": "foot_width", "label": "Foot width", "group": "foot", "how": "Standing on paper, the widest part of the forefoot (across the joints at the base of the toes).", "min": 7, "max": 12},
-    {"id": "ball_girth", "label": "Ball girth", "group": "foot", "how": "Tape around the widest part of the forefoot, standing.", "min": 19, "max": 28},
-    {"id": "instep", "label": "Instep girth", "group": "foot", "how": "Tape around the foot over the highest point of the instep and under the arch.", "min": 20, "max": 30},
-    {"id": "hand", "label": "Hand circumference", "group": "hand", "how": "Around the knuckles of the dominant hand, thumb excluded, hand flat.", "min": 15, "max": 24}
+    {
+      "id": "height",
+      "label": "Height (barefoot)",
+      "group": "always",
+      "how": "Stand against a wall, heels touching it; mark the top of the head with a book held level.",
+      "min": 130,
+      "max": 210
+    },
+    {
+      "id": "heel_height",
+      "label": "Usual heel height worn",
+      "group": "lower",
+      "how": "Height of the heel you will most often wear with long pieces (0 for flats).",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "neck",
+      "label": "Neck",
+      "group": "upper",
+      "how": "Around the base of the neck, where a shirt collar sits; one finger under the tape.",
+      "min": 25,
+      "max": 50
+    },
+    {
+      "id": "shoulder",
+      "label": "Shoulder width",
+      "group": "upper",
+      "how": "Across the back from the bony tip of one shoulder to the other.",
+      "min": 30,
+      "max": 52
+    },
+    {
+      "id": "bust",
+      "label": "Full bust",
+      "group": "upper",
+      "how": "Around the fullest part of the bust, tape level across the back, wearing the bra you'd wear with the pieces.",
+      "min": 70,
+      "max": 150
+    },
+    {
+      "id": "underbust",
+      "label": "Underbust",
+      "group": "upper",
+      "how": "Directly under the bust, around the ribcage, tape level.",
+      "min": 60,
+      "max": 130
+    },
+    {
+      "id": "bust_point",
+      "label": "Shoulder to bust point",
+      "group": "upper",
+      "how": "From the shoulder at the neck base straight down to the fullest point of the bust.",
+      "min": 18,
+      "max": 40
+    },
+    {
+      "id": "bust_span",
+      "label": "Bust point to bust point",
+      "group": "upper",
+      "how": "Straight across between the two fullest points.",
+      "min": 12,
+      "max": 30
+    },
+    {
+      "id": "front_waist",
+      "label": "Shoulder to waist (front)",
+      "group": "upper",
+      "how": "From the shoulder at the neck base, over the bust point, down to the natural waist.",
+      "min": 32,
+      "max": 60
+    },
+    {
+      "id": "back_waist",
+      "label": "Nape to waist (back)",
+      "group": "upper",
+      "how": "From the bone at the base of the neck straight down the spine to the natural waist.",
+      "min": 32,
+      "max": 52
+    },
+    {
+      "id": "waist",
+      "label": "Natural waist",
+      "group": "both",
+      "how": "Around the narrowest part of the torso (bend sideways: it's the crease). Tie a ribbon there for the next measurements.",
+      "min": 50,
+      "max": 140
+    },
+    {
+      "id": "high_hip",
+      "label": "High hip",
+      "group": "lower",
+      "how": "Around the top of the hip bones, about 10 cm below the waist.",
+      "min": 65,
+      "max": 150
+    },
+    {
+      "id": "hip",
+      "label": "Full hip",
+      "group": "lower",
+      "how": "Around the fullest part of the seat, feet together, tape level.",
+      "min": 75,
+      "max": 160
+    },
+    {
+      "id": "arm_length",
+      "label": "Arm length",
+      "group": "upper",
+      "how": "Shoulder tip, over a slightly bent elbow, to the wrist bone.",
+      "min": 45,
+      "max": 72
+    },
+    {
+      "id": "bicep",
+      "label": "Upper arm",
+      "group": "upper",
+      "how": "Around the fullest part of the upper arm, arm relaxed.",
+      "min": 20,
+      "max": 50
+    },
+    {
+      "id": "wrist",
+      "label": "Wrist",
+      "group": "upper",
+      "how": "Around the wrist bone.",
+      "min": 12,
+      "max": 22
+    },
+    {
+      "id": "waist_to_knee",
+      "label": "Waist to knee",
+      "group": "lower",
+      "how": "From the waist ribbon down the side to the middle of the knee.",
+      "min": 45,
+      "max": 75
+    },
+    {
+      "id": "waist_to_floor",
+      "label": "Waist to floor (barefoot)",
+      "group": "lower",
+      "how": "From the waist ribbon down the side to the floor.",
+      "min": 80,
+      "max": 130
+    },
+    {
+      "id": "rise",
+      "label": "Crotch depth (seated)",
+      "group": "lower",
+      "how": "Sit on a hard chair; measure at the side from the waist ribbon straight down to the seat.",
+      "min": 18,
+      "max": 38
+    },
+    {
+      "id": "inseam",
+      "label": "Inside leg",
+      "group": "lower",
+      "how": "From the crotch down the inside of the leg to the floor, barefoot.",
+      "min": 60,
+      "max": 95
+    },
+    {
+      "id": "thigh",
+      "label": "Thigh",
+      "group": "lower",
+      "how": "Around the fullest part of one thigh, just below the crotch.",
+      "min": 35,
+      "max": 85
+    },
+    {
+      "id": "calf",
+      "label": "Calf",
+      "group": "foot",
+      "how": "Around the fullest part of the calf (needed for boots).",
+      "min": 25,
+      "max": 55
+    },
+    {
+      "id": "foot_length",
+      "label": "Foot length (each foot)",
+      "group": "foot",
+      "how": "Standing, heel against a wall on paper; mark the longest toe. Measure both feet and enter the longer.",
+      "min": 20,
+      "max": 30
+    },
+    {
+      "id": "foot_width",
+      "label": "Foot width",
+      "group": "foot",
+      "how": "Standing on paper, the widest part of the forefoot (across the joints at the base of the toes).",
+      "min": 7,
+      "max": 12
+    },
+    {
+      "id": "ball_girth",
+      "label": "Ball girth",
+      "group": "foot",
+      "how": "Tape around the widest part of the forefoot, standing.",
+      "min": 19,
+      "max": 28
+    },
+    {
+      "id": "instep",
+      "label": "Instep girth",
+      "group": "foot",
+      "how": "Tape around the foot over the highest point of the instep and under the arch.",
+      "min": 20,
+      "max": 30
+    },
+    {
+      "id": "hand",
+      "label": "Hand circumference",
+      "group": "hand",
+      "how": "Around the knuckles of the dominant hand, thumb excluded, hand flat.",
+      "min": 15,
+      "max": 24
+    },
+    {
+      "id": "head",
+      "label": "Head circumference",
+      "group": "head",
+      "how": "Around the head just above the eyebrows and ears, where a hat sits, tape snug but not tight.",
+      "min": 48,
+      "max": 64
+    }
   ],
   "checks": [
-    {"if": ["bust", "underbust"], "rule": "bust > underbust", "msg": "Full bust should be larger than underbust."},
-    {"if": ["hip", "waist"], "rule": "hip > waist", "msg": "Full hip is usually larger than the waist; please re-check both."},
-    {"if": ["high_hip", "hip"], "rule": "high_hip <= hip + 2", "msg": "High hip is usually smaller than full hip."},
-    {"if": ["waist_to_floor", "waist_to_knee"], "rule": "waist_to_floor > waist_to_knee + 25", "msg": "Waist to floor should be well over waist to knee."},
-    {"if": ["height", "waist_to_floor"], "rule": "waist_to_floor > height * 0.5 && waist_to_floor < height * 0.72", "msg": "Waist to floor looks out of proportion to height."},
-    {"if": ["inseam", "waist_to_floor"], "rule": "inseam < waist_to_floor", "msg": "Inside leg must be shorter than waist to floor."}
+    {
+      "if": [
+        "bust",
+        "underbust"
+      ],
+      "rule": "bust > underbust",
+      "msg": "Full bust should be larger than underbust."
+    },
+    {
+      "if": [
+        "hip",
+        "waist"
+      ],
+      "rule": "hip > waist",
+      "msg": "Full hip is usually larger than the waist; please re-check both."
+    },
+    {
+      "if": [
+        "high_hip",
+        "hip"
+      ],
+      "rule": "high_hip <= hip + 2",
+      "msg": "High hip is usually smaller than full hip."
+    },
+    {
+      "if": [
+        "waist_to_floor",
+        "waist_to_knee"
+      ],
+      "rule": "waist_to_floor > waist_to_knee + 25",
+      "msg": "Waist to floor should be well over waist to knee."
+    },
+    {
+      "if": [
+        "height",
+        "waist_to_floor"
+      ],
+      "rule": "waist_to_floor > height * 0.5 && waist_to_floor < height * 0.72",
+      "msg": "Waist to floor looks out of proportion to height."
+    },
+    {
+      "if": [
+        "inseam",
+        "waist_to_floor"
+      ],
+      "rule": "inseam < waist_to_floor",
+      "msg": "Inside leg must be shorter than waist to floor."
+    }
   ]
 }

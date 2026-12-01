@@ -1,0 +1,307 @@
+{
+  "date": "2026-12-01",
+  "subject": "ventures/machine-shop-guides",
+  "stratum": "venture",
+  "seed": "2026-12-01-paid-census",
+  "drawn_by": "census",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a quality manager at a small AS9100-registered, CMMC Level 2-bound CNC job shop who also does the estimating; they check first that the SPRS arithmetic uses the DoD Assessment Methodology Annex A weights (5/3/1, the two partial-credit cases, no score without an SSP) and the 32 CFR 170.21 Conditional rules, that DFARS 252.204-7012's 72-hour and 90-day clocks are right, that bar-stock weights match a mill's weight-per-foot table, and that the quoting arithmetic (machine hour rate, lot cost, quantity breaks) ties to a hand sum",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed against sources the author did not write. SPRS: dumped sprs-data.mjs weights by value (node -e over REQUIREMENTS): 44 five-point, 14 three-point, 51 one-point, 3.12.4 unscored, sum 313, so the floor is 110-313 = -203; the 5- and 3-point lists match the DoD Assessment Methodology v1.2.1 Annex A as I know it, partial credit 3.5.3 and 3.13.11 at 3, POA&M-prohibited set 3.1.20, 3.1.22, 3.12.4, 3.10.3-5 = 32 CFR 170.21(a)(2)(iii). scoreSprs: all not_met -> -203 and sspMissing; 22 one-point non-prohibited gaps -> 88 and conditional.possible true; adding 3.1.20 -> prohibited. Level 1: L1_OBJECTIVES counts 59 objectives over 15 requirements (6,2,6,5,3,3,2,4,6,8,2,6,2,1,3), the NIST SP 800-171A count usually cited for CMMC L1. Bar stock (barstock.mjs) at 7.85 g/cm3 against the standard steel weight-per-foot table (0.2836 lb/in3): 1 in round 2.673 lb/ft (table 2.67), 1 in hex 2.947 (2.95), 1 in square 3.403 (3.40), 2 in OD x .25 wall tube 4.678 (hand 4.677); 50x10 mm flat 3.925 kg/m (hand 500 mm2 x 7.85); the page example by hand 24.822 lb bar, floor(141/2.405) = 58 parts, $1.9258/part, 5 bars, $558.49 - identical. Machine hour rate EXAMPLE by an independent python sum: VMC 50.8217 / 82.4884 / 98.986 quoted, 5-axis 95.2381 / 177.0563, blended 123.6069 - identical. quote.mjs costLot hand case (q=50) cost 1095, price 1368.75, each 27.375 - identical. calibrate.mjs median 1.15 and p25 1.025 (type-7 quantile) and 173.33 quoted cycle hours on a 6-job CSV I wrote - identical. DFARS 7012: under TZ=America/New_York, discovery 2026-03-06 14:30 -> report due 2026-03-09 15:30 local (72 elapsed hours across the DST change), image hold 90 calendar days from report = python datetime. affirm.mjs: 2026-09-01 + 180 d = 2027-02-28 and 2026-11-01 + 180 d = 2027-04-30 (python). cost.mjs stated totals (L1 small $5,977; L2 Self $37,196; L2 C3PAO $104,670 small, $117,768 other) match the figures published in the final rule's RIA as widely reported. STEP reader: node fixtures/geometry/corpus_check.mjs fixtures/geometry -> 9 kernel-truth parts, 8 exact, worst under 1e-7 mm, spline-revolve 2.78 mm over, as SOURCES.md states. Held at 3, not 4: density presets not re-read from a primary source (304 at 8.00 vs ~7.93 g/cm3), and 59 of the 68 geometry parts are not in the tree.",
+    "completeness": "Checked end to end in code: SPRS calculator and Conditional check, L1 self-assessment data, bar stock, machine hour rate, job-shop quote and breaks, quote-vs-actual calibration, DFARS incident clocks, affirmation schedule, CMMC cost table, FAI requirement reading (13 callouts: bilateral, unequal, limit, MAX, Ra, GD&T with MMC note, thread as attribute, 2X prefix/suffix; bare nominal without general tolerance is 'unread', never passed), STEP corpus. Counted claims verified: scope.mjs 17 quotes, iso-clauses 47, rfq 13 clauses. node quote-template.mjs --check and node ca-log-template.mjs --check exit 0; soffice is installed so the LibreOffice recalculation tests ran (0 skipped). Every local href/src in the 30 HTML pages resolves (shell loop, 0 missing). No TODO/FIXME in shipped code. Served: curl https://marisstella.app/machine-shop-guides/ 200; six tool pages 200 after a 307 to extensionless URLs; served-copy.mjs reports no placeholder origin. Not walked in a browser: SSP builder, drawing review PDF reading, CoC print.",
+    "verification": "cd ventures/machine-shop-guides && node --test '*.test.mjs': 402 tests, 402 pass, 0 skipped, 4.6 s. quality_mutate.py: barstock hex area sqrt3/2 -> sqrt3/3 CAUGHT; barstock remnant dropped CAUGHT; machinerate cost-of-money (cost+salvage) -> (cost-salvage) CAUGHT; incident reportedLate > -> >= CAUGHT; sprs-data 3.14.7 weight 3 -> 1 CAUGHT (full suite); CONDITIONAL_MIN +1 CAUGHT; but sprs.mjs:52 scoreOk >= -> > SURVIVED and sprs.mjs:56 possible >= -> > SURVIVED even against the full suite: the only Conditional test sits at 106 and 103, never at the 88 boundary (defect 0). 6 of 8 caught. Regulatory text is hash-pinned to fetched GSA/eCFR fixtures; cross-product drift tests read the real apps/cmmc and apps/jobshop-quote files.",
+    "craft": "Read barstock.mjs, sprs.mjs, machinerate.mjs, quote.mjs, incident.mjs (deadlines, parseLocal), affirm.mjs exports, fai.mjs readRequirement, ssp.mjs status handling (N/A scored as met with a required reason). Pure ES modules shared by pages and tests, explicit input validation with messages, DST-correct clocks, Object.hasOwn lookups, formula-safe CSV everywhere, comma inputs refused rather than misread (machinerate num, barstock Number). Against: the formula-safe CSV cell helper is re-implemented in about a dozen modules (barstock.mjs:147, sprs.mjs, machinerate.mjs, calibrate.mjs, coc.mjs ...); part-geometry.mjs is 1,109 lines; the PDF parser is vendored in six ventures (kept equal by pdf-parser-sync.test.mjs).",
+    "claims": "Disclaimer ('not legal, compliance, financial or engineering advice', not affiliated with DoD/NIST/Cyber AB/C3PAO, 'a self-check, not an assessment') present on the served SPRS, bar stock, CoC, machine rate, CMMC cost and L1 pages (curl -sL + grep). 'Nothing you type is uploaded': grep for fetch/XMLHttpRequest/sendBeacon and external script src across *.html *.mjs finds none. 'No machining cost figure that is not the user's own input': quote.mjs and machinerate.mjs ship none; the examples are labelled invented. CTA product status (Job Shop Quote 40 RFQs/3 users free; CMMC Workspace L1 free, L2 not on sale) is generated by cta.mjs and pinned by cta.test.mjs to the apps' plans.ts (passes). SOURCES.md dates each regulatory fact and says what could not be re-read. Gaps: '68 parts against OpenCascade' is backed by 9 committed fixtures plus a seeded generator needing OCP (not installed here) (defect 3); VENTURE.yaml still calls the CMMC workspace 'in development' (defect 2).",
+    "fitness": "Walked the estimator/quality manager's jobs through the modules: SPRS self-check to a POA&M CSV marking which gaps may sit on a POA&M; L1 worksheet CSV; bar stock -> material per part -> quote breaks -> customer quote; machine rate -> quote link (query values parsed with Number and >0, so a pasted '1,100' is refused); quote-vs-actual factor; 7012 clock and checklist; affirmation .ics. A shop could finish each of those single jobs today. Gaps a quality manager hits: no records kept (by design, the paid CMMC Workspace and Job Shop Quote hold them), and nothing for measuring-equipment calibration (gauge list, intervals, recall, out-of-tolerance impact, AS9100 7.1.5 / ISO 10012); the 'calibrate' module is quote calibration, not gauge calibration (defect 1).",
+    "domain": "Compared against DoD Assessment Methodology v1.2.1 Annex A (weights, partial credit, SSP rule), 32 CFR 170.15/.16/.21/.24 (annual L1, triennial L2, 88-point floor, POA&M limits, 180-day closeout, N/A = met), DFARS 252.204-7012 (c)(1) 72 h and (e) 90 days, NIST SP 800-171A L1 objectives (59), standard bar weight tables, textbook machine-hour-rate practice (straight-line depreciation plus cost of money on average investment, overhead by billable hours, operator over utilization), AS9102 Form 3 limit reading. No departure found in what is modelled; the FAI reader is deliberately strict (no MMC bonus) and says so."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "SPRS Annex A weights: counts per value and the score floor",
+      "method": "DoD Assessment Methodology v1.2.1 Annex A (44 x 5, 14 x 3, 51 x 1, 3.12.4 no score; floor -203)",
+      "command": "node -e (group sprs-data.mjs REQUIREMENTS by weight) ; scoreSprs(all not_met)",
+      "expected": "44/14/51, sum 313, -203",
+      "observed": "44/14/51, sum 313, -203, sspMissing true",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Conditional Level 2 at exactly 88 with 22 one-point gaps; a 3.1.20 gap blocks",
+      "method": "32 CFR 170.21(a)(2)(i)-(iii)",
+      "command": "node -e scoreSprs(22 one-point not_met) then +3.1.20",
+      "expected": "88 possible; then prohibited [3.1.20]",
+      "observed": "88 true; 85 false prohibited [3.1.20]",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "CMMC Level 1 assessment objectives",
+      "method": "NIST SP 800-171A objectives for the 15 FAR 52.204-21 requirements (59 commonly cited)",
+      "command": "node -e (count l1-data.mjs L1_OBJECTIVES)",
+      "expected": "59 over 15",
+      "observed": "59 over 15",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Steel bar weight per foot, 1 in round / hex / square, 2 in x .25 tube",
+      "method": "standard steel weight table at 0.2836 lb/in3 (2.67, 2.95, 3.40) and hand area x 12 x density",
+      "command": "node -e barStock({...density 7.85})",
+      "expected": "2.67, 2.95, 3.40, 4.677",
+      "observed": "2.673, 2.947, 3.403, 4.678",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Bar stock page example: bar weight, parts per bar, cost per part, lot",
+      "method": "hand calculation (1.5 in 6061 x 144 in, 2.405 in per part, 3 in remnant, $4.50/lb, 250 parts)",
+      "command": "node -e barStock(EXAMPLE)",
+      "expected": "24.822 lb, 58, $1.9258, 5 bars, $558.49",
+      "observed": "24.822, 58, 1.9258, 5, 558.49",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Machine hour rate EXAMPLE, three machines and blended rate",
+      "method": "independent python sum of the stated method",
+      "command": "python3 -c (hand sums) ; node -e machineRates(EXAMPLE)",
+      "expected": "50.8217 / 82.4884 / 98.986; 95.2381 / 177.0563; blended 123.6069",
+      "observed": "identical to 4 dp",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Job-shop lot cost at q=50 with scrap, setup, amortised programming, other op",
+      "method": "hand calculation",
+      "command": "node -e costLot(i,50)",
+      "expected": "cost 1095, price 1368.75",
+      "observed": "1095, 1368.75",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "DFARS 7012 72-hour report deadline across the US DST change; 90-day image hold",
+      "method": "DFARS 252.204-7012 (c)(1)(ii), (e); python datetime",
+      "command": "TZ=America/New_York node -e deadlines(discoveredAt 2026-03-06T14:30)",
+      "expected": "2026-03-09 15:30 local (72 elapsed h)",
+      "observed": "2026-03-09 15:30, 72 h",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Conditional closeout 180 days from status date",
+      "method": "32 CFR 170.21(b); python timedelta",
+      "command": "node -e dueDates(l2c3pao conditional 2026-11-01)",
+      "expected": "2027-04-30",
+      "observed": "2027-04-30",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "quote-vs-actual median ratio and quartile",
+      "method": "hand median and type-7 quantile on 6 jobs",
+      "command": "node -e calibrate(csv)",
+      "expected": "median 1.15, p25 1.025, 173.33 quoted cycle h",
+      "observed": "1.15, 1.025, 173.33",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "STEP box never smaller than the part, worst overstatement",
+      "method": "OpenCascade kernel truth in fixtures/geometry/truth.json",
+      "command": "node fixtures/geometry/corpus_check.mjs fixtures/geometry",
+      "expected": "under <= 1e-6, worst over ~2.78 mm",
+      "observed": "9 parts, 8 exact, under 1e-7, spline-revolve 2.78 mm",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "full test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "402 pass, 0 fail, 0 skipped, 4.6 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "SPRS Conditional 88-point boundary covered by a test",
+      "method": "quality_mutate.py >= -> > at sprs.mjs:52 and :56",
+      "command": "python3 platform/ci/quality_mutate.py ventures/machine-shop-guides/sprs.mjs ... -- node --test '*.test.mjs'",
+      "expected": "caught",
+      "observed": "both survived",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "generated spreadsheets current",
+      "method": "run the generators' check mode",
+      "command": "node quote-template.mjs --check; node ca-log-template.mjs --check",
+      "expected": "exit 0",
+      "observed": "exit 0, exit 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "local links and assets in 30 pages",
+      "method": "shell loop over href/src",
+      "command": "for f in *.html ... [ -e $l ]",
+      "expected": "0 missing",
+      "observed": "0 missing",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "served pages carry disclaimer and not-affiliated line",
+      "method": "load served pages",
+      "command": "curl -sL https://marisstella.app/machine-shop-guides/<page>.html | grep",
+      "expected": "present on each",
+      "observed": "present on 6 of 6 checked",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "nothing typed is uploaded",
+      "method": "grep for network calls and external scripts",
+      "command": "grep -n 'fetch(|XMLHttpRequest|sendBeacon' *.html *.mjs",
+      "expected": "none",
+      "observed": "none",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'checked against OpenCascade on 68 parts'",
+      "method": "count committed fixtures; try the generator",
+      "command": "ls fixtures/geometry; python3 -c 'import OCP'",
+      "expected": "68 reproducible",
+      "observed": "9 committed; 60 need make_fixtures.py with OCP (not installed)",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "VENTURE.yaml product status matches the CTA",
+      "method": "compare with cta.mjs output on index.html",
+      "command": "grep -n 'in development' VENTURE.yaml index.html",
+      "expected": "CMMC Workspace open on free L1",
+      "observed": "VENTURE.yaml:2 and :11 say in development",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "gauge / measuring-equipment calibration tracking",
+      "method": "AS9100D 7.1.5, ISO 10012 recall and out-of-tolerance practice",
+      "command": "grep -il 'gauge\\|recall' *.html *.mjs; read calibrate.mjs header",
+      "expected": "a calibration tool for a quality manager",
+      "observed": "calibrate.mjs is quote-vs-actual hours; no gauge calibration",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "barstock.mjs:41",
+      "change": "case \"hex\": return Math.sqrt(3) / 2 -> Math.sqrt(3) / 3",
+      "caught": true,
+      "test_cmd": "node --test barstock.test.mjs"
+    },
+    {
+      "where": "barstock.mjs:125",
+      "change": "const usable = barMm - (lens.remnant || 0); -> const usable = barMm;",
+      "caught": true,
+      "test_cmd": "node --test barstock.test.mjs"
+    },
+    {
+      "where": "machinerate.mjs:90",
+      "change": "(m.cost + z(m.salvage)) / 2 -> (m.cost - z(m.salvage)) / 2",
+      "caught": true,
+      "test_cmd": "node --test machinerate.test.mjs"
+    },
+    {
+      "where": "incident.mjs:171",
+      "change": "reportedAfterMs > REPORT_HOURS * HOUR -> >=",
+      "caught": true,
+      "test_cmd": "node --test incident.test.mjs"
+    },
+    {
+      "where": "sprs-data.mjs:147",
+      "change": "[\"3.14.7\", 3, -> [\"3.14.7\", 1,",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "sprs.mjs:14",
+      "change": "CONDITIONAL_MIN = Math.round(MAX_SCORE * 0.8) -> + 1",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "sprs.mjs:52",
+      "change": "scoreOk: score >= CONDITIONAL_MIN -> score > CONDITIONAL_MIN",
+      "caught": false,
+      "test_cmd": "node --test sprs.test.mjs"
+    },
+    {
+      "where": "sprs.mjs:56",
+      "change": "possible: ... score >= CONDITIONAL_MIN -> score > CONDITIONAL_MIN",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "The Conditional Level 2 88-point boundary is untested: changing score >= CONDITIONAL_MIN to > in scoreOk or possible leaves all 402 tests green, so a regression would tell a shop at exactly 88 that Conditional status is out of reach. The only Conditional test uses scores 106 and 103.",
+      "where": "ventures/machine-shop-guides/sprs.test.mjs:66",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
+    },
+    {
+      "severity": "medium",
+      "what": "No measuring-equipment (gauge) calibration tool: list, interval, due/overdue recall, out-of-tolerance impact on product shipped (AS9100D 7.1.5, ISO 10012). A job-shop quality manager hits this in the first hour; the module named calibrate is quote-vs-actual hours, which the brief's 'calibration' could be mistaken for.",
+      "where": "ventures/machine-shop-guides/README.md:32",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "VENTURE.yaml describes the CMMC workspace as 'in development' and the CTA as 'in development - early access', while cta.mjs (CMMC_APP_URL set) and every page say CMMC Workspace is open free on Level 1.",
+      "where": "ventures/machine-shop-guides/VENTURE.yaml:2",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "The page's accuracy claim 'checked against OpenCascade on 68 parts' rests on 9 committed fixtures; the other 60 are regenerated by make_fixtures.py (seed 20261125) only where OpenCascade is installed, so a reader cannot reproduce 59 of the 68 from the tree.",
+      "where": "ventures/machine-shop-guides/stock-size-from-step-file.html:262",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "Density presets are handbook nominals not re-read from a primary source (SOURCES.md says so); 304 stainless is listed at 8.00 g/cm3 where 304 is about 7.93 (316 about 8.00), so 304 bar weights read about 1% heavy.",
+      "where": "ventures/machine-shop-guides/barstock.mjs:26",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "The formula-safe CSV cell helper is copied into about a dozen modules instead of shared, so a fix to the guard has to be made in each copy.",
+      "where": "ventures/machine-shop-guides/barstock.mjs:147",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
+  "verdict": "Meets the bar at 3 on every dimension. Eleven outputs recomputed against sources the author did not write all matched: SPRS Annex A weights (44/14/51, floor -203) and the 32 CFR 170.21 Conditional rules including the 88 boundary, 59 Level 1 objectives, steel bar weights against the standard table (2.673/2.947/3.403 lb/ft), the bar stock and machine-hour-rate examples to 4 dp, a hand job-shop lot cost, the DFARS 7012 72-hour clock across DST, the 180-day closeout, the quote-vs-actual median, and the STEP reader against 9 kernel-truth parts. 402 tests pass in 4.6 s with LibreOffice recalculation running; 6 of 8 seeded mutants were caught, the two survivors both at the untested 88-point Conditional boundary (sprs.test.mjs:66). Served pages load with the disclaimer and make no network calls. Not 4: the 88 boundary is untested, the 68-part geometry claim is reproducible from the tree for only 9 parts, density presets are unsourced nominals (304 at 8.00), and a quality manager would find no gauge-calibration tool."
+}

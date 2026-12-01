@@ -76,7 +76,7 @@ function writeJSON(storage, key, value) {
 /**
  * The order inside a file the cart downloads: either an order, or a
  * wardrobe.py file with the order under `order`. Null when it is not a valid
- * Petal & Wing order.
+ * Für Leya order.
  */
 export function extractOrder(json) {
   if (!isObj(json)) return null;
@@ -109,7 +109,7 @@ const orderOf = (rec) => extractOrder(rec.file) || {};
  */
 export function recordOrder(storage, file, now = new Date()) {
   const order = extractOrder(file);
-  if (!order) return { ok: false, number: '', reason: 'This is not a Petal & Wing order file.' };
+  if (!order) return { ok: false, number: '', reason: 'This is not a Für Leya order file.' };
   const rest = loadOrders(storage).filter((r) => r.number !== order.number);
   const list = [{ number: order.number, savedAt: new Date(now).toISOString(), file }, ...rest].slice(0, MAX_ORDERS);
   const ok = writeJSON(storage, ORDERS_KEY, list);
@@ -247,7 +247,7 @@ export function exportAll(storage, now = new Date()) {
     kind: EXPORT_KIND,
     version: EXPORT_VERSION,
     exportedAt: new Date(now).toISOString(),
-    note: 'Petal & Wing data from one browser: cart, measurements, details, plans and order files. Keep it private: it holds your measurements and contact details.',
+    note: 'Für Leya data from one browser: cart, measurements, details, plans and order files. Keep it private: it holds your measurements and contact details.',
     data,
     rawKeys,
   };
@@ -273,12 +273,12 @@ export function parseImport(input) {
   const fail = (error) => ({ ok: false, entries: [], skipped: [], error });
   let obj = input;
   if (typeof input === 'string') {
-    if (input.length > MAX_IMPORT) return fail('That file is too large to be a Petal & Wing export.');
+    if (input.length > MAX_IMPORT) return fail('That file is too large to be a Für Leya export.');
     try { obj = JSON.parse(input); } catch { return fail('That file is not readable JSON.'); }
   }
   if (!isObj(obj) || obj.kind !== EXPORT_KIND || !isObj(obj.data)) {
     if (extractOrder(obj)) return fail('That is an order file, not a full export. Add it under "Past orders" instead.');
-    return fail('That file is not a Petal & Wing data export.');
+    return fail('That file is not a Für Leya data export.');
   }
   if (Number(obj.version) > EXPORT_VERSION) return fail('That export comes from a newer version of the store. Refresh the page and try again.');
   const entries = [];
@@ -559,7 +559,7 @@ export async function init(doc = document) {
     if (!parsed.ok) { say(parsed.error); return; }
     const mode = $('#ac-import-merge').checked ? 'merge' : 'replace';
     if (mode === 'replace' && globalThis.confirm
-      && !globalThis.confirm('Importing replaces the Petal & Wing data in this browser with the file. Continue?')) return;
+      && !globalThis.confirm('Importing replaces the Für Leya data in this browser with the file. Continue?')) return;
     const res = applyImport(store, parsed, { mode });
     say(res.ok
       ? `Imported ${res.written.length} item${res.written.length === 1 ? '' : 's'}${parsed.skipped.length ? ` (skipped ${parsed.skipped.length} unknown)` : ''}.`
@@ -572,7 +572,7 @@ export async function init(doc = document) {
     if (globalThis.confirm && !globalThis.confirm('Delete your cart, measurements, details, plans and kept order files from this browser? This cannot be undone. Export a copy first if you want one.')) return;
     const removed = deleteAll(store);
     globalThis.dispatchEvent?.(new Event('pw:cart'));
-    say(removed.length ? 'Deleted. Nothing from Petal & Wing is left in this browser except your choice about usage counting, if you made one.' : 'There was nothing to delete.');
+    say(removed.length ? 'Deleted. Nothing from Für Leya is left in this browser except your choice about usage counting, if you made one.' : 'There was nothing to delete.');
     renderAll();
   });
 

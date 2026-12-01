@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIEN_DEADLINE_STATES } from "./lien-deadline";
-import { stateName, stateOptionGroups, US_STATES } from "./us-states";
+import { stateName, stateOptionGroups, stateOptionGroupsLedBy, US_STATES } from "./us-states";
 
 describe("the property-state picker's list", () => {
   it("has the fifty states and DC, each code once", () => {
@@ -31,5 +31,22 @@ describe("the property-state picker's list", () => {
   it("names a code", () => {
     expect(stateName("md")).toBe("Maryland");
     expect(stateName("ZZ")).toBe("ZZ");
+  });
+});
+
+describe("a panel's own lead states (the waiver and notice pickers)", () => {
+  it("leads with the given states, the rest after, together the whole list", () => {
+    const g = stateOptionGroupsLedBy(["tx", "AZ", "ZZ"]);
+    expect(g.counted.map((s) => s.code)).toEqual(["AZ", "TX"]);
+    expect(g.counted.length + g.other.length).toBe(51);
+    expect(g.other.some((s) => s.code === "TX")).toBe(false);
+  });
+
+  it("still keeps a saved code that is not a state", () => {
+    expect(stateOptionGroupsLedBy(["TX"], "PR").saved).toEqual({
+      code: "PR",
+      name: "PR (as saved)",
+    });
+    expect(stateOptionGroupsLedBy([], "TX").saved).toBeNull();
   });
 });
