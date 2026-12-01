@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqygHFBkYruZ848Uz49t",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T13:39:19Z",
+  "ended": "2026-12-01T13:45:27Z",
+  "wall_minutes": 11.51,
+  "tokens_in": 6113685,
+  "tokens_out": 32904,
+  "cost_usd": 2.8403,
+  "tool_calls": 60,
+  "task": "bet #5 seller-books front door: /quickbooks-for-resellers",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21064",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    "venture-preflight flagged 4 unguarded object-map lookups in the new page; fixed before merge"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim reported 15 alerts queued and 15 claimed; fine, but took about 3 min of wall time before routing could start"
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
+      "issue": "the 160-character description budget is only found by running the full suite; a new page's own test cannot see it, so the first full run failed once on a 164-character description"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets led with DEPLOY RED for seller-books, but PR #21023 already fixes it, and its checks were running (updated 20 min before)",
+      "did": "left the deploy to PR #21023, as the --bets line itself suggests, and took the 'Start here' front-door work for the same bet",
+      "result": "no duplicate work on the deploy fix"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "no new blog post: the page itself is the customer-facing SEO write-up for this bet, and goals.md asks for consolidated posts over one per PR",
+      "did": "wrote the marketing page, with an llms.txt entry and a ROADMAP Done entry",
+      "result": "one page, no thin post"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/seller-books/quickbooks-for-resellers, customer page)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
+  ],
+  "goal": "North star $10k MRR: search traffic into the bet #5 sign-up (roadmap_claim --bets 'Start here': fewest front-door PRs, bet #5)",
+  "notes": "Claimed claim/seller-books/quickbooks-for-resellers. The page's invented March runs through the app's buildJournal and journalCsvRows in test/quickbooks-for-resellers.test.mjs. Site suite: 343 pass, 0 fail. risk_review: nothing blocked, no check triggered. venture-preflight seller-books: first run failed on 4 unguarded QB_LABELS lookups (inherited_keys.py), fixed with Object.hasOwn in a second commit; second run 'preflight clean for seller-books', exit 0.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "66cd3117-b9e9-59cb-9f1e-0f1d29f3d6da",
+    "transcripts": 1,
+    "first": "2026-12-01T13:39:19Z",
+    "last": "2026-12-01T13:50:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 103,
+        "output": 32904,
+        "thinking": 5956,
+        "cache_read": 5990619,
+        "cache_write_5m": 0,
+        "cache_write_1h": 122963,
+        "api_equivalent_usd": 2.8403,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 103,
+      "output": 32904,
+      "thinking": 5956,
+      "cache_read": 5990619,
+      "cache_write_5m": 0,
+      "cache_write_1h": 122963,
+      "api_equivalent_usd": 2.8403,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 59,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.51,
+      "active_minutes": 11.51,
+      "model_minutes": 4.98,
+      "tool_minutes": 6.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a bookkeeper-writer drafting the page, checking the journal arithmetic and writing the test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 140.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
