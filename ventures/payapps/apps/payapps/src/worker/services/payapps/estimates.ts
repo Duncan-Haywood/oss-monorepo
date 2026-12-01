@@ -26,6 +26,7 @@ import {
   jobFromEstimate,
   lineProblems,
   lineVendor,
+  purchaseOrdersFromEstimate,
   subcontractsFromEstimate,
   winProblems,
 } from "@shared/estimate";
@@ -369,6 +370,8 @@ export interface WinResult {
   budgetsSet: boolean;
   /** Subcontracts made from the subs' quotes on the estimate (0 without job costing). */
   subcontractsAdded: number;
+  /** Purchase orders made from the suppliers' quotes on the estimate (0 without job costing). */
+  purchaseOrdersAdded: number;
 }
 
 /**
@@ -511,11 +514,47 @@ export async function winEstimate(
     );
     subcontractsAdded = rows.length;
   }
+  // Each supplier's quote (material with its share of the sales tax, equipment rental) as a purchase
+  // order on its line, the same way: the job's cost to come counts the material bought for it from
+  // the start, and a person edits the amount once the order is placed.
+  let purchaseOrdersAdded = 0;
+  if (plan.jobCosting && ids.length > 0 && input.purchaseOrders !== false) {
+    const committedOn = input.decidedOn ?? today(ctx);
+    const reference = estimateLabel(row.number);
+    const rows = purchaseOrdersFromEstimate(lines.map(lineInput), result, accepted).flatMap(
+      (po) => {
+        const sovLineId = ids[po.jobLine];
+        if (!sovLineId) return [];
+        return [
+          {
+            id: newId("jcc"),
+            orgId,
+            projectId: project.id,
+            sovLineId,
+            kind: "purchase_order" as const,
+            category: po.category,
+            vendor: po.vendor,
+            reference: `Quote on ${reference}`,
+            description: po.description,
+            committedOn,
+            amountCents: po.amountCents,
+            createdBy: tenant.userId,
+          },
+        ];
+      },
+    );
+    await runBatches(
+      ctx,
+      chunk(rows, 7).map((r) => ctx.db.insert(jobCostCommitments).values(r)),
+    );
+    purchaseOrdersAdded = rows.length;
+  }
   return {
     estimate: await getEstimate(ctx, orgId, estimateId),
     project,
     budgetsSet,
     subcontractsAdded,
+    purchaseOrdersAdded,
   };
 }
 
