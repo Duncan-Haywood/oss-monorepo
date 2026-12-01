@@ -27,18 +27,23 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
   "errors": [
-    "test/worker/company-address.test.ts first expected address and phone on the G702 line; a 30-character address plus phone is wider than the 161 pt column, so the phone is dropped (as designed). Fixed the expectation, and the ROADMAP says the phone is often left out on the G702."
+    "test/worker/company-address.test.ts first expected address and phone on the G702 line; a 30-character address plus phone is wider than the 161 pt column, so the phone is dropped (as designed). Fixed the expectation, and the ROADMAP says the phone is often left out on the G702.",
+    "CI payapps job failed: I edited src/worker/services/legal/documents.ts directly, but that file is generated from docs/legal/privacy.md (node docs/legal/sync-documents.mjs). My local unit run came before the policy edit, so it missed this. Fixed by editing privacy.md and syncing; the full unit suite was rerun green."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets flagged DEPLOY RED for seller-books with PR #21023 already fixing it (6 min old, checks pending); the right move was to leave it, which the output says, but the banner reads as a must-do first"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/worker/services/legal/documents.ts",
+      "issue": "Generated from docs/legal/privacy.md, but the file has no 'generated, do not edit' header where the policy text sits, so a direct edit looks right until CI's sync test fails"
     }
   ],
   "deviations": [
@@ -51,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. Seller-books deploy red was already being handled by PR #21023, so I left it. Chose a 'Not done' gap from today's company-address-prefill entry: the G702 and the sworn statement did not read the saved address. Verification (local, payapps): biome ci 0 errors; pnpm typecheck pass; test:unit 215 files and 2205 tests pass; test:worker 123 of 124 files pass, and the one failure (my own new expectation) was fixed and rerun green together with legal.test.ts (11 tests). Privacy policy bumped to 2026-12-01.3 because the address now appears on more documents.",
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. Seller-books deploy red was already being handled by PR #21023, so I left it. Chose a 'Not done' gap from today's company-address-prefill entry: the G702 and the sworn statement did not read the saved address. Verification (local, payapps): biome ci 0 errors; pnpm typecheck pass; test:unit 215 files and 2205 tests pass; test:worker 123 of 124 files pass, and the one failure (my own new expectation) was fixed and rerun green together with legal.test.ts (11 tests). Privacy policy bumped to 2026-12-01.3 because the address now appears on more documents. After CI failed: privacy.md edited and synced; test:unit 215 files and 2205 tests pass again; biome ci clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
