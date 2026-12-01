@@ -7,7 +7,8 @@ test("second tier: 90-day notice, suit from day 91, one-year limit (hand-counted
   const r = millerDeadlines({ tier: "second", lastDay: "2026-03-02", today: "2026-05-01", contract: "2,400,000" });
   assert.deepEqual(r.errors, []);
   assert.equal(r.covered, true);
-  assert.deepEqual(r.notice, { date: "2026-05-31", daysLeft: 30, state: "open" });
+  // 2026-05-31 is a Sunday: the safe-side act-by date is Friday 2026-05-29 (Memorial Day is 25 May).
+  assert.deepEqual(r.notice, { date: "2026-05-31", daysLeft: 30, state: "open", actBy: "2026-05-29", actByReason: "a weekend" });
   assert.equal(r.suitFrom, "2026-06-01");
   assert.equal(r.suitBy.date, "2027-03-02");
   assert.match(r.bond, /above the \$150,000 threshold/);
@@ -73,4 +74,22 @@ test("notice names the amount and the party furnished to, and says nothing it ca
   assert.doesNotMatch(text, /\n\n\n/);
   assert.equal(noticeLetter({ claimant: "A", prime: "B", furnishedTo: "", amount: "1", lastDay: "2026-03-02" }), "");
   assert.equal(noticeLetter({ claimant: "A", prime: "B", furnishedTo: "C", amount: "0", lastDay: "2026-03-02" }), "");
+});
+
+test("a statutory date on a weekend or federal holiday also gives the business day before", () => {
+  // Quality audit 2026-12-01: last day 2026-03-01 -> notice date Saturday 2026-05-30; act by Friday 29 May.
+  const sat = millerDeadlines({ tier: "second", lastDay: "2026-03-01", today: "2026-04-01" });
+  assert.equal(sat.notice.date, "2026-05-30");
+  assert.equal(sat.notice.actBy, "2026-05-29");
+  assert.equal(sat.notice.actByReason, "a weekend");
+  // Suit-by on a holiday: last day 2025-12-25 -> 2026-12-25, Christmas Day, a Friday -> act by Thursday 24 Dec.
+  const xmas = millerDeadlines({ tier: "first", lastDay: "2025-12-25", today: "2026-01-05" });
+  assert.equal(xmas.suitBy.date, "2026-12-25");
+  assert.equal(xmas.suitBy.actBy, "2026-12-24");
+  assert.match(xmas.suitBy.actByReason, /Christmas Day, a federal holiday/);
+  // A weekday that is no holiday does not move.
+  const plain = millerDeadlines({ tier: "second", lastDay: "2026-03-02", today: "2026-04-01" });
+  assert.equal(plain.suitBy.date, "2027-03-02");
+  assert.equal(plain.suitBy.actBy, "2027-03-02");
+  assert.equal(plain.suitBy.actByReason, null);
 });

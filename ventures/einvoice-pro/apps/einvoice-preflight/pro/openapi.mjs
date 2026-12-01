@@ -138,7 +138,7 @@ export function openApiDocument(limits) {
           responses: { 200: ok("Confirmed.", { type: "object", properties: { email: { type: "string" } } }), 400: err("Error"), 409: err("Error"), 503: err("Error") },
         },
       },
-      "/v1/billing/plans": { get: { tags: ["public"], ...PUBLIC, operationId: "plans", summary: "The pricing table: plans, limits and whether checkout is on.", responses: { 200: ok("Plans.", { type: "object", properties: { available: { type: "boolean" }, items: { type: "array", items: { type: "object" } } } }) } } },
+      "/v1/billing/plans": { get: { tags: ["public"], ...PUBLIC, operationId: "plans", summary: "The pricing table: plans, limits and whether checkout is on.", responses: { 200: ok("Plans.", ref("PlanCatalog")) } } },
 
       "/v1/check": {
         post: {
@@ -164,7 +164,7 @@ export function openApiDocument(limits) {
           tags: ["convert"], operationId: "convert", summary: "Read a plain PDF invoice into a draft, each value with the line it came from. Unmetered.",
           parameters: [q("profile", { type: "string", enum: CONVERT_PROFILES, default: "en16931" }, "Target profile.")],
           requestBody: { required: true, description: `A PDF, at most ${MAX_PDF} bytes.`, content: { "application/pdf": { schema: { type: "string", format: "binary" } } } },
-          responses: { 200: ok("The draft.", { type: "object", properties: { profile: { type: "string" }, draft: { type: "object" } } }), 400: err("Error"), 401: err("Error"), 413: err("Error"), 415: err("Error") },
+          responses: { 200: ok("The draft, each value with its source line, and what is left to confirm.", ref("ConvertResult")), 400: err("Error"), 401: err("Error"), 413: err("Error"), 415: err("Error") },
         },
       },
       "/v1/convert/build": {
@@ -174,7 +174,7 @@ export function openApiDocument(limits) {
           requestBody: jsonBody({
             type: "object", required: ["draft"],
             properties: {
-              draft: { type: "object", description: "The draft from POST /v1/convert, completed." },
+              draft: { ...ref("Draft"), description: "The draft from POST /v1/convert, completed." },
               format: { type: "string", enum: BUILD_FORMATS, default: "facturx" },
               profile: { type: "string", enum: CONVERT_PROFILES, default: "en16931" },
               clientId: { type: "string", description: "Also save the built file to this client's history." },
@@ -182,14 +182,7 @@ export function openApiDocument(limits) {
           }),
           responses: {
             200: {
-              ...ok("Built and checked (ok: true), or the draft's errors (ok: false).", {
-                type: "object",
-                properties: {
-                  ok: { type: "boolean" }, format: { type: "string" }, profile: { type: "string" }, filename: { type: "string" },
-                  contentType: { type: "string" }, content: { type: "string", contentEncoding: "base64" }, totals: { type: "object" },
-                  warnings: { type: "array", items: {} }, errors: { type: "array", items: {} }, check: ref("CheckResult"), run: ref("Run"),
-                },
-              }),
+              ...ok("Built and checked (ok: true), or the draft's errors (ok: false).", ref("BuildResult")),
               headers: USAGE_HEADERS,
             },
             400: err("Error"), 401: err("Error"), 404: err("Error"), 429: err("Error"),
@@ -238,7 +231,7 @@ export function openApiDocument(limits) {
             type: "object", required: ["documents"],
             properties: { documents: { type: "array", minItems: 1, maxItems: MAX_BATCH, items: { type: "object", required: ["content"], properties: { name: { type: "string" }, content: { type: "string" }, encoding: { type: "string", enum: ["utf8", "base64"] } } } } },
           }),
-          responses: { 201: { ...ok("The run and each file's result.", { type: "object", properties: { run: ref("Run"), results: { type: "array", items: ref("CheckResult") }, jobs: { type: "array", items: { type: "object" } } } }), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
+          responses: { 201: { ...ok("The run and each file's result.", { type: "object", properties: { run: ref("Run"), results: { type: "array", items: ref("CheckResult") }, jobs: { type: "array", items: { type: "object", description: "Construction jobs: a final invoice against the progress invoices it settles (pro/progress.mjs)." } } } }), headers: USAGE_HEADERS }, 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
         },
       },
       "/v1/clients/{clientId}/history": {
@@ -257,11 +250,11 @@ export function openApiDocument(limits) {
         get: {
           tags: ["clients"], operationId: "dashboard", summary: "Every client's status, pass rate and top failing rules over a window. Unmetered.",
           parameters: [q("days", { type: "integer", default: 30 }, "Window in days."), q("format", { type: "string", enum: ["json", "csv"], default: "json" }, "csv: one row per client."), q("lang", { type: "string", enum: LANGS }, "CSV header language.")],
-          responses: { 200: { description: "The dashboard.", content: { "application/json": { schema: { type: "object" } }, "text/csv": { schema: { type: "string" } } } }, 401: err("Error") },
+          responses: { 200: { description: "The dashboard.", content: { "application/json": { schema: ref("Dashboard") }, "text/csv": { schema: { type: "string" } } } }, 401: err("Error") },
         },
       },
 
-      "/v1/account": { get: { tags: ["account"], operationId: "account", summary: "Account, plan, this month's usage, subscription and purchasable plans.", responses: { 200: ok("The account.", { type: "object", properties: { account: ref("Account"), plan: { type: "object" }, usage: { type: "object" }, meter: { type: "object" }, subscription: {}, graceUntil: {}, billing: { type: "object" } } }), 401: err("Error") } } },
+      "/v1/account": { get: { tags: ["account"], operationId: "account", summary: "Account, plan, this month's usage, subscription and purchasable plans.", responses: { 200: ok("The account.", ref("AccountView")), 401: err("Error") } } },
       "/v1/account/email": {
         post: { tags: ["account"], operationId: "setEmail", summary: "Add a sign-in address; a verification link is sent.", requestBody: jsonBody({ type: "object", required: ["email"], properties: { email: { type: "string", format: "email" }, lang: { type: "string", enum: LANGS } } }), responses: { 200: ok("Already verified.", { type: "object" }), 202: ok("Link sent.", { type: "object" }), 400: err("Error"), 429: err("Error"), 503: err("Error") } },
         delete: { tags: ["account"], operationId: "removeEmail", summary: "Remove the sign-in address.", responses: { 204: ok("Removed.") } },
@@ -281,7 +274,7 @@ export function openApiDocument(limits) {
         get: {
           tags: ["account"], operationId: "usage", summary: "A month's metered statement and its settlement; any plan may read it, only the `api` plan is billed by it.",
           parameters: [q("period", { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }, "YYYY-MM; this month by default.")],
-          responses: { 200: ok("The statement.", { type: "object", properties: { metered: { type: "boolean" } } }), 400: err("Error") },
+          responses: { 200: ok("The statement.", { allOf: [{ type: "object", required: ["metered"], properties: { metered: { type: "boolean", description: "true on the `api` plan: this statement is what the month is billed by." } } }, ref("UsageStatement")] }), 400: err("Error") },
         },
       },
       "/v1/billing/checkout": {
@@ -305,11 +298,233 @@ export function openApiDocument(limits) {
       responses: { Error: { description: "An error.", content: { "application/json": { schema: ref("Error") } } } },
       schemas: {
         Error: { type: "object", required: ["error"], properties: { error: { type: "object", required: ["code", "message"], properties: { code: { type: "string" }, message: { type: "string" } } } } },
-        Account: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, plan: { type: "string" } }, additionalProperties: true },
-        ApiKey: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, prefix: { type: "string" }, createdAt: { type: "string" } }, additionalProperties: true },
+        Account: {
+          type: "object", required: ["id", "name", "plan", "createdAt"],
+          properties: {
+            id: { type: "string" }, name: { type: "string" }, plan: { type: "string", description: "The plan key." }, createdAt: { type: "string", format: "date-time" },
+            termsVersion: { type: ["string", "null"], description: "The Terms version accepted at sign-up." },
+            email: { type: ["string", "null"], description: "The verified sign-in address." }, emailVerifiedAt: { type: ["string", "null"] },
+            digest: { type: "string", enum: ["off", "weekly", "monthly"] }, digestLang: { type: ["string", "null"] },
+          },
+        },
+        ApiKey: {
+          type: "object", required: ["id", "name", "prefix", "createdAt"],
+          properties: {
+            id: { type: "string" }, accountId: { type: "string" }, name: { type: "string" }, prefix: { type: "string", description: "The key's first characters, to tell keys apart." },
+            createdAt: { type: "string", format: "date-time" }, lastUsedAt: { type: ["string", "null"] }, revokedAt: { type: ["string", "null"] },
+          },
+        },
         ClientInput: { type: "object", properties: { name: { type: "string", maxLength: 200 }, country: { type: "string", maxLength: 2 }, vatId: { type: "string", maxLength: 30 }, reference: { type: "string", maxLength: 100 }, size: { type: "string", enum: ["large", "small", "micro", ""] } } },
-        Client: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, country: { type: "string" }, vatId: { type: "string" }, reference: { type: "string" }, size: { type: "string" } }, additionalProperties: true },
-        Run: { type: "object", properties: { id: { type: "string" }, clientId: { type: "string" }, lang: { type: "string" }, profile: { type: "string" }, totals: { type: "object" }, files: { type: "array", items: { type: "object" } } }, additionalProperties: true },
+        Client: {
+          type: "object", required: ["id", "name"],
+          properties: {
+            id: { type: "string" }, accountId: { type: "string" }, name: { type: "string" }, country: { type: "string" }, vatId: { type: "string" }, reference: { type: "string" },
+            size: { type: "string", enum: ["large", "small", "micro", ""], description: "Size class for the client's e-invoicing start date; empty when not set." }, createdAt: { type: "string", format: "date-time" },
+          },
+        },
+        RunFile: {
+          type: "object", required: ["file", "sha256", "status", "rules"],
+          description: "What the history keeps of a checked file: name, hashes, verdict and rule ids, never its contents.",
+          properties: {
+            file: { type: "string" }, sha256: { type: "string" }, bytes: { type: "integer" }, status: { type: "string", enum: ["pass", "fail"] },
+            rules: { type: "array", items: { type: "string" } }, blocking: { type: "integer", description: "Findings that block the file (errors, not warnings)." },
+            fixesApplied: { type: "array", items: { type: "string" } }, fixedSha256: { type: ["string", "null"] }, fixedStatus: { type: ["string", "null"], enum: ["pass", "fail", null] },
+            origin: { type: "string", enum: ["convert"], description: "Set when the file was built by POST /v1/convert/build." },
+            format: { type: "string", enum: ["facturx", "cii", "ubl"] }, xmlSha256: { type: "string", description: "Converted files: the SHA-256 of the XML, the metering key." },
+          },
+        },
+        RunJob: {
+          type: "object", required: ["file", "status"],
+          description: "A construction final invoice (876, 877) against the progress invoices it settles.",
+          properties: { file: { type: "string" }, status: { type: "string", enum: ["ok", "check", "incomplete"] }, rules: { type: "array", items: { type: "string" } }, settles: { type: "array", items: { type: "string" } }, missing: { type: "integer" } },
+        },
+        Run: {
+          type: "object", required: ["id", "clientId", "createdAt", "totals", "files"],
+          properties: {
+            id: { type: "string" }, accountId: { type: "string" }, clientId: { type: "string" }, createdAt: { type: "string", format: "date-time" }, lang: { type: "string" }, profile: { type: "string" },
+            totals: { type: "object", required: ["files", "passed", "failed"], properties: { files: { type: "integer" }, passed: { type: "integer" }, failed: { type: "integer" }, fixable: { type: "integer" } } },
+            files: { type: "array", items: ref("RunFile") }, jobs: { type: "array", items: ref("RunJob") },
+          },
+        },
+        PlanLimits: {
+          type: "object",
+          properties: { documentsPerMonth: { type: "integer" }, llmExplanationsPerMonth: { type: "integer" }, clients: { type: "integer" }, apiKeys: { type: "integer" } },
+        },
+        MeterRates: {
+          type: "object", description: "The `api` plan's usage rates, in euro cents.",
+          properties: { validationCents: { type: "number", description: "Per invoice validated." }, explainedCents: { type: "number", description: "Per invoice with errors explained." }, minimumCents: { type: "integer", description: "Paid in advance each month and credited against usage." } },
+        },
+        Plan: {
+          type: "object", required: ["key", "name", "priceCents", "currency", "purchasable", "limits"],
+          description: "A row of the pricing table.",
+          properties: {
+            key: { type: "string" }, name: { type: "string" }, description: { type: "string" }, priceCents: { type: "integer", description: "Monthly price in the currency's cents." },
+            annualPriceCents: { type: ["integer", "null"] }, currency: { type: "string" }, purchasable: { type: "boolean" }, limits: ref("PlanLimits"),
+            metered: { ...ref("MeterRates"), description: "Only on the `api` plan: its usage rates." },
+          },
+        },
+        PlanCatalog: { type: "object", required: ["available", "items"], properties: { available: { type: "boolean", description: "false while checkout is off." }, items: { type: "array", items: ref("Plan") } } },
+        AccountPlan: {
+          type: "object", required: ["key", "name"],
+          description: "The plan in force, with its limits flattened.",
+          properties: {
+            key: { type: "string" }, name: { type: "string" }, description: { type: "string" }, priceCents: { type: "integer" }, annualPriceCents: { type: ["integer", "null"] },
+            purchasable: { type: "boolean" }, metered: { type: "boolean", description: "true on the `api` plan." },
+            documentsPerMonth: { type: "integer" }, llmExplanationsPerMonth: { type: "integer" }, clients: { type: "integer" }, apiKeys: { type: "integer" },
+          },
+        },
+        Usage: {
+          type: "object", required: ["period", "documents", "llmExplanations"],
+          properties: {
+            accountId: { type: "string" }, period: { type: "string", description: "YYYY-MM" }, documents: { type: "integer", description: "Invoices counted this month." },
+            llmExplanations: { type: "integer" }, errorDocuments: { type: "integer", description: "Of `documents`, those a check found errors in." },
+          },
+        },
+        Settlement: {
+          type: "object", description: "The month's usage charge once the month is settled.",
+          properties: { status: { type: "string", enum: ["pending", "charged", "failed", "none", "skipped"] }, amountCents: { type: "integer" }, reason: { type: ["string", "null"] }, finishedAt: { type: ["string", "null"] } },
+        },
+        UsageStatement: {
+          type: "object", required: ["period", "currency", "validations", "explained", "usageCents", "minimumCents", "overageCents", "totalCents", "settlement"],
+          properties: {
+            period: { type: "string" }, currency: { type: "string" },
+            validations: { type: "integer", description: "Invoices billed as validation units." }, explained: { type: "integer", description: "Invoices billed as explained units." },
+            validationCents: { type: "integer" }, explainedCents: { type: "integer" }, usageCents: { type: "integer", description: "Usage before the minimum is credited." },
+            minimumCents: { type: "integer" }, overageCents: { type: "integer", description: "Usage above the minimum, charged at settlement." }, totalCents: { type: "integer" },
+            settlement: { oneOf: [{ type: "null" }, ref("Settlement")] },
+          },
+        },
+        Subscription: {
+          type: "object",
+          properties: { plan: { type: "string" }, status: { type: "string" }, currentPeriodEnd: { type: ["string", "null"] }, cancelAtPeriodEnd: { type: "boolean" } },
+        },
+        AccountView: {
+          type: "object", required: ["account", "plan", "usage", "billing"],
+          properties: {
+            account: ref("Account"), plan: ref("AccountPlan"), usage: ref("Usage"),
+            meter: { ...ref("UsageStatement"), description: "Only on the `api` plan: this month's statement so far." },
+            subscription: { oneOf: [{ type: "null" }, ref("Subscription")] }, graceUntil: { type: ["string", "null"], description: "Paid features stay on until then after a failed payment." },
+            billing: { type: "object", properties: { available: { type: "boolean" }, plans: { type: "array", items: ref("Plan") } } },
+          },
+        },
+        RuleCount: { type: "object", required: ["rule", "files"], properties: { rule: { type: "string" }, files: { type: "integer" } } },
+        Mandate: {
+          type: "object", required: ["date", "basis"],
+          description: "When the client must start issuing structured e-invoices.",
+          properties: { date: { type: "string", format: "date" }, basis: { type: "string", enum: ["size", "all"] }, size: { type: "string" }, page: { type: "string", description: "The page that explains the mandate." } },
+        },
+        ClientSummary: {
+          type: "object", required: ["id", "name", "status"],
+          properties: {
+            id: { type: "string" }, name: { type: "string" }, country: { type: "string" }, vatId: { type: "string" }, reference: { type: "string" },
+            status: { type: "string", enum: ["attention", "ok", "idle", "never"], description: "attention: a file checked in the window still fails, or a final invoice's deduction needs checking; idle: not checked in the window." },
+            lastCheckedAt: { type: ["string", "null"] }, runs: { type: "integer" }, files: { type: "integer" }, passed: { type: "integer" }, failed: { type: "integer" },
+            fixedToPass: { type: "integer" }, open: { type: "integer" }, passRate: { type: ["number", "null"] }, topRules: { type: "array", items: ref("RuleCount") },
+            openFiles: { type: "array", items: { type: "object", properties: { file: { type: "string" }, sha256: { type: "string" }, checkedAt: { type: "string" }, rules: { type: "array", items: { type: "string" } }, blocking: { type: "integer" } } } },
+            jobs: { type: "integer" }, jobsToCheck: { type: "integer" },
+            openJobs: { type: "array", items: { type: "object", properties: { file: { type: "string" }, checkedAt: { type: "string" }, rules: { type: "array", items: { type: "string" } }, settles: { type: "array", items: { type: "string" } } } } },
+            size: { type: "string" }, mandate: { oneOf: [{ type: "null" }, ref("Mandate")] }, mandateInDays: { type: ["integer", "null"] }, sizeMissing: { type: "boolean" },
+          },
+        },
+        Dashboard: {
+          type: "object", required: ["days", "since", "generatedAt", "totals", "topRules", "clients"],
+          properties: {
+            days: { type: "integer" }, since: { type: "string" }, generatedAt: { type: "string" },
+            totals: {
+              type: "object",
+              properties: Object.fromEntries([
+                ...["clients", "attention", "ok", "idle", "never", "runs", "files", "passed", "failed", "fixedToPass", "open", "jobs", "jobsToCheck", "issuing", "issuingSoon", "sizeMissing"].map((k) => [k, { type: "integer" }]),
+                ["passRate", { type: ["number", "null"] }], ["nextIssuingDate", { type: ["string", "null"] }],
+              ]),
+            },
+            topRules: { type: "array", items: ref("RuleCount") }, clients: { type: "array", items: ref("ClientSummary") },
+          },
+        },
+        Party: {
+          type: "object",
+          properties: {
+            name: { type: "string" }, street: { type: "string" }, street2: { type: "string" }, city: { type: "string" }, postal_code: { type: "string" },
+            country: { type: "string", description: "ISO 3166-1 alpha-2, e.g. DE." }, vat_id: { type: "string" }, tax_number: { type: "string" }, company_id: { type: "string" },
+            legal_id: { type: "string", description: "BT-30 / BT-47, e.g. the French SIREN." }, legal_scheme: { type: "string" },
+            endpoint: { type: "object", properties: { scheme: { type: "string", description: "EAS code, e.g. EM or 0204." }, id: { type: "string" } } },
+            contact: { type: "object", properties: { name: { type: "string" }, phone: { type: "string" }, email: { type: "string" } } },
+          },
+        },
+        Adjustment: {
+          type: "object", description: "An allowance (discount) or charge: a reason and an amount, or on a line a percent of quantity x price.",
+          properties: {
+            reason: { type: "string" }, amount: { type: "number" }, percent: { type: "number" },
+            tax_percent: { type: "number" }, tax_category: { type: "string" }, tax_reason: { type: "string" }, tax_reason_code: { type: "string" }, hr_label: { type: "string" },
+          },
+        },
+        DraftLine: {
+          type: "object", required: ["description", "unit_price"],
+          properties: {
+            id: { type: "string" }, description: { type: "string" }, quantity: { type: "number", default: 1 }, unit: { type: "string", description: "UN/ECE code (C62, HUR, MTR...) or hours/days/pieces." },
+            unit_price: { type: "number" }, tax_percent: { type: "number" }, tax_category: { type: "string", description: "S, Z, E, AE, K, G, O or L; from the rate when left out." },
+            tax_reason: { type: "string" }, tax_reason_code: { type: "string", description: "VATEX code." }, hr_label: { type: "string" }, kpd: { type: "string" }, note: { type: "string" },
+            allowances: { type: "array", items: ref("Adjustment") }, charges: { type: "array", items: ref("Adjustment") },
+          },
+        },
+        Draft: {
+          type: "object",
+          description: "An invoice to build, the shape the creator reads. Fields the creator does not know are ignored; problems come back as `errors` and `warnings` with the field's path.",
+          properties: {
+            document_type: { type: "string", enum: ["invoice", "credit_note"] }, type_code: { type: "string", description: "380, 326, 386, 875, 876 or 877; 381 for a credit note." },
+            number: { type: "string" }, issue_date: { type: "string", format: "date" }, issue_time: { type: "string" }, due_date: { type: "string", format: "date" }, delivery_date: { type: "string", format: "date" },
+            currency: { type: "string", default: "EUR" }, buyer_reference: { type: "string", description: "BT-10, e.g. the Leitweg-ID." }, order_reference: { type: "string" }, terms: { type: "string" },
+            note: { type: "string" }, notes: { type: "array", items: { type: "object", properties: { subject: { type: "string" }, text: { type: "string" } } } },
+            seller: ref("Party"), buyer: ref("Party"),
+            payment: { type: "object", properties: { means: { type: "string" }, iban: { type: "string" }, bic: { type: "string" }, account_name: { type: "string" }, reference: { type: "string" }, terms: { type: "string" } } },
+            lines: { type: "array", items: ref("DraftLine") }, allowances: { type: "array", items: ref("Adjustment") }, charges: { type: "array", items: ref("Adjustment") },
+            prepaid: { type: "number" }, preceding_invoices: { type: "array", items: { type: "object", properties: { number: { type: "string" }, date: { type: "string", format: "date" } } } },
+            original_invoice: { type: "string" }, original_invoice_date: { type: "string", format: "date" },
+            period: { type: "object", properties: { start: { type: "string", format: "date" }, end: { type: "string", format: "date" } } },
+            delivery_address: { type: "object", properties: { name: { type: "string" }, street: { type: "string" }, street2: { type: "string" }, city: { type: "string" }, postal_code: { type: "string" }, country: { type: "string" } } },
+            delivery_country: { type: "string" }, vat_on_debits: { type: "boolean" }, billing_mode: { type: "string", description: "France: BT-23." },
+            process: { type: "string", description: "Croatia." }, operator: { type: "object", description: "Croatia: the person issuing the invoice.", properties: { name: { type: "string" }, oib: { type: "string" } } },
+          },
+        },
+        Problem: { type: "object", required: ["path", "message"], properties: { path: { type: "string", description: "The draft field, e.g. seller.vat_id or lines[0].unit." }, message: { type: "string" } } },
+        DraftField: {
+          type: "object", required: ["path", "page", "line"],
+          properties: { path: { type: "string" }, value: {}, page: { type: "integer" }, line: { type: "string", description: "The PDF line the value was read from." }, check: { type: "boolean", description: "true: confirm this value." }, note: { type: "string" } },
+        },
+        ConvertResult: {
+          type: "object", required: ["profile", "readable"],
+          properties: {
+            profile: { type: "string" }, readable: { type: "boolean", description: "false when the PDF has no text layer (a scan)." },
+            reason: { type: ["string", "null"], enum: ["not_pdf", "no_text", "already_einvoice", null], description: "already_einvoice: the PDF carries an e-invoice; check it with POST /v1/check instead." },
+            pages: { type: "integer" }, draft: ref("Draft"), fields: { type: "array", items: ref("DraftField") }, locale: { type: "string" },
+            exemption: { oneOf: [{ type: "null" }, { type: "object", properties: { category: { type: "string" }, reason: { type: "string" }, line: { type: "string" } } }] },
+            printedTotals: {
+              type: "object", description: "The totals printed on the PDF, to compare with the draft's.",
+              properties: {
+                net: { type: ["number", "null"] }, vat: { type: ["number", "null"] }, gross: { type: ["number", "null"] },
+                vatRates: { type: "array", items: { type: "object", properties: { rate: { type: "number" }, amount: { type: "number" } } } },
+                lineTotal: { type: ["number", "null"] }, allowances: { type: "array", items: { type: "number" } }, charges: { type: "array", items: { type: "number" } },
+              },
+            },
+            checks: { type: "array", items: { type: "object", required: ["id", "ok"], properties: { id: { type: "string" }, ok: { type: "boolean" }, message: { type: "string" } } } },
+            ready: { type: "boolean", description: "true when the draft builds, nothing is missing and the totals match the printed ones." },
+            toConfirm: { type: "array", items: { type: "string" }, description: "Paths of values read with less certainty." },
+            missing: { type: "array", items: ref("Problem") }, warnings: { type: "array", items: ref("Problem") },
+          },
+        },
+        BuildTotals: {
+          type: "object",
+          description: "In the invoice currency, not cents.",
+          properties: { net: { type: "number" }, tax: { type: "number" }, gross: { type: "number" }, prepaid: { type: "number" }, due: { type: "number", description: "gross less prepaid." }, allowances: { type: "number", description: "Document-level allowances." }, charges: { type: "number", description: "Document-level charges." }, taxable: { type: "number", description: "The VAT basis." } },
+        },
+        BuildResult: {
+          type: "object", required: ["ok", "format", "profile"],
+          properties: {
+            ok: { type: "boolean" }, format: { type: "string" }, profile: { type: "string" }, filename: { type: "string" },
+            contentType: { type: "string", enum: ["application/pdf", "application/xml"] }, content: { type: "string", contentEncoding: "base64" }, totals: ref("BuildTotals"),
+            warnings: { type: "array", items: ref("Problem") }, errors: { type: "array", items: ref("Problem"), description: "ok: false only: why the draft cannot be built." },
+            check: ref("CheckResult"), run: { ...ref("Run"), description: "Only with clientId: the run saved to the client's history." },
+          },
+        },
         Explanation: { type: "object", required: ["lang", "source", "title", "action"], properties: { lang: { type: "string" }, source: { type: "string", enum: ["template", "llm", "checker"] }, title: { type: "string" }, action: { type: "string" }, notice: { type: "string" }, url: { type: "string" } } },
         Finding: { type: "object", required: ["rule", "message"], properties: { rule: { type: "string" }, message: { type: "string" }, fix: { type: "string" }, path: { type: "string" }, severity: { type: "string" }, explanation: ref("Explanation") }, additionalProperties: true },
         CheckResult: {

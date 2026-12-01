@@ -24,7 +24,7 @@ export function parseTermsDays(value) {
 }
 
 function isoFromUtcDate(date) {
-  const year = date.getUTCFullYear();
+  const year = String(date.getUTCFullYear()).padStart(4, "0");
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");
   const day = String(date.getUTCDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
@@ -64,6 +64,17 @@ export function inspectPaymentTerms(invoice) {
   if (issue === null || due === null) return [];
   const expected = new Date(issue.getTime());
   expected.setUTCDate(expected.getUTCDate() + days);
+  // A due date is at most 9999-12-31 (parseIsoDate), so an expected date past
+  // it (or past what Date can hold, NaN) cannot match; naming it would suggest
+  // "NaN-NaN-NaN" or a five-digit year this checker rejects.
+  if (Number.isNaN(expected.getTime()) || expected.getUTCFullYear() > 9999) {
+    return [finding(
+      "INV-054",
+      "Payment due date does not match the issue date plus the stated terms days.",
+      "Correct payment.terms_days: the issue date plus that many days falls after year 9999.",
+      "/due_date",
+    )];
+  }
   if (due.getTime() !== expected.getTime()) {
     return [finding(
       "INV-054",

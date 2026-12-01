@@ -279,7 +279,7 @@ Authorization: Bearer epk_…
 }</code></pre>
 
 <h2>Document OpenAPI</h2>
-<p>Toute l'API est décrite dans un document OpenAPI 3.1 à <code>GET /v1/openapi.json</code>, public et sans clé : générez-en un client dans votre langage, ou importez-le dans Postman ou Insomnia. Il liste chaque point d'accès, chaque paramètre, les limites et les en-têtes <code>x-usage-*</code>, et un test le compare aux routes du serveur à chaque modification.</p>
+<p>Toute l'API est décrite dans un document OpenAPI 3.1 à <code>GET /v1/openapi.json</code>, public et sans clé : générez-en un client dans votre langage, ou importez-le dans Postman ou Insomnia. Il liste chaque point d'accès, chaque paramètre, les limites, les en-têtes <code>x-usage-*</code> et les champs de chaque réponse (compte, relevé d'usage, tableau de bord des clients, brouillon PDF), et des tests le comparent aux routes et aux réponses réelles du serveur à chaque modification.</p>
 
 <h2>Tarifs à l'usage</h2>
 ${c.meterTable()}
