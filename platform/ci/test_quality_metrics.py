@@ -245,6 +245,15 @@ class FixLoopTest(unittest.TestCase):
         b = m.bar_by_instrument(rows, q.meets_bar)
         self.assertEqual(b, {"prose": {"n": 1, "meets_bar": 1}, "structured": {"n": 1, "meets_bar": 1}})
 
+    def test_reflect_not_drawn_days_after_a_reflection(self):
+        """2026-12-01: a reflection landed in the morning and the date-seeded draw still said `reflect` all day."""
+        self.assertEqual(m.mode_for("2026-12-01", seed="2026-12-01", last_reflect="2026-12-01", open_high=91)["mode"] != "reflect", True)
+        same_day = {m.mode_for("2026-12-01", seed=str(i), last_reflect="2026-12-01")["mode"] for i in range(300)}
+        self.assertNotIn("reflect", same_day)
+        later = {m.mode_for("2026-12-05", seed=str(i), last_reflect="2026-12-01")["mode"] for i in range(300)}
+        self.assertIn("reflect", later)
+        self.assertEqual(m.mode_for("2026-12-08", last_reflect="2026-12-01")["mode"], "reflect")
+
     def test_reaudit_mode_drops_out_when_nothing_waits(self):
         modes = {m.mode_for("2026-11-11", seed=str(i), last_reflect="2026-11-10", reaudit_waiting=0)["mode"]
                  for i in range(200)}
@@ -365,7 +374,7 @@ class ModeTest(unittest.TestCase):
         self.assertNotEqual(m.mode_for("2026-11-11", last_reflect="2026-11-10")["mode"], "reflect")
 
     def test_draw_covers_every_mode_and_is_seeded(self):
-        modes = {m.mode_for("2026-11-11", seed=str(i), last_reflect="2026-11-10")["mode"] for i in range(200)}
+        modes = {m.mode_for("2026-11-14", seed=str(i), last_reflect="2026-11-10")["mode"] for i in range(200)}
         self.assertEqual(modes, set(m.MODES))
         self.assertEqual(m.mode_for("2026-11-11", "x", "2026-11-10"), m.mode_for("2026-11-11", "x", "2026-11-10"))
 

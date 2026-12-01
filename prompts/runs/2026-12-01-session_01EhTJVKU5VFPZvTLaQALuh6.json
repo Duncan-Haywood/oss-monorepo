@@ -31,13 +31,18 @@
   "outcome": "success",
   "errors": [
     "A sed '/.../{N;d}' meant to drop a re-export line also deleted the next import (./projects); typecheck caught it before commit.",
-    "First biome run passed payapps-site paths through the payapps config and reported a misleading error; running `biome ci .` in each app separately was clean."
+    "First biome run passed payapps-site paths through the payapps config and reported a misleading error; running `biome ci .` in each app separately was clean.",
+    "GitHub REST rate limit (0 remaining) hit while polling checks; waited ~20 min for reset."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets said 'DEPLOY RED ... fixing it comes before any item below' while PR #21023 (9 min old, checks queued) already owned the fix; the hint to leave it to the open PR was there but the ordering read as a blocker."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Two halves of one ROADMAP Not done (typed-vendor match and saved-spelling merge) were claimed under different slugs by parallel runs; both touched the same marketing bullet, so the second to land conflicted."
     }
   ],
   "deviations": [
@@ -59,7 +64,7 @@
     "ventures/payapps/apps/payapps-site/src/site/pages.ts (job-cost bullet)"
   ],
   "goal": null,
-  "notes": "Idea: job-cost page vendor boxes suggest the company's known vendors and offer its spelling of a typed name (closes half of estimate-vendor-match-known's Not done). Verification: pnpm typecheck 0; biome ci . 0 in payapps and payapps-site; vitest unit (job-cost-known-vendor, commitment-edit, cost-type-budgets-ui, estimates-page) pass; worker (job-cost-commitments, estimates, job-cost) pass; payapps-site unit 10 files pass. Security queue: 15 alerts all claimed (exit 3).",
+  "notes": "Idea: job-cost page vendor boxes suggest the company's known vendors and offer its spelling of a typed name (closes half of estimate-vendor-match-known's Not done). Verification: pnpm typecheck 0; biome ci . 0 in payapps and payapps-site; vitest unit (job-cost-known-vendor, commitment-edit, cost-type-budgets-ui, estimates-page) pass; worker (job-cost-commitments, estimates, job-cost) pass; payapps-site unit 10 files pass. Security queue: 15 alerts all claimed (exit 3). After green CI the PR conflicted with PR #21041 (vendor-spellings-merge, the other half of the same Not done, merged in parallel): merged main, combined the marketing bullets, re-exported the catalogue, pointed the ROADMAP note at #21041; typecheck, biome, unit, worker and site tests re-run green.",
   "corrections": [],
   "redteam": null,
   "usage": {
