@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycSpJKrMArUWfjSKnf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:38:06Z",
+  "ended": "2026-12-01T23:41:34Z",
+  "wall_minutes": 3.75,
+  "tokens_in": 1718509,
+  "tokens_out": 5919,
+  "cost_usd": 0.8968,
+  "tool_calls": 26,
+  "task": "re-land PR #21180 (jobshop-quote Customers page) from this session's branch",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21215",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "\"Write about the work\": no new post; the re-landed PR already extends the consolidated machine-shop customer post (docs/posts/2026-11-24-one-page-for-machine-shops.md)",
+      "did": "re-landed the existing write-up unchanged",
+      "result": "post lands with the feature"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended by PR #21180, re-landed here)"
+  ],
+  "goal": "bet #2 (AI RFQ-to-quote for job shops): ship finished customer-management work that had stalled",
+  "notes": "security_next --claim: exit 3 (13 queued, all claimed). ideas.py: nothing pending. route: ventures/1. roadmap_claim --bets led with 'Finish first': PR #21180 quiet 2 h, risk-review cancelled, adversarial-gate queued. Claimed reland-21180, branched from its head, merged origin/main (clean). Verified on the merged tree in ventures/jobshop-quote/apps/jobshop-quote: pnpm typecheck clean; pnpm test unit 134 files / 1326 tests passed, worker 71 files / 444 tests passed. risk_review.py: blocked nothing; personal-data check answered in PR #21180's body (business bill-to/ship-to only, already covered by the privacy page, org-scoped, estimator-only writes, logs carry counts). Diff read: every query filters by orgId; PUT needs estimator.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cb976248-801a-5981-842a-9a8a2f868847",
+    "transcripts": 1,
+    "first": "2026-12-01T23:38:06Z",
+    "last": "2026-12-01T23:41:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 24,
+        "input": 45,
+        "output": 5919,
+        "thinking": 569,
+        "cache_read": 1662753,
+        "cache_write_5m": 0,
+        "cache_write_1h": 55711,
+        "api_equivalent_usd": 0.8968,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 24,
+      "input": 45,
+      "output": 5919,
+      "thinking": 569,
+      "cache_read": 1662753,
+      "cache_write_5m": 0,
+      "cache_write_1h": 55711,
+      "api_equivalent_usd": 0.8968,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 26
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.75,
+      "active_minutes": 3.75,
+      "model_minutes": 0.98,
+      "tool_minutes": 2.77,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
