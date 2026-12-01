@@ -175,6 +175,14 @@ import {
   SUPPLIER_STATUSES,
   suppliersCsv,
 } from "@shared/suppliers";
+import {
+  AUTHENTIC,
+  HOW_FOUND,
+  SUSPECT_DISPOSITIONS,
+  SUSPECT_REF_MAX,
+  SUSPECT_SHORT_MAX,
+  SUSPECT_TEXT_MAX,
+} from "@shared/suspect-parts";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -415,6 +423,13 @@ import {
   receiptsCsvFor,
   updateReceipt,
 } from "../../services/suppliers/receipts";
+import {
+  createSuspect,
+  deleteSuspect,
+  suspectCsvFor,
+  suspectList,
+  updateSuspect,
+} from "../../services/suspect-parts";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1202,6 +1217,62 @@ routes.patch(
 routes.delete("/supplier-receipts/:id", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   await deleteReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- Suspect and counterfeit parts (AS9100D 8.1.4, FAR 52.246-26) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan
+// (services/suspect-parts); only admins delete, since a deleted row is a record gone.
+const suspectBody = z.object({
+  ref: text(SUSPECT_REF_MAX).optional(),
+  awareOn: date,
+  item: z.string().min(1).max(SUSPECT_SHORT_MAX),
+  supplier: text(SUSPECT_SHORT_MAX).optional(),
+  poRef: text(SUSPECT_REF_MAX).optional(),
+  lot: text(SUSPECT_SHORT_MAX).optional(),
+  quantity: text(SUSPECT_REF_MAX).optional(),
+  electronic: z.boolean().optional(),
+  howFound: z.enum(HOW_FOUND).optional(),
+  why: z.string().min(1).max(SUSPECT_TEXT_MAX),
+  quarantine: text(SUSPECT_SHORT_MAX).optional(),
+  notifiedOn: isoDay,
+  gidepOn: isoDay,
+  noGidepReason: text(SUSPECT_TEXT_MAX).optional(),
+  instructions: text(SUSPECT_SHORT_MAX).optional(),
+  authentic: z.enum(AUTHENTIC).optional(),
+  disposition: z.enum(SUSPECT_DISPOSITIONS).nullable().optional(),
+  closedOn: isoDay,
+  notes: text(SUSPECT_TEXT_MAX).optional(),
+});
+routes.get("/suspect-parts", async (c) => c.json(await suspectList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/suspect-parts/export.csv", async (c) => {
+  const csv = await suspectCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="suspect-parts-register.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/suspect-parts", requireRole("editor"), validate("json", suspectBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createSuspect(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/suspect-parts/:id",
+  requireRole("editor"),
+  validate("json", suspectBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/suspect-parts/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 

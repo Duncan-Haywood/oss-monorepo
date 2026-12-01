@@ -13,6 +13,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
+  on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
+  there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
+  prevention, PR #20852). Why: a suspect lot at an aerospace shop has a 60-day clock (FAR 52.246-26 (b)(2) and (b)(4),
+  where flowed down) and an auditor asks for the record; a spreadsheet cannot remind anyone. A Suspect and counterfeit
+  parts card on the Suppliers tab with the template's Suspect items fields, lists and Check (same words, same order),
+  Report by worked out, open rows first, a summary line (open, needing action, due to report in 14 days), CSV in the
+  template's column order. App rules beyond the template: report dates not before the date aware or in the future;
+  "Used" only once shown authentic; closing needs a disposition other than Held. `suspect_part` table (migration
+  0035), `src/shared/suspect-parts.ts`, `services/suspect-parts/index.ts`, `client/views/SuspectParts.tsx`; tests in
+  `src/shared/suspect-parts.test.ts` (hand-worked dates and checks), `test/worker/suspect-parts.test.ts` (D1 round trip,
+  numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
+  items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
+  app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
+  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+
 - Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
   every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
   receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time

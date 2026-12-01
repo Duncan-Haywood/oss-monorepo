@@ -264,6 +264,16 @@ pieces received less pieces rejected, over pieces received. The app sets no pass
 is the shop's approved-supplier rule or its customer's flow-down. All figures are arithmetic on the shop's
 own rows, checked in `supplier-receipts.test.ts` with hand-worked cases.
 
+## Suspect and counterfeit parts (`src/shared/suspect-parts.ts`)
+
+No source text is quoted. The 60-day notice and GIDEP report and holding a suspect item are FAR 52.246-26
+(b)(2) to (b)(4), whose text is checked word for word on the marketing site's counterfeit parts page
+(`apps/cmmc-site/src/counterfeit-parts.mjs`, eCFR point in time 2026-11-01, files hashed in
+`apps/cmmc-site/test/counterfeit-parts.test.mjs`); this module takes only the number 60 and the three steps
+from it. AS9100D 8.1.4 is named by number and heading (see "AS9100D" above). The fields, lists and check
+wording are the template's Suspect items sheet; the order of the checks and the save rules (no report date
+before the date aware, "used" only once shown authentic, closing needs a disposition) are ours.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came
