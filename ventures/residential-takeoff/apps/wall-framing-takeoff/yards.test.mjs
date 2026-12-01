@@ -127,7 +127,7 @@ const MID = roofYard("2x6x8,6.8\n2x6x12,9.8\n2x6x16,13.5\n2x8x8,8.8\n2x8x12,12.6
 const SHORT = roofYard("2x6x8,6.5\n2x6x10,8\n2x8x8,8.5\n2x8x10,11\n");
 
 test("CLI: --compare-yards frames an outline roof on each yard's boards and refuses a yard whose boards cannot frame it", () => {
-  const p = samplePlan();
+  const p = /** @type {any} */ (samplePlan());
   p.roof = { outline: STEP, pitch: 4, overhang: 12, rafter: "2x6", hip: "2x8", valley: "2x8", ridge: "2x8" };
   const files = { "plan.json": JSON.stringify(p), "long.csv": LONG, "mid.csv": MID, "short.csv": SHORT };
   const read = (/** @type {string} */ f) => files[/** @type {keyof typeof files} */ (f)];
