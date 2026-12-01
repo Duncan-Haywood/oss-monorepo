@@ -13292,6 +13292,339 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-returns: the searches resellers make about returns and refunds ("ebay returns taxes", "how to record
+// refunds as a reseller", "returns and allowances schedule c", "returning inventory to the store taxes"). It
+// covers the three kinds of return the app books, each as the app books it (apps/seller-books ROADMAP, Done):
+// a buyer's refund is line 2 and the sale stays on line 1 (services/books/schedule-c.ts); an item that came back
+// on a refund ("Item came back?") is a copy in stock with `returnSaleId`, not a purchase, so its cost leaves cost
+// of goods sold through closing inventory or sells again; stock returned to the store lowers purchases, line 36,
+// in the year of the return (Publication 334's sentence as /retail-arbitrage-taxes quotes it, read 2026-11-30:
+// this session could reach no outside host). Every figure in the year is invented, and
+// test/reseller-returns.test.mjs runs it through the app's own buildScheduleC. No platform's fee or return policy
+// is stated.
+export const RETURNS_YEAR = 2026;
+/** The invented year: four items, every kind of return the app books (cents). */
+export const RETURNS_EXAMPLE = {
+  jacket: {
+    title: "Wool jacket",
+    bought: "2026-02-14",
+    costCents: 1200,
+    sold: "2026-03-10",
+    itemCents: 6000,
+    shippingChargedCents: 800,
+    feeCents: 816,
+    labelCents: 750,
+    refunded: "2026-03-24",
+    refundCents: 6800,
+    resold: "2026-05-02",
+    resaleItemCents: 5500,
+    resaleShippingCents: 800,
+    resaleFeeCents: 756,
+    resaleLabelCents: 750,
+  },
+  lamp: {
+    title: "Brass lamp",
+    bought: "2026-04-01",
+    costCents: 2000,
+    sold: "2026-06-15",
+    itemCents: 4500,
+    shippingChargedCents: 600,
+    feeCents: 510,
+    labelCents: 900,
+    refunded: "2026-06-20",
+    refundCents: 1000,
+  },
+  mixer: {
+    title: "Stand mixer",
+    bought: "2025-12-05",
+    costCents: 3000,
+    returned: "2026-01-09",
+    storeRefundCents: 3000,
+  },
+  game: { title: "Board game", bought: "2026-09-03", costCents: 1500 },
+};
+
+/** The example as the app's worksheet takes it: `sales` and `items` in buildScheduleC's shape. */
+export function returnsInput(ex = RETURNS_EXAMPLE) {
+  const { jacket: j, lamp: l, mixer: m, game: g } = ex;
+  const fee = (c) => [{ kind: "marketplace_fee", amountCents: c }];
+  const order = (date, item, ship, feeC, label, cogs) => ({
+    kind: "order",
+    date,
+    itemCents: item,
+    shippingChargedCents: ship,
+    refundCents: 0,
+    shippingLabelCents: label,
+    fees: fee(feeC),
+    cogsCents: cogs,
+  });
+  const refund = (date, cents) => ({
+    kind: "refund",
+    date,
+    itemCents: 0,
+    shippingChargedCents: 0,
+    refundCents: cents,
+    shippingLabelCents: 0,
+    fees: [],
+    cogsCents: 0,
+  });
+  return {
+    year: RETURNS_YEAR,
+    sales: [
+      order(j.sold, j.itemCents, j.shippingChargedCents, j.feeCents, j.labelCents, j.costCents),
+      refund(j.refunded, j.refundCents),
+      order(
+        j.resold,
+        j.resaleItemCents,
+        j.resaleShippingCents,
+        j.resaleFeeCents,
+        j.resaleLabelCents,
+        j.costCents,
+      ),
+      order(l.sold, l.itemCents, l.shippingChargedCents, l.feeCents, l.labelCents, l.costCents),
+      refund(l.refunded, l.refundCents),
+    ],
+    charges: [],
+    expenses: [],
+    items: [
+      {
+        title: j.title,
+        acquiredDate: j.bought,
+        costCents: j.costCents,
+        status: "sold",
+        disposedDate: j.sold,
+      },
+      // "Item came back?" on the refund: a copy on hand from the refund's date, not a purchase.
+      {
+        title: `${j.title} (came back)`,
+        acquiredDate: j.refunded,
+        costCents: j.costCents,
+        status: "sold",
+        disposedDate: j.resold,
+        returnSaleId: "jacket-refund",
+      },
+      {
+        title: l.title,
+        acquiredDate: l.bought,
+        costCents: l.costCents,
+        status: "sold",
+        disposedDate: l.sold,
+      },
+      {
+        title: m.title,
+        acquiredDate: m.bought,
+        costCents: m.costCents,
+        status: "written_off",
+        disposedDate: m.returned,
+        storeRefundCents: m.storeRefundCents,
+      },
+      {
+        title: g.title,
+        acquiredDate: g.bought,
+        costCents: g.costCents,
+        status: "in_stock",
+        disposedDate: null,
+      },
+    ],
+    unallocatedLots: [],
+    businessMiles: 0,
+    mileageRateCents: null,
+  };
+}
+
+/** The worksheet lines the example gives, worked by hand with the worksheet's rules (the test checks the app agrees). */
+export function returnsLines(ex = RETURNS_EXAMPLE) {
+  const { jacket: j, lamp: l, mixer: m, game: g } = ex;
+  const line1 =
+    j.itemCents +
+    j.shippingChargedCents +
+    j.resaleItemCents +
+    j.resaleShippingCents +
+    l.itemCents +
+    l.shippingChargedCents;
+  const line2 = j.refundCents + l.refundCents;
+  const line35 = m.costCents;
+  const line36 = j.costCents + l.costCents + g.costCents - m.storeRefundCents;
+  const line41 = g.costCents;
+  const line42 = line35 + line36 - line41;
+  const line10 = j.feeCents + j.resaleFeeCents + l.feeCents;
+  const postage = j.labelCents + j.resaleLabelCents + l.labelCents;
+  const line3 = line1 - line2;
+  const line5 = line3 - line42;
+  return {
+    line1,
+    line2,
+    line3,
+    line35,
+    line36,
+    line41,
+    line42,
+    line5,
+    line10,
+    postage,
+    net: line5 - line10 - postage,
+  };
+}
+
+function resellerReturns() {
+  const path = "/reseller-returns";
+  const title = "Returns and refunds in a reseller's books";
+  const description =
+    "Where a buyer's refund, a partial refund, an item that comes back and stock you return to the store go on Schedule C, with one invented year worked through.";
+  const c = (n) => `${n < 0 ? "−" : ""}$${(Math.abs(n) / 100).toFixed(2)}`;
+  const { jacket: j, lamp: l, mixer: m, game: g } = RETURNS_EXAMPLE;
+  const L = returnsLines();
+  const faqs = [
+    {
+      q: "Do I take a refunded sale out of my sales?",
+      a: `No. The sale stays in gross receipts (line 1) and the refund goes on line 2, returns and allowances. Line 3 is the difference. That is also how a platform's 1099-K sees it: box 1a counts the payment before the refund, so a refunded sale is in the form and your line 2 is what brings it back down.`,
+    },
+    {
+      q: "What about a partial refund when the buyer keeps the item?",
+      a: `It is an allowance, and it goes on line 2 with the full refunds. The item stays sold and its cost stays in cost of goods sold.`,
+    },
+    {
+      q: "The item came back. Do I count its cost again when I resell it?",
+      a: `No. It was bought once. In ${SITE_NAME}, "Item came back?" on the refund puts it back in stock at its original cost without making it a purchase, so line 36 is not counted twice. If it is still on hand at the end of the year, its cost is in closing inventory (line 41); if it sells again, the new sale takes its cost.`,
+    },
+    {
+      q: "I returned stock to the store. Where does the refund go?",
+      a: `Off your purchases. Publication 334: “${PUB_334_RETURNS_QUOTE}” Returned in the same year you bought it, the purchase just shrinks. Returned in a later year, after the item was counted in last year's closing inventory, the refund comes off this year's line 36, and the item's cost leaves through opening inventory.`,
+    },
+    {
+      q: "What if the store keeps a restocking fee?",
+      a: `Then the refund is less than the item's cost and the difference stays in cost of goods sold: you paid it and got nothing back for it. ${SITE_NAME} keeps the item's full cost in and takes off only the refund you actually got.`,
+    },
+    {
+      q: "A December sale was refunded in January. Which year?",
+      a: `${SITE_NAME} books every refund on the date the platform's report gives it, so a January refund is on the next year's line 2. Ask your preparer if your situation needs something else.`,
+    },
+    {
+      q: "Does the platform give back its fee on a refund?",
+      a: `It depends on the platform and the reason, and the rules change. Your report shows what happened: a fee credited back comes off line 10 (see the Walmart sample report on the Walmart taxes page); a fee kept stays on it. We state no platform's policy here.`,
+    },
+  ];
+  const rows = [
+    [
+      j.sold,
+      `${j.title} sold`,
+      `line 1 ${c(j.itemCents + j.shippingChargedCents)}, line 10 ${c(j.feeCents)}`,
+    ],
+    [
+      j.refunded,
+      `${j.title} returned, refunded in full, back in stock`,
+      `line 2 ${c(j.refundCents)}; not a purchase`,
+    ],
+    [
+      j.resold,
+      `${j.title} sold again`,
+      `line 1 ${c(j.resaleItemCents + j.resaleShippingCents)}, line 10 ${c(j.resaleFeeCents)}`,
+    ],
+    [
+      l.sold,
+      `${l.title} sold`,
+      `line 1 ${c(l.itemCents + l.shippingChargedCents)}, line 10 ${c(l.feeCents)}`,
+    ],
+    [
+      l.refunded,
+      `${l.title} arrived scuffed; partial refund, buyer kept it`,
+      `line 2 ${c(l.refundCents)}`,
+    ],
+    [
+      m.returned,
+      `${m.title} (bought ${m.bought}) returned to the store`,
+      `line 36 ${c(-m.storeRefundCents)}`,
+    ],
+    [
+      g.bought,
+      `${g.title} bought, still on hand December 31`,
+      `line 36 ${c(g.costCents)}, line 41 ${c(g.costCents)}`,
+    ],
+  ]
+    .map(
+      ([d, what, where]) =>
+        `        <tr><td>${esc(d)}</td><th scope="row">${esc(what)}</th><td>${esc(where)}</td></tr>`,
+    )
+    .join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Resellers deal with returns three ways: a buyer sends something back, a buyer keeps it with a partial refund, and you take stock back to the store you bought it from. Each lands on a different Schedule C line, and two of them touch inventory. Here is where each goes, with one invented year worked to the lines.</p>
+  <h2>A buyer's refund: line 2, not a smaller sale</h2>
+  <p>Schedule C keeps sales and refunds apart: gross receipts on line 1, returns and allowances on line 2, and line 3 is the difference. A refunded sale stays on line 1. That matters because the platform's 1099-K counts the same way: the <a href="${IRS_1099K_INSTRUCTIONS}">IRS instructions</a> say box 1a is figured &ldquo;${esc(BOX_1A_QUOTE)}.&rdquo; If you net refunds out of your sales yourself, your line 1 will be below the form and someone will ask why. More in <a href="${href("/1099-k")}">why your 1099-K is higher than your sales</a>.</p>
+  <p>A partial refund (the item arrived scuffed, the buyer kept it for a discount) is an allowance and goes on line 2 the same way. The item is still sold, and its cost is still in cost of goods sold.</p>
+  <h2>The item came back: not a second purchase</h2>
+  <p>When a returned item goes back on the shelf, its cost was already counted, as a purchase when you bought it and in cost of goods sold when it sold. Counting it as a purchase again would deduct it twice. It is simply on hand again: if it is still there on December 31, its cost is in closing inventory (line 41), which takes it back out of cost of goods sold; if it sells again, that sale carries its cost. Nothing about the item's cost changes. A return that arrives broken and cannot be sold is a different case: <a href="${href("/unsold-inventory")}">unsold and damaged inventory</a>.</p>
+  <h2>You returned stock to the store: off your purchases</h2>
+  <p>Retail arbitrage and thrift sourcing produce returns of their own: the item that did not sell, the lot with a dud in it. <a href="${IRS_PUB_334}">Publication 334</a> says: &ldquo;${esc(PUB_334_RETURNS_QUOTE)}&rdquo; In the year you bought it, the purchase simply shrinks by the refund. In a later year, the item was in last year's closing inventory and so is in this year's opening inventory (line 35); last year's return is already filed, so ${esc(SITE_NAME)} takes the refund off this year's line 36, and the item's cost leaves cost of goods sold with it. Your preparer may handle a large one differently. A refund short of the cost (a restocking fee) leaves the difference in cost of goods sold.</p>
+  <h2>One year, worked to the worksheet</h2>
+  <div class="worked">
+    <p class="muted">Invented: four items and every kind of return, ${RETURNS_YEAR}.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Date</th><th scope="col">What happened</th><th scope="col">On the worksheet</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+    <p>Line 1, gross receipts: <strong>${c(L.line1)}</strong> (three sales, including the jacket's first one, which was refunded). Line 2, returns and allowances: <strong>${c(L.line2)}</strong>. Line 3: <strong>${c(L.line3)}</strong>.</p>
+    <p>Part III: opening inventory (line 35) <strong>${c(L.line35)}</strong>, the mixer on hand at the end of ${RETURNS_YEAR - 1}. Purchases (line 36) <strong>${c(L.line36)}</strong>: the jacket, the lamp and the game, ${c(j.costCents + l.costCents + g.costCents)}, less the ${c(m.storeRefundCents)} the store gave back for the mixer. The jacket that came back is not counted again. Closing inventory (line 41) <strong>${c(L.line41)}</strong>, the game. Cost of goods sold (line 42) <strong>${c(L.line42)}</strong>: the jacket and the lamp, once each. The mixer went in at ${c(m.costCents)} and came out at ${c(m.storeRefundCents)}, so it costs nothing.</p>
+    <p>Gross profit (line 5) <strong>${c(L.line5)}</strong>. Less ${c(L.line10)} of platform fees (line 10) and ${c(L.postage)} of labels (postage, in other expenses), the year's net is ${c(L.net)}.</p>
+    <p class="muted">No platform's fee rate or return policy is stated: in this example each platform kept its fee on the refund, and yours may not. Publication 334's wording was read from irs.gov ${esc(ARBITRAGE_SOURCES_READ_ON)} (for 2025 returns); check the current edition before relying on it.</p>
+  </div>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Import a platform's report and its refunds land on line 2 by themselves, partial or full; where the report credits a fee back (Walmart's does), the credit comes off line 10. On a refund, &ldquo;Item came back?&rdquo; puts the item back in stock without making it a purchase. On the Inventory page, &ldquo;Returned to the store&rdquo; on an item from a lot asks the day and the refund: the same year, it lowers the lot's cost; a later year, it takes the refund off that year's line 36, and warns you if line 36 goes below zero. <code>test/reseller-returns.test.mjs</code> runs this page's year through the app's own Schedule C worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "returns" })}</div>`;
+  const text = `# ${title}
+
+Three kinds of return, three places on Schedule C.
+
+## A buyer's refund
+
+The sale stays on line 1; the refund goes on line 2, returns and allowances. A partial refund (an allowance) too. A platform's 1099-K box 1a is figured "${BOX_1A_QUOTE}" (${IRS_1099K_INSTRUCTIONS}).
+
+## The item came back
+
+Not a second purchase. It is on hand again: in closing inventory (line 41) if still there at year end, or its cost goes with the next sale.
+
+## Stock returned to the store
+
+Publication 334: "${PUB_334_RETURNS_QUOTE}" (${IRS_PUB_334}). Same year: the purchase shrinks. Later year: the refund comes off that year's line 36; a restocking fee stays in cost of goods sold.
+
+## One invented year (${RETURNS_YEAR})
+
+Jacket bought ${c(j.costCents)}, sold ${c(j.itemCents + j.shippingChargedCents)}, refunded ${c(j.refundCents)} and back in stock, sold again ${c(j.resaleItemCents + j.resaleShippingCents)}. Lamp bought ${c(l.costCents)}, sold ${c(l.itemCents + l.shippingChargedCents)}, partial refund ${c(l.refundCents)}. Mixer bought ${m.bought} for ${c(m.costCents)}, returned to the store ${m.returned} for ${c(m.storeRefundCents)}. Game bought ${c(g.costCents)}, unsold.
+Line 1 ${c(L.line1)}; line 2 ${c(L.line2)}; line 3 ${c(L.line3)}; line 35 ${c(L.line35)}; line 36 ${c(L.line36)}; line 41 ${c(L.line41)}; line 42 ${c(L.line42)}; line 5 ${c(L.line5)}; line 10 ${c(L.line10)}; postage ${c(L.postage)}; net ${c(L.net)}. No platform fee or return policy is stated.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Returns and refunds", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -13334,6 +13667,7 @@ export function allPages() {
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
     crosslistingTaxes(),
+    resellerReturns(),
     shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
