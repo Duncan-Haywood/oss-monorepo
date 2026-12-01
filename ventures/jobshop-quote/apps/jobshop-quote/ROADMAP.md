@@ -1019,6 +1019,18 @@ checks the pair. No customers yet.
   stale "Nothing is recorded here" line. `clearFileExport`, `clearQuoteFileExport`; worker test in
   `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
   browser test, who cleared it (the row is deleted, not kept as history).
+- Browser test for the batch QuickBooks file (2026-12-01, claim `quickbooks-batch-e2e`; closes the
+  "a browser test" gap the three entries above left). Why: the worker tests check the file and the
+  record, but nothing checked what the bookkeeper sees: which quotes the card ticks, that the
+  download really reaches the browser (the blob link is revoked right after its click), and that the
+  card re-reads the record afterwards. `test/e2e/30-quickbooks-batch-file.spec.ts`: three won quotes
+  (two ready, one at two quantities with none accepted, disabled with its reason); untick one,
+  download the Online CSV and read the saved file (only the ticked quote, by invoice number); the
+  note and default ticks after it; "not imported" on the log; the Desktop IIF with the shop's item
+  and income account names (two TRNS rows); both download buttons disabled with nothing left; the
+  quote page's "Mark as not imported". Passes locally (5 s); with the card changed to tick quotes
+  already in a file it fails, as it should. Not done: per-quote customer names (claimed by another
+  run as `quickbooks-customer-names`).
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won
