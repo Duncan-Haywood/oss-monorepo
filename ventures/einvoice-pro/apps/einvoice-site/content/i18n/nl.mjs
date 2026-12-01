@@ -12,6 +12,7 @@ const ui = {
   langLabel: "Taal",
   nav: {
     accountants: "Boekhouders",
+    example: "Voorbeeld",
     api: "API",
     pricing: "Prijzen",
     "deadlines-de": "Duitsland",
@@ -53,6 +54,17 @@ const ui = {
     vendor: "Leverancier van facturatie- of boekhoudsoftware",
     business: "Onderneming die facturen verstuurt of ontvangt",
     other: "Andere",
+  },
+  sample: {
+    rule: "Regel",
+    explanation: "Wat het betekent en wat u moet doen",
+    warning: "waarschuwing",
+    clears: "lost op",
+    // The engine's fix labels exist in en/de/fr only; the Dutch names live here.
+    fixLabels: {
+      "currency-case": "Valutacode in hoofdletters schrijven",
+      "date-format": "Datums schrijven in de vorm die het schema vraagt",
+    },
   },
   form: {
     email: "Zakelijk e-mailadres",
@@ -136,6 +148,41 @@ ${c.deadlineSummary()}
 <div class="card"><h3>${c.a("api", "Leveranciers van facturatiesoftware")}</h3><p>Een API met verbruiksprijs die elke fout teruggeeft met een uitleg waarmee uw gebruikers aan de slag kunnen.</p></div>
 <div class="card"><h3>${c.a("pricing", "Prijzen")}</h3><p>Voorgestelde formules vanaf ${c.euro(c.minPlanCents)} per maand, op basis van kostprijs plus marge. Prijzen voor de vroege toegang.</p></div>
 </div>
+`,
+  }),
+
+  example: (c) => ({
+    title: "Voorbeeld: een geweigerde XRechnung, uitgelegd en verbeterd",
+    description:
+      "De echte uitvoer van de e-factuurcontrole voor één voorbeeld-XRechnung: elke fout in begrijpelijk Nederlands uitgelegd, de veilige correcties als diff en wat een mens moet nakijken. Beide bestanden om te downloaden.",
+    body: `<h1>Een geweigerde XRechnung, uitgelegd en verbeterd</h1>
+<p class="lead">Deze pagina toont de echte uitvoer van de dienst voor één voorbeeldfactuur, geen schets. Bij het bouwen van de site lopen dezelfde stappen controleren, uitleggen en verbeteren als in de werkruimte, en een test faalt zodra pagina en product van elkaar afwijken.</p>
+
+<h2>De factuur</h2>
+<p>Een XRechnung 3.0 in CII-syntaxis van een adviesbureau aan een Duits stadsbestuur, met vier fouten die factuursoftware en handmatige aanpassingen echt maken: de factuurdatum geschreven als 02.09.2026, de valuta als "eur", één verkeerd cijfer in de Leitweg-ID en een contactpersoon van de verkoper zonder telefoonnummer. De partijen zijn verzonnen. ${c.sample.inputLink("Het bestand downloaden zoals het werd opgeladen")} (${c.sample.bytes} bytes).</p>
+
+<h2>Wat de controle teruggeeft</h2>
+<p>Het profiel werd uit het bestand afgeleid (${c.esc(c.sample.profile)}). Resultaat: niet geslaagd, met ${c.sample.counts.blocking} fouten en ${c.sample.counts.warnings} waarschuwing. Elk punt in begrijpelijk Nederlands:</p>
+${c.sample.findings()}
+
+<h2>Wat verbeterd werd, en hoe</h2>
+<p>${c.sample.counts.fixes} correcties vroegen geen nieuwe gegevens, dus stelt de dienst ze voor:</p>
+${c.sample.fixes()}
+<p>Een correctie blijft alleen staan als het verbeterde bestand de regel haalt waarop ze mikt en geen nieuwe bevinding oplevert. De wijziging als diff:</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Het verbeterde bestand downloaden")}. De rest van de XML is byte voor byte ongewijzigd.</p>
+
+<h2>Wat een mens moet nakijken</h2>
+<p>Het verbeterde bestand heeft nog ${c.sample.counts.remaining} bevindingen. Daarvoor zijn gegevens nodig die alleen de verkoper heeft; de dienst zegt dus welke en vraagt ernaar in plaats van te gokken: de juiste Leitweg-ID komt van de koper, het telefoonnummer van de verkoper en de leveringsdatum uit wat er echt gebeurd is.</p>
+${c.sample.remaining()}
+
+<h2>Wat dit voorbeeld niet toont</h2>
+<ul>
+<li>Dit voorbeeld werd alleen met onze eigen controles gemaakt. In de dienst lopen ook de officiële Schematron-regels van EN 16931 en XRechnung waar de server ze geïnstalleerd heeft; elk resultaat zegt of ze liepen, en hun bevindingen worden op dezelfde manier uitgelegd.</li>
+<li>Geen enkele controle beslist of de btw-behandeling juist is, of dat een Leitweg-ID bestaat: alleen de vorm en de controlecijfers (${c.a("home", "wat wel en niet gecontroleerd wordt")}).</li>
+</ul>
+<p>Boekhouders zien hetzelfde resultaat per klant, in het Nederlands, Frans, Duits of Engels (${c.a("accountants", "formules voor boekhouders")}); softwareleveranciers krijgen het als JSON via de ${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Vroege toegang aanvragen</a></p>
 `,
   }),
 

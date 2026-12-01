@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
+  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
+  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
+  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
+  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
+  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
+  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
+  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
+  (needs the rules installed at build time); a Factur-X / French example.
+
 - Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
   is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
   PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,
