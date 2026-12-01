@@ -87,6 +87,23 @@ nothing to copy. No customers yet. Paid plans are dark
   piece down the page one paragraph at a time (61 positions) and checks it lands on one page; all
   three cases fail on the previous printer. (The change order, RFI and pay application PDFs: checked
   in the entry above.)
+- The job's address with its town and state on every form (2026-12-01, every plan,
+  job-address-prefills-forms; closes the second "Not done" of new-job-state-picker-address below).
+  Since new-job-place the job keeps its street address (`location`), city or town and state in
+  separate fields, so the waivers and notices printed "12 Elm St" with no town: Georgia's and
+  Mississippi's waivers take "the street address of the project" as the property description, and a
+  street alone identifies nothing. `jobAddress` (`src/shared/property-place.ts`) joins them,
+  "12 Elm St, Atlanta, GA", without repeating a town or state the typed address already names
+  (whole words, any case) and without inventing one when there is no street address. It fills every
+  waiver's job location and job description and the Georgia, Mississippi and Massachusetts property
+  description (`waivers.ts`), the Wyoming notice's address, California's and Texas' site and project
+  description, Ohio's property location (`notices.ts`, which now loads the job's state), California's
+  proof of notice and the Miller Act notice's project. The ZIP code stays whatever was typed. Legal
+  descriptions (Missouri, Arizona, the Texas affidavit) are still left to the user: a street address
+  is not one. Tests: `src/shared/property-place.test.ts` (`jobAddress`: joining, no repeats, whole
+  words only, no address from the town alone, regex characters in a town's name),
+  `test/worker/job-address-prefill.test.ts` (GA waiver and WY notice overviews before and after the
+  street is saved, an address already naming its town).
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
