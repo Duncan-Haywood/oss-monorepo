@@ -186,6 +186,7 @@ import {
   setTxProjectKind,
   setTxRetainageDates,
 } from "../../services/payapps/tx-notices";
+import { jobSubCertificatePurge } from "../../services/sub-certificate-files";
 import type { AppEnv } from "../../types";
 
 const routes = new Hono<AppEnv>();
@@ -299,8 +300,10 @@ routes.delete("/:projectId/procore-ssov", editor, async (c) => {
 routes.delete("/:projectId", requireRole("admin"), async (c) => {
   const orgId = c.var.tenant.orgId;
   const projectId = c.req.param("projectId");
+  const purgeSubCertificates = await jobSubCertificatePurge(c.var.ctx, orgId, projectId);
   await deleteProject(c.var.ctx, orgId, projectId);
   await purgeFiles(c.var.ctx, projectPrefix(orgId, projectId));
+  await purgeSubCertificates();
   return c.json({ ok: true });
 });
 

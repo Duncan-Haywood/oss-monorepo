@@ -29,6 +29,7 @@ import {
   payApps,
   punchItemFiles,
   rfiFiles,
+  subCertificateFiles,
   submittalFiles,
   tmTicketFiles,
   txNoticeFiles,
@@ -123,6 +124,7 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     miller,
     tx,
     fl,
+    subCerts,
   ] = await Promise.all([
     ctx.db
       .select({ n: sql<number>`coalesce(sum(${payAppAttachments.sizeBytes}), 0)` })
@@ -194,6 +196,11 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
       .from(flNoticeFiles)
       .where(eq(flNoticeFiles.orgId, orgId))
       .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${subCertificateFiles.sizeBytes}), 0)` })
+      .from(subCertificateFiles)
+      .where(eq(subCertificateFiles.orgId, orgId))
+      .get(),
   ]);
   return (
     Number(apps?.n ?? 0) +
@@ -209,7 +216,8 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     Number(punch?.n ?? 0) +
     Number(miller?.n ?? 0) +
     Number(tx?.n ?? 0) +
-    Number(fl?.n ?? 0)
+    Number(fl?.n ?? 0) +
+    Number(subCerts?.n ?? 0)
   );
 }
 
