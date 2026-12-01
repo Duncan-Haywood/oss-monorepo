@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKGb9ZhwkeQKKhBD2Z",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T17:06:48Z",
+  "ended": "2026-12-01T17:12:29Z",
+  "wall_minutes": 5.87,
+  "tokens_in": 3112233,
+  "tokens_out": 17071,
+  "cost_usd": 1.5706,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21115",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 2 (runner pool reading) again topped out on priv-* workflows (CI policy 88% checkout, Conflict markers 82%), owner-owned, so the item cost a 2-minute profile for no workable target; item 4's bet front doors remained the productive path."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts/: a 40 kB bundle cut on one signed-in page of a paid app is not a reader-facing finding; the agent doc in docs/history carries it.",
+      "did": "Wrote docs/history/jobshop-quote-api-schema-perf-2026-12-01.md only.",
+      "result": "Next run has the ranked not-changed list (First article zod next)."
+    }
+  ],
+  "writeups": [
+    "docs/history/jobshop-quote-api-schema-perf-2026-12-01.md"
+  ],
+  "goal": null,
+  "notes": "Metric: gzip bytes per lazy route (entry included), node platform/perf/route-closure.mjs dist/client/assets after pnpm build, same container. Win/loss 162,801 -> 122,062 B (-40,739, -25%); Rate card -1,727; Quote log -220; Quote detail -226; total JS 414,861 -> 413,097. Ablation: api split alone 0 change; csv-field leaf alone -7,387. Verification: typecheck clean, biome ci clean, test:unit 128 files/1,266 tests green, test:worker 67 files/431 tests green, build green, no client maps. Moved lines verified verbatim by sorted-line comm.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "809f4898-d301-5e12-9a19-f35c394d80c7",
+    "transcripts": 1,
+    "first": "2026-12-01T17:06:48Z",
+    "last": "2026-12-01T17:12:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 73,
+        "output": 17071,
+        "thinking": 4151,
+        "cache_read": 3034407,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77753,
+        "api_equivalent_usd": 1.5706,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 73,
+      "output": 17071,
+      "thinking": 4151,
+      "cache_read": 3034407,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77753,
+      "api_equivalent_usd": 1.5706,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 39,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.87,
+      "active_minutes": 5.87,
+      "model_minutes": 3.55,
+      "tool_minutes": 2.32,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior frontend engineer: bundle analysis, module split, verification",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 127.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
