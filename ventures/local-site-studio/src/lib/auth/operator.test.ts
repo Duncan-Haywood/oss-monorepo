@@ -230,6 +230,20 @@ describe("requireOperatorAuth (cookie-read)", () => {
     expect(cookieGet).not.toHaveBeenCalled();
   });
 
+  it("fails closed in a production build when the password is unset (audit 2026-12-01 defect 3)", async () => {
+    delete process.env.OPERATOR_DASHBOARD_PASSWORD;
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      const result = await requireOperatorAuth();
+      expect(result.ok).toBe(false);
+      await expect(isOperatorAuthenticated()).resolves.toBe(false);
+      vi.stubEnv("OPERATOR_DASHBOARD_OPEN_DEMO", "1");
+      await expect(requireOperatorAuth()).resolves.toEqual({ ok: true });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("returns ok when password is empty string (treated as unset)", async () => {
     process.env.OPERATOR_DASHBOARD_PASSWORD = "";
     await expect(requireOperatorAuth()).resolves.toEqual({ ok: true });

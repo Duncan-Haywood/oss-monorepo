@@ -266,12 +266,15 @@ export function stripeSubscriptionGrantsRecurringEntitlement(
  * orders.recurringCanceledAt; active|trialing clear restores after recovery.
  * canceled/incomplete are handled by subscription.deleted / skip (not pause).
  * pause_collection is a separate axis (status stays active) — see
- * stripeSubscriptionHasPauseCollection.
+ * stripeSubscriptionHasPauseCollection. Status "paused" (a trial ended with
+ * no payment method, Stripe's trial_settings.end_behavior=pause) also pauses:
+ * the customer is not paying (quality audit 2026-12-01-local-site-studio,
+ * defect 7: it neither granted nor paused, so packs kept running).
  */
 export function stripeSubscriptionPausesRecurringEntitlement(
   status: string | null | undefined,
 ): boolean {
-  return status === "past_due" || status === "unpaid";
+  return status === "past_due" || status === "unpaid" || status === "paused";
 }
 
 /**
