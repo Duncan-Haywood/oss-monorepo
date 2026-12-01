@@ -20,6 +20,11 @@
 //   is left. One clocked past its quoted time counts nothing left and is flagged (the machine is
 //   still on it, for how long the plan cannot know). A job with nothing recorded counts in full
 //   until it is marked shipped.
+// - An operation with a clock running now is on its machine now: it goes on that machine first,
+//   ahead of jobs due earlier, because the floor finishes the batch in the machine before setting
+//   up the next one (no job is pulled off a machine mid-run). Only a part's next operation counts
+//   (every one before it marked done); a clock left running on a later one is not read as the
+//   machine being busy, since the part's earlier work is not signed off.
 // - Finishing steps and outside services carry no time in the estimate and are left out; the page
 //   says to add their days.
 // - A new quote's lead time is the date its machine work would finish if it were won today and put
@@ -46,6 +51,11 @@ export interface LoadLine {
    * operations not marked done use it: their quoted minutes less these are what is left.
    */
   clockedMinutes?: Readonly<Record<number, number>>;
+  /**
+   * Operations (1-based) with a clock running now. The part's next operation, when it is one of
+   * these, is placed first on its machine (it is in the machine now).
+   */
+  runningOps?: ReadonlyArray<number>;
 }
 
 export interface LoadJob {
@@ -76,6 +86,8 @@ export interface PlannedJob {
   clockedHours: number;
   /** Operations not marked done whose clocked time has reached their quoted time. */
   opsPastQuote: number;
+  /** Operations with a clock running now, placed first on their machines. */
+  opsOnMachineNow: number;
   /** Operations recorded done, and the job's operations in all (every part). */
   opsDone: number;
   opsTotal: number;
@@ -303,17 +315,42 @@ export function jobOrder(a: LoadJob, b: LoadJob): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
+/**
+ * The part's next operation when a clock is running on it now (every operation before it is marked
+ * done); null otherwise. A running clock on a later operation is not read as the machine being busy.
+ */
+export function onMachineNow(line: LoadLine): number | null {
+  const done = doneCount(line);
+  if (done >= line.operations.length) return null;
+  return line.runningOps?.includes(done + 1) ? done : null;
+}
+
+/**
+ * Where each operation already on a machine was put (keyed by the line, then the 0-based
+ * operation): the end of its run, in working days from the start of the plan.
+ */
+type Pinned = Map<LoadLine, Map<number, number>>;
+
 /** Put a job's lines on the machines (mutating `free`); returns the finish in working days. */
 function place(
   lines: ReadonlyArray<LoadLine>,
   machines: Map<string, LoadMachine>,
   free: Map<string, number>,
   hoursOn?: Map<string, number>,
+  pinned?: Pinned,
 ): number {
   let jobEnd = 0;
   for (const line of lines) {
     let prev = 0;
-    for (const { op, minutes } of workLeft(line)) {
+    const done = doneCount(line);
+    const pins = pinned?.get(line);
+    for (const [i, { op, minutes }] of workLeft(line).entries()) {
+      const pinEnd = pins?.get(done + i);
+      if (pinEnd !== undefined) {
+        // Already on the machine (and its hours counted) before the due-date order began.
+        prev = pinEnd;
+        continue;
+      }
       const m = machines.get(op.machineId) as LoadMachine;
       const hours = (minutes ?? 0) / 60;
       const start = Math.max(free.get(m.id) ?? 0, prev);
@@ -356,12 +393,44 @@ function schedule(
   const hoursOn = new Map<string, number>();
   const jobsOn = new Map<string, Set<string>>();
   const planned: PlannedJob[] = [];
-  for (const job of [...jobs].sort(jobOrder)) {
-    const problems = [...(job.problems ?? []), ...lineProblems(job.lines, machines)];
+  const ordered = [...jobs].sort(jobOrder);
+  const problemsOf = new Map(
+    ordered.map((job) => [job, [...(job.problems ?? []), ...lineProblems(job.lines, machines)]]),
+  );
+  // Operations in a machine now go on it first, in due-date order among themselves.
+  const pinned: Pinned = new Map();
+  const pinnedCount = new Map<LoadJob, number>();
+  for (const job of ordered) {
+    if ((problemsOf.get(job) ?? []).length > 0) continue;
+    for (const line of job.lines) {
+      const index = onMachineNow(line);
+      if (index === null) continue;
+      const left = workLeft(line)[0] as OpLeft;
+      const m = machines.get(left.op.machineId) as LoadMachine;
+      const hours = (left.minutes ?? 0) / 60;
+      const end = (free.get(m.id) ?? 0) + hours / (m.hoursPerDay as number);
+      if (pastHorizon(end)) continue;
+      free.set(m.id, end);
+      hoursOn.set(m.id, (hoursOn.get(m.id) ?? 0) + hours);
+      const set = jobsOn.get(m.id) ?? new Set<string>();
+      set.add(job.id);
+      jobsOn.set(m.id, set);
+      pinned.set(line, new Map([[index, end]]));
+      pinnedCount.set(job, (pinnedCount.get(job) ?? 0) + 1);
+    }
+  }
+  for (const job of ordered) {
+    const problems = problemsOf.get(job) ?? [];
     const hours = round2(jobHours(job.lines));
     const opsTotal = job.lines.reduce((n, l) => n + l.operations.length, 0);
     const opsDone = job.lines.reduce((n, l) => n + doneCount(l), 0);
-    const counts = { hours, opsDone, opsTotal, ...clockedTotals(job.lines) };
+    const counts = {
+      hours,
+      opsDone,
+      opsTotal,
+      ...clockedTotals(job.lines),
+      opsOnMachineNow: pinnedCount.get(job) ?? 0,
+    };
     if (problems.length > 0) {
       planned.push({
         id: job.id,
@@ -394,7 +463,7 @@ function schedule(
     }
     const freeBefore = new Map(free);
     const hoursBefore = new Map(hoursOn);
-    const end = place(job.lines, machines, free, hoursOn);
+    const end = place(job.lines, machines, free, hoursOn, pinned);
     if (pastHorizon(end)) {
       // Leave this job off the machines so one typo does not push every later job off the plan.
       for (const [k, v] of freeBefore) free.set(k, v);

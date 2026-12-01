@@ -18,6 +18,10 @@
 //   A sub exempt from workers' compensation (a sole proprietor with a state exemption certificate)
 //   is recorded as a workers' compensation certificate with the exemption's expiry date and a note.
 // - Archived certificates (replaced by a renewal) never count and are never warned about.
+// - A certificate whose start date is after today does not cover today: the newest one in force
+//   decides, so a renewal starting next week leaves last year's lapse reported as expired, and a
+//   sub whose only certificate has not started is reported missing (redteam 2026-12-01). An
+//   expiring certificate whose renewal is on file and starts by the expiry day is quiet.
 // - Flow-down (sub-insurance-flow-down-limits): a job requirement the company marks "flows down"
 //   (project_insurance_requirements.flows_down; the GC's subcontract usually makes the company
 //   require of its subs what it must carry) applies to every subcontract on that job. Its coverage
@@ -202,10 +206,31 @@ export function subCertificateGaps(
       const id = `${key}\u0000${s.projectId}\u0000${kind}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      const best = theirs
+      // The certificate that decides is the newest one already in force (no start date reads as
+      // started): a renewal that starts next week does not cover today, so it must not hide a
+      // lapse, nor stand in for a certificate when it is the only one on file.
+      const ofKind = theirs
         .filter((c) => c.kind === kind)
-        .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0];
+        .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn));
+      const best = ofKind.find((c) => !c.effectiveOn || c.effectiveOn <= today);
+      const upcoming = ofKind
+        .filter((c) => c.effectiveOn && c.effectiveOn > today)
+        .sort((a, b) => (a.effectiveOn as string).localeCompare(b.effectiveOn as string))[0];
       const label = INSURANCE_KIND_LABELS[kind].toLowerCase();
+      if (!best && upcoming) {
+        out.push({
+          vendor: s.vendor,
+          projectId: s.projectId,
+          projectName: s.projectName,
+          kind,
+          problem: "missing",
+          certificateId: upcoming.id,
+          expiresOn: null,
+          daysLeft: null,
+          message: `${s.vendor}'s ${label} certificate on file starts ${upcoming.effectiveOn} (${s.projectName}); nothing on file covers today.`,
+        });
+        continue;
+      }
       if (!best) {
         out.push({
           vendor: s.vendor,
@@ -243,6 +268,18 @@ export function subCertificateGaps(
         continue;
       }
       if (st.status === "current") continue;
+      // An expiring certificate with its renewal already on file, starting by the expiry day,
+      // leaves no gap to chase.
+      if (
+        st.status === "expiring" &&
+        upcoming &&
+        (upcoming.effectiveOn as string) <= best.expiresOn
+      )
+        continue;
+      const renewal =
+        st.status === "expired" && upcoming
+          ? ` The renewal on file starts ${upcoming.effectiveOn}; nothing covers the days before.`
+          : " Get the renewal before paying them again.";
       out.push({
         vendor: s.vendor,
         projectId: s.projectId,
@@ -254,7 +291,7 @@ export function subCertificateGaps(
         daysLeft: st.daysLeft,
         message:
           st.status === "expired"
-            ? `${s.vendor}'s ${label} certificate expired ${best.expiresOn} (${s.projectName}). Get the renewal before paying them again.`
+            ? `${s.vendor}'s ${label} certificate expired ${best.expiresOn} (${s.projectName}).${renewal}`
             : `${s.vendor}'s ${label} certificate expires ${best.expiresOn}, in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"} (${s.projectName}).`,
       });
     }

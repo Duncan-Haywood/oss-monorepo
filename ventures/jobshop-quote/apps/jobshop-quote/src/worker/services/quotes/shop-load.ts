@@ -193,8 +193,15 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
     .all();
   const nowMs = ctx.now().getTime();
   const clockedBy = new Map<string, Record<number, number>>();
+  // Operations with a clock running now, per part: the one in the machine goes on it first.
+  const runningBy = new Map<string, Set<number>>();
   for (const c of clocks) {
     if (!openIds.has(c.quoteId)) continue;
+    if (!c.endedAt) {
+      const set = runningBy.get(c.lineId) ?? new Set<number>();
+      set.add(c.op);
+      runningBy.set(c.lineId, set);
+    }
     const ops = clockedBy.get(c.lineId) ?? {};
     const minutes = entryMinutes(
       { startedAt: c.startedAt.getTime(), endedAt: c.endedAt ? c.endedAt.getTime() : null },
@@ -239,6 +246,7 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
         operations: p.line.inputs.operations,
         doneOps: q.opsDone?.[p.line.id] ?? 0,
         clockedMinutes: clockedBy.get(p.line.id) ?? {},
+        runningOps: [...(runningBy.get(p.line.id) ?? [])],
       })),
       problems,
     };
