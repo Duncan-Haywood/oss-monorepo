@@ -211,6 +211,13 @@
       "when": 1796152153861,
       "tag": "0029_qbi_loss_carryforward",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796160139002,
+      "tag": "0030_estimate_prior_year_agi",
+      "breakpoints": true
     }
   ]
 }
