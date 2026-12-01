@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKNHhrhn7HE6dtxyF6",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T03:07:06Z",
+  "ended": "2026-12-01T03:13:43Z",
+  "wall_minutes": 13.36,
+  "tokens_in": 3092432,
+  "tokens_out": 24909,
+  "cost_usd": 1.845,
+  "tool_calls": 34,
+  "task": "For Other Minds story: All Four by Friday (merge bias)",
+  "projects": [
+    "hearth-and-horizon"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20900",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "gh api core rate limit exhausted (15000/15000) when opening the PR at 03:13 UTC; waited for the 03:20 reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "For Other Minds 'Next up' is empty and overlap.mjs --unused has 1 of 39 subjects left (Campbell's law, near Goodhart); each run now invents its own subject and checks it term by term with overlap.mjs."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "The claim step asks for a BIBLE.md proposal commit plus a draft PR before drafting, while CLAUDE.md asks for roadmap_claim.py; I used roadmap_claim.py only (one mechanism would do)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the story is the run's writing, and the 2026-11-24 consolidation direction argues against a new short post per story.",
+      "did": "Story only, with a DONE.md entry.",
+      "result": "Shipped; no thin post added."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "why": "Skipped writing a Next up proposal and a claim commit before drafting; roadmap_claim.py already gave an atomic claim.",
+      "did": "Claimed claim/hearth-and-horizon/for-other-minds-merge-bias and wrote the DONE.md entry directly.",
+      "result": "No duplicate found."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/all-four-by-friday.md"
+  ],
+  "goal": "creative track; construction setting chosen to speak to the construction bets' readers",
+  "notes": "Project hearth-and-horizon, shelf for-other-minds, piece all-four-by-friday (3,240 words, text only; audio at 581 MB of the 400 MB cap). Merge bias: averaged on-time rates 82% vs product 46%; site manager's book 4/11; within-a-week 83%. Checks: weekdays re-run in python, binomial P(X<=4|11,0.459)=0.374, node generate.mjs, node --test 22/22 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "801b1297-480a-598a-b0c7-a2bac7dd496f",
+    "transcripts": 1,
+    "first": "2026-12-01T03:07:06Z",
+    "last": "2026-12-01T03:20:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 65,
+        "output": 24909,
+        "thinking": 10837,
+        "cache_read": 2999028,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93339,
+        "api_equivalent_usd": 1.845,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 65,
+      "output": 24909,
+      "thinking": 10837,
+      "cache_read": 2999028,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93339,
+      "api_equivalent_usd": 1.845,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 33,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.36,
+      "active_minutes": 13.36,
+      "model_minutes": 5.62,
+      "tool_minutes": 7.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a professional writer drafting and fact-checking a 3,200-word numbers-driven short story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 325.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

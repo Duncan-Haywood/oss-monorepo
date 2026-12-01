@@ -728,6 +728,24 @@ def rerun(record_path: Path, repo: Path = REPO, timeout: int = TIMEOUT_SECONDS) 
     return rec
 
 
+def rerun_pending(rec: dict[str, Any]) -> list[str]:
+    """One line per escaped mutant `rerun` could not settle (`caught_after_fix`
+    still null), with its reason, so a `line changed` is not lost inside the
+    record: the tally alone hid them (two red-team runs' doc friction,
+    2026-11-28 to 30, prompts/redteam/prompt-0.md)."""
+    out = []
+    for camp in (rec.get("redteam") or {}).get("campaigns", []):
+        for m in camp.get("mutants", []):
+            if m.get("caught") or m.get("triage") == "equivalent":
+                continue
+            if m.get("caught_after_fix") is not None:
+                continue
+            why = _RERUN_TAG.search(m.get("note") or "")
+            reason = why.group(0).strip()[len("[rerun: "):-1] if why else "not re-run"
+            out.append(f"{m.get('file')}:{m.get('line')} {m.get('operator')}: {reason}")
+    return out
+
+
 # --------------------------------------------------------------------------
 # Tally: the rates, derived from the mutants and never typed in.
 
@@ -921,6 +939,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "rerun":
         rec = rerun(args.record, timeout=args.timeout)
         print(json.dumps(tally([rec]), indent=2))
+        pending = rerun_pending(rec)
+        for row in pending:
+            print(f"TRIAGE BY HAND  {row}", file=sys.stderr)
+        if pending:
+            print(f"({len(pending)} escaped mutant(s) left caught_after_fix null: "
+                  "re-apply each to the new code and set it from what the suite "
+                  "does; prompts/redteam/prompt-0.md, step on rerun)", file=sys.stderr)
         return 0
     paths = args.records or sorted((REPO / "prompts" / "runs").glob("*.json"))
     if args.cmd == "open":

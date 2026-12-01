@@ -12,6 +12,18 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Notices and signatures kept on one page (2026-12-01, every plan, notice-block-one-page; closes the
+  California preliminary notice's "keeping the boldface statement on one page"). Every waiver and
+  notice PDF (`waiver-pdf.ts`, `keepHeights`) now moves to a new page, before printing, anything a
+  reader takes as one piece that would otherwise break across pages and fits on one: a run of
+  consecutive notice blocks with the title or heading just above it (California's "NOTICE TO PROPERTY
+  OWNER", § 8202(a)(3), is a title and three notice paragraphs; Texas's two warnings; Florida's), a
+  signature block (its lines no longer split from each other), and a heading with at least two lines
+  of what follows. A run too tall for one page keeps each notice paragraph whole instead; a single
+  block taller than a page flows as before. Tests: `test/unit/waiver-pdf-keep.test.ts` pushes each
+  piece down the page one paragraph at a time (61 positions) and checks it lands on one page; all
+  three cases fail on the previous printer. Not done: the change order, RFI and pay application PDFs
+  use their own printers and were not checked.
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
@@ -1198,7 +1210,7 @@ nothing to copy. No customers yet. Paid plans are dark
   `packages/lien-waivers/sources/ca-8102-8216.txt`). Footer prints "§§" as "Secs.". Not done: a record
   of when and how each notice was sent, the § 8118 proof of notice declaration, the first-furnished date
   and its 20-day reminder, the public works notice (§ 9300 ff.), and keeping the boldface statement on one
-  page (it can break across pages 1 and 2).
+  page (done 2026-12-01, notice-block-one-page).
 
 - Preliminary notice: California, part 2 (2026-11-25, Crew and up). Under the notice on the job page
   ("Notices given (California)"): enter the day the company first furnished work and PayApps shows
@@ -3532,7 +3544,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/client/components/pencil-review.tsx`). Next, if contractors ask: the GC's markup saved with
   the draft (it lives in the page until saved into the lines), and reading it from the GC's returned
   spreadsheet with the SOV import's reader instead of a pasted column. Front door: the pencil draft
-  section of pay-app-guides' how-to-fill-out-a-pay-application page.
+  section of pay-app-guides' how-to-fill-out-a-pay-application page, and since 2026-12-01 (pencil-draw)
+  its own page, `pay-app-guides/pencil-draw.html`, with a free in-browser reconciler and cover note.
 - Texas notices of claim, part 5, receipts per record (2026-11-29, Crew and up, tx-notice-receipt):
   each Texas notice in the log (a month's § 53.056 notice, the § 53.057 retainage notice, a § 53.055
   copy of the filed affidavit) keeps its own files: the certified mail receipt, the return receipt,

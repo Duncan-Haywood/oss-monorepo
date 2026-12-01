@@ -7,10 +7,11 @@ import { familyRequirements } from "@shared/security-policies";
 import { shareSentence, sharesByControl } from "@shared/service-providers";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { controlRecord, evidence, policyProcedureDraft, securityPolicy } from "../../db/schema";
+import { controlRecord, policyProcedureDraft, securityPolicy } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
+import { evidenceTitlesFor } from "../evidence";
 import { getOrg } from "../orgs";
 import { listProviders } from "../service-providers";
 import {
@@ -71,11 +72,8 @@ export async function draftProcedure(
       .from(controlRecord)
       .where(and(eq(controlRecord.orgId, orgId), eq(controlRecord.controlId, controlId)))
       .get(),
-    ctx.db
-      .select({ title: evidence.title })
-      .from(evidence)
-      .where(and(eq(evidence.orgId, orgId), eq(evidence.controlId, controlId)))
-      .all(),
+    // Uploaded to this requirement or linked to it from another.
+    evidenceTitlesFor(ctx, orgId, controlId),
     ctx.db
       .select({ ownerUserId: securityPolicy.ownerUserId })
       .from(securityPolicy)

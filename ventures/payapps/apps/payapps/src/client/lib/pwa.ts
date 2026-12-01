@@ -69,3 +69,35 @@ export async function promptInstall(): Promise<"accepted" | "dismissed" | "unava
   await e.prompt();
   return (await e.userChoice).outcome;
 }
+
+let workerRequested = false;
+
+/**
+ * Register the service worker (pwa/service-worker.ts), once per page, after the page has loaded.
+ * Called when someone is signed in (components/layout.tsx), not on every visit: installing it
+ * downloads every script of the build (about 534 kB gzipped), which on the sign-in page competed
+ * with the sign-up itself on a slow link, for a visitor who may never sign in. The offline shell
+ * only helps someone signed in. A device that already has the worker keeps it whether or not this
+ * runs, and the browser checks it for updates on each navigation
+ * (docs/history/payapps-sw-after-sign-in-perf-2026-12-01.md).
+ */
+export function registerAppWorker(
+  nav: Pick<Navigator, "serviceWorker"> | undefined = typeof navigator === "undefined"
+    ? undefined
+    : navigator,
+  win: Pick<Window, "addEventListener"> & { document: Pick<Document, "readyState"> } = window,
+): boolean {
+  if (workerRequested || !nav || !("serviceWorker" in nav) || !nav.serviceWorker) return false;
+  workerRequested = true;
+  const register = () => {
+    nav.serviceWorker.register("/sw.js").catch(() => {});
+  };
+  if (win.document.readyState === "complete") register();
+  else win.addEventListener("load", register, { once: true });
+  return true;
+}
+
+/** Tests only: forget that the worker was requested. */
+export function resetAppWorkerForTests(): void {
+  workerRequested = false;
+}
