@@ -1,0 +1,426 @@
+{
+  "id": "DR-123",
+  "name": "White chiffon goddess gown with crystal bust panel and waist cutout",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Strapless white chiffon gown with a soft sweetheart neckline and a bodice of fine fan pleats radiating from the wearer's right side to the waist. Over the wearer's left bust sits a densely crystal-encrusted panel; below it a pleated diagonal waist band ends in a crystal triangular buckle beside a teardrop cutout at the left waist. The skirt falls in soft draped folds to the floor.",
+  "design_details": [
+    "Strapless soft-sweetheart neckline, boned internal corselette",
+    "Fan (sunburst) pleated chiffon bodice, pleats ~6 mm radiating from the wearer's right underarm toward the left waist",
+    "Asymmetric embellished panel over the wearer's left bust: original scatter of mixed-cut glass stones (navette, square, round, pear) and silver bugle beads, dense at the neckline thinning toward the waist",
+    "Diagonal pleated waist band in double chiffon, 3 cm wide, running from the buckle across the wearer's left waist",
+    "Triangular crystal buckle (original open-triangle design, ~6 cm) at the left front waist, decorative, sewn on",
+    "Teardrop cutout ~8 x 4 cm at the wearer's left side-front waist, edges faced and stabilised",
+    "Floor-length draped skirt in double chiffon, soft gathers from the waist into the buckle point",
+    "Invisible CB zip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 52 C120 44 138 46 150 56 C162 46 182 44 196 52 C198 80 194 110 188 140 C192 160 198 180 200 200 C210 260 222 320 232 388 C190 396 112 396 70 388 C80 320 92 260 102 200 C104 180 110 160 114 140 C108 110 104 80 106 52 Z\" fill=\"#fff\"/><path d=\"M150 56 C162 46 182 44 196 52 C196 80 192 100 186 116 C176 116 166 124 158 136 C152 120 150 100 150 56 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><g stroke-width=\"0.9\"><path d=\"M162 62 l4 -4 l4 4 l-4 4 Z M178 58 l3 -3 l3 3 l-3 3 Z M170 76 l5 -5 l5 5 l-5 5 Z M186 72 l3 -4 l3 4 l-3 4 Z M160 90 l4 -4 l4 4 l-4 4 Z M176 96 l5 -5 l5 5 l-5 5 Z M164 112 l3 -3 l3 3 l-3 3 Z M188 92 l2 -3 l2 3 l-2 3 Z\"/><circle cx=\"158\" cy=\"74\" r=\"2\"/><circle cx=\"184\" cy=\"62\" r=\"1.5\"/><circle cx=\"168\" cy=\"100\" r=\"2\"/><circle cx=\"182\" cy=\"110\" r=\"1.5\"/><circle cx=\"156\" cy=\"104\" r=\"1.5\"/><circle cx=\"190\" cy=\"82\" r=\"1.5\"/></g><g stroke-width=\"0.7\"><path d=\"M110 60 C124 90 138 120 150 150 M120 52 C132 90 142 120 152 148 M134 50 C142 90 148 120 154 146 M146 54 C150 90 152 120 156 144 M108 84 C122 110 136 132 148 152 M110 110 C124 126 138 142 146 154 M114 136 C126 144 136 150 144 156\"/></g><path d=\"M150 146 C166 136 182 136 190 140 L196 156 C182 154 168 158 156 166 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M152 150 C168 141 182 141 192 145 M154 156 C170 148 184 148 194 150 M155 161 C170 154 184 153 195 154\" stroke-width=\"0.6\"/><path d=\"M174 162 C182 158 194 158 198 162 C198 178 194 192 188 200 C182 186 178 174 174 162 Z\" stroke-width=\"1.2\"/><path d=\"M140 150 L158 142 L152 166 Z\" stroke-width=\"1.2\"/><path d=\"M144 151 L154 147 L151 160 Z\" stroke-dasharray=\"1 2\" stroke-width=\"0.8\"/><g stroke-width=\"0.7\"><path d=\"M150 166 C140 220 128 300 120 386 M156 168 C154 240 150 320 148 388 M152 168 C168 230 178 310 186 388 M146 164 C124 220 104 300 92 386\"/></g><path d=\"M72 382 C112 390 190 390 230 382\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 60 C130 56 170 56 196 60 C198 84 194 112 188 140 C192 160 198 180 200 200 C210 260 222 320 232 388 C190 396 112 396 70 388 C80 320 92 260 102 200 C104 180 110 160 114 140 C108 112 104 84 106 60 Z\" fill=\"#fff\"/><path d=\"M150 60 L150 388\" stroke-width=\"0.8\"/><path d=\"M147 62 L147 196 M153 62 L153 196\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"199\" r=\"2\" stroke-width=\"1\"/><path d=\"M126 62 C128 92 128 118 126 140 M174 62 C172 92 172 118 174 140\" stroke-width=\"0.8\"/><path d=\"M114 140 C130 146 170 146 188 140\" stroke-width=\"0.8\"/><path d=\"M72 382 C112 390 190 390 230 382\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 C80 40 160 36 260 60 C258 140 230 210 160 280 C120 200 60 140 40 60 Z\" fill=\"#fff\"/><g stroke-width=\"1\"><path d=\"M80 80 l12 -12 l12 12 l-12 12 Z M130 66 l10 -10 l10 10 l-10 10 Z M190 74 l14 -14 l14 14 l-14 14 Z M110 120 l14 -14 l14 14 l-14 14 Z M170 120 l10 -10 l10 10 l-10 10 Z M222 96 l8 -10 l8 10 l-8 10 Z M146 170 l12 -12 l12 12 l-12 12 Z M196 160 l8 -8 l8 8 l-8 8 Z M150 230 l6 -6 l6 6 l-6 6 Z\"/><ellipse cx=\"64\" cy=\"70\" rx=\"6\" ry=\"10\"/><ellipse cx=\"170\" cy=\"88\" rx=\"5\" ry=\"9\"/><ellipse cx=\"96\" cy=\"150\" rx=\"4\" ry=\"8\"/><ellipse cx=\"218\" cy=\"134\" rx=\"5\" ry=\"9\"/></g><g stroke-width=\"0.8\"><circle cx=\"110\" cy=\"96\" r=\"3\"/><circle cx=\"160\" cy=\"104\" r=\"3\"/><circle cx=\"240\" cy=\"74\" r=\"2.5\"/><circle cx=\"130\" cy=\"196\" r=\"3\"/><circle cx=\"182\" cy=\"204\" r=\"2.5\"/><circle cx=\"74\" cy=\"110\" r=\"2\"/><circle cx=\"208\" cy=\"110\" r=\"2\"/><circle cx=\"160\" cy=\"250\" r=\"2\"/><circle cx=\"120\" cy=\"160\" r=\"2\"/><circle cx=\"186\" cy=\"182\" r=\"2\"/></g><path d=\"M90 320 L210 300 L170 380 Z\" fill=\"#fff\"/><path d=\"M110 324 L192 310 L166 362 Z\" stroke-dasharray=\"1 2\" stroke-width=\"1\"/><path d=\"M128 324 L176 316 L162 346 Z\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk chiffon, white",
+      "composition": "100% silk",
+      "weight": "8 momme (~35 gsm)",
+      "width_cm": 137,
+      "consumption": 5.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        32
+      ],
+      "alternatives": [
+        "Polyester chiffon for a lower-cost version"
+      ],
+      "notes": "Double layer skirt plus pleated bodice (pleating takes ~2.5x the flat width)."
+    },
+    {
+      "role": "embellished panel base",
+      "name": "Silk satin, white",
+      "composition": "100% silk",
+      "weight": "~110 gsm",
+      "width_cm": 114,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        25,
+        45
+      ],
+      "notes": "Backed with organza for stone weight."
+    },
+    {
+      "role": "lining",
+      "name": "Silk crepe de chine or polyester satin lining",
+      "composition": "100% silk",
+      "weight": "12 momme",
+      "width_cm": 114,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "corselette",
+      "name": "Cotton coutil",
+      "composition": "100% cotton",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Sew-on glass stones, mixed cuts",
+      "spec": "Clear crystal glass in metal settings or sew-on flat backs: navette 7x15 mm, square 8 mm, pear 8x13 mm, round 3-6 mm",
+      "qty": 180,
+      "placement": "Bust panel",
+      "est_cost_each": [
+        0.15,
+        0.8
+      ]
+    },
+    {
+      "name": "Small crystals and bugle beads",
+      "spec": "SS6-SS16 crystals, 3-6 mm silver-lined bugles",
+      "qty": 1,
+      "placement": "Fill between stones on the panel (approx. 800 pcs)",
+      "est_cost_each": [
+        20,
+        60
+      ]
+    },
+    {
+      "name": "Triangle buckle",
+      "spec": "Original open-triangle buckle ~6 x 4 cm, plated metal with channel-set rhinestones, sew-on bars",
+      "qty": 1,
+      "placement": "Left front waist",
+      "est_cost_each": [
+        8,
+        35
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm, 8 pcs 14-22 cm",
+      "qty": 8,
+      "placement": "Corselette",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "25 mm petersham, hook-and-eye",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "45 cm, white",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Silicone gripper tape",
+      "spec": "10 mm clear",
+      "qty": 1,
+      "placement": "Inside neckline",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Bodice pleating",
+      "spec": "Hand-pleat double chiffon in fan pleats on a paper template over the organza-underlined bodice foundation; tack pleats every 4 cm on the reverse; steam set."
+    },
+    {
+      "area": "Corselette",
+      "spec": "Coutil corselette with 8 spiral steels and waist stay, attached at neckline and waist; gripper tape inside neckline."
+    },
+    {
+      "area": "Embellished panel",
+      "spec": "Satin panel on organza, framed; stones stitched with doubled beading thread, each knotted off; fill with crystals and bugles. Panel then appliqued to bodice and edge hand-finished over pleats."
+    },
+    {
+      "area": "Waist band and cutout",
+      "spec": "Pleated chiffon band on organza strip. Cutout faced with organza and lined; edges understitched and stay-taped to stop stretching. Buckle hand-sewn through to the stay."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Two chiffon layers gathered and draped into the waist toward the buckle point; French seams; lining A-line."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip CB to hip; lining hand-felled at zip."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hang 24 h, level on stand, 3 mm rolled hem on chiffon layers; lining 3 cm shorter with narrow machine hem."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 104,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Top of CF neckline to hem",
+      "base": 138,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along outer hem, all round",
+      "base": 230,
+      "tol": 4,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Cutout height",
+      "how": "Top to bottom of teardrop",
+      "base": 8,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Embellished panel height",
+      "how": "Neckline to lowest point of panel",
+      "base": 19,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "cutout",
+      "label": "Waist cutout",
+      "default": "cutout",
+      "choices": [
+        {
+          "id": "cutout",
+          "label": "Teardrop cutout (base)"
+        },
+        {
+          "id": "closed",
+          "label": "No cutout, illusion mesh",
+          "instructions": "Fill cutout with skin-tone stretch tulle backed into facing.",
+          "pom_delta": {
+            "F": 0
+          },
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            2,
+            6
+          ]
+        },
+        {
+          "id": "larger",
+          "label": "Larger cutout",
+          "instructions": "Enlarge to 12 x 6 cm; extra stay tape and boning channel beside it.",
+          "pom_delta": {
+            "F": 4
+          },
+          "labour_delta_minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "label": "Embellished panel",
+      "default": "crystal",
+      "choices": [
+        {
+          "id": "crystal",
+          "label": "Clear crystal (base)"
+        },
+        {
+          "id": "pearl",
+          "label": "Pearl and crystal mix",
+          "instructions": "Replace 40% of stones with 4-8 mm glass pearls, same density.",
+          "cost_delta": [
+            0,
+            20
+          ]
+        },
+        {
+          "id": "lighter",
+          "label": "Lighter scatter",
+          "instructions": "Halve stone count; keep neckline edge dense.",
+          "labour_delta_minutes": -600,
+          "cost_delta": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "strapless",
+      "choices": [
+        {
+          "id": "strapless",
+          "label": "Strapless (base)"
+        },
+        {
+          "id": "one_shoulder",
+          "label": "One shoulder over the embellished side",
+          "instructions": "Add 4 cm pleated chiffon strap from the panel to the back, fixed.",
+          "material_delta": 0.3,
+          "labour_delta_minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor (base)"
+        },
+        {
+          "id": "front_slit",
+          "label": "Floor with left front slit",
+          "instructions": "Add slit 65 cm from hem under the buckle drape; face with self bias.",
+          "labour_delta_minutes": 30
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White with clear crystal",
+    "Black with jet stones",
+    "Champagne with gold-tone stones"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Bust point to bust point",
+    "Shoulder to bust point",
+    "Waist to floor (in shoes)",
+    "Height"
+  ],
+  "labour_minutes": [
+    1800,
+    3000
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal. Toile the pleat layout and cutout position on the client; two fittings. Hand stone-setting 12-25 h."
+    },
+    "mtm_factory": {
+      "notes": "Possible for an eveningwear MTM factory with an embellishment room; cutout position must be confirmed on a fitting photo."
+    },
+    "bulk_factory": {
+      "notes": "Hand pleating and stone setting are slow; for bulk, pre-pleat chiffon and machine-set stones on a frame.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Pleats radiate evenly, no drift, tacks invisible from the face",
+    "No loose stones; every stone knotted individually; no sharp setting prongs on the reverse",
+    "Cutout edges smooth, same shape both sides of the opening, no stretch",
+    "Buckle secure, aligned with the waist band",
+    "Bodice stays in place on the client without straps",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Specialist dry clean only. Store on a padded hanger with hanging loops; tissue over the embellished panel.",
+  "labels": "Main woven label at CB lining; care/content at left side seam of lining.",
+  "packaging": "Tissue over the stone panel, laid in a gown box or bagged on a padded hanger.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwwsjc3JtYR50_AHGlt-I2F9WMqoS3QgTQ9fbjSSEbe3qbV/ (fancy-dresses-24.jpg)",
+    "ip_notes": "Strapless pleated chiffon gown with an asymmetric jewelled panel and waist cutout is a common eveningwear type. Stone arrangement is our own scatter layout and the buckle is an original open-triangle design; no logos or brand hardware."
+  },
+  "open_questions": [
+    "Source for sew-on mixed-cut glass stones in matched clear",
+    "Buckle maker or stock buckle that fits the open-triangle brief"
+  ]
+}

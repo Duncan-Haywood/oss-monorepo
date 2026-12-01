@@ -1,0 +1,496 @@
+{
+ "id": "SH-171",
+ "name": "Satin ribbon-tie ballet pump, 85 mm flared heel",
+ "category": "shoe",
+ "occasion": [
+  "evening",
+  "cocktail",
+  "day"
+ ],
+ "description": "A ballet-slipper pump on a heel: round toe, low drawstring-bound topline and a small satin bow at the throat, with long satin ribbons that cross over the instep and wrap the ankle like pointe shoe ties. Ivory duchess satin upper over a kid lining, 85 mm flared heel covered in the same satin, leather sole. Cement-lasted on a round-toe last pitched for 85 mm.",
+ "design_details": [
+  "Round, slightly squared ballet toe on a last pitched for 85 mm, toe spring about 10 mm",
+  "Low ballet vamp with the throat at about 13 cm from the toe; topline finished with a 6 mm satin binding and a fine drawstring channel, as on a pointe shoe",
+  "Small flat satin bow (about 4 cm wide, two loops and two 2 cm tails) hand-tacked at the throat over the drawstring knot",
+  "Two 2.2 cm double-faced satin ribbons per shoe, about 120 cm each, anchored inside the quarter at the waist with a stitched box and cross-wrapped around the ankle; ends heat-sealed and turned",
+  "85 mm flared heel: narrow waist, slight flare to a roughly 3.2 x 3 cm top lift; ABS with steel pin, covered in upper satin with the seam at heel back",
+  "One-piece satin upper with a single lapped back seam; satin backed with a fusible woven interlining so it lasts without puckering"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M174.2 187.4 L169.8 180.6 L227.8 142.6 L232.2 149.4 Z\" fill=\"#fff\"/><path d=\"M229.9 210.5 L226.1 217.5 L170.1 187.5 L173.9 180.5 Z\" fill=\"#fff\"/><path d=\"M158.8 284.9 L153.2 279.1 L225.2 211.1 L230.8 216.9 Z\" fill=\"#fff\"/><path d=\"M28 326 C24 310 36 300 60 296 C90 292 116 288 136 284 C172 284 206 276 238 252 C242 258 242 264 238 268 L206 272 C172 296 132 326 100 332 L56 332 C38 332 30 330 28 326 Z\" fill=\"#fff\"/><path d=\"M28 326 C30 336 42 338 56 338 L100 338 C134 332 172 300 208 276 L206 272 C172 296 132 326 100 332 L56 332 C38 332 30 330 28 326 Z\" fill=\"#fff\"/><path d=\"M208 276 C216 298 218 318 212 342 L246 342 C240 316 238 292 238 268 Z\" fill=\"#fff\"/><path d=\"M212 336 L246 336\" stroke-width=\"1\"/><path d=\"M138 289 C172 290 206 282 236 258\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M134 286 C122 274 112 282 132 288 C150 280 146 272 134 286 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M132 288 L124 302 M134 288 L142 301\" stroke-width=\"1\"/><path d=\"M154 280 L160 286\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"0.8\"/><path d=\"M231 146 C246 128 258 140 232 148 C254 152 252 166 231 146 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M232 148 L244 178 M232 148 L236 182\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 238 L110 246 L196 156 L190 148 Z\" fill=\"#fff\"/><path d=\"M196 238 L190 246 L104 156 L110 148 Z\" fill=\"#fff\"/><path d=\"M100 158 C128 166 172 166 200 158 L200 146 C172 154 128 154 100 146 Z\" fill=\"#fff\"/><path d=\"M150 152 C128 128 116 148 150 154 C184 148 172 128 150 152 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M148 154 L138 186 M152 154 L162 188\" stroke-width=\"1\"/><path d=\"M108 214 C106 250 110 284 116 304 C135 312 165 312 184 304 C190 284 194 250 192 214 C172 222 128 222 108 214 Z\" fill=\"#fff\"/><path d=\"M112 221 C132 228 168 228 188 221\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M150 223 L150 308\" stroke-width=\"0.8\"/><path d=\"M126 308 C134 324 136 344 130 364 L170 364 C164 344 166 324 174 308 Z\" fill=\"#fff\"/><path d=\"M131 358 L169 358\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 200 L44 120 L52 114 L118 192 Z\" fill=\"#fff\"/><path d=\"M188 200 L256 120 L248 114 L182 192 Z\" fill=\"#fff\"/><path d=\"M150 40 C190 40 212 90 210 150 C208 220 196 290 190 340 C186 370 114 370 110 340 C104 290 92 220 90 150 C88 90 110 40 150 40 Z\" fill=\"#fff\"/><path d=\"M150 150 C178 150 190 190 188 250 C186 300 178 340 174 352 C166 360 134 360 126 352 C122 340 114 300 112 250 C110 190 122 150 150 150 Z\" fill=\"#fff\"/><path d=\"M150 156 C174 156 184 192 182 250 C180 298 173 334 170 346 M150 156 C126 156 116 192 118 250 C120 298 127 334 130 346\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M150 152 C132 132 120 148 148 154 C176 148 168 132 150 152 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M148 154 L138 176 M152 154 L162 176\" stroke-width=\"1\"/><path d=\"M112 200 L118 192 M188 200 L182 192\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Duchess satin, ivory",
+   "composition": "Silk duchess satin, or acetate/silk blend",
+   "weight": "~200 gsm",
+   "width_cm": 140,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    30,
+    70
+   ],
+   "alternatives": [
+    "Polyester duchess satin (cheaper, more scuff resistant)",
+    "Pink, black or pale blue satin (pin colourways)"
+   ],
+   "notes": "Per pair incl. heel covers and bows; cut on straight grain with the warp running toe to heel; laminated to interlining before clicking."
+  },
+  {
+   "role": "interlining",
+   "name": "Fusible woven shoe interlining",
+   "composition": "Cotton/polyester woven with thermoplastic adhesive",
+   "weight": "~120 gsm",
+   "width_cm": 140,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "notes": "Stops satin stretching, bubbling and showing the lasting margin."
+  },
+  {
+   "role": "lining",
+   "name": "Kid or goat lining leather",
+   "composition": "Goat, chrome-tanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 2.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ],
+   "notes": "Per pair; vamp and quarter lining plus sock lining."
+  },
+  {
+   "role": "outsole",
+   "name": "Vegetable-tanned sole leather, pre-cut pair",
+   "composition": "Bovine bend, vegetable tanned",
+   "weight": "4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "alternatives": [
+    "Leather sole with 2 mm rubber half-sole (grip)"
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board with fibreboard heel section",
+   "composition": "Cellulose/latex board, 2 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "role": "heel",
+   "name": "Flared heel, 85 mm, steel pin",
+   "composition": "ABS shell with steel pin, covered in upper satin",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    4,
+    10
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Toe puff and heel counter",
+   "composition": "Thermoplastic toe puff 0.6 mm; counter 1.4 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Ankle ribbons",
+   "spec": "Double-faced satin ribbon 22 mm, colour matched, ends heat-sealed",
+   "qty": 4.8,
+   "placement": "Ankle ties, 4 x 120 cm (metres per pair)",
+   "est_cost_each": [
+    0.8,
+    2.5
+   ]
+  },
+  {
+   "name": "Bow ribbon",
+   "spec": "Satin ribbon 10 mm or self-satin bias strip",
+   "qty": 0.4,
+   "placement": "Throat bows (metres per pair)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Topline binding and drawstring",
+   "spec": "6 mm satin bias binding; 2 mm cotton cord drawstring, cosmetic, knot hidden under bow",
+   "qty": 1.4,
+   "placement": "Topline (metres per pair)",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Steel shank",
+   "spec": "Tempered steel, ~100 mm, matched to heel height and last pitch",
+   "qty": 1,
+   "placement": "Between insole and outsole (pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Top lifts",
+   "spec": "PU or rubber with pin, cut to heel footprint",
+   "qty": 1,
+   "placement": "Heel tips (pair)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Padded sock lining",
+   "spec": "Full-length kid sock over 3 mm latex/PU foam, extra 3 mm at forefoot",
+   "qty": 1,
+   "placement": "Insole (pair)",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind heat-stamp on sock with size; no logo copy of any brand",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bags (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Round ballet-toe last pitched for 85 mm heel, toe spring 10 mm, slightly fuller toe box than a court last. For one-off: stock last adjusted with build-ups to client's foot."
+  },
+  {
+   "area": "Pattern and clicking",
+   "spec": "One-piece upper and lining from the last's taped shell; satin fused to interlining first, then clicked with knives or cut by hand with the warp along the foot. Match left and right for sheen direction."
+  },
+  {
+   "area": "Closing",
+   "spec": "Back seam lapped and stitched 12-14 SPI with fine needle; topline bound with satin bias over a 2 mm drawstring cord channel and stitched through to lining. Ribbon ends inserted between upper and lining at the waist (about 5 cm behind the throat) and box-stitched through a 2 x 2 cm leather reinforcement patch."
+  },
+  {
+   "area": "Stiffeners and lasting",
+   "spec": "Thermoplastic toe puff and counter between interlining and lining. Cement-lasted with low heat and clean hands/gloves; satin is unforgiving, so no cement on the face and lasting margin skived thin. Left on the last 48 h."
+  },
+  {
+   "area": "Heel",
+   "spec": "Heel covered in fused satin, seam at back, edge turned over top and cemented; attached by screws through insole plus cement; top lift pinned."
+  },
+  {
+   "area": "Soling and finishing",
+   "spec": "Shank cemented, leather outsole cemented and pressed, edges inked and burnished. De-last, insert padded sock, hand-tack the bow at the throat, steam the satin lightly, check ribbons are equal length."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 8.5,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 26.5,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 22.5,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 5.8,
+   "tol": 0.2,
+   "grade": 0.15
+  },
+  {
+   "code": "VL",
+   "name": "Vamp length",
+   "how": "Toe tip to throat point, along the upper surface",
+   "base": 13.0,
+   "tol": 0.3,
+   "grade": 0.3
+  },
+  {
+   "code": "BH",
+   "name": "Back height",
+   "how": "Insole at back to topline at back seam",
+   "base": 5.6,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "RL",
+   "name": "Ribbon length",
+   "how": "Anchor stitching to cut end, each ribbon",
+   "base": 120,
+   "tol": 2,
+   "grade": 0
+  },
+  {
+   "code": "BW",
+   "name": "Bow width",
+   "how": "Loop tip to loop tip",
+   "base": 4.0,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel height",
+   "default": "h85",
+   "choices": [
+    {
+     "id": "h60",
+     "label": "60 mm flared heel",
+     "instructions": "Use last pitched for 60 mm; shorter shank and 60 mm flared heel block.",
+     "pom_delta": {
+      "HH": -2.5
+     }
+    },
+    {
+     "id": "h85",
+     "label": "85 mm (base)"
+    },
+    {
+     "id": "flat",
+     "label": "Flat ballet (10 mm stacked heel)",
+     "instructions": "Flat ballet last, no shank, 10 mm stacked leather heel; ribbons unchanged.",
+     "pom_delta": {
+      "HH": -7.5
+     },
+     "labour_delta_minutes": -20,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ties",
+   "label": "Ankle fastening",
+   "default": "ribbon",
+   "choices": [
+    {
+     "id": "ribbon",
+     "label": "Long wrap ribbons (base)"
+    },
+    {
+     "id": "elastic",
+     "label": "Hidden elastic + short ribbon",
+     "instructions": "Replace wrap ribbons with a 15 mm satin-covered elastic crossed at the instep and a decorative 30 cm ribbon at the bow only.",
+     "pom_delta": {
+      "RL": -90
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "detach",
+     "label": "Detachable ribbons",
+     "instructions": "Fit two small covered loops inside each waist; ribbons end in a sewn loop that buttons on a hidden shank button, so the pump can be worn plain.",
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper",
+   "label": "Upper material",
+   "default": "satin",
+   "choices": [
+    {
+     "id": "satin",
+     "label": "Ivory duchess satin (base)"
+    },
+    {
+     "id": "nappa",
+     "label": "Soft lamb nappa",
+     "instructions": "Lamb nappa 0.8 mm replaces satin and interlining; satin ribbons kept.",
+     "material_delta": -0.05,
+     "cost_delta": [
+      4,
+      12
+     ]
+    },
+    {
+     "id": "poly",
+     "label": "Polyester satin (scuff resistant)",
+     "instructions": "Polyester duchess satin, same interlining.",
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or leather build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory satin with ivory ribbons",
+  "Ballet pink satin",
+  "Black satin",
+  "Pale sky blue satin"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits well",
+  "Notes on bunions, high instep, narrow heel or orthotics",
+  "Ankle circumference and lower calf circumference (for ribbon length)"
+ ],
+ "labour_minutes": [
+  250,
+  370
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A made-to-order or bridal shoemaker used to satin. Satin shows every glue mark and lasting wrinkle, so ask for photos of satin work; make a fitting shoe in cheap satin before the real pair."
+  },
+  "mtm_factory": {
+   "notes": "Bridal/occasion shoe factories handle satin, ribbons and covered heels routinely; send foot measurements and tracing plus ribbon length."
+  },
+  "bulk_factory": {
+   "notes": "Tooling per size (lasts, heel moulds, knives) dominates setup. Satin reject rate is higher than leather; allow 5% extra upper fabric.",
+   "moq": [
+    60,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Heel height within tolerance, heels identical and vertical under heel seat centre; shoe stands without rocking",
+  "No glue marks, water spots, puckering or lasting wrinkles on satin face",
+  "Ribbon anchors pull-tested (hang 5 kg for 10 s) with no tearing of satin or lining",
+  "Ribbons equal length within 2 cm, ends sealed and not fraying; bows identical and centred",
+  "Topline binding even width, no gaping when walking",
+  "Measurements within tolerance on POM HH-BW"
+ ],
+ "care": "Satin marks easily: wear indoors or in dry weather; brush dust off gently; spot clean only with a barely damp cloth; store in dust bags with toe tissue. Replace top lifts before the heel core shows.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by the destination market (e.g. EU footwear labelling).",
+ "packaging": "Tissue-stuffed toes, ribbons rolled and tucked inside, each shoe in a cotton dust bag, in a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwuS7PSxIbpRFlhKQOtcXKgPhw0_bjUj7CrYDnUUBA_AMj0/ (shoes-03.jpg)",
+  "ip_notes": "Ballet-slipper pump with ankle ribbons is a generic, long-standing design (pointe shoe ties on a heeled pump). Spec follows the pin's shape and colour; no logo, sock branding copy or signature hardware. The text overlay and caption on the pin were ignored."
+ },
+ "open_questions": [
+  "Stock round-toe last pitched for 85 mm and whether the maker covers heels in satin in-house.",
+  "Client preference for silk vs polyester satin given scuffing outdoors."
+ ]
+}

@@ -80,7 +80,7 @@ export async function txLienAffidavitDraft(
     })),
   );
   const gc = [p.gcName, p.gcAddress].filter(Boolean).join("\n");
-  // § 53.054(a)(7): "the claimant's name, mailing address": the company's saved address (0120).
+  // § 53.054(a)(7): "the claimant's name, mailing address": the company's saved address (0121).
   const prefill: Record<string, string> = { claimant: nameAndAddress(contact) };
   const amount = retainage ? money.retainageHeldCents : money.outstandingCents;
   if (amount > 0) prefill.amountClaimed = formatCents(amount);

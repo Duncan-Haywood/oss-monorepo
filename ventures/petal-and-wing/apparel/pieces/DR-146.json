@@ -1,0 +1,419 @@
+{
+ "id": "DR-146",
+ "name": "Lace-up back satin A-line gown",
+ "category": "dress",
+ "occasion": [
+  "evening"
+ ],
+ "description": "Floor-length A-line gown in heavy satin with a V-neck bodice on spaghetti straps that run down the back into a ladder of criss-cross lacing over an open back, tied in a bow at the waist. The skirt is joined at the natural waist with soft pleats at the back and side-seam pockets. Bodice is lined and lightly boned so it holds without a bra.",
+ "design_details": [
+  "Front V-neckline, 4.5 cm deep below the bust line, on 0.6 cm self-fabric rouleau spaghetti straps",
+  "Open back: back bodice side panels rise only to the underarm, CB is open from nape to 2 cm above the waist seam",
+  "Straps continue down the back as the lacing: each strap crosses to the opposite side and threads through 4 pairs of rouleau loops, then ties in a bow at CB waist with 45 cm tails",
+  "Princess-seamed front bodice with spiral-steel bones at side seams and front princess seams",
+  "A-line floor-length skirt joined at the natural waist; two 4 cm inverted box pleats each side of CB back for fullness, front flat",
+  "Concealed CB skirt zip 22 cm below the waist seam for entry",
+  "In-seam side pockets in skirt lining fabric",
+  "Narrow machine-blind hem, 2 cm"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M121 58 L116 18 M179 58 L184 18\" stroke-width=\"2\"/><path d=\"M120 58 L150 104 L180 58 C186 82 190 112 186 140 C200 220 235 320 256 384 C190 394 110 394 44 384 C65 320 100 220 114 140 C110 112 114 82 120 58 Z\" fill=\"#fff\"/><path d=\"M125 62 L150 99 L175 62\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M114 140 C135 145 165 145 186 140\" stroke-width=\"1.2\"/><path d=\"M136 86 L138 141 M164 86 L162 141\" stroke-width=\"0.9\"/><path d=\"M117 160 L113 205 M183 160 L187 205\" stroke-width=\"0.9\"/><path d=\"M139 144 C132 220 118 300 104 388 M161 144 C168 220 182 300 196 388 M150 145 L150 391\" stroke-width=\"0.6\"/><path d=\"M48 378 C110 387 190 387 252 378\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M119 72 L130 72 C131 92 134 108 140 120 L160 120 C166 108 169 92 170 72 L181 72 C187 96 190 116 186 140 C200 220 235 320 256 384 C190 394 110 394 44 384 C65 320 100 220 114 140 C110 116 113 96 119 72 Z\" fill=\"#fff\"/><path d=\"M122 78 L127 78 C128 95 131 108 136 116 M178 78 L173 78 C172 95 169 108 164 116\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M114 140 C135 145 165 145 186 140\" stroke-width=\"1.2\"/><path d=\"M117 18 L169 80 L131 92 L169 104 L131 116 L148 126 M183 18 L131 80 L169 92 L131 104 L169 116 L152 126\" stroke-width=\"1.6\"/><circle cx=\"131\" cy=\"80\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"169\" cy=\"80\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"131\" cy=\"92\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"169\" cy=\"92\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"131\" cy=\"104\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"169\" cy=\"104\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"131\" cy=\"116\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"169\" cy=\"116\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 127 C140 118 134 124 140 130 C144 133 148 130 150 127 C152 130 156 133 160 130 C166 124 160 118 150 127 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M149 128 L143 176 M151 128 L158 172\" stroke-width=\"1.2\"/><path d=\"M150 143 L150 205\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"146\" width=\"5\" height=\"7\" rx=\"1\" stroke-width=\"0.9\"/><path d=\"M138 144 L126 388 M162 144 L174 388 M128 144 L106 386 M172 144 L194 386\" stroke-width=\"0.7\"/><path d=\"M48 378 C110 387 190 387 252 378\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 40 L80 40 C84 120 96 200 120 260 L180 260 C204 200 216 120 220 40 L240 40 L250 360 L50 360 Z\" fill=\"#fff\"/><path d=\"M70 48 L74 48 C78 125 90 200 112 252 M230 48 L226 48 C222 125 210 200 188 252\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M86 84 C94 84 94 96 86 96\" stroke-width=\"1.2\"/><path d=\"M94 144 C102 144 102 156 94 156\" stroke-width=\"1.2\"/><path d=\"M106 204 C114 204 114 216 106 216\" stroke-width=\"1.2\"/><path d=\"M214 84 C206 84 206 96 214 96\" stroke-width=\"1.2\"/><path d=\"M206 144 C198 144 198 156 206 156\" stroke-width=\"1.2\"/><path d=\"M194 204 C186 204 186 216 194 216\" stroke-width=\"1.2\"/><path d=\"M90 30 L206 150 L98 210 M210 30 L94 150 L202 210\" stroke-width=\"2.2\"/><path d=\"M98 210 L146 250 M202 210 L154 250\" stroke-width=\"2.2\"/><path d=\"M50 300 L250 300\" stroke-width=\"1.2\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Heavy silk-faced satin (duchess type)",
+   "composition": "Silk face / acetate back, or 100% silk duchess",
+   "weight": "~180-220 gsm",
+   "width_cm": 140,
+   "consumption": 4.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    35,
+    80
+   ],
+   "alternatives": [
+    "Polyester duchess satin (washable, much cheaper, similar sheen to the pin)",
+    "Silk mikado for more body"
+   ],
+   "notes": "Includes 3.2 m self rouleau for straps/lacing cut on the bias. One-way nap layout: satin shades if cut in two directions."
+  },
+  {
+   "role": "bodice lining",
+   "name": "Cotton batiste or silk habotai",
+   "composition": "100% cotton or 100% silk",
+   "weight": "~60-80 gsm",
+   "width_cm": 140,
+   "consumption": 0.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    25
+   ]
+  },
+  {
+   "role": "bodice interlining",
+   "name": "Cotton coutil or firm canvas",
+   "composition": "100% cotton",
+   "weight": "~250 gsm",
+   "width_cm": 150,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    30
+   ],
+   "notes": "Bone casings sewn to this layer."
+  },
+  {
+   "role": "skirt lining",
+   "name": "Acetate or cupro lining",
+   "composition": "100% acetate or cupro",
+   "width_cm": 140,
+   "consumption": 2.8,
+   "unit": "m",
+   "est_cost_per_unit": [
+    7,
+    16
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Spiral steel boning",
+   "spec": "7 mm spiral steel, tipped, 12-16 cm lengths",
+   "qty": 6,
+   "placement": "Side seams and front princess seams",
+   "est_cost_each": [
+    0.6,
+    1.5
+   ]
+  },
+  {
+   "name": "Concealed zip",
+   "spec": "22 cm invisible nylon coil #3, colour matched",
+   "qty": 1,
+   "placement": "CB skirt",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Waist stay",
+   "spec": "25 mm petersham ribbon, cut to waist + 4 cm, hook and eye",
+   "qty": 1,
+   "placement": "Inside waist seam",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 24-30, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB; printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single-ply one-way layout on satin. Rouleau strips 2.5 cm wide on true bias, joined on the straight grain to make two 160 cm lengths plus 8 loops of 4 cm."
+  },
+  {
+   "area": "Bodice",
+   "spec": "Shell princess seams pressed open over a seam roll. Coutil interlining flat-lined to the lining; bone casings stitched to the interlining; bones inserted after fitting."
+  },
+  {
+   "area": "Straps and loops",
+   "spec": "Rouleau 0.6 cm finished. Front strap ends sandwiched between shell and lining at the V points. Back loops basted to the side-panel back edges at 12 mm spacing marks (4 pairs, 12 cm apart vertically), then bagged out."
+  },
+  {
+   "area": "Neckline and back edges",
+   "spec": "Shell and lining bagged out, understitched, then pick-stitched by hand 3 mm from the edge so the lining never rolls."
+  },
+  {
+   "area": "Skirt",
+   "spec": "Six-gore A-line skirt; back box pleats pressed and stitched down 3 cm below waist. Seams overlocked and pressed open. In-seam pockets reinforced with stay tape at the opening."
+  },
+  {
+   "area": "Waist",
+   "spec": "Skirt joined to bodice, waist seam pressed up, petersham waist stay hand-tacked at seams to take the weight of the skirt."
+  },
+  {
+   "area": "Zip",
+   "spec": "Concealed zip at CB skirt with the top stop 1 cm below the waist seam; lining slip-stitched to the zip tape."
+  },
+  {
+   "area": "Hem",
+   "spec": "Hang 24 h, level on the stand with shoes, 2 cm machine-blind hem; lining 3 cm shorter with a 1 cm double-turned hem."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front 2.5 cm below underarm, doubled (side panel to side panel at back)",
+   "base": 90,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "Along waist seam, all round",
+   "base": 74,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waist, doubled",
+   "base": 120,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "Front V point at strap join to hem, straight down",
+   "base": 140,
+   "tol": 1.5,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round",
+   "base": 330,
+   "tol": 5,
+   "grade": 8
+  },
+  {
+   "code": "F",
+   "name": "Strap/lacing length",
+   "how": "Front V point over shoulder to first back loop, per side",
+   "base": 42,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "G",
+   "name": "Back opening depth",
+   "how": "Top of side panel at underarm to top of CB waist band",
+   "base": 22,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Neck V depth",
+   "how": "Strap join level to V point, vertical",
+   "base": 15,
+   "tol": 0.5,
+   "grade": 0.5
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "floor",
+   "choices": [
+    {
+     "id": "floor",
+     "label": "Floor, worn with heels (base)"
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle",
+     "instructions": "Shorten all gores 8 cm at the hem; recalculate sweep.",
+     "pom_delta": {
+      "D": -8,
+      "E": -20
+     },
+     "material_delta": -0.35
+    },
+    {
+     "id": "train",
+     "label": "Short sweep train",
+     "instructions": "Extend the two CB back gores into a 25 cm sweep; add a hand loop at the train.",
+     "pom_delta": {
+      "E": 50
+     },
+     "material_delta": 0.9,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slit",
+   "label": "Leg slit",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No slit (base)"
+    },
+    {
+     "id": "thigh",
+     "label": "Left thigh slit",
+     "instructions": "Open the left front gore seam to 70 cm above hem; face with self satin, bar-tack the top and add a modesty underlay of lining 4 cm wide.",
+     "material_delta": 0.15,
+     "labour_delta_minutes": 45
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "label": "Back closure",
+   "default": "lace",
+   "choices": [
+    {
+     "id": "lace",
+     "label": "Open back with criss-cross lacing (base)"
+    },
+    {
+     "id": "lace_mesh",
+     "label": "Lacing over nude power-mesh modesty panel",
+     "instructions": "Insert a skin-tone power-mesh panel behind the lacing, caught into the side panel edges and waist seam; lacing still functional.",
+     "material_delta": 0,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      4,
+      10
+     ]
+    },
+    {
+     "id": "low_tie",
+     "label": "Lower open back, single tie",
+     "instructions": "Drop side panels to 8 cm above waist, use 2 pairs of loops only.",
+     "pom_delta": {
+      "G": 8
+     },
+     "labour_delta_minutes": -15
+    }
+   ]
+  },
+  {
+   "id": "neck",
+   "label": "Neckline depth",
+   "default": "v",
+   "choices": [
+    {
+     "id": "v",
+     "label": "V-neck (base)"
+    },
+    {
+     "id": "straight",
+     "label": "Straight neckline",
+     "instructions": "Redraft the top edge straight across at strap level; add a 1 cm bone at CF.",
+     "pom_delta": {
+      "H": -15
+     },
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "deep",
+     "label": "Deep plunge V",
+     "instructions": "Lower the V 6 cm; add a hidden tulle bridge between bust cups and fusible stay tape along the V edges.",
+     "pom_delta": {
+      "H": 6
+     },
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Deep red",
+  "Butter yellow",
+  "Black",
+  "Emerald",
+  "Champagne"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Waist",
+  "High hip",
+  "Full hip",
+  "Shoulder to bust point",
+  "Shoulder to waist (front)",
+  "Shoulder to waist (back)",
+  "Underarm to waist (side)",
+  "Waist to floor with shoes",
+  "Height"
+ ],
+ "labour_minutes": [
+  540,
+  840
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Best route. Toile the bodice in calico with real bones and check the lacing tension and back opening on the client; the lacing must close fully at the waist without strain. Two fittings: bodice toile, then assembled gown before hemming."
+  },
+  "mtm_factory": {
+   "notes": "Suits an eveningwear/bridal MTM line. Supply a bodice block adjusted to the client and specify loop spacing marks; check bone placement on the first unit."
+  },
+  "bulk_factory": {
+   "notes": "Common prom construction, efficient in bulk with polyester satin; silk-faced satin slows cutting and pressing. Approve a sealed sample for lacing length.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Lacing crosses symmetric: loop pairs level within 0.3 cm left to right",
+  "Rouleau smooth, no twisted seam, ends secured inside, bow tails equal within 1 cm",
+  "Lining does not roll to the face at neckline or back edges",
+  "Satin shows no shading between panels (one-way layout respected)",
+  "Hem level within 0.5 cm on the form with shoes height; no ripples at gore seams",
+  "Zip invisible and flat; pockets do not gape",
+  "Measurements within tolerance on POM A-H"
+ ],
+ "care": "Dry clean only. Steam from the reverse; do not press satin face directly.",
+ "labels": "Main woven label on the bodice lining at left side; care/content label at left side seam of the skirt lining, 10 cm below the waist.",
+ "packaging": "Hung on a padded hanger with lining hanging loops, bodice stuffed with tissue, in a long breathable garment bag; lacing loosely tied.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShyswiR2w-MDppXpVN2uzvTrRpCR_qtd5Ca15ogq4sMhOOCI/ (cloths-24.jpg)",
+  "ip_notes": "Generic satin A-line prom/eveningwear gown with lace-up open back; no logo, print or branded hardware. First colourway follows the deep red gown in the pin; the yellow one in the same pin is offered as a colourway."
+ },
+ "open_questions": [
+  "Front of the gown is not visible in the pin; V-neck front is an assumption to confirm with the client.",
+  "Silk-faced versus polyester satin: confirm budget and whether the client wants the high-shine look of the pin."
+ ]
+}

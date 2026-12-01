@@ -238,7 +238,7 @@ export function prefillFor(
     ...maPrefill(b, app, computed.summary, claimant, Math.max(0, amount)),
     // Georgia's, Mississippi's and Massachusetts' county and city blanks, from the job.
     ...propertyPlacePrefill(p),
-    // Michigan's and Missouri's address and telephone blanks, from the company (migration 0120).
+    // Michigan's and Missouri's address and telephone blanks, from the company (migration 0121).
     ...(contact ? companyContactPrefill(contact) : {}),
   };
   return Object.fromEntries(

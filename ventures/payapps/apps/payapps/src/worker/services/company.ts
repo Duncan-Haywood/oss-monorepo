@@ -1,4 +1,4 @@
-// The company's own mailing address and telephone (migration 0120): read by every member, set by
+// The company's own mailing address and telephone (migration 0121): read by every member, set by
 // admins, and filled into the claimant blanks of the state waivers and notices
 // (src/shared/company-contact.ts).
 

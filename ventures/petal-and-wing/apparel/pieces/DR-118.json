@@ -1,0 +1,409 @@
+{
+ "id": "DR-118",
+ "name": "Sage halter plunge gown with crystal waistband and pleated tiers",
+ "category": "dress",
+ "occasion": [
+  "evening"
+ ],
+ "description": "Floor-length halter gown in sage-green chiffon with a deep V plunge to the waist, a 7 cm crystal waistband and a full skirt of three deep sunray-pleated tiers that move as the wearer walks. The bodice is softly gathered chiffon over a lined base with a hidden plunge stay; the back is open to the waist with a neck closure.",
+ "design_details": [
+  "Halter neckline: two gathered chiffon panels rising to a 3 cm neckband that fastens at the back neck with a covered button and loop",
+  "Deep V plunge to the waist seam, held by a clear 1 cm elastic plunge stay and fashion tape points",
+  "Open back to about 10 cm above the waist with a softly curved low back edge",
+  "7 cm waistband densely hand-set with clear and silver crystals and chatons in an original lattice-cluster arrangement",
+  "Skirt in three tiers of sunray-pleated chiffon: about 40/38/42 cm deep with 8 cm overlap, lettuce-edged hems",
+  "Chiffon slip lining and one soft tulle underskirt layer for float without stiffness"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M75 300 L225 300 L270 390 Q261.4 395 252.9 390 Q244.3 387.5 235.7 390 Q227.1 395 218.6 390 Q210 387.5 201.4 390 Q192.9 395 184.3 390 Q175.7 387.5 167.1 390 Q158.6 395 150 390 Q141.4 387.5 132.9 390 Q124.3 395 115.7 390 Q107.1 387.5 98.6 390 Q90 395 81.4 390 Q72.9 387.5 64.3 390 Q55.7 395 47.1 390 Q38.6 387.5 30 390 Z\" fill=\"#fff\"/><path d=\"M80.4 302 L38.6 387 M85.7 302 L47.1 387 M91.1 302 L55.7 387 M96.4 302 L64.3 387 M101.8 302 L72.9 387 M107.1 302 L81.4 387 M112.5 302 L90 387 M117.9 302 L98.6 387 M123.2 302 L107.1 387 M128.6 302 L115.7 387 M133.9 302 L124.3 387 M139.3 302 L132.9 387 M144.6 302 L141.4 387 M150 302 L150 387 M155.4 302 L158.6 387 M160.7 302 L167.1 387 M166.1 302 L175.7 387 M171.4 302 L184.3 387 M176.8 302 L192.9 387 M182.1 302 L201.4 387 M187.5 302 L210 387 M192.9 302 L218.6 387 M198.2 302 L227.1 387 M203.6 302 L235.7 387 M208.9 302 L244.3 387 M214.3 302 L252.9 387 M219.6 302 L261.4 387\" stroke-width=\"0.6\"/><path d=\"M91 226 L209 226 L253 310 Q244.4 315 235.8 310 Q227.2 307.5 218.7 310 Q210.1 315 201.5 310 Q192.9 307.5 184.3 310 Q175.8 315 167.2 310 Q158.6 307.5 150 310 Q141.4 315 132.8 310 Q124.2 307.5 115.7 310 Q107.1 315 98.5 310 Q89.9 307.5 81.3 310 Q72.7 315 64.2 310 Q55.6 307.5 47 310 Z\" fill=\"#fff\"/><path d=\"M95.9 228 L55.6 307 M100.8 228 L64.2 307 M105.8 228 L72.8 307 M110.7 228 L81.3 307 M115.6 228 L89.9 307 M120.5 228 L98.5 307 M125.4 228 L107.1 307 M130.3 228 L115.7 307 M135.2 228 L124.2 307 M140.2 228 L132.8 307 M145.1 228 L141.4 307 M150 228 L150 307 M154.9 228 L158.6 307 M159.8 228 L167.2 307 M164.8 228 L175.8 307 M169.7 228 L184.3 307 M174.6 228 L192.9 307 M179.5 228 L201.5 307 M184.4 228 L210.1 307 M189.3 228 L218.7 307 M194.2 228 L227.2 307 M199.2 228 L235.8 307 M204.1 228 L244.4 307\" stroke-width=\"0.6\"/><path d=\"M114 118 L186 118 L234 236 Q227 241 220 236 Q213 233.5 206 236 Q199 241 192 236 Q185 233.5 178 236 Q171 241 164 236 Q157 233.5 150 236 Q143 241 136 236 Q129 233.5 122 236 Q115 241 108 236 Q101 233.5 94 236 Q87 241 80 236 Q73 233.5 66 236 Z\" fill=\"#fff\"/><path d=\"M117.3 120 L73.6 233 M120.5 120 L81.3 233 M123.8 120 L88.9 233 M127.1 120 L96.5 233 M130.4 120 L104.2 233 M133.6 120 L111.8 233 M136.9 120 L119.5 233 M140.2 120 L127.1 233 M143.5 120 L134.7 233 M146.7 120 L142.4 233 M150 120 L150 233 M153.3 120 L157.6 233 M156.5 120 L165.3 233 M159.8 120 L172.9 233 M163.1 120 L180.5 233 M166.4 120 L188.2 233 M169.6 120 L195.8 233 M172.9 120 L203.5 233 M176.2 120 L211.1 233 M179.5 120 L218.7 233 M182.7 120 L226.4 233\" stroke-width=\"0.6\"/><path d=\"M136 20 C126 36 114 52 114 68 C114 84 116 96 118 106 L150 106 L146 20 Z\" fill=\"#fff\"/><path d=\"M164 20 C174 36 186 52 186 68 C186 84 184 96 182 106 L150 106 L154 20 Z\" fill=\"#fff\"/><path d=\"M134 16 C140 8 160 8 166 16 L164 20 L154 20 C152 14 148 14 146 20 L136 20 Z\" fill=\"#fff\"/><path d=\"M140 24 L130 104 M143 28 L140 104 M157 28 L160 104 M160 24 L170 104\" stroke-width=\"0.6\"/><path d=\"M116 104 L184 104 L184 120 L116 120 Z\" fill=\"#fff\"/><circle cx=\"121.2\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.7\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.1\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.5\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.4\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.8\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.3\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.7\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.1\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.6\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"170\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.4\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"178.9\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.2\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.6\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.1\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.5\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.9\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.4\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.8\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.3\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.7\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.1\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.6\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.4\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180.9\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M75 300 L225 300 L270 390 Q261.4 395 252.9 390 Q244.3 387.5 235.7 390 Q227.1 395 218.6 390 Q210 387.5 201.4 390 Q192.9 395 184.3 390 Q175.7 387.5 167.1 390 Q158.6 395 150 390 Q141.4 387.5 132.9 390 Q124.3 395 115.7 390 Q107.1 387.5 98.6 390 Q90 395 81.4 390 Q72.9 387.5 64.3 390 Q55.7 395 47.1 390 Q38.6 387.5 30 390 Z\" fill=\"#fff\"/><path d=\"M80.4 302 L38.6 387 M85.7 302 L47.1 387 M91.1 302 L55.7 387 M96.4 302 L64.3 387 M101.8 302 L72.9 387 M107.1 302 L81.4 387 M112.5 302 L90 387 M117.9 302 L98.6 387 M123.2 302 L107.1 387 M128.6 302 L115.7 387 M133.9 302 L124.3 387 M139.3 302 L132.9 387 M144.6 302 L141.4 387 M150 302 L150 387 M155.4 302 L158.6 387 M160.7 302 L167.1 387 M166.1 302 L175.7 387 M171.4 302 L184.3 387 M176.8 302 L192.9 387 M182.1 302 L201.4 387 M187.5 302 L210 387 M192.9 302 L218.6 387 M198.2 302 L227.1 387 M203.6 302 L235.7 387 M208.9 302 L244.3 387 M214.3 302 L252.9 387 M219.6 302 L261.4 387\" stroke-width=\"0.6\"/><path d=\"M91 226 L209 226 L253 310 Q244.4 315 235.8 310 Q227.2 307.5 218.7 310 Q210.1 315 201.5 310 Q192.9 307.5 184.3 310 Q175.8 315 167.2 310 Q158.6 307.5 150 310 Q141.4 315 132.8 310 Q124.2 307.5 115.7 310 Q107.1 315 98.5 310 Q89.9 307.5 81.3 310 Q72.7 315 64.2 310 Q55.6 307.5 47 310 Z\" fill=\"#fff\"/><path d=\"M95.9 228 L55.6 307 M100.8 228 L64.2 307 M105.8 228 L72.8 307 M110.7 228 L81.3 307 M115.6 228 L89.9 307 M120.5 228 L98.5 307 M125.4 228 L107.1 307 M130.3 228 L115.7 307 M135.2 228 L124.2 307 M140.2 228 L132.8 307 M145.1 228 L141.4 307 M150 228 L150 307 M154.9 228 L158.6 307 M159.8 228 L167.2 307 M164.8 228 L175.8 307 M169.7 228 L184.3 307 M174.6 228 L192.9 307 M179.5 228 L201.5 307 M184.4 228 L210.1 307 M189.3 228 L218.7 307 M194.2 228 L227.2 307 M199.2 228 L235.8 307 M204.1 228 L244.4 307\" stroke-width=\"0.6\"/><path d=\"M114 118 L186 118 L234 236 Q227 241 220 236 Q213 233.5 206 236 Q199 241 192 236 Q185 233.5 178 236 Q171 241 164 236 Q157 233.5 150 236 Q143 241 136 236 Q129 233.5 122 236 Q115 241 108 236 Q101 233.5 94 236 Q87 241 80 236 Q73 233.5 66 236 Z\" fill=\"#fff\"/><path d=\"M117.3 120 L73.6 233 M120.5 120 L81.3 233 M123.8 120 L88.9 233 M127.1 120 L96.5 233 M130.4 120 L104.2 233 M133.6 120 L111.8 233 M136.9 120 L119.5 233 M140.2 120 L127.1 233 M143.5 120 L134.7 233 M146.7 120 L142.4 233 M150 120 L150 233 M153.3 120 L157.6 233 M156.5 120 L165.3 233 M159.8 120 L172.9 233 M163.1 120 L180.5 233 M166.4 120 L188.2 233 M169.6 120 L195.8 233 M172.9 120 L203.5 233 M176.2 120 L211.1 233 M179.5 120 L218.7 233 M182.7 120 L226.4 233\" stroke-width=\"0.6\"/><path d=\"M114 72 C114 84 116 96 118 106 L182 106 C184 96 186 84 186 72 C170 80 160 82 150 82 C140 82 130 80 114 72 Z\" fill=\"#fff\"/><path d=\"M117 77 C130 84 140 87 150 87 C160 87 170 84 183 77\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M136 18 C126 36 118 52 114 72 M164 18 C174 36 182 52 186 72\" stroke-width=\"1\"/><path d=\"M134 12 C140 4 160 4 166 12 L166 20 C160 14 140 14 134 20 Z\" fill=\"#fff\"/><circle cx=\"150\" cy=\"13\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M150 82 L150 170\" stroke-width=\"0.8\"/><rect x=\"148.5\" y=\"82\" width=\"3\" height=\"5\" rx=\"1\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M116 104 L184 104 L184 120 L116 120 Z\" fill=\"#fff\"/><circle cx=\"121.2\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"125.7\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"130.1\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"134.5\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"139\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"143.4\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"147.8\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"152.3\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156.7\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"161.1\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"165.6\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"170\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"174.4\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"178.9\" cy=\"109\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"123.2\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"127.6\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132.1\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"136.5\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"140.9\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"145.4\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"149.8\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"154.3\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158.7\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"163.1\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"167.6\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"172\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"176.4\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180.9\" cy=\"115\" r=\"1.5\" fill=\"#fff\" stroke-width=\"0.6\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Polyester chiffon / georgette, pleatable",
+   "composition": "100% polyester",
+   "weight": "~50-60 gsm",
+   "width_cm": 150,
+   "consumption": 14,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    12
+   ],
+   "alternatives": [
+    "Silk chiffon (softer drape, pleats less permanent)"
+   ],
+   "notes": "Sunray pleats need ~3x finished hem width before pleating."
+  },
+  {
+   "role": "lining",
+   "name": "Polyester satin-back crepe lining",
+   "composition": "100% polyester",
+   "weight": "~100 gsm",
+   "width_cm": 150,
+   "consumption": 2.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    11
+   ]
+  },
+  {
+   "role": "underskirt",
+   "name": "Soft tulle",
+   "composition": "100% nylon",
+   "weight": "~15 gsm",
+   "width_cm": 300,
+   "consumption": 3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    3,
+    7
+   ]
+  },
+  {
+   "role": "waistband base",
+   "name": "Duchess satin on fusible canvas",
+   "composition": "Polyester satin / cotton-poly canvas",
+   "width_cm": 150,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    20
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Pleating service",
+   "spec": "Sunray heat pleating of chiffon tier strips, ~5 mm pleat",
+   "qty": 12,
+   "placement": "Tiers (per metre of fabric)",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Crystal rhinestones",
+   "spec": "Sew-on chatons and flat-backs SS16-SS34, clear and silver shade",
+   "qty": 550,
+   "placement": "Waistband",
+   "est_cost_each": [
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "name": "Seed and bugle beads",
+   "spec": "Silver-lined glass",
+   "qty": 1,
+   "placement": "Waistband infill (per ~50 g)",
+   "est_cost_each": [
+    6,
+    18
+   ]
+  },
+  {
+   "name": "Plunge stay elastic",
+   "spec": "1 cm clear polyurethane elastic",
+   "qty": 1,
+   "placement": "V edges, inside",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Covered button and loop",
+   "spec": "12 mm self-covered button, rouleau loop",
+   "qty": 1,
+   "placement": "Back neck",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Invisible zip",
+   "spec": "30 cm invisible coil zip, colour matched, heavy-duty slider",
+   "qty": 1,
+   "placement": "CB",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Waist stay",
+   "spec": "2.5 cm grosgrain petersham, hook-and-bar closure",
+   "qty": 1,
+   "placement": "Inside waist seam",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Fine polyester (Tex 18-24), colour matched; silk thread for hand finishing",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Bodice",
+   "spec": "Chiffon gathered onto lining base cut on straight grain; panels gathered into the 3 cm neckband and released at the waist. V edges bound with self bias over clear elastic stay."
+  },
+  {
+   "area": "Neckband",
+   "spec": "Self-fabric band 3 cm finished, interfaced with silk organza; covered button and rouleau loop at CB neck."
+  },
+  {
+   "area": "Waistband",
+   "spec": "7 cm satin band beaded flat on a hoop, crystals sewn individually; mounted over waist seam with waist stay inside."
+  },
+  {
+   "area": "Skirt tiers",
+   "spec": "Straight strips merrowed and sunray pleated; tiers spread to circumference and attached to lining yoke and tulle underskirt; 8 cm overlap."
+  },
+  {
+   "area": "Back",
+   "spec": "Open back edge faced in self-bias, 30 cm invisible zip from waistband into skirt yoke."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12 SPI, 60/8 microtex; hand finishing in silk."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front at fullest point, panels relaxed, doubled",
+   "base": 92,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "At waistband centre, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Plunge depth",
+   "how": "Neckband base at CF to bottom of V",
+   "base": 36,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "D",
+   "name": "Neck to waist",
+   "how": "Top of neckband at side to waist seam, along the panel",
+   "base": 44,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Skirt length CF",
+   "how": "Bottom of waistband to hem, in shoes",
+   "base": 112,
+   "tol": 1.5,
+   "grade": 1
+  },
+  {
+   "code": "F",
+   "name": "Hem sweep",
+   "how": "Bottom tier hem, all round, pleats relaxed",
+   "base": 460,
+   "tol": 10,
+   "grade": 10
+  },
+  {
+   "code": "G",
+   "name": "Back opening depth",
+   "how": "Neckband CB to lowest point of back edge",
+   "base": 42,
+   "tol": 1,
+   "grade": 1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "plunge",
+   "label": "Plunge depth",
+   "default": "deep",
+   "choices": [
+    {
+     "id": "deep",
+     "label": "Deep V to waist (base)"
+    },
+    {
+     "id": "mid",
+     "label": "Moderate V",
+     "instructions": "Raise V point 12 cm with a centre-front join of the panels; plunge stay kept.",
+     "pom_delta": {
+      "C": -12
+     },
+     "material_delta": 0.1
+    },
+    {
+     "id": "mesh",
+     "label": "Deep V with nude mesh insert",
+     "instructions": "Keep the line but fill with nude power-mesh inset below 18 cm.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "label": "Back",
+   "default": "open",
+   "choices": [
+    {
+     "id": "open",
+     "label": "Open to waist (base)"
+    },
+    {
+     "id": "closed",
+     "label": "Closed back",
+     "instructions": "Add a gathered back bodice to shoulder-blade level; zip lengthened to 50 cm.",
+     "pom_delta": {
+      "G": -22
+     },
+     "material_delta": 0.5,
+     "labour_delta_minutes": 60
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "floor",
+   "choices": [
+    {
+     "id": "floor",
+     "label": "Floor (base)"
+    },
+    {
+     "id": "train",
+     "label": "Sweep train",
+     "instructions": "Lengthen bottom tier at CB by 30 cm tapering to sides.",
+     "pom_delta": {
+      "F": 40
+     },
+     "material_delta": 2,
+     "labour_delta_minutes": 60
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "label": "Waistband",
+   "default": "crystal",
+   "choices": [
+    {
+     "id": "crystal",
+     "label": "Crystal (base)"
+    },
+    {
+     "id": "self",
+     "label": "Self-fabric draped sash",
+     "instructions": "Replace beaded band with a draped chiffon sash.",
+     "labour_delta_minutes": -480
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Sage",
+  "Dusty rose",
+  "Champagne",
+  "Midnight",
+  "Lilac"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "High bust",
+  "Underbust",
+  "Waist",
+  "High hip",
+  "Full hip",
+  "Shoulder to waist (front)",
+  "Bust point to bust point",
+  "Waist to floor (with shoes worn)",
+  "Height (with shoes worn)",
+  "Neck circumference",
+  "Neck to waist (front, over bust point)"
+ ],
+ "labour_minutes": [
+  1400,
+  2400
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Toile the plunge and halter fit carefully; the plunge must hold with fashion tape and elastic stay on the client. Crystal band 8-14 hours of hand work. Pleating outsourced."
+  },
+  "mtm_factory": {
+   "notes": "Plunge fit is the risk at a distance: ask for photos on a client-size form and keep the moderate-V option ready."
+  },
+  "bulk_factory": {
+   "notes": "Standard pageant/prom factory product. Hand-set band can drop to a transfer for bulk.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Plunge edges lie flat with no gaping on a size-correct form",
+  "Neckband button secure; halter panels gathered evenly left and right",
+  "Every crystal secure; no glue marks",
+  "Tier hems level within 1 cm; pleats evenly spread",
+  "Zip flat and invisible",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Specialist dry clean only. Hang by waist loops; never press pleats; light steam from inside.",
+ "labels": "Main woven label at CB waist lining; care/content label at left side seam of skirt lining.",
+ "packaging": "Hung by waist loops in a breathable gown bag, bodice tissue-stuffed; tiers tissue-interleaved for travel.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShyzFem-Jn_G5CycWcL_BVAqGRNMW3x2FejApynzWjFnL4kC/ (fancy-dresses-19.jpg)",
+  "ip_notes": "Halter plunge gown with a jewelled waistband and pleated tiers is a generic eveningwear silhouette. The runway backdrop names a designer; no name, label or logo is used. Waistband setting is an original lattice-cluster layout."
+ },
+ "open_questions": [
+  "Back of the gown is not visible in the pin; confirm the open-back interpretation with the client."
+ ]
+}

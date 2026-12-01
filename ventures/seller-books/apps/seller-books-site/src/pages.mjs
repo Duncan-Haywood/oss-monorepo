@@ -33,6 +33,16 @@ import {
   TEMPLATE_FILE,
 } from "./inventory-sheet.mjs";
 import { appPrivacyUrl, launch, signupUrl } from "./launch.mjs";
+import {
+  CALENDAR_YEAR,
+  estimatedDueDates,
+  extendedDueDate,
+  fileAndPayDate,
+  form1099kDate,
+  ICS_FILE,
+  resellerCalendar,
+  returnDueDate,
+} from "./tax-calendar.mjs";
 
 const IRS_SCHEDULE_C = "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040";
 const IRS_MILEAGE = "https://www.irs.gov/tax-professionals/standard-mileage-rates";
@@ -7356,7 +7366,7 @@ function estimatedTax() {
 ${dueRows}
     </tbody>
   </table></div>
-  <p class="muted">From the due dates on <a href="${IRS_1040ES}">Form 1040-ES</a>: April 15, June 15, September 15 and January 15, moved to the next business day when one falls on a weekend or a Washington, DC legal holiday. The periods are uneven: the second is two months, the last is four.</p>
+  <p class="muted">From the due dates on <a href="${IRS_1040ES}">Form 1040-ES</a>: April 15, June 15, September 15 and January 15, moved to the next business day when one falls on a weekend or a Washington, DC legal holiday. The periods are uneven: the second is two months, the last is four. Every ${CALENDAR_YEAR + 1} date, as a calendar file: <a href="${href("/reseller-tax-calendar")}">reseller tax calendar</a>.</p>
   <h2>Who pays</h2>
   <p>Generally, anyone who expects to owe $1,000 or more for the year after withholding and refundable credits. That includes most people who buy to resell and make a profit, part time or full time. If you also have a job, more withholding on your W-4 can stand in for the payments. Full rules and exceptions: <a href="${IRS_PUB_505}">IRS Publication 505</a>.</p>
   <h2>How much: the safe harbours</h2>
@@ -7483,6 +7493,118 @@ export const SE_WAGES_EXAMPLE = {
 };
 /** 2026 nonfarm optional method limits, from Part II of the 2026 form. */
 export const SE_OPTIONAL_2026 = { maxIncome: 7560, profitBelow: 8186, ratio: "72.189%" };
+
+// /reseller-tax-calendar: the search for "reseller tax deadlines" / "self-employed tax calendar 2027". Every
+// date is worked out by src/tax-calendar.mjs from the rules it names (the app's own due-date code among them),
+// and the same events are the .ics download build.mjs writes. test/tax-calendar.test.mjs checks the dates
+// against the app and the page against the events.
+const IRS_4868 = "https://www.irs.gov/forms-pubs/about-form-4868";
+const KIND_LABEL = {
+  inventory: "Inventory",
+  estimate: "Estimated tax",
+  form: "Form arrives",
+  return: "Return",
+};
+
+function resellerTaxCalendar() {
+  const path = "/reseller-tax-calendar";
+  const y = CALENDAR_YEAR;
+  const n = y + 1;
+  const title = `Reseller tax calendar ${n}`;
+  const description = `Every federal tax date in a reseller's ${n}, from the December 31 stock count to the January ${n + 1} payment, to the business day, as a calendar file.`;
+  const events = resellerCalendar(y);
+  const icsHref = href(`/${ICS_FILE}`);
+  const moved = events.filter((e) => e.moved);
+  const row = (e) =>
+    `      <tr><th scope="row">${esc(dueDate(e.date))}${e.moved ? `<br><span class="muted">moved from ${esc(rateDate(e.moved))}</span>` : ""}</th><td>${esc(Object.hasOwn(KIND_LABEL, e.kind) ? KIND_LABEL[e.kind] : e.kind)}</td><td><strong>${esc(e.title)}</strong><br>${esc(e.what)}${e.guide ? ` <a href="${href(e.guide)}">More</a>` : ""}</td></tr>`;
+  const es = estimatedDueDates(n);
+  const faqs = [
+    {
+      q: `When are ${n} quarterly estimated taxes due?`,
+      a: `${es.map(dueDate).join("; ")}. The last one is for ${n} even though it falls in ${n + 1}: January 15, ${n + 1} is a Saturday and the Monday after is Martin Luther King Jr. Day, a Washington, DC legal holiday, so the date moves to Tuesday.`,
+    },
+    {
+      q: `When should my ${y} Form 1099-K arrive?`,
+      a: `A platform that must send you one sends your copy by ${dueDate(form1099kDate(y))} (January 31, ${n} is a Sunday). Box 1a is gross payments before fees, refunds and shipping adjustments, so it is usually more than your sales after refunds. Your return is figured from your books, not the form.`,
+    },
+    {
+      q: "Can I skip the January estimated payment?",
+      a: `Yes, if you file your ${y} return and pay all the tax by ${dueDate(fileAndPayDate(y))}: under section 6654(h) of the tax code (and the Form 2210 instructions), no underpayment penalty applies to the fourth installment then. It suits a seller whose books are closed early in January; otherwise make the January payment.`,
+    },
+    {
+      q: `When is the ${y} return due, and does an extension help?`,
+      a: `${dueDate(returnDueDate(y))}. An extension on Form 4868 asked for by then moves the filing date to ${dueDate(extendedDueDate(y))}, not the payment: tax paid after April carries interest and can carry a late-payment penalty.`,
+    },
+    {
+      q: "Why is December 31 on a tax calendar?",
+      a: "Cost of goods sold on Schedule C is opening inventory plus purchases less closing inventory, and closing inventory is what is on hand at the close of the year. Count it then, or as close as you can, and the year's cost of goods follows from the books. An item missing from the shelf at the count is not still in stock.",
+    },
+    {
+      q: "Is there a state calendar too?",
+      a: "Most states with an income tax have their own estimated payments and return dates, and a seller registered for sales tax has return dates set by each state. They are not on this calendar, which is federal only.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A reseller's tax year has more dates than April 15: four estimated payments, the last of them in the following January, a 1099-K from each platform that sends one, a filing deadline, and a stock count on December 31 that sets cost of goods sold. Here they are for the close of ${y} and all of ${n}, worked out to the business day.</p>
+  <p><a class="button" href="${icsHref}" download>Download the calendar (.ics)</a></p>
+  <p class="muted">${events.length} all-day events with a reminder a week before each. Opens in Google Calendar (Settings, Import), Apple Calendar and Outlook. Importing it again later replaces the same events instead of adding copies.</p>
+  <h2>The dates</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+${events.map(row).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Each date as the law writes it (April 15, June 15, September 15 and January 15 for <a href="${IRS_1040ES}">Form 1040-ES</a>; January 31 for <a href="${IRS_1099K_INSTRUCTIONS}">Form 1099-K</a>; April 15 and, with <a href="${IRS_4868}">Form 4868</a>, October 15 for the return), moved to the next business day when it falls on a weekend or a Washington, DC legal holiday (section 7503 of the tax code). ${moved.length === 0 ? "None move this year." : `${moved.length === 1 ? "One moves" : `${moved.length} move`}: ${moved.map((e) => `${e.title.toLowerCase()} to ${dueDate(e.date)}`).join("; ")}.`} Check a date against the form before you rely on it.</p>
+  <h2>Three dates resellers miss</h2>
+  <h3>The January payment belongs to last year</h3>
+  <p>The fourth estimated payment for ${y} is due ${esc(dueDate(estimatedDueDates(y)[3]))}, and for ${n} it is ${esc(dueDate(es[3]))}. A seller whose best months are November and December earns most of the year's profit in that last period, which runs four months, so the January payment is often the largest. Form 2210's annualized method lets the earlier payments follow the profit instead: <a href="${href("/quarterly-estimated-tax")}">quarterly estimated taxes for resellers</a> works an example.</p>
+  <h3>The count on December 31</h3>
+  <p>Closing inventory is what is on hand at the close of the year, and it is the next year's opening inventory too. A count in March finds what sold in January, February and March missing. How to count, and what to do with what is missing, broken or kept: <a href="${href("/year-end-inventory-count")}">year-end inventory count</a>.</p>
+  <h3>The 1099-K is not your sales</h3>
+  <p>Forms 1099-K come by ${esc(dueDate(form1099kDate(y)))}, and box 1a counts what buyers paid before fees and refunds. Checking it month by month against your books before you file is the step that catches a missing report or a double-counted sale: <a href="${href("/1099-k")}">why your 1099-K is higher than your sales</a>.</p>
+  <h2>The calendar in ${esc(SITE_NAME)}</h2>
+  <p>The app keeps the dates and the amounts together. Its estimated tax page reads your profit to each period's end from your imported marketplace reports, fees, cost of goods and mileage, and shows what to have paid by the next date; turn on the reminder and it emails you a week before each date with what is still to pay, and stays quiet when the date is covered. The year-end count sheet lists what your books say is on the shelf, and the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> is ready for the April date.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "calendar" })}</div>`;
+  const text = `# ${title}
+
+The federal dates a reseller's year runs on, for the close of ${y} and all of ${n}, each moved to the next business day when it falls on a weekend or a Washington, DC legal holiday (IRC 7503). Calendar file: ${SITE_URL}/${ICS_FILE}
+
+${mdList(events.map((e) => `${e.date}${e.moved ? ` (moved from ${e.moved})` : ""}: ${e.title}. ${e.what}`))}
+
+Sources: Form 1040-ES (${IRS_1040ES}); Instructions for Form 1099-K (${IRS_1099K_INSTRUCTIONS}); Form 4868 (${IRS_4868}); IRC 6654(h) and the Form 2210 instructions for filing and paying by January 31 in place of the January payment. Federal only; state income and sales tax dates are not included.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller tax calendar", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
 
 function selfEmploymentTaxPage() {
   const path = "/self-employment-tax";
@@ -13345,6 +13467,7 @@ export function allPages() {
     taxDeductions(),
     salesTax(),
     estimatedTax(),
+    resellerTaxCalendar(),
     selfEmploymentTaxPage(),
     compare(),
     sellerLedgerAlternative(),

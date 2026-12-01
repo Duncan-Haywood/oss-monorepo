@@ -74,7 +74,7 @@ export const organization = sqliteTable("organization", {
   slug: text("slug").notNull().unique(),
   logo: text("logo"),
   metadata: text("metadata"),
-  // The company's own mailing address and telephone, saved once (migration 0120) to fill the
+  // The company's own mailing address and telephone, saved once (migration 0121) to fill the
   // "your address" and "telephone" blanks every state waiver and notice asks.
   mailingAddress: text("mailing_address"),
   phone: text("phone"),

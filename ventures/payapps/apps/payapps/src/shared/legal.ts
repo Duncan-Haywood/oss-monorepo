@@ -14,8 +14,11 @@
 // "2026-11-30.2": the Privacy Policy covers the insurance certificates a company collects from its
 // own subcontractors (the sub's name and email, and what was typed from each certificate).
 // "2026-11-30.3": the Privacy Policy covers files kept with a subcontractor's insurance certificate.
-// "2026-12-01.1": the Privacy Policy covers the company's mailing address and telephone (Company details).
-export const POLICY_VERSION = "2026-12-01.1";
+// "2026-12-01.1": the Privacy Policy covers the OSHA injury and illness log (employee names and the
+// injuries or illnesses a company enters, readable by its editors only).
+// "2026-12-01.2": the Privacy Policy covers the company's mailing address and telephone
+// (Company details).
+export const POLICY_VERSION = "2026-12-01.2";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

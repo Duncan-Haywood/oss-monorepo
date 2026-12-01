@@ -1,0 +1,404 @@
+{
+  "id": "SH-005",
+  "name": "Classic leather penny loafer",
+  "category": "shoe",
+  "occasion": [
+    "work",
+    "day",
+    "travel"
+  ],
+  "description": "Slip-on penny loafer with a hand-sewn moccasin apron, a plain saddle strap with a cut-out slot and a 25 mm stacked leather heel. Upper in full-grain box calf with a leather lining, Blake-stitched (or Goodyear-welted) to a leather sole so it can be resoled. No hardware or branded detail.",
+  "design_details": [
+    "True moccasin construction: one-piece vamp wraps under the foot, apron hand-sewn with a raised seam in two waxed threads",
+    "Plain saddle strap across the instep with a lozenge-shaped cut-out, edges painted",
+    "Topline edge-stitched with a 2 mm turned edge; heel tab over the back seam",
+    "25 mm stacked leather heel with rubber top piece",
+    "Leather sole, Blake stitched (base); closed channel, natural or dark waist",
+    "Full calf lining with half-sock and padded heel"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M32 286 L90 286 L88 304 L34 304 C32 300 32 292 32 286 Z\" fill=\"#fff\"/><path d=\"M33 292 L89 292 M33 298 L88.5 298\" stroke-width=\"0.8\"/><path d=\"M30 278 L258 278 C272 278 278 284 272 288 L90 288 L90 286 L32 286 C28 284 28 280 30 278 Z\" fill=\"#fff\"/><path d=\"M36 283 L262 283\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M32 278 C28 256 30 236 36 220 C62 224 92 230 112 234 C126 234 136 214 150 207 C176 208 222 228 252 252 C268 264 272 274 264 278 Z\" fill=\"#fff\"/><path d=\"M39 225 C64 229 92 235 112 239\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M262 268 C230 244 196 230 160 226\" stroke-width=\"1.2\"/><path d=\"M258 264 C228 241 196 227 160 222\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M140 210 C150 232 160 250 166 264 L196 262 C186 246 176 228 170 212 Z\" fill=\"#fff\"/><path d=\"M144 214 C153 234 162 251 168 260 M166 214 C174 230 183 247 192 258\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M154 228 C160 224 168 224 172 230 C166 234 160 234 154 228 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M34 224 L33 276\" stroke-width=\"1\"/><path d=\"M36 236 C56 244 78 260 88 276\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M112 312 C96 310 88 314 88 320 C88 326 96 328 112 328 M188 312 C204 310 212 314 212 320 C212 326 204 328 188 328\" fill=\"#fff\"/><path d=\"M108 312 C102 280 104 244 114 214 C130 222 170 222 186 214 C196 244 198 280 192 312 Z\" fill=\"#fff\"/><path d=\"M116 220 C132 228 168 228 184 220\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 222 L150 312\" stroke-width=\"1\"/><path d=\"M140 224 L160 224 L158 270 L142 270 Z\" fill=\"#fff\"/><path d=\"M143 228 L157 228 L155.5 266 L144.5 266 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M104 312 L196 312 L196 320 L104 320 Z\" fill=\"#fff\"/><path d=\"M110 320 L190 320 L188 342 L112 342 Z\" fill=\"#fff\"/><path d=\"M111 327 L189 327 M111.5 334 L188.5 334\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 382 C122 382 110 358 110 324 C110 284 104 242 102 202 C100 150 104 108 116 72 C126 44 140 28 156 28 C184 32 198 62 198 102 C198 152 194 202 192 242 C190 292 192 332 188 354 C184 374 170 382 150 382 Z\" fill=\"#fff\"/><path d=\"M150 368 C132 368 126 350 126 326 C126 290 124 256 124 226 L176 226 C176 256 174 290 174 326 C174 350 168 368 150 368 Z\" fill=\"#fff\"/><path d=\"M118 226 C116 170 120 110 132 76 C140 56 160 56 168 76 C180 110 184 170 182 226\" stroke-width=\"1.2\"/><path d=\"M123 226 C121 172 125 114 136 82 C142 64 158 64 164 82 C175 114 179 172 177 226\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M108 182 L192 182 L192 210 L108 210 Z\" fill=\"#fff\"/><path d=\"M110 186 L190 186 M110 206 L190 206\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M136 196 C142 189 158 189 164 196 C158 203 142 203 136 196 Z\" fill=\"#fff\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Full-grain box calf",
+      "composition": "Chrome-tanned calfskin, full grain",
+      "weight": "1.2-1.4 mm",
+      "consumption": 3.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        7,
+        15
+      ],
+      "alternatives": [
+        "Polished calf",
+        "Suede calf (softer, cheaper)",
+        "Shell-style horsehide (premium, cost rises sharply)"
+      ],
+      "notes": "Moc vamp is a large wrap-under piece; cut from the butt with minimal stretch along the foot."
+    },
+    {
+      "role": "lining",
+      "name": "Calf lining",
+      "composition": "Chrome-tanned calfskin",
+      "weight": "0.8 mm",
+      "consumption": 2.2,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Oak-bark or vegetable-tanned leather sole",
+      "composition": "Vegetable-tanned bend leather",
+      "weight": "4.5-5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        10,
+        25
+      ]
+    },
+    {
+      "role": "heel",
+      "name": "Stacked leather heel, 25 mm",
+      "composition": "Leather lifts with rubber top piece",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        4,
+        10
+      ]
+    },
+    {
+      "role": "insole",
+      "name": "Leather or cellulose insole with shank",
+      "composition": "Leather or cellulose board, steel or wood shank",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        3,
+        8
+      ]
+    },
+    {
+      "role": "counter",
+      "name": "Leatherboard heel counter",
+      "composition": "Leatherboard",
+      "weight": "1.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        1,
+        3
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Waxed moc thread",
+      "spec": "Waxed polyester or linen, 2 needles, saddle-stitched apron",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Closing and Blake thread",
+      "spec": "Bonded nylon Tex 40 (closing), Tex 135 (Blake)",
+      "qty": 1,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Edge ink and wax",
+      "spec": "Sole edge ink and heel wax",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        2.5
+      ]
+    },
+    {
+      "name": "Half sock",
+      "spec": "Calf half sock with 3 mm foam heel pad, blind size stamp",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last",
+      "spec": "Loafer last with a snug heel and low instep, 25 mm heel pitch, 12 mm toe spring. Loafers rely on last fit for hold: fit the heel and instep closely."
+    },
+    {
+      "area": "Moccasin vamp",
+      "spec": "One-piece vamp wrapped under the last; apron hand-sewn to the vamp with two needles and waxed thread, raised (pinched) seam about 3 mm high, 5-6 stitches per cm."
+    },
+    {
+      "area": "Closing",
+      "spec": "Quarters closed at back seam, rubbed and covered with a heel tab; topline edge-stitched with 2 mm turned edge; saddle strap stitched into the apron-to-quarter seam."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Pulled over with leatherboard counter; lasted to insole with cement and tacks; shank fitted."
+    },
+    {
+      "area": "Bottoming",
+      "spec": "Blake stitch through insole, upper and outsole with a closed channel (base). Option: Goodyear welt for a stiffer, more water-resistant build. Stacked heel nailed on, edges trimmed, inked and waxed."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Half sock fitted; upper creamed and polished; sole waist darkened."
+    }
+  ],
+  "pom": [
+    {
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel point to toe point along the last bottom",
+      "base": 26.0,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Back of heel, ground to top of insole",
+      "base": 2.5,
+      "tol": 0.15,
+      "grade": 0
+    },
+    {
+      "code": "TS",
+      "name": "Toe spring",
+      "how": "Ground to underside of toe tip",
+      "base": 1.2,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "BH",
+      "name": "Back height",
+      "how": "Insole at heel seat to top of topline at back seam",
+      "base": 5.5,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "IG",
+      "name": "Instep girth (last)",
+      "how": "Round the last at the instep point",
+      "base": 23.0,
+      "tol": 0.3,
+      "grade": 0.5
+    },
+    {
+      "code": "BW",
+      "name": "Ball width (sole)",
+      "how": "Straight across sole at the joints",
+      "base": 8.6,
+      "tol": 0.15,
+      "grade": 0.2
+    },
+    {
+      "code": "SW",
+      "name": "Saddle strap width",
+      "how": "Finished width at centre of vamp",
+      "base": 2.8,
+      "tol": 0.1,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "sole",
+      "label": "Sole construction",
+      "default": "blake",
+      "choices": [
+        {
+          "id": "blake",
+          "label": "Blake stitched leather sole (base)"
+        },
+        {
+          "id": "goodyear",
+          "label": "Goodyear welted",
+          "instructions": "Add rib or hand-sewn welt; use 2-3 mm thicker insole and cork fill; welt stitched at 7 SPI.",
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            6,
+            15
+          ]
+        },
+        {
+          "id": "rubber",
+          "label": "Blake with rubber half-sole",
+          "instructions": "Fit a 2 mm rubber half-sole after bottoming.",
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "25",
+      "choices": [
+        {
+          "id": "15",
+          "label": "15 mm low",
+          "instructions": "Use a 15 mm pitch loafer last; remove two lifts.",
+          "pom_delta": {
+            "HH": -1
+          }
+        },
+        {
+          "id": "25",
+          "label": "25 mm (base)"
+        },
+        {
+          "id": "40",
+          "label": "40 mm stacked",
+          "instructions": "Use a 40 mm pitch last; raise back height 0.3 cm.",
+          "pom_delta": {
+            "HH": 1.5,
+            "BH": 0.3
+          },
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toe",
+      "label": "Toe shape",
+      "default": "round",
+      "choices": [
+        {
+          "id": "round",
+          "label": "Rounded (base)"
+        },
+        {
+          "id": "square",
+          "label": "Soft square",
+          "instructions": "Use soft square-toe loafer last; re-cut apron to follow the toe.",
+          "pom_delta": {
+            "LL": 0.5
+          },
+          "material_delta": 0.1
+        },
+        {
+          "id": "almond",
+          "label": "Almond",
+          "instructions": "Use almond-toe loafer last with 10 mm toe extension.",
+          "pom_delta": {
+            "LL": 1
+          },
+          "material_delta": 0.1
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Instep fit",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "standard",
+          "label": "Standard instep (base)"
+        },
+        {
+          "id": "high",
+          "label": "High instep",
+          "instructions": "Build up last instep 4 mm; raise saddle strap position; check throat does not gape.",
+          "pom_delta": {
+            "IG": 0.8
+          },
+          "labour_delta_minutes": 15
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Dark brown box calf",
+    "Black polished calf",
+    "Burgundy calf",
+    "Tobacco suede",
+    "Navy suede"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth (joint girth round 1st and 5th metatarsal heads), both feet",
+    "Ball width (straight across the joints, standing)",
+    "Waist and instep girth",
+    "Heel width",
+    "Instep height (floor to top of instep at the instep point)",
+    "Foot tracing standing",
+    "Existing loafer size worn and where it slips or pinches"
+  ],
+  "labour_minutes": [
+    300,
+    480
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal for a bespoke maker who hand-sews moc seams; fitting shoe recommended because loafers have no fastening to compensate for fit."
+    },
+    "mtm_factory": {
+      "notes": "Suits an MTM factory with a hand-sewn moccasin department; measure heel width and instep carefully, and offer widths."
+    },
+    "bulk_factory": {
+      "notes": "Hand-sewn moc apron limits throughput; choose a factory that already makes moc loafers.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Moc apron seam even height and stitch spacing (5-6 per cm), symmetrical across the pair",
+    "Heel holds on the base last fit test; topline does not gape at the sides",
+    "Saddle strap level, slot centred within 1 mm, painted edges smooth",
+    "Blake stitch secure and channel closed with no loose ends",
+    "Heel stack aligned, top piece seated, edges inked evenly",
+    "Pair matched for colour, burnish and heel height"
+  ],
+  "care": "Cedar shoe trees after wear; condition and polish calf regularly; brush suede. Resoleable.",
+  "labels": "Size, width and country of origin blind-stamped on the half sock; content on the box.",
+  "packaging": "Dust bags, shoe-shaped tissue, rigid box; optional shoe trees.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Penny loafer is a long-public archetype. No metal bit or horsebit hardware, no tassels or logo plaques, plain saddle strap with a generic slot, no branded sole or heel markings."
+  },
+  "open_questions": [
+    "Blake vs Goodyear default for this client (lighter vs more durable)",
+    "Whether to offer half sizes and two widths on the MTM last"
+  ]
+}

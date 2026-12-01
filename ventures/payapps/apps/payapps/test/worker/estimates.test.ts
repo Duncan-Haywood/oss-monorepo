@@ -265,6 +265,92 @@ describe("estimates", () => {
     expect(rows[0]?.sovLineId).toBe(job.sovLines[1]?.id);
   });
 
+  it("carries each supplier's quote to the job as a purchase order with its tax (Crew)", async () => {
+    const { base, as, orgId } = await tenant("crew");
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    const quoted = [
+      lines[0],
+      { ...lines[1], vendor: " Ferguson  HVAC " },
+      {
+        bidItem: "Equipment setting",
+        category: "equipment",
+        description: "Forklift, one week",
+        quantityMilli: 1_000,
+        unit: "WK",
+        unitCostMicros: 450_000_000,
+        vendor: "Sunbelt Rentals",
+      },
+      lines[2],
+    ];
+    const saved = await call<EstimateDetailDto>(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: { lines: quoted },
+    });
+    expect(saved.lines.map((l) => l.vendor)).toEqual([
+      null,
+      "Ferguson HVAC",
+      "Sunbelt Rentals",
+      null,
+    ]);
+    const won = await call<{
+      project: { id: string };
+      subcontractsAdded: number;
+      purchaseOrdersAdded: number;
+    }>(`${base}/${e.id}/win`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { decidedOn: "2026-12-15" },
+    });
+    expect(won.purchaseOrdersAdded).toBe(2);
+    expect(won.subcontractsAdded).toBe(0);
+    const rows = await testDb()
+      .select()
+      .from(jobCostCommitments)
+      .where(eq(jobCostCommitments.projectId, won.project.id));
+    const job = await call<ProjectDetailDto>(`/api/orgs/${orgId}/projects/${won.project.id}`, {
+      as,
+    });
+    // 1,450 lb at $4.875 is $7,068.75; 7.5% tax is $530.16 (the item's whole tax: one supplier).
+    expect(rows.find((r) => r.vendor === "Ferguson HVAC")).toMatchObject({
+      kind: "purchase_order",
+      category: "material",
+      reference: `Quote on ${e.label}`,
+      description: "Galvanized duct",
+      committedOn: "2026-12-15",
+      amountCents: 706_875 + 53_016,
+      sovLineId: job.sovLines[0]?.id,
+    });
+    expect(rows.find((r) => r.vendor === "Sunbelt Rentals")).toMatchObject({
+      kind: "purchase_order",
+      category: "equipment",
+      amountCents: 45_000,
+      sovLineId: job.sovLines[1]?.id,
+    });
+  });
+
+  it("adds no purchase orders when asked not to", async () => {
+    const { base, as } = await tenant("crew");
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    await call(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "Ferguson" },
+          { ...lines[2], vendor: "Summit" },
+        ],
+      },
+    });
+    const won = await call<{ subcontractsAdded: number; purchaseOrdersAdded: number }>(
+      `${base}/${e.id}/win`,
+      { method: "POST", as, expect: 201, json: { purchaseOrders: false } },
+    );
+    expect(won.purchaseOrdersAdded).toBe(0);
+    expect(won.subcontractsAdded).toBe(1);
+  });
+
   it("adds no subcontracts when asked not to, or on Free", async () => {
     const crew = await tenant("crew");
     const free = await tenant();

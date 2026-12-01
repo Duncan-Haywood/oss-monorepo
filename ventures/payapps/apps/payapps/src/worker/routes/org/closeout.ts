@@ -3,14 +3,16 @@
 // run the job's paperwork) add, change and delete. Free on every plan: it is rows of text. Each
 // document keeps its files (the document as sent, photos, the GC's receipt) under the same rules as
 // RFI files, and `binder.pdf` puts the transmittal and those files in one PDF for the GC. Adding or
-// removing a file writes the job history, after it succeeds and never for the sample job.
+// removing a file, and adding, changing or removing a document (sent, accepted, not required),
+// writes the job history, after it succeeds and never for the sample job.
 import {
   closeoutItemSchema,
   closeoutStandardSchema,
   updateCloseoutItemSchema,
 } from "@shared/api/schemas";
+import type { CloseoutItemDto } from "@shared/api/types";
 import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
-import type { JobEventAction } from "@shared/job-history";
+import { closeoutEvents, type JobEventAction } from "@shared/job-history";
 import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
@@ -21,6 +23,7 @@ import {
   addStandardCloseout,
   createCloseoutItem,
   deleteCloseoutItem,
+  getCloseoutItem,
   listCloseout,
   updateCloseoutItem,
 } from "../../services/payapps/closeout";
@@ -50,38 +53,94 @@ routes.get("/binder.pdf", async (c) =>
   packetResponse(await buildCloseoutBinder(c.var.ctx, c.var.tenant.orgId, projectId(c))),
 );
 
-routes.post("/standard", editor, validate("json", closeoutStandardSchema), async (c) =>
-  c.json(
-    await addStandardCloseout(c.var.ctx, c.var.tenant.orgId, projectId(c), c.req.valid("json")),
-    201,
-  ),
-);
+/**
+ * Writes the job history rows for one change to a document (sent, accepted, not required, and the
+ * rest as one "changed" row: @shared/job-history `closeoutEvents`), after the change succeeded;
+ * the sample job writes none (nobody did it).
+ */
+async function logItem(
+  c: { var: AppEnv["Variables"] },
+  jobId: string,
+  before: CloseoutItemDto | null,
+  after: CloseoutItemDto | null,
+) {
+  const { ctx, tenant } = c.var;
+  const events = closeoutEvents(before, after);
+  if (events.length === 0) return;
+  const project = await getProjectRow(ctx, tenant.orgId, jobId);
+  if (project.isSample) return;
+  const subjectId = (after ?? before)?.id ?? null;
+  await recordJobEvents(
+    ctx,
+    events.map((e) => ({
+      ...e,
+      subjectId,
+      orgId: tenant.orgId,
+      projectId: jobId,
+      actorUserId: tenant.userId,
+    })),
+  );
+}
 
-routes.post("/", editor, validate("json", closeoutItemSchema), async (c) =>
-  c.json(
-    await createCloseoutItem(c.var.ctx, c.var.tenant.orgId, projectId(c), c.req.valid("json")),
-    201,
-  ),
-);
+routes.post("/standard", editor, validate("json", closeoutStandardSchema), async (c) => {
+  const { ctx, tenant } = c.var;
+  const { added, ...list } = await addStandardCloseout(
+    ctx,
+    tenant.orgId,
+    projectId(c),
+    c.req.valid("json"),
+  );
+  if (added.length > 0) {
+    const project = await getProjectRow(ctx, tenant.orgId, projectId(c));
+    if (!project.isSample) {
+      await recordJobEvents(ctx, [
+        {
+          action: "closeout_standard_added",
+          data: { count: added.length, titles: added },
+          orgId: tenant.orgId,
+          projectId: projectId(c),
+          actorUserId: tenant.userId,
+        },
+      ]);
+    }
+  }
+  return c.json(list, 201);
+});
 
-routes.patch("/:itemId", editor, validate("json", updateCloseoutItemSchema), async (c) =>
-  c.json(
-    await updateCloseoutItem(
-      c.var.ctx,
-      c.var.tenant.orgId,
-      projectId(c),
-      c.req.param("itemId"),
-      c.req.valid("json"),
-    ),
-  ),
-);
+routes.post("/", editor, validate("json", closeoutItemSchema), async (c) => {
+  const created = await createCloseoutItem(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    projectId(c),
+    c.req.valid("json"),
+  );
+  await logItem(c, projectId(c), null, created);
+  return c.json(created, 201);
+});
+
+routes.patch("/:itemId", editor, validate("json", updateCloseoutItemSchema), async (c) => {
+  const { ctx, tenant } = c.var;
+  const itemId = c.req.param("itemId");
+  const before = await getCloseoutItem(ctx, tenant.orgId, projectId(c), itemId);
+  const after = await updateCloseoutItem(
+    ctx,
+    tenant.orgId,
+    projectId(c),
+    itemId,
+    c.req.valid("json"),
+  );
+  await logItem(c, projectId(c), before, after);
+  return c.json(after);
+});
 
 routes.delete("/:itemId", editor, async (c) => {
   const { ctx, tenant } = c.var;
   const itemId = c.req.param("itemId");
+  const before = await getCloseoutItem(ctx, tenant.orgId, projectId(c), itemId);
   await deleteCloseoutItem(ctx, tenant.orgId, projectId(c), itemId);
   // Its file rows cascaded with it; clear the stored objects too.
   await purgeFiles(ctx, closeoutPrefix(tenant.orgId, projectId(c), itemId));
+  await logItem(c, projectId(c), before, null);
   return c.json({ ok: true });
 });
 

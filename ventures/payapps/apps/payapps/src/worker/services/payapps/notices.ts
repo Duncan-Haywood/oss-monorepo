@@ -126,7 +126,7 @@ export async function noticeOverview(
   const state = stateQuery ? parseState(stateQuery) : null;
   const prefill: Record<string, string> = {
     // Wyoming's "Name, address and telephone number ... and contact person": the company's own,
-    // saved once (migration 0120); the contact person is the user's to add.
+    // saved once (migration 0121); the contact person is the user's to add.
     claimantContact: nameAddressPhone(contact),
     // The address and telephone blanks of Arizona's, Florida's, Michigan's and Ohio's notices.
     ...companyContactPrefill(contact),
