@@ -139,7 +139,7 @@ export function lineView(line, cat, totals) {
     qty: line.qty,
     colour: line.colour || '',
     route: line.kind === 'apparel' ? line.route : '',
-    routeLabel: line.kind === 'apparel' ? ROUTE_LABELS[line.route] || line.route : '',
+    routeLabel: line.kind === 'apparel' ? (Object.hasOwn(ROUTE_LABELS, line.route) ? ROUTE_LABELS[line.route] : line.route) : '',
     options: optionSummary(piece, line),
     unitPrice: t ? t.unitPrice : null,
     price: t ? t.price : null,

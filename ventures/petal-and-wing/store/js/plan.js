@@ -233,7 +233,7 @@ export function categoryTargets(cat, answers) {
   const pairs = cats.map((c) => {
     const base = BASE[c] ?? BASE_OTHER;
     const occ = OCCASIONS.reduce((s, o) => s + sh[o] * (OCCASION_AFFINITY[o][c] ?? 1), 0);
-    const clim = CLIMATE_CATEGORY[a.climate][c] ?? 1;
+    const clim = (Object.hasOwn(CLIMATE_CATEGORY, a.climate) ? CLIMATE_CATEGORY[a.climate][c] : undefined) ?? 1;
     return [c, base * occ * clim];
   });
   const capacity = Object.values(caps).reduce((x, y) => x + y, 0);

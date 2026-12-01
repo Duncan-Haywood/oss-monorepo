@@ -164,7 +164,7 @@ export function merchantFeed(cat, { base, markup = null, images = null, now = ne
       '      <g:condition>new</g:condition>',
       `      <g:brand>${xmlEsc(BRAND)}</g:brand>`,
       '      <g:identifier_exists>no</g:identifier_exists>',
-      `      <g:google_product_category>${TAXONOMY[p.kind] || TAXONOMY.apparel}</g:google_product_category>`,
+      `      <g:google_product_category>${Object.hasOwn(TAXONOMY, p.kind) ? TAXONOMY[p.kind] : TAXONOMY.apparel}</g:google_product_category>`,
       `      <g:product_type>${xmlEsc(type)}</g:product_type>`,
       '      <g:is_bundle>no</g:is_bundle>',
       '    </item>',
