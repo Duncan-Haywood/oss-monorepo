@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Finish first' listed three bet PRs quiet 2 h; two were already green and clean and only needed an API merge, which took two minutes. Finishing first was the fastest value this run."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Re-landing a conflicted PR from your own branch races the original: #21020 merged on main while this run's copy waited about 3 h on starved adversarial jobs. Check whether the original has merged (supersede_check.py) before every re-merge of main."
     }
   ],
   "deviations": [
@@ -42,7 +46,7 @@
       "file": "prompts/ventures/prompt-1.md",
       "why": "Every bet's Next items wait on demand, and the session cannot reach outside hosts. Landing three finished, verified bet PRs ships more value than a new page built without sources.",
       "did": "merged #21036 and #20978 through the API; re-landed #21020 (conflicted) from this branch",
-      "result": "two merged; the third rides this PR"
+      "result": "#21036 and #20978 merged; #21020 merged on main by itself while this re-land waited for runners, so the re-land was redundant"
     },
     {
       "file": "prompts/goals.md",
@@ -53,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "node --test test/legal.test.mjs test/site.test.mjs (cmmc-site, merged tree): 34 pass, 0 fail.",
+  "notes": "Merged stalled green bet PRs #21036 (payapps known-vendor suggestions) and #20978 (payapps OSHA 300A PDF) through the API after reading their diffs. Re-landed #21020 (cmmc-site legal pages) on this branch: merged main in twice to clear ROADMAP conflicts, node --test test/legal.test.mjs test/site.test.mjs gave 34 pass, 0 fail. Its required adversarial-llm and adversarial-gate jobs waited 30-60 min for runners, and the shared GitHub API quota ran out twice. Meanwhile #21020 itself merged on main, so this PR ended up carrying only this record.",
   "corrections": [],
   "redteam": null,
   "usage": {
