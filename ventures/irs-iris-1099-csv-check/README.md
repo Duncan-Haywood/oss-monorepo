@@ -33,9 +33,15 @@ rents, other income, medical payments, crop insurance, 409A deferrals and nonqua
 compensation; $600 for attorney proceeds and fish for resale; $10 for royalties and substitute
 payments. Earlier years keep the amounts below.
 
-**Unverified:** every other rule (limits, pre-2026 thresholds, accepted values for Name Type, TIN Type and
-the check-box columns, the 100-record file limit) is from memory or from those open-source
-readings. No IRS template or IRIS account was available. See `VENTURE.yaml` for the list.
+**Checked on irs.gov again (2026-12-01):** the same guidelines' field rules are now applied: Payer TIN
+Type SSN or EIN; Recipient TIN Type SSN, EIN, QI-EIN, ITIN, ATIN or UND when a TIN is given (a blank
+recipient TIN is allowed by the template, so it is a warning about backup withholding, not an error);
+name, address and city characters and lengths (`T_FIELDS` in `calc.mjs`); ZIP digits only, 5, 9 or 12;
+check boxes Y or N; Box 1 filled or Box 2 checked; CF/SF as a state list; Office Code and Form Account
+Number. The pre-2026 1099-MISC amounts were read in the 2025 instructions (box 12 and box 15 from $600).
+
+**Unverified:** the SSN, ITIN and EIN number-range rules, the 100-record upload limit, and whether IRIS
+accepts a given file at all. No IRIS account was available.
 
 ## Template checks
 
@@ -57,7 +63,7 @@ recipients; totals and record counts against numbers you type in.
 ## Safe fixes
 
 `repair()` changes only delimiter, header capitals, stray spaces, TIN format (dashed as the IRS template guidelines require for the row's TIN type), state and form
-capitals, a lost ZIP zero in zero-ZIP states, and `$`/commas in amounts, and lists every change.
+capitals, a lost ZIP zero in zero-ZIP states, the dash in a ZIP+4, and `$`/commas in amounts, and lists every change.
 It never changes a name, an address or an amount's value.
 
 ## Run
@@ -67,13 +73,15 @@ Open `index.html` through any static server. Tests: `node --test`.
 ## Known gaps
 
 From the quality audit of 2026-11-12
-([`portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json`](../../portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json)),
-checked against the IRS TY2025 IRIS template formatting guidelines. Fixed in the same PR: TINs are now
-checked and written in the dashed format the guidelines require (the old safe fix stripped the dashes),
-QI-EIN and UND are accepted TIN types, and FM, MH and PW are accepted state codes. Still open:
+([`portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json`](../../portfolio/quality/audits/2026-11-12-irs-iris-1099-csv-check.json))
+and its re-audit of 2026-12-01
+([`portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json`](../../portfolio/quality/audits/2026-12-01-irs-iris-1099-csv-check-reaudit.json)).
+The re-audit found the TIN format, QI-EIN/UND and FM/MH/PW fixes in place and the rest open; its fix PR
+closed them (Box 2 alone, CF/SF, name/address/city rules, ZIP, TIN types, MISC box 12/15 amounts, the
+page's provenance note). Still open:
 
-- A row with Box 1 blank and Box 2 (direct sales of $5,000 or more) = Y is reported as having no reportable amount; the guidelines accept either.
-- The CF/SF column is read as a Y/N flag; the guidelines define it as a quoted list of states (for example `"AL,CA,DE"`).
-- Name and address character rules differ from the guidelines: business names allow `.`, `,` and `/` the guidelines forbid and warn on `#` and parentheses they allow; first and last names (20 characters) and city (letters only) are not checked; the address limit is 40 rather than 35.
-- ZIP: `12345-6789` passes although the guidelines ask for digits only, and a 12-digit foreign postal code is rejected.
-- Payer TIN Type accepts ITIN and ATIN (only EIN and SSN are listed), and Recipient TIN Type `NONE` hides a blank TIN.
+- Tax year 2026 files: the December 2026 instructions describe the 1099-NEC with a box 1a; the checker
+  knows only the TY2025 template. Check for a TY2026 template before the 2027 filing season.
+- The state/payer state number (24 alphanumeric characters), Special Data Entries and payer phone rules
+  in the guidelines are not checked.
+- `calc.mjs` is one 700-line module and `validate()` one 300-line function.
