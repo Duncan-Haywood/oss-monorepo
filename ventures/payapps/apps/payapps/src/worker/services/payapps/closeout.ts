@@ -114,6 +114,17 @@ export async function listCloseout(
   };
 }
 
+/** One document as the API returns it (the job history compares it before and after a change). */
+export async function getCloseoutItem(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  itemId: string,
+): Promise<CloseoutItemDto> {
+  const counts = await closeoutFileCounts(ctx, orgId, projectId);
+  return toDto(await getRow(ctx, orgId, projectId, itemId), today(ctx), counts.get(itemId) ?? 0);
+}
+
 async function getRow(ctx: AppContext, orgId: string, projectId: string, itemId: string) {
   const row = await ctx.db
     .select()
@@ -180,7 +191,7 @@ export async function addStandardCloseout(
   orgId: string,
   projectId: string,
   input: CloseoutStandardBody,
-): Promise<CloseoutDto> {
+): Promise<CloseoutDto & { added: string[] }> {
   await getProjectRow(ctx, orgId, projectId);
   const existing = await rows(ctx, orgId, projectId);
   const kinds = existing.map((r) => r.kind as CloseoutKind);
@@ -208,7 +219,9 @@ export async function addStandardCloseout(
   );
   const [first, ...rest] = inserts;
   if (first) await ctx.db.batch([first, ...rest]);
-  return listCloseout(ctx, orgId, projectId);
+  const list = await listCloseout(ctx, orgId, projectId);
+  // The titles added, for the job history row (`added` is not part of the API's response body).
+  return Object.assign(list, { added: wanted.map((w) => w.title) });
 }
 
 export async function updateCloseoutItem(
