@@ -28,12 +28,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 0,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 8,
   "outcome": "success",
   "errors": [
-    "First local suite run failed 2 checks I introduced: meta description over 160 chars, and number-parse.test.mjs's Number( guard on two post-regex/BigInt conversions; fixed with a shorter description and parseInt on regex-matched digits."
+    "First local suite run failed 2 checks I introduced: meta description over 160 chars, and number-parse.test.mjs's Number( guard on two post-regex/BigInt conversions; fixed with a shorter description and parseInt on regex-matched digits.",
+    "CI: payapps (lint) red from main, not this change: notices.ts selected lienState twice (merge race between PR #20878 and PR #20984), biome noDuplicateObjectKeys. Fixed forward here by removing the duplicate; venture_lint.py ok.",
+    "CI: risk-review job never got a runner twice (ci_starvation.py exit 1 on runs 46619244919 and 46619833867); local risk_review.py reported nothing blocked."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,7 +51,7 @@
   "deviations": [
     {
       "file": "prompts/ventures/prompt-1.md",
-      "why": "'No new free calculators' \u2014 built a calculator, but only as a bet #1 front door, which the same section allows; it reuses PayApps' rounding and its CTA leads into PayApps.",
+      "why": "'No new free calculators' — built a calculator, but only as a bet #1 front door, which the same section allows; it reuses PayApps' rounding and its CTA leads into PayApps.",
       "did": "Front-door page with calculator for the unit-price billing search.",
       "result": "Landed with tests; no traffic yet to judge."
     },
