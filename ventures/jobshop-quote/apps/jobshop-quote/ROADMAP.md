@@ -29,6 +29,16 @@ checks the pair. No customers yet.
   1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
   of the next number beside the fields.
 
+- Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
+  series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
+  only the series' first number, so a shop moving over from an ERP learned what its next job would
+  be called only after the first win. Under "Count work orders from" the rate card now says "Next
+  won job: WO-0741", counted from the shop's own work orders under the prefix and start as typed,
+  marked "(once saved)" until they are, and asked once typing pauses. A prefix or start the save
+  would refuse shows the save's message instead. `GET /api/orgs/:orgId/settings/work-order-preview
+  ?prefix=&start=` (any member; it reserves nothing, so a win in between moves it on by one).
+  Tests: `test/worker/work-order.test.ts` ("previews the next number for a series as typed").
+
 - Work order series (2026-12-01, every plan, claim `work-order-prefix`; the work order entry's first
   "Not done: a shop setting for the first number or a prefix"). Why: a shop moving over from an ERP or a
   whiteboard already numbers its jobs ("WO-4410", "26-117"), and typing each won job's number by hand
@@ -43,8 +53,8 @@ checks the pair. No customers yet.
   number). A prefix starts with a letter or digit and is at most 16 characters, so the longest number
   it can produce still fits the 32-character limit. Tests: `src/shared/work-order.test.ts` ("a shop's
   series"), `test/worker/work-order.test.ts` ("numbers from the shop's prefix and start"). jobshop-site's
-  traveler page says so. Not done: a preview of the next number beside the fields (the hint names the
-  first one only), and the series in the settings CSV import and export.
+  traveler page says so. Not done (both done since: the series in the settings CSV import and export, above, and
+  the preview of the next number, "Next work order preview").
 
 - Work order on the QuickBooks invoice (2026-11-30, every plan, claim `work-order-on-qbo-invoice`;
   the work order entry's "Not done"). Why: the job's number is on the traveler and the packing slip
