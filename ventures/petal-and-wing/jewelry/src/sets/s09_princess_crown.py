@@ -314,13 +314,15 @@ def build_s09_cuff_crowns(size=None):
 
 
 @set_piece('s09-bangle-crowns', 'Crown Bangle', 'bracelet', SET,
-           'Slim closed bangle with twelve tiny crowns spaced round it, each with a pink stone in its rail.')
+           'Slim closed bangle with twelve tiny crowns standing on its edge, each with a pink stone in its rail.')
 def build_s09_bangle_crowns(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
+        H = centred('S')[2]
         for i in range(12):
             x = (i * 2 * math.pi * R / 12 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            put_centred(L, 'S', x=x)
+            # crown base flush with the band's lower edge, so the points rise past the top edge
+            put_centred(L, 'S', x=x, y=H / 2 - 1.5 + 0.15)
     return bangle('s09-bangle-crowns', lay, w=3.0, t=1.6)
 
 
