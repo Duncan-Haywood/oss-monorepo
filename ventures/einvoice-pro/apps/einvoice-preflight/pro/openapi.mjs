@@ -116,6 +116,21 @@ export function openApiDocument(limits) {
           responses: { 201: ok("Account and key.", { type: "object", properties: { account: ref("Account"), apiKey: { type: "string" } } }), 400: err("Error"), 503: err("Error") },
         },
       },
+      "/v1/upload/info": {
+        post: {
+          tags: ["public"], ...PUBLIC, operationId: "uploadInfo", summary: "A client upload link's firm and client names (the link's token is the credential).",
+          requestBody: jsonBody({ type: "object", required: ["token"], properties: { token: { type: "string" } } }),
+          responses: { 200: ok("The link.", { type: "object", properties: { firm: { type: "string" }, client: { type: "string" }, expiresAt: { type: "string", format: "date-time" }, maxFiles: { type: "integer" }, maxFileBytes: { type: "integer" } } }), 400: err("Error"), 404: err("Error"), 429: err("Error") },
+        },
+      },
+      "/v1/upload": {
+        post: {
+          tags: ["public"], ...PUBLIC, operationId: "upload", summary: "A client sends invoices through its upload link; checked with the built-in texts, metered to the firm, saved to the client's history.",
+          parameters: [q("lang", { type: "string", enum: LANGS, default: "en" }, "Language of the result.")],
+          requestBody: jsonBody({ type: "object", required: ["token", "documents"], properties: { token: { type: "string" }, documents: { type: "array", minItems: 1, maxItems: 20, items: { type: "object", required: ["content"], properties: { name: { type: "string" }, content: { type: "string" }, encoding: { type: "string", enum: ["base64"] } } } } } }),
+          responses: { 201: ok("Each file's verdict.", { type: "object", properties: { totals: { type: "object" }, files: { type: "array", items: { type: "object" } } } }), 400: err("Error"), 404: err("Error"), 413: err("Error"), 429: err("Error") },
+        },
+      },
       "/v1/email/verify": {
         post: {
           tags: ["public"], ...PUBLIC, operationId: "emailVerify", summary: "Confirm a sign-in address from its link's token.",
@@ -203,6 +218,16 @@ export function openApiDocument(limits) {
         get: { tags: ["clients"], operationId: "getClient", summary: "One client.", responses: { 200: ok("The client.", ref("Client")), 404: err("Error") } },
         patch: { tags: ["clients"], operationId: "updateClient", summary: "Change a client's fields.", requestBody: jsonBody(ref("ClientInput")), responses: { 200: ok("The client.", ref("Client")), 400: err("Error"), 404: err("Error") } },
         delete: { tags: ["clients"], operationId: "deleteClient", summary: "Delete a client and its history.", responses: { 204: ok("Deleted."), 404: err("Error") } },
+      },
+      "/v1/clients/{clientId}/upload-link": {
+        parameters: [{ $ref: "#/components/parameters/clientId" }],
+        get: { tags: ["clients"], operationId: "getUploadLink", summary: "The client's upload link: when it expires and was last used (never the link).", responses: { 200: ok("The link, or null.", { type: "object", properties: { link: { type: ["object", "null"] } } }), 404: err("Error") } },
+        post: {
+          tags: ["clients"], operationId: "createUploadLink", summary: "Make the client's upload link (shown once; replaces any earlier link).",
+          requestBody: jsonBody({ type: "object", properties: { days: { type: "integer", minimum: 1, maximum: 365, default: 90 } } }, false),
+          responses: { 201: ok("The link and its token.", { type: "object", properties: { link: { type: "object" }, token: { type: "string" }, path: { type: "string" }, url: { type: ["string", "null"] } } }), 400: err("Error"), 404: err("Error") },
+        },
+        delete: { tags: ["clients"], operationId: "deleteUploadLink", summary: "Stop the client's upload link.", responses: { 204: ok("Stopped."), 404: err("Error") } },
       },
       "/v1/clients/{clientId}/batches": {
         parameters: [{ $ref: "#/components/parameters/clientId" }],

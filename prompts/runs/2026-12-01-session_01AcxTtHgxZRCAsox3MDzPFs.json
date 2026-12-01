@@ -36,6 +36,18 @@
     {
       "what": "Playwright import failed from the scratchpad ESM script (ERR_MODULE_NOT_FOUND)",
       "fix": "createRequire plus NODE_PATH=$(npm root -g)"
+    },
+    {
+      "what": "adversarial-gate blocked page-without-disclaimer on pro/web/upload.html: the disclaimer was rendered by upload.js, but the rule reads the static file",
+      "fix": "added the disclaimer to the page's noscript text"
+    },
+    {
+      "what": "Two ROADMAP.md merge conflicts with main while CI waited (hot file), and main added openapi.test.mjs, which requires every route to be documented",
+      "fix": "kept both ROADMAP entries; documented /v1/upload, /v1/upload/info and /v1/clients/{id}/upload-link in openapi.mjs"
+    },
+    {
+      "what": "GitHub REST rate limit exhausted twice by polling land_pr.py checks every 30 s",
+      "fix": "polled the check-runs endpoint every 2-3 min"
     }
   ],
   "integrity_issues": [],
@@ -47,6 +59,14 @@
     {
       "file": "CLAUDE.md (Pre-installed browser)",
       "issue": "require('playwright') works from any directory, but ESM `import` from a scratchpad .mjs does not. A one-line hint (createRequire + NODE_PATH=$(npm root -g)) would save a retry."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "`land_pr.py checks --wait` returns at once when starved checks are red, and a 30 s poll loop of it exhausted the shared 5000/h REST quota. Say: poll check-runs for the required gates every few minutes, and re-run starved required jobs with rerun-failed-jobs."
+    },
+    {
+      "file": "platform/ci/adversarial_gate (page-without-disclaimer)",
+      "issue": "It reads the static HTML only, so a JS-rendered page needs the disclaimer in its noscript or shell. Worth a line in PRODUCT_PLAYBOOK §5b."
     }
   ],
   "deviations": [
@@ -68,7 +88,7 @@
     "ventures/einvoice-pro/apps/einvoice-site accountants page paragraph (EN/DE/FR/NL)"
   ],
   "goal": null,
-  "notes": "Security queue: nothing to take (15 claimed). IDEAS empty. Routed ventures/1. A seller-books deploy was red, but PR #21023 (another run, fresh) is fixing it. Claimed accountant-client-dashboard-client-upload-link. Verification: upload-link.test.mjs 6/6, store-contract 48/48, run_venture_tests --changed einvoice-pro 3017 and einvoice-preflight 3299 with 0 failed, einvoice-site 47/47. Chromium drive of the upload page (DE, 390px) and the workspace card. No new blog post: the change is a paid-product feature, so it went on the product's marketing page (customer-facing) instead of a dev post. Fold-candidate consolidation was not attempted this run.",
+  "notes": "Security queue: nothing to take (15 claimed). IDEAS empty. Routed ventures/1. A seller-books deploy was red, but PR #21023 (another run, fresh) is fixing it. Claimed accountant-client-dashboard-client-upload-link. Verification: upload-link.test.mjs 6/6, store-contract 48/48, run_venture_tests --changed einvoice-pro 3017 and einvoice-preflight 3299 with 0 failed, einvoice-site 47/47. Chromium drive of the upload page (DE, 390px) and the workspace card. No new blog post: the change is a paid-product feature, so it went on the product's marketing page (customer-facing) instead of a dev post. Fold-candidate consolidation was not attempted this run. CI: runners starved for about 1 h; re-ran the starved risk-review. Local run_workflow_locally --for-changes: 13/13 passed, 2 no verdict (codeql, security gate need CI). Merged main twice (ROADMAP conflicts).",
   "corrections": [],
   "redteam": null,
   "usage": {
