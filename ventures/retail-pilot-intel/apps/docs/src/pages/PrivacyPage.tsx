@@ -45,6 +45,38 @@ export function PrivacyPage() {
         ]}
       />
 
+      <h2>Workplace cameras (Italy): Statuto dei Lavoratori, art. 4</h2>
+      <p>
+        A door camera whose view also covers staff is equipment from which
+        remote monitoring of employees can result, so art. 4 of the Statuto
+        dei Lavoratori (Law 300/1970, as amended by Legislative Decree
+        151/2015) applies even though the system stores only counts. Under it:
+      </p>
+      <ul>
+        <li>
+          The camera may be used only for organisational and production needs,
+          workplace safety or the protection of company assets.
+        </li>
+        <li>
+          It may be installed only after a collective agreement with the
+          company's union representatives (RSU or RSA) or, where there is no
+          agreement or no representatives, with authorisation from the local
+          office of the Ispettorato Nazionale del Lavoro.
+        </li>
+        <li>
+          Staff must be told how the equipment works and how checks may be
+          made, in line with the GDPR (art. 13) and the Italian privacy code.
+        </li>
+      </ul>
+      <p>
+        A store with employees completes this before the camera is switched
+        on; the pilot does not do it for you. Aiming the camera at the
+        threshold only, away from the till and staff areas, reduces what it
+        can see but does not by itself remove the need for the agreement or
+        authorisation. Check the current text and your case with a labour
+        lawyer or consulente del lavoro.
+      </p>
+
       <h2>POS data</h2>
       <p>
         Operational fields only. No PAN; pseudonymous basket_id for funnel joins.

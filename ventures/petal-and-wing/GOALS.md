@@ -14,15 +14,23 @@ session) and a made-to-measure wardrobe of up to ~100 one-off pieces
 3. Optionally plan a whole wardrobe: a guided 100-piece plan built from
    the catalogue.
 4. Give measurements once (guided, phone-friendly), saved to a profile.
+   On her first garment order she is fitted once for a **fit block**
+   (a bodice, skirt and trouser block toile, one fitting); the corrected
+   block is reused for every later piece, so no piece needs its own toile.
 5. Request a quote. The store sends the order (or, until the owner's
    contact and checkout links are set, downloads it). A maker quotes in
    writing; once the client accepts, she pays a deposit (default 30%)
    through the owner's hosted checkout link, and the balance on
    completion. Estimates are never charged as prices.
-6. Track the order: deposit, pattern and toile, fitting, production,
+6. Track the order: deposit, fit block and patterns, fitting (the fit
+   block on a first order, or an atelier-finish piece), production,
    finishing, shipped.
 7. Behind the scenes, every order produces maker-ready files: apparel
-   tech packs (`apparel/tools/wardrobe.py order`) and jewelry CAD.
+   tech packs (`apparel/tools/wardrobe.py order`) and jewelry CAD. By
+   default an overseas made-to-measure factory cuts each piece from a
+   pattern generated from the client's fit block and sews the order as one
+   batch; atelier finish by a local maker is the upgrade for hand
+   finishing (`apparel/README.md`, "Production routes").
 
 ## Ground rules (liability lines, not style)
 
@@ -69,8 +77,12 @@ session) and a made-to-measure wardrobe of up to ~100 one-off pieces
     no dependencies) with an in-memory store for tests and a DynamoDB
     adapter interface. Nothing deploys from here.
 - **Pricing must match the Python exactly.** `store/lib/pricing.mjs`
-  ports `cost()` and `price()` from `apparel/tools/wardrobe.py`, with a
-  parity test against values the Python prints.
+  ports `cost()`, `price()` and `order_level()` (as `orderLevel()`) from
+  `apparel/tools/wardrobe.py`, with a parity test against values the
+  Python prints. Order-level charges (the fit block once per client, a
+  batch setup once per factory order) are their own lines in
+  `orderTotals()` and `cartTotals().orderLevel`, marked up like any
+  line, never spread into a piece's price.
 - **Escape everything.** Catalogue text goes into the DOM only through an
   `esc()` helper or `textContent`. Flats are SVG from our own specs:
   insert them only after the sanitizer in `store/lib/images.mjs` strips
