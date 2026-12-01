@@ -3942,6 +3942,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
+- **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
 
 ## Next (suite, by promise)
 
