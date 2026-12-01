@@ -46,6 +46,14 @@
     {
       "file": "platform/ci/roadmap_claim.py --bets",
       "issue": "'Start here' pointed at seller-books growth-path and 'Not done' gaps; the first gap I picked (expense receipts rebuilt mark) was already claimed with an open PR (#21129), only visible via slug_dupe. The 'Port first' line was the actually free item."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "issue": "Every run prepends its Done entry at the top, so a PR waiting hours on starved gates (adversarial-gate queued 30+ min, adversarial-llm 1h+) conflicted with main three times on that one spot; moved my entry a few items down. A per-run file or an append-at-end convention would avoid it."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Polling PR state with gh api in wait_for loops (every few seconds) helped exhaust the shared 5,000/h REST budget twice; wait_for --until examples should include a sleep."
     }
   ],
   "deviations": [
@@ -60,7 +68,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS: none. Route: ventures/1. Paid app node --test '*.test.mjs': 2561 tests, 2405 pass, 0 fail, 156 skipped. edition_drift.py --slug einvoice-preflight: 0 drift after. risk_review.py: nothing blocked.",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS: none. Route: ventures/1. Paid app node --test '*.test.mjs': 2561 tests, 2405 pass, 0 fail, 156 skipped. edition_drift.py --slug einvoice-preflight: 0 drift after. risk_review.py: nothing blocked. Merged main three times (ROADMAP conflicts); auto-merge (ccr/auto_merge squash) enabled.",
   "corrections": [],
   "redteam": null,
   "usage": {
