@@ -11,6 +11,7 @@ import { ACCESS_LIST_FILE } from "../src/access-list.mjs";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { ASSET_FILE } from "../src/asset-inventory.mjs";
 import { AUDIT_LOG_FILE } from "../src/audit-log.mjs";
+import { AUDIT_SCHEDULE_FILE } from "../src/audit-schedule.mjs";
 import { AUTH_FILE } from "../src/authentication.mjs";
 import { BOUNDARY_FILE } from "../src/boundary-register.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
@@ -36,6 +37,7 @@ import { REMOTE_FILE } from "../src/remote-access.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
 import { SC_FILE } from "../src/sc-protection.mjs";
+import { CA_FILE } from "../src/security-assessment.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SSP_FILE } from "../src/ssp-template.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
@@ -173,6 +175,7 @@ for (const [mode, launch] of MODES) {
       `/${SSP_FILE}`,
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
+      `/${AUDIT_SCHEDULE_FILE}`,
       `/${COUNTERFEIT_FILE}`,
       `/${MR_FILE}`,
       `/${DOC_LIST_FILE}`,
@@ -189,6 +192,7 @@ for (const [mode, launch] of MODES) {
       `/${MAINTENANCE_FILE}`,
       `/${AUTH_FILE}`,
       `/${LP_FILE}`,
+      `/${CA_FILE}`,
       `/${AUDIT_LOG_FILE}`,
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,

@@ -18,9 +18,11 @@
 // injuries or illnesses a company enters, readable by its editors only).
 // "2026-12-01.2": the Privacy Policy covers the company's mailing address and telephone
 // (Company details).
-// "2026-12-01.3": the Privacy Policy covers the OSHA 301 incident report a company may keep for a
+// "2026-12-01.3": the company's mailing address and telephone are also printed on the pay
+// application summary and change order requests, and fill a new sworn statement.
+// "2026-12-01.4": the Privacy Policy covers the OSHA 301 incident report a company may keep for a
 // case (the employee's address, date of birth, date hired and sex, and the treatment details).
-export const POLICY_VERSION = "2026-12-01.3";
+export const POLICY_VERSION = "2026-12-01.4";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

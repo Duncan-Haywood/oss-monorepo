@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfuZTbQNQdF1ux1f2R",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T12:38:03Z",
+  "ended": "2026-12-01T12:47:10Z",
+  "wall_minutes": 9.26,
+  "tokens_in": 5937692,
+  "tokens_out": 44812,
+  "cost_usd": 3.2422,
+  "tool_calls": 51,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21047",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First full cmmc-site run failed 2 broken-link tests: the new xlsx was missing from site.test.mjs's list of known download files; fixed in the same PR."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED for seller-books and pointed at PR #21023, which was mid-CI (checks running, updated 50 min earlier). It was neither ready nor stalled, so the right move was to leave it alone. The line could say when the named PR has checks still running, so runs don't spend time inspecting it."
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc-site/test/site.test.mjs",
+      "issue": "Every new download needs a manual entry in the known-files list in the internal links test. build.mjs's files map could feed that list instead."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-25-nist-800-171-ssp-template-for-small-shops.md (new section on 3.12.1 and 3.12.3, consolidated into the existing customer post rather than a new one)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. Bet #4 was the least-worked front door, and the CA family had no template. Claimed slug security-assessment-monitoring-template. Local results: security-assessment.test.mjs 7/7 (LibreOffice recalculation ran); site.test.mjs 27/27 after the fix; full cmmc-site suite 323/325 before the fix (the 2 failures were the broken-link test above); biome ci clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7f62c5d7-c1e7-5dda-9ed3-a3aaa30f2e3d",
+    "transcripts": 1,
+    "first": "2026-12-01T12:38:03Z",
+    "last": "2026-12-01T12:47:19Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 93,
+        "output": 44812,
+        "thinking": 7520,
+        "cache_read": 5789125,
+        "cache_write_5m": 0,
+        "cache_write_1h": 148474,
+        "api_equivalent_usd": 3.2422,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 93,
+      "output": 44812,
+      "thinking": 7520,
+      "cache_read": 5789125,
+      "cache_write_5m": 0,
+      "cache_write_1h": 148474,
+      "api_equivalent_usd": 3.2422,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 47,
+      "Write": 2,
+      "Read": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.26,
+      "active_minutes": 9.26,
+      "model_minutes": 6.27,
+      "tool_minutes": 3.0,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a compliance consultant designing and testing a three-sheet CMMC workbook, page and post section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 185.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

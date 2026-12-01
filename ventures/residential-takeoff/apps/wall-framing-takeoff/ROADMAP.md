@@ -59,6 +59,11 @@ in order:
    orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
    7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
    (`house-wrap-bench.mjs`, pinned by its test).
+   J-channel: **front door 2026-12-01** (how-much-j-channel). `how-much-j-channel.html` (both editions; the
+   bench runs here, the free edition's `siding.mjs` has no J-channel): round openings and up the gable rakes on
+   siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
+   openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
+   the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
@@ -687,6 +692,19 @@ Ticked items are on `main`.
   vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
   done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
 
+- Rake overhang nails and hangers (2026-12-01, rake-overhang-fasteners): with roof framing nails on
+  (`fasteners.roofNails`, now also a page select "Roof framing nails"), a framed rake overhang adds
+  `rakeBlockEnd` nails at each end of every ladder block or lookout (default 3), `lookoutToPlate` toenails
+  where each lookout crosses the gable wall plate (default 2) and `rafterToRidge` at each barge's ridge
+  end, as three connection rows and a `rakeNails` record; a cross wing's gable end is counted too.
+  `fasteners.rakeHangers` (`true` or `{perPiece: 1 or 2, price}`; page select and price) counts a hanger
+  at the inside end of each block or lookout, or at both ends, with a "Rake hangers" budget line (price
+  `rakeHanger`). Trusses get neither. The roof note that said "their nails and hangers are not counted"
+  now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
+  its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
+  schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
+  `fasteners.mjs` is frozen). Not done: the barge's eave end at the fascia.
+
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
 From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
@@ -701,8 +719,8 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
-  editions, hand arithmetic). Not done: the rake's nails
-  and hangers in `fasteners.mjs`; no real roof's rake order compared. (An outline that frames as a gable goes
+  editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
+  (rake-overhang-fasteners, above). Not done: no real roof's rake order compared. (An outline that frames as a gable goes
   through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
   2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
@@ -719,6 +737,14 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   page's house now picks 38 4x8s (1,216 sq ft) over 27 4x12s (1,296). Tests:
   `sheathing-whole-sheets.test.mjs` (both editions). Not done: the choice is per wall, not across the
   house's walls together; no real wall's sheathing order compared.
+- Roof sheathing nails, H-clips and attic baffles read the roof's spacing with their own defaults, not
+  the framing's. **Fixed 2026-12-01** (red team, redteam-roof-2026-12-01): a rafter roof with no typed
+  `spacing` is laid at 16 in but its sheathing nails and clips were counted at 24 in (56 nails and 4 clips
+  a sheet, not 64 and 6), a truss roof at 24 in with a leftover `spacing: 16` was counted at 16, and attic
+  baffles on `trusses: {}` counted 16 in bays (30 on a 40 ft roof, not 20). One `roofSpacing(roof)` in
+  `roof.mjs` now gives every reader the spacing the roof is laid at (trusses 24 in, rafters 16 in by
+  default). Tests: `roof.test.mjs`, `insulation.test.mjs` (both editions). No published page quoted a
+  figure that changed (the example roofs type `spacing: 16`).
 - The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
