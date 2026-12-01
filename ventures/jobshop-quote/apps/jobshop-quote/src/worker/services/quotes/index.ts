@@ -66,6 +66,7 @@ import { AppError, conflict, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
 import { validationError } from "../../lib/validate";
+import { addressFor } from "../customer-addresses";
 import {
   getRateCardDto,
   getSettings,
@@ -905,6 +906,7 @@ export async function quotePdf(ctx: AppContext, orgId: string, quoteId: string) 
       issued,
       await pdfChanges(ctx, orgId, q),
       await logoForPdf(ctx, orgId),
+      (await addressFor(ctx, orgId, q.customerCompany)).billTo,
     ),
     label: quoteFileLabel(q.quoteNumber, q.revNumber),
   };
@@ -938,6 +940,7 @@ export async function sendQuote(ctx: AppContext, orgId: string, quoteId: string)
     shopDay(now, card.settings.timeZone),
     await pdfChanges(ctx, orgId, q),
     await logoForPdf(ctx, orgId),
+    (await addressFor(ctx, orgId, q.customerCompany)).billTo,
   );
   const sha = await sha256Hex(bytes);
   // Content-addressed key: a concurrent send can never overwrite the PDF whose hash was recorded.
