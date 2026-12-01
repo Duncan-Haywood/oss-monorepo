@@ -334,10 +334,10 @@ def build_s10_drops(size=None):
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s10-anklet', 'Coquette Bow Anklet', 'anklet', SET,
-           'Anklet chain with a little bow station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
+           'Anklet chain with a puffed bow station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
 def build_s10_anklet(size=None):
     with _puffed():
-        return station('s10-anklet', 'anklet', lambda L: bow(L, 'S', 0, 0.6, knot='pink', loops=('blush', 'blush')))
+        return station('s10-anklet', 'anklet', lambda L: bow(L, 'M', 0, 0.8, knot='pink', loops=('blush', 'blush'), tail_len=0.85))
 
 
 @set_piece('s10-tiara', 'Coquette Bow Tiara', 'tiara', SET,
