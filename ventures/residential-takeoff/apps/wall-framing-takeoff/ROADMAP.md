@@ -645,8 +645,18 @@ Ticked items are on `main`.
   triangle were solid, so the net areas a sub checks against a supplier's quote were high by the vents.
   The 28 ft 6:12 gable's 18 x 24 vent: 325.5 to 322.5 sq ft sheathed, 566 to 561.5 ft of lap runs, the
   same 9 sheets and 53 boards (`rake-wall-studs.html`). Tests: `gable-vent-area.test.mjs`. Paid edition
-  only. Not done: J-channel, trim, tape and caulk round a gable vent (louvered vents bring their own
-  flange), and the framer's cut-list check above.
+  only. Not done: J-channel, trim, tape and caulk round a gable vent (landed next entry), and the
+  framer's cut-list check above.
+
+- Trim, flashing, tape and caulk round a gable vent (2026-12-01, gable-vent-trim): a vent or window in a
+  platform gable triangle (`gable.openings`) is trimmed as a window in the siding takeoff: J-channel head,
+  sill and two jambs, opening trim, undersill, a head flashing, sill and jamb tape and a caulked perimeter,
+  each only when its own switch is on (all stay off by default). `gableVents: "flanged"` (page: "Gable
+  vents" select in the siding options) is for a louvered vent that brings its own flange or mounting
+  block: taped, flashed and caulked, no J-channel, trim or undersill. The siding text names the vents.
+  The 28 ft 6:12 gable with an 18 x 24 vent: J-channel 31.3 to 38.6 ft, 4 to 5 pieces with 10% waste; the
+  vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
+  done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
 
 ## Known gaps (quality audit 2026-11-19)
 
