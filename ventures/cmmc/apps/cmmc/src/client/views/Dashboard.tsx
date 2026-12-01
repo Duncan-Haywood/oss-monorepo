@@ -1213,29 +1213,60 @@ export function MissingEvidence({
   onOpen: () => void;
 }) {
   const missing = coverage.withoutEvidence;
-  if (missing.length === 0) return null;
+  const objectives = coverage.objectivesWithoutEvidence ?? [];
+  if (missing.length === 0 && objectives.length === 0) return null;
+  const objectiveCount =
+    coverage.objectivesMetWithoutEvidence ??
+    objectives.reduce((n, r) => n + r.objectiveIds.length, 0);
   return (
     <div
       role="status"
       className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
     >
-      <p>
-        {missing.length} of {coverage.implemented} requirement(s) marked implemented have no
-        evidence file or kept artifact attached. An assessor examines artifacts for each
-        requirement, so attach the policy, screenshot, log or record that shows it (or record the
-        hash of a file you keep on your own systems). A provider's responsibility matrix linked on
-        the Providers tab covers the requirements it gives wholly to the provider. The score does
-        not change; this is the work list before you enter a score in SPRS or book an assessment:
-      </p>
-      <ul className="mt-1 list-disc pl-5">
-        {missing.slice(0, 8).map((m) => (
-          <li key={m.id}>{m.id}</li>
-        ))}
-        {missing.length > 8 && <li>…and {missing.length - 8} more</li>}
-      </ul>
-      <button type="button" className="mt-2 underline" onClick={onOpen}>
-        Open the requirements and pick “Implemented, no evidence” in the status filter
-      </button>
+      {missing.length > 0 && (
+        <>
+          <p>
+            {missing.length} of {coverage.implemented} requirement(s) marked implemented have no
+            evidence file or kept artifact attached. An assessor examines artifacts for each
+            requirement, so attach the policy, screenshot, log or record that shows it (or record
+            the hash of a file you keep on your own systems). A provider's responsibility matrix
+            linked on the Providers tab covers the requirements it gives wholly to the provider. The
+            score does not change; this is the work list before you enter a score in SPRS or book an
+            assessment:
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {missing.slice(0, 8).map((m) => (
+              <li key={m.id}>{m.id}</li>
+            ))}
+            {missing.length > 8 && <li>…and {missing.length - 8} more</li>}
+          </ul>
+          <button type="button" className="mt-2 underline" onClick={onOpen}>
+            Open the requirements and pick “Implemented, no evidence” in the status filter
+          </button>
+        </>
+      )}
+      {objectives.length > 0 && (
+        <div className={missing.length > 0 ? "mt-3 border-t border-amber-200 pt-3" : ""}>
+          <p>
+            {objectiveCount} assessment objective(s) on {objectives.length} requirement(s) are
+            marked met with no file behind them: the files on those requirements are tagged to other
+            objectives. An assessor decides MET objective by objective and asks for the artifact
+            behind each, so tag a file to these (or leave one untagged to back the whole
+            requirement):
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {objectives.slice(0, 8).map((m) => (
+              <li key={m.id}>
+                {m.id}: {m.objectiveIds.join(", ")}
+              </li>
+            ))}
+            {objectives.length > 8 && <li>…and {objectives.length - 8} more</li>}
+          </ul>
+          <button type="button" className="mt-2 underline" onClick={onOpen}>
+            Open the requirements and pick “Objective met, no evidence” in the status filter
+          </button>
+        </div>
+      )}
     </div>
   );
 }
