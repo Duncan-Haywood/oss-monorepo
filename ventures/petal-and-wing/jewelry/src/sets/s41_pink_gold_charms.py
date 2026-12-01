@@ -7,10 +7,11 @@ pink stone and a round jump-ring loop at its top, so on the chain pieces the cha
 bar by their own loops, and on the rings and bangles the loop stays as the family signature.
 Designed for 14k vermeil: pink, blush and a little white.
 One charm family at a ladder of scales (charm height, stone):
+  (the castle takes one stone size down, so its tower and roof still show)
   XL  11.0 mm, 4 mm stone     (statement ring, pendant, tiara centre)
   L    8.4 mm, 3 mm stone     (cluster, cuff, drops, tiara)
-  M    6.4 mm, 2.5 mm stone   (bands, studs, stations, bangle)
-  S    4.8 mm, 1.8 mm stone   (stackers, half eternity, anklet, tiara ends)
+  M    6.4 mm, 2 mm stone     (bands, studs, stations, bangle)
+  S    4.8 mm, 1.5 mm stone   (stackers, half eternity, anklet, tiara ends)
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
 """
 import math
@@ -30,9 +31,10 @@ THEME = 'Pink & Gold Charms'
 SCALE = dict(
     XL=dict(H=11.0, d=4.0, t=1.15, puff=0.75, lr=1.25, lw=0.5),
     L=dict(H=8.4, d=3.0, t=1.05, puff=0.6, lr=1.1, lw=0.46),
-    M=dict(H=6.4, d=2.5, t=1.0, puff=0.45, lr=0.98, lw=0.44),
-    S=dict(H=4.8, d=1.8, t=0.95, puff=0.35, lr=0.9, lw=0.42),
+    M=dict(H=6.4, d=2.0, t=1.0, puff=0.45, lr=0.98, lw=0.44),
+    S=dict(H=4.8, d=1.5, t=0.95, puff=0.35, lr=0.9, lw=0.42),
 )
+PUFF = dict(castle=0.3, key=0.5)  # architecture stays crisp: only a soft dome on the stone
 KINDS = ('heart', 'bow', 'flower', 'butterfly', 'key', 'castle')
 
 
@@ -66,6 +68,11 @@ def _bow2d(H):
         parts.append(sa.rotate(tail, -90 - sgn * 24, origin=(0, 0)))
     parts.append(sg.Point(0, 0).buffer(0.26 * H, 32))
     g = so.unary_union(parts)
+    if H >= 8.0:  # open the loops: ribbon about 1.1 mm wide round a slot
+        inner = petal_outline(W * 0.5 - 0.26 * H - 1.7, H * 0.62 - 2.6, a=0.5, b=0.35, base=0.0)
+        for sgn in (-1, 1):
+            g = g.difference(sa.rotate(sa.scale(sa.translate(inner, 0.26 * H + 0.55, 0), sgn, 1, origin=(0, 0)),
+                                       sgn * 8, origin=(0, 0)))
     g = _clean(g)
     return g, (0.0, 0.0), g.bounds[3] - 0.05 * H
 
@@ -82,17 +89,24 @@ def _flower2d(H):
 
 
 def _butterfly2d(H):
-    up = petal_outline(H * 0.62, H * 0.52, a=0.6, b=0.35, base=0.0)
-    lo = petal_outline(H * 0.44, H * 0.38, a=0.6, b=0.4, base=0.0)
-    parts = []
+    """four wings drawn apart (a notch at each side), a slim body and two knobbed antennae."""
+    UP = [(0.06, 0.02), (0.1, 0.26), (0.26, 0.46), (0.5, 0.5), (0.62, 0.36), (0.56, 0.12), (0.4, 0.02)]
+    LO = [(0.06, -0.06), (0.4, -0.1), (0.46, -0.26), (0.36, -0.44), (0.18, -0.46), (0.08, -0.3)]
+    r = 0.1 * H
+    parts, holes = [], []
     for sgn in (-1, 1):
-        parts.append(sa.rotate(sa.scale(up, sgn, 1, origin=(0, 0)), sgn * 32, origin=(0, 0)))
-        parts.append(sa.rotate(sa.scale(lo, sgn, 1, origin=(0, 0)), -sgn * 38, origin=(0, 0)))
-    body = sg.LineString([(0, -0.36 * H), (0, 0.3 * H)]).buffer(0.13 * H + 0.15, cap_style=1)
-    parts.append(body)
-    g = so.unary_union(parts)
-    g = _clean(g)
-    return g, (0.0, 0.02 * H), 0.36 * H
+        for poly in (UP, LO):
+            q = sg.Polygon([(sgn * x * H, y * H) for x, y in poly])
+            parts.append(q.buffer(-r, join_style=1).buffer(r, join_style=1))
+        if H >= 8.0:  # a pierced spot in each upper wing
+            holes.append(sg.Point(sgn * 0.38 * H, 0.3 * H).buffer(0.075 * H, 24))
+        a0, a1, a2 = (sgn * 0.02 * H, 0.22 * H), (sgn * 0.05 * H, 0.42 * H), (sgn * 0.12 * H, 0.52 * H)
+        parts.append(sg.LineString([a0, a1, a2]).buffer(0.45, cap_style=1))
+        parts.append(sg.Point(*a2).buffer(0.6, 16))
+    parts.append(sg.LineString([(0, -0.4 * H), (0, 0.24 * H)]).buffer(0.09 * H + 0.2, cap_style=1))
+    g = so.unary_union(parts).difference(so.unary_union(holes) if holes else sg.Polygon())
+    g = _clean(g, 0.3)
+    return g, (0.0, -0.02 * H), 0.52 * H + 0.3
 
 
 def _key2d(H):
@@ -127,15 +141,15 @@ def _castle2d(H):
         m1 = sg.box(cx - tw / 2, H * 0.18, cx - tw / 2 + tw * 0.38, H * 0.3)
         m2 = sg.box(cx + tw / 2 - tw * 0.38, H * 0.18, cx + tw / 2, H * 0.3)
         side += [t, m1, m2]
-    mw = W * 0.34
-    mid = sg.box(-mw / 2, -H * 0.1, mw / 2, H * 0.24)
-    roof = sg.Polygon([(-mw / 2 - 0.06 * H, H * 0.22), (mw / 2 + 0.06 * H, H * 0.22), (0, H * 0.5)])
+    mw = W * 0.42
+    mid = sg.box(-mw / 2, -H * 0.1, mw / 2, H * 0.22)
+    roof = sg.Polygon([(-mw / 2 - 0.05 * H, H * 0.2), (mw / 2 + 0.05 * H, H * 0.2), (0, H * 0.52)])
     g = so.unary_union([base, mid, roof] + side)
-    door = sg.box(-0.09 * H, -H * 0.5 - 1, 0.09 * H, -H * 0.3).union(sg.Point(0, -H * 0.3).buffer(0.09 * H, 24))
+    door = sg.box(-0.09 * H, -H * 0.5 - 1, 0.09 * H, -H * 0.36).union(sg.Point(0, -H * 0.36).buffer(0.09 * H, 24))
     if H >= 6.0:
         g = g.difference(door)
     g = _clean(g, 0.3)
-    return g, (0.0, 0.05 * H), H * 0.5 - 0.05 * H
+    return g, (0.0, 0.03 * H), H * 0.52 - 0.06 * H
 
 
 OUTLINES = dict(heart=_heart2d, bow=_bow2d, flower=_flower2d, butterfly=_butterfly2d, key=_key2d, castle=_castle2d)
@@ -163,14 +177,17 @@ def charm_parts(kind, size='M', color='pink', loop=True, loop_axis='z', stone=Tr
     """one charm in its own frame (stone at the origin side, loop at +y). Returns (metal, seats, loop_top_y)."""
     s = SCALE[size]
     g, (sx, sy), ytop = OUTLINES[kind](s['H'])
-    metal = [_puffed(g, s['t'], s['puff'])]
+    puff = s['puff'] * PUFF.get(kind, 1.0)
+    metal = [_puffed(g, s['t'], puff)]
     seats = []
     d = s['d']
+    if kind == 'castle':
+        d = {4.0: 3.5, 3.0: 2.5}.get(d, d)
     if stone:
-        surf = s['t'] + s['puff']
+        surf = s['t'] + puff
         seats.append(dict(kind='bezel', d=d, pos=(sx, sy, surf + 0.12 * d + 0.05), color=color))
     for (kx, ky, kd, kc) in extra_seats:
-        seats.append(dict(kind='bezel', d=kd, pos=(kx, ky, s['t'] + 0.5 * s['puff'] + 0.12 * kd + 0.05), color=kc))
+        seats.append(dict(kind='bezel', d=kd, pos=(kx, ky, s['t'] + 0.5 * puff + 0.12 * kd + 0.05), color=kc))
     top = ytop
     if loop:
         lr, lw = s['lr'], s['lw']
@@ -260,8 +277,8 @@ def build_s41_ring_bypass(size=6.0):
            'Toi et moi: a little castle charm beside a heart-bow key lying across the finger.')
 def build_s41_ring_key_castle(size=6.0):
     def lay(L):
-        charm(L, 'castle', 'M', -4.4, 0, 0, 'pink', loop=False)
-        charm(L, 'key', 'M', 4.6, 0.2, 90, 'blush', loop=False)
+        charm(L, 'castle', 'L', -5.0, -0.2, 0, 'pink', loop=False)
+        charm(L, 'key', 'M', 5.4, 0.2, 90, 'blush', loop=False)
     return ring('s41-ring-key-castle', lay, size, 'taper', w_top=2.8)
 
 
@@ -351,13 +368,13 @@ def build_s41_anklet(size=None):
            'festoon wire, for a stock tiara band.', bom=BOM['tiara'])
 def build_s41_tiara(size=None):
     def lay(L):
-        spec = [(0, 'castle', 'XL', 'pink'), (13, 'heart', 'L', 'pink'), (24.5, 'bow', 'M', 'blush'),
-                (34.5, 'flower', 'M', 'pink'), (44, 'heart', 'S', 'blush'), (52.5, 'bow', 'S', 'pink'),
-                (60, 'flower', 'S', 'blush')]
+        spec = [(0, 'castle', 'XL', 'pink'), (11.5, 'heart', 'L', 'pink'), (22, 'butterfly', 'L', 'blush'),
+                (33, 'bow', 'L', 'pink'), (43, 'flower', 'M', 'blush'), (50, 'heart', 'M', 'pink'),
+                (57, 'bow', 'S', 'blush'), (62.5, 'flower', 'S', 'pink')]
         tops = []
         for ax, k, s, c in spec:
             H = SCALE[s]['H']
-            base = 3.2 + (6.0 - ax / 10.0 if ax < 60 else 0)
+            base = 2.8 + max(0.0, 5.0 - ax / 10.0)
             for sgn in ((1,) if ax == 0 else (-1, 1)):
                 x = sgn * ax
                 g, _, _ = OUTLINES[k](H)
