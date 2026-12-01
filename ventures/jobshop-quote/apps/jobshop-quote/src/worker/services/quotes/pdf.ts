@@ -25,6 +25,8 @@ export function renderQuotePdf(
   issuedOn: string,
   changes: PdfChanges | null = null,
   logo: PdfImage | null = null,
+  /** The customer's saved bill-to lines (services/customer-addresses.ts), under the contact. */
+  billTo: readonly string[] = [],
 ): Uint8Array<ArrayBuffer> {
   const money = (c: number) => formatMoney(c, shop.currency);
   const pages: PdfOp[][] = [];
@@ -82,7 +84,7 @@ export function renderQuotePdf(
   y -= 10;
   text(M, "Prepared for", 9, true);
   y -= 13;
-  for (const l of [quote.customerCompany, quote.customerContact, quote.customerEmail]) {
+  for (const l of [quote.customerCompany, quote.customerContact, ...billTo, quote.customerEmail]) {
     if (!l) continue;
     text(M, l, 10);
     y -= 13;

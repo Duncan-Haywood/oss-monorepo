@@ -1092,6 +1092,16 @@ export interface FollowUpEmailResultDto {
   followUps: QuoteFollowUpsDto;
 }
 
+// ---- Customer address (services/customer-addresses.ts, shared/customer-address.ts) ---------------
+
+/** PUT /quotes/:id/customer-address: newline-separated lines; both blank forgets the address. */
+export const customerAddressSchema = z
+  .object({
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
+  .strict();
+
 // ---- QuickBooks Online (services/quickbooks.ts, shared/qbo-invoice.ts, docs/QUICKBOOKS.md) ---------
 
 /** POST /quotes/:id/quickbooks: the quoted break per line (0 leaves a line off); omitted lines follow the plan's rule. */

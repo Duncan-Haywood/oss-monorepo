@@ -433,6 +433,7 @@ export const MODULES: readonly ModuleData[] = [
       "Many machined-part POs ask for a certificate of conformance in the box, and the quote already holds the part numbers, revisions, material and outside processing it lists. On a won quote, the app prints the packing slip and the certificate together, with no prices, for your quality person to sign.",
     does: [
       "A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked",
+      "Each customer's bill-to and ship-to address saved once on any quote to them: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
       "A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter",
       "A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them",
       "Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed",

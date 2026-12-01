@@ -64,6 +64,7 @@ import {
   queryClient,
   toCents,
 } from "../lib/api";
+import { CustomerAddressCard } from "./customer-address";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
 import { QuoteQuickBooksCard } from "./quickbooks";
 import { ShipmentCard } from "./shipment";
@@ -241,6 +242,12 @@ export function QuoteDetailPage() {
         <QuoteQuickBooksCard orgId={orgId} quote={q} canSend={canEstimate(org.data?.role)} />
       )}
       <Header orgId={orgId} quote={q} editable={editable} onSaved={setData} />
+      <CustomerAddressCard
+        orgId={orgId}
+        quoteId={q.id}
+        company={q.customerCompany}
+        canEdit={canEstimate(org.data?.role)}
+      />
       {draft && <LeadTimeCard quote={q} editable={editable} onSaved={setData} />}
       {q.lines.map((l) => (
         <LineEditor

@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Card, Field, Input, Textarea } from "../components/ui";
 import { api, orgApi } from "../lib/api";
+import { useCustomerAddress } from "./customer-address";
 
 interface JobDto {
   dueOn: string | null;
@@ -32,6 +33,12 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
     queryKey: ["customer-links", orgId, quote.id],
     queryFn: () => api<CustomerLinksDto>(orgApi(orgId, `/quotes/${quote.id}/customer-links`)),
   });
+  const address = useCustomerAddress(orgId, quote.id, quote.customerCompany);
+  const savedTo = address.data
+    ? address.data.shipTo.length
+      ? address.data.shipTo
+      : address.data.billTo
+    : [];
   const response = links.data?.response;
   const accepted = response?.decision === "accepted" ? response.choices : null;
   const ordered = (lineId: string): number | undefined => {
@@ -115,7 +122,11 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
       <div className="mt-2 flex flex-wrap items-end gap-2">
         <Field
           label="Ship to"
-          hint={`up to ${MAX_SHIP_TO_LINES} lines; the customer's name when blank`}
+          hint={
+            savedTo.length
+              ? `blank: the customer's saved address (${savedTo.join(", ")})`
+              : `up to ${MAX_SHIP_TO_LINES} lines; the customer's name when blank`
+          }
         >
           <Textarea rows={3} value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
