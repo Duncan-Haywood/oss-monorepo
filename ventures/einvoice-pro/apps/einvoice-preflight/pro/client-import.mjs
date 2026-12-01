@@ -190,7 +190,7 @@ export function sizeWord(v) {
 export function parseClientCsv(text) {
   /** @type {ImportError[]} */
   const errors = [];
-  const src = String(text ?? "").replace(/^﻿/, "");
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   if (new TextEncoder().encode(src).length > MAX_CSV_BYTES) {
     return { rows: [], errors: [{ line: 0, code: "too_large", message: `The file is larger than ${MAX_CSV_BYTES / 1024} KiB.` }], columns: {}, separator: "," };
   }

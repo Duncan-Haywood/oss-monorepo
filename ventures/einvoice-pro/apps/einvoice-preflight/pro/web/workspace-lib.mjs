@@ -486,9 +486,9 @@ export function sizeLabels(country, t, lang) {
  * Excel and older accounting exports still write (so "Müller" is not read as "M�ller").
  * @param {Uint8Array} bytes @returns {string}
  */
-export function decodeCsv(bytes) {
+export function decodeCsvBytes(bytes) {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^﻿/, "");
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
   } catch {
     return new TextDecoder("windows-1252").decode(bytes);
   }

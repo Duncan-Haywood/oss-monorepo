@@ -6,12 +6,12 @@ import { countryFromVat, countryOf, matchClients, MAX_ROWS, parseClientCsv, size
 import { buildDashboard, dashboardCsv } from "./dashboard.mjs";
 import { createProHandler } from "./server.mjs";
 import { MemoryStore } from "./store.mjs";
-import { decodeCsv } from "./web/workspace-lib.mjs";
+import { decodeCsvBytes } from "./web/workspace-lib.mjs";
 
 const NOW = new Date("2026-12-01T09:00:00Z");
 
 test("a DATEV-style German export: semicolons, BOM, Mandantennummer, country from the VAT id", () => {
-  const csv = "﻿Mandantennummer;Mandant;USt-IdNr.;Größe\r\n10001;Dach GmbH;DE 123 456 789;groß\r\n10002;\"Müller; Söhne KG\";ATU12345678;klein\r\n";
+  const csv = "\uFEFFMandantennummer;Mandant;USt-IdNr.;Größe\r\n10001;Dach GmbH;DE 123 456 789;groß\r\n10002;\"Müller; Söhne KG\";ATU12345678;klein\r\n";
   const r = parseClientCsv(csv);
   assert.equal(r.separator, ";");
   assert.deepEqual(r.errors, []);
@@ -54,9 +54,9 @@ test("problems are reported, never guessed: no name, a bad country, a size we ca
 });
 
 test("the workspace decodes UTF-8 (with a BOM) and falls back to Windows-1252", () => {
-  assert.equal(decodeCsv(new TextEncoder().encode("\uFEFFMandant\nMüller")), "Mandant\nMüller");
-  assert.equal(decodeCsv(Uint8Array.from([0x4d, 0xfc, 0x6c, 0x6c, 0x65, 0x72, 0x3b, 0x47, 0x72, 0xf6, 0xdf, 0x65])), "Müller;Größe");
-  const r = parseClientCsv(decodeCsv(Uint8Array.from([...Buffer.from("Mandant;Gr"), 0xf6, 0xdf, 0x65, 0x0a, ...Buffer.from("B"), 0xe4, ...Buffer.from("cker;gro"), 0xdf, 0x0a])));
+  assert.equal(decodeCsvBytes(new TextEncoder().encode("\uFEFFMandant\nMüller")), "Mandant\nMüller");
+  assert.equal(decodeCsvBytes(Uint8Array.from([0x4d, 0xfc, 0x6c, 0x6c, 0x65, 0x72, 0x3b, 0x47, 0x72, 0xf6, 0xdf, 0x65])), "Müller;Größe");
+  const r = parseClientCsv(decodeCsvBytes(Uint8Array.from([...Buffer.from("Mandant;Gr"), 0xf6, 0xdf, 0x65, 0x0a, ...Buffer.from("B"), 0xe4, ...Buffer.from("cker;gro"), 0xdf, 0x0a])));
   assert.deepEqual(r.rows.map((x) => [x.name, x.size]), [["Bäcker", "large"]]);
 });
 

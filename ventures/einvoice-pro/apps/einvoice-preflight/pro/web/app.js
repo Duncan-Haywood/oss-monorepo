@@ -6,7 +6,7 @@
 import {
   canCreateKey,
   convertBlockers,
-  decodeCsv,
+  decodeCsvBytes,
   IMPORT_TEXT,
   convertRows,
   discountText,
@@ -1889,7 +1889,7 @@ function importCard(msg) {
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
     if (!file) return;
-    csv = decodeCsv(new Uint8Array(await file.arrayBuffer()));
+    csv = decodeCsvBytes(new Uint8Array(await file.arrayBuffer()));
     await preview();
   });
   update.addEventListener("change", () => preview());

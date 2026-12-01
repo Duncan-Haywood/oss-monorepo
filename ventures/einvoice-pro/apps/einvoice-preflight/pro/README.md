@@ -609,7 +609,7 @@ the list an accounting program or a spreadsheet exports (`client-import.mjs`, pu
   `PME`, `GE`, …). The workspace's own dashboard CSV reads back in all five languages.
 - **Format**: comma, semicolon or tab (taken from the header line), RFC 4180 quotes, a BOM; the page
   decodes UTF-8 and falls back to Windows-1252, which German and French Excel still write
-  (`decodeCsv` in `web/workspace-lib.mjs`). At most 512 KiB and 1,000 rows.
+  (`decodeCsvBytes` in `web/workspace-lib.mjs`). At most 512 KiB and 1,000 rows.
 - **Never guessed**: a row with no name, a country that is not a code or a known name, a size that
   is not a known word: each is listed by line, and the client is imported without the unreadable
   field (or not at all, for no name). An empty country cell takes the VAT id's prefix (`EL` → GR).
