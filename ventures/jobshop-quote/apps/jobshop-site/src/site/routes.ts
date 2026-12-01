@@ -278,7 +278,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/how-to-quote-deburring",
       label: "How to quote deburring",
-      title: `How to quote deburring: by hand or in a vibratory bowl · ${SITE_NAME}`,
+      title: `How to quote deburring: hand or vibratory · ${SITE_NAME}`,
       description:
         "Quote deburring from edge length and hole edges, or by the bowl load: parts per load, cycle and handling shared, media per load, and where the bowl wins.",
       changefreq: "monthly",
