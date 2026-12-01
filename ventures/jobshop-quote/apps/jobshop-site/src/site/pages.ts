@@ -155,6 +155,14 @@ import {
   pricePlasmaExample,
 } from "./plasma-example";
 import {
+  preBendPaysFrom,
+  pricePlateRollingExample,
+  EXAMPLE as ROLL_EXAMPLE,
+  type RollBreak,
+  type RollQuote,
+  quoteRoute as rollQuoteRoute,
+} from "./plate-rolling-example";
+import {
   FARADAY,
   EXAMPLE as PLATE_EXAMPLE,
   STEEL_LB_PER_IN3 as PLATE_STEEL_LB_PER_IN3,
@@ -2059,6 +2067,8 @@ export function weldingGuidePage(ctx: RenderContext): Html {
     machined parts: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC
     machining job</a>; powder coating the frames in house instead of sending them out:
     <a class="link" href="${href(ctx, "/how-to-quote-powder-coating")}">how to quote powder coating</a>;
+    a rolled shell and its seam:
+    <a class="link" href="${href(ctx, "/how-to-quote-plate-rolling")}">how to quote plate rolling</a>;
     what goes on the quote you send: the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
@@ -6102,6 +6112,229 @@ ${ctaBand(ctx, "Quote your next marking job this way", ctx.launch.open ? "The Ea
 }
 
 /**
+ * A guide aimed at the searches fabrication shops make about rolled shells ("how to quote plate
+ * rolling", "plate rolling cost", "developed length of a rolled cylinder", "pre-bending plate
+ * ends"). Method plus one made-up A36 shell rolled on a three-roll pyramid roll, its ends handled two
+ * ways: pre-bent on the press brake from a blank cut to the developed length, or rolled with the flats
+ * left on a longer blank and trimmed off with a track torch; then the seam fit, tacked and welded,
+ * rerolled and checked. Priced in ./plate-rolling-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-plate-rolling-example.test.ts), with the quantity where
+ * pre-bending becomes the cheaper quote. No industry figures are quoted.
+ */
+export function plateRollingGuidePage(ctx: RenderContext): Html {
+  const e = ROLL_EXAMPLE;
+  const r = pricePlateRollingExample(e);
+  const from = preBendPaysFrom(e);
+  const [bOne, bMid, bLarge] = r.preBentQuotes;
+  const [tOne, tMid, tLarge] = r.trimmedQuotes;
+  if (!bOne || !bMid || !bLarge || !tOne || !tMid || !tLarge || from === null || from < 2)
+    throw new Error("the plate rolling guide example quotes three quantities both ways");
+  const bBefore = rollQuoteRoute(e, from - 1, true).break;
+  const tBefore = rollQuoteRoute(e, from - 1, false).break;
+  const bAt = rollQuoteRoute(e, from, true).break;
+  const tAt = rollQuoteRoute(e, from, false).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const in3 = (x: number) => x.toFixed(3);
+  const w = e.weld;
+  const rl = e.roll;
+  const net = r.preBent.blankLengthIn;
+  const extraLb = r.trimmed.blankWeightLb - r.preBent.blankWeightLb;
+  const extraPlateCents = Math.round(extraLb * e.pricePerLbCents * (1 + e.scrapBps / 10_000));
+  const gap = r.developedLengthIn - r.fromInsideIn;
+  const lines: [string, (b: RollBreak) => string][] = [
+    ["Material (plate)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Wire and gas", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly RollQuote[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Blank length, in</th>${quotes.map((q) => html`<td>${in3(q.blankLengthIn)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote plate rolling</h1>
+    <p class="lead">A rolled shell is priced long before it reaches the roll: by the blank length you
+    cut, by what you do about the flat a three-roll machine leaves at each end, and by the seam you weld
+    to close it. Get the developed length wrong and the shell does not close or overlaps; forget the
+    ends and you either scrap a flat or pay for a press brake setup you did not quote. Here is the
+    method, one worked shell quoted two ways at ${qty(bOne.break.quantity)}, ${qty(bMid.break.quantity)}
+    and ${qty(bLarge.break.quantity)}, the quantity where pre-bending starts to pay, and the mistakes that
+    lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the shell off the drawing.</strong> Which diameter is given (inside, outside or
+      mean), the plate thickness and grade, the shell length along its axis, the seam (one or several,
+      and its joint and passes), and the roundness and peaking it is checked to.</li>
+      <li><strong>Work out the developed length.</strong> The plate bends about its middle, so the
+      flat length is π × the mean diameter, and the mean diameter is the inside diameter plus one
+      thickness (or the outside diameter less one). Take off the root gap the seam needs and round up
+      to what you mark out.</li>
+      <li><strong>Decide what to do about the ends.</strong> A three-roll pyramid roll cannot bend the
+      last few inches of the plate, so the shell has a flat at each end. Either pre-bend the ends on the
+      press brake (or in the roll itself on a four-roll or a pre-bending machine) and cut the blank to
+      the developed length, or add a flat allowance at each end and trim it off after rolling.</li>
+      <li><strong>Time the roll.</strong> Load the plate and square it to the rolls, then each pass is the
+      blank length at the roll's surface speed plus lowering the top roll, reversing and checking
+      against the template. Passes come from your own machine and the plate: time a real shell.</li>
+      <li><strong>Time the seam and the finish.</strong> Fit up and tack, then the arc-on time is the
+      seam length × weld passes ÷ travel speed, divided by the operator factor for the welder's time.
+      Reroll to take out the peaking at the seam, then check the circumference with a pi tape.</li>
+      <li><strong>Quote every quantity both ways.</strong> The press brake setup is paid once a lot, and
+      the trimmed flats are paid on every shell, so the cheaper route changes with the quantity. Price
+      both at each break and quote the one you will run.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A shell in ${e.materialName}: ${e.insideDiameterIn} in inside diameter, ${e.thicknessIn} in
+    thick, ${e.shellLengthIn} in long, one longitudinal seam. <strong>Every number here is made up to
+    show the arithmetic</strong>; they are not typical speeds, passes, allowances, times, prices or rates
+    for any roll, brake, welder, material or region, and nothing here says what a pressure vessel or
+    welding code requires. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Developed length:</strong> π × (${e.insideDiameterIn} + ${e.thicknessIn}) =
+      π × ${r.meanDiameterIn} = ${in3(r.developedLengthIn)} in. Less a ${e.rootGapIn} in root gap and
+      rounded up to the sixteenth: a ${in3(net)} in blank, ${e.shellLengthIn} in wide.</li>
+      <li><strong>Material:</strong> that blank is ${r.preBent.blankWeightLb.toFixed(1)} lb at
+      ${e.densityLbPerIn3} lb/cu in, at ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)}
+      for the drop, with a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.shear.machine)}:</strong> ${rateOf(e.shear.machine)} an hour,
+      ${e.shear.setupMinutes} min setup, ${e.shear.cycleMinutesPerPart} min a blank. Both routes.</li>
+      <li><strong>${machineName(rl.machine)}:</strong> ${rateOf(rl.machine)} an hour, ${rl.setupMinutes}
+      min to set the rolls and prove a first shell; ${rl.loadMinutes} min to load and unload, then
+      ${rl.passes} passes, each the blank at ${rl.rollInPerMin} in/min plus ${rl.adjustMinutesPerPass} min
+      to adjust and check.</li>
+      <li><strong>${machineName(w.machine)}:</strong> ${rateOf(w.machine)} an hour, ${w.setupMinutes} min
+      setup. ${e.shellLengthIn} in × ${w.weldPasses} passes ÷ ${w.travelInPerMin} in/min =
+      ${r.weld.arcMinutes.toFixed(1)} arc-on min; ÷ ${w.operatorFactor} operator factor plus
+      ${w.fitUpMinutes} min fit-up and tack = ${r.weld.minutesPerShell.toFixed(2)} min a shell. Wire and
+      gas at ${w.consumableCentsPerArcMinute}¢ an arc-on minute: ${usdCents(r.weld.consumablePerShellCents)}
+      a shell.</li>
+      <li><strong>After welding:</strong> ${e.reRoll.cycleMinutesPerPart} min back in the roll to take out
+      the peaking, ${e.inspect.cycleMinutesPerPart} min on the ${machineName(e.inspect.machine).toLowerCase()}
+      at ${rateOf(e.inspect.machine)} an hour. Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on wire and gas, none
+      on labor (the shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)}
+      minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: pre-bend the ends on the press brake</h3>
+    <ul>
+      <li><strong>Blank:</strong> ${in3(r.preBent.blankLengthIn)} in, ${r.preBent.blankWeightLb.toFixed(1)} lb.</li>
+      <li><strong>Pre-bend:</strong> ${machineName(e.preBend.machine).toLowerCase()} at
+      ${rateOf(e.preBend.machine)} an hour, ${e.preBend.setupMinutes} min to find a die for the radius
+      and prove it on a test piece, ${e.preBend.cycleMinutesPerPart} min a shell to bump both ends.</li>
+      <li><strong>Roll:</strong> ${rl.loadMinutes} + ${rl.passes} × (${in3(r.preBent.blankLengthIn)} ÷
+      ${rl.rollInPerMin} + ${rl.adjustMinutesPerPass}) = ${r.preBent.minutesExact.toFixed(3)} min, typed
+      as ${r.preBent.minutesPerShell.toFixed(2)} min a shell.</li>
+    </ul>
+
+    <h3>Route 2: roll with the flats on and trim them</h3>
+    <ul>
+      <li><strong>Blank:</strong> ${in3(net)} + 2 × ${e.flatAllowanceIn} in flat allowance =
+      ${in3(r.trimmed.blankLengthIn)} in, ${r.trimmed.blankWeightLb.toFixed(1)} lb:
+      ${extraLb.toFixed(1)} lb more plate a shell, about ${usdCents(extraPlateCents)} at cost, that ends up
+      as scrap.</li>
+      <li><strong>Roll:</strong> ${rl.loadMinutes} + ${rl.passes} × (${in3(r.trimmed.blankLengthIn)} ÷
+      ${rl.rollInPerMin} + ${rl.adjustMinutesPerPass}) = ${r.trimmed.minutesExact.toFixed(3)} min, typed
+      as ${r.trimmed.minutesPerShell.toFixed(2)} min a shell.</li>
+      <li><strong>Trim:</strong> ${machineName(e.trim.machine).toLowerCase()} at ${rateOf(e.trim.machine)}
+      an hour, ${e.trim.setupMinutes} min setup, ${e.trim.cycleMinutesPerPart} min a shell to set the
+      track and cut off both flats.</li>
+    </ul>
+    ${table("The made-up shell with its ends pre-bent on the press brake. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.preBentQuotes)}
+    ${table("The same shell rolled with the flats on and trimmed. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.trimmedQuotes)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>For one shell, trim.</strong> The press brake setup is most of the difference: one
+      shell is ${usdCents(tOne.break.unitPriceCents)} trimmed against ${usdCents(bOne.break.unitPriceCents)}
+      pre-bent.</li>
+      <li><strong>The flats are paid on every shell.</strong> The extra plate, its markup and the two
+      torch cuts come back each time, so the pre-bend setup earns itself back as the quantity grows.</li>
+      <li><strong>Pre-bending pays from ${qty(from)} shells.</strong> At ${qty(from - 1)} trimming is still
+      cheaper (${usdCents(tBefore.totalCents)} against ${usdCents(bBefore.totalCents)} pre-bent); from
+      ${qty(from)} shells pre-bending is cheaper (${usdCents(bAt.totalCents)} against
+      ${usdCents(tAt.totalCents)}).</li>
+      <li><strong>Close calls are common.</strong> At ${qty(bMid.break.quantity)} the two routes are
+      ${usdCents(tMid.break.unitPriceCents)} and ${usdCents(bMid.break.unitPriceCents)} each; at
+      ${qty(bLarge.break.quantity)}, pre-bent is ${usdCents(bLarge.break.unitPriceCents)} against
+      ${usdCents(tLarge.break.unitPriceCents)}. A die already set for the radius, or a four-roll machine
+      that pre-bends in the roll, moves the crossover down to the first shell.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Cutting the blank to the wrong diameter.</strong> π × the inside diameter is
+      ${gap.toFixed(3)} in short of this shell's developed length, and π × the outside diameter
+      ${gap.toFixed(3)} in long: a gap you fill with weld, or an overlap you cut. Use the mean
+      diameter.</li>
+      <li><strong>Forgetting the flats.</strong> A blank cut to the developed length and rolled on a
+      three-roll machine without a pre-bend comes out with straight ends that will not close round.</li>
+      <li><strong>Quoting the arc time as the weld time.</strong> Fit-up, tacking, interpass cleaning and
+      repositioning are most of a welder's time; use your own operator factor.</li>
+      <li><strong>Leaving out the reroll and the check.</strong> Welding pulls the seam out of round;
+      putting the shell back through the roll and checking it with a pi tape is on every shell.</li>
+      <li><strong>Ignoring the roll's capacity.</strong> Thicker plate, a tighter diameter or a wider
+      blank may need more passes, a hot roll or another shop; check the roll's chart before you
+      quote.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover trimming is cheaper; above it
+      pre-bending is. Quote the route you will run at that quantity.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out developed lengths, passes or crossovers: you type the blank's
+    size and the minutes a shell as operations on your shear, brake, roll and welding bay, as above, and
+    can quote the shell twice to compare. What it does: each quote line carries the plate from your rate
+    card priced by the pound from the blank's size with its minimum, each machine at its own rate, and
+    the wire and gas as a bought cost a part. Every quantity break follows, every figure showing the
+    rate it came from, and a line missing a time or a material is blocked rather than priced as if it
+    were free. Both routes above are priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>The seam in more detail:
+    <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding and fabrication
+    jobs</a>; bent plate and sheet:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>;
+    bent tube instead of rolled plate:
+    <a class="link" href="${href(ctx, "/how-to-quote-tube-bending")}">how to quote tube bending</a>;
+    the blank cut from plate:
+    <a class="link" href="${href(ctx, "/how-to-quote-plasma-cutting")}">how to quote plasma cutting</a>;
+    where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a pressure vessel or welding code requires, and
+    the speeds, passes, allowances, times, prices and rates in it are made up. Check every quote before
+    you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next rolled shell this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches laser shops make ("how to quote laser cutting", "laser cutting cost
  * per part", "fiber laser pricing", "nitrogen vs oxygen cutting cost"). Method plus one made-up
  * 10 ga mild steel mounting plate: path length per profile with a lead-in at each pierce, the holes
@@ -9857,6 +10090,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
+  "/how-to-quote-plate-rolling": plateRollingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-assembly": assemblyGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
