@@ -639,10 +639,17 @@ Ticked items are on `main`.
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
 
-- Two-face outlet cable holes: dropping the two-face multiplier survives the suite; the only cable-hole test is single-face.
-- Jack geometry is guarded by two tests; a hand-checked jack/king assertion in the CLI layer would harden it.
-- No default header span table, even as a labelled example.
-- `layoutGable` still repeats `layoutWall`'s opening loop (engine.mjs is 1,718 lines).
+- No default header span table, even as a labelled example. Kept on purpose: the code tables are
+  ICC's text and the sizing is the engineer's call, so the user types their own (`headers.mjs`).
+
+Closed: two-face outlet cable holes (hand test in `electrical.test.mjs`, 2026-11-28); the
+hand-checked jack/king assertion through the CLI and `layoutGable`'s copy of the opening loop
+(2026-12-01, takeoff-known-gaps): kings, jacks, header plies, spacers, sills and bottom cripples
+now come from one `frameOpening`/`frameSill` pair in `engine.mjs` used by both wall kinds, with
+output byte-identical to before on 1,516 generated flat and gable walls, and
+`opening-by-hand.test.mjs` checks a window on a flat wall and in a 6/12 gable member by member
+from hand arithmetic (the r5 jack mutant, a right-king, right-jack, side-cripple and sill-height
+mutant each fail it).
 
 ## Next
 
