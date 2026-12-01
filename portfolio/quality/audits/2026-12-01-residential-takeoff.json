@@ -255,7 +255,8 @@
    "what": "Wall sheathing breaks panels only on full-height framing, so the joints fall on the king studs either side of an off-layout opening and an extra sheet is bought: a 12 ft wall with one 36 x 48 in window at 48 in takes 4 sheets of 4x9 (45-3/4 | 40-1/2 | 41-3/4 | 16) where perimeter / 4 ft and a 48 in layout take 3.",
    "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/sheathing.mjs:9",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20945"
   },
   {
    "severity": "medium",
@@ -295,6 +296,6 @@
    "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
   }
  ],
- "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927", "https://github.com/Duncan-Haywood/oss-monorepo/pull/20945"],
  "verdict": "First audit of the paid edition. Meets the bar (correctness 3, claims 3, verification 3, median 3) and is finished against what it claims, but fitness is 2. Every core quantity I recomputed by hand or from a standard table matched: wall members on a 12 ft wall with a window (studs, kings, 81 in jacks, 39 in 2-ply header, 31-1/2 in and 2-3/8 in cripples), a 28 x 40 ft 6:12 gable (200-7/16 in rafters, 14.09 squares, 47 bundles, 47 sheets), the same as a hip (270 in hips at the 1.5 hip factor, 49 bundles), an L-shaped all-hip outline (1,346.07 sq ft, 148 ft eave, 14.07 ft valley) and siding net of openings (84 sq ft). 1,687 of 1,689 tests pass (2 skipped), and all 9 seeded mutants were caught, one of them (the angled outline's sloped area) only by a wider test set than its own module's tests. The gaps are scope and upkeep, not arithmetic. A gable's rake overhang framing is left out without a note, the PDF route is a tracing aid never measured on a residential plan set, and wall sheathing buys an extra sheet beside off-layout openings. The app also forks 267 modules from the frozen free edition, with 51 already diverged."
 }

@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHzQo3Ju9vJrE7hSqe",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T04:07:18Z",
+  "ended": "2026-12-01T04:15:34Z",
+  "wall_minutes": 13.4,
+  "tokens_in": 5870250,
+  "tokens_out": 27427,
+  "cost_usd": 2.6209,
+  "tool_calls": 57,
+  "task": "cmmc objective-from-ncr-log: quality objectives whose monthly results fill from the NCR log",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": 20916,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (15000/h for the owner's user ID) was exhausted when opening the PR; waited about 5 minutes for the reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says every Next item waits on demand and points to front doors, but the most useful pick was a 'Not done:' gap in a Done entry; that worked well and took no ROADMAP survey."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The shared GitHub token's hourly REST budget (15000) can run out with ~16 runs an hour; nothing says what to do beyond waiting for the reset."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: the change is one Level 2 + Quality feature. The marketing site's quality-objectives line and the README were extended instead of writing a thin post (2026-11-24 consolidation direction).",
+      "did": "Extended pages.mjs and the README.",
+      "result": "Copy updated; no thin post added."
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc-site/src/pages.mjs (what-it-does line extended)",
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry)"
+  ],
+  "goal": "Bet #4 (CMMC + ISO 9001): table-stakes QMS feature for the paid Level 2 + Quality plan",
+  "notes": "Security queue empty (exit 3), ideas inbox empty. Verified locally: pnpm typecheck && pnpm test in ventures/cmmc/apps/cmmc gave 884 unit and 263 worker tests passing; run_venture_tests.py cmmc gave site node --test with 306 tests, plus page checks and biome all ok. risk_review.py: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8f734a39-4ce9-5a66-a6a8-695c2a611f1d",
+    "transcripts": 1,
+    "first": "2026-12-01T04:07:18Z",
+    "last": "2026-12-01T04:20:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 105,
+        "output": 27427,
+        "thinking": 3893,
+        "cache_read": 5755029,
+        "cache_write_5m": 0,
+        "cache_write_1h": 115116,
+        "api_equivalent_usd": 2.6209,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 105,
+      "output": 27427,
+      "thinking": 3893,
+      "cache_read": 5755029,
+      "cache_write_5m": 0,
+      "cache_write_1h": 115116,
+      "api_equivalent_usd": 2.6209,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 57
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.4,
+      "active_minutes": 13.4,
+      "model_minutes": 5.39,
+      "tool_minutes": 8.01,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "schema change, sync service, UI and tests for one QMS feature",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 228.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
