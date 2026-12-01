@@ -46,6 +46,16 @@ function engine(): Promise<TesseractWorker> {
   return worker;
 }
 
+/**
+ * Starts loading the engine and model without reading anything. The photo input calls it when the seller
+ * opens the picker, so the download runs while they choose or take the photo instead of after (perf,
+ * 2026-12-01: loading is about 2.4 s of a 2.8 s first read at 20 Mbit/s, the read itself 0.4 s). A failed
+ * load is dropped here: engine() forgets it, so the read that follows tries again and shows the error.
+ */
+export function warmReceiptReader(): void {
+  engine().catch(() => {});
+}
+
 /** The text on a receipt photo, line by line. */
 export async function receiptText(photo: Blob): Promise<string> {
   const w = await engine();

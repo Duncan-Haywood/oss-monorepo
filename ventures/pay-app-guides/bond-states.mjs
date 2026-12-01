@@ -90,7 +90,27 @@ export function stepsOf(m, code) {
   return c.steps;
 }
 
-function faqOf(code, rule, steps) {
+// The state's cap on retainage for public work, from PayApps' RETAINAGE_CAPS (the same file), whose
+// rows are pinned to retainage-explained.html's table by the app's retainage-cap-parity.test.ts.
+// A sub on a public job asks both questions at once: how do I claim on the bond, and how much may
+// they hold back. States without a cap row get no section rather than a guess.
+const pct = (bps) => `${String(bps / 100)}%`; // whole basis points from RETAINAGE_CAPS, never typed input
+export const retainageAnchor = (code) => `retainage-explained.html#ret-${code.toLowerCase()}`;
+
+/** Sentences about the state's retainage cap, plain text, or null when the guide has no row. */
+export function retainageOf(m, code) {
+  const cap = m.RETAINAGE_CAPS?.[code];
+  if (!cap) return null;
+  const more = [];
+  if (cap.lowerBps !== undefined && cap.lowerWhen) more.push(`The rate drops to ${pct(cap.lowerBps)} ${cap.lowerWhen}.`);
+  if (cap.exceptionBps !== undefined && cap.exception) more.push(`Up to ${pct(cap.exceptionBps)} ${cap.exception}.`);
+  const flow = cap.flowsDown
+    ? "The statute applies the same limit to what the prime contractor holds from its subcontractors."
+    : "The table does not record this statute as setting the same limit between the prime and its subcontractors; check your subcontract and the statute.";
+  return { cap, more, flow };
+}
+
+function faqOf(code, rule, steps, ret) {
   const where = theName(rule);
   const remedy = rule.remedy ?? "bond claim";
   const line = (s) => `${s.act}: ${s.rule} (${s.citation}).`;
@@ -105,6 +125,8 @@ function faqOf(code, rule, steps) {
         : `${Cap(where)}'s statute sets the same ${all.length === 1 ? "step" : "steps"} for every claimant, first tier included: ${all.map((s) => s.act.charAt(0).toLowerCase() + s.act.slice(1)).join("; ")}.`).trim()],
     [`What if a ${where} deadline falls on a weekend or holiday?`,
       "This page moves a date that falls on a Saturday, a Sunday or an observed federal holiday to the business day before, the safe side, and shows both dates. A statute or court may allow the next business day, but acting early never costs you the claim. Send every notice by a method with proof of delivery, such as certified mail with a return receipt."],
+    ...(ret ? [[`How much retainage can be held on a ${where} public job?`,
+      `${Cap(ret.cap.cap)} (${ret.cap.citation}). ${[...ret.more, ret.flow].join(" ")} Many statutes cover only certain public owners and have exceptions; read the statute and your contract.`]] : []),
   ];
 }
 
@@ -119,7 +141,8 @@ export function renderPage(m, code) {
     : `${rule.name} Bond Claim Deadlines on Public Jobs`;
   const longDesc = `${Cap(where)}'s public job ${remedy} steps under ${rule.law}: who sends each notice, when, the suit limit, and a calculator for your dates.`;
   const desc = longDesc.length <= 160 ? longDesc : `${Cap(where)}'s public job ${remedy} steps: who sends each notice, when, the suit limit, and a calculator for your dates.`;
-  const faq = faqOf(code, rule, steps);
+  const ret = retainageOf(m, code);
+  const faq = faqOf(code, rule, steps, ret);
   const counter = `guide_bond_state_${code.toLowerCase()}_viewed`;
   const security = rule.security ?? "There is no lien on public work, so the prime contractor's payment bond is the security, and the bond claim steps below are how you keep it.";
   const tierWords = rule.anyTier ?? rule.remoteTier;
@@ -152,7 +175,7 @@ ${ld.map((d) => `  <script type="application/ld+json">${JSON.stringify(d).replac
     <a href="${HUB}">All states</a>
     <a href="miller-act-payment-bond-claims.html">Miller Act (federal jobs)</a>
     <a href="prompt-payment-laws.html">Prompt payment laws</a>
-    <a href="retainage-explained.html">Retainage caps by state</a>
+    <a href="${ret ? "#retainage" : "retainage-explained.html#state-table"}">${ret ? `Retainage cap in ${esc(where)}` : "Retainage caps by state"}</a>
     <a href="#all-guides" class="all">All guides</a>
   </nav>
 </header>
@@ -192,7 +215,14 @@ ${rule.notes.map((n) => `    <li>${esc(forPage(n))}</li>`).join("\n")}
   <p class="note">This is a summary of the statute as read on ${esc(rule.checkedOn)}, not the statute. Open <a href="${esc(rule.url)}" rel="noopener">${esc(rule.law)}</a> before relying on a date, read the bond itself, and ask a ${esc(where)} construction attorney when a claim is at stake.</p>
 </section>
 
-<section class="card" id="faq">
+${ret ? `<section class="card" id="retainage">
+  <h2>Retainage on ${esc(where)} public jobs</h2>
+  <p>Besides the bond, ${esc(where)} caps the retainage a public owner may hold: <strong>${esc(ret.cap.cap)}</strong> (<a href="${esc(ret.cap.url)}" rel="noopener">${esc(ret.cap.citation)}</a>). ${esc([...ret.more, ret.flow].join(" "))}</p>
+  <p>${esc(ret.cap.notes)}</p>
+  <p class="note">If your subcontract holds more than this on a ${esc(where)} public job, ask the GC which exception applies before you sign or bill. <a href="${retainageAnchor(code)}">The ${esc(rule.name)} row in the 31-state retainage table</a> has the same rule beside the other states, and how retainage is worked out on a pay application. A summary, not legal advice.</p>
+</section>
+
+` : ""}<section class="card" id="faq">
   <h2>Common questions</h2>
 ${faq.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join("\n")}
 </section>

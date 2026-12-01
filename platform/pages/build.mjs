@@ -274,6 +274,9 @@ export const ENTRY_CANDIDATES = ['index.html', path.join('site', 'index.html')];
 export const ENTRY_OVERRIDES = {
   // Six electronics calculators behind their own hub page.
   'ai-engineering-academy': 'tools',
+  // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+  // specs and CAD, which are not published.
+  'petal-and-wing': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -4215,6 +4218,22 @@ const CATEGORY_RULES = [
     card: 'Make and check music in your browser: chant into MIDI choir lines, loudness and true-peak checks, and a release kit.',
     blurb: 'Make and check music in your browser: turn public-domain Gregorian chant into MIDI choir lines with genre backing, check a mix for loudness and true peak, and build a release kit for streaming.',
     test: (slug) => ['chant-forge'].includes(slug),
+  },
+  {
+    // Added 2026-12-01 when `petal-and-wing` would have been the catch-all's
+    // sixth tool (CATCH_ALL_MAX is 5). Listing the six showed no shared axis
+    // among them, and none of the named sections fits: they serve a business,
+    // a seller, a household budget or a developer, while this is a shop a
+    // person orders a garment or a ring from, made to their measurements and
+    // priced at cost plus a stated markup. Like `music`, it starts with one
+    // member; other made-to-order shops belong here, not in `marketplace`
+    // (sellers costing their own goods) or `services` (a business quoting).
+    id: 'made-to-order',
+    title: 'Made-to-order clothing & jewelry',
+    accent: '#7a3b5e',
+    card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
+    blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
+    test: (slug) => ['petal-and-wing'].includes(slug),
   },
 ];
 

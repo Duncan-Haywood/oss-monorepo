@@ -1,0 +1,418 @@
+{
+ "id": "SH-174",
+ "name": "Shearling-cuff suede platform slipper, blush",
+ "category": "shoe",
+ "occasion": [
+  "lounge",
+  "day",
+  "travel"
+ ],
+ "description": "A closed-back slip-on slipper shoe in blush pink suede on a sand-coloured ridged platform sole. A hand-stitched moccasin apron shapes the toe and a soft folded shearling roll forms the collar. Fully lined in shearling, with a cushioned footbed and an outdoor-grade rubber platform.",
+ "design_details": [
+  "Blush water-repellent suede upper in two pieces: moccasin apron (vamp plug) and a one-piece wrap quarter with a single back seam",
+  "Raised hand-sewn moccasin apron seam in matching waxed thread, stitched with 7 mm vertical stitches around the toe",
+  "Collar finished as a 2 cm folded roll of natural shearling (wool side out), not braided or embroidered",
+  "Full sheepskin lining and a shearling-covered footbed over a 6 mm latex comfort layer",
+  "Sand-coloured platform sole, 45 mm at heel and 40 mm at the forefoot, with fine horizontal ridges on the sidewall and a shallow block tread underneath",
+  "Exposed blind welt line where the upper meets the platform, stitched through a 4 mm suede welt strip"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M30 290 L258 284 C266 296 266 330 256 342 L48 344 C30 344 22 330 24 310 Z\" fill=\"#fff\"/><path d=\"M28 304 C80 306 200 302 262 296 M26 318 C80 320 200 316 264 310 M28 332 C80 334 200 330 262 324\" stroke-width=\"0.8\"/><path d=\"M40 344 L40 348 L60 348 L60 344 M80 344 L80 348 L100 348 L100 344 M120 344 L120 348 L140 348 L140 344 M160 344 L160 348 L180 348 L180 344 M200 344 L200 348 L220 348 L220 344 M236 343 L236 347 L252 347 L252 343\" stroke-width=\"1\"/><path d=\"M30 290 C26 266 40 246 74 236 C100 230 122 224 140 212 C152 202 164 192 176 190 L246 190 C252 220 256 254 258 284 Z\" fill=\"#fff\"/><path d=\"M140 212 C150 196 164 184 180 180 L248 178 C254 182 254 192 246 196 L178 198 C164 200 152 208 146 218 Z\" fill=\"#fff\"/><path d=\"M156 196 C160 192 166 190 170 192 M190 186 C194 182 200 182 204 186 M220 186 C224 182 230 182 234 186 M170 200 C174 196 180 196 184 200 M210 196 C214 192 220 192 224 196\" stroke-width=\"0.8\"/><path d=\"M54 244 C80 226 120 222 146 218\" stroke-width=\"1\"/><path d=\"M60 246 L60 240 M72 240 L72 234 M84 236 L84 230 M96 233 L96 227 M108 230 L108 224 M120 228 L120 222 M132 225 L132 219\" stroke-width=\"1\"/><path d=\"M32 284 L256 278\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M90 300 C86 330 92 352 106 356 L194 356 C208 352 214 330 210 300 Z\" fill=\"#fff\"/><path d=\"M90 316 L210 316 M90 332 L210 332 M92 346 L208 346\" stroke-width=\"0.8\"/><path d=\"M100 200 C96 240 96 272 98 300 L202 300 C204 272 204 240 200 200 C180 210 120 210 100 200 Z\" fill=\"#fff\"/><path d=\"M96 190 C120 202 180 202 204 190 C210 196 208 206 200 210 C180 218 120 218 100 210 C92 206 90 196 96 190 Z\" fill=\"#fff\"/><path d=\"M112 200 C116 196 122 196 126 200 M140 204 C144 200 150 200 154 204 M168 202 C172 198 178 198 182 202\" stroke-width=\"0.8\"/><path d=\"M150 216 L150 300\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M98 294 L202 294\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 30 C200 30 226 86 224 150 C222 220 214 300 208 346 C202 380 98 380 92 346 C86 300 78 220 76 150 C74 86 100 30 150 30 Z\" fill=\"#fff\"/><path d=\"M150 40 C190 40 212 88 212 150 C212 218 204 296 198 340 C194 368 106 368 102 340 C96 296 88 218 88 150 C88 88 110 40 150 40 Z\" stroke-width=\"0.8\"/><path d=\"M150 60 C176 60 190 90 188 130 C186 160 170 176 150 176 C130 176 114 160 112 130 C110 90 124 60 150 60 Z\" stroke-width=\"1\"/><path d=\"M118 100 L112 100 M122 80 L116 76 M136 64 L132 58 M150 60 L150 54 M164 64 L168 58 M178 80 L184 76 M182 100 L188 100 M184 124 L190 126 M116 124 L110 126\" stroke-width=\"1\"/><path d=\"M150 176 C186 176 196 210 194 260 C192 310 182 340 174 350 C164 358 136 358 126 350 C118 340 108 310 106 260 C104 210 114 176 150 176 Z\" fill=\"#fff\"/><path d=\"M150 186 C178 186 186 214 184 260 C182 304 174 332 168 340 C160 346 140 346 132 340 C126 332 118 304 116 260 C114 214 122 186 150 186 Z\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Water-repellent suede, blush pink",
+   "composition": "Bovine or sheep suede, treated",
+   "weight": "1.2-1.4 mm",
+   "consumption": 2.4,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "alternatives": [
+    "Twin-face sheepskin (suede outside, wool inside) replacing upper and lining in one layer"
+   ]
+  },
+  {
+   "role": "lining and collar",
+   "name": "Natural sheepskin shearling",
+   "composition": "Sheep, wool pile ~12-15 mm",
+   "weight": "~2 mm skin",
+   "consumption": 3.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "notes": "Per pair: lining, collar roll and footbed cover; pile direction runs heel to toe."
+  },
+  {
+   "role": "sole",
+   "name": "Platform sole unit, sand",
+   "composition": "Lightweight rubber or EVA-rubber, ridged sidewall",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    8,
+    22
+   ],
+   "notes": "Stock platform sole in the size run; matching last needed."
+  },
+  {
+   "role": "insole",
+   "name": "Insole board and latex comfort layer",
+   "composition": "2 mm board plus 6 mm latex foam",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    2,
+    5
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Soft heel counter",
+   "composition": "Thermoplastic counter 1.0 mm (no toe puff)",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    0.5,
+    2
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Waxed hand-sewing thread",
+   "spec": "Waxed polyester or linen, 0.8 mm, colour matched to suede",
+   "qty": 1,
+   "placement": "Apron seam (pair)",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Welt strip",
+   "spec": "4 mm folded suede welt, blush",
+   "qty": 1.6,
+   "placement": "Upper/sole join (metres per pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Water-repellent treatment",
+   "spec": "Fluorine-free suede protector",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind heat-stamp on sock with size; no logo copy of any brand",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bags (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Round, roomy moccasin-slipper last matched to the platform sole; heel pitch about 5 mm (platform almost flat)."
+  },
+  {
+   "area": "Pattern and clicking",
+   "spec": "Apron and wrap quarter clicked from suede; shearling lining clicked with pile direction toward the toe; collar strip 5 cm wide cut on the length of the skin."
+  },
+  {
+   "area": "Closing",
+   "spec": "Back seam closed and taped; apron hand-sewn to quarter with raised (butted) moccasin stitch over a lasting form; shearling lining joined at topline and the collar strip folded over and hand-felled to make the roll."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Cement-lasted onto insole board with latex layer; soft counter only; heat-set briefly (shearling dislikes high heat)."
+  },
+  {
+   "area": "Soling",
+   "spec": "Welt strip cemented and stitched round the lasting margin; platform sole roughed, primed, cemented and pressed; stitched through welt where the sole allows."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Insert shearling-covered footbed, raise suede nap with crepe brush, comb shearling, apply water-repellent."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 4.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 27.5,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 24.0,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 7.0,
+   "tol": 0.2,
+   "grade": 0.15
+  },
+  {
+   "code": "FH",
+   "name": "Forefoot platform height",
+   "how": "Ground to top of sole at the ball, outside",
+   "base": 4.0,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "BH",
+   "name": "Back height",
+   "how": "Insole at back to top of collar roll at heel centre",
+   "base": 7.0,
+   "tol": 0.3,
+   "grade": 0.1
+  },
+  {
+   "code": "CR",
+   "name": "Collar roll depth",
+   "how": "Visible height of shearling roll, at side",
+   "base": 2.0,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "AL",
+   "name": "Apron length",
+   "how": "Toe tip to back of apron seam along centre",
+   "base": 11.0,
+   "tol": 0.3,
+   "grade": 0.25
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "platform",
+   "label": "Sole height",
+   "default": "platform",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "Flat 25 mm sole",
+     "instructions": "Use 25 mm sole unit and matching last.",
+     "pom_delta": {
+      "HH": -2,
+      "FH": -2
+     }
+    },
+    {
+     "id": "platform",
+     "label": "Platform 45/40 mm (base)"
+    },
+    {
+     "id": "high",
+     "label": "High platform 60/55 mm",
+     "instructions": "Higher platform unit; add a heel grip pad as the foot sits higher.",
+     "pom_delta": {
+      "HH": 1.5,
+      "FH": 1.5
+     },
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "label": "Back",
+   "default": "closed",
+   "choices": [
+    {
+     "id": "closed",
+     "label": "Closed back (base)"
+    },
+    {
+     "id": "mule",
+     "label": "Open-back mule",
+     "instructions": "Cut quarter away behind the waist and finish with the shearling roll; no counter.",
+     "pom_delta": {
+      "BH": -7
+     },
+     "material_delta": -0.4,
+     "labour_delta_minutes": -15
+    }
+   ]
+  },
+  {
+   "id": "collar",
+   "label": "Collar",
+   "default": "roll",
+   "choices": [
+    {
+     "id": "roll",
+     "label": "Shearling roll (base)"
+    },
+    {
+     "id": "deep",
+     "label": "Deep shearling cuff",
+     "instructions": "5 cm folded cuff that can be turned up over the ankle; quarter raised by 3 cm.",
+     "pom_delta": {
+      "CR": 3,
+      "BH": 3
+     },
+     "material_delta": 0.3,
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or leather build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Blush suede, natural shearling, sand sole",
+  "Chestnut suede, cream shearling",
+  "Charcoal suede, grey shearling",
+  "Oat suede, cream shearling"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits well",
+  "Notes on bunions, high instep, narrow heel or orthotics",
+  "Whether worn barefoot or with thick socks"
+ ],
+ "labour_minutes": [
+  200,
+  320
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A shoemaker comfortable with moccasin hand-sewing and shearling; platform sole bought as a stock unit or built from layered EVA and rubber sheet and hand-shaped."
+  },
+  "mtm_factory": {
+   "notes": "Sheepskin footwear factories make this routinely; check they will make a non-standard collar and moccasin apron rather than their stock style."
+  },
+  "bulk_factory": {
+   "notes": "Sole mould (if custom) is the main setup cost; a stock platform sole avoids it. Shearling grading by pile and colour across skins needs a lot check.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Apron stitches even length (7 mm +/- 1) and spacing, raised seam symmetrical left vs right",
+  "Shearling roll even depth all round, no bald patches or skin showing",
+  "Sole bond peel test at toe and heel; welt stitching straight",
+  "Suede colour consistent between left and right; no water marks",
+  "Measurements within tolerance on POM HH-AL"
+ ],
+ "care": "Brush suede with a suede brush; re-treat with protector each season; let dry naturally away from heat; comb shearling. Do not machine wash.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by the destination market (e.g. EU footwear labelling).",
+ "packaging": "Each shoe in a cotton dust bag, tissue-stuffed, in a rigid box. No branded tissue.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShzcOQm30sjUYJ8X03pzib5d_wvbVGb0R9TzJTJw34K4UL5O/ (shoes-06.jpg)",
+  "ip_notes": "Pin shows a branded sheepskin platform slipper whose braided/embroidered contrast collar, logo and platform styling are the brand's trade dress. Kept the mood: blush suede, sand platform, cosy shearling slip-on. Changed: collar is a plain folded shearling roll (no braid or embroidered band), toe has a hand-sewn moccasin apron the original does not, platform sidewall has fine horizontal ridges instead of chunky lugs, no heel or side logo and no branded sock label or packaging. No brand name in the piece."
+ },
+ "open_questions": [
+  "Source of a stock platform sole unit in sand at the client's size, or a maker who builds platforms by hand.",
+  "Whether the client wants twin-face sheepskin (warmer, pricier) or suede plus separate shearling lining."
+ ]
+}

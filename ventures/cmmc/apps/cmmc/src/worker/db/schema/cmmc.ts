@@ -125,6 +125,30 @@ export const evidence = sqliteTable(
 );
 
 /**
+ * One evidence file serving more requirements than the one it was uploaded to: the access
+ * control policy behind 3.1.1, 3.1.2 and 3.1.5, a training roster behind 3.2.1 and 3.2.2. The
+ * file keeps its own `evidence.control_id`; a link adds a requirement, and unlinking never
+ * deletes the file (the ISO 9001 checklist's `quality_evidence_link` works the same way).
+ */
+export const controlEvidenceLink = sqliteTable(
+  "control_evidence_link",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    controlId: text("control_id").notNull(),
+    evidenceId: text("evidence_id")
+      .notNull()
+      .references(() => evidence.id, { onDelete: "cascade" }),
+    linkedBy: text("linked_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("control_link_org_control_evidence_uq").on(t.orgId, t.controlId, t.evidenceId),
+    index("control_link_org_evidence_idx").on(t.orgId, t.evidenceId),
+  ],
+);
+
+/**
  * An artifact the shop keeps on its own systems (it holds CUI, or is too large to upload): the
  * browser hashed it and sent only the name, size and SHA-256, so the file itself never reaches
  * this workspace. It sits on the artifact hash list (32 CFR 170.17(c)(4)) beside the uploads.

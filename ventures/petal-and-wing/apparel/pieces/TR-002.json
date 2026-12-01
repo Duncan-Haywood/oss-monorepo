@@ -1,0 +1,468 @@
+{
+ "id": "TR-002",
+ "name": "Cigarette trouser with side zip",
+ "category": "trouser",
+ "occasion": [
+  "work",
+  "day",
+  "cocktail",
+  "travel"
+ ],
+ "description": "Slim, flat-front cigarette trouser that tapers to a cropped ankle, with a narrow straight waistband and an invisible zip in the left side seam so the front stays clean. Cut on the straight grain in a wool gabardine with a touch of stretch and pressed with a permanent front crease. Waistband and pocketing are self-faced; the leg is unlined.",
+ "design_details": [
+  "Flat front with one 9 cm waist dart per side, no front fly and no front pockets",
+  "3 cm straight waistband, self-faced, closing at the left side with a concealed hook-and-bar above a 20 cm invisible zip",
+  "Two waist darts per back panel; clean back with no pockets in the base style",
+  "Pressed creases front and back, set with a vinegar cloth and heat so they hold through cleaning",
+  "Tapered leg finishing 2-3 cm above the ankle bone with a 3.5 cm hand blind-stitched hem",
+  "Seams 1.5 cm, Hong Kong bound in silk habotai or overlocked, pressed open"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M215 30 L229 70 234 100 234 118 222 234 217 372 166 372 162 234 150 118 138 234 134 372 83 372 78 234 66 118 66 100 71 70 85 30 Z\" fill=\"#fff\"/><path d=\"M81.5 40 L218.5 40\"/><path d=\"M86.1 32.5 L213.9 32.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84.4 37.5 L215.6 37.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 40 L150 118\" stroke-width=\"1\"/><path d=\"M113.5 40 L116 66 L118.5 40\" stroke-width=\"1\"/><path d=\"M181.5 40 L184 66 L186.5 40\" stroke-width=\"1\"/><path d=\"M110.8 68 L108.5 371\" stroke-width=\"0.7\"/><path d=\"M189.2 68 L191.5 371\" stroke-width=\"0.7\"/><path d=\"M214.5 40 L229.3 96\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M226.3 96 L232.3 96\" stroke-width=\"1.2\"/><path d=\"M82.6 360 L134.3 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M217.4 360 L165.7 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M215 30 L230 70 235 100 235 120 223 234 218 372 166 372 162 234 150 120 138 234 134 372 82 372 77 234 65 120 65 100 70 70 85 30 Z\" fill=\"#fff\"/><path d=\"M81.2 40 L218.8 40\"/><path d=\"M86.1 32.5 L213.9 32.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84.2 37.5 L215.8 37.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 40 L150 120\" stroke-width=\"1\"/><path d=\"M121.5 40 L124 74 L126.5 40\" stroke-width=\"1\"/><path d=\"M173.5 40 L176 74 L178.5 40\" stroke-width=\"1\"/><path d=\"M101.5 40 L104 68 L106.5 40\" stroke-width=\"1\"/><path d=\"M193.5 40 L196 68 L198.5 40\" stroke-width=\"1\"/><path d=\"M85.2 40 L69.7 96\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M107.5 130 L108 371\" stroke-width=\"0.7\"/><path d=\"M192.5 130 L192 371\" stroke-width=\"0.7\"/><path d=\"M81.6 360 L134.3 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M218.4 360 L165.7 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M110 40 L190 40 L196 340 L104 340 Z\" fill=\"#fff\"/><path d=\"M104 328 L196 328\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M190 40 L196 340\" stroke-width=\"1\"/><path d=\"M192 290 L196 340\" stroke-width=\"1.5\"/><path d=\"M186 290 L194 290\" stroke-width=\"2\"/><path d=\"M150 40 L150 340\" stroke-width=\"0.7\"/><path d=\"M110 40 L110 20 M190 40 L190 20\" stroke-width=\"1\" stroke-dasharray=\"2 3\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Wool stretch gabardine",
+   "composition": "97% wool, 3% elastane",
+   "weight": "230-260 gsm",
+   "width_cm": 150,
+   "consumption": 1.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    45
+   ],
+   "alternatives": [
+    "100% worsted wool tropical (no stretch, cooler, needs +2 cm ease at hip)",
+    "Wool-silk blend crepe for evening",
+    "Cotton-elastane sateen for a washable summer version"
+   ],
+   "notes": "Consumption includes 8% cutting waste and a one-way lay to avoid shading. Pre-shrink by steaming (London shrink) before cutting."
+  },
+  {
+   "role": "waistband interfacing",
+   "name": "Woven fusible waistband interfacing",
+   "composition": "Polyester/viscose woven, low-temperature fuse",
+   "weight": "~60 gsm",
+   "width_cm": 112,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "seam binding / facings",
+   "name": "Silk habotai",
+   "composition": "100% silk",
+   "weight": "8 momme",
+   "width_cm": 114,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    18
+   ],
+   "alternatives": [
+    "Cupro bias binding"
+   ],
+   "notes": "For Hong Kong seam finish and waistband facing on the inside."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "20 cm, #3 coil, colour matched, closed end",
+   "qty": 1,
+   "placement": "Left side seam",
+   "est_cost_each": [
+    0.8,
+    2.5
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Trouser hook-and-bar, 2-prong, nickel-free black or silver",
+   "qty": 1,
+   "placement": "Waistband at left side",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Zip guard stay tape",
+   "spec": "1 cm fusible stay tape",
+   "qty": 0.5,
+   "placement": "Zip seam allowances",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Core-spun polyester Tex 27-40, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB waistband facing; printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, one-way lay, single ply for MTM. Mark darts, crease lines and notches with tailor's tacks or thread; no clip notches deeper than 3 mm on stretch wool."
+  },
+  {
+   "area": "Darts",
+   "spec": "Front: 1 dart per side, 1.5 cm intake, 9 cm long. Back: 2 darts per side, 2 cm and 1.5 cm intake, 12 and 10 cm long. Sewn to a fine point, thread tied off, pressed toward CB/CF over a ham."
+  },
+  {
+   "area": "Seams",
+   "spec": "1.5 cm allowances, seam edges Hong Kong bound in silk habotai (atelier) or 3-thread overlocked (factory), pressed open. Inseam and outseam stretched slightly through the knee when pressing (shrink/stretch) to shape the leg."
+  },
+  {
+   "area": "Crotch and CB",
+   "spec": "Crotch curve double-stitched with a 1 cm allowance trimmed to 6 mm in the lower curve. CB seam has a 3 cm outlet allowance tapering to 1.5 cm at the crotch for future alteration."
+  },
+  {
+   "area": "Side zip",
+   "spec": "Invisible zip set in left side seam with fusible stay tape on both allowances, top stop 3 mm below finished waistband edge. Seam below zip closed with the zip foot and blended to the standard seam."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Cut on lengthwise grain, fused with woven waistband interfacing, faced in silk habotai, 3 cm finished. Edge-stitched invisibly by stitch-in-the-ditch from the right side. 3 cm underlap at the left side carrying the hook-and-bar."
+  },
+  {
+   "area": "Creases",
+   "spec": "Front crease follows the straight grain from 3 cm below the waistband to hem centre; back crease from the crotch line down. Set with press cloth, steam and a clapper."
+  },
+  {
+   "area": "Hem",
+   "spec": "3.5 cm hem, edge bound or overlocked, hand blind-stitched with a catch stitch. Leg opening may be angled 1 cm longer at the back to sit on the shoe."
+  },
+  {
+   "area": "Stitching",
+   "spec": "11-12 SPI, size 80/12 stretch or universal needle, walking foot for stretch gabardine."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, closed, doubled",
+   "base": 74,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "High hip",
+   "how": "10 cm below waistband top edge, doubled",
+   "base": 88,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waistband top edge, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front rise",
+   "how": "Waistband top edge at CF to crotch seam junction",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0.6
+  },
+  {
+   "code": "E",
+   "name": "Back rise",
+   "how": "Waistband top edge at CB to crotch seam junction",
+   "base": 36,
+   "tol": 0.5,
+   "grade": 0.8
+  },
+  {
+   "code": "F",
+   "name": "Thigh",
+   "how": "2.5 cm below crotch junction, perpendicular to grain, doubled",
+   "base": 56,
+   "tol": 1,
+   "grade": 2.4
+  },
+  {
+   "code": "G",
+   "name": "Knee",
+   "how": "36 cm below crotch junction along inseam, doubled",
+   "base": 38,
+   "tol": 1,
+   "grade": 1.4
+  },
+  {
+   "code": "H",
+   "name": "Leg opening",
+   "how": "Across hem edge, doubled",
+   "base": 30,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "I",
+   "name": "Inseam",
+   "how": "Crotch junction to hem along inseam",
+   "base": 70,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "J",
+   "name": "Outseam",
+   "how": "Top of waistband to hem along side seam",
+   "base": 96,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "At CF",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "L",
+   "name": "Zip opening",
+   "how": "From waistband top to zip bottom stop, left side",
+   "base": 20,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "ankle",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped (7 cm above ankle bone)",
+     "instructions": "Shorten 6 cm below knee; taper leg opening 1 cm to keep proportion.",
+     "pom_delta": {
+      "I": -6,
+      "J": -6,
+      "H": -1
+     },
+     "material_delta": -0.08
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle (base, 2-3 cm above ankle bone)"
+    },
+    {
+     "id": "full",
+     "label": "Full length to top of shoe, with angled back hem",
+     "instructions": "Lengthen 5 cm; open leg opening 2 cm; cut hem 1.5 cm longer at back than front and blend.",
+     "pom_delta": {
+      "I": 5,
+      "J": 5,
+      "H": 2
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit through hip and thigh",
+   "default": "slim",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim (base, ~4 cm hip ease)"
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed cigarette (+4 cm hip, +4 cm thigh)",
+     "instructions": "Add 1 cm at each side seam and 0.5 cm at each inseam from hip to knee; true the crotch curve.",
+     "pom_delta": {
+      "B": 3,
+      "C": 4,
+      "F": 4,
+      "G": 2
+     },
+     "material_delta": 0.05
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "side_zip",
+   "choices": [
+    {
+     "id": "side_zip",
+     "label": "Invisible left side zip (base)"
+    },
+    {
+     "id": "back_zip",
+     "label": "Invisible CB zip",
+     "instructions": "Move zip to CB seam; waistband closes at CB with a hook-and-eye pair; close left side seam.",
+     "labour_delta_minutes": 5
+    },
+    {
+     "id": "front_fly",
+     "label": "Concealed front zip fly",
+     "instructions": "Add fly extension and shield, 17 cm metal or coil trouser zip, 3 cm waistband extension with button and inside hook-and-bar.",
+     "material_delta": 0.05,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hem_detail",
+   "label": "Hem detail",
+   "default": "plain",
+   "choices": [
+    {
+     "id": "plain",
+     "label": "Plain blind hem (base)"
+    },
+    {
+     "id": "vent",
+     "label": "6 cm side vent at outseam",
+     "instructions": "Add 3 cm vent extension to front and back outseam; mitre the hem corners; bar-tack at vent top.",
+     "material_delta": 0.02,
+     "labour_delta_minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Pockets",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No pockets (base)"
+    },
+    {
+     "id": "back_welt",
+     "label": "Two back jetted pockets, 12 cm",
+     "instructions": "Jetted pockets 4 cm below dart points, silk-cotton pocketing, button-loop optional.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      3,
+      7
+     ]
+    },
+    {
+     "id": "side_slant",
+     "label": "Front slant pockets",
+     "instructions": "Slant pocket 16 cm opening from waistband; dart moved into pocket bag; side zip shortened to 18 cm.",
+     "material_delta": 0.1,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Navy",
+  "Camel",
+  "Charcoal",
+  "Ivory"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Waist at intended rise (measured where the waistband will sit)",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Upper thigh (2.5 cm below crotch)",
+  "Knee",
+  "Calf",
+  "Ankle",
+  "Seated crotch depth (side waist to chair seat)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outseam from waist to desired hem, with intended shoes on",
+  "Inseam",
+  "Height",
+  "Heel height of the shoes usually worn with this piece"
+ ],
+ "labour_minutes": [
+  150,
+  220
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Best route for a first fit; a slim trouser needs one calico or cheap wool toile fitting for crotch length and seat. Leave 3 cm CB outlet. Second fitting at pre-hem in the client's shoes."
+  },
+  "mtm_factory": {
+   "notes": "Standard MTM trouser block works; send seat and crotch measurements plus a fit photo from the first unit. Confirm the factory hand blind-stitches hems rather than machine blind hem on wool."
+  },
+  "bulk_factory": {
+   "notes": "Straightforward tailored trouser line. Specify Hong Kong binding or a clean overlock; agree crease setting method (siro-set or heat press) so creases survive dry cleaning.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Invisible zip fully concealed with no fabric caught; top stops level with waistband underlap",
+  "Creases centred on the leg, front crease meets hem centre within 0.5 cm",
+  "Hem stitches invisible on face; legs equal length within 0.3 cm",
+  "No drag lines from crotch on a size-correct form; CB seam smooth with no puckering",
+  "Darts end in a clean point with no bubble on the face",
+  "Measurements within tolerance on POM A-L"
+ ],
+ "care": "Dry clean; steam between wears; hang by the hem or fold on the crease.",
+ "labels": "Main woven label at CB waistband facing; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam 10 cm below waistband.",
+ "packaging": "Hung by the hem on a clip hanger or folded on the creases around tissue in a breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The slim ankle-length cigarette trouser is a mid-20th-century generic silhouette. No branded hardware, logo tapes or signature waistband treatments; the hook-and-bar and invisible zip are unbranded standard trims."
+ },
+ "open_questions": [
+  "Stretch or non-stretch wool: stretch gabardine is more forgiving for a slim fit but holds a crease slightly less sharply.",
+  "Silk Hong Kong seam binding (atelier) versus overlock (factory) changes labour by about 20 minutes."
+ ]
+}
