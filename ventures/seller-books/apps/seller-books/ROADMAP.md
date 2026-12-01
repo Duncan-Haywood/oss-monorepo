@@ -143,6 +143,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/return-to-store.test.ts` ("more than its purchases": $10 bought, $28 refunded, line 36 -$18,
   line 42 $2).
 
+- Returns and refunds page (2026-12-01, reseller-returns): the site's `/reseller-returns` is the front door for
+  the three return paths the app books: a buyer's refund on line 2 with the sale left on line 1 (and why box 1a
+  of a 1099-K agrees), a partial refund as an allowance, an item that came back on a refund ("Item came back?",
+  not a second purchase), and stock returned to the store (Publication 334's purchase-returns sentence, line 36,
+  same year or later). One invented year (four items, every kind of return) runs through `buildScheduleC` in
+  `seller-books-site/test/reseller-returns.test.mjs`: lines 1, 2, 3, 5, 10, 35, 36, 41 and 42 match the page and
+  the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
+  return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
+  links to it yet.
+
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
   (Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, WFS fees...), so the column
