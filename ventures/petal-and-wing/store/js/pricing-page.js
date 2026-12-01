@@ -28,9 +28,9 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export const categoryLabel = (c) => CATEGORY_LABELS[c] || cap(String(c || '').replace(/[_-]+/g, ' ')) || 'Other';
 
 export const ROUTE_BLURBS = {
-  atelier_one_off: 'One maker drafts a pattern to your measurements, makes a toile and fits you. Highest labour cost; setup is yours alone.',
-  mtm_factory: 'A made-to-measure workshop adjusts a graded base pattern to your measurements. Lower labour rates and a smaller setup.',
-  bulk_factory: 'A production run of graded sizes. Setup is shared across a minimum run, so it only pays for group or repeat orders.',
+  mtm_factory: 'Made to measure in a factory from your fit block, sewn with the rest of your order in one batch. The default: lowest cost for a one-off.',
+  atelier_one_off: 'Atelier finish: a local dressmaker or tailor works from your fit block and fits this piece in person. For hand finishing and statement pieces.',
+  bulk_factory: 'A production run of graded sizes. Setup is shared across a minimum run (about 50 units), so it only pays for group or repeat orders.',
 };
 
 // ---------- maths in plain words ----------
@@ -100,7 +100,7 @@ export function parseQuery(input = '') {
 export function stateToQuery(s = {}) {
   const sp = new URLSearchParams();
   if (s.id) sp.set('id', s.id);
-  if (s.route && s.route !== 'atelier_one_off') sp.set('route', s.route);
+  if (s.route && s.route !== ROUTES[0]) sp.set('route', s.route);
   if (s.qty && s.qty > 1) sp.set('qty', String(s.qty));
   if (typeof s.markup === 'number') sp.set('m', String(Math.round(s.markup * 100)));
   const q = sp.toString();
@@ -111,7 +111,7 @@ export function stateToQuery(s = {}) {
 export function routeIds(env) {
   const known = env && env.environments ? Object.keys(env.environments) : [];
   const ordered = ROUTES.filter((r) => known.includes(r));
-  return ordered.length ? ordered : ['atelier_one_off'];
+  return ordered.length ? ordered : [ROUTES[0]];
 }
 
 /** Fill a parsed query in against the catalogue: unknown piece -> first piece, unknown markup -> nearest choice. */
@@ -166,6 +166,7 @@ export function explain(piece, routeId, qty, env, markups = DEFAULT_MARKUPS) {
     labour: pair('labour'),
     overhead: pair('overhead'),
     setup: pair('setup_share'),
+    freight: pair('freight'),
     cost: unit,
     prices: markups.map((m) => {
       const pr = price(c, m);
@@ -179,6 +180,8 @@ export function explain(piece, routeId, qty, env, markups = DEFAULT_MARKUPS) {
       overheadPct: e.overhead_pct,
       setupPerStyle: e.setup_per_style || null,
       setupCovers: e.setup_covers || '',
+      freightPerUnit: e.freight_per_unit || null,
+      freightCovers: e.freight_covers || '',
       leadWeeks: e.lead_time_weeks || null,
       runQty: e.default_run_qty || null,
     },
@@ -244,13 +247,14 @@ export function breakdownHTML(x, markup) {
   const e = x.env;
   const setupLabel = x.route === 'bulk_factory'
     ? `Setup share (÷ ${Math.max(x.qty, e.runQty || 1)} pieces in the run)`
-    : x.qty > 1 ? `Setup share (÷ ${x.qty} pieces)` : 'Pattern, toile and fitting (setup)';
+    : x.qty > 1 ? `Pattern share (÷ ${x.qty} pieces)` : 'Pattern from your fit block';
   const rows = [
     ['Materials', 'Cloth and linings: consumption × estimated cost per metre.', x.materials],
     ['Trims and hardware', 'Buttons, zips, thread, labels and the like.', x.trims],
     ['Labour', `About ${x.labourMin[0]}–${x.labourMin[1]} minutes of making at this route's rate.`, x.labour],
     ['Workshop overhead', `${pct(e.overheadPct || 0)} on materials, trims and labour: space, machines, power.`, x.overhead],
     [setupLabel, e.setupCovers, x.setup],
+    ...(x.freight && (x.freight[0] || x.freight[1]) ? [['Freight', e.freightCovers || 'Shipping this piece to you.', x.freight]] : []),
   ];
   const tr = ([label, note, r]) => `<tr><td data-label="Item"><strong>${esc(label)}</strong><br><span class="muted">${esc(note)}</span></td><td class="num" data-label="Estimate">${esc(formatRange(r))}</td></tr>`;
   return `<div class="table-wrap"><table class="table table--stack pp-table">
@@ -262,6 +266,30 @@ export function breakdownHTML(x, markup) {
 </tbody>
 <tfoot><tr><td data-label="Item">Your price (estimate)</td><td class="num" data-label="Estimate">${esc(formatRange(chosen.price))}</td></tr></tfoot>
 </table></div>`;
+}
+
+/**
+ * One-time charges that sit on the order, not on each piece: the client's fit
+ * block (first garment order only) and one batch setup per factory order, at
+ * the chosen markup. Empty when the planning file has none or the piece is
+ * not a garment (shoes, bags and accessories need no fit block).
+ */
+export function orderChargesHTML(env, piece, routeId, markup) {
+  const ol = env && env.order_level;
+  if (!ol) return '';
+  const m = typeof markup === 'number' && markup >= 0 ? markup : DEFAULT_MARKUP;
+  const at = (c) => formatRange([cents(c[0] * (1 + m)), cents(c[1] * (1 + m))]);
+  const items = [];
+  const fb = ol.fit_block;
+  if (fb && Array.isArray(fb.cost) && piece && (fb.applies_to_categories || []).includes(piece.category)) {
+    items.push(`<li><strong>Fit block, once per client: about ${esc(at(fb.cost))}.</strong> ${esc(fb.covers || '')} Added to your first garment order only; every later piece is cut from your corrected block, so there is no toile or fitting per piece.</li>`);
+  }
+  const bs = ol.batch_setup;
+  if (bs && Array.isArray(bs.cost) && (bs.applies_to_routes || []).includes(routeId)) {
+    items.push(`<li><strong>Batch setup, once per factory order: about ${esc(at(bs.cost))}.</strong> ${esc(bs.covers || '')}</li>`);
+  }
+  if (!items.length) return '';
+  return `<div class="pp-order-charges"><p><strong>Added once to the order, not to this piece</strong> (estimates, at cost + ${esc(pct(m))}):</p><ul>${items.join('')}</ul></div>`;
 }
 
 export function barHTML(x) {
@@ -308,7 +336,7 @@ export function routeAssumptionsHTML(env) {
 export function productLink(s) {
   const sp = new URLSearchParams();
   sp.set('id', s.id);
-  if (s.route && s.route !== 'atelier_one_off') sp.set('route', s.route);
+  if (s.route && s.route !== ROUTES[0]) sp.set('route', s.route);
   if (s.qty > 1) sp.set('qty', String(s.qty));
   return `product.html?${sp}`;
 }
@@ -356,7 +384,7 @@ export async function init(doc = document) {
     const chosen = x && (x.prices.find((p) => p.markup === state.markup) || x.prices[0]);
     $('#pp-price').textContent = chosen ? formatRange(chosen.price) : 'Price on request';
     $('#pp-cost').textContent = x ? `Our cost to make it: ${formatRange(x.cost)} per piece` : '';
-    setHTML($('#pp-breakdown'), breakdownHTML(x, state.markup));
+    setHTML($('#pp-breakdown'), breakdownHTML(x, state.markup) + (x ? orderChargesHTML(env, piece, state.route, state.markup) : ''));
     setHTML($('#pp-bar'), barHTML(x));
     setHTML($('#pp-compare'), compareHTML(x, state.markup));
     const link = $('#pp-configure');

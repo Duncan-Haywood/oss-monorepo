@@ -99,8 +99,15 @@ test('neededItems follows the groups in measurements.json', () => {
   const dress = ids([{ category: 'dress' }]);
   assert.ok(dress.includes('bust') && dress.includes('hip'));
   // order follows the file
-  const all = ids([{ category: 'suit' }, { category: 'shoe' }, { category: 'accessory' }]);
+  const gloves = { category: 'accessory', mtmMeasurements: ['Hand circumference around the knuckles', 'Wrist circumference'] };
+  const hat = { category: 'accessory', mtmMeasurements: ['Head circumference where the hat sits'] };
+  const all = ids([{ category: 'suit' }, { category: 'shoe' }, gloves, hat]);
   assert.deepEqual(all, M.items.map((i) => i.id));
+  // accessories ask only for what their own spec names
+  const belt = ids([{ category: 'accessory', mtmMeasurements: ['Waist over the trousers', 'Low hip over clothes'] }]);
+  assert.deepEqual(belt, ['height', 'waist', 'high_hip', 'hip']);
+  assert.deepEqual(ids([{ category: 'accessory', mtmMeasurements: ['How the client will wear it (neck, head, bag)'] }]), ['height']);
+  assert.deepEqual(ids([gloves]), ['height', 'wrist', 'hand']);
   // catalog.json shape (measure nested) also works
   assert.deepEqual(neededItems([{ category: 'shoe' }], { measure: M }).map((i) => i.id), shoe);
   assert.ok(neededGroups(['skirt'], M).has('both'));

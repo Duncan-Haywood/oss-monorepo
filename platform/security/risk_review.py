@@ -160,7 +160,13 @@ CHECKS = [
           paths=r"\.(tf|tofu|hcl)$|(^|/)wrangler\.(toml|jsonc?)$|(^|/)Dockerfile$|(^|/)docker-compose[^/]*\.ya?ml$|(^|/)fly\.toml$|(^|/)render\.yaml$|^\.github/rulesets/"),
     Check("C-auth-payments", "cyber", "Auth, session or payment code changed",
           "Webhook signatures verified; secrets read from the runtime, never the repository; no secret reachable from code agents can change in this public repository (docs/reports/2026-10-30-billing-plan.md); authorisation checked server-side.",
-          added=r"\b(paddle|stripe|webhook|checkout|password|session|jwt|oauth|api[_-]?key|bearer)\b",
+          # "session" and "checkout" are written in their code shapes: the bare
+          # words fired on "cloud session", "per session" and "git/sparse
+          # checkout" in CI tools and content pages (43 and 5 run records'
+          # doc_friction, 2026-11-24 to 2026-12-01).
+          added=r"\b(paddle|stripe|webhook|(?<!git )(?<!sparse )(?<!sparse-)(?<!actions/)checkout|password|jwt|oauth|api[_-]?key|bearer)\b"
+                r"|\bsession(?=\s*(=(?!=)|\(|\[))|(?<=\.)session\b|\bsession_?(id|token|key|secret|cookie|store)\b"
+                r"|(?<=[\"'])session(?=[\"'])|\b(get|create|destroy|set)_?session\b|\bsessionStorage\b|\b(express|iron|cookie)-session\b",
           added_paths=r"\.(m?js|ts|tsx|py|rs|go)$"),
     Check("C-injection", "cyber", "Risky sinks added",
           "Each new eval/exec/innerHTML/shell call: is any part of its input user-controlled? Escape, parameterise or remove.",
@@ -168,7 +174,12 @@ CHECKS = [
           added_paths=r"\.(m?js|ts|tsx|jsx|py|html)$"),
     Check("C-outbound", "cyber", "New outbound hosts",
           "Each new host the code calls: needed, HTTPS, no personal data sent without the privacy line saying so, and listed where the venture lists its external calls.",
-          added=r"https?://(?!example\.(com|org|invalid)|localhost|127\.0\.0\.1)[a-z0-9.-]+\.[a-z]{2,}",
+          # Namespace and vocabulary URIs (JSON-LD @context, xmlns) name a
+          # vocabulary, not a host the code calls (33 run records name this
+          # check, same window). Test files stay in: they run in CI.
+          added=r"https?://(?!example\.(com|org|invalid)|localhost|127\.0\.0\.1"
+                r"|((www\.)?schema\.org|www\.w3\.org|schemas\.(microsoft|openxmlformats|xmlsoap)\.(com|org)"
+                r"|standards\.buildingsmart\.org|purl\.org|json-schema\.org)(?![a-z0-9.@-]))[a-z0-9.-]+\.[a-z]{2,}",
           added_paths=r"\.(m?js|ts|tsx|py)$"),
     # --- legal -------------------------------------------------------------
     Check("L-licence", "legal", "Licence text changed",
@@ -187,7 +198,10 @@ CHECKS = [
           added_paths=r"\.(html|md|mjs|json|txt)$"),
     Check("L-email", "legal", "Email sending or outreach changed",
           "CAN-SPAM, GDPR and PECR: sender identified, working one-click unsubscribe honoured everywhere, no deceptive subjects, opt-in for consumer marketing, no bought or scraped lists (goals.md, pivot point 7).",
-          added=r"\b(unsubscribe|newsletter|outbound|cold email|sendEmail|send_email|SES|Resend|mailing list|drip|nurture|list-unsubscribe)\b"),
+          # "outbound" and "drip" only as outreach phrases: alone they fired on
+          # run records and roofing "drip edge" pages (33 and 9 run records).
+          added=r"\b(unsubscribe|newsletter|outbound (e-?mails?|messages?|campaigns?|sequences?|sales|outreach)|cold (e-?mail|outreach)|sendEmail|send_email|SES|Resend|mailing list"
+                r"|drip[- ](campaigns?|e-?mails?|sequences?|series|marketing)|nurture|list-unsubscribe)\b"),
     Check("L-advice", "legal", "Regulated-advice surface changed",
           "Tax, legal, medical, financial or safety output carries the disclaimer from PRODUCT_PLAYBOOK.md §5b and does not present itself as professional advice.",
           paths=r"(tax|legal|lawyer|medical|health|dosage|mortgage|loan|invest|retire|insurance|payroll|lien|contract|osha|safety)[^/]*/.*\.(html|mjs)$"),

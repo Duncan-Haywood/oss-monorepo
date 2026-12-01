@@ -6478,7 +6478,7 @@ ${lineRows}
     INVENTORY_DOCS.map((d) => d.toLowerCase())
       .join(", ")
       .replace(/, ([^,]*)$/, " and $1"),
-  )}. A thrift-store or estate-sale receipt is the cash register tape; a pallet or wholesale order is the invoice. Photograph it the day you buy, because thermal paper fades.</p>
+  )}. A thrift-store or estate-sale receipt is the cash register tape; a pallet or wholesale order is the invoice. Photograph it the day you buy, because thermal paper fades. Already lost one, or bought with cash where none was printed? <a href="${href("/reseller-no-receipts")}">Rebuilding the record without a receipt</a>.</p>
   <p>In ${esc(SITE_NAME)} the receipt goes on the purchase it paid for: a lot's receipt covers every item in the lot, and an item bought on its own carries its own. The Inventory page counts the year's items that have one and lists the costliest without, so you know which receipts to find before you file, and the year-end ZIP has them in a <code>purchase-receipts/</code> folder named by date, vendor and amount.</p>
   <h2>Keeping an inventory, or not</h2>
   <p>The <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> start Part III with the general rule, that a business selling merchandise must take inventories into account at the start and end of the year, then an exception: &ldquo;${esc(NO_INVENTORY_QUOTE)}&rdquo; You are a small business taxpayer if you &ldquo;${esc(SMALL_BUSINESS_QUOTE)}&rdquo; and are not a tax shelter.</p>
@@ -13414,6 +13414,316 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-no-receipts: the search a reseller makes in tax season with a shoebox half full ("reselling no
+// receipts", "lost receipts cost of goods", "thrift store no receipt taxes"). Every rule is quoted from a
+// page read 2026-12-01: IRS "What kind of records should I keep" (purchases), Publication 583 (inventory,
+// "What if I don't have a canceled check?", how long to keep records), Publication 463 ("What if I Have
+// Incomplete Records?", which is about car, travel and gift expenses), IRC 274(d) (Cornell LII) and Treas.
+// Reg. 1.6001-1(a) (Cornell LII). No court case is cited: none was reachable from the build environment.
+// The worked year is invented and labelled so; test/reseller-no-receipts.test.mjs runs both of its steps
+// through the app's own receipt check (apps/seller-books/src/shared/receipts.ts, `purchaseProof`).
+export const NO_RECEIPTS_CHECKED_ON = "2026-12-01";
+export const IRS_RECORDS_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/what-kind-of-records-should-i-keep";
+export const PUB_583_URL = "https://www.irs.gov/publications/p583";
+export const PUB_463_URL = "https://www.irs.gov/publications/p463";
+export const IRC_274_URL = "https://www.law.cornell.edu/uscode/text/26/274";
+export const REG_6001_URL = "https://www.law.cornell.edu/cfr/text/26/1.6001-1";
+export const PURCHASES_DOCS_QUOTE =
+  "Your supporting documents should identify the payee, the amount paid, proof of payment, the date incurred, and include a description of the item to show that the amount was for purchases.";
+export const COMBINATION_QUOTE =
+  "A combination of supporting documents may be needed to substantiate all elements of the purchase.";
+export const STATEMENTS_QUOTE =
+  "If you do not have a canceled check, you may be able to prove payment with certain financial account statements prepared by financial institutions.";
+export const PAYMENT_ALONE_QUOTE =
+  "Proof of payment of an amount, by itself, does not establish you are entitled to a tax deduction.";
+export const REG_6001_QUOTE =
+  "as are sufficient to establish the amount of gross income, deductions, credits, or other matters required to be shown";
+export const IRC_274D_QUOTE =
+  "unless the taxpayer substantiates by adequate records or by sufficient evidence corroborating the taxpayer’s own statement";
+export const INCOMPLETE_QUOTE =
+  "Your own written or oral statement containing specific information about the element, and Other supporting evidence that is sufficient to establish the element.";
+export const KEEP_PROPERTY_QUOTE =
+  "Keep records relating to property until the period of limitations expires for the year in which you dispose of the property in a taxable";
+/**
+ * One invented 2026 of buying. `evidence` is what the seller can find for it; `receipt` is whether a file
+ * is attached in the app before (step 1) and after (step 2) the rebuilding.
+ */
+export const NO_RECEIPTS_EXAMPLE = {
+  year: 2026,
+  purchases: [
+    {
+      key: "estate",
+      what: "Estate sale, 6 pieces of stoneware",
+      date: "2026-03-14",
+      paid: "cash",
+      lot: true,
+      itemCents: [3000, 3000, 3000, 3000, 3000, 3000],
+      evidence:
+        "No receipt. A $200 ATM withdrawal that morning, the sale's online listing with its address and date, photos of the haul taken that afternoon, and the six items' listings.",
+      before: false,
+      after: true,
+    },
+    {
+      key: "bins",
+      what: "Thrift bins, 12 pieces of clothing",
+      date: "2026-04-02",
+      paid: "card",
+      lot: true,
+      itemCents: [360, 360, 360, 360, 360, 360, 360, 360, 360, 360, 360, 357],
+      evidence: "The receipt, photographed at the till.",
+      before: true,
+      after: true,
+    },
+    {
+      key: "record-player",
+      what: "Garage sale record player",
+      date: "2026-05-23",
+      paid: "cash",
+      lot: false,
+      itemCents: [2500],
+      evidence: "Nothing: no withdrawal that week, no photo, no note.",
+      before: false,
+      after: false,
+    },
+    {
+      key: "pallet",
+      what: "Liquidation pallet, 5 small appliances",
+      date: "2026-06-10",
+      paid: "card",
+      lot: true,
+      itemCents: [8200, 8200, 8200, 8200, 8200],
+      evidence: "The seller's emailed invoice.",
+      before: true,
+      after: true,
+    },
+    {
+      key: "curb",
+      what: "Side table from the curb",
+      date: "2026-07-04",
+      paid: "free",
+      lot: false,
+      itemCents: [0],
+      evidence: "None needed: it cost nothing.",
+      before: false,
+      after: false,
+    },
+    {
+      key: "jacket",
+      what: "Thrift store leather jacket",
+      date: "2026-09-19",
+      paid: "card",
+      lot: false,
+      itemCents: [1499],
+      evidence:
+        "The paper receipt faded blank. The card statement shows the store, the date and $14.99; the store's price tag is still on the jacket.",
+      before: false,
+      after: true,
+    },
+  ],
+};
+
+/** The example as the app's inventory: items with a lot id (or none) and a cost, and the receipts per step. */
+export function noReceiptsInventory(ex = NO_RECEIPTS_EXAMPLE) {
+  const items = [];
+  for (const p of ex.purchases) {
+    for (const [i, costCents] of p.itemCents.entries())
+      items.push({ id: `${p.key}-${i + 1}`, lotId: p.lot ? p.key : null, costCents });
+  }
+  const attached = (step) => {
+    const lots = new Set();
+    const loose = new Set();
+    for (const p of ex.purchases) {
+      if (!p[step]) continue;
+      if (p.lot) lots.add(p.key);
+      else loose.add(`${p.key}-1`);
+    }
+    return { lots, items: loose };
+  };
+  return { items, before: attached("before"), after: attached("after") };
+}
+
+/** The receipt check worked here without the app, as the Inventory page shows it; the test checks it against the app. */
+export function noReceiptsSteps(ex = NO_RECEIPTS_EXAMPLE) {
+  const { items, before, after } = noReceiptsInventory(ex);
+  const step = (w) => {
+    let covered = 0;
+    let coveredCents = 0;
+    let zeroCost = 0;
+    const missing = [];
+    for (const i of items) {
+      if (i.costCents <= 0) zeroCost++;
+      else if (w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId))) {
+        covered++;
+        coveredCents += i.costCents;
+      } else missing.push(i);
+    }
+    return {
+      items: items.length,
+      covered,
+      coveredCents,
+      zeroCost,
+      missing: missing.length,
+      missingCents: missing.reduce((s, i) => s + i.costCents, 0),
+    };
+  };
+  return [step(before), step(after)];
+}
+
+function resellerNoReceipts() {
+  const path = "/reseller-no-receipts";
+  const title = "No receipts? Rebuilding a reseller's cost records";
+  const description =
+    "Bought stock with cash at a garage sale, or the receipt faded? What the IRS asks for and how to rebuild the record from statements and photos.";
+  const ex = NO_RECEIPTS_EXAMPLE;
+  const [s1, s2] = noReceiptsSteps(ex);
+  const usd = (c) => `$${(c / 100).toFixed(2)}`;
+  const total = (p) => p.itemCents.reduce((s, c) => s + c, 0);
+  const allCost = ex.purchases.reduce((s, p) => s + total(p), 0);
+  const withCost = s1.items - s1.zeroCost;
+  const rows = ex.purchases
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.what)}</th><td>${esc(shortDate(p.date))}</td><td>${usd(total(p))} (${esc(p.paid)})</td><td>${esc(p.evidence)}</td><td>${p.before ? "yes" : "no"}</td><td>${p.after ? "yes" : "no"}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "Can I deduct inventory I bought without a receipt?",
+      a: `A receipt is the easiest proof, not the only one. The IRS lists canceled checks, register tapes, card slips, statements and invoices, and says “${COMBINATION_QUOTE}” What the law asks is records “${REG_6001_QUOTE}” on the return (Treas. Reg. 1.6001-1). A cost with nothing at all behind it is the one most at risk if the return is ever examined.`,
+    },
+    {
+      q: "Is a bank or card statement enough?",
+      a: `It proves you paid: Publication 583 says “${STATEMENTS_QUOTE}” It does not say what you bought: “${PAYMENT_ALONE_QUOTE}” Pair the statement line with something that shows the payment was for stock, such as photos of the haul or the listings of what came from it.`,
+    },
+    {
+      q: "Can I estimate my cost of goods?",
+      a: `A figure you can tie to evidence (a withdrawal, a sale listing, photos, the items themselves) is a reconstruction; a round number with nothing behind it is a guess. Write down how you rebuilt each figure and from what, and date the note. Car expenses are stricter: the tax code allows them only with records or “${IRC_274D_QUOTE}”, which is why the mileage log matters.`,
+    },
+    {
+      q: "Should I write myself a receipt?",
+      a: "Not one that pretends to be the seller's. A note in your own name, dated when you wrote it, saying what you bought, where, when and for how much, and that you wrote it later from the evidence you list, is an honest record. A document made to look like it came from the seller is not.",
+    },
+    {
+      q: "How long do I keep receipts for stock?",
+      a: `Publication 583: “${KEEP_PROPERTY_QUOTE} disposition.” For stock, that is counted from the year it sells, not the year you bought it: an item bought in 2024 and sold in 2026 needs its receipt until the period for the 2026 return runs out, generally 3 years after that return is filed, 6 if the income left off is more than 25% of the gross income the return shows.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A lot of good stock is bought where no receipt is printed: an estate sale, a garage sale, a cash bin price. Thermal receipts fade. Then tax season comes, cost of goods is the largest deduction a reseller has, and the shoebox is half empty. Leaving the cost off means paying tax on the full sale price; making a number up is worse. There is a middle path, and it starts with what the IRS actually asks for.</p>
+  <h2>What the IRS asks for</h2>
+  <p>The law asks every business for records &ldquo;${esc(REG_6001_QUOTE)}&rdquo; on its return (<a href="${REG_6001_URL}">Treas. Reg. 1.6001-1(a)</a>). For what you buy to resell, the IRS page on <a href="${IRS_RECORDS_URL}">what records to keep</a> spells it out: &ldquo;${esc(PURCHASES_DOCS_QUOTE)}&rdquo;</p>
+  <p>That is five things: who you paid, how much, proof you paid, when, and what it was. A till receipt carries all five at once, which is why it is the easy case. Without one, you show them separately, and the same page allows that: &ldquo;${esc(COMBINATION_QUOTE)}&rdquo;</p>
+  <h2>Where the five things are when the receipt is not</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">What to show</th><th scope="col">Where it may still be</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Proof you paid, and how much</th><td>The card or bank statement line; an ATM withdrawal the same day for a cash buy; the PayPal, Venmo or Cash App payment to the seller</td></tr>
+      <tr><th scope="row">Who you paid</th><td>The statement's payee name; the estate or garage sale's listing online, with its address; the seller's messages on Marketplace</td></tr>
+      <tr><th scope="row">When</th><td>The statement date; the sale listing's dates; the date on your phone's photos of the haul</td></tr>
+      <tr><th scope="row">What it was for</th><td>Photos of the haul; the store's price tags still on the items; the listings you made of what came from it; the order history at an online store or marketplace you sourced from</td></tr>
+    </tbody>
+  </table></div>
+  <p>Statements carry real weight. Publication 583 (<a href="${PUB_583_URL}">&ldquo;What if I don't have a canceled check?&rdquo;</a>): &ldquo;${esc(STATEMENTS_QUOTE)}&rdquo; For a card payment, the statement must show the amount charged, the payee's name and the transaction date. But it goes straight on: &ldquo;${esc(PAYMENT_ALONE_QUOTE)}&rdquo; A charge at a thrift store could be a shirt for you. The photos and listings are what tie it to stock.</p>
+  <h2>One year, rebuilt</h2>
+  <p>An invented 2026 of buying: six purchases, ${s1.items} items, ${usd(allCost)} of cost. &ldquo;Attached before&rdquo; is the receipts in the books in December; &ldquo;after&rdquo; is once the seller has gone looking.</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Purchase</th><th scope="col">Date</th><th scope="col">Paid</th><th scope="col">What can be found</th><th scope="col">Attached before</th><th scope="col">After</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>In December, ${s1.covered} of the ${withCost} items with a cost have a receipt behind them (${usd(s1.coveredCents)}); ${s1.missing} have none, ${usd(s1.missingCents)} of cost. The side table cost nothing and needs no record.</p>
+  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it.</p>
+  <p>The record player is the honest gap: ${usd(total(ex.purchases[2]))} in cash, and no trace of it. It still cost what it cost, but it is the figure least likely to stand if the return is examined. Whether to claim a cost with nothing behind it is a call to make with a tax professional; what not to do is make a record for it now that pretends to be from the time.</p>
+  <h2>Do not</h2>
+  <ul>
+    <li>Make a receipt that looks like it came from the seller. Your own note, dated when you wrote it and saying it is a reconstruction, is a record; a document dressed up as theirs is not.</li>
+    <li>Put a round number on a year's sourcing (&ldquo;about $3,000 at thrift stores&rdquo;) with nothing under it. Rebuild purchase by purchase, so each figure points at its evidence.</li>
+    <li>Rebuild your mileage from memory alone. A car is listed property (<a href="https://www.law.cornell.edu/uscode/text/26/280F">IRC 280F(d)(4)</a>: A car is listed property, and the tax codeldquo;any passenger automobileA car is listed property, and the tax coderdquo;), and the tax code allows its costs only with records or &ldquo;${esc(IRC_274D_QUOTE)}&rdquo; (<a href="${IRC_274_URL}">IRC 274(d)</a>). For incomplete records the IRS wants &ldquo;${esc(INCOMPLETE_QUOTE)}&rdquo; (<a href="${PUB_463_URL}">Publication 463</a>). Calendar entries, the estate sale listings and the statement lines for each stop are that evidence; more in <a href="${href("/mileage-deduction")}">the mileage deduction</a>.</li>
+  </ul>
+  <h2>How long to keep them</h2>
+  <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
+  <h2>Next year, in ${esc(SITE_NAME)}</h2>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough, so a rebuilt record is labelled as one by your own note, not by the app.</p>
+  <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
+  <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "noreceipts" })}</div>`;
+  const text = `# ${title}
+
+Stock bought at estate and garage sales often has no receipt, and thermal receipts fade. Leaving the cost off means paying tax on the full sale price; making a number up is worse.
+
+## What the IRS asks for
+
+Treas. Reg. 1.6001-1(a) (${REG_6001_URL}): records "${REG_6001_QUOTE}". IRS, what records to keep (${IRS_RECORDS_URL}): "${PURCHASES_DOCS_QUOTE}" And: "${COMBINATION_QUOTE}"
+
+## Where the five things are when the receipt is not
+
+${mdList([
+  "Proof you paid, and how much: the card or bank statement line; a same-day ATM withdrawal; the payment app's record.",
+  "Who you paid: the statement's payee; the sale's online listing; the seller's messages.",
+  "When: the statement date; the listing's dates; the photos' dates.",
+  "What it was for: photos of the haul; price tags; your listings of the items; online order history.",
+])}
+
+Publication 583 (${PUB_583_URL}): "${STATEMENTS_QUOTE}" But: "${PAYMENT_ALONE_QUOTE}"
+
+## One year, rebuilt (invented)
+
+${mdList(ex.purchases.map((p) => `${p.what}, ${p.date}, ${usd(total(p))} (${p.paid}): ${p.evidence} Attached before: ${p.before ? "yes" : "no"}; after: ${p.after ? "yes" : "no"}.`))}
+
+Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}). The record player has no trace; whether to claim it is a call for a tax professional.
+
+## Do not
+
+${mdList([
+  "Make a receipt that looks like it came from the seller. A dated note of your own that says it is a reconstruction is a record.",
+  "Put a round number on a year's sourcing with nothing under it.",
+  `Rebuild mileage from memory alone: IRC 274(d) (${IRC_274_URL}) allows car costs only with records or "${IRC_274D_QUOTE}". Publication 463 (${PUB_463_URL}): "${INCOMPLETE_QUOTE}"`,
+])}
+
+## How long to keep them
+
+Generally 3 years after the return is filed, 6 if the income left off is more than 25% of the gross income the return shows. Publication 583: "${KEEP_PROPERTY_QUOTE} disposition." For stock, that is counted from the year it sells.
+
+## In ${SITE_NAME}
+
+The Inventory page's "Receipts for what you paid" panel counts the year's purchases with a receipt behind their cost and names the costliest without one. Receipts go on a lot (covering every item in it) or an item; the check counts any file and does not judge it. "Fill from a receipt photo" reads a till receipt on your device. Wording read ${NO_RECEIPTS_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "No receipts", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-returns: the searches resellers make about returns and refunds ("ebay returns taxes", "how to record
 // refunds as a reseller", "returns and allowances schedule c", "returning inventory to the store taxes"). It
 // covers the three kinds of return the app books, each as the app books it (apps/seller-books ROADMAP, Done):
@@ -13782,6 +14092,7 @@ export function allPages() {
     storageUnitTaxes(),
     tradingCardTaxes(),
     unsoldInventory(),
+    resellerNoReceipts(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
     bookFlippingTaxes(),

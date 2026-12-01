@@ -170,10 +170,12 @@ export function moneyView(order) {
 export function nextAction(order, { checkoutUrl = null, contactEmail = null } = {}) {
   const number = str(order && order.number);
   const contact = contactEmail && EMAIL_RE.test(contactEmail) ? contactEmail : null;
-  const reach = contact ? `email ${contact} with ${number} in the subject line` : 'reply to Petal & Wing quoting your order number';
+  const reach = contact ? `email ${contact} with ${number} in the subject line` : 'reply to Für Leya quoting your order number';
   const apparel = Array.isArray(order && order.lines) && order.lines.some((l) => l && l.kind === 'apparel');
   const pay = checkoutHref(checkoutUrl, number);
-  // Only stages this order's own timeline has (jewelry skips toile and fitting).
+  // Atelier pieces get their own in-person fitting; factory pieces are cut from the fit block.
+  const atelier = apparel && order.lines.some((l) => l && l.kind === 'apparel' && (l.route || order.route) === 'atelier_one_off');
+  // Only stages this order's own timeline has (jewelry skips the fit block and fitting).
   const path = timeline(order).map((t) => t.status);
   const nexts = nextStatuses(order).filter((s) => path.includes(s)).map((s) => STATUS_LABELS[s]);
   const then = nexts.length ? ` Next stage: ${nexts.join(' or ')}.` : '';
@@ -182,18 +184,18 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
       return {
         who: 'you',
         title: 'Waiting for your written quote',
-        text: `Send the order file to Petal & Wing if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
+        text: `Send the order file to Für Leya if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
         // The deposit is paid only after the client accepts the written quote.
         action: pay ? { label: `Accepted your quote? Pay the deposit (quote ${number} at checkout)`, href: pay } : null,
       };
     case 'deposit_paid':
       return apparel
-        ? { who: 'you', title: 'Check your measurements', text: `The deposit is in and the maker is drafting your pattern. If any measurements are missing, add them now: the pattern is not cut until they are in.${then}`, action: { label: 'Review measurements', href: 'measure.html' } }
-        : { who: 'maker', title: 'Your piece is going into production', text: `The deposit is in. Jewelry has no toile or fitting, so the maker moves straight to making it.${then}` };
+        ? { who: 'you', title: 'Check your measurements', text: `The deposit is in and the maker is starting from your measurements (your fit block, if you have one). If any measurements are missing, add them now: the pattern is not cut until they are in.${then}`, action: { label: 'Review measurements', href: 'measure.html' } }
+        : { who: 'maker', title: 'Your piece is going into production', text: `The deposit is in. Jewelry needs no fit block or fitting, so the maker moves straight to making it.${then}` };
     case 'pattern_toile':
-      return { who: 'maker', title: 'Your pattern and toile are being made', text: `A toile is a test garment in plain cloth, made from your pattern so the fit can be checked before your fabric is cut. The maker will be in touch to arrange a fitting.${then}` };
+      return { who: 'maker', title: 'Your fit block and patterns are being made', text: `If this is your first garment order, the maker is making your fit block: a bodice, skirt and trouser toile (test garments in plain cloth) cut to your measurements, so your fit is checked once before any fabric is cut. Each piece's pattern is then generated from your corrected block; there is no toile per piece.${atelier ? ' Atelier pieces also get a fitting of their own.' : ''} The maker will be in touch to arrange a fitting if one is needed.${then}` };
     case 'fitting':
-      return { who: 'you', title: 'Your fitting', text: `Try the toile on and tell the maker what feels wrong: tight, loose, long, short. If it needs another round, the order goes back to pattern and toile; that is normal and included.${then}` };
+      return { who: 'you', title: 'Your fitting', text: `Try on the fit block toile${atelier ? ' (or, for an atelier piece, the piece itself)' : ''} and tell the maker what feels wrong: tight, loose, long, short. The corrections are saved to your fit block and used for every later piece. If it needs another round, the order goes back a stage; that is normal and included.${then}` };
     case 'production':
       return { who: 'maker', title: 'Your pieces are being made', text: `Nothing is needed from you right now. The balance is due before the order ships.${then}` };
     case 'finishing':
@@ -203,11 +205,11 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
     case 'delivered':
       return { who: 'you', title: 'Delivered', text: `Wear it a little before you decide. Alterations for fit are included; made-to-order pieces cannot be returned for change of mind. To ask for an alteration, ${reach}.` };
     default:
-      return { who: 'maker', title: 'Status unknown', text: 'This order has a status this page does not know. Please contact Petal & Wing.' };
+      return { who: 'maker', title: 'Status unknown', text: 'This order has a status this page does not know. Please contact Für Leya.' };
   }
 }
 
-/** History entries, newest first, with labels and dates (notes included, e.g. a second toile round). */
+/** History entries, newest first, with labels and dates (notes included, e.g. a second fit block round). */
 export function historyView(order) {
   const h = (order && Array.isArray(order.history) && order.history) || [];
   return h.map((e) => ({
@@ -409,7 +411,7 @@ export async function init(doc = document) {
     try { text = await file.text(); } catch { showError('That file could not be read.'); return; }
     const { order, problems } = parseOrderFile(text);
     if (!order) {
-      showError(`That file is not a Petal & Wing order file: ${problems.slice(0, 3).join('; ')}.`);
+      showError(`That file is not a Für Leya order file: ${problems.slice(0, 3).join('; ')}.`);
       usage.count('order_status:bad_file');
       return;
     }
