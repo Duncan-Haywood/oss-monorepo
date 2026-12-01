@@ -293,6 +293,13 @@ itself, hosting and storing drawings, payment fees, a refund reserve and support
 that uses its whole allowance. The price is that cost plus a margin of roughly one and a half to two
 and a half times, and RFQ allowances are set so no plan sells below that.
 
+#### Cancelling and refunds
+
+Cancel any time; you keep the paid plan to the end of the period you paid for. If a paid plan is
+not right for your shop, you get a full refund within 30 days of your first paid payment
+(Refund Policy). Use of the app is governed by its
+Terms of Service.
+
 #### What counts as an RFQ
 
 One customer request, with any number of parts, up to 10 drawing pages. Bigger packages count once
@@ -1807,6 +1814,210 @@ part needs a bake, and the currents, efficiencies, thicknesses, bake times, pric
 are made up. Check every quote before you send it.
 
 ### Quote your next plating job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote passivation
+
+Source: https://marisstella.app/jobshop/how-to-quote-passivation
+
+Guide
+
+## How to quote passivation
+
+Passivating stainless is a short trip down a tank line, so the quote is set less by the
+acid than by the basket: how many parts fit without touching, how many trips the order takes, and
+the lot charge, certificate and lab test that cost the same for 50 parts as for
+5,000. Here is the method, a worked example at 50,
+500 and 5,000 stainless fittings in citric acid and in nitric acid with
+a lab test, and the quantity that saves a whole trip.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The alloy and its
+condition (free-machining grades and hardened martensitic grades behave differently in the acid),
+the specification and the method or type it names (citric or nitric, and any oxidiser), the tests
+it asks for and who runs them, a certificate of conformance or test report, packaging, and whether
+the parts arrive clean or still carry cutting oil. A missing method or test is a question to the
+customer, not a guess.
+
+- Work out a part's wetted area and weight. Every face the acid touches counts:
+the outside, bores and both ends. The area drives chemistry; the weight checks the basket.
+
+- Find the parts per basket. A basket takes at most its weight limit, and at most
+the spots that keep parts from nesting, touching or holding acid in a pocket. The basket holds the
+lesser of the two; the trip holds that × the baskets the tanks take together.
+
+- Time the trip and share it. The cleaner, rinses, acid, final rinses and drying
+are one cycle for the whole trip. The cycle ÷ the parts in a trip is each part's share of the line,
+rounded up to the time you type.
+
+- Charge the once-per-job work once. The bath concentration check before the job
+and the verification test on sample parts are setups; the certificate is written once per lot; an
+outside lab test is billed per lot, whatever the count.
+
+- Add an allowance for parts that come back. Parts that fail the test or show
+stains are cleaned and passivated again, or rejected, so plan the parts started, not just the parts
+shipped.
+
+- Add a lot charge, quote every quantity and count the trips. Then repeat the sum
+at each break and check how many trips the starts take, and how full the last one is.
+
+### A worked example
+
+Customer-supplied turned 303 stainless fittings, 1 in across with a
+0.5 in through bore, 2 in long, quoted two ways: in citric acid with a
+certificate of conformance, and in nitric acid with a lab test sent out once per lot.
+Every number here is made up to show the arithmetic; they are not typical tank
+times, temperatures, basket sizes, chemistry costs, lab prices, rates or allowances for any alloy,
+specification, line, region or trade, and nothing here says which method or test a part needs. Use
+your own. The only physics is a cylinder's area and volume and stainless steel's density.
+
+- Area and weight: the outside π × 1 × 2, the
+bore π × 0.5 × 2 and the two ring-shaped ends come to
+10.60 sq in, 0.0736 sq ft. The ring × the length is
+the metal's volume; × 0.29 lb per cubic inch it weighs
+0.342 lb.
+
+- Parts per basket: the 60 lb limit would take
+175 fittings, but the basket has 120 spots, so it holds
+120:
+the spots, not the weight, set it.
+The tanks take 2 baskets, so a trip is 240 parts.
+
+- Load the baskets at the Bench at
+$55.00 an hour: 0.1 min a part, one part to a spot.
+
+- The line, passivation line at
+$75.00 an hour: 40 min of cleaning, rinses and drying
+plus 20 min in citric is a 60 min trip, 0.25 min a
+part; with 30 min in nitric a 70 min trip,
+0.2917 min a part, typed as 0.3. The bath check is
+15 min once per job.
+
+- Unload, inspect and bag at the Bench:
+0.15 min a part, and 20 min of verification
+testing on sample parts once per job.
+
+- Chemistry and certificate: $0.15 a sq ft in citric
+is $0.01 a part, $0.30 in nitric
+$0.02; the certificate of conformance is $15.00 a
+lot. Both are marked up 20%.
+
+- Lab test: in the nitric quote, a salt spray test at an outside lab at
+$185.00 a lot, marked up 15% as an outside
+service.
+
+- Parts that come back: 1% of the parts started, so
+50, 500 and 5,000 are priced on 51,
+506 and 5,051 started.
+
+- Markup and lot charge: none on labor (the shop rates are taken to hold the margin
+already); a $150.00 minimum per line as the lot charge.
+
+Citric, with a certificate, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.
+Line50 fittings500 fittings5,000 fittings
+
+Parts started515065,051Setup (bath check, verification test)$37.08$37.08$37.08Run time$27.63$274.09$2,735.96Lab test (outside, per lot)$0.00$0.00$0.00Chemistry and certificate$15.50$20.00$65.00Cost$80.21$331.17$2,838.04Markup$3.10$4.00$13.00Lot charge (line minimum)$66.69$0.00$0.00Price each$3.00$0.671$0.571Line total$150.00$335.50$2,855.00
+
+Nitric, with a lab test per lot: the same fittings, a longer acid step, dearer chemistry and a lab test billed once per lot.
+Line50 fittings500 fittings5,000 fittings
+
+Parts started515065,051Setup (bath check, verification test)$37.08$37.08$37.08Run time$30.82$305.71$3,051.65Lab test (outside, per lot)$185.00$185.00$185.00Chemistry and certificate$16.00$25.00$115.00Cost$268.90$552.79$3,388.73Markup$30.95$32.75$50.75Lot charge (line minimum)$0.00$0.00$0.00Price each$6.00$1.18$0.688Line total$300.00$590.00$3,440.00
+
+Then count the trips the starts need, against the line minutes the per-part share charges:
+
+The line in citric: trips of 240 parts, 60 min each, at $75.00 an hour.
+FittingsStartedTripsMinutes runMinutes chargedNot recovered
+50511 (last 51)6012.75$59.065005063 (last 26)180126.5$66.885,0005,05122 (last 11)1,3201262.75$71.56
+
+What the tables show:
+
+- The small lot is all fixed cost. 50 fittings start
+51, a trip a fifth full of the 240 it holds: the line runs 60 min while the shares
+charge 12.75, $59.06 not recovered. In citric the
+$150.00 minimum adds $66.69, so the order
+is $150.00, $3.00 a part.
+
+- The lab test sets the small nitric price. At 50 parts the
+lab's $185.00 is 69% of the
+cost and the order comes to $300.00, above the minimum on its own; at
+5,000 it is $0.037 a part.
+Ask whether the test is wanted per lot, per shipment or per year before you price it.
+
+- The last trip is the expensive one. 500 parts start
+506: 3 trips, the last with 26 parts in it, and
+$66.88 of line time the shares do not pay for. 475 parts start
+480 and fit in 2 full trips; when the customer's count is near a trip size, offer that quantity too.
+
+- Spots, not weight, fill the basket, so quote per part. The basket is full at
+120 fittings with weight to spare, so a price per pound would charge a heavy
+part more for the same spot. In citric these come to $1.96 a pound at 500 and
+$1.67 at 5,000; a lighter part in the same spot would pay more a pound for
+the same line time.
+
+- Chemistry is pennies; the trip is the cost. The acid and cleaner are
+$0.01 to $0.02 a part, against
+$0.54 of station time a part at
+5,000 in citric. The acid step's minutes move the price more than its price does:
+nitric's longer step is $0.688 against $0.571 each at 5,000, with
+the lab test spread thin.
+
+- Round the share up, not down. Nitric's 0.2917 min
+a part typed as 0.3 charges 2.9% more line time than a full trip
+runs, which a part-full last trip soon uses up.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the pound when spots fill the basket. Small, light parts that must
+not touch take the line's time by count, not by weight.
+
+- Forgetting the parts still carry oil. Parts that arrive dirty need a longer or
+extra clean before the acid; ask, or quote it as its own step.
+
+- Leaving the test and the paperwork off. A verification test, a lab test and a
+certificate cost the same on a small lot as a big one; price each where it belongs, per job or per
+lot.
+
+- No lot charge. A trip with a handful of parts runs the same cycle as a full
+one.
+
+- Ignoring blind holes and pockets. Parts that trap acid need fewer to a basket,
+more rinsing, or a rack; that changes the spots and the trip.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, fill baskets or count trips: you work out the area and
+weight, the parts per trip and each station's share, and type them in. Each quote line then carries
+the customer's parts as customer-supplied material (no material charge), one operation per station at
+that station's rate (bench and passivation line), the bath check and the verification test as setups
+charged once per quantity break, the chemistry as an extra per part and the certificate as an extra
+per lot, the lab test as an outside finishing operation with its lot charge, the allowance for parts
+that come back as fallout, so the station shares are priced on the parts started, and the line minimum
+as the lot charge. Under a dollar a part the app prices each to the tenth of a cent, so rounding up
+does not add to a big order. Both tables are priced to the cent the app gives for the same inputs,
+checked by a test in its code. The trip count is yours: the app charges each part its share. You can
+see how a quote is built.
+
+For passivation sent out to a vendor with a lot minimum rather than done in house, see
+how to quote outside
+processing; for the turned parts before they are passivated,
+how to quote CNC turning and
+how to quote Swiss machining;
+for small steel parts plated in a barrel, how
+to quote plating; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a
+shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a passivation specification requires or which
+method or test a part needs, and the tank times, basket sizes, chemistry costs, lab prices and rates in
+it are made up. Check every quote before you send it.
+
+### Quote your next passivation job this way
 
 The Early access plan is free and needs no card.
 
@@ -5463,7 +5674,9 @@ how to quote gear hobbing;
 external threads cut or rolled:
 how to quote thread rolling;
 a keyway through the bore:
-how to quote broaching.
+how to quote broaching;
+stainless parts passivated in house:
+how to quote passivation.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -5691,7 +5904,8 @@ how to quote 5-axis machining;
 for the breaks themselves, quantity price
 breaks; for passivation and plating lots,
 how to quote outside
-processing.
+processing, and for passivating on your own line,
+how to quote passivation.
 
 This page explains a common costing method. It is not accounting, tax,
 engineering or financial advice, and the speeds, feeds, limits, prices, times and rates in it are made
@@ -5881,7 +6095,9 @@ as a heat treater: how to quote heat
 treating; for anodizing on your own line, or as an anodizer:
 how to quote anodizing; for zinc
 plating in your own barrel line, or as a plater:
-how to quote plating; for what goes on the quote you send, the
+how to quote plating; for stainless
+passivation on your own line, or as a passivator:
+how to quote passivation; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -7732,6 +7948,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote heat treating
 - How to quote anodizing
 - How to quote plating
+- How to quote passivation
 - How to quote cylindrical grinding
 - How to quote gear hobbing
 - How to quote thread rolling
@@ -8874,3 +9091,196 @@ hello@marisstella.app from the address you used.
 ### Who we are
 
 Maris Stella Labs LLC.
+
+## Terms of Service
+
+Source: https://marisstella.app/jobshop/terms
+
+Legal
+
+## Terms of Service
+
+Version 2026-11-28 · Maris Stella Labs LLC. This is the same text the
+app asks every account to accept.
+
+### 1. Who we are
+
+Job Shop Quote (the "Service") is operated by Maris Stella Labs LLC, a Colorado limited liability company ("we", "us"). These Terms are an agreement between us and the company that creates an account (the "Customer", "you"). The person who accepts these Terms confirms they are authorized to do so on the company's behalf.
+
+### 2. The Service
+
+The Service helps machining and fabrication shops turn requests for quotation (RFQs) into quotes: it reads an RFQ's text and attached drawings, suggests the part details it found, prices each quantity break from the rate card you enter, produces a quote PDF and cover note, can email the quote to your customer, and keeps a log of quotes won and lost. It can also receive RFQs at an email address for your shop, share a sent quote through a customer link the customer can accept or decline through, print a job traveler, a packing slip and a certificate of conformance for a won quote, remind your estimators of quotes that are expiring or due for a follow-up, and send a won quote to your QuickBooks Online company as an invoice if an admin connects it.
+
+### 3. You are the one quoting
+
+Every price comes from your own rate card and the inputs you or your estimators enter (material, blank size, operations, setup and cycle times, finishing, extras and markups). The Service does the arithmetic; it does not know your machines, your costs, your customer's requirements or whether a part can be made as drawn. Before you send a quote, you are responsible for checking every part, quantity, price, lead time and term, and for making sure the quote is accurate and complete. Your customers rely on you, not on us. A certificate of conformance the Service prints is your shop's statement, filled in from your quote and what you type: sign it only when the parts were made and inspected as it says. The Service does not inspect parts or check that a certificate is true.
+
+- AI suggestions are suggestions. The Service uses an AI model to read RFQs and to draft cover notes. It checks each value it extracts against the RFQ text and drops values it cannot find there, but it can still misread a drawing, miss a requirement or a revision, or leave something out. A part goes onto a quote only after one of your people confirms it. Read the RFQ and the drawings yourself.
+- Customer answers are your customer's words. When a customer accepts or declines a quote through a customer link, the Service records and forwards what they typed. Whether that forms an order, and on what terms, is between you and your customer.
+- Geometry is an estimating aid. Sizes, volumes and suggested operations read from CAD files are starting points, not measurements you can rely on without checking.
+- No engineering, legal, tax or accounting advice. Nothing in the Service is engineering, manufacturing, legal, tax, accounting or financial advice, and we do not review drawings for manufacturability, export control or compliance.
+
+### 4. Accounts and sign-in
+
+You sign in with email and password. Keep your credentials secure and tell us promptly about any unauthorized use. Your shop's owners and admins decide who has access and with what role (owner, admin, estimator or viewer). You are responsible for activity under your company's accounts.
+
+### 5. Plans, fees and billing
+
+- Plans. A free plan with a monthly RFQ allowance is available while the Service is in development. Paid plans, their prices and their limits (RFQs a month and users) are shown in the app before you buy.
+- Merchant of record. Payments are processed by a third-party merchant of record (Paddle). The merchant of record is the seller of record for your purchase, handles payment, invoicing and applicable sales tax, and its own terms apply to the payment transaction.
+- Plan changes. You can upgrade, downgrade or cancel at any time from the billing page. Changes take effect as described in the app. If we change prices, we will tell you in advance and the change applies from your next billing period.
+- After a downgrade you can still read and download the quotes you created; reading new RFQs with AI beyond the plan's allowance needs a paid plan.
+- Refunds are covered by the Refund Policy.
+
+### 6. Acceptable use
+
+You agree to follow the Acceptable Use Policy. In particular, you will only upload RFQs and drawings you have the right to share with us, and you will not use the Service's email to send messages your customers did not ask for.
+
+### 7. Your content
+
+- You own your content: RFQs, drawings and CAD files, your rate card, quotes, routings and everything else you enter or upload.
+- You give us a limited, non-exclusive license to host, copy, process and transmit your content only as needed to provide, secure and support the Service for you, including sending RFQ text to the AI provider listed in the Privacy Policy to read it. This license ends when your content is deleted.
+- We do not sell your content, use it for advertising, share it with other customers, or use it to train AI models. See the Privacy Policy.
+
+### 8. Confidentiality
+
+We treat your non-public content, including your customers' drawings and your rates, costs and prices, as confidential. We use it only to provide the Service, share it only with the subprocessors listed in the Privacy Policy who need it to provide the Service, and protect it with reasonable safeguards. We may disclose information if required by law, and will tell you first where we lawfully can.
+
+Controlled data. The Service is not designed for, and you must not upload, classified information, controlled unclassified information (CUI), or technical data controlled under ITAR or the EAR, unless we have agreed otherwise in writing.
+
+### 9. Availability
+
+We work to keep the Service available, but it may be interrupted for maintenance or by events outside our control. Keep your own copies of the quotes you have sent (the PDFs) and anything else you must keep.
+
+### 10. Termination
+
+You may stop using the Service and cancel at any time. We may suspend or terminate accounts that violate these Terms or the Acceptable Use Policy, or for non-payment, with notice where practical. Before your account closes, you can download your quote PDFs and the won/lost report (CSV).
+
+### 11. Disclaimers
+
+The Service is provided "as is" and "as available". To the extent the law allows, we disclaim implied warranties, including merchantability, fitness for a particular purpose and non-infringement. Nothing in these Terms limits rights you have under law that cannot be waived.
+
+### 12. Limitation of liability
+
+To the extent the law allows, neither party is liable for indirect, incidental, special, consequential or punitive damages, or for lost orders, profits, margin or data, including losses from a quote priced too low or too high. Our total liability for any claim relating to the Service is limited to the fees you paid us in the 12 months before the claim arose.
+
+### 13. Changes to these Terms
+
+We may update these Terms. We will post the new version with a new version date and, for material changes, notify shop owners and admins in advance. You will be asked to accept the new version the next time you sign in.
+
+### 14. Governing law
+
+These Terms are governed by the laws of the State of Colorado, USA, without regard to conflict-of-law rules. Courts located in Colorado have jurisdiction over disputes, unless the law requires otherwise.
+
+### 15. Contact
+
+Maris Stella Labs LLC, Colorado, USA · hello@marisstella.app
+
+### Related
+
+- Refund Policy
+- Acceptable Use Policy
+
+- Privacy Policy (your account, rates and RFQs) and this website's privacy notice
+
+- Pricing
+
+## Refund Policy
+
+Source: https://marisstella.app/jobshop/refunds
+
+Legal
+
+## Refund Policy
+
+Version 2026-11-26 · Maris Stella Labs LLC. This is the same text the
+app asks every account to accept.
+
+### Try it free first
+
+Job Shop Quote has a free plan with a monthly RFQ allowance and no card required, so you can quote your own RFQs before you pay.
+
+### 30-day money-back guarantee
+
+If a paid plan is not right for your shop, you can request a full refund within 30 days of your first paid subscription payment.
+
+### How to request a refund
+
+- Contact us, or reply to the receipt from our merchant of record (Paddle). Tell us which shop the subscription is for.
+- Refunds are issued through the merchant of record to the original payment method, including any sales tax charged.
+- Refunds usually appear within 5–10 business days, depending on your bank.
+
+### After the first 30 days
+
+- You can cancel at any time. Cancellation stops future renewals; you keep the paid plan until the end of the period you paid for, then the free plan's limits apply. The quotes you created stay readable and downloadable.
+- Renewals after the first 30 days are generally not refundable, except where required by law or in cases of billing error or an extended outage, which we will review in good faith.
+- Unused RFQs in a month do not carry over and are not refunded.
+
+### Plan changes
+
+When you change plans, any credit or charge is handled as shown at checkout.
+
+### Contact
+
+Maris Stella Labs LLC, Colorado, USA · hello@marisstella.app
+
+### Related
+
+- Terms of Service
+- Acceptable Use Policy
+
+- Privacy Policy (your account, rates and RFQs) and this website's privacy notice
+
+- Pricing
+
+## Acceptable Use Policy
+
+Source: https://marisstella.app/jobshop/acceptable-use
+
+Legal
+
+## Acceptable Use Policy
+
+Version 2026-11-26 · Maris Stella Labs LLC. This is the same text the
+app asks every account to accept.
+
+Job Shop Quote exists to help shops quote their own work quickly and accurately. You agree not to use it to do any of the following.
+
+### Honest quoting
+
+- Send quotes for a company you are not authorized to represent, or impersonate another person or company.
+- Present a quote, a price or an AI-drafted cover note to a customer without one of your people having checked it.
+
+### Other people's data
+
+- Upload drawings, CAD files or RFQs you do not have the right to share with us, or that your customer has forbidden you to share with service providers.
+- Upload classified information, controlled unclassified information (CUI), or technical data controlled under ITAR or the EAR.
+- Enter personal information about others unless you have the right to share it with us for this purpose.
+- Invite people to your shop who should not see its rates, customers or quotes.
+
+### Email
+
+- Use the quote email to send spam or messages your customers did not ask for, or give your shop's RFQ address to lists or senders you do not expect RFQs from.
+
+### The Service
+
+- Attempt to access another shop's data, probe for vulnerabilities, or bypass access controls, plan limits or AI spending limits.
+- Overload the Service, or use it to send RFQs or files designed to make the AI model misbehave.
+- Resell or share access outside your shop without our agreement.
+
+### Enforcement
+
+We may suspend or terminate accounts that violate this policy, with notice where practical. Report misuse or security issues to us.
+
+### Contact
+
+Maris Stella Labs LLC, Colorado, USA · hello@marisstella.app
+
+### Related
+
+- Terms of Service
+- Refund Policy
+
+- Privacy Policy (your account, rates and RFQs) and this website's privacy notice
+
+- Pricing

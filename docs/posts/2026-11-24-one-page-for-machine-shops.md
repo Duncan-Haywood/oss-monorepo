@@ -1959,6 +1959,36 @@ checks every figure to the cent and checks both crossovers either side. The
 app does not time marks or plan fixtures, so that arithmetic is the
 estimator's, and the guide says so.
 
+## Update, 1 December 2026: quoting passivation by the basket
+
+A passivation quote is often a price each with a lot minimum, but what the
+line spends is trips: a basket holds only so many stainless parts that must
+not touch or trap acid, and a trip with 26 parts in it runs the same cycle as
+a full one. A new guide, [how to quote
+passivation](https://marisstella.app/jobshop/how-to-quote-passivation), works
+a made-up job of turned 303 stainless fittings (1 in across, 1/2 in bore, 2 in
+long, the customer's own parts) at 50, 500 and 5,000, in citric acid with a
+certificate and in nitric acid with a lab test sent out once per lot:
+
+- **Spots, not weight, fill the basket.** A fitting weighs 0.342 lb, so the
+  made-up 60 lb basket could take 175, but its 120 spots hold 120. Quoting by
+  the pound would charge a heavy part more for the same spot.
+- **The last trip is the expensive one.** 500 fittings with a 1% allowance
+  start 506: three trips of 240, the last with 26 parts, and $66.88 of line
+  time the per-part shares do not pay for. 475 start 480 and fit two full
+  trips, a quantity worth offering beside the customer's count.
+- **Fixed costs set the small lot.** At 50 fittings the $150 lot charge sets
+  the citric price ($3.00 each); in nitric the lab's $185 is 69% of the cost
+  and the order is $300 on its own. At 5,000 the two come to $0.571 and
+  $0.688 each, priced to the tenth of a cent as the app does under a dollar.
+
+Every tank time, basket size, chemistry cost, lab price and rate in it is
+made up, and the guide does not say what a passivation specification
+requires or which method or test a part needs. A test in Job Shop Quote's
+code prices both variants with the app's costing engine and checks every
+figure to the cent; the basket, trip and trip counts are the estimator's
+arithmetic, and the guide says so.
+
 ## Update, 1 December 2026: cutting a thread or rolling it
 
 A drawing with an external thread on a turned part leaves the estimator a

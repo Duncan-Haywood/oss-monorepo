@@ -21,6 +21,7 @@ Paid plans (not on sale yet): Shop $199/month for up to 125 RFQs; Shop Plus $399
 - [How to quote powder coating](https://marisstella.app/jobshop/how-to-quote-powder-coating): Quote in-house powder coating: area, powder from film and transfer efficiency, masking, wash, spray, oven batches, colour change and quantity breaks.
 - [How to quote heat treating](https://marisstella.app/jobshop/how-to-quote-heat-treating): Quote heat treating: part weight, parts per furnace load, soak from the thickest section, a share of each load, lot charges, re-treats and a load check.
 - [How to quote plating](https://marisstella.app/jobshop/how-to-quote-plating): Quote barrel zinc plating: price per hundred, barrel loads by weight and amps, plating time from the thickness, relief bakes, lot charges and quantity breaks.
+- [How to quote passivation](https://marisstella.app/jobshop/how-to-quote-passivation): Quote stainless passivation: parts per basket, each part's share of a trip down the line, citric vs nitric, lab tests, lot charges and quantity breaks.
 - [How to quote anodizing](https://marisstella.app/jobshop/how-to-quote-anodizing): Quote anodizing on your own line: area, amps per part, parts per load from the rectifier and racks, dye and seal, power, lot charges and quantity breaks.
 - [How to quote metal stamping](https://marisstella.app/jobshop/how-to-quote-metal-stamping): Quote stamped parts: strip layout, pitch and width, steel per part, strokes a minute, die set, plating, price per thousand and who pays for the die.
 - [How to quote tube bending](https://marisstella.app/jobshop/how-to-quote-tube-bending): Quote bent tube parts: centerline length less the bend gain, the clamp grip, parts per stick, die set and springback setup, seconds per bend, worked through.
@@ -71,6 +72,9 @@ Paid plans (not on sale yet): Shop $199/month for up to 125 RFQs; Shop Plus $399
 - [Drawing tolerance check](https://marisstella.app/jobshop/drawing-tolerance-check): Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
 - [Rate card from your spreadsheet](https://marisstella.app/jobshop/machine-shop-rate-spreadsheet): Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
 - [Privacy](https://marisstella.app/jobshop/privacy): This site stores nothing that identifies you: no forms, no cookies, only cookieless visit counts. The Job Shop Quote app has its own privacy policy.
+- [Terms of Service](https://marisstella.app/jobshop/terms): The terms a shop accepts to use Job Shop Quote: you check each quote, plans and billing, your content, confidentiality, liability and the law.
+- [Refund Policy](https://marisstella.app/jobshop/refunds): Job Shop Quote's refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.
+- [Acceptable Use Policy](https://marisstella.app/jobshop/acceptable-use): What Job Shop Quote may not be used for: unchecked quotes, drawings you may not share, CUI or ITAR data, spam, or getting round its limits.
 
 ## Optional
 

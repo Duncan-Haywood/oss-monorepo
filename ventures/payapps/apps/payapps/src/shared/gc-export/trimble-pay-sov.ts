@@ -206,6 +206,7 @@ export function trimblePaySovWorkbook(
   return writeXlsx(template.sheetName, trimblePaySovRows(template, roles, lines), widths);
 }
 
+// csv-safe: importer-only. Trimble Pay's template stores text as typed, so no apostrophe (csv-safe.ts).
 const csvCell = (v: XlsxCell): string => {
   const s = v === null ? "" : typeof v === "string" ? v : String(v.number);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

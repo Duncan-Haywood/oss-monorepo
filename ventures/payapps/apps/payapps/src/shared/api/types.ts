@@ -45,6 +45,14 @@ import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
 import type { MillerServiceMethod } from "../miller-log";
+import type {
+  OshaCaseType,
+  OshaCoverage,
+  OshaDates,
+  OshaOutcome,
+  OshaPrivacyReason,
+  OshaSummary,
+} from "../osha-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
 import type { PropertyType } from "../property-type";
@@ -712,6 +720,7 @@ export interface NoticeFormDto {
 export interface NoticeOverviewDto {
   /** Whether the org's plan includes lien waivers and notices (Crew and up). */
   enabled: boolean;
+  /** The query's state, else the job's property state (`lienState`), else null. */
   state: string | null;
   notices: NoticeFormDto[];
   /** States with an encoded notice (Arizona, California, Florida, Michigan, Ohio, Texas and Wyoming today). */
@@ -974,8 +983,13 @@ export interface WaiverOverviewDto {
   suggestedKind: WaiverKind;
   /** Prefill from the job and pay app; the editor shows only the keys the chosen form declares. */
   prefill: Record<string, string | number>;
-  /** Forms for `state` (the query's, else the last waiver's on this job), or [] when none is known. */
+  /**
+   * Forms for `state` (the query's, else the last waiver's on this job, else the job's property
+   * state), or [] when none is known.
+   */
   state: string | null;
+  /** States whose statutory waiver text is encoded (the panel's picker lists them first). */
+  statutoryStates: string[];
   forms: WaiverFormDto[];
   /**
    * Forms offered beside `forms` for only some jobs in the state, each with `appliesTo`
@@ -1998,4 +2012,54 @@ export interface TimesheetPostDto {
   skipped: number;
   jobs: { projectId: string; projectName: string; added: number; skipped: number }[];
   week: TimesheetWeekDto;
+}
+
+/** One OSHA 300 Log case as typed, with the name the log prints (src/shared/osha-log.ts). */
+export interface OshaCaseDto {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  caseNumber: string;
+  employeeName: string;
+  /** "Privacy case" for a privacy concern case, else the employee's name. */
+  logName: string;
+  jobTitle: string | null;
+  occurredOn: string;
+  location: string | null;
+  description: string;
+  outcome: OshaOutcome;
+  daysAway: number;
+  daysRestricted: number;
+  caseType: OshaCaseType;
+  privacyReason: OshaPrivacyReason | null;
+  updatedAt: string;
+}
+
+export interface OshaYearDto {
+  year: number;
+  establishmentName: string | null;
+  establishmentAddress: string | null;
+  naics: string | null;
+  peakEmployees: number | null;
+  averageEmployees: number | null;
+  hoursWorked: number | null;
+  certifiedBy: string | null;
+  certifiedTitle: string | null;
+  certifiedOn: string | null;
+}
+
+/** GET /osha-log?year=: one year's log, its 300A totals, dates and who keeps and files. */
+export interface OshaLogDto {
+  year: number;
+  /** Years with a case or a saved summary, newest first (always including this one). */
+  years: number[];
+  companyName: string;
+  cases: OshaCaseDto[];
+  summary: OshaSummary;
+  settings: OshaYearDto;
+  coverage: OshaCoverage;
+  dates: OshaDates;
+  /** What the 300A still lacks before it can be certified and posted. */
+  missing: string[];
+  today: string;
 }

@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKm3KpwnquYaeeCUwX4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:31:40Z",
+  "ended": "2026-12-01T05:40:18Z",
+  "wall_minutes": 8.77,
+  "tokens_in": 10296078,
+  "tokens_out": 48730,
+  "cost_usd": 4.4738,
+  "tool_calls": 78,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20937",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A heredoc writing two test files was refused by the shell safety check (it could not parse the command); rewrote them with the Write tool."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Not done' gaps for payapps (address prefill, waiver panel state picker, Miller notice log) were already claimed or done; picking cost ~15 min across payapps, seller-books, einvoice and takeoff before landing on an unclaimed front-door topic. Every bet's Next list waits on demand and parallel runs hold the gaps."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Start here' says fewest front-door PRs is bet #3 (14) while its own counts show bet #1 at 12."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: passivation update)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3), IDEAS empty, routed ventures/1. New engine-checked guide /how-to-quote-passivation for bet #2. Verification: jobshop-site unit 254/254 and worker 13/13; jobshop-quote site-passivation + site-plating example tests pass (engine toEqual on every break); tsc clean in both apps; biome clean; catalogue re-exported.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d3c9cd6b-e7f5-5ac3-a4bb-ce18ffd9cd5a",
+    "transcripts": 1,
+    "first": "2026-12-01T05:31:40Z",
+    "last": "2026-12-01T05:40:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 141,
+        "output": 48730,
+        "thinking": 8826,
+        "cache_read": 10111392,
+        "cache_write_5m": 0,
+        "cache_write_1h": 184545,
+        "api_equivalent_usd": 4.4738,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 141,
+      "output": 48730,
+      "thinking": 8826,
+      "cache_read": 10111392,
+      "cache_write_5m": 0,
+      "cache_write_1h": 184545,
+      "api_equivalent_usd": 4.4738,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 73,
+      "Write": 4,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.77,
+      "active_minutes": 8.77,
+      "model_minutes": 6.87,
+      "tool_minutes": 1.9,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "similar engine-checked guide PRs (plating #20891): example model, page, two tests, links, post update",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 134.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

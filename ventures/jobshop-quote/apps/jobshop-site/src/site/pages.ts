@@ -91,6 +91,7 @@ import {
   cutCostPerPartCents as laserCutCostPerPartCents,
   priceLaserExample,
 } from "./laser-example";
+import { acceptableUsePage, refundsPage, termsPage } from "./legal";
 import {
   EXAMPLE as MARKING_EXAMPLE,
   type MarkingBreak,
@@ -129,6 +130,15 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import {
+  largestQuantityInLoads,
+  EXAMPLE as PASS_EXAMPLE,
+  type PassBreak,
+  type PassLoadCheck,
+  type PassVariantResult,
+  pricePassivationExample,
+  STAINLESS_LB_PER_IN3,
+} from "./passivation-example";
 import {
   dxfMeasures as dxfPlasmaMeasures,
   dxfSuggestionMinutes as dxfPlasmaSuggestionMinutes,
@@ -849,6 +859,11 @@ export function pricingPage(ctx: RenderContext): Html {
     itself, hosting and storing drawings, payment fees, a refund reserve and support time, for a shop
     that uses its whole allowance. The price is that cost plus a margin of roughly one and a half to two
     and a half times, and RFQ allowances are set so no plan sells below that.</p>
+    <h3>Cancelling and refunds</h3>
+    <p>Cancel any time; you keep the paid plan to the end of the period you paid for. If a paid plan is
+    not right for your shop, you get a full refund within 30 days of your first paid payment
+    (<a class="link" href="${href(ctx, "/refunds")}">Refund Policy</a>). Use of the app is governed by its
+    <a class="link" href="${href(ctx, "/terms")}">Terms of Service</a>.</p>
     <h3>What counts as an RFQ</h3>
     <p>One customer request, with any number of parts, up to 10 drawing pages. Bigger packages count once
     per 10 pages. Re-reading, editing and re-pricing the same RFQ doesn't count again.</p>
@@ -2963,6 +2978,243 @@ export function platingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next plating job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches passivation shops and machine shops with their own stainless line make
+ * ("how to quote passivation", "passivation cost per part", "citric vs nitric passivation cost",
+ * "passivation lot charge"). Method plus one made-up job of turned 303 stainless fittings: the wetted area
+ * and weight, parts per basket as the lesser of the basket's weight limit and the spots that keep parts
+ * apart, each part's share of a trip down the line, the bath check and verification test as setups,
+ * chemistry per part, the certificate per lot, an outside lab test with its lot charge, priced in
+ * ./passivation-example in citric and in nitric with a lab test to the cent the app's costing engine
+ * gives (apps/jobshop-quote/test/unit/site-passivation-example.test.ts), then checked against the whole
+ * trips the starts need. No industry figures, specification values, bath recipes or labs' prices are
+ * quoted.
+ */
+export function passivationGuidePage(ctx: RenderContext): Html {
+  const e = PASS_EXAMPLE;
+  const r = pricePassivationExample(e);
+  const [citric, nitric] = r.variants;
+  if (!citric || !nitric) throw new Error("the passivation guide prices two variants");
+  const [small, mid, large] = citric.breaks;
+  const [nSmall, nMid, nLarge] = nitric.breaks;
+  const [lSmall, lMid] = citric.loads;
+  const lab = nitric.finishing[0];
+  if (!small || !mid || !large || !nSmall || !nMid || !nLarge || !lSmall || !lMid || !lab)
+    throw new Error("the passivation guide example quotes three quantities");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const each = (b: PassBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const perLb = (b: PassBreak) =>
+    usdCents(Math.round(b.totalCents / (b.quantity * r.weightLbPerPart)));
+  const lineRoundingPct = ((nitric.lineMinutes / nitric.lineMinutesExact - 1) * 100).toFixed(1);
+  const wholeTrips = lMid.loads - 1;
+  const fitsTrips = largestQuantityInLoads(wholeTrips, r.partsPerLoad, e.falloutBps);
+  const fitsStarts = startsFor(fitsTrips, e.falloutBps);
+  const v0 = e.variants[0];
+  const v1 = e.variants[1];
+  if (!v0 || !v1) throw new Error("the passivation guide prices two variants");
+  const lines: [string, (b: PassBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (bath check, verification test)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Lab test (outside, per lot)", (b) => usdCents(b.finishingCents)],
+    ["Chemistry and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: PassVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: PassLoadCheck) =>
+    html`<tr><th scope="row">${n(l.quantity)}</th><td>${n(l.starts)}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${n(l.minutesRun)}</td><td>${l.chargedMinutes}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  const loadTable = (res: PassVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">${e.partName[0]?.toUpperCase()}${e.partName.slice(1)}s</th><th scope="col">Started</th><th scope="col">Trips</th><th scope="col">Minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${res.loads.map(loadRow)}</tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote passivation</h1>
+    <p class="lead">Passivating stainless is a short trip down a tank line, so the quote is set less by the
+    acid than by the basket: how many parts fit without touching, how many trips the order takes, and
+    the lot charge, certificate and lab test that cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)}. Here is the method, a worked example at ${n(small.quantity)},
+    ${n(mid.quantity)} and ${n(large.quantity)} stainless fittings in citric acid and in nitric acid with
+    a lab test, and the quantity that saves a whole trip.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the purchase order for what changes the price.</strong> The alloy and its
+      condition (free-machining grades and hardened martensitic grades behave differently in the acid),
+      the specification and the method or type it names (citric or nitric, and any oxidiser), the tests
+      it asks for and who runs them, a certificate of conformance or test report, packaging, and whether
+      the parts arrive clean or still carry cutting oil. A missing method or test is a question to the
+      customer, not a guess.</li>
+      <li><strong>Work out a part's wetted area and weight.</strong> Every face the acid touches counts:
+      the outside, bores and both ends. The area drives chemistry; the weight checks the basket.</li>
+      <li><strong>Find the parts per basket.</strong> A basket takes at most its weight limit, and at most
+      the spots that keep parts from nesting, touching or holding acid in a pocket. The basket holds the
+      lesser of the two; the trip holds that × the baskets the tanks take together.</li>
+      <li><strong>Time the trip and share it.</strong> The cleaner, rinses, acid, final rinses and drying
+      are one cycle for the whole trip. The cycle ÷ the parts in a trip is each part's share of the line,
+      rounded up to the time you type.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The bath concentration check before the job
+      and the verification test on sample parts are setups; the certificate is written once per lot; an
+      outside lab test is billed per lot, whatever the count.</li>
+      <li><strong>Add an allowance for parts that come back.</strong> Parts that fail the test or show
+      stains are cleaned and passivated again, or rejected, so plan the parts started, not just the parts
+      shipped.</li>
+      <li><strong>Add a lot charge, quote every quantity and count the trips.</strong> Then repeat the sum
+      at each break and check how many trips the starts take, and how full the last one is.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied turned 303 stainless ${e.partName}s, ${e.part.diameterIn} in across with a
+    ${e.part.boreIn} in through bore, ${e.part.lengthIn} in long, quoted two ways: in citric acid with a
+    certificate of conformance, and in nitric acid with a lab test sent out once per lot.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical tank
+    times, temperatures, basket sizes, chemistry costs, lab prices, rates or allowances for any alloy,
+    specification, line, region or trade, and nothing here says which method or test a part needs. Use
+    your own. The only physics is a cylinder's area and volume and stainless steel's density.</p>
+    <ul>
+      <li><strong>Area and weight:</strong> the outside π × ${e.part.diameterIn} × ${e.part.lengthIn}, the
+      bore π × ${e.part.boreIn} × ${e.part.lengthIn} and the two ring-shaped ends come to
+      ${r.areaIn2PerPart.toFixed(2)} sq in, ${r.areaFt2PerPart.toFixed(4)} sq ft. The ring × the length is
+      the metal's volume; × ${STAINLESS_LB_PER_IN3} lb per cubic inch it weighs
+      ${r.weightLbPerPart.toFixed(3)} lb.</li>
+      <li><strong>Parts per basket:</strong> the ${e.basket.maxLb} lb limit would take
+      ${r.partsByWeight} ${e.partName}s, but the basket has ${e.basket.spots} spots, so it holds
+      ${r.partsPerBasket}:
+      ${r.basketLimit === "spots" ? "the spots, not the weight, set it" : "the weight limit, not the spots, sets it"}.
+      The tanks take ${e.basketsPerLoad} baskets, so a trip is ${r.partsPerLoad} parts.</li>
+      <li><strong>Load the baskets</strong> at the ${machineName(e.load.machine)} at
+      ${rateOf(e.load.machine)} an hour: ${e.load.minutesPerPart} min a part, one part to a spot.</li>
+      <li><strong>The line</strong>, ${machineName(e.line.machine).toLowerCase()} at
+      ${rateOf(e.line.machine)} an hour: ${e.line.otherStepsMinutes} min of cleaning, rinses and drying
+      plus ${v0.acidMinutes} min in citric is a ${citric.cycleMinutes} min trip, ${citric.lineMinutes} min a
+      part; with ${v1.acidMinutes} min in nitric a ${nitric.cycleMinutes} min trip,
+      ${nitric.lineMinutesExact.toFixed(4)} min a part, typed as ${nitric.lineMinutes}. The bath check is
+      ${e.line.bathCheckMinutes} min once per job.</li>
+      <li><strong>Unload, inspect and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.verificationTestMinutes} min of verification
+      testing on sample parts once per job.</li>
+      <li><strong>Chemistry and certificate:</strong> ${usdCents(v0.chemistryCentsPerFt2)} a sq ft in citric
+      is ${usdCents(citric.chemistryCents)} a part, ${usdCents(v1.chemistryCentsPerFt2)} in nitric
+      ${usdCents(nitric.chemistryCents)}; the certificate of conformance is ${usdCents(e.certLotCents)} a
+      lot. Both are marked up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Lab test:</strong> in the nitric quote, a ${lab.label.toLowerCase()} at
+      ${usdCents(lab.lotChargeCents)} a lot, marked up ${pctBps(e.outsideServiceMarkupBps)} as an outside
+      service.</li>
+      <li><strong>Parts that come back:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(citric, `${citric.label}, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.`)}
+    ${table(nitric, `${nitric.label}: the same ${e.partName}s, a longer acid step, dearer chemistry and a lab test billed once per lot.`)}
+    <p>Then count the trips the starts need, against the line minutes the per-part share charges:</p>
+    ${loadTable(citric, `The line in citric: trips of ${r.partsPerLoad} parts, ${citric.cycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.`)}
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} ${e.partName}s start
+      ${lSmall.starts}, a trip a fifth full of the ${r.partsPerLoad} it holds: the line runs ${lSmall.minutesRun} min while the shares
+      charge ${lSmall.chargedMinutes}, ${usdCents(lSmall.shortCents)} not recovered. In citric the
+      ${usdCents(e.minimumLineCents)} minimum adds ${usdCents(small.minimumAdjustmentCents)}, so the order
+      is ${usdCents(small.totalCents)}, ${each(small)} a part.</li>
+      <li><strong>The lab test sets the small nitric price.</strong> At ${n(nSmall.quantity)} parts the
+      lab's ${usdCents(lab.lotChargeCents)} is ${Math.round((nSmall.finishingCents / nSmall.costCents) * 100)}% of the
+      cost and the order comes to ${usdCents(nSmall.totalCents)}, above the minimum on its own; at
+      ${n(nLarge.quantity)} it is ${mills(Math.round((nLarge.finishingCents * 10) / nLarge.quantity))} a part.
+      Ask whether the test is wanted per lot, per shipment or per year before you price it.</li>
+      <li><strong>The last trip is the expensive one.</strong> ${n(mid.quantity)} parts start
+      ${n(lMid.starts)}: ${lMid.loads} trips, the last with ${lMid.lastLoadParts} parts in it, and
+      ${usdCents(lMid.shortCents)} of line time the shares do not pay for. ${n(fitsTrips)} parts start
+      ${n(fitsStarts)} and fit in ${wholeTrips} full trips; when the customer's count is near a trip size, offer that quantity too.</li>
+      <li><strong>Spots, not weight, fill the basket, so quote per part.</strong> The basket is full at
+      ${r.partsPerBasket} ${e.partName}s with weight to spare, so a price per pound would charge a heavy
+      part more for the same spot. In citric these come to ${perLb(mid)} a pound at ${n(mid.quantity)} and
+      ${perLb(large)} at ${n(large.quantity)}; a lighter part in the same spot would pay more a pound for
+      the same line time.</li>
+      <li><strong>Chemistry is pennies; the trip is the cost.</strong> The acid and cleaner are
+      ${usdCents(citric.chemistryCents)} to ${usdCents(nitric.chemistryCents)} a part, against
+      ${usdCents(Math.round(large.runCents / large.starts))} of station time a part at
+      ${n(large.quantity)} in citric. The acid step's minutes move the price more than its price does:
+      nitric's longer step is ${each(nLarge)} against ${each(large)} each at ${n(large.quantity)}, with
+      the lab test spread thin.</li>
+      <li><strong>Round the share up, not down.</strong> Nitric's ${nitric.lineMinutesExact.toFixed(4)} min
+      a part typed as ${nitric.lineMinutes} charges ${lineRoundingPct}% more line time than a full trip
+      runs, which a part-full last trip soon uses up.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing by the pound when spots fill the basket.</strong> Small, light parts that must
+      not touch take the line's time by count, not by weight.</li>
+      <li><strong>Forgetting the parts still carry oil.</strong> Parts that arrive dirty need a longer or
+      extra clean before the acid; ask, or quote it as its own step.</li>
+      <li><strong>Leaving the test and the paperwork off.</strong> A verification test, a lab test and a
+      certificate cost the same on a small lot as a big one; price each where it belongs, per job or per
+      lot.</li>
+      <li><strong>No lot charge.</strong> A trip with a handful of parts runs the same cycle as a full
+      one.</li>
+      <li><strong>Ignoring blind holes and pockets.</strong> Parts that trap acid need fewer to a basket,
+      more rinsing, or a rack; that changes the spots and the trip.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, fill baskets or count trips: you work out the area and
+    weight, the parts per trip and each station's share, and type them in. Each quote line then carries
+    the customer's parts as customer-supplied material (no material charge), one operation per station at
+    that station's rate (bench and passivation line), the bath check and the verification test as setups
+    charged once per quantity break, the chemistry as an extra per part and the certificate as an extra
+    per lot, the lab test as an outside finishing operation with its lot charge, the allowance for parts
+    that come back as fallout, so the station shares are priced on the parts started, and the line minimum
+    as the lot charge. Under a dollar a part the app prices each to the tenth of a cent, so rounding up
+    does not add to a big order. Both tables are priced to the cent the app gives for the same inputs,
+    checked by a test in its code. The trip count is yours: the app charges each part its share. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For passivation sent out to a vendor with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the turned parts before they are passivated,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-swiss-machining")}">how to quote Swiss machining</a>;
+    for small steel parts plated in a barrel, <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how
+    to quote plating</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a
+    shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a passivation specification requires or which
+    method or test a part needs, and the tank times, basket sizes, chemistry costs, lab prices and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next passivation job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -6941,7 +7193,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     external threads cut or rolled:
     <a class="link" href="${href(ctx, "/how-to-quote-thread-rolling")}">how to quote thread rolling</a>;
     a keyway through the bore:
-    <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>;
+    stainless parts passivated in house:
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -7162,7 +7416,8 @@ export function swissGuidePage(ctx: RenderContext): Html {
     for the breaks themselves, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price
     breaks</a>; for passivation and plating lots,
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>.</p>
+    processing</a>, and for passivating on your own line,
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the speeds, feeds, limits, prices, times and rates in it are made
     up. Check every quote before you send it.</p>
@@ -7390,7 +7645,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     treating</a>; for anodizing on your own line, or as an anodizer:
     <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for zinc
     plating in your own barrel line, or as a plater:
-    <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for stainless
+    passivation on your own line, or as a passivator:
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -9626,6 +9883,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-anodizing": anodizingGuidePage,
   "/how-to-quote-plating": platingGuidePage,
+  "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
@@ -9662,4 +9920,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/early-access": (ctx) => earlyAccessPage(ctx),
   "/early-access/thanks": thanksPage,
   "/privacy": privacyPage,
+  "/terms": termsPage,
+  "/refunds": refundsPage,
+  "/acceptable-use": acceptableUsePage,
 };
