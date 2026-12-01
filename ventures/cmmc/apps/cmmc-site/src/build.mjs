@@ -44,6 +44,7 @@ import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
 import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
+import { buildSecurityAssessmentWorkbook, CA_FILE } from "./security-assessment.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -437,6 +438,7 @@ export function build({
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[AUTH_FILE] = buildAuthWorkbook();
   files[LP_FILE] = buildLeastPrivilegeWorkbook();
+  files[CA_FILE] = buildSecurityAssessmentWorkbook();
   files[AUDIT_LOG_FILE] = buildAuditLogWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();

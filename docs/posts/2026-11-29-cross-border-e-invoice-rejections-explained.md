@@ -371,3 +371,46 @@ The measurement found a fault in our own checker: **INV-042 refused the
 open-ended period** that the official rules accept. It is a warning now,
 saying the case is allowed, in both the free and the paid edition; a period
 with no date, or a date that is not one, is still refused.
+
+## Update, 2026-12-01: invoicing from the Netherlands (NL-R)
+
+A Peppol invoice from a seller with a Dutch address meets nine more rules,
+`NL-R-001` to `NL-R-009`, which OpenPeppol runs on behalf of the Dutch
+e-invoicing rules (NLCIUS). Each now has a page in English, German, French
+and Dutch, and we ran changed copies of a Dutch-to-Dutch example invoice
+through the official Peppol BIS 3.0.22 rules, in UBL and CII, to check each
+page's claims (`rules/rules.test.mjs`, "Peppol Netherlands"):
+
+- **Some rules look only at the seller.** A Dutch seller's credit note must
+  name the invoice it corrects (`NL-R-001`), its own address needs a
+  street, a city and a post code (`NL-R-002`), and any amount still due
+  needs payment instructions (`NL-R-007`). The buyer's country makes no
+  difference to these three: a Belgian buyer's invoice fails `NL-R-007` the
+  same way.
+- **Some need both parties in the Netherlands.** The buyer's address
+  (`NL-R-004`), the buyer's legal identifier (`NL-R-005`) and the payment
+  means code (`NL-R-008`) are checked only between two Dutch parties, so a
+  customer record that passes for a Belgian buyer can fail for a Dutch one.
+- **31 is not a bank transfer here.** Between two Dutch parties only `30`,
+  `48`, `49`, `57`, `58` and `59` pass. `31` and `42`, codes other countries
+  accept for a transfer, fail, and so do `1`, `10`, `97` and `ZZZ`. Use `58`
+  for a SEPA credit transfer; `49` and `59` (direct debit) then also need
+  the mandate reference (`PEPPOL-EN16931-R061`).
+- **The legal identifier is a KVK or OIN number, not the VAT number.** If a
+  legal registration identifier is given, its scheme must be `0106` (KVK)
+  or `0190` (OIN). The VAT number, `0208` or no scheme at all fails
+  `NL-R-003`. A nine-digit KVK number passes `NL-R-003` and draws Peppol's
+  warning `PEPPOL-COMMON-R054`; leaving the identifier out is not checked
+  by these rules at all.
+- **A second address line is not a street.** `NL-R-002` wants the street
+  element itself. A street typed into an additional street name or an
+  address line fails, and an empty post code element fails a different
+  rule (`PEPPOL-EN16931-R008`, no empty elements).
+- **An order line reference needs the order number.** A line that cites
+  the buyer's order line fails `NL-R-009` unless the invoice header also
+  carries the order reference.
+
+The paid edition gives the same explanations with no AI model behind it,
+now for 215 official rules. We did not run the separate NLCIUS rule set
+(`plain/nlcius-*.json`, the Dutch CIUS) against these pages;
+the pages cite the Peppol rules only.
