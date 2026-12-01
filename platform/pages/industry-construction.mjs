@@ -120,6 +120,7 @@ export const PROBLEMS = [
       ['pay-app-guides/schedule-of-values-template.html', 'Schedule of values template (Excel)', 'A free continuation-sheet spreadsheet and a filled-in example.'],
       ['pay-app-guides/construction-invoice-template.html', 'Construction invoice template (Excel)', 'A free contractor invoice with retainage, deposit applied and due date.'],
       ['pay-app-guides/wip-schedule-template.html', 'WIP schedule template (Excel)', 'A free work-in-progress schedule: percent complete, earned revenue, over and underbilling, losing jobs booked in full, backlog.'],
+      ['pay-app-guides/three-week-lookahead-template.html', 'Three-week lookahead template (Excel)', 'A free lookahead schedule: workday finish dates that skip holidays, constraints marked ready or not, a 15-day bar grid.'],
       ['pay-app-guides/change-order-template.html', 'Change order form template (Excel)', 'A free change order request: priced lines, overhead and profit, new contract sum and completion date, signatures.'],
       ['pay-app-guides/how-to-fill-out-a-pay-application.html', 'How to fill out a pay application', 'The continuation sheet column by column and the summary page line by line.'],
       ['pay-app-guides/es-como-llenar-una-solicitud-de-pago.html', 'Cómo llenar una solicitud de pago (en español)', 'The same pay application guide in Spanish, with each line’s English name as it appears on the form.'],
