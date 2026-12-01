@@ -28,7 +28,7 @@
   ],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
@@ -57,7 +57,7 @@
     "private-monorepo apps/grants/src/client/content/resources/letters-of-support.ts (the customer-facing guide itself; no separate post, since the guide is the marketing page)"
   ],
   "goal": null,
-  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS empty. Route: ventures/1. The payapps deploy was red, with fix PR #20995 open and its checks running under its own session, so I left it. Verification in private-monorepo: vitest 81 passed (content, marketing routes and components, marketing service), biome clean, typecheck clean, pnpm build exit 0, check:seo 33 pages OK, guide prerendered with .md, llms.txt and feed entries. Sources read with WebFetch: the NIH letters-of-collaboration page (NOT-OD-26-094), RHIhub elements, eCFR 200.306 (same URL as the matching-funds guide). The NIAID page returned 403 and the NIH Nexus page redirected, so neither is cited.",
+  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS empty. Route: ventures/1. The payapps deploy was red, with fix PR #20995 open and its checks running under its own session, so I left it. Verification in private-monorepo: vitest 81 passed (content, marketing routes and components, marketing service), biome clean, typecheck clean, pnpm build exit 0, check:seo 33 pages OK, guide prerendered with .md, llms.txt and feed entries. Sources read with WebFetch: the NIH letters-of-collaboration page (NOT-OD-26-094), RHIhub elements, eCFR 200.306 (same URL as the matching-funds guide). The NIAID page returned 403 and the NIH Nexus page redirected, so neither is cited. private-monorepo CI on 06ec92b was starved (ci_starvation.py: 1 of 3 jobs never got a runner), so I merged on the local checks above; merged as private PR 685.",
   "corrections": [],
   "redteam": null,
   "usage": {
