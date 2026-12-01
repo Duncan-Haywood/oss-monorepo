@@ -132,8 +132,9 @@ def finish(piece):
 
 def _wing_outline(l_, w_):
     """Slim dragonfly wing: a long rounded blade, a little wider toward the tip, root at the origin, along +x."""
-    xs = np.linspace(0, l_, 40)
-    half = w_ / 2 * (0.55 + 0.45 * np.sin(np.pi * (0.15 + 0.75 * xs / l_)))
+    xs = np.linspace(0, l_, 48)
+    u = xs / l_
+    half = np.maximum(0.42, w_ / 2 * np.sin(np.pi * np.clip(0.08 + 0.92 * u, 0, 1)) ** 0.45 * (0.78 + 0.22 * u))
     pts = list(zip(xs, half)) + list(zip(xs[::-1], -half[::-1]))
     return sg.Polygon(pts).buffer(0.25).buffer(-0.25)
 
@@ -295,7 +296,7 @@ def build_s36_bangle(size=None):
         for i in range(8):
             x = (i * C / 8 + math.pi * R) % C - math.pi * R
             if i % 2 == 0:
-                dragonfly(L, 'S', x, 0, -90)
+                dragonfly(L, 'S', x, 0.3, -62)
             else:
                 flo(L, 'M', x, 0, i * 30, 'aqua' if i % 4 == 1 else 'lavender')
     return finish(bangle('s36-bangle', lay, w=2.6, t=1.6))
@@ -350,7 +351,7 @@ def build_s36_drops(size=None):
 @set_piece('s36-anklet', 'Dragonfly Anklet', 'anklet', SET,
            'Anklet chain with a little dragonfly station (9 in chain for a 7.5 in ankle).', bom=BOM['anklet'])
 def build_s36_anklet(size=None):
-    return finish(station('s36-anklet', 'anklet', lambda L: dragonfly(L, 'S', 1.2, 0, -90)))
+    return finish(station('s36-anklet', 'anklet', lambda L: dragonfly(L, 'S', 0.8, 0.5, -62)))
 
 
 @set_piece('s36-tiara', 'Dragonfly Garden Tiara', 'tiara', SET,
@@ -361,6 +362,9 @@ def build_s36_tiara(size=None):
         # centre: XL dragonfly, head up
         dragonfly(L, 'XL', 0, 17.0, 0)
         stem(L, [(0, 1.0), (0, 6.0)], 0.6)
+        for sx in (-1, 1):
+            flo(L, 'M', sx * 5.2, 5.2, sx * 20, 'aqua')
+            stem(L, [(sx * 4.6, 1.0), (sx * 5.0, 4.0)], 0.55)
         # openwork dragonflies flying outward
         for sx in (-1, 1):
             dragonfly(L, 'OL', sx * 24.0, 11.0, sx * -55, fore='aqua', hind='mint')
