@@ -275,6 +275,9 @@ Authorization: Bearer epk_…
   ]
 }</code></pre>
 
+<h2>OpenAPI document</h2>
+<p>The whole API is described in an OpenAPI 3.1 document at <code>GET /v1/openapi.json</code>, public and without a key: generate a client in your language from it, or import it into Postman or Insomnia. It lists every endpoint, parameter, limit and the <code>x-usage-*</code> headers, and a test checks it against the server's routes on every change.</p>
+
 <h2>Metered pricing</h2>
 ${c.meterTable()}
 <p class="small">Proposed early-access prices, excluding VAT. How we set them: ${c.a("pricing", "pricing")}.</p>

@@ -254,6 +254,24 @@ class FixLoopTest(unittest.TestCase):
         self.assertIn("reflect", later)
         self.assertEqual(m.mode_for("2026-12-08", last_reflect="2026-12-01")["mode"], "reflect")
 
+    def test_last_reflection_reads_main_as_well_as_the_checkout(self):
+        # 2026-12-01: clones cut before reflection 4 merged were forced to reflect again (ten records).
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=m.ROOT) as d:
+            Path(d, "2026-11-24-old.md").write_text("x")
+            calls = []
+
+            def git(args):
+                calls.append(args)
+                return f"{Path(d).relative_to(m.ROOT).as_posix()}/2026-12-01-new.md\n" \
+                       f"{Path(d).relative_to(m.ROOT).as_posix()}/README.txt\n"
+            self.assertEqual(m.last_reflection(Path(d), git=git), "2026-12-01")
+            self.assertEqual(calls[0][:3], ["ls-tree", "--name-only", "origin/main"])
+            self.assertEqual(m.last_reflection(Path(d), ref=None, git=git), "2026-11-24")
+            self.assertEqual(m.last_reflection(Path(d), git=lambda a: ""), "2026-11-24")  # git fails: checkout only
+        with tempfile.TemporaryDirectory() as d:  # outside the repository: nothing on main to read
+            self.assertIsNone(m.last_reflection(Path(d), git=lambda a: "x/2026-12-01-new.md"))
+
     def test_reaudit_mode_drops_out_when_nothing_waits(self):
         modes = {m.mode_for("2026-11-11", seed=str(i), last_reflect="2026-11-10", reaudit_waiting=0)["mode"]
                  for i in range(200)}

@@ -846,10 +846,22 @@ REFLECT_EVERY_DAYS = 7
 REFLECT_MIN_GAP_DAYS = 3
 
 
-def last_reflection(directory: Path = REFLECTIONS) -> str | None:
-    if not directory.is_dir():
-        return None
-    dates = [m.group(1) for f in directory.glob("*.md") if (m := re.match(r"(\d{4}-\d{2}-\d{2})-", f.name))]
+def last_reflection(directory: Path = REFLECTIONS, ref: str | None = "origin/main", git=_git) -> str | None:
+    """Date of the newest reflection in `directory` or on `ref` (None reads the directory only).
+
+    The working tree alone was not enough: a session whose clone was cut before that morning's
+    reflection merged (#20902, 2026-12-01 04:32) saw the last one as a week old, was forced to
+    `reflect`, and found the reflection already written (ten quality run records, 2026-12-01).
+    `ref` is read as it stands; quality_audit.py refreshes origin/main first. Fail-soft."""
+    names = [f.name for f in directory.glob("*.md")] if directory.is_dir() else []
+    if ref:
+        try:
+            rel = directory.resolve().relative_to(Path(ROOT).resolve()).as_posix()
+            names += [Path(n).name for n in git(["ls-tree", "--name-only", ref, rel + "/"]).split()
+                      if n.endswith(".md")]
+        except ValueError:  # a directory outside the repository (tests): nothing on `ref` to read
+            pass
+    dates = [m.group(1) for n in names if (m := re.match(r"(\d{4}-\d{2}-\d{2})-", n))]
     return max(dates) if dates else None
 
 

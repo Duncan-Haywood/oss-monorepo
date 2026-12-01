@@ -68,11 +68,37 @@ export function splitTop(test, word) {
   return parts.map((p) => p.trim());
 }
 
+// The expression inside one pair of bare brackets that encloses the whole test, else null.
+// fontoxpath 3.34 adds 219.93 + 0.02 to 219.95000000000002, so CII BR-CO-16 refused a correct
+// invoice with a rounding amount (BT-114) until its bracketed disjuncts were loosened too
+// (found 2026-12-01, rundung-bench.mjs).
+export function unwrapBrackets(test) {
+  const t = test.trim();
+  if (!t.startsWith("(") || !t.endsWith(")")) return null;
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([".includes(c)) depth++;
+    else if (")]".includes(c)) { depth--; if (depth === 0 && i < t.length - 1) return null; }
+  }
+  return depth === 0 ? t.slice(1, -1) : null;
+}
+
 // The same "within 1e-7" for an equality that is one disjunct or conjunct of the
 // test (`not(cbc:BaseAmount) or PriceAmount = BaseAmount - Amount`, PINT
 // aligned-ibrp-004). Loosening one part of an `or` or an `and` can only make the
 // whole test truer, so this too can only clear a finding.
 export const slackTest = (test) => {
+  // `(a = b) or ((a = b + c) and not(d))`, CII BR-CO-16: an equality wrapped in its own
+  // brackets is loosened inside them. Bare brackets only, never a function call's.
+  const inner = unwrapBrackets(test);
+  if (inner !== null) {
+    const loose = slackTest(inner);
+    return loose ? `(${loose})` : null;
+  }
   const sides = topLevelEquality(test);
   if (sides) return `abs((${sides[0]}) - (${sides[1]})) lt 0.0000001`;
   for (const word of ["or", "and"]) {
