@@ -749,6 +749,10 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
   diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
+- Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
+  lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a
+  24 in rake cantilevers 22-1/2 in on a 31-1/4 in back span (about 1.4 : 1). The common rule of thumb is
+  about 2 : 1. Either reach further back or name the rule in the rake note.
 
 ## Known gaps (quality audit 2026-11-19)
 
