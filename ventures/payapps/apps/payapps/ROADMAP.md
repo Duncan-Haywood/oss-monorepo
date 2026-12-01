@@ -2943,6 +2943,30 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
+  the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
+  "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
+  item's labor lines by that item's material cost after over before (both priced as the comparison
+  prices them: bid unit costs on kept lines, the file's on new ones), each line keeping its unit cost
+  and its quantity rounded to the thousandth, so 20% more framing material is 1.2 LS of framing
+  labor. Every scaled line is listed as a change with "scaled with the bid item's material, +20.0%:
+  check the hours" (crews do not track material exactly); a bid item whose material all came off
+  loses its labor too; one with labor and no bid material is left as bid and named in a note; a file
+  that carries its own labor is compared line by line and nothing is scaled (a note says so), as is a
+  file with no material. Off by default. The change order and the applied lines carry the scaled labor
+  through the same `computeEstimate` difference, so the bid's tax and markup on labor follow. Pure
+  `scaleLabor` option on `compareTakeoff` (`scaleLaborLines` in `src/shared/takeoff-revision.ts`);
+  the box in `takeoff-revision.tsx`. Tests: `src/shared/takeoff-revision.test.ts` (hand-worked
+  780/700 on a lump sum, all material off, labor with no material, unmoved and unmentioned items, a
+  file with labor or no material, 200 random bids matching the estimate's totals with each labor line
+  within half a thousandth of the material ratio), `test/unit/takeoff-revision-ui.test.tsx` (the box,
+  +$492.40, the applied lines). The estimating section of the marketing site and the estimating post
+  say so (catalogue re-exported). Why: the takeoff carries material only, so a plan revision priced
+  through it moved material and left the labor, usually the larger number on a sub's bid, as bid.
+  Not done: a labor-hours model per unit (hours per stud, per square) from the company's own past
+  jobs, if people ask; the cost budgets moving with the change order (claimed separately,
+  change-order-budget-move).
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
