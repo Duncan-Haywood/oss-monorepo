@@ -112,6 +112,10 @@ in order:
    schedule of values. The material list's rows become estimate lines; the suite's own
    prices (not the 1-per-foot placeholder) price them; the estimate feeds the pay-app
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
+   **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
+   material list against the bid and turns the priced difference into the open bid's lines or a won
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). Still to do: the plan
+   kept on the job itself, so the re-run happens there without a file.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.
