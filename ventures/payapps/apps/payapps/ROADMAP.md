@@ -2771,6 +2771,36 @@ nothing to copy. No customers yet. Paid plans are dark
   split its spend, its waivers and its insurance check in two. Not done: the same matching when a
   person types a commitment on the job-cost page, and merging two spellings already saved.
 
+- Subs and suppliers, two saved spellings of one company merged (2026-12-01, every member reads,
+  Crew and up merges, as job costing is, vendor-spellings-merge): the second Not done of the entry
+  above. A new company page, `/orgs/$orgId/vendors` ("Subs and suppliers", linked beside "Subs'
+  insurance"), lists every sub and supplier saved on the company's purchase orders and subcontracts,
+  cost entries and sub certificates, one row per company on the certificates' `vendorKey`, with where
+  each is saved and its committed total. A company saved two or more ways ("ABC Supply" on two
+  orders, "abc supply, inc." on one order and its invoice, "A.B.C. Supply Co" on a certificate) is
+  listed first with each spelling and its uses; pick the one to keep (offered: the spelling on the
+  most orders and subcontracts, as `knownVendors` picks for a won bid, then the most used, then the
+  most recent) and "Merge" renames the others on every job in one batch, names and `updatedAt` only,
+  so the job-cost totals are unchanged (the worker test compares them). Names that read as different
+  companies ("Fergusen" into "Ferguson", a typo) merge only with `sameCompany: true`, so "ABC Supply
+  West" is never folded in by a slip; a spelling no row carries is refused, as is another company's
+  name. Lower-tier waivers keep the party name they were requested under (a waiver is a record of
+  what was sent and signed, and the waiver list already matches on `vendorKey`). Pure
+  `vendorGroups` and `planMerge` in `src/shared/vendor-spellings.ts`; `vendorDirectory` and
+  `mergeVendorSpellings` in `src/worker/services/payapps/vendors.ts`; `GET /api/orgs/:orgId/vendors`,
+  `POST .../vendors/merge` (`vendorMergeSchema`) in `src/worker/routes/org/vendors.ts`;
+  `src/client/pages/vendors.tsx`. Tests: `src/shared/vendor-spellings.test.ts` (grouping, never a
+  different company, one spelling across tables and spaces, the kept spelling, 100 random spellings
+  total exactly, the merge checks), `test/worker/vendor-spellings.test.ts` (two jobs, a cost and a
+  certificate merged, totals unchanged; the cross-company confirmation; the plan gate and the viewer
+  role; another company's names neither read nor renamed), `test/unit/vendor-merge.test.tsx` (the
+  form posts the picked spelling). The job-cost section of the marketing site says so (catalogue
+  re-exported). Why: the job-cost page, lower-tier waivers and certificate gaps all key on the
+  vendor, so a company saved two ways splits its spend, its waivers and its insurance check in two,
+  and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
+  estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`), and a
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
   suppliers'-quotes entry above. A won bid makes each supplier's order with the reference "Quote on
