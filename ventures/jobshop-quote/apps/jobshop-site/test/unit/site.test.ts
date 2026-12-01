@@ -2,9 +2,9 @@
 import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "@site/build";
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { esc } from "@site/html";
+import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { statusLine } from "@site/layout";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
-import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";

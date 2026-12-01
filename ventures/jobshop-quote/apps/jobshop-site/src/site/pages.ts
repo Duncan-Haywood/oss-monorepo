@@ -89,6 +89,7 @@ import {
   priceHeatTreatingExample,
 } from "./heat-treating-example";
 import { type Html, html } from "./html";
+import { JB_READ, JB_ROWS, JB_SOURCES } from "./jobboss-alternative";
 import {
   dxfMeasures as dxfLaserMeasures,
   dxfSuggestionMinutes as dxfLaserSuggestionMinutes,
@@ -136,7 +137,6 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
-import { JB_READ, JB_ROWS, JB_SOURCES } from "./jobboss-alternative";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
 import {
   largestQuantityInLoads,
