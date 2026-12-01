@@ -328,6 +328,56 @@ free. `roadmap_claim.py --bets` lists them with the claims already on each.
   - **Why not now:** a $50–60 a month ceiling set by several incumbents, and a
     records job that sits naturally inside #4's ISO 9001 document control.
     Revisit as a #4 module if a shop on #2 or #4 asks for welder continuity.
+- **Screened 2026-12-01, not ranked (score 17):** *Inspection reports for
+  small fire-protection contractors* (NFPA 25 sprinkler and NFPA 72 alarm
+  inspection, testing and maintenance reports, the deficiency list, and a
+  quote for the repairs). WTP 4, Size 3, Dist 3, Margin 4, Time 3.
+  - **The gap:** Inspect Point's own
+    [pricing page](https://www.inspectpoint.com/pricing) (read 2026-12-01)
+    publishes no prices. It says its plans "start at three technicians, or
+    at one or two technicians running 400 or more inspections a year". So
+    the leading inspection-only tool turns away the smallest shops. Its
+    Gold plan adds proposals built from deficiencies; Platinum adds service
+    work orders. ServiceTrade's
+    [pricing page](https://servicetrade.com/pricing/) also has no prices,
+    and puts inspection workflows and its Brycer integration in the Premium
+    tier, above Select.
+  - **Prices (aggregators, not vendor pages):** Fitgap lists Inspect Point
+    Silver at [$99 per tech a month and Gold at $119](https://us.fitgap.com/products/041165/inspect-point),
+    both billed yearly. Software Advice lists
+    [from $1,308 a year](https://www.softwareadvice.com/cmms/inspect-point-profile/).
+    Both figures come from search excerpts; fetched on 2026-12-01, the Fitgap
+    page answered 410 and Software Advice 403, so re-check before pricing
+    against them. Fitgap's two-tech minimum disagrees with the vendor's
+    three; trust the vendor.
+  - **Why the job repeats:** NFPA 25 sets inspection and test intervals
+    from weekly to five-yearly and makes the owner keep records of every
+    activity: what was done, by whom, how often, the result and the date
+    ([NFSA, "The Basics of NFPA 25 Record Keeping"](https://nfsa.org/2021/03/08/the-basics-of-nfpa-25-record-keeping/)).
+    The contractor's report is the owner's record, so the same buildings
+    come back every quarter or year.
+  - **A toll on distribution:** many fire marshals take these reports only
+    through The Compliance Engine (Brycer). Contractors pay a filing fee
+    for each report, and San Diego says the amount shows only after a
+    contractor registers
+    ([San Diego Fire-Rescue](https://www.sandiego.gov/fire/community-risk-reduction/fire-protection-systems/compliance-engine);
+    [Arlington, VA](https://www.arlingtonva.us/Government/Departments/Fire/Office-of-the-Fire-Marshal/Inspections-Permits/Brycer-TCE-Fire-Protection-System-Reporting)).
+    A tool for these shops has to file there or export something that can
+    be filed, and Inspect Point and ServiceTrade both already connect to it.
+  - **Size not pinned:** sprinkler contractors sit inside NAICS 238220
+    (plumbing and HVAC) and alarm contractors inside 238210 (electrical)
+    and 561621 (security systems). County Business Patterns 2022, read with
+    `python3 portfolio/smb/cbp_counts.py 238220 238210 561621`, gives
+    109,601, 81,842 and 7,042 employer establishments, but no count of the
+    fire-protection share. No NFSA or AFSA member count was found. The next
+    reading is the Economic Census product lines for fire sprinkler work.
+  - **Why not a separate bet:** the buyer is a trade subcontractor that #1
+    already serves (PayApps has a fire sprinkler billing page, PR #19915),
+    and a deficiency-to-quote-to-invoice path fits the suite. Build it as a
+    #1 module aimed at one- and two-tech shops: recurring inspections per
+    building on a calendar, NFPA 25 and 72 report forms, deficiencies that
+    become a change order or quote, and a filing export. Start only after
+    #1 has paying customers, or if a fire-protection sub asks.
 
 ## Hardware (long term, not a ranked bet)
 

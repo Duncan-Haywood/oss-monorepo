@@ -26,6 +26,7 @@ import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mjs";
+import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs";
 import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
 import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
@@ -412,6 +413,7 @@ export function build({
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
+  files[MR_FILE] = buildManagementReviewWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();

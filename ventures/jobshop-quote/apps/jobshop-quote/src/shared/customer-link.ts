@@ -1,65 +1,17 @@
 // Customer links: the customer opens a sent quote from a link (in the quote email, or copied by an
 // estimator), reads it, and accepts it with a PO number and the quantity they order of each part,
 // or declines it with a reason. Accepting marks the quote won at the amount of the breaks chosen;
-// declining marks it lost. Pure parts here (schemas, DTOs, the arithmetic of an acceptance), so the
+// declining marks it lost. Pure parts here (DTOs, the arithmetic of an acceptance), so the
 // worker (services/quotes/customer-link.ts) and both pages share one rule.
 //
 // Nothing here prices anything new: an acceptance can only pick breaks the sent quote already
 // carries (the lines of a sent quote are frozen, the same numbers the PDF prints).
-import { z } from "zod";
-
-const name = z.string().trim().min(1, "Type your name").max(120);
-const optionalEmail = z
-  .string()
-  .trim()
-  .max(254)
-  .transform((s) => s || null)
-  .pipe(z.email("That email address does not look right").nullable())
-  .nullable()
-  .default(null);
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((s) => s || null)
-    .nullable()
-    .default(null);
+// The response form's schema (zod) lives in customer-response-schema.ts: the customer's page only
+// needs the arithmetic and the types below, and a top-level zod schema here would pull zod into
+// that page's download (docs/history/jobshop-quote-route-chunks-perf-2026-12-01.md).
+export type { CustomerResponseInput } from "./customer-response-schema";
 
 export const MAX_RESPONSE_NOTE = 1000;
-
-export const customerResponseSchema = z.discriminatedUnion("decision", [
-  z
-    .object({
-      decision: z.literal("accept"),
-      name,
-      email: optionalEmail,
-      poNumber: optionalText(80),
-      /** The lines ordered and the break of each; lines left out are not ordered. */
-      choices: z
-        .array(
-          z
-            .object({
-              lineId: z.string().min(1).max(64),
-              quantity: z.number().int().min(1).max(10_000_000),
-            })
-            .strict(),
-        )
-        .min(1, "Pick a quantity for at least one part")
-        .max(200),
-      note: optionalText(MAX_RESPONSE_NOTE),
-    })
-    .strict(),
-  z
-    .object({
-      decision: z.literal("decline"),
-      name,
-      email: optionalEmail,
-      note: optionalText(MAX_RESPONSE_NOTE),
-    })
-    .strict(),
-]);
-export type CustomerResponseInput = z.infer<typeof customerResponseSchema>;
 
 /** A line as the acceptance arithmetic needs it. */
 export interface AcceptableLine {

@@ -59,6 +59,8 @@ export function LienDeadlinePanel(props: {
   const [residential, setResidential] = useState(p.lienResidential);
   const [propertyType, setPropertyType] = useState<PropertyType | "">(p.propertyType ?? "");
   const [maNoc, setMaNoc] = useState(nocValue(p.maNoticeOfContract));
+  const [gaNoc, setGaNoc] = useState(nocValue(p.gaNocFiled));
+  const [gaNocContractor, setGaNocContractor] = useState(p.gaNocContractor ?? "");
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
@@ -77,6 +79,8 @@ export function LienDeadlinePanel(props: {
     setResidential(p.lienResidential);
     setPropertyType(p.propertyType ?? "");
     setMaNoc(nocValue(p.maNoticeOfContract));
+    setGaNoc(nocValue(p.gaNocFiled));
+    setGaNocContractor(p.gaNocContractor ?? "");
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
@@ -89,6 +93,8 @@ export function LienDeadlinePanel(props: {
     p.lienResidential,
     p.propertyType,
     p.maNoticeOfContract,
+    p.gaNocFiled,
+    p.gaNocContractor,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
@@ -106,6 +112,11 @@ export function LienDeadlinePanel(props: {
   // private Massachusetts job, or once saved, so the answer is on the job before its first waiver;
   // the waiver's "Which form" asks it too.
   const asksNoc = !owner && (state.trim().toUpperCase() === "MA" || p.maNoticeOfContract != null);
+  // Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job, and the
+  // contractor's name and address on it. An affidavit of nonpayment's copy to the contractor turns on
+  // it (src/client/components/ga-affidavit.tsx asks it there too); asked here for a private Georgia
+  // job, or once saved, so the job carries it before the first affidavit.
+  const asksGaNoc = !owner && (state.trim().toUpperCase() === "GA" || p.gaNocFiled != null);
   const save = useMutation({
     mutationFn: () => {
       const s = state.trim().toUpperCase();
@@ -137,6 +148,13 @@ export function LienDeadlinePanel(props: {
           // Sent only while the field is shown, so saving another state's dates never clears it.
           ...(asksType ? { propertyType: propertyType || null } : {}),
           ...(asksNoc ? { maNoticeOfContract: maNoc === "" ? null : maNoc === "yes" } : {}),
+          // The contractor's address is kept only with a "yes", as the affidavit's question does.
+          ...(asksGaNoc
+            ? {
+                gaNocFiled: gaNoc === "" ? null : gaNoc === "yes",
+                gaNocContractor: gaNoc === "yes" ? gaNocContractor.trim() || null : null,
+              }
+            : {}),
         },
       });
     },
@@ -508,6 +526,44 @@ export function LienDeadlinePanel(props: {
                 <option value="no">No notice of contract</option>
               </select>
             </label>
+          )}
+          {asksGaNoc && (
+            <div className="grid max-w-xl gap-2">
+              <label className="grid">
+                <span className="text-slate-600">
+                  Was a notice of commencement filed for this job (O.C.G.A. § 44-14-361.5)? The
+                  owner or contractor files it with the clerk of superior court in the property's
+                  county and posts a copy on the site; the GC usually has one. Decides whether an
+                  affidavit of nonpayment's copy goes to the contractor
+                </span>
+                <select
+                  className="input"
+                  value={gaNoc}
+                  onChange={(e) =>
+                    setGaNoc(nocValue(e.target.value === "" ? null : e.target.value === "yes"))
+                  }
+                  aria-label="Georgia notice of commencement filed"
+                >
+                  <option value="">Not known</option>
+                  <option value="yes">Yes, one was filed</option>
+                  <option value="no">No notice was filed</option>
+                </select>
+              </label>
+              {gaNoc === "yes" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Contractor's name and address on the notice (optional)
+                  </span>
+                  <input
+                    className="input"
+                    maxLength={300}
+                    value={gaNocContractor}
+                    onChange={(e) => setGaNocContractor(e.target.value)}
+                    aria-label="Contractor's name and address on the notice of commencement"
+                  />
+                </label>
+              )}
+            </div>
           )}
           {owner === "state_local" && (
             <div className="flex flex-wrap items-end gap-3">

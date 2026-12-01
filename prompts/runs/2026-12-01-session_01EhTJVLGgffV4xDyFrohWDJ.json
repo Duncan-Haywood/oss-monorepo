@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVLGgffV4xDyFrohWDJ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T23:56:08Z",
+  "ended": "2026-12-01T00:01:08Z",
+  "wall_minutes": 5.16,
+  "tokens_in": 3573629,
+  "tokens_out": 12826,
+  "cost_usd": 1.5875,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20847",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at the payapps 'county on the new-job form' gap, but a run had claimed it 16 minutes earlier as new-job-place; the list does not mark not-done notes that have a live claim, so the first pick cost a claim attempt"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new or extended post. The change is a small form field on an existing panel, and a post about it would be thin content (owner 2026-11-24: consolidate posts)",
+      "did": "Recorded it in the ROADMAP Done entry and the PR body",
+      "result": "Nothing for a reader lost; no thin post added"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). IDEAS: empty. Picked the ROADMAP 'Not done' on Georgia part 5 (the job page fields). Client-only; backend was already in place. Unit suite 2060 passed/4 skipped; tsc and biome clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0705fd6e-e5ab-584c-876d-4ae2b83eec77",
+    "transcripts": 1,
+    "first": "2026-11-30T23:56:08Z",
+    "last": "2026-12-01T00:01:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 81,
+        "output": 12826,
+        "thinking": 1341,
+        "cache_read": 3494580,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78968,
+        "api_equivalent_usd": 1.5875,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 81,
+      "output": 12826,
+      "thinking": 1341,
+      "cache_read": 3494580,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78968,
+      "api_equivalent_usd": 1.5875,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 43
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.16,
+      "active_minutes": 5.16,
+      "model_minutes": 2.72,
+      "tool_minutes": 2.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "small React form field + 2 tests by a mid-level dev familiar with the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 126.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

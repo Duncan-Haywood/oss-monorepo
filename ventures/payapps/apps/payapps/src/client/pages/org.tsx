@@ -3,6 +3,7 @@ import type { ProjectDto } from "@shared/api/types";
 import type { PayTermsBasis } from "@shared/enums";
 import { formatBps, formatCents, parseDollarsToCents, parsePercentToBps } from "@shared/money";
 import { parseOuterLimitDays, parsePayTermsDays } from "@shared/pay-dates";
+import { newJobPlace } from "@shared/property-place";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -25,6 +26,9 @@ const empty = {
   gcPmEmail: "",
   ownerName: "",
   architectName: "",
+  propertyState: "",
+  propertyCounty: "",
+  propertyCity: "",
   contractDate: "",
   contractSum: "",
   retainage: "10",
@@ -59,6 +63,11 @@ export function OrgPage() {
           "Enter the outer limit as a number of days from 1 to 365, or leave it blank",
         );
       }
+      const place = newJobPlace({
+        state: f.propertyState,
+        county: f.propertyCounty,
+        city: f.propertyCity,
+      });
       return api<ProjectDto>(orgPath(orgId, "/projects"), {
         method: "POST",
         body: {
@@ -78,6 +87,7 @@ export function OrgPage() {
           payTermsDays,
           payTermsBasis: f.payTermsBasis,
           payTermsOuterDays,
+          ...place,
         },
       });
     },
@@ -248,6 +258,31 @@ export function OrgPage() {
           })}
           {field("ownerName", "Owner")}
           {field("architectName", "Architect / engineer")}
+          {/* Asked once here so the lien deadline and every state form that prints the county or
+              town start filled (job-county-town); the job page's lien panel changes them later. */}
+          <div className="flex flex-wrap gap-2">
+            <span className="w-20">
+              {field("propertyState", "State", {
+                maxLength: 2,
+                placeholder: "GA",
+                className: "input uppercase",
+                "aria-label": "State the property is in (two letters, optional)",
+              })}
+            </span>
+            <span className="min-w-0 flex-1">
+              {field("propertyCounty", "County", {
+                maxLength: 80,
+                placeholder: "e.g. Fulton",
+                "aria-label": "County the property is in (optional)",
+              })}
+            </span>
+            <span className="min-w-0 flex-1">
+              {field("propertyCity", "City or town", {
+                maxLength: 80,
+                "aria-label": "City or town the property is in (optional)",
+              })}
+            </span>
+          </div>
           {field("contractDate", "Subcontract date", { type: "date" })}
           {field("contractSum", "Original contract sum ($)", {
             required: true,
