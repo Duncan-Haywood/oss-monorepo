@@ -46,6 +46,23 @@ describe("cells", () => {
     expect(r.ok && r.value).toBe(33);
     expect(r.ok && r.warning).toMatch(/rounded/);
   });
+  it("flags a comma-thousands amount for a shop whose currency writes a decimal comma", () => {
+    // "4,250" is 4250 to a US shop but 4.25 to a German one pricing steel per kg: never silent.
+    for (const cur of ["EUR", "SEK", "NOK", "DKK", "PLN"]) {
+      const r = readMoneyCell("4,250", cur);
+      expect(r.ok && r.value, cur).toBe(425_000);
+      expect(r.ok && r.warning, cur).toMatch(/4250.*decimal/);
+    }
+    expect(readMoneyCell("4,250 €", "EUR").ok && readMoneyCell("4,250 €", "EUR")).toMatchObject({
+      warning: expect.stringMatching(/decimal/),
+    });
+    // A dot-decimal shop, a decimal already written, or a second group is not ambiguous.
+    expect(readMoneyCell("4,250")).toEqual({ ok: true, value: 425_000 });
+    expect(readMoneyCell("4,250", "GBP")).toEqual({ ok: true, value: 425_000 });
+    expect(readMoneyCell("4,25", "EUR")).toEqual({ ok: true, value: 425 });
+    expect(readMoneyCell("4.250", "EUR")).toEqual({ ok: true, value: 425 });
+    expect(readMoneyCell("1,250.50", "EUR")).toEqual({ ok: true, value: 125_050 });
+  });
   it("refuses what is not a clear amount", () => {
     for (const s of ["-5", "(5)", "call", "#REF!", "95 per kg", "1.2.3"])
       expect(readMoneyCell(s).ok, s).toBe(false);
