@@ -16,6 +16,15 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
+  "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
+  ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
+  that mostly needs faster quotes was only being shown a 16 to 18 week ERP rollout. Every ProShop row
+  quotes ProShop's own ERP, pricing, estimating and quoting, integrations, implementation, CMMC and home
+  pages, read 2026-12-01 (ProShop publishes no price; the `/compare` table's figure is a G2 listing and
+  stays there). The page says when ProShop is the better buy (a quality system, CUI or ITAR work, one
+  system for the whole shop, an established vendor) and that there is no ProShop connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/proshop-alternative"). Not done: a QuotedPart page.
 - JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
   page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
   Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an

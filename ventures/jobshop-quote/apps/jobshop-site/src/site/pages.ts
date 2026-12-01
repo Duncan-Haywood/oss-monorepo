@@ -146,6 +146,7 @@ import {
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
+import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
 import {
   largestQuantityInLoads,
   EXAMPLE as PASS_EXAMPLE,
@@ -1111,6 +1112,9 @@ export function comparePage(ctx: RenderContext): Html {
     Parts and ${SITE_NAME} side by side</a>, from each product's own pages.</p>
     <p>Weighing JobBOSS\u00b2? <a class="link" href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 and
     ${SITE_NAME} side by side</a>, from ECI's own pages, and when an ERP is the better buy.</p>
+    <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
+    ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
+    better buy.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1310,6 +1314,112 @@ export function jobbossAlternativePage(ctx: RenderContext): Html {
     rate</a>.</p>
     <p class="fineprint">JobBOSS\u00b2 and ECI are trademarks of their owner. ${PUBLISHER} is not affiliated with
     ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
+    given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /proshop-alternative: for an owner or estimator weighing ProShop who mainly needs quoting. Every
+ * statement about ProShop is from its own pages (./proshop-alternative, with the date read); the page says
+ * plainly that ProShop is the better buy for a shop that needs an ERP, a quality system or CUI work.
+ */
+export function proshopAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A ProShop alternative for shops that mainly need quoting</h1>
+    <p class="lead">ProShop is an ERP, quality system and shop-floor system in one, built for aerospace,
+    defense and medical machine shops and rolled out over a 16 to 18 week implementation. It does not
+    publish a price. ${SITE_NAME} does one part of that, quoting, and carries a won quote onto the floor
+    with a traveler and shipping papers. If quoting is where your hours go, here is how they differ, from
+    each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">ProShop's column is from its public pages, read ${PS_READ}; each row
+        names the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">ProShop</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${PS_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.proshop}<br><span class="fineprint">(<a class="link" href="${PS_SOURCES[r.source].url}" rel="nofollow">${PS_SOURCES[r.source].label}</a>, read ${PS_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When ProShop is the better choice</h2>
+    <ul>
+      <li><strong>You need a quality system as much as quotes.</strong> AS9100, ISO 13485 and ITAR records,
+      calibration, inspection and non-conformances live in ProShop next to the work orders. ${SITE_NAME} has
+      a certificate of conformance and an AS9102 Form 3 draft, not a quality system.</li>
+      <li><strong>You quote or make CUI or ITAR parts.</strong> ProShop's CMMC page describes a hosted
+      environment built for controlled unclassified information. ${SITE_NAME} is not for CUI or
+      export-controlled drawings.</li>
+      <li><strong>You want one system for the whole shop.</strong> Inventory, purchasing, scheduling, tooling
+      and job costing are ProShop's job. ${SITE_NAME} has none of those.</li>
+      <li><strong>You want a vendor with years of shops behind it.</strong> ProShop's implementation page
+      says over 600 shops have been implemented on it. ${SITE_NAME} is new, and we won't pretend
+      otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without a
+      four-month project.</li>
+      <li><strong>You want to know the price before a call.</strong> Plans and their limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, priced by RFQs rather than users, and
+      the free plan takes ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run ProShop already and only want faster estimates.</strong> Price in ${SITE_NAME} and
+      key the won job into ProShop. There is no ProShop connection, so that step is by hand; say so before
+      you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying any shop ERP</h2>
+    <ol>
+      <li>What will it cost for our users, including implementation, training and the yearly fee after the
+      first year, and is a Government option priced differently?</li>
+      <li>Who on our side does the work during the implementation weeks, and how much of their time does it
+      take?</li>
+      <li>Which of our problems does it fix in the first month, and which wait until after go-live?</li>
+      <li>Can we export our parts, routings, rates, quality records and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart and JobBOSS\u00b2 among them, with their
+    published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">ProShop is a trademark of its owner. ${PUBLISHER} is not affiliated with ProShop,
+    and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
     given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
@@ -10775,6 +10885,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/compare": comparePage,
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
+  "/proshop-alternative": proshopAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
