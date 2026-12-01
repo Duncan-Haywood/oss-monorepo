@@ -53,6 +53,13 @@ import { AppError, badRequest, conflict } from "../lib/errors";
 import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
+import {
+  booksNamesFor,
+  customerKey,
+  rememberBooksNames,
+  resolveBooksName,
+  typedByKey,
+} from "./quickbooks-customers";
 import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
@@ -307,6 +314,9 @@ export async function quoteQuickBooks(
     getSettings(ctx, orgId),
     fileExportsFor(ctx, orgId, [quoteId]),
   ]);
+  const booksName = (await booksNamesFor(ctx, orgId, [q.customerCompany])).get(
+    customerKey(q.customerCompany),
+  );
   return {
     available: ctx.qbo !== null,
     connected: conn !== undefined,
@@ -325,7 +335,35 @@ export async function quoteQuickBooks(
     memo: invoiceMemo(q),
     defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
     inFile: files.get(quoteId) ?? null,
+    booksCustomer: booksName ?? null,
   };
+}
+
+/**
+ * The customer name a single-quote file carries (services/quickbooks-customers.ts): typed in this
+ * request (blank meaning the quote's company), else the remembered name, else the company.
+ */
+async function fileCustomer(
+  ctx: AppContext,
+  orgId: string,
+  company: string,
+  typed: string | undefined,
+): Promise<string> {
+  if (typed !== undefined)
+    return resolveBooksName(company, typedByKey([{ company, booksName: typed }]), new Map());
+  return resolveBooksName(company, new Map(), await booksNamesFor(ctx, orgId, [company]));
+}
+
+/** After a file is built: remember a name typed for this customer (blank forgets it). */
+async function rememberTyped(
+  ctx: AppContext,
+  orgId: string,
+  userId: string | null,
+  company: string,
+  typed: string | undefined,
+) {
+  if (typed !== undefined)
+    await rememberBooksNames(ctx, orgId, userId, [{ company, booksName: typed }]);
 }
 
 /**
@@ -342,22 +380,24 @@ export async function quoteInvoiceCsv(
   choices: InvoiceChoice[],
   dueDays: number,
   userId: string | null = null,
+  customerName?: string | undefined,
 ): Promise<{ csv: string; docNumber: string }> {
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
-  const [accepted, settings, conn] = await Promise.all([
+  const [accepted, settings, conn, customer] = await Promise.all([
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
     connectionRow(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, customerName),
   ]);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const csv = invoiceImportCsv({
     docNumber,
-    customer: q.customerCompany,
+    customer,
     invoiceDay: shopDay(ctx.now(), settings.timeZone),
     dueDays,
     memo: invoiceMemo(q),
@@ -368,6 +408,7 @@ export async function quoteInvoiceCsv(
   await recordFileExports(ctx, orgId, userId, "csv", "single", [
     { quoteId, docNumber, totalCents: plan.totalCents },
   ]);
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, customerName);
   return { csv, docNumber };
 }
 
@@ -394,9 +435,10 @@ export async function quoteInvoiceIif(
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
-  const [accepted, settings] = await Promise.all([
+  const [accepted, settings, customer] = await Promise.all([
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, body.customerName),
   ]);
   const plan = planQuoteInvoice(q.lines, body.choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
@@ -405,7 +447,7 @@ export async function quoteInvoiceIif(
   try {
     iif = invoiceIif({
       docNumber,
-      customer: body.customerName || q.customerCompany,
+      customer,
       invoiceDay: shopDay(ctx.now(), settings.timeZone),
       dueDays: body.dueDays,
       memo: invoiceMemo(q),
@@ -421,6 +463,7 @@ export async function quoteInvoiceIif(
   await recordFileExports(ctx, orgId, userId, "iif", "single", [
     { quoteId, docNumber, totalCents: plan.totalCents },
   ]);
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, body.customerName);
   return { bytes: toWindows1252(iif), docNumber };
 }
 
