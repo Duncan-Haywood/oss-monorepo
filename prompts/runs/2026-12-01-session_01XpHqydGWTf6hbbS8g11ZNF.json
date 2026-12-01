@@ -29,7 +29,10 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "GitHub REST rate limit exhausted mid-run (waited ~23 min for reset)",
+    "sitemap.xml silent mis-merge on second main merge, caught by page test"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,7 +52,7 @@
     "ventures/einvoice-preflight/facture-electronique-expert-comptable.html (re-landed from PR #21134; no new post this run)"
   ],
   "goal": null,
-  "notes": "Security queue: 12 queued, all claimed (exit 3). IDEAS/requests empty. Route: ventures/1. Verification: npm i --no-save slimdom fontoxpath; node --test facture-electronique-expert-comptable + avoir + facture-acompte + micro-entrepreneur + rejetee-refusee + nouvelles-mentions-2026 + verifier-facture-electronique test files: 70 pass, 0 fail. risk_review.py: Blocked nothing; two flagged checks are false positives (answered in PR body).",
+  "notes": "Security queue: 12 queued, all claimed (exit 3). IDEAS/requests empty. Route: ventures/1. Verification: npm i --no-save slimdom fontoxpath; node --test facture-electronique-expert-comptable + avoir + facture-acompte + micro-entrepreneur + rejetee-refusee + nouvelles-mentions-2026 + verifier-facture-electronique test files: 70 pass, 0 fail. risk_review.py: Blocked nothing; two flagged checks are false positives (answered in PR body). Second main merge (e-reporting + Vermietung pages landed meanwhile): conflicts in llms.txt, llms-answers.txt, ROADMAP kept both sides; git auto-merged sitemap.xml wrongly (two <loc> in one <url>), caught by the expert-comptable test, fixed. After: 23/23 on expert-comptable + e-reporting + vermietung tests, 61/61 on the six linked French pages. CI was green (41 checks) on the pre-merge head 89de5cca7.",
   "corrections": [],
   "redteam": null,
   "usage": {
