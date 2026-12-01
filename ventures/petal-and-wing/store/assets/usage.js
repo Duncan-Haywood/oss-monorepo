@@ -1,4 +1,4 @@
-// Petal & Wing: local-only, anonymous usage counts.
+// Für Leya: local-only, anonymous usage counts.
 //
 // Pattern: ventures/fifo-pick-evidence/usage.js. Counts events, never people:
 // an event name and a day, kept in this browser's own localStorage. Nothing is

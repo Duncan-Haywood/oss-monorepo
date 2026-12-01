@@ -39,6 +39,7 @@ import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
+import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -434,6 +435,7 @@ export function build({
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();
   files[MEDIA_LOG_FILE] = buildMediaLogWorkbook();
   files[MOBILE_FILE] = buildMobileWorkbook();
+  files[SC_FILE] = buildScWorkbook();
   files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
