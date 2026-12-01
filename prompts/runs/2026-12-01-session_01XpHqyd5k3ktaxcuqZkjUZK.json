@@ -43,6 +43,14 @@
     {
       "file": "ventures/cmmc/apps/cmmc-site/test/site.test.mjs",
       "issue": "The copy guard rejects any 'approved by' in page copy, including a neutral spreadsheet column name; not documented next to the template pattern (media-protection.mjs), so a new template trips it only in the full suite."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` returned RED on a risk-review run that was cancelled (superseded by the rerun readying triggers) while its replacement was still queued; it should ignore a cancelled run with a newer same-name run on the head."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "A hand-rolled wait_for --until loop on check-runs exhausted the shared 5,000/h GitHub REST limit within minutes (fleet-wide budget already low); the docs should say to poll check-runs no faster than every 60-120 s."
     }
   ],
   "deviations": [],
@@ -50,7 +58,7 @@
     "docs/posts/2026-11-25-nist-800-171-ssp-template-for-small-shops.md (new section: phones, tablets and personal devices, 3.1.18 and 3.1.19)"
   ],
   "goal": "$10k MRR: search traffic (CMMC BYOD / mobile device policy) into the CMMC workspace's sign-up",
-  "notes": "Security queue: none to take (exit 3). IDEAS empty. Routed ventures/1 by weighted draw. Every bet's Next list waits on demand, so took a front-door page for bet #4 (fewest front-door PRs). grep showed 3.1.18/3.1.19 had no template (only the FIPS page mentions 3.1.19). Built src/mobile-devices.mjs on the media-protection.mjs pattern: Mobile devices sheet (300 rows) + Log reviews (200) + Summary + Read me, objectives from official-text.json, points from the workspace's weights (3.1.18: 5, 3.1.19: 3, neither POA&M-eligible). Verification: node --test test/mobile-devices.test.mjs 5/5 (LibreOffice recalculates 25 device rows, 7 review rows, 3 summary cases); site.test.mjs + mobile 32/32 after the copy-guard fix; run_venture_tests.py cmmc rerun: 1 suite, 0 failed (first run 309/311, the 2 copy-guard failures above). venture-preflight.mjs cmmc run in the background; its result is in the PR thread if it finished before the merge, otherwise CI's required checks stood in.",
+  "notes": "Security queue: none to take (exit 3). IDEAS empty. Routed ventures/1 by weighted draw. Every bet's Next list waits on demand, so took a front-door page for bet #4 (fewest front-door PRs). grep showed 3.1.18/3.1.19 had no template (only the FIPS page mentions 3.1.19). Built src/mobile-devices.mjs on the media-protection.mjs pattern: Mobile devices sheet (300 rows) + Log reviews (200) + Summary + Read me, objectives from official-text.json, points from the workspace's weights (3.1.18: 5, 3.1.19: 3, neither POA&M-eligible). Verification: node --test test/mobile-devices.test.mjs 5/5 (LibreOffice recalculates 25 device rows, 7 review rows, 3 summary cases); site.test.mjs + mobile 32/32 after the copy-guard fix; run_venture_tests.py cmmc rerun: 1 suite, 0 failed (first run 309/311, the 2 copy-guard failures above). venture-preflight.mjs cmmc run in the background; its result is in the PR thread if it finished before the merge, otherwise CI's required checks stood in. venture-preflight.mjs cmmc: 'preflight clean for cmmc' (exit 0).",
   "corrections": [],
   "redteam": null,
   "usage": {
