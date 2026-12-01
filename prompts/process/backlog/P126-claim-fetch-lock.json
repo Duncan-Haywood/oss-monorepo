@@ -20,7 +20,7 @@
   "baseline": "never measured; reproduced once in this run",
   "opened": "2026-12-01",
   "source": null,
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21144",
   "result": null,
   "history": []
 }
