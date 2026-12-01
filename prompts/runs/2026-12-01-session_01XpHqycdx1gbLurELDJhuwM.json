@@ -35,7 +35,7 @@
   "errors": [
     {
       "what": "land_pr.py open crashed: regen_indexes ran `git add -- ortfolio/monetization/transition.json` (first letter cut)",
-      "fix": "git() strips stdout so the first porcelain line lost its leading space before ln[3:]; now splits on whitespace, with a test (same PR)"
+      "fix": "git() strips stdout so the first porcelain line lost its leading space before ln[3:]; fixed here with a test, but another run landed the same fix on main first (seen at merge), so main's copy was kept"
     },
     {
       "what": "a python heredoc containing a template literal with a dollar-brace was refused by the removal safety check (nothing was being deleted)",
@@ -50,7 +50,7 @@
   "doc_friction": [
     {
       "file": "platform/ci/land_pr.py",
-      "issue": "`open` fails on any PR that touches a VENTURE.yaml: regen_indexes cut the first letter off the stale index path (fixed here)"
+      "issue": "`open` failed on any PR that touches a VENTURE.yaml: regen_indexes cut the first letter off the stale index path (fixed on main in parallel by another run)"
     },
     {
       "file": "portfolio/quality/README.md",
@@ -70,7 +70,7 @@
     "portfolio/quality/audits/2026-12-01-local-site-studio-reaudit.json"
   ],
   "goal": "$10k MRR: a paid product's public pages and customer emails stop selling an unbuilt feature; its console and outreach are safe to launch",
-  "notes": "Mode reaudit (quality_audit.py mode). Seed 2026-12-01-ac0a. Subject: ventures/local-site-studio (paid). Prior audit 2026-12-01-local-site-studio.json: of 11 defects, 1 closed, 2 partial, 8 open on arrival. Share meeting the bar: 0 of 1 (correctness 3, claims 2, verification 3, median 2). Fix PR: #21185 (closes or completes 8: phone-agent overclaim on 7 category FAQs and 2 upsell emails, operator console 503 in production without a password, CAN-SPAM postal-address gate on marketing sends, checkout-not-live notice, Stripe paused status, llms.txt/README/VENTURE.yaml). Mutations 4/4 caught. Verification: vitest 239 files / 4,065 passed; tsc 0; eslint 0 on touched files; next build 0; next start: / 200, /dashboard 503, category pages free of the old claim. Also fixed land_pr.py regen path bug with a unit test (python3 -m unittest test_land_pr: OK).",
+  "notes": "Mode reaudit (quality_audit.py mode). Seed 2026-12-01-ac0a. Subject: ventures/local-site-studio (paid). Prior audit 2026-12-01-local-site-studio.json: of 11 defects, 1 closed, 2 partial, 8 open on arrival. Share meeting the bar: 0 of 1 (correctness 3, claims 2, verification 3, median 2). Fix PR: #21185 (closes or completes 8: phone-agent overclaim on 7 category FAQs and 2 upsell emails, operator console 503 in production without a password, CAN-SPAM postal-address gate on marketing sends, checkout-not-live notice, Stripe paused status, llms.txt/README/VENTURE.yaml). Mutations 4/4 caught. Verification: vitest 239 files / 4,065 passed; tsc 0; eslint 0 on touched files; next build 0; next start: / 200, /dashboard 503, category pages free of the old claim. Also fixed land_pr.py regen path bug with a unit test (python3 -m unittest test_land_pr: OK). Merge conflict at land: main had the same land_pr fix and a newer transition.json; took main's and regenerated.",
   "corrections": [],
   "redteam": null,
   "usage": {
