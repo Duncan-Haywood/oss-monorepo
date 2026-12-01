@@ -24,7 +24,7 @@ meters an API.
 
 | File | What it does |
 |---|---|
-| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: all 92 built-in INV/XR/PP/FR/PDF ids (a test checks none is missing) plus the PRO rules. |
+| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: every built-in INV/XR/PP/FR/PDF id (a test checks none is missing) plus the PRO rules. |
 | `explain-catalog-ksef.mjs` | Poland's KSeF FA(3) rules (PL-001..PL-025): EN/DE/FR and Polish templates, merged into the catalog. `lang=pl` explains these in Polish; any other rule in Polish gets the English template with a Polish notice (`pro/explain-ksef.test.mjs`). |
 | `explain-catalog-nl.mjs` | Dutch (`lang=nl`) text for every rule except the KSeF ones (111 ids), for Flemish and Dutch accountants: Belgium has required structured B2B e-invoices over Peppol since 1 January 2026. Codes, BT numbers, URNs and amounts are copied unchanged from the English text, and a test holds them to it (`pro/explain-nl.test.mjs`); a KSeF rule in Dutch gets the English template with a Dutch notice. Drafted by the agent, not yet read by a native speaker. |
 | `explain.mjs` | Template, else model (long tail, guarded, cached), else checker text. |
