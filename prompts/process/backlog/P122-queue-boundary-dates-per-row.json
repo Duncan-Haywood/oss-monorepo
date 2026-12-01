@@ -20,7 +20,7 @@
   "baseline": "48.0 s before, 12.1 s after, same seed and byte-identical output (2026-12-01, 51 boundaries)",
   "opened": "2026-12-01",
   "source": null,
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21055",
   "result": null,
   "history": []
 }
