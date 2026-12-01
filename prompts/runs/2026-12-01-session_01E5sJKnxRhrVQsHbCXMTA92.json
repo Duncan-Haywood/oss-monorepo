@@ -27,11 +27,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Hit the GitHub REST rate limit (shared token) while polling checks every ~30 s; waited 25 min for the reset."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,10 @@
     {
       "file": ".github/prompts/cloud-session.md",
       "issue": "seller-books' biome is not installed in a fresh clone (no node_modules); I installed @biomejs/biome@2.6.8 into the scratchpad with npm to format. The deploy red on main today is exactly an unformatted file, so a one-line recipe for running a venture's pinned biome without pnpm install would help."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/README.md",
+      "issue": "No word that a venture site cannot link another catalogue page: an absolute marisstella.app link fails custom-domain.test.mjs in CI, and a root-relative one fails the site's own base-path test. Cost one CI round."
     }
   ],
   "deviations": [
@@ -60,14 +66,14 @@
       "file": "platform/ci/roadmap_claim.py --bets",
       "why": "It said to leave the red deploy to PR #21069; but the same bug failed this PR's required seller-books CI and the fix PRs sat unmerged",
       "did": "included the identical biome format of lot-lines.ts",
-      "result": "one-line format; the deploy fix lands with this PR"
+      "result": "main landed the same fix first; the merge dropped it from this PR"
     }
   ],
   "writeups": [
     "ventures/seller-books/apps/seller-books-site: /estate-sale-flipping-taxes (customer SEO page)"
   ],
   "goal": "$10k MRR: search traffic to the seller-books paid app (bet #5), the bet with the fewest front-door PRs",
-  "notes": "Verification: node --test test/*.test.mjs in apps/seller-books-site: 340 pass, 0 fail. biome 2.6.8 check apps/seller-books-site: no fixes, 1 pre-existing warning. venture-preflight seller-books run in background (see PR). Sources: no new outside source (proxy refuses outside hosts); IRC 1014 rule as stated by ventures/gift-vs-inherit-basis-calculator; Pub 334/583, Treas. Reg. 1.61-6 quotes reused from site constants. seller-books-ci failed on the PR with the pre-existing main bug (biome format in apps/seller-books/src/shared/lot-lines.ts, the cause of the red deploy); PRs #21023/#21069 had not merged after 30+ min, so this PR carries the same biome format (whole-repo biome check: 0 errors, 6 pre-existing warnings), which also turns the deploy green on merge. venture-preflight seller-books: clean.",
+  "notes": "Verification: node --test test/*.test.mjs in apps/seller-books-site: 340 pass, 0 fail. biome 2.6.8 check apps/seller-books-site: no fixes, 1 pre-existing warning. venture-preflight seller-books run in background (see PR). Sources: no new outside source (proxy refuses outside hosts); IRC 1014 rule as stated by ventures/gift-vs-inherit-basis-calculator; Pub 334/583, Treas. Reg. 1.61-6 quotes reused from site constants. seller-books-ci failed on the PR with the pre-existing main bug (biome format in apps/seller-books/src/shared/lot-lines.ts, the cause of the red deploy); PRs #21023/#21069 had not merged after 30+ min, so this PR carries the same biome format (whole-repo biome check: 0 errors, 6 pre-existing warnings), which also turns the deploy green on merge. venture-preflight seller-books: clean. Later: main merged the same lot-lines.ts format fix, so after merging main this PR no longer changes that file. Portfolio Pages `test` failed once: platform/pages/custom-domain.test.mjs rejects an absolute https://marisstella.app link in page copy, and the site's own test rejects a root-relative link outside /seller-books, so the cross-link to the gift-vs-inherit calculator was dropped. After the merge: site tests 343 pass, 0 fail; biome check ventures/seller-books 0 errors.",
   "corrections": [],
   "redteam": null,
   "usage": {
