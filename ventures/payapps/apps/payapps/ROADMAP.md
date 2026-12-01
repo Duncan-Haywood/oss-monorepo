@@ -2692,7 +2692,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (Crew win makes a material PO with its tax and an equipment PO on the right lines; opt-out). The
   estimating page on the marketing site says so (catalogue re-exported). Not done: a supplier column
   read by the spreadsheet import (landed next entry), the PO number a
-  person gives the order once placed (edited on the job-cost page as for any commitment).
+  person gives the order once placed (landed 2026-12-01, commitment-po-number-edit, below).
 
 - Estimates, part 2, the supplier or sub read by the spreadsheet import (2026-12-01, every plan,
   estimate-import-supplier): the import now reads a "Supplier", "Vendor", "Quoted by", "Subcontractor
@@ -2713,6 +2713,23 @@ nothing to copy. No customers yet. Paid plans are dark
   a won bid are only as good as the supplier names on its lines, and the lines mostly arrive by import.
   Not done: matching a typed name against the suppliers already on the company's jobs (two spellings
   of one supplier make two orders, as typed names do today).
+
+- Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
+  is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
+  suppliers'-quotes entry above. A won bid makes each supplier's order with the reference "Quote on
+  EST-0007"; the page's only edit was the amount, so the supplier's real PO number could not be typed
+  without deleting the order and retyping it (losing the costs matched to it). "Change amount" is now
+  "Edit": PO or subcontract number, vendor, note and amount in one row, sending only what changed
+  through the existing `PATCH .../job-cost/commitments/:id` (no API or migration change; a blank
+  number or note clears it, the API's caps are checked before sending). An order made from the bid and
+  not yet numbered says so under its name ("once the order is placed, click Edit and type its PO
+  number"), to editors only. Pure `commitmentPatch`/`awaitingPoNumber` in
+  `src/client/components/commitment-edit.ts`. Tests: `test/unit/commitment-edit.test.tsx` (only the
+  changed field sent, blank to null, a change order with a new name, every refusal, the bid-made
+  check, the page's Edit to one PATCH, a viewer sees no prompt), `test/worker/job-cost-commitments.test.ts`
+  (number, vendor and note patched and in the CSV export). Why: a buyer reconciles supplier invoices
+  by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
+  names PO-88213.
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
