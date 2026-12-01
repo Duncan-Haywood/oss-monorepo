@@ -12,6 +12,19 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
+  every plan, the panels Crew and up, waiver-notice-state-picker; closes the first "Not done" note
+  of new-job-state-picker-address below). Both panels asked the job's state again in a two-letter
+  box, so a sub who had set the state on the job typed it a second time, and a typo printed nothing.
+  Now each uses the same picker (`state-select.tsx`, new `lead` prop) led by the states the panel
+  covers: "Statutory waiver form in PayApps" (the package's `STATUTORY_STATES`, sent as
+  `statutoryStates` on the waiver overview) and "Statutory notice in PayApps" (the notice
+  overview's `states`). Both overviews now fall back to the job's `lienState` when no `?state=` is
+  given (the waiver panel still prefers the last waiver's state on the job); a saved code the
+  package does not know is ignored, not a 400. Tests: `src/shared/us-states.test.ts`
+  (`stateOptionGroupsLedBy`), `test/unit/state-select-lead.test.tsx`,
+  `test/worker/job-state-default.test.ts`. Not done: the address still does not prefill the state
+  forms' property-description blanks.
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
