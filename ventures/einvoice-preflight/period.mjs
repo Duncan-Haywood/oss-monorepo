@@ -23,8 +23,8 @@ export function parseIsoDate(value) {
   return date;
 }
 
-function finding(rule, message, fix, path) {
-  return { rule, message, fix, path };
+function finding(rule, message, fix, path, severity) {
+  return severity ? { rule, message, fix, path, severity } : { rule, message, fix, path };
 }
 
 export function inspectInvoicePeriod(invoice) {
@@ -61,9 +61,10 @@ export function inspectInvoicePeriod(invoice) {
   if (startMissing) {
     findings.push(finding(
       "INV-042",
-      "Invoice period is missing a start date.",
-      "Add period.start as YYYY-MM-DD, or omit period.",
+      "Invoice period has an end date and no start date. EN 16931 allows one date alone (BR-CO-19), so this is a warning.",
+      "Add period.start as YYYY-MM-DD if the period has a known first day.",
       "/period/start",
+      "warning",
     ));
   } else if (start === null) {
     findings.push(finding(
@@ -76,9 +77,10 @@ export function inspectInvoicePeriod(invoice) {
   if (endMissing) {
     findings.push(finding(
       "INV-042",
-      "Invoice period is missing an end date.",
-      "Add period.end as YYYY-MM-DD, or omit period.",
+      "Invoice period has a start date and no end date. EN 16931 allows one date alone (BR-CO-19), as an open-ended Dauerrechnung uses it, so this is a warning.",
+      "Add period.end as YYYY-MM-DD if the period has a known last day.",
       "/period/end",
+      "warning",
     ));
   } else if (end === null) {
     findings.push(finding(

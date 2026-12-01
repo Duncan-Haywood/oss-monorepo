@@ -230,6 +230,21 @@ const TOTAL_SUFFIXES = [
   "total cost",
 ];
 
+// The takeoff's supplier material list (apps/wall-framing-takeoff, `materialListCsv`) has exactly this
+// header. Two kinds of its rows are not things to buy, the same rows its own `toBuy` leaves out of the
+// unpriced count: the "Members cut from those boards" section (the studs, plates and headers the
+// boards above are cut into, a check on the order) and measurements given in sq ft, ft or squares
+// with no cost (roof area, eave and ridge lengths). Imported, they became $0 lines to "price", which
+// would bill the lumber twice.
+const TAKEOFF_HEADER = "section,item,size,length,qty,unit,note";
+const TAKEOFF_MEMBERS = "members cut from those boards";
+const TAKEOFF_MEASURE_UNITS = new Set(["sq ft", "ft", "squares"]);
+function isTakeoffList(header: string[]): boolean {
+  const h = header.map((c) => normalizeHeader(clean(c))).filter(Boolean);
+  const base = h.slice(0, 7).join(",");
+  return base === TAKEOFF_HEADER && (h.length === 7 || (h.length === 8 && h[7] === "cost"));
+}
+
 const TOTAL_ROW =
   /^(grand )?totals?:?$|^(grand )?totals? (bid|cost|estimate|price|amount|of|for|material|labor|labour|equipment|direct|this)\b|^totals? \(|^sum$|^sub-?\s?totals?\b|\bsubtotal\b|^total (for )?(division|div\.?|section|phase)\b/i;
 
@@ -510,6 +525,9 @@ export function readEstimateGrid(
   let unpriced = 0;
   let badCategories = 0;
   let vendorsDropped = 0;
+  const takeoff = isTakeoffList(grid[layout.headerRow] ?? []);
+  let takeoffChecks = 0;
+  let takeoffMeasures = 0;
 
   for (let r = layout.headerRow + 1; r < grid.length; r++) {
     const row = grid[r] ?? [];
@@ -525,6 +543,23 @@ export function readEstimateGrid(
       const said = row.map(clean).filter(Boolean).slice(1).join(": ");
       notes.push(`The file warns: ${said.slice(0, 400)}`);
       skipped.push({ source, reason: "a warning row, not a cost" });
+      continue;
+    }
+    if (takeoff && normalizeHeader(bidCell) === TAKEOFF_MEMBERS) {
+      takeoffChecks += 1;
+      skipped.push({
+        source,
+        reason: "a member cut from the boards above (a check on the order), not more to buy",
+      });
+      continue;
+    }
+    if (
+      takeoff &&
+      TAKEOFF_MEASURE_UNITS.has(cell(row, "unit").toLowerCase()) &&
+      cell(row, "total") === ""
+    ) {
+      takeoffMeasures += 1;
+      skipped.push({ source, reason: "a measurement on the takeoff, not something to buy" });
       continue;
     }
     if (TOTAL_ROW.test(label) || (!label && row.some((c) => TOTAL_ROW.test(clean(c))))) {
@@ -637,6 +672,17 @@ export function readEstimateGrid(
           ? `No cost lines read: ${skipped.length} row${skipped.length === 1 ? " was" : "s were"} skipped (first, ${skipped[0]?.source}: ${skipped[0]?.reason}).`
           : "No cost lines under the header row.",
     };
+  if (takeoffChecks + takeoffMeasures > 0)
+    notes.push(
+      `Read as the takeoff's material list: ${[
+        takeoffChecks > 0 &&
+          `${takeoffChecks} member row${takeoffChecks === 1 ? "" : "s"} (the pieces the boards are cut into, already paid for in the boards)`,
+        takeoffMeasures > 0 &&
+          `${takeoffMeasures} measurement${takeoffMeasures === 1 ? "" : "s"} (areas and lengths, not purchases)`,
+      ]
+        .filter(Boolean)
+        .join(" and ")} left out.`,
+    );
   if (over > 0)
     notes.push(
       `${over} more line${over === 1 ? " was" : "s were"} left out: an estimate takes at most ${MAX_ESTIMATE_LINES} lines.`,
