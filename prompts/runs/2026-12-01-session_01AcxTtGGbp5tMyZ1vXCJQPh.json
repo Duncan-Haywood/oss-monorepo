@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": true,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
@@ -64,7 +64,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed ventures/1. Verification: tsc clean; payapps unit 2098 passed/4 skipped; worker estimates.test.ts 12 passed; payapps-site unit 58 passed; biome no new diagnostics; risk_review: nothing blocked.",
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed ventures/1. Verification: tsc clean; payapps unit 2098 passed/4 skipped; worker estimates.test.ts 12 passed; payapps-site unit 58 passed; biome no new diagnostics; risk_review: nothing blocked. CI changed-ventures went red on main's own state: #20906 (Nevada page) and #20907 (pencil draw) landed together without re-running pay-app-guides/nav.mjs; fixed forward in this PR (nav.mjs re-run, pay-app-guides 570 tests ok).",
   "corrections": [],
   "redteam": null,
   "usage": {
