@@ -395,6 +395,28 @@ class ClaimRaceTest(unittest.TestCase):
         run(self.a, "fetch", "-q", "origin", sha)
         self.assertEqual(run(self.a, "ls-tree", sha).stdout, "")
 
+    def test_locked_fetch_never_reads_a_live_claim_as_stale(self):
+        # 2026-12-01: `promptctl.py measure` held shallow.lock, the claim fetch failed
+        # silently, and every claim read as time 0: --bets said "0 live claim(s)" everywhere.
+        self.assertEqual(self.main(self.a, "--claim", "2")[0], 0)
+        lock = self.b / ".git" / "shallow.lock"
+        lock.write_text("")
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 2, out)
+        self.assertIn("CLAIMS UNREADABLE", out)
+        ls = run(self.a, "ls-remote", "origin", "refs/heads/claim/payapps/*").stdout
+        self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
+        # A lock that clears while the command waits: the retry reads the claim as taken.
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        self.assertIn("retrying in", err.getvalue())
+
     def test_listing_marks_gated_items_and_sums_up(self):
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
         roadmap.write_text(ROADMAP.replace("Notarization block / state-specific forms; GC portal export formats",
