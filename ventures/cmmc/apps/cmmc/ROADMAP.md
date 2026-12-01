@@ -13,6 +13,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
+
 - Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
   template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
   on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
