@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqydJ3jMZhTQmBqnsFrK",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:39:02Z",
+  "ended": "2026-12-01T09:50:04Z",
+  "wall_minutes": 11.25,
+  "tokens_in": 10296868,
+  "tokens_out": 37326,
+  "cost_usd": 4.0159,
+  "tool_calls": 82,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21000",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets listed three 'Not done' gaps (payapps waiver/notice state picker, jobshop work order series) that later ROADMAP entries had already closed the same day; each cost a read and a slug_dupe to learn it. Only the third (QuickBooks customer list) was live."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Start here pointed to bet #4 front-door pages, but cmmc-site already has ~25 templates and 6+ live front-door claims from parallel runs; nothing obvious was left unclaimed there."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "run_venture_tests.py --changed fails on check_shared_package_drift when one venture's copy of packages/qbo-sync changes; nothing in ventures/CLAUDE.md or the qbo-sync README says the jobshop-quote and payapps copies must be edited together."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #2 rather than the top bet: bet #1 payapps has no free Next item and its red deploy is owned by open PR #20995; the 'Start here' bet #4 front door was saturated.",
+      "did": "Closed a live 'Not done' gap on bet #2 (QuickBooks customer picker) that directly prevents duplicate customers on a paying shop's books.",
+      "result": "Landed with package, unit, worker and browser tests."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-26-won-machine-shop-quote-to-quickbooks-invoice.md (extended: picking the books' customer spelling)"
+  ],
+  "goal": null,
+  "notes": "Local verification: qbo-sync 124 pass (both copies), jobshop-quote typecheck clean, unit 6 pass, worker quickbooks 28 pass, e2e 31-quickbooks-customer-picker passes (13 s); run_venture_tests --changed EXIT 0. payapps typecheck fails only on main's duplicate lienState key (PR #20995), not this change.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0427d831-5fb1-57d0-a5d9-fd6f707e6134",
+    "transcripts": 1,
+    "first": "2026-12-01T09:39:02Z",
+    "last": "2026-12-01T09:50:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 154,
+        "output": 37326,
+        "thinking": 6290,
+        "cache_read": 10141666,
+        "cache_write_5m": 0,
+        "cache_write_1h": 155048,
+        "api_equivalent_usd": 4.0159,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 154,
+      "output": 37326,
+      "thinking": 6290,
+      "cache_read": 10141666,
+      "cache_write_5m": 0,
+      "cache_write_1h": 155048,
+      "api_equivalent_usd": 4.0159,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 81,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.25,
+      "active_minutes": 11.25,
+      "model_minutes": 5.58,
+      "tool_minutes": 5.67,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "port method + route + UI picker + matcher + 4 test layers, a mid-level dev's estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 149.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
