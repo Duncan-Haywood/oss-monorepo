@@ -373,9 +373,11 @@ export function summarizeSchedule(
     // At least one, so an activity typed on a weekend still counts.
     const w = Math.max(1, workdaysBetween(a.startOn, a.finishOn, holidays));
     weight += w;
-    doneWeight += (w * Math.min(100, Math.max(0, a.percentComplete))) / 100;
+    // Kept in percent-workdays (whole numbers for whole percents), so the floor below is exact:
+    // dividing by 100 first made one activity at 29% read 0.29 * 100 = 28.999... and show 28%.
+    doneWeight += w * Math.min(100, Math.max(0, a.percentComplete));
   }
-  if (weight > 0) s.percentComplete = Math.floor((doneWeight / weight) * 100);
+  if (weight > 0) s.percentComplete = Math.floor(doneWeight / weight);
   return s;
 }
 

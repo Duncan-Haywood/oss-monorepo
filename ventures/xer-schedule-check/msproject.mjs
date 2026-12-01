@@ -389,7 +389,7 @@ export function mspdiText(xer, { projId = null, codeNames = false, outlineCodes 
       remH = remainH;
       durH = actualH + remH;
       finish = rf ?? (rs !== null ? cal.addWork(rs, remH * 60) : cal.addWork(stop, remH * 60));
-      pct = durH > 0 ? Math.min(99, Math.floor((actualH / durH) * 100)) : 0;
+      pct = durH > 0 ? Math.min(99, Math.floor((actualH * 100) / durH)) : 0;
     } else {
       remH = remainH; durH = remH; pct = 0;
       start = rs ?? (dataDate !== null ? cal.nextStart(dataDate) : 0);

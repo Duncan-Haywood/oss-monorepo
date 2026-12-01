@@ -100,6 +100,11 @@ describe("summarizePunchList", () => {
     );
     expect(s.closed).toBe(true);
     expect(s.acceptedPct).toBe(100);
+    // 57 of 100 is 57%: (57 / 100) * 100 is 56.99999999999999 in floating point.
+    const hundred = Array.from({ length: 100 }, (_, i) =>
+      item({ number: i + 1, ...(i < 57 ? { acceptedOn: TODAY } : {}) }),
+    );
+    expect(summarizePunchList(hundred, TODAY).acceptedPct).toBe(57);
     // Only disputed items: nothing counts, so it is not closed.
     expect(summarizePunchList([item({ disputeNote: "x" })], TODAY).closed).toBe(false);
   });

@@ -107,7 +107,7 @@ export function summarizePunchList(items: PunchItemFacts[], today: string): Punc
   s.toFix = s.open + s.overdue;
   const counted = s.total - s.disputed;
   if (counted > 0) {
-    s.acceptedPct = Math.floor((s.accepted / counted) * 100);
+    s.acceptedPct = Math.floor((s.accepted * 100) / counted);
     s.closed = s.accepted === counted;
   }
   return s;
