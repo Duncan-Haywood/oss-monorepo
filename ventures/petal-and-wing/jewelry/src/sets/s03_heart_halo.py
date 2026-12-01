@@ -16,6 +16,8 @@ from pieces import *  # noqa: F401,F403
 SET = 's03'
 THEME = 'Heart Halo'
 HALO = dict(XL=(8, 1.8), L=(6, 1.5), M=(5, 1.5), S=(4, 1.5))
+# clearance between the heart's girdle and the halo stones
+HALO_OFF = dict(XL=0.6, L=0.6, M=0.6, S=0.6)
 PT = 1.0  # plate thickness under every motif
 
 
@@ -24,11 +26,11 @@ def heart_stone_outline(s):
     return sa.rotate(fancy_outline('heart', s, s), -90, origin=(0, 0))
 
 
-def halo_heart_parts(size='M', color='pink', halo_color='white'):
+def halo_heart_parts(size='M', color='pink', halo_color='white', gallery=True):
     """(metal, seats): heart stone in prongs inside a ring of bead-set stones; the rim scallops round each one."""
     s, d = HALO[size]
     o = heart_stone_outline(s)
-    off = d / 2 + 0.6
+    off = d / 2 + HALO_OFF[size]
     path = o.buffer(off + 0.5, join_style=1).buffer(-0.5, join_style=1)  # soften the notch a little only
     ring = path.exterior
     n = max(6, int(ring.length // (d + 0.42)))
@@ -38,13 +40,17 @@ def halo_heart_parts(size='M', color='pink', halo_color='white'):
         if any(math.hypot(p.x - a, p.y - b) < d + 0.3 for a, b in pts):
             continue  # the two stones either side of the notch would crowd
         pts.append((p.x, p.y))
-        seats.append(dict(kind='cup', d=d, pos=(p.x, p.y, PT + 0.12), color=halo_color))
+        seats.append(dict(kind='cup', d=d, pos=(p.x, p.y, PT - 0.02), color=halo_color))  # girdle flush: no proud post rim
         discs.append(p.buffer(d / 2 + 0.55, 24))
     base = so.unary_union(discs).buffer(0.02)
     # under-gallery: a rail beneath the halo that the bead-setting posts stand in, so the back reads as a basket
-    gz = PT + 0.12 - (0.43 * d + 1.6)
-    gallery = plate(ring.buffer(0.7, join_style=1), -gz + 0.05, z0=gz, refine=None)
-    metal = union([plate(base, PT, refine=None), gallery])
+    gz = PT - 0.02 - (0.43 * d + 1.6)
+    parts = [plate(base, PT, refine=None)]
+    if gallery:
+        # 1.9 mm wide so each bead post (0.75 mm radius, hanging ~1.1 mm under the plate) is fully embedded;
+        # at 1.4 mm the posts poked out with 0.4 mm walls round the light holes and the small pieces failed thin
+        parts.append(plate(ring.buffer(0.95, join_style=1), -gz + 0.05, z0=gz, refine=None))
+    metal = union(parts)
     seats.append(dict(kind='prong', shape='heart', d=(s, s), pos=(0, 0, PT + 0.43 * s + 0.15), rot=-90, color=color))
     return metal, seats
 
@@ -54,10 +60,10 @@ def _xf(x, y, rot, px, py):
     return x + c * px - s_ * py, y + s_ * px + c * py
 
 
-def halo_heart(L, size='M', x=0.0, y=0.0, rot=0.0, color='pink'):
+def halo_heart(L, size='M', x=0.0, y=0.0, rot=0.0, color='pink', gallery=True):
     """place a halo heart; where it meets another halo heart in the same layout the halos merge
     (no doubled stones, no halo stone under a neighbour's centre stone)."""
-    m, seats = halo_heart_parts(size, color)
+    m, seats = halo_heart_parts(size, color, gallery=gallery)
     s, d = HALO[size]
     if not hasattr(L, '_halo'):
         L._halo, L._keep = [], []
