@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Changed jobshop-site module-data copy without re-running `pnpm export:catalogue`; jobshop-quote-ci's site job caught it locally (catalogue-export.test.ts). Regenerated; the export was also already stale on main for two pages (paperless-parts-alternative footer link), fixed in the same commit."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -59,7 +61,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue empty (15 claimed). Seller-books deploy red left to open PRs #21023/#21069 (both had CI running). Verified: vitest unit 38 pass, worker 12 pass, typecheck, biome, run_venture_tests --changed exit 0.",
+  "notes": "Security queue empty (15 claimed). Seller-books deploy red left to open PRs #21023/#21069 (both had CI running). Verified: vitest unit 38 pass, worker 12 pass, typecheck, biome, run_venture_tests --changed exit 0. CI starved (223 queued runs; risk-review never got a runner twice, ci_starvation.py). run_workflow_locally --for-changes: pages, ventures-tests, conflict-markers pass; jobshop-quote-ci 22/22 after the catalogue regen; security/adversarial gates not runnable locally (need PR fetch).",
   "corrections": [],
   "redteam": null,
   "usage": {
