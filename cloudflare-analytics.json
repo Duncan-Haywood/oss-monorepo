@@ -3,15 +3,15 @@
  "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs",
  "zone": "marisstella.app",
  "last_pull": {
-  "on": "2026-11-30",
+  "on": "2026-12-01",
   "window": [
-   "2026-11-16",
-   "2026-11-29"
+   "2026-11-17",
+   "2026-11-30"
   ],
   "days_pulled": 14,
   "errors": [
    "httpRequests1dGroups: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58",
-   "httpRequestsAdaptiveGroups 2026-11-16: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
+   "httpRequestsAdaptiveGroups 2026-11-17: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
   ]
  },
  "days": {
@@ -703,45 +703,33 @@
     }
    },
    "rum": {
-    "page_views": 172,
-    "visits": 116,
+    "page_views": 190,
+    "visits": 120,
     "hosts": {
      "marisstella.app": {
-      "page_views": 172,
-      "visits": 116,
+      "page_views": 190,
+      "visits": 120,
       "pages": {
-       "/secret-santa-draw/": 21,
-       "/quick-pick-survey/rank": 17,
-       "/open-house-plans/": 10,
-       "/deploy/": 8,
-       "/dxf-nesting/": 5,
-       "/research/": 5,
-       "/updates/": 5,
-       "/about/": 4,
-       "/quick-pick-survey/pick-the-best-photo": 4,
-       "/stories/": 4,
-       "/": 3,
-       "/ask/": 3,
-       "/custom-development/": 3,
-       "/writing/podcast/": 3,
-       "/c/": 2,
-       "/clothing-design-studio/pattern": 2,
-       "/quick-pick-survey/": 2,
-       "/writing/": 2,
-       "/writing/drawing-an-ifc-model-from-the-solids-you-measured/": 2,
-       "/writing/the-idle-time-was-a-missing-cache/": 2,
-       "/3pl-invoice-audit-checker/": 1,
-       "/actions-injection-check/vs-zizmor.html": 1,
-       "/airbnb-earnings-report-analyzer/": 1,
-       "/assembly-line-balancer/": 1,
-       "/c/for-truckers/": 1
+       "/clothing-design-studio/pattern": 20,
+       "/deploy/": 20,
+       "/open-house-plans/": 20,
+       "/quick-pick-survey/rank": 20,
+       "/about/": 10,
+       "/assembly-line-balancer/": 10,
+       "/c/": 10,
+       "/caa-record-check/": 10,
+       "/interior-design-fee-calculator/": 10,
+       "/lien-waiver-checker/": 10,
+       "/sitemap-lastmod-freshness-check/vs-xml-sitemaps-validator.html": 10,
+       "/solar-land-lease-offer-calculator/": 10,
+       "/updates/": 10,
+       "/writing/": 10,
+       "/writing/drawing-an-ifc-model-from-the-solids-you-measured/": 10
       },
       "sources": {
-       "bing": 1,
-       "direct": 71,
-       "github": 42,
-       "google": 2,
-       "internal": 56
+       "direct": 70,
+       "github": 50,
+       "internal": 70
       }
      }
     },
@@ -1312,6 +1300,104 @@
        "github": 21,
        "google": 2,
        "internal": 9
+      }
+     },
+     "payapps.marisstella.app": {
+      "page_views": 1,
+      "visits": 1,
+      "pages": {
+       "/": 1
+      },
+      "sources": {
+       "direct": 1
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
+   }
+  },
+  "2026-11-30": {
+   "workers": {
+    "seller-books": {
+     "requests": 38,
+     "errors": 0
+    },
+    "monorepo-projects-site": {
+     "requests": 33671,
+     "errors": 0
+    },
+    "grant-autopilot-demo": {
+     "requests": 24,
+     "errors": 0
+    },
+    "monorepo-projects-edge": {
+     "requests": 17622,
+     "errors": 0
+    },
+    "monorepo-projects-site-shard": {
+     "requests": 3617,
+     "errors": 0
+    },
+    "marisstella-mail": {
+     "requests": 1,
+     "errors": 0
+    },
+    "jobshop-quote": {
+     "requests": 54,
+     "errors": 0
+    },
+    "payapps": {
+     "requests": 216,
+     "errors": 0
+    },
+    "cmmc-workspace": {
+     "requests": 50,
+     "errors": 0
+    },
+    "grant-autopilot": {
+     "requests": 408,
+     "errors": 0
+    }
+   },
+   "rum": {
+    "page_views": 94,
+    "visits": 91,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 93,
+      "visits": 90,
+      "pages": {
+       "/secret-santa-draw/": 33,
+       "/open-tennis-robots/": 6,
+       "/open-house-plans/": 5,
+       "/clothing-design-studio/pattern": 4,
+       "/": 3,
+       "/writing/": 2,
+       "/about/": 1,
+       "/actions-schedule-check/github-actions-schedule-cron-delays.html": 1,
+       "/appliance-repair-quote-calculator/vs-a-flat-rate-repair-price.html": 1,
+       "/auth-mau-pricing-calculator/how-to-choose-an-auth-provider-by-mau.html": 1,
+       "/c/": 1,
+       "/card-grading-submission-picker/is-it-worth-grading-a-card.html": 1,
+       "/clothing-design-studio/spec": 1,
+       "/deck-staining-bid-calculator/vs-a-flat-rate-per-square-foot.html": 1,
+       "/ebay-payout-to-journal/": 1,
+       "/einvoice-preflight/": 1,
+       "/faire-wholesale-calculator/vs-building-your-own-spreadsheet.html": 1,
+       "/feedback/": 1,
+       "/junk-removal-bid-calculator/vs-housecall-pro.html": 1,
+       "/mechanics-lien-deadline-calculator/mechanics-lien-deadlines-by-state": 1,
+       "/mercari-fee-calculator/vs-poshmark": 1,
+       "/parish-office/": 1,
+       "/pay-app-guides/florida-notice-to-owner": 1,
+       "/pay-app-guides/lien-waiver-forms-by-state": 1,
+       "/pay-app-guides/missouri-lien-waiver-forms": 1
+      },
+      "sources": {
+       "direct": 78,
+       "github": 12,
+       "internal": 3
       }
      },
      "payapps.marisstella.app": {

@@ -1,9 +1,9 @@
 # Engagement reports
 
-Daily and weekly reports on how people use https://marisstella.app/, generated from the committed usage files by `platform/counter/engagement-report.mjs`. Data through 2026-11-30.
+Daily and weekly reports on how people use https://marisstella.app/, generated from the committed usage files by `platform/counter/engagement-report.mjs`. Data through 2026-12-01.
 
-- Latest day: [2026-11-30](daily/2026-11-30.md), 6 page loads
-- Latest week: [2026-W49](weekly/2026-W49.md), 6 page loads over 1 day(s)
+- Latest day: [2026-12-01](daily/2026-12-01.md), 24 page loads
+- Latest week: [2026-W49](weekly/2026-W49.md), 87 page loads over 2 day(s)
 
 Page loads are counted by the site's own cookieless beacon (`platform/edge/`): one per page opened by a browser that ran the page script and did not use the site opt-out (browsers sending DNT/GPC are counted from 2026-11-24; before that they were not, so earlier days read lower). They are not people or sessions. Crawler beacons are counted apart and never added to page loads.
 
@@ -11,7 +11,7 @@ Page loads are counted by the site's own cookieless beacon (`platform/edge/`): o
 
 | Week | Days | Page loads | Tool loads | Tools opened | Top tool | Feedback | Crawler beacons |
 |---|---:|---:|---:|---:|---|---:|---:|
-| [2026-W49](weekly/2026-W49.md) | 1 | 6 | 6 | 5 | einvoice-preflight | 0 | 16324 |
+| [2026-W49](weekly/2026-W49.md) | 2 | 87 | 80 | 21 | secret-santa-draw | 1 | 35274 |
 | [2026-W48](weekly/2026-W48.md) | 7 | 587 | 548 | 87 | secret-santa-draw | 0 | 121982 |
 | [2026-W47](weekly/2026-W47.md) | 7 | 556 | 511 | 105 | secret-santa-draw | 0 | 107850 |
 | [2026-W46](weekly/2026-W46.md) | 7 | 407 | 359 | 75 | secret-santa-draw | 0 | 57781 |

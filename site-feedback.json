@@ -13,6 +13,19 @@
     "version": 1,
     "rules": []
    }
+  },
+  {
+   "id": 2,
+   "day": "2026-11-30",
+   "type": "idea",
+   "tool": "ebay-payout-to-journal",
+   "page": "/ebay-payout-to-journal/",
+   "message": "Could eBay Payout to Journal show the gross refund and fee credit separately when both are present in a Refund row? I tried a synthetic $40 order. The sale net was $34.16. I set the Refund row to $10.00 gross refunded, a $1.36 variable fee credit, and a net of -$8.64. The tool matched the $25.52 payout but journaled all $8.64 to eBay Refunds. The no-credit control matched a $24.16 payout and showed a $10.00 refund.\n\nA worked example could show a $10.00 refund debit and $1.36 fee credit with the same payout total. The rows I tested were synthetic. I work on the reference examples here: https://github.com/nebelov/sellersfees-marketplace-fee-data/blob/main/examples/us-ebay-partial-refunds.csv",
+   "screen": {
+    "verdict": "clear",
+    "version": 1,
+    "rules": []
+   }
   }
  ]
 }
