@@ -4,11 +4,13 @@ Motif: a star/flower of marquise stones radiating from a round centre on a milgr
 sizes have two tiers (pastel rainbow outer marquises, white inner marquises turned half a petal and raised
 on a stepped plate); the small sizes keep one tier so they cast cleanly. Scale ladder:
   XL  two tiers, 6 x 6x3 outer + 6 x 4x2 inner, 3.5 mm centre   (statement ring, pendant, cuff, tiara centre)
-  L   two tiers, 5 x 5x2.5 outer + 5 x 4x2 inner, 3 mm centre   (toi et moi, bypass, drops, tiara)
-  M   one tier, 5 x 4x2 marquises, 2.5 mm centre                  (bands, studs, stations)
-  S   one tier, 4 x 4x2 marquises, 2 mm centre                    (stacker, eternity accents, anklet)
+  L   two tiers, 5 x 5x2.5 outer + 5 x 4x2 inner, 3 mm centre   (tiara)
+  M   one tier, 5 x 4x2 marquises, 2.5 mm centre                  (toi et moi, bypass, garland, drops, stations, bangle)
+  S   one tier, 4 x 4x2 marquises, 2 mm centre                    (studs, bypass, anklet, tiara ends)
 Rainbow order: pink, peach, yellow, mint, aqua, lavender. Centres aqua / pink / lavender.
 The two-tier helper is adapted from new/b16.py (double_starburst).
+Stones are kept few on the small pieces (the set prices by stone count); stone bosses are slim (BOSS_PAD)
+to keep the rings under 6 g and the studs near 1 g.
 """
 from pieces import *  # noqa: F401,F403
 import shapely.geometry as sg
@@ -54,7 +56,7 @@ BOSS_PAD = 0.3     # wall added round the head stub (0.3 keeps >= 0.6 mm round t
 BOSS_DROP = 0.05   # boss reaches this far below the head stub
 
 
-def _boss(seat):
+def _boss(seat, pad=BOSS_PAD, drop=BOSS_DROP):
     """Solid boss under one stone, enclosing the stub of its setting head that would otherwise hang
     below the plate (pieces.py heads reach ~0.43*m + 2.4 mm under the girdle; with the light hole
     drilled through it the stub is a paper-thin tube). Returns a manifold in the motif frame, or None."""
@@ -66,24 +68,24 @@ def _boss(seat):
         pr = prong_radius(m)
         bottom = z - (0.43 * m + 0.6) - 1.8
         foot = sa.translate(sa.rotate(sa.scale(fancy_outline(seat['shape'], *d), 0.45, 0.45, origin=(0, 0)),
-                                      seat.get('rot', 0.0), origin=(0, 0)), x, y).buffer(pr + BOSS_PAD)
+                                      seat.get('rot', 0.0), origin=(0, 0)), x, y).buffer(pr + pad)
         # small fancy heads: the gallery plate (0.72 x outline) is left 0.3 mm thin by the light hole,
         # so the boss rises to the gallery top and swallows it (a solid collet under the stone)
         top = max(top, z - 0.95)
     elif d < 2.3:                                   # bead set: drilled post
         bottom = z - (0.43 * d + 1.6)
-        foot = sg.Point(x, y).buffer(d / 2 + 0.35 + min(0.45, BOSS_PAD), 32)
+        foot = sg.Point(x, y).buffer(d / 2 + 0.35 + min(0.45, pad), 32)
     else:                                           # round prong head
         pr = prong_radius(d)
         bottom = z - (0.43 * d + 0.6) - 1.8
-        foot = sg.Point(x, y).buffer(0.32 * d + 0.8 * pr + BOSS_PAD, 32)
+        foot = sg.Point(x, y).buffer(0.32 * d + 0.8 * pr + pad, 32)
     if bottom >= -0.05 and top <= 0.4:
         return None
-    return plate(foot, top - bottom + BOSS_DROP, bottom - BOSS_DROP, refine=None)
+    return plate(foot, top - bottom + drop, bottom - drop, refine=None)
 
 
-def _bosses(seats):
-    return [b for b in (_boss(st) for st in seats) if b is not None]
+def _bosses(seats, pad=BOSS_PAD, drop=BOSS_DROP):
+    return [b for b in (_boss(st, pad, drop) for st in seats) if b is not None]
 
 
 def _starburst(n, outer, outer_colors, center, inner=None, inner_colors=('white',),
@@ -146,7 +148,7 @@ def dot(L, x, y, d=2.0, color='white', plate_t=0.95):
     """A milgrain-ringed round accent (bead set under 2.3 mm)."""
     disc = sg.Point(0, 0).buffer(d / 2 + 0.75, 32)
     st = [dict(kind='bezel', d=d, pos=(0, 0, plate_t + 0.43 * d + 0.45), color=color)]
-    m = union([plate(disc, plate_t, refine=None)] + _milgrain(disc.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st))
+    m = union([plate(disc, plate_t, refine=None)] + _milgrain(disc.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st, 0.55, 0.25))
     L.put(m, st, x=x, y=y)
 
 
@@ -154,7 +156,7 @@ def marq(L, x, y, rot=0.0, color='pink', size=(4, 2), plate_t=0.95):
     """A single marquise on a milgrain plate (eternity / bar links)."""
     o = fancy_outline('marquise', *size).buffer(0.6)
     st = [dict(kind='prong', shape='marquise', d=size, pos=(0, 0, plate_t + fz(size[1])), rot=0, color=color)]
-    m = union([plate(o, plate_t, refine=None)] + _milgrain(o.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st))
+    m = union([plate(o, plate_t, refine=None)] + _milgrain(o.buffer(-0.15), plate_t - 0.05, 0.35, 0.95) + _bosses(st, 0.55, 0.25))
     L.put(m, st, x=x, y=y, rot=rot)
 
 
