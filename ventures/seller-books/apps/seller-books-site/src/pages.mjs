@@ -7252,7 +7252,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## Home office and equipment in ${SITE_NAME}
 
-Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27a with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. Or line 30 by Form 8829 from the home's costs, line by line, with the simplified figure beside it and the carryovers named.
+Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27a with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. Or line 30 by Form 8829 from the home's costs, line by line, with the simplified figure beside it and the carryovers named; next year's form starts from them.
 
 ## Questions
 
