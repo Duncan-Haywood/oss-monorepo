@@ -607,7 +607,7 @@ function rakeNote(rake, rk) {
   const how = c.method === "ladder"
     ? `a ladder: ${b.size} blocks of ${formatInches(b.length)} between the barge and the end rafter`
     : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
-  return `Rake overhang (${formatInches(rake)}): a barge (fly) rafter on each plane at each gable end, framed with ${how}, every ${formatInches(c.spacing)} along the slope (${c.perBarge} per main-roof barge). ${c.method === "ladder" ? "A ladder" : "Lookouts"} ${c.method === "ladder" ? "is" : "are"} the ${c.typed ? "method you typed" : "default for this rake (a ladder up to 12 in, lookouts past it; set rakeFraming.method)"}; neither is checked against your code or the engineer, and their nails and hangers are not counted.`;
+  return `Rake overhang (${formatInches(rake)}): a barge (fly) rafter on each plane at each gable end, framed with ${how}, every ${formatInches(c.spacing)} along the slope (${c.perBarge} per main-roof barge). ${c.method === "ladder" ? "A ladder" : "Lookouts"} ${c.method === "ladder" ? "is" : "are"} the ${c.typed ? "method you typed" : "default for this rake (a ladder up to 12 in, lookouts past it; set rakeFraming.method)"}; neither is checked against your code or the engineer. Their nails are counted in the fasteners with roof framing nails on (fasteners.roofNails), their hangers only with fasteners.rakeHangers.`;
 }
 
 function layoutRoofCore(r, plan) {
