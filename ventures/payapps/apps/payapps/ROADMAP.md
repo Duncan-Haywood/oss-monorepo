@@ -22,7 +22,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (`contactLine` in `src/shared/company-contact.ts`, `contractorContact` in
   `services/export/application-pdf.ts`; `loadApplicationDocument` and `loadChangeOrderRequest` read
   the two columns), and a new sworn statement's "From" takes the saved address (a saved draft keeps
-  its own). Nothing new is stored. Tests: `test/unit/contractor-address-pdf.test.ts` (the line, its
+  its own). Nothing new is stored; privacy policy version 2026-12-01.3 says where the address is now printed. Tests: `test/unit/contractor-address-pdf.test.ts` (the line, its
   place inside the parties box, the long address, nothing when unset), `test/unit/change-order.test.ts`,
   `src/shared/sworn-statement.test.ts`, `test/worker/company-address.test.ts` (the real G702 route).
   Not done: the CSV summary has no address row (its rows are a stable layout spreadsheets read); the
