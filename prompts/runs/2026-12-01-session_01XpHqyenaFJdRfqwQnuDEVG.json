@@ -1,0 +1,511 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyenaFJdRfqwQnuDEVG",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:39:33Z",
+  "ended": "2026-12-01T05:41:27Z",
+  "wall_minutes": 5.3,
+  "tokens_in": 3719967,
+  "tokens_out": 14723,
+  "cost_usd": 1.6358,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20938",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'personal data' on the word 'address' in a test fixture's fictional rows; a test-only false positive costs a PR-body answer every venture run."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated class guard; the defect (a prefill source schema allowing longer strings than its destination) has no cheap generic lint, so the guard is a cross-schema test in the suite instead.",
+      "did": "Test feeds a 200-char job-costing vendor through swornRowsFromCommitments into both sworn schemas.",
+      "result": "Failed before the fix, passes after."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written: a red-team run with test-only changes and a one-line limit fix has nothing a customer post would carry.",
+      "did": "Findings recorded in this record and the PR body.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/pay-app-history.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 262655929,
+        "commit": "1de58a2d6",
+        "sites": 16,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 103,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "items.length <= 1 ? items.join(\"\") : `${items.slice(0, -1).join(\", \")} and ${items.at(-1)}`;",
+            "after": "items.length <= 2 ? items.join(\"\") : `${items.slice(0, -1).join(\", \")} and ${items.at(-1)}`;",
+            "line_text": "  items.length <= 1 ? items.join(\"\") : `${items.slice(0, -1).join(\", \")} and ${items.at(-1)}`;",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "two-item join untested; added together:[1,3] case"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 104,
+            "col": 52,
+            "operator": "eq-flip",
+            "before": "const money = (cents: number | undefined) => (cents === undefined ? \"\" : formatCents(cents));",
+            "after": "const money = (cents: number | undefined) => (cents !== undefined ? \"\" : formatCents(cents));",
+            "line_text": "const money = (cents: number | undefined) => (cents === undefined ? \"\" : formatCents(cents));",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 138,
+            "col": 28,
+            "operator": "eq-flip",
+            "before": "const paid = d.status === \"paid\" ? \"; now paid in full\" : \"\";",
+            "after": "const paid = d.status !== \"paid\" ? \"; now paid in full\" : \"\";",
+            "line_text": "      const paid = d.status === \"paid\" ? \"; now paid in full\" : \"\";",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 234,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "return s.charAt(0).toUpperCase() + s.slice(1);",
+            "after": "return s.charAt(1).toUpperCase() + s.slice(1);",
+            "line_text": "  return s.charAt(0).toUpperCase() + s.slice(1);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 234,
+            "col": 45,
+            "operator": "const-plus-one",
+            "before": "return s.charAt(0).toUpperCase() + s.slice(1);",
+            "after": "return s.charAt(0).toUpperCase() + s.slice(2);",
+            "line_text": "  return s.charAt(0).toUpperCase() + s.slice(1);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 243,
+            "col": 28,
+            "operator": "neq-flip",
+            "before": ".filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "after": ".filter((k) => patch[k] === undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "line_text": "    .filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 243,
+            "col": 42,
+            "operator": "and-to-or",
+            "before": ".filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "after": ".filter((k) => patch[k] !== undefined || (before[k] ?? null) !== (patch[k] ?? null))",
+            "line_text": "    .filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pay-app-history.ts",
+            "line": 243,
+            "col": 65,
+            "operator": "neq-flip",
+            "before": ".filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "after": ".filter((k) => patch[k] !== undefined && (before[k] ?? null) === (patch[k] ?? null))",
+            "line_text": "    .filter((k) => patch[k] !== undefined && (before[k] ?? null) !== (patch[k] ?? null))",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sworn-statement.test.ts src/worker/services/export/sworn-statement-pdf.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 340524611,
+        "commit": "1de58a2d6",
+        "sites": 106,
+        "baseline_seconds": 1.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 65,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "projectName: text(200).min(1, \"Enter the project name\"),",
+            "after": "projectName: text(201).min(1, \"Enter the project name\"),",
+            "line_text": "  projectName: text(200).min(1, \"Enter the project name\"),",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "projectName max untested; added 200/201 boundary test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 76,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": ".regex(/^\\d{4}-\\d{2}-\\d{2}$/, \"Use YYYY-MM-DD\")",
+            "after": ".regex(/^\\d{5}-\\d{2}-\\d{2}$/, \"Use YYYY-MM-DD\")",
+            "line_text": "    .regex(/^\\d{4}-\\d{2}-\\d{2}$/, \"Use YYYY-MM-DD\")",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 209,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "if (r.wagesCents > 0 || r.fringeCents > 0) {",
+            "after": "if (r.wagesCents > 0 || r.fringeCents > 1) {",
+            "line_text": "    if (r.wagesCents > 0 || r.fringeCents > 0) {",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fringe-only 1 cent untested; added test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 221,
+            "col": 10,
+            "operator": "gt-to-ge",
+            "before": "if (n > 1 && k) {",
+            "after": "if (n >= 1 && k) {",
+            "line_text": "    if (n > 1 && k) {",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 293,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "const order = { error: 0, warning: 1, note: 2 };",
+            "after": "const order = { error: 1, warning: 1, note: 2 };",
+            "line_text": "  const order = { error: 0, warning: 1, note: 2 };",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "error after warning never sorted in tests; added test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 346,
+            "col": 23,
+            "operator": "neq-flip",
+            "before": "if (contractSumCents !== null && contractSumCents > committed) {",
+            "after": "if (contractSumCents === null && contractSumCents > committed) {",
+            "line_text": "  if (contractSumCents !== null && contractSumCents > committed) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 447,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "const e = m.get(k) ?? { name: r.name.trim(), paid: 0, earned: 0 };",
+            "after": "const e = m.get(k) ?? { name: r.name.trim(), paid: 1, earned: 0 };",
+            "line_text": "      const e = m.get(k) ?? { name: r.name.trim(), paid: 0, earned: 0 };",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+            "line": 454,
+            "col": 53,
+            "operator": "lt-to-le",
+            "before": "if (current.statementDate && current.statementDate < previous.statementDate) {",
+            "after": "if (current.statementDate && current.statementDate <= previous.statementDate) {",
+            "line_text": "  if (current.statementDate && current.statementDate < previous.statementDate) {",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "same-day statement untested; added test"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/estimate.test.ts src/shared/estimate-import.test.ts src/shared/price-list.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 747608930,
+        "commit": "1de58a2d6",
+        "sites": 76,
+        "baseline_seconds": 0.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 156,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "addAlternatesCents: 0,",
+            "after": "addAlternatesCents: 1,",
+            "line_text": "    addAlternatesCents: 0,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 220,
+            "col": 69,
+            "operator": "const-plus-one",
+            "before": "const v = b.costByCategory[c] + (c === \"material\" ? b.taxCents : 0);",
+            "after": "const v = b.costByCategory[c] + (c === \"material\" ? b.taxCents : 1);",
+            "line_text": "    const v = b.costByCategory[c] + (c === \"material\" ? b.taxCents : 0);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 245,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "itemNumber: String(i + 1),",
+            "after": "itemNumber: String(i + 2),",
+            "line_text": "      itemNumber: String(i + 1),",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 316,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "joined === \"\" ? null : joined.length > 300 ? `${joined.slice(0, 299)}\u2026` : joined,",
+            "after": "joined !== \"\" ? null : joined.length > 300 ? `${joined.slice(0, 299)}\u2026` : joined,",
+            "line_text": "          joined === \"\" ? null : joined.length > 300 ? `${joined.slice(0, 299)}\u2026` : joined,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 334,
+            "col": 77,
+            "operator": "eq-flip",
+            "before": "if (result.bidItems.length > 0 && result.bidItems.every((b) => b.alternate === \"add\"))",
+            "after": "if (result.bidItems.length > 0 && result.bidItems.every((b) => b.alternate !== \"add\"))",
+            "line_text": "  if (result.bidItems.length > 0 && result.bidItems.every((b) => b.alternate === \"add\"))",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 337,
+            "col": 23,
+            "operator": "gt-to-ge",
+            "before": "if (job.lines.length > MAX_BID_ITEMS)",
+            "after": "if (job.lines.length >= MAX_BID_ITEMS)",
+            "line_text": "  if (job.lines.length > MAX_BID_ITEMS)",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "exactly MAX_BID_ITEMS lines untested; added 500/501 winProblems test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 339,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "if (result.bidItems.length > 0 && job.contractSumCents <= 0)",
+            "after": "if (result.bidItems.length > 1 && job.contractSumCents <= 0)",
+            "line_text": "  if (result.bidItems.length > 0 && job.contractSumCents <= 0)",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate.ts",
+            "line": 369,
+            "col": 24,
+            "operator": "lt-to-le",
+            "before": "if (l.quantityMilli < 0) out.push(`Line ${i + 1}: the quantity is below 0.`);",
+            "after": "if (l.quantityMilli <= 0) out.push(`Line ${i + 1}: the quantity is below 0.`);",
+            "line_text": "    if (l.quantityMilli < 0) out.push(`Line ${i + 1}: the quantity is below 0.`);",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "zero quantity untested; added placeholder-line test"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sworn-statement.ts",
+        "issue": "Sworn statement row names capped at 160 characters while job-costing commitments accept a 200-character vendor; prefilling rows from such a commitment (swornRowsFromCommitments) produced rows that failed both swornDraftSchema (draft save) and swornStatementSchema (print). Raised the row name cap to 200; test added.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20938"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cd28a74a-8b74-5870-a231-f948047ae628",
+    "transcripts": 1,
+    "first": "2026-12-01T05:39:33Z",
+    "last": "2026-12-01T05:44:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 87,
+        "output": 14723,
+        "thinking": 2232,
+        "cache_read": 3643338,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76542,
+        "api_equivalent_usd": 1.6358,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 87,
+      "output": 14723,
+      "thinking": 2232,
+      "cache_read": 3643338,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76542,
+      "api_equivalent_usd": 1.6358,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 45
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.3,
+      "active_minutes": 5.3,
+      "model_minutes": 2.4,
+      "tool_minutes": 2.91,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "three mutation triages, seven boundary tests and one schema fix by a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 183.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
