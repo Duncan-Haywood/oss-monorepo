@@ -320,8 +320,14 @@ class ClaimRaceTest(unittest.TestCase):
         # which this setting does not reach (2026-11-30, docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md).
         self.no_probe = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_PROBE": "off"})
         self.no_probe.start()
+        # No live portfolio/work/tasks.yaml: --bets parsed the real 56 kB file with PyYAML on
+        # every listing (0.12 s each, about 4 s of the suite), and its open tasks leaked into the
+        # output. The test that wants unblockers points TASKS_YAML at its own file.
+        self.tasks = mock.patch.object(rc, "TASKS_YAML", t / "no-tasks.yaml")
+        self.tasks.start()
 
     def tearDown(self):
+        self.tasks.stop()
         self.no_probe.stop()
         self.public.stop()
         self.tmp.cleanup()
@@ -410,7 +416,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
         # A lock that clears while the command waits: the retry reads the claim as taken.
         with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
-                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink(missing_ok=True)), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             code, out = self.main(self.b, "--claim", "2")
         self.assertEqual(code, 4, out)
@@ -1300,6 +1306,31 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIsNone(rc.superseded(rows[3], relands))
         # "#201610" must not match #20161.
         self.assertIsNone(rc.superseded(rows[1], rc.parse_pr_rows("20400\t2026-11-29T09:00:00Z\tfalse\tsee #201610\n")))
+
+    def test_a_reland_slug_and_a_reland_claim_hide_the_original(self):
+        # 2026-12-01: #21087 re-landed #21000 as [qbo-customer-picker-reland] while another run
+        # merged main into #21000 itself; neither was visible to the other.
+        rows = rc.parse_pr_rows(
+            "21000\t2026-12-01T13:00:00Z\tfalse\tjobshop-quote (bet #2): picker [qbo-customer-picker]\n"
+            "21001\t2026-12-01T13:00:00Z\tfalse\tpayapps (bet #1): lien page [lien-page]\n"
+            "21002\t2026-12-01T13:00:00Z\tfalse\tcmmc (bet #4): banner [login-banner]\n"
+            "21087\t2026-12-01T17:00:00Z\tfalse\tjobshop-quote (bet #2): re-land the picker [qbo-customer-picker-reland]\n")
+        self.assertEqual(rc.title_slug(rows[3]["title"]), "qbo-customer-picker")
+        self.assertEqual(rc.title_slug("x [reland-lien-page]"), "lien-page")
+        self.assertEqual(rc.title_slug("x [relander]"), "relander")
+        self.assertEqual(rc.superseded(rows[0], rows), 21087)
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed={21001}), 1)
+        out = buf.getvalue()
+        self.assertIn("Being re-landed by another run, not listed: #21001.", out)
+        self.assertIn("--slug reland-<N>", out)
+        self.assertIn("  - #21002", out)
+        self.assertNotIn("  - #21000", out)
+        self.assertNotIn("  - #21001", out)
+        self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
+        self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.

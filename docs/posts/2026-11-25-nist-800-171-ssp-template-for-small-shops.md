@@ -200,6 +200,12 @@ Rev. 3 is still worth reading, so we mapped it from NIST's own machine-readable 
 
 The whole mapping, each Rev. 2 requirement with what happened to it and the text of every new one, is on the [NIST 800-171 Rev. 2 vs Rev. 3 page](https://marisstella.app/cmmc/nist-800-171-rev-2-vs-rev-3), with a free CSV crosswalk. Where Rev. 3 splits one of your Rev. 2 requirements into parts, the parts make a fair checklist for the "how it is done" field above.
 
+## Evidence behind each objective, not only each requirement
+
+An assessor does not mark 3.1.1 met as a whole. SP 800-171A splits it into six determination statements, 3.1.1[a] to [f], and the assessor decides MET or NOT MET for each, asking which artifact shows it. A requirement with a file attached can still be missing the evidence for half its objectives.
+
+The [CMMC workspace](https://cmmc.marisstella.app/signup?from=blog%2Fobjective-evidence) lets you tag a file to the objectives it shows: the list of authorized users backs 3.1.1[a] ("authorized users are identified"), the export of the network's allowed devices 3.1.1[c] and [f]. A file you leave untagged backs the whole requirement, and so does a file kept on your own systems with only its hash recorded, or a provider's responsibility matrix for the requirements it gives wholly to that provider. Each requirement's page warns about an objective you marked met that nothing backs. The dashboard now runs the same check across the whole library, so you do not have to open 110 pages to find them. It lists each requirement and the objectives with nothing behind them (for example "AC.L2-3.1.1: 3.1.1[b], 3.1.1[e]"), and the requirements list has an "Objective met, no evidence" filter. The score is not changed: the evidence may exist somewhere the workspace cannot see. What you get is the list of gaps an assessor would find, while there is still time to close them.
+
 ## What it is not
 
 It isn't an assessment, a certification or an SPRS submission. Requirement titles on the page are short paraphrases. The session that built it couldn't reach nist.gov to copy the Rev. 2 text, and NIST's machine-readable catalog covers Rev. 3 only, while CMMC Level 2 is assessed against Rev. 2. So decide each status against the full text of NIST SP 800-171 Rev. 2 and its 800-171A objectives. The page links both.

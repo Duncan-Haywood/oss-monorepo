@@ -28,6 +28,7 @@ import { AttachmentsPanel } from "../components/attachments";
 import { subCertificatesQuery } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { parseLimit } from "../components/insurance-requirements";
+import { KnownVendorHint } from "../components/known-vendor";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
@@ -128,11 +129,12 @@ const GAP_LABEL: Record<SubCertificateGap["problem"], string> = {
   expiring: "Expiring",
 };
 
-function CertificateForm({
+export function CertificateForm({
   initial,
   submitLabel,
   pending,
   vendors,
+  subcontractVendors,
   jobs,
   onSubmit,
   onCancel,
@@ -141,6 +143,8 @@ function CertificateForm({
   submitLabel: string;
   pending: boolean;
   vendors: string[];
+  /** The open subcontracts' own spellings (the certificate gaps are worked from these). */
+  subcontractVendors: string[];
   jobs: ProjectDto[];
   onSubmit: (f: Form) => void;
   onCancel?: () => void;
@@ -188,6 +192,12 @@ function CertificateForm({
           <option key={v} value={v} />
         ))}
       </datalist>
+      <KnownVendorHint
+        typed={f.vendor}
+        known={subcontractVendors}
+        where="On your subcontracts"
+        onUse={(name) => setF({ ...f, vendor: name })}
+      />
       <label className="block text-sm">
         <span className="text-slate-600">Coverage</span>
         <select
@@ -436,6 +446,7 @@ export function SubInsurancePage() {
             submitLabel="Save"
             pending={update.isPending}
             vendors={vendors}
+            subcontractVendors={list.data?.vendors ?? []}
             jobs={jobs}
             onSubmit={(f) => update.mutate({ id: c.id, body: () => subCertificateBody(f) })}
             onCancel={() => setEditing(null)}
@@ -600,6 +611,7 @@ export function SubInsurancePage() {
             submitLabel={create.isPending ? "Adding…" : "Add"}
             pending={create.isPending}
             vendors={vendors}
+            subcontractVendors={list.data?.vendors ?? []}
             jobs={jobs}
             onSubmit={(f) => create.mutate(f)}
           />

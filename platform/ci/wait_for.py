@@ -35,7 +35,7 @@ never fired. It prints what it matched first, so a typo that matches nothing say
 `EXIT 0` line both end the wait (friction 2026-11-11: runs guessed `--pattern` or
 waited out the timeout on an EXIT log), and the printed tail shows the exit code.
 Lower-case `exit 0` or `done` lines (alone, or with an exit code) end the default wait too.
-`--marker X` waits for X alone. A marker followed by more output, in a log a
+`--marker X` waits for X alone (a marker with a digit or space, `:8091`, matches anywhere in a line). A marker followed by more output, in a log a
 process still has open, is an earlier phase's (a second `>>` phase): the wait
 goes on until a marker ends the log or the writer closes it. The default also accepts the line the harness
 ends a `run_in_background` task's own output file with, `[exited with code N]`,
@@ -96,6 +96,13 @@ def is_marker(line, marker):
     # anything", but no stripped line ends in a space, so it never matched: a full
     # 540 s wait on a log ending `exit 0` (friction 2026-11-19). Strip it here.
     marker = marker.strip() or marker
+    # A marker with a digit or a space in it (`8091`, `listening on`, `EXIT 0`) is a
+    # phrase the job prints, not a word that starts a line, so it matches anywhere:
+    # `--marker 8091` timed out on `einvoice-preflight on :8091: ...` (friction
+    # 2026-11-30/12-01, 100 s). Plain words (`DONE`, `rc=`) stay anchored, since
+    # `not DONE yet` must not end a wait.
+    if any(c.isdigit() or c.isspace() for c in marker):
+        return marker in s
     # Any punctuation at the end makes it a prefix, not only `=` and `:`: `--marker DONE-`
     # timed out on a log whose last line was `DONE-0` (friction 2026-11-30 22:15).
     if not (marker[-1].isalnum() or marker[-1] == "_") and s.startswith(marker):
@@ -396,6 +403,22 @@ def longer(timeout):
     return "; to wait up to 9 min in one call, pass --timeout 540 and set the tool call's timeout to 600000 ms; " + bg
 
 
+def inside_hint(path, marker):
+    """On a timeout, say when the marker word is in the log but not where a word marker
+    counts (a line's start): the run then knows the job is done, not slow."""
+    if not marker:
+        return ""
+    try:
+        with open(path, errors="replace") as f:
+            hit = next((plain(l).strip() for l in f if marker.strip() in plain(l)), None)
+    except OSError:
+        return ""
+    if hit is None:
+        return ""
+    return (f"; '{marker.strip()}' is inside the line {hit[:100]!r}, but a word marker counts only at "
+            "a line's start: pass a phrase with a space or digit from that line (it matches anywhere)")
+
+
 # Every timeout line starts with this, so a chained `wait_for ...; grep` or `; tail`, whose
 # own exit 0 the harness reports, still reads as not done: two runs took a background
 # --until wait's "still failing" line for completion (2026-11-18/19 records).
@@ -412,7 +435,7 @@ def main(argv=None):
     # `--pattern` is what runs guess first (four friction reports, 2026-11-10/11);
     # accepting it costs nothing and an argparse error costs a turn.
     ap.add_argument("--marker", "--pattern", dest="marker",
-                    help="line (or first word) that means done; default DONE or EXIT")
+                    help="line (or first word) that means done; with a digit or space it matches anywhere in a line; default DONE or EXIT")
     ap.add_argument("--timeout", type=float, default=100.0)
     ap.add_argument("--ignore-restart", action="store_true",
                     help="keep waiting on a log last written before the container booted")
@@ -512,7 +535,8 @@ def main(argv=None):
         return 2
     if not ok:
         shown = a.marker or "DONE' or 'EXIT"
-        print(f"{TIMED_OUT} no '{shown}' line in {a.log} after {a.timeout:.0f}s; {progress(a.log)}{longer(a.timeout)}", file=sys.stderr)
+        print(f"{TIMED_OUT} no '{shown}' line in {a.log} after {a.timeout:.0f}s; {progress(a.log)}"
+              f"{inside_hint(a.log, a.marker)}{longer(a.timeout)}", file=sys.stderr)
         return 1
     print("\n".join(lines[-15:]))
     return 0
