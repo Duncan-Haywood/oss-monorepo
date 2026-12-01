@@ -219,81 +219,93 @@
       "what": "'Safe fix' strips the dashes the IRS template formatting guidelines require (EIN XX-XXXXXXX, SSN/ITIN/ATIN XXX-XX-XXXX), turning a conformant file into a non-conformant one; validate() also flags correctly dashed recipient TINs as a problem, and the tool's own sample file uses undashed TINs and passes clean",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:561",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15073"
     },
     {
       "severity": "high",
       "what": "page and README call TIN dash removal a 'safe fix' with 'one reasonable reading' and say 'dashes optional'; the IRS format requires them",
       "where": "ventures/irs-iris-1099-csv-check/index.html:104",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15073"
     },
     {
       "severity": "medium",
       "what": "Recipient TIN Type accepts unlisted UNKNOWN/NONE (silently suppressing the blank-TIN error) and warns on the listed QI-EIN and UND; Payer TIN Type accepts ITIN/ATIN though only SSN/EIN are allowed",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:362",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "medium",
       "what": "Box 1 blank with Box 2 (direct sales $5,000+) checked is an error 'No reportable amount'; the guidelines accept Box 1 or Box 2",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:469",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "medium",
       "what": "Combined Federal/State Filing (CF/SF) is treated as a Y/N check box; the guidelines define a quoted comma-separated state list, so the guidelines' own example \"AL,CA,DE\" warns",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:405",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "medium",
       "what": "business-name charset wrong (allows . , / which the guidelines forbid; warns on # and parentheses which they allow); individual name rules (letters, blanks, hyphens, max 20) not checked; address limit 40 instead of 35 and no charset check; city charset not checked",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:125",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "medium",
       "what": "STATES omits FM, MH and PW, which are on the IRS state abbreviation list the guidelines link; recipients there get an error",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:120",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15073"
     },
     {
       "severity": "low",
       "what": "ZIP check accepts 12345-6789 (guidelines: digits only) and rejects 12-digit ZIPs (guidelines: exactly 5, 9 or 12)",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:444",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "low",
       "what": "verification status stated inconsistently: README says the TY2025 guidelines were checked on irs.gov; llms.txt, index.html and VENTURE.yaml say not read on irs.gov and every rule from memory; README still calls TIN Type and Name Type values unverified though the same guidelines list them",
       "where": "ventures/irs-iris-1099-csv-check/llms.txt:3",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "low",
       "what": "tests pin the wrong TIN convention (repair must strip dashes) and survive mutations to the ITIN 94-99 range and the withheld > paid comparison",
       "where": "ventures/irs-iris-1099-csv-check/calc.test.mjs:165",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     },
     {
       "severity": "low",
       "what": "pre-2026 MISC box 12 (409A deferrals) reporting amount set to $0.01; the pre-2026 instructions used at least $600 (auditor's recollection, not re-read this session)",
       "where": "ventures/irs-iris-1099-csv-check/calc.mjs:34",
       "category": "source-data",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15073"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15073",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21171"
   ],
   "verdict": "A tidy, private, well-disclaimed browser checker whose filing thresholds (including the 2026 $2,000 changes) and SSN/ITIN/EIN range rules match IRS sources, and whose column layout matches the IRS TY2025 template. But measured against the IRS's own TY2025 IRIS template formatting guidelines (reachable on irs.gov, and cited in the README as read), its field-format rules are wrong where a filer acts on them: the headline 'safe fix' removes TIN dashes the guidelines require, QI-EIN and UND TIN types warn, a Box-2-only record errors, the CF/SF state list warns, FM/MH/PW recipients error, and the name, address and ZIP rules use the wrong charset and limits. 53 tests pass and 6 of 8 seeded mutations were caught, but the tests encode the wrong TIN convention. Finished as described; does not meet the senior bar (correctness, claims and verification below 3)."
 }

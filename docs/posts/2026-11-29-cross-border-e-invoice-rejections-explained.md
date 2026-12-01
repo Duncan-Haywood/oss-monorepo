@@ -438,3 +438,40 @@ The paid edition gives the same explanations with no AI model behind it,
 now for 215 official rules. We did not run the separate NLCIUS rule set
 (`plain/nlcius-*.json`, the Dutch CIUS) against these pages;
 the pages cite the Peppol rules only.
+
+## Update, 2026-12-01: tax-exempt lines (category E, BR-E, BR-CL-22)
+
+Doctors' practices, training providers, insurance brokers and landlords bill
+some or all of their work as VAT exempt. In Germany, work exempt under
+§ 4 Nr. 8 to 29 UStG needs no invoice at all (§ 14 Abs. 2 Satz 2 UStG), so
+no e-invoice either. But the Ministry of Finance's letter of 15 October 2025
+says an invoice that mixes exempt and taxable lines must be an e-invoice,
+and so must one for supplies exempt under § 4 Nr. 1 to 7. We took a mixed
+invoice from an occupational-health practice (twelve check-ups as exempt,
+category E with the reason and the code `VATEX-EU-132-1C`, three reports at
+19 %), changed it fourteen ways and ran each file through the official
+EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-steuerfrei.html);
+`steuerfrei-bench.mjs`):
+
+- **A made-up VATEX code rejects the whole invoice.** The VATEX list is
+  built from the articles of the EU VAT Directive and has no German codes.
+  `VATEX-DE-4-14` failed `BR-CL-22`, and the checker's own rules said
+  nothing about it until this measurement. They now report it as
+  `INV-075`, and when the code is a listed one in lower case or with a
+  space, they name the code it should be. The paid edition explains the rule
+  in four languages.
+- **A zero rate is not an exemption.** Category `Z` with an exemption reason
+  failed `BR-Z-10`. The same line as `Z` with no reason passed, which means
+  an exempt supply can be booked as zero-rated and pass every rule.
+- **No rule checks whether the supply is really exempt.** An exempt
+  check-up billed at 19 % passed. So did the code for education next to a
+  reason that cites medical care. The only mismatch the checker reports is a
+  reverse-charge code under category E (`INV-070`, a warning).
+- **The wording is free.** "steuerfrei" with no section number satisfies
+  `BR-E-10` just as a full reason does. A reason with no text at all fails
+  it.
+
+Not done: the checker's own rules still say nothing about `Z` with a reason
+or `O` beside other categories. The official rules, which run beside them,
+catch both.
