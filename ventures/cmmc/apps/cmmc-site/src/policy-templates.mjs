@@ -204,7 +204,8 @@ export function policyCounts() {
   };
 }
 
-/** The checklist as CSV, one row per decision, with blank columns for the shop's answer. */
+/** The checklist as CSV, one row per decision, with blank columns for the shop's answer. Every cell goes
+ * through csvCell (rev2-vs-rev3.mjs), which defuses formula injection. */
 export function policyCsv() {
   const head = [
     "Family",
