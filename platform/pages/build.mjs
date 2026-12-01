@@ -52,6 +52,7 @@ import { AGENT_POSTS_DIR, AGENTS_PATH, buildWriting, descriptionHtml, loadPosts,
 import { loadPages, resolvePostTitleClashes } from './page-identity.mjs';
 import { addModulePreloads, flattenWorkerGraphs } from './preload.mjs';
 import { COOKIES_PATH, legalDocuments, legalFooterHtml, PRIVACY_PATH, TERMS_PATH } from './legal-pages.mjs';
+import { paidProductDocuments, PRICING_PATH, REFUNDS_PATH, resolvePaidProducts } from './paid-products-legal.mjs';
 import { applyDir as applyTheme } from '../theme/apply.mjs';
 import { injectDir as injectWebAnalytics, normaliseToken as normaliseAnalyticsToken, resolveToken as resolveAnalyticsToken } from '../analytics/web-analytics.mjs';
 import { buildStories, STORIES_PATH, STORY_VENTURES } from './stories.mjs';
@@ -12867,7 +12868,7 @@ export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys =
     // reaches only by following a footer link on a page it happened to find.
     .concat([`  <url><loc>${baseUrl}${ABOUT_PATH}</loc></url>`])
     // The legal pages, on the same terms.
-    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
+    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH, REFUNDS_PATH, PRICING_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The assistant's page, on the same terms: hub-level, so listed here or nowhere.
     .concat([`  <url><loc>${baseUrl}${ASK_PATH}</loc></url>`])
     // Open custom development, on the same terms.
@@ -13179,6 +13180,7 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
     `- [Privacy Policy](${baseUrl}${PRIVACY_PATH}): what the site collects (request data seen by the host, Cloudflare${analyticsOn() ? '; cookieless Cloudflare Web Analytics' : ''}${counterOn() ? '; aggregate daily page counts on a first-party counter' : ''}; email and feedback you send), why, and your rights. The [Terms of Use](${baseUrl}${TERMS_PATH}) and [Cookie Policy](${baseUrl}${COOKIES_PATH}) sit beside it.`,
     `- [Open hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. Every design is FSL-1.1-MIT licensed (MIT two years after release) and at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
     // Full file only: the short index sits at its 50,000-byte cap (build.test.mjs).
+    ...(full ? [`- [Pricing](${baseUrl}${PRICING_PATH}) and [Refund Policy](${baseUrl}${REFUNDS_PATH}): the paid products sold on this site, each linked to its own plans and prices; payment through Paddle as merchant of record; a full refund within 30 days of the first paid subscription payment (or of a one-off purchase).`] : []),
     ...(full ? [`- [Online sellers](${baseUrl}${ONLINE_SELLERS_PATH}): resellers on eBay, Etsy, Poshmark, Mercari, Whatnot, Depop: profit after fees, payouts, cost of goods, mileage, Schedule C; Seller Books (in development) and free tools.`] : []),
     // Full file only, like the online sellers line (short index at its cap).
     ...(full ? [`- [E-invoicing deadlines and fixes for SMEs and accountants](${baseUrl}${INDUSTRY_E_INVOICING_PATH}): when businesses in Germany, France, Belgium and Poland must send structured e-invoices, each date linked to the official government page with the day it was read; the common problems (rejected invoices, unreadable validation errors, XRechnung vs ZUGFeRD vs Factur-X, accountants with many clients); the free E-invoice Preflight checker, and the paid fix-and-explain product, which is in development (early access only). Not tax advice.`] : []),
@@ -14205,6 +14207,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // static app with the paid path dark (`residential-takeoff-app.mjs`). Before the construction
   // page, which links it.
   const residentialTakeoffApp = await buildResidentialTakeoffApp(outDir, { baseUrl: base });
+  // The site-wide Refund Policy and Pricing pages (paid-products-legal.mjs), after every paid
+  // product's own site is written, since each row links the pages that product's site shipped.
+  for (const doc of Object.values(paidProductDocuments({ toRoot: '../', products: resolvePaidProducts(outDir) }))) {
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
+  }
   const extraSitemaps = [...payappsSite, ...jobshopSite, ...sellerBooksSite].filter((rel) =>
     rel === 'payapps/sitemap.xml' || rel === 'jobshop/sitemap.xml' || rel === 'seller-books/sitemap.xml');
 
