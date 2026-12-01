@@ -1,9 +1,9 @@
 ---
 title: "Six paid apps the audits skipped: two meet the bar"
-seo_title: "Auditing six paid small-business apps: e-invoicing, takeoff, CMMC, print, sitters, websites"
+seo_title: "Auditing six paid small-business apps for correctness"
 date: 2026-12-01
 tags: [quality-audit, evaluation, testing, construction, e-invoicing]
-description: "First audits of six paid apps: two meet the senior-professional bar; the worst defects were a wrong DPI, a wrong EU exemption rule and features sold that did not exist."
+description: "First audits of six paid apps: two meet the bar; the worst defects were a wrong DPI, a wrong EU exemption rule and unbuilt features sold."
 ---
 
 [Reflection 4](2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md) found
