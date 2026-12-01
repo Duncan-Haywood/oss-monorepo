@@ -20,11 +20,10 @@ SET = 's25'
 THEME = 'Lotus & Water Lily'
 
 LOTUS_PETAL = dict(a=0.62, b=0.85)       # broad belly, drawn to a soft point
-LILY_PETAL = dict(a=0.6, b=0.9)
 # size: (outer L, outer W, inner L, inner W, centre d)
 LOTUS = dict(XL=(5.4, 3.0, 4.0, 2.6, 4.0), L=(4.4, 2.6, 3.6, 2.3, 3.0))
-LILY = dict(M=(3.0, 1.55, 2.0), S=(2.3, 1.45, 1.5))
-LILY_S_PETAL = dict(a=0.6, b=0.6)      # blunter tip at the smallest size: casts full
+LILY = dict(M=(3.0, 1.7, 2.0), S=(2.3, 1.45, 1.5))
+LILY_S_PETAL = dict(a=0.6, b=0.6)      # blunter tip at the flat small sizes: casts full
 
 
 def lotus(L, size='XL', x=0.0, y=0.0, rot=0.0, color='pink', z=0.0):
@@ -39,7 +38,7 @@ def lotus(L, size='XL', x=0.0, y=0.0, rot=0.0, color='pink', z=0.0):
 
 def lily(L, size='M', x=0.0, y=0.0, rot=0.0, color='pink', z=0.0):
     pl, pw, d = LILY[size]
-    m, s = floret(d, 'bezel', color, 8, pl, pw, shape=LILY_S_PETAL if size == 'S' else LILY_PETAL)
+    m, s = floret(d, 'bezel', color, 8, pl, pw, shape=LILY_S_PETAL)
     L.put(m, s, x=x, y=y, z=z, rot=rot)
 
 
@@ -161,13 +160,13 @@ def build_s25_cuff_pond(size=None):
 
 
 @set_piece('s25-bangle-lilies', 'Water Lily Bangle', 'bracelet', SET,
-           'Slim closed bangle ringed with eight water lilies, a lily pad between each.')
+           'Slim closed bangle ringed with twelve water lilies, a lily pad between each.')
 def build_s25_bangle_lilies(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
         C = 2 * math.pi * R
-        for i in range(16):
-            x = (i * C / 16 + C / 2) % C - C / 2
+        for i in range(24):
+            x = (i * C / 24 + C / 2) % C - C / 2
             if i % 2:
                 lily(L, 'M', x, 0, i * 20, 'pink' if i % 4 == 1 else 'white')
             else:
@@ -207,10 +206,11 @@ def build_s25_station_necklace(size=None):
 
 # ------------------------------------------------------------------ earrings (2 pairs)
 
-@set_piece('s25-studs', 'Water Lily Studs', 'earrings', SET, 'Pink-centred water lily studs (pair).',
+@set_piece('s25-studs', 'Water Lily Studs', 'earrings', SET, 'Pink-centred water lily resting on a little lily pad (pair of studs).',
            bom=BOM['stud'], qty=2)
 def build_s25_studs(size=None):
-    return earring('s25-studs', lambda L: lily(L, 'M', color='pink'), 'stud')
+    return earring('s25-studs', lambda L: (pad(L, 2.5, 1.2, -1.2, -45, veins=False),
+                                           lily(L, 'M', 0, 0, 0, 'pink', z=0.6)), 'stud')
 
 
 @set_piece('s25-drops', 'Lotus & Lily Pad Drops', 'earrings', SET,
@@ -223,12 +223,12 @@ def build_s25_drops(size=None):
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s25-anklet', 'Lily Pad Anklet', 'anklet', SET,
-           'Anklet with one station: a small water lily between two lily pads (9 in chain for a 7.5 in ankle).',
+           'Anklet with one station: a pink water lily between two tiny lily pads (9 in chain for a 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s25_anklet(size=None):
     return station('s25-anklet', 'anklet',
-                   lambda L: (pad(L, 2.3, -3.6, 0, 0, veins=False), pad(L, 2.3, 3.6, 0, 180, veins=False),
-                              lily(L, 'S', 0, 0, 0, 'pink')))
+                   lambda L: (pad(L, 2.0, -4.3, 0, 120, veins=False), pad(L, 2.0, 4.3, 0, 60, veins=False),
+                              lily(L, 'M', 0, 0, 0, 'pink')))
 
 
 @set_piece('s25-tiara', 'Lotus Pond Tiara', 'tiara', SET,
@@ -236,18 +236,17 @@ def build_s25_anklet(size=None):
            bom=BOM['tiara'])
 def build_s25_tiara(size=None):
     def lay(L):
-        for x in range(-60, 61, 10):
-            pad(L, 3.0, x + 5, 2.2, 90 * (1 if (x // 10) % 2 else -1), veins=False) if x < 60 else None
+        for k, x in enumerate(range(-60, 61, 8)):
+            if abs(x) > 4:
+                pad(L, 3.1, x, 3.0, 90 + (35 if k % 2 else -35), veins=abs(x) < 30)
         for x in range(-56, 57, 8):
             ax = abs(x)
             if ax == 0:
-                s, h = 'XL', 14.0
+                s, h = 'XL', 16.5
             elif ax <= 16:
-                s, h = 'L', 10.5 - ax * 0.1
-            elif ax <= 40:
-                s, h = 'M', 8.0 - (ax - 24) * 0.06
+                s, h = 'L', 13.0 - ax * 0.15
             else:
-                s, h = 'S', 6.0
+                s, h = 'M', 9.5 - (ax - 24) * 0.09
             if s in ('XL', 'L'):
                 lotus(L, s, x, h, x * 5, 'pink' if s == 'XL' else 'blush')
             else:
