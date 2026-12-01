@@ -25,6 +25,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
   service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
   policy part of a requirement only); evidence per assessment objective.
+- Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
+  readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
+  is text): `cal_on_time` (each calibration due date falling in an ended month is met when the gauge's next
+  calibration is on or before it; the month's figure is the share met, 100% when nothing fell due; a missed date on
+  a gauge since taken out of use is left out, since the list keeps no status history) and `cal_out_of_tolerance`
+  (calibrations done in the month found out of tolerance). Notes name the late gauges and due dates. The form
+  now fills the direction too (at least 100% for on time). `calibrationsDue`/`gaugeFeedMonth`/`derivedMonth` in
+  `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
+  `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
+  (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
+  first), a per-org currency label.
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
@@ -36,6 +47,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
   page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
   in the app if shops ask.
+- Remote access and wireless template (2026-12-01, remote-access-register, marketing site; front door for the Level 2
+  plan): `/cmmc-remote-access-wireless-template` and a free `cmmc-remote-access-wireless-template.xlsx` for the
+  seven requirements no free template covered yet, AC.L2-3.1.12 to 3.1.17 and SC.L2-3.13.7 (23 points of the 110
+  between them; four are 5-point requirements that cannot wait on a POA&M). A Remote access sheet lists every way in
+  from outside, blocked ones included (VPN, remote desktop gateway, the IT provider's remote support tool, the machine
+  builder's line, web sign-in) with its access control point, encryption and FIPS validation, MFA, session control and
+  monitoring, split tunneling and authorized admin work; a Wireless sheet lists every Wi-Fi network with its
+  authorization date, authentication and encryption, and does not ask a guest network kept apart from the CUI systems
+  for strong settings. The 17 SP 800-171A objectives come from `official-text.json`; points and POA&M verdicts from
+  `sprs.mjs`/`poam-rules.mjs`. Linked from the seven requirement pages. `apps/cmmc-site/src/remote-access.mjs`,
+  `test/remote-access.test.mjs` (LibreOffice recalculation of every Check branch and the Summary). Not done: a register
+  inside the app (the file is evidence on 3.1.12 and linked to the others today), if shops ask; per-session remote
+  logs stay in the maintenance log (3.7.5).
+
 - Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
   readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
   An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,

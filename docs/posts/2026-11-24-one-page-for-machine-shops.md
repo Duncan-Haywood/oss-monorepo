@@ -2041,3 +2041,31 @@ plate by the pound from the blank's size, wire and gas as a bought cost a
 shell), checks every figure to the cent and checks the crossover at 4 and 5.
 The app has no rolling model, so the developed length, passes and weld times
 are the estimator's arithmetic, and the guide says so.
+
+## Update, 1 December 2026: quoting a honed bore by the stock you leave it
+
+A honed bore is priced less by the hone than by the boring before it: the
+stock left on the diameter sets the hone minutes and the stone wear on every
+part. A new guide, [how to quote
+honing](https://marisstella.app/jobshop/how-to-quote-honing), works a made-up
+1045 steel sleeve (2.25 in across, 4 in long, a 1.5000 in through bore) at 10,
+50 and 250, two ways: semi-finish bored and honed from 0.004 in, or
+finish-bored on the lathe first and honed from 0.001 in.
+
+- **Stock is time.** At the made-up removal rate of 0.001 in a minute, the
+  hone spends 5.00 minutes on a sleeve from 0.004 in and 2.00 from 0.001 in;
+  load, gauge and spark-out are a minute of each. The stones follow the
+  stock: 60 cents a sleeve against 15.
+- **The pass has a setup.** The finish-bore pass is 1.47 lathe minutes a
+  sleeve and 15 minutes to prove the bar, so at 10 sleeves the bored route is
+  still cheaper; from 14 sleeves the finish-bored route is ($484.40 against
+  $484.68), and at 250 it is $26.63 each against $28.24.
+- **The saving is only real if the bore is.** If the boring's taper,
+  out-of-round or feed marks are deeper than the stock, the hone reaches size
+  before they clean up and the part is scrap; the guide says so.
+
+Every stock, removal rate, feed, time, stone price and rate in it is made up.
+A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks the crossover either side.
+The app does not time a hone or choose the stock, so that arithmetic is the
+estimator's, and the guide says so.

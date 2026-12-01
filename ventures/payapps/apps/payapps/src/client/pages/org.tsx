@@ -167,6 +167,9 @@ export function OrgPage() {
               <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
                 Subs' insurance
               </Link>
+              <Link to="/orgs/$orgId/vendors" params={{ orgId }} className="underline">
+                Subs and suppliers
+              </Link>
               <Link to="/orgs/$orgId/team" params={{ orgId }} className="underline">
                 People and company
               </Link>
