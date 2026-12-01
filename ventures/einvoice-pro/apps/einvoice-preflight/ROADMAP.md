@@ -441,6 +441,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
   measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
 
+- Client upload links (2026-12-01, listed here, below the dated order, to keep it out of the top-of-list merge conflicts; accountant-client-dashboard-client-upload-link): the firm gives each client a
+  private link (`/app/upload#t=...`, 1 to 365 days, 90 by default, one per client, stored as SHA-256, shown once)
+  and the client drops its invoices there without an account, instead of emailing them; each file is checked with
+  the built-in texts (no model, no fixes), metered to the firm's plan like a batch and saved to the client's history
+  marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
+  stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
+  Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
+  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
+  workspace (copied by the firm today). Both pages driven in Chromium (README).
+
 ## Must do before a public launch
 
 - Owner: the licence decision on the third-party rule sets in `plain/` (EUPL-1.2, MPL-2.0,

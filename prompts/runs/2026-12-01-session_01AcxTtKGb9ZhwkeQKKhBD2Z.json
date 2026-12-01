@@ -35,6 +35,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Item 2 (runner pool reading) again topped out on priv-* workflows (CI policy 88% checkout, Conflict markers 82%), owner-owned, so the item cost a 2-minute profile for no workable target; item 4's bet front doors remained the productive path."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "With a starved runner pool (adversarial-llm queued 30-45 min per head) a PR touching a hot file conflicts before its checks finish; auto_merge does not help once main conflicts. Worth a line: keep diffs to hot shared files minimal."
     }
   ],
   "deviations": [
@@ -43,13 +47,19 @@
       "why": "No new post in docs/posts/: a 40 kB bundle cut on one signed-in page of a paid app is not a reader-facing finding; the agent doc in docs/history carries it.",
       "did": "Wrote docs/history/jobshop-quote-api-schema-perf-2026-12-01.md only.",
       "result": "Next run has the ranked not-changed list (First article zod next)."
+    },
+    {
+      "file": "docs/history/jobshop-quote-schemas-perf-2026-12-01.md",
+      "why": "Its not-changed item 1 proposed splitting api.ts's ~200 schemas into api-schema.ts; that file is edited by other runs about hourly and the split conflicted on three successive merges of main while CI queued.",
+      "did": "Moved only WIN_LOSS_WINDOWS to win-loss.ts and csvField to a leaf; same Win/loss saving.",
+      "result": "Diff fell from ~2,900 lines to 37; merge pending at record time."
     }
   ],
   "writeups": [
     "docs/history/jobshop-quote-api-schema-perf-2026-12-01.md"
   ],
   "goal": null,
-  "notes": "Metric: gzip bytes per lazy route (entry included), node platform/perf/route-closure.mjs dist/client/assets after pnpm build, same container. Win/loss 162,801 -> 122,062 B (-40,739, -25%); Rate card -1,727; Quote log -220; Quote detail -226; total JS 414,861 -> 413,097. Ablation: api split alone 0 change; csv-field leaf alone -7,387. Verification: typecheck clean, biome ci clean, test:unit 128 files/1,266 tests green, test:worker 67 files/431 tests green, build green, no client maps. Moved lines verified verbatim by sorted-line comm.",
+  "notes": "Metric: gzip bytes per lazy route (entry included), node platform/perf/route-closure.mjs dist/client/assets after pnpm build, same container; before = origin/main 690a57783 files restored in-tree. Win/loss 163,744 -> 122,111 B (-41,633, -25%); Rate card -1,062; Quote detail -304; Quote log -283; total JS 419,551 -> 417,731. Ablation: csv-field leaf alone -7.4 kB; constant move alone 0. Verification: typecheck clean, biome ci clean, test:unit 133 files/1,321 tests, test:worker 70 files/442 tests, build green, no client maps. History: first version split all of api.ts into api-schema.ts/api-limits.ts (same Win/loss result); main edited api.ts four times during ~1.5 h starved CI rounds, each a conflict, so the PR was reduced to a 24-line change touching two lines of api.ts.",
   "corrections": [],
   "redteam": null,
   "usage": {

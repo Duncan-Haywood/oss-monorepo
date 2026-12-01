@@ -160,6 +160,7 @@ export const GROUPS = [
     ["utah-payment-bond-claims.html", "Utah"],
     ["virginia-payment-bond-claims.html", "Virginia"],
     ["washington-payment-bond-claims.html", "Washington"],
+    ["west-virginia-payment-bond-claims.html", "West Virginia"],
     ["wyoming-payment-bond-claims.html", "Wyoming"],
   ]],
   // Spanish versions (<html lang="es">, each paired with its English page by hreflang).

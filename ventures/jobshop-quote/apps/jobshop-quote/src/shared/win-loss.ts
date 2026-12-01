@@ -37,6 +37,10 @@ import { lineUsesRouting } from "./routing-suggest";
 import type { RoutingOperation } from "./routings";
 import { effectiveTimeZone, UTC, zonedDate } from "./time-zone";
 
+/** The report's date windows (GET /win-loss?window=); api.ts re-exports them for its query schema. */
+export const WIN_LOSS_WINDOWS = ["90", "365", "all"] as const;
+export type WinLossWindow = (typeof WIN_LOSS_WINDOWS)[number];
+
 export const LOW_SAMPLE = 5;
 /** Parts listed in "what price did we win at", most recently decided first. */
 export const MAX_PRICE_PARTS = 50;
