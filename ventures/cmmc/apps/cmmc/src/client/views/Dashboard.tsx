@@ -1223,8 +1223,9 @@ export function MissingEvidence({
         {missing.length} of {coverage.implemented} requirement(s) marked implemented have no
         evidence file or kept artifact attached. An assessor examines artifacts for each
         requirement, so attach the policy, screenshot, log or record that shows it (or record the
-        hash of a file you keep on your own systems). The score does not change; this is the work
-        list before you enter a score in SPRS or book an assessment:
+        hash of a file you keep on your own systems). A provider's responsibility matrix linked on
+        the Providers tab covers the requirements it gives wholly to the provider. The score does
+        not change; this is the work list before you enter a score in SPRS or book an assessment:
       </p>
       <ul className="mt-1 list-disc pl-5">
         {missing.slice(0, 8).map((m) => (

@@ -46,9 +46,10 @@ const DEFAULTS = {
  * With a framed rake overhang in the roof (`roof.rakeFraming`: barge rafters and a ladder or lookouts), roofNails also counts the rake:
  * `rakeBlockEnd` nails at each end of every ladder block or lookout (through the barge at one end, through the end rafter or into the
  * rafter it reaches back to at the other; default 3), `lookoutToPlate` toenails where each lookout crosses the gable wall's top plate
- * (default 2) and `rafterToRidge` at each barge's ridge end. A barge's eave end rides on the fascia or sub-fascia and is not counted.
+ * (default 2) and `rafterToRidge` at each barge's ridge end. A barge's eave end rides on the fascia or sub-fascia: `bargeToFascia` nails
+ * there per barge (through the fascia into the barge's end, or the barge into the sub-fascia) are counted only when typed (default 0, off).
  * The engineer's nailing schedule decides the real counts.
- * @typedef {{ rafterToPlate?: number, rafterToRidge?: number, collarTieEnd?: number, trussToPlate?: number, rakeBlockEnd?: number, lookoutToPlate?: number }} RoofNails
+ * @typedef {{ rafterToPlate?: number, rafterToRidge?: number, collarTieEnd?: number, trussToPlate?: number, rakeBlockEnd?: number, lookoutToPlate?: number, bargeToFascia?: number }} RoofNails
  * rakeHangers (opt-in, `true` or an object) counts hangers for the rake's ladder blocks or lookouts: `perPiece` 1 (default) hangs each one
  * where it meets the inside rafter (the end rafter for a block, the rafter a lookout reaches back to), 2 at both ends (the barge end too).
  * Whether the rake is hung or only nailed is the framer's and engineer's call; this multiplies the typed rule.
@@ -93,11 +94,11 @@ export function validateFasteners(d) {
   } else if (wb != null && typeof wb !== "boolean") e.push("wallBracing must be true or an object with spacing, minWallLength, angle and price.");
   const rn = d.roofNails;
   if (rn != null && typeof rn === "object") {
-    for (const [k, w] of [["rafterToPlate", "Nails per rafter at the plate"], ["rafterToRidge", "Nails per rafter at the ridge"], ["collarTieEnd", "Nails per collar tie end"], ["trussToPlate", "Nails per truss bearing"], ["rakeBlockEnd", "Nails per rake block or lookout end"], ["lookoutToPlate", "Nails per lookout at the gable plate"]]) {
+    for (const [k, w] of [["rafterToPlate", "Nails per rafter at the plate"], ["rafterToRidge", "Nails per rafter at the ridge"], ["collarTieEnd", "Nails per collar tie end"], ["trussToPlate", "Nails per truss bearing"], ["rakeBlockEnd", "Nails per rake block or lookout end"], ["lookoutToPlate", "Nails per lookout at the gable plate"], ["bargeToFascia", "Nails per barge at the fascia"]]) {
       const v = /** @type {any} */ (rn)[k];
       if (v != null && !(Number.isInteger(v) && v >= 0 && v <= 20)) e.push(`${w} must be a whole number from 0 to 20.`);
     }
-  } else if (rn != null && typeof rn !== "boolean") e.push("roofNails must be true or an object with rafterToPlate, rafterToRidge, collarTieEnd, trussToPlate, rakeBlockEnd and lookoutToPlate.");
+  } else if (rn != null && typeof rn !== "boolean") e.push("roofNails must be true or an object with rafterToPlate, rafterToRidge, collarTieEnd, trussToPlate, rakeBlockEnd, lookoutToPlate and bargeToFascia.");
   const rh = d.rakeHangers;
   if (rh != null && typeof rh === "object" && !Array.isArray(rh)) {
     if (rh.perPiece != null && ![1, 2].includes(rh.perPiece)) e.push("Rake hangers per block or lookout must be 1 or 2.");
@@ -227,13 +228,14 @@ export function layoutFasteners(d, plan, result) {
     roofNails = { commons, jacks, collarTies: ties, rafterToPlate: plate, rafterToRidge: ridge, collarTieEnd: collar, count: bearings * plate + commons * ridge + ties * 2 * collar };
     const barges = n(rfr.barges), pieces = Array.isArray(rfr.rakeBlocks) ? rfr.rakeBlocks : [];
     if (barges) {
-      const blockEnd = rn.rakeBlockEnd ?? 3, toPlate = rn.lookoutToPlate ?? 2;
+      const blockEnd = rn.rakeBlockEnd ?? 3, toPlate = rn.lookoutToPlate ?? 2, toFascia = rn.bargeToFascia ?? 0;
       const blocks = pieces.filter((x) => x.kind === "rake ladder block").length, lookouts = pieces.filter((x) => x.kind === "rake lookout").length;
-      const ends = (blocks + lookouts) * 2 * blockEnd, plates = lookouts * toPlate, tops = barges * ridge;
+      const ends = (blocks + lookouts) * 2 * blockEnd, plates = lookouts * toPlate, tops = barges * ridge, feet = barges * toFascia;
       if (ends) add("Rake blocks and lookouts", ends, `${blockEnd} nails at each end of ${blocks + lookouts} ${lookouts ? (blocks ? "blocks and lookouts" : "lookouts") : "ladder blocks"}`);
       if (plates) add("Lookouts to gable plate", plates, `${toPlate} toenails where each of ${lookouts} lookouts crosses the gable wall`);
       if (tops) add("Barge rafters at the ridge", tops, `${ridge} nails at the ridge end of each of ${barges} barge rafters`);
-      rakeNails = { barges, blocks, lookouts, rakeBlockEnd: blockEnd, lookoutToPlate: toPlate, rafterToRidge: ridge, count: ends + plates + tops };
+      if (feet) add("Barge rafters at the fascia", feet, `${toFascia} nails at the eave end of each of ${barges} barge rafters`);
+      rakeNails = { barges, blocks, lookouts, rakeBlockEnd: blockEnd, lookoutToPlate: toPlate, rafterToRidge: ridge, bargeToFascia: toFascia, count: ends + plates + tops + feet };
     }
   }
   /** @type {any} */
@@ -289,7 +291,7 @@ export function fastenerText(d) {
   if (d.wallBracing) l.push(`  ${d.wallBracing.count} wall brace(s) at ${d.wallBracing.angle} degrees (${d.wallBracing.feet.toFixed(0)} ft of brace) on ${d.wallBracing.walls} wall(s) at least ${d.wallBracing.minWallLength} in long, one per ${d.wallBracing.spacing} in${d.wallBracing.cost != null ? `, ${d.wallBracing.cost.toFixed(2)} at ${d.wallBracing.price != null ? `${d.wallBracing.price} each` : `${d.wallBracing.pricePerFoot} per ft`}` : ""}`);
   if (d.roofNails?.trusses) l.push(`  Truss bearing nails: ${d.roofNails.count} (${d.roofNails.trussToPlate} toenails at each of ${d.roofNails.trussBearings} bearings of ${d.roofNails.trusses} trusses); in the nail total.`);
   else if (d.roofNails) l.push(`  Roof framing nails: ${d.roofNails.count} (${d.roofNails.rafterToPlate} toenails at ${d.roofNails.commons + d.roofNails.jacks} rafter bearings, ${d.roofNails.rafterToRidge} at ${d.roofNails.commons} ridge ends, ${d.roofNails.collarTieEnd} at each end of ${d.roofNails.collarTies} collar tie(s)); in the nail total.`);
-  if (d.rakeNails) l.push(`  Rake overhang nails: ${d.rakeNails.count} (${d.rakeNails.rakeBlockEnd} at each end of ${d.rakeNails.blocks + d.rakeNails.lookouts} ${d.rakeNails.lookouts ? "lookouts" : "ladder blocks"}${d.rakeNails.lookouts ? `, ${d.rakeNails.lookoutToPlate} toenails where each crosses the gable wall` : ""}, ${d.rakeNails.rafterToRidge} at the ridge end of ${d.rakeNails.barges} barge rafters); in the nail total.`);
+  if (d.rakeNails) l.push(`  Rake overhang nails: ${d.rakeNails.count} (${d.rakeNails.rakeBlockEnd} at each end of ${d.rakeNails.blocks + d.rakeNails.lookouts} ${d.rakeNails.lookouts ? "lookouts" : "ladder blocks"}${d.rakeNails.lookouts ? `, ${d.rakeNails.lookoutToPlate} toenails where each crosses the gable wall` : ""}, ${d.rakeNails.rafterToRidge} at the ridge end of ${d.rakeNails.barges} barge rafters${d.rakeNails.bargeToFascia ? `, ${d.rakeNails.bargeToFascia} at each one's eave end at the fascia` : ""}); in the nail total.`);
   if (d.rakeHangers) l.push(`  ${d.rakeHangers.count} rake hanger(s): ${d.rakeHangers.perPiece === 2 ? "both ends" : "the inside end"} of ${d.rakeHangers.pieces} rake block(s) or lookout(s)${d.rakeHangers.cost != null ? `, ${d.rakeHangers.cost.toFixed(2)} at ${d.rakeHangers.price} each` : ""}`);
   if (d.rafterTies) l.push(`  ${d.rafterTies.count} rafter tie(s): ${d.rafterTies.perBearing} on each of ${d.rafterTies.bearings} bearing(s) (${d.rafterTies.trusses ? `${d.rafterTies.trusses} trusses, 2 bearings each` : `${d.rafterTies.rafters} rafters, 1 eave bearing each`})${d.rafterTies.cost != null ? `, ${d.rafterTies.cost.toFixed(2)} at ${d.rafterTies.price} each` : ""}`);
   if (d.plateStraps) l.push(`  ${d.plateStraps.count} plate strap(s): ${d.plateStraps.perJoint} on each of ${d.plateStraps.topJoints} top-plate and ${d.plateStraps.capJoints} cap-plate joint(s)${d.plateStraps.plateTies ? `, plus ${d.plateStraps.plateTies} single-top-plate tie(s)` : ""}${d.plateStraps.cost != null ? `, ${d.plateStraps.cost.toFixed(2)} at ${d.plateStraps.price} each` : ""}`);
