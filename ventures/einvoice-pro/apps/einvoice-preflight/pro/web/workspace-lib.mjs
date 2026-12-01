@@ -479,3 +479,28 @@ export function sizeLabels(country, t, lang) {
   const amount = new Intl.NumberFormat(lang, { style: "currency", currency: th.currency, maximumFractionDigits: 0 }).format(th.amount);
   return { large: t.sizeLarge.replace("{t}", amount), small: t.sizeSmall.replace("{t}", amount) };
 }
+
+/**
+ * A client list's bytes as text for `POST /v1/clients/import`: UTF-8 (with or without a byte
+ * order mark) when the bytes are valid UTF-8, otherwise Windows-1252, which German and French
+ * Excel and older accounting exports still write (so "Müller" is not read as "M�ller").
+ * @param {Uint8Array} bytes @returns {string}
+ */
+export function decodeCsv(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^﻿/, "");
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/** Key of the workspace string for each import problem and skip reason (`POST /v1/clients/import`). */
+export const IMPORT_TEXT = /** @type {const} */ ({
+  no_name: "impNoName",
+  country: "impCountry",
+  size: "impSize",
+  exists: "impExists",
+  duplicate: "impDuplicate",
+  limit: "impLimit",
+  unchanged: "impUnchanged",
+});
