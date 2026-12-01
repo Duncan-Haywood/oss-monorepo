@@ -2,7 +2,7 @@
 
 Free browser tool: drop any Airbnb, Amazon, eBay, Etsy, Gumroad, YouTube AdSense, PayPal, Shopify, Square or Stripe
 sales or payout export and it works out which platform wrote the file, proves the rows add up to the
-payout, splits sales, shipping, tax, fees and refunds, and downloads balanced month-split journals
+payout, splits sales, fees and refunds (shipping and tax only where the export carries them separately), and downloads balanced month-split journals
 for Xero, QuickBooks Online and QuickBooks Desktop (IIF). One front door for seventeen single-platform
 journal tools (Ko-fi, Buy Me a Coffee and Teachable share one export layout, as do Patreon and Lemon
 Squeezy); the file is read locally and never uploaded.
@@ -17,7 +17,7 @@ key; the work happens in your browser and nothing you paste is uploaded.
 To run the tests (Node 20 or newer):
 
 ```
-node --test ventures/sales-export-to-journal/
+cd ventures/sales-export-to-journal && node --test '*.test.mjs'
 ```
 
 ## Files
