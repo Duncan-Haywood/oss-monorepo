@@ -19,6 +19,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/inventory-sheet-lots.test.ts` (six cases, hand-worked shares; a JOIN_DAYS mutant fails one). Built
   without a seller asking (every Next item waits on demand); not checked on a real seller's sheet. Not done: a
   per-lot "these days are one purchase" choice in the preview for the ambiguous cases.
+
 - A file uploaded under the wrong report is named, not refused or misread (2026-12-01, first-run-walkthrough). A
   walk from sign-up to a first import, in Chromium against the e2e server, found the Imports form's Report
   list starts on eBay, and a Poshmark file uploaded on that default got "This doesn't look like a eBay
