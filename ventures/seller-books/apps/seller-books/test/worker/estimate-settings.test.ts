@@ -95,7 +95,7 @@ describe("saved estimated-tax figures", () => {
     for (const bad of [
       { ...FIGURES, paid: [1, 2, 3] },
       { ...FIGURES, wages: -1 },
-      { ...FIGURES, filing: "mfs" },
+      { ...FIGURES, filing: "separate" },
       { ...FIGURES, mileageRate: 900 },
       { ...FIGURES, withholding: undefined },
     ]) {
@@ -103,6 +103,36 @@ describe("saved estimated-tax figures", () => {
       expect(res.status).toBe(400);
     }
     expect((await api(path(t, 1999), { as: t.userId })).status).toBe(400);
+  });
+
+  it("saves every Form 1040 filing status and figures the estimate on it", async () => {
+    const t = await setupTenant();
+    for (const filing of ["mfs", "qss"]) {
+      const put = await api(path(t), { method: "PUT", as: t.userId, json: { ...FIGURES, filing } });
+      expect(put.status).toBe(200);
+      expect((await json<Saved>(put)).settings?.filing).toBe(filing);
+    }
+    expect(
+      (await api(path(t), { method: "PUT", as: t.userId, json: { ...FIGURES, filing: "widow" } }))
+        .status,
+    ).toBe(400);
+
+    // No sales in the books: the tax is on $60,000 of other income. A qualifying surviving spouse takes
+    // the joint standard deduction (32,200): 27,800 taxable at 10% / 12% = 2,480 + 12% x 3,000 = 2,840.
+    // A separate return takes 16,100: 43,900 taxable = 1,240 + 12% x 31,500 = 5,020.
+    const total = async (filing: string) => {
+      const r = await api(`/api/orgs/${t.orgId}/reports/estimated-tax`, {
+        method: "POST",
+        as: t.userId,
+        json: { year: 2026, asOf: "2026-12-31", filing, otherIncome: 60000 },
+      });
+      expect(r.status).toBe(200);
+      const e = await json<{ filing: string; projected: { incomeTax: number } | null }>(r);
+      expect(e.filing).toBe(filing);
+      return e.projected?.incomeTax;
+    };
+    expect(await total("qss")).toBe(284_000);
+    expect(await total("mfs")).toBe(502_000);
   });
 
   it("owner and admins only; another shop sees nothing", async () => {

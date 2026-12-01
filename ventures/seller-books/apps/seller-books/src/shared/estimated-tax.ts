@@ -33,16 +33,24 @@ import { addDays, form2210Penalty } from "./penalty-2210.ts";
 
 export { estimatedDueDates };
 
-export type Filing = "single" | "mfj" | "hoh";
+/**
+ * Form 1040 filing statuses. A qualifying surviving spouse (`qss`) uses the joint return's brackets and
+ * standard deduction (IRC 1(j)(2)(A), Rev. Procs. 2024-40 and 2025-32) but not its doubled QBI threshold or
+ * its Additional Medicare threshold, which are for joint returns only (IRC 199A(e)(2); IRC 3101(b)(2)).
+ */
+export const FILINGS = ["single", "mfj", "mfs", "hoh", "qss"] as const;
+export type Filing = (typeof FILINGS)[number];
 export const FILING_LABELS: Record<Filing, string> = {
   single: "Single",
   mfj: "Married filing jointly",
+  mfs: "Married filing separately",
   hoh: "Head of household",
+  qss: "Qualifying surviving spouse",
 };
 
 const D = (n: number) => n * 100;
 type Table = { std: number; b: [number, number][] };
-export const BRACKETS: Record<number, Record<Filing, Table>> = {
+const TABLES: Record<number, Record<Exclude<Filing, "qss">, Table>> = {
   2025: {
     single: {
       std: D(15750),
@@ -65,6 +73,19 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
         [D(394600), 0.24],
         [D(501050), 0.32],
         [D(751600), 0.35],
+        [Infinity, 0.37],
+      ],
+    },
+    // Rev. Proc. 2024-40, Table 4 (section 1(j)(2)(D)); standard deduction as for single (Rev. Proc. 2025-32).
+    mfs: {
+      std: D(15750),
+      b: [
+        [D(11925), 0.1],
+        [D(48475), 0.12],
+        [D(103350), 0.22],
+        [D(197300), 0.24],
+        [D(250525), 0.32],
+        [D(375800), 0.35],
         [Infinity, 0.37],
       ],
     },
@@ -106,6 +127,19 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
         [Infinity, 0.37],
       ],
     },
+    // Rev. Proc. 2025-32, Table 4 (section 1(j)(2)(D)) and section 4 standard deductions.
+    mfs: {
+      std: D(16100),
+      b: [
+        [D(12400), 0.1],
+        [D(50400), 0.12],
+        [D(105700), 0.22],
+        [D(201775), 0.24],
+        [D(256225), 0.32],
+        [D(384350), 0.35],
+        [Infinity, 0.37],
+      ],
+    },
     hoh: {
       std: D(24150),
       b: [
@@ -120,12 +154,24 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
     },
   },
 };
-const QBI_THRESHOLD_2026 = { single: D(201750), hoh: D(201750), mfj: D(403500) };
+// A qualifying surviving spouse files on the joint return's table (Table 1 in both revenue procedures).
+export const BRACKETS: Record<number, Record<Filing, Table>> = Object.fromEntries(
+  Object.entries(TABLES).map(([year, t]) => [year, { ...t, qss: t.mfj }]),
+);
+// Section 199A threshold amounts: Rev. Proc. 2024-40 section 3.27 (2025) and Rev. Proc. 2025-32 (2026),
+// "All Other Returns" for single, head of household and qualifying surviving spouse.
+const QBI_THRESHOLD_2026: Record<Filing, number> = {
+  single: D(201750),
+  hoh: D(201750),
+  qss: D(201750),
+  mfj: D(403500),
+  mfs: D(201775),
+};
 const qbiThreshold = (year: number, filing: Filing) =>
   (QBI_THRESHOLD[year] ?? QBI_THRESHOLD_2026)[filing];
 const QBI_THRESHOLD: Record<number, Record<Filing, number>> = {
-  2025: { single: D(197300), hoh: D(197300), mfj: D(394600) },
-  2026: { single: D(201750), hoh: D(201750), mfj: D(403500) },
+  2025: { single: D(197300), hoh: D(197300), qss: D(197300), mfj: D(394600), mfs: D(197300) },
+  2026: QBI_THRESHOLD_2026,
 };
 export const SS_WAGE_BASE: Record<number, number> = {
   2024: D(168600),
@@ -133,8 +179,14 @@ export const SS_WAGE_BASE: Record<number, number> = {
   2026: D(184500),
   2027: D(192300),
 };
-/** Additional Medicare Tax (Form 8959) thresholds, fixed by statute. */
-const ADDL_MEDICARE: Record<Filing, number> = { single: D(200000), hoh: D(200000), mfj: D(250000) };
+/** Additional Medicare Tax (Form 8959) thresholds, fixed by statute (IRC 3101(b)(2), 1401(b)(2)). */
+const ADDL_MEDICARE: Record<Filing, number> = {
+  single: D(200000),
+  hoh: D(200000),
+  qss: D(200000),
+  mfj: D(250000),
+  mfs: D(125000),
+};
 
 export const PERIODS = [
   {
