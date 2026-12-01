@@ -1002,6 +1002,11 @@ _NOTE_STOP = frozenset(
     "done added new".split())  # "new": New Jersey, New Mexico are one word each
 
 
+# Shared content words at which a later title or a live claim names a "Not done" item without a
+# word of the item's entry title: "files attached to a notice" vs "RFI files" shares two.
+STRONG_MATCH = 4
+
+
 def _note_keys(text: str) -> set[str]:
     """Content words of a note item or entry title, cut to five letters ("returned" ~ "return")."""
     return {w[:5] for w in re.findall(r"[a-z0-9]+", text.lower().replace("-", " "))
@@ -1030,14 +1035,19 @@ def _covered(item: str, heads: list[set[str]], topic: set[str] = frozenset()) ->
     also needs a word of the item's own entry title (`topic`): words such as "files" and
     "notice" recur across features, and on payapps' ROADMAP "files attached to a notice" (public
     jobs) would otherwise be closed by "RFI files (..., rfis-part-2-attachments)". Claim slugs
-    carry no topic, so they must name the whole item.
+    carry no topic, so they must name the whole item. A title holding `STRONG_MATCH` of the
+    item's own words needs no topic word: when the topic word is in the item itself, `rest` asks
+    for a second one, and cmmc's "NCR log template cost column" (2026-12-01) shipped "a Cost column
+    in the site's free NCR log template" from "Cost of nonconforming parts" while --bets still
+    offered it (five shared words, none of "nonconforming" or "parts").
     """
     keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
     if len(keys) < 2:
         return False
     need = max(2, -(-2 * len(keys) // 3))
     rest = topic - keys
-    return any(len(keys & h) >= need and (not rest or rest & h or (len(keys) > 2 and keys <= h))
+    return any(len(keys & h) >= need and (not rest or rest & h or (len(keys) > 2 and keys <= h)
+                                          or len(keys & h) >= STRONG_MATCH)
                for h in heads)
 
 
@@ -1065,10 +1075,14 @@ def _claimed_by_note(item: str, claim: set[str], topic: set[str]) -> bool:
     A note names the part it takes in a few words ("next-number preview" for "a preview of the
     next number beside the fields"), fewer than `_covered`'s two thirds of a long item. A topic
     word is required as well (the claim's own "work order"), since "files" or "notice" alone
-    recur across features.
+    recur across features. `STRONG_MATCH` shared words stand in for the topic word, as in
+    `_covered` (the live objective-from-ncr-log held "a cost objective that fills its months from
+    the log" on 2026-12-01 in four shared words, its topic word "cost" being the item's own).
     """
     keys = _note_keys(re.sub(r"\([^()]*\)?", " ", item))
-    return len(keys & claim) >= min(3, len(keys)) >= 2 and bool((topic - keys) & claim or topic <= keys)
+    shared = len(keys & claim)
+    return shared >= min(3, len(keys)) >= 2 and bool((topic - keys) & claim or topic <= keys
+                                                     or shared >= STRONG_MATCH)
 
 
 def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),

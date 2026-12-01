@@ -98,3 +98,7 @@ Track and Global Privacy Control turn it off; every page has an opt-out button.
 Nothing is transmitted.
 
 All rights reserved.
+
+## Known gaps
+
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-machine-shop-guides.json) (meets the bar). Open: no gauge-calibration tool (gauge list, intervals, recall, out-of-tolerance impact; AS9100D 7.1.5, ISO 10012) despite `calibrate.mjs`'s name, which compares quoted with actual hours; the STEP stock-size page's "checked against OpenCascade on 68 parts" rests on 9 committed fixtures, the rest regenerated only where OpenCascade is installed; the formula-safe CSV helper is copied into about a dozen modules. Fixed in PR #20971: the 88-point Conditional Level 2 boundary now has a test.
