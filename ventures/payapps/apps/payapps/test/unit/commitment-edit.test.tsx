@@ -2,6 +2,7 @@
 // Numbering a purchase order a won estimate made, and editing any PO or subcontract, on the
 // job-cost page (src/client/components/commitment-edit.ts).
 import type { JobCostCommitmentDto, JobCostDto } from "@shared/api/types";
+import type { SubCertificateGap } from "@shared/sub-certificates";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -10,7 +11,7 @@ import {
   commitmentDraft,
   commitmentPatch,
 } from "../../src/client/components/commitment-edit";
-import { Commitments } from "../../src/client/pages/job-cost";
+import { Commitments, SubInsuranceWarning } from "../../src/client/pages/job-cost";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -142,4 +143,75 @@ it("on the page: a viewer sees no Edit and no prompt to number the order", () =>
   );
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByText(/click Edit and type its PO/)).toBeNull();
+});
+
+const gap = (over: Partial<SubCertificateGap> = {}): SubCertificateGap => ({
+  vendor: "Ace Drywall",
+  projectId: "prj_1",
+  projectName: "Main St",
+  kind: "workers_comp",
+  problem: "expired",
+  certificateId: "sc_1",
+  expiresOn: "2026-11-20",
+  daysLeft: -11,
+  message: "",
+  ...over,
+});
+
+it("on the page: a subcontract whose sub's certificate lapsed says so, with the link", () => {
+  const d = {
+    ...job(commitment({ kind: "subcontract", vendor: "ACE Drywall, Inc.", reference: "SC-4" })),
+    subInsuranceGaps: [gap()],
+  } as JobCostDto;
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Commitments
+        d={d}
+        base="/api/orgs/org_1/projects/prj_1/job-cost"
+        canChange={false}
+        canDelete={false}
+        onSaved={async () => {}}
+      />
+    </QueryClientProvider>,
+  );
+  const note = screen.getByRole("note");
+  expect(note.textContent).toContain(
+    "Ace Drywall: workers' compensation expired 2026-11-20. Get a current certificate before paying them.",
+  );
+  expect(screen.getByRole("link", { name: "Subs' insurance" }).getAttribute("href")).toBe(
+    "/orgs/org_1/sub-insurance",
+  );
+});
+
+it("says nothing for a purchase order, another vendor or a job with no gaps", () => {
+  const d = { ...job(commitment()), subInsuranceGaps: [gap()] } as JobCostDto;
+  const { container } = render(
+    <>
+      <SubInsuranceWarning d={d} base="/api/orgs/org_1/x" vendor="Bolt Electric" />
+      <SubInsuranceWarning d={d} base="/api/orgs/org_1/x" vendor="" />
+      <SubInsuranceWarning
+        d={{ ...d, subInsuranceGaps: [] }}
+        base="/api/orgs/org_1/x"
+        vendor="Ace Drywall"
+      />
+    </>,
+  );
+  expect(container.textContent).toBe("");
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Commitments d={d} base="/b" canChange={false} canDelete={false} onSaved={async () => {}} />
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByRole("note")).toBeNull();
+});
+
+it("warns before a cost is entered for the sub, by the vendor typed", () => {
+  const d = {
+    ...job(commitment()),
+    subInsuranceGaps: [gap({ problem: "missing", expiresOn: null })],
+  } as JobCostDto;
+  render(<SubInsuranceWarning d={d} base="/api/orgs/org_1/x" vendor="ace drywall llc" />);
+  expect(screen.getByRole("note").textContent).toContain(
+    "Ace Drywall: no workers' compensation certificate on file. Get a current certificate before paying them.",
+  );
 });

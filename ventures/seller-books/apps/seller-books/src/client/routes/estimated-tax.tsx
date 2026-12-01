@@ -10,6 +10,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useEffect, useState } from "react";
 import { api, orgPath, usd } from "../lib/api";
 import {
+  carryIn,
   EMPTY,
   type Filing,
   fromSaved,
@@ -49,8 +50,12 @@ interface Estimate {
     addlMedicare: number;
     total: number;
     qbiDeduction: number;
+    qbi: number;
+    qbiLossUsed: number;
+    qbiLossCarriedOut: number;
     taxable: number;
   } | null;
+  qbiLossCarryIn?: { cents: number; source: "typed" | "books" };
   safeHarbor: { current90: number | null; prior: number | null; required: number | null };
   exempt: boolean;
   rows: Row[];
@@ -199,6 +204,7 @@ export function EstimatedTaxPage() {
     withholding: num(inputs.withholding) ?? 0,
     priorYearTax: num(inputs.priorYearTax),
     priorAgiOver150k: inputs.priorAgiOver150k,
+    qbiLossCarryforward: carryIn(inputs.qbiLossCarryforward),
     paid: inputs.paid.map((p) => Math.max(0, num(p) ?? 0)),
     ...(num(inputs.mileageRate) != null ? { mileageRate: num(inputs.mileageRate) } : {}),
   };
@@ -213,8 +219,9 @@ export function EstimatedTaxPage() {
 
   const field = (
     label: string,
-    k: "wages" | "otherIncome" | "withholding" | "priorYearTax",
+    k: "wages" | "otherIncome" | "withholding" | "priorYearTax" | "qbiLossCarryforward",
     hint?: string,
+    placeholder = "$0",
   ) => (
     <label>
       <span className="label">{label}</span>
@@ -222,7 +229,7 @@ export function EstimatedTaxPage() {
         className="input w-36"
         disabled={!ready}
         inputMode="decimal"
-        placeholder="$0"
+        placeholder={placeholder}
         value={inputs[k]}
         onChange={(ev) => set(k, ev.target.value)}
       />
@@ -311,6 +318,14 @@ export function EstimatedTaxPage() {
           {field("Federal tax withheld", "withholding", "From those wages, for the year")}
           {field("Other taxable income", "otherIncome", "Interest, dividends, ...")}
           {field("Last year's total tax", "priorYearTax", "Form 1040, line 24")}
+          {field(
+            "QBI loss carried in",
+            "qbiLossCarryforward",
+            "Last year's Form 8995, line 16. Blank: from this shop's books",
+            e?.qbiLossCarryIn?.source === "books" && e.qbiLossCarryIn.cents > 0
+              ? `${usd(e.qbiLossCarryIn.cents)} from books`
+              : "From the books",
+          )}
           <label className="flex items-center gap-2 self-center text-sm">
             <input
               type="checkbox"
@@ -433,10 +448,22 @@ export function EstimatedTaxPage() {
                     <td>Self-employment tax</td>
                     <td className="num">{usd(e.projected.se.tax)}</td>
                   </tr>
+                  {(e.projected.qbiLossUsed > 0 || e.projected.qbiLossCarriedOut > 0) && (
+                    <tr>
+                      <td>QBI loss carried in, used (Form 8995 line 3)</td>
+                      <td className="num">−{usd(e.projected.qbiLossUsed)}</td>
+                    </tr>
+                  )}
                   <tr>
                     <td>QBI deduction</td>
                     <td className="num">{usd(e.projected.qbiDeduction)}</td>
                   </tr>
+                  {e.projected.qbiLossCarriedOut > 0 && (
+                    <tr>
+                      <td>QBI loss to carry to {e.year + 1} (Form 8995 line 16)</td>
+                      <td className="num">{usd(e.projected.qbiLossCarriedOut)}</td>
+                    </tr>
+                  )}
                   <tr>
                     <td>Taxable income</td>
                     <td className="num">{usd(e.projected.taxable)}</td>

@@ -395,6 +395,28 @@ class ClaimRaceTest(unittest.TestCase):
         run(self.a, "fetch", "-q", "origin", sha)
         self.assertEqual(run(self.a, "ls-tree", sha).stdout, "")
 
+    def test_locked_fetch_never_reads_a_live_claim_as_stale(self):
+        # 2026-12-01: `promptctl.py measure` held shallow.lock, the claim fetch failed
+        # silently, and every claim read as time 0: --bets said "0 live claim(s)" everywhere.
+        self.assertEqual(self.main(self.a, "--claim", "2")[0], 0)
+        lock = self.b / ".git" / "shallow.lock"
+        lock.write_text("")
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                contextlib.redirect_stderr(io.StringIO()):
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 2, out)
+        self.assertIn("CLAIMS UNREADABLE", out)
+        ls = run(self.a, "ls-remote", "origin", "refs/heads/claim/payapps/*").stdout
+        self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
+        # A lock that clears while the command waits: the retry reads the claim as taken.
+        with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            code, out = self.main(self.b, "--claim", "2")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        self.assertIn("retrying in", err.getvalue())
+
     def test_listing_marks_gated_items_and_sums_up(self):
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
         roadmap.write_text(ROADMAP.replace("Notarization block / state-specific forms; GC portal export formats",
@@ -1148,6 +1170,26 @@ class ClaimRaceTest(unittest.TestCase):
         notes = {n: note for n, _, note in rc.not_done_notes(roadmap, ["new-job-state-picker-address"], live)}
         self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
                                  12: "a joint check agreement form"})
+
+    def test_not_done_notes_skip_quoted_citations_and_honour_slug_citations(self):
+        # 2026-12-01: jobshop's ROADMAP quoted 15 closed notes ('the work order entry's first "Not
+        # done: a shop setting for the first number or a prefix"') and --bets listed each quote as
+        # a fresh gap under the entry that had closed it; payapps' "closes the first "Not done" note
+        # of new-job-state-picker-address" left that entry's first item offered (four sessions).
+        roadmap = ("## Done\n\n"
+                   "- Work order series (2026-12-01, work-order-prefix; the work order entry's first\n"
+                   '  "Not done: a shop setting for the first number or a prefix"). A prefix field.\n'
+                   "- Panels pick a state (2026-12-01, waiver-picker; closes the first \"Not done\" note\n"
+                   "  of new-job-state-picker-address below). A list.\n"
+                   "- A state picker and the job's street address (2026-11-30, new-job-state-picker-address):\n"
+                   "  a list. Not done: the waiver panels' own boxes are inputs; the address does not prefill\n"
+                   "  the property blanks.\n"
+                   "- Joint checks (2026-11-29, joint-checks; closes part of the \"Not done\" of work-orders).\n"
+                   "- Work orders (2026-11-28, work-orders): numbers. Not done: a shop setting for the first\n"
+                   "  number or a prefix; an invoice PDF.\n")
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap)}
+        self.assertEqual(notes, {7: "the address does not prefill the property blanks",
+                                 11: "an invoice PDF"})
 
     def test_not_done_notes_strong_match_needs_no_topic_word(self):
         # 2026-12-01: --bets offered cmmc's "a Cost column in the site's free NCR log template" after
