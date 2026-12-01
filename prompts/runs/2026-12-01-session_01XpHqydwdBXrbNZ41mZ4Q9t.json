@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "gesetze-im-internet.de reset the proxy tunnel (curl) and returned 503 (WebFetch); bundesfinanzministerium.de served a bot check: statute text read on dejure.org instead",
-    "First page draft used ATU12345678, which fails the Austrian checksum (INV-023): swapped for ATU12345675"
+    "First page draft used ATU12345678, which fails the Austrian checksum (INV-023): swapped for ATU12345675",
+    "CodeQL js/incomplete-multi-character-sanitization flagged a tag-stripping regex in the new page test; removed the stripping (the test reads raw cells)"
   ],
   "integrity_issues": [],
   "doc_friction": [

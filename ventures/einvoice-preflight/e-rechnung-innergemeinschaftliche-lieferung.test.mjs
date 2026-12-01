@@ -12,13 +12,13 @@ const html = read("e-rechnung-innergemeinschaftliche-lieferung.html");
 const rows = await caseTable();
 const official = rows[0].result.official !== null;
 const RULE = /\b(?:BR|INV|XR)(?:-[A-Z0-9]+)+\b/g;
-const strip = (s) => s.replace(/<[^>]+>/g, "");
 
-// The page's row for a case, as its four cells (tags stripped).
+// The page's row for a case, as its cells (raw HTML; rule ids are read from the link text, the
+// hrefs are lower case, so RULE does not match them).
 function pageRow(label) {
   const m = html.match(new RegExp(`<tr><td>${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</td>(.*?)</tr>`));
   assert.ok(m, `no table row for "${label}"`);
-  return [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map((c) => strip(c[1]));
+  return [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1]);
 }
 const ids = (cell) => [...new Set(cell.match(RULE) ?? [])].sort();
 const measured = (c) => [...c.blocking, ...c.other.map((o) => o.split(" ")[0])].sort();
