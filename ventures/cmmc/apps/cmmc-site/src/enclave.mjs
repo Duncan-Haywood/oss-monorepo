@@ -315,7 +315,7 @@ export function scopeTotals() {
       t[c] += a.qty;
     }
     t.inScope = t.cui + t.spa + t.crma + t.specialized;
-    t.mailboxes = FEDRAMP_MAILBOXES[s.id];
+    t.mailboxes = Object.hasOwn(FEDRAMP_MAILBOXES, s.id) ? FEDRAMP_MAILBOXES[s.id] : 0;
     out[s.id] = t;
   }
   return out;
