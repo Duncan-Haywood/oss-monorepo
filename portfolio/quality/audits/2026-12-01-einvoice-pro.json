@@ -194,7 +194,8 @@
       "what": "PRO-SUM-001 (and every pro/ regex scan) reads elements inside XML comments: a valid XRechnung with '<!-- old: <cbc:PayableAmount currencyID=\"EUR\">999.00</cbc:PayableAmount> -->' as the first child of LegalMonetaryTotal is reported fail ('the amount due is 999.00 but its parts add up to 300.00'), while the official CEN/KoSIT rules and the built-in checker pass it",
       "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/xml-scan.mjs:14",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
     },
     {
       "severity": "medium",
@@ -208,7 +209,8 @@
       "what": "No test exercises a non-zero PayableRoundingAmount (BT-114) in PRO-SUM-001: moving it to the minus side of BR-CO-16 leaves pro/*.test.mjs green, and that mutant would fail every valid invoice with rounding",
       "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/rules.mjs:151",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
     },
     {
       "severity": "low",
@@ -229,7 +231,8 @@
       "what": "pro/README.md says the catalog has templates for 'all 92 built-in INV/XR/PP/FR/PDF ids'; it now holds 126 non-PRO, non-KSeF ids (154 in all)",
       "where": "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md:27",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"
     },
     {
       "severity": "low",
@@ -246,6 +249,6 @@
       "origin": "maintenance"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20927"],
   "verdict": "The paid e-invoice checker gets the arithmetic and the German rules right: on 15 constructed XRechnung/CII invoices its verdict matched EN 16931 BR-CO-10/14/15/16, BR-E-10, BR-S-09's 1-unit tolerance and XRechnung BR-DE-15 as computed by hand, it runs CEN's and KoSIT's own Schematron, its Leitweg-ID, DE VAT and IBAN checks agree with independent implementations, and a mechanically fixed file passes the official rules. 3,500+ tests pass and 5 of 6 seeded mutants were caught. It misses the bar on claims (2): the promise that every failed rule is explained in the client's language holds only for in-house rule ids, because official BR-* codes need a model the deploy never configures, and the sample pack shows an XRechnung file as PASS that its own official rules fail. One false reject was found: an XML comment in the totals block fails a valid invoice."
 }
