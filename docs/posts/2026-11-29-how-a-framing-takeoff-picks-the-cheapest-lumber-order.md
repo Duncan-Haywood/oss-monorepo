@@ -188,6 +188,26 @@ invented example ranch with its gable roof, the roof rows are $3,224 of a $7,478
 which the list's total used to drop without a word. Shingles priced per square (SQ) rather than
 per bundle are refused with the reason, not read as a bundle price.
 
+## Which yard is cheaper for this house
+
+Builders send the same house to two or three yards, and the yards price different things: one
+leaves out the treated plates, another has no 2x12s. The lowest grand total is then often the yard
+that priced least. The takeoff page (since 2026-11-30, under "Lumber you can buy") takes two to
+eight price lists at once and prices the job at each yard in turn. Each yard gets its own lumber
+order, cut from its own boards at its own prices, since a yard with cheap precut studs should get
+an order that uses them. Then it compares only the lines every yard priced, lists the lines some
+yards left out (with "not priced" beside the others, never filled from another yard), and sums
+the cheapest yard per line as a split order.
+
+On the invented example house with two invented lists, one with cheaper 2x4s and one with cheaper
+header stock that alone priced treated plates, the same-scope totals came out at 1,232.90 and
+1,308.00. Buying the 2x4s at the first yard and the 2x10s and 2x12s at the second came to
+1,214.40, 18.50 less. The treated plates (105.90 at the one yard that priced them) were listed
+apart rather than counted against the other yard. The page's numbers match the command line's
+`--compare-yards` on the same lists. Delivery charges, minimum orders and account discounts are
+not in a price list, so a split's saving is an upper bound: 18.50 does not pay for a second
+delivery.
+
 The [wall framing takeoff](../../ventures/wall-framing-takeoff/) is free: walls, openings and board
 prices in, a stud layout, cut list and the cheapest mix of board lengths out. The paid **Job
 report** in the [residential takeoff](../../ventures/residential-takeoff/) turns a plan's walls,
