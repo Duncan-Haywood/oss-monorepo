@@ -21,6 +21,7 @@ import {
   machineInputSchema,
   materialInputSchema,
 } from "./api";
+import { csvField } from "./csv-field";
 import {
   headerCurrencyMark,
   markFits,
@@ -29,6 +30,9 @@ import {
   splitCurrencyMark,
 } from "./currency";
 import { MACHINE_KINDS, type MachineKind, type MaterialPricing } from "./enums";
+
+// csvField lives in a leaf module so the win/loss export does not load this file (and zod) with it.
+export { csvField };
 
 export type RateImportKind = "machines" | "materials" | "finishing-ops";
 export type Grid = string[][];
@@ -1165,12 +1169,6 @@ export function plainDecimal(n: number): string {
 const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 const int = (n: number | null) => (n === null ? "" : String(n));
-
-/** One CSV field: quoted when needed; text a spreadsheet would run as a formula gets an apostrophe. */
-export function csvField(v: string): string {
-  const safe = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
 
 function exportCells(kind: RateImportKind, r: Existing): string[] {
   if (kind === "machines") {

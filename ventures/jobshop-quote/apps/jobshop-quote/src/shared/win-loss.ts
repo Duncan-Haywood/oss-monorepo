@@ -31,7 +31,7 @@
 //   today's. A part family row counts the quotes whose lines used any routing tagged with that
 //   family (case and spacing ignored); routings with no family add no family row.
 import type { CostBreak, CostInputs, RateSnapshot } from "./costing";
-import { csvField } from "./rate-card-import";
+import { csvField } from "./csv-field";
 import { partNumberKey } from "./repeat-parts";
 import { lineUsesRouting } from "./routing-suggest";
 import type { RoutingOperation } from "./routings";
