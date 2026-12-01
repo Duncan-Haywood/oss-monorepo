@@ -568,7 +568,8 @@ export async function winEstimate(
 
 /** What the proposal PDF prints. */
 export interface EstimateDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   estimate: EstimateDetailDto;
   /** The proposal's date: the day it was sent, else today. */
   dated: string;
@@ -582,11 +583,19 @@ export async function loadEstimateDocument(
   const [estimate, org] = await Promise.all([
     getEstimate(ctx, orgId, estimateId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
   ]);
   if (!org) throw notFound("Organization");
-  return { contractor: { name: org.name }, estimate, dated: estimate.sentOn ?? today(ctx) };
+  return {
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
+    estimate,
+    dated: estimate.sentOn ?? today(ctx),
+  };
 }
