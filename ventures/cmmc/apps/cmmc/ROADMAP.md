@@ -13,6 +13,29 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
+  preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
+  left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
+  rather than a second shipping log, "Fill from a shipments file" on a typed objective reads the order-line export
+  the shop's ERP or shipping log already makes (.xlsx or CSV): each ended month gets lines shipped on or before
+  the promised date / lines shipped, with up to three late lines named in its note ("SO-1003/1 (promised
+  2026-10-20, shipped 2026-10-31, 11 days late)"). Header words pick the promised date (promise or commit
+  first, then due, then required or requested, then scheduled), the ship date (never a header naming a plan,
+  so "Requested ship date" is not when it shipped), the order, job or packing slip with its line number, and the
+  customer. Rules (`src/shared/shipments-import.ts`, pure): no ship date is not shipped (counted once, left out);
+  a ship date after today, a shipped line with no promise and an unreadable date are left out and named; the
+  month is the ship month and the current month waits until it ends; lines, not pieces; 0 to 30 days' grace the
+  shop chooses; one customer's figure on its own for a prime's scorecard. The preview lists each month with the
+  typed result it would replace (a confirm before replacing); months before the objective's first month or after
+  it was retired are left out and said so; a fed objective refuses (409). One update, one audit entry
+  (`quality_objective.results_import`). No migration. `POST /quality-objectives/:id/shipments-import`,
+  `importShipments` in `services/quality-objectives`, `src/client/views/ShipmentsImport.tsx`. Tests:
+  `src/shared/shipments-import.test.ts`, `test/worker/shipments-import.test.ts`,
+  `src/client/views/ShipmentsImport.test.tsx`. Not done: header words checked against real ERP exports once
+  shops send theirs; an early-shipment window (some primes count more than N days early as not on time);
+  pieces-weighted on-time; supplier on-time delivery still needs a receiving log; a free on-time delivery
+  template on the marketing site whose columns the import reads.
+
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
