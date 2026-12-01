@@ -205,6 +205,17 @@ function lookup(pieces, id) {
   return pieces[id] || null;
 }
 
+// store/build.mjs writes camelCase fields (tailoringOptions, labourMinutes);
+// pricing.mjs, like wardrobe.py, reads the raw snake_case piece. Accept both.
+function forPricing(p) {
+  if (p.tailoring_options && p.labour_minutes) return p;
+  return {
+    ...p,
+    tailoring_options: p.tailoring_options || p.tailoringOptions || [],
+    labour_minutes: p.labour_minutes || p.labourMinutes,
+  };
+}
+
 /**
  * Price the cart.
  * opts: {env (environments.json), pieces (catalogue with get(), Map or object),
@@ -231,7 +242,7 @@ export function cartTotals(lines, opts = {}) {
       if (ln.kind === 'apparel') {
         if (!piece) throw new Error('piece not in catalogue');
         // One-line order: same arithmetic as wardrobe.py's order() per line.
-        const t = orderTotals([{ piece, route: ln.route, qty: ln.qty, options: ln.options }],
+        const t = orderTotals([{ piece: forPricing(piece), route: ln.route, qty: ln.qty, options: ln.options }],
           env, markup, depositPct).lines[0];
         unit = t.unitPrice;
       } else if (typeof jewelryPrice === 'function') {
