@@ -12,6 +12,7 @@ import { loadCatalog } from '../lib/catalog.mjs';
 import { lineTotal, cents, DEFAULT_MARKUP, DEFAULT_DEPOSIT_PCT, ROUTES } from '../lib/pricing.mjs';
 import { createCart, DEFAULT_ROUTE, clampQty, MAX_QTY } from '../lib/cart.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
+import { productJsonLd as buildProductJsonLd, jsonLdText } from '../lib/product-ld.mjs';
 import { neededItems, pieceExtras, loadProfile, completeness } from '../lib/measurements.mjs';
 import { esc, refreshCartCount } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
@@ -244,43 +245,10 @@ export function swatchFor(name) {
   return null;
 }
 
-/**
- * schema.org Product JSON-LD. The price range is an AggregateOffer with
- * lowPrice/highPrice; the description and the offer say it is an estimate.
- */
-export function productJsonLd(piece, q, { url = '', image = '' } = {}) {
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: piece.name,
-    sku: piece.id,
-    category: categoryLabel(piece.category),
-    description: `${piece.description} Made to order to your measurements. Price range is a planning estimate until a maker quotes in writing.`.trim(),
-  };
-  if (url) ld.url = url;
-  if (image) ld.image = image;
-  const mat = (piece.materials || [])[0];
-  if (mat && mat.name) ld.material = mat.name;
-  if (piece.colourways && piece.colourways.length) ld.color = piece.colourways.join(', ');
-  if (q) {
-    ld.offers = {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'USD',
-      lowPrice: q.unit[0].toFixed(2),
-      highPrice: q.unit[1].toFixed(2),
-      offerCount: 1,
-      availability: 'https://schema.org/PreOrder',
-      description: 'Estimated price range for a made-to-order piece at the default configuration; a planning estimate, not a quote, until a maker confirms in writing.',
-    };
-    if (url) ld.offers.url = url;
-  }
-  return ld;
-}
-
-/** JSON for a <script type="application/ld+json"> body: '<' escaped so it cannot close the tag. */
-export function jsonLdText(obj) {
-  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`);
-}
+/** schema.org Product JSON-LD (built in lib/product-ld.mjs, which makes no requests). */
+export const productJsonLd = (piece, q, opts = {}) =>
+  buildProductJsonLd(piece, q, { ...opts, category: categoryLabel(piece.category) });
+export { jsonLdText };
 
 // ---------- HTML fragments (all text escaped) ----------
 
