@@ -71,6 +71,28 @@ export type BatchPreflightExportRecord = {
 export const PREFLIGHT_DISCLAIMER =
   "Limited automated evidence, not a print-ready warranty or lab approval. Confirm requirements with your printer.";
 
+/**
+ * A web-export token counts only as a whole word in the filename, delimited by
+ * anything that is not a letter: "harbor-web-1080.jpg" and "web1080.jpg" are
+ * flagged, "spiderweb-8x10.jpg" and "webster-portrait.jpg" are not (quality
+ * audit 2026-12-01, defect 3: a substring match blocked legitimate masters).
+ */
+export function findWebToken(fileName: string): string | undefined {
+  const name = fileName.toLowerCase();
+  return WEB_FILENAME_TOKENS.find((token) =>
+    new RegExp(`(^|[^a-z])${token}(?![a-z])`).test(name),
+  );
+}
+
+/**
+ * A DPI below the floor is shown rounded down to one decimal, so a file at
+ * 149.9 reads "149.9 DPI; floor is 150", never "150 DPI; floor is 150".
+ */
+export function formatDpiBelowFloor(dpi: number): string {
+  const shown = Math.floor(dpi * 10) / 10;
+  return Number.isInteger(shown) ? String(shown) : shown.toFixed(1);
+}
+
 export function preflightImage(
   file: Pick<File, "name" | "size" | "type">,
   width: number,
@@ -95,7 +117,7 @@ export function preflightImage(
       severity: "blocking",
     });
   }
-  const webToken = WEB_FILENAME_TOKENS.find((token) => file.name.toLowerCase().includes(token));
+  const webToken = findWebToken(file.name);
   if (webToken) {
     findings.push({
       rule: "web_filename",
@@ -109,7 +131,7 @@ export function preflightImage(
     if (dpi < MIN_IMPLIED_DPI) {
       findings.push({
         rule: "implied_dpi",
-        detail: `${Math.round(dpi)} DPI at ${sizeToken}; floor is ${MIN_IMPLIED_DPI} DPI`,
+        detail: `${formatDpiBelowFloor(dpi)} DPI at ${sizeToken}; floor is ${MIN_IMPLIED_DPI} DPI`,
         severity: "blocking",
       });
     }
