@@ -15,6 +15,7 @@
 // the same calendar date a year later (29 Feb -> 28 Feb, the earlier date). Courts have not all
 // counted alike, so the page says to act well before either date. Pure functions, no I/O.
 import { fmt, toCents } from "./calc.mjs";
+import { actByOnOrBefore, actByReason } from "./bondholidays.mjs";
 
 const DAY = 86400000;
 
@@ -48,10 +49,15 @@ function addYear(t) {
   return Date.UTC(y, m, day);
 }
 
+// actBy: the last business day on or before the statute's date (not a weekend or an observed
+// federal holiday), the same safe-side date the PayApps app (bondrules.millerDates) and the state
+// bond pages give. Courts differ on whether a Miller Act date that falls on a weekend rolls forward,
+// and certified mail is not accepted on a Sunday, so the page shows both.
 function status(deadline, today) {
   const daysLeft = Math.round((deadline - today) / DAY);
   const state = daysLeft < 0 ? "past" : daysLeft === 0 ? "today" : daysLeft <= 14 ? "soon" : "open";
-  return { date: isoDate(deadline), daysLeft, state };
+  const date = isoDate(deadline);
+  return { date, daysLeft, state, actBy: actByOnOrBefore(date).on, actByReason: actByReason(date) };
 }
 
 function bondNote(contract) {
