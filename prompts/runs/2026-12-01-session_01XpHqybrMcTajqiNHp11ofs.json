@@ -26,7 +26,7 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": true,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
@@ -45,6 +45,10 @@
     {
       "file": "apps/grants/src/client/components/grants/test-fixtures.ts (private-monorepo)",
       "issue": "A fixed NOW with real-clock components made a time-bomb test that earlier runs reported as 'pre-existing' instead of fixing. The other users of inDays may fail the same way as the calendar moves on."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Three runs wrote grants guides in the same hour (evaluation plan, how to find grants, sustainability). Each merge changed the pinned article count, so this PR conflicted twice and lost a CI cycle."
     }
   ],
   "deviations": [
@@ -59,7 +63,7 @@
     "private-monorepo apps/grants/src/client/content/resources/sustainability-plan.ts (/grants/resources/sustainability-plan-for-grant-proposals)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1 by draw. Verified locally in private-monorepo: resources + marketing route vitest 17 + 25 passed; pnpm typecheck exit 0; biome clean; build 27/27 prerendered; check:seo 27 pages OK. Sources read this session: sustaintool.org PSAT home, Understand (eight domain definitions) and Write-your-plan pages; eCFR 2 CFR 200.313, 200.307, 200.306. Worked example marked illustrative. Product paragraph claims only existing behaviour: the 'sustainability' requirement in discovery/requirements.ts and the final report's 'Lessons learned and sustainability' section in awards/prompts.ts, both fact-only with gaps. CI on PR #598 (real runners, ci_starvation exit 0): lint/types/tests red on one pre-existing test, pages.smoke 'dashboard renders KPIs'. It was a date time bomb: the fixtures use a fixed NOW of 2026-11-19 and the dashboard used the real clock. Fixed in a second commit by faking Date to NOW (4/4 pass locally). Still red and pre-existing, the same on merged PR #544: e2e 04-draft-submit (a click times out), tofu (provider install fails), Postgres/Lambda smoke. Left for a later run.",
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1 by draw. Verified locally in private-monorepo: resources + marketing route vitest 17 + 25 passed; pnpm typecheck exit 0; biome clean; build 27/27 prerendered; check:seo 27 pages OK. Sources read this session: sustaintool.org PSAT home, Understand (eight domain definitions) and Write-your-plan pages; eCFR 2 CFR 200.313, 200.307, 200.306. Worked example marked illustrative. Product paragraph claims only existing behaviour: the 'sustainability' requirement in discovery/requirements.ts and the final report's 'Lessons learned and sustainability' section in awards/prompts.ts, both fact-only with gaps. CI on PR #598 (real runners, ci_starvation exit 0): lint/types/tests red on one pre-existing test, pages.smoke 'dashboard renders KPIs'. It was a date time bomb: the fixtures use a fixed NOW of 2026-11-19 and the dashboard used the real clock. Fixed in a second commit by faking Date to NOW (4/4 pass locally). Still red and pre-existing, the same on merged PR #544: e2e 04-draft-submit (a click times out), tofu (provider install fails), Postgres/Lambda smoke. Left for a later run. Update: two other guides merged while this PR waited: evaluation plan (#596) and how to find grants (#599), plus another run's identical smoke-test clock fix. Main's version of that test was kept, so the final diff is the guide, the logic-model link and the article count (14). After the merges: 48 tests passed and typecheck exit 0 locally, and CI's lint/types/tests job was green on ea80beb. Merged as e027b66c0.",
   "corrections": [],
   "redteam": null,
   "usage": {
