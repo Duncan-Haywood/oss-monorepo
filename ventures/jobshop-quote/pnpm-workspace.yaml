@@ -7,3 +7,8 @@ onlyBuiltDependencies:
   - esbuild
   - workerd
   - sharp
+
+# GHSA-37g9-w4hg-h9qr: miniflare and @cloudflare/vite-plugin pin vulnerable ws
+# 8.21.0/8.22.0; 8.23.0 carries the fix.
+overrides:
+  ws: ^8.23.0
