@@ -18,9 +18,11 @@ import type {
   RfqPartDto,
   RfqPartHistoryDto,
 } from "@shared/api";
+import { drawingSizesForPart } from "@shared/drawing-sizes";
 import { isSuggestedMaterial } from "@shared/extraction";
 import { quoteLabel } from "@shared/quote-label";
 import { revisionMatchesForPrefill } from "@shared/repeat-parts";
+import type { PartSize } from "@shared/tolerance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -358,6 +360,8 @@ export function RfqDetailPage() {
               readByRules={r.reader === "rules" || r.isSample}
               geometry={r.files.find((f) => f.id === p.geometryFileId)?.geometry ?? null}
               cadFiles={r.files.filter((f) => f.geometry)}
+              drawings={r.files.filter((f) => f.drawingSizes.length > 0)}
+              partCount={r.parts.length}
             />
           ))}
           {r.parts.length === 0 && (
@@ -459,6 +463,8 @@ function PartForm({
   prefillOn,
   geometry,
   cadFiles,
+  drawings,
+  partCount,
   readByRules,
 }: {
   orgId: string;
@@ -471,6 +477,9 @@ function PartForm({
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
   cadFiles: { id: string; fileName: string; geometry?: GeometryFeatures | null }[];
+  /** Drawing PDFs with untoleranced dimensions in their text (a general class is read at them). */
+  drawings: { fileName: string; drawingSizes: PartSize[] }[];
+  partCount: number;
   /** Read by the rule reader (no AI key, or the sample RFQ): the badge must not say AI. */
   readByRules: boolean;
 }) {
@@ -599,6 +608,7 @@ function PartForm({
           </Field>
           <ToleranceCheck
             text={f.tolerances}
+            drawingSizes={drawingSizesForPart(f.partNumber, drawings, partCount)}
             geometry={
               f.geometryFileId === (part.geometryFileId ?? "")
                 ? geometry
