@@ -5,9 +5,11 @@
 //
 // - Scoped by orgId; the customer is the quote's company, so a quote id from another shop is a 404.
 // - Both fields blank forgets the entry.
+// - The customer list (GET /customers, PUT /customers/address) edits the same rows by name.
 // - Logs carry the org and counts, never the address.
 import { AddressError, type CustomerAddressDto, parseAddressLines } from "@shared/customer-address";
-import { customerKey } from "@shared/qbo-customer";
+import { type CustomerListDto, customerRows } from "@shared/customers";
+import { collapseSpaces, customerKey } from "@shared/qbo-customer";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../context";
 import { customerAddresses, quotes } from "../db/schema";
@@ -60,7 +62,75 @@ export async function saveQuoteCustomerAddress(
   userId: string | null,
   input: { billTo: string; shipTo: string },
 ): Promise<CustomerAddressDto> {
-  const company = await quoteCompany(ctx, orgId, quoteId);
+  return saveAddress(ctx, orgId, await quoteCompany(ctx, orgId, quoteId), userId, input);
+}
+
+/**
+ * Save (or forget) the address of a customer named on the customer list. The name must be one the
+ * shop has quoted or already saved an address for, so the list cannot grow customers by typo.
+ */
+export async function saveNamedCustomerAddress(
+  ctx: AppContext,
+  orgId: string,
+  userId: string | null,
+  input: { company: string; billTo: string; shipTo: string },
+): Promise<CustomerAddressDto> {
+  const key = customerKey(input.company);
+  if (!key) throw badRequest("Name the customer");
+  if (!(await isKnownCustomer(ctx, orgId, key))) throw notFound("Customer");
+  return saveAddress(ctx, orgId, collapseSpaces(input.company), userId, input);
+}
+
+async function isKnownCustomer(ctx: AppContext, orgId: string, key: string): Promise<boolean> {
+  const saved = await ctx.db
+    .select({ k: customerAddresses.customerKey })
+    .from(customerAddresses)
+    .where(and(eq(customerAddresses.orgId, orgId), eq(customerAddresses.customerKey, key)))
+    .get();
+  if (saved) return true;
+  // Quote names are stored as typed, so the key is compared after the same folding in JS.
+  const names = await ctx.db
+    .selectDistinct({ company: quotes.customerCompany })
+    .from(quotes)
+    .where(eq(quotes.orgId, orgId))
+    .all();
+  return names.some((n) => customerKey(n.company) === key);
+}
+
+/** Every customer the shop has quoted, with its saved address (shared/customers.ts). */
+export async function listCustomers(ctx: AppContext, orgId: string): Promise<CustomerListDto> {
+  const [quoteRows, saved] = await Promise.all([
+    ctx.db
+      .select({
+        id: quotes.id,
+        quoteNumber: quotes.quoteNumber,
+        status: quotes.status,
+        customerCompany: quotes.customerCompany,
+        createdAt: quotes.createdAt,
+      })
+      .from(quotes)
+      .where(eq(quotes.orgId, orgId))
+      .all(),
+    ctx.db.select().from(customerAddresses).where(eq(customerAddresses.orgId, orgId)).all(),
+  ]);
+  return customerRows(
+    quoteRows,
+    saved.map((a) => ({
+      customerKey: a.customerKey,
+      billTo: split(a.billTo),
+      shipTo: split(a.shipTo),
+      updatedAt: a.updatedAt,
+    })),
+  );
+}
+
+async function saveAddress(
+  ctx: AppContext,
+  orgId: string,
+  company: string,
+  userId: string | null,
+  input: { billTo: string; shipTo: string },
+): Promise<CustomerAddressDto> {
   const key = customerKey(company);
   if (!key) throw badRequest("Name the customer on the quote first");
   let billTo: string[];

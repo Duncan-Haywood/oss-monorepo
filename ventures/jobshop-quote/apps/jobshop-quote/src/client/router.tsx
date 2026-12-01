@@ -96,6 +96,11 @@ const routingsPage = createRoute({
   path: "/routings",
   component: lazyRouteComponent(() => import("./routes/routings"), "RoutingsPage"),
 });
+const customers = createRoute({
+  getParentRoute: () => org,
+  path: "/customers",
+  component: lazyRouteComponent(() => import("./routes/customers"), "CustomersPage"),
+});
 const rfqs = createRoute({
   getParentRoute: () => org,
   path: "/rfqs",
@@ -161,6 +166,7 @@ const routeTree = root.addChildren([
     shopLoadPage,
     rateCard,
     routingsPage,
+    customers,
     rfqs,
     rfq,
     firstArticle,

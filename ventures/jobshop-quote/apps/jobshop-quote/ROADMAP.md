@@ -16,6 +16,24 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Customer list (2026-12-01, every plan, claim `customer-list-addresses`; the customer address
+  entry's "Not done: ... a customer list page to edit addresses without opening a quote"). Why: an
+  address could only be typed on a quote's own page, so fixing one meant finding a quote to that
+  customer first, and nothing showed which customers still had no bill-to (their quote PDF prints a
+  bare company name). A **Customers** page (`/app/:orgId/customers`, top menu) lists every quoted
+  customer once (`customerKey`), under the spelling on their latest quote, with quote numbers
+  counted (revisions are not new quotes), won count and a link to the latest quote; customers with
+  no bill-to can be shown alone; a saved address whose quotes are all gone is still listed. Each row
+  edits the bill-to and ship-to in place (same rules and table as the quote card; both blank
+  forgets). `GET /api/orgs/:orgId/customers` (any member) and `PUT .../customers/address`
+  `{company, billTo, shipTo}` (estimators; a name the shop never quoted or saved is a 404, so a typo
+  cannot add a customer). No migration. Logic in `src/shared/customers.ts`; service
+  `listCustomers`, `saveNamedCustomerAddress` in `services/customer-addresses.ts`; page
+  `src/client/routes/customers.tsx`; the site's CoC module page says it. Tests:
+  `src/shared/customers.test.ts`, `test/worker/customers.test.ts` (one row per customer, save by
+  name read back on the quote, forget, unknown name, blank name, viewer, other shop). Not done:
+  several ship-to addresses per customer; contacts, terms or notes per customer; a browser test.
+
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -89,7 +107,7 @@ checks the pair. No customers yet.
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
   QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
-  list page to edit addresses without opening a quote; several ship-to addresses per customer.
+  list page to edit addresses without opening a quote (landed: `customer-list-addresses`, above); several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements

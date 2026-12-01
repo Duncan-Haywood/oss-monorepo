@@ -14,6 +14,7 @@ import billingRoutes from "./routes/billing";
 import { integrationRoutes } from "./routes/integrations";
 import legalRoutes from "./routes/legal";
 import orgBillingRoutes from "./routes/org/billing";
+import { customerRoutes } from "./routes/org/customers";
 import { quickbooksRoutes } from "./routes/org/quickbooks";
 import { routingRoutes } from "./routes/org/routings";
 import {
@@ -88,6 +89,7 @@ export function createApp() {
   org.route("/shop-load", shopLoadRoutes);
   org.route("/costing", costingRoutes);
   org.route("/routings", routingRoutes);
+  org.route("/customers", customerRoutes);
   org.route("/billing", orgBillingRoutes);
   org.route("/quickbooks", quickbooksRoutes);
   app.route("/api/orgs/:orgId", org);

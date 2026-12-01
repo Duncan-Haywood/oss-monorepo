@@ -47,7 +47,11 @@ export function CustomerAddressCard({
         method: "PUT",
         body: { billTo, shipTo },
       }),
-    onSuccess: (d) => queryClient.setQueryData(customerAddressKey(orgId, quoteId, company), d),
+    onSuccess: (d) => {
+      queryClient.setQueryData(customerAddressKey(orgId, quoteId, company), d);
+      // The customer list (routes/customers.tsx) shows the same address.
+      void queryClient.invalidateQueries({ queryKey: ["customers", orgId] });
+    },
   });
   const dirty =
     !!saved.data &&

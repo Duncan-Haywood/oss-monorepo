@@ -55,6 +55,7 @@ export function OrgLayout() {
     ["/app/$orgId/win-loss", "Win/loss"],
     ["/app/$orgId/shop-load", "Shop load"],
     ["/app/$orgId/rfqs", "RFQs"],
+    ["/app/$orgId/customers", "Customers"],
     ["/app/$orgId/rate-card", "Rate card"],
     ["/app/$orgId/routings", "Routings"],
     ["/app/$orgId/team", "Team"],

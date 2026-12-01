@@ -1150,6 +1150,15 @@ export const customerAddressSchema = z
   })
   .strict();
 
+/** The customer list's address save (routes/org/customers.ts): the customer named, not a quote. */
+export const namedCustomerAddressSchema = z
+  .object({
+    company: z.string().max(200),
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
+  .strict();
+
 // ---- QuickBooks Online (services/quickbooks.ts, shared/qbo-invoice.ts, docs/QUICKBOOKS.md) ---------
 
 /** POST /quotes/:id/quickbooks: the quoted break per line (0 leaves a line off); omitted lines follow the plan's rule. */

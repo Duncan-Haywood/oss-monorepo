@@ -2099,3 +2099,30 @@ A test in Job Shop Quote's code prices both routes with the app's costing
 engine, checks every figure to the cent and checks the crossover either side.
 The app does not time a hone or choose the stock, so that arithmetic is the
 estimator's, and the guide says so.
+
+## Update, 1 December 2026: one page for every customer's address
+
+Job Shop Quote now saves each customer's bill-to and ship-to once, and the
+quote PDF and packing slip use them. Until today the only place to type one
+was a quote's own page, so fixing a moved loading dock meant finding a quote
+to that customer first, and there was no way to see which customers still
+had no address at all.
+
+The app now has a **Customers** page in its top menu:
+
+- **Every customer you have quoted, once each.** "Example Robotics LLC" and
+  " example robotics llc" are one customer, shown under the spelling on
+  their latest quote, with how many quotes (a revision is not a new quote),
+  how many were won, and a link to the latest one.
+- **The ones missing an address.** A tick box narrows the list to customers
+  with no bill-to, the ones whose quote PDF prints only a company name.
+- **Edit in place.** Type or fix the bill-to and ship-to (five lines of 70
+  characters each, as on the packing slip); the next quote PDF and slip use
+  it, and a quote already sent keeps the PDF it went out with. Both blank
+  forgets the address. Estimators and admins edit; viewers read.
+
+A name the shop never quoted is refused, so a typo cannot add a customer.
+Tests in the app's code check the list, the save by name, the quote page
+reading the same address back, and the refusals (unknown name, viewer,
+another shop). It does not yet hold several ship-to addresses per customer,
+or contacts and payment terms per customer; those are next if shops ask.
