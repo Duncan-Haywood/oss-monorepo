@@ -1,3 +1,11 @@
+---
+kind: brief
+date: 2026-12-01
+subjects: [counter, payapps, jobshop-quote, einvoice-preflight, cmmc, seller-books, residential-takeoff]
+title: Who reaches the paid bets? Page views per bet
+description: A new report, platform/counter/bet-traffic.mjs, joins the beacon and Web Analytics per paid bet. First reading: the Seller Books and PayApps marketing sites show no counted views in 14 days, and search sends about two visits a day to the whole domain.
+---
+
 # Who reaches the paid bets? Page views per bet, 2026-11-18 to 2026-12-01
 
 Explore run, 2026-12-01. New tool: `node platform/counter/bet-traffic.mjs [--days 14] [--json]`
