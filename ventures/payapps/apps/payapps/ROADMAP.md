@@ -1212,8 +1212,18 @@ nothing to copy. No customers yet. Paid plans are dark
   `opening_retainage_differs` check subtracts it and now points to the per-line field; a release
   above what the line held is flagged as on any application; none is accepted on a line with no work
   (400). `sov_lines.opening_released_cents` (migration 0034), `releasedCents` on `PUT
-  .../projects/:id/opening`. Not done: filling it from the last continuation sheet's retainage
-  column (the sheet shows what is held, not why it is lower).
+  .../projects/:id/opening`. Filling it from the last continuation sheet's retainage column done
+  2026-12-01 (opening-release-fill): "Fill from your last continuation sheet" now compares each
+  matched row with work and nothing stored against the job's rate (the line's own rate when it has
+  one) and fills the gap as released before the move, opening the column; a finished line held at
+  $0.00 shows its whole retainage as released. The sheet shows what is held, not why it is lower, so
+  when every row with work holds one same lower rate (two rows or more) it is read as a rate
+  difference: nothing is filled per line and the note says the old line 5a is carried as a whole
+  (`openingCarry`). Rows with stored materials are not compared (the column covers them too). The
+  contractor sees each line's held and due figures in the fill report and saves by hand
+  (`releasedBeforeMove` in `src/shared/sov-import/opening.ts`; tests in `opening.test.ts` and
+  `test/unit/opening-balance.test.tsx`). Not done: a summary-sheet-only fill (no per-row column)
+  still leaves releases to the proportional carry.
 
 - Lien waivers: Missouri (2026-11-25, Crew and up). Mo. Rev. Stat. § 429.016.27, read on the Missouri
   Revisor's site (snapshot `packages/lien-waivers/sources/mo-429-016.txt`), prescribes one form: an
