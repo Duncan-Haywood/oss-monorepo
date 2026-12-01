@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, thrift-flipping, furniture-flipping, retail-arbitrage, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, thrift-flipping, furniture-flipping, retail-arbitrage, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, qbi-deduction, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -560,6 +560,32 @@ $180,000 of 2026 wages, a $20,000 reselling profit owes $1,093.63 instead
 of $2,825.91, and the Medicare part ($535.63) is the same either way. The
 lines, the mistakes and the optional method are on the
 [self-employment tax page](https://marisstella.app/seller-books/self-employment-tax).
+
+## The 20% QBI deduction: why a small seller often gets $0 (added 2026-12-01)
+
+Reselling profit is qualified business income, so up to 20% of it comes
+off taxable income. But the deduction can't be more than 20% of taxable
+income before it, and with no other income a single seller's standard
+deduction covers the whole profit up to $17,323.90 in 2026. Run through
+the function Seller Books' quarterly estimates use:
+
+| Schedule C profit, no other income | QBI deduction | Income tax it saves |
+|---|---|---|
+| $10,000.00 | $0.00 | $0.00 |
+| $20,000.00 | $497.41 | $49.74 |
+| $80,000.00 | $11,649.64 | $2,182.78 |
+| $200,000.00 | $33,956.57 | $8,149.57 |
+| $300,000.00 | $6,302.63 | $2,205.92 |
+
+Below the threshold the taxable-income cap binds on every one of these
+rows, so the deduction is 20% of (QBI less the standard deduction), never
+20% of the whole QBI. The last row is past the 2026 threshold of $201,750
+(Rev. Proc. 2025-32), where a seller with no payroll loses the deduction by
+$276,750. A side seller with a W-2 job gets the full 20%, and from 2026
+at least $400 once QBI reaches $1,000: $1,500 of profit and $30,000 of
+wages gives a $400 deduction, not $278.81. The limits, what counts as QBI
+and the loss carryforward are on the
+[QBI deduction page](https://marisstella.app/seller-books/qbi-deduction).
 
 ## Sharing the books with your bookkeeper (added 2026-11-26)
 

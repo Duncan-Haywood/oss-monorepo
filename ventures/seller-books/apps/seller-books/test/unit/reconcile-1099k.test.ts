@@ -53,6 +53,19 @@ describe("reconcile1099k", () => {
     expect(r.months).toBeNull();
   });
 
+  it("adds no refunds finding when the books hold no refunds for the year", () => {
+    // Only February (no refunds): items 50,000 + shipping 5,000 + tax 4,000 = 59,000, an exact match.
+    const r = reconcile1099k({
+      year: 2025,
+      platform: "ebay",
+      box1aCents: 59_000,
+      books: [m("2025-02", 5, 50_000, 5_000, 4_000)],
+    });
+    expect(r.refundsCents).toBe(0);
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings.some((f) => /Refunds of/.test(f))).toBe(false);
+  });
+
   it("says the form is higher when a month is missing, and points at the month", () => {
     const months = [101_800, 55_200, 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0];
     // Box 1a 187,000 = 177,000 in the books + a June the books lack.
