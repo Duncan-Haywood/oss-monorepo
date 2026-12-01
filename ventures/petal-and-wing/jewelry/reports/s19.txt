@@ -1,0 +1,16 @@
+s19 | Ocean Swallowtail | swallowtails with aqua eye-spot jewels and sapphire bodies over breaking-wave scrolls and aqua pear sea drops | aqua + sapphire, white
+s19-ring-statement | ring | 8 | 8 | 3.59/3.62 g | 4x2 aqua, 1x1.8 sapphire | swallowtail, wave-scroll shoulders
+s19-ring-cocktail | ring | 9 | 7 | 3.42/5.24 g | 2 pear 7x5 sapphire, 2 pear 5x3 aqua, 3 white | jewel-wing butterfly cocktail
+s19-ring-tide-band | ring | 7 | 6 | 2.43/2.74 g | marquise 5x2.5 sapphire, 4x2 aqua | wave-edge half eternity
+s19-ring-stacker | ring | 7 | 9 | 1.68/1.69 g | 1x1.5 sapphire | dainty swallowtail stacker
+s19-ring-bypass | ring | 7 | 8 | 2.66/3.09 g | pear 6x4 aqua, 1.8 sapphire | swallowtail + sea drop bypass
+s19-ring-toi-et-moi | ring | 7 | 7 | 3.13/3.16 g | 4 rounds | two swallowtails, split shank
+s19-cuff-wave | bracelet | 8 | 8 | 10.1/10.2 g | 7 rounds | wave-scroll cuff with jewelled swallowtail
+s19-bangle-tide | bracelet | 6 | 9 | 9.92/9.99 g | 8x2.5 bezel | wave-scroll bangle
+s19-chain-bracelet | bracelet | 7 | 9 | 0.67/0.67 g | 1.8 sapphire | swallowtail station chain bracelet
+s19-pendant | necklace | 9 | 8 | 1.85/2.59 g | pear 7x5 aqua + 5 | jewelled swallowtail with sea-drop pear
+s19-station-necklace | necklace | 8 | 8 | 0.85/0.86 g | 3 sapphire | swallowtail on wave bar
+s19-studs | earrings | 8 | 9 | 0.58/0.59 g | 1.8 sapphire | engraved swallowtail studs
+s19-drops | earrings | 8 | 8 | 0.72/1.13 g | pear 6x4 aqua + 1.5 | swallowtail with sea-drop
+s19-anklet | anklet | 7 | 8 | 0.45/0.86 g | pear 6x4 aqua | sea drop between waves station
+s19-tiara | tiara | 7 | 8 | 11.09/12.76 g | 21 stones | wave rail, swallowtails rising to jewelled centre

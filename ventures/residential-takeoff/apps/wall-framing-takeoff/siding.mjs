@@ -309,6 +309,14 @@ export function layoutSiding(d, plan) {
       const top = o.headerHeight ?? plan.defaultHeaderHeight;
       return { x0: Math.max(0, o.offset), x1: Math.min(w.length, o.offset + o.width), y0: Math.max(0, top - o.height), y1: Math.min(wh + gRise, top) };
     });
+    // A vent or window framed in a platform gable triangle (`gable.openings`, its sill `bottom` above the gable
+    // bottom plate, which sits on the wall's cap plate at the eave line `height`) cuts the courses and the wrap
+    // like a wall opening (2026-12-01, gable-vent-area-sheathing-siding). Its trim, tape and caulk are not counted.
+    const gv = /** @type {any} */ (w.gable);
+    if (gv?.framing === "platform" && Array.isArray(gv.openings)) for (const o of gv.openings) {
+      const y0 = height + THICK + (o.bottom ?? THICK);
+      ops.push({ x0: Math.max(0, o.offset), x1: Math.min(w.length, o.offset + o.width), y0, y1: Math.min(wh + gRise, y0 + o.height) });
+    }
     if (d.openingTape) for (const o of w.openings || []) { tapeOpenings++; tapeIn += o.width + 2 * flashExt + 2 * (o.height + flashExt); }
     if (d.caulk) for (const o of w.openings || []) caulkIn += 2 * o.width + 2 * o.height;
     if (d.headFlashing) for (const o of w.openings || []) flashPieces.push(o.width + 2 * flashExt);

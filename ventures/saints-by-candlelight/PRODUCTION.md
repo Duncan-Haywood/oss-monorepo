@@ -151,8 +151,8 @@ Script text starts here. Paragraphs are separated by blank lines.
 Front matter values are single lines (no wrapping). `sources` is the only
 list. Keep `summary` to about 140 characters: the page's og:description is the
 summary plus a fixed suffix, and `platform/pages/og-description-length.test.mjs`
-fails a new page over 200 (older episodes are in its baseline; episode 180's
-first CI run failed on it, and `--check-script` does not catch it).
+fails a new page over 200 (older episodes are in its baseline). `--check-script`
+renders the page and runs that check and the title and meta-description ones.
 
 ## Making an episode
 
@@ -162,7 +162,7 @@ Which creative project is due, and whether audio fits under the 400 MB cap:
 ```
 cd ventures/saints-by-candlelight
 # 1. write episodes/<NNN>-<slug>.md following this file
-node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off present
+node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off, page title/description lengths
 python3 render_audio.py <slug>              # Kokoro TTS, offline, ~1/4 real time on 4 CPU cores; re-renders reuse unchanged sentences
 node generate.mjs                           # pages, feed.xml, sitemap
 node --test
@@ -244,12 +244,13 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - The reading of the law between Gerizim and Ebal, half the people on each mountain and the ark in the valley between, the blessings and the curses read to the women, the little ones and the strangers (Joshua 8:30-35, with Deuteronomy 11:26-30 and 27; left by episode 187).
 - Joseph's bones carried out of Egypt, 'God will surely visit you', the promise made to the brothers and kept by Moses on the night of the Passover, told as a quiet episode about promises kept across generations (Genesis 50:22-26, Exodus 13:19 and Hebrews 11:22; left by episode 187).
 - Benaiah son of Jehoiada and the lion in the pit on a snowy day, the captain of the bodyguard, told lightly and without the fighting in detail (Second Samuel 23:20-23, with First Kings 1:32-40; left by episode 188).
-- The water drawn and poured out before the Lord at Mizpah, Samuel and the stone called Ebenezer, 'hitherto the Lord has helped us' (First Samuel 7:3-14; left by episode 188).
+- Dagon fallen on his face and the ark passed from Ashdod to Gath to Ekron, the two milk cows who took the road to Beth-shemesh lowing as they went, told lightly and without the plague in detail (First Samuel 5 to 6:16; left by episode 189).
+- Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
 
 ## Audio status
 
 <!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
-Audio: 29 of 188 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 188.
+Audio: 29 of 189 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 189.
 <!-- /audio-status -->
 
 Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.

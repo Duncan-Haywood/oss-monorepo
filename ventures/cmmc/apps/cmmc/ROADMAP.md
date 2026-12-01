@@ -22,7 +22,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   (an older NCR's cost stays out); `test/unit/ncr-log-import.test.ts` imports 1250.5 as 125050 cents and a blank
   as null. Two shared styles (money, inputMoney) appended to `assessment-sheet.mjs` STYLES. Not done: the
   objective feed (PR 20916) and a per-org currency label.
-
+- One evidence file, several requirements (2026-12-01, evidence-per-control-shared-files; growth path "evidence per
+  control"): a file uploaded to one requirement can be linked to any other from that requirement's Evidence card
+  ("Link a file you already uploaded"), the way the ISO 9001 clauses already shared files. Table stakes: one
+  policy, roster or screenshot routinely backs several of the 110 requirements, and re-uploading it put the same
+  bytes on the artifact hash list twice under different rows. `control_evidence_link` (migration 0031; unique per
+  org, requirement and file; cascades with the file). `POST /controls/:controlId/evidence-links {evidenceId}`
+  (editor; the Level 2 plan for a Level 2 requirement, as uploading needs; a link to the requirement the file was
+  uploaded to is a 200 no-op) and `DELETE /evidence-links/:linkId` (removes the link only; any plan). The
+  requirement page lists linked files after its own, marked "linked from <requirement>" with Unlink instead of
+  Delete; deleting the file removes its links. The SSP's "Evidence files on record" counts linked files (each file
+  once per requirement), the AI statement and procedure drafts see linked files' titles, and the artifact hash
+  list's Requirement column names every requirement ("AC.L2-3.1.1; AC.L2-3.1.2"). Test:
+  `test/worker/evidence-links.test.ts`. Not done: linking a kept artifact (hash only) to several requirements,
+  and a bulk "link to these requirements" picker on upload, if shops ask; links to an assessment objective
+  rather than a whole requirement once assessors ask for objective-level evidence.
 - Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
   "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
   a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the

@@ -1,4 +1,4 @@
-# Petal & Wing
+# Für Leya jewelry (first collection: Petal & Wing)
 
 Original sterling silver jewellery designs: flowers, butterflies, hearts, bows,
 tiaras and pastel fancy-cut stones. There are 138 designs, mostly rings plus some

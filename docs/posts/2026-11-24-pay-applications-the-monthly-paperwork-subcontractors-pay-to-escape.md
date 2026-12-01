@@ -1065,6 +1065,28 @@ that $2,200 is the question for the GC. The logic is in `shortpay.mjs`, with
 four tests in `shortpay.test.mjs`. It is arithmetic on what you type. It does
 not read your subcontract.
 
+### The pencil draw: agreeing the month before it is official (added 2026-12-01)
+
+Many GCs want each sub's month twice: first as an unsigned "pencil" a few days
+before the official application is due, which the project manager walks and
+marks down, then as the signed application on the GC's figures. An official
+copy that does not match the agreed pencil is often sent back, and a returned
+application can mean the month is paid a cycle late.
+
+The free [pencil draw page](https://marisstella.app/pay-app-guides/pencil-draw.html)
+takes each line as `item, description, your work, GC's work`, plus stored
+materials where there are any and `disagree: reason` on a cut you will contest.
+It shows the change on each line and in total, what the cuts do to this month's
+check after retainage, and drafts the note for the official application: the
+revised lines, and, where you disagree, a written objection that still bills
+the GC's figures so the month is not held up. In the built-in example an
+electrical sub's $53,550 pencil comes back at $28,170, mostly $22,000 of
+switchgear stored off site that the GC would not pay without backup, and the
+check after 10% retainage drops by $22,842. The logic is in `pencil.mjs`, with
+six tests worked by hand. PayApps does the same inside the draft: it prints the
+pencil copy, takes the GC's figures typed or pasted as a column, and puts them
+into the application in one step.
+
 ### Backcharges: answering one item by item (added 2026-11-30)
 
 The backcharge itself needs its own reply. A GC backcharge is the GC taking

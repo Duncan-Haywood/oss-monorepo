@@ -127,16 +127,27 @@ def classify(defect: dict) -> tuple[str, str, str]:
     return "other", "audit", "rule"
 
 
-def defect_fixed(a: dict, d: dict) -> bool:
-    """Whether defect `d` of audit `a` has a recorded fix. A defect's own `fixed_by` (a PR URL) answers per defect;
-    once any defect of the audit carries one, the others are open until they do. An audit with no `fixed_by` on any
-    defect keeps the older reading: a non-empty `fix_prs` closes every defect. That older reading hid partial fixes:
-    PR #15848 fixed one of three medium defects in home-inspection-report-builder and the other two left the queue."""
+def defect_basis(a: dict, d: dict) -> str:
+    """How the record counts defect `d` of audit `a`: "marked" (its own `fixed_by`), "assumed" (the audit lists a fix
+    PR and marks no defect), or "open". The same three bases re-audits record in `prior_defects`."""
     if d.get("fixed_by"):
-        return True
-    if any(x.get("fixed_by") for x in a.get("defects") or []):
-        return False
-    return bool(a.get("fix_prs"))
+        return "marked"
+    if a.get("fix_prs") and not any(x.get("fixed_by") for x in a.get("defects") or []):
+        return "assumed"
+    return "open"
+
+
+def defect_fixed(a: dict, d: dict) -> bool:
+    """Whether defect `d` of audit `a` has a confirmed fix: its own `fixed_by` (a PR URL).
+
+    Until 2026-12-01 an audit with `fix_prs` and no `fixed_by` on any defect counted every defect fixed (the
+    "assumed" basis). PR #15848 showed that reading hid partial fixes; re-audits then measured it: of 100 assumed
+    defects re-checked, 41 were closed on arrival, 20 partly and 39 still open (reflection 4,
+    portfolio/quality/reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md). Reflection 3 set the rule: flip
+    if the assumed count was still above 1,000 a week on; it was 1,184. Assumed defects are now open, and `queue`
+    shows them after the plainly open ones of the same severity, labelled, so a fix session checks the listed PR
+    first. `reaudit_due` still counts them as a recorded fix awaiting confirmation (`defect_basis`)."""
+    return bool(d.get("fixed_by"))
 
 
 def defect_rows(audits: list[dict]) -> list[dict]:
@@ -147,7 +158,7 @@ def defect_rows(audits: list[dict]) -> list[dict]:
             rows.append({"key": f"{a['_file']}#{i}", "file": a["_file"], "subject": a.get("subject"),
                          "stratum": a.get("stratum"), "date": a.get("date"), "severity": d.get("severity"),
                          "what": d.get("what", ""), "category": cat, "origin": origin, "how": how,
-                         "fixed": defect_fixed(a, d)})
+                         "fixed": defect_fixed(a, d), "basis": defect_basis(a, d)})
     return rows
 
 
@@ -403,15 +414,16 @@ def queue(audits: list[dict], severity: str = "medium", seed: str | None = None)
             if cat == "source-only" or SEV_RANK.get(d.get("severity"), 3) > SEV_RANK[severity]:
                 continue
             out.append({"severity": d["severity"], "subject": a["subject"], "audit": a["_file"], "index": i,
-                        "category": cat, "what": d.get("what", ""), "where": d.get("where", "")})
+                        "category": cat, "what": d.get("what", ""), "where": d.get("where", ""),
+                        "assumed": defect_basis(a, d) == "assumed"})
     if seed is None:
-        out.sort(key=lambda r: (SEV_RANK[r["severity"]], r["audit"], r["index"]))
+        out.sort(key=lambda r: (SEV_RANK[r["severity"]], r["assumed"], r["audit"], r["index"]))
         return out
     rng = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:16], 16))
     subjects = sorted({r["subject"] for r in out})
     rng.shuffle(subjects)
     place = {s: i for i, s in enumerate(subjects)}
-    out.sort(key=lambda r: (SEV_RANK[r["severity"]], place[r["subject"]], r["index"]))
+    out.sort(key=lambda r: (SEV_RANK[r["severity"]], r["assumed"], place[r["subject"]], r["index"]))
     return out
 
 
@@ -494,7 +506,7 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
         ds = a.get("defects") or []
         if a.get("status") != "audited" or not (a.get("fix_prs") or any(d.get("fixed_by") for d in ds)):
             continue
-        fixed = [d for d in ds if defect_fixed(a, d)]
+        fixed = [d for d in ds if defect_basis(a, d) != "open"]  # recorded, confirmed or not: what a re-audit checks
         out.append({"subject": a["subject"], "audit": a["_file"], "date": a.get("date", ""),
                     "fix_prs": list(a.get("fix_prs") or []), "defects": len(ds), "fixed": len(fixed),
                     "explicit": sum(bool(d.get("fixed_by")) for d in ds),
@@ -576,14 +588,11 @@ def fix_confirmation(audits: list[dict]) -> dict:
     explicit = assumed = open_ = 0
     for a in latest.values():
         ds = a.get("defects") or []
-        any_marked = any(d.get("fixed_by") for d in ds)
         for d in ds:
-            if d.get("fixed_by"):
-                explicit += 1
-            elif not any_marked and a.get("fix_prs"):
-                assumed += 1
-            else:
-                open_ += 1
+            basis = defect_basis(a, d)
+            explicit += basis == "marked"
+            assumed += basis == "assumed"
+            open_ += basis == "open"
     by_subject: dict[str, list[dict]] = defaultdict(list)
     for a in chronological(audits):
         if a.get("status") == "audited":
@@ -900,7 +909,9 @@ def metrics(audits: list[dict], pop: dict[str, list[str]], today: dt.date, meets
     lo, hi = wilson(muts["survived"], known)
     ev = [evidence_detail(a) for a in rows]
     with_defects = [a for a in audits if a.get("defects")]
-    high_open = sum(1 for r in queue(audits, "high"))
+    high_rows = queue(audits, "high")
+    high_open = len(high_rows)
+    high_assumed = sum(r["assumed"] for r in high_rows)
 
     weeks = defaultdict(lambda: {"n": 0, "meets_bar": 0})
     for a in audits:
@@ -931,7 +942,7 @@ def metrics(audits: list[dict], pop: dict[str, list[str]], today: dt.date, meets
         "reaudit_outcomes": reaudit_outcomes(audits),
         "fixes": {"audits_with_defects": len(with_defects),
                   "audits_with_fix_prs": sum(bool(a.get("fix_prs")) for a in with_defects),
-                  "open_high_in_latest": high_open, **fix_confirmation(audits)},
+                  "open_high_in_latest": high_open, "open_high_assumed": high_assumed, **fix_confirmation(audits)},
         "bar_by_instrument": bar_by_instrument(audits, meets_bar),
         "persistence": persistence(audits),
         "agreement": agreement(audits, meets_bar),
@@ -991,9 +1002,10 @@ def render_md(m: dict) -> str:
                  "share above saturates at several mutants an audit; the kill rate is the one that can move.")
     fx, ps = m["fixes"], m["persistence"]
     L += ["", f"**Fixes.** {fx['audits_with_fix_prs']} of {fx['audits_with_defects']} audits with defects list a fix PR; "
-          f"{fx['open_high_in_latest']} high-severity defects are open in the latest audits.",
+          f"{fx['open_high_in_latest']} high-severity defects are open in the latest audits"
+          f" ({fx.get('open_high_assumed', 0)} of them only assumed fixed by a listed fix PR, open since 2026-12-01).",
           f"Of the latest audits' defects, {fx['explicit']} are marked fixed one by one (`fixed_by`), {fx['assumed']} are "
-          f"assumed fixed because their audit lists a fix PR and marks none, and {fx['open']} are open. "
+          f"only assumed fixed (their audit lists a fix PR and marks none; counted open since 2026-12-01), and {fx['open']} are open. "
           f"{fx['rechecked_after_fix']} subjects have been re-audited after a recorded fix; {fx['awaiting_recheck']} await one "
           f"(`quality_audit.py reaudit`), {fx['documented_open']} of them with a README that still lists the audit's defects as open.",
           *_reaudit_lines(m.get("reaudit_outcomes") or {}),
@@ -1088,6 +1100,9 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
         now = time.time()
         for r in rows[: args.limit]:
             print(f"[{r['severity']}] {r['subject']} ({r['audit']}#{r['index']}, {r['category']}): {r['what'][:200]}")
+            if r.get("assumed"):
+                print("    assumed fixed: the audit lists a fix PR but marks no defect; 59 of 100 such defects re-checked"
+                      " were not fully closed. Check the listed PR first; if it closed this one, mark-fixed it")
             naming = prs_naming(r["subject"], prs or [])
             in_flight += bool(naming) or held(r)
             if naming:
@@ -1111,7 +1126,9 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
                 print(f"    changed since audit: {len(c['commits'])} commit(s){extra}, latest {last['sha']} {last['title'][:90]}")
             elif c["status"] == "unknown":
                 print(f"    changed since audit: unknown ({c['why']})")
-        print(f"{len(rows)} open defects at {args.severity} or worse (no fix PR recorded; source-only left out)")
+        n_assumed = sum(r.get("assumed", False) for r in rows)
+        print(f"{len(rows)} open defects at {args.severity} or worse (no fixed_by recorded; source-only left out),"
+              f" {n_assumed} of them only assumed fixed by a listed fix PR (shown after the others of their severity)")
         if n_paused:
             print(paused_note(n_paused, "open defects"))
         if in_flight:
@@ -1123,11 +1140,9 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
             print(f"{changed} shown sit under a subject changed since its audit: check whether a commit already fixed"
                   " it, and if so record that PR in the audit's fix_prs (and the defect's fixed_by) instead of fixing"
                   " it again")
-        hidden = unmarked_fixes(audits, args.severity)
-        if hidden:
-            print(f"{len(hidden)} audits list fix_prs with no per-defect fixed_by, so all their defects are treated as"
-                  " fixed and are not shown; when you fix some of an audit's defects, set fixed_by on each one you"
-                  " fixed (portfolio/quality/README.md, 'Fix forward')")
+        if n_assumed:
+            print("When you fix some of an audit's defects, set fixed_by on each one you fixed"
+                  " (`quality_audit.py mark-fixed`; portfolio/quality/README.md, 'Fix forward')")
     elif args.cmd == "mode":
         open_high = len(drop_paused(queue(audits, "high"), getattr(args, "research", False))[0])
         due = len(drop_paused(reaudit_due(audits), getattr(args, "research", False))[0])

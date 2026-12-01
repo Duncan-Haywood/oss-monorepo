@@ -107,7 +107,7 @@ class SignalsTest(unittest.TestCase):
                            {"severity": "medium", "what": "llms.txt links the retired github.io host"},
                            {"severity": "low", "what": "unused import"}])
         b = audit(subject="ventures/b", _file="2026-11-07-b.json", fix_prs=[123],
-                  defects=[{"severity": "high", "what": "fixed already"}])
+                  defects=[{"severity": "high", "what": "fixed already", "fixed_by": 123}])
         rows = m.queue([a, b], "medium")
         self.assertEqual([r["what"] for r in rows], ["wrong Section 179 cap"])
         self.assertEqual(len(m.queue([a], "low")), 2)
@@ -139,9 +139,29 @@ class SignalsTest(unittest.TestCase):
         self.assertEqual([r["what"] for r in m.queue([a], "medium")], ["left open"])
         self.assertEqual([r["fixed"] for r in m.defect_rows([a])], [True, False])
         legacy = dict(a, defects=[{"severity": "medium", "what": "x"}, {"severity": "high", "what": "y"}])
-        self.assertEqual(m.queue([legacy], "medium"), [])
+        # Since 2026-12-01 (reflection 4) a listed fix PR with no fixed_by no longer closes the audit's defects:
+        # 59 of 100 such defects re-checked were not fully closed. They stay in the queue, flagged as assumed.
+        rows = m.queue([legacy], "medium")
+        self.assertEqual([(r["what"], r["assumed"]) for r in rows], [("y", True), ("x", True)])
+        self.assertEqual([r["basis"] for r in m.defect_rows([legacy])], ["assumed", "assumed"])
+        self.assertEqual([r["fixed"] for r in m.defect_rows([legacy])], [False, False])
         self.assertEqual(len(m.unmarked_fixes([legacy], "medium")), 1)
         self.assertEqual(m.unmarked_fixes([a], "medium"), [])
+
+    def test_assumed_rows_follow_plain_open_ones_of_their_severity(self):
+        url = "https://example.test/pull/2"
+        assumed = audit(subject="ventures/a", _file="2026-11-01-a.json", fix_prs=[url],
+                        defects=[{"severity": "high", "what": "maybe fixed"}, {"severity": "medium", "what": "m1"}])
+        plain = audit(subject="ventures/b", _file="2026-11-05-b.json",
+                      defects=[{"severity": "high", "what": "open"}, {"severity": "medium", "what": "m2"}])
+        for seed in (None, "s1", "s2"):
+            got = [(r["severity"], r["what"]) for r in m.queue([assumed, plain], "medium", seed=seed)]
+            self.assertEqual(got, [("high", "open"), ("high", "maybe fixed"), ("medium", "m2"), ("medium", "m1")])
+        # reaudit still treats the listed fix as a recorded fix awaiting confirmation
+        due = m.reaudit_due([assumed, plain])
+        self.assertEqual([(r["subject"], r["fixed"], r["high_fixed"]) for r in due], [("ventures/a", 2, 1)])
+        fc = m.fix_confirmation([assumed, plain])
+        self.assertEqual((fc["explicit"], fc["assumed"], fc["open"]), (0, 2, 2))
 
 
 class TouchedTest(unittest.TestCase):
