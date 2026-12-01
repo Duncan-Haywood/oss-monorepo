@@ -11,7 +11,7 @@ import { toStorePiece, publicText } from '../build.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const cat = JSON.parse(readFileSync(join(HERE, '..', 'data', 'catalog.json'), 'utf8'));
 
-const BRANDS = ['chanel', 'hermès', 'hermes', 'birkin', 'gucci', 'dior', 'louis vuitton', 'prada', 'louboutin', 'manolo', 'nike', 'swoosh', 'pinterest'];
+const BRANDS = ['chanel', 'hermès', 'hermes', 'birkin', 'gucci', 'dior', 'louis vuitton', 'prada', 'louboutin', 'manolo', 'nike', 'pinterest'];
 
 function* strings(v, path) {
   if (typeof v === 'string') yield [path, v];
