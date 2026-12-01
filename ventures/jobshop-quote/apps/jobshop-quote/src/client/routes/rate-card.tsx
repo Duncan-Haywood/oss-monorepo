@@ -17,6 +17,12 @@ import { defaultFalloutBpsFromText } from "@shared/costing";
 import { CURRENCY_NAMES, SHOP_CURRENCIES } from "@shared/currency";
 import { isCuttingMachine } from "@shared/cut-speed-import";
 import { isDrillingMachine, MACHINE_KINDS, ROUGHING_MACHINE_KINDS } from "@shared/enums";
+import {
+  FOLLOW_UP_PLACEHOLDER_HELP,
+  FOLLOW_UP_PLACEHOLDERS,
+  followUpTemplateError,
+  MAX_FOLLOW_UP_TEMPLATE,
+} from "@shared/follow-up-template";
 import { type BarSetup, blankCheckText } from "@shared/material-bar-setup";
 import {
   ageText,
@@ -249,6 +255,7 @@ function SettingsCard({
     lead: settings.defaultLeadTimeText ?? "",
     terms: settings.quoteTerms ?? "",
     signature: settings.emailSignature ?? "",
+    followUp: settings.followUpTemplate ?? "",
     timeZone: settings.timeZone ?? "",
     currency: settings.currency ?? "",
     priceAge:
@@ -257,6 +264,7 @@ function SettingsCard({
     woStart: settings.workOrderStart ?? "",
   });
   const [prefill, setPrefill] = useState(settings.prefillRepeatParts);
+  const followUpError = followUpTemplateError(f.followUp);
   const [zones] = useState(knownTimeZones);
   const [browserZone] = useState(() => {
     try {
@@ -291,6 +299,7 @@ function SettingsCard({
         defaultLeadTimeText: f.lead.trim() || null,
         quoteTerms: f.terms.trim() || null,
         emailSignature: f.signature.trim() || null,
+        followUpTemplate: f.followUp.trim() || null,
         prefillRepeatParts: prefill,
         timeZone: f.timeZone.trim() || null,
         currency: f.currency || null,
@@ -406,6 +415,21 @@ function SettingsCard({
             value={f.signature}
             onChange={set("signature")}
           />
+        </Field>
+        <Field
+          label="Follow-up email template"
+          hint={`Every follow-up email starts from this instead of the built-in draft; the estimator still edits it before sending. Blank keeps the draft. Placeholders: ${FOLLOW_UP_PLACEHOLDERS.map((p) => `{${p}} ${FOLLOW_UP_PLACEHOLDER_HELP[p]}`).join("; ")}.`}
+        >
+          <Textarea
+            rows={5}
+            maxLength={MAX_FOLLOW_UP_TEMPLATE}
+            placeholder={
+              "Hello {contact},\n\nChecking in on quote {quote}, sent {sent}. Any questions on material or lead time?\n\nThanks,\n{sender}"
+            }
+            value={f.followUp}
+            onChange={set("followUp")}
+          />
+          {followUpError && <p className="text-sm text-red-700">{followUpError}</p>}
         </Field>
         <Field
           label="Time zone"
