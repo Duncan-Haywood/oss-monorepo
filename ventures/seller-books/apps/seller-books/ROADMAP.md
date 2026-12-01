@@ -246,6 +246,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
   return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
   links to it yet.
+- Filing in tax software page (2026-12-01, reseller-tax-software): the site's `/reseller-tax-software` is the
+  front door for the searches resellers make when they sit down to file ("turbotax for resellers", "how to enter
+  ebay sales in turbotax", "freetaxusa cost of goods sold"). It works from Schedule C's own lines, not any
+  program's screens: what to have ready, the form's order (Part I, Part III into line 4, Part II, Part V), and four
+  entries that go wrong, each priced on one invented 2026: payouts typed as gross receipts with the fees still
+  deducted, line 35 left at zero, stock purchases deducted as supplies, and every mile at one rate across the
+  July 1, 2026 change. The year runs through `buildScheduleC` and `priceMileage` in
+  `seller-books-site/test/reseller-tax-software.test.mjs`: 19 lines match the page, the worksheet raises no
+  warning. Linked from every footer, the Schedule C worksheet page, llms.txt and the sitemap. Not done: no
+  program's screens, editions or prices are described (none could be opened from the session), and the app has
+  no export in a tax program's import format (TXF or similar); demand first.
 
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
