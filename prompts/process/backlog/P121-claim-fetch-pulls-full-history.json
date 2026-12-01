@@ -21,7 +21,7 @@
   "baseline": "416 s and 1,251 -> 25,968 commits for the queue call (2026-12-01); a fresh depth-30 local clone fetching the same 49 claims with --depth=1 took 7 s, +49 commits, +30 MB of packs, main unchanged",
   "opened": "2026-12-01",
   "source": null,
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21049",
   "result": null,
   "history": []
 }
