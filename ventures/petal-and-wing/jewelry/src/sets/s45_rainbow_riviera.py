@@ -8,7 +8,7 @@ Scale ladder (round stone diameter):
   L   3.5 mm        (statement, bangle stations, pendant drop)
   M   3.0 mm        (bands, cuff, bezel half-eternity)
   S   2.5 mm        (eternity, stations, tiara spires)
-  XS  2.0 mm        (bead set: stacker, huggie-look studs, drops)
+  XS  2.0 / 1.8 mm  (bead set into the rail: stacker, drops, huggie-look studs)
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
 """
 from pieces import *  # noqa: F401,F403
@@ -51,9 +51,10 @@ def _boss(x, y, z, d, kind):
     return plate(foot, 0.4 - bottom + 0.25, bottom - 0.25, refine=None)
 
 
-def riviera(L, stones, kind='prong4', rail_w=1.3, plate_t=PLATE, bosses=False, closed=False, extra=()):
+def riviera(L, stones, kind='prong4', rail_w=1.3, plate_t=PLATE, bosses=False, closed=False, extra=(), gallery=False):
     """A row of round stones. stones = [(x, y, d, color)], in order along the row. A slim polished rail
-    (rail_w wide) joins the collets. bosses=True for flat pieces whose heads would hang below z=0."""
+    (rail_w wide) joins the collets. bosses=True for flat pieces whose heads would hang below z=0;
+    gallery=True makes those bosses one continuous polished gallery under the row instead of drums."""
     pts = [(x, y) for x, y, _, _ in stones]
     geoms = [sg.Point(x, y).buffer(_foot_r(d, kind), 40) for x, y, d, _ in stones]
     if len(pts) > 1:
@@ -63,6 +64,17 @@ def riviera(L, stones, kind='prong4', rail_w=1.3, plate_t=PLATE, bosses=False, c
     base = so.unary_union(geoms).buffer(0.25).buffer(-0.25)
     metal = [plate(base, plate_t, refine=None)]
     seats = []
+    if gallery:
+        bots, feet = [], []
+        for x, y, d, c in stones:
+            z = _seat_z(d, kind, plate_t)
+            bots.append(z - (0.43 * d + 1.6) if d < 2.3 else z - (0.43 * d + 0.6) - 1.8)
+            feet.append(sg.Point(x, y).buffer(0.3 * d + 0.6 if d < 2.3 else _foot_r(d, kind) - 0.15, 32))
+        g = so.unary_union(feet + ([sg.LineString(pts).buffer(min(f.bounds[2] - f.bounds[0] for f in feet) / 2 - 0.1, 16)]
+                                   if len(pts) > 1 else [])).buffer(0.3).buffer(-0.3)
+        b = min(bots) - 0.25
+        metal.append(plate(g, 0.4 - b, b, refine=None))
+        bosses = False
     for x, y, d, c in stones:
         z = _seat_z(d, kind, plate_t)
         seats.append(dict(kind=kind, d=d, pos=(x, y, z), color=c))
@@ -197,14 +209,14 @@ def build_s45_cuff_riviera(size=None):
 
 
 @set_piece('s45-bangle-stations', 'Rainbow Station Bangle', 'bracelet', SET,
-           'Slim closed bangle with six 3.5 mm bezel stations spaced round it, one of each rainbow colour.')
+           'Slim closed bangle with twelve 3 mm bezel stations spaced round it, the rainbow twice.')
 def build_s45_bangle_stations(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
         C = 2 * math.pi * R
-        for i in range(6):
-            x = (i * C / 6 + C / 2) % C - C / 2
-            riviera(L, [(x, 0, 3.5, RAINBOW[i])], kind='bezel')
+        for i in range(12):
+            x = (i * C / 12 + C / 2) % C - C / 2
+            riviera(L, [(x, 0, 3.0, RAINBOW[i % 6])], kind='bezel')
     return bangle('s45-bangle-stations', lay, w=2.6, t=1.6)
 
 
@@ -256,9 +268,9 @@ def build_s45_riviera_necklace(size=None):
            bom=BOM['stud'], qty=2)
 def build_s45_studs_huggie(size=None):
     # a C of stones that follows the lobe edge; the post sits behind the middle of the curve
-    st = arc_row([2.0] * 6, 6.0, 0.3, a_mid=180.0)
-    pad = M.cylinder(0.9, 1.2, 1.2, 32).translate([-6.0, 0, -0.6])
-    return flat_piece('s45-studs-huggie', 'earrings', lambda L: riviera(L, st, rail_w=1.2, bosses=True), [pad])
+    st = arc_row([1.8] * 6, 5.6, 0.3, a_mid=180.0)
+    pad = M.cylinder(0.9, 1.2, 1.2, 32).translate([-5.6, 0, -0.6 - 1.3])
+    return flat_piece('s45-studs-huggie', 'earrings', lambda L: riviera(L, st, rail_w=1.2, bosses=True, gallery=True), [pad])
 
 
 @set_piece('s45-drops', 'Rainbow Riviera Drops', 'earrings', SET,
@@ -282,16 +294,25 @@ def build_s45_anklet(size=None):
 
 
 @set_piece('s45-tiara', 'Rainbow Riviera Tiara', 'tiara', SET,
-           'Tiara of riviera spires rising to the centre, each a column of stones in rainbow order, so the tops trace a rainbow arch; for a stock tiara band.',
+           'Seven riviera arches across the brow, tallest in the centre, each a mirrored rainbow from lavender at its feet to a larger pink stone at its crown; for a stock tiara band.',
            bom=BOM['tiara'])
 def build_s45_tiara(size=None):
+    arches = [(0.0, 14.5, 5, [4.0, 3.5, 3.0, 3.0, 3.0, 2.5]),
+              (25.5, 11.0, 4, [3.5, 3.0, 3.0, 2.5, 2.5]),
+              (45.0, 8.5, 3, [3.0, 2.5, 2.5, 2.5]),
+              (59.25, 5.75, 2, [2.5, 2.5, 2.5])]
+    yb, a0 = 1.2, math.radians(9.0)
+
     def lay(L):
-        for x in np.arange(-56, 56.1, 8.0):
-            ax = abs(x)
-            n = 6 if ax < 1 else 5 if ax <= 8 else 4 if ax <= 24 else 3 if ax <= 40 else 2
-            d = 3.5 if ax <= 8 else 3.0 if ax <= 24 else 2.5
-            pitch = 2 * _outer_r(d, 'prong4') + 0.15
-            y0 = 2.4 + 0.4 + _foot_r(d, 'prong4')
-            st = [(x, y0 + k * pitch, d, RAINBOW[k]) for k in range(n)]
-            riviera(L, st, rail_w=1.4, bosses=True, extra=[sg.box(x - 0.7, 1.0, x + 0.7, y0)])
+        for cx0, R, k, ds in arches:
+            for cx in ([cx0] if cx0 == 0 else [-cx0, cx0]):
+                n = 2 * k + 1
+                st = []
+                for i in range(n):
+                    a = a0 + (math.pi - 2 * a0) * i / (n - 1)
+                    j = abs(i - k)                       # steps from the crown
+                    st.append((cx + R * math.cos(a), yb + R * math.sin(a), ds[j], RAINBOW[j]))
+                legs = [sg.LineString([(st[0][0], st[0][1]), (cx + R, 1.0)]).buffer(0.75, 12),
+                        sg.LineString([(st[-1][0], st[-1][1]), (cx - R, 1.0)]).buffer(0.75, 12)]
+                riviera(L, st, rail_w=1.5, bosses=True, gallery=True, extra=legs)
     return tiara('s45-tiara', lay)
