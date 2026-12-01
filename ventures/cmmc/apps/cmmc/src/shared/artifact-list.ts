@@ -35,6 +35,14 @@ export interface ArtifactRow {
    * kept artifact): where it is kept, possibly "". Absent or null for a file uploaded here.
    */
   keptAt?: string | null;
+  /** Other requirements the file is linked to (control_evidence_link), beside `controlId`. */
+  linkedControlIds?: readonly string[];
+}
+
+/** Every requirement a file is evidence for, uploaded-to first, joined with "; ". */
+export function requirementsCell(row: Pick<ArtifactRow, "controlId" | "linkedControlIds">): string {
+  const ids = [row.controlId, ...(row.linkedControlIds ?? [])].filter((id): id is string => !!id);
+  return [...new Set(ids)].join("; ");
 }
 
 /** SHA-256 as 64 lowercase hex characters, the form every hash on the list takes. */
@@ -140,7 +148,7 @@ export function artifactListCsv(lines: readonly ArtifactLine[]): string {
     l.fileName,
     l.sha256,
     ARTIFACT_HASH_ALGORITHM,
-    l.controlId ?? "",
+    requirementsCell(l),
     l.title === l.fileName ? "" : l.title,
     String(l.sizeBytes),
     l.uploadedOn,
