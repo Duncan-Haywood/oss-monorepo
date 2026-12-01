@@ -97,13 +97,13 @@ describe("the Walmart taxes page", () => {
   });
 
   test("states no fee rate and quotes no Walmart page", () => {
-    const h = html();
-    assert.ok(
-      !/\d+(\.\d+)?\s?%/.test(h.replace(/<script[\s\S]*?<\/script>/g, "")),
-      "no percentage",
-    );
-    assert.ok(!h.includes("walmart.com/"), "no Walmart URL cited");
-    assert.ok(h.includes("not a real export"));
+    // The page's plain-text version (no markup, no JSON-LD) carries every sentence the HTML does.
+    assert.ok(!/\d+(\.\d+)?\s?%/.test(page().text), "no percentage");
+    const hosts = [...html().matchAll(/href="(https?:[^"]+)"/g)].map((m) => new URL(m[1]).hostname);
+    assert.ok(hosts.length > 0);
+    for (const host of hosts)
+      assert.ok(host !== "walmart.com" && !host.endsWith(".walmart.com"), host);
+    assert.ok(html().includes("not a real export"));
   });
 
   test("linked from the Walmart platform page, every footer, llms.txt and the sitemap", () => {
