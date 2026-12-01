@@ -228,7 +228,8 @@ export function nextPeriodEnd(periodTo) {
   const m = isoDate.exec(String(periodTo ?? "").trim());
   if (!m) return "";
   const y = +m[1], mo = +m[2], d = +m[3];
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+  // A year typed as "26" reaches here as 0026, and Date.UTC reads 0-99 as 1900-1999.
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return "";
   const lastDay = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate(); // mm is 1-based here
   const ny = mo === 12 ? y + 1 : y, nm = mo === 12 ? 1 : mo + 1;
   // A period that ended on the last day of its month rolls to the last day of the next; otherwise the same day,
