@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets offered seller-books 'Not done' gaps (empty P&L tables, QBI loss carryforward) that live claims or open PRs already held; it took two slug_dupe/claim attempts (exit 4 on empty-pnl) to find a free gap. Listing claimed gaps as taken in the Not-done section would save that."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "The PR waited about an hour (required security-scan/adversarial jobs queued, then the shared REST budget hit 0), and meanwhile the QBI carryforward PR took D1 migration 0029. The merge needed renumbering to 0030 and regenerating the drizzle snapshot. Nothing warns that a parallel seller-books PR may add a migration."
     }
   ],
   "deviations": [
@@ -49,7 +53,7 @@
     "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/quarterly-estimated-tax, extended)"
   ],
   "goal": null,
-  "notes": "security queue: 0 workable (exit 3); ideas inbox empty. Unit 651/651, worker 30/30 (estimate-settings, books, estimate-reminders, estimate-calendar), typecheck clean, biome clean, site 351/351.",
+  "notes": "security queue: 0 workable (exit 3); ideas inbox empty. Unit 651/651, worker 30/30 (estimate-settings, books, estimate-reminders, estimate-calendar), typecheck clean, biome clean, site 351/351. After merging main: migration renumbered to 0030; unit 666/666, worker 30/30, site 356/356, typecheck clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
