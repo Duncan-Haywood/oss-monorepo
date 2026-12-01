@@ -128,7 +128,7 @@ export const priceListItems = sqliteTable(
 /**
  * The takeoff plan an estimate was bid from (the residential takeoff's plan JSON), kept so a
  * revised takeoff re-runs on the estimates page without a file (src/client/lib/takeoff-plan.ts).
- * One per estimate, replaced whole; kept as text, never run on the server (migration 0124).
+ * One per estimate, replaced whole; kept as text, never run on the server (migration 0125).
  */
 export const estimateTakeoffPlans = sqliteTable(
   "estimate_takeoff_plans",

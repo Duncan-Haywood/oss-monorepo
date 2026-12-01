@@ -142,7 +142,7 @@ on both keeps the bid's unit cost, because a change is priced at the rates the c
 on; if the new file shows a different price, the line says so but the bid's price is used. A new
 line takes the file's price, or comes in at $0 marked to be priced. A line the file no longer has
 comes off at its bid cost. Only the categories in the file are compared, so the labor you typed
-by hand stays as bid (re-price it yourself if the change moves it). A bid item the file has no rows
+by hand stays as bid, unless you tick "Scale labor with each bid item's material" (below). A bid item the file has no rows
 for at all, such as a siding section left out of a framing re-run, is listed and kept unless you
 tick the box to take it off.
 
@@ -160,6 +160,16 @@ Framing material goes from $700.00 to $530.00, so the cost falls $170.00, the ta
 $35.00 to $26.50) and the markup $17.85 (from $73.50 to $55.65): a price change of -$196.35. That
 figure is the estimate's own arithmetic run on the lines after, minus the lines before, so it
 carries exactly the tax and markup the bid did.
+
+With "Scale labor with each bid item's material" ticked, each bid item's labor lines move by the
+same proportion as that item's material cost, priced as above. Say the Framing item also has
+"Frame walls, 1 LS at $2,000.00". Its material went from $700.00 to $530.00, a factor of 0.757, so
+the labor becomes 0.757 LS, $1,514.00: another -$486.00, and with no markup on labor here the price
+change is -$682.35. Each scaled line is marked with its percentage (-24.3% here) for you to check,
+because crews do not track material exactly: fewer, longer studs are less material and as much
+nailing. A bid item that loses all its material loses its labor too; one with labor and no material
+in the bid has nothing to scale from and stays as bid, named in a note. If the revised file has its
+own labor lines, those are compared line by line instead and nothing is scaled.
 
 On an open bid, "Apply" puts the revised lines in the editor for you to check and save. On a won
 bid, "Create pending change order" makes one change order on the job, numbered after the last one,
@@ -284,8 +294,8 @@ deduct that is only part of an item has to be set up as its own bid item. It doe
 quantities or tell you what markup the market will bear. It does not send anything to the GC:
 it drafts the email, and you attach the PDF and send it yourself. It does not yet remember when you
 last followed up on a bid. The budget split goes down to the five cost types, not to your own cost
-codes. A revised takeoff does not move the job's cost budgets with its change order, and it does
-not scale labor from a change in material: both are yours to adjust.
+codes. A revised takeoff does not move the job's cost budgets with its change order, and its labor
+scaling is a straight proportion to material cost, not a labor-hours model: check both.
 
 PayApps is our hosted pay-app billing for specialty subcontractors. It covers estimates,
 schedules of values, change orders, pay applications, retainage, lien waivers, RFIs,

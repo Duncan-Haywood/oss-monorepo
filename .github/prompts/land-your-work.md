@@ -150,7 +150,9 @@ Merging is every agent's job, not only the author's:
   Merging one through the API is fine, but a PR that needs a push first (a
   `main` merge for a conflict, a fix) is on a branch the cloud harness may
   not let you push to ("push to no other branch"). Then re-land it from your
-  own branch: `python3 platform/ci/fetch_ref.py <its branch>`, `git merge origin/<its branch>`
+  own branch, after claiming it (`python3 platform/ci/roadmap_claim.py <app> --slug reland-<N>`,
+  exit 4 means another run has it; 2026-12-01, two runs re-landed #21000 at once):
+  `python3 platform/ci/fetch_ref.py <its branch>`, `git merge origin/<its branch>`
   (or check out its files), merge `main`, verify, credit it in your PR body,
   and close the original as superseded once yours merges (two sessions,
   2026-11-27, worked this out from the harness text).
