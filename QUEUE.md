@@ -10,6 +10,7 @@ Triaged already: alerts in `platform/security/codeql-triage.json` are listed apa
 Scanned commit: `f43885cd0a77` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat f43885cd0a77 origin/main -- <path>` before fixing (each alert file says how).
 
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
+- [high] #1836 `js/bad-tag-filter` in `ventures/petal-and-wing/store/faq.test.mjs:24`: alerts/1836.md
 
 ## Triaged, awaiting dismissal
 
