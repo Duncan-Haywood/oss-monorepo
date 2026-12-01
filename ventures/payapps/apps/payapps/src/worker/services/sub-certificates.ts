@@ -16,7 +16,12 @@ import type { AppContext } from "../context";
 import { jobCostCommitments, projects, subCertificates } from "../db/schema";
 import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/ids";
+import type { AttachmentDto } from "./payapps/attachments";
 import { isoDay } from "./payapps/cash";
+import {
+  purgeSubCertificateFiles,
+  subCertificateFilesByCertificate,
+} from "./sub-certificate-files";
 
 /** Enough for a few dozen subs with several coverages each and their renewals as history. */
 export const MAX_SUB_CERTIFICATES = 1000;
@@ -40,7 +45,12 @@ export interface SubCertificateFields {
 
 const blank = (v: string | null | undefined) => (v ? v : null);
 
-function dto(row: Row, today: string, jobNames: Map<string, string>): SubCertificateDto {
+function dto(
+  row: Row,
+  today: string,
+  jobNames: Map<string, string>,
+  files: Map<string, AttachmentDto[]>,
+): SubCertificateDto {
   return {
     id: row.id,
     vendor: row.vendor,
@@ -57,6 +67,7 @@ function dto(row: Row, today: string, jobNames: Map<string, string>): SubCertifi
     waiverOfSubrogation: row.waiverOfSubrogation,
     notes: row.notes,
     archived: row.archived,
+    files: files.get(row.id) ?? [],
     ...certificateStatus(row.expiresOn, today),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -111,9 +122,10 @@ export async function listSubCertificates(
   orgId: string,
 ): Promise<SubCertificateListDto> {
   const today = isoDay(ctx.now());
-  const [rows, jobs] = await Promise.all([
+  const [rows, jobs, files] = await Promise.all([
     ctx.db.select().from(subCertificates).where(eq(subCertificates.orgId, orgId)),
     jobsOf(ctx, orgId),
+    subCertificateFilesByCertificate(ctx, orgId),
   ]);
   const names = new Map(jobs.map((j) => [j.id, j.name]));
   const subcontracts = await openSubcontracts(ctx, orgId, jobs);
@@ -121,7 +133,7 @@ export async function listSubCertificates(
     a.localeCompare(b),
   );
   return {
-    items: rows.sort(byListOrder).map((r) => dto(r, today, names)),
+    items: rows.sort(byListOrder).map((r) => dto(r, today, names, files)),
     gaps: subCertificateGaps(subcontracts, rows.map(toInput), today),
     vendors,
     today,
@@ -156,8 +168,12 @@ function checkDates(effectiveOn: string | null, expiresOn: string) {
 }
 
 async function one(ctx: AppContext, orgId: string, id: string): Promise<SubCertificateDto> {
-  const names = new Map((await jobsOf(ctx, orgId)).map((j) => [j.id, j.name]));
-  return dto(await getRow(ctx, orgId, id), isoDay(ctx.now()), names);
+  const [jobs, files] = await Promise.all([
+    jobsOf(ctx, orgId),
+    subCertificateFilesByCertificate(ctx, orgId),
+  ]);
+  const names = new Map(jobs.map((j) => [j.id, j.name]));
+  return dto(await getRow(ctx, orgId, id), isoDay(ctx.now()), names, files);
 }
 
 export async function createSubCertificate(
@@ -241,4 +257,5 @@ export async function deleteSubCertificate(ctx: AppContext, orgId: string, id: s
   await ctx.db
     .delete(subCertificates)
     .where(and(eq(subCertificates.id, id), eq(subCertificates.orgId, orgId)));
+  await purgeSubCertificateFiles(ctx, orgId, id);
 }

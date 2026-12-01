@@ -20,6 +20,7 @@ import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
 import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
+import { MR_FILE } from "../src/management-review.mjs";
 import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
 import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
@@ -166,6 +167,7 @@ for (const [mode, launch] of MODES) {
       `/${SSP_FILE}`,
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
+      `/${MR_FILE}`,
       `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,

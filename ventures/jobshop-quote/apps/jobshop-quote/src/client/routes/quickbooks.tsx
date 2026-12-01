@@ -289,6 +289,10 @@ export function QuoteQuickBooksCard({
     mutationFn: (body: ImportBody) => downloadInvoiceFile(orgId, quote.id, "iif", body),
     onSuccess: recorded,
   });
+  const unmark = useMutation({
+    mutationFn: () => clearFileRecord(orgId, quote.id),
+    onSuccess: recorded,
+  });
   const [names, setNames] = useState({ customerName: "", itemName: "", incomeAccount: "" });
   const d = info.data;
   if (!d) return null;
@@ -387,7 +391,14 @@ export function QuoteQuickBooksCard({
           {canPush ? "Or download it for QuickBooks import" : "Download for QuickBooks import"}
         </summary>
         <div className="mt-2 flex flex-col gap-2">
-          {d.inFile && <FileExportNote file={d.inFile} />}
+          {d.inFile && (
+            <FileExportNote
+              file={d.inFile}
+              clearing={unmark.isPending}
+              onClear={() => unmark.mutate()}
+            />
+          )}
+          <ErrorText error={unmark.error} />
           <Field
             label="Due"
             hint="QuickBooks' import needs a due date. The default reads “Net N” from your quote terms."
@@ -417,8 +428,9 @@ export function QuoteQuickBooksCard({
             custom transaction numbers first to keep {d.docNumber}, and tick &ldquo;add new
             customers&rdquo; if this customer is new to your books. QuickBooks bills a part as
             &ldquo;Machined parts&rdquo; if that product exists, else its generic Sales item.
-            QuickBooks does not take this import in a company that has set up sales tax. Nothing is
-            recorded here: download it again any time.
+            QuickBooks does not take this import in a company that has set up sales tax. Each
+            download is noted here and on the quote log so nobody imports it twice; download it
+            again any time.
           </p>
           <ErrorText error={download.error} />
           <div className="mt-2 flex flex-col gap-2 border-t border-stone-200 pt-3">
@@ -513,6 +525,11 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
       downloadPost(orgId, "/quotes/quickbooks-batch.iif", body, "invoices-quickbooks-desktop.iif"),
     onSuccess: recorded,
   });
+  // "Not imported": forget a quote's file record so it is ticked by default again.
+  const unmark = useMutation({
+    mutationFn: (quoteId: string) => clearFileRecord(orgId, quoteId),
+    onSuccess: recorded,
+  });
   const d = list.data;
   if (!d || d.items.length === 0) return null;
   const ready = d.items.filter((i) => i.problem === null);
@@ -570,7 +587,16 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
                   {i.problem && <div className="text-xs text-stone-500">{i.problem}</div>}
                   {!i.problem && i.inFile && (
                     <div className="text-xs text-amber-800">
-                      In a {formatName(i.inFile.format)} file {i.inFile.exportedAt.slice(0, 10)}
+                      In a {formatName(i.inFile.format)} file {i.inFile.exportedAt.slice(0, 10)}{" "}
+                      <button
+                        type="button"
+                        className="underline"
+                        disabled={unmark.isPending}
+                        aria-label={`Invoice ${i.docNumber} was not imported`}
+                        onClick={() => unmark.mutate(i.quoteId)}
+                      >
+                        not imported
+                      </button>
                     </div>
                   )}
                 </td>
@@ -614,6 +640,7 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
           </Button>
         </div>
         <ErrorText error={csv.error} />
+        <ErrorText error={unmark.error} />
         <details>
           <summary className="cursor-pointer">QuickBooks Desktop (.iif)</summary>
           <div className="mt-2 flex flex-col gap-2">
@@ -673,13 +700,37 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
 const formatName = (f: "csv" | "iif") => (f === "iif" ? "QuickBooks Desktop" : "QuickBooks Online");
 
 /** On a quote's QuickBooks card: when it last went into an import file, so it is not billed twice. */
-function FileExportNote({ file }: { file: QuickBooksFileExportDto }) {
+function FileExportNote({
+  file,
+  clearing,
+  onClear,
+}: {
+  file: QuickBooksFileExportDto;
+  clearing: boolean;
+  onClear: () => void;
+}) {
   return (
-    <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" role="status">
-      Already downloaded as invoice {file.docNumber} ({money(file.totalCents)}) in a{" "}
-      {formatName(file.format)} file on {file.exportedAt.slice(0, 10)}
-      {file.exportedByName ? ` by ${file.exportedByName}` : ""}. If that file was imported, a second
-      import bills the customer twice.
-    </p>
+    <div className="rounded bg-amber-50 px-2 py-1 text-amber-900" role="status">
+      <p>
+        Already downloaded as invoice {file.docNumber} ({money(file.totalCents)}) in a{" "}
+        {formatName(file.format)} file on {file.exportedAt.slice(0, 10)}
+        {file.exportedByName ? ` by ${file.exportedByName}` : ""}. If that file was imported, a
+        second import bills the customer twice.
+      </p>
+      <p className="mt-1">
+        Import failed, or the file was never used?{" "}
+        <button type="button" className="underline" disabled={clearing} onClick={onClear}>
+          Mark as not imported
+        </button>{" "}
+        and the quote log ticks it again for the next file.
+      </p>
+    </div>
   );
+}
+
+/** "Not imported": the server forgets the quote's file record (services/quickbooks-exports.ts). */
+function clearFileRecord(orgId: string, quoteId: string) {
+  return api<QuoteQuickBooksDto>(orgApi(orgId, `/quotes/${quoteId}/quickbooks-file`), {
+    method: "DELETE",
+  });
 }

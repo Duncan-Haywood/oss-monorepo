@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycHCqzgrCcW6N3Dt5A",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T23:39:24Z",
+  "ended": "2026-11-30T23:43:04Z",
+  "wall_minutes": 3.78,
+  "tokens_in": 2767251,
+  "tokens_out": 10149,
+  "cost_usd": 1.2717,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20842",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "first test command used `npx tsc`, refused by a hook (no node_modules); reran with pnpm install + pnpm exec"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "roadmap_claim.py --bets 'Not done' list was the fastest path to a real gap; worked as described"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no blog post: a three-field form change on a paid product has nothing new for a reader; the ROADMAP Done entry records it",
+      "did": "ROADMAP entry only",
+      "result": "shipped the feature without a thin post"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "skipped venture-preflight.mjs (5+ min site-wide checks) for a client-form change with no page, route or marketing surface touched",
+      "did": "ran tsc, unit, worker tests and biome for the touched files",
+      "result": "all green"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "payapps new-job form asks state, county, city/town (closes job-county-town 'Not done'). tsc 0; unit 8 passed; worker test/worker/property-place.test.ts 4 passed; biome clean after --write.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "471f2808-25e2-5f81-bd68-a1a523e0d52d",
+    "transcripts": 1,
+    "first": "2026-11-30T23:39:24Z",
+    "last": "2026-11-30T23:43:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 69,
+        "output": 10149,
+        "thinking": 835,
+        "cache_read": 2701151,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66031,
+        "api_equivalent_usd": 1.2717,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 69,
+      "output": 10149,
+      "thinking": 835,
+      "cache_read": 2701151,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66031,
+      "api_equivalent_usd": 1.2717,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 36
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.78,
+      "active_minutes": 3.78,
+      "model_minutes": 1.62,
+      "tool_minutes": 2.17,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

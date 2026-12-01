@@ -551,7 +551,18 @@ prices, as with `--price-list`), then:
 
 Tests: `yards.test.mjs` (hand sums, refusals, a 300-case seeded check that the split never costs
 more than the cheapest yard, and the CLI's lumber lines equal each list's own `--price-list`
-budget). Run on invented lists only; no page yet.
+budget). Run on invented lists only.
+
+On the page (2026-11-30, `--compare-yards` in the browser): under "Lumber you can buy", "Compare
+lumberyards on this job" takes two to eight CSVs at once, one per yard, each named after its file.
+Each yard's lumber order is cut again from its own boards (with the floor, roof, stair and nailer
+pieces the takeoff already bought), the budget uses your typed prices plus what the list fills,
+and the card shows the same-scope totals, the split order, the line-by-line table, what only some
+yards priced and a CSV download. The page's own lumber table and prices are left as typed.
+`eval-yards-click.mjs` clicks it in Chromium and checks the page's totals equal the CLI's on the
+example house (1,232.90 and 1,308.00 on two invented lists). An outline roof's framing is chosen
+from the lumber table's lengths, not each yard's; its pieces are then bought from each yard's
+boards.
 
 ## Verification
 

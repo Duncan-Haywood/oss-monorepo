@@ -32,6 +32,7 @@ import { AppError, badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import {
+  clearQuoteFileExport,
   quoteInvoiceCsv,
   quoteInvoiceIif,
   quoteQuickBooks,
@@ -627,6 +628,10 @@ export const quoteRoutes = new Hono<AppEnv>()
       ),
     );
   })
+  // "Not imported": forget that this quote went into a QuickBooks file (services/quickbooks-exports.ts).
+  .delete("/:quoteId/quickbooks-file", async (c) =>
+    c.json(await clearQuoteFileExport(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
   // The same invoice as a QuickBooks Online import file, for a shop without the connection.
   .post("/:quoteId/quickbooks.csv", validate("json", invoiceCsvSchema), async (c) => {
     const body = c.req.valid("json");

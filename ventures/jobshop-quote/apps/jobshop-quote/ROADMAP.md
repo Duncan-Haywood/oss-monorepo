@@ -32,6 +32,18 @@ checks the pair. No customers yet.
   series"), `test/worker/work-order.test.ts` ("numbers from the shop's prefix and start"). jobshop-site's
   traveler page says so. Not done: a preview of the next number beside the fields (the hint names the
   first one only), and the series in the settings CSV import and export.
+
+- Work order on the QuickBooks invoice (2026-11-30, every plan, claim `work-order-on-qbo-invoice`;
+  the work order entry's "Not done"). Why: the job's number is on the traveler and the packing slip
+  but the bill said only the PO and the quote, so the customer's receiving dock and accounts payable
+  had nothing on the invoice to match to the slip that came with the parts. `invoiceMemo` now prints
+  `Your PO 4500123. Work order 1042. Per our quote Q-1001 Rev 2.` (each part left out when blank),
+  and the one helper feeds all four paths: the QuickBooks page's preview, the Online send's
+  `CustomerMemo`, the Online import CSV's "Message on invoice" and the Desktop IIF memo. The invoice
+  number stays `Q1001` (stable per quote, so a second send still finds the first invoice). Tests:
+  `src/shared/qbo-invoice.test.ts` (with, without, spaces closed up), `test/worker/quickbooks.test.ts`
+  (a won quote numbered 1001 shows it in the preview, the sent invoice, the CSV and the IIF).
+  docs/QUICKBOOKS.md and jobshop-site's QuickBooks page say so.
 - Work order numbers (2026-11-30, every plan, claim `work-order-number`; closes "a saved work order
   number" in the traveler QR entry's "Not done"). Why: the floor, the packing slip and the customer's
   phone call all name a job by one number, and a won quote had only its quote number. Recording a win
@@ -50,7 +62,7 @@ checks the pair. No customers yet.
   `test/worker/work-order.test.ts` (order from 1001, corrections, typed and counted on, clash, bad
   input, two shops apart, online acceptance, traveler, slip, shop load). jobshop-site's traveler page
   no longer lists it as missing. Not done: a shop setting for the first number or a prefix (a typed
-  number does it today), and the work order on the QuickBooks invoice.
+  number does it today) (the work order on the QuickBooks invoice: done, `work-order-on-qbo-invoice`, above).
 - Traveler QR codes (2026-11-30, every plan, claim `won-quote-job-traveler-op-qr`; bets.md growth
   path "won quote to job traveler"). Why: "Operations done on a job" (below) only helps if someone
   records it, and the person initialling Op 20 on the floor is not at the office PC. The traveler now
@@ -1014,7 +1026,16 @@ checks the pair. No customers yet.
   QuickBooks card says when it was downloaded and by whom. A reminder, never a refusal (a download
   is not an import). `services/quickbooks-exports.ts`; worker tests in
   `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
-  browser test, a "mark as not imported" action (downloading again is the workaround).
+  browser test, a "mark as not imported" action (landed next entry).
+- "Not imported" for a QuickBooks file (2026-11-30, every plan, claim `quickbooks-export-unmark`;
+  docs/QUICKBOOKS.md, "Which quotes went into a file"). Why: when an import failed or the file was
+  never used, the only way to get the quote ticked again was another download, which wrote a false
+  record. The quote's file note has "Mark as not imported" and each batch row a "not imported"
+  link; `DELETE /quotes/:id/quickbooks-file` (any member, another shop's quote a 404, repeat a
+  no-op) forgets the record and the batch card ticks the quote again. Also fixed the quote card's
+  stale "Nothing is recorded here" line. `clearFileExport`, `clearQuoteFileExport`; worker test in
+  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
+  browser test, who cleared it (the row is deleted, not kept as history).
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won

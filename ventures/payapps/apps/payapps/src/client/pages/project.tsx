@@ -1080,6 +1080,8 @@ export function ProjectPage() {
           onSaved={async () => {
             await qc.invalidateQueries({ queryKey: key });
             await qc.invalidateQueries({ queryKey: ["cash", orgId] });
+            // The waiver list carries the job's notice answers (Georgia, Massachusetts) and place.
+            await qc.invalidateQueries({ queryKey: ["waivers"] });
           }}
         />
       </Suspense>

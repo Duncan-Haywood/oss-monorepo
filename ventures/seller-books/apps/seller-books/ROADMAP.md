@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Line 36 below zero, said plainly (2026-11-30, negative-line-36-returns): the "Not done" of the next entry. In a
+  year whose refunds for stock bought earlier are more than its purchases, the worksheet still shows line 36 as
+  the arithmetic gives it (so line 42 stays right: the returned items' cost leaves inventory and the refund comes
+  off it), and now warns that the line is below zero, by how much, that tax software may refuse a negative
+  purchases line, and to ask the preparer where the excess goes before filing. Not decided here which line the
+  excess belongs on: Publication 334 says only to reduce purchases by returns. Test:
+  `test/worker/return-to-store.test.ts` ("more than its purchases": $10 bought, $28 refunded, line 36 -$18,
+  line 42 $2).
+
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
   (Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, WFS fees...), so the column
