@@ -1,0 +1,27 @@
+{
+  "id": "P125",
+  "title": "quality_audit.py mode forced a second same-day reflection in clones cut before the first merged",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "quality_metrics.last_reflection read only the working tree. A cloud clone's checkout is often hours behind main, so a session cut before that morning's reflection merged saw the last one as seven days old, and mode_for forced `reflect` although the reflection was already written. REFLECT_MIN_GAP_DAYS already drops reflect after a recent one; it never saw it.",
+  "evidence": [
+    "friction_rank.py --live --ungated --days 3, cluster 8 (4 sessions on 2026-12-01): '`mode` drew reflect on 2026-12-01 although reflection 4 had already been written that same day'; ten 2026-12-01 run records say the same (grep 'reflect' prompts/runs/2026-12-01-*.json)",
+    "reflection 4 merged 2026-12-01 04:32 (#20902); with that file removed from the working tree, the old code prints mode reflect ('no reflection ... since 2026-11-24'), the new code reaudit (process run 2026-12-01)"
+  ],
+  "change": "last_reflection also lists origin/main's portfolio/quality/reflections/ (git ls-tree, fail-soft), and `mode` and `sample` refresh origin/main (fetch_main) before the mode check. Test: test_last_reflection_reads_main_as_well_as_the_checkout.",
+  "touches": [
+    "platform/ci/quality_metrics.py",
+    "platform/ci/quality_audit.py",
+    "platform/ci/test_quality_metrics.py",
+    "platform/ci/test_quality_audit.py"
+  ],
+  "metric": "doc_friction or deviations in quality run records naming a reflect draw on a day (or within REFLECT_MIN_GAP_DAYS) after a reflection merged, after this merges",
+  "baseline": "10 run records on 2026-12-01 (one day)",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "this",
+  "result": null,
+  "history": []
+}
