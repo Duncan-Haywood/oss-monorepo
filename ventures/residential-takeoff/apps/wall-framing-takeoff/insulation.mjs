@@ -8,6 +8,7 @@
 // the bag, with a coverage you type from the label; the bag count adds waste.
 // A 2x4 cavity is 3.5 in deep and a 2x6 5.5 in; the R-value is a label figure
 // you type (defaults: R-15 in 2x4, R-21 in 2x6), not computed.
+import { roofSpacing } from "./roof.mjs";
 import { formatLength, DEPTH, THICK } from "./engine.mjs";
 import { joistCentres } from "./floor.mjs";
 
@@ -105,7 +106,7 @@ function layoutAttic(a, waste, drywall, roof) {
   if (a.baffles) {
     if (!(roof && roof.length > 0)) return { ok: false, errors: ["Eave baffles need a plan `roof` (its length and rafter or truss spacing give the bays)."] };
     // one baffle per bay between neighbouring rafters or trusses, on both eaves of a gable (the ridge-parallel sides)
-    const spacing = roof.trusses?.spacing ?? roof.spacing ?? 16;
+    const spacing = roofSpacing(roof); // as roof.mjs lays them: trusses default to 24 in, rafters to 16 (red team 2026-12-01)
     const bays = Math.ceil(roof.length / spacing - 1e-9);
     const baffleWidth = a.baffleWidth ?? 22.5; // vent chutes are sold to fit a 24 in o.c. bay (22.5 in clear between 1.5 in framing); a wider bay needs two
     const perEave = bays * Math.ceil((spacing - 1.5) / baffleWidth - 1e-9);

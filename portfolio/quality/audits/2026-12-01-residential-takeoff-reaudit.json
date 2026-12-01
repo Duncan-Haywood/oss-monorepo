@@ -1,0 +1,305 @@
+{
+ "date": "2026-12-01",
+ "subject": "ventures/residential-takeoff",
+ "stratum": "flagship",
+ "seed": "2026-12-01-dd7a",
+ "drawn_by": "reaudit",
+ "prior_audit": "portfolio/quality/audits/2026-12-01-residential-takeoff.json",
+ "auditor": "agent session (Claude), quality re-audit, see run record",
+ "status": "audited",
+ "professional": "a senior residential framing and roofing estimator who does takeoffs from plan sets every day for remodelers, framers and roofers; first they check the stud count at 16 in o.c. with corners, tees and openings (king, jack, header plies and length, sill, top and bottom cripples, three plates), roof squares with the pitch factor and waste, shingle bundles at 3 per square, rafter and hip lengths against framing-square tables, roof and wall sheathing sheet counts against area / 32, siding net of openings, and whether the lumber list is complete enough to send to a yard",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 2,
+  "claims": 3,
+  "fitness": 2,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Ran the CLI on plans I wrote from samplePlan (scratchpad rt/w1, w2, r1-r4.json) and recomputed by hand: the 12 ft wall's 10 studs and layout edges; the window wall's kings, 81 in jacks, 39 in 2x10 header plies, 31-1/2 and 2-3/8 in cripples; the 28 x 40 ft 6:12 gable's 84 in rise, 62 rafters of 200-7/16 in, 14.1 squares, 47 bundles and 47 sheets; the hip's 270 in hips and 49 bundles; and the new rake framing: 4 barges of 200-7/16, 36 ladder blocks of 10-1/2 (12 - 1-1/2, floor(200.4375/24) + 1 = 9 per barge) and, at an 18 in rake, 36 lookouts of 47-3/4 (18 - 1.5 + 31.25). All matched. Held at 3: no comparison with a real estimator's takeoff.",
+  "completeness": "Rake overhang framing (the prior audit's fitness gap) is now in the order, the roof card, the material list and the fasteners (PRs #20986, #21008). 72 page links, 0 dead. PDF import still a tracing aid, never measured on a residential permit set (ROADMAP.md:735). Paid path dark by design.",
+  "verification": "node --test '*.test.mjs' in apps/wall-framing-takeoff: 1,745 tests, 1,743 pass, 0 fail, 2 skipped, 32 s. Five mutants in the new rake code via quality_mutate.py: 4 caught; perBarge ceil for floor + 1 survived (no test barge divides evenly by the spacing). This PR adds a boundary test (rake-framing.test.mjs) and the same mutant now fails it.",
+  "craft": "Read roof.mjs rakeFramingRows and rakeNote (560-630): clear, validated inputs (method, spacing 12-48, lookout size must be in stock), a refusal with a reason when no rafter is far enough back or a lookout is longer than any board, per-gable reach for a short far bay (red team 2026-12-01). Against, unchanged: the fork of the free edition (222 copies, 50 diverged) and a 1,986-line engine and 2,401-line inline page.",
+  "claims": "Both prior claims defects closed: the 'Two editions' table now gives the free edition as all rights reserved (MIT only at the 2026-11-24 commit) and the README no longer says bets.md has dates. $29 Job report on the page with checkout dark (catalogue.mjs:39 priceId ''); the disclaimer is on the page; the rake note says the method is not checked against code or an engineer.",
+  "fitness": "The estimator's first-hour gap on a gable (no barge or rake framing) is closed: r1's list now carries 4 barges and 36 ladder blocks a yard can quote. Still 2: the bet's wedge, a material list from a PDF plan set, needs every wall traced or found per box and every opening typed, and has never been measured on a residential plan set.",
+  "domain": "Framing, roofing and sheathing quantities match standard practice and framing-square tables as before; wall sheathing now picks joints for whole sheets (3 sheets on the window wall, not 4). The rake default (ladder to 12 in, lookouts past) is a common practice. Departure: lookouts reach back only as far as the rake (1.4 : 1 at a 24 in rake) where the common rule of thumb is about twice the cantilever; disclosed as not code-checked, not named."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "12 ft 2x4 wall at 16 in o.c., no openings: studs, plates, layout edges",
+   "method": "hand layout: L/16 + 1 studs, second stud's edge at 16 - 3/4",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/w1.json (samplePlan with walls [{id:A,length:144,stud:2x4}], studLength 92.625)",
+   "expected": "10 studs 92-5/8, 3 plates 144, edges 0, 15-1/4 ... 127-1/4, 142-1/2",
+   "observed": "10 studs 92-5/8, bottom/top/cap plate 144\", edges 0, 15-1/4, 31-1/4, 47-1/4, 63-1/4, 79-1/4, 95-1/4, 111-1/4, 127-1/4, 142-1/2",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "36 x 48 in window at 48 in, 2x10 header at 82-1/2 in in that wall",
+   "method": "hand framing: jack = 82.5 - 1.5 plate; header RO + 3 in; bottom cripple 82.5-48-1.5-1.5; top cripple 94.125-82.5-9.25",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/w2.json",
+   "expected": "2 kings, 7 studs, 2 jacks 81, 2 2x10 x 39, sill 36, 4 cripples 31-1/2, 3 cripples 2-3/8",
+   "observed": "2 king, 7 stud, 2 jack 81\", 2 2x10 header 39\", 1 sill 36\", 4 cripple 31-1/2\", 3 cripple 2-3/8\"",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "28 x 40 ft gable, 6:12, 12 in eave and rake: rafters, rise, squares, bundles, sheathing",
+   "method": "framing-square slope factor 1.1180 for 6:12; (168 - 0.75 + 12) x 1.118; 42 x 30 x 1.118 / 100 squares x 1.10 x 3 bundles",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r1.json --roof",
+   "expected": "rise 84, 62 rafters 200-7/16, 14.09 sq, 47 bundles, 47 sheets",
+   "observed": "rise 84\", 62 2x8 rafters of 200-7/16\", 14.1 squares -> 47 bundles, 47 sheets for 1409 sq ft",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Same roof as a hip: hip length and bundles",
+   "method": "hip factor 18 in per ft of run at 6:12 (framing-square table): 180 x 1.5; 14.09 x 1.15 x 3",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r2.json --roof (shape hip, 24 ft 2x8 added to stock)",
+   "expected": "4 hips of 270 in, 49 bundles",
+   "observed": "4 2x8 hip rafter 270\", 49 bundles",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Rake ladder on the 12 in rake (new since the prior audit, PR #20986)",
+   "method": "hand: barge = common rafter 200-7/16; block = 12 - 1-1/2 barge = 10-1/2; floor(200.4375/24)+1 = 9 per barge x 4 barges",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r1.json --roof",
+   "expected": "4 barges 200-7/16, 36 ladder blocks 10-1/2",
+   "observed": "4 2x8 barge rafter 200-7/16\", 36 2x8 rake ladder block 10-1/2\"",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Rake lookouts on an 18 in rake",
+   "method": "hand: rafter centres 0.75, 16, 32; first face at least 18 in in is 32 - 0.75 = 31-1/4; lookout 18 - 1.5 + 31.25",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r3.json --roof (gableOverhang 18)",
+   "expected": "36 2x4 lookouts of 47-3/4 back to the rafter 31-1/4 in in",
+   "observed": "36 2x4 rake lookout 47-3/4\", note names the rafter 31-1/4\" in",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Wall sheathing on the 12 ft wall with one 36 in window (prior defect 1)",
+   "method": "perimeter / 4 ft with a 48 in layout: 3 sheets",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/w2.json --sheathing",
+   "expected": "3 sheets of 4x9",
+   "observed": "4 panels from 3 sheets of 4x9 (16 | 48 cut window | 32 cut window | 48), joints at 16, 64, 96 on studs or cripples",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Lookout back span on a 24 in rake",
+   "method": "common framing rule of thumb: a lookout runs back into the roof about twice its cantilever",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r4.json --roof (gableOverhang 24)",
+   "expected": "back span about 2 x 22-1/2 = 45 in, or a note naming the rule",
+   "observed": "53-3/4 in lookouts back to the rafter 31-1/4 in in (about 1.4 : 1); the note says the method is not checked against code or engineer but not that the back span is only at least the rake",
+   "result": "partial"
+  },
+  {
+   "dimension": "fitness",
+   "what": "Rake overhang framing in the supplier material list (prior defect 0)",
+   "method": "the list a yard quotes from has the barges and blocks",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node cli.mjs <scratch>/rt/r1.json --roof --material-list",
+   "expected": "barge and ladder block rows",
+   "observed": "4 pcs 2x8 barge rafter, 36 pcs 2x8 rake ladder block, boards 66 x 2x8 x 20' 'used for barge rafter, rafter, rake ladder block'",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Full test suite",
+   "method": "run",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && node --test '*.test.mjs'",
+   "expected": "green",
+   "observed": "tests 1745, pass 1743, fail 0, skipped 2, 32.0 s (node 22)",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Links on the page",
+   "method": "every distinct .html href resolves to a file here or in the free edition the build points at",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && grep -o 'href=\"[^\"#]*\\.html' index.html | sort -u; test -f each",
+   "expected": "0 dead",
+   "observed": "72 distinct links, 0 dead",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "PDF plan import measured on a residential permit set (prior defect 5)",
+   "method": "read ROADMAP",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && sed -n 733,737p ROADMAP.md; git log origin/main -- planpdf.mjs docs/plan-pdf-real-sheet.md",
+   "expected": "a residential bench",
+   "observed": "ROADMAP.md:735 still: measured on one commercial sheet, never a residential permit set; no planpdf change since 2026-11-30",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "Free edition licence in the 'Two editions' table (prior defect 4)",
+   "method": "compare with ventures/wall-framing-takeoff/LICENSE",
+   "command": "sed -n 19p ventures/residential-takeoff/README.md; head -1 ventures/wall-framing-takeoff/LICENSE",
+   "expected": "all rights reserved",
+   "observed": "table: 'all rights reserved (its 2026-11-24 copy stays MIT at that commit)'; LICENSE all rights reserved",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Competitor price sources (prior defect 6)",
+   "method": "README wording vs bets.md",
+   "command": "sed -n 25,29p ventures/residential-takeoff/README.md",
+   "expected": "no claim of dates bets.md lacks",
+   "observed": "'sources in bets.md, bet #6' (dates claim removed)",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "$29 Job report, checkout dark, disclaimer",
+   "method": "page, catalogue",
+   "command": "cd ventures/residential-takeoff/apps/wall-framing-takeoff && grep -c '\\$29' index.html; grep -o 'It is not engineering[^<]*' index.html; grep residential-takeoff platform/billing/catalogue.mjs",
+   "expected": "one price, dark checkout, disclaimer",
+   "observed": "$29 on the page, priceId '' in catalogue.mjs:39, 'It is not engineering, construction, building-code, legal or financial advice...'",
+   "result": "pass"
+  },
+  {
+   "dimension": "craft",
+   "what": "Fork of the free edition (prior defect 2)",
+   "method": "cmp each top-level .mjs with the same name in ventures/wall-framing-takeoff",
+   "command": "for f in apps/wall-framing-takeoff/*.mjs: cmp with ventures/wall-framing-takeoff/**/<name>",
+   "expected": "one shared engine",
+   "observed": "222 byte copies, 50 diverged",
+   "result": "fail"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:582",
+   "change": "auto method: rake <= 12 -> ladder becomes rake < 12 (a 12 in rake gets lookouts)",
+   "caught": true,
+   "test_cmd": "cd apps/wall-framing-takeoff && node --test gable-overhang-bench.test.mjs rake-fasteners.test.mjs rake-framing.test.mjs roof.test.mjs materiallist.test.mjs"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:590",
+   "change": "ladder block rake - THICK -> rake - THICK / 2",
+   "caught": true,
+   "test_cmd": "same"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:584",
+   "change": "perBarge floor(barge / sp) + 1 -> ceil(barge / sp) (no block at one end when the barge divides evenly)",
+   "caught": false,
+   "test_cmd": "same five files; caught after this PR's rake-framing.test.mjs boundary test"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:600",
+   "change": "lookout reach: rafter face (c - THICK/2) -> centre c",
+   "caught": true,
+   "test_cmd": "same"
+  },
+  {
+   "where": "apps/wall-framing-takeoff/roof.mjs:587",
+   "change": "barges 2 x ends -> ends (one plane only)",
+   "caught": true,
+   "test_cmd": "same"
+  }
+ ],
+ "prior_defects": [
+  {
+   "index": 0,
+   "severity": "medium",
+   "basis": "open",
+   "status": "closed",
+   "what": "no barge rafters, lookouts or ladder for a gable's rake overhang",
+   "evidence": "PR #20986 (rake-overhang-framing) and #21008 (fasteners): r1 gives 4 barges and 36 ladder blocks, r3 36 lookouts, both hand-checked; in the material list; 4 of 5 mutants caught"
+  },
+  {
+   "index": 1,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "wall sheathing buys an extra sheet beside an off-layout opening",
+   "evidence": "w2 --sheathing now 3 sheets of 4x9 (panels 16 | 48 | 32 | 48), PR #20945"
+  },
+  {
+   "index": 2,
+   "severity": "medium",
+   "basis": "open",
+   "status": "open",
+   "what": "paid app is a fork of the frozen free edition",
+   "evidence": "222 top-level modules byte-identical to ventures/wall-framing-takeoff, 50 diverged"
+  },
+  {
+   "index": 3,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "engine.mjs 1,986 lines, index.html 267 KB inline app",
+   "evidence": "engine.mjs 1,986 lines; index.html now 2,401 lines, 270,759 bytes"
+  },
+  {
+   "index": 4,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "'Two editions' table said the free edition is MIT",
+   "evidence": "README.md:19 now all rights reserved, MIT only at the 2026-11-24 commit"
+  },
+  {
+   "index": 5,
+   "severity": "medium",
+   "basis": "open",
+   "status": "open",
+   "what": "PDF wall finder never measured on a residential permit set",
+   "evidence": "ROADMAP.md:735 unchanged in substance; no planpdf commit since the audit"
+  },
+  {
+   "index": 6,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "README claimed dates in bets.md",
+   "evidence": "README now says 'sources in bets.md, bet #6'"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Carried from the prior audit, still open: the paid app forks the frozen free edition; 222 top-level modules are byte copies and 50 have diverged, so a fix must land twice.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/engine.mjs:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Carried, still open: engine.mjs is 1,986 lines and index.html a 270 KB, 2,401-line page with the app inline.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/index.html:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "Carried, still open: the PDF wall finder (the bet's wedge) has been measured on one commercial sheet, never a residential permit set.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md:735",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Rake lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a 24 in rake gets a 22-1/2 in cantilever on a 31-1/4 in back span (about 1.4 : 1); the common framing rule of thumb is about 2 : 1, and the note says the method is not code-checked but not that the back span is this short.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs:600",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "No rake test had a barge that is a whole number of spacings long, so a mutant dropping the block at one end (ceil in place of floor + 1) passed every test.",
+   "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs:584",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21091"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21091"],
+ "verdict": "Re-audit of the paid edition the same day as its first audit, after eleven product commits. Of the prior audit's 7 defects, 4 are closed (rake overhang framing counted by PR #20986 and checked by hand; wall sheathing's extra sheet; the licence row; the dates claim) and 3 stay open (the fork of the free edition, the 2,000-line engine and inline page, the PDF finder never measured on a residential plan set). Every recomputed quantity matched, including the new barges, ladder blocks and lookouts; 1,743 of 1,745 tests pass (2 skipped). One seeded mutant in the new rake code survived (a missing end block when the barge divides evenly), fixed here with a boundary test. Meets the bar; fitness stays 2 until the PDF route is measured on a residential set. New low: lookouts reach back only as far as the rake, short of the common 2 : 1 rule of thumb."
+}

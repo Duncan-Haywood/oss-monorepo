@@ -23,6 +23,26 @@ export interface Customer {
   email?: string;
 }
 
+/**
+ * One entry of the company's customer list: a customer, or a job (sub-customer) under one. A job's
+ * `fullName` is "Customer:Job", the form QuickBooks Desktop files use; a customer's is its display
+ * name.
+ */
+export interface CustomerListEntry {
+  id: string;
+  displayName: string;
+  fullName: string;
+  companyName?: string;
+  /** True for a job (sub-customer), whose parent is named in `fullName`. */
+  job: boolean;
+}
+
+/** The company's active customers and jobs, and whether the list stopped short of all of them. */
+export interface CustomerList {
+  customers: CustomerListEntry[];
+  truncated: boolean;
+}
+
 export type ItemType = "Service" | "NonInventory";
 
 export interface ItemInput {
@@ -312,6 +332,8 @@ export interface AccountingSync {
   findCustomerByDisplayName(displayName: string): Promise<Customer | null>;
   /** Find by display name; create if missing; update email/company name if they differ. */
   upsertCustomer(input: CustomerInput): Promise<Customer>;
+  /** Active customers and jobs, sorted by full name; at most 10,000 (`truncated` says so). */
+  listCustomers(): Promise<CustomerList>;
 
   findItemByName(name: string): Promise<Item | null>;
   /** Find by name or create. An existing item is returned unchanged. */
