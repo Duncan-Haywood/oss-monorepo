@@ -28,20 +28,20 @@ test("board feet are nominal, and pieces fall in the right part of the house", (
 
 test("the ranch as drawn: boards, board feet, per square foot, shares and sheets on the page", () => {
   assert.equal(base.area, 1120);
-  assert.equal(base.boards, 459);
-  assert.equal(Math.round(base.bdft), 5773);
-  assert.equal(base.perSqFt.toFixed(2), "5.15");
-  assert.equal(pct(base.share.roof), "42.5%");
-  assert.equal(pct(base.share.walls), "29.5%");
-  assert.equal(pct(base.share.floor), "28.0%");
+  assert.equal(base.boards, 465);
+  assert.equal(Math.round(base.bdft), 5898);
+  assert.equal(base.perSqFt.toFixed(2), "5.27");
+  assert.equal(pct(base.share.roof), "43.7%");
+  assert.equal(pct(base.share.walls), "28.9%");
+  assert.equal(pct(base.share.floor), "27.4%");
   assert.equal(pct(base.offcut), "2.9%");
   assert.deepEqual(base.sheets, { wall: 35, floor: 35, roof: 44 });
   assert.equal(base.precutStuds, 180);
-  for (const s of ["459 boards", "5,773 board feet", "5.15 board feet per square foot", "114 sheets", "42.5%", "29.5%", "28.0%", "2.9%", "35 sheets of 4x9", "35 sheets of 4x8 subfloor", "44 sheets of 4x8", "180 precut studs"]) assert.ok(html.includes(s), s);
+  for (const s of ["465 boards", "5,898 board feet", "5.27 board feet per square foot", "114 sheets", "43.7%", "28.9%", "27.4%", "2.9%", "35 sheets of 4x9", "35 sheets of 4x8 subfloor", "44 sheets of 4x8", "180 precut studs"]) assert.ok(html.includes(s), s);
 });
 
 test("the size table matches the order", () => {
-  const want = { "2x4": [258, 1677], "2x6": [62, 992], "2x8": [62, 1323], "2x10": [76, 1753], "2x12": [1, 28] };
+  const want = { "2x4": [258, 1677], "2x6": [62, 992], "2x8": [68, 1448], "2x10": [76, 1753], "2x12": [1, 28] };
   for (const [size, [boards, bf]] of Object.entries(want)) {
     assert.equal(base.bySize[size].boards, boards, size);
     assert.equal(Math.round(base.bySize[size].bdft), bf, size);
@@ -52,7 +52,7 @@ test("the size table matches the order", () => {
 });
 
 test("every row of the what-changes table is the bench's", () => {
-  const want = [[459, 5773, "5.15", null], [460, 6346, "5.67", "+9.9%"], [351, 4281, "3.82", "&minus;25.8%"], [434, 5867, "5.24", "+1.6%"], [391, 4183, "3.73", "&minus;27.5%"]];
+  const want = [[465, 5898, "5.27", null], [466, 6472, "5.78", "+9.7%"], [357, 4406, "3.93", "&minus;25.3%"], [442, 6006, "5.36", "+1.8%"], [397, 4308, "3.85", "&minus;27.0%"]];
   rows.forEach((r, i) => {
     const [boards, bf, per, diff] = want[i];
     assert.equal(r.boards, boards, r.name);
@@ -66,9 +66,9 @@ test("every row of the what-changes table is the bench's", () => {
   assert.equal(rows[3].sheets.roof, 55);
   assert.equal(rows[1].precutStuds, 169);
   assert.ok(html.includes("55 instead of 44") && html.includes("169 precut studs instead of 180"));
-  assert.ok(html.includes("from 3.7 to 5.7"));
-  assert.equal(rows[4].perSqFt.toFixed(1), "3.7");
-  assert.equal(rows[1].perSqFt.toFixed(1), "5.7");
+  assert.ok(html.includes("from 3.8 to 5.8"));
+  assert.equal(rows[4].perSqFt.toFixed(1), "3.8");
+  assert.equal(rows[1].perSqFt.toFixed(1), "5.8");
   // FAQ: 24 in on center
-  assert.ok(html.includes("from 5,773 to 4,281 board feet (25.8% less) and from 459 to 351 boards"));
+  assert.ok(html.includes("from 5,898 to 4,406 board feet (25.3% less) and from 465 to 357 boards"));
 });
