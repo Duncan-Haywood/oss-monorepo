@@ -24,6 +24,38 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
   such hint.
 
+- The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
+  the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
+  worksheet (page, JSON, CSV, PDF and the year-end ZIP's copy) now carries this business's Form 8995 lines 2
+  (line 31 less half SE tax, on the saved W-2 wages), 3 (the loss carried in, typed or from the books), 4 and 16
+  (the loss to keep for next year), with a note saying where line 3 came from (`form8995Figures`,
+  `services/books/qbi-carryforward.ts`). Lines 5 to 15 need the whole return and stay on the estimated-tax page.
+  Also a fix to the entry below: the estimated-tax POST, open to every member, worked out the carry-in from
+  earlier years' saved wages and typed carry-ins, which are owner and admin only (the settings routes), so a
+  viewer could read them back. Below admin the carry-in and the worksheet's 8995 lines now come from the books
+  alone (mileage rate still shared), with a note that an owner's figure can differ. Tests:
+  `test/unit/form-8995-figures.test.ts` (four hand-worked cases) and two new cases in
+  `test/worker/qbi-loss-carryforward.test.ts` (lines in JSON, CSV and PDF; a viewer sees the books' $3,000, not
+  the owner's typed $7,777, on the worksheet and the estimate). Built without a seller asking. Not done:
+  self-employed health insurance and retirement contributions (which reduce line 2) are still not modelled.
+- A qualified business loss carried forward (2026-12-01, qbi-loss-carryforward), closing the QBI page entry's
+  "Not done: the app does not carry a prior-year QBI loss forward". A reseller's loss year (a first year of
+  sourcing, a bad season) is negative QBI that comes off the next year's QBI before the 20% (Form 8995 line 3);
+  the estimated-tax page ignored it, so it overstated the QBI deduction and understated the payments. Now
+  `yearTax` takes `qbiLossCarryforward` and returns line 2 (`qbi`), the part used and line 16
+  (`qbiLossCarriedOut`) through `qbiCarry` (`src/shared/estimated-tax.ts`), in the projection and in each
+  Schedule AI period. With nothing typed the carry-in is worked out from the shop's own earlier books
+  (`services/books/qbi-carryforward.ts`, pure, and `priorQbiLoss` in `service.ts`: up to five years back, each
+  year's line 31 less half its SE tax, starting from a year whose carry-in the seller typed); a typed figure
+  (last year's line 16, saved per year with the other figures, migration 0029) replaces it, and the reminder
+  email uses the same figure. The $400 minimum is tested on QBI after the carry-in (the lower reading; the
+  statute does not say). Form 8995 (2025) lines 2, 3, 4 and 16 read from irs.gov this day. Tests:
+  `test/unit/qbi-carryforward.test.ts` (hand-worked: $5,000 carried off a $40,000 profit is $1,000 less
+  deduction; a larger loss carries $12,825.91 on; the minimum; the chain from a typed year; the lookback) and
+  `test/worker/qbi-loss-carryforward.test.ts` (a $3,000 2025 loss carried from the books, a typed 0 and a typed
+  2025 carry-in, another shop's books never read). `/qbi-deduction` on the site now says the app does this.
+  Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF; self-employed health
+  insurance and retirement deductions (which also reduce QBI) are still not modelled.
 - Estimated tax in your calendar (2026-12-01, estimated-tax-calendar-feed): closes the reseller-tax-calendar entry's
   "a per-shop calendar feed from the app with the amounts in it". An owner or admin makes a private link on the
   Estimated tax page; Google Calendar, Apple Calendar or Outlook subscribes to `/api/calendar/<token>.ics` with no

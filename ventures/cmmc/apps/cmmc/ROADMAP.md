@@ -13,6 +13,28 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
+  preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
+  left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
+  rather than a second shipping log, "Fill from a shipments file" on a typed objective reads the order-line export
+  the shop's ERP or shipping log already makes (.xlsx or CSV): each ended month gets lines shipped on or before
+  the promised date / lines shipped, with up to three late lines named in its note ("SO-1003/1 (promised
+  2026-10-20, shipped 2026-10-31, 11 days late)"). Header words pick the promised date (promise or commit
+  first, then due, then required or requested, then scheduled), the ship date (never a header naming a plan,
+  so "Requested ship date" is not when it shipped), the order, job or packing slip with its line number, and the
+  customer. Rules (`src/shared/shipments-import.ts`, pure): no ship date is not shipped (counted once, left out);
+  a ship date after today, a shipped line with no promise and an unreadable date are left out and named; the
+  month is the ship month and the current month waits until it ends; lines, not pieces; 0 to 30 days' grace the
+  shop chooses; one customer's figure on its own for a prime's scorecard. The preview lists each month with the
+  typed result it would replace (a confirm before replacing); months before the objective's first month or after
+  it was retired are left out and said so; a fed objective refuses (409). One update, one audit entry
+  (`quality_objective.results_import`). No migration. `POST /quality-objectives/:id/shipments-import`,
+  `importShipments` in `services/quality-objectives`, `src/client/views/ShipmentsImport.tsx`. Tests:
+  `src/shared/shipments-import.test.ts`, `test/worker/shipments-import.test.ts`,
+  `src/client/views/ShipmentsImport.test.tsx`. Not done: header words checked against real ERP exports once
+  shops send theirs; an early-shipment window (some primes count more than N days early as not on time);
+  pieces-weighted on-time (supplier on-time delivery now comes from the receiving log, supplier-receiving-log); a free on-time delivery
+  template on the marketing site whose columns the import reads.
 - Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
   every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
   receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
@@ -1088,6 +1110,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
   AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
   banner field in the app's SSP for 3.1.9, if shops ask.
+- Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
+  `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant's
+  domain, and that review is what stands between the Level 2 plans and a paying shop. Before this,
+  https://marisstella.app/cmmc/terms and `/refunds` answered 404, and the app's `/legal/*` pages are a
+  single-page app a reviewer without JavaScript sees as an empty shell. `apps/cmmc-site/src/legal.mjs` now
+  renders this app's own `docs/legal/{terms,refunds,privacy,acceptable-use}.md` (the text the app asks users
+  to accept, so there is one source) to static `/terms`, `/refunds`, `/privacy-policy` and `/acceptable-use`
+  on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
+  the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
+  and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
 ## Must do before a public launch
 

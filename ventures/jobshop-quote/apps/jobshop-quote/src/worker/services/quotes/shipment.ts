@@ -1,8 +1,10 @@
 // Packing slip and certificate of conformance for a won quote (GET /quotes/:id/shipment.pdf). The
 // rules are in shared/shipment.ts: the quantity shipped is the one typed, else the quantity ordered
 // (the saved job's, else the break accepted online, else the line's only break); the ship date is
-// the one typed, else the job's shipped day, else today in the shop's time zone. Scoped by orgId
+// the one typed, else the job's shipped day, else today in the shop's time zone. The ship-to is the
+// one typed, else the customer's saved address (services/customer-addresses.ts), else the company. Scoped by orgId
 // through getQuote; viewers may print, like the traveler.
+import { deliveryLines, shipToBlock } from "@shared/customer-address";
 import { quoteFileLabel } from "@shared/quote-label";
 import {
   namedLineIds,
@@ -17,6 +19,7 @@ import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { quoteResponses } from "../../db/schema";
 import { badRequest, conflict } from "../../lib/errors";
+import { addressFor } from "../customer-addresses";
 import { getRateCardDto } from "../ratecard";
 import { getQuote } from "./index";
 import { renderShipmentPdf } from "./shipment-pdf";
@@ -46,7 +49,7 @@ export async function shipmentPdf(
     if (!q.lines.some((l) => l.id === id))
       throw badRequest("A quantity or lot number names a line not on this quote");
   }
-  const [card, job, response] = await Promise.all([
+  const [card, job, response, address] = await Promise.all([
     getRateCardDto(ctx, orgId),
     getQuoteJob(ctx, orgId, quoteId),
     ctx.db
@@ -54,6 +57,7 @@ export async function shipmentPdf(
       .from(quoteResponses)
       .where(and(eq(quoteResponses.orgId, orgId), eq(quoteResponses.quoteId, quoteId)))
       .get(),
+    addressFor(ctx, orgId, q.customerCompany),
   ]);
   const current: TravelerNames = {
     machines: card.machines,
@@ -81,7 +85,10 @@ export async function shipmentPdf(
       poNumber: q.poNumber,
       workOrderNumber: q.workOrderNumber,
       shipDate: query.ship ?? job.shippedOn ?? shopDay(ctx.now(), card.settings.timeZone),
-      shipTo: query.shipTo,
+      // Typed on the slip, else the customer's saved ship-to (or bill-to) under the company name.
+      shipTo: query.shipTo.length
+        ? query.shipTo
+        : shipToBlock(q.customerCompany, q.customerContact, deliveryLines(address)),
       signer: query.signer ?? null,
       certificate: query.certificate,
     },

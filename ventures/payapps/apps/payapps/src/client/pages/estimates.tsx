@@ -11,6 +11,7 @@ import type {
   PriceItemDto,
   PriceListDto,
   PriceMergeDto,
+  ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
 import {
@@ -52,7 +53,8 @@ import { ErrorText } from "../components/error";
 import { EstimateEmailDraft } from "../components/estimate-email";
 import { EstimateImport } from "../components/estimate-import";
 import { meQuery } from "../components/layout";
-import { api, orgPath } from "../lib/api";
+import { type RevisionChangeOrder, TakeoffRevisionPanel } from "../components/takeoff-revision";
+import { api, orgPath, projectPath } from "../lib/api";
 import { mergeMessage } from "./price-list";
 
 const STATUS_CLASS: Record<EstimateSummaryDto["status"], string> = {
@@ -379,7 +381,7 @@ export interface LineForm {
 }
 
 let lineKey = 0;
-const lineFormOf = (l: EstimateDetailDto["lines"][number]): LineForm => ({
+const lineFormOf = (l: EstimateLineInput): LineForm => ({
   key: ++lineKey,
   bidItem: l.bidItem,
   category: l.category,
@@ -558,6 +560,21 @@ export function EstimatePage() {
         params: { orgId, projectId: r.project.id },
       });
     },
+  });
+  // A won bid's revised takeoff becomes a pending change order on its job.
+  const wonProjectId = q.data?.status === "won" ? q.data.projectId : null;
+  const wonJob = useQuery({
+    queryKey: ["project", orgId, wonProjectId],
+    queryFn: () => api<ProjectDetailDto>(projectPath(orgId, wonProjectId ?? "")),
+    enabled: wonProjectId !== null,
+  });
+  const revisionCo = useMutation({
+    mutationFn: (co: RevisionChangeOrder) =>
+      api<ProjectDetailDto>(projectPath(orgId, wonProjectId ?? "", "/change-orders"), {
+        method: "POST",
+        body: { number: co.number, description: co.description, items: co.items },
+      }),
+    onSuccess: (d) => qc.setQueryData(["project", orgId, wonProjectId], d),
   });
   const remove = useMutation({
     mutationFn: () => api(path, { method: "DELETE" }),
@@ -982,6 +999,36 @@ export function EstimatePage() {
               defaultBidItem={lastItem || "Base bid"}
               onAdd={(lines) => setRows(withImported(rows, lines))}
             />
+          </div>
+        )}
+        {!locked && "lines" in parsed && parsed.lines.length > 0 && (
+          <div className="mt-2">
+            <TakeoffRevisionPanel
+              label={e.label}
+              bidLines={parsed.lines}
+              rates={rates}
+              alternates={liveAlts}
+              onApply={(lines) => setRows(lines.map(lineFormOf))}
+            />
+          </div>
+        )}
+        {locked && wonJob.data && (
+          <div className="mt-2">
+            <TakeoffRevisionPanel
+              label={e.label}
+              bidLines={e.lines}
+              rates={rates}
+              alternates={e.alternates}
+              won={{
+                accepted: e.acceptedAlternates,
+                sov: wonJob.data.sovLines,
+                changeOrderNumbers: wonJob.data.changeOrders.map((c) => c.number),
+                onChangeOrder: (co) => revisionCo.mutate(co),
+                pending: revisionCo.isPending,
+                created: revisionCo.isSuccess,
+              }}
+            />
+            <ErrorText error={revisionCo.error} />
           </div>
         )}
         <ErrorText error={saveLines.error} />

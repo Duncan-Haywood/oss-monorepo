@@ -5,6 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { InsuranceRequirement } from "./insurance-requirements";
 import {
   certificateRequestEmail,
+  gapsForVendor,
+  jobSubCertificateGaps,
+  payWarningText,
   type SubCertificateGap,
   type SubCertificateInput,
   subCertificateGaps,
@@ -157,6 +160,53 @@ describe("subCertificateGaps", () => {
       ["Zed Electric", "missing"],
       ["Able Concrete", "expired"],
     ]);
+  });
+
+  it("does not let a renewal that has not started hide a lapse", () => {
+    // GL lapsed yesterday; the renewal on file starts in two weeks. The sub is uninsured today.
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "old", expiresOn: "2026-11-29" }),
+        cert({ id: "new", effectiveOn: "2026-12-14", expiresOn: "2027-12-14" }),
+        cert({ id: "w", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "expired", "old"],
+    ]);
+    expect(gaps[0]?.message).toContain("The renewal on file starts 2026-12-14");
+  });
+
+  it("reports a sub whose only certificate has not started as missing cover today", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "g", effectiveOn: "2026-12-14", expiresOn: "2027-12-14" }),
+        cert({ id: "w", kind: "workers_comp", effectiveOn: TODAY }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "missing", "g"],
+    ]);
+    expect(gaps[0]?.message).toContain("starts 2026-12-14");
+  });
+
+  it("is quiet about an expiring certificate whose renewal starts by the expiry day, not after", () => {
+    const certs = (renewalStarts: string) => [
+      cert({ id: "old", expiresOn: "2026-12-10" }),
+      cert({ id: "new", effectiveOn: renewalStarts, expiresOn: "2027-12-10" }),
+      cert({ id: "w", kind: "workers_comp" }),
+    ];
+    expect(subCertificateGaps([job("Ace Drywall")], certs("2026-12-10"), TODAY)).toEqual([]);
+    expect(
+      subCertificateGaps([job("Ace Drywall")], certs("2026-12-20"), TODAY).map((g) => [
+        g.problem,
+        g.certificateId,
+      ]),
+    ).toEqual([["expiring", "old"]]);
   });
 
   it("lists general liability before workers' compensation for one sub and job", () => {
@@ -379,6 +429,33 @@ describe("subCertificateGaps with flowed-down requirements", () => {
     ]);
   });
 
+  it("sorts a short row before an expiring one even when its vendor sorts later", () => {
+    const gaps = subCertificateGaps(
+      [job("A Soon"), job("Z Short")],
+      [
+        { ...fullGl, id: "a", vendor: "A Soon", expiresOn: "2026-12-10" },
+        cert({ id: "aw", vendor: "A Soon", kind: "workers_comp" }),
+        cert({ id: "z", vendor: "Z Short" }),
+        cert({ id: "zw", vendor: "Z Short", kind: "workers_comp" }),
+      ],
+      TODAY,
+      { p1: [GL] },
+    );
+    expect(gaps.map((g) => [g.vendor, g.problem])).toEqual([
+      ["Z Short", "short"],
+      ["A Soon", "expiring"],
+    ]);
+    expect(subsToChase(gaps).map((s) => s.vendor)).toEqual(["Z Short", "A Soon"]);
+  });
+
+  it("reads a waiver of subrogation not typed as not shown", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, {
+      p1: [{ ...GL, waiverOfSubrogation: true }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls?.join(" ")).toMatch(/[Ww]aiver of subrogation/);
+  });
+
   it("names the requirement in the request email and the weekly phrase", () => {
     const { body } = certificateRequestEmail({
       company: "Test Mechanical",
@@ -401,6 +478,92 @@ describe("subCertificateGaps with flowed-down requirements", () => {
     const [row] = subsToChase([g as SubCertificateGap]);
     expect(subToChaseText(row as ReturnType<typeof subsToChase>[number])).toBe(
       "Ace Drywall: general liability below the job's requirements (Main St Clinic).",
+    );
+  });
+});
+
+describe("jobSubCertificateGaps, gapsForVendor and payWarningText (the job-cost page)", () => {
+  const subs = [job("Ace Drywall"), job("Bolt Electric"), job("Ace Drywall", "p2", "Oak Ave")];
+
+  it("keeps one job's gaps and leaves missing ones out until the company keeps a certificate", () => {
+    expect(jobSubCertificateGaps(subs, [], "p1", TODAY)).toEqual([]);
+    const gaps = jobSubCertificateGaps(
+      subs,
+      [
+        cert({ expiresOn: "2026-11-20", archived: true }),
+        cert({ id: "c2", expiresOn: "2026-11-20" }),
+      ],
+      "p1",
+      TODAY,
+    );
+    expect(gaps.every((g) => g.projectId === "p1")).toBe(true);
+    expect(gaps.map((g) => [g.vendor, g.kind, g.problem])).toEqual([
+      ["Ace Drywall", "workers_comp", "missing"],
+      ["Bolt Electric", "general_liability", "missing"],
+      ["Bolt Electric", "workers_comp", "missing"],
+      ["Ace Drywall", "general_liability", "expired"],
+    ]);
+  });
+
+  it("shows expired and expiring ones even when nothing else is kept", () => {
+    const gaps = jobSubCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ expiresOn: "2026-12-10" }), cert({ id: "c2", kind: "workers_comp" })],
+      "p1",
+      TODAY,
+    );
+    expect(gaps.map((g) => g.problem)).toEqual(["expiring"]);
+  });
+
+  it("finds a sub's gaps by any spelling of its name", () => {
+    const gaps = jobSubCertificateGaps(subs, [cert({ vendor: "Zed Co" })], "p1", TODAY);
+    expect(gapsForVendor(gaps, "ACE Drywall, L.L.C.").map((g) => g.kind)).toEqual([
+      "general_liability",
+      "workers_comp",
+    ]);
+    expect(gapsForVendor(gaps, "")).toEqual([]);
+    expect(gapsForVendor(gaps, "Ace Drywall East")).toEqual([]);
+  });
+
+  it("says what is wrong and to hold the payment", () => {
+    const gaps = jobSubCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ expiresOn: "2026-11-20" })],
+      "p1",
+      TODAY,
+    );
+    expect(payWarningText(gaps)).toBe(
+      "Ace Drywall: no workers' compensation certificate on file; general liability expired 2026-11-20. Get a current certificate before paying them.",
+    );
+    expect(payWarningText([])).toBeNull();
+  });
+
+  it("asks for a certificate that meets the job's requirements when one falls short", () => {
+    const short: SubCertificateGap = {
+      vendor: "Ace Drywall",
+      projectId: "p1",
+      projectName: "Main St Clinic",
+      kind: "general_liability",
+      problem: "short",
+      certificateId: "c1",
+      expiresOn: "2027-06-01",
+      daysLeft: 183,
+      message: "",
+    };
+    expect(payWarningText([short])).toBe(
+      "Ace Drywall: general liability below the job's requirements. Get a certificate that meets the job's requirements before paying them.",
+    );
+  });
+
+  it("asks for the renewal when every coverage is only expiring", () => {
+    const gaps = jobSubCertificateGaps(
+      [job("Ace Drywall")],
+      [cert({ expiresOn: "2026-12-01" }), cert({ id: "c2", kind: "workers_comp" })],
+      "p1",
+      TODAY,
+    );
+    expect(payWarningText(gaps)).toBe(
+      "Ace Drywall: general liability expires 2026-12-01, in 1 day. Ask for the renewal before the next payment.",
     );
   });
 });
