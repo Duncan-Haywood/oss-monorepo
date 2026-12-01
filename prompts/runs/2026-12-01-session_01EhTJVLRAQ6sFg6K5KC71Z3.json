@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVLRAQ6sFg6K5KC71Z3",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T20:56:17Z",
+  "ended": "2026-12-01T20:58:37Z",
+  "wall_minutes": 24.58,
+  "tokens_in": 2049145,
+  "tokens_out": 8369,
+  "cost_usd": 0.964,
+  "tool_calls": 31,
+  "task": "security alerts #1865 #1866 (+#1870 #1871 #1873): osv GHSA-37g9-w4hg-h9qr on ws in pnpm lockfiles",
+  "projects": [
+    "ventures/cmmc",
+    "ventures/payapps",
+    "ventures/seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21173",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget (15000/h, shared token) was spent at PR-open time; waited ~23 min for reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared token's hourly REST budget ran out before the first PR call of this run, which blocked the open for 23 min; nothing in the prompts warns that this happens or says how to budget for it"
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "api.osv.dev and gh api /advisories are both refused, so the advisory's fixed range could not be read directly; fixed version inferred from the scanner flagging 8.21.0/8.22.0 but not 8.23.0 in the same lockfile"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "Step 3 asks for a test that fails without the fix; a lockfile override has no such unit test",
+      "did": "Ran each workspace's full suite on a frozen install instead, including the miniflare worker tests that load ws",
+      "result": "all green"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "Write about the work: a security dependency bump carries no post (prompt-0 says so)",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "pnpm override ws<8.23.0 -> 8.23.0 in three pnpm-workspace.yaml files; lockfiles regenerated with --lockfile-only (only old ws entries dropped). Siblings #1864/#1867/#1868 were claimed by other runs; #1869/#1872 are npm lockfiles left in queue. Verification: frozen install + pnpm -r test: cmmc 959+285 worker+148 billing; payapps 2314(5 skipped)+785 worker, site 58+11, packages 0 fail; seller-books 648+234, billing 0 fail.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "eea63665-f76c-5dc8-a995-acefb16cf836",
+    "transcripts": 1,
+    "first": "2026-12-01T20:56:17Z",
+    "last": "2026-12-01T21:20:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 55,
+        "output": 8369,
+        "thinking": 1107,
+        "cache_read": 1999530,
+        "cache_write_5m": 0,
+        "cache_write_1h": 49560,
+        "api_equivalent_usd": 0.964,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 55,
+      "output": 8369,
+      "thinking": 1107,
+      "cache_read": 1999530,
+      "cache_write_5m": 0,
+      "cache_write_1h": 49560,
+      "api_equivalent_usd": 0.964,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 31,
+    "tools": {
+      "Bash": 31
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 24.58,
+      "active_minutes": 24.58,
+      "model_minutes": 1.79,
+      "tool_minutes": 22.79,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "lockfile override across three workspaces plus test runs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 103.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
