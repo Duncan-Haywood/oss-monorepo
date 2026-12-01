@@ -11,6 +11,7 @@ Scale ladder (the same three-stone motif at every size):
   M   3 mm round centre, 2 mm pave sides                                                       (stacker, bangle)
   S   2 mm pave line, 4x2 baguettes                                                            (eternity, half-eternity, anklet)
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
+Stock note: the brief's calibrated list has no cushion size; the 7x7 cushion (statement ring only) needs confirming.
 """
 from pieces import *  # noqa: F401,F403
 
@@ -29,7 +30,7 @@ def _outline(shape, d, x, y, rot, k=0.6, buf=0.35):
 
 def pedestal(shape, d, zg):
     """Solid basket under a prong-set fancy stone. The stock fancy head leaves 0.3-0.45 mm walls round the light
-    hole under narrow stones (gallery and base plate, m <= 3 mm); this fills them out to 0.75 mm or more. It stops
+    hole under narrow stones (gallery and base plate, width <= 3 mm); this fills them out to 0.75 mm or more. It stops
     below the seat cone, so the stone still sits on its girdle and the light hole is still cut through."""
     l_, w_ = d
     m = min(d)
@@ -52,8 +53,9 @@ def gems(L, spec, base=BASE, bars=True, plate_on=True, z0=0.0):
         else:
             m = min(d)
             zg = z0 + base + fz(m) - 0.2
-            L.seats.append(dict(kind=kind, shape=shape, d=tuple(d), pos=(x, y, zg), rot=rot, color=col))
-            if kind == 'prong':
+            if kind != 'none':  # 'none': plate only (to join a stone placed by an earlier call)
+                L.seats.append(dict(kind=kind, shape=shape, d=tuple(d), pos=(x, y, zg), rot=rot, color=col))
+            if kind == 'prong' and m <= 3:
                 L.put(pedestal(shape, d, zg), x=x, y=y, rot=rot)
         discs.append(_outline(shape, d, x, y, rot))
         if bars and i:
@@ -153,14 +155,17 @@ def build_s43_cuff(size=None):
 
 
 @set_piece('s43-bangle', 'Pink Three-Stone Bangle', 'bracelet', SET,
-           'Slim closed bangle (64 mm) with six petite three-stone stations: a 3 mm blush between 2 mm pinks.')
+           'Slim closed bangle (64 mm): six three-stone stations (a 4 mm blush between 2.5 mm pinks) alternating with crosswise pink baguettes.')
 def build_s43_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.7 - 0.35
-        for i in range(6):
-            x = around(R, 6, i)
-            gems(L, [('round', 2.0, x - 2.9, 0, 0, 'pink'), ('round', 3.0, x, 0, 0, 'blush'),
-                     ('round', 2.0, x + 2.9, 0, 0, 'pink')], base=0.8)
+        for i in range(12):
+            x = around(R, 12, i)
+            if i % 2 == 0:
+                gems(L, [('round', 2.5, x - 4.2, 0, 0, 'pink'), ('round', 4.0, x, 0, 0, 'blush'),
+                         ('round', 2.5, x + 4.2, 0, 0, 'pink')], base=0.8)
+            else:
+                gems(L, [('baguette', (4, 2), x, 0, 90, 'pink')], base=0.8)
     return bangle('s43-bangle', lay, w=2.8, t=1.7)
 
 
@@ -198,7 +203,7 @@ def build_s43_station_necklace(size=None):
            'Upright blush radiant (6x4) studs with a pink 1.8 mm pave stone above and below (pair).', bom=BOM['stud'], qty=2)
 def build_s43_studs(size=None):
     def lay(L):
-        gems(L, [('round', 1.8, 0, -4.4, 0, 'pink'), ('radiant', (6, 4), 0, 0, 90, 'blush'), ('round', 1.8, 0, 4.4, 0, 'pink')])
+        gems(L, [('round', 1.8, 0, -4.4, 0, 'pink'), ('radiant', (6, 4), 0, 0, 90, 'blush'), ('round', 1.8, 0, 4.4, 0, 'pink')], base=0.8)
     return earring('s43-studs', lay, 'stud')
 
 
@@ -226,25 +231,40 @@ def build_s43_anklet(size=None):
            bom=BOM['tiara'])
 def build_s43_tiara(size=None):
     def lay(L):
-        # centre: octagon 8x6 upright between two 5 mm pinks
-        cy = 15.0
-        gems(L, [('round', 5.0, -7.2, cy - 1.5, 0, 'pink'), ('octagon', (8, 6), 0, cy, 90, 'blush'),
-                 ('round', 5.0, 7.2, cy - 1.5, 0, 'pink')])
-        for x in (-7.2, 0.0, 7.2):
-            L.put(capsule_chain([[x, 1.0, 0.5], [x, cy - 4.0, 0.5]], 0.6, 10))
-        L.put(plate(sg.Polygon([(-1.2, cy + 4.3), (1.2, cy + 4.3), (0.5, cy + 6.0), (-0.5, cy + 6.0)]).buffer(0.2), BASE, refine=None))
-        L.seat('bead', 2.0, 0, cy + 6.8, BASE + 0.1, 'pink')
-        L.put(M.cylinder(BASE, 1.5, 1.5, 24).translate([0, cy + 6.8, 0]))
-        # graduated spires
-        for x in [s * v for s in (-1, 1) for v in (13, 20, 27, 34, 41, 48, 55)]:
-            ax = abs(x)
-            h = 5.5 + 9.0 * max(0.0, 1 - (ax - 13) / 48.0) ** 1.3
-            L.put(capsule_chain([[x, 1.0, 0.5], [x, h - 2.4, 0.5]], 0.6, 10))
-            col = 'blush' if (ax // 7) % 2 else 'pink'
-            gems(L, [('baguette', (5, 2.5) if ax < 40 else (4, 2), x, h, 90, col),
-                     ('round', 2.5, x, h + (4.3 if ax < 40 else 3.8), 0, 'pink' if col == 'blush' else 'blush')])
-        # a low line of pave just above the rail ties the spires together
+        # centre: octagon 8x6 upright between two 5 mm pinks, a tapered baguette and a pink round above it
+        cy = 16.0
+        gems(L, [('round', 5.0, -7.4, cy - 2.0, 0, 'pink'), ('octagon', (8, 6), 0, cy, 90, 'blush'),
+                 ('round', 5.0, 7.4, cy - 2.0, 0, 'pink')])
+        gems(L, [('octagon', (8, 6), 0, cy, 90, 'blush', 'none'), ('tapered_baguette', (5, 2.5), 0, cy + 7.3, 90, 'pink'),
+                 ('round', 3.0, 0, cy + 12.0, 0, 'blush')])
+        for x in (-7.4, 0.0, 7.4):
+            L.put(capsule_chain([[x, 1.0, 0.5], [x, cy - (6.0 if x else 4.0), 0.5]], 0.65, 10))
+        # graduated spires: an upright baguette tipped with a round, joined by scalloped arches
+        tops = [(7.4, cy - 2.0)]
+        for v in (14, 21, 28, 35, 42, 49, 56):
+            h = 5.8 + 10.0 * max(0.0, 1 - (v - 14) / 42.0) ** 1.2
+            bag = (6, 3) if v < 25 else (5, 2.5) if v < 42 else (4, 2)
+            tip = 3.0 if v < 25 else 2.5 if v < 42 else 2.0
+            col = 'blush' if (v // 7) % 2 else 'pink'
+            for sgn in (-1, 1):
+                x = sgn * v
+                L.put(capsule_chain([[x, 1.0, 0.5], [x, h - 2.0, 0.5]], 0.6, 10))
+                gems(L, [('baguette', bag, x, h, 90, col),
+                         ('round', tip, x, h + bag[0] / 2 + tip / 2 + 0.9, 0, 'pink' if col == 'blush' else 'blush')])
+            tops.append((v, h))
+        for (x1, h1), (x2, h2) in zip(tops[:-1], tops[1:]):
+            y1, y2 = h1 - 0.5, h2 - 0.5
+            sag = min(3.0, min(y1, y2) - 8.0)
+            pts = [[x1 + t * (x2 - x1), y1 + t * (y2 - y1) - sag * math.sin(math.pi * t), 0.5] for t in np.linspace(0, 1, 9)]
+            xm, ym = pts[4][0], pts[4][1]
+            for sgn in (-1, 1):
+                L.put(capsule_chain([[sgn * p_[0], p_[1], p_[2]] for p_ in pts], 0.55, 10))
+                if sag < 1.5:
+                    continue
+                L.put(M.cylinder(BASE, 1.45, 1.45, 24).translate([sgn * xm, ym, 0]))
+                L.seat('bead', 2.0, sgn * xm, ym, BASE + 0.1, 'pink')
+        # a low line of pave just above the rail
         L.put(plate(sg.box(-58, 2.0, 58, 4.4), BASE, refine=None))
-        pave(L, [(x, 3.2) for x in np.arange(-56.0, 56.1, 2.8) if abs(x) > 2], 1.5, ('pink', 'blush'), z=BASE + 0.1)
+        pave(L, [(x, 3.2) for x in np.arange(-56.0, 56.1, 2.8)], 1.5, ('pink', 'blush'), z=BASE + 0.1)
     return tiara('s43-tiara', lay)
 
