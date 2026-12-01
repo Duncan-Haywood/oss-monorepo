@@ -16,6 +16,14 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
+  page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
+  Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
+  ERP. Every JobBOSS² row quotes ECI's own JobBOSS² home, pricing, quoting, integrations and
+  implementation pages, read 2026-12-01 (ECI publishes no price; the `/compare` table's figure is a
+  third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
+  in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements
@@ -1025,10 +1033,10 @@ checks the pair. No customers yet.
   length, parting kerf and remnant instead of typed by hand; a shop-wide default fallout (done
   2026-11-27, below).
   Re-audited 2026-11-28 (`portfolio/quality/audits/2026-11-28-jobshop-quote-reaudit.json` in the
-  public repository): the fixes above hold. Still open: clearing an operation's "Setup min" box sends 0
-  (`num("")` in `src/client/routes/quote-detail.tsx`) and prices no setup with no issue; make setup
-  nullable like the cycle time (blank blocks, a typed 0 is a second operation on a machine already set
-  up).
+  public repository): the fixes above hold. The open item it named, a cleared "Setup min" box sending 0
+  and pricing no setup with no issue, was fixed 2026-12-01 (re-audit
+  `2026-12-01-jobshop-quote-reaudit.json`): `setupMinutes` is nullable like the cycle time, a cleared
+  box blocks pricing with `operation_needs_setup_time`, a typed 0 (a machine already set up) prices.
 - Customer links: accept or decline online (2026-11-26, claim `quote-acceptance-link`). The quote
   email has a box (on by default) that adds "Accept or decline this quote online: <link>" under the
   footer, a clickable link in the HTML; "Copy a customer link" on the quote page makes one to send
@@ -1349,6 +1357,22 @@ checks the pair. No customers yet.
   hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
   ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
   text (each untoleranced dimension at its own range).
+- Tolerance check, ISO 2768 at the part's measured sizes (2026-12-01, every plan, claim
+  `iso-2768-untoleranced-dims`; the entry above's "Not done", from the CAD side). Why: a drawing's
+  title block usually says only "ISO 2768-m" for every untoleranced dimension, so the note fell back to
+  the 6-30 mm value even when the part's CAD file had been measured: a 5 mm pin under ISO 2768-f is
+  ±0.05 mm, half what the note said, and a 250 mm plate's long side is ±0.2 mm. With no size written
+  beside the class, the check now reads it at the part's own sizes from its linked, measured CAD file
+  (`partSizesFromGeometry`: the bounding box's sides and each hole diameter, only what the parser rates
+  medium or high, so a file with an assumed unit gives nothing), at the size whose ± is smallest, and
+  names the loosest ("ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's 12.7 mm side (overall) from
+  its CAD file (6-30 mm, ISO 2768-1); ±0.15 mm at its 101.6 mm side (overall)"). A size written with
+  the class still wins; no CAD file keeps the 6-30 mm assumption. On the RFQ review (following the CAD
+  file picker as it changes) and on the quote line. Reads only. Tests: `src/shared/tolerance.test.ts`
+  ("ISO 2768 at the part's measured sizes", values by hand from table 1);
+  `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
+  done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
+  part's, not a claim that the print leaves that dimension untoleranced.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):

@@ -194,8 +194,15 @@
     {
       "idx": 27,
       "version": "6",
-      "when": 1796132663422,
-      "tag": "0027_qbi_loss_carryforward",
+      "when": 1796119960104,
+      "tag": "0027_purchase_receipt_rebuilt",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1796146221757,
+      "tag": "0028_qbi_loss_carryforward",
       "breakpoints": true
     }
   ]

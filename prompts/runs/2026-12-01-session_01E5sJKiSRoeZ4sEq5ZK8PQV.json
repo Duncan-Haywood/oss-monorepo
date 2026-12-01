@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "Its top 'Finish first' bet PR (#21065) was conflicted (mergeable_state dirty) with a red check that was a pre-existing main failure; the --bets line says 'quiet 2+ h' but not that it needs a conflict resolve and a re-land from another branch, which costs a reading of land-your-work.md to learn."
+    },
+    {
+      "file": "ventures/seller-books (drizzle migrations)",
+      "issue": "Parallel seller-books PRs each generate the next migration number, so whichever lands second gets an add/add conflict on meta/NNNN_snapshot.json and _journal.json; the fix (take main's, delete ours, `pnpm db:generate --name <x>`) isn't written down anywhere I found."
     }
   ],
   "deviations": [
@@ -55,7 +59,7 @@
     "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/qbi-deduction, from the original PR #21065)"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3); IDEAS empty. Re-land of PR #21065 (session claude/stoic-bell-aof9wm). Verification on the merged tree: `npx biome ci .` clean (337 files), `pnpm typecheck` clean, `pnpm test:unit` 61 files / 608 tests pass, `pnpm test:worker` 49 files / 228 tests pass. risk_review.py: nothing blocked, no check triggered.",
+  "notes": "Security queue empty (exit 3); IDEAS empty. Re-land of PR #21065 (session claude/stoic-bell-aof9wm). Verification on the merged tree: `npx biome ci .` clean (337 files), `pnpm typecheck` clean, `pnpm test:unit` 61 files / 608 tests pass, `pnpm test:worker` 49 files / 228 tests pass. risk_review.py: nothing blocked, no check triggered. Second main merge at ~17:30 UTC: PR #21007 had taken migration 0027 (purchase_receipt_rebuilt), so main's 0027 files were kept and this change regenerated as 0028_qbi_loss_carryforward with `pnpm db:generate` (one ALTER TABLE, same as before). Re-verified: biome ci clean (340 files), typecheck clean, unit 62 files / 647 tests, worker 50 files / 232 tests. CI starved most of the run (checks queued 30+ min) and the shared REST budget ran out once.",
   "corrections": [],
   "redteam": null,
   "usage": {

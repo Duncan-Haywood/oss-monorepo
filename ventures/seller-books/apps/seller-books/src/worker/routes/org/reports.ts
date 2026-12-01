@@ -807,6 +807,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       files: purchaseRows.length,
       lots: new Set(purchaseRows.flatMap((r) => (r.lotId ? [r.lotId] : []))).size,
       items: new Set(purchaseRows.flatMap((r) => (r.itemId ? [r.itemId] : []))).size,
+      rebuilt: purchaseRows.filter((r) => r.rebuilt).map(purchaseReceiptZipName),
     },
   });
   const body = zip([
