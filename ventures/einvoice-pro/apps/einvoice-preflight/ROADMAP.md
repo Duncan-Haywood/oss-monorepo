@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
+  `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
+  UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
+  bound by `steuerfrei.test.mjs`). The measurement found a made-up VATEX code (`VATEX-DE-4-14`) failing BR-CL-22 while
+  the built-in checks said nothing: `tax.mjs` `inspectExemptionReasonCodes` now reports INV-075 against the 106 codes
+  in `vatex-codes.mjs` (a test fails if BR-CL-22 in `plain/en16931-ubl.json` drifts), in both editions, with
+  EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
+  categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
+  text (education code, medical reason) is caught by nothing; native German read of the page.
+
+
 - Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
   `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
   letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
@@ -440,6 +451,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `XR-015` (error, BR-CO-26), explained in EN/DE/FR/NL; BR-CO-26 and XR-015 sort as "unbeachtlich" in the
   BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
   measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
+
+- Client upload links (2026-12-01, listed here, below the dated order, to keep it out of the top-of-list merge conflicts; accountant-client-dashboard-client-upload-link): the firm gives each client a
+  private link (`/app/upload#t=...`, 1 to 365 days, 90 by default, one per client, stored as SHA-256, shown once)
+  and the client drops its invoices there without an account, instead of emailing them; each file is checked with
+  the built-in texts (no model, no fixes), metered to the firm's plan like a batch and saved to the client's history
+  marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
+  stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
+  Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
+  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
+  workspace (copied by the firm today). Both pages driven in Chromium (README).
 
 ## Must do before a public launch
 

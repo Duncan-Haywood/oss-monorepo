@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { auditRowsIn, parseAuditClauses, parseAuditMonth, planAuditImport } from "./audit-import";
+import {
+  auditRowsIn,
+  findMonthGrid,
+  parseAuditClauses,
+  parseAuditMonth,
+  parseGridMonth,
+  planAuditImport,
+} from "./audit-import";
 import { auditProgrammeCsv } from "./internal-audits";
 import { ISO9001_CLAUSES } from "./quality";
 
@@ -141,12 +148,10 @@ describe("planAuditImport", () => {
     expect(p.rows.map((r) => r.plannedOn)).toEqual(["2026-03-25", "2026-05-04"]);
   });
 
-  it("asks for an auditor column and refuses a month grid", () => {
+  it("asks for an auditor column", () => {
     const p = planAuditImport("Process,Planned\nWelding,2026-03-01", TODAY);
     expect(p.issues[0]?.message).toMatch(/No auditor column/);
     expect(p.rows).toEqual([]);
-    const grid = planAuditImport("Process,Jan,Feb,Mar\nWelding,X,,", TODAY);
-    expect(grid.issues[0]?.message).toMatch(/grid of months/);
   });
 
   it("reads the programme's own export back as the same audits", () => {
@@ -205,5 +210,151 @@ describe("planAuditImport", () => {
       ],
     ]);
     expect(auditRowsIn(csv, TODAY)).toBe(2);
+  });
+});
+
+describe("month grid headings", () => {
+  it("reads month names, months with years and Excel's month-formatted dates", () => {
+    expect(parseGridMonth("Jan")).toEqual({ month: 1, year: null });
+    expect(parseGridMonth("Sept.")).toEqual({ month: 9, year: null });
+    expect(parseGridMonth("December")).toEqual({ month: 12, year: null });
+    expect(parseGridMonth("Jan 2026")).toEqual({ month: 1, year: 2026 });
+    expect(parseGridMonth("Jan-26")).toEqual({ month: 1, year: 2026 });
+    expect(parseGridMonth("Mar '27")).toEqual({ month: 3, year: 2027 });
+    expect(parseGridMonth("2026-04")).toEqual({ month: 4, year: 2026 });
+    expect(parseGridMonth("05/2026")).toEqual({ month: 5, year: 2026 });
+    expect(parseGridMonth("2026-06-01")).toEqual({ month: 6, year: 2026 });
+    // 46023 is 2026-01-01, how a heading formatted "Jan-26" comes out of the sheet reader.
+    expect(parseGridMonth("46023")).toEqual({ month: 1, year: 2026 });
+    expect(parseGridMonth("46024")).toBeNull();
+    expect(parseGridMonth("2026-06-15")).toBeNull();
+    expect(parseGridMonth("Process")).toBeNull();
+    expect(parseGridMonth("Auditor")).toBeNull();
+    expect(parseGridMonth("12")).toBeNull();
+  });
+
+  it("needs three month columns and a scope column", () => {
+    expect(findMonthGrid([["Process", "Jan", "Feb"]])).toBeNull();
+    expect(findMonthGrid([["Owner", "Jan", "Feb", "Mar"]])).toBeNull();
+    expect(findMonthGrid([["title"], ["Process", "Jan", "Feb", "Mar"]])?.row).toBe(1);
+  });
+});
+
+const GRID = [
+  "Internal audit schedule 2026,,,,,,,,,,,,,,",
+  "Process,Clauses,Auditor,Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec,Notes",
+  "Purchasing,8.4,Pat Lee,X,,,,,,X,,,,,,Supplier audits too",
+  "CNC cell,8.5.1,Sam Roe,,,C,,,,,,,,,,",
+  "Calibration,7.1.5,Sam Roe,,,,,,,,,2026-09-14,,,,",
+  "Shipping,8.5.4,Pat Lee,,,,,,,,,,2026-11-02,,Cancelled,",
+  "Training,7.2,,,,,X,,,,,,,,,",
+  "Management review,9.3,Pat Lee,,,,,,,,,,,,,",
+  "Receiving,8.6,Outside consultant,,P,,,,,,,,,,,",
+].join("\n");
+
+describe("planAuditImport, month grid", () => {
+  const plan = planAuditImport(GRID, TODAY);
+  const issue = (line: number) =>
+    plan.issues
+      .filter((i) => i.line === line)
+      .map((i) => i.message)
+      .join(" | ");
+
+  it("reads one planned audit per mark, the year from the title row", () => {
+    expect(plan.layout).toBe("grid");
+    expect(plan.columns).toMatchObject({
+      process: "Process",
+      clauses: "Clauses",
+      auditor: "Auditor",
+      summary: "Notes",
+      status: null,
+      completedOn: null,
+    });
+    expect(plan.columns.plannedOn).toMatch(/12 month columns, Jan to Dec \(2026/);
+    expect(
+      plan.rows.map((r) => [r.line, r.title, r.plannedOn, r.plannedMonthOnly, r.status]),
+    ).toEqual([
+      [3, "Purchasing", "2026-01-31", true, "planned"],
+      [3, "Purchasing", "2026-07-31", true, "planned"],
+      [4, "CNC cell", "2026-03-31", true, "planned"],
+      [5, "Calibration", "2026-09-14", false, "planned"],
+      [6, "Shipping", "2026-12-31", true, "cancelled"],
+      [9, "Receiving", "2026-02-28", true, "planned"],
+    ]);
+    expect(plan.rows[0]).toMatchObject({
+      auditorCell: "Pat Lee",
+      summary: "Supplier audits too",
+      completedOn: null,
+    });
+    expect(nums(plan.rows[2]?.clauseIds ?? [])).toEqual(["8.5.1"]);
+  });
+
+  it("keeps a date written in its own month and leaves out one in the wrong month", () => {
+    const p = planAuditImport(
+      [
+        "Audit programme 2026,,,,",
+        "Area,Auditor,Jan,Feb,Mar",
+        "Welding,Pat,2026-01-20,,",
+        "Paint,Pat,,2026-03-05,",
+      ].join("\n"),
+      TODAY,
+    );
+    expect(p.rows.map((r) => [r.title, r.plannedOn, r.plannedMonthOnly])).toEqual([
+      ["Welding", "2026-01-20", false],
+    ]);
+    expect(p.issues.find((i) => i.line === 4)?.message).toMatch(/not in that month/);
+  });
+
+  it("says why a mark comes in planned or a row is left out", () => {
+    expect(issue(4)).toMatch(/reads as done, but the grid gives no date done/);
+    expect(issue(7)).toMatch(/no auditor, so its 1 audit \(Apr\) is left out/);
+    expect(issue(8)).toBe("");
+  });
+
+  it("reads a date in its own month's column as that day, and leaves out one in another month", () => {
+    expect(issue(5)).toBe("");
+    expect(issue(6)).toMatch(/Oct holds the date 2026-11-02, which is not in that month/);
+  });
+
+  it("takes the year from the headings when each gives one, across a July-to-June year", () => {
+    const p = planAuditImport(
+      "Process,Auditor,Jul 2026,Aug 2026,Jan 2027,Feb 2027\nWelding,Pat,,,X,\nPaint,Pat,X,,,X",
+      TODAY,
+    );
+    expect(p.rows.map((r) => [r.title, r.plannedOn])).toEqual([
+      ["Welding", "2027-01-31"],
+      ["Paint", "2026-07-31"],
+      ["Paint", "2027-02-28"],
+    ]);
+  });
+
+  it("refuses a grid whose year it cannot read rather than guess one", () => {
+    const none = planAuditImport("Process,Auditor,Jan,Feb,Mar\nWelding,Pat,X,,", TODAY);
+    expect(none.rows).toEqual([]);
+    expect(none.issues[0]?.message).toMatch(/no year and none is written above/);
+    const two = planAuditImport(
+      "Schedule 2025 (revised 2026),,,,\nProcess,Auditor,Jan,Feb,Mar\nWelding,Pat,X,,",
+      TODAY,
+    );
+    expect(two.issues[0]?.message).toMatch(/2025 and 2026 are both written/);
+    const fiscal = planAuditImport(
+      "FY 2026,,,,,\nProcess,Auditor,Oct,Nov,Dec,Jan\nWelding,Pat,X,,,",
+      TODAY,
+    );
+    expect(fiscal.issues[0]?.message).toMatch(/cannot be read/);
+    const mixed = planAuditImport("Process,Auditor,Jan 2026,Feb,Mar\nWelding,Pat,X,,", TODAY);
+    expect(mixed.issues[0]?.message).toMatch(/some do not/);
+  });
+
+  it("counts bare numbers as marks, not days, and still reads a list with a Month column", () => {
+    const p = planAuditImport(
+      "Audits 2026,,,,\nProcess,Auditor,Jan,Feb,Mar\nWelding,Pat,15,,1",
+      TODAY,
+    );
+    expect(p.rows.map((r) => r.plannedOn)).toEqual(["2026-01-31", "2026-03-31"]);
+    const list = planAuditImport("Process,Month,Auditor\nWelding,March 2026,Pat", TODAY);
+    expect(list.layout).toBe("list");
+    expect(list.rows[0]?.plannedOn).toBe("2026-03-31");
+    expect(auditRowsIn(GRID, TODAY)).toBe(6);
   });
 });
