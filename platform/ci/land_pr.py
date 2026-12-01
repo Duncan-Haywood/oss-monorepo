@@ -116,8 +116,22 @@ def resolve(repo, number, api=gh):
     return pr
 
 
+def latest_runs(runs):
+    """The newest run of each check name. Marking a draft ready reruns the gates in a new check
+    suite, and the old suite's run of the same name ends `cancelled`; counting it stopped
+    `checks --ready --wait` at once with RED risk-review while the rerun sat queued (#21055,
+    2026-12-01). Run ids grow with time, so the highest id per name is the live one."""
+    best = {}
+    for r in runs:
+        name = r.get("name")
+        if name not in best or (r.get("id") or 0) > (best[name].get("id") or 0):
+            best[name] = r
+    return list(best.values())
+
+
 def summarize_checks(runs):
     """(state, lines): state is 'red', 'pending' or 'green'."""
+    runs = latest_runs(runs)
     lines, red, pending = [], [], []
     for r in runs:
         if r.get("status") != "completed":

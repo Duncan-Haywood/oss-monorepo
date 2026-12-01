@@ -41,6 +41,10 @@
   {
    "file": "platform/ci/slug_dupe.py",
    "issue": "Run while promptctl measure ran in the background: shallow.lock was held, so it read a stale origin/main with only a warning. Measure and slug_dupe should not overlap."
+  },
+  {
+   "file": "platform/ci/land_pr.py",
+   "issue": "checks --ready --wait 1800 exited RED within a minute on the cancelled pre-ready risk-review run while its rerun was queued; fixed here (P124)."
   }
  ],
  "deviations": [
@@ -59,7 +63,7 @@
  ],
  "writeups": [],
  "goal": null,
- "notes": "Backlog ids: P122, P123 (filed done). Verification: cd platform/ci && python3 -m unittest test_quality_metrics test_quality_audit (80 OK), test_stalled_prs test_land_pr test_owner_held_prs (71 OK); promptctl validate OK. New P122 test fails without the fix. No post: tool-internal fix with no reader-facing story; the backlog rows carry the evidence.",
+ "notes": "Backlog ids: P122, P123, P124 (filed done). Verification: cd platform/ci && python3 -m unittest test_quality_metrics test_quality_audit (80 OK), test_stalled_prs test_land_pr test_owner_held_prs (71 OK); promptctl validate OK. New P122 test fails without the fix. No post: tool-internal fix with no reader-facing story; the backlog rows carry the evidence. P124 found while landing: land_pr checks --ready --wait exited RED on the cancelled pre-ready risk-review run; test_land_pr OK after the fix.",
  "corrections": [],
  "redteam": null,
  "usage": {
