@@ -10,7 +10,7 @@ Scale ladder (same swan, smaller wing stone):
   XL  length 15 mm, white pear 8x5 wing, 2 mm blush crown stone   (largest; spare scale)
   L   length 12 mm, white pear 6x4 wing, 1.5 mm blush crown stone (statement, cuff and tiara centre)
   M   length 9 mm,  white pear 5x3 wing, 1.5 mm blush crown stone (pendant, cuff, drops, stations)
-  S   length 6.5 mm, raised metal wing, pearl-tipped crown        (stacker, kiss ring, studs, anklet)
+  S   length 8 mm,  raised metal wing, pearl-tipped crown        (stacker, kiss ring, studs, anklet)
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
 """
 from pieces import *  # noqa: F401,F403
@@ -21,7 +21,7 @@ PT = 0.95  # plate thickness
 SWAN = dict(XL=dict(len=15.0, wing=('pear', 8, 5), crown=2.0),
             L=dict(len=12.0, wing=('pear', 6, 4), crown=1.5),
             M=dict(len=9.0, wing=('pear', 5, 3), crown=1.5),
-            S=dict(len=6.5, wing=None, crown=None))
+            S=dict(len=8.0, wing=None, crown=None))
 
 
 def _ell(cx, cy, a, b, n=72):
@@ -61,19 +61,19 @@ def swan_parts(size='M', wing=True, crown_stone=True, wing_color='white', crown_
     c = SWAN[size]
     s = c['len'] / 10.0
     P = lambda x, y: (x * s, y * s)
-    nw = lambda w: max(1.05, w * s)
+    nw = lambda w: max(1.0, w * s)
     body = _ell(*P(-0.5, 1.6), 4.0 * s, 1.6 * s)
     body = body.intersection(sg.box(-9 * s, 0.3 * s, 9 * s, 9 * s)).buffer(0.3 * s).buffer(-0.3 * s)
     tail = sg.Polygon([P(-3.2, 1.3), P(-5.1, 3.6), P(-4.6, 2.2), P(-2.4, 3.0)]).buffer(0.25 * s)
     neck_c = _smooth([P(2.7, 2.2), P(3.6, 3.3), P(3.5, 4.7), P(2.7, 5.9), P(2.45, 7.0), P(2.9, 7.85)], 48)
     neck = _stroke(neck_c, nw(1.25), nw(0.85))
-    hr = max(0.72, 0.58 * s)
+    hr = max(0.62, 0.58 * s)
     hx, hy = P(3.25, 7.95)
     head = sg.Point(hx, hy).buffer(hr, 32)
     beak = sg.Polygon([(hx + 0.35 * hr, hy + 0.55 * hr), (hx + 1.35 * s + 0.15, hy - 0.45 * s),
                        (hx + 0.5 * hr, hy - 0.45 * hr)]).buffer(0.28)
     # crown on the head: a band and three points
-    cw, ch = max(2.3, 1.9 * s), max(1.8, 1.55 * s)
+    cw, ch = max(2.1, 1.9 * s), max(1.6, 1.55 * s)
     cb = hy + hr - 0.3
     cx0 = hx - 0.15 * s
     crown = [sg.box(cx0 - cw / 2, cb, cx0 + cw / 2, cb + 0.45 * ch).buffer(0.12)]
@@ -214,7 +214,7 @@ def build_s35_ring_lake(size=6.0):
         L.put(plate(so.unary_union(crown).buffer(0.2).buffer(-0.2), PT, refine=None))
         y0 = oy - l / 2 - 0.6
         for sgn in (1, -1):
-            put_swan(L, 'S', sgn * 6.9, y0, face=-sgn)
+            put_swan(L, 'S', sgn * 6.7, y0, face=-sgn)
         ripple(L, -10.0, 10.0, y0 + 0.25, 0.28, 5)
     return ring('s35-ring-lake', lay, size, 'split', gap_top=4.0)
 
@@ -332,7 +332,11 @@ def build_s35_station_necklace(size=None):
 @set_piece('s35-studs', 'Swan Princess Studs', 'earrings', SET,
            'Little crowned swan studs (pair) with a blush stone in each crown.', bom=BOM['stud'], qty=2)
 def build_s35_studs(size=None):
-    return earring('s35-studs', lambda L: put_swan(L, 'S', 0, -3.6, crown_d=1.5), 'stud')
+    # earring() puts the post pad at the bounding-box centre, which on a swan is empty air beside the neck;
+    # build the stud directly with the pad under the body, near the centre of mass
+    lay = lambda L: put_swan(L, 'S', 0, -3.6, crown_d=1.5)
+    pad = M.cylinder(0.9, 1.3, 1.3, 32).translate([-0.6, -3.6 + 1.4, -0.6])
+    return flat_piece('s35-studs', 'earrings', lay, [pad])
 
 
 @set_piece('s35-drops', 'Swan Princess Drops', 'earrings', SET,
@@ -362,23 +366,57 @@ def build_s35_anklet(size=None):
     return station('s35-anklet', 'anklet', lay)
 
 
+def crown_front(L, x, y, w=8.0, h=6.0, center=('round', 2.5, 'white')):
+    """a larger three-point crown (band bottom at y) with pearl-bead side tips and a stone on the centre point."""
+    band = 0.3 * h
+    geom = [sg.box(x - w / 2, y, x + w / 2, y + band).buffer(0.3).buffer(-0.3)]
+    for k, dx in enumerate((-w / 2 + 0.9, 0.0, w / 2 - 0.9)):
+        ty = y + (h if k == 1 else 0.78 * h)
+        geom.append(sg.Polygon([(x + dx - 1.0, y + band - 0.2), (x + dx, ty), (x + dx + 1.0, y + band - 0.2)]))
+        if k == 1:
+            _, d, col = center
+            geom.append(sg.Point(x + dx, ty).buffer(d / 2 + 0.5, 32))
+            L.seat('prong4', d, x + dx, ty, PT + 0.43 * d + 0.45, col)
+        else:
+            L.put(M.sphere(0.65, 16).translate([x + dx, ty, PT * 0.5]))
+    # a row of pearl beads along the band
+    for bx in np.linspace(-w / 2 + 0.9, w / 2 - 0.9, 6):
+        L.put(M.sphere(0.45, 14).translate([x + bx, y + band / 2, PT - 0.05]))
+    L.put(plate(so.unary_union(geom).buffer(0.25).buffer(-0.25), PT, refine=None))
+
+
 @set_piece('s35-tiara', 'Swan Princess Tiara', 'tiara', SET,
-           'Two large swans meet beak to beak over a blush stone at the centre; smaller swans swim toward them '
-           'on a rippling lake, with white stones rising like spray. For a stock tiara band.', bom=BOM['tiara'])
+           'Two large crowned swans meet beak to beak over a 6 mm blush heart beneath a pearl-tipped crown; '
+           'smaller swans swim toward them on a rippling lake, carrying a garland of white stones that rises '
+           'to the centre. For a stock tiara band.', bom=BOM['tiara'])
 def build_s35_tiara(size=None):
     def lay(L):
         y0 = 2.0
-        swan_kiss(L, 'L', 0, y0, gem=('heart', 6), ripples=False)
+        info = swan_kiss(L, 'XL', 0, y0, gem=('heart', 6), ripples=False)
+        crown_front(L, 0, info['gem_y'] + 2.6, w=7.0, h=6.5)
+        tops = {}
         for sgn in (1, -1):
-            put_swan(L, 'M', sgn * 27, y0, face=-sgn)
-            put_swan(L, 'S', sgn * 47, y0, face=-sgn, crown_d=1.5)
+            for sz, x in (('M', 27.0), ('S', 47.0)):
+                inf = put_swan(L, sz, sgn * x, y0, face=-sgn)
+                s = SWAN[sz]['len'] / 10.0
+                tops[(sgn, sz)] = (sgn * (x - (inf['head'][0] - 0.15 * s)), y0 + inf['top'] + 0.6)
         ripple(L, -63, 63, y0 + 0.3, 0.45, 16, r=0.5)
-        # spray: white stones on fine stems rising between the swans
+        s = SWAN['XL']['len'] / 10.0
+        xl_cx = 10.35 - (3.25 * s - 0.15 * s)
         for sgn in (1, -1):
-            for x, h, d in ((15.5, 9.0, 2.5), (19.0, 6.0, 2.0), (37.5, 7.0, 2.0), (56.0, 5.0, 2.0)):
-                xx = sgn * x
-                L.put(capsule_chain([[xx, y0 + 0.5, 0.5], [xx, y0 + h - d / 2, 0.5]], 0.5, 10))
-                L.put(plate(sg.Point(xx, y0 + h).buffer(d / 2 + 0.45, 32), PT, refine=None))
-                L.seat('bezel' if d < 2.3 else 'prong4', d, xx, y0 + h,
-                       PT + (0.25 if d < 2.3 else 0.43 * d + 0.45), 'white')
+            pts = [(sgn * 63.5, 2.2), tops[(sgn, 'S')], tops[(sgn, 'M')],
+                   (sgn * 15.0, 16.2), (sgn * (xl_cx + 1.6), y0 + info['top'] - 0.4)]
+            pts = sorted(pts, key=lambda p: abs(p[0]), reverse=True)
+            curve = _smooth(pts, 80)
+            L.put(capsule_chain([[px, py, 0.55] for px, py in curve], 0.55, 10))
+            # white stones along the garland, between the swans
+            for xs in (55.5, 37.0, 19.0):
+                j = int(np.argmin(np.abs(curve[:, 0] - sgn * xs)))
+                px, py = curve[j]
+                d = 2.5 if xs == 19.0 else 2.0
+                L.put(plate(sg.Point(px, py).buffer(d / 2 + 0.5, 32), PT, refine=None))
+                if d < 2.3:
+                    L.seat('bezel', d, px, py, PT + 0.25, 'white')
+                else:
+                    L.seat('prong4', d, px, py, PT + 0.43 * d + 0.45, 'white')
     return tiara('s35-tiara', lay)
