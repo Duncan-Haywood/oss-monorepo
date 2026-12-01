@@ -1647,8 +1647,12 @@ nothing to copy. No customers yet. Paid plans are dark
   has no contract with the owner), not filed suggests "not owed". The user still clicks: privity is
   theirs to know, and nothing is answered for them. Once owed, the notice's address is shown where
   the copy is recorded. Job history records the change.
-  Not done: the fields on the job page itself (they are asked from the affidavit, where they
-  matter); weekends and holidays.
+  The fields on the job page itself done 2026-12-01 (ga-noc-on-job-page): the lien deadline panel
+  asks "Was a notice of commencement filed" on a private Georgia job, or once saved, with the
+  contractor's name and address shown only after a yes (cleared on a no or not known, as the
+  affidavit's question does), and sends them in the PATCH only while shown; saving the panel also
+  refreshes the waiver list, which carries the answer (`test/unit/lien-deadline-panel.test.tsx`).
+  Not done: weekends and holidays.
 
 - GC billing cutoff (2026-11-26, every plan): GCs commonly take pay applications by a day of the month
   ("by the 25th for that month's draw"), and one that arrives late can wait a whole cycle. Each job
