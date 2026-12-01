@@ -38,6 +38,10 @@ import path from "node:path";
  * @typedef {{ id: string, accountId: string, clientId: string, createdAt: string, lang: string, profile: string,
  *   totals: { files: number, passed: number, failed: number, fixable: number }, files: RunFile[],
  *   jobs?: import("./progress.mjs").RunJob[] }} Run
+ * A client's upload link (server.mjs, "Client upload links"): the SHA-256 of the link's secret, one per client.
+ * @typedef {{ accountId: string, clientId: string, hash: string, createdAt: string, expiresAt: string, lastUsedAt: string | null }} UploadLink
+ * What the firm sees of its link: never the hash.
+ * @typedef {{ clientId: string, createdAt: string, expiresAt: string, lastUsedAt: string | null }} UploadLinkInfo
  * @typedef {{ accountId: string, period: string, documents: number, llmExplanations: number, errorDocuments: number }} Usage
  *   `errorDocuments`: of `documents`, the invoices a check found errors in that month (the metered
  *   API plan's "explained" unit, plans.mjs meterStatement). Counted for every plan, capped by none.
@@ -69,8 +73,11 @@ import path from "node:path";
  * @typedef {{ accounts: Account[], apiKeys: ApiKey[], clients: Client[], runs: Run[], usage: Usage[],
  *   subscriptions: Subscription[], pendingCheckouts: PendingCheckout[], webhookEvents: WebhookEvent[],
  *   meteredDocuments: MeteredDocument[], adminAudit: AdminAuditEntry[], emailTokens: EmailToken[],
- *   usageCharges: UsageCharge[], digestSends: DigestSend[] }} Data
+ *   usageCharges: UsageCharge[], digestSends: DigestSend[], uploadLinks: UploadLink[] }} Data
  */
+
+/** @param {UploadLink} l @returns {UploadLinkInfo} */
+export const uploadLinkInfo = (l) => ({ clientId: l.clientId, createdAt: l.createdAt, expiresAt: l.expiresAt, lastUsedAt: l.lastUsedAt ?? null });
 
 /** @param {string} prefix */
 export const newId = (prefix) => `${prefix}_${randomBytes(10).toString("base64url")}`;
@@ -90,6 +97,7 @@ const emptyData = () => ({
   emailTokens: [],
   usageCharges: [],
   digestSends: [],
+  uploadLinks: [],
 });
 
 /** The recorded-price and lifecycle fields, null when absent. @returns {SubscriptionRecord} */
@@ -322,8 +330,54 @@ export class MemoryStore {
     this.data.clients = this.data.clients.filter((c) => !(c.accountId === accountId && c.id === id));
     if (this.data.clients.length === before) return false;
     this.data.runs = this.data.runs.filter((r) => !(r.accountId === accountId && r.clientId === id));
+    this.data.uploadLinks = (this.data.uploadLinks ?? []).filter((l) => !(l.accountId === accountId && l.clientId === id));
     this.persist();
     return true;
+  }
+
+  // --- client upload links (one per client; the hash of the link's secret is the credential) ---
+  /**
+   * Creates the client's upload link, replacing any earlier one (whose link stops working); null
+   * when the client is not this account's.
+   * @param {string} accountId @param {string} clientId @param {{ hash: string, expiresAt: string }} input
+   * @returns {Promise<UploadLinkInfo | null>}
+   */
+  async setUploadLink(accountId, clientId, input) {
+    if (!this.data.clients.some((c) => c.accountId === accountId && c.id === clientId)) return null;
+    this.data.uploadLinks = (this.data.uploadLinks ?? []).filter((l) => !(l.accountId === accountId && l.clientId === clientId));
+    const link = { accountId, clientId, hash: input.hash, createdAt: this.now().toISOString(), expiresAt: input.expiresAt, lastUsedAt: null };
+    this.data.uploadLinks.push(link);
+    this.persist();
+    return uploadLinkInfo(link);
+  }
+
+  /** The client's link, expired or not, without its hash. @param {string} accountId @param {string} clientId @returns {Promise<UploadLinkInfo | null>} */
+  async getUploadLink(accountId, clientId) {
+    const link = (this.data.uploadLinks ?? []).find((l) => l.accountId === accountId && l.clientId === clientId);
+    return link ? uploadLinkInfo(link) : null;
+  }
+
+  /** @param {string} accountId @param {string} clientId */
+  async deleteUploadLink(accountId, clientId) {
+    const before = (this.data.uploadLinks ?? []).length;
+    this.data.uploadLinks = (this.data.uploadLinks ?? []).filter((l) => !(l.accountId === accountId && l.clientId === clientId));
+    if (this.data.uploadLinks.length === before) return false;
+    this.persist();
+    return true;
+  }
+
+  /**
+   * The upload page's lookup: the hash is the credential, so like the API-key lookup this reads
+   * across accounts. An expired link is null. Records the use.
+   * @param {string} hash @returns {Promise<{ accountId: string, clientId: string, expiresAt: string } | null>}
+   */
+  async findUploadLinkByHash(hash) {
+    const t = this.now().toISOString();
+    const link = (this.data.uploadLinks ?? []).find((l) => l.hash === hash && l.expiresAt > t);
+    if (!link) return null;
+    link.lastUsedAt = t;
+    this.persist();
+    return { accountId: link.accountId, clientId: link.clientId, expiresAt: link.expiresAt };
   }
 
   // --- runs (batch uploads) ---

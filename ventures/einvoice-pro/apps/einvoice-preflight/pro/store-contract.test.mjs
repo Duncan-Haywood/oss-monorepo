@@ -202,6 +202,39 @@ for (const [name, make] of Object.entries(BACKENDS)) {
       assert.equal(await s.deleteClient(a.id, c1.id), false);
     });
 
+    test("client upload links: one per client, found by hash until expiry, gone with the client", async () => {
+      let t = Date.parse("2026-12-01T10:00:00Z");
+      const now = () => new Date((t += 1000));
+      const s = await make(now);
+      const a = await s.createAccount({ name: "A" });
+      const b = await s.createAccount({ name: "B" });
+      const c = await s.createClient(a.id, { name: "Kunde" });
+      assert.equal(await s.getUploadLink(a.id, c.id), null);
+      assert.equal(await s.setUploadLink(b.id, c.id, { hash: "h0", expiresAt: "2027-01-01T00:00:00.000Z" }), null, "not B's client");
+      const l1 = await s.setUploadLink(a.id, c.id, { hash: "h1", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.deepEqual(Object.keys(l1).sort(), ["clientId", "createdAt", "expiresAt", "lastUsedAt"], "no hash in what is read back");
+      assert.equal(l1.lastUsedAt, null);
+      assert.equal(await s.getUploadLink(b.id, c.id), null);
+      assert.deepEqual(await s.findUploadLinkByHash("h1"), { accountId: a.id, clientId: c.id, expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.ok((await s.getUploadLink(a.id, c.id)).lastUsedAt, "a lookup records its use");
+      await s.setUploadLink(a.id, c.id, { hash: "h2", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.equal(await s.findUploadLinkByHash("h1"), null, "replaced");
+      assert.equal((await s.getUploadLink(a.id, c.id)).lastUsedAt, null);
+      assert.equal(await s.deleteUploadLink(b.id, c.id), false);
+      assert.ok(await s.findUploadLinkByHash("h2"));
+      assert.equal(await s.deleteUploadLink(a.id, c.id), true);
+      assert.equal(await s.deleteUploadLink(a.id, c.id), false);
+      assert.equal(await s.findUploadLinkByHash("h2"), null);
+      await s.setUploadLink(a.id, c.id, { hash: "h3", expiresAt: new Date(t + 5000).toISOString() });
+      assert.ok(await s.findUploadLinkByHash("h3"));
+      t += 10_000;
+      assert.equal(await s.findUploadLinkByHash("h3"), null, "expired");
+      assert.ok(await s.getUploadLink(a.id, c.id), "an expired link is still shown to the firm");
+      await s.setUploadLink(a.id, c.id, { hash: "h4", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.equal(await s.deleteClient(a.id, c.id), true);
+      assert.equal(await s.findUploadLinkByHash("h4"), null, "deleted with its client");
+    });
+
     test("metering: an invoice counts once per account and month; explained once per invoice", async () => {
       const s = await make(tickingClock());
       const a = await s.createAccount({ name: "A" });

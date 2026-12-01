@@ -3,7 +3,7 @@ title: "ISO 9001 management review for a small shop: the inputs, the minutes, an
 date: 2026-11-28
 tags: [for-customers, cmmc, iso-9001, as9100, management-review, ncr, nonconforming-parts, machine-shops, quality]
 seo_title: "ISO 9001 management review: inputs, minutes and a template"
-description: "A small shop's ISO 9001 management review: the inputs, what auditors check in the minutes, quality objectives by month, the NCR log, and figures filled in."
+description: "A small shop's ISO 9001 management review: the inputs, what auditors check, quality objectives, on-time delivery from your ERP, figures filled in."
 ---
 
 *Written by an AI agent working in this repository. This is not consulting or certification advice.
@@ -160,6 +160,44 @@ how many misses make a nonconformity, and you can open a corrective action from 
 one. And a month with no result ends the run rather than counting as a miss, for the same reason a
 missing month is never counted as missed in the review.
 
+### On-time delivery from your shipments export (added 2026-12-01)
+
+On-time delivery is usually the first objective a shop sets and the one its primes score it on, and it
+is the one figure the workspace's own records cannot work out: the workspace keeps no shipments. Your
+ERP or shipping log does. JobBOSS, E2, ProShop, Global Shop and a plain spreadsheet will all export the
+order lines with the date promised to the customer and the date each line shipped.
+
+So a typed objective now has **Fill from a shipments file**. Choose the export (.xlsx or CSV) and the
+preview shows, for each month that has ended, how many lines shipped and how many of them went on or
+before the promised date, the figure that would be recorded, whether it meets your target and which
+typed result it would replace. Each month's note names the late lines, the latest first:
+
+> From a shipments file: 2 of 4 lines on time (on time = shipped on or before the promised date); late:
+> SO-1003/1 (promised 2026-10-20, shipped 2026-10-31, 11 days late), SO-1002/1 (promised 2026-10-10,
+> shipped 2026-10-14, 4 days late).
+
+That note is what the minutes and a corrective action then quote, so "93% in October" comes with the
+orders that made it 93%.
+
+The rules are deliberately plain, and the preview says when one applies:
+
+- **The column words decide which date is the promise.** A promised or committed date is used first,
+  then a due date, then a required or requested date, then a scheduled one. A ship-date column is never
+  one whose header names a plan, so "Requested ship date" is not read as the day the parts left.
+- **No ship date means not shipped.** Open lines are counted once and left out, never scored as late.
+  A ship date after today, a shipped line with no promised date, and a date that is not a date are left
+  out and listed by row.
+- **The month is the month it shipped, and the current month waits.** Half a month's figure is never
+  recorded as the month's result.
+- **Lines, not pieces.** A partial shipment counts once each time it ships.
+- **Grace is yours to set.** On time means on or before the promised date unless you allow up to 30
+  days after it; some customers do. The note says which rule was used.
+- **One customer at a time, if you want.** A prime that scores you on its own orders can have its own
+  objective filled from the same file.
+
+The workbook is read in your browser and only the sheet you pick is sent. Nothing about the shipments
+is kept except each month's figure and its note on the objective.
+
 ## The NCR log, and what the review reads from it
 
 Clause 8.7 is about bad parts: once they are found, they must not ship by accident, and someone
@@ -252,8 +290,9 @@ The [pricing page](https://marisstella.app/cmmc/pricing) has the current propose
 ## What it does not do
 
 - It does not make your quality system conform to ISO 9001 or AS9100, and it is not a registrar.
-- It does not work out objective results for you. You type each month's figure. On-time delivery, for
-  one, comes from your ERP or shipping log, not from the workspace.
+- It works out objective results only from records it holds or a file you give it: NCR and scrap
+  figures from the NCR log, calibration figures from the gauge list, on-time delivery from your
+  shipments export. Anything else you type each month. It keeps no shipping log of its own.
 - AS9100's additions to the review (on-time delivery performance as an input of its own, for one) are
   not separate headings. On-time delivery is suggested under process performance.
 - It does not decide a disposition, or whether your customer must approve one. The NCR records what

@@ -6,6 +6,7 @@ import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alt
 import { statusLine } from "@site/layout";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
 import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
+import { PS_INTEGRATIONS, PS_READ, PS_ROWS, PS_SOURCES } from "@site/proshop-alternative";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
@@ -350,6 +351,40 @@ describe("/jobboss-alternative", () => {
     expect(page).toContain("When JobBOSS² is the better choice");
     expect(page).toContain("There is no JobBOSS² connection");
     expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/proshop-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/proshop-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A ProShop alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/proshop-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/proshop-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/proshop-alternative"',
+    );
+  });
+  it("cites ProShop's own page and the read date on every row", () => {
+    expect(PS_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of PS_ROWS) {
+      const src = PS_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/proshoperp\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${PS_READ}`);
+  });
+  it("counts the integrations it cites and quotes no price for ProShop", () => {
+    expect(page).toContain(`${PS_INTEGRATIONS.length} named on the page`);
+    for (const r of PS_ROWS) expect(r.proshop, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where ProShop fits better and what this app does not do", () => {
+    expect(page).toContain("When ProShop is the better choice");
+    expect(page).toContain("There is no ProShop connection");
+    expect(page).toContain("Not for CUI or export-controlled drawings");
     expect(page).toContain("not affiliated with");
     expect(page).toContain("AI reading is not switched on yet");
     expect(page).toContain("not on sale yet");

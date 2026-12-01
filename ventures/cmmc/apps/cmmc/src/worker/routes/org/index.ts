@@ -157,6 +157,7 @@ import {
   RESPONSIBILITIES,
   sharesByControl,
 } from "@shared/service-providers";
+import { CUSTOMER_MAX, MAX_GRACE_DAYS } from "@shared/shipments-import";
 import {
   MAX_RECEIPTS_PER_ORG,
   RECEIPT_NOTES_MAX,
@@ -373,6 +374,7 @@ import {
   createObjective,
   deleteObjective,
   deleteResult,
+  importShipments,
   objectiveList,
   objectiveResultsCsv,
   raiseObjectiveCorrectiveAction,
@@ -2726,6 +2728,27 @@ routes.put(
         value: body.value,
         note: body.note ?? "",
       }),
+    );
+  },
+);
+// On-time delivery from the shop's own shipments export: preview, then apply into a typed objective.
+routes.post(
+  "/quality-objectives/:id/shipments-import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+      graceDays: z.number().int().min(0).max(MAX_GRACE_DAYS).optional(),
+      customer: z.string().max(CUSTOMER_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await importShipments(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
     );
   },
 );

@@ -152,6 +152,20 @@ describe("reading a time report into WH-347 hours", () => {
     expect(res.skippedRows).toBe(1);
   });
 
+  it("skips Subtotal lines like Total lines, in the date or the name column", () => {
+    const res = hours(
+      "Date,Last Name,First Name,Hours\n2026-11-16,Lopez,Ana,8\nSubtotal,,,8\n2026-11-16,Sub-total,,8",
+    );
+    expect(res.errors).toEqual([]);
+    expect(res.entries.map((e) => e.lastName)).toEqual(["Lopez"]);
+    expect(res.skippedRows).toBe(2);
+  });
+
+  it("keeps a one-letter first name as the first name, not a middle initial", () => {
+    const res = hours("Date,Last Name,First Name,Hours\n2026-11-16,Lopez,J,8");
+    expect(res.entries[0]).toMatchObject({ lastName: "Lopez", firstName: "J", mi: "" });
+  });
+
   it("needs an employee and hours column to find the header", () => {
     expect(readTimesheetReport("Date,Amount\n2026-11-16,100")).toBeNull();
   });
