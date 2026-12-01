@@ -8081,7 +8081,7 @@ this table matches what it shows.
 Each callout's full zone in inches and millimetres, and its band. * The zone depends on the feature's size; shown for the size named.
 CalloutMeansZoneBand
 
-+/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
++/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseØ80 ISO 2768-fThe class 'fine' with the size written beside it: ±0.15 mm on a dimension over 30 up to 120 mm0.0118 in0.300 mmStandardH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
 
 ### ISO 2768: the general tolerance in the title block
 
@@ -8089,10 +8089,10 @@ A drawing that says "ISO 2768-m" (often with a second letter, K, H or L, for the
 tolerances) sets the tolerance of every dimension that has none of its own. The value grows with the
 size of the dimension. The linear values from ISO 2768-1, in millimetres either way:
 
-ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. Larger sizes are in the standard.
-Classover 0.5–3over 3–6over 6–30over 30–120over 120–400
+ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. A dash: the standard gives no value for that class at that size.
+Classover 0.5–3over 3–6over 6–30over 30–120over 120–400over 400–1000over 1000–2000over 2000–4000
 
-f (fine)±0.05±0.05±0.1±0.15±0.2m (medium)±0.1±0.1±0.2±0.3±0.5c (coarse)±0.2±0.3±0.5±0.8±1.2v (very coarse)—±0.5±1±1.5±2.5
+f (fine)±0.05±0.05±0.1±0.15±0.2±0.3±0.5—m (medium)±0.1±0.1±0.2±0.3±0.5±0.8±1.2±2c (coarse)±0.2±0.3±0.5±0.8±1.2±2±3±4v (very coarse)—±0.5±1±1.5±2.5±4±6±8
 
 The first column starts at 0.5 mm and the others start just above the size named, so "over 6–30"
 means over 6 up to 30 mm. A general class rarely sets the price on its own: "fine" on a 20 mm dimension
@@ -8155,8 +8155,9 @@ and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 
 ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
 add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
-is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
-typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
+2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+says which. Limit dimensions written as two sizes (.4995/.5000,
 12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
 operations where you set the cycle times. The
 RFQ review checklist has the
@@ -9536,7 +9537,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
@@ -9604,7 +9605,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 

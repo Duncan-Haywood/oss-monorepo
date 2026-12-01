@@ -105,6 +105,7 @@ export const GROUPS = [
     ["how-much-step-flashing.html", "Step flashing pieces, counted"],
     ["how-much-soffit-and-fascia.html", "Soffit panels and fascia boards, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
+    ["how-much-j-channel.html", "J-channel round openings and rakes, counted"],
   ]],
 ];
 

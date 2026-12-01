@@ -9986,7 +9986,7 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     size of the dimension. The linear values from ISO 2768-1, in millimetres either way:</p>
     <div class="table-wrap">
       <table class="compare">
-        <caption class="fineprint">ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. Larger sizes are in the standard.</caption>
+        <caption class="fineprint">ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. A dash: the standard gives no value for that class at that size.</caption>
         <thead><tr><th scope="col">Class</th>${ISO2768_RANGES.map((r) => html`<th scope="col">over ${r}</th>`)}</tr></thead>
         <tbody>
           ${ISO2768_ROWS.map(
@@ -10057,8 +10057,9 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
     and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
     add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
-    is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
-    typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+    is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
+    2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+    says which. Limit dimensions written as two sizes (.4995/.5000,
     12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
     operations where you set the cycle times. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the
