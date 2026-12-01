@@ -631,7 +631,8 @@ export async function init(doc = document) {
     status.textContent = `Showing order ${order.number} (${STATUS_LABELS[order.status]}).`;
     try {
       const u = new URL(globalThis.location.href);
-      u.searchParams.set('order', order.number);
+      u.searchParams.delete('order');
+      u.hash = `order=${encodeURIComponent(order.number)}`;
       globalThis.history?.replaceState(null, '', u);
     } catch { /* file:// */ }
     if (scroll) view.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -757,7 +758,12 @@ export async function init(doc = document) {
   });
 
   const saved = loadSaved(store);
-  const wanted = (() => { try { return new URL(globalThis.location.href).searchParams.get('order'); } catch { return null; } })();
+  const wanted = (() => {
+    try {
+      const u = new URL(globalThis.location.href);
+      return new URLSearchParams(u.hash.slice(1)).get('order') || u.searchParams.get('order');
+    } catch { return null; }
+  })();
   const pick = saved.find((e) => e.order.number === wanted) || saved[0];
   renderSaved();
   if (pick) await show(pick.order, pick.progress, { scroll: false });

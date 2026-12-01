@@ -52,6 +52,12 @@ export function entries(cat, imagesJson) {
 }
 
 /** Clean a ?cat= value against the categories that exist. */
+/** The category state: the fragment (#cat=) first, then an old ?cat= link. */
+function catSource() {
+  const h = new URLSearchParams(String(globalThis.location.hash || '').slice(1));
+  return h.has('cat') ? h : globalThis.location.search;
+}
+
 export function parseCat(search, cats) {
   const sp = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
   const c = (sp.get('cat') || '').slice(0, 40);
@@ -140,7 +146,7 @@ export async function init(doc = document) {
   $('#lb-ai-note').hidden = mode !== 'ai';
 
   const present = categories(cat).filter((c) => list.some((e) => e.piece.category === c));
-  let current = parseCat(globalThis.location.search, present);
+  let current = parseCat(catSource(), present);
   const chips = $('#lb-cat');
 
   function render(push = false) {
@@ -152,8 +158,8 @@ export async function init(doc = document) {
     const plural = mode === 'ai' ? 'images' : 'flat sketches';
     status.textContent = `${shown.length} ${shown.length === 1 ? noun : plural}`
       + (current ? ` in ${categoryLabel(current)}` : '');
-    const url = `${globalThis.location.pathname}${current ? `?cat=${encodeURIComponent(current)}` : ''}`;
-    if (url !== `${globalThis.location.pathname}${globalThis.location.search}`) {
+    const url = `${globalThis.location.pathname}${current ? `#cat=${encodeURIComponent(current)}` : ''}`;
+    if (url !== `${globalThis.location.pathname}${globalThis.location.hash}`) {
       globalThis.history[push ? 'pushState' : 'replaceState'](null, '', url);
     }
   }
@@ -169,7 +175,7 @@ export async function init(doc = document) {
     if (ev.target.closest('a')) usage.count('lookbook:open_piece');
   });
   globalThis.addEventListener('popstate', () => {
-    current = parseCat(globalThis.location.search, present);
+    current = parseCat(catSource(), present);
     render();
   });
   render();

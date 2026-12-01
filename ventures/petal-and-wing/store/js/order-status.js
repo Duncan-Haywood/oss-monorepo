@@ -184,7 +184,7 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
         title: 'Waiting for your written quote',
         text: `Send the order file to Petal & Wing if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
         // The deposit is paid only after the client accepts the written quote.
-        action: pay ? { label: 'Accepted your quote? Pay the deposit', href: pay } : null,
+        action: pay ? { label: `Accepted your quote? Pay the deposit (quote ${number} at checkout)`, href: pay } : null,
       };
     case 'deposit_paid':
       return apparel
@@ -394,7 +394,8 @@ export async function init(doc = document) {
     renderSaved();
     try {
       const u = new URL(globalThis.location.href);
-      u.searchParams.set('order', order.number);
+      u.searchParams.delete('order');
+      u.hash = `order=${encodeURIComponent(order.number)}`;
       globalThis.history?.replaceState(null, '', u);
     } catch { /* file:// or no history */ }
     if (scroll) view.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -453,7 +454,12 @@ export async function init(doc = document) {
   globalThis.addEventListener('storage', (e) => { if (!e.key || e.key === ORDERS_KEY) renderSaved(); });
 
   const saved = loadSavedOrders(store);
-  const wanted = (() => { try { return new URL(globalThis.location.href).searchParams.get('order'); } catch { return null; } })();
+  const wanted = (() => {
+    try {
+      const u = new URL(globalThis.location.href);
+      return new URLSearchParams(u.hash.slice(1)).get('order') || u.searchParams.get('order');
+    } catch { return null; }
+  })();
   const pick = (parseOrderNumber(wanted) && saved.find((o) => o.number === wanted)) || saved[0];
   renderSaved();
   if (pick) show(pick, { scroll: false });

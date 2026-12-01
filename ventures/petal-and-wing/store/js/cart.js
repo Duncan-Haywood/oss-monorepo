@@ -107,7 +107,10 @@ export function checkoutHref(url, number) {
   let u;
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== 'https:') return null;
-  if (number) u.searchParams.set('order', number);
+  // The order number is not added to the provider's URL: a query string is
+  // logged by every server it passes and leaks in Referer. The customer quotes
+  // it at checkout instead (see order-status.js nextAction).
+  void number;
   return u.toString();
 }
 

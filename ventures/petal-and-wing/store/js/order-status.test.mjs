@@ -97,7 +97,8 @@ test('next action for every status, with checkout link only when https', () => {
   const o = jewelryOrder();
   const a = nextAction(o, { checkoutUrl: 'https://pay.example.com/c', contactEmail: 'hi@example.com' });
   assert.equal(a.who, 'you');
-  assert.match(a.action.href, /order=PW-20261201-0007/);
+  assert.doesNotMatch(a.action.href, /PW-20261201-0007/, 'the order number stays out of the provider URL');
+  assert.match(a.action.label, /PW-20261201-0007/, 'the customer is told which number to quote');
   assert.match(a.text, /hi@example\.com/);
   assert.equal(nextAction(o, { checkoutUrl: 'http://insecure' }).action, null);
   const j = transition(o, 'deposit_paid', { now: '2026-12-02T00:00:00Z' });

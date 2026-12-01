@@ -47,14 +47,15 @@ test('pickOrderNumber keeps today\'s number and makes a new one otherwise', () =
   assert.ok(parseOrderNumber(pickOrderNumber('', now, () => 0.99999999)).counter <= 9999);
 });
 
-test('checkoutHref only allows https and adds the order number', () => {
+test('checkoutHref only allows https and keeps the order number out of the URL', () => {
   assert.equal(checkoutHref(null, 'PW-20261201-0001'), null);
   assert.equal(checkoutHref('javascript:alert(1)', 'x'), null);
   assert.equal(checkoutHref('http://pay.example.com/x', 'x'), null);
   assert.equal(checkoutHref('not a url', 'x'), null);
   const h = checkoutHref('https://pay.example.com/c?ref=a', 'PW-20261201-0001');
   const u = new URL(h);
-  assert.equal(u.searchParams.get('order'), 'PW-20261201-0001');
+  assert.equal(u.searchParams.get('order'), null);
+  assert.equal(u.hash, '');
   assert.equal(u.searchParams.get('ref'), 'a');
 });
 

@@ -32,6 +32,9 @@ const CATEGORY_LABELS = {
   accessory: 'Accessories',
 };
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+/** A piece's public catalogue link (the same link the shop cards use). */
+export const productHref = (id) => 'product.html?id=' + encodeURIComponent(id);
+
 export const categoryLabel = (c) => CATEGORY_LABELS[c] || cap(String(c || '').replace(/[_-]+/g, ' '));
 
 // ---------- URL ----------
@@ -446,7 +449,7 @@ export async function init(doc = document) {
   // JSON-LD uses the default configuration on the default route, as the shop does.
   const ldQuote = quote(piece, normalizeConfig(piece, {}, env), env, priceOpts);
   const firstImg = imageFor(piece, 'product', images);
-  const pageUrl = `${globalThis.location.origin}${globalThis.location.pathname}?id=${encodeURIComponent(piece.id)}`;
+  const pageUrl = new URL(productHref(piece.id), globalThis.location.href).href;
   $('#pd-ld').textContent = jsonLdText(productJsonLd(piece, ldQuote, {
     url: pageUrl,
     image: firstImg.ai ? new URL(firstImg.src, globalThis.location.href).href : '',
