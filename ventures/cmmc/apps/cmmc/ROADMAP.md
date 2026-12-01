@@ -13,6 +13,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
+  "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
+  a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the
+  shop's own currency (`nonconforming_report.cost_cents`, migration 0030; `costCents` on POST/PATCH, null clears;
+  shown with no currency sign and never converted). `ncrCostSummary` totals the NCRs found in a window by
+  disposition, costliest part (case-insensitive part number) and calendar month, counting only costed NCRs and
+  saying how many are not; `GET /ncrs` returns it for the twelve months from the first of the month a year ago,
+  shown as a card on the NCRs tab whose monthly figures go straight into a scrap-cost objective; the management
+  review's nonconformities input gains one line for its period. The CSV gains a Cost column, and the import reads
+  a cost column ("Cost", "Scrap cost ($)", "COPQ", not "Cost center"), noting a cell that is not an amount and
+  importing the NCR without it. `parseMoney` reads "1,250.50", "$1,250", "80 USD" and refuses "80,50" (a comma
+  is a thousands mark here). Unit tests in `src/shared/nonconforming.test.ts`, `ncr-import.test.ts`,
+  `views/Ncrs.test.tsx`; worker test in `test/worker/nonconforming.test.ts`. Not done: a Cost column in the
+  site's free NCR log template (its formula columns sit after the imported ones, so it needs the LibreOffice
+  recalculation test redone); a cost objective that fills its months from the log by itself rather than by
+  copying; a per-org currency label.
+
 - Counterfeit parts front door (2026-12-01, counterfeit-parts-prevention, marketing site): the "counterfeit-parts register
   on the 8.1.4 row" from ISO 9001 part 3's Next item, started as a free page and workbook rather than an app feature nobody
   has asked for yet. `/counterfeit-parts-prevention` says which rules reach a small shop (FAR 52.246-26 for any item, bar
@@ -1087,8 +1104,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 - Nonconforming parts, part 2 (part 1, the NCR log, done 2026-11-29; the NCR log import and the free
   template, done 2026-11-29, ncr-log-import): check the import's header words against real NCR logs once
   shops send theirs; photos and inspection reports as
-  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, a printable red
-  tag, and scrap cost per NCR for the quality objectives, if shops ask
+  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, and a printable red
+  tag, if shops ask (cost per NCR done 2026-12-01, ncr-cost)
 - ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
   sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
   clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
