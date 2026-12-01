@@ -33,11 +33,11 @@ SPECIES = dict(
 ORDER = ('rose', 'violet', 'daisy', 'pinks', 'star')
 
 
-def flower(L, species, size, x=0.0, y=0.0, rot=0.0, color=None, stone=True):
+def flower(L, species, size, x=0.0, y=0.0, rot=0.0, color=None, stone=True, t=0.95):
     """stone=False gives a polished metal eye (fewer drilled seats in dense fields, and a texture contrast)."""
     n, shape, wf, eye = SPECIES[species]
     pl, d = SIZE[size]
-    m, s = floret(d if stone else None, 'bezel', color or eye, n, pl, pl * wf, shape=shape)
+    m, s = floret(d if stone else None, 'bezel', color or eye, n, pl, pl * wf, shape=shape, t=t)
     L.put(m, s, x=x, y=y, rot=rot)
 
 
@@ -57,11 +57,12 @@ def stem(L, a, b, r=0.46, trim=1.9):
     L.put(capsule_chain([[a[0] + ux * trim, a[1] + uy * trim, 0.5], [b[0] - ux * trim, b[1] - uy * trim, 0.5]], r, 10))
 
 
+FLAT_T = 1.15  # flat pieces have no shank behind the seats: a little more metal round each one
 R_OF = dict(XL=4.6, L=3.2, M=2.7, S=2.2)
 
 
 def field(L, region, seed=1, mix=(('M', 3), ('S', 2)), focal=(), k=(0.86, 1.0), leaves=True,
-          tries=3000, species=ORDER, margin=0.35, stems=True, metal_every=3):
+          tries=3000, species=ORDER, margin=0.35, stems=True, metal_every=3, t=0.95):
     """Greedy mille-fleurs packing inside a shapely region.
     focal: list of (x, y, size or 'XL', species) placed first. Each new flower grows off an existing one
     at (r1 + r2) * k and is joined to it by a stem, so the field is always one connected tree.
@@ -74,7 +75,7 @@ def field(L, region, seed=1, mix=(('M', 3), ('S', 2)), focal=(), k=(0.86, 1.0), 
         if sz == 'XL':
             big_bloom(L, x, y, rng.uniform(0, 72))
         else:
-            flower(L, sp, sz, x, y, rng.uniform(0, 360))
+            flower(L, sp, sz, x, y, rng.uniform(0, 360), t=t)
         if placed and stems:
             px, py = min(placed, key=lambda p: math.hypot(p[0] - x, p[1] - y))[:2]
             stem(L, (px, py), (x, y))
@@ -101,7 +102,7 @@ def field(L, region, seed=1, mix=(('M', 3), ('S', 2)), focal=(), k=(0.86, 1.0), 
         opts = [s for s in species if s not in near] or list(species)
         sp = opts[cnt % len(opts)]
         cnt += 1
-        flower(L, sp, sz, x, y, rng.uniform(0, 360), stone=not (sz == 'S' and metal_every and cnt % metal_every == 0))
+        flower(L, sp, sz, x, y, rng.uniform(0, 360), stone=not (sz == 'S' and metal_every and cnt % metal_every == 0), t=t)
         if stems:
             stem(L, par[:2], (x, y))
         placed.append((x, y, r, sp, sz))
@@ -227,8 +228,8 @@ def build_s31_bangle_posies(size=None):
            bom=BOM['chain_bracelet'])
 def build_s31_chain_bracelet(size=None):
     return station('s31-chain-bracelet', 'bracelet',
-                   lambda L: field(L, oval(13, 8), seed=41, mix=(('S', 1),), focal=[(0, 0, 'M', 'violet')],
-                                   tries=800))
+                   lambda L: field(L, oval(13, 8.4), seed=42, mix=(('S', 1),), focal=[(0, 0, 'M', 'violet')],
+                                   k=(0.8, 0.9), tries=1200, metal_every=2, t=FLAT_T))
 
 
 # ------------------------------------------------------------------ necklaces (2)
@@ -237,26 +238,28 @@ def build_s31_chain_bracelet(size=None):
            'A round tapestry medallion: a big pink blossom ringed by tiny mixed florets, on an 18 in chain.',
            bom=BOM['necklace18'])
 def build_s31_pendant(size=None):
-    return pendant('s31-pendant', lambda L: field(L, sg.Point(0, 0).buffer(10.5, 64), seed=51,
-                                                  mix=(('M', 1), ('S', 2)), focal=[(0, 0, 'XL', 'rose')], tries=3000))
+    return pendant('s31-pendant', lambda L: field(L, sg.Point(0, 0).buffer(10.5, 64), seed=52,
+                                                  mix=(('M', 1), ('S', 2)), focal=[(0, 0, 'XL', 'rose')], tries=4000,
+                                                  k=(0.8, 0.92), metal_every=2, t=FLAT_T))
 
 
 @set_piece('s31-station-necklace', 'Mille-fleurs Bar Necklace', 'necklace', SET,
            'A slim bar of tapestry florets on a 16 in chain (loops at each end).', bom=BOM['necklace16'])
 def build_s31_station_necklace(size=None):
     return station('s31-station-necklace', 'necklace',
-                   lambda L: field(L, rect(26, 6.4), seed=61, mix=(('M', 1), ('S', 2)),
-                                   focal=[(0, 0, 'M', 'rose')], tries=2000))
+                   lambda L: field(L, rect(26, 7.4), seed=62, mix=(('M', 1), ('S', 2)),
+                                   focal=[(0, 0, 'M', 'rose')], k=(0.8, 0.9), tries=3000,
+                                   metal_every=2, t=FLAT_T))
 
 
 # ------------------------------------------------------------------ earrings (2 pairs)
 
 @set_piece('s31-studs', 'Mille-fleurs Posy Studs', 'earrings', SET,
-           'Tiny posy studs (pair): a rose with a violet and a star tucked beside it.', bom=BOM['stud'], qty=2)
+           'Tiny posy studs (pair): a pink-eyed rose with a violet and a polished metal star tucked beside it.', bom=BOM['stud'], qty=2)
 def build_s31_studs(size=None):
     def lay(L):
-        flower(L, 'rose', 'M', 0, 0, 0)
-        flower(L, 'violet', 'S', 3.7, 2.0, 20); flower(L, 'star', 'S', 3.4, -2.4, 60)
+        flower(L, 'rose', 'M', 0, 0, 0, t=FLAT_T)
+        flower(L, 'violet', 'S', 3.7, 2.0, 20, t=FLAT_T); flower(L, 'star', 'S', 3.4, -2.4, 60, stone=False, t=FLAT_T)
         stem(L, (0, 0), (3.7, 2.0)); stem(L, (0, 0), (3.4, -2.4))
     return earring('s31-studs', lay, 'stud')
 
@@ -266,7 +269,8 @@ def build_s31_studs(size=None):
 def build_s31_drops(size=None):
     def lay(L):
         reg = sg.Point(0, -3).buffer(6.2, 64).union(sg.Polygon([(-4.2, 1.5), (4.2, 1.5), (0, 8.5)])).buffer(0.8)
-        field(L, reg, seed=71, mix=(('S', 1),), focal=[(0, -3.2, 'M', 'rose')], tries=1500)
+        field(L, reg, seed=71, mix=(('S', 1),), focal=[(0, -3.2, 'M', 'rose')], tries=1500,
+              k=(0.8, 0.92), metal_every=2, t=FLAT_T)
     return earring('s31-drops', lay, 'drop')
 
 
@@ -278,7 +282,7 @@ def build_s31_drops(size=None):
 def build_s31_anklet(size=None):
     return station('s31-anklet', 'anklet',
                    lambda L: field(L, rect(16, 5.2), seed=81, mix=(('S', 1),), focal=[(0, 0, 'S', 'daisy')],
-                                   tries=800, leaves=False))
+                                   k=(0.8, 0.92), tries=1000, leaves=False, metal_every=2, t=FLAT_T))
 
 
 @set_piece('s31-tiara', 'Mille-fleurs Tiara', 'tiara', SET,
@@ -290,7 +294,8 @@ def build_s31_tiara(size=None):
         top = 6.0 + 15.0 * np.cos(xs / 60 * math.pi / 2) ** 2
         reg = sg.Polygon(list(zip(xs, top)) + [(60, 1.0), (-60, 1.0)])
         placed = field(L, reg, seed=91, mix=(('M', 2), ('S', 2)),
-                       focal=[(0, 14.5, 'XL', 'rose'), (0, 6.2, 'L', 'violet')], tries=9000)
+                       focal=[(0, 14.5, 'XL', 'rose'), (0, 6.2, 'L', 'violet')], tries=9000,
+                       metal_every=2, t=FLAT_T)
         # every flower in the bottom row is also tied to the rail
         for x, y, r, sp, sz in placed:
             if sp != 'leaf' and y - r < 3.0:
