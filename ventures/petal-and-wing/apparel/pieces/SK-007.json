@@ -1,0 +1,418 @@
+{
+ "id": "SK-007",
+ "name": "Wrap skirt with tie closure",
+ "category": "skirt",
+ "occasion": [
+  "day",
+  "work",
+  "travel",
+  "resort"
+ ],
+ "description": "A-line midi wrap skirt in fluid wool crepe or silk crepe de chine with a deep front overlap and a long self tie that passes through a worked slot in the waistband and ties at the wearer's left hip. The overlap is wide enough to stay closed while walking and sitting; the waist adjusts a few centimetres with the tie. Unlined, with clean bound seams inside.",
+ "design_details": [
+  "Full underlap panel plus front overlap reaching 10 cm past the opposite side seam (overlap ~2/3 of the front)",
+  "3 cm waistband in one piece with integral ties: short tie on the underlap side, long tie on the overlap",
+  "Worked 3.5 cm horizontal buttonhole slot in the waistband at the right side seam for the inner tie to pass through",
+  "Inside button and buttonhole (or snap) at the underlap end to keep the under layer anchored",
+  "One dart each side back, one dart on each front at waist",
+  "Overlap edge faced 4 cm, edge-stitched; hem 3 cm, mitred at overlap corner",
+  "Seams Hong Kong-bound or French-seamed for a clean unlined interior"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M78 60 L222 60 C228 100 240 140 246 172 L266 346 C200 356 100 356 34 346 L54 172 C60 140 72 100 78 60 Z\" fill=\"#fff\"/><rect x=\"76\" y=\"48\" width=\"148\" height=\"12\" fill=\"#fff\"/><path d=\"M200 60 C202 150 206 250 212 352\" stroke-width=\"1.5\"/><path d=\"M195 61 C197 150 201 250 207 351\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M38 340 C100 350 160 350 207 346\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M112 60 L116 100 L120 60 M176 60 L180 98 L184 60\" stroke-width=\"0.8\"/><path d=\"M224 50 C246 34 262 46 236 56 C262 64 250 80 224 58 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"220\" y=\"49\" width=\"8\" height=\"11\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M226 60 L232 150 L240 148 L230 60 Z M224 60 L216 140 L224 142 L228 60 Z\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M78 60 L222 60 C228 100 240 140 246 172 L266 346 C200 356 100 356 34 346 L54 172 C60 140 72 100 78 60 Z\" fill=\"#fff\"/><rect x=\"76\" y=\"48\" width=\"148\" height=\"12\" fill=\"#fff\"/><path d=\"M116 60 L121 112 L126 60 M174 60 L179 112 L184 60\" stroke-width=\"0.8\"/><path d=\"M38 340 C100 350 200 350 262 340\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M76 54 L64 55 L66 60 L76 59\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20 120 L280 120 L280 170 L20 170 Z\" fill=\"#fff\"/><path d=\"M20 170 L280 170 L290 380 L10 380 Z\" fill=\"#fff\"/><path d=\"M22 128 L278 128 M22 162 L278 162\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"80\" y=\"140\" width=\"34\" height=\"6\" rx=\"3\" stroke-width=\"1.2\"/><path d=\"M180 120 L180 380\" stroke-width=\"1.5\"/><path d=\"M175 172 L175 380\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M180 120 L240 60 L270 70 L230 120 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M236 66 L264 74\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M114 143 L130 136 L150 110 L170 100 L160 120 L140 146 L114 147 Z\" fill=\"#fff\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm, hip 98 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Wool crepe (fluid)",
+   "composition": "100% wool",
+   "weight": "180-220 gsm",
+   "width_cm": 150,
+   "consumption": 2.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    45
+   ],
+   "alternatives": [
+    "Silk crepe de chine 18 momme for summer (consumption 2.8 m at 114 cm width)",
+    "Wool challis (softer, cheaper)",
+    "Linen 180 gsm for resort"
+   ],
+   "notes": "Overlap front, underlap front and back cut separately; long waistband/ties (about 2.4 m total) cut lengthwise in two pieces joined at the side. Allow 0.2 m for one-way nap or a print layout."
+  },
+  {
+   "role": "facing interfacing",
+   "name": "Lightweight woven fusible",
+   "composition": "Cotton or viscose",
+   "weight": "~50 gsm",
+   "width_cm": 90,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    3,
+    8
+   ],
+   "notes": "Waistband section only (not ties) and overlap facing."
+  },
+  {
+   "role": "seam binding",
+   "name": "Silk or cupro bias binding, cut from lining",
+   "composition": "Cupro or silk habotai",
+   "weight": "~60 gsm",
+   "width_cm": 140,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    22
+   ],
+   "notes": "For Hong Kong seams; skip if French seams are used."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Inside anchor button",
+   "spec": "15 mm flat 4-hole horn or corozo, with 1.5 cm buttonhole",
+   "qty": 1,
+   "placement": "Inside waistband at left side, anchors underlap",
+   "est_cost_each": [
+    0.3,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 24-27 or silk for crepe de chine",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, single ply for fluid crepe; back cut on fold, two fronts (overlap wider). Waistband+ties cut lengthwise, 7 cm wide (3 cm finished + allowances). Mark slot position on band at right side seam."
+  },
+  {
+   "area": "Seams and darts",
+   "spec": "Two side seams 1.5 cm, Hong Kong-bound and pressed open (or 1 cm French seams on silk). Darts tapered and tied off. 12 SPI."
+  },
+  {
+   "area": "Front edges",
+   "spec": "Overlap and underlap front edges faced 4 cm with interfaced self facing, understitched, edge-stitched 2 mm on the face; facing caught to hem with a mitre."
+  },
+  {
+   "area": "Waistband and ties",
+   "spec": "Band section interfaced; ties sewn tube-style, turned, ends angled 45 degrees. Band sewn to skirt, folded, inside edge stitched in the ditch. 3.5 cm horizontal buttonhole worked in the band at the right side seam (bartacked ends, reinforced with organza patch) for the short inner tie to pass through."
+  },
+  {
+   "area": "Closures",
+   "spec": "Inside 15 mm button at left side band; buttonhole at the end of underlap band. Short tie (55 cm) passes out through slot and ties with long tie (110 cm) at the wearer's left hip."
+  },
+  {
+   "area": "Hem",
+   "spec": "3 cm hem, edge overlocked or bound, blind-stitched by machine or hand; mitred into front facings. Hang 24 h before hemming on crepe."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Press with cloth, no shine; ties pressed flat with seam on edge."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist (wrapped)",
+   "how": "Along top of band, wrapped and tied at default position, doubled",
+   "base": 72,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip (wrapped)",
+   "how": "20 cm below band seam, wrapped, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hem sweep (wrapped)",
+   "how": "Around hem when wrapped, outer layer only",
+   "base": 210,
+   "tol": 4,
+   "grade": 6
+  },
+  {
+   "code": "D",
+   "name": "Length",
+   "how": "Top of band at CF to hem",
+   "base": 76,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "E",
+   "name": "Overlap past side seam",
+   "how": "At hip line, from opposite side seam to overlap edge, wrapped",
+   "base": 10,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Long tie length",
+   "how": "From band end at overlap edge to tie tip",
+   "base": 110,
+   "tol": 2,
+   "grade": 2
+  },
+  {
+   "code": "G",
+   "name": "Short tie length",
+   "how": "From underlap band end to tie tip",
+   "base": 55,
+   "tol": 2,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Waistband height",
+   "how": "Finished, at CB",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten 16 cm; reduce overlap at hem proportionally.",
+     "pom_delta": {
+      "D": -16,
+      "C": -30
+     },
+     "material_delta": -0.45
+    },
+    {
+     "id": "midi",
+     "label": "Midi (base)"
+    },
+    {
+     "id": "maxi",
+     "label": "Ankle",
+     "instructions": "Lengthen 20 cm; increase overlap at hem by 4 cm so it does not open walking.",
+     "pom_delta": {
+      "D": 20,
+      "C": 40,
+      "E": 2
+     },
+     "material_delta": 0.6,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "overlap",
+   "label": "Overlap depth",
+   "default": "deep",
+   "choices": [
+    {
+     "id": "deep",
+     "label": "Deep, 10 cm past side seam (base)"
+    },
+    {
+     "id": "full",
+     "label": "Full wrap, overlap reaches back side seam",
+     "instructions": "Extend overlap front to the opposite side seam plus 4 cm round the back; tie moves to back.",
+     "pom_delta": {
+      "E": 18
+     },
+     "material_delta": 0.45,
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "slit",
+     "label": "Shallow overlap with walking slit",
+     "instructions": "Overlap ends 4 cm before side seam; slit opens from knee.",
+     "pom_delta": {
+      "E": -14
+     },
+     "material_delta": -0.25
+    }
+   ]
+  },
+  {
+   "id": "silhouette",
+   "label": "Silhouette",
+   "default": "a_line",
+   "choices": [
+    {
+     "id": "straight",
+     "label": "Straighter (column)",
+     "instructions": "Reduce flare 5 cm per seam/edge at hem.",
+     "pom_delta": {
+      "C": -30
+     },
+     "material_delta": -0.2
+    },
+    {
+     "id": "a_line",
+     "label": "A-line (base)"
+    },
+    {
+     "id": "flared",
+     "label": "Bias-flared",
+     "instructions": "Cut panels as half-circle segments; hang 24 h before hem; consumption up.",
+     "pom_delta": {
+      "C": 80
+     },
+     "material_delta": 0.9,
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "tie",
+   "label": "Tie and closure",
+   "default": "side_tie",
+   "choices": [
+    {
+     "id": "side_tie",
+     "label": "Long self tie at left hip (base)"
+    },
+    {
+     "id": "ring",
+     "label": "Tie through a plain ring at side",
+     "instructions": "Long tie passes through a 4 cm plain metal or horn ring stitched to band at left hip; shorter long-tie (90 cm).",
+     "pom_delta": {
+      "F": -20
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      2,
+      8
+     ]
+    },
+    {
+     "id": "buttons",
+     "label": "Button wrap (no tie)",
+     "instructions": "Replace ties with band extension and 2 buttons at left hip plus inside anchor; ties omitted.",
+     "pom_delta": {
+      "F": -110,
+      "G": -55
+     },
+     "material_delta": -0.2,
+     "labour_delta_minutes": 5,
+     "cost_delta": [
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "unlined",
+   "choices": [
+    {
+     "id": "unlined",
+     "label": "Unlined, bound seams (base)"
+    },
+    {
+     "id": "lined",
+     "label": "Lined in cupro",
+     "instructions": "Each panel lined separately, lining bagged to facings, 2 cm shorter at hem; drop binding.",
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      10,
+      25
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Camel",
+  "Black",
+  "Navy",
+  "Olive",
+  "Rust",
+  "Ivory"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "High hip",
+  "Full hip and its distance below waist",
+  "Waist to desired hem (side and CF)",
+  "Preferred tie side and bow or knot",
+  "Height (with shoes worn)"
+ ],
+ "labour_minutes": [
+  100,
+  150
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Easy atelier piece. One fitting in muslin to set overlap depth (sit and walk test) and the tie slot position."
+  },
+  "mtm_factory": {
+   "notes": "Simple for MTM: waist, hip and length changes from the base block; slot position recalculated from side seam."
+  },
+  "bulk_factory": {
+   "notes": "Bulk-friendly; forgiving fit makes sizes XS-XL cover most clients. Risk: slot buttonhole fraying on fluid crepe; specify organza reinforcement.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Overlap covers the underlap by at least 10 cm past side seam at hip when wrapped and seated",
+  "Tie slot buttonhole clean with bartacked ends and no fraying; tie passes easily",
+  "Front facing edge lies flat, does not roll outward; mitre at hem neat",
+  "Ties equal width, ends angled cleanly, no twisting",
+  "Hem level within 0.5 cm when wrapped",
+  "Seam binding even and flat inside",
+  "Measurements within tolerance on POM A-H"
+ ],
+ "care": "Dry clean (wool crepe) or hand wash cold (silk, linen). Untie and hang by the band; cool iron with press cloth.",
+ "labels": "Main woven label inside CB band; care/content label at left side seam, 10 cm below band.",
+ "packaging": "Folded once lengthwise and once across with tissue, ties folded on top.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The tie wrap skirt is a generic form. Plain self ties and an optional plain unbranded ring only; no signature buckle, logo hardware, horsebit or branded print."
+ },
+ "open_questions": [
+  "Wool crepe vs silk crepe de chine: depends on the season this piece fills in the wardrobe."
+ ]
+}

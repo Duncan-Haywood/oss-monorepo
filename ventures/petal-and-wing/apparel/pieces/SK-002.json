@@ -1,0 +1,435 @@
+{
+ "id": "SK-002",
+ "name": "A-line leather midi skirt",
+ "category": "skirt",
+ "occasion": [
+  "day",
+  "work",
+  "evening"
+ ],
+ "description": "Mid-calf A-line skirt in soft lambskin nappa, cut in six gores so each panel fits a single skin and the flare falls evenly. Straight waistband, concealed metal zip at centre back, discreet in-seam pockets, and lapped panel seams topstitched each side. Fully lined so it moves over tights and does not stretch at the seat.",
+ "design_details": [
+  "Six-gore A-line: CF gore, two side-front gores, two side-back gores, CB split for zip",
+  "Panel seams glued open and topstitched 0.6 cm each side with a long stitch (7-8 SPI)",
+  "3.5 cm straight waistband, leather faced with interfacing, button-and-zip closure",
+  "18 cm concealed metal zip at CB with leather pull tab",
+  "In-seam pockets in the side-front gore seams, 15 cm mouth, bagged in cotton twill",
+  "3 cm hem, glued and topstitched to match seams; lining hemmed separately, joined with 2 cm French tacks"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 58 L196 58 L262 360 C200 370 100 370 38 360 Z\" fill=\"#fff\"/><path d=\"M102 40 L198 40 L198 58 L102 58 Z\" fill=\"#fff\"/><path d=\"M102 43.5 L198 43.5 M102 54.5 L198 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M128 58 L108 366 M172 58 L192 366\"/><path d=\"M124 58 L104 366 M132 58 L112 367 M168 58 L188 367 M176 58 L196 366\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><path d=\"M44 342 C100 352 200 352 256 342\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><path d=\"M121 110 L116 160 M179 110 L184 160\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M104 58 L196 58 L262 360 C200 370 100 370 38 360 Z\" fill=\"#fff\"/><path d=\"M102 40 L198 40 L198 58 L102 58 Z\" fill=\"#fff\"/><path d=\"M102 43.5 L198 43.5 M102 54.5 L198 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M150 40 L150 368\"/><path d=\"M146 58 L146 222 L154 222 L154 58\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><rect x=\"147.5\" y=\"34\" width=\"5\" height=\"9\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M124 58 L104 366 M176 58 L196 366\"/><path d=\"M120 58 L100 366 M128 58 L108 367 M172 58 L192 367 M180 58 L200 366\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><path d=\"M44 342 C100 352 200 352 256 342\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L260 60 L280 340 L20 340 Z\" fill=\"#fff\"/><path d=\"M150 60 L150 340\" stroke-width=\"1.6\"/><path d=\"M140 60 L140 340 M160 60 L160 340\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/><path d=\"M150 60 L150 340\" stroke-width=\"0.6\"/><path d=\"M60 120 L60 200 L120 200 L120 120\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M22 312 L278 312\" stroke-width=\"0.8\" stroke-dasharray=\"4 3\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Lambskin nappa (aniline or semi-aniline)",
+   "composition": "Full-grain lambskin, chrome or chrome-free tanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 20,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "alternatives": [
+    "Goat nappa 0.7 mm (more durable, slightly firmer)",
+    "Vegetable-tanned lamb (firmer drape, patinates)",
+    "Suede lambskin for a matte version"
+   ],
+   "notes": "Finished area about 12 sq ft; skins of 6-8 sq ft with flaws and stretch direction to cut around give roughly 60-65% yield, so plan 20 sq ft (about 3 matched skins from one dye lot)."
+  },
+  {
+   "role": "lining",
+   "name": "Cupro twill or silk habotai lining",
+   "composition": "100% cupro",
+   "weight": "~65 gsm",
+   "width_cm": 140,
+   "consumption": 1.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton twill pocketing",
+   "composition": "100% cotton",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    11
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Leather fusible / non-woven",
+   "composition": "Low-temperature fusible for leather",
+   "width_cm": 90,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    10
+   ],
+   "notes": "Waistband, zip extension, pocket mouths; fuse at low heat with press cloth."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Concealed zip",
+   "spec": "20 cm #3 metal invisible-style or narrow concealed zip, unbranded slider with leather tab",
+   "qty": 1,
+   "placement": "CB",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Waistband button",
+   "spec": "18L (11 mm) horn or leather-covered button",
+   "qty": 1,
+   "placement": "Waistband CB",
+   "est_cost_each": [
+    0.5,
+    2.5
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Small flat hook and bar",
+   "qty": 1,
+   "placement": "Waistband inside",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Leather cement",
+   "spec": "Water-based contact adhesive for garment leather",
+   "qty": 1,
+   "placement": "Seam allowances and hem",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon or polyester Tex 40-60 for topstitch; Tex 27 for lining",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label at CB waistband lining; care/content label in lining left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Leather selection",
+   "spec": "All skins from one dye lot; check for flaws, mark stretch direction. Gores cut lengthwise along the backbone, matching shade CF to CB."
+  },
+  {
+   "area": "Cutting",
+   "spec": "Single layer, face up, with paper or plastic patterns and rotary knife; no pins (holes are permanent), use clips or tape."
+  },
+  {
+   "area": "Panel seams",
+   "spec": "1 cm seams, sewn with Teflon or roller foot, 8-9 SPI, size 90/14 leather needle; allowances glued open, hammered flat, topstitched 0.6 cm each side."
+  },
+  {
+   "area": "Pockets",
+   "spec": "In-seam pocket in side-front seams; pocket facing in leather 4 cm, bag in cotton twill; mouth stayed with 6 mm tape."
+  },
+  {
+   "area": "Zip",
+   "spec": "CB seam 2 cm allowance, zip set concealed with leather extensions fused; topstitched 1 cm from CB to bottom with bartack."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Leather band interfaced, faced in leather or lining at inside, stay-taped to waist measure; edges topstitched."
+  },
+  {
+   "area": "Hem",
+   "spec": "3 cm hem; notch out bulk at seams, glue and hammer, topstitch 2.5 cm from fold to match seams."
+  },
+  {
+   "area": "Lining",
+   "spec": "Cupro lining in 4 panels with 2 cm ease pleat at CB, sewn to waistband, zip hand-felled, hem 2.5 cm shorter, French tacks at seams."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top of waistband, closed, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "20 cm below top of waistband, doubled",
+   "base": 102,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Length CF",
+   "how": "Top of waistband at CF to hem",
+   "base": 78,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem, all round",
+   "base": 210,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Zip length",
+   "how": "Top of waistband to zip stop",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "P",
+   "name": "Pocket mouth",
+   "how": "Along seam, bartack to bartack",
+   "base": 15,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten 15 cm at hem; re-true sweep.",
+     "pom_delta": {
+      "C": -15,
+      "E": -35
+     },
+     "material_delta": -4,
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "midi",
+     "label": "Midi (base, mid-calf)"
+    },
+    {
+     "id": "long",
+     "label": "Lower calf",
+     "instructions": "Lengthen 8 cm; confirm skins long enough for one-piece gores, else add a horizontal yoke seam.",
+     "pom_delta": {
+      "C": 8,
+      "E": 18
+     },
+     "material_delta": 3
+    }
+   ]
+  },
+  {
+   "id": "flare",
+   "label": "Flare",
+   "default": "a_line",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim A-line",
+     "instructions": "Reduce hem 6 cm per gore seam (total 50 cm sweep less); add CB walking vent 18 cm.",
+     "pom_delta": {
+      "E": -50
+     },
+     "material_delta": -3,
+     "labour_delta_minutes": 20
+    },
+    {
+     "id": "a_line",
+     "label": "A-line (base)"
+    },
+    {
+     "id": "full",
+     "label": "Fuller A-line",
+     "instructions": "Add 4 cm per gore edge at hem (about 48 cm sweep).",
+     "pom_delta": {
+      "E": 48
+     },
+     "material_delta": 3
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "cb_zip",
+   "choices": [
+    {
+     "id": "cb_zip",
+     "label": "Concealed CB zip (base)"
+    },
+    {
+     "id": "front_buttons",
+     "label": "Front button-through",
+     "instructions": "Split CF gore with 3 cm button stand faced in leather; 7 horn buttons, keyhole buttonholes; CB seam closed.",
+     "labour_delta_minutes": 60,
+     "material_delta": 2,
+     "cost_delta": [
+      6,
+      18
+     ]
+    },
+    {
+     "id": "side_zip",
+     "label": "Concealed left-side zip",
+     "instructions": "Move zip to left side-back seam; CB seam closed.",
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "pockets",
+   "label": "Pockets",
+   "default": "inseam",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No pockets",
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "inseam",
+     "label": "In-seam pockets (base)"
+    }
+   ]
+  },
+  {
+   "id": "leather",
+   "label": "Leather",
+   "default": "lamb_nappa",
+   "choices": [
+    {
+     "id": "lamb_nappa",
+     "label": "Lambskin nappa (base)"
+    },
+    {
+     "id": "lamb_suede",
+     "label": "Lambskin suede",
+     "instructions": "Cut with nap running down on every gore; use suede-safe adhesive.",
+     "cost_delta": [
+      0,
+      30
+     ]
+    },
+    {
+     "id": "goat",
+     "label": "Goat nappa",
+     "instructions": "Firmer drape; check skin size against gore length.",
+     "cost_delta": [
+      0,
+      20
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Chocolate",
+  "Cognac",
+  "Oxblood",
+  "Forest",
+  "Taupe suede"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Seat depth (waist to full hip)",
+  "Waist to desired hem at CF, with shoes",
+  "Waist to desired hem at CB",
+  "Height with shoes"
+ ],
+ "labour_minutes": [
+  220,
+  320
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a leather-garment maker, not a general dressmaker. Toile in heavy cotton or synthetic suede; fit must be right before cutting leather because pin and needle holes are permanent."
+  },
+  "mtm_factory": {
+   "notes": "Use a leather-garment factory with MTM capability; confirm they select skins per order and photograph them before cutting. Waist and hip changes are easy, length limited by skin size."
+  },
+  "bulk_factory": {
+   "notes": "Leather garment specialists only. Shade variation across skins is the main risk: require panel shade matching and one dye lot per run.",
+   "moq": [
+    20,
+    60
+   ]
+  }
+ },
+ "qc": [
+  "All gores from one dye lot, shade matched across CF and CB; no visible flaws on the face",
+  "Topstitching straight, SPI consistent, no skipped stitches or perforation tears",
+  "Seam allowances flat, no glue marks on the face",
+  "Hem level within 0.5 cm; lining does not show below hem",
+  "Zip fully concealed and runs smoothly; waist does not gape",
+  "Measurements within tolerance on POM A-P"
+ ],
+ "care": "Professional leather clean only. Hang on a padded clamp hanger, away from heat and sunlight; condition yearly with a leather conditioner suited to the finish.",
+ "labels": "Main woven label at CB on the waistband facing; care/content label (leather type and origin, lining fibre) in lining left side seam.",
+ "packaging": "Hung on a padded clamp hanger in a breathable cotton bag; never in plastic.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "A-line leather skirts are a generic 1960s-onward silhouette. Plain gores and topstitching, no embossed logos, branded zip pullers, signature studs, woven or quilted leather patterns."
+ },
+ "open_questions": [
+  "Leather tannage (chrome vs chrome-free) and whether the client prefers a matte aniline or a protected semi-aniline finish.",
+  "Skin size must be confirmed by the tannery for midi-length one-piece gores."
+ ]
+}

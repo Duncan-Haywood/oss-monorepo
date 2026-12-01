@@ -1,0 +1,409 @@
+{
+ "id": "BG-164",
+ "name": "Mini pebbled-leather trapeze bag with pearl-drop chain",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "evening"
+ ],
+ "description": "Mini top-handle bag in candy-pink pebbled calf with a flared trapeze body, a short pale-pink flap with a rounded gold bar clasp and a contrast ivory rolled handle on gold rings. A decorative gold chain swag with two pearl drops runs across the front; a detachable leather shoulder strap is included.",
+ "design_details": [
+  "Trapeze body 17 cm at top, 21 cm at the base, 14 cm high, 8 cm deep, firm but not rigid",
+  "Short front flap in pale pink pebbled calf, 5 cm drop, rounded lower corners, closing with an original rounded gold bar clasp over a leather keeper",
+  "Single ivory rolled handle (1.6 cm diameter, 9 cm drop) on 14 mm gold O-rings set in leather tabs at each top corner",
+  "Decorative fine gold cable chain swag across the front below the flap, fixed at the side seams, with two 10 mm glass pearl drops",
+  "Detachable 110 cm pink leather shoulder strap on snap hooks (not shown on flats)",
+  "Painted edges in matching pink; one slip pocket inside"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M84 186 C84 72 216 72 216 186 L206 186 C206 86 94 86 94 186 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M89 186 C89 80 211 80 211 186\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><circle cx=\"89\" cy=\"188\" r=\"7\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"193\" width=\"14\" height=\"18\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"89\" cy=\"204\" r=\"1.8\" stroke-width=\"0.9\"/><circle cx=\"211\" cy=\"188\" r=\"7\" stroke-width=\"1.5\"/><rect x=\"204\" y=\"193\" width=\"14\" height=\"18\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"211\" cy=\"204\" r=\"1.8\" stroke-width=\"0.9\"/><path d=\"M73.5 192 L226.5 192 L243 310 C243.5 314 241 317 237 317 L63 317 C59 317 56.5 314 57 310 Z\" fill=\"#fff\"/><path d=\"M76 197 L224 197\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M62 311 L238 311\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M78 192 L222 192 L225 232 C225 239 220 243 213 243 L87 243 C80 243 75 239 75 232 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M81 197 L219 197 M80 233 C80 236 83 238 87 238 L213 238 C217 238 220 236 220 233\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"130\" y=\"236\" width=\"40\" height=\"11\" rx=\"5.5\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"143\" y=\"247\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"72\" cy=\"256\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(35.7 72 256)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"78\" cy=\"260.1\" rx=\"3.4\" ry=\"2\" transform=\"rotate(33.5 78 260.1)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"84\" cy=\"264\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(31.3 84 264)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"90\" cy=\"267.4\" rx=\"3.4\" ry=\"2\" transform=\"rotate(28.9 90 267.4)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"96\" cy=\"270.6\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(26.4 96 270.6)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"102\" cy=\"273.4\" rx=\"3.4\" ry=\"2\" transform=\"rotate(23.8 102 273.4)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"108\" cy=\"275.9\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(21.1 108 275.9)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"114\" cy=\"278\" rx=\"3.4\" ry=\"2\" transform=\"rotate(18.3 114 278)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"120\" cy=\"279.9\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(15.4 120 279.9)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"126\" cy=\"281.3\" rx=\"3.4\" ry=\"2\" transform=\"rotate(12.5 126 281.3)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"132\" cy=\"282.5\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(9.4 132 282.5)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"138\" cy=\"283.3\" rx=\"3.4\" ry=\"2\" transform=\"rotate(6.3 138 283.3)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"144\" cy=\"283.8\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(3.2 144 283.8)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"150\" cy=\"284\" rx=\"3.4\" ry=\"2\" transform=\"rotate(0 150 284)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"156\" cy=\"283.8\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-3.2 156 283.8)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"162\" cy=\"283.3\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-6.3 162 283.3)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"168\" cy=\"282.5\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-9.4 168 282.5)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"174\" cy=\"281.3\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-12.5 174 281.3)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"180\" cy=\"279.9\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-15.4 180 279.9)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"186\" cy=\"278\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-18.3 186 278)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"192\" cy=\"275.9\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-21.1 192 275.9)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"198\" cy=\"273.4\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-23.8 198 273.4)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"204\" cy=\"270.6\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-26.4 204 270.6)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"210\" cy=\"267.4\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-28.9 210 267.4)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"216\" cy=\"264\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-31.3 216 264)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"222\" cy=\"260.1\" rx=\"3.4\" ry=\"2\" transform=\"rotate(-33.5 222 260.1)\" fill=\"#fff\" stroke-width=\"1\"/><ellipse cx=\"228\" cy=\"256\" rx=\"3.4\" ry=\"1.1\" transform=\"rotate(-35.7 228 256)\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"70\" cy=\"256\" r=\"3.5\" stroke-width=\"1.1\"/><circle cx=\"230\" cy=\"256\" r=\"3.5\" stroke-width=\"1.1\"/><path d=\"M110 276 L110 282\" stroke-width=\"1\"/><circle cx=\"110\" cy=\"287\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M190 276 L190 282\" stroke-width=\"1\"/><circle cx=\"190\" cy=\"287\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M84 186 C84 72 216 72 216 186 L206 186 C206 86 94 86 94 186 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M89 186 C89 80 211 80 211 186\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><circle cx=\"89\" cy=\"188\" r=\"7\" stroke-width=\"1.5\"/><rect x=\"82\" y=\"193\" width=\"14\" height=\"18\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"89\" cy=\"204\" r=\"1.8\" stroke-width=\"0.9\"/><circle cx=\"211\" cy=\"188\" r=\"7\" stroke-width=\"1.5\"/><rect x=\"204\" y=\"193\" width=\"14\" height=\"18\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"211\" cy=\"204\" r=\"1.8\" stroke-width=\"0.9\"/><path d=\"M73.5 192 L226.5 192 L243 310 C243.5 314 241 317 237 317 L63 317 C59 317 56.5 314 57 310 Z\" fill=\"#fff\"/><path d=\"M76 197 L224 197\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M62 311 L238 311\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M78 192 L222 192\" stroke-width=\"1.2\"/><path d=\"M90 214 L210 214 L212 270 L88 270 Z\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 60 L260 60 L264 200 C264 222 248 236 226 236 L74 236 C52 236 36 222 36 200 Z\" fill=\"#fff\"/><path d=\"M48 70 L252 70 M46 198 C46 214 58 226 74 226 L226 226 C242 226 254 214 254 198\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"96\" y=\"214\" width=\"108\" height=\"32\" rx=\"16\" fill=\"#fff\" stroke-width=\"1.8\"/><rect x=\"108\" y=\"222\" width=\"84\" height=\"16\" rx=\"8\" stroke-width=\"1\"/><rect x=\"128\" y=\"246\" width=\"44\" height=\"36\" rx=\"5\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M134 252 L134 276 L166 276 L166 252\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M36 300 L264 300\" stroke-width=\"1.2\"/><path d=\"M36 306 L264 306\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Pebbled (grained) calf, candy pink",
+   "composition": "Chrome-tanned bull/calf, milled grain",
+   "weight": "1.2-1.4 mm",
+   "consumption": 4.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    16
+   ],
+   "alternatives": [
+    "Smooth box calf",
+    "Saffiano-print calf (more scratch resistant)"
+   ]
+  },
+  {
+   "role": "flap",
+   "name": "Pebbled calf, pale pink",
+   "composition": "Chrome-tanned calf, milled grain",
+   "weight": "1.2 mm",
+   "consumption": 1.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    16
+   ]
+  },
+  {
+   "role": "handle",
+   "name": "Smooth calf, ivory",
+   "composition": "Chrome-tanned calf",
+   "weight": "1.0 mm",
+   "consumption": 0.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    16
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Lambskin or microsuede lining",
+   "composition": "Lambskin 0.6 mm or polyester microsuede",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3,
+    9
+   ]
+  },
+  {
+   "role": "stiffener",
+   "name": "Board and foam",
+   "composition": "Cellulose board 1 mm + 2 mm foam",
+   "width_cm": 100,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    14
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Bar clasp",
+   "spec": "Rounded gold bar clasp ~40 x 11 mm with sew-on base and keeper; stock part or small casting",
+   "qty": 1,
+   "placement": "Flap",
+   "est_cost_each": [
+    4,
+    15
+   ]
+  },
+  {
+   "name": "O-rings",
+   "spec": "14 mm gold O-rings",
+   "qty": 2,
+   "placement": "Handle mounts",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Cable chain",
+   "spec": "Gold-plated brass cable chain 3 mm, 22 cm",
+   "qty": 1,
+   "placement": "Front swag",
+   "est_cost_each": [
+    3,
+    9
+   ]
+  },
+  {
+   "name": "Pearl drops",
+   "spec": "10 mm glass pearl on gold head pin with loop",
+   "qty": 2,
+   "placement": "Chain",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Snap hooks",
+   "spec": "Small gold snap hooks 25 mm",
+   "qty": 2,
+   "placement": "Shoulder strap",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Strap D-rings",
+   "spec": "10 mm gold D-rings in side tabs",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Handle cord",
+   "spec": "10 mm cord core",
+   "qty": 0.3,
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Thread and edge paint",
+   "spec": "Bonded nylon Tex 70; pink and ivory edge paint",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Body",
+   "spec": "Front and back cut on the trapeze pattern, side gussets tapering; edges skived, glued and machine stitched 3.5 mm stitch, edges painted (cut-edge construction); foam and board between shell and lining."
+  },
+  {
+   "area": "Flap",
+   "spec": "Pale pink flap double-layered with a thin board, edge painted, stitched to the back top edge; bar clasp riveted through the flap and its base backed with a leather patch."
+  },
+  {
+   "area": "Handle",
+   "spec": "Ivory calf rolled around a 10 mm cord core, ends reduced and wrapped through the O-rings, stitched; O-rings held in double tabs stitched and riveted to the body top corners."
+  },
+  {
+   "area": "Chain swag",
+   "spec": "Chain ends fixed to small rings stitched into the side seams; pearl drops attached at one third and two thirds."
+  },
+  {
+   "area": "Strap",
+   "spec": "1.2 cm folded calf strap with snap hooks, D-rings in side seams."
+  },
+  {
+   "area": "Lining",
+   "spec": "Lining with slip pocket, turned in and edge-stitched to the top edge."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Top width",
+   "how": "Across top edge",
+   "base": 17,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Base width",
+   "how": "Across base",
+   "base": 21,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Height",
+   "how": "Base to top edge at centre",
+   "base": 14,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Depth",
+   "how": "Gusset at base",
+   "base": 8,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Handle drop",
+   "how": "Top edge to top of handle",
+   "base": 9,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Flap drop",
+   "how": "Top edge to flap edge at CF",
+   "base": 5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Shoulder strap",
+   "how": "Hook to hook",
+   "base": 110,
+   "tol": 1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "mini",
+   "choices": [
+    {
+     "id": "mini",
+     "label": "Mini (base)"
+    },
+    {
+     "id": "small",
+     "label": "Small (21 x 25 x 17 cm)",
+     "instructions": "Scale 120%; flap 6 cm; handle drop 10 cm; add inner zip pocket.",
+     "pom_delta": {
+      "A": 4,
+      "B": 4,
+      "C": 3,
+      "D": 2,
+      "E": 1,
+      "F": 1
+     },
+     "material_delta": 1.2,
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "colour",
+   "label": "Colour pairing",
+   "default": "pink_ivory",
+   "choices": [
+    {
+     "id": "pink_ivory",
+     "label": "Candy pink / pale pink flap / ivory handle (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "Tonal (all candy pink)",
+     "instructions": "Cut flap and handle in the shell colour."
+    },
+    {
+     "id": "black_cream",
+     "label": "Black / black flap / cream handle",
+     "instructions": "Swap leathers; silver or gold hardware to client's choice."
+    }
+   ]
+  },
+  {
+   "id": "charm",
+   "label": "Front chain",
+   "default": "pearl",
+   "choices": [
+    {
+     "id": "pearl",
+     "label": "Chain swag with two pearl drops (base)"
+    },
+    {
+     "id": "plain",
+     "label": "Plain chain swag",
+     "instructions": "Omit pearl drops.",
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "none",
+     "label": "No chain",
+     "instructions": "Omit swag and side rings.",
+     "labour_delta_minutes": -15,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Shoulder strap",
+   "default": "leather",
+   "choices": [
+    {
+     "id": "leather",
+     "label": "Detachable leather strap (base)"
+    },
+    {
+     "id": "chain",
+     "label": "Detachable gold chain strap 115 cm",
+     "instructions": "Replace leather strap with a 6 mm curb chain with leather shoulder pad.",
+     "pom_delta": {
+      "G": 5
+     },
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      8,
+      20
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Candy pink / pale pink / ivory",
+  "Lilac / pale lilac / ivory",
+  "Black / black / cream"
+ ],
+ "mtm_measurements": [
+  "Preferred strap drop (shoulder to bag top)",
+  "Carry style (hand, shoulder or crossbody)",
+  "Height",
+  "Items to fit (phone model, wallet, keys)"
+ ],
+ "labour_minutes": [
+  300,
+  420
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A leather-goods atelier with cut-edge finishing (edge painting in several coats is the time sink). Make a board/paper mock-up to fix the trapeze flare and flap proportion."
+  },
+  "mtm_factory": {
+   "notes": "Small leather goods factory; source the bar clasp in stock form first, custom casting only if needed."
+  },
+  "bulk_factory": {
+   "notes": "Standard structured mini bag; hardware casting minimums apply for a custom clasp.",
+   "moq": [
+    50,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Edges painted smooth with no cracks or ridges, colour matched",
+  "Flap sits centred and flat, clasp closes with an even click",
+  "Handle symmetrical, rings rotate freely, pull test 10 kg",
+  "Chain swag hangs evenly with pearls level",
+  "Grain matched between front and back panels; no scars",
+  "Dimensions within tolerance on POM A-G"
+ ],
+ "care": "Wipe with a dry soft cloth; condition sparingly with a neutral leather cream. Keep away from denim and direct sun. Store stuffed in the dust bag.",
+ "labels": "Small blind-embossed maker's mark or woven label inside the slip pocket.",
+ "packaging": "Stuffed with tissue, clasp and chain wrapped, in a dust bag and box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwZHy5xILgQHYPBTr_uhOys_C7RmJRHJ-uX_QMtOE9yUFo0/ (purses-17.jpg)",
+  "ip_notes": "The pin shows a branded mini top-handle bag with that brand's signature initial hardware on the tucked-in flap, a contrast handle on its signature side hardware and monogram-flower chain charms. This design keeps the mood, colours and size (candy-pink pebbled leather, pale pink flap, ivory rolled handle, gold chain with charms) but: the flap closes over the front with an original rounded bar clasp instead of tucking inside behind initial hardware; the handle sits on plain O-rings in leather tabs; charms are plain glass pearl drops instead of monogram flowers; no initials, logo or name anywhere."
+ },
+ "open_questions": [
+  "Stock rounded bar clasp versus a custom casting; hardware maker to quote.",
+  "Confirm leather tannery and pink shade from swatches."
+ ]
+}

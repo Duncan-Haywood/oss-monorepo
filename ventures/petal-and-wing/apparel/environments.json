@@ -1,0 +1,37 @@
+{
+  "_note": "Planning assumptions, not quotes. Replace with real supplier quotes. Rates in USD.",
+  "markup": {"low": 0.40, "default": 0.50, "high": 0.60, "_note": "Cost-plus markup on landed cost. 50% markup = 33% gross margin."},
+  "environments": {
+    "atelier_one_off": {
+      "label": "Atelier / tailor one-off",
+      "who": "Independent dressmaker, tailor, cobbler or leather workshop making one piece to the client's measurements, with fittings.",
+      "labour_rate_per_min": [1.00, 2.00],
+      "efficiency": 1.6,
+      "setup_per_style": [150, 450],
+      "setup_covers": "Pattern drafted or adapted to client measurements, one toile/mock-up, one fitting.",
+      "overhead_pct": 0.10,
+      "lead_time_weeks": [2, 6]
+    },
+    "mtm_factory": {
+      "label": "Made-to-measure factory",
+      "who": "Factory with a made-to-measure line: cuts each unit to the client's measurements from a graded base pattern.",
+      "labour_rate_per_min": [0.40, 0.90],
+      "efficiency": 1.25,
+      "setup_per_style": [60, 200],
+      "setup_covers": "Base pattern adjusted to client measurements; toile only on the first order of a style.",
+      "overhead_pct": 0.15,
+      "lead_time_weeks": [3, 6]
+    },
+    "bulk_factory": {
+      "label": "Bulk factory run",
+      "who": "Quality-tier cut-make-trim factory producing graded sizes at a minimum order quantity.",
+      "labour_rate_per_min": [0.20, 0.55],
+      "efficiency": 1.0,
+      "setup_per_style": [400, 1200],
+      "setup_covers": "Production pattern, grading, 1-2 sample rounds, size set. Amortised over the run.",
+      "overhead_pct": 0.18,
+      "lead_time_weeks": [6, 12],
+      "default_run_qty": 50
+    }
+  }
+}
