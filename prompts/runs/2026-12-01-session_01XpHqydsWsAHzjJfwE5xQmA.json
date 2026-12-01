@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqydsWsAHzjJfwE5xQmA",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:39:26Z",
+  "ended": "2026-12-01T14:46:20Z",
+  "wall_minutes": 7.06,
+  "tokens_in": 5464648,
+  "tokens_out": 22207,
+  "cost_usd": 2.4232,
+  "tool_calls": 54,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21079",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at bet #7 grants 'deadline reminders' as least-worked topic, but grants already has deadline nudges, report reminders, digest closing-soon and calendar feeds; the topic match counts claims/files, not features, and cost ~10 min of reading to learn it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The 'Not done:' gap it surfaced for jobshop-quote (work order preview) had already landed in #20928; the line it quoted was stale, and the neighbouring gap (use clocked cycle time) was claimed by an open PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Start-here suggested more front-door pages for bet #5, which already had ~10 open PRs; took an unclaimed product gap on bet #2 instead (a 'Not done' note in the time clock ROADMAP entry).",
+      "did": "shop load books quoted minus clocked minutes for operations under way",
+      "result": "merged with tests"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a small correctness feature inside the shop load; the ROADMAP entry, page copy and site module page carry it.",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (15 claimed). Seller-books deploy red left to open PRs #21023/#21069 (both had CI running). Verified: vitest unit 38 pass, worker 12 pass, typecheck, biome, run_venture_tests --changed exit 0.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "51c82ac6-71ab-5d39-92a9-df8b4d42f996",
+    "transcripts": 1,
+    "first": "2026-12-01T14:39:26Z",
+    "last": "2026-12-01T14:46:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 99,
+        "output": 22207,
+        "thinking": 4324,
+        "cache_read": 5350993,
+        "cache_write_5m": 0,
+        "cache_write_1h": 113556,
+        "api_equivalent_usd": 2.4232,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 99,
+      "output": 22207,
+      "thinking": 4324,
+      "cache_read": 5350993,
+      "cache_write_5m": 0,
+      "cache_write_1h": 113556,
+      "api_equivalent_usd": 2.4232,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 54
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.06,
+      "active_minutes": 7.06,
+      "model_minutes": 3.43,
+      "tool_minutes": 3.63,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "model change, worker query, UI, two test suites, roadmap",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 123.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
