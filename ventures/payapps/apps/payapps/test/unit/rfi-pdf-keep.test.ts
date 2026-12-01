@@ -3,8 +3,8 @@
 // export-pdf-keep.test.ts does for the change order. Each case lengthens the question one line at a
 // time, so the response's end is tried at every height on the page.
 import type { RfiDto } from "@shared/api/types";
-import type { RfiDocument } from "@worker/services/payapps/rfis";
 import { rfiPdf } from "@worker/services/export/rfi-export";
+import type { RfiDocument } from "@worker/services/payapps/rfis";
 import { describe, expect, it } from "vitest";
 
 const H = 792;

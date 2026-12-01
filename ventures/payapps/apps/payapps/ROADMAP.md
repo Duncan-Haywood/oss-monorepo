@@ -12,6 +12,17 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
+  closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
+  line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
+  response's last line filled the page the answer's name and date, and "Priced by change order"
+  under it, opened the next page alone. `rfi-export.ts`'s `block` now takes the room what follows
+  needs (33 pt, 45 with a change order line) and moves the response's last line to the next page
+  with it; a one-line response takes the "Response" heading along, so the heading never sits alone
+  either. Test: `test/unit/rfi-pdf-keep.test.ts` lengthens the question from 1 to 110 lines for
+  responses of 1, 2 and 5 lines, with and without a change order, and checks the answered line, the
+  change order line and the response's last line share a page above the footer band; all six cases
+  fail on the previous printer (first at a 26 to 30 line question).
 - Change order and pay application PDFs kept together (2026-12-01, every plan,
   payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
   keep rules checked against the change order, RFI and pay application printers, which lay out by
