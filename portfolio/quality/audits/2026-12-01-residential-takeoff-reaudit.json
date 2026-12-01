@@ -296,9 +296,10 @@
    "what": "No rake test had a barge that is a whole number of spacings long, so a mutant dropping the block at one end (ceil in place of floor + 1) passed every test.",
    "where": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs:584",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21091"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21091"],
  "verdict": "Re-audit of the paid edition the same day as its first audit, after eleven product commits. Of the prior audit's 7 defects, 4 are closed (rake overhang framing counted by PR #20986 and checked by hand; wall sheathing's extra sheet; the licence row; the dates claim) and 3 stay open (the fork of the free edition, the 2,000-line engine and inline page, the PDF finder never measured on a residential plan set). Every recomputed quantity matched, including the new barges, ladder blocks and lookouts; 1,743 of 1,745 tests pass (2 skipped). One seeded mutant in the new rake code survived (a missing end block when the barge divides evenly), fixed here with a boundary test. Meets the bar; fitness stays 2 until the PDF route is measured on a residential set. New low: lookouts reach back only as far as the rake, short of the common 2 : 1 rule of thumb."
 }
