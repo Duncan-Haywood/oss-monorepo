@@ -1,5 +1,6 @@
 // The company's subs and suppliers, one row per company: every spelling saved on its jobs'
-// purchase orders and subcontracts, cost entries and sub certificates, grouped on `vendorKey`
+// purchase orders and subcontracts, cost entries and sub certificates, and on the bid lines of its
+// open (draft and sent) estimates, grouped on `vendorKey`
 // (case, punctuation, "&" as "and" and suffixes such as "Inc." and a dotted "L.L.C." ignored).
 // A company saved under two spellings splits its spend on the job-cost page, its lower-tier waivers
 // and its certificate check in two; the Subs and suppliers page lists those first and merges them
@@ -17,6 +18,8 @@ export interface VendorSpellingUse {
   commitments: number;
   costs: number;
   certificates: number;
+  /** Bid lines on open (draft and sent) estimates naming it; absent counts as 0. */
+  bidLines?: number;
   /** Sum of the commitments written with this spelling. */
   committedCents: number;
   /** YYYY-MM-DD of the latest commitment or cost written with it; null when on certificates only. */
@@ -36,6 +39,7 @@ export interface VendorGroup {
   commitments: number;
   costs: number;
   certificates: number;
+  bidLines: number;
   committedCents: number;
 }
 
@@ -45,7 +49,7 @@ export function tidyName(name: string): string {
 }
 
 const groupKey = (name: string) => vendorKey(name) || tidyName(name).toLowerCase();
-const uses = (s: VendorSpellingUse) => s.commitments + s.costs + s.certificates;
+const uses = (s: VendorSpellingUse) => s.commitments + s.costs + s.certificates + (s.bidLines ?? 0);
 
 function bySpellingPreference(a: VendorSpellingUse, b: VendorSpellingUse): number {
   return (
@@ -68,12 +72,13 @@ export function vendorGroups(rows: readonly VendorSpellingUse[]): VendorGroup[] 
     if (!name) continue;
     const had = bySpelling.get(name);
     if (!had) {
-      bySpelling.set(name, { ...r, name });
+      bySpelling.set(name, { ...r, name, bidLines: r.bidLines ?? 0 });
       continue;
     }
     had.commitments += r.commitments;
     had.costs += r.costs;
     had.certificates += r.certificates;
+    had.bidLines = (had.bidLines ?? 0) + (r.bidLines ?? 0);
     had.committedCents += r.committedCents;
     if ((r.latest ?? "") > (had.latest ?? "")) had.latest = r.latest;
   }
@@ -94,6 +99,7 @@ export function vendorGroups(rows: readonly VendorSpellingUse[]): VendorGroup[] 
       commitments: list.reduce((n, s) => n + s.commitments, 0),
       costs: list.reduce((n, s) => n + s.costs, 0),
       certificates: list.reduce((n, s) => n + s.certificates, 0),
+      bidLines: list.reduce((n, s) => n + (s.bidLines ?? 0), 0),
       committedCents: list.reduce((n, s) => n + s.committedCents, 0),
     });
   }

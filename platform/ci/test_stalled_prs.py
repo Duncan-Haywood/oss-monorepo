@@ -203,5 +203,27 @@ class Buckets(unittest.TestCase):
         self.assertIn("No stalled", sp.render([]))
 
 
+class UnreadableHintTest(unittest.TestCase):
+    """2026-12-01: three runs got "list open PRs by hand" on a 403 that was the shared REST budget."""
+
+    def test_a_403_says_when_the_budget_resets(self):
+        import urllib.error
+        from types import SimpleNamespace
+        from unittest import mock
+        import land_pr
+        e = urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden", {}, None)
+        runner = lambda *a, **k: SimpleNamespace(returncode=0, stdout='{"remaining": 0, "reset": 1764590400}', stderr="")
+        with mock.patch.object(land_pr.time, "time", return_value=1764590400 - 600):
+            hint = sp.ohp.unreadable_hint(e, runner)
+        self.assertIn("resets at 12:00 UTC", hint)
+        self.assertIn("wait_for.py", hint)
+        self.assertNotIn("branch is pushed", hint)  # a lister pushes nothing
+        self.assertNotIn("by hand", hint)
+
+    def test_other_errors_keep_the_by_hand_hint(self):
+        self.assertEqual(sp.ohp.unreadable_hint(OSError("proxy reset"), lambda *a, **k: self.fail("queried")),
+                         "list open PRs by hand")
+
+
 if __name__ == "__main__":
     unittest.main()

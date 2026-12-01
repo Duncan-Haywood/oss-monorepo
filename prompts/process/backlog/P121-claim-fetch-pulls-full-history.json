@@ -22,6 +22,6 @@
   "opened": "2026-12-01",
   "source": null,
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21049",
-  "result": null,
+  "result": "helped (process run 2026-12-01, fresh cloud clone after #21049 merged): cProfile of `quality_audit.py queue --severity high --paid` 1.1 s (0 rows, so no claim read); `queue --paid` (17 rows) 24.6 s, of which quality_claim.live_claims 12.6 s on the first claim fetch and 2.1 s warm (45 claims; the per-claim `git log` loop is 0.09 s, so batching it would gain nothing). Clone after: 1,389 commits (git rev-list --count --all) against main's 1,242, not 25,968. The remaining queue cost, _boundary_dates recomputed per row (8.7 s of 24.6 s), is PR #21055's [quality-queue-slow].",
   "history": []
 }
