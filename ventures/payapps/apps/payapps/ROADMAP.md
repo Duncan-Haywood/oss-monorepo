@@ -2892,6 +2892,27 @@ nothing to copy. No customers yet. Paid plans are dark
   by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
   names PO-88213.
 
+- Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
+  costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
+  ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
+  carries `knownVendors` (the same grouped query the estimate editor uses, moved from
+  `services/payapps/estimates.ts` to `services/payapps/job-cost.ts`, which estimates imports, so no
+  circular import). The vendor boxes on the job-cost page (a new purchase order or subcontract, a saved
+  one's Edit row, and a new cost) suggest those names, and a typed spelling of one ("A.B.C. Supply Co"
+  for "ABC Supply", matched on `vendorKey` by the shared `knownSpelling`) shows "On your jobs as ABC
+  Supply. Use that name": one click puts the company's spelling in the box. Nothing is rewritten
+  without the click, unlike the won bid's automatic match, because a person typing a name may mean a
+  different company the key would merge, and a "Use" button is reversible where a silent rewrite is
+  not. `src/client/components/known-vendor.tsx` (`KnownVendorsList`, `KnownVendorHint`). Tests:
+  `test/unit/job-cost-known-vendor.test.tsx` (the list, no hint for the exact or an unknown company,
+  the click, a typed name sent as typed, the Edit row, an older response with no list),
+  `test/worker/job-cost-commitments.test.ts` (most used first, another company's never listed). The
+  job-cost section of the marketing site says so (catalogue re-exported). Why: lower-tier waivers,
+  certificate gaps and the job-cost totals group by the commitment's vendor, and the commitments typed
+  on this page bypassed the matching the won bid gets. Merging two spellings already saved landed in
+  parallel (vendor-spellings-merge, PR #21041). Not done: the same hint on the lower-tier waiver and
+  certificate pages.
+
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
   sub whose quote it carries (`estimate_lines.vendor`, migration 0095; ignored on other categories,
