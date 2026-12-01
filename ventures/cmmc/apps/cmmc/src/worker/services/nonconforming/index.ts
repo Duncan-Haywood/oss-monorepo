@@ -9,6 +9,7 @@ import {
   type NcrFields,
   type NcrSource,
   NONCONFORMING_CLAUSE_ID,
+  ncrCostSummary,
   ncrCsv,
   ncrReminders,
   ncrStatus,
@@ -46,6 +47,8 @@ export interface NcrInput {
   reinspectedOn?: string | null;
   reinspectedBy?: string;
   closedOn?: string | null;
+  /** Cents of the shop's currency; null clears it. */
+  costCents?: number | null;
 }
 
 const today = (ctx: AppContext) => ctx.now().toISOString().slice(0, 10);
@@ -88,7 +91,11 @@ async function getRow(ctx: AppContext, orgId: string, id: string) {
 
 const describe = (r: NcrRow) => ({ ...r, status: ncrStatus(r), reminders: ncrReminders(r) });
 
-/** The log, newest first, with each NCR's status and reminders, and the repeat parts of the last twelve months. */
+/**
+ * The log, newest first, with each NCR's status and reminders, and, for the last twelve months, the
+ * repeat parts and the cost of nonconforming parts (from the first day of the month a year ago, so
+ * the months line up for a cost objective).
+ */
 export async function ncrList(ctx: AppContext, orgId: string) {
   const on = today(ctx);
   const rows = await listNcrRows(ctx, orgId);
@@ -97,6 +104,7 @@ export async function ncrList(ctx: AppContext, orgId: string) {
     today: on,
     items: rows.map(describe).reverse(),
     repeats: repeatParts(rows, from, on),
+    cost: ncrCostSummary(rows, `${Number(on.slice(0, 4)) - 1}-${on.slice(5, 7)}-01`, on),
   };
 }
 
@@ -121,6 +129,7 @@ function fieldsFrom(input: NcrInput, keep: Pick<NcrFields, "correctiveActionRef"
     reinspectedBy: input.reinspectedBy?.trim() ?? "",
     closedOn: input.closedOn ?? null,
     correctiveActionRef: keep.correctiveActionRef,
+    costCents: input.costCents ?? null,
   };
 }
 
@@ -201,6 +210,7 @@ export async function updateNcr(
     reinspectedOn: patch.reinspectedOn !== undefined ? patch.reinspectedOn : row.reinspectedOn,
     reinspectedBy: patch.reinspectedBy ?? row.reinspectedBy,
     closedOn: patch.closedOn !== undefined ? patch.closedOn : row.closedOn,
+    costCents: patch.costCents !== undefined ? patch.costCents : row.costCents,
   };
   const fields = fieldsFrom(merged, row);
   check(ctx, fields);
