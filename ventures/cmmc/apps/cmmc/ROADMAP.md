@@ -58,7 +58,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   shop's own currency (`nonconforming_report.cost_cents`, migration 0030; `costCents` on POST/PATCH, null clears;
   shown with no currency sign and never converted). `ncrCostSummary` totals the NCRs found in a window by
   disposition, costliest part (case-insensitive part number) and calendar month, counting only costed NCRs and
-  saying how many are not; `GET /ncrs` returns it for the twelve months from the first of the month a year ago,
+  saying how many are not; `GET /ncrs` returns it for twelve calendar months (this month and the eleven before it, `costWindowStart`; thirteen before the 2026-12-01 re-audit),
   shown as a card on the NCRs tab whose monthly figures go straight into a scrap-cost objective; the management
   review's nonconformities input gains one line for its period. The CSV gains a Cost column, and the import reads
   a cost column ("Cost", "Scrap cost ($)", "COPQ", not "Cost center"), noting a cell that is not an amount and
