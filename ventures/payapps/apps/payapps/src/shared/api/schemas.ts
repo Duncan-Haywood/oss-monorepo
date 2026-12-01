@@ -1057,6 +1057,16 @@ export const txLienAffidavitPdfSchema = z.object({
     .refine((r) => Object.keys(r).length <= 20, "Too many fields"),
 });
 export type TxLienAffidavitPdfBody = z.infer<typeof txLienAffidavitPdfSchema>;
+/**
+ * POST /projects/:id/notices/fl/claim-of-lien.pdf: Florida's Claim of Lien (Fla. Stat. § 713.08(3))
+ * drafted from the job; nothing is saved.
+ */
+export const flClaimOfLienPdfSchema = z.object({
+  fields: z
+    .record(z.string().max(64), z.string().max(4000))
+    .refine((r) => Object.keys(r).length <= 30, "Too many fields"),
+});
+export type FlClaimOfLienPdfBody = z.infer<typeof flClaimOfLienPdfSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
