@@ -534,7 +534,7 @@ export const FEATURES: readonly Feature[] = [
       "Budget, cost to date and what is left on every line, with cost percent next to billed percent",
       "Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine",
       "When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it",
-      "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments",
+      "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments. The vendor box suggests the subs and suppliers already on your jobs and offers your spelling of a typed one (\"abc supply, inc.\" is your ABC Supply), so one company's spend, waivers and insurance stay together",
       "A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit",
       "CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement",
       "Crew plan and up",

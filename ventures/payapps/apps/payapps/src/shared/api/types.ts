@@ -1556,6 +1556,11 @@ export interface JobCostDto {
   costTypes: CostTypeReport;
   /** The saved split per line (sovLineId to cents by type), for the edit form. */
   costTypeSplits: Record<string, CostTypeSplit>;
+  /**
+   * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
+   * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
+   */
+  knownVendors: string[];
 }
 
 /** One job's row on the org's WIP schedule. */
