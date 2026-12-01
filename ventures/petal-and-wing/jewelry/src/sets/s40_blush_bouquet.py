@@ -9,6 +9,7 @@ Two motifs at a ladder of scales, so every piece reads as one bouquet:
     XL  oval 8x6       (statement ring, pendant, tiara centre)
     L   pear 7x5       (toi et moi, drops, pendant, cuff)
     M   oval 6x4       (cluster, bypass, stations)
+    MP  pear 6x4       (drops)
     MQ  marquise 8x4   (tiara, cuff)
   (fancy centres stay 4 mm wide or more: smaller fancy claws read thin and cast poorly)
   posy (white centre stone, pink stone petals round it, milgrain rim)
@@ -28,7 +29,7 @@ THEME = 'Blush Bouquet'
 PT = 1.0          # collar / posy plate thickness
 HD = 1.5          # halo and petal stone size (bead set)
 BZ = 0.0          # bead-set girdle height over the plate: low, so the drilled seats keep more metal round them
-HEAD = dict(XL=('oval', (8, 6)), L=('pear', (7, 5)), M=('oval', (6, 4)), MQ=('marquise', (8, 4)))
+HEAD = dict(XL=('oval', (8, 6)), L=('pear', (7, 5)), M=('oval', (6, 4)), MP=('pear', (6, 4)), MQ=('marquise', (8, 4)))
 POSY = dict(PL=(2.0, 6, 2.25), PS=(1.5, 5, 1.95))   # centre d, petals, petal radius
 
 
@@ -69,6 +70,40 @@ def s40_engrave(p, lines, surf_z=0.35, r=0.3, depth=0.24, f=None):
         p.cutters.append(warped(capsule_chain([[x, y, zc] for x, y in l], r, 10), f, 0.35))
 
 
+# ------------------------------------------------------------------ flat backs
+
+def s40_foot(L, poly):
+    """remember a motif plate's outline so flat pieces can have their backs trimmed (s40_flat_back)."""
+    if not hasattr(L, 's40_foot'):
+        L.s40_foot = []
+    L.s40_foot.append(poly)
+    return poly
+
+
+def s40_centre(layout):
+    bb = motif_bounds(layout)
+    return (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2
+
+
+def s40_flat_back(p, layout, keep=None, f=None):
+    """Trim the back of a flat piece level with the underside of its plates. Bead-setting posts and claw
+    bases otherwise hang 1.2 mm below the plate as thin-walled tubes round each light hole (that was most of
+    the thin-metal reading); a flat back casts better and sits flat against the skin. keep = outline to spare
+    (a stud's solder pad)."""
+    L = Layout()
+    layout(L)
+    foot = so.unary_union(getattr(L, 's40_foot', [])).buffer(0.6)
+    if keep is not None:
+        foot = foot.difference(keep)
+    if foot.is_empty:
+        return p
+    slab = plate(foot, 6.0, z0=-6.0, refine=None)
+    if keep is not None:   # under the kept pad, trim level with the pad's own underside (z -0.6)
+        slab = union([slab, plate(keep.buffer(0.6), 5.4, z0=-6.0, refine=None)])
+    p.cutters.append(warped(slab, f, 0.6) if f else slab)
+    return p
+
+
 # ------------------------------------------------------------------ the motifs
 
 def s40_head_parts(size='M', rot=90, color='white', halo='pink', lift=0.0):
@@ -92,7 +127,7 @@ def s40_head_parts(size='M', rot=90, color='white', halo='pink', lift=0.0):
 def s40_head(L, size='M', x=0.0, y=0.0, rot=90, spin=0.0, color='white', halo='pink'):
     m, s, collar = s40_head_parts(size, rot, color, halo)
     L.put(m, s, x=x, y=y, rot=spin)
-    return sa.translate(sa.rotate(collar, spin, origin=(0, 0)), x, y)
+    return s40_foot(L, sa.translate(sa.rotate(collar, spin, origin=(0, 0)), x, y))
 
 
 def s40_posy_parts(size='PS', centre='white', petal='pink', milgrain=True):
@@ -115,7 +150,7 @@ def s40_posy_parts(size='PS', centre='white', petal='pink', milgrain=True):
 def s40_posy(L, size='PS', x=0.0, y=0.0, rot=0.0, centre='white', petal='pink', milgrain=True):
     m, s, out = s40_posy_parts(size, centre, petal, milgrain)
     L.put(m, s, x=x, y=y, rot=rot)
-    return sa.translate(sa.rotate(out, rot, origin=(0, 0)), x, y)
+    return s40_foot(L, sa.translate(sa.rotate(out, rot, origin=(0, 0)), x, y))
 
 
 def s40_petal(L, x, y, rot, color='pink', d=(4, 2)):
@@ -221,3 +256,127 @@ def build_s40_ring_bypass(size=6.0):
     def end_b():
         L = Layout(); s40_posy(L, 'PL'); return union(L.parts), L.seats
     return bypass('s40-ring-bypass', size, end_a, end_b, color='white', leaves=False)
+
+
+# ------------------------------------------------------------------ bracelets (3)
+
+@set_piece('s40-cuff', 'Blush Bouquet Cuff', 'bracelet', SET,
+           'Cuff with a white 7x5 pear in its hidden pink halo at the centre, two pink posies either side, '
+           'and an engraved scroll running out to the ends.')
+def build_s40_cuff(size=None):
+    def lay(L):
+        s40_head(L, 'L', rot=0)
+        for sgn in (1, -1):
+            s40_posy(L, 'PL', sgn * 10.6, 0, sgn * 15)
+            s40_posy(L, 'PS', sgn * 17.6, 0, sgn * 30)
+    p = cuff('s40-cuff', lay, w=4.2, t=1.7)
+    f = cuff_wrap(p)
+    for sgn in (1, -1):
+        s40_engrave(p, s40_scroll(sgn * 22.0, sgn * (p.half - 3.0), amp=0.55, period=4.0), f=f)
+    return p
+
+
+@set_piece('s40-bangle', 'Blush Bouquet Bangle', 'bracelet', SET,
+           'Slim closed bangle with six pink posies spaced round it and an engraved scroll between them.')
+def build_s40_bangle(size=None):
+    t = 1.6
+    R = SIZES['bangle_inner_d'] / 2 + t - 0.35
+    C = 2 * math.pi * R
+    n = 6
+
+    def lay(L):
+        for i in range(n):
+            x = (i * C / n + C / 2) % C - C / 2
+            s40_posy(L, 'PS', x, 0, i * 12)
+    p = bangle('s40-bangle', lay, w=2.6, t=t)
+    f = Wrap(R)
+    for i in range(n):
+        x0 = -C / 2 + i * C / n
+        s40_engrave(p, s40_scroll(x0 + 4.6, x0 + C / n - 4.6, amp=0.45, period=3.6), f=f)
+    return p
+
+
+@set_piece('s40-chain-bracelet', 'Blush Bouquet Chain Bracelet', 'bracelet', SET,
+           'Fine chain bracelet with one cast station: a white 6x4 oval in its hidden pink halo (7 in chain).',
+           bom=BOM['chain_bracelet'])
+def build_s40_chain_bracelet(size=None):
+    lay = lambda L: s40_head(L, 'M', rot=0)
+    return s40_flat_back(station('s40-chain-bracelet', 'bracelet', lay), lay)
+
+
+# ------------------------------------------------------------------ necklaces (2)
+
+@set_piece('s40-pendant', 'Blush Bouquet Pendant', 'necklace', SET,
+           'A white 7x5 pear, point down, in its hidden pink halo, hung from a pink posy with two leaves '
+           '(18 in chain).', bom=BOM['necklace18'])
+def build_s40_pendant(size=None):
+    def lay(L):
+        s40_head(L, 'L', 0, 0, rot=-90)
+        s40_posy(L, 'PS', 0, 7.6)
+        for sgn in (1, -1):
+            s40_leaf(L, sgn * 3.6, 4.4, -90 + sgn * 55, 4.2)
+    return s40_flat_back(pendant('s40-pendant', lay), lay)
+
+
+@set_piece('s40-station-necklace', 'Blush Bouquet Station Necklace', 'necklace', SET,
+           'A white 6x4 oval in its hidden pink halo between two pink posies, a bouquet bar on a 16 in chain.',
+           bom=BOM['necklace16'])
+def build_s40_station_necklace(size=None):
+    def lay(L):
+        s40_head(L, 'M', rot=0)
+        for sgn in (1, -1):
+            s40_posy(L, 'PS', sgn * 9.0, 0, sgn * 18)
+    return s40_flat_back(station('s40-station-necklace', 'necklace', lay), lay)
+
+
+# ------------------------------------------------------------------ earrings (2 pairs)
+
+@set_piece('s40-studs', 'Blush Bouquet Posy Studs', 'earrings', SET,
+           'Posy studs (pair): a white 2 mm heart ringed with six pink petals, milgrain-edged.', bom=BOM['stud'], qty=2)
+def build_s40_studs(size=None):
+    lay = lambda L: s40_posy(L, 'PL')
+    pad = sg.Point(*s40_centre(lay)).buffer(1.3, 32)
+    return s40_flat_back(earring('s40-studs', lay, 'stud'), lay, keep=pad)
+
+
+@set_piece('s40-drops', 'Blush Bouquet Drops', 'earrings', SET,
+           'Drops (pair) on ear wires: a pink posy above a white 6x4 pear, point down, in its hidden pink halo.',
+           bom=BOM['drop'], qty=2)
+def build_s40_drops(size=None):
+    def lay(L):
+        s40_posy(L, 'PS', 0, 0)
+        s40_head(L, 'MP', 0, -7.6, rot=-90)
+    return s40_flat_back(earring('s40-drops', lay, 'drop'), lay)
+
+
+# ------------------------------------------------------------------ anklet + tiara
+
+@set_piece('s40-anklet', 'Blush Bouquet Anklet', 'anklet', SET,
+           'Anklet chain with one cast station: a pink posy between two leaves (9 in chain for a 7.5 in ankle).',
+           bom=BOM['anklet'])
+def build_s40_anklet(size=None):
+    def lay(L):
+        s40_posy(L, 'PS')
+        s40_leaf(L, 2.6, 0, 0, 3.0)
+        s40_leaf(L, -2.6, 0, 180, 3.0)
+    return s40_flat_back(station('s40-anklet', 'anklet', lay), lay)
+
+
+@set_piece('s40-tiara', 'Blush Bouquet Tiara', 'tiara', SET,
+           'A bouquet tiara: a white 8x6 oval in its hidden pink halo rises at the centre, white pears and '
+           'marquises in pink halos either side, pink posies trailing down to the ends, '
+           'for a stock tiara band.', bom=BOM['tiara'])
+def build_s40_tiara(size=None):
+    def lay(L):
+        s40_head(L, 'XL', 0, 12.0, rot=90)
+        heads = [(13.5, 9.4, 'L', 90), (26.0, 7.0, 'MQ', 90)]
+        posies = [(7.6, 4.6, 'PS'), (19.8, 4.2, 'PS'), (33.0, 4.6, 'PL'), (41.5, 4.0, 'PS'), (49.5, 3.6, 'PS'),
+                  (57.0, 3.4, 'PS')]
+        for sgn in (1, -1):
+            for x, y, sz, r in heads:
+                s40_head(L, sz, sgn * x, y, rot=r)
+                s40_wire(L, [(sgn * x, 1.2), (sgn * x, y - 3.0)], 0.6)
+            for x, y, sz in posies:
+                s40_posy(L, sz, sgn * x, y, sgn * x * 5)
+        s40_wire(L, [(0, 1.2), (0, 6.0)], 0.7)
+    return s40_flat_back(tiara('s40-tiara', lay), lay, f=HeadArc(SIZES['head_front_r']))
