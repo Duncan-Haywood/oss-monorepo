@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-01
+---
 # Red team 2026-12-01: a two-digit year in a month field (YYYY-MM)
 
 **What happened.** A browser `<input type="month">` keeps a year typed as "26" as `0026`, and
