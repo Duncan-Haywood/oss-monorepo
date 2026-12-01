@@ -17,7 +17,12 @@ import { SUPPLIER_DUE_SOON_DAYS, type SupplierAttention } from "@shared/supplier
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { api } from "../lib/api";
-import type { ObjectiveConflictView, OrgInfo, ScoreResponse } from "../lib/types";
+import type {
+  EvidenceCoverageView,
+  ObjectiveConflictView,
+  OrgInfo,
+  ScoreResponse,
+} from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, STATUS_LABEL } from "../ui";
 import { DeadlineList } from "./DeadlineList";
 
@@ -151,6 +156,12 @@ export function Dashboard({
           score.data?.level2?.objectiveConflicts ?? score.data?.level1?.objectiveConflicts ?? []
         }
       />
+      {score.data?.evidenceCoverage && (
+        <MissingEvidence
+          coverage={score.data.evidenceCoverage}
+          onOpen={() => onOpenTab("controls")}
+        />
+      )}
       {score.data?.level2 && (
         <div className="grid gap-4 md:grid-cols-3">
           <Card title="SPRS score (self-assessed)">
@@ -1190,6 +1201,40 @@ function ObjectiveConflicts({ conflicts }: { conflicts: readonly ObjectiveConfli
         ))}
         {conflicts.length > 8 && <li>…and {conflicts.length - 8} more</li>}
       </ul>
+    </div>
+  );
+}
+
+export function MissingEvidence({
+  coverage,
+  onOpen,
+}: {
+  coverage: EvidenceCoverageView;
+  onOpen: () => void;
+}) {
+  const missing = coverage.withoutEvidence;
+  if (missing.length === 0) return null;
+  return (
+    <div
+      role="status"
+      className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+    >
+      <p>
+        {missing.length} of {coverage.implemented} requirement(s) marked implemented have no
+        evidence file or kept artifact attached. An assessor examines artifacts for each
+        requirement, so attach the policy, screenshot, log or record that shows it (or record the
+        hash of a file you keep on your own systems). The score does not change; this is the work
+        list before you enter a score in SPRS or book an assessment:
+      </p>
+      <ul className="mt-1 list-disc pl-5">
+        {missing.slice(0, 8).map((m) => (
+          <li key={m.id}>{m.id}</li>
+        ))}
+        {missing.length > 8 && <li>…and {missing.length - 8} more</li>}
+      </ul>
+      <button type="button" className="mt-2 underline" onClick={onOpen}>
+        Open the requirements and pick “Implemented, no evidence” in the status filter
+      </button>
     </div>
   );
 }

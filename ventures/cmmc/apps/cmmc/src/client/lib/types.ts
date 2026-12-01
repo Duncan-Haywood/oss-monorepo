@@ -130,6 +130,13 @@ export interface ObjectiveConflictView {
   objectives: string[];
 }
 
+export interface EvidenceCoverageView {
+  implemented: number;
+  withEvidence: number;
+  withoutEvidence: { id: string; nistId: string }[];
+  percentWithEvidence: number | null;
+}
+
 export interface ScoreResponse {
   level: 1 | 2;
   level1?: {
@@ -150,6 +157,8 @@ export interface ScoreResponse {
     deductions: { id: string; points: number }[];
     objectiveConflicts: ObjectiveConflictView[];
   };
+  /** Requirements marked implemented with no file or kept artifact attached (absent on old servers). */
+  evidenceCoverage?: EvidenceCoverageView;
   conditional?: {
     meetsPoamRules: boolean;
     allMet: boolean;
