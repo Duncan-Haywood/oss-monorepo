@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
+  OPERATOR_AUTH_LOCKED_ERROR,
   OPERATOR_SESSION_COOKIE,
   getPassword,
+  isOperatorOpenDemoAllowed,
   verifyOperatorSessionToken,
 } from "@/lib/auth/operator";
 import { safeNextPath } from "@/lib/auth/safe-next-path";
@@ -23,7 +25,11 @@ import {
 } from "@/lib/security/content-security-policy";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/security/rate-limit";
 
-type DashboardGate = { kind: "next" } | { kind: "redirect"; url: URL } | null;
+type DashboardGate =
+  | { kind: "next" }
+  | { kind: "redirect"; url: URL }
+  | { kind: "locked" }
+  | null;
 
 function dashboardAuthGate(request: NextRequest, pathname: string): DashboardGate {
   if (pathname === "/dashboard/login" || pathname.startsWith("/dashboard/login/")) {
@@ -35,7 +41,10 @@ function dashboardAuthGate(request: NextRequest, pathname: string): DashboardGat
   // whitespace (operator-auth-proxy-password-trim / sibling 037c dual-claim).
   const password = getPassword();
   if (!password) {
-    return { kind: "next" };
+    // Open demo only outside production (or with the explicit opt-in); a
+    // production build without a password fails closed. Not a redirect to
+    // login: the login page sends an unconfigured operator back here.
+    return isOperatorOpenDemoAllowed() ? { kind: "next" } : { kind: "locked" };
   }
 
   const token = request.cookies.get(OPERATOR_SESSION_COOKIE)?.value;
@@ -107,6 +116,12 @@ export async function proxy(request: NextRequest) {
       // follow-up request the browser makes to loginUrl, which is proxied
       // again from scratch.
       return NextResponse.redirect(gate.url);
+    }
+    if (gate?.kind === "locked") {
+      return new NextResponse(OPERATOR_AUTH_LOCKED_ERROR, {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
     }
     if (gate?.kind === "next") {
       return nextWithCsp(request, true);

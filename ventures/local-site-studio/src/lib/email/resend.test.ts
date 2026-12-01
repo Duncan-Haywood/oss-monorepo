@@ -38,6 +38,65 @@ function sampleHandoff(overrides: Partial<DeployHandoff> = {}): DeployHandoff {
   };
 }
 
+// Marketing sends now refuse the placeholder postal address (CAN-SPAM, audit
+// 2026-12-01 defect 2), so every suite gets a real-looking one unless it sets
+// its own; the refusal itself is tested below.
+const TEST_POSTAL_ADDRESS = "1600 Test Street, Denver, CO 80202";
+beforeEach(() => {
+  if (!process.env.NEXT_PUBLIC_COMPANY_ADDRESS) {
+    process.env.NEXT_PUBLIC_COMPANY_ADDRESS = TEST_POSTAL_ADDRESS;
+  }
+});
+afterEach(() => {
+  if (process.env.NEXT_PUBLIC_COMPANY_ADDRESS === TEST_POSTAL_ADDRESS) {
+    delete process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+  }
+});
+
+describe("resend.ts — CAN-SPAM postal address gate (audit 2026-12-01 defect 2)", () => {
+  const originalKey = process.env.RESEND_API_KEY;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    process.env.RESEND_API_KEY = "re_live_not_a_placeholder";
+    fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ id: "email_test" }) }) as Response);
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    process.env.RESEND_API_KEY = originalKey;
+    vi.unstubAllGlobals();
+  });
+
+  it("refuses a live marketing send while NEXT_PUBLIC_COMPANY_ADDRESS is unset", async () => {
+    delete process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({ to: "owner@shop.test", subject: "Hi", html: "<p>Hi</p>" });
+    expect(result.success).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still sends transactional mail (skipSuppression) without the address", async () => {
+    delete process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({
+      to: "owner@shop.test",
+      subject: "Receipt",
+      html: "<p>Receipt</p>",
+      skipSuppression: true,
+    });
+    expect(result.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a marketing email once a real address is set", async () => {
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({ to: "owner@shop.test", subject: "Hi", html: "<p>Hi</p>" });
+    expect(result.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("resend.ts — businessName HTML escaping", () => {
   const originalKey = process.env.RESEND_API_KEY;
   let sentHtml: string;

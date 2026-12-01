@@ -135,7 +135,7 @@ export function staticPageMetadata(opts: {
  */
 export function homepageMetadata(): Metadata {
   const title = `${brand.name} — Pre-built websites for local businesses`;
-  const description = `${brand.name} builds professional websites before you buy. Preview your site, pay $${minBundleSetupPriceUsd()}, go live. Operated by ${brand.legalEntity} (${brand.legalLocation}).`;
+  const description = `${brand.name} builds professional websites before you buy. Preview your site free; bundles from $${minBundleSetupPriceUsd()} setup. Operated by ${brand.legalEntity} (${brand.legalLocation}).`;
   return {
     ...staticPageMetadata({ title, description, path: "" }),
     metadataBase: siteOriginUrl(),

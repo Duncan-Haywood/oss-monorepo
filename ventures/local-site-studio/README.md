@@ -1,6 +1,6 @@
 # Local Site Studio
 
-Pre-built websites for local businesses — preview before you buy, $500 flat.
+Pre-built websites for local businesses — preview before you buy. Starter $500 one-time; Growth and Complete add a monthly or annual plan (prices in `src/lib/pricing/bundles.ts`). Not deployed and checkout not live (no Stripe prices configured).
 
 Operated by **Maris Stella Labs** (Colorado, USA). Documentation lives in the app at `/docs` — not markdown files.
 
@@ -39,8 +39,8 @@ See `/docs/legal` in the running app.
 | `/docs` | Documentation index (TSX pages) |
 | `/docs/legal`, `/docs/compliance`, etc. | Operator docs |
 | `/preview/[slug]` | Client preview template |
-| `/checkout` | Stripe checkout UI (stub) |
-| `/dashboard` | Operator console (placeholder) |
+| `/checkout` | Stripe checkout (answers 501 until Stripe keys and Price IDs are set) |
+| `/dashboard` | Operator console: lead pipeline, outreach, billing (needs `OPERATOR_DASHBOARD_PASSWORD` in a production build) |
 
 ## Tech stack
 
@@ -48,7 +48,7 @@ Next.js 16 · TypeScript · Tailwind v4 · Vercel · Stripe
 
 ## Known gaps
 
-From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-local-site-studio.json) (correctness and claims 2; below the bar). Open: outreach email falls back to a placeholder postal address when the business address is unset (CAN-SPAM needs a real one); operator auth is open when `OPERATOR_DASHBOARD_PASSWORD` is unset, including under `next start`; the home page sells the site tiers with no "checkout not live" notice; unsubscribe tokens are signed with the Resend key; Stripe's `paused` status is unhandled; `llms.txt` omits the Commerce $49/mo fee. Fixed in PR #20971: the EAA buyer check now follows Recommendation 2003/361/EC Art. 2(3) (turnover or balance sheet, so turnover above €2M alone no longer marks a small shop obligated), and the Complete tier no longer lists a live AI phone agent or appointment booking that do not exist.
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-local-site-studio.json) and its re-audit the same day ([2026-12-01-local-site-studio-reaudit](../../portfolio/quality/audits/2026-12-01-local-site-studio-reaudit.json)). Still open: unsubscribe tokens are signed with the Resend API key, so rotating that key breaks unsubscribe links already sent (needs a dedicated signing secret and a grace period for old tokens); several modules are far past reviewable size (`leads-client.tsx`, `dashboard/leads/actions.ts`, `lib/db.ts`, the Stripe webhook route) and a 7 MB agent process log is compiled into the app. Fixed in PR #20971: the EAA buyer check follows Recommendation 2003/361/EC Art. 2(3); the pricing card no longer lists a live phone agent. Fixed in the re-audit's PR: a production build with no `OPERATOR_DASHBOARD_PASSWORD` answers 503 instead of an open dashboard; marketing email refuses to send without a real `NEXT_PUBLIC_COMPANY_ADDRESS` (CAN-SPAM); the home page says checkout is not live while Stripe prices are unset; the category pages and upsell emails stop promising live call answering and booking; Stripe's `paused` status pauses recurring service; `llms.txt` lists every price.
 
 ## License
 

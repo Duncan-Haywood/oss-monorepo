@@ -321,7 +321,8 @@ describe("stripeSubscriptionGrantsRecurringEntitlement", () => {
 });
 
 describe("stripeSubscriptionPausesRecurringEntitlement", () => {
-  it("accepts past_due and unpaid only", () => {
+  it("accepts past_due, unpaid and paused only", () => {
+    expect(stripeSubscriptionPausesRecurringEntitlement("paused")).toBe(true);
     expect(stripeSubscriptionPausesRecurringEntitlement("past_due")).toBe(true);
     expect(stripeSubscriptionPausesRecurringEntitlement("unpaid")).toBe(true);
     expect(stripeSubscriptionPausesRecurringEntitlement("active")).toBe(false);

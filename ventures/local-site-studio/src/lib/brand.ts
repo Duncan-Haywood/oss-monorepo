@@ -78,6 +78,10 @@ export const brand = {
   get postalAddress(): string {
     return readPostalAddress();
   },
+  /** True when NEXT_PUBLIC_COMPANY_ADDRESS is set (not the placeholder fallback). */
+  get isPostalAddressConfigured(): boolean {
+    return Boolean(envTrimmed("NEXT_PUBLIC_COMPANY_ADDRESS"));
+  },
   get supportEmail(): string {
     return envTrimmed("NEXT_PUBLIC_SUPPORT_EMAIL") ?? SUPPORT_EMAIL_FALLBACK;
   },

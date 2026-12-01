@@ -3,6 +3,7 @@ import { Testimonials } from "@/components/marketing/testimonials";
 import { brand } from "@/lib/brand";
 import { CATEGORY_LANDING_PAGES } from "@/lib/marketing/category-landing";
 import { COMMERCE_ADDON, getBundle } from "@/lib/pricing/bundles";
+import { assessBundlePriceEnvReadiness } from "@/lib/pricing/price-env-readiness";
 import {
   EAA_EVIDENCE_PATH,
   eaaJobPriceRangeLabel,
@@ -145,6 +146,18 @@ export default function Home() {
             Every bundle includes a professional website. Add marketing automation or an AI
             phone-agent script pack (live call answering is not available yet) when your business needs them. Payments processed securely via Stripe.
           </p>
+          {!assessBundlePriceEnvReadiness().ready && (
+            // Quality audit 2026-12-01-local-site-studio, defect 4: the tiers
+            // were sold with "Get ..." buttons and no notice while checkout
+            // cannot take a payment (no Stripe Price IDs configured).
+            <p
+              data-testid="checkout-not-live"
+              className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            >
+              Checkout is not live yet: previews are free, and you can ask for one, but no
+              payment can be taken on this site today.
+            </p>
+          )}
         </div>
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           {bundleMarketingCopy.map((copy) => {
