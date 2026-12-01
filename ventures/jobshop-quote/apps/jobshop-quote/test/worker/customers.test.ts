@@ -141,7 +141,7 @@ describe("customers", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/csv");
     const csv = await res.text();
-    const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
+    const lines = csv.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(lines[0]).toMatch(/^Customer,Contact,Email,Quotes/);
     expect(lines).toHaveLength(3);
     expect(csv).toContain("'=HYPERLINK(1) Inc");

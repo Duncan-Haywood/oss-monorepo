@@ -13,7 +13,7 @@ export const customerRoutes = new Hono<AppEnv>()
     const csv = customersCsv(await listCustomers(c.var.ctx, c.var.tenant.orgId));
     const day = c.var.ctx.now().toISOString().slice(0, 10);
     // A BOM so Excel opens accented customer names as UTF-8.
-    return new Response(`﻿${csv}`, {
+    return new Response(`\uFEFF${csv}`, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="customers-${day}.csv"`,
