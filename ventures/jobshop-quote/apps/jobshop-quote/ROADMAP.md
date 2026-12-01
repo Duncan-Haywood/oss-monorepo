@@ -130,8 +130,23 @@ checks the pair. No customers yet.
   trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
   once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
   rate card or the routing templates (the next quote of the same part: done 2026-12-01,
-  `use-clocked-cycle-time`, above), the shop load still counts an operation under way in full, and there is no clock on
+  `use-clocked-cycle-time`, above), and there is no clock on
   finishing steps or on the page without a scan.
+- Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
+  `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an
+  operation under way in full"). Why: a job four hours into an eight-hour mill op held the mill for
+  all eight until someone marked the op done, so every lead time behind it came out a day long. Now
+  an operation not marked done books its quoted minutes less the minutes clocked on it (running
+  clocks to now, this shop's rows only, shipped jobs skipped). One clocked past its quote books
+  nothing left and the job row says "N ops clocked past the quote, not marked done: check the
+  floor", since the plan cannot know how long the machine stays on it; time on an op already marked
+  done changes nothing. The job row also shows the hours taken off. Model in `src/shared/shop-load.ts`
+  (`workLeft`), clocks summed in `services/quotes/shop-load.ts`; page text and the site's shop load
+  module page say it. Tests: `src/shared/shop-load.test.ts` ("time clocked on operations under
+  way": part-clocked, past the quote, done ops, odd figures, blank cycle, lead time moving up),
+  `test/worker/op-time.test.ts` ("clocked time on the shop load": D1 round trip, another org's row
+  ignored, op marked done). Not done: the finish date still assumes the remaining time starts at the
+  start of today (a clock running now is not placed at its current hour).
 - Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
   series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
   only the series' first number, so a shop moving over from an ERP learned what its next job would
@@ -1334,6 +1349,26 @@ checks the pair. No customers yet.
   same decimals, at least two, close together) are read as the zone between them. The
   /machining-tolerances guide prints the IT table, held to the reader's by
   `test/unit/site-tolerance-example.test.ts`; `test/e2e/18-tolerance-check.spec.ts` covers the quote line.
+- Tolerance check, ISO 2768 at its size (2026-12-01, every plan, claim `iso-2768-at-size`; Next
+  item 16's "ISO 2768 at the dimension's size when a tolerance line pairs a size with the class").
+  Why: every ISO 2768 class was read at its 6-30 mm value, so "Ø80 ISO 2768-f" showed ±0.1 mm when the
+  standard gives ±0.15 mm there, and "ISO 2768-f at 2" hid that fine is ±0.05 mm on a small feature.
+  The reader now holds ISO 2768-1 table 1 for linear dimensions in full (eight size ranges, 0.5 to
+  4000 mm, `ISO2768_LINEAR_MM`) and reads a size written before the class ("Ø40 ISO 2768-m", "120 mm
+  per ISO 2768-f", "40: ISO 2768-c") or after it ("ISO 2768-m at 40", "@ Ø1500 mm"), in mm unless
+  marked in inches or written inch-style in an inch text, as fits are. The note names the range ("for
+  30-120 mm (ISO 2768-1)"). A number another read owns (±0.1), a scale (1:2), a thread (M40) or a
+  temperature (at 20 °C) is not a size; where the table has no value (fine over 2000 mm, very coarse
+  up to 3 mm, outside 0.5-4000 mm) the class is read at the 6-30 mm value, flagged as assumed, as
+  before. The /machining-tolerances guide prints all eight columns, and its new "Ø80 ISO 2768-f"
+  example runs through the reader (`test/unit/site-tolerance-example.test.ts` now holds the whole
+  table to the reader's). Values: ISO 2768-1:1989 table 1, as the guide already printed for the first
+  five ranges; the three larger ranges (400 to 4000 mm) are the same table's, written from the
+  standard as widely reproduced and not re-read against a copy this run (the proxy refused outside
+  hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
+  ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
+  text (each untoleranced dimension at its own range).
+
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
   a draft of the characteristic list AS9102 Form 3 holds, numbered in reading order so the numbers
@@ -1829,10 +1864,10 @@ checks the pair. No customers yet.
     preview, if shops send them.
 
 16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
-    callout's size, limit dimensions): the tolerances read from a drawing PDF's dimension text (not
-    only the labelled tolerance line; `fai-characteristics.ts` already finds them), ISO 2768 at the
-    dimension's size when a tolerance line pairs a size with the class, and band limits an admin can
-    set per shop, if shops ask.
+    callout's size, limit dimensions; ISO 2768 at the size written with the class done 2026-12-01,
+    iso-2768-at-size): the tolerances read from a drawing PDF's dimension text (not only the labelled
+    tolerance line; `fai-characteristics.ts` already finds them), and band limits an admin can set per
+    shop, if shops ask.
 
 17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
