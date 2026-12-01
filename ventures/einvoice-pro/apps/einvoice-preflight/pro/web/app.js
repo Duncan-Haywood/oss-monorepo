@@ -23,6 +23,7 @@ import {
   setPath,
   shiftLineFields,
   shiftLinePaths,
+  sizeChoices,
   sizeLabels,
   summarizeResult,
   toBase64,
@@ -149,6 +150,7 @@ const T = {
     sizeSmall: "Prior-year turnover of {t} or less",
     sizeLargeFR: "Large or mid-size company (GE, ETI)",
     sizeSmallFR: "Small or micro business (PME, TPE)",
+    sizeMicro: "Invoiced sales of {t} or less a month, gross",
     issuesFrom: "Must issue e-invoices from",
     sizeMissing: "set the size",
     issuesNote: "Start dates come from the published national timetables for domestic B2B invoices (Germany, France, Belgium, Poland, Spain, UAE, Oman); they are estimates for planning, not tax advice.",
@@ -306,6 +308,7 @@ const T = {
     sizeSmall: "Vorjahresumsatz bis {t}",
     sizeLargeFR: "Großes oder mittleres Unternehmen (GE, ETI)",
     sizeSmallFR: "Kleines oder Kleinstunternehmen (PME, TPE)",
+    sizeMicro: "Fakturierter Umsatz bis {t} brutto im Monat",
     issuesFrom: "E-Rechnungen ausstellen ab",
     sizeMissing: "Größe angeben",
     issuesNote: "Die Startdaten stammen aus den veröffentlichten nationalen Zeitplänen für inländische B2B-Rechnungen (Deutschland, Frankreich, Belgien, Polen, Spanien, VAE, Oman); sie sind Schätzungen zur Planung, keine Steuerberatung.",
@@ -463,6 +466,7 @@ const T = {
     sizeSmall: "Chiffre d'affaires de l'année précédente de {t} ou moins",
     sizeLargeFR: "Grande entreprise ou ETI",
     sizeSmallFR: "PME ou microentreprise (TPE)",
+    sizeMicro: "Ventes facturées de {t} TTC ou moins par mois",
     issuesFrom: "Doit émettre des factures électroniques à partir du",
     sizeMissing: "indiquer la taille",
     issuesNote: "Les dates de début viennent des calendriers nationaux publiés pour les factures B2B domestiques (Allemagne, France, Belgique, Pologne, Espagne, Émirats arabes unis, Oman) ; ce sont des estimations pour planifier, pas un conseil fiscal.",
@@ -621,6 +625,7 @@ const T = {
     sizeSmall: "Sprzedaż w poprzednim roku do {t}",
     sizeLargeFR: "Duże lub średnie przedsiębiorstwo (GE, ETI)",
     sizeSmallFR: "Małe lub mikroprzedsiębiorstwo (PME, TPE)",
+    sizeMicro: "Sprzedaż udokumentowana fakturami do {t} brutto miesięcznie",
     issuesFrom: "Obowiązek wystawiania e-faktur od",
     sizeMissing: "podaj wielkość",
     issuesNote: "Daty startu pochodzą z opublikowanych krajowych harmonogramów dla krajowych faktur B2B (Niemcy, Francja, Belgia, Polska, Hiszpania, ZEA, Oman); są szacunkami do planowania, nie poradą podatkową.",
@@ -778,6 +783,7 @@ const T = {
     sizeSmall: "Omzet vorig jaar van {t} of minder",
     sizeLargeFR: "Grote of middelgrote onderneming (GE, ETI)",
     sizeSmallFR: "Kleine of micro-onderneming (PME, TPE)",
+    sizeMicro: "Gefactureerde omzet van {t} of minder per maand, incl. btw",
     issuesFrom: "E-facturen uitreiken vanaf",
     sizeMissing: "grootte invullen",
     issuesNote: "De startdata komen uit de gepubliceerde nationale tijdschema's voor binnenlandse B2B-facturen (Duitsland, Frankrijk, België, Polen, Spanje, VAE, Oman); het zijn schattingen voor de planning, geen belastingadvies.",
@@ -1633,9 +1639,7 @@ function clientSizeSelect(c, msg) {
           }
         },
       },
-      h("option", { value: "" }, t("sizeNone")),
-      h("option", { value: "large" }, labels.large),
-      h("option", { value: "small" }, labels.small),
+      ...sizeChoices(labels, t("sizeNone")).map((o) => h("option", { value: o.value }, o.label)),
     )
   );
   sel.value = c.size ?? "";
@@ -1669,8 +1673,9 @@ async function clientsView() {
     sizeLabel.hidden = !labels;
     if (!labels) return size.replaceChildren();
     const keep = size.value;
-    size.replaceChildren(h("option", { value: "" }, t("sizeNone")), h("option", { value: "large" }, labels.large), h("option", { value: "small" }, labels.small));
-    size.value = keep;
+    const choices = sizeChoices(labels, t("sizeNone"));
+    size.replaceChildren(...choices.map((o) => h("option", { value: o.value }, o.label)));
+    size.value = choices.some((o) => o.value === keep) ? keep : "";
   }
   const add = h(
     "form",

@@ -21,7 +21,7 @@ PayApps is a progressive web app: `public/manifest.webmanifest` and a service wo
 generates (`src/client/pwa/service-worker.ts`, emitted as `dist/client/sw.js`) let it install to a phone or
 desktop and open with no signal. The worker caches only the static shell and the build's hashed files, never
 `/api/*`, `/pay/*` or `/ocr/*`, and is registered only in production builds (`vite dev` runs without it).
-To check it by hand: `pnpm build && pnpm preview`, open DevTools > Application > Service workers.
+To check it by hand: `pnpm build && pnpm preview`, sign in, then open DevTools > Application > Service workers (the worker registers only once someone is signed in, so the sign-in page does not download the whole app).
 
 ## Browser tests
 

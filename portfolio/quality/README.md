@@ -76,7 +76,7 @@ python3 platform/ci/quality_audit.py summary --md      # the same as Markdown, f
 
 | stratum | population | how many | why |
 |---|---|---|---|
-| `flagship` | `portfolio/flagships.yaml` | 1, the least recently audited, if not audited in the last 7 days | the work the owner most wants deep; every flagship gets audited in rotation |
+| `flagship` | `portfolio/flagships.yaml`, each as the `ventures/` directory of its `app:` (else `ventures/<venture>`) | 1, the least recently audited, if not audited in the last 7 days | the work the owner most wants deep; every flagship gets audited in rotation |
 | `venture` | every `ventures/<name>/` | 2 by default, uniform | the typical product, not the best one |
 | `research` | every `research/<name>/` not starting `_` | 0 while standalone research is paused (since 2026-11-25; `--research` draws 2) | the typical research project |
 | `platform` | every `platform/<name>/` | 1, uniform | the shared tooling everything else stands on |
@@ -191,10 +191,12 @@ easy failure is grading the README instead of the thing. So:
   PR fixed with `"fixed_by": "<that PR's URL>"` (`python3
   platform/ci/quality_audit.py mark-fixed <audit file> <index...> --pr <url>`
   adds it and the `fix_prs` entry without reformatting the hand-indented
-  file; `--all` marks every unmarked defect): once one defect carries it,
-  `queue` shows the rest as open. An audit with `fix_prs` and no `fixed_by`
-  counts every defect as fixed, which hid the two a partial fix left (PR
-  #15848). Re-auditing after a fix is a new audit file, so the trend is honest.
+  file; `--all` marks every unmarked defect). Only `fixed_by` counts: from
+  2026-12-01 an audit with `fix_prs` and no `fixed_by` leaves its defects
+  open, shown in `queue` as "assumed fixed" after the other rows of their
+  severity, because 59 of 100 such defects re-checked were not fully closed
+  ([reflection 4](reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md)).
+  When a listed PR did close one, `mark-fixed` it with that PR. Re-auditing after a fix is a new audit file, so the trend is honest.
   A product, red-team or other PR that fixes a defect in passing records it
   too: `run_workflow_locally.py --for-changes` (or `quality_audit.py touched`)
   lists the open defects in the subjects your diff touches.

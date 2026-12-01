@@ -432,6 +432,21 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertNotIn("ALSO CLAIMED", out)
 
+    def test_track_claim_lists_the_tracks_other_live_claims(self):
+        # 2026-12-01: tool-friction-fixes and wait-for-dash-marker-own-claim, 7 min apart,
+        # shared no word and built the same fix (PRs #20882, #20887).
+        code, out = self.main(self.a, "--slug", "tool friction fixes", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+        code, out = self.main(self.b, "--slug", "wait for dash marker own claim", app="process")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ALSO LIVE on process", out)
+        self.assertIn("tool-friction-fixes (", out)
+        # Product apps keep their Next-list output; the track listing is for track claims only.
+        code, out = self.main(self.b, "--slug", "unrelated page", app="payapps")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("ALSO LIVE", out)
+
     def test_same_part_under_a_near_slug_is_refused(self):
         # 2026-11-26: jobshop-quote #10 claimed twice a minute apart under these two slugs.
         code, _ = self.main(self.a, "--claim", "2", "--slug", "page dates shop time zone")
@@ -1088,6 +1103,38 @@ class ClaimRaceTest(unittest.TestCase):
         notes = {n: note for n, _, note in rc.not_done_notes(roadmap, ["getting-started-checklist"])}
         # Topic words keep "New Jersey" (payroll, not bond claims) and the RFI files match out.
         self.assertEqual(notes, {4: "a refund above the lot", 9: "New Jersey, files attached to a notice"})
+
+    def test_not_done_notes_drop_items_a_fresh_claims_note_or_slug_names(self):
+        # 2026-12-01: one run was sent to three "Not done:" notes in a row that fresh claims held,
+        # each named in words the claim's slug alone lacked (the note had them, or the entry title).
+        roadmap = ("## Done\n\n"
+                   "- A state picker and the job's street address (2026-12-01, new-job-state-picker-address):\n"
+                   "  a list. Not done: the waiver and notice panels' own \"Job's state\" boxes (`waivers.tsx`,\n"
+                   "  `lien-notices.tsx`) are still two-letter inputs; the address does not yet prefill the\n"
+                   "  state forms' property-description blanks.\n"
+                   "- Work order series (2026-12-01, work-order-prefix): a prefix. Not done: a preview of the\n"
+                   "  next number beside the fields (the hint names the first one only), and the series in the\n"
+                   "  settings CSV import and export.\n"
+                   "- Lien waivers: Georgia part 2, the 90 days (2026-11-26): a clock.\n"
+                   "  Not done: weekends and holidays (90 calendar days are counted).\n"
+                   "- Joint checks (2026-11-25, joint-checks): a record. Not done: a joint check agreement form.\n")
+        everything = {n: note for n, _, note in rc.not_done_notes(roadmap, ["new-job-state-picker-address"])}
+        self.assertEqual(sorted(everything), [3, 7, 10, 12])  # the entry's own merged slug closes nothing
+        live = [("waiver-notice-state-picker", "state picker in waiver and notice panels"),
+                ("work-order-series-csv", "work order prefix/start in settings CSV import+export; next-number preview"),
+                ("waiver-clock-holidays", "Georgia/Mississippi waiver clock: 90/60-day end and copy deadline step "
+                                          "back past weekends and federal holidays"),
+                ("lien-deadline-more-states", "Iowa and Kansas lien deadlines")]
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap, ["new-job-state-picker-address"], live)}
+        self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
+                                 12: "a joint check agreement form"})
+
+    def test_claimed_by_slug_needs_the_items_own_words(self):
+        topic = rc._note_keys("A state picker and the job's street address")
+        self.assertTrue(rc._claimed_by_slug("the waiver and notice panels' state boxes", "waiver-notice-state-picker", topic))
+        # Only the entry's title matches: its own slug does not close its notes.
+        self.assertFalse(rc._claimed_by_slug("a preview of the next number", "new-job-state-picker-address", topic))
+        self.assertFalse(rc._claimed_by_slug("state boxes", "state-picker", topic))  # under three words
 
     def test_bets_overview_names_not_done_gaps_when_front_doors_are_crowded(self):
         t = Path(self.tmp.name)
