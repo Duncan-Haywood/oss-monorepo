@@ -4,10 +4,10 @@ Theme: flowers whose petals are pastel pear-cut stones (pink, lavender, aqua, ye
 inward, around a white round centre, with a polished silver dewdrop bead between each pair of petals.
 One motif family at a ladder of scales, so every piece reads as the same rainbow garden:
   XL  5 pear 7x5 petals, 4 mm centre    (statement ring, pendant, tiara centre)
-  L   5 pear 6x4 petals, 3 mm centre    (cluster, cuff, bypass, drops)
-  M   5 pear 5x3 petals, 2.5 mm centre  (toi et moi, studs, stations, bangle)
-  S   4 pear 5x3 petals, 2 mm centre    (small accents)
-  petal  a single pear 'fallen petal' with a dewdrop (stacker, eternity, links)
+  L   5 pear 6x4 petals, 3 mm centre    (cluster, bypass, tiara)
+  M   5 pear 5x3 petals, 2.5 mm centre  (toi et moi, drops, cuff, stations, bangle)
+  S   4 pear 5x3 petals, 2 mm centre    (studs, anklet, tiara ends)
+  petal  a single pear 'fallen petal' with a dewdrop (stacker, eternity, toi et moi, station bar, pendant)
 Pieces: 6 rings, 3 bracelets, 2 necklaces, 2 pairs of earrings, 1 anklet, 1 tiara.
 """
 import math
