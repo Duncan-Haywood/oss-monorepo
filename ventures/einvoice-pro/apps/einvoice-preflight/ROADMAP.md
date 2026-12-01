@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Plateformes agréées, the official list counted (2026-12-01, liste-plateformes-agreees): a French front-door
+  page in the free edition, `plateforme-agreee-facture-electronique.html`, for the search every French SME makes
+  before choosing its platform. It counts the DGFiP's XLSX of operators that passed every condition (page
+  modified 2026-11-23, read 2026-12-01): 159 operators, 116 with a French address and 43 abroad, 147 registered
+  by 1 September 2026, by month; what a platform does and the "solution compatible" difference in the DGFiP's
+  wording; what to ask one; and the checker for a file before it reaches the platform. Counts in
+  `plateformes-agreees-liste.json`, bound to the page by its test; no operator ranked, contacted or copied.
+  Linked from the French checker, the France guide, sitemap and llms.txt; the BR-FR post gained a section.
+  Not done: the second list (complete files awaiting interoperability tests) returned an HTML page instead of
+  its XLSX, so it is not counted; the counts are a snapshot, refreshed by hand.
 - Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
   is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
   PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,
