@@ -261,3 +261,19 @@ describe("fillTextura, To Date upload", () => {
     expect(f.blocking[0]).toMatch(/Completed to Date/);
   });
 });
+
+// Red team 2026-12-01: guards for mutants that escaped this suite.
+describe("readTexturaTemplate, upload kind and total rows", () => {
+  it("reads a template with both This Period and To Date columns as This Period", () => {
+    const r = readTexturaTemplate(
+      "Phase Code,Description,Scheduled Value,Work Completed To Date,Work This Period\n1,Mobilization,5000,0,0\n",
+    );
+    expect(r.ok && r.template.upload).toBe("thisPeriod");
+  });
+  it("leaves out a total row labelled only in column A", () => {
+    const r = readTexturaTemplate(
+      "Ref,Phase Code,Description,Scheduled Value,Work This Period\nA,01-100,Mobilization,5000,0\nTotal,,Contract,5000,0\n",
+    );
+    expect(r.ok && r.template.rows.map((x) => x.description)).toEqual(["Mobilization"]);
+  });
+});

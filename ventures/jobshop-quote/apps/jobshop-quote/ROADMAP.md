@@ -16,32 +16,14 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
-- Time clock per operation (2026-12-01, every plan, claim `op-time-clock`; migration 0060; the traveler
-  QR codes' "Not done"; bets.md wedge "learning each shop's rates"). Why: the quote's cycle times are the
-  estimator's guess, and nothing told the shop which guesses were wrong, so the next quote of a similar
-  part repeated them. The traveler's QR code page now has a clock under "Mark done": "Start the clock on
-  Op 20", then "Stop the clock" (running since 9:14, 42 min). Starting another operation, on this job or
-  another, stops the one running, as a punch clock does, so a member has one clock at a time; two
-  members can clock the same operation at once. The won quote gets a "Time on the floor" card: every
-  operation with its quoted time (setup + cycle x parts started, the figure shop load books, from the
-  traveler's quantity rule) beside the clocked time and the percent over or under, a total over the
-  operations both quoted and clocked (so an unquoted or untimed one cannot skew it), clocks running
-  over 12 hours flagged as probably left on, stretches on an operation the estimate no longer has set
-  aside, and the list of stretches (who, when, how long) with Delete for corrections (estimators).
-  `op_time_entries` (one row a stretch, `ended_at` null while running); `GET /quotes/:id/job/op-time`
-  (any member), `POST` `{ lineId, op, action: "start" | "stop" }` and `DELETE .../op-time/:entryId`
-  (estimators): 409 on a quote not won, a shipped job (a running clock can still be stopped) or a stop
-  with no clock of the caller's running there; 400 past the part's operations, op 0, a fraction, an
-  unknown action or an extra field; 403 viewers; 404 other shops; at most 2,000 stretches a job. Privacy
-  policy 2026-12-01.1 names it; the site's job traveler and shop load pages say it. Arithmetic in
-  `src/shared/op-time.ts` (percent as (actual - quoted) x 100 / quoted: 215 / 200 - 1 is 0.07499... in
-  floating point and rounded a true 7.5% to 7). Tests: `src/shared/op-time.test.ts` (hand-worked
-  minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
-  trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
-  once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
-  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
-  same part), the shop load still counts an operation under way in full, and there is no clock on
-  finishing steps or on the page without a scan.
+- Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
+  https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
+  buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
+  quotes its own pricing, security, integrations and home pages, read 2026-12-01; the page says where
+  Paperless Parts is the better pick (CUI and ITAR work, an ERP on its list, an established product).
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
+  the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
+
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send
   still uses the quote's company"). Why: a shop that typed "Example Robotics, LLC" for its CSV and IIF
@@ -78,6 +60,32 @@ checks the pair. No customers yet.
   1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
   of the next number beside the fields.
 
+- Time clock per operation (2026-12-01, every plan, claim `op-time-clock`; migration 0060; the traveler
+  QR codes' "Not done"; bets.md wedge "learning each shop's rates"). Why: the quote's cycle times are the
+  estimator's guess, and nothing told the shop which guesses were wrong, so the next quote of a similar
+  part repeated them. The traveler's QR code page now has a clock under "Mark done": "Start the clock on
+  Op 20", then "Stop the clock" (running since 9:14, 42 min). Starting another operation, on this job or
+  another, stops the one running, as a punch clock does, so a member has one clock at a time; two
+  members can clock the same operation at once. The won quote gets a "Time on the floor" card: every
+  operation with its quoted time (setup + cycle x parts started, the figure shop load books, from the
+  traveler's quantity rule) beside the clocked time and the percent over or under, a total over the
+  operations both quoted and clocked (so an unquoted or untimed one cannot skew it), clocks running
+  over 12 hours flagged as probably left on, stretches on an operation the estimate no longer has set
+  aside, and the list of stretches (who, when, how long) with Delete for corrections (estimators).
+  `op_time_entries` (one row a stretch, `ended_at` null while running); `GET /quotes/:id/job/op-time`
+  (any member), `POST` `{ lineId, op, action: "start" | "stop" }` and `DELETE .../op-time/:entryId`
+  (estimators): 409 on a quote not won, a shipped job (a running clock can still be stopped) or a stop
+  with no clock of the caller's running there; 400 past the part's operations, op 0, a fraction, an
+  unknown action or an extra field; 403 viewers; 404 other shops; at most 2,000 stretches a job. Privacy
+  policy 2026-12-01.1 names it; the site's job traveler and shop load pages say it. Arithmetic in
+  `src/shared/op-time.ts` (percent as (actual - quoted) x 100 / quoted: 215 / 200 - 1 is 0.07499... in
+  floating point and rounded a true 7.5% to 7). Tests: `src/shared/op-time.test.ts` (hand-worked
+  minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
+  trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
+  once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
+  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
+  same part), the shop load still counts an operation under way in full, and there is no clock on
+  finishing steps or on the page without a scan.
 - Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
   series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
   only the series' first number, so a shop moving over from an ERP learned what its next job would

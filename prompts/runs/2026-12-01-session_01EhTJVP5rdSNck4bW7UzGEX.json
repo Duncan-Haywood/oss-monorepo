@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVP5rdSNck4bW7UzGEX",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:21:37Z",
+  "ended": "2026-12-01T09:25:04Z",
+  "wall_minutes": 3.8,
+  "tokens_in": 2700005,
+  "tokens_out": 12175,
+  "cost_usd": 1.3044,
+  "tool_calls": 37,
+  "task": "security queue: osv-scanner alerts #1837, #1839-#1847 (cross-spawn GHSA-ghv9-86vm-4v8m; react-router GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj) in venture lockfiles",
+  "projects": [
+    "ai-first-markets",
+    "photo-editing",
+    "print-atelier",
+    "quick-pick-survey",
+    "real-estate-agent-photo-app",
+    "retail-pilot-intel",
+    "vendor-watch"
+  ],
+  "pr": 20988,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "`--claim --also N` also claims the next top alert before adding N, so batching siblings in two calls claimed #1848 and #1849 that I had not chosen; the docs (prompt-0.md step 2) present --also as a way to add siblings, not as a second claim. A flag to add siblings to an existing claim without taking a new top alert would avoid this."
+    },
+    {
+      "file": "alerts/<n>.md (security-alerts branch)",
+      "issue": "api.osv.dev is unreachable through the proxy; the fixed version came from osv-vulnerabilities.storage.googleapis.com/npm/<id>.json, which works. Worth naming in the alert template."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "step 3 asks for a test that fails without the fix; this is a lockfile-only dependency bump, and the osv-scanner rescan is the check",
+      "did": "verified with npm ci from an edited lockfile and the retail-pilot-intel install/typecheck/build/test",
+      "result": "all exit 0"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "a security fix rarely carries a post (prompt-0.md); none written",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Verification: vendor-watch npm ci --ignore-scripts resolves cross-spawn 7.1.2; retail-pilot-intel pnpm install --frozen-lockfile, typecheck, build, test exit 0. #1838 (local-site-studio) held by another run. Unintentionally claimed #1848/#1849 (trivy-image, cross-spawn inside npm bundled in node:22-alpine; both Dockerfiles already delete npm): baseline entries go in a separate PR as baseline changes require.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6806fecf-0d8c-5973-9efc-747683e3db25",
+    "transcripts": 1,
+    "first": "2026-12-01T09:21:37Z",
+    "last": "2026-12-01T09:25:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 69,
+        "output": 12175,
+        "thinking": 2637,
+        "cache_read": 2633191,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66745,
+        "api_equivalent_usd": 1.3044,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 69,
+      "output": 12175,
+      "thinking": 2637,
+      "cache_read": 2633191,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66745,
+      "api_equivalent_usd": 1.3044,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 37
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.8,
+      "active_minutes": 3.8,
+      "model_minutes": 1.88,
+      "tool_minutes": 1.92,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "an engineer bumping two deps across 8 lockfiles and verifying installs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 76.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

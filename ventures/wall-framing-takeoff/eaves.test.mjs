@@ -106,3 +106,20 @@ test("frieze board by hand: a gable's two eave runs, packed and priced (2026-11-
   assert.ok(layoutEaves({ frieze: "yes" }, roof).errors.length);
   assert.ok(layoutEaves({ frieze: true, friezeStock: 10 }, roof).errors.length);
 });
+
+test("panels hung across the overhang: one piece the overhang deep per panel width of eave (by hand)", () => {
+  const long = plan();
+  for (const size of ["2x8", "2x10", "2x12"]) long.stock.push({ size, length: 288, price: 0 });
+  const roof = layoutRoof({ ...sampleRoof(), overhang: 16 }, long);
+  assert.ok(roof.ok, JSON.stringify(roof.errors));
+  const e = layoutEaves({ waste: 0, panelRun: "across" }, roof);
+  assert.ok(e.ok, JSON.stringify(e.errors));
+  // two eaves of 504 in: 42 pieces each, 16 in deep; a 144 in panel cuts 9, so 84 / 9 -> 10 panels
+  assert.equal(e.soffitPieces, 84);
+  assert.equal(e.panels, 10);
+  assert.equal(e.panelRun, "across");
+  // along the wall the same overhang takes 2 courses of 12 in panel: 2 x 2 x 504 in -> 14 panels
+  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 14);
+  assert.match(eavesText(e)[0], /84 pieces of 12 in panel cut across the overhang -> 10 panels/);
+  assert.equal(layoutEaves({ panelRun: "diagonal" }, roof).ok, false);
+});
