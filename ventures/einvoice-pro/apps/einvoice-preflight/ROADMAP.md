@@ -22,6 +22,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   long tail beyond the 194 (code-list BR-CL-*, the rest of BR-CO and Peppol) still needs a model; Polish text
   for official rules; native reads of the DE/FR/NL page texts (they are the free pages' own).
 
+- Plateformes agréées, the official list counted (2026-12-01, liste-plateformes-agreees): a French front-door
+  page in the free edition, `plateforme-agreee-facture-electronique.html`, for the search every French SME makes
+  before choosing its platform. It counts the DGFiP's XLSX of operators that passed every condition (page
+  modified 2026-11-23, read 2026-12-01): 159 operators, 116 with a French address and 43 abroad, 147 registered
+  by 1 September 2026, by month; what a platform does and the "solution compatible" difference in the DGFiP's
+  wording; what to ask one; and the checker for a file before it reaches the platform. Counts in
+  `plateformes-agreees-liste.json`, bound to the page by its test; no operator ranked, contacted or copied.
+  Linked from the French checker, the France guide, sitemap and llms.txt; the BR-FR post gained a section.
+  Not done: the second list (complete files awaiting interoperability tests) returned an HTML page instead of
+  its XLSX, so it is not counted; the counts are a snapshot, refreshed by hand.
 - Client list import (2026-12-01, client-list-import): an accountant imports the firm's client list from a CSV
   export (DATEV, any spreadsheet) instead of typing one form per client. `pro/client-import.mjs` reads EN/DE/FR/NL/PL
   headers, comma/semicolon/tab, quotes, a BOM, and Windows-1252 in the page; country from the VAT id when the column

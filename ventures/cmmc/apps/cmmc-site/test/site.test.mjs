@@ -24,6 +24,7 @@ import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
 import { MR_FILE } from "../src/management-review.mjs";
 import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
 import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
+import { MOBILE_FILE } from "../src/mobile-devices.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
@@ -31,6 +32,7 @@ import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
+import { SC_FILE } from "../src/sc-protection.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SSP_FILE } from "../src/ssp-template.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
@@ -185,6 +187,8 @@ for (const [mode, launch] of MODES) {
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,
       `/${MEDIA_LOG_FILE}`,
+      `/${MOBILE_FILE}`,
+      `/${SC_FILE}`,
       `/${IR_PLAN_FILE}`,
       `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,

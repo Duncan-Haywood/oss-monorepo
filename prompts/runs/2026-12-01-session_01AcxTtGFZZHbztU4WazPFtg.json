@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtGFZZHbztU4WazPFtg",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:07:15Z",
+  "ended": "2026-12-01T05:21:21Z",
+  "wall_minutes": 14.32,
+  "tokens_in": 7935222,
+  "tokens_out": 30069,
+  "cost_usd": 3.315,
+  "tool_calls": 72,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20933",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "python urllib gets 403 from marisstella.app with its default User-Agent (curl UA works); first crawl read 0 links until a UA header was set"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at einvoice accountant dashboard, but every bet's backlog waits on demand and payapps had 5 live claims; the real remaining launch gap (refund/terms pages on Seller Books, Job Shop and CMMC sites for Paddle review) is not listed by any tool"
+    },
+    {
+      "file": "platform/ci/live_funnel_check.mjs",
+      "issue": "its header says cloud sessions' allowlists block marisstella.app; this session reached it fine (all four funnels ok)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "used the free slot for a bet's launch blocker rather than a novel idea, since Paddle verification gates every dollar",
+      "did": "live sweep of bet front doors, then legal pages on jobshop-site",
+      "result": "one real gap fixed; same gap documented for Seller Books and CMMC"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-01-jobshop-site-legal-pages.md (agent doc). No blog post: legal pages are not post material, and the sweep found nothing else readers need"
+  ],
+  "goal": null,
+  "notes": "Idea: live sweep of the paid bets' front doors (1,383 sitemap URLs all 200; ~2,000 internal link targets resolve; 4 funnels ok). Gap found: /terms and /refunds 404 on jobshop, seller-books, cmmc sites (Paddle review needs a refund policy). Fixed jobshop-site: legal pages from app docs/legal/*.md, footer+pricing links. Checks: vitest unit 262 pass, worker 13 pass, tsc, biome, platform/pages/jobshop-site.test.mjs 6 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b5e101cd-9138-5723-8d77-84bafd5b4041",
+    "transcripts": 1,
+    "first": "2026-12-01T05:07:15Z",
+    "last": "2026-12-01T05:21:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 132,
+        "output": 30069,
+        "thinking": 5590,
+        "cache_read": 7790718,
+        "cache_write_5m": 0,
+        "cache_write_1h": 144372,
+        "api_equivalent_usd": 3.315,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 132,
+      "output": 30069,
+      "thinking": 5590,
+      "cache_read": 7790718,
+      "cache_write_5m": 0,
+      "cache_write_1h": 144372,
+      "api_equivalent_usd": 3.315,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 72
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.32,
+      "active_minutes": 14.32,
+      "model_minutes": 6.22,
+      "tool_minutes": 8.1,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "port of an existing pattern plus a live site sweep",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 90.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

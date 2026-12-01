@@ -5,15 +5,20 @@
 // in @shared/quality-objectives.
 import {
   correctiveActionFromObjective,
+  FEED_LABEL,
+  feedResults,
   MAX_OBJECTIVE_RESULTS,
   MAX_OBJECTIVES_PER_ORG,
   MISSED_RUN_FOR_CA,
   type MonthlyResult,
   missedRun,
+  type NcrFeed,
+  type ObjectiveFeed,
   objectiveStanding,
   objectivesCsv,
   QUALITY_OBJECTIVES_CLAUSE_ID,
   type QualityObjectiveFields,
+  sameResults,
   upsertResult,
   validateObjective,
   validateResult,
@@ -26,10 +31,12 @@ import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
 import { insertCorrectiveAction } from "../internal-audits";
+import { listNcrRows } from "../nonconforming";
 
 export type ObjectiveRow = typeof qualityObjective.$inferSelect;
 export type ObjectiveInput = Omit<QualityObjectiveFields, "retiredOn"> & {
   retiredOn?: string | null;
+  feed?: ObjectiveFeed;
 };
 
 const today = (ctx: AppContext) => ctx.now().toISOString().slice(0, 10);
@@ -50,14 +57,42 @@ async function record(
   });
 }
 
+/**
+ * Brings the objectives that fill from the NCR log up to date: each ended month's figure worked out
+ * from the log as it stands. Written only when a figure changed (an NCR added, edited, deleted or
+ * backdated, or a month ended), so every read sees the log's figures, the management review's
+ * included. A derived write, so it is not audited; linking the objective to the log was.
+ */
+async function syncFed(ctx: AppContext, orgId: string, rows: ObjectiveRow[]) {
+  const fed = rows.filter((r) => r.feed !== "manual");
+  if (!fed.length) return rows;
+  const ncrs = await listNcrRows(ctx, orgId);
+  const on = today(ctx);
+  const synced = new Map<string, MonthlyResult[]>();
+  for (const r of fed) {
+    const results = feedResults(r, r.feed as NcrFeed, ncrs, on);
+    if (sameResults(results, r.results)) continue;
+    await ctx.db
+      .update(qualityObjective)
+      .set({ results })
+      .where(and(eq(qualityObjective.id, r.id), eq(qualityObjective.orgId, orgId)));
+    synced.set(r.id, results);
+  }
+  return rows.map((r) => {
+    const results = synced.get(r.id);
+    return results ? { ...r, results } : r;
+  });
+}
+
 /** Every objective of the org, oldest first, for the management review's figures. */
 export async function listObjectiveRows(ctx: AppContext, orgId: string): Promise<ObjectiveRow[]> {
-  return ctx.db
+  const rows = await ctx.db
     .select()
     .from(qualityObjective)
     .where(eq(qualityObjective.orgId, orgId))
     .orderBy(asc(qualityObjective.createdAt), asc(qualityObjective.id))
     .all();
+  return syncFed(ctx, orgId, rows);
 }
 
 async function getRow(ctx: AppContext, orgId: string, id: string) {
@@ -68,6 +103,20 @@ async function getRow(ctx: AppContext, orgId: string, id: string) {
     .get();
   if (!row) throw notFound("Quality objective");
   return row;
+}
+
+/** The row with its results brought up to date when it fills from the NCR log. */
+async function getSynced(ctx: AppContext, orgId: string, id: string) {
+  const [row] = await syncFed(ctx, orgId, [await getRow(ctx, orgId, id)]);
+  return row as ObjectiveRow;
+}
+
+/** Typed results are refused on an objective the NCR log fills: the next read would undo them. */
+function assertTyped(row: ObjectiveRow) {
+  if (row.feed !== "manual")
+    throw conflict(
+      `This objective fills itself from the NCR log (${FEED_LABEL[row.feed].toLowerCase()}). Switch it to "${FEED_LABEL.manual}" to enter months by hand.`,
+    );
 }
 
 /** Each objective with how it stands over the last twelve months, for the register on screen. */
@@ -135,11 +184,16 @@ export async function createObjective(
   const fields = fieldsFrom(input);
   check(fields, []);
   const id = newId("qob");
-  await ctx.db
-    .insert(qualityObjective)
-    .values({ id, orgId, ...fields, results: [], createdBy: actorUserId });
+  await ctx.db.insert(qualityObjective).values({
+    id,
+    orgId,
+    ...fields,
+    feed: input.feed ?? "manual",
+    results: [],
+    createdBy: actorUserId,
+  });
   await record(ctx, orgId, actorUserId, "create", id);
-  return describe(await getRow(ctx, orgId, id), today(ctx));
+  return describe(await getSynced(ctx, orgId, id), today(ctx));
 }
 
 export async function updateObjective(
@@ -161,13 +215,18 @@ export async function updateObjective(
     startMonth: patch.startMonth ?? row.startMonth,
     retiredOn: patch.retiredOn !== undefined ? patch.retiredOn : row.retiredOn,
   });
-  check(fields, row.results);
+  const feed = patch.feed ?? row.feed;
+  // A fed objective's results are rebuilt from its (new) first month, so typed months before it
+  // do not block moving it; a typed objective keeps the rule that results fix the first month.
+  check(fields, feed === "manual" ? row.results : []);
+  // Linking to the log replaces the typed figures (the sync rewrites every ended month); switching
+  // back to typed keeps the log's figures as they stand, to be corrected by hand from then on.
   await ctx.db
     .update(qualityObjective)
-    .set(fields)
+    .set({ ...fields, feed })
     .where(and(eq(qualityObjective.id, id), eq(qualityObjective.orgId, orgId)));
-  await record(ctx, orgId, actorUserId, "update", id);
-  return describe(await getRow(ctx, orgId, id), today(ctx));
+  await record(ctx, orgId, actorUserId, feed !== row.feed ? `feed_${feed}` : "update", id);
+  return describe(await getSynced(ctx, orgId, id), today(ctx));
 }
 
 /** Records (or corrects) one month's result. */
@@ -180,6 +239,7 @@ export async function setResult(
 ) {
   await assertQualityPlan(ctx, orgId);
   const row = await getRow(ctx, orgId, id);
+  assertTyped(row);
   const errors = validateResult(row, result, today(ctx));
   if (errors.length) throw badRequest(errors.join(" "));
   const results = upsertResult(row.results, result);
@@ -202,6 +262,7 @@ export async function deleteResult(
 ) {
   await assertQualityPlan(ctx, orgId);
   const row = await getRow(ctx, orgId, id);
+  assertTyped(row);
   if (!row.results.some((r) => r.month === month)) throw notFound("Result");
   await ctx.db
     .update(qualityObjective)
@@ -250,7 +311,7 @@ export async function raiseObjectiveCorrectiveAction(
   input: { ownerUserId?: string | null; dueOn?: string | null },
 ) {
   await assertQualityPlan(ctx, orgId);
-  const row = await getRow(ctx, orgId, id);
+  const row = await getSynced(ctx, orgId, id);
   const run = missedRun(row);
   if (run.months.length < MISSED_RUN_FOR_CA)
     throw conflict(

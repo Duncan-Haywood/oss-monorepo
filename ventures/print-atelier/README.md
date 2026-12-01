@@ -43,7 +43,9 @@ Visit [http://localhost:3000](http://localhost:3000) for the business plan dashb
 | GTM Strategy | `GTMStrategy.tsx` | 4-phase plan with KPIs and launch calendar |
 | Platform Demo | `PlatformDemo.tsx` | Embedded storefront, artist portal, capture preview |
 
-## Live Demo Pages
+## Demo pages (local only)
+
+These routes run under `npm run dev` or `next build && next start`. None of them is deployed: the public site at https://marisstella.app/print-atelier/ serves only the free print-file preflight in `site/` (quality audit [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json), defect 6).
 
 | Route | Description |
 |-------|-------------|
@@ -98,7 +100,7 @@ src/
 
 ## Stack
 
-Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
+Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 
 ## Autonomous orchestrator
 
@@ -111,3 +113,14 @@ Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 | Setup guide | [docs/AUTOMATION_SETUP.md](docs/AUTOMATION_SETUP.md) |
 
 **One-time setup:** [cursor.com/automations](https://cursor.com/automations) → scheduled `0 * * * *` → attach this repo → paste the prompt file → enable Open pull request.
+
+## Known gaps
+
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) (all seven dimensions scored 2; below the bar). Open:
+
+- Three order-economics paths disagree on the card fee: `marketplace.ts` and `checkout.ts` take a flat 3%, `stripe-connect.ts` takes 2.9% + $0.30, so one $45 order pays the artist $7.59 in one place and $7.51 in another. A loss-making order gives a negative artist share.
+- The money-path tests miss real bugs: dropping shipping from the tax base, dropping Stripe's fixed fee, or charging the fee on the subtotal all leave the suite green.
+- The preflight's web-export filename check matches "web" anywhere, so `spiderweb-8x10.jpg` gets a blocking finding; TIFF masters are refused; there is no bleed or colour-profile check.
+- No paid tier or checkout a customer can reach is deployed.
+
+Fixed in PR #20971: portrait files measured sideways at a named size (2400x3000 at 11x14 showed 171 DPI, 214 by hand), the resolution guide's "a quarter at 24x30" (a third), the served `llms.txt` licence line, and this README's demo-page and Next.js version claims.

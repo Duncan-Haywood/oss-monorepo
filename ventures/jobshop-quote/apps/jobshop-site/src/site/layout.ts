@@ -126,6 +126,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-heat-treating")}">How to quote heat treating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-anodizing")}">How to quote anodizing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plating")}">How to quote plating</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-passivation")}">How to quote passivation</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tube-bending")}">How to quote tube bending</a></li>
             <li><a href="${href(ctx, "/how-to-quote-metal-stamping")}">How to quote metal stamping</a></li>
             <li><a href="${href(ctx, "/how-to-quote-hardware-insertion")}">How to quote hardware insertion</a></li>
@@ -158,6 +159,8 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-a-blanket-order")}">Quoting a blanket order</a></li>
             <li><a href="${href(ctx, "/machine-shop-minimum-charge")}">Minimum charges</a></li>
             <li><a href="${href(ctx, "/privacy")}">Privacy</a></li>
+            <li><a href="${href(ctx, "/terms")}">Terms</a></li>
+            <li><a href="${href(ctx, "/refunds")}">Refunds</a></li>
             <li><a href="${CMMC_SITE_URL}">CMMC Workspace</a></li>
           </ul>
         </nav>
