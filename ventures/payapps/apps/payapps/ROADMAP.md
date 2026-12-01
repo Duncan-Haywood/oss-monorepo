@@ -112,6 +112,31 @@ nothing to copy. No customers yet. Paid plans are dark
   Not done: the company phone (saved since company-address-prefill) on the signature line, one summary per
   establishment for a site lasting a year or more.
 
+- The OSHA 301 incident report for every case on the log (2026-12-01, every plan, editors only,
+  osha-301; closes "the 301 incident report" in osha-300-log's "Not done" below). § 1904.29(b)(2)
+  asks a 301 "or an equivalent form" for each recordable case, within the log's seven days, and
+  (b)(4)-(5) let a computer keep it if it prints a form with "the same information". "301 report" on
+  a case's row opens every numbered field of OSHA's Form 301 (Rev. 04/2004) under its own number and
+  label: the employee's address, birth date, date hired and sex; the physician, the facility (asked
+  only when treatment was away from the worksite), emergency room and overnight in-patient (with the
+  § 1904.39 24-hour reminder); the times, the four case questions with OSHA's prompts and examples,
+  and the date of death (asked only for a death); and "Completed by". Fields 1, 10 and 11 come from
+  the case. Refused: a time that is not HH:MM, a time with "cannot be determined", a hire date after
+  the injury or before the birth date, a date of death on a case not checked as a death or before the
+  injury, a completion date before the injury. Warned, not refused: the employee's name, a phone
+  number or an SSN in fields 14 to 17, which the form asks to keep free of PII. The PDF prints the
+  whole report, or with `?copy=representative` only the "Information about the case" section (fields
+  10 to 18) an authorized employee representative gets under § 1904.35(b)(2)(v)(B), with the name and
+  every other field left out. The form's text (OSHA's forms package, PDF of 2025-08-05) and the part
+  1904 passages are in `docs/sources/osha-form-301.txt`; `src/shared/osha-301.test.ts` checks every
+  quote, label and prompt against it. `src/shared/osha-301.ts`, `services/payapps/osha-301.ts`,
+  `services/export/osha-301-pdf.ts`, `routes/org/osha-301.ts`, `components/osha-301-panel.tsx`,
+  migration 0124 (`osha_incident_reports`, one JSON row per case, deleted with it); tests
+  `src/shared/osha-301.test.ts`, `test/worker/osha-301.test.ts` (blank, save, PUT clears, both PDF
+  copies and what the representative's leaves out, refusals, PII warning, deleted with the case,
+  viewer 403, another company's case 404), `test/unit/osha-301-panel.test.tsx`. Not done: a 301
+  started from the "Add a case" form in one step, a 301 laid out on OSHA's own page, and the 301
+  fields in an Injury Tracking Application case-data upload (2381 at 100+ employees only).
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
