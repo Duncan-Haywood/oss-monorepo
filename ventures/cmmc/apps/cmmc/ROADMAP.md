@@ -13,6 +13,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
+  readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
+  is text): `cal_on_time` (each calibration due date falling in an ended month is met when the gauge's next
+  calibration is on or before it; the month's figure is the share met, 100% when nothing fell due; a missed date on
+  a gauge since taken out of use is left out, since the list keeps no status history) and `cal_out_of_tolerance`
+  (calibrations done in the month found out of tolerance). Notes name the late gauges and due dates. The form
+  now fills the direction too (at least 100% for on time). `calibrationsDue`/`gaugeFeedMonth`/`derivedMonth` in
+  `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
+  `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
+  (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
+  first), a per-org currency label.
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
