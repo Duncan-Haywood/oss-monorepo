@@ -63,8 +63,10 @@ The free copy, same method: `RunTask` 946 to 1,053 ms → 578 to 829 ms, `Layout
   (phone: 22,949 px estimated vs 27,754 px real). Chrome's scroll anchoring keeps
   the content still while cards below grow; find-in-page, anchors and screen readers
   still reach skipped content.
-- **Tests:** `python3 platform/ci/run_venture_tests.py residential-takeoff wall-framing-takeoff`
-  (output in the run record).
+- **Tests:** `python3 platform/ci/run_venture_tests.py residential-takeoff wall-framing-takeoff`:
+  residential-takeoff 1,716 tests (2 skipped, as before), wall-framing-takeoff 1,501 tests
+  (1 skipped, as before), 0 failed; the site page checks (css-lint and six more) and the
+  `@ts-check` typecheck passed.
 
 ## Dead end on the way
 
