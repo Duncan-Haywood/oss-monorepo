@@ -44,7 +44,14 @@ def stone_clover(s, colors=('mint', 'mint', 'pink', 'mint'), plate_t=0.9, kind='
         discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), k, k, origin=(0, 0)), a + 180, origin=(0, 0)),
                                   x, y).buffer(0.6 if kind == 'prong' else 0.1))
     base = so.unary_union(discs).buffer(0.3).buffer(-0.3)
-    return plate(base, plate_t, refine=None), seats
+    m = plate(base, plate_t, refine=None)
+    if kind != 'prong':
+        # the clover's heart: a little domed boss over the four meeting points (no knife-thin tips in metal)
+        rb = 0.42 * s
+        zb = min(0.0, gz - 0.43 * s - 0.05)   # reach down over the stones' pavilion points too
+        m = union([m, M.cylinder(gz + 0.2 - zb, rb, rb, 32).translate([0, 0, zb]),
+                   M.sphere(rb, 24).scale([1, 1, 0.55]).translate([0, 0, gz + 0.2])])
+    return m, seats
 
 
 def metal_clover(s, pierced=False, center_d=1.5, color='pink', t=1.0):
@@ -210,12 +217,12 @@ def build_s18_studs(size=None):
 
 
 @set_piece('s18-drops', 'Lucky Clover Drops', 'earrings', SET,
-           'Heart-stone clovers (three mint leaves, one pink) hanging from their curly stems on ear wires (pair).',
+           'Heart-stone clovers (three mint leaves, one pink) each with a little curling stem, on ear wires (pair).',
            bom=BOM['drop'], qty=2)
 def build_s18_drops(size=None):
     def lay(L):
         clover(L, 'M', 0, 0, 0)
-        stem(L, 'M', 0, 0, 180, 2.6, -0.4, 0.5)
+        stem(L, 'M', 0, 0, 0, 2.8, 0.45, 0.5)
     return earring('s18-drops', lay, 'drop')
 
 

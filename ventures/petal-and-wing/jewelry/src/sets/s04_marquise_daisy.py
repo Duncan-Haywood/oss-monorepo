@@ -185,7 +185,7 @@ def petal_stone(L, x, y, rot, size=(4.0, 2.0), color='white'):
     pl, pw = size
     base = plate(sa.scale(fancy_outline('marquise', pl, pw), 0.6, 0.6, origin=(0, 0)).buffer(0.55), PT, refine=None)
     seat = dict(kind='prong', shape='marquise', d=MarqD(pl, pw, (0, 180, 62, -62, 118, -118), 0.48),
-                pos=(0, 0, PT + fz(min(pl, pw))), rot=0, color=color)
+                pos=(0, 0, PT + 0.43 * min(pl, pw) + 0.35), rot=0, color=color)
     L.put(base, [seat], x=x, y=y, rot=rot)
 
 
@@ -201,7 +201,7 @@ def build_s04_ring_statement(size=6.0):
     def lay(L):
         daisy(L, 'XL')
         blade(L, 9.6, 0.4, 6, 4.0); blade(L, -9.6, -0.4, 186, 4.0)
-    return finish(ring('s04-ring-statement', lay, size, 'taper', w_top=3.0))
+    return finish(ring('s04-ring-statement', lay, size, 'taper', w_bot=1.8, w_top=2.8, t_bot=1.4, t_top=1.7))
 
 
 @set_piece('s04-ring-bouquet', 'Marquise Daisy Bouquet Ring', 'ring', SET,
@@ -236,7 +236,8 @@ def build_s04_ring_stacker(size=6.0):
            'Open bypass ring: a marquise daisy on one end, a slim metal daisy and leaf on the other.')
 def build_s04_ring_bypass(size=6.0):
     return finish(bypass('s04-ring-bypass', size, lambda: _sub(lambda L: daisy(L, 'M')),
-                         lambda: _sub(lambda L: (daisy(L, 'S'), blade(L, 2.2, -2.2, -60, 3.2))), leaves=False))
+                         lambda: _sub(lambda L: (daisy(L, 'S'), blade(L, 2.2, -2.2, -60, 3.2))), leaves=False,
+                         color='white'))
 
 
 @set_piece('s04-ring-toi-et-moi', 'Marquise Daisy Toi et Moi', 'ring', SET,

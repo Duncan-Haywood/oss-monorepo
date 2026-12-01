@@ -59,19 +59,22 @@ def vleaf(L, x, y, rot, length=4.0):
     L.put(leaf(length, length * 0.62), x=x, y=y, rot=rot)
 
 
+SPIKE_T, SPIKE_Z, SPIKE_DY, SPIKE_R = 1.2, 0.35, 1.3, 0.6
+
+
 def spike_motif(n=6, stem=2.5, d=1.5, colors=('lavender',), tip=True):
     """Lavender sprig along +y from (0,0): stem wire, then a zigzag spike of n small stones narrowing to a tip."""
-    t = 0.95
+    t = SPIKE_T
     seats, discs = [], []
-    zs = t + 0.43 * d + 0.3
+    zs = t + SPIKE_Z
     for i in range(n):
         last = (i == n - 1)
         frac = i / max(1, n - 1)
         xo = 0.0 if last else (0.74 - 0.12 * frac) * (1 if i % 2 else -1)
-        yi = stem + 0.9 + i * 1.22
+        yi = stem + 0.9 + i * SPIKE_DY
         seats.append(dict(kind='bezel', d=d, pos=(xo, yi, zs), color=colors[i % len(colors)]))
-        discs.append(sg.Point(xo, yi).buffer(d / 2 + 0.42 - 0.12 * frac, 24))
-    top_y = stem + 0.9 + (n - 1) * 1.22
+        discs.append(sg.Point(xo, yi).buffer(d / 2 + SPIKE_R - 0.12 * frac, 24))
+    top_y = stem + 0.9 + (n - 1) * SPIKE_DY
     if tip:
         discs.append(sg.Point(0, top_y + 1.25).buffer(0.62, 16))
     body = so.unary_union(discs).buffer(0.35).buffer(-0.35)

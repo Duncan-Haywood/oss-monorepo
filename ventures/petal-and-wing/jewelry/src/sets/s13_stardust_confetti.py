@@ -16,6 +16,7 @@ from pieces import *  # noqa: F401,F403
 SET = 's13'
 THEME = 'Stardust Confetti'
 
+LEADS = ['pink', 'aqua', 'lavender', 'peach', 'mint', 'yellow']
 PAL = ['pink', 'lavender', 'aqua', 'mint', 'peach', 'yellow', 'blush', 'white']
 GRAN_D = 0.9          # granulated dot diameter
 GAP_SS = 0.95         # girdle-to-girdle clearance between stones (prong tips sit ~0.6 mm out)
@@ -187,7 +188,7 @@ def build_s13_ring_sprinkles(size=6.0):
 def build_s13_cuff(size=None):
     def lay(L):
         for i, (s, x) in enumerate([('S', -27), ('M', -18.5), ('M', -9.5), ('L', 0.5), ('M', 10.5), ('M', 19.5), ('S', 28)]):
-            cl(L, s, x, 0.6 * (1 if i % 2 else -1), i * 37, seed=30 + i, aspect=1.15)
+            cl(L, s, x, 0.6 * (1 if i % 2 else -1), i * 37, seed=30 + i, aspect=1.15, lead=LEADS[(i + 3) % 6])
     return cuff('s13-cuff', lay, w=4.4, t=1.7)
 
 
@@ -198,8 +199,8 @@ def build_s13_bangle(size=None):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
         for i in range(8):
             x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            cl(L, 'S', x, 0, i * 45, seed=40 + i, aspect=1.3)
-    return bangle('s13-bangle', lay, w=2.6, t=1.6)
+            cl(L, 'S', x, 0, 0, seed=40 + i, aspect=1.7, lead=LEADS[i % 6])
+    return bangle('s13-bangle', lay, w=3.0, t=1.6)
 
 
 @set_piece('s13-chain-bracelet', 'Stardust Confetti Chain Bracelet', 'bracelet', SET,

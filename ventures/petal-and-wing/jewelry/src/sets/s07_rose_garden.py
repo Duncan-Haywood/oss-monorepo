@@ -53,7 +53,7 @@ def _shell_petal(rk, span_deg, H, lean0, lean1, t=1.0, roll=0.5, z0=0.0, flare=0
 
 
 def rose_metal(s=0.6, n=13, phase=0.0, t=1.05, d=0.3, open_=0.85, seed=3, h0=4.0, l1=(-24, 96), l0=(-6, 32),
-               bud_z=2.2, r_in=1.0):
+               bud_z=2.2, r_in=1.0, rollk=1.0, flarek=1.0, hub=1.3):
     """sculpted open garden rose, base z=0, about 13*s mm across (adapted from b10_rose2)."""
     parts = []
     ga = 137.508
@@ -66,11 +66,11 @@ def rose_metal(s=0.6, n=13, phase=0.0, t=1.05, d=0.3, open_=0.85, seed=3, h0=4.0
         span = 235 - 140 * u
         lean0 = l0[0] + l0[1] * u * open_
         lean1 = l1[0] + l1[1] * u ** 0.8 * open_
-        roll = (0.25 + 0.8 * u) * s
-        parts.append(_shell_petal(rk, span, H, lean0, lean1, t, roll, flare=0.7 * u * s)
+        roll = (0.25 + 0.8 * u) * s * rollk
+        parts.append(_shell_petal(rk, span, H, lean0, lean1, t, roll, flare=0.7 * u * s * flarek)
                      .rotate([0, 0, phase + ga * k + 10 * rng.standard_normal()]))
     rh = (r_in + d * n) * s
-    parts.append(M.sphere(1.0, 48).scale([rh, rh, 1.3 * s]))
+    parts.append(M.sphere(1.0, 48).scale([rh, rh, hub * s]))
     bz = bud_z * s
     bud = M.sphere(1.25 * s, 32).scale([1, 1, 1.1]).translate([0, 0, bz])
     pts = [[1.18 * s * (1 - 0.8 * v) * math.cos(phase + 6.0 * v), 1.18 * s * (1 - 0.8 * v) * math.sin(phase + 6.0 * v),
@@ -82,10 +82,54 @@ def rose_metal(s=0.6, n=13, phase=0.0, t=1.05, d=0.3, open_=0.85, seed=3, h0=4.0
     return union(parts)
 
 
+def _scroll(r0=0.45, pitch=1.75, turns=1.25, t=1.0, h_in=2.5, h_out=2.9, n=160, K=24):
+    """furled heart: a wall wound on an Archimedean spiral, rim rounded (from new/b10.py b10_scroll)."""
+    th = np.linspace(0, 2 * np.pi * turns, n)
+    V = []
+    for a in th:
+        u = a / th[-1]
+        r = r0 + pitch * a / (2 * np.pi)
+        h = h_in + (h_out - h_in) * u
+        prof = superellipse(0.0, h / 2, t / 2, h / 2, 5.0, K)
+        dr = pitch / (2 * np.pi)
+        tx, ty = dr * math.cos(a) - r * math.sin(a), dr * math.sin(a) + r * math.cos(a)
+        nl = math.hypot(tx, ty)
+        nx, ny = ty / nl, -tx / nl
+        cx, cy = r * math.cos(a), r * math.sin(a)
+        V.append(np.stack([cx + prof[:, 0] * nx, cy + prof[:, 0] * ny, prof[:, 1]], 1))
+    Vv = np.concatenate(V)
+    F = tri_grid(n, K, closed_n=False)
+    c0 = len(Vv); c1 = c0 + 1
+    Vv = np.concatenate([Vv, V[0].mean(0, keepdims=True), V[-1].mean(0, keepdims=True)])
+    caps = []
+    for k in range(K):
+        k2 = (k + 1) % K
+        caps.append([c0, k2, k])
+        caps.append([c1, (n - 1) * K + k, (n - 1) * K + k2])
+    m = mesh_to_manifold(Vv, np.concatenate([F, np.array(caps)]))
+    return union([m, M.cylinder(h_in - 0.15, r0 + 0.55, r0 + 0.35, 32)])
+
+
+def small_rose_metal(D=7.0, phase=0.0):
+    """compact carved rose for small pieces: a furled spiral heart inside two rings of cupped petals.
+    Thick, simple shapes that cast cleanly where the shell-petal rose would cast thin."""
+    Lp = D * 0.42
+    layers = [dict(n=5, L=Lp, W=Lp * 1.1, t=1.0, tilt=16, cup=0.12, cross=0.18, shape=ROUND, groove=False, rot=phase),
+              dict(n=5, L=Lp * 0.78, W=Lp * 0.95, t=1.0, tilt=34, rot=phase + 36, z=0.45, cup=0.15, cross=0.25,
+                   shape=ROUND, groove=False)]
+    m, _ = flower3d(layers)
+    sc = _scroll(r0=0.3, pitch=D * 0.1, turns=1.6, t=1.0, h_in=1.7 + D * 0.08, h_out=1.4 + D * 0.08, n=120, K=16)
+    return union([m, sc.rotate([0, 0, phase]).translate([0, 0, 0.4]), M.cylinder(1.4, D * 0.22, D * 0.18, 32)])
+
+
 def rose(L, size='L', x=0.0, y=0.0, rot=0.0, z=0.0, seed=3):
+    if size in ('M', 'MS'):
+        L.put(small_rose_metal(8.5 if size == 'M' else 7.0, rot), x=x, y=y, z=z)
+        return
     s = ROSE_S[size]
-    n = {'XL': 13, 'L': 12, 'M': 10}[size]
-    L.put(rose_metal(s, n=n, phase=rot, seed=seed), x=x, y=y, z=z)
+    n = {'XL': 13, 'L': 12}[size]
+    # no tip flare and half the edge roll of b10: the flared rims sheared the petal plates thin (5-7%)
+    L.put(rose_metal(s, n=n, phase=rot, seed=seed, t=1.1, rollk=0.5, flarek=0.0), x=x, y=y, z=z)
 
 
 def bud_metal(h=1.0, sepals=True):
@@ -128,7 +172,7 @@ def rleaf(L, length, x, y, rot, dew=None, color='pink', at=0.55, width=None):
 def dew(L, d, x, y, color='pink', z=None):
     """a dew-drop stone on its own little bezel post between blooms."""
     zz = z if z is not None else 0.45 + 0.43 * d
-    L.put(M.cylinder(zz, 0.36 * d + 0.4, 0.36 * d + 0.4, 24), x=x, y=y)
+    L.put(M.cylinder(zz, 0.45 * d + 0.55, 0.45 * d + 0.55, 24), x=x, y=y)
     L.seat('bezel', d, x, y, zz, color)
 
 

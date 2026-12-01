@@ -97,14 +97,14 @@ def pear_blossom(size='L', angles=None, colors=PINKS, center_color='champagne', 
     return union(metal), seats
 
 
-def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, color='pink', z=0.0, center='champagne'):
+def bloom(L, size='M', x=0.0, y=0.0, rot=0.0, color='pink', z=0.0, center='champagne', kind='prong4'):
     """the one blossom placer for the whole ladder (XL/L pear stones, M/S/XS notched metal petals)."""
     if size in PEAR:
         m, s = pear_blossom(size, colors=PINKS if color == 'pink' else ('blush', 'pink', 'blush', 'blush', 'pink'),
                             center_color=center)
     elif size == 'M':
         pl, pw, d = METAL[size]
-        m, s = blossom(d, 'prong4', color, 5, pl, pw, HEART, 12)
+        m, s = blossom(d, kind, color, 5, pl, pw, HEART, 12)
     else:
         pl, pw, d = METAL[size]
         m, s = floret(d, 'bezel', color, 5, pl, pw)
@@ -123,12 +123,12 @@ def bud(L, x, y, d=2.0, color='pink', back=180.0, sepals=3, z=0.0, plate_t=0.95)
 
 
 def s05_pear_head(L, W, pr=None):
-    """jlib.fancy_head with the gallery rail dropped and widened and the prong tips a touch taller (from b06): the
-    stock 5x3 head leaves thin slivers where the seat cutter meets the rail."""
+    """jlib.fancy_head with sturdier prongs (at least 0.92 mm), the gallery rail dropped and widened and the prong
+    tips a touch taller (adapted from b06): the stock 5x3 head reads as thin metal on flat pieces."""
     import jlib
     poly = fancy_outline('pear', L, W, 64)
     m = min(L, W)
-    pr = prong_radius(m) if pr is None else pr
+    pr = max(prong_radius(m), 0.46) if pr is None else pr  # 5x3: 0.92 mm prongs, not 0.78 (thin-check flagged them)
     base_z = -(0.43 * m + 0.6)
     top_z = 0.12 * m + 0.3
     parts = []
@@ -265,7 +265,7 @@ def build_s05_ring_statement(size=6.0):
         bud(L, -8.4, 1.6, 2.0, 'pink', back=-10)
         sprig(L, 6.6, 3.0, 40, 3.4)
         sprig(L, -6.6, -3.0, 220, 3.4)
-    return branch_ring('s05-ring-statement', lay, size, 0.9)
+    return s05(branch_ring('s05-ring-statement', lay, size, 0.9))
 
 
 @set_piece('s05-ring-cluster', 'Sakura Hanami Cluster Ring', 'ring', SET,
@@ -278,7 +278,7 @@ def build_s05_ring_cluster(size=6.0):
         bloom(L, 'S', -6.4, 2.0, -10, 'blush')
         bud(L, -5.4, -3.6, 2.0, 'pink', back=40)
         bud(L, 5.4, 3.6, 1.8, 'pink', back=220)
-    return ring('s05-ring-cluster', lay, size, 'taper', w_top=3.2)
+    return s05(ring('s05-ring-cluster', lay, size, 'taper', w_top=3.2))
 
 
 @set_piece('s05-ring-half-eternity', 'Sakura Petal Rain Half Eternity', 'ring', SET,
@@ -314,7 +314,7 @@ def build_s05_ring_bypass(size=6.0):
     def end_b():
         L = Layout(); bloom(L, 'S', color='blush'); bud(L, 3.4, -2.6, 1.8, 'pink', back=140)
         return union(L.parts), L.seats
-    return bypass('s05-ring-bypass', size, end_a, end_b, leaves=True)
+    return s05(bypass('s05-ring-bypass', size, end_a, end_b, leaves=True))
 
 
 @set_piece('s05-ring-toi-et-moi', 'Sakura Toi et Moi', 'ring', SET,
@@ -355,7 +355,7 @@ def build_s05_cuff_branch(size=None):
             sprig(L, xs - sgn * 1.2, yb - sgn * 0.6, (-60 if sgn > 0 else 120), 3.6, -0.1)
             xe = sgn * (half - 1.6)
             bud(L, xe, float(yy(xe)), 3.0, 'pink', back=(180 if sgn > 0 else 0), sepals=5, z=-0.7)
-    return branch_cuff('s05-cuff-branch', lay)
+    return s05(branch_cuff('s05-cuff-branch', lay))
 
 
 @set_piece('s05-bangle-branch', 'Sakura Branch Bangle', 'bracelet', SET,
@@ -400,7 +400,7 @@ def build_s05_pendant(size=None):
         bloom(L, 'XL', 0, 0, 0)
         bud(L, -3.6, 8.0, 2.0, 'blush', back=10)
         sprig(L, 1.4, 6.8, 20, 3.4)
-    return pendant('s05-pendant', lay)
+    return s05(pendant('s05-pendant', lay))
 
 
 @set_piece('s05-station-necklace', 'Sakura Branch Bar Necklace', 'necklace', SET,
@@ -420,9 +420,9 @@ def build_s05_station_necklace(size=None):
 # ------------------------------------------------------------------ earrings (2 pairs)
 
 @set_piece('s05-studs', 'Sakura Blossom Studs', 'earrings', SET,
-           'Notched-petal cherry blossom studs (pair) with pink centres.', bom=BOM['stud'], qty=2)
+           'Notched-petal cherry blossom studs (pair) with bezel-set pink centres.', bom=BOM['stud'], qty=2)
 def build_s05_studs(size=None):
-    return earring('s05-studs', lambda L: bloom(L, 'M', 0, 0, 0, 'pink'), 'stud')
+    return earring('s05-studs', lambda L: bloom(L, 'M', 0, 0, 0, 'pink', kind='bezel'), 'stud')
 
 
 @set_piece('s05-drops', 'Sakura Twig Drops', 'earrings', SET,
@@ -434,20 +434,20 @@ def build_s05_drops(size=None):
         bloom(L, 'L', 0, 0, 0)
         bud(L, -2.4, 7.4, 1.8, 'blush', back=-20)
         sprig(L, 1.2, 6.0, 30, 2.8)
-    return earring('s05-drops', lay, 'drop')
+    return s05(earring('s05-drops', lay, 'drop'))
 
 
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s05-anklet', 'Sakura Anklet', 'anklet', SET,
-           'Anklet chain with a little cherry twig station: two tiny blossoms and a bud (9 in chain for a 7.5 in ankle).',
+           'Anklet chain with a little cherry twig station: two small blossoms and a bud (9 in chain for a 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s05_anklet(size=None):
     def lay(L):
-        twig(L, [(-5.0, 0.0), (-2.5, 0.3), (0, 0.0), (2.5, -0.3), (5.0, 0.0)], 0.55, 0.47)
-        bloom(L, 'XS', -2.6, 0.3, 0, 'blush')
-        bloom(L, 'XS', 2.2, -0.3, 36, 'pink')
-        bud(L, 0.0, -2.4, 1.5, 'pink', back=90)
+        twig(L, [(-6.0, 0.0), (-3.0, 0.3), (0, 0.0), (3.0, -0.3), (6.0, 0.0)], 0.55, 0.47)
+        bloom(L, 'S', -3.2, 0.3, 0, 'blush')
+        bloom(L, 'S', 3.0, -0.3, 36, 'pink')
+        bud(L, 0.0, -2.9, 1.8, 'pink', back=90)
     return station('s05-anklet', 'anklet', lay)
 
 
@@ -481,18 +481,5 @@ def build_s05_tiara(size=None):
             twig(L, [(s * 7.0, h(7.0) + 1.2), (s * 7.6, h(7.6) + 4.0)], 0.55, 0.47)
             twig(L, [(s * 19.0, h(19.0) + 0.8), (s * 19.6, h(19.6) + 2.8)], 0.55, 0.47)
             twig(L, [(s * 31.0, h(31.0) + 0.6), (s * 31.0, h(31.0) + 2.2)], 0.55, 0.47)
-    return tiara('s05-tiara', lay)
+    return s05(tiara('s05-tiara', lay))
 
-
-@set_piece('s05-tmp-a', 'tmp', 'earrings', SET, '', bom=BOM['drop'], qty=2)
-def build_s05_tmp_a(size=None):
-    return s05(build_s05_drops())
-
-
-@set_piece('s05-tmp-b', 'tmp', 'earrings', SET, '', bom=BOM['drop'], qty=2)
-def build_s05_tmp_b(size=None):
-    PEAR['L']['center_d'] = 2.5
-    try:
-        return build_s05_drops()
-    finally:
-        PEAR['L']['center_d'] = 2.0
