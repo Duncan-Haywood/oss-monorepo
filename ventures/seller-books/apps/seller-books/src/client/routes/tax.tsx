@@ -2,7 +2,7 @@
 import { PLATFORM_LABELS, PLATFORMS, type Platform } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   draftFrom,
   Form8829Fields,
@@ -21,7 +21,7 @@ import {
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ScLine {
   line: string;
@@ -547,6 +547,25 @@ export function ScheduleCPage() {
   const orgId = useOrgId();
   const [year, setYear] = useState(new Date().getFullYear());
   const [rate, setRate] = useState("");
+  // The one rate saved with the year's estimated-tax figures (owner and admins keep them), filled in until
+  // the seller types their own, so this year's line 9 matches the one an earlier-year carryover into a
+  // later Form 8829 is priced at (services/books/service.ts, `priorForm8829Carryover`).
+  const me = useMe();
+  const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const [rateTyped, setRateTyped] = useState(false);
+  const savedRate = useQuery({
+    queryKey: ["estimated-tax-settings", orgId, year],
+    queryFn: () =>
+      api<{ year: number; settings: { mileageRate: number | null } | null }>(
+        orgPath(orgId, `/reports/estimated-tax/settings/${year}`),
+      ),
+    enabled: role === "owner" || role === "admin",
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const savedMileageRate = savedRate.data?.settings?.mileageRate ?? null;
+  useEffect(() => {
+    if (!rateTyped) setRate(savedMileageRate == null ? "" : String(savedMileageRate));
+  }, [rateTyped, savedMileageRate]);
   const rateParam =
     rate.trim() && Number.isFinite(Number(rate)) ? `&mileageRate=${Number(rate)}` : "";
   const q = useQuery({
@@ -574,8 +593,16 @@ export function ScheduleCPage() {
             inputMode="decimal"
             placeholder="IRS by date"
             value={rate}
-            onChange={(e) => setRate(e.target.value)}
+            onChange={(e) => {
+              setRateTyped(true);
+              setRate(e.target.value);
+            }}
           />
+          {!rateTyped && savedMileageRate != null && (
+            <span className="block text-xs text-stone-500" data-testid="saved-mileage-rate">
+              Saved with your {year} estimated-tax figures
+            </span>
+          )}
         </label>
         <a
           className="btn-secondary"

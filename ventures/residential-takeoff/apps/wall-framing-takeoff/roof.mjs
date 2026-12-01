@@ -571,7 +571,7 @@ function upliftCheck(l, r) {
  * Blocks or lookouts stand every `spacing` (default 24 in) along the slope, one at each end of the barge:
  * floor(barge / spacing) + 1 per barge.
  * @param {Roof} r @param {{stock: {size: string, length: number}[]}} plan
- * @param {{ rake: number, barge: number, size: string, centres: number[], ends: number, label: string }} g
+ * @param {{ rake: number, barge: number, size: string, centres: number[], far?: number[], ends: number, label: string }} g
  * @returns {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }}
  */
 function rakeFramingRows(r, plan, g) {
@@ -585,20 +585,29 @@ function rakeFramingRows(r, plan, g) {
   const longest = (sz) => Math.max(0, ...plan.stock.filter((s) => s.size === sz).map((s) => s.length));
   const barges = [], blocks = [];
   for (let i = 0; i < 2 * g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: "barge rafter" });
-  let backTo = null;
+  let backTo = null, backToFar = null;
   if (method === "ladder") {
     const len = Math.round((g.rake - THICK) * 16) / 16;
     for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size: g.size, length: len, kind: "rake ladder block" });
   } else {
     const size = o.size ?? "2x4";
-    const j = g.centres.findIndex((c, i) => i > 0 && c - THICK / 2 >= g.rake - EPS);
-    if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
-    backTo = g.centres[j] - THICK / 2;
-    const len = Math.round((g.rake - THICK + backTo) * 16) / 16;
-    if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
-    for (let i = 0; i < 2 * g.ends * perBarge; i++) blocks.push({ size, length: len, kind: "rake lookout" });
+    // each gable end reaches back to its own rafter: the far end's centres are measured from the far wall, and its
+    // last bay is short whenever the length is not a whole number of spacings (red team 2026-12-01: the far end's
+    // lookouts were cut to the near end's length, 6 in short of any rafter on a 39 ft 2 in roof at 16 in)
+    const sides = g.ends === 2 ? [g.centres, g.far ?? g.centres] : [g.centres];
+    const reach = [];
+    for (const cs of sides) {
+      const j = cs.findIndex((c, i) => i > 0 && c - THICK / 2 >= g.rake - EPS);
+      if (j < 0) return { barges: [], blocks: [], counted: null, error: `The ${formatInches(g.rake)} rake overhang needs lookouts reaching back at least as far, past the last rafter${g.label}; use a ladder (rakeFraming.method) or a smaller rake.` };
+      const to = cs[j] - THICK / 2, len = Math.round((g.rake - THICK + to) * 16) / 16;
+      if (len > longest(size) + EPS) return { barges: [], blocks: [], counted: null, error: `A ${formatInches(len)} ${size} rake lookout is longer than the longest ${size} listed (${formatLength(longest(size))})${g.label}.` };
+      reach.push(to);
+      for (let i = 0; i < 2 * perBarge; i++) blocks.push({ size, length: len, kind: "rake lookout" });
+    }
+    backTo = reach[0];
+    if (reach.length > 1 && Math.abs(reach[1] - reach[0]) > EPS) backToFar = reach[1];
   }
-  return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo } };
+  return { barges, blocks, counted: { method, typed: asked !== "auto", spacing: sp, perBarge, backTo, ...(backToFar != null ? { backToFar } : {}) } };
 }
 
 /** The note that says how the rake was framed. @param {number} rake @param {any} rk */
@@ -606,7 +615,7 @@ function rakeNote(rake, rk) {
   const c = rk.counted, b = rk.blocks[0];
   const how = c.method === "ladder"
     ? `a ladder: ${b.size} blocks of ${formatInches(b.length)} between the barge and the end rafter`
-    : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
+    : `${b.size} lookouts laid flat, ${formatInches(b.length)} long, from the barge across the gable wall to the face of the rafter ${formatInches(c.backTo)} in from it${c.backToFar != null ? ` (at the far gable, whose last bay is short, ${formatInches(c.backToFar)} in, so those lookouts are ${formatInches(rk.blocks[rk.blocks.length - 1].length)})` : ""} (the end rafters stay in the count; notching them or dropping the gable wall for the lookouts is the framer's call)`;
   return `Rake overhang (${formatInches(rake)}): a barge (fly) rafter on each plane at each gable end, framed with ${how}, every ${formatInches(c.spacing)} along the slope (${c.perBarge} per main-roof barge). ${c.method === "ladder" ? "A ladder" : "Lookouts"} ${c.method === "ladder" ? "is" : "are"} the ${c.typed ? "method you typed" : "default for this rake (a ladder up to 12 in, lookouts past it; set rakeFraming.method)"}; neither is checked against your code or the engineer, and their nails and hangers are not counted.`;
 }
 
@@ -657,7 +666,7 @@ function layoutRoofCore(r, plan) {
   /** @type {{ barges: any[], blocks: any[], counted: any, note?: string, error?: string }} */
   let rk = { barges: [], blocks: [], counted: null };
   if (!truss) {
-    rk = rakeFramingRows(r, plan, { rake, barge: rafterLength, size: r.rafter ?? "2x8", centres, ends: 2, label: "" });
+    rk = rakeFramingRows(r, plan, { rake, barge: rafterLength, size: r.rafter ?? "2x8", centres, far: centres.map((c) => r.length - c).reverse(), ends: 2, label: "" });
     if (rk.error) return { ok: false, errors: [rk.error] };
   }
 

@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "test strings written through a Python heredoc turned \\n into real newlines; vitest's transform failed until fixed"
+    "test strings written through a Python heredoc turned \\n into real newlines; vitest's transform failed until fixed",
+    "GitHub REST rate limit exhausted three times by the fleet; adversarial-gate queued over an hour"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "prompt.md",
       "issue": "security queue: 1 alert, already claimed; the claim step was quick and clear"
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "every Done entry is prepended at the top, so three parallel seller-books PRs conflicted with this one in two hours; main also carried an unformatted src/shared/lot-lines.ts that failed biome, fixed here"
     }
   ],
   "deviations": [

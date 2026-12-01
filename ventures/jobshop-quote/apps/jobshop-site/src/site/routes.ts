@@ -107,6 +107,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/paperless-parts-alternative",
+      label: "Paperless Parts alternative",
+      title: `Paperless Parts alternative for smaller job shops · ${SITE_NAME}`,
+      description: `Paperless Parts and ${SITE_NAME} side by side from each product's own pages: price, processes, ERP links, CUI and ITAR, and when each fits.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -222,6 +231,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote tube bending · ${SITE_NAME}`,
       description:
         "Quote bent tube parts: centerline length less the bend gain, the clamp grip, parts per stick, die set and springback setup, seconds per bend, worked through.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-plate-rolling",
+      label: "How to quote plate rolling",
+      title: `How to quote plate rolling: pre-bend or trim · ${SITE_NAME}`,
+      description:
+        "Quote a rolled plate shell: developed length from the mean diameter, pre-bent ends or trimmed flats, roll passes, the seam weld, and when pre-bending pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

@@ -30,7 +30,7 @@ import {
   subcontractsFromEstimate,
   winProblems,
 } from "@shared/estimate";
-import { and, asc, desc, eq, inArray, max, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, max, ne } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   estimateAlternates,
@@ -175,11 +175,12 @@ export async function getEstimate(
   orgId: string,
   estimateId: string,
 ): Promise<EstimateDetailDto> {
-  const [row, lines, alts, { plan }] = await Promise.all([
+  const [row, lines, alts, { plan }, vendors] = await Promise.all([
     getRow(ctx, orgId, estimateId),
     linesOf(ctx, orgId, estimateId),
     alternateRowsOf(ctx, orgId, estimateId),
     orgPlan(ctx, orgId),
+    knownVendors(ctx, orgId),
   ]);
   const alternates = alternatesMap(alts);
   const result = computeEstimate(lines.map(lineInput), ratesOf(row), alternates);
@@ -202,7 +203,29 @@ export async function getEstimate(
     budgetsOnWin: plan.jobCosting,
     alternates,
     acceptedAlternates: alts.filter((a) => a.accepted).map((a) => a.bidItemKey),
+    knownVendors: vendors,
   };
+}
+
+/** Most names kept for matching and suggestions (a sub's whole vendor list is far shorter). */
+export const KNOWN_VENDOR_LIMIT = 500;
+
+/**
+ * The subs and suppliers already on the company's jobs (every commitment's vendor, typed or from
+ * QuickBooks), the most used spelling first, then the most recent: a won bid's subcontracts and
+ * purchase orders take these spellings (`vendorSpeller`), and the editor suggests them.
+ */
+export async function knownVendors(ctx: AppContext, orgId: string): Promise<string[]> {
+  const uses = count();
+  const latest = max(jobCostCommitments.committedOn);
+  const rows = await ctx.db
+    .select({ vendor: jobCostCommitments.vendor, uses, latest })
+    .from(jobCostCommitments)
+    .where(eq(jobCostCommitments.orgId, orgId))
+    .groupBy(jobCostCommitments.vendor)
+    .orderBy(desc(uses), desc(latest), asc(jobCostCommitments.vendor))
+    .limit(KNOWN_VENDOR_LIMIT);
+  return rows.map((r) => r.vendor.trim()).filter((v) => v !== "");
 }
 
 const nullIfBlank = (v: string | null | undefined) => (v == null || v === "" ? null : v);
@@ -389,9 +412,10 @@ export async function winEstimate(
   const { orgId } = tenant;
   const row = await getRow(ctx, orgId, estimateId);
   if (row.status === "won") throw conflict("This estimate is already won");
-  const [lines, alts] = await Promise.all([
+  const [lines, alts, vendors] = await Promise.all([
     linesOf(ctx, orgId, estimateId),
     alternateRowsOf(ctx, orgId, estimateId),
+    knownVendors(ctx, orgId),
   ]);
   const result = computeEstimate(lines.map(lineInput), ratesOf(row), alternatesMap(alts));
   const accepted = [...new Set((input.acceptedAlternates ?? []).map(bidItemKey))];
@@ -486,26 +510,28 @@ export async function winEstimate(
   if (plan.jobCosting && ids.length > 0 && input.subcontracts !== false) {
     const committedOn = input.decidedOn ?? today(ctx);
     const reference = estimateLabel(row.number);
-    const rows = subcontractsFromEstimate(lines.map(lineInput), result, accepted).flatMap((sub) => {
-      const sovLineId = ids[sub.jobLine];
-      if (!sovLineId) return [];
-      return [
-        {
-          id: newId("jcc"),
-          orgId,
-          projectId: project.id,
-          sovLineId,
-          kind: "subcontract" as const,
-          category: "subcontract" as const,
-          vendor: sub.vendor,
-          reference: `Quote on ${reference}`,
-          description: sub.description,
-          committedOn,
-          amountCents: sub.amountCents,
-          createdBy: tenant.userId,
-        },
-      ];
-    });
+    const rows = subcontractsFromEstimate(lines.map(lineInput), result, accepted, vendors).flatMap(
+      (sub) => {
+        const sovLineId = ids[sub.jobLine];
+        if (!sovLineId) return [];
+        return [
+          {
+            id: newId("jcc"),
+            orgId,
+            projectId: project.id,
+            sovLineId,
+            kind: "subcontract" as const,
+            category: "subcontract" as const,
+            vendor: sub.vendor,
+            reference: `Quote on ${reference}`,
+            description: sub.description,
+            committedOn,
+            amountCents: sub.amountCents,
+            createdBy: tenant.userId,
+          },
+        ];
+      },
+    );
     // A new job has no commitments yet, and an estimate's lines (at most 1,000) cannot pass the
     // job's cap. Fourteen bound parameters a row (the timestamps too), so seven rows a statement under D1's 100.
     await runBatches(
@@ -521,28 +547,31 @@ export async function winEstimate(
   if (plan.jobCosting && ids.length > 0 && input.purchaseOrders !== false) {
     const committedOn = input.decidedOn ?? today(ctx);
     const reference = estimateLabel(row.number);
-    const rows = purchaseOrdersFromEstimate(lines.map(lineInput), result, accepted).flatMap(
-      (po) => {
-        const sovLineId = ids[po.jobLine];
-        if (!sovLineId) return [];
-        return [
-          {
-            id: newId("jcc"),
-            orgId,
-            projectId: project.id,
-            sovLineId,
-            kind: "purchase_order" as const,
-            category: po.category,
-            vendor: po.vendor,
-            reference: `Quote on ${reference}`,
-            description: po.description,
-            committedOn,
-            amountCents: po.amountCents,
-            createdBy: tenant.userId,
-          },
-        ];
-      },
-    );
+    const rows = purchaseOrdersFromEstimate(
+      lines.map(lineInput),
+      result,
+      accepted,
+      vendors,
+    ).flatMap((po) => {
+      const sovLineId = ids[po.jobLine];
+      if (!sovLineId) return [];
+      return [
+        {
+          id: newId("jcc"),
+          orgId,
+          projectId: project.id,
+          sovLineId,
+          kind: "purchase_order" as const,
+          category: po.category,
+          vendor: po.vendor,
+          reference: `Quote on ${reference}`,
+          description: po.description,
+          committedOn,
+          amountCents: po.amountCents,
+          createdBy: tenant.userId,
+        },
+      ];
+    });
     await runBatches(
       ctx,
       chunk(rows, 7).map((r) => ctx.db.insert(jobCostCommitments).values(r)),
