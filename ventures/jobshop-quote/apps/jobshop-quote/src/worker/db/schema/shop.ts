@@ -43,6 +43,11 @@ export const shopSettings = sqliteTable("shop_settings", {
   quoteTerms: text("quote_terms"),
   /** Plain text under the estimator's message on every quote email (shared/quote-email.ts). */
   emailSignature: text("email_signature"),
+  /**
+   * The follow-up email form's starting message, with {contact}-style placeholders
+   * (shared/follow-up-template.ts); null keeps the built-in draft.
+   */
+  followUpTemplate: text("follow_up_template"),
   nextQuoteNumber: integer("next_quote_number").notNull().default(1001),
   /**
    * The shop's inbound RFQ address is `rfq+{inboundToken}@{INBOUND_EMAIL_DOMAIN}`

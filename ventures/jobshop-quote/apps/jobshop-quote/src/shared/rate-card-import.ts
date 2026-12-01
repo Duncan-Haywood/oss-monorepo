@@ -608,6 +608,35 @@ export const clean = (s: string) =>
     .trim()
     .replace(/^'(?=[=+\-@])/, "");
 
+/**
+ * A cell that means "nothing here": empty, or a lone dash. Spreadsheets and the people typing into
+ * them write that dash as a hyphen, an en dash, an em dash (Mac and Word autocorrect "--" to it) or
+ * a minus sign, so every importer reads them all the same way (red team, 2026-12-01: "—" failed a
+ * whole row where "-" was skipped).
+ */
+export const DASH_CHARS = "\\-\u2010\u2011\u2012\u2013\u2014\u2212";
+const LONE_DASH = new RegExp(`^[${DASH_CHARS}]$`);
+export const isBlankCell = (s: string) => {
+  const t = clean(s);
+  return t === "" || LONE_DASH.test(t);
+};
+
+/**
+ * Excel's Accounting format shows a zero as a currency mark and a dash ("$ -", "- €"), and a sheet
+ * saved as CSV keeps that text: read it as 0 in the shop's currency (a mark from another currency
+ * falls through to the usual refusal).
+ */
+const ACCOUNTING_ZERO = new RegExp(
+  `^([^\\d.,\\s${DASH_CHARS}][^\\d.,${DASH_CHARS}]{0,3}?)\\s*[${DASH_CHARS}]$|^[${DASH_CHARS}]\\s*([^\\d.,\\s${DASH_CHARS}][^\\d.,${DASH_CHARS}]{0,3})$`,
+);
+function accountingZero(t: string, currency: string | null): Read<number> | null {
+  const m = ACCOUNTING_ZERO.exec(t);
+  if (!m) return null;
+  const { mark } = m[1] ? splitCurrencyMark(`${m[1].trim()}0`) : splitCurrencyMark(`0${m[2]}`);
+  if (!mark || !markFits(mark, currency)) return null;
+  return ok(0, `"${t}" read as 0 (a spreadsheet's accounting format shows zero as a dash)`);
+}
+
 /** A plain number, commas read by shape: 1,234.50 thousands; 1.234,50 or 29,99 a decimal comma. */
 export function readNumber(s: string): number | null {
   let x = clean(s).replace(/\s/g, "");
@@ -630,6 +659,8 @@ const UNIT_SUFFIX =
 export function readMoneyCell(s: string, currency: string | null = null): Read<number> {
   const t = clean(s);
   if (/^#/.test(t)) return bad(`shows the spreadsheet error ${t.slice(0, 20)}`);
+  const zero = accountingZero(t, currency);
+  if (zero) return zero;
   const { mark, rest } = splitCurrencyMark(
     t.replace(UNIT_SUFFIX, "").replace(/\s*\bea(ch)?\.?$/i, ""),
   );
@@ -860,7 +891,7 @@ export function readRateSheet(
     for (const [i, col] of m.cols) {
       if (col.field === "name") continue;
       const cell = cells[i] ?? "";
-      if (clean(cell) === "" || clean(cell) === "-" || clean(cell) === "–") continue;
+      if (isBlankCell(cell)) continue;
       // A "Vendor" cell that says yes or no ("x", "in-house") is the outside-service flag, unless
       // the sheet has its own outside-service column.
       if (col.read === "vendor") {

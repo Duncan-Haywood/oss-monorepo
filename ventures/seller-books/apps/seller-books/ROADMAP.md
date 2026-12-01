@@ -260,6 +260,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   no names, titles or amounts selected. PayApps has sent the same field since its own checklist; Seller Books'
   ARCHITECTURE "Onboarding" note asked for it. Worker `test/worker/admin.test.ts` ("activation funnel": four
   shops at four stages, a sample shop ignored, tenant strings absent from the response).
+- Front door: QuickBooks for resellers (2026-12-01, quickbooks-for-resellers): `/seller-books/quickbooks-for-resellers`
+  on the marketing site, for "quickbooks for resellers" and "how to record ebay sales in quickbooks": why a bank feed
+  of net payouts understates sales against a 1099-K and hides fees, and the summary journal per platform per month
+  through a clearing account. An invented March on eBay and Poshmark runs through this app's `buildJournal` and
+  `journalCsvRows` (both cost-of-goods settings), so the CSV rows on the page are the export's
+  (`apps/seller-books-site/test/quickbooks-for-resellers.test.mjs`). No Intuit plan or price quoted. No app change.
 - Front door: shipping costs (2026-11-30, reseller-shipping-costs): `/seller-books/shipping-costs` on the
   marketing site, shipping in its four places (the buyer's shipping on line 1, labels on line 27a, mailers on line 22,
   freight in on stock in Part III line 39), an invented year run through this app's `buildScheduleC` with the
