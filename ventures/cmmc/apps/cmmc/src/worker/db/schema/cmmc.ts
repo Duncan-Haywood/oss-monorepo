@@ -910,6 +910,8 @@ export const nonconformingReport = sqliteTable(
     reinspectedBy: text("reinspected_by").notNull().default(""),
     closedOn: text("closed_on"),
     correctiveActionRef: text("corrective_action_ref").notNull().default(""),
+    /** The shop's own cost of the nonconformity, in cents of its currency; null when not recorded. */
+    costCents: integer("cost_cents"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

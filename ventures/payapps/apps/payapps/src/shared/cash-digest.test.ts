@@ -23,6 +23,7 @@ import type { CertificateInput } from "./insurance";
 import type { CompanyLowerTierInput } from "./lower-tier-waivers";
 import type { CompanyPunchInput } from "./punch-list";
 import type { CompanyRfiInput } from "./rfi";
+import { type SubCertificateInput, subToChaseText } from "./sub-certificates";
 import type { CompanySubmittalInput } from "./submittals";
 import type { CompanyTmTicketInput } from "./tm-tickets";
 
@@ -818,5 +819,102 @@ describe("cashDigest close-out documents", () => {
     const d = digest(many);
     expect(d?.closeoutJobs).toHaveLength(10);
     expect(d?.moreCloseoutJobs).toBe(2);
+  });
+});
+
+describe("cashDigest subs' insurance", () => {
+  const sub = (vendor: string, projectId = "p1") => ({
+    projectId,
+    projectName: `Job ${projectId}`,
+    vendor,
+  });
+  const cert = (
+    vendor: string,
+    kind: SubCertificateInput["kind"],
+    expiresOn: string,
+    over: Partial<SubCertificateInput> = {},
+  ): SubCertificateInput => ({
+    id: `${vendor}-${kind}-${expiresOn}`,
+    vendor,
+    kind,
+    projectId: null,
+    expiresOn,
+    archived: false,
+    ...over,
+  });
+  const digest = (
+    subcontracts: ReturnType<typeof sub>[],
+    certificates: SubCertificateInput[],
+    projects: CashReportProject[] = [],
+  ) =>
+    cashDigest(report(projects), undefined, [], [], [], [], [], [], [], new Map(), [], [], {
+      subcontracts,
+      certificates,
+    });
+
+  it("sends on an expired or expiring sub certificate alone, one row a sub", () => {
+    const d = digest(
+      [sub("Ace Drywall, Inc."), sub("Ace Drywall, Inc.", "p2")],
+      [
+        cert("Ace Drywall", "general_liability", "2026-11-20"),
+        cert("Ace Drywall", "workers_comp", "2026-12-03"),
+      ],
+    );
+    expect(d?.subs).toHaveLength(1);
+    expect(d?.subs[0]?.problem).toBe("expired");
+    expect(d?.subs[0]?.gaps).toHaveLength(4);
+    expect(d?.summary).toContain("Lower-tier subs' insurance to chase: 1 sub, 1 with one expired.");
+    expect(subToChaseText(d?.subs[0] as NonNullable<typeof d>["subs"][number])).toBe(
+      "Ace Drywall, Inc.: general liability expired 2026-11-20 (Job p1, Job p2); workers' compensation expires 2026-12-03, in 10 days (Job p1, Job p2).",
+    );
+    expect(d?.moreSubs).toBe(0);
+  });
+
+  it("is quiet when every sub is current", () => {
+    expect(
+      digest(
+        [sub("Ace Drywall")],
+        [
+          cert("Ace Drywall", "general_liability", "2027-06-01"),
+          cert("Ace Drywall", "workers_comp", "2027-06-01"),
+        ],
+      ),
+    ).toBeNull();
+  });
+
+  it("leaves missing certificates out until the company keeps any sub certificate", () => {
+    // Subcontracts typed for job costing only: no sub certificate anywhere, so no email about them.
+    expect(digest([sub("Ace Drywall"), sub("Bay Electric")], [])).toBeNull();
+    const withOther = digest([sub("Ace Drywall")], [], [job({ id: "p1", actions: ["Bill it."] })]);
+    expect(withOther?.subs).toEqual([]);
+    // One certificate on file (even archived) means the company tracks subs here: missing ones count.
+    const d = digest(
+      [sub("Ace Drywall"), sub("Bay Electric")],
+      [
+        cert("Bay Electric", "general_liability", "2027-06-01"),
+        cert("Bay Electric", "workers_comp", "2025-01-01", { archived: true }),
+      ],
+    );
+    expect(d?.subs.map((v) => v.vendor)).toEqual(["Ace Drywall", "Bay Electric"]);
+    expect(subToChaseText(d?.subs[1] as NonNullable<typeof d>["subs"][number])).toBe(
+      "Bay Electric: no workers' compensation certificate for Job p1.",
+    );
+    expect(d?.summary).toContain(
+      "Lower-tier subs' insurance to chase: 2 subs, 2 missing a certificate.",
+    );
+  });
+
+  it("orders missing before expired before expiring, and caps the subs listed", () => {
+    const vendors = Array.from({ length: 12 }, (_, i) => `Sub ${String(i).padStart(2, "0")}`);
+    const certs = vendors.flatMap((v, i) => [
+      cert(v, "general_liability", i < 6 ? "2026-12-01" : "2026-11-01"),
+      cert(v, "workers_comp", "2027-06-01"),
+    ]);
+    const d = digest([...vendors.map((v) => sub(v)), sub("Zed Roofing")], certs);
+    expect(d?.subs).toHaveLength(10);
+    expect(d?.moreSubs).toBe(3);
+    expect(d?.subs[0]?.vendor).toBe("Zed Roofing");
+    expect(d?.subs[1]?.problem).toBe("expired");
+    expect(d?.subs[7]?.problem).toBe("expiring");
   });
 });

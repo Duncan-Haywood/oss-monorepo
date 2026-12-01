@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
+import type { NcrCostSummary } from "@shared/nonconforming";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OrgInfo } from "../lib/types";
-import { type NcrItem, NcrsView, partLine } from "./Ncrs";
+import { costFromInput, type NcrItem, NcrsView, partLine } from "./Ncrs";
 
 const info = (quality: boolean, role: OrgInfo["role"] = "owner"): OrgInfo =>
   ({
@@ -35,11 +37,28 @@ const ncr: NcrItem = {
   reinspectedBy: "",
   closedOn: null,
   correctiveActionRef: "",
+  costCents: null,
   status: "awaiting_disposition",
   reminders: [],
 };
 
-function setup(quality: boolean, items: NcrItem[] = [ncr], role: OrgInfo["role"] = "owner") {
+const noCost: NcrCostSummary = {
+  from: "2025-11-01",
+  to: "2026-11-29",
+  ncrs: 0,
+  costed: 0,
+  totalCents: 0,
+  byDisposition: [],
+  costliestParts: [],
+  byMonth: [],
+};
+
+function setup(
+  quality: boolean,
+  items: NcrItem[] = [ncr],
+  role: OrgInfo["role"] = "owner",
+  cost: NcrCostSummary = noCost,
+) {
   const calls: { url: string; method: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -53,7 +72,7 @@ function setup(quality: boolean, items: NcrItem[] = [ncr], role: OrgInfo["role"]
         });
         return ok(ncr);
       }
-      if (url.endsWith("/ncrs")) return ok({ today: "2026-11-29", items, repeats: [] });
+      if (url.endsWith("/ncrs")) return ok({ today: "2026-11-29", items, repeats: [], cost });
       return new Response("{}", { status: 404 });
     }),
   );
@@ -109,6 +128,60 @@ describe("NcrsView", () => {
       url: "/api/orgs/org_1/ncrs/ncr_1/corrective-action",
       method: "POST",
     });
+  });
+
+  it("sends the cost typed on a new NCR in cents, and refuses one that is not an amount", async () => {
+    const { calls } = setup(true, []);
+    fireEvent.click(await screen.findByText("Log nonconforming parts"));
+    fireEvent.change(screen.getByLabelText("Part number"), { target: { value: "SHAFT-9" } });
+    fireEvent.change(screen.getByLabelText(/^What is wrong/), { target: { value: "Bad thread" } });
+    fireEvent.change(screen.getByLabelText(/^Cost/), { target: { value: "about 300" } });
+    fireEvent.click(screen.getByText("Log NCR"));
+    expect(await screen.findByText(/Give the cost as an amount/)).toBeTruthy();
+    expect(calls).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText(/^Cost/), { target: { value: "$1,250.50" } });
+    fireEvent.click(screen.getByText("Log NCR"));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toMatchObject({ partNumber: "SHAFT-9", costCents: 125050 });
+    expect(calls[0]?.body).not.toHaveProperty("cost");
+  });
+
+  it("edits and clears the cost with the disposition", async () => {
+    const { calls } = setup(true, [{ ...ncr, costCents: 48000 }]);
+    expect(await screen.findByText(/cost 480\.00/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Update"));
+    const box = screen.getByLabelText(/^Cost of this NCR/) as HTMLInputElement;
+    expect(box.value).toBe("480.00");
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.click(screen.getByText("Save"));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toMatchObject({ costCents: null });
+  });
+
+  it("shows the cost of the last twelve months when NCRs carry one", async () => {
+    setup(true, [{ ...ncr, costCents: 48000 }], "owner", {
+      ...noCost,
+      ncrs: 3,
+      costed: 2,
+      totalCents: 123400,
+      byDisposition: [
+        { label: "Scrap", cents: 75400, ncrs: 1 },
+        { label: "Rework", cents: 48000, ncrs: 1 },
+      ],
+      costliestParts: [{ label: "BRKT-114", cents: 123400, ncrs: 2 }],
+      byMonth: [{ label: "2026-11", cents: 123400, ncrs: 2 }],
+    });
+    expect(await screen.findByText("Cost of nonconforming parts, last twelve months")).toBeTruthy();
+    expect(screen.getAllByText("1,234.00").length).toBeGreaterThan(0);
+    expect(screen.getByText(/1 carry no cost/)).toBeTruthy();
+    expect(screen.getByText("Scrap: 754.00 (1)")).toBeTruthy();
+    expect(screen.getByText("BRKT-114: 1,234.00 (2 NCRs)")).toBeTruthy();
+  });
+
+  it("reads the cost box", () => {
+    expect(costFromInput("")).toEqual({ cents: null });
+    expect(costFromInput(" 80 ")).toEqual({ cents: 8000 });
+    expect(costFromInput("80,50")).toHaveProperty("error");
   });
 
   it("is read only without the Quality plan", async () => {

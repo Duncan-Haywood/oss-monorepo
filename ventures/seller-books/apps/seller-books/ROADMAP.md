@@ -7,6 +7,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Walmart taxes page (2026-12-01, walmart-taxes): the site's `/walmart-taxes` is the front door for the Walmart
+  importer that landed 2026-11-30. It works the importer's own sample reconciliation report (19 rows, five
+  entries: two sales, a return, WFS storage and a lost-stock reimbursement) to Schedule C lines 1, 2 and 10, says
+  why the tax rows net out and why a reimbursement may belong on line 6, and names the two skipped rows. Linked
+  from `/platforms/walmart`, every footer, llms.txt and the sitemap; `test/walmart-taxes.test.mjs` re-reads the
+  fixture. Not done: no Walmart help page is quoted (none was reachable from the session), so the page states no
+  fee rate and no Walmart sales tax rule beyond what the report's withheld rows show.
+
 - Line 36 below zero, said plainly (2026-11-30, negative-line-36-returns): the "Not done" of the next entry. In a
   year whose refunds for stock bought earlier are more than its purchases, the worksheet still shows line 36 as
   the arithmetic gives it (so line 42 stays right: the returned items' cost leaves inventory and the refund comes

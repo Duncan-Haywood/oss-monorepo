@@ -74,6 +74,40 @@ check(true, "one file asks for two to eight");
 await page.setInputFiles("#yardFiles", [file("North Yard.csv", yardA), file("Empty.csv", "nothing,here\n")]);
 await page.waitForFunction(() => /Empty\.csv could not be used/.test(document.querySelector("#yardsOut").textContent));
 check(true, "an unreadable list is named");
+// an outline roof (a stair-step the gable/hip model does not take) is framed again on each yard's boards, as the CLI does:
+// the hips, valleys and ridge pieces come from that yard's own lengths, and a yard whose boards are too short is refused
+// rather than compared without its rafters
+const [savedDl] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const stepPlan = JSON.parse(await readFile(await savedDl.path(), "utf8"));
+// the 30 x 30 ft stair-step at 6:12: its 198" hips are longer than the page's 16 ft 2x8s, so only a yard's 20 ft boards frame it
+stepPlan.roof = { id: "Roof", outline: [[0, 0], [360, 0], [360, 120], [240, 120], [240, 240], [120, 240], [120, 360], [0, 360]], pitch: 6, overhang: 12, rafter: "2x6", hip: "2x8", valley: "2x8", ridge: "2x8", spacing: 16 };
+await page.setInputFiles("#openPlan", { name: "stair-step.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(stepPlan)) });
+await page.waitForFunction(() => document.querySelector("#rfShape").value === "outline", null, { timeout: 10000 });
+await page.click("#run");
+await page.waitForTimeout(300);
+const roofText = await page.textContent("#roofOut");
+check(/Not framed/.test(roofText) && /198" hip is longer than the longest 2x8 listed \(192"\)/.test(roofText), "the stair-step does not frame on the page's own 16 ft boards");
+const [planDl] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const pagePlan = await readFile(await planDl.path(), "utf8");
+const roofYard = (rows) => `description,price\n2x4x8,4.12\n2x4x10,5.30\n2x4x12,6.20\n2x4x16,8.90\n2x4 92-5/8 precut,3.98\n${rows}`;
+const yardLong = roofYard("2x6x8,7\n2x6x12,10\n2x6x16,14\n2x8x8,9\n2x8x12,13\n2x8x16,18\n2x8x20,24\n");
+const yardMid = roofYard("2x6x8,6.8\n2x6x12,9.8\n2x6x16,13.5\n2x8x8,8.8\n2x8x12,12.6\n2x8x16,17.2\n2x8x18,21\n");
+const yardShort = roofYard("2x6x8,6.5\n2x6x10,8\n2x8x8,8.5\n2x8x10,11\n");
+await page.setInputFiles("#yardFiles", [file("Long Yard.csv", yardLong), file("Mid Yard.csv", yardMid)]);
+await page.waitForSelector("#yardTotals");
+const roofTotals = await page.$$eval("#yardTotals tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent.trim())));
+const roofTexts = { "plan.json": pagePlan, "Long Yard.csv": yardLong, "Mid Yard.csv": yardMid, "Short Yard.csv": yardShort };
+const roofCli = main(["plan.json", "--compare-yards=Long Yard.csv,Mid Yard.csv", "--json"], (f) => roofTexts[f]);
+const rc = JSON.parse(roofCli.out);
+check(rc.yards.map((y) => y.compared.toFixed(2)).join() === roofTotals.map((r) => num(r[1]).toFixed(2)).join(), `outline roof: same-scope totals match the CLI (CLI ${rc.yards.map((y) => y.compared).join(", ")}; page ${roofTotals.map((r) => r[1]).join(", ")})`);
+const line2x8 = await page.$$eval("#yardsOut details tbody tr", (trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent.trim())).find((r) => r[0] === "2x8 boards"));
+const cli2x8 = rc.lines.find((l) => l.item === "2x8 boards");
+check(line2x8 && cli2x8 && cli2x8.cells.map((x) => x.amount.toFixed(2)).join() === line2x8.slice(1, 3).map((v) => num(v).toFixed(2)).join(), `outline roof: the 2x8 hips, valleys and ridge match the CLI per yard (${JSON.stringify(line2x8)})`);
+await page.setInputFiles("#yardFiles", [file("Long Yard.csv", yardLong), file("Short Yard.csv", yardShort)]);
+await page.waitForFunction(() => /The roof frames with the boards from Long Yard but not with those from Short Yard/.test(document.querySelector("#yardsOut").textContent), null, { timeout: 10000 });
+const refused = await page.textContent("#yardsOut");
+check(/Short Yard: A [^.]* rafter is longer than the longest 2x6 listed/.test(refused) && !(await page.$("#yardTotals")), "a yard whose boards cannot frame the roof is refused, not compared without its rafters");
+check(main(["plan.json", "--compare-yards=Long Yard.csv,Short Yard.csv"], (f) => roofTexts[f]).code === 1, "the CLI refuses the same pair");
 await page.waitForTimeout(300);
 check(errors.length === 0, `no page errors (${errors.join(" | ")})`);
 await browser.close();

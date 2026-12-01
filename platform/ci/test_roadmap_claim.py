@@ -1019,7 +1019,7 @@ class ClaimRaceTest(unittest.TestCase):
                      "payapps (bet #1) front door: invoice template [invoice-template]"):
             run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
                 "--allow-empty", "-m", subj)
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: None):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertEqual(code, 0, out)
         self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form); #2 0. Open PRs unchecked", out)
@@ -1031,7 +1031,7 @@ class ClaimRaceTest(unittest.TestCase):
                   "quotes-site (bet #2) front door: tolerance page [tol-b]",
                   "jobshop-quote (bet #2): STEP import [step]",
                   "payapps (bet #1): retainage [ret]"]
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertIn("#1 2 (invoice-template, lien-waiver-form); #2 0 + 2 open (rfq-a, tol-b).", out)
         self.assertRegex(out, r"Fewest front-door PRs \(merged and open\): bet #[12]\.")
@@ -1039,7 +1039,7 @@ class ClaimRaceTest(unittest.TestCase):
         # every one taking the same front door (2026-11-28 friction, seller-books pile-up).
         picks = set()
         for run_id in ("s0", "s1", "s2", "s3", "s4", "s5"):
-            with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+            with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), \
                     mock.patch.object(rc, "open_pr_titles", lambda r: opened):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None, run=run_id)
             picks.add(re.search(r"Fewest front-door PRs \(merged and open\): bet #(\d)", out).group(1))
@@ -1047,6 +1047,16 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertEqual(out.count("Start here"), 1, out)
             self.assertIn("  Or a new product item: fewest live claims: bet #", out)
         self.assertEqual(picks, {"1", "2"})
+        # 2026-12-01: a bet still built in private-monorepo lands its front doors there, so
+        # this log read it as 0 and least worked; it is named, not counted or picked.
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+                mock.patch.object(rc, "bet_venture", lambda a, r: a if a == "payapps" else None), \
+                mock.patch.object(rc, "open_pr_titles", lambda r: None):
+            _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
+        self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form). Open PRs unchecked", out)
+        self.assertIn("Fewest front-door PRs: bet #1.", out)
+        self.assertIn("Not counted (built outside this repository; search that repository's PRs): "
+                      "#2 jobshop-quote.", out)
 
     def test_not_done_notes_come_from_done_entries_newest_first(self):
         # 2026-11-29 to 30: with every Next item waiting on demand, runs found their work in the
@@ -1091,7 +1101,7 @@ class ClaimRaceTest(unittest.TestCase):
         run(t, "init", "-q", "-b", "main", str(pub))
         run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
             "--allow-empty", "-m", "payapps (bet #1) front door: invoice template [invoice-template]")
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "bet_venture", lambda a, r: a), mock.patch.object(rc, "open_pr_titles", lambda r: None):
             _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
             self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
                           "#1 payapps 1.", out)

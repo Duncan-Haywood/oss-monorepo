@@ -282,3 +282,16 @@ test("joints on studs in a layout: opt-in, lap only, never fewer boards, adjacen
   assert.equal(validateSiding({ studSpacing: 4 }).length, 1);
   assert.equal(/** @type {any} */ (layoutSiding({ joints: "studs", stock: 48, studSpacing: 40 }, { ...plan, walls: [{ id: "a", length: 600 }] })).ok, false);
 });
+
+test("red team 2026-12-01: nail boxes are priced in the total and their price is checked", () => {
+  const p = plan([{ id: "A", length: 144 }]);
+  // nailBoxPrice alone gave cost null, and with boardPrice the nails were left out of the total
+  const n = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30 }, p);
+  assert.equal(n.nails.boxes, 1);
+  assert.equal(n.cost, 30);
+  const nb = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30, boardPrice: 10 }, p);
+  assert.equal(nb.cost, nb.boards * 10 + 30);
+  assert.equal(layoutSiding({ waste: 0, exposure: 8, stock: 144, nailBoxPrice: 30, boardPrice: 10 }, p).cost, nb.boards * 10);
+  for (const bad of [-1, "abc", NaN, Infinity]) assert.equal(validateSiding({ nails: true, nailBoxPrice: /** @type {any} */ (bad) }).length, 1, String(bad));
+  assert.deepEqual(validateSiding({ openingTape: true, tapeRollFeet: 10 }), []);
+});

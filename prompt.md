@@ -107,8 +107,8 @@ deviation (step 3). That is how the defaults improve
 ([`prompts/steering.md`](prompts/steering.md)).
 
 The router picks the review track itself once enough runs have merged since
-the last review (`review_when_due`). If an open pull request titled `prompts: review`, updated in the last day, already
-exists, another run has claimed that review; route again with `--skip-review`.
+the last review (`review_when_due`), unless a `prompts: review` pull request
+holds it (open and updated in the last day, or merged in the last 3 hours).
 
 `explore` (free choice), `creative` (stories, podcasts), `polish` (design, SEO
 and AEO, until a set date), `perf` (performance) and `quality` (seeded-random

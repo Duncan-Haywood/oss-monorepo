@@ -286,6 +286,65 @@ export const SOURCES = [
     note: "Transition schedule: all FIPS 140-2 certificates placed on the Historical List on September 22, 2026.",
   },
   {
+    id: "far-52.246-26",
+    title: "FAR 52.246-26, Reporting Nonconforming Items (AUG 2024)",
+    url: "https://www.ecfr.gov/current/title-48/section-52.246-26",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Counterfeit and suspect counterfeit items, the 60-day notice and GIDEP report, and the flow-down; read on the eCFR versioner API (2026-11-01 point in time), text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "far-46.317",
+    title: "FAR 46.317, Reporting nonconforming items (when 52.246-26 is used)",
+    url: "https://www.ecfr.gov/current/title-48/section-46.317",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-252.246-7008",
+    title: "DFARS 252.246-7008, Sources of Electronic Parts (JAN 2023)",
+    url: "https://www.ecfr.gov/current/title-48/section-252.246-7008",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-252.246-7007",
+    title:
+      "DFARS 252.246-7007, Contractor Counterfeit Electronic Part Detection and Avoidance System (JAN 2023)",
+    url: "https://www.ecfr.gov/current/title-48/section-252.246-7007",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-246.870",
+    title:
+      "DFARS 246.870-2 and 246.870-3, contractors' counterfeit electronic part detection and avoidance: policy and clauses",
+    url: "https://www.ecfr.gov/current/title-48/section-246.870-3",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "246.870-3(a)(2): 252.246-7007 is not used in small business set-asides. Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-231.205-71",
+    title:
+      "DFARS 231.205-71, Costs related to counterfeit electronic parts and suspect counterfeit electronic parts",
+    url: "https://www.ecfr.gov/current/title-48/section-231.205-71",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "iaqg-9100-key-changes",
+    title: "IAQG, IA9100 Key Change Summary (November 2023)",
+    url: "https://iaqg.org/wp-content/uploads/2019/10/IA9100-Key-Changes-Clause-View.pdf",
+    publisher: "IAQG",
+    checked: "2026-11-29",
+    note: "Source of the AS9100D sub-clause numbers and headings (8.1.4, prevention of counterfeit parts) used here; apps/cmmc docs/SOURCES.md ('AS9100D') holds the file hash. No text of AS9100D is quoted.",
+  },
+  {
     id: "dfars-7012",
     title:
       "DFARS 252.204-7012, Safeguarding Covered Defense Information and Cyber Incident Reporting",

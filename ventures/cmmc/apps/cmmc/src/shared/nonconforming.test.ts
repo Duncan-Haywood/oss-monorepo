@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   correctiveActionFromNcr,
+  formatMoney,
+  NCR_COST_MAX_CENTS,
   NCR_CSV_HEADER,
   type NcrFields,
   type NcrLike,
+  ncrCostSummary,
   ncrCsv,
   ncrFacts,
   ncrReminders,
   ncrStatus,
   nextNcrRef,
+  parseMoney,
   repeatParts,
   validateNcr,
 } from "./nonconforming";
@@ -35,6 +39,7 @@ const base = (over: Partial<NcrFields> = {}): NcrFields => ({
   reinspectedBy: "",
   closedOn: null,
   correctiveActionRef: "",
+  costCents: null,
   ...over,
 });
 let seq = 0;
@@ -221,5 +226,112 @@ describe("refs, repeats and facts", () => {
     expect(head).toBe(NCR_CSV_HEADER.join(","));
     expect(row).toContain("'=HYPERLINK(1)");
     expect(row).toContain("Awaiting disposition");
+  });
+});
+
+describe("cost of nonconforming parts", () => {
+  it("reads amounts of money and nothing else", () => {
+    expect(parseMoney("1250")).toBe(125000);
+    expect(parseMoney("1,250.5")).toBe(125050);
+    expect(parseMoney("$1,250.50")).toBe(125050);
+    expect(parseMoney("€ 80")).toBe(8000);
+    expect(parseMoney("80 USD")).toBe(8000);
+    expect(parseMoney("0")).toBe(0);
+    expect(parseMoney("0.07")).toBe(7);
+    for (const bad of ["", "-5", "80,50", "1.234", "about 300", "1,25", "12e3", "10000000.01"])
+      expect(parseMoney(bad)).toBeNull();
+    expect(parseMoney("10,000,000")).toBe(NCR_COST_MAX_CENTS);
+  });
+
+  it("prints cents with thousands separators and no currency sign", () => {
+    expect(formatMoney(0)).toBe("0.00");
+    expect(formatMoney(7)).toBe("0.07");
+    expect(formatMoney(125050)).toBe("1,250.50");
+    expect(formatMoney(NCR_COST_MAX_CENTS)).toBe("10,000,000.00");
+    for (const c of [0, 7, 99, 100, 125050, 99999999]) expect(parseMoney(formatMoney(c))).toBe(c);
+  });
+
+  it("refuses a cost that is negative, fractional or too large", () => {
+    expect(validateNcr(base({ costCents: 0 }), TODAY)).toEqual([]);
+    expect(validateNcr(base({ costCents: 125050 }), TODAY)).toEqual([]);
+    for (const bad of [-1, 1.5, NCR_COST_MAX_CENTS + 1, Number.NaN])
+      expect(validateNcr(base({ costCents: bad }), TODAY)).toEqual([
+        "Give the cost as an amount of money, zero or more.",
+      ]);
+  });
+
+  it("totals the window's costed NCRs, by disposition, part and month", () => {
+    const list = [
+      ncr({
+        costCents: 50000,
+        disposition: "scrap",
+        dispositionBy: "QA",
+        dispositionOn: "2026-11-03",
+      }),
+      ncr({ partNumber: "brkt-114", costCents: 12000, foundOn: "2026-09-15" }),
+      ncr({
+        partNumber: "SHAFT-9",
+        costCents: 30000,
+        foundOn: "2026-09-01",
+        disposition: "rework",
+      }),
+      ncr({ partNumber: "SHAFT-9", costCents: null, foundOn: "2026-10-01" }),
+      ncr({ partNumber: "", jobRef: "J1", costCents: 1000, foundOn: "2026-10-02" }),
+      ncr({ costCents: 99999, foundOn: "2025-08-31" }),
+    ];
+    const c = ncrCostSummary(list, "2026-09-01", TODAY);
+    expect(c).toMatchObject({ ncrs: 5, costed: 4, totalCents: 93000 });
+    expect(c.byDisposition).toEqual([
+      { label: "Scrap", cents: 50000, ncrs: 1 },
+      { label: "Rework", cents: 30000, ncrs: 1 },
+      { label: "Not decided", cents: 13000, ncrs: 2 },
+    ]);
+    expect(c.costliestParts).toEqual([
+      { label: "BRKT-114", cents: 62000, ncrs: 2 },
+      { label: "SHAFT-9", cents: 30000, ncrs: 1 },
+    ]);
+    expect(c.byMonth).toEqual([
+      { label: "2026-09", cents: 42000, ncrs: 2 },
+      { label: "2026-10", cents: 1000, ncrs: 1 },
+      { label: "2026-11", cents: 50000, ncrs: 1 },
+    ]);
+    expect(ncrCostSummary(list, "2025-12-01", "2026-02-15").byMonth.map((m) => m.label)).toEqual([
+      "2025-12",
+      "2026-01",
+      "2026-02",
+    ]);
+  });
+
+  it("adds a cost line to the review only when NCRs carry a cost, saying how many do", () => {
+    seq = 0;
+    const list = [
+      ncr({
+        costCents: 50000,
+        disposition: "scrap",
+        dispositionBy: "QA",
+        dispositionOn: "2026-11-03",
+      }),
+      ncr({ partNumber: "SHAFT-9", costCents: 2550, foundOn: "2026-10-01" }),
+      ncr({ partNumber: "SHAFT-9", foundOn: "2026-10-02" }),
+    ];
+    const lines = ncrFacts(list, "2026-01-01", "2026-12-31", TODAY);
+    expect(lines).toContain(
+      "Cost of nonconforming parts recorded on 2 of 3 NCRs: 525.50 in all (scrap 500.00, not decided 25.50). Costliest parts: BRKT-114 500.00, SHAFT-9 25.50.",
+    );
+    const none = ncrFacts(
+      list.map((n) => ({ ...n, costCents: null })),
+      "2026-01-01",
+      "2026-12-31",
+      TODAY,
+    );
+    expect(none.some((l) => l.startsWith("Cost"))).toBe(false);
+  });
+
+  it("writes the cost in the CSV", () => {
+    const csv = ncrCsv([ncr({ costCents: 125050 }), ncr({ costCents: null })]);
+    const [head, a, b] = csv.trim().split("\r\n");
+    expect(head).toContain("Disposition notes,Cost,Re-inspected on");
+    expect(a).toContain('"1,250.50"');
+    expect(b).not.toContain("1,250");
   });
 });

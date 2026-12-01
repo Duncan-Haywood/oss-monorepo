@@ -19,7 +19,8 @@
 // - the status column is never read as a record (the log works it out); a "closed" status with no
 //   closed date is noted, and the NCR comes in open.
 // Where the parts were found is a label for sorting: read from a cell, else Other, and the preview says
-// which.
+// which. A cost column ("Cost", "Scrap cost", "COPQ") is read as an amount of the shop's money; a cell
+// that is not one is noted and the NCR comes in with no cost.
 
 import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
 import {
@@ -38,6 +39,7 @@ import {
   NCR_TEXT_MAX,
   type NcrFields,
   type NcrSource,
+  parseMoney,
   validateNcr,
 } from "./nonconforming";
 import { UNCALCULATED } from "./xlsx";
@@ -67,7 +69,8 @@ export type NcrColumnKind =
   | "reinspectedBy"
   | "correctiveAction"
   | "status"
-  | "closedOn";
+  | "closedOn"
+  | "cost";
 
 /** Columns found and never imported: a part's own name is not what is wrong with it. */
 type IgnoredKind = "partDescription";
@@ -251,6 +254,10 @@ const HEADER_HINTS: [NcrColumnKind | IgnoredKind, RegExp][] = [
   ],
   ["status", /^(ncr )?status$|^state$/],
   [
+    "cost",
+    /^(cost|costs|ncr cost|total cost|scrap cost|rework cost|scrap value|cost of (poor quality|quality|nonconformance|nonconformity)|copq|loss)( usd| eur| gbp)?$|\b(cost|copq)\b(?! (cent(er|re)|code))/,
+  ],
+  [
     "ref",
     /^(ncr|ncr no|ncr number|ncr num|ncr id|ncr ref|ncr reference|report no|report number|nc no|nc number|nonconformance no|nonconformance number|tag no|tag number|reject tag|red tag|no|number|id|ref)$/,
   ],
@@ -278,6 +285,7 @@ const LABEL: Record<NcrColumnKind, string> = {
   correctiveAction: "corrective action",
   status: "status",
   closedOn: "closed on",
+  cost: "cost",
 };
 
 export const NCR_COLUMN_KINDS = Object.keys(LABEL) as NcrColumnKind[];
@@ -470,6 +478,16 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
       sourceFrom = "default";
     }
 
+    const costCell = raw("cost");
+    let costCents: number | null = null;
+    if (costCell && !BLANK.test(normalise(costCell))) {
+      costCents = parseMoney(costCell);
+      if (costCents === null)
+        note(
+          `"${costCell.slice(0, 30)}" in cost is not an amount this import reads (like 1250 or 1,250.50); the NCR comes in with no cost.`,
+        );
+    }
+
     const notes: string[] = [];
     const dispNotes = clip("dispositionNotes");
     if (dispNotes) notes.push(dispNotes);
@@ -492,6 +510,7 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
       reinspectedOn: null,
       reinspectedBy: "",
       closedOn: null,
+      costCents,
     };
     const errorsOf = (f: NcrImportRow["fields"]) =>
       validateNcr({ ...f, correctiveActionRef: "" }, today);

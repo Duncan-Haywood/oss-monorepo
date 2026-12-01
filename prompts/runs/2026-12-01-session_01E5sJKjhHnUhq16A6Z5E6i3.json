@@ -79,7 +79,7 @@
     "ventures/jobshop-quote/apps/jobshop-site module page /quickbooks-invoices-from-quotes"
   ],
   "goal": null,
-  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Routed ventures/1 (draw). Local verification: jobshop-quote typecheck + biome clean; unit 1179/1179, worker 417/417; jobshop-site 256/256. No browser test of the two cards (noted as Not done). Merged main twice (QuickBooks 'not imported' and work-order-series landed meanwhile); after the merges worker tests 419/419, unit 1179/1179. venture-preflight clean.",
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Routed ventures/1 (draw). Local verification: jobshop-quote typecheck + biome clean; unit 1179/1179, worker 417/417; jobshop-site 256/256. No browser test of the two cards (noted as Not done). Merged main twice (QuickBooks 'not imported' and work-order-series landed meanwhile); after the merges worker tests 419/419, unit 1179/1179. venture-preflight clean. Third merge of main (the batch e2e spec landed): the e2e spec test/e2e/30-quickbooks-batch-file.spec.ts passes against the changed cards locally; worker 419/419. CI waits plus a GitHub API rate limit (403, ~11 min) made landing take about 2.5 hours.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -1679,6 +1679,20 @@ nothing to copy. No customers yet. Paid plans are dark
   affidavit's question does), and sends them in the PATCH only while shown; saving the panel also
   refreshes the waiver list, which carries the answer (`test/unit/lien-deadline-panel.test.tsx`).
   Not done: weekends and holidays.
+- Lien waivers: Georgia part 6, weekends and holidays (2026-12-01, every plan that sees the clock,
+  ga-ninety-days-business-day). Georgia's 90 days still count in calendar days, but a 90th day on a
+  Saturday, a Sunday or an observed federal holiday now also names the last business day on or
+  before it (`fileBy`, from `actByOnOrBefore` in `src/shared/federal-holidays.ts`, the act-by rule
+  the lien deadlines use), since the county clerk's office is usually closed that day: the cash
+  report, the weekly email, the pay app's waiver list and the affidavit panel say "file by" that
+  day, and once it has passed with the 90th day still ahead, say to ask the clerk and counsel. The
+  owner's copy gets the same (`filing.copySendBy`) when its seventh day lands on a closed day. The
+  day is never moved later: PayApps has not read O.C.G.A. § 1-3-1, and the earlier day is safe
+  whichever way it reads; the text says Georgia's own state and county holidays can differ and to
+  check the clerk's hours. Tests: `src/shared/ga-waiver-clock.test.ts` (Saturday, Sunday, an
+  observed Independence Day after a weekend, Thanksgiving, a business day, Mississippi untouched,
+  the passed file-by day, the copy's Saturday seventh day). Not done: O.C.G.A. § 1-3-1 read and
+  snapshotted (Georgia's sites were not tried this run), Georgia's § 1-4-1 state holidays.
 
 - GC billing cutoff (2026-11-26, every plan): GCs commonly take pay applications by a day of the month
   ("by the 25th for that month's draw"), and one that arrives late can wait a whole cycle. Each job
@@ -3639,7 +3653,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (migration 0111; in the company export by its `org_id`). Privacy policy version 2026-11-30.2 names
   the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
   email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
-  companies). Not done, if people ask: the subs' gaps in the weekly email, a warning on a
+  companies). Not done, if people ask: the subs' gaps in the weekly email (done 2026-12-01, part 3), a warning on a
   commitment's cost entry when its sub has a gap, limits checked against what the GC's contract flows
   down, subs' W-9s and licenses (files kept with each certificate done 2026-11-30, next entry).
 - Subcontractors' insurance, part 2, files per certificate (2026-11-30, every plan,
@@ -3661,6 +3675,26 @@ nothing to copy. No customers yet. Paid plans are dark
   storage total, certificate delete, job delete keeping a blanket certificate's file, viewer and
   editor gates, tenant isolation). Not done, if people ask: reading the typed fields from the
   uploaded ACORD 25 (the company certificates' exhibit reader reads requirements, not certificates).
+- Subcontractors' insurance, part 3, in the weekly email (2026-12-01, every plan,
+  sub-insurance-weekly-email): the first "Not done" of part 1. The weekly "money to chase" email
+  lists the lower-tier subs whose general liability or workers' compensation certificate is
+  missing, expired or expiring for a subcontract on an open job, one line a sub ("Ace Drywall:
+  general liability expired 2026-11-20 (Mesa Clinic, Oak Ave); no workers' compensation
+  certificate for Mesa Clinic."), a lapsed blanket certificate once with every job it covers, at
+  most four phrases a sub, missing first, then expired, then expiring, capped at 10 subs with the
+  rest counted, a summary line and a link to `/sub-insurance`; the cash page's preview counts them.
+  An expired or expiring one sends the email on its own. A missing one is listed (and sends it)
+  only once the company keeps any sub certificate (archived included): subcontracts are typed for
+  job costing by companies that track subs' insurance elsewhere, and a weekly list of every sub
+  they never entered would teach them to ignore the email. The sample job is left out. Rules in
+  `src/shared/cash-digest.ts` (`subs`, `MAX_DIGEST_SUBS`) and `src/shared/sub-certificates.ts`
+  (`subsToChase`, `subToChaseText`); inputs `companySubInsuranceInputs` in
+  `services/sub-certificates.ts`. No new data, so no privacy policy change. Tests:
+  `src/shared/cash-digest.test.ts` ("cashDigest subs' insurance": sends alone, quiet when current,
+  missing only with a certificate on file, order and cap), `src/shared/sub-certificates.test.ts`
+  (grouping, the phrase cap), `test/worker/digest.test.ts` (mailed and escaped; a company with
+  subcontracts and no sub certificates gets nothing), `test/unit/cash-page.test.tsx` (preview).
+  Not done, if people ask: the warning on a commitment's cost entry when its sub has a gap.
 
 ## Must do before a public launch
 

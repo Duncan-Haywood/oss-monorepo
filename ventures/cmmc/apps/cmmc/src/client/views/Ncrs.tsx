@@ -8,12 +8,15 @@ import {
   DISPOSITION_LABEL,
   DISPOSITIONS,
   type Disposition,
+  formatMoney,
   NCR_SOURCE_LABEL,
   NCR_SOURCES,
   NCR_STATUS_LABEL,
+  type NcrCostSummary,
   type NcrSource,
   type NcrStatus,
   type PartRepeat,
+  parseMoney,
   REINSPECT,
 } from "@shared/nonconforming";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +48,7 @@ export interface NcrItem {
   reinspectedBy: string;
   closedOn: string | null;
   correctiveActionRef: string;
+  costCents: number | null;
   status: NcrStatus;
   reminders: string[];
 }
@@ -53,7 +57,23 @@ export interface NcrsResponse {
   today: string;
   items: NcrItem[];
   repeats: PartRepeat[];
+  cost: NcrCostSummary;
 }
+
+/**
+ * The cost box as typed: "" clears it, an amount is cents, anything else is an error the form shows
+ * before sending (the server checks again).
+ */
+export function costFromInput(v: string): { cents: number | null } | { error: string } {
+  if (!v.trim()) return { cents: null };
+  const cents = parseMoney(v);
+  return cents === null
+    ? { error: "Give the cost as an amount, like 1250 or 1,250.50, or leave it empty." }
+    : { cents };
+}
+
+const COST_HINT =
+  "Optional, in your own currency: scrapped material and machine time, rework hours, sorting, re-inspection, freight";
 
 const STATUS_TONE: Record<NcrStatus, string> = {
   awaiting_disposition: "bg-amber-100 text-amber-900",
@@ -223,7 +243,62 @@ export function NcrsView({
           </ul>
         </Card>
       )}
+      {data?.cost && data.cost.costed > 0 && <CostCard cost={data.cost} />}
     </div>
+  );
+}
+
+/** The cost of the last twelve months: total, split, costliest parts, and a figure per month. */
+export function CostCard({ cost }: { cost: NcrCostSummary }) {
+  return (
+    <Card title="Cost of nonconforming parts, last twelve months">
+      <p className="mb-2 text-sm text-stone-700">
+        <span className="font-medium">{formatMoney(cost.totalCents)}</span> on {cost.costed} of{" "}
+        {cost.ncrs} NCR{cost.ncrs === 1 ? "" : "s"} found since {cost.from}
+        {cost.costed < cost.ncrs
+          ? `; ${cost.ncrs - cost.costed} carry no cost, so the real figure is higher`
+          : ""}
+        . Amounts are as entered, in your own currency. The management review shows the same figure
+        for its period, and the months below can go straight into a scrap-cost quality objective.
+      </p>
+      <div className="grid gap-4 text-sm sm:grid-cols-3">
+        <div>
+          <h4 className="mb-1 font-medium text-stone-800">By disposition</h4>
+          <ul>
+            {cost.byDisposition.map((l) => (
+              <li key={l.label}>
+                {l.label}: {formatMoney(l.cents)} ({l.ncrs})
+              </li>
+            ))}
+          </ul>
+        </div>
+        {cost.costliestParts.length > 0 && (
+          <div>
+            <h4 className="mb-1 font-medium text-stone-800">Costliest parts</h4>
+            <ul>
+              {cost.costliestParts.map((l) => (
+                <li key={l.label}>
+                  {l.label}: {formatMoney(l.cents)} ({l.ncrs} NCR{l.ncrs === 1 ? "" : "s"})
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div>
+          <h4 className="mb-1 font-medium text-stone-800">By month found</h4>
+          <table className="text-xs">
+            <tbody>
+              {cost.byMonth.map((l) => (
+                <tr key={l.label}>
+                  <td className="pr-3 text-stone-600">{l.label}</td>
+                  <td className="text-right tabular-nums">{formatMoney(l.cents)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </Card>
   );
 }
 
@@ -264,6 +339,7 @@ function NcrRow({
             <span className="font-normal text-stone-600">
               {n.foundOn} · {n.quantity} pc{n.quantity === 1 ? "" : "s"}
               {partLine(n) ? ` · ${partLine(n)}` : ""}
+              {n.costCents !== null ? ` · cost ${formatMoney(n.costCents)}` : ""}
             </span>{" "}
             <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${STATUS_TONE[n.status]}`}>
               {NCR_STATUS_LABEL[n.status]}
@@ -309,6 +385,8 @@ function NcrRow({
             )}
             <dt className="text-stone-500">Containment</dt>
             <dd>{n.containment || "none recorded"}</dd>
+            <dt className="text-stone-500">Cost</dt>
+            <dd>{n.costCents !== null ? formatMoney(n.costCents) : "not recorded"}</dd>
             {n.reinspectedOn && (
               <>
                 <dt className="text-stone-500">Re-inspected</dt>
@@ -399,7 +477,9 @@ function DispositionForm({
     containment: n.containment,
     reinspectedOn: n.reinspectedOn ?? "",
     reinspectedBy: n.reinspectedBy,
+    cost: n.costCents !== null ? formatMoney(n.costCents) : "",
   });
+  const [costError, setCostError] = useState("");
   const disp = f.disposition || null;
   const reinspect = !!disp && REINSPECT.includes(disp);
   return (
@@ -407,7 +487,14 @@ function DispositionForm({
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
+        const cost = costFromInput(f.cost);
+        if ("error" in cost) {
+          setCostError(cost.error);
+          return;
+        }
+        setCostError("");
         onSave({
+          costCents: cost.cents,
           containment: f.containment,
           disposition: disp,
           dispositionBy: disp ? f.dispositionBy : "",
@@ -479,6 +566,15 @@ function DispositionForm({
           onChange={(e) => setF({ ...f, dispositionNotes: e.target.value })}
         />
       </Field>
+      <Field label="Cost of this NCR" hint={COST_HINT}>
+        <input
+          className={inputCls}
+          inputMode="decimal"
+          value={f.cost}
+          onChange={(e) => setF({ ...f, cost: e.target.value })}
+        />
+      </Field>
+      {costError && <p className="text-sm text-red-700">{costError}</p>}
       {reinspect && (
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Re-inspected on" hint="Leave empty until the parts are checked again">
@@ -528,13 +624,17 @@ function NewNcr({
     quantity: "1",
     description: "",
     containment: "",
+    cost: "",
   });
+  const [costError, setCostError] = useState("");
   const create = useMutation({
-    mutationFn: () =>
-      api(`/api/orgs/${orgId}/ncrs`, {
+    mutationFn: (costCents: number | null) => {
+      const { cost: _cost, ...rest } = f;
+      return api(`/api/orgs/${orgId}/ncrs`, {
         method: "POST",
-        json: { ...f, quantity: Number(f.quantity) },
-      }),
+        json: { ...rest, quantity: Number(f.quantity), costCents },
+      });
+    },
     onSuccess: onDone,
   });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
@@ -544,7 +644,13 @@ function NewNcr({
       className="space-y-3 rounded border border-stone-200 p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        create.mutate();
+        const cost = costFromInput(f.cost);
+        if ("error" in cost) {
+          setCostError(cost.error);
+          return;
+        }
+        setCostError("");
+        create.mutate(cost.cents);
       }}
     >
       <div className="grid gap-3 sm:grid-cols-3">
@@ -613,9 +719,15 @@ function NewNcr({
           onChange={set("description")}
         />
       </Field>
-      <Field label="Containment" hint="Tagged, quarantined, other lots checked">
-        <input className={inputCls} value={f.containment} onChange={set("containment")} />
-      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Containment" hint="Tagged, quarantined, other lots checked">
+          <input className={inputCls} value={f.containment} onChange={set("containment")} />
+        </Field>
+        <Field label="Cost" hint={COST_HINT}>
+          <input className={inputCls} inputMode="decimal" value={f.cost} onChange={set("cost")} />
+        </Field>
+      </div>
+      {costError && <p className="text-sm text-red-700">{costError}</p>}
       <ErrorText error={create.error} />
       <div className="flex gap-2">
         <button type="submit" className={btnCls} disabled={create.isPending}>

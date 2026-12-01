@@ -291,19 +291,35 @@ def infer_track(task: str, tracks: dict[str, Any]) -> str | None:
 
 
 REVIEW_CLAIM_HOURS = 24
+# A review merged this recently also holds the claim. The count of runs since
+# the last review is read from the local clone, which is often hours behind
+# main, so a stale clone saw "129/120" and drew a review that had merged
+# minutes before (2026-11-30). About 120 runs take 7 hours at the usual pace.
+REVIEW_MERGED_HOURS = 3
 
 
 def live_review_claim(pulls: list[dict[str, Any]], now: datetime | None = None,
-                      hours: float = REVIEW_CLAIM_HOURS) -> dict[str, Any] | None:
+                      hours: float = REVIEW_CLAIM_HOURS,
+                      merged_hours: float = REVIEW_MERGED_HOURS) -> dict[str, Any] | None:
     """The first of `pulls` (GitHub pulls API objects) that is a live review
-    claim, titled "prompts: review" and updated within `hours`; else None.
+    claim, titled "prompts: review" and either open and updated within
+    `hours` or merged within `merged_hours`; else None.
 
     A claim expires because review runs that die leave their PR open: three
     abandoned ones from 2026-10-31 and 11-01 held the claim for over three
-    weeks, and no review ran while about 6,000 runs were recorded."""
+    weeks, and no review ran while about 6,000 runs were recorded. A review
+    closed without merging holds nothing."""
     now = now or datetime.now(timezone.utc)
     for p in pulls:
         if not str(p.get("title", "")).lower().startswith("prompts: review"):
+            continue
+        if p.get("state", "open") != "open":
+            try:
+                merged = datetime.fromisoformat(str(p.get("merged_at") or "").replace("Z", "+00:00"))
+            except ValueError:
+                continue  # closed unmerged, or no date: no claim
+            if (now - merged).total_seconds() < merged_hours * 3600:
+                return p
             continue
         try:
             updated = datetime.fromisoformat(str(p.get("updated_at", "")).replace("Z", "+00:00"))
@@ -315,15 +331,16 @@ def live_review_claim(pulls: list[dict[str, Any]], now: datetime | None = None,
 
 
 def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> int | bool:
-    """The number of an open PR titled "prompts: review", updated within the
-    last REVIEW_CLAIM_HOURS, that already holds the review claim (True if it
-    has no number); False when none does.
+    """The number of a PR titled "prompts: review" that already holds the
+    review claim (open and updated within REVIEW_CLAIM_HOURS, or merged
+    within REVIEW_MERGED_HOURS; True if it has no number); False when none
+    does.
 
     Reads the public pulls API, newest first; any failure (offline, rate limit,
     proxy) says False, so routing never blocks on the network."""
     import urllib.request
     try:
-        url = (f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100"
+        url = (f"https://api.github.com/repos/{repo}/pulls?state=all&per_page=100"
                "&sort=updated&direction=desc")
         with urllib.request.urlopen(url, timeout=8) as r:
             pulls = json.load(r)
@@ -378,7 +395,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
             why = ", review due but skipped (--skip-review)"
         elif claim:
             pr = f"PR #{claim}" if claim is not True else "an open PR"
-            why = f", review due but claimed by {pr} titled 'prompts: review'"
+            why = (f", review due but claimed by {pr} titled 'prompts: review'"
+                   " (open, or merged in the last few hours)")
         else:
             why = f", review due but this run not drawn for it (review_when_due {share:g})"
         reason = (f"weighted draw ({track} has weight {weights[track]:g} of {total:g}; "
