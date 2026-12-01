@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Lookbook | Petal &amp; Wing</title>
+  <meta name="description" content="AI visualisations of made-to-measure Petal &amp; Wing pieces, by category. Every image is labelled; the made piece will differ.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .lb-grid { list-style: none; margin: 0; padding: 0; }
+    .lb-grid > li { display: flex; min-width: 0; }
+    .lb-item { flex: 1; margin: 0; display: flex; flex-direction: column; }
+    .lb-item .card__media { display: block; }
+    .lb-item .card__title { color: var(--ink); text-decoration: none; }
+    .lb-item .card__title:hover { color: var(--accent); }
+    .lb-note { font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; }
+    .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-block: var(--s-4); }
+    .lb-bar p { margin: 0; }
+    .lb-notes { margin-bottom: var(--s-4); }
+  </style>
+  <script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/lookbook.js"></script>
+</head>
+<body data-page="lookbook">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Lookbook</p>
+      <h1>How the pieces could look</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Every image here is an AI visualisation made from our own specs, not a
+        photograph of a made piece. Your piece is cut to your measurements, so colour, drape and
+        fit will differ.</p>
+    </header>
+
+    <section class="container" aria-labelledby="lb-title">
+      <h2 class="visually-hidden" id="lb-title">Gallery</h2>
+      <div class="lb-notes">
+        <div class="notice" id="lb-ai-note" hidden>
+          <p>Each image carries an <span class="ai-badge">AI visualisation</span> badge and names
+            the image model that made it where we have it on record.</p>
+        </div>
+        <div class="notice" id="lb-empty-note" hidden><p></p></div>
+      </div>
+      <div class="chips chips--scroll" id="lb-cat" role="group" aria-label="Category"></div>
+      <div class="lb-bar">
+        <p id="lb-status" role="status" aria-live="polite">Loading the lookbook…</p>
+        <a class="btn btn--ghost btn--sm" href="shop.html">Shop the collection</a>
+      </div>
+      <ul class="grid lb-grid" id="lb-grid"></ul>
+    </section>
+  </main>
+</body>
+</html>
