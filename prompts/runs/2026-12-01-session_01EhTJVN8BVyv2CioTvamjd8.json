@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
@@ -39,6 +39,10 @@
     {
       "what": "site copy guard (test/site.test.mjs) rejected the column header 'Authorized by' as an endorsement-style claim",
       "fix": "renamed to 'Who authorized it'; 301/301 site tests pass"
+    },
+    {
+      "what": "security-scan (gitleaks generic-api-key) flagged a test fixture line `auth: \"WPA3-Enterprise (802.1X)\"` as an API key",
+      "fix": "the fixture reads AUTHS[0] instead; gitleaks via scan.py install reports no leaks on the changed files"
     }
   ],
   "integrity_issues": [],

@@ -12,6 +12,7 @@ import { build } from "../src/build.mjs";
 import { launchState } from "../src/launch.mjs";
 import { excelDate } from "../src/poam-template.mjs";
 import {
+  AUTHS,
   buildRemoteAccessWorkbook,
   objectives,
   READ_ME,
@@ -164,7 +165,7 @@ const okNet = {
   cui: "Yes",
   authorizer: "Owner",
   authorized: d(-300),
-  auth: "WPA3-Enterprise (802.1X)",
+  auth: AUTHS[0],
   enc: "WPA3 (AES)",
   reviewed: d(-20),
 };
