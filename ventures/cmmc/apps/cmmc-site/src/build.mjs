@@ -30,6 +30,7 @@ import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs"
 import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
 import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
+import { buildOffboardingWorkbook, OFFBOARDING_FILE } from "./offboarding-checklist.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs";
 import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
@@ -430,6 +431,7 @@ export function build({
   files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
+  files[OFFBOARDING_FILE] = buildOffboardingWorkbook();
   files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
