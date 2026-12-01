@@ -686,6 +686,10 @@ export function parseUblInvoice(source) {
   const delivery = root.children.find((child) => child.name === "Delivery");
   const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
   if (deliveryDate) invoice.delivery_date = deliveryDate;
+  // BT-80, the deliver-to country, read for INV-075 (an intra-EU supply needs it, BR-IC-12; 2026-12-01).
+  const location = delivery ? delivery.children.find((child) => child.name === "DeliveryLocation") : null;
+  const deliveryCountry = location ? textOf(location, "IdentificationCode", false) : "";
+  if (deliveryCountry) invoice.delivery_country = deliveryCountry;
   // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
   const lineNodes = root.children.filter((child) => child.name === "InvoiceLine" || child.name === "CreditNoteLine");
   if (lineNodes.length && lineNodes.every((line) => line.children.some((c) => c.name === "InvoicePeriod"))) invoice.line_periods = true;

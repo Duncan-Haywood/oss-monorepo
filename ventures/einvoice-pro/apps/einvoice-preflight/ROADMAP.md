@@ -8,6 +8,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Innergemeinschaftliche Lieferung als E-Rechnung (2026-12-01, e-rechnung-innergemeinschaftliche-lieferung): a
+  German front-door page in the free edition, `e-rechnung-innergemeinschaftliche-lieferung.html`, for tax-free
+  intra-EU supplies of goods (category K). `innergemeinschaftlich-bench.mjs` writes a Stuttgart parts maker's
+  XRechnung to a Linz buyer and fifteen variants; the official rules reject a missing VAT ID on either side even
+  with a register or tax number (BR-IC-02, stricter than AE's BR-AE-02), no delivery date (BR-IC-11), no deliver-to
+  country (BR-IC-12), K at 20 % (BR-IC-05) and no reason (BR-IC-10), and pass a buyer VAT ID from the seller's own
+  country, K written as E (even with VATEX-EU-IC) and German VAT at 19 %. New rule INV-075 in both editions
+  catches the rejections (before, the built-in checks were silent on all but BR-IC-10/-05) and warns on the first
+  two passes; the creator refuses K without both VAT IDs; UBL and CII parsers now read BT-80 (`delivery_country`).
+  Explained in EN/DE/FR/NL in `pro/explain-catalog*.mjs`. The German statute quotes (§ 14 Abs. 2, § 14a Abs. 3,
+  § 14 Abs. 4 Nr. 8 UStG) were read on dejure.org; gesetze-im-internet.de and the BMF answered 503 that day.
+  Not done: no automatic fix (which VAT ID or country is right is not in the file); a VIES lookup of the buyer's
+  VAT ID; the same page in French (livraison intracommunautaire) for the France 2026/2027 reform.
+
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215

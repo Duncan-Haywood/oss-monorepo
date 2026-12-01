@@ -125,7 +125,11 @@ test("UBL zero-rated maps reason and stays clean", () => {
   assert.equal(mapped.lines[0].tax_category, "K");
   assert.equal(mapped.lines[0].tax_reason_code, "VATEX-EU-IC");
   assert.equal(mapped.tax_exemption_reason_code, "VATEX-EU-IC");
-  assert.deepEqual(checkInvoice(mapped), []);
+  // The reason maps cleanly (no INV-035). The fixture has no VAT IDs, delivery date or deliver-to
+  // country, which an intra-community supply needs (BR-IC-02, -11, -12): INV-075, since 2026-12-01.
+  const found = checkInvoice(mapped);
+  assert.deepEqual(found.filter((item) => item.rule !== "INV-075"), []);
+  assert.deepEqual(found.map((item) => item.path), ["/supplier/vat_id", "/customer/vat_id", "/delivery_date", "/delivery_country"]);
 });
 
 test("UBL zero-rated without reason is INV-035", () => {

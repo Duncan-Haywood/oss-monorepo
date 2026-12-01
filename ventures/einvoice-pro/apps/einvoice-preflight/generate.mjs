@@ -505,6 +505,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   }
   // Intra-community supply (K) needs the date of supply and the country the goods go to (BR-IC-11, -12).
   const hasK = lines.some((l) => l.category === "K");
+  // And both VAT IDs (BR-IC-02; § 14a Abs. 3 UStG asks for both on the invoice): a tax number or
+  // register number does not count here, unlike for AE (innergemeinschaftlich-bench.mjs, 2026-12-01).
+  if (hasK && seller.name && !seller.vat_id) err("seller.vat_id", "An intra-community supply (K) needs the seller's VAT ID (BT-31) (BR-IC-02); a tax number or register number does not count. In Germany § 14a (3) UStG asks for both parties' VAT IDs on the invoice.");
+  if (hasK && !buyer.vat_id) err("buyer.vat_id", "An intra-community supply (K) needs the buyer's VAT ID (BT-48) from their member state (BR-IC-02); a register number does not count. In Germany § 14a (3) UStG asks for both parties' VAT IDs on the invoice.");
   // The deliver-to address (BT-70, BT-75 to BT-80). France made it a mandatory mention from
   // 1 September 2026 when the goods go somewhere other than the billing address (DGFiP FAQ 3.4).
   const da = d.delivery_address && typeof d.delivery_address === "object" ? d.delivery_address : null;
