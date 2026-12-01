@@ -46,19 +46,40 @@ class NormalizerAsciiParityTest(unittest.TestCase):
         self.assertIsNone(parse_terms_days("9" * 400))
         self.assertEqual(parse_terms_days("9" * 300), int("9" * 300))
 
-    def test_unicode_digits_in_any_field_never_crash(self):
+    def test_hostile_text_in_any_field_never_crashes(self):
+        # Every leaf of the sample invoice (plus optional payment, period, tax
+        # currency and line fields) gets each value; check_invoice must return
+        # findings, never raise. Found terms.py and bic.py crashes on 2026-12-01.
         base = json.loads((ROOT / "examples" / "draft-invoice.json").read_text())
-        base["payment"]["terms_days"] = 30
-        fields = [("payment", "bic"), ("payment", "iban"), ("payment", "terms_days"), ("buyer_reference",), ("due_date",)]
-        for path in fields:
-            for value in ("²", "12345678²", "DE02²", "３０", "٣٠"):
+        base["payment"].update({"terms_days": 30, "reference": "RF18539007547034", "means_code": "58"})
+        base["buyer"]["vat_id"] = "FR40303265045"
+        base["period"] = {"start": "2026-10-01", "end": "2026-10-31"}
+        base["tax_currency"] = "EUR"
+        base["lines"][0].update({"discount": 1, "charge": 1, "period": {"start": "2026-10-01", "end": "2026-10-31"}})
+        hostile = ["²", "12345678²", "３０", "٣٠", "DE02²", "1" * 5000, "99999999999", "NaN", "Infinity", "1e400", "-0", ""]
+
+        def leaves(node, path=()):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    yield from leaves(value, path + (key,))
+            elif isinstance(node, list):
+                for index, value in enumerate(node):
+                    yield from leaves(value, path + (index,))
+            else:
+                yield path
+
+        for path in list(leaves(base)):
+            for value in hostile:
                 doc = copy.deepcopy(base)
                 target = doc
                 for key in path[:-1]:
                     target = target[key]
                 target[path[-1]] = value
-                self.assertIsInstance(check_invoice(doc), list, f"{path} {value!r}")
-
+                try:
+                    result = check_invoice(doc)
+                except Exception as error:  # noqa: BLE001 - the point is that nothing raises
+                    self.fail(f"{'/'.join(map(str, path))} = {value[:20]!r}: {type(error).__name__}: {error}")
+                self.assertIsInstance(result, list)
 
 if __name__ == "__main__":
     unittest.main()
