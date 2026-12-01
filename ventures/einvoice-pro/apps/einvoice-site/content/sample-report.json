@@ -1,0 +1,394 @@
+{
+  "generatedBy": "build-sample.mjs",
+  "input": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!--\n  Sample for the worked example on the einvoice-site \"example\" page: the valid XRechnung 3.0 CII\n  example from apps/einvoice-preflight with four mistakes put in on purpose (issue date written\n  02.09.2026, currency \"eur\", one wrong digit in the Leitweg-ID, no seller phone). Fictitious\n  parties; the VAT number and IBAN are public test values.\n-->\n<rsm:CrossIndustryInvoice\n    xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"\n    xmlns:ram=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"\n    xmlns:udt=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">\n\n  <rsm:ExchangedDocumentContext>\n    <ram:BusinessProcessSpecifiedDocumentContextParameter>\n      <ram:ID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ram:ID>\n    </ram:BusinessProcessSpecifiedDocumentContextParameter>\n    <ram:GuidelineSpecifiedDocumentContextParameter>\n      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>\n    </ram:GuidelineSpecifiedDocumentContextParameter>\n  </rsm:ExchangedDocumentContext>\n\n  <rsm:ExchangedDocument>\n    <ram:ID>RE-2026-0107</ram:ID>\n    <ram:TypeCode>380</ram:TypeCode>\n    <ram:IssueDateTime>\n      <udt:DateTimeString format=\"102\">02.09.2026</udt:DateTimeString>\n    </ram:IssueDateTime>\n  </rsm:ExchangedDocument>\n\n  <rsm:SupplyChainTradeTransaction>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct><ram:Name>Beratung Fachverfahren</ram:Name></ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice><ram:ChargeAmount>120.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"HUR\">8</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>960.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument><ram:LineID>2</ram:LineID></ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct><ram:Name>Reisekostenpauschale</ram:Name></ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice><ram:ChargeAmount>40.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"C62\">1</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>40.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n\n    <ram:ApplicableHeaderTradeAgreement>\n      <ram:BuyerReference>04011000-12345-35</ram:BuyerReference>\n      <ram:SellerTradeParty>\n        <ram:Name>Muster Beratung GmbH</ram:Name>\n        <ram:DefinedTradeContact>\n          <ram:PersonName>Erika Mustermann</ram:PersonName>\n                    <ram:EmailURIUniversalCommunication><ram:URIID>rechnung@muster-beratung.example</ram:URIID></ram:EmailURIUniversalCommunication>\n        </ram:DefinedTradeContact>\n        <ram:PostalTradeAddress>\n          <ram:PostcodeCode>10115</ram:PostcodeCode>\n          <ram:LineOne>Musterstraße 1</ram:LineOne>\n          <ram:CityName>Berlin</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n        <ram:URIUniversalCommunication><ram:URIID schemeID=\"EM\">rechnung@muster-beratung.example</ram:URIID></ram:URIUniversalCommunication>\n        <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">DE136695976</ram:ID></ram:SpecifiedTaxRegistration>\n      </ram:SellerTradeParty>\n      <ram:BuyerTradeParty>\n        <ram:Name>Stadtverwaltung Beispielstadt</ram:Name>\n        <ram:PostalTradeAddress>\n          <ram:PostcodeCode>50667</ram:PostcodeCode>\n          <ram:LineOne>Rathausplatz 2</ram:LineOne>\n          <ram:CityName>Köln</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n        <ram:URIUniversalCommunication><ram:URIID schemeID=\"EM\">eingang@beispielstadt.example</ram:URIID></ram:URIUniversalCommunication>\n      </ram:BuyerTradeParty>\n    </ram:ApplicableHeaderTradeAgreement>\n\n    <ram:ApplicableHeaderTradeDelivery/>\n\n    <ram:ApplicableHeaderTradeSettlement>\n      <ram:PaymentReference>RE-2026-0107</ram:PaymentReference>\n      <ram:InvoiceCurrencyCode>eur</ram:InvoiceCurrencyCode>\n      <ram:SpecifiedTradeSettlementPaymentMeans>\n        <ram:TypeCode>58</ram:TypeCode>\n        <ram:PayeePartyCreditorFinancialAccount>\n          <ram:IBANID>DE02120300000000202051</ram:IBANID>\n        </ram:PayeePartyCreditorFinancialAccount>\n      </ram:SpecifiedTradeSettlementPaymentMeans>\n      <ram:ApplicableTradeTax>\n        <ram:CalculatedAmount>190.00</ram:CalculatedAmount>\n        <ram:TypeCode>VAT</ram:TypeCode>\n        <ram:BasisAmount>1000.00</ram:BasisAmount>\n        <ram:CategoryCode>S</ram:CategoryCode>\n        <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n      </ram:ApplicableTradeTax>\n      <ram:SpecifiedTradePaymentTerms>\n        <ram:Description>Zahlbar innerhalb von 30 Tagen netto</ram:Description>\n        <ram:DueDateDateTime>\n          <udt:DateTimeString format=\"102\">20261002</udt:DateTimeString>\n        </ram:DueDateDateTime>\n      </ram:SpecifiedTradePaymentTerms>\n      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n        <ram:LineTotalAmount>1000.00</ram:LineTotalAmount>\n        <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n        <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n        <ram:TaxBasisTotalAmount>1000.00</ram:TaxBasisTotalAmount>\n        <ram:TaxTotalAmount currencyID=\"EUR\">190.00</ram:TaxTotalAmount>\n        <ram:GrandTotalAmount>1190.00</ram:GrandTotalAmount>\n        <ram:DuePayableAmount>1190.00</ram:DuePayableAmount>\n      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n    </ram:ApplicableHeaderTradeSettlement>\n  </rsm:SupplyChainTradeTransaction>\n</rsm:CrossIndustryInvoice>\n",
+  "file": "RE-2026-0107.xml",
+  "sha256": "3a7fdb2ebb2fcc2c0f5d7699f6ecb7f892d644c75891f6479175b32fb1748e27",
+  "bytes": 7035,
+  "profile": "xrechnung",
+  "profileDetected": true,
+  "status": "fail",
+  "bmf": {
+    "kind": "pflichtangabe",
+    "items": [
+      3
+    ]
+  },
+  "applied": [
+    {
+      "id": "currency-case",
+      "resolves": [
+        "INV-004"
+      ],
+      "changes": [
+        {
+          "element": "InvoiceCurrencyCode",
+          "before": "eur",
+          "after": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "date-format",
+      "resolves": [
+        "INV-003",
+        "PRO-DATE-001"
+      ],
+      "changes": [
+        {
+          "element": "DateTimeString",
+          "before": "02.09.2026",
+          "after": "20260902"
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "diff": "--- a/RE-2026-0107.xml\n+++ b/RE-2026-0107.xml\n@@ -24,5 +24,5 @@\n     <ram:TypeCode>380</ram:TypeCode>\n     <ram:IssueDateTime>\n-      <udt:DateTimeString format=\"102\">02.09.2026</udt:DateTimeString>\n+      <udt:DateTimeString format=\"102\">20260902</udt:DateTimeString>\n     </ram:IssueDateTime>\n   </rsm:ExchangedDocument>\n@@ -103,5 +103,5 @@\n     <ram:ApplicableHeaderTradeSettlement>\n       <ram:PaymentReference>RE-2026-0107</ram:PaymentReference>\n-      <ram:InvoiceCurrencyCode>eur</ram:InvoiceCurrencyCode>\n+      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n       <ram:SpecifiedTradeSettlementPaymentMeans>\n         <ram:TypeCode>58</ram:TypeCode>\n",
+  "fixedSha256": "08fda9d22671e39f2c1bff8afd18be38fd0cbf2d0ab392a3e408a85513630c9e",
+  "revalidationStatus": "fail",
+  "fixedPasses": false,
+  "fixedRules": [
+    "XR-002",
+    "XR-004",
+    "XR-014"
+  ],
+  "fixed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!--\n  Sample for the worked example on the einvoice-site \"example\" page: the valid XRechnung 3.0 CII\n  example from apps/einvoice-preflight with four mistakes put in on purpose (issue date written\n  02.09.2026, currency \"eur\", one wrong digit in the Leitweg-ID, no seller phone). Fictitious\n  parties; the VAT number and IBAN are public test values.\n-->\n<rsm:CrossIndustryInvoice\n    xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"\n    xmlns:ram=\"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100\"\n    xmlns:udt=\"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100\">\n\n  <rsm:ExchangedDocumentContext>\n    <ram:BusinessProcessSpecifiedDocumentContextParameter>\n      <ram:ID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ram:ID>\n    </ram:BusinessProcessSpecifiedDocumentContextParameter>\n    <ram:GuidelineSpecifiedDocumentContextParameter>\n      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>\n    </ram:GuidelineSpecifiedDocumentContextParameter>\n  </rsm:ExchangedDocumentContext>\n\n  <rsm:ExchangedDocument>\n    <ram:ID>RE-2026-0107</ram:ID>\n    <ram:TypeCode>380</ram:TypeCode>\n    <ram:IssueDateTime>\n      <udt:DateTimeString format=\"102\">20260902</udt:DateTimeString>\n    </ram:IssueDateTime>\n  </rsm:ExchangedDocument>\n\n  <rsm:SupplyChainTradeTransaction>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct><ram:Name>Beratung Fachverfahren</ram:Name></ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice><ram:ChargeAmount>120.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"HUR\">8</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>960.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n    <ram:IncludedSupplyChainTradeLineItem>\n      <ram:AssociatedDocumentLineDocument><ram:LineID>2</ram:LineID></ram:AssociatedDocumentLineDocument>\n      <ram:SpecifiedTradeProduct><ram:Name>Reisekostenpauschale</ram:Name></ram:SpecifiedTradeProduct>\n      <ram:SpecifiedLineTradeAgreement>\n        <ram:NetPriceProductTradePrice><ram:ChargeAmount>40.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>\n      </ram:SpecifiedLineTradeAgreement>\n      <ram:SpecifiedLineTradeDelivery>\n        <ram:BilledQuantity unitCode=\"C62\">1</ram:BilledQuantity>\n      </ram:SpecifiedLineTradeDelivery>\n      <ram:SpecifiedLineTradeSettlement>\n        <ram:ApplicableTradeTax>\n          <ram:TypeCode>VAT</ram:TypeCode>\n          <ram:CategoryCode>S</ram:CategoryCode>\n          <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>\n          <ram:LineTotalAmount>40.00</ram:LineTotalAmount>\n        </ram:SpecifiedTradeSettlementLineMonetarySummation>\n      </ram:SpecifiedLineTradeSettlement>\n    </ram:IncludedSupplyChainTradeLineItem>\n\n    <ram:ApplicableHeaderTradeAgreement>\n      <ram:BuyerReference>04011000-12345-35</ram:BuyerReference>\n      <ram:SellerTradeParty>\n        <ram:Name>Muster Beratung GmbH</ram:Name>\n        <ram:DefinedTradeContact>\n          <ram:PersonName>Erika Mustermann</ram:PersonName>\n                    <ram:EmailURIUniversalCommunication><ram:URIID>rechnung@muster-beratung.example</ram:URIID></ram:EmailURIUniversalCommunication>\n        </ram:DefinedTradeContact>\n        <ram:PostalTradeAddress>\n          <ram:PostcodeCode>10115</ram:PostcodeCode>\n          <ram:LineOne>Musterstraße 1</ram:LineOne>\n          <ram:CityName>Berlin</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n        <ram:URIUniversalCommunication><ram:URIID schemeID=\"EM\">rechnung@muster-beratung.example</ram:URIID></ram:URIUniversalCommunication>\n        <ram:SpecifiedTaxRegistration><ram:ID schemeID=\"VA\">DE136695976</ram:ID></ram:SpecifiedTaxRegistration>\n      </ram:SellerTradeParty>\n      <ram:BuyerTradeParty>\n        <ram:Name>Stadtverwaltung Beispielstadt</ram:Name>\n        <ram:PostalTradeAddress>\n          <ram:PostcodeCode>50667</ram:PostcodeCode>\n          <ram:LineOne>Rathausplatz 2</ram:LineOne>\n          <ram:CityName>Köln</ram:CityName>\n          <ram:CountryID>DE</ram:CountryID>\n        </ram:PostalTradeAddress>\n        <ram:URIUniversalCommunication><ram:URIID schemeID=\"EM\">eingang@beispielstadt.example</ram:URIID></ram:URIUniversalCommunication>\n      </ram:BuyerTradeParty>\n    </ram:ApplicableHeaderTradeAgreement>\n\n    <ram:ApplicableHeaderTradeDelivery/>\n\n    <ram:ApplicableHeaderTradeSettlement>\n      <ram:PaymentReference>RE-2026-0107</ram:PaymentReference>\n      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n      <ram:SpecifiedTradeSettlementPaymentMeans>\n        <ram:TypeCode>58</ram:TypeCode>\n        <ram:PayeePartyCreditorFinancialAccount>\n          <ram:IBANID>DE02120300000000202051</ram:IBANID>\n        </ram:PayeePartyCreditorFinancialAccount>\n      </ram:SpecifiedTradeSettlementPaymentMeans>\n      <ram:ApplicableTradeTax>\n        <ram:CalculatedAmount>190.00</ram:CalculatedAmount>\n        <ram:TypeCode>VAT</ram:TypeCode>\n        <ram:BasisAmount>1000.00</ram:BasisAmount>\n        <ram:CategoryCode>S</ram:CategoryCode>\n        <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n      </ram:ApplicableTradeTax>\n      <ram:SpecifiedTradePaymentTerms>\n        <ram:Description>Zahlbar innerhalb von 30 Tagen netto</ram:Description>\n        <ram:DueDateDateTime>\n          <udt:DateTimeString format=\"102\">20261002</udt:DateTimeString>\n        </ram:DueDateDateTime>\n      </ram:SpecifiedTradePaymentTerms>\n      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n        <ram:LineTotalAmount>1000.00</ram:LineTotalAmount>\n        <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n        <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n        <ram:TaxBasisTotalAmount>1000.00</ram:TaxBasisTotalAmount>\n        <ram:TaxTotalAmount currencyID=\"EUR\">190.00</ram:TaxTotalAmount>\n        <ram:GrandTotalAmount>1190.00</ram:GrandTotalAmount>\n        <ram:DuePayableAmount>1190.00</ram:DuePayableAmount>\n      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n    </ram:ApplicableHeaderTradeSettlement>\n  </rsm:SupplyChainTradeTransaction>\n</rsm:CrossIndustryInvoice>\n",
+  "langs": {
+    "de": {
+      "findings": [
+        {
+          "rule": "INV-003",
+          "path": "/issue_date",
+          "message": "Issue date is not an ISO date.",
+          "source": "template",
+          "title": "Das Rechnungsdatum steht nicht im Format JJJJ-MM-TT, dem einzigen Datumsformat, das E-Rechnungen zulassen.",
+          "action": "Schreiben Sie das Rechnungsdatum als JJJJ-MM-TT, z. B. 2026-08-24 statt 24.08.2026."
+        },
+        {
+          "rule": "INV-004",
+          "path": "/currency",
+          "message": "Currency is not a three-letter uppercase code.",
+          "source": "template",
+          "title": "Die Rechnungswährung ist kein dreibuchstabiger ISO-4217-Code in Großbuchstaben.",
+          "action": "Verwenden Sie den ISO-Code in Großbuchstaben, z. B. EUR."
+        },
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "Die Käuferreferenz sieht aus wie eine Leitweg-ID, aber die Prüfziffern stimmen nicht; das Portal weist sie zurück.",
+          "action": "Übernehmen Sie die Leitweg-ID erneut genau so, wie der Auftraggeber sie mitgeteilt hat."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "Der Verkäuferkontakt ist unvollständig. XRechnung verlangt Name, Telefon und E-Mail (BR-DE-2, -5, -6, -7).",
+          "action": "Ergänzen Sie Name, Telefonnummer und E-Mail-Adresse des Ansprechpartners."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "Die Rechnung sagt nicht, wann geliefert oder geleistet wurde: Es fehlen Lieferdatum (BT-72), Abrechnungszeitraum (BG-14) und ein Zeitraum in jeder Position (BG-26). Die offiziellen XRechnung-Regeln geben dazu nur einen Hinweis (BR-DE-TMP-32), die Datei besteht also. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung aber auf der Rechnung (§ 14 Abs. 4 Satz 1 Nr. 6 UStG); ohne ihn kann das Finanzamt des Kunden den Vorsteuerabzug in Frage stellen.",
+          "action": "Ergänzen Sie das Lieferdatum (BT-72) oder den Abrechnungszeitraum (BG-14). War die Leistung am Rechnungsdatum, ist ein Hinweis wie „Leistungsdatum entspricht Rechnungsdatum“ üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung."
+        },
+        {
+          "rule": "PRO-DATE-001",
+          "path": "/DateTimeString@1255",
+          "message": "DateTimeString \"02.09.2026\" is not a date in the form YYYYMMDD (format 102).",
+          "source": "template",
+          "title": "Ein Datum steht nicht in der einzigen Form, die das E-Rechnungs-Schema zulässt (JJJJ-MM-TT in UBL, JJJJMMTT in CII).",
+          "action": "Schreiben Sie das Datum in dieser Form; 24.08.2026 wird vom Schema abgelehnt."
+        }
+      ],
+      "labels": {
+        "currency-case": "Währungscode in Großbuchstaben schreiben",
+        "date-format": "Datumsangaben in die vom Schema verlangte Form bringen"
+      },
+      "remaining": [
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "Die Käuferreferenz sieht aus wie eine Leitweg-ID, aber die Prüfziffern stimmen nicht; das Portal weist sie zurück.",
+          "action": "Übernehmen Sie die Leitweg-ID erneut genau so, wie der Auftraggeber sie mitgeteilt hat."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "Der Verkäuferkontakt ist unvollständig. XRechnung verlangt Name, Telefon und E-Mail (BR-DE-2, -5, -6, -7).",
+          "action": "Ergänzen Sie Name, Telefonnummer und E-Mail-Adresse des Ansprechpartners."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "Die Rechnung sagt nicht, wann geliefert oder geleistet wurde: Es fehlen Lieferdatum (BT-72), Abrechnungszeitraum (BG-14) und ein Zeitraum in jeder Position (BG-26). Die offiziellen XRechnung-Regeln geben dazu nur einen Hinweis (BR-DE-TMP-32), die Datei besteht also. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung aber auf der Rechnung (§ 14 Abs. 4 Satz 1 Nr. 6 UStG); ohne ihn kann das Finanzamt des Kunden den Vorsteuerabzug in Frage stellen.",
+          "action": "Ergänzen Sie das Lieferdatum (BT-72) oder den Abrechnungszeitraum (BG-14). War die Leistung am Rechnungsdatum, ist ein Hinweis wie „Leistungsdatum entspricht Rechnungsdatum“ üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung."
+        }
+      ]
+    },
+    "fr": {
+      "findings": [
+        {
+          "rule": "INV-003",
+          "path": "/issue_date",
+          "message": "Issue date is not an ISO date.",
+          "source": "template",
+          "title": "La date d'émission n'est pas au format AAAA-MM-JJ, le seul accepté dans une facture électronique.",
+          "action": "Écrivez la date d'émission au format AAAA-MM-JJ, par exemple 2026-08-24 au lieu de 24/08/2026."
+        },
+        {
+          "rule": "INV-004",
+          "path": "/currency",
+          "message": "Currency is not a three-letter uppercase code.",
+          "source": "template",
+          "title": "La devise de la facture n'est pas un code ISO 4217 de trois lettres majuscules.",
+          "action": "Utilisez le code ISO en majuscules, par exemple EUR."
+        },
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "La référence acheteur ressemble à un Leitweg-ID mais sa clé de contrôle est fausse: le portail la rejettera.",
+          "action": "Recopiez le Leitweg-ID exactement tel que l'acheteur l'a communiqué."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "Le contact du vendeur est incomplet. XRechnung exige un nom, un téléphone et un e-mail.",
+          "action": "Ajoutez le nom, le téléphone et l'e-mail du contact vendeur."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "La facture n'indique pas quand la livraison ou la prestation a eu lieu: il n'y a ni date de livraison (BT-72), ni période de facturation (BG-14), ni période sur chaque ligne (BG-26). Les règles officielles XRechnung n'émettent qu'une note d'information (BR-DE-TMP-32) et le fichier passe, mais la loi allemande sur la TVA exige la date de la prestation sur la facture (§ 14, al. 4, phrase 1, n° 6 UStG).",
+          "action": "Ajoutez la date de livraison (BT-72) ou la période de facturation (BG-14). Si la prestation a eu lieu à la date d'émission, une mention telle que « Leistungsdatum entspricht Rechnungsdatum » est l'usage; vérifiez avec votre conseil fiscal qu'elle suffit dans votre cas."
+        },
+        {
+          "rule": "PRO-DATE-001",
+          "path": "/DateTimeString@1255",
+          "message": "DateTimeString \"02.09.2026\" is not a date in the form YYYYMMDD (format 102).",
+          "source": "template",
+          "title": "Une date n'est pas écrite sous la seule forme acceptée par le schéma (AAAA-MM-JJ en UBL, AAAAMMJJ en CII).",
+          "action": "Réécrivez la date sous cette forme; 24/08/2026 est rejeté par le schéma."
+        }
+      ],
+      "labels": {
+        "currency-case": "Écrire le code devise en majuscules",
+        "date-format": "Réécrire les dates sous la forme exigée par le schéma"
+      },
+      "remaining": [
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "La référence acheteur ressemble à un Leitweg-ID mais sa clé de contrôle est fausse: le portail la rejettera.",
+          "action": "Recopiez le Leitweg-ID exactement tel que l'acheteur l'a communiqué."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "Le contact du vendeur est incomplet. XRechnung exige un nom, un téléphone et un e-mail.",
+          "action": "Ajoutez le nom, le téléphone et l'e-mail du contact vendeur."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "La facture n'indique pas quand la livraison ou la prestation a eu lieu: il n'y a ni date de livraison (BT-72), ni période de facturation (BG-14), ni période sur chaque ligne (BG-26). Les règles officielles XRechnung n'émettent qu'une note d'information (BR-DE-TMP-32) et le fichier passe, mais la loi allemande sur la TVA exige la date de la prestation sur la facture (§ 14, al. 4, phrase 1, n° 6 UStG).",
+          "action": "Ajoutez la date de livraison (BT-72) ou la période de facturation (BG-14). Si la prestation a eu lieu à la date d'émission, une mention telle que « Leistungsdatum entspricht Rechnungsdatum » est l'usage; vérifiez avec votre conseil fiscal qu'elle suffit dans votre cas."
+        }
+      ]
+    },
+    "en": {
+      "findings": [
+        {
+          "rule": "INV-003",
+          "path": "/issue_date",
+          "message": "Issue date is not an ISO date.",
+          "source": "template",
+          "title": "The issue date is not written as YYYY-MM-DD, the only date format e-invoices accept.",
+          "action": "Write the issue date as YYYY-MM-DD, for example 2026-08-24."
+        },
+        {
+          "rule": "INV-004",
+          "path": "/currency",
+          "message": "Currency is not a three-letter uppercase code.",
+          "source": "template",
+          "title": "The invoice currency is not a three-letter ISO 4217 code in capitals.",
+          "action": "Use the capitalised ISO code, for example EUR."
+        },
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "The buyer reference looks like a Leitweg-ID, but its check digits are wrong: the portal will reject it.",
+          "action": "Copy the Leitweg-ID again exactly as the buyer published it."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "The seller contact is incomplete. XRechnung requires a contact name, phone and e-mail.",
+          "action": "Add the seller contact's name, phone number and e-mail address."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "The invoice does not say when the goods were delivered or the service was performed: there is no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official XRechnung rules only add an information note (BR-DE-TMP-32), so the file passes, but German VAT law asks for the time of supply on the invoice (§ 14 (4) sentence 1 no. 6 UStG), and the buyer's tax office can question the input-VAT deduction without it.",
+          "action": "Add the delivery date (BT-72) or the invoicing period (BG-14). If the supply took place on the issue date, a note such as \"Leistungsdatum entspricht Rechnungsdatum\" is the usual way to say so; ask your tax adviser whether that is enough in your case."
+        },
+        {
+          "rule": "PRO-DATE-001",
+          "path": "/DateTimeString@1255",
+          "message": "DateTimeString \"02.09.2026\" is not a date in the form YYYYMMDD (format 102).",
+          "source": "template",
+          "title": "A date is not written in the only form the e-invoice schema accepts (YYYY-MM-DD in UBL, YYYYMMDD in CII).",
+          "action": "Rewrite the date in that form; the schema rejects 24.08.2026 or 24/08/2026."
+        }
+      ],
+      "labels": {
+        "currency-case": "Write the currency code in capitals",
+        "date-format": "Rewrite dates in the form the schema requires"
+      },
+      "remaining": [
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "The buyer reference looks like a Leitweg-ID, but its check digits are wrong: the portal will reject it.",
+          "action": "Copy the Leitweg-ID again exactly as the buyer published it."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "The seller contact is incomplete. XRechnung requires a contact name, phone and e-mail.",
+          "action": "Add the seller contact's name, phone number and e-mail address."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "The invoice does not say when the goods were delivered or the service was performed: there is no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official XRechnung rules only add an information note (BR-DE-TMP-32), so the file passes, but German VAT law asks for the time of supply on the invoice (§ 14 (4) sentence 1 no. 6 UStG), and the buyer's tax office can question the input-VAT deduction without it.",
+          "action": "Add the delivery date (BT-72) or the invoicing period (BG-14). If the supply took place on the issue date, a note such as \"Leistungsdatum entspricht Rechnungsdatum\" is the usual way to say so; ask your tax adviser whether that is enough in your case."
+        }
+      ]
+    },
+    "nl": {
+      "findings": [
+        {
+          "rule": "INV-003",
+          "path": "/issue_date",
+          "message": "Issue date is not an ISO date.",
+          "source": "template",
+          "title": "De factuurdatum staat niet in de vorm JJJJ-MM-DD, het enige datumformaat dat e-facturen accepteren.",
+          "action": "Schrijf de factuurdatum als JJJJ-MM-DD, bijvoorbeeld 2026-08-24."
+        },
+        {
+          "rule": "INV-004",
+          "path": "/currency",
+          "message": "Currency is not a three-letter uppercase code.",
+          "source": "template",
+          "title": "De valuta van de factuur is geen ISO 4217-code van drie hoofdletters.",
+          "action": "Gebruik de ISO-code in hoofdletters, bijvoorbeeld EUR."
+        },
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "De referentie van de koper lijkt op een Leitweg-ID, maar de controlecijfers kloppen niet: het portaal zal haar weigeren.",
+          "action": "Neem de Leitweg-ID opnieuw over, precies zoals de koper hem publiceerde."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "De contactgegevens van de verkoper zijn onvolledig. XRechnung vereist een contactnaam, telefoonnummer en e-mailadres.",
+          "action": "Voeg de naam, het telefoonnummer en het e-mailadres van de contactpersoon van de verkoper toe."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "De factuur zegt niet wanneer er geleverd of gepresteerd is: er is geen leveringsdatum (BT-72), geen factuurperiode (BG-14) en geen periode op elke regel (BG-26). De officiële XRechnung-regels geven alleen een informatieve melding (BR-DE-TMP-32), dus het bestand slaagt, maar de Duitse btw-wet vraagt het tijdstip van de levering op de factuur (§ 14 lid 4 zin 1 nr. 6 UStG).",
+          "action": "Voeg de leveringsdatum (BT-72) of de factuurperiode (BG-14) toe. Vond de levering plaats op de factuurdatum, dan is een opmerking als „Leistungsdatum entspricht Rechnungsdatum” gebruikelijk; vraag uw belastingadviseur of dat in uw geval volstaat."
+        },
+        {
+          "rule": "PRO-DATE-001",
+          "path": "/DateTimeString@1255",
+          "message": "DateTimeString \"02.09.2026\" is not a date in the form YYYYMMDD (format 102).",
+          "source": "template",
+          "title": "Een datum staat niet in de enige vorm die het e-factuurschema accepteert (JJJJ-MM-DD in UBL, JJJJMMDD in CII).",
+          "action": "Schrijf de datum in die vorm; het schema weigert 24.08.2026 of 24/08/2026."
+        }
+      ],
+      "labels": {
+        "currency-case": null,
+        "date-format": null
+      },
+      "remaining": [
+        {
+          "rule": "XR-002",
+          "path": "/buyer_reference",
+          "message": "Buyer reference is shaped like a Leitweg-ID but its two check digits do not match.",
+          "source": "template",
+          "title": "De referentie van de koper lijkt op een Leitweg-ID, maar de controlecijfers kloppen niet: het portaal zal haar weigeren.",
+          "action": "Neem de Leitweg-ID opnieuw over, precies zoals de koper hem publiceerde."
+        },
+        {
+          "rule": "XR-004",
+          "path": "/supplier/contact",
+          "message": "Seller contact is missing its phone.",
+          "source": "template",
+          "title": "De contactgegevens van de verkoper zijn onvolledig. XRechnung vereist een contactnaam, telefoonnummer en e-mailadres.",
+          "action": "Voeg de naam, het telefoonnummer en het e-mailadres van de contactpersoon van de verkoper toe."
+        },
+        {
+          "rule": "XR-014",
+          "severity": "warning",
+          "path": "/delivery_date",
+          "message": "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+          "source": "template",
+          "title": "De factuur zegt niet wanneer er geleverd of gepresteerd is: er is geen leveringsdatum (BT-72), geen factuurperiode (BG-14) en geen periode op elke regel (BG-26). De officiële XRechnung-regels geven alleen een informatieve melding (BR-DE-TMP-32), dus het bestand slaagt, maar de Duitse btw-wet vraagt het tijdstip van de levering op de factuur (§ 14 lid 4 zin 1 nr. 6 UStG).",
+          "action": "Voeg de leveringsdatum (BT-72) of de factuurperiode (BG-14) toe. Vond de levering plaats op de factuurdatum, dan is een opmerking als „Leistungsdatum entspricht Rechnungsdatum” gebruikelijk; vraag uw belastingadviseur of dat in uw geval volstaat."
+        }
+      ]
+    }
+  }
+}

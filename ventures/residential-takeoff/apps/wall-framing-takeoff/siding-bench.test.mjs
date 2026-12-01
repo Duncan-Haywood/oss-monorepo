@@ -96,3 +96,36 @@ test("the page is wired: sitemap, llms.txt, more-tools, FAQ matches JSON-LD, dis
   const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
   assert.ok(desc.length <= 160, `description ${desc.length} chars`);
 });
+
+test("joints on studs: the page's table and figures follow from studs()", async () => {
+  const { studsTable, STUD_SPACINGS } = await import("./siding-bench.mjs");
+  const st = studsTable();
+  assert.deepEqual([...STUD_SPACINGS], [16, 24]);
+  for (const r of st) {
+    // every joint on a stud never needs fewer boards than joints anywhere, and still covers the net area
+    for (const x of r.studs) { assert.ok(x.boards >= r.reused, `${r.w} x ${r.len} at ${r.pitch}, ${x.spacing} in`); assert.ok(x.boards * boardSqFt >= r.netSqFt); }
+    const cells = [r.pitch ? `${r.pitch}:12` : "none", r.reused, ...r.studs.map((x) => `${x.boards} (${pct(x.extra)})`), r.ruleNet, r.ruleGross];
+    const row = `<tr><td>${r.w} x ${r.len} ft</td><td class="n">${cells.join('</td><td class="n">')}</td></tr>`;
+    assert.ok(html.includes(row), row);
+  }
+  const range = (/** @type {number[]} */ xs) => `${Math.min(...xs)} to ${Math.max(...xs)}`;
+  const at = (/** @type {number} */ i) => {
+    const sp = spread(st.map((r) => r.studs[i].extra)), short = st.filter((r) => r.ruleNet < r.studs[i].boards);
+    return { add: range(st.map((r) => r.studs[i].boards - r.reused)), mean: pct(sp.mean), span: `${pct(sp.min).replace("%", "")} to ${pct(sp.max)}`, max: pct(sp.max),
+      short: short.length, by: range(short.map((r) => r.studs[i].boards - r.ruleNet)), spare: range(st.map((r) => r.ruleGross - r.studs[i].boards)) };
+  };
+  const a = at(0), b = at(1);
+  assert.deepEqual([a.add, b.add], ["0 to 9", "1 to 12"]);
+  assert.ok(html.includes("added 0 to 9 boards at 16 in centres and 1 to 12 at 24 in"));
+  assert.deepEqual([a.mean, a.span, b.mean, b.span], ["10.5%", "9.3 to 12.8%", "11.5%", "7.2 to 16.4%"]);
+  assert.ok(html.includes("7.8% on average to 10.5% (9.3 to 12.8%) at 16 in and 11.5% (7.2 to 16.4%) at 24 in"));
+  assert.deepEqual([a.short, a.by, b.short, b.by], [5, "2 to 3", 11, "1 to 8"]);
+  assert.ok(html.includes("ran short on 5 of the 20 houses at 16 in centres, by 2 or 3 boards, and on 11 at 24 in, by 1 to 8"));
+  assert.deepEqual([a.spare, b.spare], ["10 to 24", "6 to 29"]);
+  assert.ok(html.includes("10 to 24 boards to spare at 16 in and 6 to 29 at 24 in"));
+  assert.ok(html.includes(`up to ${a.max} at 16 in centres and ${b.max} at 24 in`));
+  const big = st.filter((r) => r.w === 36), small = st.filter((r) => r.w === 24);
+  assert.ok(big.every((r) => r.studs[1].boards < r.studs[0].boards));
+  assert.equal(range(small.map((r) => r.studs[1].boards - r.studs[0].boards)), "4 to 6");
+  assert.ok(html.includes("the 24 x 36 ft house 4 to 6 more"));
+});

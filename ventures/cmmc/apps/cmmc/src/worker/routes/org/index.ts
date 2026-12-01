@@ -99,6 +99,7 @@ import {
   AUDIT_COVERAGE_MONTHS,
   AUDIT_STATUS_LABEL,
   AUDIT_STATUSES,
+  auditProgrammeCsv,
   CA_SOURCE_LABEL,
   CA_SOURCES,
   CA_STAGE_LABEL,
@@ -259,6 +260,7 @@ import {
   listEvidence,
   listKeptArtifacts,
   recordKeptArtifact,
+  setEvidenceObjectives,
   unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
@@ -301,6 +303,7 @@ import {
   deleteAudit,
   deleteCorrectiveAction,
   deleteFinding,
+  listAudits,
   listCorrectiveActions,
   openFromFinding,
   qualityDueDatesFor,
@@ -308,6 +311,7 @@ import {
   updateCorrectiveAction,
   verifyCorrectiveAction,
 } from "../../services/internal-audits";
+import { applyAuditImport, previewAuditImport } from "../../services/internal-audits/audit-import";
 import { applyCaImport, previewCaImport } from "../../services/internal-audits/import";
 import {
   createReview,
@@ -757,6 +761,30 @@ routes.post(
       c.req.valid("json").evidenceId,
     );
     return c.json({ ok: true, ...out }, out.linked ? 201 : 200);
+  },
+);
+
+// Evidence per assessment objective: which of the requirement's SP 800-171A objectives a file on
+// it backs ("3.1.1[a]"). An empty list puts it back on the whole requirement. Tagging records
+// Level 2 evidence, so it needs the Level 2 plan for a Level 2 requirement, as linking does.
+routes.put(
+  "/controls/:controlId/evidence/:evidenceId/objectives",
+  requireRole("editor"),
+  validate("json", z.object({ objectiveIds: z.array(z.string().min(1).max(32)).max(40) })),
+  async (c) => {
+    const t = c.var.tenant;
+    const def = requireControl(c.req.param("controlId"));
+    await assertCanRecord(c.var.ctx, t.orgId, def.id);
+    return c.json(
+      await setEvidenceObjectives(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        def.id,
+        c.req.param("evidenceId"),
+        c.req.valid("json").objectiveIds,
+      ),
+    );
   },
 );
 
@@ -2139,6 +2167,38 @@ routes.get("/audits/:id/report.md", async (c) => {
     },
   });
 });
+routes.get("/audits/export.csv", async (c) => {
+  const { ctx, tenant } = c.var;
+  const csv = auditProgrammeCsv(await listAudits(ctx, tenant.orgId), clauseNumber);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="internal-audit-programme.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+// Import an audit programme (schedule) kept in a spreadsheet (CSV, or an .xlsx sheet sent as CSV by
+// the browser): `apply: false` previews (any editor, any plan), `apply: true` adds the audits not yet
+// on the programme, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/audits/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewAuditImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyAuditImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.get("/corrective-actions/export.csv", async (c) => {
   const { ctx, tenant } = c.var;
   const [actions, members] = await Promise.all([

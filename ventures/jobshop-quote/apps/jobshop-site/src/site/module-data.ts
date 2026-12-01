@@ -100,6 +100,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
+      { label: "How to quote thread rolling", path: "/how-to-quote-thread-rolling" },
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
       { label: "How to quote honing", path: "/how-to-quote-honing" },
@@ -404,9 +405,10 @@ export const MODULES: readonly ModuleData[] = [
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
+      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under",
     ],
     limits: [
-      "A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation",
+      "A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll",
       "A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone",
       "Won quotes only",
     ],
@@ -510,7 +512,7 @@ export const MODULES: readonly ModuleData[] = [
       'The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too',
       'The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
-      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date, balanced to the cent and saved in the Windows encoding Desktop reads",
       "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
       "Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice",
       'Remembers how your books spell each customer ("Example Robotics, LLC" for the quote\'s "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer',
@@ -567,7 +569,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     faq: {
       q: "Is this a full scheduling system?",
-      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.",
+      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card, and the floor can clock each operation from the traveler's QR code to compare actual hours with quoted ones; it does not move jobs around for you.",
     },
     shot: {
       key: "shopLoad",

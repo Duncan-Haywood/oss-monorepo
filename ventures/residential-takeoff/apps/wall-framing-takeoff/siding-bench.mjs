@@ -28,8 +28,11 @@
 //   gross    wall area with no openings taken out / 7 sq ft, plus 10% (the "don't
 //            deduct windows" habit)
 //
-// Cutting waste only. Joints are not moved onto studs, short offcuts are not
-// thrown, and damaged boards, mistakes, trim, soffit and starter are not here.
+// Butt joints on studs (added 2026-11-30, `studs()`): the same reused layout with
+// siding.mjs's `joints: "studs"`, every joint on a stud centre and none on the same
+// stud as a joint in the course below, at 16 and 24 in centres.
+//
+// Cutting waste only. Damaged boards, mistakes, trim, soffit and starter are not here.
 //
 //   node siding-bench.mjs     # prints the tables quoted on how-much-siding.html
 import { pathToFileURL } from "node:url";
@@ -145,6 +148,27 @@ export function count(wFt, lenFt, pitch) {
   };
 }
 
+/** Stud centres the joints-on-studs layout is counted at, in inches. */
+export const STUD_SPACINGS = /** @type {const} */ ([16, 24]);
+
+/**
+ * One house with every butt joint on a stud (siding.mjs `joints: "studs"`), at each spacing in STUD_SPACINGS.
+ * @param {number} wFt @param {number} lenFt @param {number} pitch
+ */
+export function studs(wFt, lenFt, pitch) {
+  const plan = housePlan(wFt, lenFt, pitch);
+  return STUD_SPACINGS.map((spacing) => {
+    const s = /** @type {any} */ (layoutSiding({ stock: BOARD.stock, exposure: BOARD.exposure, waste: 0, joints: "studs", studSpacing: spacing }, plan));
+    if (!s.ok) throw new Error(s.errors[0]);
+    return { spacing, boards: s.boards, joints: s.joints.count, extra: (s.boards * boardSqFt) / s.netSqFt - 1 };
+  });
+}
+
+/** Every case with joints on studs, beside the reused layout and the net rule. */
+export function studsTable() {
+  return table().map((r) => ({ ...r, studs: studs(r.w, r.len, r.pitch) }));
+}
+
 /** Area / 7 sq ft a board x 1.10, rounded up. @param {number} sqFt */
 export const ruleBoards = (sqFt) => Math.ceil((sqFt / boardSqFt) * 1.1 - EPS);
 
@@ -173,6 +197,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const d = rows.map((r) => r[rule] - r[way]);
     console.log(`${rule} vs ${way}: short on ${d.filter((x) => x < 0).length}/${rows.length}; rule minus layout ${Math.min(...d)} to ${Math.max(...d)}`);
   }
+  const st = studsTable();
+  console.log("house | gable | reused | studs 16 in | studs 24 in | rule net +10%");
+  for (const r of st) console.log(`${r.w} x ${r.len} | ${r.pitch ? `${r.pitch}:12` : "none"} | ${r.reused} | ${r.studs.map((x) => `${x.boards} (${pct(x.extra)})`).join(" | ")} | ${r.ruleNet}`);
+  STUD_SPACINGS.forEach((sp, i) => {
+    const x = spread(st.map((r) => r.studs[i].extra)), add = st.map((r) => r.studs[i].boards - r.reused), short = st.filter((r) => r.ruleNet < r.studs[i].boards);
+    console.log(`studs ${sp} in: ${pct(x.min)} to ${pct(x.max)}, mean ${pct(x.mean)}; ${Math.min(...add)} to ${Math.max(...add)} boards over reused; net rule short on ${short.length}/${st.length} by ${short.length ? `${Math.min(...short.map((r) => r.studs[i].boards - r.ruleNet))} to ${Math.max(...short.map((r) => r.studs[i].boards - r.ruleNet))}` : "-"}`);
+  });
   for (const pitch of PITCHES) {
     const sub = rows.filter((r) => r.pitch === pitch);
     console.log(`pitch ${pitch}: reused ${pct(spread(sub.map((r) => r.extraReused)).mean)}, kept ${pct(spread(sub.map((r) => r.extraKept)).mean)}, thrown ${pct(spread(sub.map((r) => r.extraThrown)).mean)}`);
