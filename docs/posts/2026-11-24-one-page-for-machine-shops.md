@@ -1848,6 +1848,33 @@ every figure to the cent and checks the crossover at 17 and 18. The app does
 not time grinding or pick the route, so that arithmetic is the estimator's,
 and the guide says so.
 
+## Update, 1 December 2026: deburring, by hand or by the bowl load
+
+"Break all sharp edges" is on most drawings, and deburring often goes on the
+quote as a guessed minute. A new guide, [how to quote
+deburring](https://marisstella.app/jobshop/how-to-quote-deburring), works a
+made-up 6061 bracket (36 in of edge, 12 hole edges, two of them inside a cross
+hole) both ways at 10, 100 and 1,000 brackets:
+
+- **By hand it is 3.70 min a part.** 36 in at 24 in/min, 12 hole edges at
+  0.15 min and 0.4 min of handling: $3.70 a bracket at the bench, against
+  $11.00 of machining. Typed as "1 min, deburr" it would under-price each
+  bracket by $2.70.
+- **In a vibratory bowl it is a share of a load.** A 5,184 cu in bowl at a
+  5:1 media ratio holds 108 brackets; the 120 min cycle, the 20 min of loading
+  and separating and $6.00 of media and compound are shared over them, the two
+  hidden hole edges are still touched up by hand, and the first load is typed
+  as a setup so ten parts pay for a whole cycle.
+- **The bowl is cheaper from 36 parts.** At 10 brackets hand is $491.80 and
+  the bowl $552.60; at 100, $22.19 each against $23.76; at 1,000, $20.43
+  against $22.77.
+
+Every speed, time, load size and rate in it is made up. A test in Job Shop
+Quote's code prices both routes with the app's costing engine, checks every
+figure to the cent and checks the crossover at 35 and 36. The app does not
+measure edges or model a bowl load, so that arithmetic is the estimator's,
+and the guide says so.
+
 ## Update, 1 December 2026: hobbing gears one at a time or stacked
 
 On a narrow gear the hob spends a large part of every cycle running in to
@@ -1988,3 +2015,29 @@ requires or which method or test a part needs. A test in Job Shop Quote's
 code prices both variants with the app's costing engine and checks every
 figure to the cent; the basket, trip and trip counts are the estimator's
 arithmetic, and the guide says so.
+
+## Update, 1 December 2026: a rolled shell, pre-bent or trimmed
+
+A three-roll plate roll cannot bend the last few inches of a plate, so a
+rolled shell comes out with a flat at each end. A new guide,
+[how to quote plate rolling](https://marisstella.app/jobshop/how-to-quote-plate-rolling),
+works a made-up A36 shell (30 in inside diameter, 3/8 in plate, 36 in long,
+one seam in three passes) two ways at 1, 4 and 12 shells:
+
+- **Cut the blank to the mean diameter.** π × (30 + 0.375) = 95.426 in; less
+  a 1/16 in root gap, a 95.375 in blank. π × the inside diameter would be
+  1.178 in short, and π × the outside diameter 1.178 in long.
+- **Pre-bend the ends on the press brake**, with 90 minutes to find and prove
+  a die for the radius, or **roll with a 5 in flat at each end and trim them**
+  with a track torch: 38.3 lb more plate and two cuts on every shell.
+- **Pre-bending pays from 5 shells.** At 4 trimming is $1,780.96 against
+  $1,784.64 pre-bent; at 5 pre-bending is $2,168.65 against $2,196.30. One
+  shell is $534.92 trimmed against $632.71 pre-bent; at 12, pre-bent is
+  $404.71 each against $425.31.
+
+Every speed, pass count, allowance, time and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine (the
+plate by the pound from the blank's size, wire and gas as a bought cost a
+shell), checks every figure to the cent and checks the crossover at 4 and 5.
+The app has no rolling model, so the developed length, passes and weld times
+are the estimator's arithmetic, and the guide says so.

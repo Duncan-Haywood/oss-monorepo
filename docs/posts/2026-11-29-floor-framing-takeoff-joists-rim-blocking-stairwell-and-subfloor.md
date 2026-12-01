@@ -174,8 +174,9 @@ supplier quoting from it would have missed 35 sheets on the plain floor above.
 
 How big a share of a house's framing lumber is the floor? On the same 40 x 28 ft footprint framed
 whole (2x4 walls, this 2x10 floor, a 4:12 stick-framed roof with ceiling joists), the floor took
-28.0% of the board feet cut, the walls 29.5% and the roof 42.5%: 459 boards and 5,773 board feet in
-all. Put the same house on a slab and the order falls 27.5%, to 391 boards. The whole count, and
+27.4% of the board feet cut, the walls 28.9% and the roof 43.7%: 465 boards and 5,898 board feet in
+all (re-run 2026-12-01, once the roof's rake overhang framing was counted). Put the same house on a
+slab and the order falls 27.0%, to 397 boards. The whole count, and
 what 2x6 walls, 24 in spacing or a steeper roof change, is on
 [how much lumber to frame a house](../../ventures/wall-framing-takeoff/how-much-lumber-to-frame-a-house.html)
 (`whole-house-bench.mjs` prints it, `whole-house-bench.test.mjs` pins it).

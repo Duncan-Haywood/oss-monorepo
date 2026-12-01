@@ -76,6 +76,8 @@ export interface PriorForm8829 {
   operatingCents: number;
   depreciationCents: number;
   heldThrough: number[];
+  /** Cents a mile that year's car expense was priced at (its saved estimated-tax rate); null = IRS by date. */
+  mileageRateCents?: number | null;
 }
 
 /**
@@ -169,6 +171,9 @@ export function Form8829Fields({
           {usd(prior.depreciationCents)} (line 44) into this year
           {prior.heldThrough.length
             ? `, held through ${prior.heldThrough.join(", ")} by the simplified method`
+            : ""}
+          {prior.mileageRateCents != null
+            ? ` (its car expense at the ${prior.mileageRateCents} cents a mile saved with your ${prior.fromYear} estimated-tax figures)`
             : ""}
           . If the return you filed shows other figures, type those in.{" "}
           {differs && (

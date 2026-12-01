@@ -22,7 +22,7 @@
 // which. A cost column ("Cost", "Scrap cost", "COPQ") is read as an amount of the shop's money; a cell
 // that is not one is noted and the NCR comes in with no cost.
 
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,
