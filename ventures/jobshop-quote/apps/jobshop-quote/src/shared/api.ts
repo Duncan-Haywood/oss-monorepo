@@ -1260,6 +1260,13 @@ export interface QuickBooksItemsDto {
   defaultAccountName: string;
 }
 
+/** The connected company's active customers and jobs, for the send card's picker. */
+export interface QuickBooksCustomersDto {
+  customers: { name: string; company: string | null; job: boolean }[];
+  /** QuickBooks had more than the 10,000 read; type a name the list lacks. */
+  truncated: boolean;
+}
+
 export interface QuoteInvoiceLineDto {
   lineId: string;
   partNumber: string;

@@ -4,6 +4,7 @@
 
 import type {
   InvoiceBatchDto,
+  QuickBooksCustomersDto,
   QuickBooksFileExportDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
@@ -11,7 +12,7 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { formatUnitPrice } from "@shared/currency";
-import { collapseSpaces, customerKey } from "@shared/qbo-customer";
+import { collapseSpaces, customerKey, matchBooksName } from "@shared/qbo-customer";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
@@ -199,6 +200,86 @@ function InvoiceItemPicker({ orgId }: { orgId: string }) {
 
 const DUE_DAY_CHOICES = [0, 7, 10, 15, 30, 45, 60, 90];
 
+/**
+ * Under the send card's customer field: the connected company's customers as the field's
+ * suggestions, and whether the name the send would use is already in the books, close to a name
+ * that is (one click to use it), a job the books lack, or a new customer the send would add.
+ */
+function BooksCustomerCheck({
+  orgId,
+  listId,
+  name,
+  onPick,
+}: {
+  orgId: string;
+  listId: string;
+  name: string;
+  onPick: (name: string) => void;
+}) {
+  const list = useQuery({
+    queryKey: ["quickbooks", orgId, "customers"],
+    queryFn: () => api<QuickBooksCustomersDto>(orgApi(orgId, "/quickbooks/customers")),
+    staleTime: 5 * 60_000,
+  });
+  const d = list.data;
+  if (list.error) {
+    return (
+      <p className="text-sm text-stone-600">
+        Could not read your QuickBooks customer list; the name is matched when you send.
+      </p>
+    );
+  }
+  if (!d) {
+    return <p className="text-sm text-stone-600">Reading your QuickBooks customers…</p>;
+  }
+  const match = matchBooksName(name, d.customers);
+  return (
+    <div className="text-sm" aria-live="polite">
+      <datalist id={listId}>
+        {d.customers.map((c) => (
+          <option key={c.name} value={c.name} />
+        ))}
+      </datalist>
+      {match.kind === "exact" && (
+        <p className="text-green-800">
+          &ldquo;{name}&rdquo; is in your QuickBooks; the invoice goes to it.
+        </p>
+      )}
+      {match.kind === "close" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            &ldquo;{name}&rdquo; is not in your QuickBooks, which would add it as a new customer.
+            Your books have:
+          </span>
+          {match.names.map((n) => (
+            <Button key={n} variant="secondary" onClick={() => onPick(n)}>
+              Use &ldquo;{n}&rdquo;
+            </Button>
+          ))}
+        </div>
+      )}
+      {match.kind === "missing-job" && (
+        <p className="text-amber-800">
+          Your QuickBooks has no job &ldquo;{name}&rdquo;. Add it under its customer there first, or
+          pick one from the list.
+        </p>
+      )}
+      {match.kind === "new" && (
+        <p className="text-stone-600">
+          &ldquo;{name}&rdquo; is not in your QuickBooks yet: sending adds it as a new customer.
+          {d.customers.length > 0 ? " Start typing to pick one of yours instead." : ""}
+        </p>
+      )}
+      {d.truncated && (
+        <p className="text-stone-600">
+          Only the first 10,000 of your QuickBooks customers are listed; a name past them is matched
+          when you send.
+        </p>
+      )}
+    </div>
+  );
+}
+
 type ImportBody = {
   choices: { lineId: string; quantity: number }[];
   dueDays: number;
@@ -385,9 +466,18 @@ export function QuoteQuickBooksCard({
             value={customerName ?? d.booksCustomer ?? ""}
             maxLength={41}
             placeholder={quote.customerCompany.slice(0, 41)}
+            list={canPush && canSend ? `qbo-customers-${quote.id}` : undefined}
             onChange={(e) => setCustomerName(e.target.value)}
           />
         </Field>
+        {canPush && canSend && (
+          <BooksCustomerCheck
+            orgId={orgId}
+            listId={`qbo-customers-${quote.id}`}
+            name={collapseSpaces(customerName ?? d.booksCustomer ?? "") || quote.customerCompany}
+            onPick={setCustomerName}
+          />
+        )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {canPush &&

@@ -19,6 +19,8 @@ import {
   type CreditMemoInput,
   type Customer,
   type CustomerInput,
+  type CustomerList,
+  type CustomerListEntry,
   DEFAULT_RETAINAGE_ACCOUNT_NAME,
   DEFAULT_RETAINAGE_ITEM_NAME,
   type Invoice,
@@ -65,6 +67,9 @@ export interface QboCustomer {
   DisplayName: string;
   CompanyName?: string;
   PrimaryEmailAddr?: { Address?: string };
+  FullyQualifiedName?: string;
+  Job?: boolean;
+  Active?: boolean;
 }
 
 export interface QboItem {
@@ -635,6 +640,24 @@ export class QuickBooksOnlineSync implements AccountingSync {
       ...fields,
     });
     return toCustomer(updated);
+  }
+
+  async listCustomers(): Promise<CustomerList> {
+    // Queries return active customers only unless asked otherwise; `Active` is checked anyway.
+    const { rows, truncated } = await this.client.queryPages<QboCustomer>("Customer", "");
+    const customers = rows
+      .filter((c) => c.Active !== false && c.DisplayName)
+      .map(
+        (c): CustomerListEntry => ({
+          id: c.Id,
+          displayName: c.DisplayName,
+          fullName: c.FullyQualifiedName || c.DisplayName,
+          ...(c.CompanyName ? { companyName: c.CompanyName } : {}),
+          job: c.Job === true,
+        }),
+      )
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    return { customers, truncated };
   }
 
   async findItemByName(name: string): Promise<Item | null> {
