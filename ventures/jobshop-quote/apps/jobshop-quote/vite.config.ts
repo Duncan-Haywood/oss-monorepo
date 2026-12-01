@@ -55,6 +55,14 @@ export function ocrAssets(): Plugin {
   };
 }
 
+/**
+ * False for this app's schema modules (src/shared/*-schema.ts), true for everything else. A schema
+ * module only declares zod schemas: building one changes nothing another module can see.
+ */
+export function schemaModuleHasSideEffects(id: string): boolean {
+  return !/[\\/]src[\\/]shared[\\/][^/\\?]+-schema\.ts$/.test(id);
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), cloudflare(), ocrAssets()],
   resolve: { alias },
@@ -62,5 +70,18 @@ export default defineConfig({
   // browser bundle gets none: dist/client is served as public assets, and its .map files would
   // publish this proprietary app's source (sourcesContent). Guarded by scripts/check-no-client-maps.mjs.
   build: { sourcemap: true },
-  environments: { client: { build: { sourcemap: false } } },
+  environments: {
+    client: {
+      build: {
+        sourcemap: false,
+        // zod schemas are built by top-level calls, which the bundler keeps "for their side effects"
+        // even when nothing uses the schema. src/shared keeps them in *-schema.ts files, and saying
+        // those have none lets the browser build drop one whose exports no page uses (costing.ts
+        // re-exports its schemas, computeCost parses with them, and no page calls it), so a page
+        // that uses one helper does not download zod. The Worker build is unchanged.
+        // docs/history/jobshop-quote-schemas-perf-2026-12-01.md.
+        rolldownOptions: { treeshake: { moduleSideEffects: schemaModuleHasSideEffects } },
+      },
+    },
+  },
 });
