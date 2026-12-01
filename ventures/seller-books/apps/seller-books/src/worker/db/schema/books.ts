@@ -3,6 +3,7 @@
 // calendar dates as ISO "YYYY-MM-DD" text (the seller's books are by calendar day, not instant).
 
 import type { ColumnMapping } from "@shared/column-mapping";
+import { FILINGS } from "@shared/estimated-tax";
 import {
   blob,
   index,
@@ -491,7 +492,7 @@ export const estimateSettings = sqliteTable(
   {
     orgId: orgId(),
     year: integer("year").notNull(),
-    filing: text("filing", { enum: ["single", "mfj", "hoh"] }).notNull(),
+    filing: text("filing", { enum: FILINGS }).notNull(),
     wagesCents: cents("wages_cents").notNull(),
     /** May be negative (a loss elsewhere). */
     otherIncomeCents: cents("other_income_cents").notNull(),
