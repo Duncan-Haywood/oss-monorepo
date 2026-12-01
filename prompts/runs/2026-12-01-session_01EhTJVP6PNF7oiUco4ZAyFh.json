@@ -30,13 +30,18 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First commit carried a stale Claude-Session URL copied from an earlier commit's trailer; amended before push."
+    "First commit carried a stale Claude-Session URL copied from an earlier commit's trailer; amended before push.",
+    "Added a codeql-triage.json entry for a Trivy CVE; test_security_alerts.py requires CodeQL/semgrep-shaped rule ids, so it failed locally (run_workflow_locally) and the entry was dropped: the baseline entry closes the alert on the next full scan."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
-      "file": "alerts/1850.md (security-alerts branch)",
-      "issue": "Says to put a false positive in baseline.yaml 'in a PR of its own', while prompts/security/prompt-0.md says triage json; did both in one PR as PR #20616 did, since the PR changes no other code."
+      "file": "prompts/security/prompt-0.md",
+      "issue": "Says a harmless alert goes in codeql-triage.json, but that file only accepts CodeQL/semgrep rule ids (test_security_alerts.py); a Trivy-Image CVE has to go in platform/security/baseline.yaml only, as alerts/<n>.md says. The prompt should say so for Trivy alerts."
+    },
+    {
+      "file": "platform/ci/adversarial_gate/gate.py",
+      "issue": "analyze --base origin/main on a branch behind main reports main's own deleted tests as this PR's; pass the merge base."
     }
   ],
   "deviations": [
@@ -49,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #1850: cross-spawn 7.0.6 in npm bundled deps of node:22-bookworm; Windows-only flaw, Linux image, npm deleted after CLI install. Baseline entry pinned by fingerprint, triage note, tightened Dockerfile order test (mutation-checked). pytest test_agent_runner.py 52 passed; test_scan.py 35 passed. Sibling #1848/#1849 claimed by other runs.",
+  "notes": "Alert #1850: cross-spawn 7.0.6 in npm bundled deps of node:22-bookworm; Windows-only flaw, Linux image, npm deleted after CLI install. Baseline entry pinned by fingerprint, triage note, tightened Dockerfile order test (mutation-checked). pytest test_agent_runner.py 52 passed; test_scan.py 35 passed. Sibling #1848/#1849 claimed by other runs. CI runners starved (all jobs queued 20+ min); run_workflow_locally --for-changes after the triage fix: all touched workflows pass except steps that only run in CI (codeql gate, pages build artifact). adversarial gate analyze vs merge base: 0 blocking. risk_review: nothing blocked.",
   "corrections": [],
   "redteam": null,
   "usage": {
