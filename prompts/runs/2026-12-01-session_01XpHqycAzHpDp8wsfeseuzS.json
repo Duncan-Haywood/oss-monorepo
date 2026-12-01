@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycAzHpDp8wsfeseuzS",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-01T08:49:27Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "residential-takeoff (bet #6): count rake overhang framing (barge rafters, ladder or lookouts), the 2026-12-01 quality audit's first gap",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20986",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "First rake test pinned the rafter as 188-7/8 in; the engine rounds 188.946 to 188-15/16 (fixed in the test, not the engine).",
+    "A python replace list replaced \"5.15\" inside a larger pinned array before the array's own replacement ran; reordered."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "python3 platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at payapps' 'Not done' state-picker gap; claiming it returned NEAR against a claim made 0 min earlier (job-address-prefills-forms) whose note covers the same files, so the top 'Not done' line --bets prints is likely to be taken by the time a run reads it."
+    },
+    {
+      "file": "ventures/wall-framing-takeoff (free edition)",
+      "issue": "The free edition is 'frozen' but its guide pages are byte-identical to the paid ones and a test enforces that, so any engine change that moves a guide figure must be ported to the frozen roof.mjs too; the README does not say this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/wall-framing-takeoff/README.md (frozen free edition)",
+      "why": "Shared guide pages must stay byte-identical across editions and the free roof-framing guide bench checks the paid copy frames the same; leaving the free engine behind would have made its pages disagree with it.",
+      "did": "Ported the same rakeFraming code to the free roof.mjs (gable and wing code were identical) without the page select.",
+      "result": "Both suites pass; the paid-copy comparison test agrees."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-roof-framing-takeoff-rafters-hips-valleys-ceiling-joists-and-trusses.md (extended: new rake overhang section, figures re-run)",
+    "docs/posts/2026-11-29-floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor.md (figures re-run)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3), ideas inbox empty, routed ventures/1. Chose bet #6's audit gap after payapps' gap was claimed. Local checks: node --test *.test.mjs in the paid edition 1714 pass 0 fail before the page select; free edition 4 failures (roof framing guide bench) fixed by re-pinning; run_venture_tests.py --changed and venture-preflight residential-takeoff run before merge (results below). Headless Chromium on the paid page: auto 4 barges + 32 2x8 blocks of 10-1/2 in, lookouts 32 2x4 of 25-3/4 in, none removes them, no page errors.",
+  "corrections": [],
+  "redteam": null
+}

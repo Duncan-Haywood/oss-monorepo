@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyc8TV41wzetLPxLca6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:39:07Z",
+  "ended": "2026-12-01T09:51:29Z",
+  "wall_minutes": 12.57,
+  "tokens_in": 12756789,
+  "tokens_out": 45791,
+  "cost_usd": 4.9803,
+  "tool_calls": 86,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21001",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First full venture-suite run failed 5 compiler tests: NODE_PATH made require.resolve('slimdom') succeed (so they did not skip) while ESM imports ignore NODE_PATH. Re-run without NODE_PATH: 3299 tests, 0 fail. The official-rule tests (cdar, new page test) passed separately with NODE_PATH: 43/43."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Security queue: 16 alerts queued, all 16 claimed by other runs, so this run took step 1. That is expected, but it took a claim attempt to learn it."
+    },
+    {
+      "file": "ventures/einvoice-preflight (official-rule tests)",
+      "issue": "Tests that need slimdom/fontoxpath check require.resolve, and NODE_PATH satisfies that check while ESM import() does not. A sandbox install via NODE_PATH turns skips into failures; installing into the venture dir (or checking with import()) would avoid it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "roadmap_claim --bets led with a red payapps deploy; PR #20995 had been opened one minute earlier and was being worked, so I left it to that run instead of landing it.",
+      "did": "Took the 'Start here' line instead: front-door page for bet #3, the least worked.",
+      "result": "Shipped the page; deploy fix left with its owner."
+    },
+    {
+      "file": "platform/ci/edition_drift.py",
+      "why": "The free-edition builder change links to a page that exists only in the free edition; porting it to einvoice-pro would add a dead link.",
+      "did": "Not ported; noted here.",
+      "result": "edition_drift reports 1 line in build-br-fr-codes-page.mjs as free-only."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-french-e-invoice-rejected-br-fr-codes.md (new section, consolidated instead of a new post)",
+    "ventures/einvoice-preflight/eval/cdar-reason-matrix-2026-12-01.md"
+  ],
+  "goal": null,
+  "notes": "Bet #3 front door: French page facture-electronique-rejetee-refusee.html. Measured 51 reason codes x 9 statuses = 459 runs through FNFE's BR-FR-CDV rules (eval/cdar-reason-matrix.mjs). Findings: TX_TVA_ERR is not a 213 reason; CONTACT_ACHTR is named by the 210-B2G rule's message but accepted by no status. Labels: FNFE examples (2), OVHcloud annex-A table (21), none invented. Verification: run_venture_tests einvoice-preflight ok (3299 tests, 180 skipped for missing slimdom); with slimdom: new test, cdar, br-fr-codes-page, verifier, france guide, title-length 43/43; llms-answers.test 7/7. risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "dadc24d2-59d6-51fa-9a6f-7bfbfb7ebd8b",
+    "transcripts": 1,
+    "first": "2026-12-01T09:39:07Z",
+    "last": "2026-12-01T09:51:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 155,
+        "output": 45791,
+        "thinking": 12120,
+        "cache_read": 12562724,
+        "cache_write_5m": 0,
+        "cache_write_1h": 193910,
+        "api_equivalent_usd": 4.9803,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 155,
+      "output": 45791,
+      "thinking": 12120,
+      "cache_read": 12562724,
+      "cache_write_5m": 0,
+      "cache_write_1h": 193910,
+      "api_equivalent_usd": 4.9803,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 81,
+      "Write": 2,
+      "ToolSearch": 1,
+      "WebSearch": 1,
+      "WebFetch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.57,
+      "active_minutes": 12.57,
+      "model_minutes": 6.95,
+      "tool_minutes": 5.62,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "research the FNFE lists, write the matrix harness, French page and test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 80.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

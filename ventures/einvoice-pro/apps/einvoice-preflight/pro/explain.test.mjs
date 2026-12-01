@@ -65,7 +65,7 @@ test("long-tail rule: the model explains, marked as machine-written, and is cach
 });
 
 test("without a model, the long tail falls back to the checker's text, marked", async () => {
-  const [f] = await explainFindings([{ rule: "BR-FR-12", message: "Something French.", fix: "Do X." }], { lang: "fr" });
+  const [f] = await explainFindings([{ rule: "BR-FR-30", message: "Something French.", fix: "Do X." }], { lang: "fr" });
   assert.equal(f.explanation.source, "checker");
   assert.equal(f.explanation.title, "Something French.");
   assert.match(f.explanation.notice, /contrôleur/);
@@ -89,7 +89,7 @@ test("guard: model output that invents a number or claims validity is rejected",
 
 test("a failing model never breaks the check", async () => {
   const broken = { complete: async () => { throw new Error("down"); } };
-  const [f] = await explainFindings([{ rule: "BR-01", message: "m", fix: "f" }], { lang: "en", llm: broken });
+  const [f] = await explainFindings([{ rule: "BR-CL-99", message: "m", fix: "f" }], { lang: "en", llm: broken });
   assert.equal(f.explanation.source, "checker");
 });
 

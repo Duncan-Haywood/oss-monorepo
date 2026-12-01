@@ -55,6 +55,14 @@ describe("orders refunded in full", () => {
     expect(ids.size).toBe(0);
   });
 
+  it("counts a refund dated after the period, passed apart, without returning it", () => {
+    const ids = fullyRefundedOrderIds(
+      [row("A", "order"), row("B", "order")],
+      [row("A-r", "refund", { refundCents: 9400 }), row("B-r", "refund", { refundCents: 4000 })],
+    );
+    expect([...ids]).toEqual(["A"]);
+  });
+
   it("an order refunded in full, given a cost of zero, is not a sale missing its item", () => {
     const sale = {
       date: "2026-04-18",

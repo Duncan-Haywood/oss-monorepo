@@ -31,6 +31,8 @@ export interface LedgerSaleInput {
   item: { title: string; costCents: number } | null;
   /** Units of the order with no item linked. */
   unitsWithoutItem?: number;
+  /** An order refunded in full (refunded.ts): nothing sold, so no cost belongs to it and none is missing. */
+  refundedInFull?: boolean;
   /** Refunds: the items the buyer sent back into stock (titles and total cost), if any. */
   returned?: { title: string; costCents: number } | null;
 }
@@ -123,7 +125,9 @@ export function buildSalesLedger(
     const revenueCents = itemSalesCents + shippingChargedCents - refundCents;
     const cogsCents = isOrder ? (s.item?.costCents ?? 0) : s.returned ? -s.returned.costCents : 0;
     let note = "";
-    if (isOrder && !s.item) {
+    if (isOrder && !s.item && s.refundedInFull) {
+      note = "Refunded in full: nothing sold, so no cost of goods belongs to it";
+    } else if (isOrder && !s.item) {
       ordersWithoutCost++;
       note = "No inventory item linked: cost of goods not counted";
     } else if (isOrder && s.item && (s.unitsWithoutItem ?? 0) > 0) {

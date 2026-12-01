@@ -8,15 +8,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
-- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
-  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
-  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
-  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
-  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
-  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
-  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
-  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
-  (needs the rules installed at build time); a Factur-X / French example.
+- Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
+  medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
+  an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an
+  accountant was sent came back as the checker's text). `pro/build-official-catalog.mjs` turns the free
+  edition's 194 rule-page explanations (`ventures/einvoice-preflight/rules/data`) into
+  `pro/explain-catalog-official.mjs`; `explain.mjs` uses it after the in-house templates and before the model,
+  with a notice that the text is general and its figures are examples, and a link to the full page in the
+  language shown (workspace and printable view, `rulePage`, only to `https://marisstella.app/einvoice-preflight/rules/`).
+  Also: a KoSIT BR-DE message is no longer called English in the fallback notice (the audit's low defect), and
+  a rule id such as `constructor` no longer crashes the template lookup (it read `Object.prototype`). Tests:
+  `pro/explain-official.test.mjs` (7; the first fails when the module drifts from the data). Not done: the
+  long tail beyond the 194 (code-list BR-CL-*, the rest of BR-CO and Peppol) still needs a model; Polish text
+  for official rules; native reads of the DE/FR/NL page texts (they are the free pages' own).
 
 - Plateformes agréées, the official list counted (2026-12-01, liste-plateformes-agreees): a French front-door
   page in the free edition, `plateforme-agreee-facture-electronique.html`, for the search every French SME makes
@@ -35,7 +39,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   reference then name, skipped or updated with non-empty values, new clients capped at the plan; the workspace card
   previews before it writes, in five languages. einvoice-site's accountants page says so in EN/DE/FR/NL. 10 tests
   (`pro/client-import.test.mjs`). pro/README.md "Importing the client list". Not done: native reads of the new
-  DE/FR/NL/PL strings; no Excel (.xlsx) file, only CSV; not tried on a real DATEV export (headers taken from
+  DE/FR/NL/PL strings; ~~no Excel (.xlsx) file, only CSV~~ (Excel .xlsx read since 2026-12-01, accountant-client-dashboard-xlsx-import: the first visible sheet, read in the page with no library, row numbers kept; pro/README.md "Excel workbooks"; not yet tried on a file Microsoft Excel itself saved); not tried on a real DATEV export (headers taken from
   DATEV's documented column names as the agent knows them). Size words `micro`/`mikro`/`TPE` keep the `micro` class added by
   pl-smallest-wave-client-size.
 
@@ -647,6 +651,15 @@ the first audit of the paid edition (claims 2, the only gate it missed):
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
+- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
+  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
+  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
+  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
+  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
+  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
+  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
+  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
+  (needs the rules installed at build time); a Factur-X / French example.
 
 ## Next (by what stands between the bet and a paying accountant)
 

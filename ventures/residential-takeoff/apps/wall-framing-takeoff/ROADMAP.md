@@ -77,6 +77,14 @@ in order:
    the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
    `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
    or without the kerf; other roof shapes are not checked.
+   Soffit hung across the overhang: **done 2026-12-01** (how-much-soffit-and-fascia). `eaves.mjs` (both
+   editions) laid soffit only in courses parallel to the wall, so a 16 to 20 in overhang took two full
+   courses of 12 in panel: up to 50% over the pieces-across count on the bench's 36 houses. `panelRun:
+   "across"` cuts one piece the overhang deep per panel width of eave and packs them into stock panels; the
+   calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
+   test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
+   fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
+   moves pinned totals: a later run should flip it and re-pin), no channel allowance off the piece length.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
@@ -665,8 +673,16 @@ From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audit
 the first audit of this paid edition (it met the bar; craft and fitness 2):
 
 - Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
-  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`); counting
-  the members is still to do.
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`).
+  **Counted 2026-12-01** (rake-overhang-framing): `roof.rakeFraming` ({method: auto, ladder,
+  lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
+  A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
+  too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
+  back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
+  example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
+  and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
+  editions, hand arithmetic). Not done: the rake's nails and hangers in `fasteners.mjs`; the outline
+  (all-hip and mixed) roofs' gable ends (`hipframe.mjs`); no real roof's rake order compared.
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
   more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
   **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between

@@ -230,6 +230,14 @@ Everything runs in your browser. Your designs are never uploaded, and there are 
 
 ## License and support
 
-MIT (see `LICENSE`). If it saved you a trip to the yard, [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) or [Buy Me a Coffee](https://buymeacoffee.com/duncanhaywood) are optional and change nothing about the tool.
+All rights reserved; the source is visible (see `LICENSE`). If it saved you a trip to the yard, [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) or [Buy Me a Coffee](https://buymeacoffee.com/duncanhaywood) are optional and change nothing about the tool.
 
 **Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).
+
+## Known gaps
+
+From the first quality audit, 2026-12-01 ([audit file](../../portfolio/quality/audits/2026-12-01-shed-designer.json)):
+
+- **Panel siding clearance.** The ground-clearance warning covers lap siding only. On the 8x10, 8x12 classic, 10x12, 12x16 and 8x8 presets, T1-11 panel siding starts 5-1/2" above the gravel without a warning; IRC 2021 R317.1 item 5 asks for 6" or treated or naturally durable wood (`model.mjs`, the `lapSpec && sidingBottom` warning).
+- **"What it does not do" above is stale.** Headers are sized by load in `headerFor` (not the 2x6/2x8/2x10 rule of thumb), `checks.mjs` has uplift, racking, connection and foundation checks (each a screening check with its own limits, listed on `shed-plans-with-cut-list.html`), and the lean-to style is a single-slope roof. The list and the worked page's "When to use something else" need rewriting against the code.
+- `structure.mjs` is a copy of `ventures/open-house-plans/structure.mjs` with no test keeping the two in step, and `model.mjs` is one 2,600-line module.
