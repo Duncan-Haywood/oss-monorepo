@@ -3707,6 +3707,25 @@ nothing to copy. No customers yet. Paid plans are dark
   (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
   excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
   `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, West Virginia (2026-12-01, every plan, state-bond-claims-west-virginia): W. Va. Code
+  § 38-2-39, read on code.wvlegislature.gov (which timed out for the 2026-11-27 to 29 runs and answered
+  this day), with § 5-22-1(e) for the payment bond on bid construction contracts. The statute sets no
+  notice and no suit date, so `STATE_BOND_RULES.WV` has one undated step for everyone ("make your claim
+  on the payment bond as the bond's own terms say", waiting on "the bond's own claim terms") and notes on
+  what it does say: no lien on public buildings or their land, the bond recorded with the clerk of the
+  county court (so a copy is there), its amount, the cash or securities alternative, and PayApps'
+  suggestion, labelled as not the statute's, to give written notice by certified mail as soon as
+  payment is late. `remoteTier` quotes "delivered to him" (the contractor) for the tier question
+  instead of the generic caution. The front door gains `west-virginia-payment-bond-claims.html` (nav,
+  hub row and counts, llms.txt, sitemap), and its sign-up paragraph no longer says the job page dates
+  the steps for a state where nothing can be dated from the job's days (Alabama, Colorado, Delaware,
+  Kansas, South Dakota, Wyoming and West Virginia; `neverDated` in `bond-states.mjs`). The customer post
+  gains a West Virginia section; the marketing site says forty states (catalogue re-exported). Tests:
+  `src/shared/state-bond.test.ts` (WV on every tier, nothing dated, the remote-tier words, the notes),
+  `pay-app-guides/page.test.mjs` (hub row on the official host, the source excerpt). Not done:
+  Connecticut, New Hampshire, Wisconsin and Illinois still time out; Arkansas, Georgia, Tennessee and
+  Mississippi publish only through Lexis (403); Indiana not tried this run; Vermont has no
+  general little Miller Act (entries below).
 - Public jobs, part 2, New Mexico (2026-11-29, every plan, state-bond-claims-new-mexico): NMSA 1978,
   §§ 13-4-18, 13-4-19, read on NMOneSource, the New Mexico Compilation Commission's official
   compilation (Chapter 13 as its PDF). Two steps: the 90-day notice to the contractor by registered
@@ -4371,5 +4390,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico; West Virginia 2026-12-01, state-bond-claims-west-virginia), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)
