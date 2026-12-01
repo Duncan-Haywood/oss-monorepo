@@ -423,3 +423,29 @@ test("NRCS storms: a 24-hour duration and a depth are required, and one storm ca
   // the default example is unchanged: both storms from the IDF curve
   assert.deepEqual(analyze(sampleInput()).storms.map((s) => s.pattern), ["idf", "idf"]);
 });
+
+test("peakOnly routing returns the full route's peak outflow exactly", () => {
+  // The sizing searches route with peakOnly, which stops one step after the
+  // inflow ends; the peak must be the one the full drain would report.
+  const p = parseInput(sampleInput());
+  let checked = 0;
+  for (const [length, width] of [[100, 60], [400, 300]]) {
+    const S = (h) => pondStorage(h, { length, width, sideSlope: p.sideSlope });
+    for (const pattern of ["idf", "II"]) {
+      const rain = pattern === "idf" ? alternatingBlock(p.storms[1].idf, p.durationHr * 60, p.dtMin) : nrcsHyetograph("II", 6, p.dtMin);
+      const inflow = hydrograph({ areaAc: p.areaAc, cn: p.postCN, tcHr: p.postTcHr, rain, dtMin: p.dtMin }).flow;
+      for (const d of [0.05, 1.2]) {
+        for (const [crest, L] of [[Infinity, 0], [1, 2], [2.5, 20]]) {
+          {
+            const weirType = checked % 2 ? "suppressed" : "contracted";
+            const o = (h) => outletFlow(h, { orificeDiameter: d, weirCrest: crest, weirLength: L, cd: 0.6, cw: 3.33, weirType });
+            const full = route(inflow, p.dtMin, S, o);
+            assert.equal(route(inflow, p.dtMin, S, o, { peakOnly: true }).peakOut, full.peakOut, JSON.stringify({ length, width, pattern, d, crest, L, weirType }));
+            checked++;
+          }
+        }
+      }
+    }
+  }
+  assert.equal(checked, 24);
+});

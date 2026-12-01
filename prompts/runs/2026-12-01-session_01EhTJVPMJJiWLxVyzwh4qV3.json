@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVPMJJiWLxVyzwh4qV3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:55:54Z",
+  "ended": "2026-12-01T10:02:29Z",
+  "wall_minutes": 6.79,
+  "tokens_in": 3968620,
+  "tokens_out": 23986,
+  "cost_usd": 2.0888,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21003",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets listed cmmc ROADMAP:55's 'Not done' (a cost objective fed from the log) as an open gap although a later Done entry (objective-from-ncr-log) closed it; reading the entry first as it advises caught it, but the scan could skip Not-done notes a later Done entry names."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: this is an in-app feature slice; the marketing page sentence and README were extended instead, and a post on one objective feed would be thin (consolidation direction 2026-11-24).",
+      "did": "Updated cmmc-site pages.mjs feature line, README and ROADMAP.",
+      "result": "Shipped feature with marketing copy current."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Start-here pointed to demand pages, but a past run's Not-done gap (fed objectives from other in-app figures) was a ready table-stakes feature needing no outside source, while this session cannot reach any outside host.",
+      "did": "Built gauge-list objective feeds (claim objective-from-gauges-suppliers).",
+      "result": "Merged with full cmmc suite green locally."
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry)",
+    "ventures/cmmc/apps/cmmc/README.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 16 alerts all claimed (exit 3). Ideas inbox empty. Payapps deploy red is owned by open PR #20995 (another run, CI running) so left to it. Local: pnpm test unit 889 / worker 269 pass, typecheck, biome ci clean, run_venture_tests.py cmmc 0 failed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3406d0f5-6ff2-575d-b1e3-952cfb794b19",
+    "transcripts": 1,
+    "first": "2026-12-01T09:55:54Z",
+    "last": "2026-12-01T10:02:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 78,
+        "output": 23986,
+        "thinking": 4374,
+        "cache_read": 3864041,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104501,
+        "api_equivalent_usd": 2.0888,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 78,
+      "output": 23986,
+      "thinking": 4374,
+      "cache_read": 3864041,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104501,
+      "api_equivalent_usd": 2.0888,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 41
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.79,
+      "active_minutes": 6.79,
+      "model_minutes": 3.55,
+      "tool_minutes": 3.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two objective feeds with shared logic, service wiring, UI, unit and worker tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 287.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
