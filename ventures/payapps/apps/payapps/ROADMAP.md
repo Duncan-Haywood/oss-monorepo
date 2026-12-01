@@ -2456,6 +2456,20 @@ nothing to copy. No customers yet. Paid plans are dark
   retainage waits on getting all of them to the GC in one delivery it can check off; Procore and
   Buildertrend keep close-out documents with files, and part 1 tracked only their dates
   (portfolio bets.md, #1).
+- **Close-out, part 4: the checklist's events in the job history** (2026-12-01, every plan,
+  closeout-history-events): adding a close-out document, the standard list (one row naming what it
+  added), and each change now write the job history, as RFIs do: sent to the GC (and a re-dated or
+  cleared sent date, with the date it replaced), accepted by the GC and by whom (a new name on the
+  same day is its own row), acceptance taken off, marked not required with the reason, required
+  again (with the reason it had), removal from the checklist, and any other field as one "changed"
+  row naming the fields (name, kind, where it is required, due date, note). Values sent back
+  unchanged write nothing; the sample job writes nothing. Rules in `closeoutEvents`
+  (`src/shared/job-history.ts`, pure, `src/shared/job-history-closeout.test.ts`); the route reads
+  the document before and after (`getCloseoutItem`), `routes/org/closeout.ts`; worker test in
+  `test/worker/closeout.test.ts`. Why: retainage is the sub's last and slowest money, and a GC that
+  says a warranty letter or the as-builts never arrived is answered by when it was sent, when and by
+  whom it was accepted, and who marked a document not required and why; until now the history kept
+  only the files (portfolio bets.md, #1).
 - **Close-out, part 3: retainage waiting on close-out** (2026-11-27, every plan,
   closeout-part-3-cash-report): on the cash report, a finished job with retainage held now reads its
   close-out checklist with its punch list (the job page's `closeoutReadiness`). While punch items or
@@ -3931,11 +3945,9 @@ nothing to copy. No customers yet. Paid plans are dark
 - RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
   done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
   offered as change order backup, if people ask
-- Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
-  email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
-  with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
-  close-out events beyond files in the job history (sent, accepted, not required), if contractors
-  use the checklist.
+- Close-out, part 5: (part 4, the checklist's events in the job history, done 2026-12-01,
+  closeout-history-events) a document's own history on its checklist row (the job history filtered
+  to it, as one change order's history is), if contractors ask.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
   in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
   beyond photos in the job history, and a line on the
