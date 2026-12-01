@@ -1026,6 +1026,8 @@ export const projectInsuranceRequirements = sqliteTable(
       .notNull()
       .default(false),
     umbrellaCounts: integer("umbrella_counts", { mode: "boolean" }).notNull().default(false),
+    /** The company asks the same of its lower-tier subs on the job (migration 0123). */
+    flowsDown: integer("flows_down", { mode: "boolean" }).notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -1135,7 +1137,7 @@ export const jobCostEntries = sqliteTable(
     /**
      * The QuickBooks vendor the imported line was paid to ("<realm>:<vendor id>"), so a later
      * import of the same vendor takes the name saved here (renamed or merged since) rather than
-     * QuickBooks' spelling (migration 0123). Null for typed costs and for a payee that is not a vendor.
+     * QuickBooks' spelling (migration 0124). Null for typed costs and for a payee that is not a vendor.
      */
     qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
@@ -1179,7 +1181,7 @@ export const jobCostCommitments = sqliteTable(
      * unique per org so an order line is never imported twice (migration 0053). Null when typed.
      */
     qboSource: text("qbo_source"),
-    /** The QuickBooks vendor the order is to ("<realm>:<vendor id>"), as on costs (migration 0123). */
+    /** The QuickBooks vendor the order is to ("<realm>:<vendor id>"), as on costs (migration 0124). */
     qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),

@@ -329,6 +329,7 @@ export const MODULES: readonly ModuleData[] = [
       'A "Follow up" card on the quote log: quotes due today, longest overdue first, with contact, total, sent day, valid-until, estimator and the last note',
       '"Log follow-up" records what happened and the next day: in 1 to 14 days, a date, or no more follow-ups',
       '"Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email\'s thread, with the PDF again if you like, and it is logged with the next day',
+      "A shop follow-up template on the rate card, with the contact, quote number, sent day and estimator filled in, so every follow-up starts in the shop's own words; an admin can save an edited follow-up as the template",
       "One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow",
       "Quotes expire the day after their valid-until day, and Revise starts the next revision",
       "The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
@@ -555,7 +556,7 @@ export const MODULES: readonly ModuleData[] = [
       "Operations done, recorded per part as the traveler's Op 10, 20, 30 are signed off: shop load plans only the rest, so a job half through frees its machines and the next quote's lead time moves up",
     ],
     limits: [
-      "An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type",
+      "An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; one with a clock running now goes on its machine first, ahead of jobs due earlier, since the floor finishes what is in the machine; finishing, outside-service and shipping days count only as the number you type",
       'A machine with no hours a day or a line with no cycle time is listed as "can\'t plan" with the reason',
     ],
     guides: [

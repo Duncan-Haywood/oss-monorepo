@@ -42,6 +42,7 @@ import { listNcrRows } from "../nonconforming";
 import { getOrg } from "../orgs";
 import { listObjectiveRows } from "../quality-objectives";
 import { listSuppliers } from "../suppliers";
+import { feedReceipts } from "../suppliers/receipts";
 
 export type ReviewRow = typeof managementReview.$inferSelect;
 
@@ -116,7 +117,7 @@ function previousFinal(rows: readonly ReviewRow[], r: Pick<ReviewRow, "id" | "he
 /** Everything the figures are worked out from, read once for all the drafts on a page. */
 async function loadRecords(ctx: AppContext, orgId: string) {
   const on = today(ctx);
-  const [cas, audits, findings, gauges, cals, suppliers, incidents, objectives, ncrs] =
+  const [cas, audits, findings, gauges, cals, suppliers, incidents, objectives, ncrs, receipts] =
     await Promise.all([
       ctx.db.select().from(correctiveAction).where(eq(correctiveAction.orgId, orgId)).all(),
       ctx.db.select().from(internalAudit).where(eq(internalAudit.orgId, orgId)).all(),
@@ -143,6 +144,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
         .all(),
       listObjectiveRows(ctx, orgId),
       listNcrRows(ctx, orgId),
+      feedReceipts(ctx, orgId),
     ]);
   const auditOn = new Map(audits.map((a) => [a.id, a.completedOn ?? a.plannedOn]));
   return {
@@ -170,6 +172,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
     })),
     objectives,
     ncrs,
+    receipts,
   } satisfies Omit<FactsInput, "periodFrom" | "periodTo" | "previous">;
 }
 

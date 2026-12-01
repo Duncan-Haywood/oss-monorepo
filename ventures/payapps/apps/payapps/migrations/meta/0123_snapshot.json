@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "49d6b219-aa3c-4ba5-8497-afefdfcf1cef",
+  "id": "9ed5f0f9-5349-4b49-bdc0-9e0955723b82",
   "prevId": "4b79c934-69c5-49c6-acbf-027143ef386b",
   "tables": {
     "account": {
@@ -5188,13 +5188,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5233,14 +5226,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_commitments_qbo_vendor_idx": {
-          "name": "job_cost_commitments_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5395,13 +5380,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "qbo_vendor_id": {
-          "name": "qbo_vendor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5441,14 +5419,6 @@
             "qbo_source"
           ],
           "isUnique": true
-        },
-        "job_cost_entries_qbo_vendor_idx": {
-          "name": "job_cost_entries_qbo_vendor_idx",
-          "columns": [
-            "org_id",
-            "qbo_vendor_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -7495,6 +7465,14 @@
         },
         "umbrella_counts": {
           "name": "umbrella_counts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "flows_down": {
+          "name": "flows_down",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -10748,6 +10726,28 @@
         },
         "waiver_of_subrogation": {
           "name": "waiver_of_subrogation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "each_occurrence_cents": {
+          "name": "each_occurrence_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "aggregate_cents": {
+          "name": "aggregate_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "primary_noncontributory": {
+          "name": "primary_noncontributory",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,

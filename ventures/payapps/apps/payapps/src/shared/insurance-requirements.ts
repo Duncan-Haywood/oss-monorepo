@@ -35,6 +35,11 @@ export interface InsuranceRequirement {
   primaryNoncontributory: boolean;
   /** The GC accepts an umbrella or excess policy toward this coverage's limits. */
   umbrellaCounts: boolean;
+  /**
+   * The company requires the same of its own lower-tier subs (a flow-down clause): their
+   * certificates on this job are checked against it (src/shared/sub-certificates.ts). Absent: no.
+   */
+  flowsDown?: boolean;
 }
 
 /** A certificate as the check reads it: dates, limits and the endorsements it shows. */

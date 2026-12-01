@@ -9,6 +9,7 @@
 // not judge whether an objective is a good one. Shared by the Worker and the SPA; everything is pure.
 
 import { isIsoDate } from "./affirmation";
+import { type FeedReceipt, receiptsOnTimeMonth, receiptsRejectedMonth } from "./supplier-receipts";
 
 export const QUALITY_OBJECTIVES_CLAUSE_ID = "iso9001-6.2";
 export const MAX_OBJECTIVES_PER_ORG = 50;
@@ -330,12 +331,13 @@ export function objectivesCsv(objectives: readonly QualityObjectiveLike[]): stri
 // Several objectives most shops track are already in the app's own records. From the NCR log: how
 // many NCRs were raised, how many pieces were found wrong, and what they cost. From the gauge list
 // (ISO 9001 7.1.5): the share of calibrations that fell due in the month and were done on time, and
-// how many gauges were found out of tolerance. An objective can take its monthly results from one of
+// how many gauges were found out of tolerance. From the receiving log (8.4): the share of supplier
+// deliveries that arrived by the promised date, and the pieces rejected at receiving. An objective can take its monthly results from one of
 // these instead of being typed in. Only months that have ended are filled (a running figure for the
 // current month would read as "met" for an at-most target until the month's records came in), from
 // the objective's first month to the month it was retired. A month with nothing in the record is a
 // real figure, not a gap: the record is the record. NCRs count by the day the parts were found,
-// calibrations by the day they were done or fell due.
+// calibrations by the day they were done or fell due, deliveries by the day they arrived.
 
 export const OBJECTIVE_FEEDS = [
   "manual",
@@ -344,14 +346,18 @@ export const OBJECTIVE_FEEDS = [
   "ncr_cost",
   "cal_on_time",
   "cal_out_of_tolerance",
+  "sup_on_time",
+  "sup_rejected",
 ] as const;
 export type ObjectiveFeed = (typeof OBJECTIVE_FEEDS)[number];
 export type DerivedFeed = Exclude<ObjectiveFeed, "manual">;
 export type NcrFeed = Extract<DerivedFeed, `ncr_${string}`>;
 export type GaugeFeed = Extract<DerivedFeed, `cal_${string}`>;
+export type ReceiptFeed = Extract<DerivedFeed, `sup_${string}`>;
 
 export const isNcrFeed = (f: ObjectiveFeed): f is NcrFeed => f.startsWith("ncr_");
 export const isGaugeFeed = (f: ObjectiveFeed): f is GaugeFeed => f.startsWith("cal_");
+export const isReceiptFeed = (f: ObjectiveFeed): f is ReceiptFeed => f.startsWith("sup_");
 
 export const FEED_LABEL: Record<ObjectiveFeed, string> = {
   manual: "Typed in each month",
@@ -360,11 +366,13 @@ export const FEED_LABEL: Record<ObjectiveFeed, string> = {
   ncr_cost: "Cost of nonconforming parts (from the NCR log)",
   cal_on_time: "Calibrations done on time (from the gauge list)",
   cal_out_of_tolerance: "Gauges found out of tolerance (from the gauge list)",
+  sup_on_time: "Supplier deliveries on time (from the receiving log)",
+  sup_rejected: "Pieces rejected at receiving (from the receiving log)",
 };
 
 /** The record a derived feed reads, as the register names it on screen. */
 export function feedSource(f: ObjectiveFeed): string {
-  return isGaugeFeed(f) ? "the gauge list" : "the NCR log";
+  return isGaugeFeed(f) ? "the gauge list" : isReceiptFeed(f) ? "the receiving log" : "the NCR log";
 }
 
 /** What the form fills in when a feed is picked; the shop can still change all of it. */
@@ -398,6 +406,17 @@ export const FEED_DEFAULTS: Record<
     unit: "gauges",
     direction: "at_most",
   },
+  sup_on_time: {
+    measure:
+      "Supplier deliveries received in the month on or before the promised date / deliveries received with a promised date",
+    unit: "%",
+    direction: "at_least",
+  },
+  sup_rejected: {
+    measure: "Pieces rejected at receiving inspection in the month",
+    unit: "pieces",
+    direction: "at_most",
+  },
 };
 
 export interface FeedNcr {
@@ -423,6 +442,7 @@ export interface FeedCalibration {
 export interface FeedSources {
   ncrs?: readonly FeedNcr[];
   calibrations?: readonly FeedCalibration[];
+  receipts?: readonly FeedReceipt[];
 }
 
 const refsListed = (refs: string[]) =>
@@ -522,9 +542,12 @@ export function derivedMonth(
   sources: FeedSources,
   month: string,
 ): { value: number; note: string } {
-  return isGaugeFeed(feed)
-    ? gaugeFeedMonth(feed, sources.calibrations ?? [], month)
-    : feedMonth(feed, sources.ncrs ?? [], month);
+  if (isGaugeFeed(feed)) return gaugeFeedMonth(feed, sources.calibrations ?? [], month);
+  if (isReceiptFeed(feed))
+    return feed === "sup_on_time"
+      ? receiptsOnTimeMonth(sources.receipts ?? [], month)
+      : receiptsRejectedMonth(sources.receipts ?? [], month);
+  return feedMonth(feed, sources.ncrs ?? [], month);
 }
 
 /**
