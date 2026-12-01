@@ -4,6 +4,7 @@
 // the separate confidential list § 1904.29(b)(6) requires, and is read only by editors. Every plan:
 // any contractor with more than ten employees keeps the log. Every query filters by org.
 import type { OshaCaseDto, OshaLogDto, OshaYearDto } from "@shared/api/types";
+import { joinAddress } from "@shared/osha-ita";
 import {
   caseProblems,
   coverage,
@@ -75,6 +76,10 @@ function yearDto(year: number, r: YearRow | undefined): OshaYearDto {
     year,
     establishmentName: r?.establishmentName ?? null,
     establishmentAddress: r?.establishmentAddress ?? null,
+    establishmentStreet: r?.establishmentStreet ?? null,
+    establishmentCity: r?.establishmentCity ?? null,
+    establishmentState: r?.establishmentState ?? null,
+    establishmentZip: r?.establishmentZip ?? null,
     naics: r?.naics ?? null,
     peakEmployees: r?.peakEmployees ?? null,
     averageEmployees: r?.averageEmployees ?? null,
@@ -290,9 +295,21 @@ export async function saveOshaYear(
   year: number,
   f: Partial<OshaYearFields>,
 ): Promise<OshaYearDto> {
+  const parts = {
+    street: blank(f.establishmentStreet?.trim()),
+    city: blank(f.establishmentCity?.trim()),
+    state: blank(f.establishmentState?.trim().toUpperCase()),
+    zip: blank(f.establishmentZip?.trim()),
+  };
+  // The 300A prints one address line: the parts joined when any is typed, else the line as typed.
+  const anyPart = Object.values(parts).some(Boolean);
   const set = {
     establishmentName: blank(f.establishmentName),
-    establishmentAddress: blank(f.establishmentAddress),
+    establishmentAddress: anyPart ? joinAddress(parts) : blank(f.establishmentAddress),
+    establishmentStreet: parts.street,
+    establishmentCity: parts.city,
+    establishmentState: parts.state,
+    establishmentZip: parts.zip,
     naics: blank(f.naics),
     peakEmployees: f.peakEmployees ?? null,
     averageEmployees: f.averageEmployees ?? null,

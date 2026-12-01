@@ -437,3 +437,82 @@ describe("operations done", () => {
     expect(behind(1)?.workingDays).toBe(1);
   });
 });
+
+describe("time clocked on operations under way", () => {
+  // Op 1: 8 h on the mill (60 + 100 x 4.2 min); op 2: 8 h on the 16 h/day lathe (100 x 4.8 min).
+  const line = (
+    clockedMinutes?: Record<number, number>,
+    doneOps = 0,
+  ): LoadJob["lines"][number] => ({
+    partNumber: "BRK-1",
+    starts: 100,
+    operations: [op("mill", 60, 4.2), op("lathe", 0, 4.8)],
+    doneOps,
+    clockedMinutes,
+  });
+
+  it("books an operation's quoted time less the time clocked on it", () => {
+    // 6 h of the mill's 8 h clocked: 2 h left (a quarter mill day), then the lathe's half day.
+    const load = shopLoad([job("J", null, [line({ 1: 360 })])], [mill, lathe], MON);
+    expect(load.jobs[0]).toMatchObject({
+      hours: 10,
+      clockedHours: 6,
+      opsPastQuote: 0,
+      workingDays: 1,
+      finishOn: MON,
+    });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({
+      hours: 2,
+      bookedDays: 0.25,
+      jobs: 1,
+    });
+    // Nothing clocked: the whole quote, as before.
+    expect(shopLoad([job("J", null, [line()])], [mill, lathe], MON).jobs[0]).toMatchObject({
+      hours: 16,
+      clockedHours: 0,
+      workingDays: 2,
+    });
+  });
+
+  it("an operation clocked past its quote counts nothing left and is flagged", () => {
+    // 9 h clocked on an 8 h operation: no mill time left, only the lathe's 8 h.
+    const load = shopLoad([job("J", null, [line({ 1: 540 })])], [mill, lathe], MON);
+    expect(load.jobs[0]).toMatchObject({ hours: 8, clockedHours: 8, opsPastQuote: 1 });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({ hours: 0, jobs: 1 });
+  });
+
+  it("ignores time on operations already marked done, and odd figures", () => {
+    // Op 1 done: its clocked time changes nothing; op 2 has 2 h of its 8 h clocked.
+    const done = shopLoad([job("J", null, [line({ 1: 480, 2: 120 }, 1)])], [mill, lathe], MON);
+    expect(done.jobs[0]).toMatchObject({ hours: 6, clockedHours: 2, opsPastQuote: 0 });
+    const odd = shopLoad(
+      [job("J", null, [line({ 1: -30, 2: Number.NaN, 7: 600 })])],
+      [mill, lathe],
+      MON,
+    );
+    expect(odd.jobs[0]).toMatchObject({ hours: 16, clockedHours: 0 });
+  });
+
+  it("a blank cycle time is still a problem, clocked or not", () => {
+    const blank: LoadJob["lines"][number] = {
+      partNumber: "P",
+      starts: 10,
+      operations: [op("lathe", 0, null)],
+      clockedMinutes: { 1: 30 },
+    };
+    const load = shopLoad([job("J", null, [blank])], [lathe], MON);
+    expect(load.jobs[0]?.problems).toEqual(["P: an operation with no cycle time"]);
+    expect(load.jobs[0]).toMatchObject({ clockedHours: 0 });
+  });
+
+  it("a new quote's lead time moves up as the backlog's clocked time grows", () => {
+    const inputs = { ...emptyCostInputs(), quantities: [100], operations: [op("mill", 60, 4.2)] };
+    const behind = (clocked?: Record<number, number>) =>
+      leadTimes(inputs, "NEW", [job("J1", null, [line(clocked)])], [mill, lathe], MON)[0];
+    expect(behind()?.workingDays).toBe(2);
+    // The job's 8 h mill op, then the new one's 8 h: done on day 2. 4 h clocked: 0.5 to 1.5, still
+    // day 2. All 8 h clocked: the new one runs 0 to 1, day 1.
+    expect(behind({ 1: 240 })?.workingDays).toBe(2);
+    expect(behind({ 1: 480 })?.workingDays).toBe(1);
+  });
+});

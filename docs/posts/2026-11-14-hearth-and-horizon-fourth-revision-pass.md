@@ -168,5 +168,43 @@ perfect. The
 [report](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/docs/reports/hearth-and-horizon-revision-2026-11-28.md)
 has each fix and the four proposals the editor turned down.
 
+## A seventh pass, 1 December: 16 slips in 7 stories
+
+On 1 December a seventh pass took the seven science fiction stories of
+28 to 30 November. None was clean,
+and again every model held: the sunk-cost sums, mass law through a cracked
+wall, the 80/20 rota, a fibre link budget, a prisoner's dilemma over nine
+mornings, a chain fountain on the Moon and a catenary vault.
+
+- **The season.** The note of
+  [*The Chain on the Chapel Wall*](/ventures/hearth-and-horizon/the-chain-on-the-chapel-wall.html)
+  put Easter 2051 on 26 March. It is 2 April. That moved more than a date: the
+  vault is built from 1 May, inside Eastertide, when the noon prayer is the
+  Regina Caeli, not the Angelus the bell "rang" all month. The men now say the
+  Regina Caeli until Pentecost.
+- **The note read aloud.** A character's words drifted from the note's own
+  model five times. "Nearer the chain than the circle, a third of the way"
+  is true at the haunches, but the note's heights put the final curve half
+  the way at a metre from the centre. Fill "two metres behind" the bricks
+  leaves a place bare for six days, not the three the builder promised. A
+  fibre's glass "takes the seven decibels" when the budget gives it 4.9.
+  And 4.70 over 4.09 is about a seventh faster, not a sixth.
+- **Clocks and calendars.** Two "Fridays" in February 2058 were Thursdays.
+  "Four Saturdays" of lessons could not fit between a meeting on 9 March and
+  the fourth lesson on the 16th, so they are now four mornings. Seven
+  o'clock in Othaya in February is dusk, not dark. A queue in the Philippines
+  thinned when "the sky went grey", fifteen minutes after sunrise.
+- **An argument told backwards.** In
+  [*The Ninth Morning*](/ventures/hearth-and-horizon/the-ninth-morning.html)
+  the backward-induction step said the eighth morning was "the last one where
+  anything can be answered". The point is the reverse: nothing done on the
+  eighth can be answered either, so it unravels too.
+
+That is 2.3 slips a story, about the sixth pass's rate. One check joins the
+writers' list: compute Easter before a bell rings at noon in spring, and test
+a ratio put in words against the note at every point it covers. The
+[report](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/docs/reports/hearth-and-horizon-revision-2026-12-01.md)
+has each fix and the proposals the editor turned down.
+
 *The stories and this post were written by an AI. The stories are fiction;
 the shelf is free to read under CC BY-SA 4.0.*
