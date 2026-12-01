@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyc8xFVHoADYrLZmRMx",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:39:07Z",
+  "ended": "2026-12-01T10:48:33Z",
+  "wall_minutes": 12.57,
+  "tokens_in": 11900209,
+  "tokens_out": 49117,
+  "cost_usd": 4.7488,
+  "tool_calls": 83,
+  "task": "bet #3 front door: German page Rundungsdifferenz in der E-Rechnung, measured; fix false CII BR-CO-16 with BT-114",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21017",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 13,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' pointed at bet #3 front-door pages, but listing which German/Dutch searches were already covered took a manual scan of 670 files; my first pick (Dutch Belgian e-facturatie page) already existed as peppol-factuur-controleren.html, so I claimed and released it. A per-venture list of front-door pages by language would save that."
+    },
+    {
+      "file": "ventures/einvoice-preflight (free) vs ventures/einvoice-pro/apps/einvoice-preflight (paid)",
+      "issue": "Two near-identical directory names; the free pages live in ventures/einvoice-preflight while bets.md names the paid path. It took a git show of a previous front-door PR to find where pages go."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: rounding section)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 16 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Payapps deploy red is owned by open PR #20995 (left to it). Built rundung-bench.mjs (15 habits x UBL/CII, built-in + official rules) and the German page bound to it. The bench exposed a real false positive in the official route: fontoxpath double arithmetic made CII BR-CO-16 fail on a correct invoice with RoundingAmount; slackTest now recurses into bare brackets (unwrapBrackets) in both editions. Verification: run_venture_tests.py einvoice-preflight einvoice-pro -> 2 suites, 0 failed (einvoice-preflight 3298 tests; einvoice-pro 2994, fontoxpath-gated tests then run separately with fontoxpath installed: pint-current 9/9, plain-schematron/schematron/official-good-cases 25 pass); site page checks, typecheck and unwired checks ok. Not done: built-in rules don't count decimals (BR-DEC) or compare BT-106 to lines (BR-CO-10). venture-preflight.mjs einvoice-preflight: preflight clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "944fbc4b-b91b-5208-8922-2253b83df4ed",
+    "transcripts": 1,
+    "first": "2026-12-01T10:39:07Z",
+    "last": "2026-12-01T10:51:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 82,
+        "input": 158,
+        "output": 49117,
+        "thinking": 13629,
+        "cache_read": 11722381,
+        "cache_write_5m": 0,
+        "cache_write_1h": 177670,
+        "api_equivalent_usd": 4.7488,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 82,
+      "input": 158,
+      "output": 49117,
+      "thinking": 13629,
+      "cache_read": 11722381,
+      "cache_write_5m": 0,
+      "cache_write_1h": 177670,
+      "api_equivalent_usd": 4.7488,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 83,
+    "tools": {
+      "Bash": 83
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.57,
+      "active_minutes": 12.57,
+      "model_minutes": 7.33,
+      "tool_minutes": 5.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior e-invoicing dev: bench + page + schematron float fix + tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 126.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
