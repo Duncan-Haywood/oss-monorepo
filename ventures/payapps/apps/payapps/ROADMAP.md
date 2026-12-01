@@ -37,6 +37,20 @@ nothing to copy. No customers yet. Paid plans are dark
   CSV for NAICS 2381 at 100 or more, and a check of the file on OSHA's test site
   (preview.osha.gov/injuryreporting/ita needs an ITA account, which only the owner can open).
 
+- California proof of notice lists the receipts on file (2026-12-01, Crew and up, with lien waivers;
+  ca-proof-receipts-listed; the "Not done" of California notices part 3 and the Next list's
+  California preliminary notice part 4). The § 8118 proof of notice declaration printed § 8118(b)'s
+  checklist of mail documents to attach, but not which of them the sub had already kept with the
+  record, so whoever filed it had to open the job to see what to staple on. The PDF now adds
+  "Documents on file for this notice (attach a copy of each)": each file kept with the notice
+  record, oldest first, by name and kind (mailing receipt, proof of delivery, other); the signed
+  declaration is left out, being the proof itself. No files, no list. `caProofOfNotice`'s
+  `filesKept` (`packages/lien-waivers/src/ca-proof.ts`), `noticeFilesKept`
+  (`services/payapps/notice-files.ts`, read after the record's org and job check). Tests:
+  `packages/lien-waivers/test/ca-proof.test.ts` (order, placement, blank names, none),
+  `test/worker/ca-notice-files.test.ts` (two receipts and a signed copy uploaded; the PDF lists the
+  two in order, not the signed one). Not done: Code Civ. Proc. § 2015.5's perjury sentence (its
+  official text is still not in the snapshot).
 - The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
   Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
   and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
@@ -1368,7 +1382,8 @@ nothing to copy. No customers yet. Paid plans are dark
   deleting the job clears them too). A company that drops below Crew still lists and downloads the
   proof it kept. Rows in `lien_notice_files` (migration 0042); service
   `services/payapps/notice-files.ts`; worker test `test/worker/ca-notice-files.test.ts`. Not done:
-  listing the attached receipts on the § 8118 proof PDF, and the § 2015.5 perjury sentence.
+  listing the attached receipts on the § 8118 proof PDF (done 2026-12-01, ca-proof-receipts-listed),
+  and the § 2015.5 perjury sentence.
 
 - Lien deadline per job (2026-11-27, every plan; job-lien-deadlines). The job page's "Lien deadline"
   panel takes the property's state, whether the job is residential (where the state has a shorter
@@ -2735,7 +2750,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (Crew win makes a material PO with its tax and an equipment PO on the right lines; opt-out). The
   estimating page on the marketing site says so (catalogue re-exported). Not done: a supplier column
   read by the spreadsheet import (landed next entry), the PO number a
-  person gives the order once placed (edited on the job-cost page as for any commitment).
+  person gives the order once placed (landed 2026-12-01, commitment-po-number-edit, below).
 
 - Estimates, part 2, the supplier or sub read by the spreadsheet import (2026-12-01, every plan,
   estimate-import-supplier): the import now reads a "Supplier", "Vendor", "Quoted by", "Subcontractor
@@ -2780,6 +2795,53 @@ nothing to copy. No customers yet. Paid plans are dark
   waivers and certificate gaps all key on the commitment's vendor, so two spellings of one supplier
   split its spend, its waivers and its insurance check in two. Not done: the same matching when a
   person types a commitment on the job-cost page, and merging two spellings already saved.
+
+- Subs and suppliers, two saved spellings of one company merged (2026-12-01, every member reads,
+  Crew and up merges, as job costing is, vendor-spellings-merge): the second Not done of the entry
+  above. A new company page, `/orgs/$orgId/vendors` ("Subs and suppliers", linked beside "Subs'
+  insurance"), lists every sub and supplier saved on the company's purchase orders and subcontracts,
+  cost entries and sub certificates, one row per company on the certificates' `vendorKey`, with where
+  each is saved and its committed total. A company saved two or more ways ("ABC Supply" on two
+  orders, "abc supply, inc." on one order and its invoice, "A.B.C. Supply Co" on a certificate) is
+  listed first with each spelling and its uses; pick the one to keep (offered: the spelling on the
+  most orders and subcontracts, as `knownVendors` picks for a won bid, then the most used, then the
+  most recent) and "Merge" renames the others on every job in one batch, names and `updatedAt` only,
+  so the job-cost totals are unchanged (the worker test compares them). Names that read as different
+  companies ("Fergusen" into "Ferguson", a typo) merge only with `sameCompany: true`, so "ABC Supply
+  West" is never folded in by a slip; a spelling no row carries is refused, as is another company's
+  name. Lower-tier waivers keep the party name they were requested under (a waiver is a record of
+  what was sent and signed, and the waiver list already matches on `vendorKey`). Pure
+  `vendorGroups` and `planMerge` in `src/shared/vendor-spellings.ts`; `vendorDirectory` and
+  `mergeVendorSpellings` in `src/worker/services/payapps/vendors.ts`; `GET /api/orgs/:orgId/vendors`,
+  `POST .../vendors/merge` (`vendorMergeSchema`) in `src/worker/routes/org/vendors.ts`;
+  `src/client/pages/vendors.tsx`. Tests: `src/shared/vendor-spellings.test.ts` (grouping, never a
+  different company, one spelling across tables and spaces, the kept spelling, 100 random spellings
+  total exactly, the merge checks), `test/worker/vendor-spellings.test.ts` (two jobs, a cost and a
+  certificate merged, totals unchanged; the cross-company confirmation; the plan gate and the viewer
+  role; another company's names neither read nor renamed), `test/unit/vendor-merge.test.tsx` (the
+  form posts the picked spelling). The job-cost section of the marketing site says so (catalogue
+  re-exported). Why: the job-cost page, lower-tier waivers and certificate gaps all key on the
+  vendor, so a company saved two ways splits its spend, its waivers and its insurance check in two,
+  and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
+  estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`), and a
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+
+- Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
+  is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
+  suppliers'-quotes entry above. A won bid makes each supplier's order with the reference "Quote on
+  EST-0007"; the page's only edit was the amount, so the supplier's real PO number could not be typed
+  without deleting the order and retyping it (losing the costs matched to it). "Change amount" is now
+  "Edit": PO or subcontract number, vendor, note and amount in one row, sending only what changed
+  through the existing `PATCH .../job-cost/commitments/:id` (no API or migration change; a blank
+  number or note clears it, the API's caps are checked before sending). An order made from the bid and
+  not yet numbered says so under its name ("once the order is placed, click Edit and type its PO
+  number"), to editors only. Pure `commitmentPatch`/`awaitingPoNumber` in
+  `src/client/components/commitment-edit.ts`. Tests: `test/unit/commitment-edit.test.tsx` (only the
+  changed field sent, blank to null, a change order with a new name, every refusal, the bid-made
+  check, the page's Edit to one PATCH, a viewer sees no prompt), `test/worker/job-cost-commitments.test.ts`
+  (number, vendor and note patched and in the CSV export). Why: a buyer reconciles supplier invoices
+  by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
+  names PO-88213.
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
@@ -4026,8 +4088,8 @@ nothing to copy. No customers yet. Paid plans are dark
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
-  once the official text is reachable; the attached receipts listed on the proof PDF (part 3, the
-  job history and the receipts kept with each record, done 2026-11-26)
+  once the official text is reachable (part 3, the job history and the receipts kept with each
+  record, done 2026-11-26; the receipts listed on the proof PDF, done 2026-12-01)
 - Job costing, part 3 is done (2026-11-26): lines picked by class when a company tracks jobs by
   class instead of customer (bills, checks, card charges, vendor credits, journal entries and
   purchase orders, job-costing-part-3-by-class; docs/QUICKBOOKS.md). Next, if people ask: a class

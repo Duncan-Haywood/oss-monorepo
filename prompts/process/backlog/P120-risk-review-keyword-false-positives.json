@@ -1,5 +1,5 @@
 {
-  "id": "P119",
+  "id": "P120",
   "title": "risk_review keyword checks fire on prose: 'session', 'checkout', 'outbound', 'drip', schema.org",
   "status": "done",
   "owner": "agent",
@@ -21,5 +21,10 @@
   "source": null,
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20952",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-01",
+      "note": "Renumbered from P119, which PR #20878's flake item already held (backlog listed a duplicate id). Run record 2026-12-01-session_01AcxTtJTfPRxGSYa6JJjRQg still says P119."
+    }
+  ]
 }

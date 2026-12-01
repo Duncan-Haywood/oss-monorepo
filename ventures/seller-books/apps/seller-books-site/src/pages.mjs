@@ -33,6 +33,7 @@ import {
   TEMPLATE_FILE,
 } from "./inventory-sheet.mjs";
 import { appPrivacyUrl, launch, signupUrl } from "./launch.mjs";
+import { LEGAL_PATHS, legalBodyHtml, legalBodyMarkdown, legalDoc } from "./legal.mjs";
 import {
   CALENDAR_YEAR,
   estimatedDueDates,
@@ -6603,6 +6604,7 @@ ${cards}
     <li>An order is one sale on one platform, whatever the number of items in it.</li>
     <li>${open ? "On a paid plan, going over its orders in a busy month never locks anything; if it keeps happening the billing page suggests the next plan, and you choose. The Free plan's 25 orders a month is a hard limit: an import that would pass it is refused, with the reason." : "If you go over your plan's orders in a busy month, nothing stops working. If it keeps happening we'll suggest the next plan; you choose."}</li>
     <li>Annual plans cost ten times the monthly price.</li>
+    <li>Cancel any time, and a full refund is available within 30 days of your first paid payment: see the <a href="${href("/refunds")}">refund policy</a> and the <a href="${href("/terms")}">terms of service</a>.</li>
     <li>${open ? "Prices may change before paid plans go on sale; anyone on the Free plan sees the price before being asked to pay." : "Early-access members will see the final price before they're asked to pay anything."}</li>
   </ul>
   ${notTaxAdvice}
@@ -6614,7 +6616,7 @@ ${lead}${open && !paidOn ? " Paid plans are not on sale yet; nothing is charged.
 ${open ? `\n## Free: $0\n\n${mdList(FREE_INCLUDES)}\n` : ""}
 ${TIERS.map((t) => `## ${t.name}: ${usd(t.monthly)} a month (${usd(t.annual)} a year)\n\n${t.for}. ${t.platforms}.\n\n${mdList(t.includes)}`).join("\n\n")}
 
-More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app.`;
+More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
   return {
     path,
     title,
@@ -6708,6 +6710,46 @@ function thanks() {
   <p class="lead">${esc(EARLY_ACCESS_SUBSCRIBE_MESSAGE)}</p>
   <p><a href="${href("/")}">Back to ${esc(SITE_NAME)}</a></p>
 </section>`,
+  };
+}
+
+// The app's own Terms, Refund Policy and Acceptable Use Policy as plain HTML (src/legal.mjs), for
+// customers and a payment provider's website review, which reads them beside /pricing.
+const LEGAL_DESCRIPTIONS = {
+  terms: `The terms you accept to use ${SITE_NAME}: you check your books, the worksheet is not a tax return, plans and billing, your data, liability and the law.`,
+  refunds: `${SITE_NAME}'s refund policy: a free plan to try first, a full refund within 30 days of your first paid payment, and cancel any time.`,
+  "acceptable-use": `What ${SITE_NAME} may not be used for: books for accounts that are not yours, false records, getting round plan limits, probing the service or reselling access.`,
+};
+
+function legalPage(key) {
+  const doc = legalDoc(key);
+  const path = LEGAL_PATHS[key];
+  const title = doc.title;
+  const description = LEGAL_DESCRIPTIONS[key];
+  const appUrl = launch().appUrl;
+  const others = Object.keys(LEGAL_PATHS).filter((k) => k !== key);
+  const lead = `Version ${doc.version} · ${doc.operator}. This is the same text the ${
+    appUrl ? `<a href="${esc(`${appUrl}/legal/${key}`)}">app</a>` : "app"
+  } asks every account to accept.`;
+  const body = `<section class="wrap narrow legal">
+  <h1>${esc(title)}</h1>
+  <p class="lead">${lead}</p>
+${legalBodyHtml(doc)}
+  <h2>Related</h2>
+  <ul>
+    ${others.map((k) => `<li><a href="${href(LEGAL_PATHS[k])}">${esc(legalDoc(k).title)}</a></li>`).join("\n    ")}
+    <li>${appUrl ? `<a href="${esc(appPrivacyUrl())}">Privacy Policy</a> (your account and books) and this website's ` : "This website's "}<a href="${href("/privacy")}">privacy notice</a></li>
+    <li><a href="${href("/pricing")}">Pricing</a></li>
+  </ul>
+</section>`;
+  const text = `# ${title}\n\nVersion ${doc.version} · ${doc.operator}. The same text the app asks every account to accept.\n\n${legalBodyMarkdown(doc)}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [webPage(path, title, description), breadcrumbs([{ name: title, path }])],
+    text,
   };
 }
 
@@ -7345,7 +7387,7 @@ function estimatedTax() {
     },
     {
       q: "How much should a reseller pay each quarter?",
-      a: "Enough that, by each date, you have paid a quarter of the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000). Last year's figure is known in April, so it is the more certain target; the annualized method can ask less early in a year whose sales come late.",
+      a: "Enough that, by each date, you have paid a quarter of the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000, or $75,000 married filing separately). Last year's figure is known in April, so it is the more certain target; the annualized method can ask less early in a year whose sales come late.",
     },
     {
       q: "What is the self-employment tax rate?",
@@ -7373,7 +7415,7 @@ ${dueRows}
   <p>To avoid the underpayment penalty, by each date you generally need to have paid a quarter of the smaller of:</p>
   <ul>
     <li>90% of this year's tax, or</li>
-    <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000).</li>
+    <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000, or $75,000 married filing separately).</li>
   </ul>
   <p>Last year's tax is on last year's return, so it is a number you know in April. This year's depends on sales you have not made yet. The rules are in section 6654 of the tax code and on <a href="${IRS_2210}">Form 2210</a>.</p>
   <h2>Self-employment tax is most of it for many sellers</h2>
@@ -7390,6 +7432,8 @@ ${exRows}
     </table></div>
     <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the <a href="${href("/qbi-deduction")}">qualified business income deduction</a>; credits, itemized deductions and state tax are left out.</p>
   </div>
+  <h2>Married sellers: filing separately changes three numbers</h2>
+  <p>Most married resellers file jointly. A seller who files separately (to keep their books apart from a spouse's, or for a student-loan plan) figures the estimates on a return of their own, and three limits are lower: the 110% prior-year rule starts at $75,000 of last year's AGI instead of $150,000 (IRC 6654(d)(1)(C)); the 0.9% Additional Medicare Tax starts at $125,000 of combined wages and self-employment income instead of $200,000 (<a href="${IRS_FORM_8959}">Form 8959</a>); and the 35% bracket ends at $384,350 for 2026, half the joint return's $768,700 (Rev. Proc. 2025-32). The standard deduction is the single filer's, $16,100 for 2026. A qualifying surviving spouse uses the joint return's brackets and $32,200 standard deduction, with the single filer's thresholds for the other two.</p>
   <h2>Mistakes that make the payments wrong</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -7398,7 +7442,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
     </tbody>
   </table></div>
   <h2>Quarterly estimates in ${esc(SITE_NAME)}</h2>
-  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal only and leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
+  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Choose your filing status (single, married filing jointly or separately, head of household or qualifying surviving spouse), type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal only and leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7416,7 +7460,11 @@ Source: ${IRS_1040ES}. A date on a weekend or a Washington, DC legal holiday mov
 
 ## How much
 
-By each date, a quarter of the smaller of 90% of this year's tax and 100% of last year's total tax (110% if last year's AGI was over $150,000): IRC 6654(d)(1), Form 2210 (${IRS_2210}). Publication 505: ${IRS_PUB_505}.
+By each date, a quarter of the smaller of 90% of this year's tax and 100% of last year's total tax (110% if last year's AGI was over $150,000, or $75,000 married filing separately): IRC 6654(d)(1), Form 2210 (${IRS_2210}). Publication 505: ${IRS_PUB_505}.
+
+## Married filing separately
+
+The 110% prior-year rule starts at $75,000 of last year's AGI (not $150,000); the Additional Medicare Tax at $125,000 (not $200,000; Form 8959); the 2026 35% bracket ends at $384,350 and the standard deduction is $16,100 (Rev. Proc. 2025-32). A qualifying surviving spouse uses the joint brackets and $32,200 standard deduction.
 
 ## Self-employment tax
 
@@ -7708,7 +7756,7 @@ ${lines.map(([l, t]) => `      <tr><th scope="row">${esc(l)}</th><td>${esc(t)}</
       <tr><th scope="row">Self-employment tax (line 12)</th><td>${dollars(w.withoutWages.tax)}</td><td>${dollars(w.withWages.tax)}</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">With the job, only $${num(SS_WAGE_BASE_2026 - w.wages / 100)} of the wage base is left (line 9), so only that much of the net earnings carries the 12.4%. A job paying less than that leaves room for all of a ${dollars(w.profit)} profit and changes nothing here. Above $200,000 of combined wages and self-employment income ($250,000 married filing jointly), <a href="${IRS_FORM_8959}">Form 8959</a> adds 0.9% Additional Medicare Tax.</p>
+  <p class="muted">With the job, only $${num(SS_WAGE_BASE_2026 - w.wages / 100)} of the wage base is left (line 9), so only that much of the net earnings carries the 12.4%. A job paying less than that leaves room for all of a ${dollars(w.profit)} profit and changes nothing here. Above $200,000 of combined wages and self-employment income ($250,000 married filing jointly, $125,000 married filing separately), <a href="${IRS_FORM_8959}">Form 8959</a> adds 0.9% Additional Medicare Tax.</p>
   <h2>Mistakes that make it wrong</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -14029,6 +14077,9 @@ export function allPages() {
     faq(),
     earlyAccess(),
     privacy(),
+    legalPage("terms"),
+    legalPage("refunds"),
+    legalPage("acceptable-use"),
     thanks(),
     notFound(),
   ];

@@ -117,6 +117,7 @@ ${body}
             <li><a href="${appLink(ctx.launch, "/legal/terms")}">Terms</a></li>`
                 : html`<li><a href="${href(ctx, "/early-access")}">Early access</a></li>`
             }
+            <li><a href="${href(ctx, "/paperless-parts-alternative")}">Paperless Parts alternative</a></li>
             <li><a href="${href(ctx, "/machine-shop-hourly-rate")}">Machine shop hourly rate</a></li>
             <li><a href="${href(ctx, "/machine-shop-markup")}">Markup and margin</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-machining")}">How to quote a machining job</a></li>
@@ -140,6 +141,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-deburring")}">How to quote deburring</a></li>
             <li><a href="${href(ctx, "/how-to-quote-gear-hobbing")}">How to quote gear hobbing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-broaching")}">How to quote broaching</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-honing")}">How to quote honing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-marking")}">How to quote laser marking</a></li>

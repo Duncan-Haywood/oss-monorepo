@@ -107,6 +107,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/paperless-parts-alternative",
+      label: "Paperless Parts alternative",
+      title: `Paperless Parts alternative for smaller job shops · ${SITE_NAME}`,
+      description: `Paperless Parts and ${SITE_NAME} side by side from each product's own pages: price, processes, ERP links, CUI and ITAR, and when each fits.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -332,6 +341,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote broaching: push broach vs single point · ${SITE_NAME}`,
       description:
         "Quote keyway broaching: push broach passes and shims, single-point strokes on the lathe, a broach bought for the job, and the quantity where it pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-honing",
+      label: "How to quote honing",
+      title: `How to quote honing: stock, hone time and stones · ${SITE_NAME}`,
+      description:
+        "Quote a honed bore: hone minutes from the stock on diameter, stone wear a part, a finish-bore pass to leave less, and the quantity where it pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

@@ -461,6 +461,13 @@ short stud with a tall one 0.4 to 4.8% (265 boards instead of 376). The saving n
 boards to 16 ft pairing was 0.8% less than one per stud. `rake-wall-studs.html` shows the step per stud by
 pitch, the 28 ft wall at 6:12 stud by stud and the table; `rake-wall-bench.test.mjs` pins them and checks the
 step against the layout and the paid engine against the free one.
+`gable-overhang-bench.mjs` (2026-12-01, in `../residential-takeoff/apps/wall-framing-takeoff/`) counts the rake
+overhang framing `roof.mjs` adds since 2026-12-01 (barge rafters, ladder blocks or lookouts) on 12 gable roofs
+(24 to 36 ft wide, 40 ft long, 4:12 to 8:12, 2x8 or 2x10 on 16 in) and what it adds to the roof's order over 8 to
+24 ft boards priced by the foot: a 12 in ladder 3.1 to 4.8% (only the 4 barges new boards on 8 of 12; the blocks
+come out of rafter offcuts), a 24 in ladder 3.3 to 6.8%, 24 in lookouts 8.9 to 10.8%. `gable-overhang-framing.html`
+shows the tables; `gable-overhang-bench.test.mjs` pins them and checks the counts by hand and the paid engine
+against the free one.
 `subfloor-bench.mjs` (2026-11-30) counts subfloor sheets course by course on eight generated floors (34 x 25
 to 60 x 32 ft), plain and with a 42 x 120 in stairwell, against floor area / 32 and area / 32 + 10%. It found
 the floor engine charging the subfloor the lumber's 1/8 in saw kerf, which bought an extra sheet for every

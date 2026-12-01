@@ -337,6 +337,9 @@ Org (`/api/orgs/:orgId`)
 - `GET|PUT|DELETE /reports/estimated-tax/settings/:year` (owner, admin) `{ filing, wages, otherIncome,
   withholding, priorYearTax|null, priorAgiOver150k, mileageRate|null, paid[4] }` (dollars; cents in D1)
   → `{ year, settings: {..., updatedAt} | null }`
+- `GET /reports/mileage-rate/:year` (every member) → `{ year, mileageRate|null }`: the saved figures' one rate
+  alone, for the Schedule C page's rate box, so editors and viewers see line 9 at the rate an earlier year's
+  Form 8829 carryover uses
 - `POST /reports/1099k-reconcile` `{ year, platform, box1a, months?[12] (null for a blank box), box3? }`
   (dollars; a body, nothing stored) → `{ bases[3] (key, label, booksCents, differenceCents = form − books),
   closest, matches, toleranceCents, refundsCents, booksOrders, box3Transactions, months (null, or 12 rows of

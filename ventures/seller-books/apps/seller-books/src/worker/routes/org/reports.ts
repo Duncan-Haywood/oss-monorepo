@@ -9,7 +9,7 @@ import {
   type Platform,
   type SaleChannel,
 } from "@shared/enums";
-import { estimate } from "@shared/estimated-tax";
+import { estimate, FILINGS } from "@shared/estimated-tax";
 import { reconcile1099k } from "@shared/reconcile-1099k";
 import { reconcilePayouts } from "@shared/reconcile-payouts";
 import { salesTaxCsvRows, sellerSalesTaxRows } from "@shared/sales-tax";
@@ -377,7 +377,7 @@ const etBody = z.object({
   asOf: isoDate.optional(),
   /** Cents per mile, as on the Schedule C page. */
   mileageRate: z.number().min(0).max(500).optional(),
-  filing: z.enum(["single", "mfj", "hoh"]).default("single"),
+  filing: z.enum(FILINGS).default("single"),
   /** Dollars. */
   wages: dollarsIn.min(0).default(0),
   otherIncome: dollarsIn.default(0),
@@ -425,7 +425,7 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
 // shop's books, so an editor or viewer keeps using the page with figures that stay in their browser.
 // The calculation above still takes its figures in the POST body; this only stores them.
 const estimateSettingsBody = z.object({
-  filing: z.enum(["single", "mfj", "hoh"]),
+  filing: z.enum(FILINGS),
   wages: dollarsIn.min(0),
   otherIncome: dollarsIn,
   withholding: dollarsIn.min(0),
@@ -475,6 +475,17 @@ routes.delete(
     return c.json({ ok: true });
   },
 );
+
+// The one mileage rate saved with a year's estimated-tax figures, alone, for every member. The Schedule C page
+// fills its rate box from it, and an earlier year's Form 8829 carryover into a later year is priced at it
+// (services/books/service.ts, `priorForm8829Carryover`), whose note already names it on every member's
+// worksheet. So an editor or viewer sees line 9 at the same rate; the rest of the saved figures (wages,
+// withholding, last year's tax) stay owner and admin only, above.
+routes.get("/mileage-rate/:year", validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  const s = await getEstimateSettings(c.var.ctx, c.var.tenant.orgId, year);
+  return c.json({ year, mileageRate: s?.mileageRate ?? null });
+});
 
 // The 1040-ES reminder email for the signed-in member (services/books/estimate-reminders.ts): on or off,
 // the next due date and the day its reminder goes out. Owner and admins only, like the saved figures the

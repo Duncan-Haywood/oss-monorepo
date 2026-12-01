@@ -429,6 +429,20 @@ every hash against node:crypto, 4,800 fuzzed Polish files, and ZATCA's 45
 signed samples, with findings identical before and after. Notes:
 [`docs/history/einvoice-pro-tests-perf-2026-11-30.md`](/docs/history/einvoice-pro-tests-perf-2026-11-30.md).
 
+## 2026-12-01: a check that cloned 45,000 files to read one per folder
+
+One CI check makes sure every tool page on the site is linked from at least
+one related tool. It reads each product's front page, about 1,400 small
+files. Its checkout still pulled 45,629 files, because the folder list
+included every product's tests, data and app code. Tracing which files the
+check opens showed exactly what it needs: the front page, plus a few files
+that say whether a product is a server or a command-line tool. Checking out
+only those cut the clone from 35 s to 6 s (5,227 files). The check's full
+output (all 1,440 tools and every link between them) came out byte-identical.
+A new test fails if the code starts looking for a file the checkout leaves
+out, so the shortcut cannot quietly skip a tool. Notes:
+[`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

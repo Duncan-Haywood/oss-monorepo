@@ -7,6 +7,43 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
+  previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
+  estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)
+  are theirs alone; an editor or viewer saw line 9 at the IRS table while the carryover note on the same page
+  named the saved rate. Now `GET /reports/mileage-rate/:year` returns that one rate, and nothing else, to every
+  member, and the page reads it for every role; saving on the estimated-tax page updates the box. Tests:
+  `test/worker/estimate-settings.test.ts` (admin, editor and viewer read 70 and no other figure; another year
+  and a saved null read null; another shop 404) and `test/e2e/24-saved-mileage-rate.spec.ts` (the owner's box
+  shows the saved 20 and the note, the CSV link carries it, a typed 35 replaces both). Not done: an editor or
+  viewer cannot change the saved rate (owner and admin step, as before).
+- Form 8829 carryover priced at the earlier year's own mileage rate (2026-12-01, prior-year-mileage-rate), closing
+  the carryover entry's second "Not done". An earlier year's Form 8829 (worked out for this year's lines 25 and
+  31) priced that year's trips at the IRS table even when the seller had saved one rate with that year's
+  estimated-tax figures; at 20 cents a mile against the table's, the car expense moves line 29 and so the line 8
+  limit and the carryover. Now `priorForm8829Carryover` reads that year's saved rate (the only rate the app keeps
+  per year), returns it as `mileageRateCents`, and the worksheet note and the home office form name it. The
+  Schedule C page fills its "one rate" box from the year's saved rate for owners and admins until the seller
+  types one, so the earlier year's own worksheet and the carryover agree. Tests: `test/unit/form-8829-carryover.test.ts`
+  (the rate passed on, the note) and `test/worker/form-8829-carryover.test.ts` (a $1,000 sale and 1,000 miles in
+  2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
+  Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
+  saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
+
+- Terms, Refund Policy and Acceptable Use pages on the marketing site (2026-12-01, seller-books-site-legal; the
+  jobshop-site-legal entry's "Not done: Seller Books' ... marketing site has the same gap"). Why: Paddle's account
+  verification reads pricing, terms, privacy and a refund policy on the merchant domain, and verification is the step
+  between the paid plans and a paying seller. https://marisstella.app/seller-books/terms and `/refunds` answered 404,
+  and the app's `/legal/terms` is a 1.2 KB single-page-app shell to a reviewer without JavaScript. The site now builds
+  `/terms`, `/refunds` and `/acceptable-use` from this app's own `docs/legal/*.md`, read from disk when `build.mjs`
+  runs (`apps/seller-books-site/src/legal.mjs`, with `src/markdown.mjs`, jobshop-site's escaping renderer ported to
+  plain ESM), so there is no bundled copy to drift. Linked from every footer ("Terms", "Refunds"), the pricing page's
+  limits list (cancel any time, 30-day refund) and llms.txt; in the sitemap. Tests: `apps/seller-books-site/test/legal.test.mjs`
+  (every line of each document on its page, version shown, links, no script, pre-launch render, renderer escaping and
+  refusing tables and numbered lists). The site's honesty test bans "guarantee"; it now allows only the refund policy's
+  own "30-day money-back guarantee" heading. Not done: CMMC's marketing site has the same gap (`/cmmc/refunds` 404 on
+  2026-12-01).
+
 - An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
   crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
   the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
@@ -60,6 +97,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   simplified hold into the next year, no entry, nothing carried, tenant isolation). Not done: additions and
   improvements after business use began (still in Next); the earlier year's mileage is priced at the IRS
   table's rates, not a rate typed on that year's page.
+- Quarterly estimates on every filing status (2026-12-01, quarterly-estimated-tax-mfs): the page offered single,
+  married filing jointly and head of household only, while its own checkbox already named the $75,000 limit for a
+  separate return. Now `FILINGS` in `src/shared/estimated-tax.ts` adds married filing separately (Rev. Proc. 2024-40
+  and 2025-32 Table 4 brackets, the single standard deduction, the separate-return QBI threshold of $197,300 for
+  2025 and $201,775 for 2026, the $125,000 Additional Medicare threshold) and qualifying surviving spouse (the joint
+  table and standard deduction; the single QBI threshold and $200,000 Additional Medicare threshold, which double
+  only on a joint return). The route, the D1 enum, the saved settings and the page's select all read the one list;
+  the 110% checkbox says $75,000 when "separately" is chosen (IRC 6654(d)(1)(C) looks at the year being
+  estimated). No migration: the column is text. The site's `/quarterly-estimated-tax` gains a "Married sellers"
+  section. Tests: `test/unit/estimated-tax.test.ts` (pinned tables, Table 4's printed "$101,077.25" and
+  "$103,291.75" rows, a $160,000 separate return worked by hand, a surviving spouse's QBI phase-out against the
+  single threshold), `test/worker/estimate-settings.test.ts` (save and figure on "mfs" and "qss"). Not done: the
+  prior-year AGI is still a checkbox, not an amount; state estimated tax.
 - Crosslisting taxes page and the double sale (2026-12-01, crosslisting-taxes): the site's `/crosslisting-taxes` is
   the front door for multi-platform sellers, the bet's own buyer. It works one invented four-platform year: each
   platform counts its own 1099-K threshold (the IRS sentence the PayPal page quotes), so one federal form for
