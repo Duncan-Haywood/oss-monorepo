@@ -179,6 +179,53 @@ describe("close-out checklist", () => {
     expect(again.summary.toSend).toBe(first.items.length);
   });
 
+  it("records added, sent, accepted, not required, changed and removed in the job history", async () => {
+    const { url, base, as } = await job();
+    const item = await call<CloseoutItemDto>(url, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { kind: "warranty", title: "One-year warranty letter", dueOn: "2026-11-20" },
+    });
+    await call(`${url}/${item.id}`, { method: "PATCH", as, json: { sentOn: "2026-11-24" } });
+    await call(`${url}/${item.id}`, {
+      method: "PATCH",
+      as,
+      json: { acceptedOn: "2026-11-25", acceptedBy: "Dana Ruiz" },
+    });
+    // Sending back what is already there writes nothing.
+    await call(`${url}/${item.id}`, { method: "PATCH", as, json: { sentOn: "2026-11-24" } });
+    const surety = await call<CloseoutItemDto>(url, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { kind: "consent_of_surety", title: "Consent of surety" },
+    });
+    await call(`${url}/${surety.id}`, {
+      method: "PATCH",
+      as,
+      json: { waivedNote: "Job is not bonded", requiredBy: "Spec 01 77 00" },
+    });
+    await call(`${url}/${surety.id}`, { method: "DELETE", as });
+    await call(`${url}/standard`, { method: "POST", as, expect: 201, json: { bonded: false } });
+
+    const csv = await (await api(`${base}/history.csv`, { as })).text();
+    for (const line of [
+      "Close-out, One-year warranty letter: added to the checklist, due 2026-11-20",
+      "Close-out, One-year warranty letter: sent to the GC on 2026-11-24",
+      "Close-out, One-year warranty letter: accepted by the GC on 2026-11-25, by Dana Ruiz",
+      "Close-out, Consent of surety: added to the checklist",
+      "Close-out, Consent of surety changed: where it is required",
+      "Close-out, Consent of surety: marked not required: Job is not bonded",
+      "Close-out, Consent of surety: removed from the checklist",
+      // The warranty is already on the list, so the standard list adds the other five.
+      "Close-out: the standard list added, 5 documents (",
+    ]) {
+      expect(csv).toContain(line);
+    }
+    expect(csv.split("sent to the GC on 2026-11-24")).toHaveLength(2);
+  });
+
   it("says what stands between the job and its retainage, then nothing", async () => {
     const { url, base, as } = await job();
     await billAndSubmit(base, as, 1_000_000);

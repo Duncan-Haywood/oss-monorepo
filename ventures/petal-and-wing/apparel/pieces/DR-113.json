@@ -1,0 +1,404 @@
+{
+  "id": "DR-113",
+  "name": "Mock-neck scuba pencil dress with shoulder cascade",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening",
+    "day"
+  ],
+  "description": "Sleeveless white pencil dress in heavy scuba crepe with a mock neck, cut-in armholes and a waist seam. A large circular-cut cascade flounce springs from the wearer's right shoulder and falls in sculpted folds down the side to just above the knee. Shown with a detachable polished-metal cuff belt at the waist; the dress hem sits mid-calf.",
+  "design_details": [
+    "Mock neck 6 cm high, cut in one with the bodice at the front and joined at CB to the zip",
+    "Cut-in halter-style armholes: shoulder seam only 4 cm wide beside the neck, armhole bound with a clean facing and edge-stitched 0.6 cm from the inside",
+    "Fitted bodice with bust darts from the side seam; waist seam at the natural waist",
+    "Pencil skirt from waist to mid-calf, front and back darts, CB seam with a 22 cm faced vent",
+    "Cascade flounce: a full circle (inner radius about 12 cm, outer about 42 cm) cut open at one radius and spiralled, self-faced (two layers of scuba bonded at the edges) so both sides show white; attached along the wearer's right shoulder seam and down the front armhole to the bust line, free below so it hangs over the side seam to just above the knee",
+    "Detachable cuff belt: 6 cm polished brass-tone metal plate curved to the waist, joined at CB on an elastic or hook strap, worn over the waist seam",
+    "CB invisible zip 60 cm from the top of the mock neck"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M136 52 C130 70 122 86 114 104 L120 150 C110 172 106 192 108 212 C110 260 114 300 120 344 C140 348 160 348 180 344 C186 300 190 260 192 212 C194 192 190 172 180 150 L186 104 C178 86 170 70 164 52 Z\" fill=\"#fff\"/><path d=\"M136 52 L136 26 C146 23 154 23 164 26 L164 52 C154 55 146 55 136 52 Z\" fill=\"#fff\"/><path d=\"M138 30 C146 28 154 28 162 30\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M134 58 C128 74 122 90 117 104 M166 58 C172 74 178 90 183 104\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M120 150 C140 153 160 153 180 150\" stroke-width=\"1\"/><path d=\"M119 142 C140 145 160 145 181 142 L181 158 C160 161 140 161 119 158 Z\" fill=\"#fff\"/><path d=\"M134 160 L136 200 M166 160 L164 200\" stroke-width=\"0.8\"/><path d=\"M122 338 C140 342 160 342 178 338\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M137 54 C116 62 82 84 58 120 C66 128 78 130 88 126 C80 150 76 178 78 200 C90 208 102 206 108 200 C104 240 104 270 108 296 C116 300 124 298 130 292 C124 220 126 140 137 54 Z\" fill=\"#fff\"/><path d=\"M110 82 C96 98 90 112 88 126 M118 110 C108 140 106 170 108 200 M124 160 C118 210 118 250 120 294\" stroke-width=\"0.8\"/><path d=\"M58 120 C64 124 72 124 78 120 M78 200 C86 204 96 204 104 198\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M164 56 C186 66 214 88 236 120 C230 126 222 128 214 126 C220 150 222 178 220 200 C212 204 204 204 198 200\" fill=\"#fff\"/><path d=\"M136 52 C130 70 122 86 114 104 L120 150 C110 172 106 192 108 212 C110 260 114 300 120 344 C140 348 160 348 180 344 C186 300 190 260 192 212 C194 192 190 172 180 150 L186 104 C178 86 170 70 164 52 Z\" fill=\"#fff\"/><path d=\"M136 52 L136 26 C146 23 154 23 164 26 L164 52 C154 55 146 55 136 52 Z\" fill=\"#fff\"/><path d=\"M138 30 C146 28 154 28 162 30\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 24 L150 345\" stroke-width=\"0.8\"/><path d=\"M150 26 L150 196\" stroke-width=\"2.2\" stroke-dasharray=\"1 3\"/><path d=\"M146 300 L146 345 M154 300 L154 345 M146 300 L154 300\" stroke-width=\"1\"/><path d=\"M120 150 C140 153 160 153 180 150\" stroke-width=\"1\"/><path d=\"M119 142 C140 145 160 145 181 142 L181 158 C160 161 140 161 119 158 Z\" fill=\"#fff\"/><path d=\"M134 160 L136 206 M166 160 L164 206\" stroke-width=\"0.8\"/><path d=\"M122 338 C140 342 160 342 178 338\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 200 m-110 0 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0\" fill=\"#fff\"/><path d=\"M150 200 m-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0\" fill=\"#fff\"/><path d=\"M150 160 L150 90\" stroke-width=\"1.5\"/><path d=\"M150 200 m-36 0 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 200 m-104 0 a104 104 0 1 0 208 0 a104 104 0 1 0 -208 0\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M60 140 L240 260 M60 260 L240 140\" stroke-width=\"0.6\" stroke-dasharray=\"6 4\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Scuba crepe (neoprene-look double knit), optic white",
+      "composition": "Polyester/elastane, ~95/5",
+      "weight": "~300-350 gsm",
+      "width_cm": 150,
+      "consumption": 2.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        28
+      ],
+      "alternatives": [
+        "Bonded silk crepe for a natural-fibre version (heavier drape on the cascade)",
+        "Wool double-cloth for a tailored winter version"
+      ],
+      "notes": "Raw edges do not fray, but the flounce is self-faced for a clean white reverse. Includes 1.0 m for the two flounce layers."
+    },
+    {
+      "role": "lining",
+      "name": "Stretch lining, white",
+      "composition": "Polyester/elastane tricot",
+      "weight": "~100 gsm",
+      "width_cm": 150,
+      "consumption": 1.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        15
+      ],
+      "notes": "Skirt only, to stop the scuba clinging to tights; bodice is self-faced."
+    },
+    {
+      "role": "interfacing",
+      "name": "Fusible knit tricot",
+      "composition": "Polyester",
+      "weight": "~40 gsm",
+      "width_cm": 150,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Mock neck and armhole facings, zip allowances."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Metal cuff belt",
+      "spec": "6 cm wide polished brass-tone (or stainless) curved plate, about 30 cm across, with a CB elastic and hook strap; plain, no logo or engraving",
+      "qty": 1,
+      "placement": "Natural waist, over the waist seam",
+      "est_cost_each": [
+        20,
+        80
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "60 cm, #3 coil, white",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, hand-sewn",
+      "qty": 1,
+      "placement": "Top of mock neck",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Clear elastic",
+      "spec": "6 mm transparent polyurethane",
+      "qty": 1,
+      "placement": "Flounce attachment seam, armhole stay",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 24, white",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB neck facing; printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Pattern",
+      "spec": "Fitted bodice block with mock neck drafted in one at CF; armholes cut in 5 cm from the shoulder point. Pencil skirt with 4 cm hip ease, tapering 2 cm per side to the hem. Cascade: full circle, open at one radius, spiralled so the inner curve (about 75 cm) fits the attachment line from shoulder seam to bust level."
+    },
+    {
+      "area": "Flounce",
+      "spec": "Two layers of scuba cut identically, sewn wrong sides together 0.6 cm from the outer edge with a narrow stretch stitch, trimmed close and edge-stitched (scuba does not fray; no turn-through, which would add bulk). Inner edge basted together and stay-stitched with clear elastic."
+    },
+    {
+      "area": "Flounce attachment",
+      "spec": "Flounce inner edge sandwiched between front bodice and armhole facing from shoulder seam to bust line; continues across the shoulder seam 2 cm into the back so the fold rolls over the shoulder. Understitch facing."
+    },
+    {
+      "area": "Neck and armholes",
+      "spec": "Mock neck self-faced with interfaced scuba, joined at CB to zip, top edge edge-stitched inside. Armholes faced and the facing edge-stitched 0.6 cm (dashed on flats)."
+    },
+    {
+      "area": "Waist and skirt",
+      "spec": "Waist seam pressed down and stitched in the ditch to a 1 cm stay tape so it does not stretch. Skirt darts, CB seam with 22 cm vent mitred and faced, lining attached at waist and vent."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip at CB from mock neck top to hip, hook and eye at the neck."
+    },
+    {
+      "area": "Hem",
+      "spec": "Scuba hem 3 cm, turned once and edge-stitched or catch-stitched invisibly; lining 2 cm shorter."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Stretch or narrow zigzag stitch, 75/11 stretch needle, walking foot to prevent scuba creep."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At waist seam, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "Top of mock neck at CB to hem",
+      "base": 118,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem width",
+      "how": "Across hem edge, vent closed, doubled",
+      "base": 84,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Mock neck height",
+      "how": "Neck seam to top edge at CF",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Cascade drop",
+      "how": "Shoulder seam to lowest point of flounce, hanging",
+      "base": 82,
+      "tol": 2,
+      "grade": 1
+    },
+    {
+      "code": "H",
+      "name": "Neck circumference",
+      "how": "Around mock neck top edge",
+      "base": 37,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Skirt length",
+      "default": "midcalf",
+      "choices": [
+        {
+          "id": "knee",
+          "label": "Knee",
+          "instructions": "Shorten skirt 18 cm; shorten vent to 15 cm; shorten cascade 10 cm so it ends above the hem.",
+          "pom_delta": {
+            "D": -18,
+            "E": 4,
+            "G": -10
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "midcalf",
+          "label": "Mid-calf (base)"
+        },
+        {
+          "id": "gown",
+          "label": "Floor-length column",
+          "instructions": "Extend skirt 28 cm with 3 cm flare per side seam from knee; vent becomes a 45 cm CB slit.",
+          "pom_delta": {
+            "D": 28,
+            "E": 10
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "cascade",
+      "label": "Cascade",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full cascade to above knee (base)"
+        },
+        {
+          "id": "short",
+          "label": "Shoulder ruffle to the waist only",
+          "instructions": "Use a 3/4 circle with outer radius 30 cm; attachment stops at the underarm.",
+          "pom_delta": {
+            "G": -40
+          },
+          "material_delta": -0.4,
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "both",
+          "label": "Cascade from both shoulders",
+          "instructions": "Mirror the flounce onto the wearer's left shoulder; check balance at fitting.",
+          "material_delta": 0.5,
+          "labour_delta_minutes": 50
+        }
+      ]
+    },
+    {
+      "id": "belt",
+      "label": "Waist",
+      "default": "metal",
+      "choices": [
+        {
+          "id": "metal",
+          "label": "Detachable polished metal cuff belt (base)"
+        },
+        {
+          "id": "self",
+          "label": "Self-fabric 6 cm waistband, no belt",
+          "instructions": "Cut a 6 cm interfaced scuba waistband into the waist seam.",
+          "labour_delta_minutes": 20
+        },
+        {
+          "id": "none",
+          "label": "Plain waist seam, no belt",
+          "labour_delta_minutes": 0
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "close",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Close pencil fit (base)"
+        },
+        {
+          "id": "eased",
+          "label": "Eased, +4 cm at hip and hem",
+          "pom_delta": {
+            "C": 4,
+            "E": 6
+          },
+          "material_delta": 0.05
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Optic white with brass belt",
+    "Black with silver belt",
+    "Ivory with gold belt",
+    "Cobalt with silver belt"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Neck circumference",
+    "Across shoulders",
+    "Shoulder to bust point",
+    "Nape to waist",
+    "Waist to desired hem",
+    "Height"
+  ],
+  "labour_minutes": [
+    180,
+    280
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a dressmaker. Toile in scuba (not calico, which will not behave like scuba) with the flounce attached to check the cascade drape and that it does not cover the arm when it hangs. One fitting. Belt bought in finished or made by a metalsmith; confirm it closes at the client's waist."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for an MTM line: stable fabric, standard stretch construction. Grade the flounce radius with height, not with bust size."
+    },
+    "bulk_factory": {
+      "notes": "Simple bulk style; the flounce eats fabric and must be cut single-layer on a full circle. Belt sourced as a finished component with its own QC.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Cascade hangs in even folds from the shoulder with no twisting of the spiral; drop within 2 cm of spec",
+    "Flounce edge-stitching even, layers aligned with no peeking of the inner layer",
+    "Mock neck stands without collapsing; CB zip closes flat with neck tops level",
+    "Armhole facings do not roll to the outside; no gaping with arms down",
+    "Vent lies flat and closed when standing",
+    "Belt edges smooth, no burrs; closes at the client's waist measurement",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Machine wash cold on delicate in a laundry bag or dry clean; do not tumble dry; cool iron on reverse with a press cloth, never directly on the scuba. Wipe the belt with a soft cloth.",
+  "labels": "Main woven label at CB neck facing; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam lining.",
+  "packaging": "Hung on a padded hanger with tissue inside the cascade folds; belt wrapped separately in a cloth pouch so it does not scratch or dent.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShybnKCaENfM8rCvFalfh2AQktOMskCWTSte-Q1edriClJtZ/ (fancy-dresses-13.jpg)",
+    "ip_notes": "Mock-neck pencil dress with a one-shoulder cascade ruffle and a metal cuff belt is a generic silhouette and is followed closely. The belt is specified as a plain curved metal plate with no logo, engraving or branded closure."
+  },
+  "open_questions": [
+    "Belt: buy a plain finished cuff belt or commission a metalsmith (brass or stainless) to the client's waist? Price and lead time differ a lot."
+  ]
+}

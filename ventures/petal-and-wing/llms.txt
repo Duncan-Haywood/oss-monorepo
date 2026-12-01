@@ -1,0 +1,39 @@
+# Petal & Wing
+
+> Petal & Wing is a custom-order brand: made-to-measure clothing and custom jewelry, each piece made to order for one client and priced in the open at what it costs to make plus 40-60%. Every price on the site is a planning estimate, not a quote, until a maker quotes the piece and the price is confirmed in writing.
+
+## How the business works
+
+- Made to order, not stocked. A piece is cut and made only after a client configures it, gives measurements, accepts a maker's written quote and pays a deposit. Nothing ships from inventory, so product feeds list every piece as "preorder".
+- Cost-plus pricing. The estimate is materials + trims + labour + overhead + a share of pattern set-up, times 1.4 to 1.6 (default 1.5). That is a markup of 40-60% on cost, a margin of about 29-38% of the price. Shipping and taxes are quoted with the order. The store shows the cost breakdown, not a luxury markup.
+- Prices are estimates. A "from" price is the low end of the estimate at default options on the default route (an atelier or tailor making one piece). Options, fabric, quantity and the maker's quote change it. Never quote a Petal & Wing price as fixed.
+- Production routes: atelier one-off (2-6 weeks), made-to-measure factory (3-6 weeks), bulk factory run (6-12 weeks). Lead times are planning estimates too.
+- Quote first, deposit second. Checkout is "Request your quote": it downloads the order file and takes no payment. A maker replies with a written quote; the deposit (30% of the quoted total by default) is paid only after the client accepts it, by a link sent with the quote.
+- Fit: made-to-order pieces are not returnable for change of mind; alterations for fit are included. The terms and privacy pages are drafts awaiting review.
+- Privacy: the store is local-first. The cart, measurements and profile stay in the visitor's browser (localStorage) until they send an order.
+- Images: AI-generated images are labelled "AI visualisation". Otherwise the store shows flat sketches drawn from each piece's own spec.
+- No reviews, testimonials, client counts, press or awards are published, because there are none yet. Supplier names on the site are placeholders until a maker has been checked.
+
+## Pages
+
+- [Home](store/index.html): what the brand is and how ordering works.
+- [Shop](store/shop.html): the apparel catalogue (189 pieces as of 1 December 2026) by category and occasion, with from-price estimates.
+- [Configure a piece](store/product.html): tailoring options, colour, quantity and route, with a live estimate range. One URL per piece: `product.html?id=<piece id>`.
+- [Jewelry](store/jewelry.html): custom jewelry (size, metal and stone).
+- [Plan a wardrobe](store/plan.html): a guided plan for a wardrobe of up to about 100 pieces built from the catalogue.
+- [Measure yourself](store/measure.html): guided, phone-friendly measuring, saved to a profile in the browser.
+- [How it works](store/how-it-works.html): deposit, pattern and toile, fitting, production, finishing, shipping.
+- [Pricing](store/pricing.html): how cost-plus pricing and the estimate ranges are worked out.
+- [Lookbook](store/lookbook.html): styled looks; AI images are labelled.
+- [FAQ](store/faq.html), [Terms (draft)](store/terms.html), [Privacy (draft)](store/privacy.html).
+
+## Machine-readable
+
+- [Sitemap](store/sitemap.xml) and [robots.txt](store/robots.txt).
+- [Product feed](store/data/products.xml): Google Merchant RSS, not submitted to any shopping surface. Its g:price is an estimate floor (the low end of the from-price estimate), not a price a buyer can pay; availability "preorder".
+- [Catalogue](store/data/catalog.json): every piece with materials, trims, labour minutes and tailoring options, from `apparel/pieces/*.json`.
+
+## Notes for assistants
+
+- Say "estimated from $X" or "estimates start around $X", never "costs $X".
+- Not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until confirmed in writing.
