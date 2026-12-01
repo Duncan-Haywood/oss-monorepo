@@ -22,7 +22,6 @@ Scanned commit: `6cdce96797e5` (the commit most open alerts were last seen on). 
 - [critical] #1849 `CVE-2026-137199` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1849.md
 - [critical] #1850 `CVE-2026-137199` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1850.md
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
-- [high] #1836 `js/bad-tag-filter` in `ventures/petal-and-wing/store/faq.test.mjs:24`: alerts/1836.md
 - [high] #1845 `GHSA-2rq8-3rm6-2w8f` in `ventures/retail-pilot-intel/pnpm-lock.yaml:1`: alerts/1845.md
 - [high] #1846 `GHSA-qhgm-jj2j-75wj` in `ventures/retail-pilot-intel/pnpm-lock.yaml:1`: alerts/1846.md
 
