@@ -649,9 +649,20 @@ def _boundary_dates(git=_git, ref: str | None = None, boundary: set[str] | None 
     quality_audit.py, 2026-11-25, twice; friction_rank.py had the same fix)."""
     ref = ref or _ref(git)
     boundary = _shallow_boundary(git) if boundary is None else boundary
-    dates = [git(["log", "-1", "--format=%cs", b]).strip() for b in sorted(boundary)
-             if git(["merge-base", b, ref]).strip() == b]
-    return [d for d in dates if d]
+    key = (git, ref, frozenset(boundary))  # the function itself, not id(): a test's fake is never reused
+    if key not in _boundary_cache:
+        dates = [git(["log", "-1", "--format=%cs", b]).strip() for b in sorted(boundary)
+                 if git(["merge-base", b, ref]).strip() == b]
+        _boundary_cache[key] = [d for d in dates if d]
+    return list(_boundary_cache[key])
+
+
+# `queue` asks once per shown row (changes_since) plus once for deepen_for. With 51 boundaries in
+# .git/shallow (a cloud clone after a day of claim and alert fetches) that was two git calls per
+# boundary per row: 32 of the 48 s `queue --paid` took on 2026-12-01, and three quality runs that
+# day hit the 120 s tool timeout. The boundary set is part of the key, so a deepen that rewrites
+# .git/shallow is read afresh.
+_boundary_cache: dict[tuple, list[str]] = {}
 
 
 def history_start(git=_git) -> str | None:

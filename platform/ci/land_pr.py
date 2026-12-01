@@ -70,10 +70,12 @@ WAIT_CMD = ("python3 platform/ci/wait_for.py --timeout {secs} --until "
             "'test $(gh api rate_limit --jq .resources.core.remaining) -gt 100'")
 
 
-def rate_limit_hint(runner=subprocess.run):
+def rate_limit_hint(runner=subprocess.run, pushed=True):
     """Every session shares one token's hourly REST budget; a raw 403 tells a run
     nothing (13 friction reports, 2026-11-30 to 12-01). Say when it resets and
-    how to wait. `rate_limit` itself costs nothing against the limit."""
+    how to wait. `rate_limit` itself costs nothing against the limit. `pushed`
+    is False for the read-only listers (stalled_prs.py, owner_held_prs.py)."""
+    safe = "Your branch is pushed, so nothing is lost: " if pushed else ""
     proc = runner(["gh", "api", "rate_limit", "--jq", ".resources.core"],
                   input=None, capture_output=True, text=True)
     try:
@@ -81,11 +83,11 @@ def rate_limit_hint(runner=subprocess.run):
         reset, remaining = int(core["reset"]), int(core["remaining"])
     except (ValueError, TypeError, KeyError):
         return ("\nThe shared GitHub token's hourly REST budget is spent; it resets within the hour. "
-                "Your branch is pushed: rerun this command after the reset.")
+                + ("Your branch is pushed: " if pushed else "") + "rerun this command after the reset.")
     secs = max(0, reset - int(time.time())) + 60
     at = time.strftime("%H:%M UTC", time.gmtime(reset))
     return (f"\nThe shared GitHub token's hourly REST budget is spent ({remaining} left); it resets at {at} "
-            f"(in {secs // 60} min). Your branch is pushed, so nothing is lost: wait (run it in the background) with\n  "
+            f"(in {secs // 60} min). {safe}wait (run it in the background) with\n  "
             + WAIT_CMD.format(secs=secs) + "\nthen rerun this command.")
 
 

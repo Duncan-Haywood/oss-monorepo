@@ -1,0 +1,26 @@
+{
+  "id": "P123",
+  "title": "stalled_prs.py and owner_held_prs.py said 'list open PRs by hand' on a spent REST budget",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Both listers read GitHub with urllib and, on any error, told the run to list open PRs by hand. A 403 is nearly always the shared token's hourly REST budget, which the by-hand route spends too, so runs retried blind.",
+  "evidence": [
+    "doc_friction on platform/ci/stalled_prs.py, three live reports 2026-12-01 (07:05, 07:07, 12:24): 'on a 403 it says list open PRs by hand, but the 403 was the account-wide REST rate limit'; promptctl.py measure, Doc friction by file"
+  ],
+  "change": "owner_held_prs.unreadable_hint: a 403/429 or 'rate limit' error prints land_pr.rate_limit_hint (reset time and a wait_for.py command; pushed=False drops the 'your branch is pushed' line); other errors keep the by-hand hint. Tests: UnreadableHintTest in test_stalled_prs.py.",
+  "touches": [
+    "platform/ci/owner_held_prs.py",
+    "platform/ci/stalled_prs.py",
+    "platform/ci/land_pr.py",
+    "platform/ci/test_stalled_prs.py"
+  ],
+  "metric": "friction reports on stalled_prs.py or owner_held_prs.py naming a 403 or rate limit after this merges",
+  "baseline": "3 such reports on 2026-12-01",
+  "opened": "2026-12-01",
+  "source": null,
+  "pr": "this",
+  "result": null,
+  "history": []
+}
