@@ -194,6 +194,7 @@ test("period end rolls month ends to month ends and clips other days", () => {
   assert.equal(nextPeriodEnd("2026-02-28"), "2026-03-31");
   assert.equal(nextPeriodEnd("2026-12-25"), "2027-01-25");
   assert.equal(nextPeriodEnd("2026-01-30"), "2026-02-28");
+  assert.equal(nextPeriodEnd("0026-03-31"), ""); // a year typed as 26: Date.UTC would read 1926
   assert.equal(nextPeriodEnd("Oct 31"), "");
   assert.equal(nextPeriodEnd(""), "");
 });
