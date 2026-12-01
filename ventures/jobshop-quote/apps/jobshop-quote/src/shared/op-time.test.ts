@@ -1,12 +1,16 @@
 // Time clock per operation: every figure below is worked by hand in the comment beside it.
 import { describe, expect, it } from "vitest";
 import {
+  type ClockedCycle,
+  clockedCount,
+  clockedCycle,
   entryMinutes,
   hoursText,
   type OpTimeEntry,
   type OpTimeLine,
   opTimeSummary,
   overPercent,
+  withClockedCycles,
 } from "./op-time";
 
 const MIN = 60_000;
@@ -124,5 +128,57 @@ describe("op time", () => {
     expect(hoursText(59.6)).toBe("1 h");
     expect(hoursText(125)).toBe("2 h 05 min");
     expect(hoursText(180)).toBe("3 h");
+  });
+});
+
+describe("clocked cycle time for the next quote", () => {
+  const row = (actualMinutes: number, running = 0, entries = 1) => ({
+    actualMinutes,
+    running,
+    entries,
+  });
+
+  it("is (clocked - quoted setup) / parts started on a finished operation", () => {
+    // Op 10: 60 min setup, 25 parts started, 4 h 15 min clocked: (255 - 60) / 25 = 7.8 min a part.
+    expect(clockedCycle({ setupMinutes: 60 }, row(255), 25, true)).toEqual({
+      cycleMinutesPerPart: 7.8,
+      clockedMinutes: 255,
+      starts: 25,
+    });
+    // Two decimals: (100 - 0) / 3 = 33.333... -> 33.33.
+    expect(clockedCycle({ setupMinutes: 0 }, row(100), 3, true).cycleMinutesPerPart).toBe(33.33);
+  });
+
+  it("names why there is none", () => {
+    const gap = (c: ClockedCycle) => (c.cycleMinutesPerPart === null ? c.gap : null);
+    expect(gap(clockedCycle({ setupMinutes: 60 }, undefined, 25, true))).toBe("not-clocked");
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(0, 0, 0), 25, true))).toBe("not-clocked");
+    // A clock still running wins over "not done": the figure is still growing.
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(255, 1), 25, false))).toBe("running");
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(255), 25, false))).toBe("not-done");
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(255), null, true))).toBe("no-quantity");
+    // 50 min clocked against a 60 min setup: no positive cycle time to take.
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(50), 25, true))).toBe("under-setup");
+    expect(gap(clockedCycle({ setupMinutes: 60 }, row(60), 25, true))).toBe("under-setup");
+  });
+
+  it("replaces only the operations with a clocked figure, on a copy", () => {
+    const inputs = {
+      quantities: [10],
+      operations: [
+        { machineId: "m1", setupMinutes: 60, cycleMinutesPerPart: 8 },
+        { machineId: "m2", setupMinutes: 30, cycleMinutesPerPart: 3 },
+        { machineId: "m3", setupMinutes: 15, cycleMinutesPerPart: null },
+      ],
+    };
+    const cycles: (ClockedCycle | null)[] = [
+      { cycleMinutesPerPart: 7.8, clockedMinutes: 255, starts: 25 },
+      { cycleMinutesPerPart: null, gap: "not-done" },
+    ];
+    const out = withClockedCycles(inputs, cycles);
+    expect(out.operations.map((o) => o.cycleMinutesPerPart)).toEqual([7.8, 3, null]);
+    expect(inputs.operations[0]?.cycleMinutesPerPart).toBe(8);
+    expect(clockedCount(cycles)).toBe(1);
+    expect(clockedCount([null])).toBe(0);
   });
 });

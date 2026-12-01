@@ -154,3 +154,77 @@ export function hoursText(minutes: number): string {
   const r = m % 60;
   return r === 0 ? `${h} h` : `${h} h ${String(r).padStart(2, "0")} min`;
 }
+
+// ---- The clocked cycle time, for the next quote of the same part -------------------------------
+//
+// An operation's clocked minutes cover its setup and every part started, so the cycle time the floor
+// actually ran is (clocked - quoted setup) / parts started. The quoted setup is kept: one job's
+// clock cannot tell a long setup from slow cycles, and the setup is the smaller, steadier figure.
+// Only a finished operation counts (marked done on the traveler, no clock still running on it), so
+// a half-run job never halves the next quote's cycle time.
+
+/** Why an operation has no clocked cycle time to reuse. */
+export type ClockedCycleGap =
+  | "not-done"
+  | "running"
+  | "not-clocked"
+  | "no-quantity"
+  | "under-setup";
+
+export type ClockedCycle =
+  | { cycleMinutesPerPart: number; clockedMinutes: number; starts: number }
+  | { cycleMinutesPerPart: null; gap: ClockedCycleGap };
+
+/** The words the quote page shows for a gap. */
+export const CLOCKED_GAP_TEXT: Record<ClockedCycleGap, string> = {
+  "not-done": "not marked done",
+  running: "a clock is still running",
+  "not-clocked": "not clocked",
+  "no-quantity": "no quantity ordered saved",
+  "under-setup": "clocked less than its quoted setup",
+};
+
+/**
+ * The cycle time one operation ran at, or why there is none. `row` is that operation's row from
+ * `opTimeSummary` (undefined: the summary has no such operation), `starts` the parts started and
+ * `done` whether the traveler marks it done. Minutes per part to two decimals (0.01 min is under a
+ * second, finer than a clock read by hand).
+ */
+export function clockedCycle(
+  op: { setupMinutes: number },
+  row: Pick<OpTimeRow, "actualMinutes" | "running" | "entries"> | undefined,
+  starts: number | null,
+  done: boolean,
+): ClockedCycle {
+  if (!row || row.entries === 0 || row.actualMinutes <= 0)
+    return { cycleMinutesPerPart: null, gap: "not-clocked" };
+  if (row.running > 0) return { cycleMinutesPerPart: null, gap: "running" };
+  if (!done) return { cycleMinutesPerPart: null, gap: "not-done" };
+  if (starts === null || starts <= 0) return { cycleMinutesPerPart: null, gap: "no-quantity" };
+  const cycle = Math.round(((row.actualMinutes - op.setupMinutes) * 100) / starts) / 100;
+  if (cycle <= 0) return { cycleMinutesPerPart: null, gap: "under-setup" };
+  return { cycleMinutesPerPart: cycle, clockedMinutes: row.actualMinutes, starts };
+}
+
+/**
+ * A line's cost inputs with each operation's cycle time replaced by its clocked one where there is
+ * one; every other operation, and everything else on the line, as it was. `cycles` is in the
+ * operations' order. A copy: the caller's inputs are never changed.
+ */
+export function withClockedCycles<
+  T extends { operations: ReadonlyArray<{ cycleMinutesPerPart: number | null }> },
+>(inputs: T, cycles: ReadonlyArray<ClockedCycle | null>): T {
+  const out = structuredClone(inputs) as T & {
+    operations: { cycleMinutesPerPart: number | null }[];
+  };
+  out.operations.forEach((o, i) => {
+    const c = cycles[i];
+    if (c && c.cycleMinutesPerPart !== null) o.cycleMinutesPerPart = c.cycleMinutesPerPart;
+  });
+  return out;
+}
+
+/** How many of these operations have a clocked cycle time. */
+export function clockedCount(cycles: ReadonlyArray<ClockedCycle | null>): number {
+  return cycles.filter((c) => c !== null && c.cycleMinutesPerPart !== null).length;
+}

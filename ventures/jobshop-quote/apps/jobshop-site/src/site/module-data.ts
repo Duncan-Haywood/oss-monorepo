@@ -222,6 +222,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       '"Quoted before: N earlier quotes" on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations',
       "\"Use these inputs\" copies an earlier line's cost inputs onto a draft and re-prices it from today's rates",
+      '"Use clocked cycle times" does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation\'s time less its quoted setup, over the parts started',
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
@@ -404,7 +405,7 @@ export const MODULES: readonly ModuleData[] = [
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
-      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under",
+      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under; the next quote of the same part can start from the clocked cycle times",
     ],
     limits: [
       "A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll",

@@ -487,6 +487,7 @@ export const quoteRoutes = new Hono<AppEnv>()
         c.req.param("quoteId"),
         c.req.param("lineId"),
         c.req.valid("json").sourceLineId,
+        c.req.valid("json").cycleTimes,
       ),
     ),
   )
