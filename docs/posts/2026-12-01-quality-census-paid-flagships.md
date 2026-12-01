@@ -327,5 +327,47 @@ checked against code, but it does not name this rule.
 
 **Verdict: still meets the bar, fitness 2.**
 
+## Re-audit the same night: Print Atelier's eleven defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-print-atelier-reaudit.json) checked all
+eleven Print Atelier defects against `main` after #20971.
+
+**Five are closed, one in part:**
+- **Portrait files are measured portrait.** A 2400x3000 file at 11x14 now reads 214.29 DPI,
+  which is 3000 / 14, the hand value. Before, the tool turned it sideways and showed 171. A
+  4500x5625 master at 24x36 reads 156.25 and clears the 150 floor (it was blocked at 125). Both
+  copies of the checker are fixed, and putting the old rule back now fails a test.
+- **The licence line.** The served `llms.txt` now says the code is source-available with all
+  rights reserved, which is what its LICENSE says.
+- **The resolution guide** says a third at 24x30 (8/24), not a quarter.
+- **The README** marks the marketplace's demo routes as local only and names Next.js 16. The
+  product still has no paid tier a customer can reach, so that gap stays on the list.
+
+**Five were still open on arrival.** In a copy of `main`, two of the three money-path
+mutants still left all 159 app tests green: taxing the subtotal without shipping, and
+dropping Stripe's $0.30 fixed fee. The old test only checked that totals were positive.
+Fixed in [#21126](https://github.com/Duncan-Haywood/oss-monorepo/pull/21126):
+- **Checkout totals checked against hand values.** One $45 print shipped in the US: tax
+  8.25% of $51.95 is $4.29, the total is $56.24, and the card fee (2.9% + $0.30) is $1.93.
+  Two prints to the EU: VAT $19.90, total $119.40, fee $3.76. The tool agreed with every
+  figure; now a test pins them, and all three money mutants fail it.
+- **Whole-word filename tokens.** `spiderweb-8x10.jpg` and `webster-portrait.jpg` are no longer
+  blocked as web exports. `harbor-web-8x10.jpg` and `harbor_web1080.jpg` still are.
+- **149.9 is not 150.** A file just under the floor now reads "149.9 DPI at 11x14; floor is
+  150 DPI". Before, it read "150 DPI", which looks like a pass.
+- **No negative artist share.** A $20 print that costs $20 to fulfil no longer pays the artist
+  -$0.28.
+- **The Printful comparison** no longer calls a pixel count "sharp enough", and no longer says
+  Printful needs "a connected store" to check a file, which nothing here backs.
+
+**Still open:**
+- Two card-fee models. One $45 order pays the artist $7.59 in checkout (a flat 3%) and $7.51
+  in the payout simulator (2.9% + $0.30).
+- TIFF masters are refused, and 24x30, 11x17 and A-series sizes are not recognised.
+- No paid tier.
+
+**Verdict: claims rises to 3; correctness and verification stay at 2** until a later round
+re-scores the fixes. Print Atelier still misses the bar.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
