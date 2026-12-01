@@ -35,6 +35,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
   page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
   in the app if shops ask.
+- Remote access and wireless template (2026-12-01, remote-access-register, marketing site; front door for the Level 2
+  plan): `/cmmc-remote-access-wireless-template` and a free `cmmc-remote-access-wireless-template.xlsx` for the
+  seven requirements no free template covered yet, AC.L2-3.1.12 to 3.1.17 and SC.L2-3.13.7 (23 points of the 110
+  between them; four are 5-point requirements that cannot wait on a POA&M). A Remote access sheet lists every way in
+  from outside, blocked ones included (VPN, remote desktop gateway, the IT provider's remote support tool, the machine
+  builder's line, web sign-in) with its access control point, encryption and FIPS validation, MFA, session control and
+  monitoring, split tunneling and authorized admin work; a Wireless sheet lists every Wi-Fi network with its
+  authorization date, authentication and encryption, and does not ask a guest network kept apart from the CUI systems
+  for strong settings. The 17 SP 800-171A objectives come from `official-text.json`; points and POA&M verdicts from
+  `sprs.mjs`/`poam-rules.mjs`. Linked from the seven requirement pages. `apps/cmmc-site/src/remote-access.mjs`,
+  `test/remote-access.test.mjs` (LibreOffice recalculation of every Check branch and the Summary). Not done: a register
+  inside the app (the file is evidence on 3.1.12 and linked to the others today), if shops ask; per-session remote
+  logs stay in the maintenance log (3.7.5).
+
 - Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
   readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
   An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,

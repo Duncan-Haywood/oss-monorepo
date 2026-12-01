@@ -40,6 +40,7 @@ import { PHYSICAL_PATH, physicalAccessPage } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
+import { remoteAccessPage } from "./remote-access.mjs";
 import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
 import { RISK_PATH, riskAssessmentPage } from "./risk-assessment.mjs";
@@ -527,6 +528,7 @@ ${cta}`,
     counterfeitPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     visitorLogPage({ cite, statusBox, sourcesList, cta }),
     physicalAccessPage({ cite, statusBox, sourcesList, cta }),
+    remoteAccessPage({ cite, statusBox, sourcesList, cta }),
     accessListPage({ cite, statusBox, sourcesList, cta }),
     boundaryPage({ cite, statusBox, sourcesList, cta }),
     patchLogPage({ cite, statusBox, sourcesList, cta }),
