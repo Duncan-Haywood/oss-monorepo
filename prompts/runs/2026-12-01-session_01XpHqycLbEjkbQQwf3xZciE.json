@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycLbEjkbQQwf3xZciE",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "Goal: make venture-only pull requests reach main and deploy in minutes, without weakening the repo's security gates (measure triggered checks, path filters or venture fast lane, keep risk-review/security-scan/adversarial-gate, address generated indexes, report before/after).",
+  "input_sha256": "f83a42815edeb7d16991377de361f364bab4c2638bf6178b348cf454568201d6",
+  "follow_up_inputs": [],
+  "model": null,
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-01T04:28:47Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "venture fast lane: make venture-only PRs merge and deploy in minutes without weakening the security gates",
+  "projects": [
+    "platform/ci",
+    "platform/security"
+  ],
+  "pr": 20918,
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 20,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Said to ready the draft at the merge step; land_pr.py merge readied then merged at once, so ready_for_review restarted every required gate on the same head and the merge waited a second full round (+38 min on PR #20872, +62 min on PR #20877). Now: ready before the wait (`checks --ready`)."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "--for-changes leaves portfolio-validate to CI on a venture-only diff, so a stale verticals.json/transition.json for a new venture is caught only a full CI round later. land_pr.py open now regenerates them (generated_indexes.py)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "user brief, step 2",
+      "why": "Did not path-scope portfolio-validate's unit-test steps: they save at most 105 runner-seconds off the critical path, and 38 of 58 suites reference ventures/ paths, so skipping them on venture PRs risks a red main.",
+      "did": "Left portfolio-validate unchanged; documented the measurement in the report.",
+      "result": "No check removed; CodeQL scoping and the single gate round carry the speed-up."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "why": "Dropping ready_for_review from the required gates' triggers (or folding the adversarial-gate verdict job into its last input) would save more, but a gate change goes in its own PR judged by the old gate.",
+      "did": "Proposed in the report; fixed the client side (land_pr.py checks --ready) instead.",
+      "result": "Duplicate round avoided when sessions follow the updated landing steps."
+    },
+    {
+      "file": "user brief, step 3 (bot)",
+      "why": "An unattended workflow that pushes commits needs owner approval (CLAUDE.md).",
+      "did": "Regeneration runs in the session, from land_pr.py open.",
+      "result": "The stale-index round trip is caught before the first push."
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-01-venture-fast-lane.md"
+  ],
+  "goal": "Venture-only PRs reach main in ~10-30 min instead of 60-135 min",
+  "notes": "Measured from PR #20872 and #20877 check runs (REST): 48 check runs; 75-87 runner-minutes per PR, of which CodeQL 42-45 (js-ts 25 min, python 12-15); required gates finished at +60/+73 min on the first round and +98/+135 min on the second. Local verification: test_codeql_scope (14), test_land_pr (19), test_generated_indexes (4) pass; ci_policy_check ok; check_hidden_unicode ok; adversarial_gate analyze tier control-plane 0 blocking 0 warnings; risk_review nothing blocked; run_workflow_locally --for-changes: portfolio-validate 110/110, ci-policy, control-plane-guard, conflict-markers, doc-refs, duplicate-symbols, workflow-self-audit, yaml-values, agent-permission-harness, secrets-inventory, checklist-coverage, security-gate (local steps) passed; prompts-ci failed on missing report front matter (fixed) and a ventures-tests step was voided by that mid-sweep edit (re-run below). CodeQL analyze itself cannot run locally: the fast lane's real timing is confirmed on the first venture-only PR after merge.",
+  "corrections": [],
+  "redteam": null
+}

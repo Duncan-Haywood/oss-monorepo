@@ -1,3 +1,9 @@
+---
+kind: analysis
+date: 2026-12-01
+subjects: [ci]
+topics: [ci, security-alerts]
+---
 # Venture fast lane: why a one-venture PR took 60-135 minutes, and what changed
 
 2026-12-01. Owner's expectation: a venture change deploys in "a few minutes".
