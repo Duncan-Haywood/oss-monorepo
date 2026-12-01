@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "68ffc8d5-3201-4f5c-9911-f3ed88c69d6e",
+  "id": "0398d23b-0ced-4498-8432-152006e52fe5",
   "prevId": "c4baab12-aae7-4e41-8e9a-c4ea0a6f5753",
   "tables": {
     "account": {
@@ -1352,6 +1352,94 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "estimate_calendar_feed": {
+      "name": "estimate_calendar_feed",
+      "columns": {
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_fetched_at": {
+          "name": "last_fetched_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "estimate_calendar_feed_org_user_idx": {
+          "name": "estimate_calendar_feed_org_user_idx",
+          "columns": [
+            "org_id",
+            "user_id"
+          ],
+          "isUnique": true
+        },
+        "estimate_calendar_feed_token_idx": {
+          "name": "estimate_calendar_feed_token_idx",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "estimate_calendar_feed_org_id_organization_id_fk": {
+          "name": "estimate_calendar_feed_org_id_organization_id_fk",
+          "tableFrom": "estimate_calendar_feed",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "estimate_calendar_feed_user_id_user_id_fk": {
+          "name": "estimate_calendar_feed_user_id_user_id_fk",
+          "tableFrom": "estimate_calendar_feed",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "estimate_reminder": {
       "name": "estimate_reminder",
       "columns": {
@@ -1488,13 +1576,6 @@
         "mileage_rate": {
           "name": "mileage_rate",
           "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "qbi_loss_carryforward_cents": {
-          "name": "qbi_loss_carryforward_cents",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

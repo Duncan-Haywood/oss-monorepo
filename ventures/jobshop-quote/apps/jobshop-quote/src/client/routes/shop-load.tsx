@@ -217,8 +217,10 @@ export function ShopLoadPage() {
           not counted, so add their days. Record the operations done on a job's quote page (its Job
           card) and only what is left is planned. Time clocked on an operation not yet marked done
           (the traveler's QR page) comes off its quoted time; one clocked past its quoted time
-          counts nothing left and is flagged, since the machine is still on it. Mark a job shipped
-          there too.
+          counts nothing left and is flagged, since the machine is still on it. An operation with a
+          clock running now (the part's next one, every one before it marked done) goes on its
+          machine first, ahead of jobs due earlier, since the floor finishes what is in the machine
+          before the next setup. Mark a job shipped there too.
         </p>
       </Card>
       {r && (
@@ -322,6 +324,12 @@ export function ShopLoadPage() {
                         {j.clockedHours > 0 && !j.machineWorkDone && (
                           <span className="block text-xs text-stone-500">
                             {hrs(j.clockedHours)} clocked off ops under way
+                          </span>
+                        )}
+                        {j.opsOnMachineNow > 0 && !j.machineWorkDone && (
+                          <span className="block text-xs text-stone-500">
+                            {j.opsOnMachineNow} op{j.opsOnMachineNow === 1 ? "" : "s"} in the
+                            machine now (clock running), planned first
                           </span>
                         )}
                         {j.opsPastQuote > 0 && !j.machineWorkDone && (

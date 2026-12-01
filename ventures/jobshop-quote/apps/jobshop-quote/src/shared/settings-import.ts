@@ -22,6 +22,7 @@ import {
   clean,
   csvField,
   type Grid,
+  isBlankCell,
   normHeader,
   type RowProblem,
   readMoneyCell,
@@ -406,8 +407,7 @@ export function readSettingsSheet(grid: Grid, currency: string | null = null): S
     const valueCell = valueAt?.[1];
     const name = SETTING_LABELS[match.field];
     // A label with a blank value (the blank sheet) leaves the setting as it is, like a blank cell.
-    if (valueAt === undefined || valueCell === undefined || valueCell === "-" || valueCell === "–")
-      return;
+    if (valueAt === undefined || valueCell === undefined || isBlankCell(valueCell)) return;
     // Text cut by an unquoted comma ("Net 30, FOB our dock") lands in several cells: refuse it
     // rather than save the first piece. A number's note in the next cell ("per PO") stays allowed.
     if (isTextField(match.field) && filled.length > 2 && !isClear(valueCell)) {

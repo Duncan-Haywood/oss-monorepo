@@ -294,6 +294,30 @@ hand recomputations on the 8x12 classic matched the engine:
 
 Still open: `model.mjs` is one 2,644-line module.
 
+## Re-audit the same day: the pay-app guides after five new pages
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-pay-app-guides-reaudit.json) of the
+pay-application guides checked all four defects from the morning audit. It also checked the
+five calculators added since: mobilization, allowances, material escalation, unit-price
+billing and demolition billing. **It still meets the bar, 3 on every dimension.**
+
+- **All four earlier defects are closed.** The two stale counts were already fixed. The other
+  two are fixed in [#21114](https://github.com/Duncan-Haywood/oss-monorepo/pull/21114).
+- **The free Miller Act calculator now gives a safe date.** When the 90-day notice or the
+  one-year suit date falls on a weekend or a federal holiday, it shows the business day
+  before, as the paid app and the state bond pages already did. Last day 2026-03-01 gives a
+  Saturday notice date, 30 May, so act by Friday 29 May.
+- **Five more states' bond dates are checked by hand.** Florida, Virginia, New York,
+  Washington and Ohio are counted from each statute's days, in a test that runs even outside
+  this monorepo. Before, only Texas was.
+- **Eight new figures, worked by hand, all matched.** Mobilization steps and caps on both
+  bases, allowance overruns and credits with markup, escalation in four clause shapes, and
+  unit-price extensions. 611 tests pass, and 5 of 6 seeded bugs were caught.
+
+Still open, both low: the Miller page's countdown runs to the statute's date, not the safe
+date. And 33 of 39 bond jurisdictions are checked only against the paid app's source, a
+check that is skipped outside the monorepo.
+
 ## Re-audit the same evening: the residential takeoff's seven defects
 
 Eleven product commits landed on the residential takeoff after its first audit. A

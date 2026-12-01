@@ -16,6 +16,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { ReceiptsCard } from "./Receipts";
 import { SupplierImport } from "./SupplierImport";
 
 export interface SupplierItem {
@@ -518,6 +519,14 @@ export function SuppliersView({
             <ErrorText error={save.error} />
           </form>
         </Card>
+      )}
+      {data && (
+        <ReceiptsCard
+          orgId={orgId}
+          info={info}
+          suppliers={data.items.map((s) => ({ id: s.id, name: s.name }))}
+          onUpgrade={onUpgrade}
+        />
       )}
     </div>
   );
