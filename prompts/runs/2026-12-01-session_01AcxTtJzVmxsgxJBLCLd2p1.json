@@ -21,7 +21,7 @@
   "projects": [
     "cmmc"
   ],
-  "pr": null,
+  "pr": 21070,
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -39,7 +39,7 @@
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
-      "issue": "--bets offered payapps ROADMAP.md:139's 'Not done: the waiver and notice panels\u2019 state boxes' as an open gap, but a later Done entry (waiver-notice-state-picker, ROADMAP.md:82) already closed it; the not-done scraper does not check for a closing entry."
+      "issue": "--bets offered payapps ROADMAP.md:139's 'Not done: the waiver and notice panels’ state boxes' as an open gap, but a later Done entry (waiver-notice-state-picker, ROADMAP.md:82) already closed it; the not-done scraper does not check for a closing entry."
     },
     {
       "file": "platform/ci/roadmap_claim.py",
