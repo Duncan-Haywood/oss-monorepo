@@ -190,7 +190,7 @@ describe("allocateLotCost", () => {
   });
 });
 
-const order =(o: Partial<PnlSaleInput>): PnlSaleInput => ({
+const order = (o: Partial<PnlSaleInput>): PnlSaleInput => ({
   platform: "ebay",
   kind: "order",
   date: "2026-01-10",

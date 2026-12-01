@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "seller-books CI lint failed: biome formatting on the new test",
+      "fix": "pnpm exec biome check --write on the file; CLAUDE.md says to, I skipped it"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
