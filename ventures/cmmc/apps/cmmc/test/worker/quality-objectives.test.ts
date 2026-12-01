@@ -310,6 +310,88 @@ describe("quality objectives", () => {
     await json(setResult(t, o.id, monthsAgo(1), 3));
   });
 
+  it("fills an objective's months from the gauge list: calibrations on time and out of tolerance", async () => {
+    const t = await setupTenant();
+    const g = await json<{ id: string }>(
+      api(path(t, "/gauges"), {
+        method: "POST",
+        as: t.userId,
+        json: {
+          tag: "MIC-3",
+          description: "0-1 in micrometer",
+          kind: "micrometer",
+          intervalMonths: 1,
+        },
+      }),
+      201,
+    );
+    const calibrate = (calibratedOn: string, asFound = "in_tolerance") =>
+      json(
+        api(path(t, `/gauges/${g.id}/calibrations`), {
+          method: "POST",
+          as: t.userId,
+          json: {
+            calibratedOn,
+            performer: "in_house",
+            performedBy: "Dana",
+            asFound,
+            asLeft: asFound === "in_tolerance" ? "returned" : "adjusted",
+            traceability: "Gauge blocks S/N 4471",
+          },
+        }),
+        201,
+      );
+    // Due a month after the first calibration, done two days early (out of tolerance), then due
+    // again last month and never done while the gauge stays in use.
+    await calibrate(`${monthsAgo(3)}-05`);
+    await calibrate(`${monthsAgo(2)}-03`, "out_of_tolerance");
+
+    const onTime = await json<Objective & { feed: string }>(
+      create(t, body({ title: "Gauges calibrated on time", target: 100, feed: "cal_on_time" })),
+      201,
+    );
+    expect(onTime.results.map((r) => [r.month, r.value])).toEqual([
+      [monthsAgo(3), 100],
+      [monthsAgo(2), 100],
+      [monthsAgo(1), 0],
+    ]);
+    expect(onTime.results[0]?.note).toBe(
+      "From the gauge list: no calibrations fell due this month.",
+    );
+    expect(onTime.results[2]?.note).toContain(`late: MIC-3 (due ${monthsAgo(1)}-03)`);
+
+    const oot = await json<Objective>(
+      create(
+        t,
+        body({
+          title: "Gauges found out of tolerance",
+          unit: "gauges",
+          direction: "at_most",
+          target: 0,
+          feed: "cal_out_of_tolerance",
+        }),
+      ),
+      201,
+    );
+    expect(oot.results.map((r) => r.value)).toEqual([0, 1, 0]);
+
+    // Typed results are refused, and the message names the gauge list.
+    const refused = await setResult(t, onTime.id, monthsAgo(1), 100);
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain("the gauge list");
+
+    // Taking the gauge out of use leaves the missed due date out (the list cannot say which came first).
+    await json(
+      api(path(t, `/gauges/${g.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { status: "retired", intervalMonths: null },
+      }),
+    );
+    const after = (await list(t)).items.find((x) => x.id === onTime.id);
+    expect(after?.results.at(-1)?.value).toBe(100);
+  });
+
   it("validates the body", async () => {
     const t = await setupTenant();
     expect((await create(t, body({ title: "" }))).status).toBe(400);

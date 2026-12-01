@@ -4228,7 +4228,8 @@ see how a quote is built.
 
 Flat parts:
 how to quote surface
-grinding; the turning before the grinder:
+grinding; bores taken to size:
+how to quote honing; the turning before the grinder:
 how to quote CNC turning; the
 heat treat and its minimum:
 how to quote heat treating;
@@ -4816,6 +4817,193 @@ engineering or financial advice, and the depths, feeds, times, prices and rates 
 Check every quote before you send it.
 
 ### Quote your next keyway job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote honing
+
+Source: https://marisstella.app/jobshop/how-to-quote-honing
+
+Guide
+
+## How to quote honing
+
+A honed bore is priced by how much the hone has to take off. Leave it a lot and
+every part spends minutes on the hone and wears the stones; finish-bore closer on the lathe and the
+hone only cleans up, but the lathe pays for the extra pass and its setup. Here is the method, one
+worked sleeve quoted both ways at 10, 50 and
+250 sleeves, the quantity where the finish-bore
+pass starts to pay, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the bore off the drawing. Its size and tolerance, its length, whether
+it is through or blind, the finish (Ra, and any crosshatch angle or plateau callout), the
+roundness, straightness and taper callouts, the material and hardness, and how it is checked:
+an air gauge, a bore gauge, a profilometer.
+
+- Decide the stock you leave for the hone. Enough to clean up everything the
+boring leaves behind: its taper, out-of-round, bellmouth at the ends and the feed marks, with
+some to spare. More stock is safer for the bore and dearer on the hone.
+
+- Time the hone. Minutes = load, unload and gauge + stock on diameter ÷ the
+diameter your hone takes off a minute in this material with these stones + a spark-out at the end
+for the finish. Take the removal rate from your own jobs, not a catalogue.
+
+- Count the stones. A set of stones removes so much stock, summed over every
+bore, before it is used up. Stone wear a part = the set's price × the stock this part removes ÷
+the stock a set removes. It goes on the quote as a bought cost a part.
+
+- Add the rest of the part. The turning and boring the routes share, a finish
+boring pass and its setup if you leave the hone less, the wash after the honing oil, the material
+with its minimum.
+
+- Quote every quantity both ways. The finish-bore setup is paid once a lot,
+and the hone minutes it saves are saved on every part, so the cheaper route changes with the
+quantity. Repeat the sum at each break and quote the cheaper way of running it.
+
+### A worked example
+
+A sleeve in 1045 steel round bar: 2.25 in across, 4 in long, a
+1.5000 in through bore honed to size within 0.0005 in.
+Every number here is made up to show the arithmetic; they are not typical stocks,
+removal rates, feeds, times, stone prices or rates for any hone, lathe, stone, material or region.
+Use your own drawing and your own times.
+
+- Material: the bar blank, 2.25 in across × 4.125
+in at 0.284 lb/cu in, is 4.658 lb, at
+$1.50 a lb plus 10% for the cut-off and bar ends, with
+a $60.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+45 min setup and 7 min a sleeve to face,
+turn, drill, rough and semi-finish bore, chamfer and part off. Both routes.
+
+- Honing machine: $70.00 an hour, 20 min
+setup to set the mandrel and stones, the stroke and the size, and hone and gauge a first bore;
+0.75 min a sleeve to load, unload and air gauge; it takes 0.001 in
+off the diameter a minute and spends 0.25 min sparking out. A set of stones costs
+$120.00 and removes 0.8 in of stock in all. Both
+routes.
+
+- Bench: $60.00 an hour,
+1 min a sleeve to wash out the honing oil, deburr the bore edges and
+pack. Both routes.
+
+- Markup: 20% on material and on what is bought (the
+stones), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+#### Route 1: bore, then hone off 0.004 in
+
+- Hone time: 0.75 + 0.004 ÷ 0.001 +
+0.25 = 5.00 min a sleeve at
+$70.00 an hour, about $5.83
+a sleeve.
+
+- Stones: $120.00 × 0.004 ÷
+0.8 = $0.60 a sleeve.
+
+#### Route 2: finish-bore, then hone off 0.001 in
+
+- Finish-bore pass: (0.1 + 4) in ÷ 3
+in/min + 0.1 min to back out = 1.467 min, typed
+as 1.47 min a sleeve on the lathe at
+$95.00 an hour, about $2.33 a sleeve, plus
+15 min to load the finish bar, set its size and prove a first bore.
+
+- Hone time: 0.75 + 0.001 ÷
+0.001 + 0.25 = 2.00 min
+a sleeve, about $2.33.
+
+- Stones: $120.00 × 0.001 ÷
+0.8 = $0.15 a sleeve.
+
+The made-up sleeve bored and honed from the bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 sleeves50 sleeves250 sleeves
+
+Hone minutes a sleeve5.005.005.00
+Material (bar)$76.86$384.28$1,921.41Setups$94.58$94.58$94.58Run time$179.16$895.84$4,479.16Bought (stone wear)$6.00$30.00$150.00Cost$356.60$1,404.70$6,645.15Markup$16.57$82.86$414.28Price each$37.32$29.76$28.24Line total$373.20$1,488.00$7,060.00
+
+The same sleeve finish-bored on the lathe, then honed from the finish-bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 sleeves50 sleeves250 sleeves
+
+Hone minutes a sleeve2.002.002.00
+Material (bar)$76.86$384.28$1,921.41Setups$118.33$118.33$118.33Run time$167.44$837.22$4,186.04Bought (stone wear)$1.50$7.50$37.50Cost$364.13$1,347.33$6,263.28Markup$15.67$78.36$391.78Price each$37.98$28.52$26.63Line total$379.80$1,426.00$6,657.50
+
+What the tables show:
+
+- The stock is the hone's price. Route 1 spends about
+$6.43 a sleeve on hone time and stones; route 2 spends about
+$4.81 on the finish-bore pass, hone time and stones together,
+about $1.62 less a sleeve before markup.
+
+- The pass has a setup. The 15 min to prove the finish bar is
+about $23.75 a lot, so at 10 sleeves
+route 1 is still cheaper: $37.32 each against
+$37.98.
+
+- Finish boring pays from 14 sleeves. At 13 the bored
+route is still cheaper ($456.82 against $458.25
+finish-bored); from 14 sleeves the finish-bored route is cheaper
+($484.40 against $484.68).
+
+- Quote the route you will run. At 50 sleeves the
+finish-bored route is $28.52 each against
+$29.76; at 250,
+$26.63 against $28.24. A
+lathe dearer than this one, or a hone that removes faster, moves the crossover up or makes it
+vanish: run your own numbers.
+
+### Mistakes that lose money on jobs you win
+
+- Leaving too little stock to save hone time. If the bore's taper, out-of-round
+or feed marks are deeper than the stock, the hone reaches size before they clean up, and the part
+is scrap. The saving in route 2 is only real if your finish boring holds the bore that well.
+
+- Timing the hone from the stock alone. Load, gauge and the spark-out are on
+every part, and on a short stock they are most of the time.
+
+- Pricing the stones as free. Stones wear in proportion to the stock they take
+off; a part that takes four times the stock uses four times the stone.
+
+- Forgetting the wash. Honing oil and swarf have to come out of the bore before
+the part is measured or packed, on every part.
+
+- One removal rate for every job. Hardened steel, cast iron, bronze, a blind
+bore or a fine finish change the rate and the stone; time them from your own jobs.
+
+- Quoting only one route. Below the crossover the bored route is cheaper; above
+it the finish-bored one is. Quote the route you will run at that quantity.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out stock, hone times, stone wear or crossovers: you type the minutes
+a sleeve as an operation on your hone or lathe, as above, and can quote the sleeve twice to compare.
+What it does: each quote line carries the bar from your rate card priced by the pound with its
+minimum, the lathe, hone and bench each at its own rate, and the stone wear as a bought cost a part.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The sleeve before the hone:
+how to quote CNC turning;
+outside diameters ground to size:
+how to quote cylindrical
+grinding; how tight is tight:
+machining tolerances read as
+zones; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the stocks, removal rates, feeds, times, prices and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next honed bore this way
 
 The Early access plan is free and needs no card.
 
@@ -5954,6 +6142,8 @@ and centerless grinding; gears cut from a turned blank:
 how to quote gear hobbing;
 a keyway through the bore:
 how to quote broaching;
+a bore honed to size:
+how to quote honing;
 stainless parts passivated in house:
 how to quote passivation.
 
@@ -8231,6 +8421,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote gear hobbing
 - How to quote laser marking
 - How to quote broaching
+- How to quote honing
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
@@ -8674,6 +8865,7 @@ Start free
 - "Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email's thread, with the PDF again if you like, and it is logged with the next day
 - One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow
 - Quotes expire the day after their valid-until day, and Revise starts the next revision
+- The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
 
 ### What it does not do yet
 
@@ -8743,6 +8935,7 @@ Start free
 - Win rate and won value by customer, material, machine and markup band, over 90 days, 12 months or all time
 - Win rate by month and by estimator, by the routing a line was built from, and by part family
 - The cost-weighted markup of won against lost quotes, and lost reasons tallied
+- Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
 - "What price did we win at": each part's won and lost quotes with every quantity break's unit price
 - A CSV download of the report
 
@@ -8818,10 +9011,11 @@ Start free
 - Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box
 - The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed
 - A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it
+- A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under
 
 ### What it does not do yet
 
-- A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation
+- A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll
 - A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone
 - Won quotes only
 
@@ -9041,7 +9235,7 @@ Start free
 - The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too
 - The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
-- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
+- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date, balanced to the cent and saved in the Windows encoding Desktop reads
 - A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines
 - Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice
 - Remembers how your books spell each customer ("Example Robotics, LLC" for the quote's "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer
@@ -9144,7 +9338,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Is this a full scheduling system?
 
-No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.
+No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card, and the floor can clock each operation from the traveler's QR code to compare actual hours with quoted ones; it does not move jobs around for you.
 
 ### Is Job Shop Quote new?
 

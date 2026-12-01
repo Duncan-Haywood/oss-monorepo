@@ -186,6 +186,7 @@ ${stackTables(page.body)}
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
       <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>
       <a href="${href("/crosslisting-taxes")}">Crosslisting taxes</a>
+      <a href="${href("/reseller-returns")}">Returns and refunds</a>
       <a href="${href("/shipping-costs")}">Shipping costs</a>
       <a href="${href("/reseller-fees-compared")}">Reseller fees compared</a>
       <a href="${href("/year-end-inventory-count")}">Year-end inventory count</a>
@@ -202,6 +203,8 @@ ${stackTables(page.body)}
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>
       <a href="${href("/privacy")}">Privacy</a>
+      <a href="${href("/terms")}">Terms</a>
+      <a href="${href("/refunds")}">Refunds</a>
       <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
     </nav>
   </div>

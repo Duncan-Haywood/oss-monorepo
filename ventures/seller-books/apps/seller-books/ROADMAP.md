@@ -7,6 +7,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- The saved mileage rate on every member's worksheet (2026-12-01, saved-mileage-rate-viewers), closing the
+  previous entry's "Not done". The Schedule C page filled its "one rate" box from the year's saved
+  estimated-tax figures only for owners and admins, since those figures (wages, withholding, last year's tax)
+  are theirs alone; an editor or viewer saw line 9 at the IRS table while the carryover note on the same page
+  named the saved rate. Now `GET /reports/mileage-rate/:year` returns that one rate, and nothing else, to every
+  member, and the page reads it for every role; saving on the estimated-tax page updates the box. Tests:
+  `test/worker/estimate-settings.test.ts` (admin, editor and viewer read 70 and no other figure; another year
+  and a saved null read null; another shop 404) and `test/e2e/24-saved-mileage-rate.spec.ts` (the owner's box
+  shows the saved 20 and the note, the CSV link carries it, a typed 35 replaces both). Not done: an editor or
+  viewer cannot change the saved rate (owner and admin step, as before).
 - Form 8829 carryover priced at the earlier year's own mileage rate (2026-12-01, prior-year-mileage-rate), closing
   the carryover entry's second "Not done". An earlier year's Form 8829 (worked out for this year's lines 25 and
   31) priced that year's trips at the IRS table even when the seller had saved one rate with that year's
@@ -19,6 +29,21 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
   Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
   saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
+
+- Terms, Refund Policy and Acceptable Use pages on the marketing site (2026-12-01, seller-books-site-legal; the
+  jobshop-site-legal entry's "Not done: Seller Books' ... marketing site has the same gap"). Why: Paddle's account
+  verification reads pricing, terms, privacy and a refund policy on the merchant domain, and verification is the step
+  between the paid plans and a paying seller. https://marisstella.app/seller-books/terms and `/refunds` answered 404,
+  and the app's `/legal/terms` is a 1.2 KB single-page-app shell to a reviewer without JavaScript. The site now builds
+  `/terms`, `/refunds` and `/acceptable-use` from this app's own `docs/legal/*.md`, read from disk when `build.mjs`
+  runs (`apps/seller-books-site/src/legal.mjs`, with `src/markdown.mjs`, jobshop-site's escaping renderer ported to
+  plain ESM), so there is no bundled copy to drift. Linked from every footer ("Terms", "Refunds"), the pricing page's
+  limits list (cancel any time, 30-day refund) and llms.txt; in the sitemap. Tests: `apps/seller-books-site/test/legal.test.mjs`
+  (every line of each document on its page, version shown, links, no script, pre-launch render, renderer escaping and
+  refusing tables and numbered lists). The site's honesty test bans "guarantee"; it now allows only the refund policy's
+  own "30-day money-back guarantee" heading. Not done: CMMC's marketing site has the same gap (`/cmmc/refunds` 404 on
+  2026-12-01).
+
 - An order cancelled across December 31 (2026-12-01, cross-year-refund): closes the first "not done" of the
   crosslisting-taxes entry below. `fullyRefundedOrderIds` now also takes the refunds dated after the period on
   the period's order ids (`loadLaterRefunds` in `services/books/service.ts`, read only for the match, never
@@ -117,6 +142,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   excess belongs on: Publication 334 says only to reduce purchases by returns. Test:
   `test/worker/return-to-store.test.ts` ("more than its purchases": $10 bought, $28 refunded, line 36 -$18,
   line 42 $2).
+
+- Returns and refunds page (2026-12-01, reseller-returns): the site's `/reseller-returns` is the front door for
+  the three return paths the app books: a buyer's refund on line 2 with the sale left on line 1 (and why box 1a
+  of a 1099-K agrees), a partial refund as an allowance, an item that came back on a refund ("Item came back?",
+  not a second purchase), and stock returned to the store (Publication 334's purchase-returns sentence, line 36,
+  same year or later). One invented year (four items, every kind of return) runs through `buildScheduleC` in
+  `seller-books-site/test/reseller-returns.test.mjs`: lines 1, 2, 3, 5, 10, 35, 36, 41 and 42 match the page and
+  the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
+  return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
+  links to it yet.
 
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount

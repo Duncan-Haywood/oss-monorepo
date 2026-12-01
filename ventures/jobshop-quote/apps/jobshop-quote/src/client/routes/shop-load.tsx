@@ -13,6 +13,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { OpTimeCard } from "../components/op-time";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId } from "./layout";
@@ -476,7 +477,15 @@ export function JobCard({ quote }: { quote: QuoteDetailDto }) {
   });
   if (!q.data) return q.error ? <ErrorText error={q.error} /> : null;
   return (
-    <JobForm key={JSON.stringify(q.data)} quote={quote} job={q.data} editable={canEstimate(role)} />
+    <>
+      <JobForm
+        key={JSON.stringify(q.data)}
+        quote={quote}
+        job={q.data}
+        editable={canEstimate(role)}
+      />
+      <OpTimeCard orgId={orgId} quote={quote} editable={canEstimate(role)} />
+    </>
   );
 }
 

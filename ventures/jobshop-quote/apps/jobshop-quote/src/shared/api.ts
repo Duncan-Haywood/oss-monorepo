@@ -1148,6 +1148,8 @@ export const invoiceIifSchema = z
     customerName: z.string().trim().max(41).optional(),
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),
+    /** Payment terms as the shop's Terms list names them; omitted or blank writes none. */
+    terms: z.string().trim().max(31).optional(),
   })
   .strict();
 
@@ -1188,6 +1190,7 @@ export const invoiceBatchIifSchema = z
     customerNames: batchCustomerNames,
     itemName: z.string().trim().max(31).optional(),
     incomeAccount: z.string().trim().max(31).optional(),
+    terms: z.string().trim().max(31).optional(),
   })
   .strict();
 
@@ -1380,6 +1383,19 @@ export const jobOpsDoneSchema = z
   })
   .strict();
 export type JobOpsDoneInput = z.infer<typeof jobOpsDoneSchema>;
+
+/**
+ * POST /quotes/:id/job/op-time: start or stop the clock on one operation of a won job's part (the
+ * traveler's QR code page). Starting stops the caller's clock running anywhere else in the shop.
+ */
+export const opTimeClockSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    op: z.number().int().min(1).max(MAX_LINE_OPERATIONS),
+    action: z.enum(["start", "stop"]),
+  })
+  .strict();
+export type OpTimeClockInput = z.infer<typeof opTimeClockSchema>;
 
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z

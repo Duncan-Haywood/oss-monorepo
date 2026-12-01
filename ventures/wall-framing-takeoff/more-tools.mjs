@@ -87,6 +87,7 @@ export const GROUPS = [
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
     ["vs-ordering-lumber-by-hand.html", "Takeoff vs. ordering lumber by hand"],
+    ["construction-waste-factors.html", "Waste factors by material, measured"],
     ["lumber-waste-factor.html", "Framing lumber waste factor, measured"],
     ["roof-sheathing-sheets.html", "Roof sheathing sheets, counted"],
     ["wall-sheathing-sheets.html", "Wall sheathing sheets, counted"],
@@ -95,6 +96,7 @@ export const GROUPS = [
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
     ["hip-roof-rafters.html", "Hip and jack rafters, paired"],
     ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
+    ["gable-overhang-framing.html", "Gable overhang framing (barge rafters), counted"],
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-much-house-wrap.html", "House wrap rolls, counted"],

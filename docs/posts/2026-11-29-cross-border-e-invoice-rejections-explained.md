@@ -308,3 +308,39 @@ Not covered: the checker's own rules do not count decimals (four-decimal
 line amounts, a three-decimal VAT amount) or compare the header line total
 with the lines; the official rules catch all three, so the page's button
 always turns them on.
+
+## Update, 2026-12-01: the code lists (BR-CL)
+
+A `BR-CL` rule fires when a field's value is not on the official list it
+must come from. The official message names only the list
+("UNCL4461", "ISO 6523 ICD"), not what was wrong. Twelve more of them now
+have a page in English, German, French and Dutch (`BR-CL-03` to `-06`,
+`-10`, `-11`, `-16` to `-18`, `-22`, `-24`, `-25`), and we ran 37 changed
+copies of the checker's example invoices through the official EN 16931
+rules to check each page's claims (`rules/rules.test.mjs`, "code-list
+pages"):
+
+- **Case matters, except once.** `eur` fails the currency rule (`BR-CL-04`),
+  `s` fails the VAT category (`BR-CL-17`), `em` fails the electronic
+  address scheme (`BR-CL-25`), and `application/PDF` fails the attachment
+  type (`BR-CL-24`). Only the VAT exemption reason code (`BR-CL-22`) ignores
+  case: `vatex-eu-ae` passes.
+- **A word where a number belongs fails.** `SEPA` as the payment means
+  (`BR-CL-16`; SEPA credit transfer is `58`, and `058` fails too), `GLN` as
+  a party identifier scheme (`BR-CL-10`; it is `0088`), `HRB` as a company
+  register scheme (`BR-CL-11`). A German Handelsregister number has no
+  scheme code: leave the attribute off and the rule does not fire.
+- **The two scheme lists are not the same list.** `9930` (German VAT
+  number) and `EM` (email) are electronic-address codes: right on
+  `cbc:EndpointID`, wrong on a party identifier. SEPA is accepted as an
+  identifier scheme for the seller (a creditor identifier), not the buyer.
+- **AA is not a VAT category in EN 16931.** UNCL 5305 has it for a reduced
+  rate; the European norm keeps ten codes, and a reduced rate is `S` with its
+  own percentage.
+- **The VAT date code differs by syntax.** `35` (delivery date) passes in
+  UBL and fails in CII, where the delivery date is `29`.
+
+The paid edition gives the same explanations with no AI model behind it, so
+an accountant who gets a `BR-CL-16` from a client's portal reads what to
+change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
+`-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
