@@ -215,14 +215,16 @@
       "what": "qualifyEaaBuyer treats turnover > EUR 2M alone (and unknown headcount with such turnover) as 'obligated'. Recommendation 2003/361/EC Art. 2(3) makes an enterprise with fewer than 10 persons a microenterprise when turnover OR balance sheet total is at most EUR 2M, so a small shop with high turnover and a small balance sheet is exempt under EAA Art. 4(5). The gate then builds a sendable inquiry stamped 'Qualification: obligated (>=10 employees or >EUR 2M turnover)', the exact deadline-urgency sale to an exempt microenterprise the module's header says it refuses. The test suite pins the wrong answer (eaa-evidence.test.ts:77).",
       "where": "ventures/local-site-studio/src/lib/pricing/eaa-evidence.ts:110",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "high",
       "what": "The Complete tier ($500 + $199/mo) is sold on the home page pricing card, the preview tier upsell and /docs/product-bundles with 'AI phone agent for your business line' and 'Appointment booking and lead capture', but no telephony or booking exists; /docs/voice-agent-flow says no provider is wired up (Phase 7). Checkout for this tier is a live code path once Stripe keys are set.",
       "where": "ventures/local-site-studio/src/lib/pricing/bundles.ts:95",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "medium",
@@ -250,7 +252,8 @@
       "what": "EAA eligibility copy states the exemption as 'at least 10 employees or more than EUR 2 million turnover' (home page, /docs/eaa-evidence, VENTURE.yaml hypothesis), omitting the balance-sheet alternative; same root as the qualifyEaaBuyer defect.",
       "where": "ventures/local-site-studio/src/app/page.tsx:288",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"
     },
     {
       "severity": "low",
@@ -288,6 +291,6 @@
       "origin": "claims"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
   "verdict": "Does not meet the bar and is not finished (correctness 2, claims 2, verification 3, median 2). The billing core is right: four checkout totals and both annual-savings figures match hand calculation, Stripe dispute/refund/subscription handling matches Stripe's own enums, one-click unsubscribe works per RFC 8058, and 4,059 tests pass with 6 of 6 seeded mutants caught. It falls short on three checkable points: qualifyEaaBuyer({employees: 5, turnoverEur: 3000000}) returns 'obligated' where Recommendation 2003/361/EC makes that shop a possible exempt microenterprise (and a test pins it); the Complete tier is sold with an AI phone agent and booking that do not exist (bundles.ts:95-96 vs /docs/voice-agent-flow); and outreach can go out with a placeholder postal address and an open operator dashboard when env vars are unset. Nothing is deployed (marisstella.app/local-site-studio/ 404), so no buyer can act on these yet."
 }
