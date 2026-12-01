@@ -506,6 +506,46 @@ def ref_name(app: str, slug: str, gen: int) -> str:
     return f"refs/heads/{PREFIX}{app}/{slug}" + (f"--{gen}" if gen > 1 else "")
 
 
+class ClaimsUnreadable(RuntimeError):
+    """The claim commits could not be fetched, so no claim's age is known."""
+
+
+# Seconds to wait before each retry of a failed claim fetch (about 100 s in all): long
+# enough for a parallel fetch that holds git's shallow.lock (`promptctl.py measure` holds
+# it about 70 s) to finish, short enough that a dead proxy still ends the command.
+FETCH_WAITS = (3, 7, 15, 30, 45)
+
+
+def fetch_claims(repo: str, app: str, shas: set[str]) -> None:
+    """Fetch the claim commits `shas`, retrying while git refuses; ClaimsUnreadable if it never works.
+
+    A failed fetch used to pass silently: every claim commit was then missing, `git log`
+    printed nothing, and each claim read as time 0, that is stale. --bets printed "0 live
+    claim(s)" for all six bets and offered claimed gaps, and `--slug X` would have pushed a
+    new generation over a live claim on X (process run 2026-12-01: `promptctl.py measure`
+    held shallow.lock in the same clone, so `git fetch` failed with "shallow file has
+    changed" / "Unable to create shallow.lock"). A sha still missing after a fetch that
+    succeeded belongs to a branch deleted since ls-remote; it is left to read as gone.
+    """
+    def missing() -> bool:
+        r = subprocess.run(["git", "-C", repo, "cat-file", "--batch-check"], capture_output=True,
+                           text=True, input="".join(f"{s}^{{commit}}\n" for s in shas))
+        return r.returncode != 0 or " missing" in r.stdout
+    if not missing():
+        return
+    for wait in (0, *FETCH_WAITS):
+        if wait:
+            print(f"(claim fetch failed: {err[:160]}; retrying in {wait} s)", file=sys.stderr)
+            time.sleep(wait)
+        r = git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin",
+                f"+refs/heads/{PREFIX}{app}/*:{CACHE}{app}/*")
+        if r.returncode == 0 or not missing():
+            return
+        err = (r.stderr.strip().splitlines() or ["no error text"])[-1]
+    raise ClaimsUnreadable(f"could not fetch {app}'s claim commits ({err[:200]}); another git "
+                           f"fetch in this clone may hold shallow.lock: retry once it ends")
+
+
 def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[str, tuple[int, str]]:
     """{slug: (commit time, message)}, fetching the tiny claim commits once.
 
@@ -519,8 +559,7 @@ def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[
     """
     if not claims:
         return {}
-    git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin",
-        f"+refs/heads/{PREFIX}{app}/*:{CACHE}{app}/*")
+    fetch_claims(repo, app, {sha for _, sha in claims.values()})
     info = {}
     for slug, (_, sha) in claims.items():
         r = git(repo, "log", "-1", "--format=%ct%x09%s", sha)
@@ -1011,6 +1050,18 @@ def roadmap_done(roadmap: str) -> list[str]:
 
 _NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)(?:\.(?=\s+[A-Z`(])|\.\s*$|$)")
 _ISO_DAY = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
+# A later entry citing the note it closed: 'closes the "Not done: picking from the ... list"' or
+# 'the work order entry's first "Not done: a shop setting for the first number or a prefix"'. The
+# opening quote marks a citation, not a gap: jobshop's ROADMAP held 15 such quotes on 2026-12-01,
+# and --bets offered each closed note again under the entry that had closed it (work-order-prefix,
+# work-order-preview, qbo-customer-picker: four sessions that day read the entry to find out).
+_QUOTED = frozenset('"\u201c\'`')
+# 'closes the first "Not done" note of new-job-state-picker-address below': the cited entry's
+# items by position ("first", "second"), or every item ("both", "all", or no ordinal). "Closes
+# part of" is left alone: the citation does not say which part.
+_CITED = re.compile(r"(?<!part of )\b(?:the )?(?:(first|second|third|fourth|both|all) )?[\"\u201c]Not done[\"\u201d]"
+                    r"(?: notes?)? of ([a-z0-9]+(?:-[a-z0-9]+)+)\b")
+_ORDINAL = {"first": 0, "second": 1, "third": 2, "fourth": 3}
 
 
 # "(done below)", "(since done, ...)", "(landed next entry)": a later run closed it and said so in place.
@@ -1152,6 +1203,19 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
             text = " ".join(parts)
             dated = _ISO_DAY.search(text)
             heads.append((dated.group(1) if dated else "", n, _note_keys(text.split(")", 1)[0])))
+    cited: dict[str, set[int] | None] = {}  # slug -> item positions a later entry closed (None: all)
+    for _, parts in entries:
+        for m in _CITED.finditer(" ".join(parts)):
+            pos = _ORDINAL.get(m.group(1) or "")
+            have = cited.get(m.group(2), set())
+            cited[m.group(2)] = None if pos is None or have is None else have | {pos}
+    quotes = []  # (line, words) of each quoted note: the item holding all its words is closed
+    for n, parts in entries:
+        text = " ".join(parts)
+        for m in re.finditer(r"[\"\u201c](?:Still not|Not) done(?: yet)?:\s*([^\"\u201d]+)", text):
+            words = _note_keys(m.group(1))
+            if len(words) >= 2:
+                quotes.append((n, words))
     live_keys = [_note_keys(f"{s} {note}") for s, note in live]
     claims = [_note_keys(c) for c in claimed] + live_keys
     out = []
@@ -1164,8 +1228,22 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
         day = dated.group(1) if dated else ""
         later = [k for d, ln, k in heads if ln != n and day and d >= day] + claims
         topic = _note_keys(re.split(r"\s\(|:", text, maxsplit=1)[0])
+        own = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", text.split(")", 1)[0]))
+        closed: set[int] | None = set()
+        for slug in own & cited.keys():
+            closed = None if closed is None or cited[slug] is None else closed | cited[slug]
+        if closed is None:
+            continue
+        position = -1
         for m in _NOT_DONE.finditer(text):
-            items = [i for i in _note_items(m.group(1).strip())
+            if m.start() and text[m.start() - 1] in _QUOTED:
+                continue
+            listed = []
+            for i in _note_items(m.group(1).strip()):
+                position += 1
+                if position not in closed and not any(ln != n and q <= _note_keys(i) for ln, q in quotes):
+                    listed.append(i)
+            items = [i for i in listed
                      if not _CLOSED_IN_PLACE.search(i) and not _covered(i, later, topic)
                      and not any(_claimed_by_slug(i, s, topic) or _claimed_by_note(i, k, topic)
                                  for (s, _), k in zip(live, live_keys))]
@@ -1607,15 +1685,51 @@ def superseded(row: dict, others: list[dict]) -> int | None:
     (#20358, #20356, each "re-landed from PR #N ... [same-slug]"); two records that day spent
     a slug_dupe round-trip finding out.
     """
-    slug = TITLE_SLUG.search(row["title"])
+    slug = title_slug(row["title"])
     ref = re.compile(rf"#{row['number']}\b")
     for o in others:
         if o["number"] <= row["number"]:
             continue
-        o_slug = TITLE_SLUG.search(o["title"])
-        if ref.search(o["title"]) or (slug and o_slug and slug.group(1) == o_slug.group(1)):
+        if ref.search(o["title"]) or (slug and slug == title_slug(o["title"])):
             return o["number"]
     return None
+
+
+def title_slug(title: str) -> str | None:
+    """The title's trailing [slug], a `-reland`/`reland-` affix dropped.
+
+    2026-12-01: #21087 re-landed #21000 as [qbo-customer-picker-reland] without naming
+    #21000 in its title, so "Finish first" kept listing #21000 to later runs.
+    """
+    m = TITLE_SLUG.search(title)
+    return re.sub(r"^re-?land-|-re-?land$", "", m.group(1)) if m else None
+
+
+RELAND_SLUG = re.compile(r"^reland-(\d+)(?:--\d+)?$")
+
+
+def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]:
+    """PR numbers some run has claimed to re-land (`claim/<app>/reland-<N>`) in the last `stale_s`.
+
+    2026-12-01: two runs re-landed #21000 at once (one merged main into its branch, the other
+    re-landed it on its own branch as #21087, which then sat three hours in a starved CI queue
+    and landed nothing). A re-land is a claim like any other item: `--slug reland-<N>`.
+    """
+    ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
+    if ls.returncode != 0:
+        return set()
+    out: set[int] = set()
+    for line in ls.stdout.splitlines():
+        sha, _, ref = line.partition("\t")
+        m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
+        if not m or int(m.group(1)) in out:
+            continue
+        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
+        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
+        ts, _, msg = r.stdout.strip().partition("\t")
+        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(int(m.group(1)))
+    return out
 
 
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
@@ -1630,7 +1744,8 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
                   key=lambda r: r["updated"])
 
 
-def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=()) -> int:
+def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
+                          claimed: set[int] | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1640,11 +1755,19 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
     and verified is the cheapest revenue work there is: it needs a main merge, not a session.
     """
-    if rows is None:
+    live = rows is None
+    if live:
         rows = open_bet_prs(repo)
         relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
     stalled = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
     old = len(stalled_bet_prs(rows, now, relands)) - len(stalled)
+    if claimed is None:
+        claimed = reland_claims(repo, now) if stalled and live else set()
+    taken = [r for r in stalled if r["number"] in claimed]
+    stalled = [r for r in stalled if r["number"] not in claimed]
+    if taken:
+        print(f"(Being re-landed by another run, not listed: "
+              f"{', '.join('#%d' % r['number'] for r in taken)}.)")
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
@@ -1653,7 +1776,8 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
           f"(merge main in, re-verify, merge) ships finished work before new work starts. "
           f"`stalled_prs.py` says which are green, conflicted or red; one on another session's "
-          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"):")
+          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"). "
+          f"Claim it first, `roadmap_claim.py <app> --slug reland-<N>` (exit 4: another run has it):")
     for r in stalled[:show]:
         print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
     if len(stalled) > show:
@@ -1767,7 +1891,10 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
     ls = git(home, "ls-remote", "origin", f"refs/heads/{PREFIX}{app}/*")
     if ls.returncode != 0:
         return {}, {}
-    info = claim_info(home, app, parse_claims(ls.stdout, app))
+    try:
+        info = claim_info(home, app, parse_claims(ls.stdout, app))
+    except ClaimsUnreadable:
+        return {}, {}
     return info, (merged_claims(home, info, app=app) if info else {})
 
 
@@ -1918,7 +2045,11 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             continue
         where = "" if home == repo else f", claims in {home}"
         claims = parse_claims(ls.stdout, app)
-        info = claim_info(home, app, claims)
+        try:
+            info = claim_info(home, app, claims)
+        except ClaimsUnreadable as e:
+            print(f"{rank:>3}. {app}: claims unreadable, so nothing here says what is free: {e} ({name})")
+            continue
         claims = unreleased(claims, info)
         merged = merged_claims(home, info, app=app)
         live = sum(1 for s, (ts, _) in info.items() if s not in merged and ts and now - ts < stale_s)
@@ -2037,6 +2168,14 @@ def _claim_arg(value: str) -> int | str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except ClaimsUnreadable as e:
+        print(f"CLAIMS UNREADABLE: {e}. Nothing was claimed.")
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
     ap.add_argument("--repo", default=DEFAULT_REPO)

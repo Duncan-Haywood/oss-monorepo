@@ -38,7 +38,7 @@ that have a receipt behind their cost and lists the costliest that do not, and t
 A file the seller put together after the fact (a statement line, a listing, a dated note) can be marked as a rebuilt
 record: the panel counts the items with only rebuilt records, and the ZIP puts REBUILT in each such file's name and
 lists them in its README (migration 0027). An expense's receipt takes the same mark (a card statement line or an order
-confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0029).
+confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0030).
 A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
 seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
 item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).

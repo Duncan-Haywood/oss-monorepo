@@ -45,6 +45,7 @@ import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
 import type { MillerServiceMethod } from "../miller-log";
+import type { Osha301Fields } from "../osha-301";
 import type {
   OshaCaseType,
   OshaCoverage,
@@ -1565,6 +1566,12 @@ export interface JobCostDto {
   /** The saved split per line (sovLineId to cents by type), for the edit form. */
   costTypeSplits: Record<string, CostTypeSplit>;
   /**
+   * This job's lower-tier subs with a general liability or workers' compensation certificate
+   * missing, expired or expiring (src/shared/sub-certificates.ts, jobSubCertificateGaps): warned
+   * about on their subcontracts and before a cost is entered for them. Empty on a closed job.
+   */
+  subInsuranceGaps: SubCertificateGap[];
+  /**
    * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
    * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
    */
@@ -2093,6 +2100,27 @@ export interface OshaLogDto {
   /** What the 300A still lacks before it can be certified and posted. */
   missing: string[];
   today: string;
+}
+
+/** GET /osha-log/cases/:id/incident-report: the case's OSHA 301 (src/shared/osha-301.ts). */
+export interface Osha301Dto {
+  caseId: string;
+  /** Fields 1, 10 and 11, and what the rules need, from the case on the log. */
+  caseNumber: string;
+  employeeName: string;
+  occurredOn: string;
+  outcome: OshaOutcome;
+  privacyReason: OshaPrivacyReason | null;
+  /** The case's description on the log, shown beside fields 14 to 17. */
+  logDescription: string;
+  /** The typed fields; all blank (and `saved` false) before the first save. */
+  fields: Osha301Fields;
+  saved: boolean;
+  updatedAt: string | null;
+  /** The form's fields still blank (those that apply), as "3) Date of birth". */
+  missing: string[];
+  /** Names, phone numbers or SSNs typed in fields 14 to 17. */
+  warnings: string[];
 }
 
 /** GET /api/orgs/:orgId/vendors: the company's subs and suppliers, grouped by company. */
