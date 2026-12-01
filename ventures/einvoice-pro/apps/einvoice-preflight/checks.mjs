@@ -228,7 +228,7 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectInvoicePeriod(invoice)) {
-    fail(finding.rule, finding.message, finding.fix, finding.path);
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectCommercialReferences(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);

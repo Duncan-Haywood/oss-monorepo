@@ -2,6 +2,7 @@
 // copying one's cost inputs onto a draft line. Every query is scoped by orgId; the source line must
 // belong to the same shop, so another shop's line id is a 404, never its inputs.
 import type { PartHistoryDto, PartHistoryItemDto, RfqPartHistoryDto } from "@shared/api";
+import { type ClockedCycle, clockedCount, withClockedCycles } from "@shared/op-time";
 import {
   copyInputs,
   isLookupablePartNumber,
@@ -13,8 +14,9 @@ import {
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { machines, materials, quoteLines, quotes, rfqFiles, rfqParts, rfqs } from "../../db/schema";
-import { notFound } from "../../lib/errors";
+import { conflict, notFound } from "../../lib/errors";
 import { updateLine } from "./index";
+import { clockedCycles } from "./op-time";
 
 async function getLine(ctx: AppContext, orgId: string, quoteId: string, lineId: string) {
   const line = await ctx.db
@@ -142,6 +144,11 @@ async function historyForPart(
     list.push({ id: f.id, fileName: f.fileName });
     filesByRfq.set(f.rfqId, list);
   }
+  // What the floor clocked on each won job shown (time clock per operation), so the next quote of
+  // the part can start from the cycle times it actually ran at. At most MAX_PART_HISTORY quotes.
+  const clockedByQuote = new Map<string, Map<string, ClockedCycle[]>>();
+  for (const id of new Set(shown.filter((r) => r.quote.status === "won").map((r) => r.quote.id)))
+    clockedByQuote.set(id, await clockedCycles(ctx, orgId, id));
   const machineName = new Map(machineRows.map((m) => [m.id, m.name]));
   const activeMachine = new Set(machineRows.filter((m) => m.active).map((m) => m.id));
   const materialName = new Map(materialRows.map((m) => [m.id, m.name]));
@@ -150,6 +157,7 @@ async function historyForPart(
     const snapMachines = new Map(l.snapshot?.machines.map((m) => [m.id, m.name]) ?? []);
     const snapMaterials = new Map(l.snapshot?.materials.map((m) => [m.id, m.name]) ?? []);
     const matId = l.inputs.material?.materialId ?? null;
+    const clocked = clockedByQuote.get(q.id)?.get(l.id) ?? null;
     const item: PartHistoryItemDto = {
       lineId: l.id,
       quoteId: q.id,
@@ -165,12 +173,14 @@ async function historyForPart(
         quantity: b.quantity,
         unitPriceCents: b.unitPriceCents,
       })),
-      operations: l.inputs.operations.map((o) => ({
+      operations: l.inputs.operations.map((o, i) => ({
         machine: snapMachines.get(o.machineId) ?? machineName.get(o.machineId) ?? "Unknown machine",
         setupMinutes: o.setupMinutes,
         cycleMinutesPerPart: o.cycleMinutesPerPart,
         retired: !activeMachine.has(o.machineId),
+        clocked: clocked?.[i] ?? null,
       })),
+      clockedOps: clocked ? clockedCount(clocked) : 0,
       material: matId
         ? (snapMaterials.get(matId) ?? materialName.get(matId) ?? "Unknown material")
         : l.inputs.customerSuppliedMaterial
@@ -252,21 +262,36 @@ export async function copyLineFrom(
   quoteId: string,
   lineId: string,
   sourceLineId: string,
+  cycleTimes: "quoted" | "clocked" = "quoted",
 ) {
   const line = await getLine(ctx, orgId, quoteId, lineId);
   const source = await ctx.db
-    .select({ inputs: quoteLines.inputs, routingIds: quoteLines.routingIds })
+    .select({
+      inputs: quoteLines.inputs,
+      routingIds: quoteLines.routingIds,
+      quoteId: quoteLines.quoteId,
+    })
     .from(quoteLines)
     .where(and(eq(quoteLines.id, sourceLineId), eq(quoteLines.orgId, orgId)))
     .get();
   if (!source || sourceLineId === lineId) throw notFound("Earlier quote line");
+  let inputs = copyInputs(source.inputs, line.inputs);
+  if (cycleTimes === "clocked") {
+    // The cycle times the floor ran at on that won job, where an operation is done and clocked.
+    const cycles = (await clockedCycles(ctx, orgId, source.quoteId)).get(sourceLineId) ?? [];
+    if (clockedCount(cycles) === 0)
+      throw conflict(
+        "No operation of that part has a clocked cycle time yet: clock it on the traveler and mark it done",
+      );
+    inputs = withClockedCycles(inputs, cycles);
+  }
   return updateLine(
     ctx,
     orgId,
     quoteId,
     lineId,
     // The source line's routing record comes with its inputs (win/loss by routing).
-    { inputs: copyInputs(source.inputs, line.inputs), routingIds: source.routingIds },
+    { inputs, routingIds: source.routingIds },
     // Copying from another line than the one the label names makes the label untrue.
     { dropPrefillLabel: line.prefilledFrom?.lineId !== sourceLineId },
   );

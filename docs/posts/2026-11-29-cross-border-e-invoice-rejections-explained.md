@@ -369,6 +369,33 @@ an accountant who gets a `BR-CL-16` from a client's portal reads what to
 change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
 `-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
 
+## Update, 2026-12-01: rent and standing invoices (Dauerrechnung)
+
+German residential lettings are usually VAT-exempt (§ 4 Nr. 12 UStG), and
+an exempt letting generally needs no invoice, so no e-invoice. A landlord
+who opted to charge VAT on commercial premises (§ 9 UStG) does invoice the
+tenant, on the same 2027/2028 deadlines as everyone else, and one standing
+invoice for the first period is generally enough (as summarised by ETL,
+read today; the BMF letter itself was not reachable from here). We wrote one
+commercial rent XRechnung (CII) eight ways and ran each through the official
+rules (the German page
+[E-Rechnung bei Vermietung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-vermietung.html)
+has the table; `vermietung-bench.mjs` makes it):
+
+- **A period with a start date and no end passes every official rule.**
+  EN 16931 asks only for one of the two dates (`BR-CO-19`), which is what an
+  open-ended standing invoice needs; the lease attached as a PDF passes too.
+- **Refused:** a period that ends before it starts (`BR-29`), and an exempt
+  flat (category E) on the same invoice without an exemption reason
+  (`BR-E-10`); with the reason it passes.
+- **Only an information note:** no period and no delivery date at all
+  (`BR-DE-TMP-32`), even when the month is written in the line text.
+
+The measurement found a fault in our own checker: **INV-042 refused the
+open-ended period** that the official rules accept. It is a warning now,
+saying the case is allowed, in both the free and the paid edition; a period
+with no date, or a date that is not one, is still refused.
+
 ## Update, 2026-12-01: invoicing from the Netherlands (NL-R)
 
 A Peppol invoice from a seller with a Dutch address meets nine more rules,

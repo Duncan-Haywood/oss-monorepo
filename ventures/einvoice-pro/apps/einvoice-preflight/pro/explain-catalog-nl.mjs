@@ -57,7 +57,7 @@ export const NL_TEXTS = {
   "INV-039": ["Een elektronisch adres (Peppol-endpoint) heeft geen herkende schemacode.", "Voeg de schemacode van het adres toe, bijvoorbeeld 0088 voor een GLN of 9930 voor een Duits btw-nummer."],
   "INV-040": ["Een elektronisch adres is leeg, zodat de factuur niet kan worden afgeleverd.", "Vul het elektronische adres van de partij in."],
   "INV-041": ["Een elektronisch adres heeft niet de vorm die zijn schema vereist.", "Controleer het adres met de registratie van de partij (cijfers, lengte, controlecijfer)."],
-  "INV-042": ["De factuurperiode is onvolledig of verkeerd opgebouwd.", "Geef zowel een begin- als een einddatum als JJJJ-MM-DD, of verwijder de periode."],
+  "INV-042": ["De factuurperiode is onvolledig of verkeerd opgebouwd.", "Schrijf elke datum als JJJJ-MM-DD. Eén datum alleen is toegestaan (een doorlopend contract heeft een begin en geen einde); dat is alleen een waarschuwing. Vul de andere datum in als die bekend is."],
   "INV-043": ["De factuurperiode eindigt voordat ze begint.", "Wissel de begin- en einddatum om of corrigeer ze."],
   "INV-044": ["De code voor de betaalwijze is leeg of geen UNCL 4461-code.", "Gebruik een standaardcode, bijvoorbeeld 58 voor een SEPA-overschrijving of 59 voor een SEPA-domiciliëring."],
   "INV-045": ["De factuur vraagt om een overschrijving maar vermeldt geen IBAN om op te betalen.", "Voeg de IBAN toe, of wijzig de betaalwijze als de factuur op een andere manier wordt betaald."],

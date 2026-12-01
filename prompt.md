@@ -35,6 +35,7 @@ reads `origin/security-alerts:QUEUE.md`, the claim branches and the triage notes
   is broken if it is outside the control plane, and otherwise note it in the run record's
   `doc_friction` and go to step 1.
 - It says none to take (empty, all claimed or triaged), or the branch does not exist yet: go to step 1.
+  This is the usual result, not `doc_friction`: 49 records said so in three days and buried real reports.
 
 `priv-codeql.yml` analyses `main` on every merge; `priv-security-alert-queue.yml` regenerates the
 queue hourly. Your own PR must also pass the `codeql gate (...)` jobs: a finding on a line you

@@ -42,12 +42,23 @@ def live_claims(repo: str = ROOT, now: float | None = None) -> dict[str, tuple[i
     if ls.returncode != 0:
         return None
     claims = rc.parse_claims(ls.stdout, APP)
-    info = rc.claim_info(repo, APP, claims)
+    try:
+        info = rc.claim_info(repo, APP, claims)
+    except rc.ClaimsUnreadable:
+        return None
     now = time.time() if now is None else now
     return {s: v for s, v in info.items() if v[0] and now - v[0] < STALE_HOURS * 3600}
 
 
 def claim(subject: str, note: str = "", release: bool = False, repo: str = ROOT, now: float | None = None) -> int:
+    try:
+        return _claim(subject, note, release, repo, now)
+    except rc.ClaimsUnreadable as e:
+        print(f"CLAIMS UNREADABLE: {e}. Nothing was claimed.")
+        return 2
+
+
+def _claim(subject: str, note: str, release: bool, repo: str, now: float | None) -> int:
     slug = subject_slug(subject)
     ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{APP}/*")
     if ls.returncode != 0:
