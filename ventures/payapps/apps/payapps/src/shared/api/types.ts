@@ -1428,6 +1428,8 @@ export interface SubCertificateDto {
   waiverOfSubrogation: boolean;
   notes: string | null;
   archived: boolean;
+  /** The files kept with it (the ACORD 25 PDF, endorsements), newest first. */
+  files: InsuranceFileDto[];
   /** On the server's today (UTC). */
   status: "current" | "expiring" | "expired";
   daysLeft: number;

@@ -3609,9 +3609,28 @@ nothing to copy. No customers yet. Paid plans are dark
   (migration 0111; in the company export by its `org_id`). Privacy policy version 2026-11-30.2 names
   the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
   email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
-  companies). Not done, if people ask: the subs' gaps in the weekly email, files kept with each
-  certificate, a warning on a commitment's cost entry when its sub has a gap, limits checked against
-  what the GC's contract flows down, subs' W-9s and licenses.
+  companies). Not done, if people ask: the subs' gaps in the weekly email, a warning on a
+  commitment's cost entry when its sub has a gap, limits checked against what the GC's contract flows
+  down, subs' W-9s and licenses (files kept with each certificate done 2026-11-30, next entry).
+- Subcontractors' insurance, part 2, files per certificate (2026-11-30, every plan,
+  sub-certificate-files): each certificate on `/orgs/:orgId/sub-insurance` keeps its own files, the
+  ACORD 25 PDF the sub's agent sent and the additional insured and waiver of subrogation
+  endorsements, through the same files panel as the company's own certificates ("Add the PDF", then
+  "Files (n)"; every member downloads, editors add and delete). Same type allow-list, nosniff
+  attachment downloads, 10 files per certificate and the company's one storage limit as every other
+  file. Deleting the certificate deletes its objects; deleting a job deletes the objects of the
+  certificates issued for that job (read before the job goes, purged after, so a failed delete keeps
+  them); a blanket certificate stays. `files` on each certificate in the list. Endpoints
+  `GET/POST /api/orgs/:orgId/sub-certificates/:id/attachments`, `GET/DELETE .../attachments/:fileId`;
+  service `services/sub-certificate-files.ts`, table `sub_certificate_files` (migration 0119; in the
+  company export by its `org_id`), keys under `orgs/{orgId}/sub-insurance/{certificateId}/`. Privacy
+  policy version 2026-11-30.3 names the files. Why: a typed record says what a certificate claims,
+  and the premium auditor, the GC and the company's own insurer each ask for the certificate itself;
+  every COI-tracking tool small GCs pay for keeps the PDF. Test: `test/worker/sub-certificate-files.test.ts`
+  (list, download headers, the files on the list and on an edit, type and kind refusals, the shared
+  storage total, certificate delete, job delete keeping a blanket certificate's file, viewer and
+  editor gates, tenant isolation). Not done, if people ask: reading the typed fields from the
+  uploaded ACORD 25 (the company certificates' exhibit reader reads requirements, not certificates).
 
 ## Must do before a public launch
 

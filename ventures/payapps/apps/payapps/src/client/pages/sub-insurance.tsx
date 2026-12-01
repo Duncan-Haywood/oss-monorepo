@@ -21,7 +21,8 @@ import {
 } from "@shared/sub-certificates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { AttachmentsPanel } from "../components/attachments";
 import { subCertificatesQuery } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
@@ -327,6 +328,7 @@ export function SubInsurancePage() {
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["sub-certificates", orgId] });
   const [editing, setEditing] = useState<string | null>(null);
+  const [filesOpen, setFilesOpen] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const base = orgPath(orgId, "/sub-certificates");
 
@@ -380,58 +382,86 @@ export function SubInsurancePage() {
         </td>
       </tr>
     ) : (
-      <tr key={c.id} className={c.archived ? "text-slate-500" : ""}>
-        <td className="td">
-          <div className="font-medium">{c.vendor}</div>
-          <div className="text-xs text-slate-500">
-            {c.kind === "other" && c.label ? c.label : INSURANCE_KIND_LABELS[c.kind]}
-            {c.carrier ? ` · ${c.carrier}` : ""}
-            {c.policyNumber ? ` · ${c.policyNumber}` : ""}
-            {c.additionalInsured ? " · additional insured" : ""}
-            {c.waiverOfSubrogation ? " · waiver of subrogation" : ""}
-          </div>
-          {c.notes && <div className="text-xs text-slate-500">{c.notes}</div>}
-        </td>
-        <td className="td">{c.projectName ?? "Every job"}</td>
-        <td className="td whitespace-nowrap">
-          <div>{c.expiresOn}</div>
-          {c.archived ? (
-            <span className="text-xs">Archived</span>
-          ) : (
-            <span className={`rounded px-2 py-0.5 text-xs ${STATUS_CLASS[c.status]}`}>
-              {statusText(c)}
-            </span>
-          )}
-        </td>
-        <td className="td whitespace-nowrap text-right">
-          {canEdit && (
+      <Fragment key={c.id}>
+        <tr className={c.archived ? "text-slate-500" : ""}>
+          <td className="td">
+            <div className="font-medium">{c.vendor}</div>
+            <div className="text-xs text-slate-500">
+              {c.kind === "other" && c.label ? c.label : INSURANCE_KIND_LABELS[c.kind]}
+              {c.carrier ? ` · ${c.carrier}` : ""}
+              {c.policyNumber ? ` · ${c.policyNumber}` : ""}
+              {c.additionalInsured ? " · additional insured" : ""}
+              {c.waiverOfSubrogation ? " · waiver of subrogation" : ""}
+            </div>
+            {c.notes && <div className="text-xs text-slate-500">{c.notes}</div>}
+          </td>
+          <td className="td">{c.projectName ?? "Every job"}</td>
+          <td className="td whitespace-nowrap">
+            <div>{c.expiresOn}</div>
+            {c.archived ? (
+              <span className="text-xs">Archived</span>
+            ) : (
+              <span className={`rounded px-2 py-0.5 text-xs ${STATUS_CLASS[c.status]}`}>
+                {statusText(c)}
+              </span>
+            )}
+          </td>
+          <td className="td whitespace-nowrap text-right">
             <span className="flex justify-end gap-2 text-sm">
-              <button type="button" className="underline" onClick={() => setEditing(c.id)}>
-                Edit
-              </button>
               <button
                 type="button"
                 className="underline"
-                disabled={update.isPending}
-                onClick={() => update.mutate({ id: c.id, body: { archived: !c.archived } })}
+                aria-expanded={filesOpen === c.id}
+                onClick={() => setFilesOpen(filesOpen === c.id ? null : c.id)}
               >
-                {c.archived ? "Restore" : "Archive"}
+                {c.files.length
+                  ? `Files (${c.files.length})`
+                  : canEdit
+                    ? "Add the PDF"
+                    : "No files"}
               </button>
-              <button
-                type="button"
-                className="underline text-red-700"
-                disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm(`Delete this certificate from ${c.vendor}?`))
-                    remove.mutate(c.id);
-                }}
-              >
-                Delete
-              </button>
+              {canEdit && (
+                <>
+                  <button type="button" className="underline" onClick={() => setEditing(c.id)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={update.isPending}
+                    onClick={() => update.mutate({ id: c.id, body: { archived: !c.archived } })}
+                  >
+                    {c.archived ? "Restore" : "Archive"}
+                  </button>
+                  <button
+                    type="button"
+                    className="underline text-red-700"
+                    disabled={remove.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Delete this certificate from ${c.vendor}?`))
+                        remove.mutate(c.id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
             </span>
-          )}
-        </td>
-      </tr>
+          </td>
+        </tr>
+        {filesOpen === c.id && (
+          <tr>
+            <td className="td" colSpan={4}>
+              <AttachmentsPanel
+                base={orgPath(orgId, `/sub-certificates/${encodeURIComponent(c.id)}`)}
+                holder="subCertificate"
+                embedded
+                onChanged={refresh}
+              />
+            </td>
+          </tr>
+        )}
+      </Fragment>
     );
 
   const table = (rows: SubCertificateDto[]) => (

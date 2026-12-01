@@ -230,6 +230,14 @@ const HOLDERS = {
       "subcontract asks for with it. A draft pay application offers these files for its backup. " +
       "Files are private to your company.",
   },
+  subCertificate: {
+    labels: INSURANCE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_CERTIFICATE, noun: "certificate" },
+    intro:
+      "Keep the certificate the sub's agent sent (usually an ACORD 25) and the additional insured " +
+      "and waiver of subrogation endorsements your subcontract asks for, so the copy is at hand " +
+      "when your insurer's premium audit or the GC asks for it. Files are private to your company.",
+  },
   companyDocument: {
     labels: COMPANY_DOCUMENT_CATEGORY_LABELS,
     limit: { max: MAX_ATTACHMENTS_PER_COMPANY_DOCUMENT, noun: "document" },
