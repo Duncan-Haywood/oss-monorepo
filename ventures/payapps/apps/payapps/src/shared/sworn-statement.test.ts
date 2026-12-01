@@ -310,6 +310,39 @@ describe("header and file name", () => {
   });
 });
 
+describe("the company's saved address", () => {
+  it("fills From on a new statement, and stays blank until one is saved", () => {
+    const job = {
+      name: "Job",
+      location: null,
+      ownerName: null,
+      gcName: "Prairie Builders",
+      sovTotalCents: 100,
+      payApps: [],
+    };
+    expect(
+      swornHeaderFromProject(job, "Lakeside Electric LLC", "2026-12-01").contractorAddress,
+    ).toBe("");
+    const h = swornHeaderFromProject(
+      job,
+      "Lakeside Electric LLC",
+      "2026-12-01",
+      "12 Mill Rd, Joliet, IL 60431",
+    );
+    expect(h.contractorAddress).toBe("12 Mill Rd, Joliet, IL 60431");
+    // The schema's 300-character cap: a long saved address never makes the prefilled header invalid.
+    const long = swornHeaderFromProject(
+      job,
+      "Lakeside Electric LLC",
+      "2026-12-01",
+      "x".repeat(400),
+    );
+    expect(
+      swornStatementSchema.safeParse({ ...long, rows: [{ name: "x", contractCents: 1 }] }).success,
+    ).toBe(true);
+  });
+});
+
 describe("swornCopyKey", () => {
   it("is the pay application named, ignoring case and spacing, else the date", async () => {
     const { swornCopyKey } = await import("./sworn-statement");

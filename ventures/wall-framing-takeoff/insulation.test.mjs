@@ -86,6 +86,13 @@ test("attic eave baffles: one per bay on both eaves, by hand", () => {
   assert.equal(n.ok, false);
 });
 
+test("attic eave baffles: trusses with no typed spacing stand at 24 in, as the roof lays them (red team 2026-12-01)", () => {
+  const r = { walls: [wall([m(0, 0, 96, 96)])] };
+  const l = layoutInsulation({ attic: { baffles: true } }, { defaultHeaderHeight: 82.5, walls: [], roof: { width: 336, length: 480, spacing: 16, trusses: {} } }, r);
+  assert.equal(l.attic.baffles.spacing, 24);
+  assert.equal(l.attic.baffles.bays, 20); // 480 / 24, not 480 / 16 = 30
+});
+
 test("eave compression: the squeezed band and the missing fill, by hand", () => {
   const r = { walls: [] };
   const roof = { width: 336, length: 480, pitch: 4, spacing: 24 };

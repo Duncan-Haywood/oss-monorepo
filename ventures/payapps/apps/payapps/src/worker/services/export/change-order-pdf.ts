@@ -5,6 +5,7 @@
 // carries a banner. Built from the pure model in @shared/change-order-request.
 import { pmAttentionLine } from "@shared/change-order-email";
 import { type ChangeOrderRequestData, scheduleText } from "@shared/change-order-request";
+import { contractorContact } from "./application-pdf";
 import { fmtAmount, SAMPLE_CHANGE_ORDER_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
 
@@ -65,6 +66,7 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
   const attn = pmAttentionLine(project);
   if (attn) page.text(M + 8, y + 21, fitText(attn, colW - 16, 7), { size: 7 });
   labelValue(page, M + 8 + colW, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Change order no.", co.number, colW - 16);
   y += 30;
   labelValue(

@@ -934,7 +934,7 @@ export interface PartHistoryItemDto {
    */
   operations: {
     machine: string;
-    setupMinutes: number;
+    setupMinutes: number | null;
     cycleMinutesPerPart: number | null;
     retired: boolean;
   }[];

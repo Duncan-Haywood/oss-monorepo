@@ -63,6 +63,9 @@ interface Proof {
   items: number;
   covered: number;
   coveredCents: number;
+  /** Covered only by files marked as rebuilt records. */
+  rebuiltOnly: number;
+  rebuiltOnlyCents: number;
   zeroCost: number;
   missing: number;
   missingCents: number;
@@ -133,6 +136,14 @@ function PurchaseProof({ orgId }: { orgId: string }) {
               "Every one is covered."
             )}
           </p>
+          {p.rebuiltOnly > 0 && (
+            <p className="text-sm text-stone-600">
+              {p.rebuiltOnly} of the covered item{p.rebuiltOnly === 1 ? "" : "s"} (
+              {usd(p.rebuiltOnlyCents)}) {p.rebuiltOnly === 1 ? "has" : "have"} only a rebuilt
+              record, not the seller's receipt. Keep the statement, listing or note it was built
+              from; the year-end ZIP names each rebuilt file.
+            </p>
+          )}
           {p.missingItems.length > 0 && (
             <details>
               <summary className="cursor-pointer text-sm underline">
