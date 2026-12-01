@@ -77,16 +77,17 @@ def star(L, size='M', x=0.0, y=0.0, rot=0.0, color='white', stone=True, z=0.0):
     L.put(m, s, x=x, y=y, z=z, rot=rot)
 
 
-def twinkle(L, x=0.0, y=0.0, rot=0.0, color='lavender', R=2.8, d=1.8):
+def twinkle(L, x=0.0, y=0.0, rot=0.0, color='lavender', R=3.3, d=1.5):
     """Four-point sparkle with a bead-set stone: the 'scattered twinkle stone'."""
-    m = faceted(_rounded_star(4, R, R * 0.36, 0.42), 0.95, 1.3)
+    m = faceted(_rounded_star(4, R, R * 0.38, 0.4), 0.95, 1.3)
     seats = [dict(kind='bead', d=d, pos=(0, 0, 1.3 + 0.43 * d + 0.35), color=color)]
     L.put(m, seats, x=x, y=y, rot=rot)
 
 
-def moon_metal(size='M', color='champagne', t=1.0):
+def moon_metal(size='M', color='champagne', t=None):
     """Crescent opening to +x (rotate to taste); pave line along the belly."""
     R, d = MOON[size]
+    t = t or (1.3 if d else 1.0)  # thicker under pave so the bead posts sink in
     ri, cx = R * 0.80, R * 0.44
     shape = sg.Point(0, 0).buffer(R, 96).difference(sg.Point(cx, 0).buffer(ri, 96))
     shape = shape.buffer(-0.5, 24).buffer(0.5, 24)
@@ -115,7 +116,7 @@ def moon_metal(size='M', color='champagne', t=1.0):
         for th in ths:
             s_in = cx * math.cos(th) + math.sqrt(max(ri * ri - (cx * math.sin(th)) ** 2, 0))
             mid = (R + s_in) / 2
-            seats.append(dict(kind='bead', d=d, pos=(mid * math.cos(th), mid * math.sin(th), t + 0.43 * d + 0.6),
+            seats.append(dict(kind='bead', d=d, pos=(mid * math.cos(th), mid * math.sin(th), t + 0.43 * d + 0.3),
                               color=color))
     else:
         pts = [p for p, _ in ridge]
@@ -128,12 +129,12 @@ def moon(L, size='M', x=0.0, y=0.0, rot=0.0, color='champagne'):
     L.put(m, s, x=x, y=y, rot=rot)
 
 
-def moon_and_star(L, msize='L', ssize='M', x=0.0, y=0.0, rot=0.0, scolor='white', mcolor='champagne'):
+def moon_and_star(L, msize='L', ssize='M', x=0.0, y=0.0, rot=0.0, scolor='white', mcolor='champagne', sstone=True):
     """The set's signature: a crescent cradling a star in its hollow (star overlaps the inner edge)."""
     R = MOON[msize][0]
     Rs = STAR[ssize][0]
     m, s = moon_metal(msize, mcolor)
-    sm, ss = star_metal(ssize, 5, scolor)
+    sm, ss = star_metal(ssize, 5, scolor, sstone)
     Ls = Layout()
     Ls.put(m, s)
     # one star tip points into the belly and overlaps the inner edge by about 0.9 mm
@@ -189,7 +190,7 @@ def build_s33_ring_bypass(size=6.0):
     def end_a():
         L = Layout(); star(L, 'L', rot=8); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); moon(L, 'M', 0.6, 0, 200); return union(L.parts), L.seats
+        L = Layout(); moon(L, 'M', -0.6, 0, 180); return union(L.parts), L.seats
     return bypass('s33-ring-bypass', size, end_a, end_b, leaves=False, color='white')
 
 
@@ -224,21 +225,21 @@ def build_s33_cuff(size=None):
 def build_s33_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        n = 10
+        n = 12
         for i in range(n):
             x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
             if i % 2 == 0:
-                star(L, 'M', x, 0, 90, 'white' if i % 4 == 0 else 'lavender')
+                star(L, 'L', x, 0, 0, 'white' if i % 4 == 0 else 'lavender')
             else:
-                moon(L, 'S', x + 0.5, 0, 90)
+                moon(L, 'M', x, 0, 90)
     return bangle('s33-bangle', lay, w=2.6, t=1.6)
 
 
 @set_piece('s33-chain-bracelet', 'Starlight Chain Bracelet', 'bracelet', SET,
-           'Fine chain bracelet with one moon-and-star station (one casting on a 7 in chain).',
+           'Fine chain bracelet with one pave crescent and polished star station (one casting on a 7 in chain).',
            bom=BOM['chain_bracelet'])
 def build_s33_chain_bracelet(size=None):
-    return station('s33-chain-bracelet', 'bracelet', lambda L: moon_and_star(L, 'M', 'S', rot=90))
+    return station('s33-chain-bracelet', 'bracelet', lambda L: moon_and_star(L, 'M', 'S', rot=90, sstone=False))
 
 
 # ------------------------------------------------------------------ necklaces (2)
@@ -289,17 +290,26 @@ def build_s33_anklet(size=None):
            bom=BOM['tiara'])
 def build_s33_tiara(size=None):
     def lay(L):
+        tops = []
         for x in range(-56, 57, 8):
             ax = abs(x)
             if ax == 8:
-                continue  # moons sit here
-            s = 'XL' if ax == 0 else 'L' if ax <= 16 else 'M' if ax <= 40 else 'S'
-            h = {'XL': 13.0, 'L': 8.5, 'M': 5.4, 'S': 3.6}[s] + (5 - ax / 10.0 if ax < 40 else 0)
+                continue  # the moons sit here
+            s = 'XL' if ax == 0 else 'L' if ax <= 24 else 'M' if ax <= 40 else 'S'
+            h = {'XL': 14.0, 'L': 9.0, 'M': 6.0, 'S': 4.0}[s] + (6 - ax / 8.0 if ax < 48 else 0)
             star(L, s, x, h, 0, 'white' if s in ('XL', 'L') else ('lavender' if (ax // 8) % 2 else 'champagne'))
-            L.put(capsule_chain([[x, 0.8, 0.5], [x, max(1.0, h - STAR[s][0] * 0.4), 0.5]], 0.55, 10))
+            tops.append((x, h))
         for sgn in (-1, 1):
-            moon(L, 'L', sgn * 9.5, 9.0, 0 if sgn < 0 else 180)
-            L.put(capsule_chain([[sgn * 9.5, 0.8, 0.5], [sgn * 9.5, 4.5, 0.5]], 0.55, 10))
-        for x, y in ((-28, 9.5), (28, 9.5), (-4.5, 21.0), (4.5, 21.0)):
-            twinkle(L, x, y, 45)
+            moon(L, 'L', sgn * 9.0, 9.5, 0 if sgn < 0 else 180)
+        # lattice: from the rail between stars up to each neighbouring star, a row of V's like a crown frame
+        tops.sort()
+        for (x0, h0), (x1, h1) in zip(tops, tops[1:]):
+            xm = (x0 + x1) / 2
+            L.put(capsule_chain([[x0, h0, 0.5], [xm, 1.2, 0.5], [x1, h1, 0.5]], 0.55, 10))
+        for x, h in tops:
+            if abs(x) >= 16:
+                L.put(capsule_chain([[x, 1.0, 0.5], [x, h, 0.5]], 0.55, 10))
+        for x, y, sx, sy in ((-5.2, 24.5, 0, 20), (5.2, 24.5, 0, 20), (-20, 20.5, -16, 13), (20, 20.5, 16, 13)):
+            twinkle(L, x, y, 45 if abs(x) > 10 else 0)
+            L.put(capsule_chain([[x, y, 0.5], [sx, sy, 0.5]], 0.55, 10))  # tie it to its star from behind
     return tiara('s33-tiara', lay)
