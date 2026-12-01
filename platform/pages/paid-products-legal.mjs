@@ -61,6 +61,7 @@ export const PAID_PRODUCTS = Object.freeze([
     name: 'Residential Takeoff', dir: 'residential-takeoff', kind: 'one-off',
     for: 'remodelers, roofers and framers: framing, roof and siding lists from a plan',
     source: 'ventures/residential-takeoff/apps/wall-framing-takeoff/refunds.html',
+    pricedOnHome: true, // its price is on the app page itself; there is no separate pricing page
   },
 ]);
 
@@ -100,7 +101,7 @@ export function resolvePaidProducts(outDir, products = PAID_PRODUCTS) {
     .map((p) => ({
       ...p,
       home: `${p.dir}/`,
-      pricing: servedPage(outDir, p.dir, 'pricing'),
+      pricing: servedPage(outDir, p.dir, 'pricing') ?? (p.pricedOnHome ? `${p.dir}/` : null),
       refunds: servedPage(outDir, p.dir, 'refunds') ?? p.refundsFallback ?? null,
       terms: servedPage(outDir, p.dir, 'terms'),
     }));

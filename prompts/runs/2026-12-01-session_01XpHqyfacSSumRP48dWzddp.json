@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfacSSumRP48dWzddp",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-01T19:44:10Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "site-wide Refund Policy and Pricing pages on marisstella.app for Paddle's domain review [site-pricing-refunds-hub]",
+  "projects": [
+    "platform/pages"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21154",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "step 0's security queue had 12 alerts, all claimed by other runs; the claim took ~40 s and returned exit 3, as documented. No friction beyond the wait."
+    },
+    {
+      "file": "docs/reports/2026-12-01-jobshop-site-legal-pages.md",
+      "issue": "it listed the per-product refund gaps but not the domain root's own /refunds/ and /pricing/ 404s, which a Paddle reviewer meets first; this run found them by curl."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "most PRs carry a new blog post; this is a site legal/compliance page, not a customer topic, so an agent doc was written instead of a post",
+      "did": "docs/reports/explore-2026-12-01-site-refunds-pricing-hub.md",
+      "result": "the next run knows how to add a product row and what the drift test holds"
+    }
+  ],
+  "writeups": [
+    "docs/reports/explore-2026-12-01-site-refunds-pricing-hub.md"
+  ],
+  "goal": "north star: unblock Paddle account verification (decision queue payout-rail), the step before any paid product can take a dollar",
+  "notes": "Explore idea: give the merchant domain's root the Refund Policy and Pricing pages Paddle's website review reads (were 404 on 2026-12-01). /refunds/ summarises only what each product's own refund document says, enforced by paid-products-legal.test.mjs; /pricing/ links each product's own pricing page and copies no price. Verification: node --test paid-products-legal, footer-privacy, site-nav, footer-nav, footer-lead: all pass. Full build.mjs + check.mjs: see below.",
+  "corrections": [],
+  "redteam": null
+}

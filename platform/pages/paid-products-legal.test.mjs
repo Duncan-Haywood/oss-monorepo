@@ -38,7 +38,7 @@ test('resolvePaidProducts links only pages the build wrote, in either served spe
     assert.equal(got.cmmc.pricing, 'cmmc/pricing/');
     assert.equal(got.cmmc.refunds, 'https://cmmc.marisstella.app/legal/refunds', 'no page of its own yet: the app\'s policy');
     assert.equal(got.cmmc.terms, null);
-    assert.equal(got['residential-takeoff'].pricing, null);
+    assert.equal(got['residential-takeoff'].pricing, 'residential-takeoff/', 'priced on its app page');
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
