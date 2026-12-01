@@ -1490,3 +1490,14 @@ export interface ClosedDayDto {
   day: string;
   name: string;
 }
+
+// ---- Customers (services/customers.ts, shared/customers.ts) ------------------------------------------
+
+/** Save a listed customer's address from the customers page (the quote's card uses its own route). */
+export const listedCustomerAddressSchema = z
+  .object({
+    company: z.string().min(1).max(200),
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
+  .strict();
