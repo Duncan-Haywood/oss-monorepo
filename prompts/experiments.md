@@ -2206,8 +2206,36 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: friction reports of a raw rate-limit 403 from `land_pr.py` with
   no guidance (about 13 of the 31 above); compare at the next review.
-- Result: (next review)
+- Result (E136): helped. Of the records merged since PR #21026, none
+  reports a raw 403 with no guidance; one says "land_pr.py handles it well
+  (prints the wait command)", and the one contradictory message ("15000
+  left" while refusing) was fixed in PR #21055 (P123). The budget itself
+  still runs out: see E136.
 
 ## E136: Review 2026-12-01 (third session, reduced pass)
 
-- In progress.
+- Routed by `review_when_due` (121 merged runs since E135). Security queue
+  13 alerts, all claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,369
+  records); nothing skipped.
+- Change (step 5, `platform/ci/land_pr.py`, one line in
+  `land-your-work.md`): E135 made the rate-limit 403 readable; the cause
+  is runs spending the shared budget by polling. Seven friction records
+  since then (land-your-work, cloud-session, land_pr) name a 30 to 60 s
+  poll of check runs, or a hand-written loop around it, and one loop read
+  the 403 as "nothing pending" and stopped. `checks --wait` now starts at
+  60 s and backs off to 180 s (13 polls in 30 min, was 31), and a
+  rate-limit refusal mid-wait pauses 5 min and polls again instead of
+  exiting 2. `land-your-work.md` says to let `--wait` poll. Tested (34 of
+  34 in `test_land_pr`, three new).
+- Seen, not fixed: `roadmap_claim.py --bets` is still the largest cluster
+  (81 of 221 friction entries since E135), but process runs patched it
+  eight times in the same window (#21038 to #21153), so another patch here
+  would collide. `redteam/prompt-0.md` (7): `targets --fresh` slow and
+  unordered on single-package ventures; a red-team or process run's fix.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: friction reports of polling spending the REST budget (7 in this
+  window); compare at the next review.
+- Result: (next review)
