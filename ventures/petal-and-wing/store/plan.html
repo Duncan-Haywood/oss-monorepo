@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Plan a 100-piece wardrobe | Petal &amp; Wing</title>
+  <meta name="description" content="Answer a few questions about your week, climate, budget and colours, and get a balanced plan of up to 100 made-to-measure pieces with an estimate range. Swap, remove or add pieces, then send the plan to your cart.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .plan-form { display: grid; gap: var(--s-4); }
+    .plan-mix { display: grid; gap: 0 var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .plan-mix__row { margin-bottom: var(--s-3); }
+    .plan-mix__row label { display: flex; justify-content: space-between; gap: var(--s-2); }
+    .plan-mix__pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .plan-mix input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+    .plan-summary { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; margin-bottom: var(--s-5); }
+    .plan-summary h3 { margin-top: 0; }
+    .plan-summary .price { flex-wrap: wrap; }
+    .plan-group h3 { display: flex; align-items: baseline; gap: var(--s-2); margin-top: var(--s-6); }
+    .plan-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+    .plan-item, .plan-alt { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-3); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .plan-list > li:last-child, #pl-dialog-list > li:last-child { border-bottom: 0; }
+    .plan-thumb { position: relative; flex: none; width: 56px; aspect-ratio: 3 / 4; border-radius: var(--r-sm); overflow: hidden; background: var(--flat-bg, var(--bg-tint)); display: grid; place-items: center; }
+    .plan-thumb img, .plan-thumb svg { width: 100%; height: 100%; object-fit: cover; }
+    .plan-thumb .ai-badge { position: absolute; left: 2px; top: 2px; font-size: 9px; padding: 1px 4px; }
+    .plan-item__body { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .plan-item__name { font-weight: 600; color: var(--ink); }
+    .plan-item__meta, .plan-item__colour { font-size: var(--fs-xs); color: var(--muted); }
+    .plan-colour { max-width: 260px; min-height: 36px; font-size: var(--fs-sm); }
+    .plan-item__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2); margin-left: auto; }
+    .plan-item__price { font-variant-numeric: tabular-nums; font-size: var(--fs-sm); white-space: nowrap; }
+    #pl-dialog-list { list-style: none; margin: 0; padding: 0; }
+    .plan-actions { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding-block: var(--s-3); margin-top: var(--s-5); }
+    @media (max-width: 520px) {
+      .plan-item__side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; margin-left: 0; }
+    }
+  </style>
+  <script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/plan.js"></script>
+</head>
+<body data-page="wardrobe">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Wardrobe planner</p>
+      <h1>Plan a wardrobe of up to 100 pieces</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Tell us how your weeks are spent, where you live, what you want to spend and
+        the colours you wear. We propose a balanced plan from the collection, every piece made to
+        your measurements. Change anything, then send it all to your cart.</p>
+    </header>
+
+    <section class="container" aria-labelledby="pl-q-title">
+      <h2 id="pl-q-title">Your answers</h2>
+      <form class="plan-form card card--panel" id="pl-form" novalidate>
+        <fieldset class="options" style="display:block">
+          <legend>How is your week spent?</legend>
+          <p class="field__hint">Move the sliders; they are scaled to add up to 100%.</p>
+          <div class="plan-mix" id="pl-mix"></div>
+          <p class="field__error" id="pl-mix-error" hidden>Set at least one part of your week above zero.</p>
+        </fieldset>
+        <fieldset class="options" id="pl-climate"></fieldset>
+        <div class="field__row">
+          <div class="field">
+            <label class="field__label" for="pl-budget">Budget ceiling for the whole plan (USD)</label>
+            <input class="input" id="pl-budget" type="number" inputmode="numeric" min="0" step="500" placeholder="No ceiling" aria-describedby="pl-budget-hint">
+            <span class="field__hint" id="pl-budget-hint">Compared with the high end of the estimate. Leave blank for no ceiling.</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pl-size">Number of pieces</label>
+            <input class="input" id="pl-size" type="number" inputmode="numeric" min="10" max="100" step="1" value="100">
+            <span class="field__hint">From 10 to 100.</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__label" id="pl-colours-label">Colours you like to wear (optional, in order of preference)</span>
+          <div class="chips" id="pl-colours" role="group" aria-labelledby="pl-colours-label"></div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn--primary btn--lg">Build my plan</button>
+          <button type="button" class="btn btn--ghost" id="pl-reset">Start over</button>
+        </div>
+      </form>
+      <p id="pl-status" role="status" aria-live="polite" style="margin-top: var(--s-4)">Loading the collection…</p>
+    </section>
+
+    <section class="container section" id="pl-result" aria-labelledby="pl-r-title" hidden>
+      <h2 id="pl-r-title">Your plan</h2>
+      <div class="plan-summary">
+        <div class="card card--panel card--tint">
+          <h3 id="pl-count">0 pieces</h3>
+          <div class="price price--lg">
+            <span class="price__amount" id="pl-total">$0</span>
+            <span class="badge badge--estimate">Estimate</span>
+            <span class="badge" id="pl-budget-status" hidden></span>
+          </div>
+          <p class="price__note" id="pl-deposit"></p>
+          <p class="price__note">A planning estimate until a maker quotes in writing. Tailoring
+            options you choose later can move each piece's price.</p>
+          <p class="price__note" id="pl-unpriced" hidden>Some pieces could not be priced yet and are left out of the total.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm" id="pl-trim" hidden>Remove the dearest pieces until it fits</button>
+          </div>
+        </div>
+        <div class="card card--panel">
+          <h3>Pieces per category</h3>
+          <div class="chips" id="pl-cats"></div>
+          <h3 style="margin-top: var(--s-5)">Occasion coverage</h3>
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <thead><tr><th scope="col">Occasion</th><th scope="col" class="num">Your mix</th><th scope="col" class="num">Pieces that suit it</th></tr></thead>
+              <tbody id="pl-occ"></tbody>
+            </table>
+          </div>
+          <p class="field__hint">Most pieces suit more than one occasion, so the counts overlap.</p>
+        </div>
+      </div>
+
+      <div id="pl-groups"></div>
+
+      <div class="plan-actions">
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="pl-to-cart">Send all to cart</button>
+          <button type="button" class="btn" id="pl-add">Add a piece</button>
+        </div>
+        <p class="notice notice--success" id="pl-cart-note" hidden style="margin-top: var(--s-3)">
+          <span id="pl-cart-note-text"></span> <a href="cart.html">View cart</a>
+        </p>
+      </div>
+
+      <p class="notice notice--estimate" style="margin-top: var(--s-5)">Every price is a planning
+        estimate until a maker quotes in writing. Made-to-order pieces can't be returned for change
+        of mind; alterations for fit are included. Your plan is saved only in this browser.</p>
+    </section>
+
+    <dialog class="dialog dialog--wide" id="pl-dialog" aria-labelledby="pl-dialog-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="pl-dialog-title">Choose a piece</h2>
+        <button type="button" class="btn btn--icon dialog__close" id="pl-dialog-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog__body">
+        <div id="pl-dialog-extra"></div>
+        <p class="field__hint">Best matches for your answers first. Prices are estimates.</p>
+        <ul id="pl-dialog-list"></ul>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

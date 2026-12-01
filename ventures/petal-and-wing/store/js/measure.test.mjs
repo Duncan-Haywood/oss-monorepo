@@ -71,6 +71,8 @@ test('readInput', () => {
   assert.equal(readInput('84,5').value, 84.5);
   assert.equal(readInput('abc').ok, false);
   assert.equal(readInput('0').ok, false);
+  assert.equal(readInput('0', { allowZero: true }).value, 0);
+  assert.equal(readInput('-1', { allowZero: true }).ok, false);
 });
 
 test('warningsFor reports range and cross-checks for that measurement', { skip }, () => {

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/theme.css">
   <style>
     [hidden] { display: none !important; }
+    #measure-app { scroll-margin-top: var(--s-4); }
     .ms-wrap { max-width: 880px; }
     .ms-card h2 { margin-top: 0; }
     .ms-sub { font-size: var(--fs-lg); margin: var(--s-4) 0 var(--s-2); }
@@ -26,7 +27,7 @@
     @media (min-width: 700px) { .ms-step { grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-6); } }
     .ms-figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-3); text-align: center; }
     .ms-figure figcaption { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--s-2); }
-    .fig { width: 100%; max-width: 200px; max-height: 46vh; height: auto; display: block; margin: 0 auto; }
+    .fig { width: 100%; max-width: 200px; max-height: 38vh; height: auto; display: block; margin: 0 auto; }
     @media (min-width: 700px) { .fig { max-height: none; } }
     .fig-body { fill: var(--bg-tint); stroke: var(--line-strong); stroke-width: 1.2; }
     .fig-limb { fill: none; stroke: var(--bg-tint); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
@@ -50,8 +51,8 @@
     .ms-tips summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
     .ms-toile { margin-top: var(--s-4); }
     .ms-review { list-style: none; padding: 0; margin: var(--s-4) 0; border-top: 1px solid var(--line); }
-    .ms-review li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
-    .ms-review__label { flex: 1 1 160px; min-width: 0; }
+    .ms-review li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s-2); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+    .ms-review__label { min-width: 0; overflow-wrap: anywhere; }
     .ms-review__val { font-variant-numeric: tabular-nums; font-weight: 600; }
   </style>
   <script type="module" src="assets/layout.js"></script>

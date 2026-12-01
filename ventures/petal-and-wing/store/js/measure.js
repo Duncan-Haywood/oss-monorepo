@@ -129,14 +129,15 @@ export function rangeText(item, unit = 'cm') {
 
 /**
  * Read one input. Returns {ok, empty, error}. Empty input is allowed (it
- * clears the value). Negative or unreadable numbers are errors.
+ * clears the value). Negative or unreadable numbers are errors, and so is
+ * zero unless `allowZero` (items whose min is 0, such as heel height).
  */
-export function readInput(text) {
+export function readInput(text, { allowZero = false } = {}) {
   const s = str(text);
   if (!s) return { ok: true, empty: true, error: '' };
   const n = parseNumber(s);
   if (!Number.isFinite(n)) return { ok: false, empty: false, error: 'Please enter a number, such as 84.5 or 33 1/4.' };
-  if (n <= 0) return { ok: false, empty: false, error: 'Please enter a number above zero.' };
+  if (n < 0 || (n === 0 && !allowZero)) return { ok: false, empty: false, error: allowZero ? 'Please enter zero or more.' : 'Please enter a number above zero.' };
   return { ok: true, empty: false, error: '', value: n };
 }
 
@@ -261,7 +262,7 @@ export function highlightFor(id, g) {
     case 'waist_to_knee': return span(c + g.hw + 8, Y.waist, c + g.hw + 8, Y.knee);
     case 'waist_to_floor': return span(c + g.hw + 8, Y.waist, c + g.hw + 8, Y.floor);
     case 'rise': return span(c + g.hw + 8, Y.waist, c + g.hw + 8, Y.crotch) + `<line class="fig-guide" x1="${c}" y1="${Y.crotch}" x2="${f(c + g.hw + 12)}" y2="${Y.crotch}"/>`;
-    case 'inseam': return span(c + 4, Y.crotch + 2, c + 7, Y.floor);
+    case 'inseam': return span(c + 6, Y.crotch + 4, c + 6, Y.floor);
     case 'thigh': return girth(legX(Y.thigh + 4), Y.thigh + 4, g.hw * 0.42 + 2, 3.5);
     case 'calf': return girth(c + 10.5, Y.calf, 7, 3);
     case 'foot_length': return spot(c + 9, Y.floor - 6, 12) + span(c + 2, Y.floor + 7, c + 22, Y.floor + 7);
@@ -478,7 +479,7 @@ ${toileHTML()}`;
     confirmKey = '';
     step = next;
     render();
-    globalThis.scrollTo?.({ top: 0, behavior: 'smooth' });
+    if (app.getBoundingClientRect && app.getBoundingClientRect().top < 0) app.scrollIntoView?.({ block: 'start' });
   }
 
   function showWarn(html) {
@@ -490,7 +491,7 @@ ${toileHTML()}`;
     const it = plan.items[step];
     const input = app.querySelector('#ms-input');
     const err = app.querySelector('#ms-err');
-    const r = readInput(input.value);
+    const r = readInput(input.value, { allowZero: Number(it.min) === 0 });
     if (!r.ok) {
       err.textContent = r.error;
       err.hidden = false;
