@@ -2942,6 +2942,33 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Estimates, part 2, the takeoff plan kept on the estimate (2026-12-01, every plan; takeoff-plan-on-job,
+  the "Not done" above and bet #6's suite step 3, "the plan kept on the job itself, so the re-run
+  happens there without a file"): "Compare a revised takeoff" now offers to keep the residential
+  takeoff's plan file (the JSON its page saves with "Save plan file") on the estimate. Kept, it shows
+  its name and date and a "Re-run the takeoff from the kept plan" button: the takeoff runs in this
+  browser on the copied takeoff modules (`src/client/vendor/takeoff/`, loaded only on that click) and
+  its material list goes through the estimate import into the same comparison a chosen CSV does, so
+  the same plan gives the same lines either way (tested). When the plans change, the revised plan
+  replaces the kept one ("Replace it with a revised plan") and the re-run compares it; "Remove the
+  kept plan" drops it. The server stores the text and never runs it: one row per estimate in
+  `estimate_takeoff_plans` (migration 0124, deleted with the estimate), `GET/PUT/DELETE
+  /api/orgs/:orgId/estimates/:id/takeoff-plan` (members read, editors write; a JSON object with a
+  `walls` list, at most 512 KB). The copy is `node apps/payapps/scripts/sync-takeoff.mjs` from
+  `ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.mjs` and what it imports (the deploy
+  checks out this venture alone, so it cannot import across ventures); `src/shared/takeoff-vendor-parity.test.ts`
+  fails in `payapps CI` when the copy and its source differ. Found on the way: the estimate import read
+  the takeoff list's "Members cut from those boards" rows (studs and plates the boards are cut into, a
+  check on the order) as $0 material lines beside the boards; they are now skipped with a reason.
+  Tests: `test/worker/estimate-takeoff-plan.test.ts` (keep, replace, remove; not a plan, over the size,
+  an extra key refused; viewers read and cannot write; another company's route 404; deleted with the
+  estimate), `test/unit/takeoff-plan-rerun.test.ts` (re-run equals the exported CSV's lines, a longer
+  wall moves the comparison, a refused plan says why, the file check), `test/unit/kept-takeoff-plan-ui.test.tsx`
+  (keep, re-run into the comparison, replace, remove, a CSV refused before sending),
+  `src/shared/estimate-import.test.ts` (members skipped). Not done: the plan kept on the won job's own
+  page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
+  and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now

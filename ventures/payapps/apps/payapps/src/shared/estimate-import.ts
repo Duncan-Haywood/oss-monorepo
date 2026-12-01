@@ -527,6 +527,13 @@ export function readEstimateGrid(
       skipped.push({ source, reason: "a warning row, not a cost" });
       continue;
     }
+    // Its "Members cut from those boards" rows count the studs, plates and headers the boards above
+    // are cut into: a check on the order, not more to buy (the takeoff's own priced list leaves them
+    // out). Read as lines they came in at $0, one per member kind, beside the boards they come from.
+    if (/^members cut from those boards$/i.test(bidCell)) {
+      skipped.push({ source, reason: "a member cut from the boards above, not more to buy" });
+      continue;
+    }
     if (TOTAL_ROW.test(label) || (!label && row.some((c) => TOTAL_ROW.test(clean(c))))) {
       skipped.push({ source, reason: "a total row (the estimate adds its own)" });
       continue;

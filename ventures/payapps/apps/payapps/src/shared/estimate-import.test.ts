@@ -208,6 +208,19 @@ describe("the takeoff's material list", () => {
     expect(r.skipped).toEqual([{ source: "row 2", reason: "a warning row, not a cost" }]);
   });
 
+  it("leaves the members cut from the boards off: a check on the order, not more to buy", () => {
+    const m = ok(
+      readEstimatePaste(
+        `${csv}\nMembers cut from those boards,2x4 stud,2x4,,146,pcs,\nMembers cut from those boards,2x4 top plate,2x4,,4,pcs,`,
+      ),
+    );
+    expect(m.lines.map((l) => l.bidItem)).toEqual(["Walls", "Walls", "Roof"]);
+    expect(m.skipped.slice(1)).toEqual([
+      { source: "row 6", reason: "a member cut from the boards above, not more to buy" },
+      { source: "row 7", reason: "a member cut from the boards above, not more to buy" },
+    ]);
+  });
+
   it("skips the priced list's closing total row, so it is never a cost line", () => {
     // The takeoff page's priced download ends with this row (2026-11-30, priced-material-list-download).
     const t = ok(
