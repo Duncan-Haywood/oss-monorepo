@@ -81,7 +81,6 @@ export const GROUPS = [
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
     ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
-    ["how-to-turn-a-takeoff-into-an-estimate.html", "Takeoff to estimate to schedule of values"],
     ["how-to-estimate-a-roofing-job.html", "How to estimate a roofing job, worked"],
     ["how-to-compare-lumber-quotes.html", "How to compare lumber quotes, worked"],
   ]],
@@ -107,6 +106,7 @@ export const GROUPS = [
     ["how-much-soffit-and-fascia.html", "Soffit panels and fascia boards, counted"],
     ["how-much-drip-edge-starter-and-ridge-cap.html", "Drip edge, starter and ridge cap, counted"],
     ["how-much-j-channel.html", "J-channel round openings and rakes, counted"],
+    ["how-many-roof-vents.html", "Roof vents (ridge, soffit, box), hip vs. gable"],
   ]],
 ];
 
