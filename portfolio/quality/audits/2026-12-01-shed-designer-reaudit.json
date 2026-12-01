@@ -1,0 +1,265 @@
+{
+ "date": "2026-12-01",
+ "subject": "ventures/shed-designer",
+ "stratum": "venture",
+ "seed": "2026-12-01-03cc",
+ "drawn_by": "reaudit",
+ "prior_audit": "portfolio/quality/audits/2026-12-01-shed-designer.json",
+ "auditor": "agent session (Claude), see run record",
+ "status": "audited",
+ "professional": "a framing contractor who builds backyard sheds every week; first checks siding clearance to grade, rafter cut length from pitch and run, the pad and roof quantities, and whether the page's limits match what the tool does",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 2,
+  "claims": 2,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Recomputed on the 8x12 classic preset by hand, not with the engine's formula: rafter cut = (47.25 run + 12 overhang) x sqrt(1 + 0.5^2) + 5.5 x 0.5 plumb-cut top = 68.99, rounded up to the 1/16 = 69 (engine 69); gravel pad 140 sq ft x 4/12 ft / 27 = 1.728 cu yd (engine 1.7284); roof 2 x 60 x 1.118034 x 144/144 = 134.16 sq ft (engine 134.164). The one wrong output on arrival: T1-11 on five presets 5-1/2 in above the gravel with no warning (IRC 2021 R317.1 item 5 asks 6 in).",
+  "completeness": "Every feature the README lists that the first audit walked still builds; nothing removed since. Scored as before (3).",
+  "verification": "node --test over the 53 non-browser test files: 471 tests, 470 pass, 0 fail (after this PR). Seeded: rafter plumb-cut term halved (caught), structure.mjs lumber thickness T 1.5 -> 1.25 (caught), new PANEL_CLEARANCE 6 -> 5 (caught by the test this PR adds). On arrival no test covered panel-siding clearance at all, and no test kept structure.mjs in step with its open-house-plans original, so 3, not the first audit's 4.",
+  "craft": "model.mjs is still one 2,644-line module (defect 7, open apart from the Math.tan(Math.atan(t)) oddity this PR removes); structure.mjs differed from ventures/open-house-plans/structure.mjs only in its header comment, with no test holding them together (defect 6, closed here by structure.test.mjs).",
+  "claims": "Arrival state: README licence line now 'All rights reserved; the source is visible' (closed by #20976); worked page og:description 142 pieces (closed); llms.txt 'eleven' ready designs (closed). Still wrong on arrival: README 'What it does not do' said headers follow a 2x6/2x8/2x10 rule of thumb and connections, uplift, racking and the foundation are unchecked, and that single-slope roofs are not done; the worked page said no lofts and no single-slope roofs. Both rewritten in this PR against headerFor, checks.mjs, leanto and gambrel; scored at arrival, so 2.",
+  "fitness": "A builder can still take the classic preset from design to cut sheet, shopping list and plan set; now the preset sits on 4 in blocks so its siding clears grade, which is what a builder would do anyway.",
+  "domain": "IRC 2021 R317.1 item 5 (wood siding within 6 in of the ground must be treated or naturally durable) and LP SmartSide's 6 in to grade: on arrival only lap siding was checked. This PR warns for T1-11, LP panels and board-and-batten under 6 in, and moves the gravel-sitting presets onto solid 4x8x16 blocks (9-1/2 in clearance, +$32.04 on the classic)."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "rafter cut length, 8x12 classic 6/12",
+   "method": "Pythagoras on run + overhang, plus depth x pitch at the plumb cut, by hand",
+   "command": "node -e buildShed(PRESETS['8x12 classic']()).dims",
+   "expected": "69 (68.99 rounded up)",
+   "observed": "69",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "gravel pad volume, 8x12 classic",
+   "method": "140 sq ft x 4 in / 27, by hand",
+   "command": "same",
+   "expected": "1.728 cu yd",
+   "observed": "1.7284",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "roof deck area, 8x12 classic",
+   "method": "2 slopes x 60 in run x 1.118034 x 144 in, by hand",
+   "command": "same",
+   "expected": "134.16 sq ft",
+   "observed": "134.164",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "T1-11 clearance to grade on the classic presets, arrival",
+   "method": "IRC 2021 R317.1 item 5: 6 in",
+   "command": "node scratchpad/sb.mjs (sidingBottom per preset)",
+   "expected": ">= 6 in or a warning",
+   "observed": "5.5 in on 8x10, 8x12 classic, 10x12, 12x16, 8x8 lean; no warning",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "README licence line (prior defect 0)",
+   "method": "README vs LICENSE",
+   "command": "grep -n 'All rights' README.md; head -3 LICENSE",
+   "expected": "all rights reserved in both",
+   "observed": "both all rights reserved",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "worked page og:description piece count (prior defect 3)",
+   "method": "page vs engine",
+   "command": "grep -n 142 shed-plans-with-cut-list.html",
+   "expected": "142",
+   "observed": "142",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "llms.txt ready-design count (prior defect 5)",
+   "method": "llms.txt vs GALLERY_DESIGNS",
+   "command": "grep -n eleven llms.txt",
+   "expected": "eleven",
+   "observed": "eleven",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "README 'What it does not do' (prior defect 2), arrival",
+   "method": "README vs headerFor, checks.mjs, leanto preset",
+   "command": "sed -n 136,145p README.md; grep -n 'function headerFor' model.mjs",
+   "expected": "limits match the code",
+   "observed": "rule-of-thumb headers, no uplift/racking/foundation, no single-slope: all contradicted by the code",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "worked page 'When to use something else' (prior defect 4), arrival",
+   "method": "page vs styles in model.mjs",
+   "command": "grep -n 'no lofts' shed-plans-with-cut-list.html",
+   "expected": "lean-to and gambrel loft listed as done",
+   "observed": "'no lofts, hip or shed (single-slope) roofs'",
+   "result": "fail"
+  },
+  {
+   "dimension": "craft",
+   "what": "structure.mjs copy kept in step (prior defect 6), arrival",
+   "method": "diff against ventures/open-house-plans/structure.mjs",
+   "command": "diff structure.mjs ../open-house-plans/structure.mjs",
+   "expected": "a test that fails on drift",
+   "observed": "only the header differs; no test",
+   "result": "fail"
+  },
+  {
+   "dimension": "verification",
+   "what": "suite after this PR",
+   "method": "run",
+   "command": "node --test (53 non-browser *.test.mjs in ventures/shed-designer)",
+   "expected": "green",
+   "observed": "471 tests, 470 pass, 0 fail",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "model.mjs:1499",
+   "change": "/ cos + rd * t); -> / cos + rd * t / 2);",
+   "caught": true,
+   "test_cmd": "node --test model.test.mjs framing.test.mjs"
+  },
+  {
+   "where": "structure.mjs:20",
+   "change": "export const T = 1.5; -> export const T = 1.25;",
+   "caught": true,
+   "test_cmd": "node --test structure.test.mjs"
+  },
+  {
+   "where": "model.mjs:558",
+   "change": "export const PANEL_CLEARANCE = 6; -> export const PANEL_CLEARANCE = 5;",
+   "caught": true,
+   "test_cmd": "node --test model.test.mjs"
+  }
+ ],
+ "prior_defects": [
+  {
+   "index": 0,
+   "severity": "high",
+   "basis": "marked",
+   "status": "closed",
+   "what": "README called the code MIT; LICENSE reserves all rights",
+   "evidence": "README 'License and support' now says all rights reserved, source visible"
+  },
+  {
+   "index": 1,
+   "severity": "medium",
+   "basis": "open",
+   "status": "open",
+   "what": "panel siding 5-1/2 in above gravel on five presets, no warning",
+   "evidence": "sidingBottom 5.5 on five presets, warning covered lap only",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "index": 2,
+   "severity": "medium",
+   "basis": "open",
+   "status": "open",
+   "what": "README 'What it does not do' contradicted the tool",
+   "evidence": "unchanged at README.md:138-140 on arrival",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "index": 3,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "og:description said 143 pieces",
+   "evidence": "now 142, matching the engine"
+  },
+  {
+   "index": 4,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "worked page said no lofts and no single-slope roofs",
+   "evidence": "unchanged on arrival",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "index": 5,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "llms.txt said ten ready designs",
+   "evidence": "now eleven"
+  },
+  {
+   "index": 6,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "structure.mjs copied with no test keeping it in step",
+   "evidence": "diff shows header only; no test on arrival",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "index": 7,
+   "severity": "low",
+   "basis": "open",
+   "status": "partial",
+   "what": "model.mjs one 2,600-line module; tan(atan(t)) oddity",
+   "evidence": "oddity removed in this PR; the module is still 2,644 lines"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Panel (T1-11, LP) and board-and-batten siding under 6 in above the ground got no warning, and five presets sat their T1-11 at 5-1/2 in (IRC 2021 R317.1 item 5).",
+   "where": "ventures/shed-designer/model.mjs:2597",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "severity": "medium",
+   "what": "README 'What it does not do' denied header sizing by load, uplift, racking and foundation checks and single-slope roofs, all of which the code does.",
+   "where": "ventures/shed-designer/README.md:139",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "severity": "low",
+   "what": "Worked page said the tool does no lofts and no single-slope roofs.",
+   "where": "ventures/shed-designer/shed-plans-with-cut-list.html:80",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "severity": "low",
+   "what": "structure.mjs is a copy of open-house-plans' with no test keeping the two in step.",
+   "where": "ventures/shed-designer/structure.mjs:4",
+   "category": "code-craft",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+  },
+  {
+   "severity": "low",
+   "what": "model.mjs is still one 2,644-line module holding normalisation, walls, floor, roof, siding, openings and warnings.",
+   "where": "ventures/shed-designer/model.mjs:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": [
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002"
+ ],
+ "verdict": "Re-check of the first audit's eight defects (same day, after PR #20976). #20976 closed the three it marked: the README licence line, the og:description count and the llms.txt gallery count. The other five were open on arrival: panel siding 5-1/2 in above the gravel on five presets with no warning, the README limits section and the worked page's 'When to use something else' both denying features the code has, structure.mjs's untested copy, and the 2,600-line model.mjs. Hand recomputations (rafter cut 69 in at 6/12, gravel 1.728 cu yd, roof 134.16 sq ft) matched. Scored at arrival, claims stays 2, so it still misses the bar. This PR closes four: a 6 in clearance warning for T1-11, LP panels and board-and-batten (IRC R317.1 item 5) with the gravel-sitting presets moved onto 4 in solid blocks (+$32.04 on the classic, README and worked page refreshed), the two limits paragraphs rewritten against the code, and a test that fails if structure.mjs drifts from open-house-plans'. Only the module size stays open, so the next re-audit can raise claims."
+}
