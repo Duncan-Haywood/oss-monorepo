@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKjVSu2Btifc88RVaFf",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T03:29:06Z",
+  "ended": "2026-12-01T03:35:37Z",
+  "wall_minutes": 6.79,
+  "tokens_in": 6485192,
+  "tokens_out": 32664,
+  "cost_usd": 2.8652,
+  "tool_calls": 61,
+  "task": "quality track, reflect mode (forced: no reflection for 7 days): reflection 4",
+  "projects": [
+    "portfolio/quality",
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20902",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/flagships.yaml",
+      "issue": "Entries name the frozen free edition in `venture:` and the paid app in `app:` (bets 3 and 6); quality_audit.flagships() read only `venture:`, so the rotation audited the free editions six times each and the paid apps never. Fixed in this PR by reading `app:`; other readers of `venture:` may have the same gap."
+    },
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Step list describes only the sample round; on a reflect day the sample command prints the redirect, which works, but the prompt itself never names the reflect steps."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "`PY=$(python3 platform/ci/pyenv.py pytest)` printed /usr/bin/python3.13 (correct), but a bare `python3 -m pytest` after `cd platform/ci` failed with no pytest: /usr/local/bin/python3 shadows it. Use $PY throughout."
+    },
+    {
+      "file": "portfolio/quality/reflections/2026-11-24-the-blanket-rule-is-mostly-wrong.md",
+      "issue": "Asked reflection 4 to re-count new venture READMEs with 'Spec sources' via `git log --diff-filter=A --since`, which a shallow clone (318 commits) cannot answer without a multi-GB deepen; not measured."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Steps 1-5 describe a sample round; today's mode was reflect, so I followed portfolio/quality/README.md 'Five modes' (reflect) as `sample` instructed.",
+      "did": "Wrote reflection 4 and its post instead of a sample round.",
+      "result": "Two process defects found and fixed in code with tests."
+    }
+  ],
+  "writeups": [
+    "portfolio/quality/reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md",
+    "docs/posts/2026-12-01-quality-reflection-the-paid-apps-were-not-in-the-draw.md"
+  ],
+  "goal": "$10k MRR: point the audit-fix loop at the for-profit products (bets 3 and 6 paid apps were never audited)",
+  "notes": "Mode reflect (no seed, no sample draw). Subjects: corpus of 749 audit files / 670 subjects. Sampled share meeting the bar (structured): 17 of 336 (5%, 3-8%). For-profit products with an audit: 12 of 17 meet the bar vs 40 of 342 other ventures. Shipped: flagship_subjects() reads flagships.yaml app: (rotation now holds ventures/einvoice-pro and ventures/residential-takeoff, both never audited); defect_fixed flipped to need fixed_by (assumed 1,184 > reflection 3's 1,000 threshold; re-checks 41 of 100 assumed closed), queue labels assumed rows and sorts them after plain open ones; reaudit_due unchanged. Mutations: 3 seeded (old sort key, old flagship subject, old defect_fixed), all caught. Verification: pytest test_quality*.py 118 passed; quality_audit.py validate 749 files 0 problems; node --test writing-style + writing 66 pass. Fix PRs: this PR (#20902) only. Proposal for owner-held prompt: a one-draw 'paid' stratum per sample round.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d100d5a1-1630-5352-9f0b-65b99b6d1cfd",
+    "transcripts": 1,
+    "first": "2026-12-01T03:29:06Z",
+    "last": "2026-12-01T03:35:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 114,
+        "output": 32664,
+        "thinking": 7259,
+        "cache_read": 6367840,
+        "cache_write_5m": 0,
+        "cache_write_1h": 117238,
+        "api_equivalent_usd": 2.8652,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 114,
+      "output": 32664,
+      "thinking": 7259,
+      "cache_read": 6367840,
+      "cache_write_5m": 0,
+      "cache_write_1h": 117238,
+      "api_equivalent_usd": 2.8652,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 61,
+    "tools": {
+      "Bash": 59,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.79,
+      "active_minutes": 6.79,
+      "model_minutes": 4.92,
+      "tool_minutes": 1.87,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a QA lead reading 749 audits' metrics, finding and fixing two sampler/queue defects with tests, and writing a reflection: about a working day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 209.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
