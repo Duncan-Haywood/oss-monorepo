@@ -11,7 +11,10 @@
 //   unequal     +.002/-.000, +0.1/-0.05 mm, -0.000 +0.002              zone = upper + lower
 //   general     ISO 2768-f / -m / -c / -v (with or without the K/H/L geometry class): the class's
 //               linear value (ISO 2768-1, table 1) at the size written with it (Ø40 ISO 2768-m,
-//               "120 mm per ISO 2768-f", "ISO 2768-m at 40"), else for a 6-30 mm feature
+//               "120 mm per ISO 2768-f", "ISO 2768-m at 40"); with no size written, at the part's own
+//               sizes measured from its CAD file when the caller passes them (partSizesFromGeometry:
+//               the box's sides and the hole diameters, read at the one whose ± is smallest), else
+//               for a 6-30 mm feature
 //   fits        H7, g6, H7/g6, js6 (ISO 286): the IT grade's zone at the feature's nominal size when
 //               the callout gives it (Ø20 H7, 50g6, DIA 8 H7: millimetres, ISO 286-1 table 1 to
 //               500 mm), else for an 18-30 mm feature
@@ -19,6 +22,8 @@
 //               least two), close together (zone = the difference)
 // Angles (±0.5°, ±1 deg) are skipped. A number with no unit takes the text's unit: millimetres when
 // the text says "mm" (or "µm") and never "in" or ", inches otherwise (the shop's own default).
+
+import type { GeometryFeatures } from "./geometry";
 
 export type ToleranceBand = "standard" | "close" | "tight" | "precision";
 
@@ -39,6 +44,76 @@ export interface ToleranceRead {
   grade?: number;
   /** General classes: the ISO 2768 class letter, lowercase ("m"). */
   iso2768Class?: string;
+  /**
+   * General classes read at the part's measured sizes (no size written with the class): the size the
+   * read is at (the one with the smallest ±) and, when the part has a size where the class allows
+   * more, that size and its ± in mm.
+   */
+  partSize?: { label: string; loosest: { label: string; plusMinusMm: number } | null };
+}
+
+/** A size measured on the part, in mm, with how to name it to the estimator ("Ø6.6 mm hole"). */
+export interface PartSize {
+  label: string;
+  mm: number;
+}
+
+const fmtMm = (mm: number) => String(Number(mm.toFixed(mm < 10 ? 2 : 1)));
+
+/**
+ * The part's own sizes from its measured CAD file, for reading a general tolerance class at them: the
+ * bounding box's sides and each distinct hole diameter. Only what the parser rates medium or high (a
+ * file whose unit was assumed rates everything low, so it gives nothing); a DXF's zero thickness is
+ * not a size. These are the part's real sizes, not a claim that each one is untoleranced on the print.
+ */
+export function partSizesFromGeometry(g: GeometryFeatures | null | undefined): PartSize[] {
+  if (!g) return [];
+  const ok = (c: string | undefined) => c !== "low";
+  const out: PartSize[] = [];
+  const seen = new Set<string>();
+  const add = (label: string, inches: number) => {
+    const mm = inches * MM_PER_IN;
+    if (!(mm > 0) || !Number.isFinite(mm)) return;
+    const key = `${label}:${fmtMm(mm)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ label: label.replace("#", fmtMm(mm)), mm });
+  };
+  if (ok(g.confidence?.boundingBox)) {
+    const box = g.boundingBoxIn;
+    for (const side of [box.xIn, box.yIn, box.zIn]) add("# mm side (overall)", side);
+  }
+  if (ok(g.confidence?.holes)) for (const h of g.holes) add("Ø# mm hole", h.diameterIn);
+  return out.slice(0, 50);
+}
+
+/**
+ * A general class at the part's measured sizes: the size with the smallest ± (smaller size first on a
+ * tie) and the one with the largest, or null when the table has a value at none of them.
+ */
+export function iso2768AtPartSizes(
+  cls: string,
+  sizes: readonly PartSize[],
+): {
+  tightest: PartSize & { plusMinusMm: number };
+  loosest: PartSize & { plusMinusMm: number };
+} | null {
+  let tightest: (PartSize & { plusMinusMm: number }) | null = null;
+  let loosest: (PartSize & { plusMinusMm: number }) | null = null;
+  for (const s of sizes) {
+    const pm = iso2768PlusMinusMm(cls, s.mm);
+    if (pm == null) continue;
+    const at = { ...s, plusMinusMm: pm };
+    if (
+      !tightest ||
+      pm < tightest.plusMinusMm ||
+      (pm === tightest.plusMinusMm && s.mm < tightest.mm)
+    )
+      tightest = at;
+    if (!loosest || pm > loosest.plusMinusMm || (pm === loosest.plusMinusMm && s.mm > loosest.mm))
+      loosest = at;
+  }
+  return tightest && loosest ? { tightest, loosest } : null;
 }
 
 export interface ToleranceSummary {
@@ -202,7 +277,10 @@ function read(
 }
 
 /** Reads every tolerance in the text, in the order written. */
-export function readTolerances(text: string | null | undefined): ToleranceSummary {
+export function readTolerances(
+  text: string | null | undefined,
+  opts: { partSizes?: readonly PartSize[] } = {},
+): ToleranceSummary {
   const src = (text ?? "").slice(0, 2_000);
   const fallback = defaultUnit(src);
   const found: { at: number; read: ToleranceRead }[] = [];
@@ -286,10 +364,32 @@ export function readTolerances(text: string | null | undefined): ToleranceSummar
     if (sizeMm == null && rawAfter) sizeMm = sizeToMm(rawAfter, unitAfter?.toLowerCase());
     const letter = (cls ?? "").toLowerCase();
     let half = iso2768PlusMinusMm(letter, sizeMm);
-    if (half == null) {
-      sizeMm = null;
-      half = iso2768PlusMinusMm(letter, null);
+    if (half == null) sizeMm = null;
+    // No size written with the class: the part's own measured sizes, when the caller has them.
+    const atPart = sizeMm == null ? iso2768AtPartSizes(letter, opts.partSizes ?? []) : null;
+    if (atPart) {
+      half = atPart.tightest.plusMinusMm;
+      const zone = (2 * half) / MM_PER_IN;
+      const r = read(text, "general", zone, false);
+      const { loosest } = atPart;
+      found.push({
+        at,
+        read: {
+          ...r,
+          sizeMm: atPart.tightest.mm,
+          iso2768Class: letter,
+          partSize: {
+            label: atPart.tightest.label,
+            loosest:
+              loosest.plusMinusMm > half
+                ? { label: loosest.label, plusMinusMm: loosest.plusMinusMm }
+                : null,
+          },
+        },
+      });
+      continue;
     }
+    if (half == null) half = iso2768PlusMinusMm(letter, null);
     if (!half) continue;
     const zone = (2 * half) / MM_PER_IN;
     const r = read(text, "general", zone, sizeMm == null);
@@ -373,7 +473,10 @@ export function formatZone(zoneIn: number): string {
 }
 
 /** One line for the estimator, or null when the text holds no tolerance the reader knows. */
-export function toleranceNote(text: string | null | undefined): {
+export function toleranceNote(
+  text: string | null | undefined,
+  opts: { partSizes?: readonly PartSize[] } = {},
+): {
   band: ToleranceBand;
   /** "Tight" */
   label: string;
@@ -383,13 +486,18 @@ export function toleranceNote(text: string | null | undefined): {
   line: string;
   advice: string;
 } | null {
-  const { tightest, reads } = readTolerances(text);
+  const { tightest, reads } = readTolerances(text, opts);
   if (!tightest) return null;
+  const ps = tightest.partSize;
   const assumed =
     tightest.kind === "general"
-      ? tightest.sizeMm != null
-        ? `, for ${iso2768RangeLabel(tightest.sizeMm)} (ISO 2768-1)`
-        : ", for a 6-30 mm feature (ISO 2768-1)"
+      ? ps && tightest.sizeMm != null
+        ? `, at the part's ${ps.label} from its CAD file (${iso2768RangeLabel(tightest.sizeMm)}, ISO 2768-1)${
+            ps.loosest ? `; ±${ps.loosest.plusMinusMm} mm at its ${ps.loosest.label}` : ""
+          }`
+        : tightest.sizeMm != null
+          ? `, for ${iso2768RangeLabel(tightest.sizeMm)} (ISO 2768-1)`
+          : ", for a 6-30 mm feature (ISO 2768-1)"
       : tightest.kind === "fit"
         ? tightest.sizeMm != null
           ? `, IT${tightest.grade} for ${itRangeLabel(tightest.sizeMm)} (ISO 286)`

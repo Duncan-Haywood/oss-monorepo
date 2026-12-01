@@ -8,6 +8,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
+  the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
+  official rules (was 206), so a Dutch client's rejected Peppol invoice is explained with no model key. Each claim
+  is checked under the official Peppol 3.0.22 rules in UBL and CII (free edition `rules/rules.test.mjs`, "Peppol
+  Netherlands"): NL-R-001/-002/-003/-007/-009 read only the seller's country, -004/-005/-008 need both parties
+  Dutch, payment means 31 and 42 fail -008, a nine-digit KVK passes -003 with the warning PEPPOL-COMMON-R054.
+  Not done: the NLCIUS rule set (`plain/nlcius-*.json`, the Dutch CIUS) has no pages; the rest of
+  Peppol's country rules (DE-R, DK-R, SE-R, NO-R, IS-R, IT-R, GR-R) have none either; native reads of the texts.
+
 - Rundungsdifferenz in der E-Rechnung (2026-12-01, e-rechnung-rundung): a German front-door page in the free
   edition, `e-rechnung-rundungsdifferenz.html`, for the rounding errors a gross-priced trade invoice runs into.
   `rundung-bench.mjs` writes one correct XRechnung (UBL and CII) and fifteen rounding habits: one cent off in any
@@ -668,16 +678,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 From [`2026-12-01-einvoice-pro.json`](../../../../portfolio/quality/audits/2026-12-01-einvoice-pro.json),
 the first audit of the paid edition (claims 2, the only gate it missed):
 
-- None of the 154 explanation templates covers an official CEN or KoSIT BR-* rule; those need a
-  language model, and the deploy configures no model key, so they come back with the original
-  message and a notice. `ventures/einvoice-pro/README.md` says so since 2026-12-01; the site copy
-  ("Your users see BR-CO-15 ...", `apps/einvoice-site/content/i18n/*.mjs`) still promises more.
-  Either template the common BR-CO/BR-S/BR-DE rules or soften the copy in all four languages.
-- The sample audit pack (`build-sample-pack.mjs`) is built without the official rules, so it shows
-  `examples/ubl-invoice.xml` as PASS although XRechnung's BR-DE-2 and BR-DE-9 fail it.
-- `examples/xrechnung-cii-invoice.xml` uses KoSIT's placeholder Leitweg-ID with wrong check digits
-  (XR-002 fails it); `examples/ubl-invoice.xml:17` has a stale comment about discounts; the German
-  fallback notice in `pro/explain.mjs` calls KoSIT's German BR-DE messages "Englisch".
+Closed since (2026-12-01): the official rules are explained without a model (official-rule-templates,
+official-code-list-explain: 206 rules in DE/FR/NL/EN; the long tail of BR-CO and Peppol still needs a
+model, see the Done entries); the German fallback notice no longer says "Englisch" for KoSIT's German
+BR-DE messages (`CHECKER_NOTICE_ORIGINAL`). And (audit-gaps-sample-pack): the sample audit pack is
+built with the official rules and refuses to build without them; `examples/ubl-invoice.xml` now carries
+a seller contact, the buyer's post code and a delivery date, so it passes KoSIT's rules (it failed
+BR-DE-2 and BR-DE-9 while the pack called it PASS); the stale discount comment is gone; the XRechnung
+CII invoice and credit note carry a Leitweg-ID with valid check digits (`04011000-12345-03`, was `-34`),
+and einvoice-site's worked example puts its one wrong digit on that (`-04`). The same fixes are in the
+free edition. `auditpack.test.mjs` holds both clean examples to zero official errors. Open: the site copy
+still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
+template the rest of BR-CO and Peppol.
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.

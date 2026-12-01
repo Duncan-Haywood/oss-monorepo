@@ -55,6 +55,18 @@ BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 
 BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
 R120 does).
 
+Peppol Netherlands (added 2026-12-01, `data/peppol-nl.json`, all four languages): NL-R-001 to
+NL-R-009, the rules OpenPeppol runs for a seller with a Dutch address (credit note's invoice
+reference, seller, buyer and tax representative addresses, KVK or OIN legal identifiers, payment
+instructions, the six allowed payment means codes, an order line reference with no order number).
+The last test in `rules.test.mjs` makes a clean Dutch-to-Dutch invoice from
+`../examples/ubl-invoice.xml` (and `../examples/cii-invoice.xml`) and asserts what fires. What the
+messages do not say: NL-R-001, -002, -003, -007 and -009 look only at the seller's country, so a
+Belgian buyer's invoice fails NL-R-007 the same way, while NL-R-004, -005 and -008 need both parties
+Dutch; payment means 31 and 42 fail NL-R-008; a street in a second address line fails NL-R-002 and
+an empty post code element is PEPPOL-EN16931-R008 instead; NL-R-003 checks only an identifier that
+is there, and a nine-digit KVK number passes it with the warning PEPPOL-COMMON-R054.
+
 VAT categories (added 2026-11-30, `data/en16931-e.json`, all four languages): the 32 rules that tie a VAT
 category to the file's numbers, for E (exempt, which German Kleinunternehmer use under § 19 UStG), AE
 (reverse charge), K (intra-community supply, BR-IC), G (export), O (not subject to VAT) and Z (zero

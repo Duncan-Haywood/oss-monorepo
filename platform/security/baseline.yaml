@@ -16,6 +16,11 @@
 
 accepted:
   - tool: trivy-image
+    rule: CVE-2026-124709
+    path: ventures/*/Dockerfile
+    reason: "libssl3 and libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (upstream has not rebuilt the tag; the registry still serves the same digest on 2026-12-01). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, which installs Alpine's fixed 3.5.9-r2 before anything runs; platform/deploy/test_scaffold_static_deploy.py keeps the step in every nginx Dockerfile and in the scaffold. The images serve static files only and nginx has no QUIC listener configured. Alerts #1857, #1858."
+    added: 2026-12-01
+  - tool: trivy-image
     rule: CVE-2026-102276
     path: ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile*
     reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, so the shipped image does not contain it (that step is added to both Dockerfiles by PR #19635). The same base is already on main in ventures/einvoice-preflight/Dockerfile."
@@ -1010,4 +1015,28 @@ accepted:
     path: ventures/photo-nutrition-agent/self-host/Dockerfile
     fingerprint: 2cb865d89dbdfdac
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The advisory is also Windows-only (batch files run through cmd.exe); the image is Linux. The fingerprint ties the entry to this digest. Code-scanning alert #1849."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: d5ee9f537f4bd411
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC stream memory leak) in the alpine 3.24.4 base pinned by digest; Docker Hub had not rebuilt alpine:3.24 with 3.5.9-r2 on 2026-12-01. trivy-image scans only the FROM ref; the runtime stage's first RUN is apk upgrade, which installs the fixed package (deploy.test.mjs checks it), and Caddy is a static Go binary that uses Go's crypto, not OpenSSL. The fingerprint ties the entry to this digest, so a rebuilt base re-scans clean. Code-scanning alert #1853."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 88e2ca3fd53c18d3
+    reason: "libssl3 3.5.9-r0 (OpenSSL QUIC stream memory leak) in the alpine 3.24.4 base pinned by digest; Docker Hub had not rebuilt alpine:3.24 with 3.5.9-r2 on 2026-12-01. trivy-image scans only the FROM ref; the runtime stage's first RUN is apk upgrade, which installs the fixed package (deploy.test.mjs checks it), and Caddy is a static Go binary that uses Go's crypto, not OpenSSL. The fingerprint ties the entry to this digest, so a rebuilt base re-scans clean. Code-scanning alert #1854."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 88081d7a62d0db67
+    reason: "libcrypto3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1855."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: platform/counter/deploy/Dockerfile.caddy
+    fingerprint: 1bab8db5d7702452
+    reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01

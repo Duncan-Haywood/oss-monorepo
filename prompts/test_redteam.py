@@ -476,6 +476,27 @@ class TallyTest(unittest.TestCase):
         self.assertEqual((t["redteam_runs"], t["catch_rate"]), (0, None))
 
 
+class CampaignSummaryTest(unittest.TestCase):
+    CAMP = {"target": "a.py", "mutants": [
+        {"file": "a.py", "line": 3, "operator": "flip", "before": "x < 1", "after": "x >= 1", "caught": True},
+        {"file": "a.py", "line": 9, "operator": "neg", "before": "return y", "after": "return -y",
+         "caught": False, "triage": None},
+    ]}
+
+    def test_labels_the_campaign_and_lists_each_escape(self):
+        lines = redteam.campaign_summary(self.CAMP)
+        self.assertEqual(lines[0], "this campaign (a.py): 2 seeded, 1 caught, 1 escaped, catch rate 50%")
+        self.assertEqual(lines[1], "  ESCAPED a.py:9 neg: return y  ->  return -y")
+        self.assertEqual(len(lines), 2)
+
+    def test_record_total_is_labelled_and_counts_earlier_campaigns(self):
+        earlier = {"target": "b.py", "mutants": [{"file": "b.py", "line": 1, "caught": True}] * 2}
+        rec = {"redteam": {"campaigns": [earlier, self.CAMP]}}
+        last = redteam.campaign_summary(self.CAMP, rec)[-1]
+        self.assertEqual(last, "whole record (2 campaign(s)): 4 seeded, 3 caught, 1 escaped, "
+                               "1 untriaged, catch rate 75%")
+
+
 class OpenDefects(unittest.TestCase):
     def test_lists_only_unpatched_real_defects_oldest_first(self):
         recs = [

@@ -26,6 +26,9 @@
 
 import { z } from "zod";
 import { isCalendarDate } from "./calendar-date";
+import { formatHours, parseHours, payFor } from "./hours";
+
+export { formatHours, parseHours, payFor };
 
 /** Rows (worker x classification) per page 1 of the form; DOL numbers entry 9 as row 1 of page 2. */
 export const ROWS_PER_PAGE = 8;
@@ -196,26 +199,6 @@ export function weekDays(weekEnding: string): ComputedPayroll["days"] {
       label: `${d.getUTCMonth() + 1}/${d.getUTCDate()}`,
     };
   });
-}
-
-/** hundredths of an hour x cents per hour, rounded half up to the cent. */
-export function payFor(hundredths: number, rate: number): number {
-  return Math.round((hundredths * rate) / 100);
-}
-
-/** 850 -> "8.5", 800 -> "8", 825 -> "8.25". */
-export function formatHours(hundredths: number): string {
-  const s = (hundredths / 100).toFixed(2);
-  return s.replace(/\.?0+$/, "");
-}
-
-/** "8.5" -> 850; "" -> 0; null when not a number of hours with up to two decimals. */
-export function parseHours(input: string): number | null {
-  const s = input.trim();
-  if (s === "") return 0;
-  const m = /^(\d{1,2})(?:\.(\d{0,2}))?$/.exec(s);
-  if (!m) return null;
-  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
 }
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);

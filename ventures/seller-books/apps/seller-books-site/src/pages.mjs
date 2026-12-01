@@ -6473,7 +6473,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. Estate sales bring a last-day box price, and online estate auctions a buyerA last-day box at an estate sale is the even-split case, and an online estate auction adds its premium and tax to the lot:rsquo;s premium and tax on the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -10717,7 +10717,7 @@ export function thriftMileage(trips = THRIFT_EXAMPLE.trips) {
 export function thriftItems(ex = THRIFT_EXAMPLE) {
   const out = [];
   for (const lot of ex.lots) {
-    const shares = splitLot(lot.totalCents, lot.items, "value");
+    const shares = splitLot(lot.totalCents, lot.items, lot.split ?? "value");
     for (const i of lot.items) {
       out.push({
         ...i,
@@ -10968,6 +10968,345 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Thrift flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /estate-sale-flipping-taxes: the searches estate sale and garage sale flippers make ("estate sale flipping
+// taxes", "do I pay taxes on garage sale flipping", "are estate sale proceeds taxable"). What sets them apart:
+// the same search is made by three different sellers (someone clearing out their own house, an heir selling a
+// parent's things, and a flipper buying to resell), a last-day box price covers a run of near-identical pieces
+// (an even split), an online estate auction's invoice adds a buyer's premium and sales tax to the bid (the
+// storage-unit page's rule), and a Saturday of sales is several stops. No new outside source: the lot split is
+// Treas. Reg. § 1.61-6(a) as quoted on the storage-unit page, the kept piece is Publication 334 as quoted on the
+// unsold-inventory page, records are Publication 583 as quoted on the cost of goods page, the miles are priced at
+// the IRS rates copied from the app (MILEAGE_RATES), and the inherited-basis rule (IRC § 1014, fair market value
+// at the date of death) is stated as this repository's gift-vs-inherit-basis-calculator states it, with no amount
+// or holding-period rule added. No estate sale company or auction site is named or quoted, and no commission,
+// premium or fee rate is stated: every amount is invented. thriftYear does the arithmetic (it takes a lot's
+// `split`), and test/estate-sale-flipping-taxes.test.mjs runs the year through the app's own allocateLotCost,
+// priceMileage and buildScheduleC.
+export const ESTATE_YEAR = 2026;
+export const IRC_1014_URL = "https://www.law.cornell.edu/uscode/text/26/1014";
+/** One invented estate and garage sale flipper's 2026: a last-day box, an online auction lot, two garage sale finds. */
+export const ESTATE_EXAMPLE = {
+  lots: [
+    {
+      id: "box",
+      title: "Estate sale, last-day box price",
+      date: "2026-04-18",
+      totalCents: 4000,
+      split: "even",
+      items: [
+        {
+          id: "plate",
+          title: "Depression glass plate",
+          expectedCents: 2400,
+          sold: { date: "2026-05-03", cents: 2600, feeCents: 338, labelCents: 0 },
+        },
+        {
+          id: "bowl",
+          title: "Depression glass bowl",
+          expectedCents: 2800,
+          sold: { date: "2026-05-19", cents: 2500, feeCents: 325, labelCents: 1125 },
+        },
+        {
+          id: "cups",
+          title: "Depression glass cups, set of four",
+          expectedCents: 2600,
+          sold: { date: "2026-07-11", cents: 3000, feeCents: 390, labelCents: 0 },
+        },
+        { id: "saucers", title: "Depression glass saucers, set of four", expectedCents: 2000 },
+        {
+          id: "platter",
+          title: "Depression glass platter",
+          expectedCents: 3200,
+          sold: { date: "2026-09-26", cents: 3400, feeCents: 442, labelCents: 1310 },
+        },
+      ],
+    },
+    {
+      id: "auction",
+      title: "Online estate auction, one lot",
+      date: "2026-06-09",
+      bidCents: 8500,
+      premiumCents: 1530,
+      taxCents: 703,
+      totalCents: 10733,
+      split: "value",
+      items: [
+        {
+          id: "lamp",
+          title: "Mid-century table lamp",
+          expectedCents: 9000,
+          sold: { date: "2026-07-02", cents: 11000, feeCents: 1430, labelCents: 0 },
+        },
+        {
+          id: "plane",
+          title: "Hand plane",
+          expectedCents: 4000,
+          sold: { date: "2026-08-15", cents: 4500, feeCents: 585, labelCents: 1190 },
+        },
+        { id: "rug", title: "Wool rug", expectedCents: 6000, kept: "2026-06-12" },
+        { id: "sockets", title: "Socket set", expectedCents: 3000 },
+      ],
+    },
+  ],
+  singles: [
+    {
+      id: "skillet",
+      title: "Cast iron skillet, from a garage sale",
+      date: "2026-08-08",
+      costCents: 500,
+      sold: { date: "2026-08-30", cents: 4500, feeCents: 585, labelCents: 1450 },
+    },
+    {
+      id: "camera",
+      title: "Film camera, from a garage sale",
+      date: "2026-08-08",
+      costCents: 1000,
+      sold: { date: "2026-10-04", cents: 6800, feeCents: 884, labelCents: 0 },
+    },
+  ],
+  trips: [
+    { date: "2026-04-17", miles: 14.2, purpose: "Estate sale, first day, nothing bought" },
+    { date: "2026-04-18", miles: 14.2, purpose: "Same sale, last day, the box" },
+    { date: "2026-06-10", miles: 26.8, purpose: "Picking up the auction lot" },
+    { date: "2026-08-08", miles: 11.3, purpose: "Four garage sales, the skillet and the camera" },
+  ],
+  suppliesCents: 2650,
+};
+
+function estateSaleFlippingTaxes() {
+  const path = "/estate-sale-flipping-taxes";
+  const title = "Estate and garage sale flipping taxes";
+  const description =
+    "Garage sale, inherited things or flipping? Who owes tax, a last-day box split evenly, an auction's premium in the cost, and a year to Schedule C.";
+  const ex = ESTATE_EXAMPLE;
+  const y = thriftYear(ex);
+  const m = y.mileage;
+  const [box, auction] = ex.lots;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const rug = item("rug");
+  const lamp = item("lamp");
+  const skillet = item("skillet");
+  const camera = item("camera");
+  const salesCount = y.items.filter((i) => i.sold).length;
+  const unsold = y.items.filter((i) => !i.sold && !i.kept);
+  const rates = m.byRate.map((g) => `${g.miles.toFixed(1)} at ${g.cents}¢`).join(" and ");
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept for yourself"
+        : "in stock Dec 31";
+  const itemRows = (lot) =>
+    y.items
+      .filter((i) => i.lot === lot.id)
+      .map(
+        (i) =>
+          `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.expectedCents)}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+      )
+      .join("\n");
+  const lotTable = (lot, how) => `<div class="table-scroll"><table>
+      <caption>${esc(lot.title)}, ${esc(rateDate(lot.date))}: ${dollars(lot.totalCents)}, split ${esc(how)}</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows(lot)}
+      </tbody>
+    </table></div>`;
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const L = y.lines;
+  const P = y.partIII;
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const lineRows = rows([
+    ["1", `Gross receipts (the ${salesCount} sales)`, L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the four trips)", L[9]],
+    ["10", "Commissions and fees (the marketplace's fees)", L[10]],
+    ["22", "Supplies (boxes, bubble wrap, tape)", L[22]],
+    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    [
+      "36",
+      `Purchases (${dollars(y.purchasesCents)}) less the rug kept (${dollars(y.keptCents)})`,
+      P[36],
+    ],
+    ["41", `Inventory at the end of the year (${unsold.length} pieces unsold)`, P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on money from my own garage sale?",
+      a: "Usually not. Your own furniture, clothes, toys and tools sold for less than you paid for them are personal items sold at a loss: not income, and the loss is not deductible. Something of yours that sells for more than you paid, an antique bought cheap years ago, is a capital gain on Form 8949 and Schedule D. Keep a note of what each larger item sold for, in case a payment app sends a Form 1099-K.",
+    },
+    {
+      q: "Are estate sale proceeds taxable when the things were inherited?",
+      a: "Under IRC § 1014 your basis in what you inherit is generally its fair market value on the date of death, not what the person who died paid. Most household contents sell at an estate sale for that value or less, so there is usually little or no gain to report. Who reports a sale made while the estate is still open, the estate or the heirs, and how the values are set, are questions for the executor and the estate's tax preparer. None of it is Schedule C: an heir clearing a house is not running a reselling business.",
+    },
+    {
+      q: "Do I have to pay taxes on flipping estate sale and garage sale finds?",
+      a: "On the profit, yes, when you buy things in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether or not a Form 1099-K arrives. Profit is what the pieces sold for, less what they cost you, the marketplace's fees, the labels, your sourcing miles and the other costs of the business.",
+    },
+    {
+      q: "How do I split a last-day box price over the pieces in it?",
+      a: `The box's price is one lot, shared over the pieces you list. The rule for something bought for one price and sold in parts, Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”. A box of near-identical pieces, a run of matching glassware, suits an even split: each of the five pieces in the box on this page costs ${dollars(item("plate").costCents)}. A box with one good piece and some filler is better split by expected price, as the auction lot on this page is.`,
+    },
+    {
+      q: "Is the buyer's premium at an online estate auction part of my cost?",
+      a: `Yes. What the lot cost you is the winning bid, plus the buyer's premium, plus any sales tax the auction charged, as on the storage unit page. It is not a separate expense: it comes off through cost of goods sold as each piece sells. The auction lot on this page is a ${dollars(auction.bidCents)} bid, a ${dollars(auction.premiumCents)} premium and ${dollars(auction.taxCents)} of tax, ${dollars(auction.totalCents)} in all; the lamp's share of that is ${dollars(lamp.costCents)}.`,
+    },
+    {
+      q: "Can I deduct the drive to estate sales and garage sales?",
+      a: `Driving to buy stock for the business can be business mileage, a first-day visit that found nothing included, and so can the drive to collect an auction lot. Whether a particular drive counts follows the IRS rules for local transportation in Publication 463; your tax preparer can say how they apply to you. In 2026 a mile is ${MILEAGE_RATES.filter(
+        (r) => r.from.startsWith("2026"),
+      )
+        .map((r) => `${r.cents} cents from ${rateDate(r.from)}`)
+        .join(" and ")}, so each trip needs its date.`,
+    },
+    {
+      q: "What if I keep something I bought for resale?",
+      a: `Its share of the lot comes out of your purchases. Publication 334: “${PUB_334_PERSONAL_QUOTE}” The rug on this page took ${dollars(rug.costCents)} of the auction lot's cost, so line 36 is ${dollars(y.keptCents)} lower and nothing is deducted for it.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">&ldquo;Do I pay tax on estate sale money?&rdquo; is asked by three different people: someone clearing out their own garage, an heir selling a parent's things, and a flipper who buys at estate sales and garage sales to resell. The answers are different. This page gives all three, then works one invented flipper's year, a last-day box, an online auction lot and two garage sale finds, through to Schedule C.</p>
+  <h2>Which seller are you?</h2>
+  <div class="table-scroll"><table>
+    <caption>The same sale, three tax answers</caption>
+    <thead><tr><th scope="col">You are selling</th><th scope="col">Taxable?</th><th scope="col">Where it goes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Your own things, at your garage sale</th><td>Not when sold for less than you paid; a gain if for more</td><td>A loss: nowhere, and not deductible. A gain: Form 8949 and Schedule D</td></tr>
+      <tr><th scope="row">Things you inherited</th><td>Only above their value on the date of death, generally</td><td>Form 8949 and Schedule D for any gain, or the estate's own return while it is open: ask its preparer</td></tr>
+      <tr><th scope="row">Things you bought to resell</th><td>The profit, yes, form or no form</td><td>Schedule C, with cost of goods sold in Part III</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Your own garage sale</h2>
+  <p>A couch, a bike or a box of toys you bought to use and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Something of yours that sells for more than you paid is a capital gain, long-term if you owned it more than a year. Neither is Schedule C. More, including what to do with a <a href="${href("/1099-k")}">Form 1099-K</a> for payments that were your own things: <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>.</p>
+  <h2>A parent's things, sold at their estate sale</h2>
+  <p>Inherited property starts with a new basis. Under <a href="${IRC_1014_URL}">IRC &sect; 1014</a> your basis is generally the property's fair market value on the date of death, not what the person who died paid for it. A dresser worth $400 on that date and sold at the estate sale for $350 shows no gain. Most of a house's contents sell for that value or less, so there is usually little or nothing to report. Who reports a sale made while the estate is still open, the estate on its own return or the heirs, and how the values are set, are questions for the executor and the estate's tax preparer. None of it is a reselling business, and none of it goes on Schedule C.</p>
+  <h2>Buying at estate sales and garage sales to resell</h2>
+  <p>Buying pieces to resell them is a business, and its profit is taxable whether or not a form arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the marketplace fees and labels on their own lines (<a href="${href("/reseller-tax-deductions")}">which line each goes on</a>), and what each piece cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, only as each one sells. The rest of this page is for you.</p>
+  <h2>The last-day box price</h2>
+  <p>On an estate sale's last day, a box of pieces often goes for one price. That price is one lot, shared over the pieces you list. The rule for something bought for one price and sold in parts, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that its cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. A box of near-identical pieces, a run of matching glassware, suits an even split. A box with one good piece and some filler is better split by what each should sell for, so the good piece carries more of the cost. <a href="${href("/storage-unit-taxes")}">Storage unit and pallet flipping taxes</a> works one lot both ways and shows how the choice moves profit between years.</p>
+  <h2>Online estate auctions: the premium and the tax</h2>
+  <p>An online estate auction's invoice adds a buyer's premium and, often, sales tax to the winning bid. All three are what the lot cost you: the same rule as for a <a href="${href("/storage-unit-taxes")}">storage unit auction</a>. They are not a separate expense; they come off through cost of goods sold as each piece sells. Whether you could have bought without paying the tax, with a resale certificate, is a state question: see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>. Keep the invoice: <a href="${IRS_PUB_583}">Publication 583</a> on inventory, &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; At a garage sale there is no receipt, so write the price and what it bought in your phone before you drive off.</p>
+  <h2>The piece you keep</h2>
+  <p>A lot that turns up something for your own house is no longer all stock. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; The piece keeps its share of the lot's cost, and that share comes out of line 36, so it is never deducted. More on stock that never sells, breaks or is given away: <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>Saturday's miles</h2>
+  <p>A morning of estate sales and garage sales is several stops, and a first-day visit to see what is there is as much a sourcing trip as the last-day visit that buys the box. Those drives can be business mileage; whether a particular drive counts follows the IRS rules for local transportation in <a href="${IRS_PUB_463}">Publication 463</a>. At the standard rate a mile is priced at the rate on the trip's date (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}), and in 2026 the rate changed on July 1, so the log needs each trip's date, where you went, why and the miles. The rest is on <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>One estate sale flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026, cut down to two lots, two garage sale finds and four trips. The box is split evenly, the auction lot by expected price. The auction's premium and tax and the marketplace fees are invented amounts, not any company's rate.</p>
+    ${lotTable(box, "evenly")}
+    <p>The auction lot is a ${dollars(auction.bidCents)} winning bid, a ${dollars(auction.premiumCents)} buyer's premium and ${dollars(auction.taxCents)} of sales tax: ${dollars(auction.totalCents)}.</p>
+    ${lotTable(auction, "by expected price")}
+    <p>Plus two finds from a garage sale on ${esc(rateDate(skillet.date))}, each with its own price: the ${esc(skillet.title.split(",")[0].toLowerCase())} for ${dollars(skillet.costCents)}, ${esc(fate(skillet))}, and the ${esc(camera.title.split(",")[0].toLowerCase())} for ${dollars(camera.costCents)}, ${esc(fate(camera))}.</p>
+    <div class="table-scroll"><table>
+      <caption>Sourcing trips</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The even split gives every piece of glassware the same ${dollars(item("plate").costCents)}, whatever it sold for. The auction's premium and tax are inside the lamp's ${dollars(lamp.costCents)} and the other pieces' shares, not on a line of their own. The ${m.miles.toFixed(1)} miles, ${rates}, are worth ${dollars(L[9])}, the first-day visit that bought nothing included. The unsold saucers and socket set carry ${dollars(P[41])} of cost into 2027 on line 41, where it comes off as they sell; the rug's ${dollars(rug.costCents)} is out of line 36 and in nobody's deduction. The garage sale finds simply cost what was paid for them.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box price or the auction invoice's total and one piece per line, shared evenly or &ldquo;by expected price&rdquo; to the cent (&ldquo;Fill from a receipt photo&rdquo; reads the total and the date off an invoice and keeps the photo with the lot). A garage sale find is an item with its own cost. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/estate-sale-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above, and the dresser, are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "estate" })}</div>`;
+  const text = `# ${title}
+
+Three sellers ask the same question: someone clearing out their own garage, an heir selling a parent's things, and a flipper buying at estate and garage sales to resell.
+
+## Which seller are you?
+
+- Your own things: not income when sold for less than you paid (the loss is not deductible); a gain if for more, on Form 8949 and Schedule D.
+- Inherited things: basis is generally fair market value on the date of death (IRC § 1014, ${IRC_1014_URL}), so there is usually little or no gain; while the estate is open, ask its preparer who reports. Not Schedule C.
+- Things bought to resell: a business; profit on Schedule C, form or no form.
+
+## Lots
+
+A last-day box price is one lot. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): the cost is "${REG_161_6_QUOTE}". Evenly for near-identical pieces, by expected price otherwise. An online estate auction's lot costs the bid plus the buyer's premium plus any sales tax charged. Publication 583 (${IRS_PUB_583}): "${INVENTORY_DOCS_QUOTE}" A kept piece, Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}"
+
+## Miles
+
+Sourcing drives can be business mileage (Publication 463 decides which count), each priced at the rate on its date (${IRS_MILEAGE}, read ${MILEAGE_RATES_CHECKED_ON}).
+
+## One invented year (2026)
+
+${mdList(
+  ex.lots.map(
+    (lot) =>
+      `${lot.title}, ${lot.date}, ${dollars(lot.totalCents)} split ${lot.split === "even" ? "evenly" : "by expected price"}${lot.bidCents ? ` (bid ${dollars(lot.bidCents)}, premium ${dollars(lot.premiumCents)}, tax ${dollars(lot.taxCents)})` : ""}: ${y.items
+        .filter((i) => i.lot === lot.id)
+        .map((i) => `${i.title} (cost ${dollars(i.costCents)}, ${fate(i)})`)
+        .join("; ")}.`,
+  ),
+)}
+${ex.singles.map((s) => `- ${s.title}: ${dollars(s.costCents)}, ${fate(item(s.id))}.`).join("\n")}
+- Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Premium, tax and fees are invented amounts, not any company's rate.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Estate and garage sale flipping taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -13391,6 +13730,462 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /quickbooks-for-resellers: the searches resellers make about QuickBooks ("quickbooks for resellers",
+// "quickbooks for ebay sellers", "how to record ebay sales in quickbooks", "poshmark quickbooks"). The page's
+// point: a bank feed sees each payout net of fees and labels, and sees a sourcing trip as one card charge, so
+// books kept from the feed alone understate gross receipts against a 1099-K, hide the fees, and lose cost per
+// item. The fix accountants use is a summary journal entry per platform per month through a clearing account,
+// which is what the app's QuickBooks Online export writes (apps/seller-books/src/worker/services/books/journal.ts).
+// QB_MONTH is one invented March; qbJournal mirrors the app's buildJournal with its default account names, and
+// test/quickbooks-for-resellers.test.mjs runs the same rows through the app's buildJournal and journalCsvRows so
+// the page and the export cannot drift. No Intuit plan, price or feature is quoted: every amount is invented.
+export const QB_MONTH = {
+  month: "2026-03",
+  /** The sales-ledger rows the app would read from each platform's own report (invented amounts). */
+  rows: [
+    {
+      platform: "ebay",
+      date: "2026-03-01",
+      what: "Store subscription",
+      itemSalesCents: 0,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 0,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 2000,
+      cogsCents: 0,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-04",
+      what: "Wool coat",
+      itemSalesCents: 4500,
+      shippingChargedCents: 800,
+      refundCents: 0,
+      feesCents: 690,
+      advertisingCents: 225,
+      postageCents: 735,
+      subscriptionCents: 0,
+      cogsCents: 1200,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-12",
+      what: "Leather boots",
+      itemSalesCents: 2800,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 370,
+      advertisingCents: 0,
+      postageCents: 590,
+      subscriptionCents: 0,
+      cogsCents: 600,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-20",
+      what: "Vintage camera",
+      itemSalesCents: 6200,
+      shippingChargedCents: 1000,
+      refundCents: 0,
+      feesCents: 950,
+      advertisingCents: 310,
+      postageCents: 980,
+      subscriptionCents: 0,
+      cogsCents: 1800,
+    },
+    {
+      platform: "ebay",
+      date: "2026-03-26",
+      what: "Partial refund on the boots (a scuff the listing missed), with the fee credit",
+      itemSalesCents: 0,
+      shippingChargedCents: 0,
+      refundCents: 500,
+      feesCents: -60,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 0,
+    },
+    {
+      platform: "poshmark",
+      date: "2026-03-08",
+      what: "Silk blouse",
+      itemSalesCents: 3500,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 700,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 800,
+    },
+    {
+      platform: "poshmark",
+      date: "2026-03-22",
+      what: "Denim skirt",
+      itemSalesCents: 2200,
+      shippingChargedCents: 0,
+      refundCents: 0,
+      feesCents: 440,
+      advertisingCents: 0,
+      postageCents: 0,
+      subscriptionCents: 0,
+      cogsCents: 500,
+    },
+  ],
+  /** Deposits the bank feed shows in March: each pays out the rows dated up to `covers` not already paid. */
+  payouts: [
+    { platform: "ebay", date: "2026-03-14", covers: "2026-03-12" },
+    { platform: "ebay", date: "2026-03-28", covers: "2026-03-26" },
+    { platform: "poshmark", date: "2026-03-13", covers: "2026-03-08" },
+  ],
+};
+
+/** The app's default QuickBooks account names (apps/seller-books/src/shared/journal-accounts.ts). */
+export const QB_ACCOUNTS = {
+  sales: "Sales",
+  shipping: "Shipping Income",
+  refunds: "Refunds and Allowances",
+  advertising: "Advertising",
+  fees: "Marketplace Fees",
+  postage: "Postage and Shipping",
+  subscriptions: "Software and Subscriptions",
+  cogs: "Cost of Goods Sold",
+  inventory: "Inventory Asset",
+  clearing: "{platform} Clearing",
+};
+const QB_LABELS = { ebay: "eBay", poshmark: "Poshmark" };
+const qbLabel = (p) => (Object.hasOwn(QB_LABELS, p) ? QB_LABELS[p] : p);
+
+/** What a row moves through the platform's balance: everything but cost of goods. */
+const qbNet = (r) =>
+  r.itemSalesCents +
+  r.shippingChargedCents -
+  r.refundCents -
+  r.feesCents -
+  r.postageCents -
+  r.subscriptionCents;
+
+/** One summary entry per platform per month, as the app's buildJournal writes it with the default accounts. */
+export function qbJournal(rows = QB_MONTH.rows, { includeCogs = false } = {}) {
+  const a = QB_ACCOUNTS;
+  const groups = new Map();
+  for (const r of rows) {
+    const key = `${r.platform}|${r.date.slice(0, 7)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const sum = (list, f) => list.reduce((s, r) => s + f(r), 0);
+  const line = (account, cents, side, description) => {
+    const debit = (side === "debit") === cents >= 0;
+    const abs = Math.abs(cents);
+    return { account, debitCents: debit ? abs : 0, creditCents: debit ? 0 : abs, description };
+  };
+  const entries = [];
+  for (const [key, list] of groups) {
+    const [platform, month] = key.split("|");
+    const label = qbLabel(platform);
+    const desc = (what) => `${label} ${month}: ${what} (Seller Books)`;
+    const cogs = sum(list, (r) => r.cogsCents);
+    const lines = [
+      line(
+        a.sales,
+        sum(list, (r) => r.itemSalesCents),
+        "credit",
+        desc("item sales"),
+      ),
+      line(
+        a.shipping,
+        sum(list, (r) => r.shippingChargedCents),
+        "credit",
+        desc("shipping charged to buyers"),
+      ),
+      line(
+        a.refunds,
+        sum(list, (r) => r.refundCents),
+        "debit",
+        desc("refunds"),
+      ),
+      line(
+        a.advertising,
+        sum(list, (r) => r.advertisingCents),
+        "debit",
+        desc("ads and promoted listings"),
+      ),
+      line(
+        a.fees,
+        sum(list, (r) => r.feesCents - r.advertisingCents),
+        "debit",
+        desc("marketplace fees"),
+      ),
+      line(
+        a.postage,
+        sum(list, (r) => r.postageCents),
+        "debit",
+        desc("postage and shipping labels"),
+      ),
+      line(
+        a.subscriptions,
+        sum(list, (r) => r.subscriptionCents),
+        "debit",
+        desc("platform subscriptions"),
+      ),
+    ];
+    if (includeCogs) {
+      lines.push(line(a.cogs, cogs, "debit", desc("cost of goods sold")));
+      lines.push(line(a.inventory, cogs, "credit", desc("cost of goods sold")));
+    }
+    const nonZero = lines.filter((l) => l.debitCents !== 0 || l.creditCents !== 0);
+    if (nonZero.length === 0) continue;
+    const balance = sum(nonZero, (l) => l.creditCents) - sum(nonZero, (l) => l.debitCents);
+    if (balance !== 0)
+      nonZero.push(
+        line(
+          a.clearing.replaceAll("{platform}", label),
+          balance,
+          "debit",
+          desc("net to the platform balance"),
+        ),
+      );
+    const [y, m] = month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    entries.push({
+      journalNo: `SB-${platform.toUpperCase()}-${month}`.slice(0, 21),
+      platform,
+      month,
+      date: `${month}-${String(last).padStart(2, "0")}`,
+      lines: nonZero,
+    });
+  }
+  entries.sort((x, y) => x.month.localeCompare(y.month) || x.platform.localeCompare(y.platform));
+  return entries;
+}
+
+/** The CSV rows QuickBooks Online's journal-entry import reads, as the app's journalCsvRows writes them. */
+export function qbCsvRows(entries = qbJournal()) {
+  const money = (c) => (c === 0 ? "" : (c / 100).toFixed(2));
+  const us = (iso) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
+  return [
+    ["Journal No.", "Journal Date", "Account Name", "Journal/Description", "Debits", "Credits"],
+    ...entries.flatMap((e) =>
+      e.lines.map((l) => [
+        e.journalNo,
+        us(e.date),
+        l.account,
+        l.description,
+        money(l.debitCents),
+        money(l.creditCents),
+      ]),
+    ),
+  ];
+}
+
+/** The month's figures the page states: what the bank feed sees, what the books say, what the platforms hold. */
+export function qbFigures(ex = QB_MONTH) {
+  const sum = (list, f) => list.reduce((s, r) => s + f(r), 0);
+  const payouts = ex.payouts.map((p, i) => {
+    const prev = ex.payouts
+      .slice(0, i)
+      .filter((q) => q.platform === p.platform)
+      .map((q) => q.covers)
+      .sort()
+      .pop();
+    const rows = ex.rows.filter(
+      (r) => r.platform === p.platform && r.date <= p.covers && (!prev || r.date > prev),
+    );
+    return { ...p, cents: sum(rows, qbNet) };
+  });
+  const platforms = Object.keys(QB_LABELS).map((platform) => {
+    const rows = ex.rows.filter((r) => r.platform === platform);
+    const net = sum(rows, qbNet);
+    const paid = sum(
+      payouts.filter((p) => p.platform === platform),
+      (p) => p.cents,
+    );
+    return { platform, label: qbLabel(platform), net, paid, held: net - paid };
+  });
+  return {
+    payouts,
+    platforms,
+    deposits: sum(payouts, (p) => p.cents),
+    gross: sum(ex.rows, (r) => r.itemSalesCents + r.shippingChargedCents),
+    refunds: sum(ex.rows, (r) => r.refundCents),
+    fees: sum(ex.rows, (r) => r.feesCents),
+    advertising: sum(ex.rows, (r) => r.advertisingCents),
+    postage: sum(ex.rows, (r) => r.postageCents),
+    subscriptions: sum(ex.rows, (r) => r.subscriptionCents),
+    cogs: sum(ex.rows, (r) => r.cogsCents),
+  };
+}
+
+function quickbooksForResellers() {
+  const path = "/quickbooks-for-resellers";
+  const title = "QuickBooks for resellers: what the bank feed misses";
+  const description =
+    "Recording eBay and Poshmark sales in QuickBooks: why bank-feed payouts understate sales and hide fees, and the monthly journal entry that fixes it.";
+  const ex = QB_MONTH;
+  const f = qbFigures(ex);
+  const entries = qbJournal(ex.rows);
+  const csv = qbCsvRows(entries);
+  const by = Object.fromEntries(f.platforms.map((p) => [p.platform, p]));
+  const ebayEntry = entries.find((e) => e.platform === "ebay");
+  const lowered = f.gross - f.deposits;
+  const rowsTable = ex.rows
+    .map(
+      (r) =>
+        `        <tr><th scope="row">${esc(rateDate(r.date))}</th><td>${esc(qbLabel(r.platform))}</td><td>${esc(r.what)}</td><td>${dollars(r.itemSalesCents + r.shippingChargedCents)}</td><td>${dollars(r.refundCents)}</td><td>${dollars(r.feesCents)}</td><td>${dollars(r.postageCents + r.subscriptionCents)}</td><td>${dollars(r.cogsCents)}</td></tr>`,
+    )
+    .join("\n");
+  const payoutRows = f.payouts
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(rateDate(p.date))}</th><td>${esc(qbLabel(p.platform))} payout</td><td>${dollars(p.cents)}</td></tr>`,
+    )
+    .join("\n");
+  const csvTable = csv
+    .slice(1)
+    .map(
+      (r) =>
+        `        <tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join("")}</tr>`,
+    )
+    .join("\n");
+  const heldRows = f.platforms
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.label)} Clearing</th><td>${dollars(p.net)}</td><td>${dollars(p.paid)}</td><td>${dollars(p.held)}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "How do I record eBay sales in QuickBooks?",
+      a: `Not from the deposit alone. An eBay payout is the sales and the shipping buyers paid, less fees, labels and refunds, so booking it as income records a net figure and loses the fees. Instead post a summary journal entry per platform per month: sales and shipping as income, refunds, fees, ads, labels and subscriptions on their own accounts, and the net to an eBay clearing account. Then record each payout as a transfer from that clearing account to the bank. ${SITE_NAME} writes those entries as a CSV for QuickBooks Online's journal-entry import.`,
+    },
+    {
+      q: "Why don't my QuickBooks income and my 1099-K match?",
+      a: `A Form 1099-K reports gross payments, before fees, and a bank feed shows payouts after them. In the example on this page the bank saw ${dollars(f.deposits)} of payouts in March against ${dollars(f.gross)} of sales and buyer-paid shipping, and the difference is not missing income: it is fees, labels, a refund, a subscription and money the platforms had not paid out yet.`,
+    },
+    {
+      q: "Should I post cost of goods sold to QuickBooks?",
+      a: `Only if your purchases go to an inventory asset account in QuickBooks. Many small resellers expense stock when they buy it, from the bank feed; posting cost of goods sold on top of that counts the cost twice. ${SITE_NAME} leaves cost of goods out of the journal unless you tick the box for it, and keeps cost per item on its own side either way, for profit per item and the Schedule C worksheet.`,
+    },
+    {
+      q: "Do I need QuickBooks to sell on eBay or Poshmark?",
+      a: `No. A Schedule C needs gross receipts, cost of goods sold and expenses by line, not a particular program. ${SITE_NAME} keeps those from the platforms' own reports and ends in a Schedule C worksheet; the QuickBooks journal is there for sellers whose accountant keeps the books in QuickBooks Online.`,
+    },
+    {
+      q: "Is the journal a live connection to QuickBooks?",
+      a: "No. It is a CSV file you download and import (Settings, Import data, Journal entries), with the accounts created in QuickBooks first. Each entry's number repeats for the same platform and month, so QuickBooks can warn you before a month is imported twice.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most resellers who keep QuickBooks connect it to their bank and categorise what comes in. For a marketplace seller that loses three things: the sales (the bank sees payouts, net of fees), the fees themselves, and what each item cost. This page shows why with one invented month, and the summary journal entry accountants use to put it right.</p>
+  <h2>What the bank feed sees</h2>
+  <p>A marketplace collects the buyer's money, takes its fees, its label charges and any refund out of it, and pays you the rest, often in several deposits that do not line up with the month. A bank feed sees only those deposits. Categorise one as sales and three things go wrong:</p>
+  ${list([
+    `Income is understated. A <a href="${href("/1099-k")}">Form 1099-K</a> reports gross payments, so your books and the form disagree, and the difference is fees you never recorded.`,
+    "Fees, ads and labels disappear. They were taken out before the money reached the bank, so they never show as expenses: deductible costs, missing from Schedule C.",
+    "Timing drifts. Money sold in March and paid out in April lands in April, and a balance the platform still holds at year end is nowhere.",
+  ])}
+  <p>The purchase side has its own gap. A thrift run or a storage unit shows as one card charge; nothing in the feed says which item it bought or when that item sold. Tying each item's cost to its sale is a separate job, which is what <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> is about.</p>
+  <h2>The fix: one journal entry per platform per month</h2>
+  <p>Accountants who keep books for marketplace sellers post a summary entry per payout period rather than one per order. Income and each kind of cost land on their own accounts, and the net goes to a clearing account for the platform. When the platform pays out, the deposit is a transfer from that clearing account to the bank, not income. What stays in the clearing account is money the platform still holds, or a difference worth a look.</p>
+  <h2>One invented March</h2>
+  <div class="worked">
+    <p class="muted">An invented reseller selling on eBay and Poshmark. Every price, fee, label and payout here is invented, not either platform's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>What the platforms' own reports say</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Platform</th><th scope="col">What</th><th scope="col">Sale and buyer's shipping</th><th scope="col">Refund</th><th scope="col">Fees and ads</th><th scope="col">Labels and subscription</th><th scope="col">Item's cost</th></tr></thead>
+      <tbody>
+${rowsTable}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>What the bank feed shows in March</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Deposit</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${payoutRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Booked from the bank feed, March's sales would be the ${dollars(f.deposits)} deposited. The platforms' reports say ${dollars(f.gross)} of sales and buyer-paid shipping, ${dollars(lowered)} more. That gap is ${dollars(f.fees)} of fees (${dollars(f.advertising)} of it promoted listings), ${dollars(f.postage)} of labels, a ${dollars(f.refunds)} refund, a ${dollars(f.subscriptions)} store subscription, and ${dollars(by.ebay.held + by.poshmark.held)} the platforms had not paid out by March 31. None of it is missing income, and most of it is deductible.</p>
+  <h2>The entries ${esc(SITE_NAME)} writes for that month</h2>
+  <p>These are the rows of the CSV, exactly as the app's QuickBooks Online export writes them with its default account names. Debits equal credits in each entry; the clearing line is the balance.</p>
+  <div class="table-scroll"><table>
+    <caption>quickbooks-journal.csv, March ${esc(ex.month.slice(0, 4))}</caption>
+    <thead><tr>${csv[0].map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>
+${csvTable}
+    </tbody>
+  </table></div>
+  <p>Then each deposit in the bank feed is matched as a transfer from its clearing account, not added as income. After March's three payouts the clearing accounts hold what the platforms still owe:</p>
+  <div class="table-scroll"><table>
+    <caption>Clearing accounts on March 31</caption>
+    <thead><tr><th scope="col">Account</th><th scope="col">Net from the entry</th><th scope="col">Paid out in March</th><th scope="col">Still held</th></tr></thead>
+    <tbody>
+${heldRows}
+    </tbody>
+  </table></div>
+  <p>The eBay entry carries ${ebayEntry.lines.length} lines because ads, labels and the subscription each have their own account; Poshmark's report charged no labels in this example, so its entry has only sales, fees and the clearing line. A line that comes to zero is left out. The ${dollars(f.cogs)} the five items cost is not in these entries: the export leaves cost of goods sold out unless you ask for it, because most small resellers already expense stock from the bank feed, and posting it again would count it twice. When your purchases go to an inventory asset instead, tick the box and each entry gains a cost of goods sold debit and an inventory credit for the same amount.</p>
+  <h2>What stays in the bank feed</h2>
+  <p>The journal covers what the platforms' reports know: sales, shipping charged, refunds, fees, ads, labels and subscriptions. Supplies, a storage unit's rent and stock bought by card still come in through the feed, and mileage is a log rather than a payment (<a href="${href("/mileage-deduction")}">the mileage deduction</a>). Checking each month's deposits against what the books expect is <a href="${href("/reconcile-payouts")}">reconciling payouts</a>.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's own report and the P&amp;L page has a &ldquo;QuickBooks Online journal entries&rdquo; panel: type the account names you use in QuickBooks (or keep the defaults above), choose whether to post cost of goods sold, and download the CSV for whole months. In QuickBooks Online it goes in through Settings, Import data, Journal entries, with the accounts created first. If you do not keep QuickBooks at all, the same numbers end in a <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> without it. Other tools that post payouts into QuickBooks are on <a href="${href("/compare")}">bookkeeping software for resellers, compared</a> and <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((q) => `  <h3>${esc(q.q)}</h3>\n  <p>${esc(q.a)}</p>`).join("\n")}
+  <p class="muted">The entries above are the app's own arithmetic: <code>test/quickbooks-for-resellers.test.mjs</code> runs this month through its journal export. QuickBooks is Intuit's trademark; Intuit does not endorse ${esc(SITE_NAME)}, and this page quotes none of its plans or prices.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "quickbooks" })}</div>`;
+  const text = `# ${title}
+
+A bank feed sees marketplace payouts, net of fees, labels and refunds. Booked as sales, they understate income against a 1099-K (which reports gross payments), hide deductible fees, and drift across months. A thrift run shows as one card charge, with no cost per item.
+
+## The fix
+
+One summary journal entry per platform per month: item sales and buyer-paid shipping as income; refunds, fees, ads, labels and subscriptions on their own accounts; the net to a clearing account per platform. Each payout is then a transfer from the clearing account to the bank. What stays in it is money the platform still holds.
+
+## One invented March (eBay and Poshmark; every amount invented)
+
+${mdList(ex.rows.map((r) => `${r.date}, ${qbLabel(r.platform)}, ${r.what}: sale and shipping ${dollars(r.itemSalesCents + r.shippingChargedCents)}, refund ${dollars(r.refundCents)}, fees ${dollars(r.feesCents)}, labels and subscription ${dollars(r.postageCents + r.subscriptionCents)}, cost ${dollars(r.cogsCents)}.`))}
+
+Deposits: ${f.payouts.map((p) => `${p.date} ${qbLabel(p.platform)} ${dollars(p.cents)}`).join("; ")}; ${dollars(f.deposits)} in all, against ${dollars(f.gross)} of sales and buyer-paid shipping.
+
+The CSV ${SITE_NAME} writes for QuickBooks Online's journal-entry import:
+
+${csv.map((r) => r.join(" | ")).join("\n")}
+
+Still held on March 31: ${f.platforms.map((p) => `${p.label} ${dollars(p.held)}`).join(", ")}. Cost of goods sold (${dollars(f.cogs)}) is posted only on request, so stock expensed from the bank feed is not counted twice.
+
+## Questions
+
+${faqs.map((q) => `### ${q.q}\n\n${q.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "QuickBooks for resellers", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((q) => ({
+          "@type": "Question",
+          name: q.q,
+          acceptedAnswer: { "@type": "Answer", text: q.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /shipping-costs: the searches resellers make about shipping ("are shipping costs tax deductible for resellers",
 // "where do shipping labels go on Schedule C", "is shipping the buyer paid income", "ebay shipping labels
 // taxes"). Shipping runs two ways and lands on different lines: what the buyer paid for shipping is a sale (line
@@ -13827,28 +14622,44 @@ export function noReceiptsInventory(ex = NO_RECEIPTS_EXAMPLE) {
     }
     return { lots, items: loose };
   };
-  return { items, before: attached("before"), after: attached("after") };
+  // The files that are the seller's own receipts: the ones already there in step 1. What step 2 adds is
+  // rebuilt, and is marked so in the app ("Rebuilt record", rebuilt-receipt-label).
+  return {
+    items,
+    before: attached("before"),
+    after: attached("after"),
+    original: attached("before"),
+  };
 }
 
 /** The receipt check worked here without the app, as the Inventory page shows it; the test checks it against the app. */
 export function noReceiptsSteps(ex = NO_RECEIPTS_EXAMPLE) {
-  const { items, before, after } = noReceiptsInventory(ex);
+  const { items, before, after, original } = noReceiptsInventory(ex);
+  const has = (w, i) => w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId));
   const step = (w) => {
     let covered = 0;
     let coveredCents = 0;
+    let rebuiltOnly = 0;
+    let rebuiltOnlyCents = 0;
     let zeroCost = 0;
     const missing = [];
     for (const i of items) {
       if (i.costCents <= 0) zeroCost++;
-      else if (w.items.has(i.id) || (i.lotId != null && w.lots.has(i.lotId))) {
+      else if (has(w, i)) {
         covered++;
         coveredCents += i.costCents;
+        if (!has(original, i)) {
+          rebuiltOnly++;
+          rebuiltOnlyCents += i.costCents;
+        }
       } else missing.push(i);
     }
     return {
       items: items.length,
       covered,
       coveredCents,
+      rebuiltOnly,
+      rebuiltOnlyCents,
       zeroCost,
       missing: missing.length,
       missingCents: missing.reduce((s, i) => s + i.costCents, 0),
@@ -13924,7 +14735,7 @@ ${rows}
     </table></div>
   </div>
   <p>In December, ${s1.covered} of the ${withCost} items with a cost have a receipt behind them (${usd(s1.coveredCents)}); ${s1.missing} have none, ${usd(s1.missingCents)} of cost. The side table cost nothing and needs no record.</p>
-  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it.</p>
+  <p>The estate sale is rebuilt from four pieces that each show part of it: the withdrawal (paid, how much at most), the sale's listing (who, where, when), the photos (what, and when), and the listings of the six pieces (that it was stock). The seller writes one dated note that names the sale, the date, the ${usd(total(ex.purchases[0]))} paid, and that the note was written in ${ex.year + 1} from those four things, and attaches the note with a screenshot of each. The jacket's faded receipt is replaced by its statement line, with a photo of the tag. That brings ${s2.covered} of ${withCost} items to ${usd(s2.coveredCents)} with something behind it. Both new files go in ticked as rebuilt records, so the panel also says ${s2.rebuiltOnly} of those items (${usd(s2.rebuiltOnlyCents)}) have only a rebuilt record, and the year-end ZIP names the two files as reconstructions.</p>
   <p>The record player is the honest gap: ${usd(total(ex.purchases[2]))} in cash, and no trace of it. It still cost what it cost, but it is the figure least likely to stand if the return is examined. Whether to claim a cost with nothing behind it is a call to make with a tax professional; what not to do is make a record for it now that pretends to be from the time.</p>
   <h2>Do not</h2>
   <ul>
@@ -13935,7 +14746,7 @@ ${rows}
   <h2>How long to keep them</h2>
   <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
   <h2>Next year, in ${esc(SITE_NAME)}</h2>
-  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough, so a rebuilt record is labelled as one by your own note, not by the app.</p>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions.</p>
   <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
   <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
   <h2>Questions</h2>
@@ -13966,7 +14777,7 @@ Publication 583 (${PUB_583_URL}): "${STATEMENTS_QUOTE}" But: "${PAYMENT_ALONE_QU
 
 ${mdList(ex.purchases.map((p) => `${p.what}, ${p.date}, ${usd(total(p))} (${p.paid}): ${p.evidence} Attached before: ${p.before ? "yes" : "no"}; after: ${p.after ? "yes" : "no"}.`))}
 
-Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}). The record player has no trace; whether to claim it is a call for a tax professional.
+Before: ${s1.covered} of ${withCost} items with a cost covered (${usd(s1.coveredCents)}), ${s1.missing} not (${usd(s1.missingCents)}). After rebuilding the estate sale from the withdrawal, listing, photos and item listings (one dated note saying it is a reconstruction) and the jacket from its statement line: ${s2.covered} of ${withCost} (${usd(s2.coveredCents)}), ${s2.missing} not (${usd(s2.missingCents)}); ${s2.rebuiltOnly} of them (${usd(s2.rebuiltOnlyCents)}) on rebuilt records only, marked so in the app and in the year-end ZIP. The record player has no trace; whether to claim it is a call for a tax professional.
 
 ## Do not
 
@@ -14382,6 +15193,7 @@ export function allPages() {
     resellerNoReceipts(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    estateSaleFlippingTaxes(),
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
@@ -14404,6 +15216,7 @@ export function allPages() {
     qbiDeductionPage(),
     compare(),
     sellerLedgerAlternative(),
+    quickbooksForResellers(),
     a2xAlternative(),
     linkMyBooksAlternative(),
     myResellerGenieAlternative(),
