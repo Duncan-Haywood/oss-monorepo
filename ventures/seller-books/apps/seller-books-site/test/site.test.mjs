@@ -312,7 +312,9 @@ describe("honesty rules", () => {
   });
 
   test("no testimonials, ratings, savings claims or fear marketing", () => {
-    const text = allText();
+    // The one guarantee allowed is the refund policy's own heading (/refunds renders the app's
+    // docs/legal/refunds.md, a promise the app's terms bind it to); any other "guarantee" still fails.
+    const text = allText().replaceAll("30-day money-back guarantee", "");
     for (const banned of [
       "testimonial",
       "aggregaterating",
