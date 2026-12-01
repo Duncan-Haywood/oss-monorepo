@@ -270,3 +270,41 @@ has the table; `anhang-bench.mjs` makes it):
 No rule we ran sets a size limit; a receiving portal or mailbox may. The
 paid edition explains INV-073 and INV-074 in English, German, French and
 Dutch.
+
+## Update, 2026-12-01: rounding differences (BR-CO-10 to BR-CO-17)
+
+A trade business that prices gross (2.5 hours at 66.00, sealing tape at 4.99,
+silicone at 8.99, a book at 12.99, VAT included) has to turn those prices into
+net amounts, and that is where the cent goes missing. A German page,
+[Rundungsdifferenz in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-rundungsdifferenz.html),
+takes that invoice as the free creator writes it (net prices to four decimals,
+gross total exactly the shelf prices) and rounds it fifteen other ways, in
+UBL and CII (`rundung-bench.mjs`, bound to the page by its test). What it
+found:
+
+- **One cent off in any total is refused.** Line total, VAT total, gross
+  total or amount due one cent away fails BR-CO-10, BR-CO-14, BR-CO-15 or
+  BR-CO-16.
+- **The VAT per rate is tolerated up to one currency unit.** BR-CO-17 accepts
+  VAT rounded per line (33.05 instead of 33.04), truncated, and even a typo of
+  0.50. At exactly 1.00 the UBL version of the rule refuses and the CII version
+  does not. The checker warns on any difference (INV-038).
+- **No official rule checks quantity times price.** Unit prices rounded to
+  cents with the line amounts left alone pass every official rule; only the
+  checker's own INV-012 sees it.
+- **A 5-cent cash rounding** passes with the rounding amount (BT-114) and
+  fails BR-CO-16 without it.
+
+The measurement also found a bug in the checker. A correct CII invoice with a
+rounding amount was refused under BR-CO-16 because the official rules run in
+the browser on floating-point numbers, where 219.93 + 0.02 is not exactly
+219.95. The checker already loosened such equalities by 1e-7 when they stood
+alone or in a plain `or` chain; CII's BR-CO-16 wraps each alternative in its
+own brackets, which the loosening did not look inside. It does now, in the
+free and the paid edition, and can still only clear a finding, never raise
+one.
+
+Not covered: the checker's own rules do not count decimals (four-decimal
+line amounts, a three-decimal VAT amount) or compare the header line total
+with the lines; the official rules catch all three, so the page's button
+always turns them on.
