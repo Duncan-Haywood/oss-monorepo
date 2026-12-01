@@ -3,6 +3,7 @@
 // Our own layout and wording: it does not reproduce AIA form text or layout, and says so on every page.
 
 import type { LineQuantityDto } from "@shared/api/types";
+import { contactLine } from "@shared/company-contact";
 import { formatBps } from "@shared/money";
 import { certificateGapNote, lineRatesNote } from "@shared/payapp-math";
 import { formatQuantity, formatUnitPrice } from "@shared/unit-price";
@@ -80,6 +81,24 @@ function draftBanner(page: PdfPage, data: ApplicationDocumentData, opts: Applica
   page.text(page.width - M, 30, marks.join("  |  "), { size: 9, font: "bold", align: "right" });
 }
 
+/**
+ * The contractor's saved address and phone on one small line under "From (contractor)": the
+ * address and phone when both fit, else the address alone (shortened if it must be). Nothing when
+ * the company has saved neither, so the block looks as it did before company-address-prefill.
+ */
+export function contractorContact(
+  page: PdfPage,
+  x: number,
+  y: number,
+  contractor: { mailingAddress?: string | null; phone?: string | null },
+  w: number,
+) {
+  const { address, full } = contactLine(contractor);
+  if (!full) return;
+  const text = textWidth(full, 7) <= w || !address ? full : address;
+  page.text(x, y, fitText(text, w, 7), { size: 7 });
+}
+
 function labelValue(page: PdfPage, x: number, y: number, label: string, value: string, w: number) {
   page.text(x, y, label, { size: 7 });
   page.text(x, y + 11, fitText(value || "-", w, 9.5, "bold"), { size: 9.5, font: "bold" });
@@ -102,6 +121,7 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData, opts: Appl
   const attn = attentionLine(project);
   if (attn) page.text(M + 8, y + 21, fitText(attn, colW - 16, 7), { size: 7 });
   labelValue(page, M + 8 + colW, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Application no.", String(payApp.number), colW - 16);
   y += 30;
   labelValue(

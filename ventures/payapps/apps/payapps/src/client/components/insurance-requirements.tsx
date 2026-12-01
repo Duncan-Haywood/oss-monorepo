@@ -46,6 +46,7 @@ export interface Row {
   waiverOfSubrogation: boolean;
   primaryNoncontributory: boolean;
   umbrellaCounts: boolean;
+  flowsDown: boolean;
 }
 
 const toRow = (r: InsuranceRequirement): Row => ({
@@ -56,6 +57,7 @@ const toRow = (r: InsuranceRequirement): Row => ({
   waiverOfSubrogation: r.waiverOfSubrogation,
   primaryNoncontributory: r.primaryNoncontributory,
   umbrellaCounts: r.umbrellaCounts,
+  flowsDown: r.flowsDown ?? false,
 });
 
 /** A typed limit to cents: blank is "none asked", anything else must be whole or two-decimal dollars. */
@@ -80,6 +82,7 @@ const fromRow = (r: Row): InsuranceRequirement => ({
   waiverOfSubrogation: r.waiverOfSubrogation,
   primaryNoncontributory: r.primaryNoncontributory,
   umbrellaCounts: r.umbrellaCounts,
+  flowsDown: r.flowsDown,
 });
 
 const blankRow = (kind: InsuranceKind): Row => ({
@@ -90,6 +93,7 @@ const blankRow = (kind: InsuranceKind): Row => ({
   waiverOfSubrogation: false,
   primaryNoncontributory: false,
   umbrellaCounts: false,
+  flowsDown: false,
 });
 
 /**
@@ -114,6 +118,7 @@ export function mergeExhibitRows(rows: readonly Row[], reading: ExhibitReading):
       waiverOfSubrogation: r.waiverOfSubrogation || f.waiverOfSubrogation,
       primaryNoncontributory: r.primaryNoncontributory || f.primaryNoncontributory,
       umbrellaCounts: r.umbrellaCounts || f.umbrellaCounts,
+      flowsDown: r.flowsDown,
     };
   }
   return out;
@@ -336,7 +341,12 @@ export function JobInsuranceRequirements({
         </Link>
         , so a short limit or a missing endorsement shows before the GC sends a pay application
         back. PayApps reads what you typed from the certificate, not the policy: your broker
-        confirms the coverage.
+        confirms the coverage. Tick "your subs too" on a line your subcontracts pass down, and your
+        subs' certificates for this job are checked against it on the{" "}
+        <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
+          subcontractors' insurance page
+        </Link>
+        .
       </p>
 
       {!editing && data.requirements.length === 0 && (
@@ -356,6 +366,11 @@ export function JobInsuranceRequirements({
                     {c.met ? "Met" : "Gap"}
                   </span>
                   <span>{requirementText(r)}</span>
+                  {r.flowsDown && (
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+                      Your subs too
+                    </span>
+                  )}
                 </div>
                 {c.met && c.certificateName && (
                   <p className="mt-1 text-xs text-slate-500">
@@ -450,6 +465,14 @@ export function JobInsuranceRequirements({
                     Umbrella may count toward the limits
                   </label>
                 )}
+                <label className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={r.flowsDown}
+                    onChange={(e) => set(i, { flowsDown: e.target.checked })}
+                  />
+                  Your subs on this job must carry it too (flows down)
+                </label>
               </div>
               <button
                 type="button"

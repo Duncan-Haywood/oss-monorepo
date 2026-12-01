@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[2]
 NGINX_FROM = re.compile(r"^FROM\s+(nginx:\S+)", re.M)
 
 
-def scaffold_base() -> str:
+def scaffold_dockerfile() -> str:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         app = root / "demo-app"
@@ -33,7 +33,11 @@ def scaffold_base() -> str:
             scaffold.scaffold("demo-app")
         finally:
             scaffold.ROOT = old
-        return NGINX_FROM.search((app / "Dockerfile").read_text())[1]
+        return (app / "Dockerfile").read_text()
+
+
+def scaffold_base() -> str:
+    return NGINX_FROM.search(scaffold_dockerfile())[1]
 
 
 class NginxBase(unittest.TestCase):
@@ -50,6 +54,16 @@ class NginxBase(unittest.TestCase):
                 if re.match(r"nginx:\d", ref) and ref != base:
                     stale.append(f"{df.relative_to(REPO)}: {ref}")
         self.assertEqual(stale, [], f"nginx Dockerfiles off the scaffold's base {base}")
+
+    def test_images_take_alpine_fixes_over_the_pinned_base(self):
+        """A digest pin freezes the base's packages, so a fix Alpine ships after
+        the base was built (alerts #1857/#1858: libssl3 and libcrypto3 3.5.9-r1)
+        reaches the image only through an upgrade step right after FROM."""
+        upgrade = re.compile(r"\AFROM nginx:\S+\n(?:#.*\n)*RUN apk upgrade --no-cache\n")
+        self.assertRegex(scaffold_dockerfile(), upgrade)
+        missing = [str(df.relative_to(REPO)) for df in sorted((REPO / "ventures").glob("*/Dockerfile"))
+                   if NGINX_FROM.search(df.read_text()) and not upgrade.match(df.read_text())]
+        self.assertEqual(missing, [], "nginx Dockerfiles without the apk upgrade step")
 
 
 if __name__ == "__main__":
