@@ -84,7 +84,14 @@ in order:
    calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
    test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
    fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
-   moves pinned totals: a later run should flip it and re-pin), no channel allowance off the piece length.
+   moves pinned totals: a later run should flip it and re-pin; **done 2026-12-01**, soffit-across-default:
+   `layoutEaves` hangs panels across unless `panelRun: "along"`, so the CLI, the material list, the
+   priced list and the takeoff page all count across; the page gained a "Soffit panels hung" select,
+   saved with the plan; both editions), no channel allowance off the piece length. What moved: 12 in
+   overhangs within a panel (the Z outline 12 to 11 panels), 16 to 20 in overhangs up to a third fewer
+   (the 16 in example gable 14 to 10, the 18 in hip 27 to 20); pins re-derived by hand in
+   `eaves.test.mjs`, `page.test.mjs`, `materiallist.test.mjs`, `ventilation.test.mjs`, the bench's
+   "along" column now asks for it by name; `eval-material-list-click.mjs` clicks the select.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.

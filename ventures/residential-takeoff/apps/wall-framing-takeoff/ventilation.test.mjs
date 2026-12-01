@@ -119,9 +119,9 @@ test("the CLI sizes the vents, and the vented soffit panels, under an outline-on
   const r = JSON.parse(out.out);
   assert.equal(r.ventilation.atticSqFt, 600);
   assert.equal(r.ventilation.soffitUnits, 6);
-  assert.equal(r.eaves.panels, 12);
+  assert.equal(r.eaves.panels, 11); // hung across (eaves.test.mjs, the same Z outline by hand)
   assert.equal(r.eaves.ventedPanels, 10); // 288 sq in low / 30 sq in a panel = 9.6
-  assert.equal(r.eaves.solidPanels, 2);
+  assert.equal(r.eaves.solidPanels, 1);
   assert.equal(r.eaves.ventedFits, true);
   // before 2026-11-26 the outline-only roof had no ventilation at all: the CLI refused --ventilation
   assert.ok(main(["plan.json", "--ventilation"], () => JSON.stringify({ ...plan, eaves: undefined })).out.includes("ATTIC VENTILATION"));
