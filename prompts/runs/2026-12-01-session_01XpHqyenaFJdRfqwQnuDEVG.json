@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "pay-app-guides nav block stale on main (3 pages), red in changed-ventures",
+      "fix": "node nav.mjs in this PR"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +58,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean.",
+  "notes": "Targets chosen untargeted by any earlier campaign among PayApps (bet #1) shared files. Catch rate 17/24 before, 24/24 after. Real defect: sworn row name cap 160 vs commitment vendor cap 200. Verification: vitest unit (sworn, estimate, pay-app-history) 83 passed; worker sworn 15 passed; tsc clean; biome clean. CI: changed-ventures went red on pay-app-guides page.test.mjs ('every page is in the all-guides list'): main's nav block was stale on three pages after #20907 and siblings; ran node nav.mjs, suite 38/38.",
   "corrections": [],
   "redteam": {
     "campaigns": [
