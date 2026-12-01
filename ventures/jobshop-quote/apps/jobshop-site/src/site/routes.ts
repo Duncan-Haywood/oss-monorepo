@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plating",
+      label: "How to quote plating",
+      title: `How to quote plating jobs · ${SITE_NAME}`,
+      description:
+        "Quote barrel zinc plating: price per hundred, barrel loads by weight and amps, plating time from the thickness, relief bakes, lot charges and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-anodizing",
       label: "How to quote anodizing",
       title: `How to quote anodizing jobs · ${SITE_NAME}`,

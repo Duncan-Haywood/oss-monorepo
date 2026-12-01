@@ -1,6 +1,6 @@
 out/
 render/
-node_modules/
+node_modules
 package*.json
 deliverable/
 gallery/
@@ -8,3 +8,4 @@ gallery/
 ranked.json
 .locks/
 __pycache__/
+web3d/

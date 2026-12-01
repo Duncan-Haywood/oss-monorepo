@@ -7,7 +7,11 @@
 // at the top. A form whose statute sets a floor for the whole form (Georgia's "at least 12 point
 // font", O.C.G.A. § 44-14-366(d), (e)) carries `minFontPt`, and every block on it prints at that
 // size or larger; the footer band is outside the form. Preliminary notices (noticePdf) share the
-// layout.
+// layout. Nothing a reader takes as one piece is split across a page break when it fits on one
+// page (`keepHeights`): a run of consecutive notice blocks (California's boldface Notice to Property
+// Owner, § 8202(a)(3), is three), with the title or heading just above it; a signature block; and a
+// heading with the first lines of what follows it. A run too tall for one page keeps each notice
+// paragraph whole instead, and a block taller than a page flows as before.
 import type { Block, NoticeDocument, WaiverDocument } from "@lien-waivers";
 import { PdfDocument, type PdfPage, wrapText } from "./pdf";
 
@@ -54,6 +58,53 @@ export function noticePdf(doc: NoticeDocument, opts: { sample?: boolean } = {}):
   return formPdf(doc.title, sections, foot, opts.sample ? SAMPLE_NOTICE_MARK : null, doc.minFontPt);
 }
 
+/** Line advance for a text run: the type size plus 3 pt leading, as `lines` prints it. */
+const lineStep = (size: number) => size + 3;
+
+/**
+ * For each block, the height that must fit below the cursor before it starts, so that what belongs
+ * together lands on one page; 0 where the block may simply flow. `height(b)` is the printed height
+ * of one block and `capacity` the usable height of an empty page. Exported for the tests.
+ */
+export function keepHeights(
+  blocks: readonly Block[],
+  height: (b: Block) => number,
+  capacity: number,
+  firstLines: (b: Block) => number,
+): number[] {
+  const keep = blocks.map(() => 0);
+  // The height of the run of notices starting at i (0 if blocks[i] is not a notice).
+  const run = (i: number) => {
+    let h = 0;
+    for (let j = i; j < blocks.length && blocks[j]?.type === "notice"; j++)
+      h += height(blocks[j] as Block);
+    return h;
+  };
+  blocks.forEach((b, i) => {
+    const prev = blocks[i - 1];
+    const next = blocks[i + 1];
+    if (b.type === "notice") {
+      const whole = prev?.type === "notice" ? 0 : run(i);
+      const own = height(b);
+      keep[i] = whole > 0 && whole <= capacity ? whole : own <= capacity ? own : 0;
+    } else if (b.type === "signature") {
+      const own = height(b);
+      keep[i] = own <= capacity ? own : 0;
+    } else if (b.type === "title" || b.type === "heading") {
+      if (!next) return;
+      const own = height(b);
+      const options =
+        next.type === "notice"
+          ? [own + run(i + 1), own + height(next), own + firstLines(next)]
+          : next.type === "signature"
+            ? [own + height(next), own + firstLines(next)]
+            : [own + Math.min(height(next), firstLines(next))];
+      keep[i] = options.find((h) => h <= capacity) ?? 0;
+    }
+  });
+  return keep;
+}
+
 /** Prints each section's blocks in order, each section from a new page, with the footer band. */
 function formPdf(
   title: string,
@@ -79,41 +130,71 @@ function formPdf(
   const lines = (text: string, size: number, font: "regular" | "bold" = "regular", gap = 6) => {
     const wrapped = wrapText(text, width, size, font);
     for (const l of wrapped) {
-      ensure(size + 3);
+      ensure(lineStep(size));
       page.text(M, y + size, l, { size, font });
-      y += size + 3;
+      y += lineStep(size);
     }
     y += gap;
   };
+  // How each block prints: text, type size, font and the gap after it (signatures and spacers
+  // aside). `height` below must match what the switch prints.
+  const style = (b: Block): [string, number, "regular" | "bold", number] | null => {
+    switch (b.type) {
+      case "title":
+      case "notice":
+        return [b.text, LARGEST, "bold", 10];
+      case "heading":
+        return [b.text, BODY + 1, "bold", 4];
+      case "paragraph":
+        return [b.text, BODY, "regular", 6];
+      case "field":
+        return [`${b.label}: ${b.value}`, BODY, "regular", 2];
+      default:
+        return null;
+    }
+  };
+  const SIG_STEP = 24;
+  const height = (b: Block): number => {
+    if (b.type === "signature") return b.lines.length * SIG_STEP + 8 + 2;
+    if (b.type === "spacer") return 12;
+    const s = style(b);
+    if (!s) return 0;
+    return wrapText(s[0], width, s[1], s[2]).length * lineStep(s[1]) + s[3];
+  };
+  // A heading keeps at least two lines (or one signature line) of what follows.
+  const firstLines = (b: Block): number => {
+    if (b.type === "signature") return SIG_STEP + 2;
+    const s = style(b);
+    if (!s) return height(b);
+    return Math.min(2, wrapText(s[0], width, s[1], s[2]).length) * lineStep(s[1]);
+  };
+  const capacity = footerTop - M;
 
   sections.forEach((blocks, si) => {
     if (si > 0) {
       page = pdf.addPage(W, H);
       y = M;
     }
-    for (const b of blocks) {
+    const keep = keepHeights(blocks, height, capacity, firstLines);
+    blocks.forEach((b, bi) => {
+      const k = keep[bi] ?? 0;
+      if (k > 0) ensure(k);
       switch (b.type) {
         case "title":
-          lines(b.text, LARGEST, "bold", 10);
-          break;
         case "heading":
-          lines(b.text, BODY + 1, "bold", 4);
-          break;
         case "paragraph":
-          lines(b.text, BODY);
-          break;
         case "notice":
-          lines(b.text, LARGEST, "bold", 10);
+        case "field": {
+          const s = style(b);
+          if (s) lines(...s);
           break;
-        case "field":
-          lines(`${b.label}: ${b.value}`, BODY, "regular", 2);
-          break;
+        }
         case "spacer":
           y += 12;
           break;
         case "signature":
           for (const l of b.lines) {
-            ensure(26);
+            ensure(SIG_STEP + 2);
             y += 16;
             page.text(M, y, `${l.label}:`, { size: BODY, font: "bold" });
             page.line(M + 110, y + 2, M + 360, y + 2);
@@ -123,7 +204,7 @@ function formPdf(
           y += 8;
           break;
       }
-    }
+    });
   });
 
   // Footer on every page: where the wording comes from and the disclaimer.

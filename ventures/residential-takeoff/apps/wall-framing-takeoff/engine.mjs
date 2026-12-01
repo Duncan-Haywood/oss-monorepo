@@ -407,6 +407,64 @@ export function openingGeometry(plan, wall, op) {
   };
 }
 
+/** Layout positions: left edges of the end studs and of a stud centred on every multiple of the spacing. */
+function layoutMarks(L, s) {
+  const layout = [0];
+  for (let k = 1; k * s + THICK / 2 <= L - THICK - EPS; k++) {
+    const x = k * s - THICK / 2;
+    if (x + THICK <= L - THICK + EPS) layout.push(x);
+  }
+  if (L - THICK > layout[layout.length - 1] + EPS) layout.push(L - THICK);
+  return layout;
+}
+
+/** Whether a stud with its left edge at x overlaps the span a..b. */
+const overlapsStud = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => x < b - EPS && x + THICK > a + EPS;
+/** Whether a stud with its left edge at x lies wholly inside a..b. */
+const insideSpan = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => x >= a - EPS && x + THICK <= b + EPS;
+
+/**
+ * Kings, jacks and header plies round one opening, the same on a flat wall
+ * and a stick-framed gable (layoutWall and layoutGable). `king(x, label)`
+ * places a full-height king, so a gable's can reach its sloped plate. Pushes
+ * the opening's name to `spacers` (a header thinner than the wall) and
+ * `nonBearing` (a single default ply) when they apply.
+ * @returns {{ name: string, hStart: number, hEnd: number }}
+ */
+function frameOpening(z, wall, stud, add, king, spacers, nonBearing) {
+  const { op, g } = z;
+  const name = op.label || op.kind;
+  const hStart = op.offset - THICK * z.jacks;
+  const hEnd = op.offset + op.width + THICK * z.jacks;
+  const kingLabel = z.sharedWith && z.sharedWith.offset > op.offset ? `shared king, ${name} and ${z.sharedWith.label || z.sharedWith.kind}` : `king, ${name}`;
+  for (let i = 0; i < z.leftKings; i++) king(z.start + i * THICK, `king, ${name}`);
+  for (let i = 0; i < z.rightKings; i++) king(z.end - (i + 1) * THICK, kingLabel);
+  for (let i = 0; i < z.jacks; i++) {
+    add("jack", hStart + i * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
+    add("jack", hEnd - (i + 1) * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
+  }
+  const plies = op.headerPlies ?? (wall.bearing === false ? 1 : stud === "2x6" ? 3 : 2);
+  if (wall.bearing === false && op.headerPlies === undefined) nonBearing.push(name);
+  for (let i = 0; i < plies; i++) add("header", hStart, g.headerHeight, hEnd - hStart, g.depth, op.header, "h", `header ply, ${name}`);
+  if (wall.bearing !== false && plies * THICK < DEPTH[stud] - EPS && Object.hasOwn(DEPTH, op.header) && DEPTH[op.header] > DEPTH["2x4"]) spacers.push(`${name} (${formatInches(DEPTH[stud] - plies * THICK)})`);
+  return { name, hStart, hEnd };
+}
+
+/** A window's rough sill plies and the cripples under it: one at each side and one on every layout mark between. */
+function frameSill(z, layout, stud, add) {
+  const { op, g } = z;
+  if (op.kind !== "window") return;
+  const name = op.label || op.kind;
+  for (let i = 0; i < g.sillPlies; i++) add("sill", op.offset, g.roBottom - (i + 1) * THICK, op.width, THICK, stud, "h", `rough sill, ${name}`);
+  if (g.bottomCripple > 0.5) {
+    const xs = [op.offset, op.offset + op.width - THICK];
+    for (const x of layout) {
+      if (insideSpan(x, op.offset, op.offset + op.width) && !xs.some((e) => overlapsStud(x, e, e + THICK))) xs.push(x);
+    }
+    for (const x of xs.sort((a, b) => a - b)) add("cripple", x, THICK, THICK, g.bottomCripple, stud, "v", `bottom cripple, ${name}`);
+  }
+}
+
 /**
  * Lay out every member in one wall: plates, studs, kings, jacks, headers,
  * sills and cripples, with positions from the wall start.
@@ -435,20 +493,14 @@ export function layoutWall(plan, wall) {
   const add = (kind, x, y, w, h, size, orient, label) =>
     members.push({ kind, x, y, w, h, size, length: orient === "v" ? h : w, orient, label });
 
-  // Layout positions: left edges of the end studs and of a stud centred on every multiple of the spacing.
-  const layout = [0];
-  for (let k = 1; k * s + THICK / 2 <= L - THICK - EPS; k++) {
-    const x = k * s - THICK / 2;
-    if (x + THICK <= L - THICK + EPS) layout.push(x);
-  }
-  if (L - THICK > layout[layout.length - 1] + EPS) layout.push(L - THICK);
+  const layout = layoutMarks(L, s);
 
   const ops = [...(wall.openings || [])].sort((a, b) => a.offset - b.offset);
   const zones = framingZones(ops, wall.length).map((z, i) => ({ op: ops[i], ...z, g: openingGeometry(plan, wall, ops[i]) }));
   for (const z of zones) if (z.sharedWith && z.sharedWith.offset > z.op.offset) notes.push(`${z.op.label || z.op.kind} and ${z.sharedWith.label || z.sharedWith.kind} are ${formatInches(z.sharedWith.offset - (z.op.offset + z.op.width))} apart: they share ${z.rightKings} king stud${z.rightKings > 1 ? "s" : ""}${z.sharedGap > EPS ? ` (${formatInches(z.sharedGap)} left open beside the second opening's jack: block it)` : ""}.`);
   for (const z of zones) if (z.endStudKing) notes.push(`${z.op.label || z.op.kind} is close to the wall end: the end stud serves as its king${z.endStudKing === "both" ? " on both sides" : ""}${z.leftKings < z.kings && z.endStudKing !== "end" ? `, ${z.leftKings} of ${z.kings} extra king${z.kings > 1 ? "s" : ""} on the left` : ""}.`);
-  const overlaps = (x, a, b) => x < b - EPS && x + THICK > a + EPS;
-  const inside = (x, a, b) => x >= a - EPS && x + THICK <= b + EPS;
+  const overlaps = overlapsStud;
+  const inside = insideSpan;
 
   const fullStudX = [];
   for (const x of layout) {
@@ -460,28 +512,10 @@ export function layoutWall(plan, wall) {
   }
   for (const z of zones) {
     const { op, g } = z;
-    const name = op.label || op.kind;
-    const hStart = op.offset - THICK * z.jacks;
-    const hEnd = op.offset + op.width + THICK * z.jacks;
-    const kingLabel = z.sharedWith && z.sharedWith.offset > op.offset ? `shared king, ${name} and ${z.sharedWith.label || z.sharedWith.kind}` : `king, ${name}`;
-    for (let i = 0; i < z.leftKings; i++) {
-      const xl = z.start + i * THICK;
-      fullStudX.push(xl);
-      add("king", xl, THICK, THICK, plan.studLength, stud, "v", `king, ${name}`);
-    }
-    for (let i = 0; i < z.rightKings; i++) {
-      const xr = z.end - (i + 1) * THICK;
-      fullStudX.push(xr);
-      add("king", xr, THICK, THICK, plan.studLength, stud, "v", kingLabel);
-    }
-    for (let i = 0; i < z.jacks; i++) {
-      add("jack", hStart + i * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
-      add("jack", hEnd - (i + 1) * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
-    }
-    const plies = op.headerPlies ?? (wall.bearing === false ? 1 : stud === "2x6" ? 3 : 2);
-    if (wall.bearing === false && op.headerPlies === undefined) nonBearing.push(name);
-    for (let i = 0; i < plies; i++) add("header", hStart, g.headerHeight, hEnd - hStart, g.depth, op.header, "h", `header ply, ${name}`);
-    if (wall.bearing !== false && plies * THICK < DEPTH[stud] - EPS && Object.hasOwn(DEPTH, op.header) && DEPTH[op.header] > DEPTH["2x4"]) spacers.push(`${name} (${formatInches(DEPTH[stud] - plies * THICK)})`);
+    const { name, hStart, hEnd } = frameOpening(z, wall, stud, add, (x, label) => {
+      fullStudX.push(x);
+      add("king", x, THICK, THICK, plan.studLength, stud, "v", label);
+    }, spacers, nonBearing);
     if (g.topCripple > 0.5) {
       for (const x of layout) if (inside(x, hStart, hEnd)) add("cripple", x, g.headerHeight + g.depth, THICK, g.topCripple, stud, "v", `top cripple, ${name}`);
       const room = g.topCripple + g.depth;
@@ -490,16 +524,7 @@ export function layoutWall(plan, wall) {
     } else if (g.topCripple > EPS) {
       shimGaps.push(`${name} (${formatInches(g.topCripple)})`);
     }
-    if (op.kind === "window") {
-      for (let i = 0; i < g.sillPlies; i++) add("sill", op.offset, g.roBottom - (i + 1) * THICK, op.width, THICK, stud, "h", `rough sill, ${name}`);
-      if (g.bottomCripple > 0.5) {
-        const xs = [op.offset, op.offset + op.width - THICK];
-        for (const x of layout) {
-          if (inside(x, op.offset, op.offset + op.width) && !xs.some((e) => overlaps(x, e, e + THICK))) xs.push(x);
-        }
-        for (const x of xs.sort((a, b) => a - b)) add("cripple", x, THICK, THICK, g.bottomCripple, stud, "v", `bottom cripple, ${name}`);
-      }
-    }
+    frameSill(z, layout, stud, add);
   }
   // Corner and tee backing: extra full studs, each nudged to the nearest spot clear of the studs already placed.
   const backing = (target, kind, label) => {
@@ -685,19 +710,14 @@ function layoutGable(plan, wall) {
   const notes = ["gable wall: stud lengths are the long point of the angled cut, plates are measured along the slope, and the plate ends at the peak are mitred by hand."];
   const add = (kind, x, y, w, h, size, orient, label, length) =>
     members.push({ kind, x, y, w, h, size, length: length ?? (orient === "v" ? h : w), orient, label, ...(orient === "h" && kind === "plate" && label !== "bottom plate" ? { sloped: true } : {}) });
-  const layout = [0];
-  for (let k = 1; k * s + THICK / 2 <= L - THICK - EPS; k++) {
-    const x = k * s - THICK / 2;
-    if (x + THICK <= L - THICK + EPS) layout.push(x);
-  }
-  if (L - THICK > layout[layout.length - 1] + EPS) layout.push(L - THICK);
+  const layout = layoutMarks(L, s);
   const studAt = (x, kind, label) => {
     // A stud straddling the peak reaches the peak itself, higher than either of its edges.
     const len = plan.studLength + Math.max(rise(x), rise(x + THICK), x < mid && x + THICK > mid ? maxRise : 0);
     add(kind, x, THICK, THICK, len, stud, "v", label);
   };
-  const overlaps = (x, a, b) => x < b - EPS && x + THICK > a + EPS;
-  const inside = (x, a, b) => x >= a - EPS && x + THICK <= b + EPS;
+  const overlaps = overlapsStud;
+  const inside = insideSpan;
   const ops = [...(wall.openings || [])].sort((a, b) => a.offset - b.offset);
   const zones = framingZones(ops, wall.length).map((z, i) => ({ op: ops[i], ...z, g: openingGeometry(plan, wall, ops[i]) }));
   for (const z of zones) if (z.sharedWith && z.sharedWith.offset > z.op.offset) notes.push(`${z.op.label || z.op.kind} and ${z.sharedWith.label || z.sharedWith.kind} are ${formatInches(z.sharedWith.offset - (z.op.offset + z.op.width))} apart: they share ${z.rightKings} king stud${z.rightKings > 1 ? "s" : ""}${z.sharedGap > EPS ? ` (${formatInches(z.sharedGap)} left open beside the second opening's jack: block it)` : ""}.`);
@@ -712,28 +732,10 @@ function layoutGable(plan, wall) {
   const shimGaps = [];
   for (const z of zones) {
     const { op, g } = z;
-    const name = op.label || op.kind;
-    const hStart = op.offset - THICK * z.jacks;
-    const hEnd = op.offset + op.width + THICK * z.jacks;
-    const kingLabel = z.sharedWith && z.sharedWith.offset > op.offset ? `shared king, ${name} and ${z.sharedWith.label || z.sharedWith.kind}` : `king, ${name}`;
-    for (let i = 0; i < z.leftKings; i++) {
-      const xl = z.start + i * THICK;
-      fullStudX.push(xl);
-      studAt(xl, "king", `king, ${name}`);
-    }
-    for (let i = 0; i < z.rightKings; i++) {
-      const xr = z.end - (i + 1) * THICK;
-      fullStudX.push(xr);
-      studAt(xr, "king", kingLabel);
-    }
-    for (let i = 0; i < z.jacks; i++) {
-      add("jack", hStart + i * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
-      add("jack", hEnd - (i + 1) * THICK, THICK, THICK, g.jack, stud, "v", `jack, ${name}`);
-    }
-    const plies = op.headerPlies ?? (wall.bearing === false ? 1 : stud === "2x6" ? 3 : 2);
-    if (wall.bearing === false && op.headerPlies === undefined) nonBearing.push(name);
-    for (let i = 0; i < plies; i++) add("header", hStart, g.headerHeight, hEnd - hStart, g.depth, op.header, "h", `header ply, ${name}`);
-    if (wall.bearing !== false && plies * THICK < DEPTH[stud] - EPS && Object.hasOwn(DEPTH, op.header) && DEPTH[op.header] > DEPTH["2x4"]) spacers.push(`${name} (${formatInches(DEPTH[stud] - plies * THICK)})`);
+    const { name, hStart, hEnd } = frameOpening(z, wall, stud, add, (x, label) => {
+      fullStudX.push(x);
+      studAt(x, "king", label);
+    }, spacers, nonBearing);
     // Each cripple runs to the long point of the sloped plate above it; a header that rises above the
     // eave line gets cripples only where the roof has climbed clear of it (and none if it never does).
     const crippleXs = layout.filter((x) => inside(x, hStart, hEnd));
@@ -746,16 +748,7 @@ function layoutGable(plan, wall) {
       shimGaps.push(`${name} (${formatInches(Math.max(...lens))})`);
     }
     if (g.topCripple < -EPS) notes.push(`${name}: the header tops out ${formatInches(-g.topCripple)} above the eave line, in the triangle; check its size for the roof load above it.`);
-    if (op.kind === "window") {
-      for (let i = 0; i < g.sillPlies; i++) add("sill", op.offset, g.roBottom - (i + 1) * THICK, op.width, THICK, stud, "h", `rough sill, ${name}`);
-      if (g.bottomCripple > 0.5) {
-        const xs = [op.offset, op.offset + op.width - THICK];
-        for (const x of layout) {
-          if (inside(x, op.offset, op.offset + op.width) && !xs.some((e) => overlaps(x, e, e + THICK))) xs.push(x);
-        }
-        for (const x of xs.sort((a, b) => a - b)) add("cripple", x, THICK, THICK, g.bottomCripple, stud, "v", `bottom cripple, ${name}`);
-      }
-    }
+    frameSill(z, layout, stud, add);
   }
   const backing = (target, kind, label) => {
     const clear = (x) => x >= -EPS && x + THICK <= L + EPS && !members.some((m) => m.orient === "v" && overlaps(x, m.x, m.x + m.w)) && !zones.some((z) => overlaps(x, z.start, z.end));

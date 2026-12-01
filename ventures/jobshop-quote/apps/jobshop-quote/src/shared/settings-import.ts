@@ -1,5 +1,7 @@
 // Shop settings from a sheet: the markups, the line minimum, how long a quote is valid, the default
-// quantity breaks, the default fallout, the default lead time and the terms printed on quotes, read from label/value rows ("Labor markup | 15%") anywhere on a worksheet, so a
+// quantity breaks, the default fallout, the default lead time, the terms printed on quotes and the
+// work order series (prefix and number to count from), read from label/value rows ("Labor markup |
+// 15%") anywhere on a worksheet, so a
 // shop's price list that keeps them in a block above its rate table imports in one pass, and an
 // exported settings sheet reads back unchanged.
 //
@@ -26,6 +28,7 @@ import {
   readNumber,
   readPercentCell,
 } from "./rate-card-import";
+import { MAX_COUNTED_DIGITS, normalizeWorkOrder, workOrderPrefixError } from "./work-order";
 
 export type SettingField =
   | "laborMarkupBps"
@@ -36,7 +39,9 @@ export type SettingField =
   | "defaultQuantities"
   | "defaultFalloutBps"
   | "defaultLeadTimeText"
-  | "quoteTerms";
+  | "quoteTerms"
+  | "workOrderPrefix"
+  | "workOrderStart";
 
 type TextField = "defaultLeadTimeText" | "quoteTerms";
 const TEXT_FIELDS: ReadonlySet<SettingField> = new Set<SettingField>([
@@ -63,6 +68,8 @@ export type SettingsPatch = Partial<{
   defaultFalloutBps: number | null;
   defaultLeadTimeText: string | null;
   quoteTerms: string | null;
+  workOrderPrefix: string | null;
+  workOrderStart: string | null;
 }>;
 
 /** Labels the export writes, and the editor's own wording. */
@@ -76,6 +83,8 @@ export const SETTING_LABELS: Record<SettingField, string> = {
   defaultFalloutBps: "Default fallout",
   defaultLeadTimeText: "Default lead time",
   quoteTerms: "Quote terms",
+  workOrderPrefix: "Work order prefix",
+  workOrderStart: "Count work orders from",
 };
 
 export interface SettingRow {
@@ -174,6 +183,17 @@ export function matchSettingLabel(raw: string): Match | null {
     )
   )
     return { field: "quoteTerms" };
+  // The work order series. "Work order number" alone could be one job's number or where the count
+  // starts, so it is refused with the two labels the export writes.
+  if (/\b(work ?orders?|wo|job ?(numbers?|no|#))\b|\bjob ?#/.test(h)) {
+    if (/\bprefix\b/.test(h)) return { field: "workOrderPrefix" };
+    if (/\b(count\w*|start\w*|first|begin\w*|next|from)\b/.test(h))
+      return { field: "workOrderStart" };
+    return {
+      refuse:
+        'does not say which part of the work order series it is: label it "Work order prefix" or "Count work orders from"',
+    };
+  }
   return null;
 }
 
@@ -277,8 +297,50 @@ export function readFalloutCell(s: string): Read<number | null> {
   return { ok: true, value: res.value === 0 ? null : res.value };
 }
 
+/**
+ * The work order prefix: one line of text the settings editor would take ("WO-", "26-"), trailing
+ * spaces and runs of spaces closed up as the editor does.
+ */
+export function readWorkOrderPrefixCell(raw: string): Read<string> {
+  if (/[\r\n]/.test(raw.trim())) return { ok: false, error: "is one line of text" };
+  const s = normalizeWorkOrder(raw.replace(/\u00a0/g, " "));
+  if (s === null) return { ok: false, error: "is empty" };
+  const err = workOrderPrefixError(s);
+  return err
+    ? { ok: false, error: err.replace(/^A work order prefix /, "") }
+    : { ok: true, value: s };
+}
+
+/**
+ * The number to count work orders from: digits, leading zeros kept ("0001" sets the width). A
+ * spreadsheet's text marker ("'0001") and thousands commas ("5,000") are read; anything else is
+ * refused rather than guessed.
+ */
+export function readWorkOrderStartCell(s: string): Read<string> {
+  let t = clean(s).replace(/^'/, "");
+  if (/^\d{1,3}(,\d{3})+$/.test(t)) t = t.replace(/,/g, "");
+  if (/^\d+\.0+$/.test(t)) t = t.replace(/\.0+$/, "");
+  if (!/^\d+$/.test(t))
+    return { ok: false, error: `"${t.slice(0, 20)}" is not a whole number (digits only)` };
+  if (t.length > MAX_COUNTED_DIGITS)
+    return { ok: false, error: `is ${t.length} digits; it takes up to ${MAX_COUNTED_DIGITS}` };
+  return { ok: true, value: t };
+}
+
+/** Settings that "(none)" empties. */
+const CLEARABLE: ReadonlySet<SettingField> = new Set<SettingField>([
+  "defaultLeadTimeText",
+  "quoteTerms",
+  "defaultFalloutBps",
+  "workOrderPrefix",
+  "workOrderStart",
+]);
+
 /** What to write instead of "(none)" in a setting that cannot be empty. */
-const NO_CLEAR: Record<Exclude<SettingField, TextField | "defaultFalloutBps">, string> = {
+const NO_CLEAR: Record<
+  Exclude<SettingField, TextField | "defaultFalloutBps" | "workOrderPrefix" | "workOrderStart">,
+  string
+> = {
   laborMarkupBps: 'cannot be empty: write "0%" for no markup',
   materialMarkupBps: 'cannot be empty: write "0%" for no markup',
   outsideServiceMarkupBps: 'cannot be empty: write "0%" for no markup',
@@ -295,9 +357,9 @@ function readValue(
   currency: string | null,
 ): Read<SettingValue> {
   if (isClear(cell))
-    return isTextField(field) || field === "defaultFalloutBps"
+    return CLEARABLE.has(field)
       ? { ok: true, value: null }
-      : { ok: false, error: NO_CLEAR[field] };
+      : { ok: false, error: NO_CLEAR[field as keyof typeof NO_CLEAR] };
   switch (field) {
     case "defaultLeadTimeText":
     case "quoteTerms":
@@ -314,6 +376,10 @@ function readValue(
       return readQuantitiesCell(cell);
     case "defaultFalloutBps":
       return readFalloutCell(cell);
+    case "workOrderPrefix":
+      return readWorkOrderPrefixCell(raw);
+    case "workOrderStart":
+      return readWorkOrderStartCell(cell);
   }
 }
 
@@ -418,6 +484,28 @@ export function planSettingsImport(rows: SettingRow[], current: ShopSettingsDto)
   const plan: SettingsPlan = { rows: [], patch: {}, errors: [] };
   for (const r of rows) {
     const cur = current[r.field];
+    // A spreadsheet app opening the exported CSV turns "0001" into 1. The same count without the
+    // zeros keeps the shop's width rather than silently changing the series to 1, 2, 3.
+    if (
+      r.field === "workOrderStart" &&
+      typeof cur === "string" &&
+      typeof r.value === "string" &&
+      cur.length > r.value.length &&
+      /^0/.test(cur) &&
+      Number(cur) === Number(r.value)
+    ) {
+      r.warnings.push(
+        `read ${r.value} as ${cur}, the width you have now (a spreadsheet drops leading zeros); to change the width, write the new start with its zeros in the app`,
+      );
+      plan.rows.push({
+        row: r.row,
+        name: SETTING_LABELS[r.field],
+        field: r.field,
+        changes: [],
+        warnings: r.warnings,
+      });
+      continue;
+    }
     const same = JSON.stringify(cur) === JSON.stringify(r.value);
     const parsed = shopSettingsPatchSchema.safeParse({ [r.field]: r.value });
     if (!parsed.success) {
@@ -453,6 +541,8 @@ const EXPORT_ORDER: SettingField[] = [
   "defaultFalloutBps",
   "defaultLeadTimeText",
   "quoteTerms",
+  "workOrderPrefix",
+  "workOrderStart",
 ];
 
 function exportValue(field: SettingField, s: ShopSettingsDto): string {
