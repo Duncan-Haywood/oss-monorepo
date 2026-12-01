@@ -1132,6 +1132,12 @@ export const jobCostEntries = sqliteTable(
      * counted against that order once the order is a commitment here (migration 0053).
      */
     qboPoSource: text("qbo_po_source"),
+    /**
+     * The QuickBooks vendor the imported line was paid to ("<realm>:<vendor id>"), so a later
+     * import of the same vendor takes the name saved here (renamed or merged since) rather than
+     * QuickBooks' spelling (migration 0123). Null for typed costs and for a payee that is not a vendor.
+     */
+    qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -1139,6 +1145,7 @@ export const jobCostEntries = sqliteTable(
   (t) => [
     index("job_cost_entries_project_idx").on(t.orgId, t.projectId, t.incurredOn),
     uniqueIndex("job_cost_entries_qbo_source_idx").on(t.orgId, t.qboSource),
+    index("job_cost_entries_qbo_vendor_idx").on(t.orgId, t.qboVendorId),
   ],
 );
 
@@ -1172,6 +1179,8 @@ export const jobCostCommitments = sqliteTable(
      * unique per org so an order line is never imported twice (migration 0053). Null when typed.
      */
     qboSource: text("qbo_source"),
+    /** The QuickBooks vendor the order is to ("<realm>:<vendor id>"), as on costs (migration 0123). */
+    qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -1179,5 +1188,6 @@ export const jobCostCommitments = sqliteTable(
   (t) => [
     index("job_cost_commitments_project_idx").on(t.orgId, t.projectId),
     uniqueIndex("job_cost_commitments_qbo_source_idx").on(t.orgId, t.qboSource),
+    index("job_cost_commitments_qbo_vendor_idx").on(t.orgId, t.qboVendorId),
   ],
 );
