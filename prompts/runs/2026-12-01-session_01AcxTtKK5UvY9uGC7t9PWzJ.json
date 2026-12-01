@@ -1,0 +1,515 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKK5UvY9uGC7t9PWzJ",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:27:21Z",
+  "ended": "2026-12-01T09:28:45Z",
+  "wall_minutes": 7.52,
+  "tokens_in": 3390981,
+  "tokens_out": 13195,
+  "cost_usd": 1.4836,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20992",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`targets --target <file> --probe 20` printed only '(1 guarded files)' without the suite time for most files; the time showed only when run without trailing filters, so I first thought the probe was broken."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/package.json",
+      "issue": "A bare `npx vitest run` picks up the Playwright e2e specs and provision.test.mjs and reports them as failures; the suite is `pnpm test` (unit + worker configs). Nothing in the venture docs says so."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated guard. The one defect (a money regex that differs from the importer's) is local to one parser. A repo-wide lint over amount regexes would be noisy and low-yield.",
+      "did": "Fixed the parser and pinned the importer-consistent forms in a test, with no new platform/ci check.",
+      "result": "Defect fixed and guarded by the suite; no class guard added."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: a red-team run's fixes are internal, and a short post per PR is discouraged (CLAUDE.md, 2026-11-24 consolidation).",
+      "did": "Wrote this record and the PR summary.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Target: seller-books (bet #5). Before picking a target: security queue had nothing to take (16 claimed), the ideas inbox was empty, and redteam.py open listed 0 open entries (1 blocked). Picked three never-mutated files: schedule-c.ts, reconcile-1099k.ts and lot-lines.ts. Catch rate 21/23 = 91.3% before, 100% after the fixes. Checked home office line 30 (simplified method, line-29 cap) by reading it: no defect. Verification: pnpm test unit 587/587, worker 221/221; tsc clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/books.test.ts test/unit/cost-additions.test.ts test/unit/depreciation.test.ts test/unit/donations.test.ts test/unit/equipment.test.ts test/unit/estimated-tax.test.ts test/unit/mileage-rates.test.ts test/unit/opening-inventory.test.ts test/unit/refunded-in-full.test.ts test/unit/return-cogs.test.ts test/unit/unlinked-sales.test.ts test/unit/worksheet-pdf.test.ts test/unit/year-end.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 91833452,
+        "commit": "abc0ddfa6",
+        "sites": 186,
+        "baseline_seconds": 1.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 332,
+            "col": 63,
+            "operator": "and-to-or",
+            "before": "return !(it.status !== \"in_stock\" && it.disposedDate != null && it.disposedDate <= day);",
+            "after": "return !(it.status !== \"in_stock\" && it.disposedDate != null || it.disposedDate <= day);",
+            "line_text": "  return !(it.status !== \"in_stock\" && it.disposedDate != null && it.disposedDate <= day);",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 401,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "let gross = 0;",
+            "after": "let gross = 1;",
+            "line_text": "  let gross = 0;",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 403,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "let unlinkedOrders = 0;",
+            "after": "let unlinkedOrders = 1;",
+            "line_text": "  let unlinkedOrders = 0;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 455,
+            "col": 24,
+            "operator": "gt-to-ge",
+            "before": "if (eq.deMinimisCount > 0) {",
+            "after": "if (eq.deMinimisCount >= 0) {",
+            "line_text": "  if (eq.deMinimisCount > 0) {",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 497,
+            "col": 38,
+            "operator": "minus-to-plus",
+            "before": "purchases += it.costCents - m - o;",
+            "after": "purchases += it.costCents - m + o;",
+            "line_text": "        purchases += it.costCents - m - o;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 500,
+            "col": 24,
+            "operator": "minus-to-plus",
+            "before": "otherCosts += o - dated.other;",
+            "after": "otherCosts += o + dated.other;",
+            "line_text": "        otherCosts += o - dated.other;",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 552,
+            "col": 20,
+            "operator": "and-to-or",
+            "before": "if (unlinkedSales && suspectItems > 0) {",
+            "after": "if (unlinkedSales || suspectItems > 0) {",
+            "line_text": "  if (unlinkedSales && suspectItems > 0) {",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 581,
+            "col": 27,
+            "operator": "minus-to-plus",
+            "before": "const line36 = purchases - personalUse - storeReturns;",
+            "after": "const line36 = purchases + personalUse - storeReturns;",
+            "line_text": "  const line36 = purchases - personalUse - storeReturns;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/reconcile-1099k.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 956195904,
+        "commit": "abc0ddfa6",
+        "sites": 69,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 141,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "itemSalesCents: 0,",
+            "after": "itemSalesCents: 1,",
+            "line_text": "      itemSalesCents: 0,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 142,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "shippingChargedCents: 0,",
+            "after": "shippingChargedCents: 1,",
+            "line_text": "      shippingChargedCents: 0,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 181,
+            "col": 19,
+            "operator": "gt-to-ge",
+            "before": "if (refundsCents > 0)",
+            "after": "if (refundsCents >= 0)",
+            "line_text": "  if (refundsCents > 0)",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a year with zero refunds; the mutant adds a \"Refunds of $0.00\" finding. Test added in test/unit/reconcile-1099k.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 202,
+            "col": 48,
+            "operator": "const-plus-one",
+            "before": "const sum = typed.reduce((s, v) => s + v, 0);",
+            "after": "const sum = typed.reduce((s, v) => s + v, 1);",
+            "line_text": "      const sum = typed.reduce((s, v) => s + v, 0);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 211,
+            "col": 22,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < 12; i++) {",
+            "after": "for (let i = 0; i <= 12; i++) {",
+            "line_text": "    for (let i = 0; i < 12; i++) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 213,
+            "col": 53,
+            "operator": "and-to-or",
+            "before": "if (row.formCents != null && row.formCents > 0 && row.booksOrders === 0)",
+            "after": "if (row.formCents != null && row.formCents > 0 || row.booksOrders === 0)",
+            "line_text": "      if (row.formCents != null && row.formCents > 0 && row.booksOrders === 0)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 222,
+            "col": 47,
+            "operator": "plus-to-minus",
+            "before": "const total = missing.reduce((s, m) => s + m.cents, 0);",
+            "after": "const total = missing.reduce((s, m) => s - m.cents, 0);",
+            "line_text": "      const total = missing.reduce((s, m) => s + m.cents, 0);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/reconcile-1099k.ts",
+            "line": 234,
+            "col": 20,
+            "operator": "or-to-and",
+            "before": "if (a == null || b == null) continue;",
+            "after": "if (a == null && b == null) continue;",
+            "line_text": "      if (a == null || b == null) continue;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "With one month's difference null and the other a number, the loop goes on, but Math.abs(null) is 0 and toleranceFor() is at least 100 cents, so the 'Math.abs(a) > tol && Math.abs(b) > tol' test is false and no finding is added: same output as skipping."
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/lot-lines.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 469535265,
+        "commit": "abc0ddfa6",
+        "sites": 21,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 17,
+            "col": 8,
+            "operator": "eq-flip",
+            "before": "if (t === \"\") return null;",
+            "after": "if (t !== \"\") return null;",
+            "line_text": "  if (t === \"\") return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 19,
+            "col": 30,
+            "operator": "times-to-div",
+            "before": "return Math.round(Number(t) * 100);",
+            "after": "return Math.round(Number(t) / 100);",
+            "line_text": "  return Math.round(Number(t) * 100);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 19,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "return Math.round(Number(t) * 100);",
+            "after": "return Math.round(Number(t) * 101);",
+            "line_text": "  return Math.round(Number(t) * 100);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 33,
+            "col": 15,
+            "operator": "or-to-and",
+            "before": "sku: sku || null,",
+            "after": "sku: sku && null,",
+            "line_text": "      sku: sku || null,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 35,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "estimatedValueCents: cents(value, i + 1, \"price\") || null,",
+            "after": "estimatedValueCents: cents(value, i + 2, \"price\") || null,",
+            "line_text": "      estimatedValueCents: cents(value, i + 1, \"price\") || null,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 35,
+            "col": 56,
+            "operator": "or-to-and",
+            "before": "estimatedValueCents: cents(value, i + 1, \"price\") || null,",
+            "after": "estimatedValueCents: cents(value, i + 1, \"price\") && null,",
+            "line_text": "      estimatedValueCents: cents(value, i + 1, \"price\") || null,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 60,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (lines.length === 0 || lines.some((l) => l.costCents == null)) return null;",
+            "after": "if (lines.length === 1 || lines.some((l) => l.costCents == null)) return null;",
+            "line_text": "  if (lines.length === 0 || lines.some((l) => l.costCents == null)) return null;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a one-line receipt or an empty line list; the mutant returns null for one priced line and the full total for none. Asserts added in lot-lines.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+            "line": 60,
+            "col": 25,
+            "operator": "or-to-and",
+            "before": "if (lines.length === 0 || lines.some((l) => l.costCents == null)) return null;",
+            "after": "if (lines.length === 0 && lines.some((l) => l.costCents == null)) return null;",
+            "line_text": "  if (lines.length === 0 || lines.some((l) => l.costCents == null)) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/seller-books/apps/seller-books/src/shared/lot-lines.ts",
+        "issue": "The Add-a-lot form rejected a cents-only amount typed without a leading zero (\"$.99\", \".5\") or with a trailing point (\"5.\") as 'not a cost', while the CSV importer (importers/parse.ts parseMoney) accepts \".99\". Reproduced with parseLotLines(\"Scarf | | $.99\") throwing. Fixed: the cell regex now accepts \\.\\d{1,2} and \\d+\\.; failing test first in lot-lines.test.ts.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20992"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3ecc1653-e70e-57c0-b339-14f3fe42741b",
+    "transcripts": 1,
+    "first": "2026-12-01T09:27:21Z",
+    "last": "2026-12-01T09:34:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 83,
+        "output": 13195,
+        "thinking": 2725,
+        "cache_read": 3321512,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69386,
+        "api_equivalent_usd": 1.4836,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 83,
+      "output": 13195,
+      "thinking": 2725,
+      "cache_read": 3321512,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69386,
+      "api_equivalent_usd": 1.4836,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 43
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.52,
+      "active_minutes": 7.52,
+      "model_minutes": 3.1,
+      "tool_minutes": 4.41,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage over 3 files, one parser fix, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 202.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

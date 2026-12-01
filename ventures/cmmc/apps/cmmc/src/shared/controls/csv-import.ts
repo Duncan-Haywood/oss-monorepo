@@ -7,70 +7,17 @@
 // below. Anything else is reported with its line number and left out, and a blank cell never
 // changes what is already recorded.
 
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./csv-parse";
 import { LEVEL1_REQUIREMENTS } from "./level1";
 import { LEVEL2_BY_NIST_ID } from "./level2";
 import type { ImplementationStatus } from "./scoring";
 
 export type ImportLevel = 1 | 2;
 
-export const IMPORT_MAX_BYTES = 1_000_000;
-export const IMPORT_MAX_ROWS = 3000;
+// The CSV reader and the limits live in csv-parse.ts (no catalog); re-exported for existing callers.
+export { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv };
+
 const TEXT_MAX = 8000;
-
-// ---- CSV ----
-
-/** RFC 4180 with the usual spreadsheet exports: BOM, CRLF, quoted newlines, `,` `;` or tab. */
-export function parseCsv(input: string): string[][] {
-  const text = input.replace(/^\uFEFF/, "");
-  const delimiter = detectDelimiter(text);
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else quoted = false;
-      } else cell += ch;
-      continue;
-    }
-    if (ch === '"' && cell === "") quoted = true;
-    else if (ch === delimiter) {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else cell += ch;
-  }
-  if (cell !== "" || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows;
-}
-
-function detectDelimiter(text: string): string {
-  const sample = text.split(/\r?\n/, 10).join("\n");
-  let best = ",";
-  let bestCount = -1;
-  for (const d of [",", ";", "\t"]) {
-    // Count outside quotes only, roughly: strip quoted runs first.
-    const n = sample.replace(/"[^"]*"/g, "").split(d).length - 1;
-    if (n > bestCount) {
-      best = d;
-      bestCount = n;
-    }
-  }
-  return best;
-}
 
 // ---- requirement ids ----
 
