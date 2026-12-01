@@ -633,12 +633,17 @@ test("the notes never say nails are ignored while the takeoff counts them (gable
   }
 });
 
-// Quality audit 2026-12-01: rake overhang framing is not counted, so the takeoff says so.
-test("a gable with a rake overhang says its barge rafters and lookouts are not in the takeoff", () => {
+// Quality audit 2026-12-01: rake overhang framing was not counted. Since rake-overhang-framing it is
+// (rake-framing.test.mjs), and the old "not in the takeoff" note stays only for rakeFraming.method "none".
+test("a gable with a rake overhang counts its barge rafters, and says so only when told not to", () => {
   const withRake = layoutRoof(sampleRoof(), plan());
-  assert.ok(withRake.notes.some((n) => /barge or fly rafters, lookouts or a ladder/.test(n)));
+  assert.ok(!withRake.notes.some((n) => /is not in the takeoff/.test(n)));
+  assert.equal(withRake.barges.length, 4);
+  const off = layoutRoof({ ...sampleRoof(), rakeFraming: { method: "none" } }, plan());
+  assert.ok(off.notes.some((n) => /barge or fly rafters, lookouts or a ladder\) is not in the takeoff/.test(n)));
   const flush = layoutRoof({ ...sampleRoof(), gableOverhang: 0 }, plan());
   assert.ok(!flush.notes.some((n) => /barge or fly rafters/.test(n)));
   const truss = layoutRoof({ ...sampleRoof(), trusses: { spacing: 24 } }, plan());
-  assert.ok(!truss.notes.some((n) => /barge or fly rafters/.test(n)), "the truss note already covers the rake");
+  assert.ok(!truss.notes.some((n) => /barge/.test(n)), "the truss note already covers the rake");
+  assert.equal(truss.barges.length, 0);
 });
