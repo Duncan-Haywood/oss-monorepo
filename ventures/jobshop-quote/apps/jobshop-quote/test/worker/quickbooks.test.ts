@@ -4,6 +4,7 @@
 // a line with several breaks and no pick, another currency's books, a second send, the wrong role,
 // and anything across shops.
 import type {
+  QuickBooksCustomersDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteDetailDto,
@@ -424,6 +425,67 @@ describe("the send's customer, as the books name it", () => {
     const res = await sendAs(t, a.id, "x".repeat(42));
     expect(res.status).toBe(400);
     expect((await booksOf(t)).invoices.size).toBe(0);
+  });
+});
+
+describe("the company's customer list for the send card", () => {
+  const customers = (t: Tenant, as = t.userId) => api(t.path("/quickbooks/customers"), { as });
+
+  it("lists customers and jobs by full name for estimators, after a connection", async () => {
+    const { t } = await setup();
+    expect((await customers(t)).status).toBe(409);
+    await connect(t);
+    const books = await booksOf(t);
+    const acme = await books.upsertCustomer({
+      displayName: "Example Robotics, LLC",
+      companyName: "Example Robotics",
+    });
+    books.addJob(acme.id, "Line 4 retrofit");
+    await books.upsertCustomer({ displayName: "Zed Machine" });
+    const estimator = await addMember(t.orgId, "estimator");
+    const d = await json<QuickBooksCustomersDto>(customers(t, estimator));
+    expect(d).toEqual({
+      customers: [
+        { name: "Example Robotics, LLC", company: "Example Robotics", job: false },
+        { name: "Example Robotics, LLC:Line 4 retrofit", company: null, job: true },
+        { name: "Zed Machine", company: null, job: false },
+      ],
+      truncated: false,
+    });
+    // Reading the list changes nothing in the books.
+    expect(books.customers.size).toBe(3);
+  });
+
+  it("is refused for a viewer and across shops", async () => {
+    const { t } = await setup();
+    await connect(t);
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await customers(t, viewer)).status).toBe(403);
+    const other = await setupTenant();
+    const res = await api(t.path("/quickbooks/customers"), { as: other.userId });
+    expect(res.status).toBe(404);
+  });
+
+  it("sends to a job picked from the list", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([25]) }]);
+    await win(t, q.id);
+    await connect(t);
+    const books = await booksOf(t);
+    const acme = await books.upsertCustomer({ displayName: "Example Robotics, LLC" });
+    const job = books.addJob(acme.id, "Line 4 retrofit");
+    const { customers: list } = await json<QuickBooksCustomersDto>(customers(t));
+    const picked = list.find((c) => c.job)?.name ?? "";
+    const sent = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${q.id}/quickbooks`), {
+        method: "POST",
+        as: t.userId,
+        json: { choices: [], customerName: picked },
+      }),
+    );
+    const inv = [...books.invoices.values()].find((i) => i.docNumber === sent.invoice?.docNumber);
+    expect(inv?.customerId).toBe(job.id);
+    expect(books.customers.size).toBe(2);
   });
 });
 
