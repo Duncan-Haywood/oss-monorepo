@@ -124,6 +124,14 @@ export const addMemberSchema = z.object({
   role: z.enum(MEMBER_ROLES).exclude(["owner"]),
 });
 export const updateMemberSchema = z.object({ role: z.enum(MEMBER_ROLES) });
+/**
+ * The company's own mailing address and telephone (migration 0120), filled into the claimant
+ * blanks of the state waivers and notices. A blank clears one; a field left out is kept.
+ */
+export const updateCompanySchema = z.object({
+  mailingAddress: optText(300),
+  phone: optText(40),
+});
 /** Invite someone (with or without an account) by email. Owners are made, not invited. */
 export const inviteMemberSchema = addMemberSchema;
 
@@ -1132,6 +1140,7 @@ export const gaPaidAffidavitSchema = z
   });
 
 export type ProjectInput = z.infer<typeof projectSchema>;
+export type UpdateCompanyInput = z.infer<typeof updateCompanySchema>;
 export type CaNoticeSendBody = z.infer<typeof caNoticeSendSchema>;
 export type FlNoticeSendBody = z.infer<typeof flNoticeSendSchema>;
 export type MillerNoticeSendBody = z.infer<typeof millerNoticeSendSchema>;

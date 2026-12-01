@@ -15,6 +15,7 @@ import type { MillerNoticeSendBody } from "@shared/api/schemas";
 import type { MillerNoticeDto, MillerNoticeSendDto, NoticeFormDto } from "@shared/api/types";
 import { isCalendarDate } from "@shared/calendar-date";
 import { projectCash } from "@shared/cash-report";
+import { nameAndAddress } from "@shared/company-contact";
 import {
   checkMillerRecord,
   MILLER_SERVICE_METHOD_LABELS,
@@ -32,7 +33,7 @@ import { assertLienWaivers, orgPlan } from "../billing";
 import { loadBundle } from "./bundle";
 import { isoDay, toCashInput } from "./cash";
 import { millerNoticeFileCounts, purgeMillerNoticeFiles } from "./miller-notice-files";
-import { fieldErrors, orgName } from "./waivers";
+import { fieldErrors, orgContact } from "./waivers";
 
 function noticeDto(): NoticeFormDto {
   const n = millerActNotice();
@@ -60,11 +61,13 @@ export async function millerNoticeOverview(
   orgId: string,
   projectId: string,
 ): Promise<MillerNoticeDto> {
-  const [b, { plan }, claimant] = await Promise.all([
+  const [b, { plan }, contact] = await Promise.all([
     loadBundle(ctx, orgId, projectId),
     orgPlan(ctx, orgId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
   ]);
+  // "Your company: name and address", the company's saved address on the line under its name.
+  const claimant = nameAndAddress(contact);
   const p = b.project;
   const cash = projectCash(toCashInput(b), isoDay(ctx.now()));
   const unpaid = cash.outstandingCents + cash.retainageHeldCents;

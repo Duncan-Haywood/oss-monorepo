@@ -80,6 +80,13 @@ export interface MeDto {
   legal: LegalStatusDto;
 }
 
+/** The company's own details the forms fill in (GET/PATCH /api/orgs/:orgId/company). */
+export interface CompanyDto {
+  name: string;
+  mailingAddress: string | null;
+  phone: string | null;
+}
+
 export interface MemberDto {
   id: string;
   userId: string;

@@ -19,6 +19,7 @@ import meRoutes from "./routes/me";
 import orgBillingRoutes from "./routes/org/billing";
 import orgCalendarRoutes from "./routes/org/calendar";
 import closeoutRoutes from "./routes/org/closeout";
+import companyRoutes from "./routes/org/company";
 import companyDocumentRoutes from "./routes/org/company-documents";
 import companyLowerTierRoutes from "./routes/org/company-lower-tier-waivers";
 import companyRfiRoutes from "./routes/org/company-rfis";
@@ -100,6 +101,7 @@ export function createApp() {
   const org = new Hono<AppEnv>();
   org.use("*", requireOrg("viewer"));
   org.route("/members", memberRoutes);
+  org.route("/company", companyRoutes);
   org.route("/billing", orgBillingRoutes);
   org.route("/reports", reportRoutes);
   org.route("/export", exportRoutes);

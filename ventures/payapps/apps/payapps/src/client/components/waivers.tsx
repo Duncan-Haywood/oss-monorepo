@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
+import { CompanyAddressHint } from "./company-details";
 import { ErrorText } from "./error";
 import { GaAffidavitFiling, GaAffidavitForm } from "./ga-affidavit";
 
@@ -435,6 +436,9 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   </a>{" "}
                   · PayApps tracks this waiver but does not print it yet.
                 </p>
+              )}
+              {form.printable && o && (
+                <CompanyAddressHint orgId={orgId} fields={form.fields} prefill={o.prefill} />
               )}
             </div>
           )}
