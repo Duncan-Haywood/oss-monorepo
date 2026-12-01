@@ -30,6 +30,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   policy's or provider's file counts only when it is on or linked to the requirement), and the line in the SSP's
   self-assessment summary, left out because the SSP goes to the assessor.
 
+- NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
+  ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
+  worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import
+  reads as `costCents`. Its Summary adds the cost recorded over twelve months, how many NCRs carry one, the cost by
+  disposition, and a cost-by-month block (this month and the eleven before, oldest first, by month found) whose
+  figures go straight into a scrap-cost objective. Recalculated in LibreOffice in `cmmc-site/test/ncr-log.test.mjs`
+  (an older NCR's cost stays out); `test/unit/ncr-log-import.test.ts` imports 1250.5 as 125050 cents and a blank
+  as null. Two shared styles (money, inputMoney) appended to `assessment-sheet.mjs` STYLES. Not done: the
+  objective feed (PR 20916) and a per-org currency label.
 - One evidence file, several requirements (2026-12-01, evidence-per-control-shared-files; growth path "evidence per
   control"): a file uploaded to one requirement can be linked to any other from that requirement's Evidence card
   ("Link a file you already uploaded"), the way the ISO 9001 clauses already shared files. Table stakes: one

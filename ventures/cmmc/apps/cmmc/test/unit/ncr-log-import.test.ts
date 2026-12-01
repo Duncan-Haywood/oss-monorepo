@@ -98,6 +98,7 @@ describe("the site's free NCR log", () => {
           dispBy: "Pat",
           dispOn: excelDate("2026-03-03"),
           closed: excelDate("2026-03-10"),
+          cost: 1250.5,
         },
         {
           ref: "26-015",
@@ -128,6 +129,9 @@ describe("the site's free NCR log", () => {
       supplier: "Acme Anodize",
       quantity: 40,
       containment: "Lot held on the red shelf",
+      costCents: 125050,
     });
+    // No cost typed: none recorded, not zero.
+    expect(plan.rows[1]?.fields.costCents).toBeNull();
   });
 });

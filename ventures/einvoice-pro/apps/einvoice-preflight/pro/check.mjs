@@ -12,7 +12,7 @@ import { explainFindings } from "./explain.mjs";
 import { normaliseLang } from "./explain-catalog.mjs";
 import { FIXES } from "./fixes.mjs";
 import { detectProfile, germanProfileRule, proRules } from "./rules.mjs";
-import { syntaxOf } from "./xml-scan.mjs";
+import { maskComments, syntaxOf } from "./xml-scan.mjs";
 
 /** @typedef {{ rule: string, message: string, fix?: string, path?: string, severity?: string }} Finding */
 /** @typedef {{ profile?: string, schematron?: boolean }} ValidateOptions */
@@ -74,7 +74,7 @@ export async function proposeFixes(name, xml, initial, opts) {
   const targetedRules = new Set(state.findings.map((f) => f.rule));
   for (const fix of FIXES) {
     if (!fix.rules.some((r) => targetedRules.has(r))) continue;
-    const proposal = fix.propose(xml);
+    const proposal = fix.propose(maskComments(xml));
     if (!proposal.edits.length) {
       skipped.push({ id: fix.id, reason: proposal.notes.join("; ") || "nothing mechanical to change" });
       continue;
