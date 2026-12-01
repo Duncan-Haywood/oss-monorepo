@@ -56,7 +56,7 @@ def line(L, pts, r0, r1=TIP_R, bud=True, z=0.0):
 def plum(size, color):
     _, d, pl, pw, _ = SC[size]
     if size in ('S', 'M'):
-        return floret(d, 'bezel', color, 5, pl, pw)            # flat at small sizes: casts cleanly
+        return floret(d, 'bezel', color, 5, pl, pw, shape=ROUND)   # flat round plum petals: casts cleanly
     return blossom(d, 'prong4', color, 5, pl, pw, ROUND, 10)
 
 
@@ -253,34 +253,38 @@ def build_s27_anklet(size=None):
 
 
 @set_piece('s27-tiara', 'Ikebana Tiara', 'tiara', SET,
-           'An asymmetric arrangement across the brow: one large blossom (4 mm blush), a tall heaven line, '
+           'An asymmetric arrangement across the brow: one large blossom (5 mm blush), a tall heaven line, '
            'and low branches running along the band, touching it as they go.', bom=BOM['tiara'])
 def build_s27_tiara(size=None):
     def lay(L):
-        bx, by = -7.0, 6.2
+        bx, by = -7.0, 6.8
         H0, d, pl, pw, r0 = SC['XL']
         # the three main lines, thicker for a tiara
-        for (a, ln, bow, r) in ((-14, 34.0, 0.09, 0.85), (40, 22.0, -0.10, 0.78), (-68, 14.0, 0.12, 0.74)):
+        for (a, ln, bow, r) in ((-14, 38.0, 0.09, 0.9), (40, 24.0, -0.10, 0.8), (-66, 15.0, 0.12, 0.75)):
             ar = math.radians(a)
             line(L, bez((bx, by), (bx + ln * math.sin(ar), by + ln * math.cos(ar)), bow), r, 0.55)
         # leaf on the heaven line
-        L.put(leaf(5.0, 2.5, 0.0, 4), x=bx - 3.3, y=by + 15.0, z=0.1, rot=120)
-        # low branches along the band: they dip to touch the rail and rise between, twigs budding off
-        for sgn, x_end in ((-1, 62.0), (1, 62.0)):
-            xs = np.linspace(0, x_end, 120)
-            pts = [[bx + sgn * x, 1.6 + 3.2 * abs(math.sin(math.pi * x / 15.5)) * (1 - x / x_end * 0.4)] for x in xs]
+        L.put(leaf(5.5, 2.7, 0.0, 4), x=bx - 3.6, y=by + 17.0, z=0.1, rot=125)
+        # low branches along the band: irregular arcs that dip to touch the rail, longer on the heaven side,
+        # a few budding twigs leaning outward
+        for sgn, touch, hts, twigs in ((-1, (0, 9.5, 21.0, 34.5, 47.0), (5.2, 6.0, 4.6, 3.4), (1, 2)),
+                                       (1, (0, 12.0, 27.0, 41.0), (5.6, 4.2, 3.0), (0, 1))):
+            pts = []
+            for k in range(len(hts)):
+                u = np.linspace(0, 1, 40)[:-1] if k < len(hts) - 1 else np.linspace(0, 1, 40)
+                for uu in u:
+                    xx = touch[k] + (touch[k + 1] - touch[k]) * uu
+                    pts.append([bx + sgn * xx, 1.6 + hts[k] * math.sin(math.pi * uu)])
             pts = np.asarray(pts)
-            rr = np.linspace(0.72, 0.5, len(pts))
+            rr = np.linspace(0.72, 0.52, len(pts))
             L.put(capsule_chain([[p[0], p[1], r] for p, r in zip(pts, rr)], rr, 10))
-            L.put(M.sphere(0.8, 16).scale([1, 1, 0.85]).translate([pts[-1][0], pts[-1][1], 0.7]))
-            for j, xt in enumerate((7.75, 23.25, 38.75, 54.25)):
-                if xt > x_end - 2:
-                    continue
-                i = int(xt / x_end * (len(xs) - 1))
-                x0, y0 = pts[i]
-                h = 6.0 - j * 1.1
-                lean = sgn * (0.9 + 0.3 * j)
-                line(L, bez((x0, y0), (x0 + lean * 1.6, y0 + h), -0.12 * sgn), 0.62, 0.5)
-        m, s = plum('XL', 'blush')
+            # the branch runs on past the last touch point, rising to a bud
+            x_last = bx + sgn * touch[-1]
+            line(L, bez((x_last, 1.6), (x_last + sgn * 9.0, 5.2), 0.12 * sgn), 0.52)
+            for j in twigs:
+                xm = (touch[j] + touch[j + 1]) / 2
+                x0, y0 = bx + sgn * xm, 1.6 + hts[j]
+                line(L, bez((x0 - sgn * 0.6, y0 - 0.3), (x0 + sgn * 2.6, y0 + 5.5 - j * 0.8), -0.14 * sgn), 0.6, 0.5)
+        m, s = blossom(5.0, 'prong4', 'blush', 5, 5.6, 5.0, ROUND, 10)   # the one bloom, a size up for the brow
         L.put(m, s, x=bx, y=by)
     return tiara('s27-tiara', lay)
