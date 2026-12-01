@@ -8,6 +8,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Rundungsdifferenz in der E-Rechnung (2026-12-01, e-rechnung-rundung): a German front-door page in the free
+  edition, `e-rechnung-rundungsdifferenz.html`, for the rounding errors a gross-priced trade invoice runs into.
+  `rundung-bench.mjs` writes one correct XRechnung (UBL and CII) and fifteen rounding habits: one cent off in any
+  total fails BR-CO-10/14/15/16; BR-CO-17 tolerates per-line, truncated and even a 0.50 VAT typo (at exactly 1.00
+  UBL refuses, CII does not); unit prices rounded without recomputing lines pass every official rule (INV-012 only);
+  cash rounding passes with BT-114. The page's test binds every row and figure. The bench found a false BR-CO-16 on a
+  correct CII file with a rounding amount (fontoxpath doubles: 219.93 + 0.02 != 219.95): `slackTest` now loosens
+  equalities inside bare brackets too (`unwrapBrackets`), in both editions' `plain-schematron.mjs`, with tests.
+  Linked from the German checker, XRechnung-Fehler (via its builder), Skonto page, sitemap, llms.txt; the customer
+  rules post gained a section. Not done: the built-in rules do not count decimals (BR-DEC) or compare BT-106 with
+  the lines (BR-CO-10); the official rules, which the page's button turns on, catch both.
 - Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
   beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
   (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
