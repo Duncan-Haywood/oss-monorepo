@@ -355,6 +355,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-honing",
+      label: "How to quote honing",
+      title: `How to quote honing: stock, hone time and stones · ${SITE_NAME}`,
+      description:
+        "Quote a honed bore: hone minutes from the stock on diameter, stone wear a part, a finish-bore pass to leave less, and the quantity where it pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,

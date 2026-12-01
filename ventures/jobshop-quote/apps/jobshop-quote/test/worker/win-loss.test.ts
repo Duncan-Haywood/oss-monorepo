@@ -4,7 +4,7 @@ import type { QuoteDetailDto, WinLossDto } from "@shared/api";
 import type { CostInputs } from "@shared/costing";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { quotes } from "../../src/worker/db/schema";
+import { quoteFollowUps, quotes } from "../../src/worker/db/schema";
 import { addMember, api, json, seedRateCard, setupTenant, testDb } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -194,7 +194,9 @@ describe("win/loss analytics", () => {
     // The customer name a spreadsheet would run is written as text.
     expect(rows[2]).toContain(",'=cmd|' /C calc'!A0,Test User,lost,");
     // No saved routings in this shop: the Routings cell is blank.
-    expect(rows[2]).toMatch(/,Price,SPC-2,$/);
+    // No saved routings in this shop: the Routings cell is blank; no follow-ups; sent and decided
+    // the same day.
+    expect(rows[2]).toMatch(/,Price,SPC-2,,0,\d*$/);
     expect(mine).toBeTruthy();
 
     // The window applies, a bad window is refused, and another shop gets only the header.
@@ -250,7 +252,7 @@ describe("win/loss analytics", () => {
     ]);
     expect(rep.byPartFamily.map((x) => [x.label, x.won, x.lost])).toEqual([["Brackets", 1, 1]]);
     const csv = await (await api(t.path("/quotes/analytics.csv"), { as: t.userId })).text();
-    expect(csv).toContain(",BRK-1,Milled bracket\r\n");
+    expect(csv).toMatch(/,BRK-1,Milled bracket,0,\d*\r\n/);
 
     // Another shop's routing with the same machine id and label is not this shop's.
     const other = await setupTenant();
@@ -373,7 +375,7 @@ describe("win/loss analytics", () => {
     const rep = await report(t);
     expect(rep.byRouting.map((x) => [x.label, x.won, x.lost])).toEqual([["Plate", 1, 0]]);
     const csv = await (await api(t.path("/quotes/analytics.csv"), { as: t.userId })).text();
-    expect(csv).toContain(",PL-1,Plate\r\n");
+    expect(csv).toMatch(/,PL-1,Plate,0,\d*\r\n/);
     // The other shop cannot write into this shop's lines.
     const cross = await api(t.path(`/quotes/${q2.id}/lines/${l2.lines[0]?.id}`), {
       method: "PATCH",
@@ -405,5 +407,87 @@ describe("win/loss analytics", () => {
       ["Plate", 1, 0],
       ["No saved routing", 0, 1],
     ]);
+  });
+
+  it("counts the follow-ups logged before the decision and the days to it, per shop", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const inputs: Partial<CostInputs> = {
+      quantities: [5],
+      customerSuppliedMaterial: true,
+      material: null,
+      operations: [{ machineId: r.mill, label: "", setupMinutes: 30, cycleMinutesPerPart: 5 }],
+    };
+    const sentQuote = async (customerCompany: string) => {
+      const q = await json<QuoteDetailDto>(
+        api(t.path("/quotes"), { method: "POST", as: t.userId, json: { customerCompany } }),
+        201,
+      );
+      await json(
+        api(t.path(`/quotes/${q.id}/lines`), {
+          method: "POST",
+          as: t.userId,
+          json: { partNumber: "BRK-1", revision: "A", inputs },
+        }),
+        201,
+      );
+      await json(api(t.path(`/quotes/${q.id}/send`), { method: "POST", as: t.userId }));
+      return q.id;
+    };
+    const log = (id: string, note: string) =>
+      json(
+        api(t.path(`/quotes/${id}/follow-ups`), {
+          method: "POST",
+          as: t.userId,
+          json: { note, nextOn: null },
+        }),
+        201,
+      );
+    const decide = (id: string, outcome: object) =>
+      json(api(t.path(`/quotes/${id}/outcome`), { method: "POST", as: t.userId, json: outcome }));
+
+    const chased = await sentQuote("Example Robotics LLC");
+    await log(chased, "Left a voicemail");
+    await log(chased, "Buyer says award next week");
+    await decide(chased, { outcome: "won" });
+    const quiet = await sentQuote("Sample Aero Inc");
+    await decide(quiet, { outcome: "lost", reason: "Price" });
+
+    // Sent 6 days before the decision.
+    const row = await testDb().select().from(quotes).where(eq(quotes.id, chased)).get();
+    const decidedAt = row?.decidedAt as Date;
+    await testDb()
+      .update(quotes)
+      .set({ sentAt: new Date(decidedAt.getTime() - 6 * 86_400_000) })
+      .where(eq(quotes.id, chased));
+    // A note dated after the decision says nothing about what won it.
+    const [later] = await testDb()
+      .select()
+      .from(quoteFollowUps)
+      .where(eq(quoteFollowUps.quoteId, chased))
+      .all();
+    await testDb()
+      .update(quoteFollowUps)
+      .set({ createdAt: new Date(decidedAt.getTime() + 60_000) })
+      .where(eq(quoteFollowUps.id, later?.id as string));
+
+    const w = await report(t);
+    expect(w.byFollowUps.map((x) => [x.label, x.won, x.lost])).toEqual([
+      ["None logged", 0, 1],
+      ["1 follow-up", 1, 0],
+      ["2 follow-ups", 0, 0],
+      ["3 or more", 0, 0],
+    ]);
+    expect(w.decisionDays).toMatchObject({ wonMedian: 6, wonCount: 1, lostCount: 1 });
+    const csv = await (
+      await api(t.path("/quotes/analytics.csv?window=365"), { as: t.userId })
+    ).text();
+    expect(csv).toMatch(/,Example Robotics LLC,.*,1,6\r\n/);
+
+    // Another shop with no follow-ups sees neither the rows nor this shop's counts.
+    const other = await setupTenant();
+    const theirs = await report(other);
+    expect(theirs.byFollowUps).toEqual([]);
+    expect(theirs.decisionDays.wonCount).toBe(0);
   });
 });
