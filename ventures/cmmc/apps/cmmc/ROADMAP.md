@@ -13,6 +13,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
+  readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
+  An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
+  pieces found nonconforming (the NCR quantity) or cost of nonconforming parts (cents / 100, uncosted NCRs
+  counted as nothing and said so in the note). `quality_objective.feed`, migration 0031; `feed` on POST/PATCH.
+  Every ended month from the first month to the retired month takes the log's figure by found date (the current
+  month waits until it ends, so an at-most target is not "met" on the 3rd); a month with no NCRs is a zero. The
+  results are stored and re-derived on every read of the register, the CSV and the management review
+  (`syncFed`, written only when a figure changed, not audited; the switch is), so an NCR edited or backdated
+  shows at once; a corrective action raised on a run of missed months keeps its link. Typed results are refused
+  (409) on a fed objective; switching back to typed keeps the log's figures. Picking a feed on the form fills
+  the log's measure and unit and an at-most target. `feedMonth`/`feedResults` in
+  `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
+  `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
+  time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
+
 - Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
   "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
   a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the

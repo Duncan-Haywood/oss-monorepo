@@ -135,6 +135,7 @@ import { QUALITY_STATUSES } from "@shared/quality";
 import {
   isMonth,
   OBJECTIVE_DIRECTIONS,
+  OBJECTIVE_FEEDS,
   OBJECTIVE_SHORT_MAX,
   OBJECTIVE_TEXT_MAX,
 } from "@shared/quality-objectives";
@@ -2465,6 +2466,7 @@ const objectiveBody = z.object({
   owner: text(OBJECTIVE_SHORT_MAX),
   startMonth: month,
   retiredOn: date.nullable().optional(),
+  feed: z.enum(OBJECTIVE_FEEDS).optional(),
 });
 
 routes.get("/quality-objectives", async (c) =>

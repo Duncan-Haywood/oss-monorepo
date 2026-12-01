@@ -33,7 +33,7 @@ import type { Disposition, NcrSource } from "@shared/nonconforming";
 import type { OnboardingKind } from "@shared/onboarding-email";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
-import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
+import type { MonthlyResult, ObjectiveDirection, ObjectiveFeed } from "@shared/quality-objectives";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
@@ -876,6 +876,8 @@ export const qualityObjective = sqliteTable(
     owner: text("owner").notNull().default(""),
     startMonth: text("start_month").notNull(),
     retiredOn: text("retired_on"),
+    /** "manual" (typed in) or an NCR-log figure the results fill from (migration 0031). */
+    feed: text("feed").$type<ObjectiveFeed>().notNull().default("manual"),
     results: json<MonthlyResult[]>("results").notNull(),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
