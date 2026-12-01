@@ -16,6 +16,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { api, downloadPost } from "../lib/api";
 import { CaNoticeLog } from "./ca-notice-log";
+import { CompanyAddressHint } from "./company-details";
 import { ErrorText } from "./error";
 import { FlNoticeLog } from "./fl-notice-log";
 import { StateSelect } from "./state-select";
@@ -146,6 +147,7 @@ export function LienNoticesPanel(props: { orgId: string; base: string }) {
                   {n}
                 </p>
               ))}
+              <CompanyAddressHint orgId={orgId} fields={notice.fields} prefill={o.prefill} />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {notice.fields.map((f) => (

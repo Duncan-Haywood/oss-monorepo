@@ -12,6 +12,24 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
+  Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
+  and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
+  Florida Notice to Owner (`lienorAddress`), the Arizona, Michigan and Ohio notices, Wyoming's
+  "Name, address and telephone number" (`claimantContact`), California's "Your company: name,
+  address" (`claimant`), the Miller Act notice and the Texas lien affidavit (§ 53.054(a)(7), "the
+  claimant's name, mailing address"). PayApps filled only the name, so a sub typed its own address
+  on every form. Now `organization.mailing_address` and `organization.phone` (migration 0121) are set
+  by an admin under People and company → Company details (`GET`/`PATCH /api/orgs/:orgId/company`,
+  any member reads, admins write; a blank clears, a field left out is kept, 300 and 40 characters)
+  and fill those blanks (`src/shared/company-contact.ts`: the address blanks, and name then address
+  one per line in the one-blank fields). Forms that ask the name only (Texas notices of claim,
+  `claimantName`) keep the name. A form with an address blank and no saved address links to where to
+  save it (`CompanyAddressHint`). Tests: `src/shared/company-contact.test.ts` (each key is still a
+  field on some state's form, so a renamed field fails here), `test/worker/company-address.test.ts`
+  (MI, MO, FL, WY, CA, TX waivers, notices, affidavit and Miller prefills; editor refused; another
+  company refused). Not done: the sworn statement's "From" address and the G702's contractor block
+  do not read it yet; a separate physical address (Texas affidavit) is the user's to add.
 - The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
   closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
   line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
