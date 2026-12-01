@@ -75,3 +75,27 @@ test("the paid layer imports no test data (eval/, fixtures/) and no module outsi
     }
   }
 });
+
+// Quality audit 2026-12-01 (portfolio/quality/audits/2026-12-01-einvoice-pro.json).
+const cleanUbl = () => readFileSync(new URL("../examples/ubl-invoice.xml", import.meta.url), "utf8");
+const sumRules = (xml) => exactSums(xml).filter((f) => f.rule === "PRO-SUM-001");
+
+test("an old amount left in an XML comment is not read as the amount (defect 1)", () => {
+  const xml = cleanUbl().replace(
+    "<cac:LegalMonetaryTotal>",
+    "<cac:LegalMonetaryTotal>\n    <!-- was <cbc:PayableAmount currencyID=\"EUR\">310.00</cbc:PayableAmount> before the credit -->",
+  );
+  assert.deepEqual(sumRules(xml), []);
+  assert.deepEqual(proRules(xml), []);
+});
+
+test("BR-CO-16 adds a non-zero rounding amount (BT-114), and only adds it (defect 3)", () => {
+  const withRounding = (due) =>
+    cleanUbl()
+      .replace(">0.00</cbc:PayableRoundingAmount>", ">0.01</cbc:PayableRoundingAmount>")
+      .replace(">300.00</cbc:PayableAmount>", `>${due}</cbc:PayableAmount>`);
+  assert.deepEqual(sumRules(withRounding("300.01")), []); // 398.50 - 98.50 + 0.01
+  const wrong = sumRules(withRounding("299.99")); // rounding subtracted instead of added
+  assert.equal(wrong.length, 1);
+  assert.match(wrong[0].message, /BR-CO-16/);
+});

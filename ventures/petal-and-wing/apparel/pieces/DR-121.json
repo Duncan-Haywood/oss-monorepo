@@ -1,0 +1,487 @@
+{
+  "id": "DR-121",
+  "name": "Blush satin column gown with gold floral embroidery and crystal edging",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length, body-skimming column gown in blush silk-backed satin, slim to the knee and easing into a soft trumpet at the hem, on thin ivory satin straps. The whole surface is overlaid with an original gold and pink floral embroidery on silk organza, hand-highlighted with sequins, pearls and crystals; a wide jewelled band runs under a scalloped neckline and a 1 cm crystal chain edges every side seam. Internally boned bodice so the straps carry no weight.",
+  "design_details": [
+    "Straight neckline with a scalloped edge (7 scallops across front) finished in pearl and crystal",
+    "4-5 cm jewelled band below the neckline: rows of 3-4 mm crystals, flat-back rhinestones and seed pearls on a gold bullion base",
+    "Original all-over motif: trailing branches of open camellia blossoms, ginkgo leaves and spiral vine scrolls, gold metallic thread with blush, coral and soft aqua accents; density highest on the bodice and hip, thinning toward the hem",
+    "Embroidered silk organza overlay laid on blush satin, both cut to the same pattern and handled as one layer",
+    "Continuous crystal-and-sequin edging ~1 cm wide along both side seams from underarm to hem, plus mixed-colour crystal scatter along the edge (blush, aqua, amber)",
+    "0.6 cm ivory satin rouleau spaghetti straps, fixed",
+    "Princess-seamed bodice with internal boned corselette (spiral steel) and waist stay",
+    "Column skirt to the knee releasing into a gentle trumpet flare; CB invisible zip and CB hem vent 25 cm"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M116 56 L114 18 M184 56 L186 18\" stroke-width=\"2\"/><path d=\"M102 56 C96 82 100 108 114 140 C104 160 94 182 96 206 C98 246 108 282 114 312 C110 342 102 366 96 388 C130 396 170 396 204 388 C198 366 190 342 186 312 C192 282 202 246 204 206 C206 182 196 160 186 140 C200 108 204 82 198 56 Z\" fill=\"#fff\"/><path d=\"M102 56 Q106 49 108 56 Q118 49 120 56 Q130 49 132 56 Q142 49 144 56 Q154 49 156 56 Q166 49 168 56 Q178 49 180 56 Q190 49 192 56 L198 56\" stroke-width=\"1\"/><path d=\"M98 70 L202 70\" stroke-width=\"1\"/><path d=\"M99 63 L201 63\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M108 62 C102 82 106 108 120 140 C110 160 100 182 102 206 C104 246 114 282 120 312 C116 342 108 366 102 382\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M192 62 C198 82 194 108 180 140 C190 160 200 182 198 206 C196 246 186 282 180 312 C184 342 192 366 198 382\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M150 70 L150 140\" stroke-width=\"0.8\"/><path d=\"M124 70 C120 96 126 118 130 140 M176 70 C180 96 174 118 170 140\" stroke-width=\"0.8\"/><g stroke-width=\"0.8\"><path d=\"M128 110 C140 140 132 170 146 200 C158 228 150 260 162 290 C170 312 166 340 176 370\"/><circle cx=\"140\" cy=\"122\" r=\"7\"/><circle cx=\"140\" cy=\"122\" r=\"2.5\"/><circle cx=\"160\" cy=\"210\" r=\"9\"/><circle cx=\"160\" cy=\"210\" r=\"3\"/><circle cx=\"150\" cy=\"300\" r=\"7\"/><circle cx=\"150\" cy=\"300\" r=\"2.5\"/><path d=\"M132 160 l-10 -6 l4 10 Z M150 250 l12 -4 l-6 10 Z M166 336 l-10 -2 l6 8 Z M170 150 l10 -6 l-2 10 Z\"/><path d=\"M126 240 c6 -8 14 -2 10 4 c-4 6 -12 2 -8 -4 M168 260 c6 -8 14 -2 10 4\"/></g><path d=\"M100 382 C130 389 170 389 200 382\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M116 62 L114 18 M184 62 L186 18\" stroke-width=\"2\"/><path d=\"M102 62 C96 82 100 108 114 140 C104 160 94 182 96 206 C98 246 108 282 114 312 C110 342 102 366 96 388 C130 396 170 396 204 388 C198 366 190 342 186 312 C192 282 202 246 204 206 C206 182 196 160 186 140 C200 108 204 82 198 62 Z\" fill=\"#fff\"/><path d=\"M98 76 L202 76\" stroke-width=\"1\"/><path d=\"M99 69 L201 69\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M108 62 C102 82 106 108 120 140 C110 160 100 182 102 206 C104 246 114 282 120 312 C116 342 108 366 102 382\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M192 62 C198 82 194 108 180 140 C190 160 200 182 198 206 C196 246 186 282 180 312 C184 342 192 366 198 382\" stroke-dasharray=\"1 3\" stroke-width=\"1.2\"/><path d=\"M150 60 L150 386\" stroke-width=\"0.8\"/><path d=\"M147 62 L147 205 M153 62 L153 205\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"208\" r=\"2\" stroke-width=\"1\"/><path d=\"M150 300 L150 386\" stroke-width=\"1.2\"/><path d=\"M146 300 L154 300\" stroke-width=\"1\"/><path d=\"M100 382 C130 389 170 389 200 382\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><rect x=\"30\" y=\"30\" width=\"240\" height=\"340\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M60 350 C90 300 80 250 120 210 C160 170 150 120 200 80 C220 64 236 60 250 58\"/><path d=\"M120 210 C100 200 90 180 96 160 M160 150 C180 150 196 160 204 176\" stroke-width=\"1\"/><g stroke-width=\"1.2\"><path d=\"M150 161 C155 131 185 153 159 167 M159 167 C188 163 177 198 155 177 M155 177 C169 204 131 204 145 177 M145 177 C123 198 112 163 141 167 M141 167 C115 153 145 131 150 161 M154 170 A4 4 0 1 0 154 170.1 M86 245 C89 229 105 241 91 249 M91 249 C106 246 100 265 89 254 M89 254 C96 268 76 268 83 254 M83 254 C72 265 66 246 81 249 M81 249 C67 241 83 229 86 245 M90 250 A4 4 0 1 0 90 250.1\"/></g><g stroke-width=\"1\"><path d=\"M90 290 l-24 -14 c4 18 12 24 24 14 Z M200 100 l26 -10 c-8 16 -16 18 -26 10 Z M100 140 l-20 6 c12 10 20 8 20 -6 Z\"/><circle cx=\"104\" cy=\"160\" r=\"6\"/><circle cx=\"196\" cy=\"176\" r=\"6\"/></g><path d=\"M230 300 c-20 -20 -40 0 -20 14 c20 14 40 -8 20 -24 c-14 -12 -36 -6 -40 10\" stroke-width=\"1\"/><g stroke-dasharray=\"1 3\" stroke-width=\"1.3\"><path d=\"M40 40 L260 40 M40 48 L260 48\"/></g></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk-backed duchess or stretch silk satin, blush",
+      "composition": "100% silk (or 95/5 silk/elastane stretch satin)",
+      "weight": "~120-160 gsm",
+      "width_cm": 140,
+      "consumption": 3.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        70
+      ],
+      "alternatives": [
+        "Polyester satin for toile and a lower-cost version"
+      ],
+      "notes": "Straight grain. Base for the overlay; cut with overlay as one."
+    },
+    {
+      "role": "embroidered overlay",
+      "name": "Silk organza, custom embroidered (gold metallic + rayon/silk threads)",
+      "composition": "Silk organza base; metallic polyester and viscose embroidery threads",
+      "weight": "~35 gsm base",
+      "width_cm": 140,
+      "consumption": 3.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        120,
+        300
+      ],
+      "alternatives": [
+        "Stock metallic embroidered tulle from a lace mill (verify motif is not a copy)",
+        "Hand goldwork (much slower, adds 60+ h)"
+      ],
+      "notes": "Embroidered panel-to-pattern on a multi-head machine from an original digitised motif; per-metre cost includes digitising amortised over one order. Planning figure only, quote required."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai or crepe-back satin lining",
+      "composition": "100% silk",
+      "weight": "~60 gsm",
+      "width_cm": 114,
+      "consumption": 2.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "corselette",
+      "name": "Cotton coutil",
+      "composition": "100% cotton herringbone",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza underlining for bodice",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Flat-back and sew-on crystals, mixed",
+      "spec": "Glass crystals 2-4 mm, clear, blush, aqua, amber; sew-on or hot-fix",
+      "qty": 2500,
+      "placement": "Neckline band, side-seam edging, scatter over embroidery",
+      "est_cost_each": [
+        0.02,
+        0.12
+      ]
+    },
+    {
+      "name": "Sequins",
+      "spec": "3-4 mm cupped sequins, gold and iridescent pink",
+      "qty": 6000,
+      "placement": "Highlights within embroidery and side-seam edging",
+      "est_cost_each": [
+        0.002,
+        0.01
+      ]
+    },
+    {
+      "name": "Seed pearls / glass pearls",
+      "spec": "2-4 mm ivory",
+      "qty": 400,
+      "placement": "Neckline scallops and band",
+      "est_cost_each": [
+        0.02,
+        0.08
+      ]
+    },
+    {
+      "name": "Seed and bugle beads",
+      "spec": "11/0 seed, 3 mm bugle, gold-lined and blush",
+      "qty": 1,
+      "placement": "Band, scallop edge, embroidery outlines (approx. 150 g)",
+      "est_cost_each": [
+        20,
+        60
+      ]
+    },
+    {
+      "name": "Gold bullion / purl",
+      "spec": "Smooth and check purl, gold",
+      "qty": 1,
+      "placement": "Neckline band base",
+      "est_cost_each": [
+        10,
+        40
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm, cut and tipped, 10 pcs 18-28 cm",
+      "qty": 10,
+      "placement": "Corselette seams",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Grosgrain waist stay",
+      "spec": "25 mm petersham with hook-and-eye",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "55 cm, blush",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Beading thread",
+      "spec": "Nylon beading thread size D, blush/gold",
+      "qty": 3,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Embroidery",
+      "spec": "Digitise original motif placed to the graded pattern pieces (engineered placement, motif crossing seams matched). Embroider on organza in panels before cutting; press face down on towelling."
+    },
+    {
+      "area": "Cutting",
+      "spec": "Lay embroidered organza over satin, thread-trace pattern lines, hand-baste layers together (flatlining). Cut 2.5 cm seam allowances for fitting."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Princess-seamed bodice, organza underlined. Separate coutil corselette with 10 spiral steels in channels, waist stay; corselette attached at neckline and waist."
+    },
+    {
+      "area": "Seams",
+      "spec": "Embroidery cut back from seam allowance, seam sewn, motifs re-appliqued by hand across seams so pattern reads continuous. Press open on a needle board."
+    },
+    {
+      "area": "Hand embellishment",
+      "spec": "Done after seaming and first fitting: neckline band, scallop edge, side-seam crystal edging, then scatter crystals/sequins on embroidery. Work on a frame where possible; keep 1.5 cm clear at zip and hem."
+    },
+    {
+      "area": "Straps",
+      "spec": "0.6 cm ivory satin rouleau, inserted between shell and lining, length set at fitting."
+    },
+    {
+      "area": "Closure and lining",
+      "spec": "Invisible zip CB to hip; silk lining bagged at neckline, hand-felled at zip; lining hem free 2 cm shorter."
+    },
+    {
+      "area": "Hem",
+      "spec": "Horsehair braid 2.5 cm in trumpet hem, hand blind-stitched; CB vent 25 cm with mitred corners."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Knee",
+      "how": "Across at 58 cm below waist, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 3
+    },
+    {
+      "code": "E",
+      "name": "Front length",
+      "how": "Top of CF neckline to hem",
+      "base": 140,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 190,
+      "tol": 3,
+      "grade": 5
+    },
+    {
+      "code": "G",
+      "name": "Strap length",
+      "how": "Front to back strap seam",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "H",
+      "name": "Neckline band depth",
+      "how": "Top of scallop to lower edge of jewelled band at CF",
+      "base": 5,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor length (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Tea length with soft flare",
+          "instructions": "Shorten 30 cm; flare starts 10 cm higher; embroidery and edging stop at new hem.",
+          "pom_delta": {
+            "E": -30,
+            "F": -20
+          },
+          "material_delta": -0.7,
+          "labour_delta_minutes": -600
+        },
+        {
+          "id": "train",
+          "label": "Floor with 30 cm sweep train",
+          "instructions": "Extend CB panels to a 30 cm train; add embroidery panel to train; add bustle loop.",
+          "pom_delta": {
+            "F": 60
+          },
+          "material_delta": 0.8,
+          "labour_delta_minutes": 900,
+          "cost_delta": [
+            90,
+            220
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embellishment",
+      "label": "Embellishment density",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full hand highlights (base)"
+        },
+        {
+          "id": "light",
+          "label": "Embroidery plus edging only",
+          "instructions": "Keep neckline band and side-seam edging; omit crystal/sequin scatter on the embroidery.",
+          "labour_delta_minutes": -2400,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "couture",
+          "label": "Couture density",
+          "instructions": "Double scatter density on bodice and hip; add 3D appliqued blossoms at neckline.",
+          "labour_delta_minutes": 3000,
+          "cost_delta": [
+            80,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "rouleau",
+      "choices": [
+        {
+          "id": "rouleau",
+          "label": "0.6 cm ivory rouleau (base)"
+        },
+        {
+          "id": "beaded",
+          "label": "Beaded crystal chain straps",
+          "instructions": "Replace rouleau with hand-strung crystal straps on elastic-free nylon core; reinforce anchors.",
+          "labour_delta_minutes": 120,
+          "cost_delta": [
+            15,
+            45
+          ]
+        },
+        {
+          "id": "strapless",
+          "label": "Strapless",
+          "instructions": "Omit straps; raise corselette 1 cm at sides and add silicone gripper at top edge.",
+          "pom_delta": {
+            "G": -36
+          },
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit through knee",
+      "default": "column",
+      "choices": [
+        {
+          "id": "column",
+          "label": "Column to knee (base, ~6 cm hip ease)"
+        },
+        {
+          "id": "mermaid",
+          "label": "Tighter mermaid",
+          "instructions": "Take knee in 6 cm, increase trumpet flare; CB vent becomes a godet.",
+          "pom_delta": {
+            "D": -6,
+            "F": 30
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 60
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush with gold",
+    "Ivory with gold",
+    "Champagne with silver",
+    "Powder blue with gold"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Thigh",
+    "Knee",
+    "Shoulder to bust point",
+    "Shoulder to waist (front and back)",
+    "Waist to floor (in shoes)",
+    "Height"
+  ],
+  "labour_minutes": [
+    4800,
+    9600
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Couture/bridal atelier with a beading room. Toile in satin, two fittings (toile, then seamed before embellishment), final fitting before hem. Embroidery outsourced to a multi-head embroiderer; hand beading 60-140 h in-house or by a specialist beader."
+    },
+    "mtm_factory": {
+      "notes": "Only suitable for an MTM factory with an embellishment unit (evening/bridal). Engineered embroidery needs pattern-to-client before digitising, which adds 1-2 weeks."
+    },
+    "bulk_factory": {
+      "notes": "Bulk embellished eveningwear factories exist but motifs would be repeated; for one-offs not cost-effective. Fix embellishment map per size.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Embroidery motif continuous across seams within 3 mm; no cut threads visible",
+    "Every crystal tested: no loose stones when brushed with palm; knots every 3-5 beads",
+    "Side-seam edging straight and symmetrical left/right within 3 mm",
+    "Neckline scallops even; band depth within tolerance",
+    "Corselette boning does not show through shell; no ridge at waist stay",
+    "Zip runs freely without catching beads; hem level on the client in shoes",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Specialist dry clean only, beaded items service. Store flat or on a padded hanger with straps relieved by hanging loops; never iron on the face.",
+  "labels": "Main woven label at CB lining; care/content label at left side seam of lining.",
+  "packaging": "Wrapped in acid-free tissue between all beaded layers, laid flat in a gown box.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShyFv6I5pu5VHG6Rsyb88VclztxtTWVPtpVWXhE4mOawUSyO/ (fancy-dresses-22.jpg)",
+    "ip_notes": "Silhouette (strappy column/trumpet gown with jewelled neckline band and beaded seams) is generic. The pin's embroidery artwork is not copied: the motif here is an original camellia, ginkgo and spiral-vine design to be drawn and digitised by our designer, keeping only the type (metallic floral embroidery with hand beading), density, palette and placement. No labels or logos reproduced."
+  },
+  "open_questions": [
+    "Embroiderer for engineered placement on organza and their digitising fee",
+    "Specialist beader capacity and hourly rate for 60-140 h",
+    "Client preference: stretch satin (comfort) or silk duchess (structure)"
+  ]
+}

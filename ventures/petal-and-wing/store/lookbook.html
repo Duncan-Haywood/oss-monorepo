@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Lookbook | Petal &amp; Wing</title>
+  <meta name="description" content="AI visualisations of made-to-measure Petal &amp; Wing pieces, by category. Every image is labelled; the made piece will differ.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .lb-grid { list-style: none; margin: 0; padding: 0; }
+    .lb-grid > li { display: flex; min-width: 0; }
+    .lb-item { flex: 1; margin: 0; display: flex; flex-direction: column; }
+    .lb-item .card__media { display: block; }
+    .lb-item .card__title { color: var(--ink); text-decoration: none; }
+    .lb-item .card__title:hover { color: var(--accent); }
+    .lb-note { font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; }
+    .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-block: var(--s-4); }
+    .lb-bar p { margin: 0; }
+    .lb-notes { margin-bottom: var(--s-4); }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/lookbook.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are the lookbook images photographs?", "acceptedAnswer": {"@type": "Answer", "text": "No. They are AI visualisations made from each piece's specification, and every one is labelled. Your piece is made to your measurements, so the fabric, fit and drape you receive can differ from the image."}}, {"@type": "Question", "name": "Why do some pieces show a sketch instead of a photo?", "acceptedAnswer": {"@type": "Answer", "text": "Images are generated collection by collection. Until a piece has one, the lookbook shows its technical flat sketch, the same drawing the maker works from."}}, {"@type": "Question", "name": "Can I see a piece on my own photo?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. A private try-on on your own photo is planned; until then, the flat sketch and the measurements table describe exactly what will be made."}}]}</script>
+</head>
+<body data-page="lookbook">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Lookbook</p>
+      <h1>How the pieces could look</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Every image here is an AI visualisation made from our own specs, not a
+        photograph of a made piece. Your piece is cut to your measurements, so colour, drape and
+        fit will differ.</p>
+    </header>
+
+    <section class="container" aria-labelledby="lb-title">
+      <h2 class="visually-hidden" id="lb-title">Gallery</h2>
+      <div class="lb-notes">
+        <div class="notice" id="lb-ai-note" hidden>
+          <p>Each image carries an <span class="ai-badge">AI visualisation</span> badge and names
+            the image model that made it where we have it on record.</p>
+        </div>
+        <div class="notice" id="lb-empty-note" hidden><p></p></div>
+      </div>
+      <div class="chips chips--scroll" id="lb-cat" role="group" aria-label="Category"></div>
+      <div class="lb-bar">
+        <p id="lb-status" role="status" aria-live="polite">Loading the lookbook…</p>
+        <a class="btn btn--ghost btn--sm" href="shop.html">Shop the collection</a>
+      </div>
+      <ul class="grid lb-grid" id="lb-grid"></ul>
+    </section>
+
+    <section class="section" id="questions" aria-labelledby="questions-title">
+      <div class="container">
+        <h2 id="questions-title">Questions</h2>
+        <h3>Are the lookbook images photographs?</h3>
+        <p>No. They are AI visualisations made from each piece&#x27;s specification, and every one is labelled. Your piece is made to your measurements, so the fabric, fit and drape you receive can differ from the image.</p>
+        <h3>Why do some pieces show a sketch instead of a photo?</h3>
+        <p>Images are generated collection by collection. Until a piece has one, the lookbook shows its technical flat sketch, the same drawing the maker works from.</p>
+        <h3>Can I see a piece on my own photo?</h3>
+        <p>Not yet. A private try-on on your own photo is planned; until then, the flat sketch and the measurements table describe exactly what will be made.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

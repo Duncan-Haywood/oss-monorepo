@@ -406,6 +406,11 @@ export const winEstimateSchema = z
      * with job costing). Left out, true.
      */
     subcontracts: z.boolean().optional(),
+    /**
+     * Each supplier named on a material or equipment line becomes a purchase order on the job for
+     * its quote (on plans with job costing). Left out, true.
+     */
+    purchaseOrders: z.boolean().optional(),
   })
   .strict();
 export type EstimateInputBody = z.infer<typeof estimateSchema>;

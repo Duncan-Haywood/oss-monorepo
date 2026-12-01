@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy (draft) | Petal &amp; Wing</title>
+  <meta name="description" content="How Petal &amp; Wing handles your data: cart, measurements and profile stay in your browser until you send an order. No tracking cookies.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .lg-wrap { max-width: 820px; }
+    .lg-toc { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+    .lg-toc a { display: inline-flex; align-items: center; min-height: 44px; }
+    .lg-body section { scroll-margin-top: var(--s-4); padding-top: var(--s-5); }
+    .lg-body h2 { margin: 0 0 var(--s-3); }
+    .lg-body ul { padding-left: 1.2em; }
+    .lg-body li { margin-bottom: 6px; }
+    .lg-draft { margin-top: var(--s-4); }
+    .lg-draft strong { display: block; margin-bottom: 4px; }
+    .lg-meta { font-size: var(--fs-sm); color: var(--muted); }
+    .lg-table td:first-child { font-weight: 600; }
+    .lg-table code { font-size: var(--fs-xs); word-break: break-all; }
+    .lg-usage-table { margin-top: var(--s-3); }
+    .lg-usage-table td.num, .lg-usage-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+</head>
+<body data-page="privacy">
+  <main id="main">
+    <header class="hero container lg-wrap">
+      <p class="eyebrow">Draft for legal review</p>
+      <h1>Privacy</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">This store is local-first. Your cart, measurements and profile stay in this browser until you
+        choose to send an order. This page says what is kept where, what leaves your device and when.</p>
+      <div class="notice notice--warning lg-draft" role="note">
+        <p><strong>Draft for legal review.</strong> This page is a working draft and has not yet been reviewed by
+          a lawyer. It is not legal advice. It describes how the store's code behaves today.</p>
+      </div>
+      <ul class="lg-toc" aria-label="On this page">
+        <li><a class="chip" href="#local">In your browser</a></li>
+        <li><a class="chip" href="#sent">When you send an order</a></li>
+        <li><a class="chip" href="#cookies">Cookies</a></li>
+        <li><a class="chip" href="#usage">Usage counts</a></li>
+        <li><a class="chip" href="#tryon">Try-on photos</a></li>
+        <li><a class="chip" href="#control">Your controls</a></li>
+      </ul>
+    </header>
+
+    <div class="container lg-wrap prose lg-body">
+      <section id="local" aria-labelledby="local-title">
+        <h2 id="local-title">1. What stays in your browser</h2>
+        <p>While you browse, configure pieces, plan a wardrobe and measure yourself, everything you enter is saved
+          in this browser's own storage (<code>localStorage</code>) on this device. It is not sent to us or to
+          anyone else. Clearing your site data, or using another browser or device, starts afresh.</p>
+        <div class="table-wrap">
+          <table class="table lg-table">
+            <thead><tr><th scope="col">What</th><th scope="col">Why</th></tr></thead>
+            <tbody>
+              <tr><td>Cart <code>pw.cart.v1</code></td><td>The pieces, options, colours and quantities you chose.</td></tr>
+              <tr><td>Measurements <code>pw.measure.v1</code></td><td>Your body measurements and units, so you only measure once.</td></tr>
+              <tr><td>Checkout details <code>pw.checkout.v1</code></td><td>Name, email, phone and notes you typed at checkout, and your last order number.</td></tr>
+              <tr><td>Wardrobe plans <code>pw.plan.v1</code>, <code>pw.plans.v1</code></td><td>Your wardrobe plan and saved copies.</td></tr>
+              <tr><td>Past orders <code>pw.orders.v1</code></td><td>Copies of order files you created or added, so you can track them.</td></tr>
+              <tr><td>Usage counts <code>pw.usage.v1</code>, <code>pw.usage.off</code></td><td>Anonymous counts and your opt-out (see <a href="#usage">usage counts</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lg-meta" data-pv-keys aria-live="polite"></p>
+      </section>
+
+      <section id="sent" aria-labelledby="sent-title">
+        <h2 id="sent-title">2. What is sent when you submit an order</h2>
+        <p>Nothing leaves your device until you choose to send an order. At that point the store creates an
+          <strong>order file</strong> containing:</p>
+        <ul>
+          <li>your name, email, and, if you gave them, phone and notes;</li>
+          <li>the pieces, options, colours, quantities and estimated prices in your cart;</li>
+          <li>the measurements those pieces need, and your size and units;</li>
+          <li>an order number and the date.</li>
+        </ul>
+        <p><strong>Until online checkout opens</strong>, "Request your quote" only downloads that file to your
+          device. It reaches us only if you send it to us yourself, by email.</p>
+        <p><strong>When online checkout is open</strong>, the deposit button takes you to a hosted checkout run by
+          a payment provider, with your order number attached. The provider handles your payment details under
+          its own privacy policy; Petal &amp; Wing never sees or stores your card number.</p>
+        <p>We use what you send only to quote, make, fit and deliver your order, and to contact you about it. The
+          makers who work on your order see the measurements and details they need for it. We don't sell your data
+          or use your measurements for anything else. How long we keep order records, and who the data
+          controller is: <em>[to be completed in legal review]</em>.</p>
+      </section>
+
+      <section id="cookies" aria-labelledby="cookies-title">
+        <h2 id="cookies-title">3. No tracking cookies</h2>
+        <p>The store sets no cookies and uses no advertising, analytics or social-media trackers, pixels or
+          fingerprinting.</p>
+        <p>Like any website, the server that delivers these pages may keep standard access logs (such as IP
+          address, time and page requested) for security and running the service. The home page loads its
+          typefaces from Google Fonts, which means your browser asks Google's servers for them; other pages use
+          the fonts already on your device.</p>
+      </section>
+
+      <section id="usage" aria-labelledby="usage-title">
+        <h2 id="usage-title">4. Anonymous usage counts</h2>
+        <p>To learn which pages and features are used, the store counts events (for example "a page was viewed"
+          or "an order file was downloaded") by name and day. These counts:</p>
+        <ul>
+          <li>are kept <strong>only in this browser</strong> and are never sent anywhere;</li>
+          <li>never include what you typed, your measurements, pieces, prices or order contents;</li>
+          <li>are deleted after 90 days;</li>
+          <li>are off when your browser sends Do Not Track or Global Privacy Control;</li>
+          <li>can be turned off here or in the footer of every page. Turning them off deletes the counts kept.</li>
+        </ul>
+        <div class="card card--panel">
+          <p data-pv-usage-status aria-live="polite">Checking whether usage counts are on…</p>
+          <div class="btn-row">
+            <button type="button" class="btn" data-pv-usage-toggle hidden>Turn off</button>
+            <button type="button" class="btn btn--ghost" data-pv-usage-clear hidden>Delete counts</button>
+          </div>
+          <div data-pv-usage-list></div>
+        </div>
+      </section>
+
+      <section id="tryon" aria-labelledby="tryon-title">
+        <h2 id="tryon-title">5. Try-on photos (optional)</h2>
+        <p>If you ask to see a piece on yourself, you send us a photo for that purpose. Then:</p>
+        <ul>
+          <li>we use it only with your consent, recorded on your order;</li>
+          <li>to make the preview, the photo is sent to an AI image service (Amazon Bedrock, run by Amazon Web
+            Services) under that provider's terms. The result is labelled "AI visualisation";</li>
+          <li>your photo and the preview are private to you and your order. They are never published on this site,
+            used in marketing or used for training, and never stored in our code repository;</li>
+          <li>we delete the photo and the preview [N] days after your order is delivered, or sooner if you ask.
+            <span class="lg-meta">[legal review: retention period]</span></li>
+        </ul>
+        <p>A face photo is sensitive personal data in some places. You never have to send one: every piece can be
+          ordered without a try-on.</p>
+      </section>
+
+      <section id="control" aria-labelledby="control-title">
+        <h2 id="control-title">6. Your controls</h2>
+        <ul>
+          <li><strong>See, export or delete everything stored here:</strong> your <a href="account.html">account
+            page</a> lets you download all of it as one file, import it on another device, or delete it.</li>
+          <li><strong>Order data you sent us:</strong> you can ask to see, correct or delete it.
+            <span data-pv-contact>The contact address is being set up and will appear here.</span></li>
+          <li>Your rights depend on the law where you live; nothing here limits them.</li>
+        </ul>
+        <p class="lg-meta">Draft dated 1 December 2026. See also the <a href="terms.html">custom-order terms</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { setHTML } from './assets/layout.js';
+    import * as usage from './assets/usage.js';
+    import { esc } from './assets/layout.js';
+
+    const $ = (s) => document.querySelector(s);
+    const storage = (() => { try { return globalThis.localStorage || null; } catch { return null; } })();
+
+    function renderKeys() {
+      const el = $('[data-pv-keys]');
+      if (!storage) { el.textContent = 'This browser is not letting the store save anything, so nothing is kept here.'; return; }
+      let n = 0;
+      try {
+        for (let i = 0; i < storage.length; i++) if (String(storage.key(i)).startsWith('pw.')) n++;
+      } catch { /* blocked */ }
+      el.textContent = n
+        ? `Right now this browser holds ${n} Petal & Wing item${n === 1 ? '' : 's'}.`
+        : 'Right now this browser holds no Petal & Wing data.';
+    }
+
+    function renderUsage() {
+      const status = $('[data-pv-usage-status]');
+      const toggle = $('[data-pv-usage-toggle]');
+      const clear = $('[data-pv-usage-clear]');
+      const list = $('[data-pv-usage-list]');
+      const blocked = usage.browserOptedOut();
+      const on = usage.isEnabled();
+      if (!storage) status.textContent = 'Usage counts are off: this browser is not letting the store save anything.';
+      else if (blocked) status.textContent = 'Usage counts are off because your browser asks not to be tracked.';
+      else status.textContent = on ? 'Usage counts are on in this browser.' : 'Usage counts are off in this browser.';
+      toggle.hidden = !storage || blocked;
+      toggle.textContent = on ? 'Turn off and delete counts' : 'Turn on';
+      const rows = usage.summary();
+      clear.hidden = !rows.length;
+      setHTML(list, rows.length
+        ? `<div class="table-wrap lg-usage-table"><table class="table"><caption class="visually-hidden">Usage counts kept in this browser</caption>
+<thead><tr><th scope="col">Day</th><th scope="col">Event</th><th scope="col" class="num">Count</th></tr></thead><tbody>${
+            rows.slice(-50).reverse().map((r) => `<tr><td>${esc(r.day)}</td><td>${esc(r.event)}</td><td class="num">${esc(r.n)}</td></tr>`).join('')
+          }</tbody></table></div>`
+        : '<p class="lg-meta">No counts are kept in this browser.</p>');
+    }
+
+    $('[data-pv-usage-toggle]').addEventListener('click', () => {
+      usage.setEnabled(!usage.isEnabled());
+      renderUsage(); renderKeys();
+    });
+    $('[data-pv-usage-clear]').addEventListener('click', () => {
+      usage.clear();
+      renderUsage(); renderKeys();
+    });
+
+    (async () => {
+      try {
+        const r = await fetch('config.json', { cache: 'no-cache' });
+        if (!r.ok) return;
+        const cfg = await r.json();
+        const email = typeof cfg.contactEmail === 'string' && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(cfg.contactEmail) ? cfg.contactEmail : null;
+        if (email) {
+          const span = $('[data-pv-contact]');
+          span.textContent = 'Write to ';
+          const a = document.createElement('a');
+          a.href = `mailto:${encodeURIComponent(email).replaceAll('%40', '@')}`;
+          a.textContent = email;
+          span.append(a, '.');
+        }
+      } catch { /* the placeholder stays */ }
+    })();
+
+    renderKeys();
+    renderUsage();
+  </script>
+</body>
+</html>
