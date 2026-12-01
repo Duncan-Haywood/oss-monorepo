@@ -13,6 +13,7 @@ import { GettingStartedPanel } from "../components/getting-started";
 import { LowerTierToChaseAlert } from "../components/lower-tier-waivers";
 import { OuterLimitInput, PayTermsBasisSelect } from "../components/pay-terms";
 import { OverdueRfisAlert } from "../components/rfis";
+import { StateSelect } from "../components/state-select";
 import { SubmittalsToChaseAlert } from "../components/submittals-to-chase";
 import { api, orgPath } from "../lib/api";
 
@@ -26,6 +27,7 @@ const empty = {
   gcPmEmail: "",
   ownerName: "",
   architectName: "",
+  location: "",
   propertyState: "",
   propertyCounty: "",
   propertyCity: "",
@@ -64,6 +66,7 @@ export function OrgPage() {
         );
       }
       const place = newJobPlace({
+        address: f.location,
         state: f.propertyState,
         county: f.propertyCounty,
         city: f.propertyCity,
@@ -260,14 +263,26 @@ export function OrgPage() {
           {field("architectName", "Architect / engineer")}
           {/* Asked once here so the lien deadline and every state form that prints the county or
               town start filled (job-county-town); the job page's lien panel changes them later. */}
+          {field(
+            "location",
+            "Job address (optional, printed on change orders, RFIs and daily reports)",
+            {
+              maxLength: 300,
+              placeholder: "e.g. 1200 Peachtree St NE",
+              autoComplete: "off",
+            },
+          )}
           <div className="flex flex-wrap gap-2">
-            <span className="w-20">
-              {field("propertyState", "State", {
-                maxLength: 2,
-                placeholder: "GA",
-                className: "input uppercase",
-                "aria-label": "State the property is in (two letters, optional)",
-              })}
+            <span className="block w-full text-sm sm:w-48">
+              <label htmlFor="new-project-state" className="text-slate-600">
+                State
+              </label>
+              <StateSelect
+                id="new-project-state"
+                value={f.propertyState}
+                onChange={(code) => setF({ ...f, propertyState: code })}
+                ariaLabel="State the property is in (optional)"
+              />
             </span>
             <span className="min-w-0 flex-1">
               {field("propertyCounty", "County", {

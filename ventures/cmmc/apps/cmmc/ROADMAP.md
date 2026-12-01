@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Counterfeit parts front door (2026-12-01, counterfeit-parts-prevention, marketing site): the "counterfeit-parts register
+  on the 8.1.4 row" from ISO 9001 part 3's Next item, started as a free page and workbook rather than an app feature nobody
+  has asked for yet. `/counterfeit-parts-prevention` says which rules reach a small shop (FAR 52.246-26 for any item, bar
+  stock and fasteners included, flowed down for higher-level quality and critical items and not for commercial products;
+  DFARS 252.246-7008 and -7007 for electronic parts, 7007 only from CAS-covered primes and never in small business
+  set-asides), the 60-day notice and GIDEP report, and the twelve 7007(c) areas as an outline for a small shop's
+  procedure, all quoted from eCFR text saved in `apps/cmmc-site/fixtures/counterfeit/` (hash-pinned). The free
+  `counterfeit-parts-register.xlsx` keeps suspect items with their report-by date and a check, sources in the 7008 order,
+  and alert screening. `apps/cmmc-site/src/counterfeit-parts.mjs`, `test/counterfeit-parts.test.mjs` (LibreOffice
+  recalculation). Not done: a register inside the app (the 8.1.4 row takes the file as evidence today), if aerospace
+  shops ask; the GIDEP report itself stays with the shop.
+
 - Free management review template (2026-12-01, management-review-template, front door for the Level 2 + Quality
   plan): the marketing site's `/iso-9001-management-review-template` serves a free .xlsx of the minutes, with this
   app's twelve inputs and three decisions in its order and words (`apps/cmmc-site/src/management-review.mjs`;
@@ -333,7 +345,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
   format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
   free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
-  never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+  never come here. Hashing files that live only in the shop's systems from inside the app: done 2026-11-30, kept artifacts (artifact-hash-only-records, above).
 - Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
   requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
   count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1

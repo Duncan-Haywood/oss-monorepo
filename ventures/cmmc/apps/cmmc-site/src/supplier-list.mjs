@@ -623,6 +623,9 @@ sends, the level flowed down, the supplier's CMMC status and whether it is curre
   raised against them. ISO 9001 sets no interval.</li>
   <li><strong>Your customer's flow-downs</strong>: a prime's purchase order terms often name approved sources for special
   processes; the Customer-directed source basis marks those.</li>
+  <li><strong>For aerospace and defense parts, where each source sits</strong>: the maker or its authorized distributor, or a
+  broker you vouch for. The free <a href="/counterfeit-parts-prevention">counterfeit parts register</a> keeps that order of
+  sources, the suspect items and the 60-day report FAR 52.246-26 asks for.</li>
 </ul>
 <h2>What a prime or CMMC assessor looks for</h2>
 <ul>

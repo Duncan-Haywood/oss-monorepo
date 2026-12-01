@@ -81,8 +81,11 @@ it("saves the state and last day through the job's PATCH", async () => {
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
   show(project({}));
-  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
-    target: { value: "tx" },
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "TX" },
+  });
+  fireEvent.change(screen.getByLabelText("Street address of the job"), {
+    target: { value: " 500 Congress Ave " },
   });
   fireEvent.change(screen.getByLabelText("Last day you furnished labor or materials"), {
     target: { value: "2026-10-31" },
@@ -94,6 +97,7 @@ it("saves the state and last day through the job's PATCH", async () => {
   expect(init.method).toBe("PATCH");
   expect(JSON.parse(String(init.body))).toEqual({
     lienState: "TX",
+    location: "500 Congress Ave",
     propertyCounty: null,
     propertyCity: null,
     lienResidential: false,
@@ -105,6 +109,18 @@ it("saves the state and last day through the job's PATCH", async () => {
     publicOwner: null,
     millerTier: null,
   });
+});
+
+it("offers every state in a picker, counted states first, and keeps an unlisted saved code", () => {
+  show(project({ lienState: "PR" }));
+  const select = screen.getByLabelText("State the property is in") as unknown as HTMLSelectElement;
+  expect(select.value).toBe("PR");
+  const groups = [...select.querySelectorAll("optgroup")].map((g) => g.label);
+  expect(groups).toEqual(["Lien deadline counted", "No lien deadline in PayApps yet"]);
+  expect(select.querySelectorAll("optgroup option")).toHaveLength(51);
+  expect(
+    select.querySelector('optgroup[label="Lien deadline counted"] option[value="GA"]'),
+  ).toBeTruthy();
 });
 
 it("shows the Miller Act notice on a federal job, not a lien", () => {
@@ -274,8 +290,8 @@ it("asks the property type on a private Missouri job and saves it with the job's
   show(project({}));
   // Not asked until the state is one whose waiver form turns on it.
   expect(screen.queryByLabelText("What kind of property")).toBeNull();
-  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
-    target: { value: "mo" },
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "MO" },
   });
   fireEvent.change(screen.getByLabelText("What kind of property"), {
     target: { value: "new_residential" },
@@ -313,8 +329,8 @@ it("asks about the notice of contract on a private Massachusetts job and saves t
   show(project({}));
   // Not asked until the job is in Massachusetts.
   expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
-  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
-    target: { value: "ma" },
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "MA" },
   });
   fireEvent.change(screen.getByLabelText("Notice of contract filed or recorded"), {
     target: { value: "yes" },
@@ -387,8 +403,8 @@ it("asks about Georgia's notice of commencement on a private Georgia job and sav
     .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
   show(project({}));
   expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
-  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
-    target: { value: "ga" },
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "GA" },
   });
   // The contractor's address is asked only once a notice was filed.
   expect(

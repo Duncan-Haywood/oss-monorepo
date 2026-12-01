@@ -11,6 +11,7 @@
 // by starting alternate courses on a different joist, and every end joint
 // lands on a joist centre. Lumber goes out as cut rows that `takeoff(plan,
 // floorCuts(...))` pools with the walls; sheets are their own order.
+import { sheetSettingErrors, textNumberErrors } from "./numfields.mjs";
 import { THICK, EPS, DEPTH, optimizeStock, formatLength, formatInches } from "./engine.mjs";
 
 const DOUBLE = 2 * THICK;
@@ -33,6 +34,8 @@ export function validateFloor(f, plan) {
   if (!(f.depth >= 24 && f.depth <= 1200)) errors.push("Floor depth (the joist direction) must be between 2 ft and 100 ft.");
   if (!Object.hasOwn(DEPTH, f.joist)) errors.push(f.joist == null ? "Floor joist size is missing (for example \"2x10\")." : `Unknown joist size ${f.joist}.`);
   if (!(typeof f.spacing === "number" && f.spacing >= 4 && f.spacing <= 48)) errors.push("Joist spacing must be a number between 4 and 48 inches.");
+  errors.push(...sheetSettingErrors(f.sheet, "Floor"));
+  errors.push(...textNumberErrors(f, ["fastenerPrice", "adhesivePrice", "joistNailPrice"]));
   if (f.blockingRows != null && !(Number.isInteger(f.blockingRows) && f.blockingRows >= 0 && f.blockingRows <= 20)) errors.push("blockingRows must be a whole number from 0 to 20.");
   if (f.subfloorFasteners != null && typeof f.subfloorFasteners !== "boolean") errors.push("Subfloor fasteners must be true or false.");
   if (f.fastenerSpacing != null && !(f.fastenerSpacing >= 4 && f.fastenerSpacing <= 16)) errors.push("Fastener spacing must be between 4 and 16 inches.");

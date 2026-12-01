@@ -388,7 +388,7 @@ export const MODULES: readonly ModuleData[] = [
       "The estimate already holds the routing, so the floor's copy should not be typed again. Once a quote is won, the app prints a traveler per part from the quote's own operations, with no prices on it.",
     does: [
       "One sheet per part: customer, quote, PO, work order number and due date; quantity ordered and parts to start at the line's fallout",
-      "A work order number given when the quote is won: the next after your highest, from 1001, or the one you type from your own system; the packing slip and shop load carry it too",
+      "A work order number given when the quote is won: the next in your own series (a prefix such as WO- or 26-, counting from the number you set, 1001 if you set none), or the one you type from your own system; the packing slip and shop load carry it too",
       "The material, its stock description, the blank and the stock pieces or bars to pull, with a cut list for bar stock",
       "Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time",
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",

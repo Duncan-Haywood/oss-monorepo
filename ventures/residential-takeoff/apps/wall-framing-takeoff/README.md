@@ -560,9 +560,17 @@ pieces the takeoff already bought), the budget uses your typed prices plus what 
 and the card shows the same-scope totals, the split order, the line-by-line table, what only some
 yards priced and a CSV download. The page's own lumber table and prices are left as typed.
 `eval-yards-click.mjs` clicks it in Chromium and checks the page's totals equal the CLI's on the
-example house (1,232.90 and 1,308.00 on two invented lists). An outline roof's framing is chosen
-from the lumber table's lengths, not each yard's; its pieces are then bought from each yard's
-boards.
+example house (1,232.90 and 1,308.00 on two invented lists).
+
+An outline roof (2026-12-01, both the page and the CLI) is framed again on each yard's boards: its
+ridge splits at that yard's longest board, and a hip or rafter longer than every board the yard
+lists does not frame. When the roof frames at one yard and not at another, the comparison is
+refused, naming the yard and the member that is too long: the yard without the roof would
+otherwise leave its rafters, hips and valleys out and look cheaper. When it frames at no yard, the
+yards are compared without the roof's framing and the card says so. Before this, the page framed
+the roof once on its own lumber table: the 30 x 30 ft stair-step at 6:12, whose 198 in hips are
+longer than the table's 16 ft 2x8s, was compared at 1,143.02 for both of two yards that list 20 ft
+2x8s, against the CLI's 1,944.02 and 1,928.12 (`eval-yards-click.mjs`; `yards.test.mjs` for the CLI).
 
 ## Verification
 

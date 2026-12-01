@@ -43,15 +43,23 @@ describe("propertyPlacePrefill", () => {
 describe("the new-job form's state, county and city", () => {
   it("sends the state upper-cased and blanks as null", () => {
     expect(newJobPlace({ state: " ga ", county: " Fulton County ", city: " Atlanta " })).toEqual({
+      location: null,
       lienState: "GA",
       propertyCounty: "Fulton County",
       propertyCity: "Atlanta",
     });
     expect(newJobPlace({ state: "", county: " ", city: "" })).toEqual({
+      location: null,
       lienState: null,
       propertyCounty: null,
       propertyCity: null,
     });
+  });
+
+  it("sends the street address as the job's location, trimmed, a blank as null", () => {
+    const place = (address: string) => newJobPlace({ address, state: "", county: "", city: "" });
+    expect(place("  1200 Peachtree St NE ").location).toBe("1200 Peachtree St NE");
+    expect(place("   ").location).toBeNull();
   });
 
   it("refuses a state that is not two letters, in words", () => {
@@ -64,9 +72,15 @@ describe("the new-job form's state, county and city", () => {
       name: "Harbor Lofts",
       gcName: "Example Builders",
       originalContractSumCents: 100,
-      ...newJobPlace({ state: "ga", county: "Fulton County", city: "Atlanta" }),
+      ...newJobPlace({
+        address: " 1200 Peachtree St NE ",
+        state: "ga",
+        county: "Fulton County",
+        city: "Atlanta",
+      }),
     };
     expect(projectSchema.parse(body)).toMatchObject({
+      location: "1200 Peachtree St NE",
       lienState: "GA",
       propertyCounty: "Fulton",
       propertyCity: "Atlanta",
