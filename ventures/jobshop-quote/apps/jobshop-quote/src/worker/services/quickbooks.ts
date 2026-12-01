@@ -53,7 +53,7 @@ import { AppError, badRequest, conflict } from "../lib/errors";
 import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
-import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
+import { clearFileExport, fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
 import { assertNotSampleQuote } from "./rfq";
@@ -326,6 +326,22 @@ export async function quoteQuickBooks(
     defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
     inFile: files.get(quoteId) ?? null,
   };
+}
+
+/**
+ * "Not imported": forgets that this quote went into a QuickBooks file (docs/QUICKBOOKS.md, "Which
+ * quotes went into a file"), for the bookkeeper whose import failed or who never used the file, so
+ * the quote log's batch card ticks it again. Any member, like the download it undoes; a quote of
+ * another shop is a 404 and nothing is touched. Returns the card's data, now without the note.
+ */
+export async function clearQuoteFileExport(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+): Promise<QuoteQuickBooksDto> {
+  await getQuote(ctx, orgId, quoteId);
+  await clearFileExport(ctx, orgId, quoteId);
+  return quoteQuickBooks(ctx, orgId, quoteId);
 }
 
 /**

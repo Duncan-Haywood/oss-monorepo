@@ -296,4 +296,30 @@ describe("won quotes for one QuickBooks file", () => {
     );
     expect(qb.inFile).toBeNull();
   });
+
+  it("forgets a file record on 'not imported', for this shop only", async () => {
+    const { t, a, b } = await shop();
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await batch(t, "csv", { quoteIds: [a.id, b.id], dueDays: 30 })).status).toBe(200);
+    const unmark = (tenant: Tenant, id: string, as = tenant.userId) =>
+      api(tenant.path(`/quotes/${id}/quickbooks-file`), { method: "DELETE", as });
+
+    // Another shop cannot clear it, or learn the quote exists.
+    const other = await setupTenant();
+    const res = await unmark(other, a.id);
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain("Example Robotics");
+
+    // Any member can, like the download it undoes; the card's data comes back without the note.
+    const qb = await json<QuoteQuickBooksDto>(unmark(t, a.id, viewer));
+    expect(qb.inFile).toBeNull();
+    let by = new Map((await list(t)).items.map((i) => [i.quoteId, i]));
+    expect(by.get(a.id)?.inFile).toBeNull();
+    expect(by.get(b.id)?.inFile).toMatchObject({ format: "csv" });
+
+    // Again is harmless.
+    expect((await unmark(t, a.id)).status).toBe(200);
+    by = new Map((await list(t)).items.map((i) => [i.quoteId, i]));
+    expect(by.get(b.id)?.inFile).not.toBeNull();
+  });
 });

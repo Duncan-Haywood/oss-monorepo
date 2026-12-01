@@ -998,7 +998,16 @@ checks the pair. No customers yet.
   QuickBooks card says when it was downloaded and by whom. A reminder, never a refusal (a download
   is not an import). `services/quickbooks-exports.ts`; worker tests in
   `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
-  browser test, a "mark as not imported" action (downloading again is the workaround).
+  browser test, a "mark as not imported" action (landed next entry).
+- "Not imported" for a QuickBooks file (2026-11-30, every plan, claim `quickbooks-export-unmark`;
+  docs/QUICKBOOKS.md, "Which quotes went into a file"). Why: when an import failed or the file was
+  never used, the only way to get the quote ticked again was another download, which wrote a false
+  record. The quote's file note has "Mark as not imported" and each batch row a "not imported"
+  link; `DELETE /quotes/:id/quickbooks-file` (any member, another shop's quote a 404, repeat a
+  no-op) forgets the record and the batch card ticks the quote again. Also fixed the quote card's
+  stale "Nothing is recorded here" line. `clearFileExport`, `clearQuoteFileExport`; worker test in
+  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
+  browser test, who cleared it (the row is deleted, not kept as history).
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won
