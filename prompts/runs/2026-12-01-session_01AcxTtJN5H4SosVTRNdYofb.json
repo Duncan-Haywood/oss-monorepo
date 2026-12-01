@@ -52,6 +52,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Start here' pointed at einvoice 'Not done' items that a parallel run had already claimed under another slug (pl-smallest-wave-client-size); the NEAR check caught it only at claim time."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "Every new page rewrites every page's nav block, so parallel page PRs leave main red after the second merges. A scheduled rebuild or a CI step that regenerates the block would remove the race (software for the routine)."
     }
   ],
   "deviations": [
@@ -66,6 +70,12 @@
       "why": "No new blog post: the change is a product feature; the customer-facing write-up is the paragraph added to einvoice-site's accountants page in four languages.",
       "did": "Extended the accountants marketing page instead of a post.",
       "result": "Site tests pass."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "main was red on pay-app-guides page.test.mjs: PRs #20895, #20906 and #20907 each ran nav.mjs before the others merged, so three pages' all-guides blocks were stale and every PR touching ventures failed changed-ventures.",
+      "did": "Ran `node nav.mjs` in ventures/pay-app-guides in this PR (6 added nav links on 3 pages), outside this run's slug.",
+      "result": "page.test.mjs 38/38 locally; unblocks this and other PRs."
     }
   ],
   "writeups": [
