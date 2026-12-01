@@ -10,7 +10,7 @@
 // The diagram is "your figure": a plain dress-form silhouette drawn here,
 // whose shoulder, bust, waist and hip widths follow the client's own
 // measurements as they go in (so it becomes a custom model of them). It is a
-// guide to where the tape goes, not a fitting; the toile fitting confirms fit.
+// guide to where the tape goes, not a fitting; the fit-block fitting confirms fit.
 //
 // Pure helpers are exported for Node tests (js/measure.test.mjs); the DOM part
 // runs only in a browser. Catalogue and visitor text reaches the DOM only
@@ -31,7 +31,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 export const TOILE_NOTE =
-  'These numbers get your pattern started. Before your piece is cut in the final fabric, a toile (a test garment in plain cloth) is fitted on you, and that fitting confirms the fit. Small errors here are caught and corrected there.';
+  'These numbers start your fit block. On your first garment order, a bodice, skirt and trouser toile (test garments in plain cloth) is made from them and fitted on you once; that fitting confirms the fit, and small errors here are caught and corrected there. Your corrected block is saved, and every piece you order is cut from it, with no toile or fitting per piece (atelier pieces add a fitting of their own).';
 
 export const FRIEND_TIPS = [
   'Ask a friend to hold the tape: you cannot keep it level across your own back, and twisting to read it changes the number.',
@@ -270,6 +270,7 @@ export function highlightFor(id, g) {
     case 'ball_girth':
     case 'instep': return spot(c + 9, Y.floor - 6, 12);
     case 'hand': return spot(ar.wrist[0], ar.wrist[1] + 10, 11);
+    case 'head': return girth(c, Y.head - 6, 15, 4);
     default: return '';
   }
 }
@@ -315,7 +316,7 @@ export function tipsHTML(open = false) {
 }
 
 export function toileHTML() {
-  return `<p class="notice ms-toile"><span><strong>A toile fitting confirms the fit.</strong> ${esc(TOILE_NOTE)}</span></p>`;
+  return `<p class="notice ms-toile"><span><strong>One fit-block fitting confirms the fit.</strong> ${esc(TOILE_NOTE)}</span></p>`;
 }
 
 export function unitsHTML(units) {
@@ -455,7 +456,7 @@ ${head}
 ${unitsHTML(profile.units)}
 ${warningsHTML(warnings)}
 ${reviewListHTML(profile, plan.items)}
-${extras.length ? `<h3 class="ms-sub">Your maker may also ask for</h3><ul>${extras.map((e) => `<li>${esc(e.label)}</li>`).join('')}</ul><p class="field__hint">Piece-specific details; the maker confirms these with you at the toile fitting.</p>` : ''}
+${extras.length ? `<h3 class="ms-sub">Your maker may also ask for</h3><ul>${extras.map((e) => `<li>${esc(e.label)}</li>`).join('')}</ul><p class="field__hint">Piece-specific details; the maker confirms these with you at your fit-block fitting, or in writing if your block is already on file.</p>` : ''}
 <div class="field"><label class="field__label" for="ms-notes">Notes for the maker <span class="muted">(optional)</span></label>
 <textarea class="textarea" id="ms-notes" rows="3" maxlength="2000" placeholder="For example: left shoulder slightly lower; prefer trousers to break on the shoe.">${esc(profile.notes)}</textarea></div>
 <div class="btn-row">${!c.complete ? '<button type="button" class="btn btn--primary" data-act="resume">Fill in the rest</button>' : ''}
