@@ -399,13 +399,15 @@ export const quoteRoutes = new Hono<AppEnv>()
     });
   })
   // Several won quotes in one QuickBooks import file (services/quickbooks-batch.ts). Any member,
-  // like the single-quote files: they hold only what the quote pages show, and record nothing.
+  // like the single-quote files: they hold only what the quote pages show. Each download records
+  // which quotes it carried (services/quickbooks-exports.ts).
   .get("/invoice-batch", async (c) => c.json(await invoiceBatchList(c.var.ctx, c.var.tenant.orgId)))
   .post("/quickbooks-batch.csv", validate("json", invoiceBatchCsvSchema), async (c) => {
     const { csv, count } = await invoiceBatchCsv(
       c.var.ctx,
       c.var.tenant.orgId,
       c.req.valid("json"),
+      c.var.tenant.userId,
     );
     const day = c.var.ctx.now().toISOString().slice(0, 10);
     return new Response(`\uFEFF${csv}`, {
@@ -422,6 +424,7 @@ export const quoteRoutes = new Hono<AppEnv>()
       c.var.ctx,
       c.var.tenant.orgId,
       c.req.valid("json"),
+      c.var.tenant.userId,
     );
     const day = c.var.ctx.now().toISOString().slice(0, 10);
     return new Response(bytes, {
@@ -633,6 +636,7 @@ export const quoteRoutes = new Hono<AppEnv>()
       c.req.param("quoteId"),
       body.choices,
       body.dueDays,
+      c.var.tenant.userId,
     );
     return new Response(`\uFEFF${csv}`, {
       headers: {
@@ -650,6 +654,7 @@ export const quoteRoutes = new Hono<AppEnv>()
       c.var.tenant.orgId,
       c.req.param("quoteId"),
       c.req.valid("json"),
+      c.var.tenant.userId,
     );
     return new Response(bytes, {
       headers: {

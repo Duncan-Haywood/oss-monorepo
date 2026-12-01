@@ -4,6 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  draftFrom,
+  Form8829Fields,
+  type Form8829Input,
+  Form8829Lines,
+  type Form8829Result,
+  inputFrom,
+} from "../components/form-8829";
+import {
   type PartIVLine,
   PartIVLines,
   type Vehicle,
@@ -42,6 +50,7 @@ interface Worksheet {
     unpricedMiles: number;
   } | null;
   homeOffice: HomeOffice | null;
+  form8829?: Form8829Result | null;
   vehicle: Vehicle | null;
   partIV: { lines: PartIVLine[] };
   openingInventory: { booksCents: number; filedCents: number | null };
@@ -264,21 +273,31 @@ interface HomeOffice {
   officeSqft: number;
   homeSqft: number | null;
   months: number[];
+  regular?: Form8829Input | null;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ALL_MONTHS = MONTHS.map((_, i) => i + 1);
 
-/** Line 30 by the simplified method: the space, the whole home and the months, saved per tax year. */
+/**
+ * Line 30: the space, the whole home and the months, saved per tax year, by the simplified method or by
+ * Form 8829 (the regular method, from the home's actual costs).
+ */
 function HomeOfficeCard({
   orgId,
   year,
   saved,
+  result,
 }: {
   orgId: string;
   year: number;
   saved: HomeOffice | null;
+  result: Form8829Result | null;
 }) {
+  const [method, setMethod] = useState<"simplified" | "regular">(
+    saved?.regular ? "regular" : "simplified",
+  );
+  const [draft, setDraft] = useState(() => draftFrom(saved?.regular));
   const qc = useQueryClient();
   const [office, setOffice] = useState(saved ? String(saved.officeSqft) : "");
   const [home, setHome] = useState(saved?.homeSqft != null ? String(saved.homeSqft) : "");
@@ -291,7 +310,8 @@ function HomeOfficeCard({
         body: {
           officeSqft: Math.round(Number(office)),
           homeSqft: home.trim() ? Math.round(Number(home)) : null,
-          months,
+          months: method === "regular" ? ALL_MONTHS : months,
+          regular: method === "regular" ? inputFrom(draft) : null,
         },
       }),
     onSuccess: done,
@@ -306,15 +326,48 @@ function HomeOfficeCard({
     );
   return (
     <section className="card space-y-3" data-testid="home-office">
-      <h2 className="font-medium">Line 30: business use of your home (simplified method)</h2>
-      <p className="text-sm text-stone-600">
-        $5 a square foot of the space you use for the business, at most 300 square feet, for the
-        months you used it, and never more than line 29. Nothing above that limit carries to next
-        year under this method. A space usually has to be used regularly and only for the business;
-        storing your inventory is an exception when your home is the business's only fixed location
-        (IRS Publication 587). Whether your space qualifies, and whether Form 8829's actual expenses
-        would give more, is for you or your preparer.
-      </p>
+      <h2 className="font-medium">Line 30: business use of your home</h2>
+      <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label="Method">
+        <label className="flex items-center gap-1">
+          <input
+            type="radio"
+            name="home-office-method"
+            checked={method === "simplified"}
+            onChange={() => setMethod("simplified")}
+          />
+          Simplified method
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="radio"
+            name="home-office-method"
+            checked={method === "regular"}
+            onChange={() => setMethod("regular")}
+          />
+          Form 8829 (actual costs)
+        </label>
+      </div>
+      {method === "regular" ? (
+        <p className="text-sm text-stone-600">
+          Form 8829 takes the business share (business square feet over the whole home's) of the
+          home's mortgage interest, taxes, insurance, rent, utilities and repairs, plus depreciation
+          if you own it, held to line 29; what the limit cuts carries to next year. A space usually
+          has to be used regularly and only for the business; storing your inventory counts even
+          when the space is not only for the business, if your home is the business's only fixed
+          location (Instructions for Form 8829). Depreciation you take lowers the home's basis when
+          you sell it. Whether your space qualifies, and which method to use, is for you or your
+          preparer.
+        </p>
+      ) : (
+        <p className="text-sm text-stone-600">
+          $5 a square foot of the space you use for the business, at most 300 square feet, for the
+          months you used it, and never more than line 29. Nothing above that limit carries to next
+          year under this method. A space usually has to be used regularly and only for the
+          business; storing your inventory is an exception when your home is the business's only
+          fixed location (IRS Publication 587). Whether your space qualifies, and whether Form
+          8829's actual expenses would give more, is for you or your preparer.
+        </p>
+      )}
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -333,32 +386,42 @@ function HomeOfficeCard({
           />
         </label>
         <label>
-          <span className="label">Whole home (sq ft, optional)</span>
+          <span className="label">
+            Whole home (sq ft{method === "regular" ? "" : ", optional"})
+          </span>
           <input
             className="input w-32"
             inputMode="numeric"
+            required={method === "regular"}
             value={home}
             onChange={(e) => setHome(e.target.value)}
           />
         </label>
-        <fieldset className="w-full">
-          <legend className="label">
-            Months used for the business (15 days or more that month)
-          </legend>
-          <div className="flex flex-wrap gap-3">
-            {MONTHS.map((name, i) => (
-              <label key={name} className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
-                  checked={months.includes(i + 1)}
-                  onChange={() => toggle(i + 1)}
-                />
-                {name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button className="btn" type="submit" disabled={save.isPending || months.length === 0}>
+        {method === "regular" && <Form8829Fields draft={draft} onChange={setDraft} />}
+        {method === "simplified" && (
+          <fieldset className="w-full">
+            <legend className="label">
+              Months used for the business (15 days or more that month)
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {MONTHS.map((name, i) => (
+                <label key={name} className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={months.includes(i + 1)}
+                    onChange={() => toggle(i + 1)}
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <button
+          className="btn"
+          type="submit"
+          disabled={save.isPending || (method === "simplified" && months.length === 0)}
+        >
           Save for {year}
         </button>
         {saved && (
@@ -373,6 +436,7 @@ function HomeOfficeCard({
         )}
       </form>
       <ErrorText error={save.error ?? remove.error} />
+      {result && saved?.regular && <Form8829Lines result={result} />}
     </section>
   );
 }
@@ -689,6 +753,7 @@ export function ScheduleCPage() {
             orgId={orgId}
             year={year}
             saved={ws.homeOffice}
+            result={ws.form8829 ?? null}
           />
           {ws.otherExpenses.length > 0 && (
             <section className="card">

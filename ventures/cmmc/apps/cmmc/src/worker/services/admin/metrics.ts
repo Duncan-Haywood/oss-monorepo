@@ -19,6 +19,7 @@ import { and, count, desc, eq, gte, inArray, isNotNull, like, or, sql } from "dr
 import type { AppContext } from "../../context";
 import { billingEvents, member, organization, session, subscriptions, user } from "../../db/schema";
 import { notSampleOrg } from "../orgs/sample";
+import { activationFunnel, sampleWorkspaceFunnel } from "./activation";
 
 export const PRODUCT = { key: "cmmc", name: "CMMC Workspace" } as const;
 
@@ -49,6 +50,8 @@ export async function productMetrics(
     canceledInWindow,
     failed,
     anyTransactionEvent,
+    activation,
+    sampleWorkspace,
   ] = await Promise.all([
     db.select({ n: count() }).from(user).get(),
     db.select({ n: count() }).from(user).where(eq(user.emailVerified, true)).get(),
@@ -119,6 +122,8 @@ export async function productMetrics(
       .where(like(billingEvents.type, "transaction.%"))
       .limit(1)
       .get(),
+    activationFunnel(ctx, since, windowDays),
+    sampleWorkspaceFunnel(ctx, since),
   ]);
 
   const byPlan = new Map<string, { planKey: string; status: string; count: number }>();
@@ -179,6 +184,8 @@ export async function productMetrics(
     },
     // LLM cost is computed per call (ports/llm-pricing.ts) but not stored: unmeasured.
     llmSpend: null,
+    activation,
+    sampleWorkspace,
   };
 }
 

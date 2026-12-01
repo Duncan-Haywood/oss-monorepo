@@ -72,3 +72,30 @@ export const qboQuoteInvoices = sqliteTable(
   },
   (t) => [index("qbo_quote_invoices_org_idx").on(t.orgId)],
 );
+
+/**
+ * Which won quotes went into a QuickBooks import file (Online CSV or Desktop IIF), single or batch,
+ * so the batch card leaves them unticked and a bookkeeper does not import one twice. One row per
+ * quote: a later download replaces it. A download is not proof of an import, so this is a reminder,
+ * never a refusal (docs/QUICKBOOKS.md, "Which quotes went into a file").
+ */
+export const qboFileExports = sqliteTable(
+  "qbo_file_exports",
+  {
+    quoteId: text("quote_id")
+      .primaryKey()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** "csv" (QuickBooks Online) | "iif" (QuickBooks Desktop). */
+    format: text("format").notNull(),
+    docNumber: text("doc_number").notNull(),
+    totalCents: cents("total_cents").notNull(),
+    /** "single" (from the quote page) | "batch" (the quote log's card). */
+    source: text("source").notNull(),
+    exportedBy: text("exported_by").references(() => user.id, { onDelete: "set null" }),
+    exportedAt: ts("exported_at").notNull(),
+  },
+  (t) => [index("qbo_file_exports_org_idx").on(t.orgId)],
+);
