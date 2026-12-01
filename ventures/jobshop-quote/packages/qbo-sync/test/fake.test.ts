@@ -58,6 +58,23 @@ describe("FakeAccountingSync", () => {
     assert.equal(retainage.incomeAccountId, account?.id);
   });
 
+  it("lists customers and the jobs under them as Customer:Job", async () => {
+    const acme = await sync.upsertCustomer({ displayName: "Acme, LLC", companyName: "Acme" });
+    await sync.upsertCustomer({ displayName: "Zed Tool" });
+    sync.addJob(acme.id, "Line 4");
+    const { customers, truncated } = await sync.listCustomers();
+    assert.equal(truncated, false);
+    assert.deepEqual(
+      customers.map((c) => [c.fullName, c.displayName, c.job]),
+      [
+        ["Acme, LLC", "Acme, LLC", false],
+        ["Acme, LLC:Line 4", "Line 4", true],
+        ["Zed Tool", "Zed Tool", false],
+      ],
+    );
+    assert.equal(customers[0]?.companyName, "Acme");
+  });
+
   it("is idempotent for setup, items and unchanged customers", async () => {
     const a = await sync.ensureRetainageSetup();
     const b = await sync.ensureRetainageSetup();

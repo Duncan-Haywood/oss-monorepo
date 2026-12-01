@@ -50,6 +50,13 @@ A few guardrails come with it:
 
 - **Your customers are not edited.** If QuickBooks already has a customer with that name, the
   invoice goes to it unchanged. Otherwise a new customer is created.
+- **Your books' spelling, picked rather than retyped.** The card's customer field offers your
+  QuickBooks customers and jobs as you type, read live from the connected company, and says
+  before you click whether the name is already in your books or would be added. When the quote
+  says "Acme Robotics" and your books say "Acme Robotics, LLC", it offers the books' name with one
+  click (it ignores case, punctuation, a leading "The" and endings such as Inc, LLC or Co.). A
+  `Customer:Job` that your books lack is flagged before the send would refuse it. The name you
+  pick is remembered for that customer's later quotes.
 - **One invoice per quote.** A second click says the quote is already in QuickBooks. If the
   connection drops after QuickBooks created the invoice, pressing the button again returns the
   same invoice instead of making a duplicate.

@@ -224,6 +224,58 @@ describe("items", () => {
     );
   });
 
+  it("lists customers and jobs by full name, paging, with jobs as Customer:Job", async () => {
+    const cust = (n: number) => ({
+      Id: String(n),
+      SyncToken: "0",
+      DisplayName: `C ${String(n).padStart(4, "0")}`,
+    });
+    const first = Array.from({ length: 1000 }, (_, i) => cust(i + 1));
+    const second = [
+      {
+        Id: "2001",
+        SyncToken: "0",
+        DisplayName: "Acme Robotics, LLC",
+        CompanyName: "Acme Robotics",
+      },
+      {
+        Id: "2002",
+        SyncToken: "0",
+        DisplayName: "Line 4 fixtures",
+        FullyQualifiedName: "Acme Robotics, LLC:Line 4 fixtures",
+        Job: true,
+      },
+      { Id: "2003", SyncToken: "0", DisplayName: "Gone Co", Active: false },
+    ];
+    const { http, sync } = setup([
+      { json: { QueryResponse: { Customer: first } } },
+      { json: { QueryResponse: { Customer: second } } },
+    ]);
+    const list = await sync.listCustomers();
+    assert.equal(list.truncated, false);
+    assert.equal(list.customers.length, 1002);
+    assert.deepEqual(list.customers.slice(0, 2), [
+      {
+        id: "2001",
+        displayName: "Acme Robotics, LLC",
+        fullName: "Acme Robotics, LLC",
+        companyName: "Acme Robotics",
+        job: false,
+      },
+      {
+        id: "2002",
+        displayName: "Line 4 fixtures",
+        fullName: "Acme Robotics, LLC:Line 4 fixtures",
+        job: true,
+      },
+    ]);
+    assert.ok(!list.customers.some((c) => c.displayName === "Gone Co"));
+    assert.equal(
+      http.requests[1]?.url.searchParams.get("query"),
+      "select * from Customer startposition 1001 maxresults 1000",
+    );
+  });
+
   it("reads one item by id with a query, so an inactive one reads as gone", async () => {
     const { http, sync } = setup([
       { fixture: "query-item-wrong-account.json" },
