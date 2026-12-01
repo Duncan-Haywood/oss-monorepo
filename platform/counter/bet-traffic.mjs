@@ -188,8 +188,8 @@ export function main(argv = process.argv.slice(2), { log = console.log, err = co
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') opt.json = true;
-    else if ((a === '--days' || a === '--top') && /^[1-9]\d*$/.test(argv[i + 1] || '')) opt[a.slice(2)] = Number(argv[++i]);
-    else { err('usage: node platform/counter/bet-traffic.mjs [--days N] [--top N] [--json]'); return 2; }
+    else if ((a === '--days' || a === '--top') && i + 1 < argv.length && /^[1-9]\d*$/.test(argv[i + 1])) opt[a.slice(2)] = Number(argv[++i]);
+    else { err(`usage: node platform/counter/bet-traffic.mjs [--days N] [--top N] [--json] (${a} needs a value or is unknown)`); return 2; }
   }
   const fetched = fetch();
   if (!fetched) err('warning: reading main\'s copies only; they can trail the usage-data branch by days');
