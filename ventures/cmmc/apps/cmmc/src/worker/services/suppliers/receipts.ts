@@ -1,0 +1,192 @@
+// The receiving log (ISO 9001 8.4): deliveries from the suppliers on the Suppliers tab, each with its
+// promised date, received date and pieces rejected. Rows are tenant-scoped and checked to belong to a
+// supplier of the same org; every write is audited. Reading works on every plan; recording needs the
+// Level 2 + Quality plan, like the rest of the ISO 9001 side. The figures are pure, in
+// @shared/supplier-receipts.
+import { addDays } from "@shared/affirmation";
+import {
+  type FeedReceipt,
+  MAX_RECEIPTS_PER_ORG,
+  PERFORMANCE_WINDOW_DAYS,
+  type ReceiptFields,
+  receiptsCsv,
+  supplierPerformance,
+  validateReceipt,
+} from "@shared/supplier-receipts";
+import { and, count, desc, eq } from "drizzle-orm";
+import type { AppContext } from "../../context";
+import { supplier, supplierReceipt } from "../../db/schema";
+import { badRequest, conflict, notFound } from "../../lib/errors";
+import { newId } from "../../lib/ids";
+import { audit } from "../audit";
+import { assertQualityPlan } from "../billing";
+import { getSupplier } from "./index";
+
+export type ReceiptRow = typeof supplierReceipt.$inferSelect;
+export type ReceiptInput = Pick<ReceiptFields, "supplierId" | "receivedOn" | "quantity"> & {
+  rejectedQty?: number;
+  poRef?: string;
+  item?: string;
+  ncrRef?: string;
+  notes?: string;
+  dueOn?: string | null;
+};
+
+const today = (ctx: AppContext) => ctx.now().toISOString().slice(0, 10);
+
+async function record(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  action: string,
+  id: string,
+) {
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: `supplier_receipt.${action}`,
+    targetType: "supplier_receipt",
+    targetId: id,
+  });
+}
+
+/** Every receipt of the org, newest first, with its supplier's name. */
+export async function listReceiptRows(ctx: AppContext, orgId: string) {
+  return ctx.db
+    .select({ r: supplierReceipt, supplierName: supplier.name })
+    .from(supplierReceipt)
+    .innerJoin(supplier, eq(supplier.id, supplierReceipt.supplierId))
+    .where(and(eq(supplierReceipt.orgId, orgId), eq(supplier.orgId, orgId)))
+    .orderBy(desc(supplierReceipt.receivedOn), desc(supplierReceipt.createdAt))
+    .all()
+    .then((rows) => rows.map(({ r, supplierName }) => ({ ...r, supplierName })));
+}
+
+/** The receipts as the quality objective feeds and the management review read them. */
+export async function feedReceipts(ctx: AppContext, orgId: string): Promise<FeedReceipt[]> {
+  return (await listReceiptRows(ctx, orgId)).map((r) => ({
+    supplierName: r.supplierName,
+    poRef: r.poRef,
+    dueOn: r.dueOn,
+    receivedOn: r.receivedOn,
+    quantity: r.quantity,
+    rejectedQty: r.rejectedQty,
+  }));
+}
+
+/**
+ * The Receiving log card: the latest receipts (all of one supplier's when `supplierId` is given) and
+ * each supplier's figures over the last PERFORMANCE_WINDOW_DAYS days.
+ */
+export async function receiptList(
+  ctx: AppContext,
+  orgId: string,
+  opts: { supplierId?: string; limit?: number } = {},
+) {
+  const rows = await listReceiptRows(ctx, orgId);
+  const on = today(ctx);
+  const from = addDays(on, -(PERFORMANCE_WINDOW_DAYS - 1));
+  const shown = opts.supplierId ? rows.filter((r) => r.supplierId === opts.supplierId) : rows;
+  const limit = opts.limit ?? 200;
+  return {
+    today: on,
+    window: { from, to: on },
+    total: shown.length,
+    items: shown.slice(0, limit),
+    performance: supplierPerformance(rows, from, on),
+  };
+}
+
+export async function receiptsCsvFor(ctx: AppContext, orgId: string) {
+  return receiptsCsv(await listReceiptRows(ctx, orgId));
+}
+
+async function getRow(ctx: AppContext, orgId: string, id: string) {
+  const row = await ctx.db
+    .select()
+    .from(supplierReceipt)
+    .where(and(eq(supplierReceipt.id, id), eq(supplierReceipt.orgId, orgId)))
+    .get();
+  if (!row) throw notFound("Receipt");
+  return row;
+}
+
+function fieldsOf(input: ReceiptInput): ReceiptFields {
+  return {
+    supplierId: input.supplierId,
+    poRef: (input.poRef ?? "").trim(),
+    item: (input.item ?? "").trim(),
+    dueOn: input.dueOn ?? null,
+    receivedOn: input.receivedOn,
+    quantity: input.quantity,
+    rejectedQty: input.rejectedQty ?? 0,
+    ncrRef: (input.ncrRef ?? "").trim(),
+    notes: input.notes ?? "",
+  };
+}
+
+function check(ctx: AppContext, f: ReceiptFields) {
+  const errors = validateReceipt(f, today(ctx));
+  if (errors.length) throw badRequest(errors.join(" "));
+}
+
+export async function createReceipt(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  input: ReceiptInput,
+) {
+  await assertQualityPlan(ctx, orgId);
+  const fields = fieldsOf(input);
+  check(ctx, fields);
+  // The supplier must be this org's: getSupplier is tenant-scoped and 404s otherwise.
+  await getSupplier(ctx, orgId, fields.supplierId);
+  const existing = await ctx.db
+    .select({ n: count() })
+    .from(supplierReceipt)
+    .where(eq(supplierReceipt.orgId, orgId))
+    .get();
+  if ((existing?.n ?? 0) >= MAX_RECEIPTS_PER_ORG)
+    throw conflict(
+      `The receiving log holds at most ${MAX_RECEIPTS_PER_ORG} receipts. Download the CSV and delete the oldest to add more.`,
+    );
+  const id = newId("rcv");
+  await ctx.db.insert(supplierReceipt).values({ id, orgId, createdBy: actorUserId, ...fields });
+  await record(ctx, orgId, actorUserId, "create", id);
+  return getRow(ctx, orgId, id);
+}
+
+export async function updateReceipt(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  id: string,
+  patch: Partial<ReceiptInput>,
+) {
+  await assertQualityPlan(ctx, orgId);
+  const row = await getRow(ctx, orgId, id);
+  // Checked as the row will be after the change, so a patch cannot leave it inconsistent.
+  const fields = fieldsOf({ ...row, ...patch } as ReceiptInput);
+  check(ctx, fields);
+  if (fields.supplierId !== row.supplierId) await getSupplier(ctx, orgId, fields.supplierId);
+  await ctx.db
+    .update(supplierReceipt)
+    .set(fields)
+    .where(and(eq(supplierReceipt.id, id), eq(supplierReceipt.orgId, orgId)));
+  await record(ctx, orgId, actorUserId, "update", id);
+  return getRow(ctx, orgId, id);
+}
+
+/** Deleting works on any plan, so a shop that stops paying can still clear its records. */
+export async function deleteReceipt(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  id: string,
+) {
+  await getRow(ctx, orgId, id);
+  await ctx.db
+    .delete(supplierReceipt)
+    .where(and(eq(supplierReceipt.id, id), eq(supplierReceipt.orgId, orgId)));
+  await record(ctx, orgId, actorUserId, "delete", id);
+}

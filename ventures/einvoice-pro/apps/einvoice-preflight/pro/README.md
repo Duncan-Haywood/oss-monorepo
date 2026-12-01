@@ -132,8 +132,23 @@ the real handler: every `/v1` route in `server.mjs` is documented or listed as a
 every documented operation reaches a route (never `No such route.`, never a 5xx it does not
 list); every `$ref` resolves and path parameters are declared; and a real `/v1/check` answer
 (explained with fixes, `explain=0`, and `profile=auto`) carries only the keys `CheckResult`
-declares and every documented `x-usage-*` header. Not done: response schemas for the dashboard,
-plans, usage statement and convert draft are typed as plain objects, not field by field.
+declares and every documented `x-usage-*` header.
+
+Field by field (2026-12-01, openapi-response-schemas): the pricing table (`PlanCatalog`, `Plan`
+with the `api` plan's `MeterRates`), the account (`AccountView`: `Account`, `AccountPlan`,
+`Usage`, the `api` plan's running `UsageStatement` with its `Settlement`, `Subscription`), the
+month's statement, keys, clients, runs (`Run`, `RunFile`, `RunJob`), the client dashboard
+(`Dashboard`, `ClientSummary`, `Mandate`), the PDF converter's answer (`ConvertResult` with
+`DraftField`s and the printed totals), the `Draft` the creator reads (`Party`, `DraftLine`,
+`Adjustment`, every field `generate.mjs` takes) and the build answer (`BuildResult`,
+`BuildTotals`, `Problem`). `pro/openapi-schemas.test.mjs` checks real answers against them with a
+small strict validator (types, enums, required keys, and no key the schema leaves out): the `api`
+plan and a trial account, a batch with fixes, history and a run, a dashboard with an `attention`
+and a `never` client, five test PDFs converted (German and French, with discounts) and built as
+Factur-X, CII and UBL, a draft that cannot be built, and `examples/draft-invoice.json` against
+`Draft`. Removing a declared field fails it (checked by hand: `overageCents`, `mandateInDays`).
+Not done: the batch's `jobs` (the full construction job, `pro/progress.mjs`) and `/v1/legal` stay
+plain objects.
 
 ## The metered API plan (2026-11-27)
 

@@ -12,6 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
   address and phone saved under People and company → Company details filled the state forms only; the
@@ -2907,6 +2908,40 @@ nothing to copy. No customers yet. Paid plans are dark
   (number, vendor and note patched and in the CSV export). Why: a buyer reconciles supplier invoices
   by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
   names PO-88213.
+
+- Estimates, part 2, a revised takeoff against the bid (2026-12-01, every plan, the change order on any
+  plan that has change orders; hand-off-estimating-revised-takeoff, bet #6's "hand-off to estimating in
+  #1" growth topic): the plans change after the bid went out or was won, the takeoff is re-run, and
+  the estimator had no way to see the difference short of comparing two sheets by eye. "Compare a
+  revised takeoff" on an estimate reads the revised material list (the takeoff's CSV, a supplier's
+  sheet or pasted rows, through the estimate import, in the browser) and lists each line added,
+  taken off or changed in quantity, matched on bid item, category, description and unit (case and
+  spacing ignored, several lines with one key added up). A line on both sides keeps the bid's unit
+  cost (a different price in the file is flagged, not used: the change is priced at the rates the
+  contract was built on; a key bid at two unit costs is priced at their average, flagged); a new
+  line takes the file's price, or $0 flagged; a line the file no longer has comes off at its bid
+  cost, but only in the categories the file carries (typed labor stays as bid, and a note says to
+  re-price it) and only in bid items the file has rows for (a bid item the file never mentions is
+  listed and kept unless "Take off bid items the file has no rows for" is ticked). Each bid item's
+  price change is `computeEstimate` after minus before, so it carries the bid's tax and markup
+  exactly (200 random revisions match the estimate's own totals). An open estimate's "Apply" puts
+  the revised lines in the editor (saved with Save lines). A won one shows "Create pending change
+  order", numbered after the job's last (`nextChangeOrderNumber`), one item per bid item in the job
+  whose price moved on the schedule-of-values line of that name, else a new line, described
+  "Revised takeoff against EST-0007: Framing +$92.40"; an add alternate the GC did not take is
+  shown greyed and left out. No API or migration change: it posts the existing
+  `POST .../change-orders`. Pure `compareTakeoff`, `changeOrderItemsFromRevision`,
+  `revisionDescription` in `src/shared/takeoff-revision.ts`; `src/client/components/takeoff-revision.tsx`
+  on `pages/estimates.tsx`. Tests: `src/shared/takeoff-revision.test.ts` (hand-worked changed, removed
+  and added lines with tax and markup, missing items kept or taken off, nothing moved, mixed unit
+  costs, unpriced new lines, alternates, 200 random revisions, the takeoff CSV read through the
+  import, the change order items and description), `test/unit/takeoff-revision-ui.test.tsx` (apply to
+  an open bid, one change order from a won bid). The estimating section of the marketing site says so
+  (catalogue re-exported). Why: a plan revision is where a sub's margin leaks: the quantities move,
+  nobody re-prices the bid line by line, and the change order goes in late, low or not at all. Not
+  done: the job's cost budgets moved with the change order (they move only when it is approved and
+  re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
+  list straight to a job without a file.
 
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done

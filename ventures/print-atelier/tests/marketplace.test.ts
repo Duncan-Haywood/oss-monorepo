@@ -436,3 +436,14 @@ test("buildListingConsentGate blocks release channels until license, ads, AI roo
   assert.deepEqual(abstractNo4.allowedChannels, []);
   assert.match(abstractNo4.operatorAction, /Resolve release hold before collecting consent/);
 });
+
+// Quality re-audit 2026-12-01: a loss-making order gave the artist -$0.28.
+test("calculatePrintEconomics never gives the artist a negative share", () => {
+  const loss = calculatePrintEconomics({ retailPrice: 20, fulfillmentCost: 20 });
+  assert.equal(loss.netProfit, -0.95);
+  assert.equal(loss.artistShare, 0);
+  assert.equal(loss.platformShare, -0.95);
+  const profit = calculatePrintEconomics({ retailPrice: 45, fulfillmentCost: 18 });
+  assert.equal(profit.artistShare, 7.59);
+  assert.equal(profit.platformShare, 17.71);
+});
