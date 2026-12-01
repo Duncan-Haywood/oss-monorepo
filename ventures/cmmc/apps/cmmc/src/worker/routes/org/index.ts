@@ -98,6 +98,7 @@ import {
   AUDIT_COVERAGE_MONTHS,
   AUDIT_STATUS_LABEL,
   AUDIT_STATUSES,
+  auditProgrammeCsv,
   CA_SOURCE_LABEL,
   CA_SOURCES,
   CA_STAGE_LABEL,
@@ -298,6 +299,7 @@ import {
   deleteAudit,
   deleteCorrectiveAction,
   deleteFinding,
+  listAudits,
   listCorrectiveActions,
   openFromFinding,
   qualityDueDatesFor,
@@ -305,6 +307,7 @@ import {
   updateCorrectiveAction,
   verifyCorrectiveAction,
 } from "../../services/internal-audits";
+import { applyAuditImport, previewAuditImport } from "../../services/internal-audits/audit-import";
 import { applyCaImport, previewCaImport } from "../../services/internal-audits/import";
 import {
   createReview,
@@ -2124,6 +2127,38 @@ routes.get("/audits/:id/report.md", async (c) => {
     },
   });
 });
+routes.get("/audits/export.csv", async (c) => {
+  const { ctx, tenant } = c.var;
+  const csv = auditProgrammeCsv(await listAudits(ctx, tenant.orgId), clauseNumber);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="internal-audit-programme.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+// Import an audit programme (schedule) kept in a spreadsheet (CSV, or an .xlsx sheet sent as CSV by
+// the browser): `apply: false` previews (any editor, any plan), `apply: true` adds the audits not yet
+// on the programme, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/audits/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewAuditImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyAuditImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.get("/corrective-actions/export.csv", async (c) => {
   const { ctx, tenant } = c.var;
   const [actions, members] = await Promise.all([
