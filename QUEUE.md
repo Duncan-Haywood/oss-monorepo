@@ -7,10 +7,24 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `f43885cd0a77` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat f43885cd0a77 origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `6cdce96797e5` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 6cdce96797e5 origin/main -- <path>` before fixing (each alert file says how).
 
+- [critical] #1837 `GHSA-ghv9-86vm-4v8m` in `ventures/ai-first-markets/package-lock.json:1`: alerts/1837.md
+- [critical] #1838 `GHSA-ghv9-86vm-4v8m` in `ventures/local-site-studio/package-lock.json:1`: alerts/1838.md
+- [critical] #1839 `GHSA-ghv9-86vm-4v8m` in `ventures/photo-editing/docs-site/package-lock.json:1`: alerts/1839.md
+- [critical] #1840 `GHSA-ghv9-86vm-4v8m` in `ventures/print-atelier/package-lock.json:1`: alerts/1840.md
+- [critical] #1841 `GHSA-ghv9-86vm-4v8m` in `ventures/quick-pick-survey/package-lock.json:1`: alerts/1841.md
+- [critical] #1842 `GHSA-ghv9-86vm-4v8m` in `ventures/real-estate-agent-photo-app/docs-site/package-lock.json:1`: alerts/1842.md
+- [critical] #1843 `GHSA-ghv9-86vm-4v8m` in `ventures/real-estate-agent-photo-app/research/package-lock.json:1`: alerts/1843.md
+- [critical] #1844 `GHSA-ghv9-86vm-4v8m` in `ventures/retail-pilot-intel/pnpm-lock.yaml:1`: alerts/1844.md
+- [critical] #1847 `GHSA-ghv9-86vm-4v8m` in `ventures/vendor-watch/package-lock.json:1`: alerts/1847.md
+- [critical] #1848 `CVE-2026-137199` in `ventures/trial-converter/Dockerfile:1`: alerts/1848.md
+- [critical] #1849 `CVE-2026-137199` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1849.md
+- [critical] #1850 `CVE-2026-137199` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1850.md
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
 - [high] #1836 `js/bad-tag-filter` in `ventures/petal-and-wing/store/faq.test.mjs:24`: alerts/1836.md
+- [high] #1845 `GHSA-2rq8-3rm6-2w8f` in `ventures/retail-pilot-intel/pnpm-lock.yaml:1`: alerts/1845.md
+- [high] #1846 `GHSA-qhgm-jj2j-75wj` in `ventures/retail-pilot-intel/pnpm-lock.yaml:1`: alerts/1846.md
 
 ## Triaged, awaiting dismissal
 
