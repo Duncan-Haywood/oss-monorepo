@@ -711,12 +711,13 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "sample":
+        # Fetched before the mode check, which reads origin/main's reflections (last_reflection).
+        fetched = False if args.offline else fetch_main()
         if not (args.seed or args.json or args.anyway):
             note = mode_note(dt.date.today().isoformat(), load_audits())
             if note:
                 print(note)
                 return 0
-        fetched = False if args.offline else fetch_main()
         prs = [] if args.offline else open_round_prs()
         local = load_audits()
         every = local + remote_audits(local)
@@ -795,6 +796,9 @@ def main(argv: list[str] | None = None) -> int:
                       file=sys.stderr)
         # Two fix sessions took the same top row the same minute (doc_friction, 2026-11-16T16:41).
         args.seed = None if args.oldest_first else (args.seed or claim_seed(dt.date.today().isoformat()))
+    if args.cmd == "mode" and not fetch_main():
+        # A stale clone missed that morning's reflection and drew `reflect` again (2026-12-01, ten records).
+        print("(fetch of origin/main failed: a reflection merged since the last fetch may be missed)", file=sys.stderr)
     if args.cmd in ("metrics", "coverage", "census", "queue", "mode", "reaudit"):
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_metrics

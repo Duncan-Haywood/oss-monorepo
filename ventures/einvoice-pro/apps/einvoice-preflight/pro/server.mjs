@@ -22,6 +22,7 @@
 //                                            serve the translations (the English text governs)
 //   GET    /app/notices                      the third-party notices and licences (rule sets, code, fonts), text
 //   GET    /app[/de|/fr]/impressum           the provider identification (§ 5 DDG, LCEN, GDPR Art. 27), pro/provider.mjs
+//   GET    /v1/openapi.json                  -> this API as an OpenAPI 3.1 document (pro/openapi.mjs; public)
 //   GET    /v1/legal                         -> {terms: {title, version, url}, privacy: {...}, dpa: {...}}   (public)
 //   POST   /v1/signup                        {name, acceptTerms: true, termsVersion?} -> 201 {account, apiKey}  (public trial
 //                                            sign-up; the account records the terms version accepted, and a stale
@@ -135,6 +136,7 @@ import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
 import { MAX_CSV_BYTES, matchClients, parseClientCsv } from "./client-import.mjs";
 import { clientSize } from "./mandate.mjs";
+import { openApiDocument } from "./openapi.mjs";
 import { draftFromPdf } from "./pdf-draft.mjs";
 import { reconcileJobs, runJobsOf } from "./progress.mjs";
 import { meterStatement, periodOf, PLANS } from "./plans.mjs";
@@ -652,6 +654,11 @@ export function createProHandler(deps = {}) {
         raw: Buffer.from(noticesText()),
         headers: { "content-type": "text/plain; charset=utf-8", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": "no-cache" },
       };
+    }
+    if (method === "GET" && p === "/v1/openapi.json") {
+      // The API reference for vendors' client generators (pro/openapi.mjs); public, no secrets.
+      const doc = openApiDocument({ convertProfiles: CONVERT_PROFILES, buildFormats: BUILD_FORMATS, maxBatch: MAX_BATCH, maxFile: MAX_FILE, maxPdf: MAX_PDF });
+      return { status: 200, body: doc, headers: { "cache-control": "public, max-age=300", "access-control-allow-origin": "*" } };
     }
     if (method === "GET" && p === "/v1/legal") {
       const meta = (/** @type {import("./legal.mjs").LegalKey} */ k) => ({

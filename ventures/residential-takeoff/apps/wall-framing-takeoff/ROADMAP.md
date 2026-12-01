@@ -59,6 +59,11 @@ in order:
    orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
    7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
    (`house-wrap-bench.mjs`, pinned by its test).
+   J-channel: **front door 2026-12-01** (how-much-j-channel). `how-much-j-channel.html` (both editions; the
+   bench runs here, the free edition's `siding.mjs` has no J-channel): round openings and up the gable rakes on
+   siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
+   openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
+   the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
    Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
    hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
@@ -90,7 +95,14 @@ in order:
    calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
    test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
    fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
-   moves pinned totals: a later run should flip it and re-pin), no channel allowance off the piece length.
+   moves pinned totals: a later run should flip it and re-pin; **done 2026-12-01**, soffit-across-default:
+   `layoutEaves` hangs panels across unless `panelRun: "along"`, so the CLI, the material list, the
+   priced list and the takeoff page all count across; the page gained a "Soffit panels hung" select,
+   saved with the plan; both editions), no channel allowance off the piece length. What moved: 12 in
+   overhangs within a panel (the Z outline 12 to 11 panels), 16 to 20 in overhangs up to a third fewer
+   (the 16 in example gable 14 to 10, the 18 in hip 27 to 20); pins re-derived by hand in
+   `eaves.test.mjs`, `page.test.mjs`, `materiallist.test.mjs`, `ventilation.test.mjs`, the bench's
+   "along" column now asks for it by name; `eval-material-list-click.mjs` clicks the select.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
@@ -299,6 +311,13 @@ Ticked items are on `main`.
       below; off by default), a "Butt joints" select on the free siding calculator, and the free edition's
       `how-much-siding.html` re-measured with `studs()` in `siding-bench.mjs`: 10.5% over net at 16 in centres,
       11.5% at 24 in, against 7.8% with joints anywhere; net + 10% short on 5 and 11 of 20 houses.
+      Waste factors by material, **done 2026-12-01** (waste-factors-by-material): `construction-waste-factors.html`
+      (both editions) puts the eleven measured pages side by side, each row against its rule of thumb, for the
+      "construction waste factor" searches; it measures nothing itself, and `construction-waste-factors.test.mjs`
+      checks every figure in a row appears on the page the row links to (a changed source figure fails it).
+      The paid edition's `how-much-siding.html`, `siding-bench.mjs` and its test lacked the 2026-11-30
+      joints-on-studs section; ported from the free edition. Not done: drywall, trim and flooring waste are
+      not measured, so they are not on the hub.
 - [x] **How to do a framing takeoff, worked** (2026-11-28, free edition: `takeoff-example.mjs`,
       `how-to-do-a-framing-takeoff.html`, a front-door guide for the "framing takeoff" searches):
       Open House Plans 1 taken off in six steps, 436 pieces to a 276-board order; every count pinned
@@ -673,6 +692,19 @@ Ticked items are on `main`.
   vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
   done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
 
+- Rake overhang nails and hangers (2026-12-01, rake-overhang-fasteners): with roof framing nails on
+  (`fasteners.roofNails`, now also a page select "Roof framing nails"), a framed rake overhang adds
+  `rakeBlockEnd` nails at each end of every ladder block or lookout (default 3), `lookoutToPlate` toenails
+  where each lookout crosses the gable wall plate (default 2) and `rafterToRidge` at each barge's ridge
+  end, as three connection rows and a `rakeNails` record; a cross wing's gable end is counted too.
+  `fasteners.rakeHangers` (`true` or `{perPiece: 1 or 2, price}`; page select and price) counts a hanger
+  at the inside end of each block or lookout, or at both ends, with a "Rake hangers" budget line (price
+  `rakeHanger`). Trusses get neither. The roof note that said "their nails and hangers are not counted"
+  now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
+  its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
+  schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
+  `fasteners.mjs` is frozen). Not done: the barge's eave end at the fascia.
+
 ## Known gaps (quality audit 2026-12-01, the paid edition)
 
 From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
@@ -687,8 +719,8 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
-  editions, hand arithmetic). Not done: the rake's nails
-  and hangers in `fasteners.mjs`; no real roof's rake order compared. (An outline that frames as a gable goes
+  editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
+  (rake-overhang-fasteners, above). Not done: no real roof's rake order compared. (An outline that frames as a gable goes
   through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
   2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
 - Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one

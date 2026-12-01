@@ -174,6 +174,6 @@ export function annualizedInstallments(books, opts = {}) {
   return {
     year, requiredAnnual: required, regularQuarter, rows, withholding, penalty,
     saved: rows.map((r) => r.regularCumulative - r.cumulativeRequired),
-    totalTax: whole.totalTax, warnings: [...warnings, ...whole.warnings],
+    totalTax: whole.totalTax, warnings: [...warnings, ...whole.warnings.filter((w) => !w.startsWith("No as-of date"))], // Schedule AI has no payment plan to date
   };
 }

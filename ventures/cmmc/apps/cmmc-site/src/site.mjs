@@ -578,6 +578,23 @@ export const SOURCES = [
     checked: "2026-11-29",
     note: "Category description and banner markings (CUI//SP-EXPT); page text kept in fixtures/itar/.",
   },
+  {
+    id: "ms-logon-message",
+    title:
+      "Interactive logon: Message text for users attempting to log on (Windows security policy setting)",
+    url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-message-text-for-users-attempting-to-log-on",
+    publisher: "Microsoft Learn",
+    checked: "2026-12-01",
+    note: "The message title and text settings, their Group Policy location, defaults and the legal/HR approval advice; page text kept in fixtures/banner/.",
+  },
+  {
+    id: "openbsd-sshd-config",
+    title: "sshd_config(5), OpenSSH daemon configuration file",
+    url: "https://man.openbsd.org/sshd_config",
+    publisher: "OpenBSD manual pages",
+    checked: "2026-12-01",
+    note: "The Banner keyword; entry text kept in fixtures/banner/.",
+  },
 ];
 
 /** @param {string} id */

@@ -18,6 +18,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { Member, OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { AuditImport } from "./AuditImport";
 import { CaImport } from "./CaImport";
 
 export interface FindingItem {
@@ -153,6 +154,7 @@ export function AuditsView({
   const [verifying, setVerifying] = useState<CaItem | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const [importingCa, setImportingCa] = useState(false);
+  const [importingAudits, setImportingAudits] = useState(false);
   const canImport = info.role !== "viewer";
   const data = list.data;
 
@@ -244,7 +246,37 @@ export function AuditsView({
           </p>
         </Card>
       )}
-      <Card title="Internal audit programme (ISO 9001 9.2)">
+      {importingAudits && data && (
+        <AuditImport
+          orgId={orgId}
+          today={data.today}
+          canAdd={info.plan.quality}
+          onUpgrade={isAdmin ? onUpgrade : undefined}
+          onImported={refresh}
+          onClose={() => setImportingAudits(false)}
+        />
+      )}
+      <Card
+        title="Internal audit programme (ISO 9001 9.2)"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {canImport && !importingAudits && (
+              <button
+                type="button"
+                className={btnGhostCls}
+                onClick={() => setImportingAudits(true)}
+              >
+                Import an audit schedule
+              </button>
+            )}
+            {data && data.audits.length > 0 ? (
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/audits/export.csv`}>
+                Download programme (CSV)
+              </a>
+            ) : null}
+          </div>
+        }
+      >
         <ErrorText error={list.error} />
         <p className="mb-3 text-sm text-stone-700">
           Plan each internal audit by the clauses or the process it covers, who audits it and when.

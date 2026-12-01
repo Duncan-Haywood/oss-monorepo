@@ -10,6 +10,7 @@ const ui = {
   langLabel: "Sprache",
   nav: {
     accountants: "Steuerberater",
+    example: "Beispiel",
     api: "API",
     pricing: "Preise",
     "deadlines-de": "Deutschland",
@@ -51,6 +52,12 @@ const ui = {
     vendor: "Anbieter von Rechnungs- oder Buchhaltungssoftware",
     business: "Unternehmen, das Rechnungen sendet oder empfängt",
     other: "Sonstiges",
+  },
+  sample: {
+    rule: "Regel",
+    explanation: "Was das bedeutet und was zu tun ist",
+    warning: "Warnung",
+    clears: "behebt",
   },
   form: {
     email: "Geschäftliche E-Mail-Adresse",
@@ -134,6 +141,42 @@ ${c.deadlineSummary()}
 <div class="card"><h3>${c.a("api", "Anbieter von Rechnungssoftware")}</h3><p>Eine nutzungsbasierte API, die jeden Fehler mit einer Erklärung liefert, mit der Ihre Kunden etwas anfangen können.</p></div>
 <div class="card"><h3>${c.a("pricing", "Preise")}</h3><p>Vorgeschlagene Tarife ab ${c.euro(c.minPlanCents)} im Monat, kostenbasiert kalkuliert. Preise für den Frühzugang.</p></div>
 </div>
+`,
+  }),
+
+  example: (c) => ({
+    title: "Beispiel: eine abgelehnte XRechnung, erklärt und korrigiert",
+    description:
+      "Die echte Ausgabe der E-Rechnungs-Prüfung für eine Beispiel-XRechnung: jeder Fehler verständlich auf Deutsch erklärt, die sicheren Korrekturen als Diff und was ein Mensch klären muss. Beide Dateien zum Herunterladen.",
+    body: `<h1>Eine abgelehnte XRechnung, erklärt und korrigiert</h1>
+<p class="lead">Diese Seite zeigt die tatsächliche Ausgabe des Dienstes für eine Beispielrechnung, kein Schaubild. Beim Bau der Website laufen dieselben Schritte Prüfen, Erklären und Korrigieren wie im Arbeitsbereich, und ein Test schlägt fehl, sobald Seite und Produkt voneinander abweichen.</p>
+
+<h2>Die Rechnung</h2>
+<p>Eine XRechnung 3.0 in CII-Syntax von einem Beratungsunternehmen an eine Stadtverwaltung, mit vier Fehlern, wie sie Rechnungsprogramme und Handkorrekturen tatsächlich machen: das Rechnungsdatum als 02.09.2026 geschrieben, die Währung als „eur“, eine falsche Ziffer in der Leitweg-ID und ein Ansprechpartner des Verkäufers ohne Telefonnummer. Die Beteiligten sind erfunden. ${c.sample.inputLink("Die Datei so herunterladen, wie sie hochgeladen wurde")} (${c.sample.bytes} Byte).</p>
+
+<h2>Was die Prüfung zurückgibt</h2>
+<p>Das Profil wurde aus der Datei erkannt (${c.esc(c.sample.profile)}). Ergebnis: nicht bestanden, mit ${c.sample.counts.blocking} Fehlern und ${c.sample.counts.warnings} Warnung. Jeder Punkt verständlich auf Deutsch:</p>
+${c.sample.findings()}
+${c.sample.bmfKind === "pflichtangabe" ? `<p>Bei deutschen Rechnungen sagt das Ergebnis auch, welche Art von Fehler nach dem BMF-Schreiben zur obligatorischen E-Rechnung (${c.sourceLink("bmfLetter2025")}) vorliegt: hier eine Pflichtangabe nach § 14 Abs. 4 Satz 1 Nr. ${c.sample.bmfItems.join(", ")} UStG (das Ausstellungsdatum), nicht eine Datei, die gar nicht als E-Rechnung zählt.</p>` : ""}
+
+<h2>Was korrigiert wurde, und wie</h2>
+<p>${c.sample.counts.fixes} Korrekturen brauchten keine neuen Angaben, also schlägt der Dienst sie vor:</p>
+${c.sample.fixes()}
+<p>Eine Korrektur bleibt nur, wenn die korrigierte Datei die Regel besteht, auf die sie zielt, und keinen neuen Befund auslöst. Die Änderung als Diff:</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Die korrigierte Datei herunterladen")}. Das XML ist sonst Byte für Byte unverändert.</p>
+
+<h2>Was ein Mensch klären muss</h2>
+<p>Die korrigierte Datei hat noch ${c.sample.counts.remaining} Befunde. Dafür braucht es Angaben, die nur der Verkäufer hat; der Dienst sagt also, welche, und fragt nach, statt zu raten: Die richtige Leitweg-ID kommt vom Auftraggeber, die Telefonnummer vom Verkäufer und das Leistungsdatum aus dem, was tatsächlich geliefert wurde.</p>
+${c.sample.remaining()}
+
+<h2>Was dieses Beispiel nicht zeigt</h2>
+<ul>
+<li>Dieses Beispiel wurde nur mit unseren eigenen Prüfungen erzeugt. Im Dienst laufen zusätzlich die offiziellen Schematron-Regeln der EN 16931 und der XRechnung, wo der Server sie installiert hat; jedes Ergebnis sagt, ob sie liefen, und ihre Befunde werden genauso erklärt.</li>
+<li>Keine Prüfung entscheidet, ob die umsatzsteuerliche Behandlung stimmt oder ob eine Leitweg-ID existiert: nur ihre Form und Prüfziffern (${c.a("home", "was geprüft wird und was nicht")}).</li>
+</ul>
+<p>Steuerberater sehen dasselbe Ergebnis je Mandant, auf Deutsch, Französisch, Niederländisch oder Englisch (${c.a("accountants", "Pläne für Steuerberater")}); Softwareanbieter erhalten es als JSON über die ${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Frühzugang anfragen</a></p>
 `,
   }),
 
@@ -233,6 +276,9 @@ Authorization: Bearer epk_…
       "explanation": { "lang": "en", "source": "checker", "title": "IssueDate \\"24.08.2026\\" is …", "action": "…" } }
   ]
 }</code></pre>
+
+<h2>OpenAPI-Dokument</h2>
+<p>Die ganze API ist in einem OpenAPI-3.1-Dokument unter <code>GET /v1/openapi.json</code> beschrieben, öffentlich und ohne Schlüssel: Erzeugen Sie daraus einen Client in Ihrer Sprache oder importieren Sie es in Postman oder Insomnia. Es nennt jeden Endpunkt, jeden Parameter, die Grenzen und die <code>x-usage-*</code>-Header; ein Test gleicht es bei jeder Änderung mit den Routen des Servers ab.</p>
 
 <h2>Nutzungsbasierte Preise</h2>
 ${c.meterTable()}
