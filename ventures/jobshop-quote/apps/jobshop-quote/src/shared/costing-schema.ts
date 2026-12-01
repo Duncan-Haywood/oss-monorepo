@@ -41,7 +41,11 @@ export const costInputsSchema = z.object({
       z.object({
         machineId: z.string().min(1),
         label: z.string().max(120).default(""),
-        setupMinutes: minutes,
+        /**
+         * Null: the Setup box was cleared. Pricing is blocked until a time is typed (0 is allowed:
+         * a second operation on a machine already set up), so a cleared box never prices as no setup.
+         */
+        setupMinutes: minutes.nullable(),
         /**
          * Null: not entered yet. Pricing is blocked until the estimator types a time (0 is allowed
          * for a setup-only operation such as programming or first-article inspection).

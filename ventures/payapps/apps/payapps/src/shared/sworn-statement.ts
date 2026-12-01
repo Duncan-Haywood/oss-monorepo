@@ -355,7 +355,10 @@ export function latestPayApp<T extends Pick<PayAppDto, "number">>(apps: readonly
   return apps.reduce<T | null>((a, b) => (a && a.number >= b.number ? a : b), null);
 }
 
-/** The header fields from the job and its latest pay application. */
+/**
+ * The header fields from the job and its latest pay application. `contractorAddress` is the
+ * company's saved mailing address (People and company → Company details), on one line.
+ */
 export function swornHeaderFromProject(
   p: Pick<
     ProjectDetailDto,
@@ -363,6 +366,7 @@ export function swornHeaderFromProject(
   >,
   orgName: string,
   today: string,
+  contractorAddress = "",
 ): Omit<SwornStatementInput, "rows"> {
   const app = latestPayApp(p.payApps);
   return {
@@ -373,7 +377,7 @@ export function swornHeaderFromProject(
     ownerName: p.ownerName ?? "",
     givenTo: p.gcName,
     contractorName: orgName,
-    contractorAddress: "",
+    contractorAddress: contractorAddress.slice(0, 300),
     payApp: app ? `No. ${app.number}, period to ${app.periodTo}` : "",
     statementDate: today,
     contractSumCents: p.sovTotalCents,

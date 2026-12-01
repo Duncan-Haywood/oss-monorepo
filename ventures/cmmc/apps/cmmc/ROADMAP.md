@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
+  security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
+  `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
+  (`apps/cmmc-site/src/security-assessment.mjs`). A Schedule sheet prefilled with the 14 families (requirement
+  count and points from `sprs.mjs`) for the shop's own frequency in days, whose Check reads the Assessments log
+  (a complete row for the family or for All within the frequency: Never assessed, Assessment overdue, In order);
+  an Assessments log (date, family, requirements, SP 800-171A method, assessor, result, findings, POA&M item: a
+  result short of Effective is not complete until both are written); a Monitoring sheet (activity, requirements
+  watched, every N days, owner, last done, last result, follow-up). SP 800-171 sets no frequency: the yearly cycle
+  and the nine suggested checks are labelled ours. Linked from CA.L2-3.12.1, CA.L2-3.12.3 and home; the SSP post
+  gains a section. `test/security-assessment.test.mjs` (LibreOffice recalculates every Check and the Summary). Not
+  done: the app has no per-family assessment schedule or monitoring list (it keeps the three-yearly
+  self-assessment and annual affirmation dates); build one if shops ask.
 - Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
   template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
   on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
@@ -28,6 +41,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
   the import reads; the month-grid layout is still refused by the import.
 
+- Provider CRM files count as evidence (2026-12-01, crm-evidence-coverage, every plan to read, Level 2 to record
+  providers): closes part of the evidence-per-control entry's "Not done: files attached through other tabs". A
+  provider's customer responsibility matrix linked as a file on the Providers tab now counts, in
+  `evidenceCountsByControl` (services/evidence), for each requirement the CRM gives wholly to the provider, so a
+  shop whose cloud email provider carries SC.L2-3.13.11 is not told to upload the same matrix to every requirement.
+  A shared requirement is not counted (the shop's own part still needs its own file), a provider marked with no
+  CRM file counts for nothing, and the join on `evidence.org_id` keeps another org's file id from counting.
+  Deleting the file clears the link (existing `unlinkProviderEvidence`) and the requirements are uncovered again.
+  Dashboard note and the marketing site's features line say so. Test: `test/worker/evidence-coverage.test.ts`
+  ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
+  service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
+  policy part of a requirement only); a CRM file is not tagged to assessment objectives, so it does not back an objective marked met.
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
