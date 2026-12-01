@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { updateProjectSchema } from "./api/schemas";
-import { countyName, propertyPlacePrefill } from "./property-place";
+import { projectSchema, updateProjectSchema } from "./api/schemas";
+import { countyName, newJobPlace, propertyPlacePrefill } from "./property-place";
 
 describe("countyName", () => {
   it("keeps the name the forms print before their own word County", () => {
@@ -37,5 +37,39 @@ describe("propertyPlacePrefill", () => {
       cityOrTown: "Atlanta",
     });
     expect(propertyPlacePrefill({ propertyCounty: null, propertyCity: null })).toEqual({});
+  });
+});
+
+describe("the new-job form's state, county and city", () => {
+  it("sends the state upper-cased and blanks as null", () => {
+    expect(newJobPlace({ state: " ga ", county: " Fulton County ", city: " Atlanta " })).toEqual({
+      lienState: "GA",
+      propertyCounty: "Fulton County",
+      propertyCity: "Atlanta",
+    });
+    expect(newJobPlace({ state: "", county: " ", city: "" })).toEqual({
+      lienState: null,
+      propertyCounty: null,
+      propertyCity: null,
+    });
+  });
+
+  it("refuses a state that is not two letters, in words", () => {
+    expect(() => newJobPlace({ state: "Georgia", county: "", city: "" })).toThrow(/two-letter/);
+    expect(() => newJobPlace({ state: "G1", county: "", city: "" })).toThrow(/two-letter/);
+  });
+
+  it("is what the create schema accepts, the county saved without 'County'", () => {
+    const body = {
+      name: "Harbor Lofts",
+      gcName: "Example Builders",
+      originalContractSumCents: 100,
+      ...newJobPlace({ state: "ga", county: "Fulton County", city: "Atlanta" }),
+    };
+    expect(projectSchema.parse(body)).toMatchObject({
+      lienState: "GA",
+      propertyCounty: "Fulton",
+      propertyCity: "Atlanta",
+    });
   });
 });

@@ -69,8 +69,18 @@ nothing to copy. No customers yet. Paid plans are dark
   history labels. Tests: `src/shared/property-place.test.ts`, `test/unit/lien-deadline-panel.test.tsx`
   (saved and shown), `test/worker/property-place.test.ts` (PATCH, the GA waiver, AZ notice and TX
   affidavit prefills, history, 400 on length, cross-tenant). Why: a sub on a Georgia job typed the
-  county three times per pay app (waiver heading, property county, affidavit). Not done: the county
-  on the new-job form (asked on the job page, where the state is).
+  county three times per pay app (waiver heading, property county, affidavit). The county on the
+  new-job form: done 2026-11-30 (new-job-place), next entry.
+- State, county and city or town on the new-job form (2026-11-30, every plan, new-job-place). The
+  "New project" form asks the property's state (two letters), county and city or town, all optional,
+  so a job starts with its lien deadline rules and the county and town blanks of every state form
+  already known instead of waiting for the lien panel on the job page. The create endpoint already
+  took them (`projectSchema`); the form now sends them through `newJobPlace`
+  (`src/shared/property-place.ts`: state upper-cased, a state that is not two letters refused in
+  words before the request, blanks as null), and the server keeps the county without "County".
+  Tests: `src/shared/property-place.test.ts` (the helper and the create schema),
+  `test/worker/property-place.test.ts` (POST saves all three). Not done: a state picker in place of
+  the two-letter box; the job's street address (`location`) on the form.
 - Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
   fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
   shipping" when it went to the last address in the notice of commencement (failing one, the building

@@ -34,3 +34,26 @@ export function propertyPlacePrefill(p: {
   if (p.propertyCity) out.cityOrTown = p.propertyCity;
   return out;
 }
+
+/**
+ * The new-job form's state, county and city or town as the create request sends them: the state
+ * upper-cased, blanks as null (the server saves the county without "County"). A state that is not
+ * two letters is refused here, in the user's words, before the request goes out.
+ */
+export function newJobPlace(typed: { state: string; county: string; city: string }): {
+  lienState: string | null;
+  propertyCounty: string | null;
+  propertyCity: string | null;
+} {
+  const state = typed.state.trim().toUpperCase();
+  if (state && !/^[A-Z]{2}$/.test(state)) {
+    throw new Error(
+      "Enter the property's state as its two-letter code, like GA, or leave it blank",
+    );
+  }
+  return {
+    lienState: state || null,
+    propertyCounty: typed.county.trim() || null,
+    propertyCity: typed.city.trim() || null,
+  };
+}
