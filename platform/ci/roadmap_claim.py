@@ -506,6 +506,46 @@ def ref_name(app: str, slug: str, gen: int) -> str:
     return f"refs/heads/{PREFIX}{app}/{slug}" + (f"--{gen}" if gen > 1 else "")
 
 
+class ClaimsUnreadable(RuntimeError):
+    """The claim commits could not be fetched, so no claim's age is known."""
+
+
+# Seconds to wait before each retry of a failed claim fetch (about 100 s in all): long
+# enough for a parallel fetch that holds git's shallow.lock (`promptctl.py measure` holds
+# it about 70 s) to finish, short enough that a dead proxy still ends the command.
+FETCH_WAITS = (3, 7, 15, 30, 45)
+
+
+def fetch_claims(repo: str, app: str, shas: set[str]) -> None:
+    """Fetch the claim commits `shas`, retrying while git refuses; ClaimsUnreadable if it never works.
+
+    A failed fetch used to pass silently: every claim commit was then missing, `git log`
+    printed nothing, and each claim read as time 0, that is stale. --bets printed "0 live
+    claim(s)" for all six bets and offered claimed gaps, and `--slug X` would have pushed a
+    new generation over a live claim on X (process run 2026-12-01: `promptctl.py measure`
+    held shallow.lock in the same clone, so `git fetch` failed with "shallow file has
+    changed" / "Unable to create shallow.lock"). A sha still missing after a fetch that
+    succeeded belongs to a branch deleted since ls-remote; it is left to read as gone.
+    """
+    def missing() -> bool:
+        r = subprocess.run(["git", "-C", repo, "cat-file", "--batch-check"], capture_output=True,
+                           text=True, input="".join(f"{s}^{{commit}}\n" for s in shas))
+        return r.returncode != 0 or " missing" in r.stdout
+    if not missing():
+        return
+    for wait in (0, *FETCH_WAITS):
+        if wait:
+            print(f"(claim fetch failed: {err[:160]}; retrying in {wait} s)", file=sys.stderr)
+            time.sleep(wait)
+        r = git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin",
+                f"+refs/heads/{PREFIX}{app}/*:{CACHE}{app}/*")
+        if r.returncode == 0 or not missing():
+            return
+        err = (r.stderr.strip().splitlines() or ["no error text"])[-1]
+    raise ClaimsUnreadable(f"could not fetch {app}'s claim commits ({err[:200]}); another git "
+                           f"fetch in this clone may hold shallow.lock: retry once it ends")
+
+
 def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[str, tuple[int, str]]:
     """{slug: (commit time, message)}, fetching the tiny claim commits once.
 
@@ -519,8 +559,7 @@ def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[
     """
     if not claims:
         return {}
-    git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin",
-        f"+refs/heads/{PREFIX}{app}/*:{CACHE}{app}/*")
+    fetch_claims(repo, app, {sha for _, sha in claims.values()})
     info = {}
     for slug, (_, sha) in claims.items():
         r = git(repo, "log", "-1", "--format=%ct%x09%s", sha)
@@ -906,19 +945,29 @@ def bet_apps(bets_md: str) -> list[tuple[int, str, str]]:
     return out
 
 
+# "topic (built: evidence)" in a Growth path: the topic and its note, up to the separator before it.
+BUILT_TOPIC = re.compile(r"[^;,()]*\(\s*built\b[^)]*\)", re.I)
+
+
 def growth_paths(bets_md: str) -> dict[int, list[str]]:
     """{rank: [topic, ...]} from each `### N.` bet section's `**Growth path:**` bullet.
 
     "Open a new item from the bet's growth path" pointed at bets.md, where only bet #1 had
     one (inside its Wedge line), so runs read ROADMAPs by hand to invent an item and three
     picked the same payapps idea within 15 minutes (six friction reports, 2026-11-26).
+
+    A topic followed by "(built: <evidence>)" is left out: grants' 'deadline reminders' stayed
+    the least-worked topic after four runs on 2026-12-01 each spent 5 to 10 minutes learning it
+    had shipped long ago (reminder emails, digest, calendar feed), since claims and file names
+    could not show it. The run that finds a topic built marks it, and no later run reads it again.
     """
     out: dict[int, list[str]] = {}
     rank, buf = None, None
     for line in bets_md.splitlines() + [""]:
         head = re.match(r"^###\s+(\d+)\.", line)
         if buf is not None and (not line.startswith("  ") or head):
-            text = re.sub(r"\([^)]*\)", "", " ".join(buf))
+            text = BUILT_TOPIC.sub("", " ".join(buf))
+            text = re.sub(r"\([^)]*\)", "", text)
             topics = [t.strip(" .") for t in re.split(r"[;,]|\band\b", text)]
             out[rank] = [t for t in topics if t]
             buf = None
@@ -1357,7 +1406,8 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
     work too, since claims made before a move between repositories are not visible here.
     """
     if not topics:
-        print(f"  (bets.md has no **Growth path:** line for bet #{rank}: add one in your PR)")
+        print(f"  (bets.md has no open **Growth path:** topic for bet #{rank} (none, or all marked "
+              "built): add the next ones in your PR)")
         return
     info, merged = claims or ({}, {})
     untouched, free, cells = [], [], []
@@ -1390,6 +1440,8 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
         raw = [w for w in re.findall(r"[a-z0-9]+", pick.lower()) if w not in FILLER and not w.isdigit()]
         slug = "-".join(dict.fromkeys(raw))[:40].rstrip("-") or "item"
         print(f"  {label}: '{pick}': `roadmap_claim.py {app} --slug {slug}-<part> --note ...`")
+        print("  If you find it already built, write `(built: <where>)` after it in the bet's "
+              "**Growth path:** in bets.md, in your PR, so --bets stops naming it.")
     else:
         print(f"  Every topic has a live claim: take a part none names (`roadmap_claim.py {app} --all`).")
 
@@ -1754,7 +1806,10 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
     ls = git(home, "ls-remote", "origin", f"refs/heads/{PREFIX}{app}/*")
     if ls.returncode != 0:
         return {}, {}
-    info = claim_info(home, app, parse_claims(ls.stdout, app))
+    try:
+        info = claim_info(home, app, parse_claims(ls.stdout, app))
+    except ClaimsUnreadable:
+        return {}, {}
     return info, (merged_claims(home, info, app=app) if info else {})
 
 
@@ -1905,7 +1960,11 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             continue
         where = "" if home == repo else f", claims in {home}"
         claims = parse_claims(ls.stdout, app)
-        info = claim_info(home, app, claims)
+        try:
+            info = claim_info(home, app, claims)
+        except ClaimsUnreadable as e:
+            print(f"{rank:>3}. {app}: claims unreadable, so nothing here says what is free: {e} ({name})")
+            continue
         claims = unreleased(claims, info)
         merged = merged_claims(home, info, app=app)
         live = sum(1 for s, (ts, _) in info.items() if s not in merged and ts and now - ts < stale_s)
@@ -2024,6 +2083,14 @@ def _claim_arg(value: str) -> int | str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except ClaimsUnreadable as e:
+        print(f"CLAIMS UNREADABLE: {e}. Nothing was claimed.")
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
     ap.add_argument("--repo", default=DEFAULT_REPO)
