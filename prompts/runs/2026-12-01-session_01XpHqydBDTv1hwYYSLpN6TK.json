@@ -37,6 +37,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Finish first' named #20884 as quiet, but stalled_prs.py did not list it among ready/orphan PRs in its first 30 lines; unclear whether to adopt it, so I did not."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "--until polls every 2 s; wrapping land_pr.py checks in it burns the shared GitHub API rate limit (exhausted 3 times this run). land_pr.py checks --wait (60 s polls) is the safe way; the docs could say so."
     }
   ],
   "deviations": [],
@@ -44,7 +48,7 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (new section: material price escalation)"
   ],
   "goal": null,
-  "notes": "Bet #1 front door: material-price-escalation.html + escalation.mjs (4 hand-worked tests). run_venture_tests.py pay-app-guides: ok, 575 tests; platform/pages site checks ok; industry-construction.test.mjs 19 pass; headless render at 390px ok. Claimed payapps --slug material-escalation-billing.",
+  "notes": "Bet #1 front door: material-price-escalation.html + escalation.mjs (4 hand-worked tests). run_venture_tests.py pay-app-guides: ok, 575 tests; platform/pages site checks ok; industry-construction.test.mjs 19 pass; headless render at 390px ok. Claimed payapps --slug material-escalation-billing. Main went red under this PR: PR #20984 left a duplicate lienState key in payapps notices.ts (biome noDuplicateObjectKeys); fixed here, biome ci and typecheck clean. Two main merges needed (llms files; allowance-billing page). Shared GitHub API rate limit ran out three times while waiting on CI.",
   "corrections": [],
   "redteam": null,
   "usage": {
