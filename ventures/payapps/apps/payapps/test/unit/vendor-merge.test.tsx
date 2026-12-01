@@ -34,15 +34,19 @@ it("says where a name is saved", () => {
     "1 order or subcontract · 3 costs · 1 certificate",
   );
   expect(usesText({ commitments: 0, costs: 0, certificates: 0 })).toBe("not used");
+  expect(usesText({ commitments: 0, costs: 0, certificates: 0, bidLines: 2 })).toBe(
+    "2 lines on open bids",
+  );
   const r: VendorMergeResultDto = {
     into: "ABC Supply",
     merged: ["abc supply, inc."],
     commitments: 1,
     costs: 1,
     certificates: 0,
+    bidLines: 1,
   };
   expect(mergedText(r)).toBe(
-    "Merged “abc supply, inc.” into “ABC Supply”: 2 saved rows renamed (1 order or subcontract · 1 cost).",
+    "Merged “abc supply, inc.” into “ABC Supply”: 3 saved rows renamed (1 order or subcontract · 1 cost · 1 line on an open bid).",
   );
 });
 
@@ -59,6 +63,7 @@ it("offers the preferred spelling, and merges the others into the one picked", a
         commitments: 2,
         costs: 0,
         certificates: 0,
+        bidLines: 0,
       });
     }),
   );

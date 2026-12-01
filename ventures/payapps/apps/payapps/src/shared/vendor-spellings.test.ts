@@ -12,6 +12,7 @@ const use = (name: string, p: Partial<VendorSpellingUse> = {}): VendorSpellingUs
   commitments: 0,
   costs: 0,
   certificates: 0,
+  bidLines: 0,
   committedCents: 0,
   latest: null,
   ...p,
@@ -32,6 +33,26 @@ describe("vendorGroups", () => {
       "A.B.C. Supply Co",
     ]);
     expect(g[0]).toMatchObject({ commitments: 4, certificates: 1, committedCents: 350_00 });
+  });
+
+  it("counts open bid lines and lists a supplier saved only on a bid", () => {
+    const g = vendorGroups([
+      use("ABC Supply", { commitments: 1, committedCents: 100_00 }),
+      use("abc supply, inc.", { bidLines: 2 }),
+      use("abc supply, inc.", { bidLines: 1, costs: 1 }),
+      use("Graybar", { bidLines: 3 }),
+    ]);
+    expect(g[0]).toMatchObject({ preferred: "ABC Supply", bidLines: 3, costs: 1 });
+    expect(g[0]?.spellings[1]).toMatchObject({ name: "abc supply, inc.", bidLines: 3 });
+    expect(g[1]).toMatchObject({ preferred: "Graybar", bidLines: 3, commitments: 0 });
+    // A spelling on the most orders wins over one on more bid lines (as a won bid's orders take it).
+    expect(
+      vendorGroups([use("Ferguson", { commitments: 1 }), use("FERGUSON", { bidLines: 9 })])[0]
+        ?.preferred,
+    ).toBe("Ferguson");
+    // A row with no bid-line count (the field is optional) counts 0.
+    const { bidLines: _, ...noCount } = use("Rexel");
+    expect(vendorGroups([noCount])[0]?.bidLines).toBe(0);
   });
 
   it("never joins a different company", () => {
