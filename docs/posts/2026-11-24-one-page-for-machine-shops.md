@@ -1872,3 +1872,30 @@ Quote's code prices both routes with the app's costing engine, hob regrinds
 included as a bought cost a gear, checks every figure to the cent and checks
 the crossover at 4 and 5. The app has no gear model, so that arithmetic is
 the estimator's, and the guide says so.
+
+## Update, 1 December 2026: a keyway on the press or on the lathe
+
+A keyway can be push broached on the arbor press in a couple of passes, or
+single-point broached on the lathe that already turned the part, a few
+thousandths a stroke. A new guide,
+[how to quote broaching](https://marisstella.app/jobshop/how-to-quote-broaching),
+works a made-up 1018 hub (1.5 in long, 1.000 in bore, a 1/4 in keyway 0.125 in
+deep) both ways at 10, 50 and 250 hubs:
+
+- **The press is quick but needs the broach.** Two passes with a shim are
+  2.00 min a hub at the press's rate, but the shop has no broach for this
+  bore, so a $260.00 broach and bushing goes on the order.
+- **The lathe needs nothing new but pays its rate on every stroke.** 84
+  strokes at 0.0015 in plus 2 spring strokes, each 1.7 in out and back with a
+  reversal, are 3.55 min a hub at the lathe's rate.
+- **Buying the broach pays from 77 hubs.** At 76 the lathe is $1,532.92
+  against $1,534.44 pushed; at 77 the press is $1,549.24 against $1,551.55. At
+  10 hubs the lathe is $31.98 each against $57.65, and at 250 the press is
+  $16.62 against $19.30.
+
+Every depth, feed, time, broach price and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine (the
+broach as a bought cost per lot, the insert's wear as one a hub), checks
+every figure to the cent and checks the crossover at 76 and 77. The app has
+no broaching model, so the passes and strokes are the estimator's arithmetic,
+and the guide says so.
