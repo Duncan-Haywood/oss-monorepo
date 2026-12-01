@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "812c76d1-4142-4970-8c04-46c97e7083e7",
+  "id": "acf488b2-3bd0-49e3-b4d1-3d7234a7b6d9",
   "prevId": "0398d23b-0ced-4498-8432-152006e52fe5",
   "tables": {
     "account": {
@@ -1573,16 +1573,16 @@
           "notNull": true,
           "autoincrement": false
         },
-        "prior_year_agi_cents": {
-          "name": "prior_year_agi_cents",
-          "type": "integer",
+        "mileage_rate": {
+          "name": "mileage_rate",
+          "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "mileage_rate": {
-          "name": "mileage_rate",
-          "type": "real",
+        "qbi_loss_carryforward_cents": {
+          "name": "qbi_loss_carryforward_cents",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

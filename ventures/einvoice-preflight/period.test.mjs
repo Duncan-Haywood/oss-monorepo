@@ -79,12 +79,20 @@ test("missing start is INV-042", () => {
   const findings = inspectInvoicePeriod(invoice({ end: "2026-07-31" }));
   assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
   assert.equal(findings[0].path, "/period/start");
+  assert.equal(findings[0].severity, "warning"); // BR-CO-19 allows one date alone
 });
 
 test("missing end is INV-042", () => {
   const findings = inspectInvoicePeriod(invoice({ start: "2026-07-01" }));
   assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
   assert.equal(findings[0].path, "/period/end");
+  assert.equal(findings[0].severity, "warning"); // an open-ended Dauerrechnung
+});
+
+test("a period with neither date stays a blocking INV-042", () => {
+  const findings = inspectInvoicePeriod(invoice({}));
+  assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
+  assert.equal(findings[0].severity, undefined);
 });
 
 test("invalid start is INV-042 and does not echo the date", () => {

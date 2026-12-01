@@ -16,8 +16,12 @@ import {
   AUDIT_SCHEDULE_PATH,
   buildAuditScheduleWorkbook,
   CHECK,
+  CLAUSE_EXAMPLES,
   COLUMNS,
+  FROM_COL,
+  PARTS,
   READ_ME,
+  READING_SHEET,
   SECTIONS,
   SUMMARY,
   summaryLines,
@@ -133,6 +137,17 @@ test("LibreOffice works out each row's check and the Summary's coverage to the a
     const cases = {
       filled: buildAuditScheduleWorkbook({ audits: AUDITS.map(([r]) => r), cached: false }),
       blank: buildAuditScheduleWorkbook({ cached: false }),
+      ranges: buildAuditScheduleWorkbook({
+        audits: [
+          a("Cross-section", { clauses: "Clauses 4-6" }),
+          a("Split", { clauses: "8.5 to 9.1" }),
+        ],
+        cached: false,
+      }),
+      examples: buildAuditScheduleWorkbook({
+        audits: CLAUSE_EXAMPLES.map(([clauses], i) => a(`E-${i}`, { clauses })),
+        cached: false,
+      }),
       all: buildAuditScheduleWorkbook({
         audits: [a("Whole system", { clauses: "All", planned: d(-20), done: d(-10) })],
         cached: false,
@@ -239,6 +254,30 @@ test("LibreOffice works out each row's check and the Summary's coverage to the a
       assert.deepEqual([Number(r[1]), r[3]], [1, "Yes"], `"All" covers section ${n}`);
     });
     assert.match(at(all, SUMMARY.verdict), /^Every section audited/);
+
+    // Ranges count every section they reach: "Clauses 4-6" is 4, 5 and 6; "8.5 to 9.1" is 8 and 9.
+    const ranges = summary("ranges");
+    SECTIONS.forEach(([n], k) => {
+      const r = ranges[SUMMARY.sections - 1 + k] ?? [];
+      const hit = [4, 5, 6, 8, 9].includes(Number(n));
+      assert.deepEqual([Number(r[2]), r[3]], hit ? [1, "Yes"] : [0, "No"], `range, section ${n}`);
+    });
+
+    // Each example cell, read by the hidden sheet, to the sections the workspace's import reads.
+    const col = (c) => c.charCodeAt(0) - 65;
+    const reading = read("examples", READING_SHEET).split("\n").map(parse);
+    CLAUSE_EXAMPLES.forEach(([clauses, want], i) => {
+      const cells = reading[i + 1] ?? [];
+      const got = SECTIONS.map(([n]) => Number(n)).filter((n) => {
+        for (let p = 1; p <= PARTS; p++) {
+          const from = Number(cells[col(FROM_COL(p))]);
+          const to = Number(cells[col(FROM_COL(p)) + PARTS]);
+          if (from <= n && to >= n) return true;
+        }
+        return false;
+      });
+      assert.deepEqual(got, want, `"${clauses}" reads as ${cells[0]}`);
+    });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

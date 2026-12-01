@@ -23,6 +23,18 @@ export function centsToDecimal(cents: number): string {
 }
 
 /**
+ * A number cell with its thousands commas removed ("1,234.5" -> "1234.5", an optional leading "-"
+ * kept); null when a comma is anything but a thousands separator. "1234,56" (a comma-decimal cell)
+ * or "1,00" (a typo for "1.00") used to lose the comma and read as 100 times the value, in money and
+ * in payroll hours alike, so both read numbers through this one rule.
+ */
+export function withoutThousandsCommas(s: string): string | null {
+  if (!s.includes(",")) return s;
+  if (!/^-?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) return null;
+  return s.replace(/,/g, "");
+}
+
+/**
  * Parses a dollar amount typed by a person ("$1,234.5", "-20", "(1,000.00)") to cents.
  * Returns null when the text is not a valid amount, has more than two decimals, or has a comma
  * that is not a thousands separator.
@@ -38,12 +50,9 @@ export function parseDollarsToCents(input: string): number | null {
     negative = !negative;
     s = s.slice(1);
   }
-  // Commas only as thousands separators: "1234,56" (a comma-decimal cell) or "1,00" (a typo for
-  // "1.00") used to lose the comma and read as 100 times the amount.
-  if (s.includes(",")) {
-    if (!/^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) return null;
-    s = s.replace(/,/g, "");
-  }
+  const plain = withoutThousandsCommas(s);
+  if (plain === null) return null;
+  s = plain;
   const m = /^(\d*)(?:\.(\d{0,2}))?$/.exec(s);
   if (!m || (m[1] === "" && (m[2] ?? "") === "")) return null;
   const cents = Number(m[1] || "0") * 100 + Number((m[2] ?? "").padEnd(2, "0"));

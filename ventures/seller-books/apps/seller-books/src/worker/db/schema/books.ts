@@ -504,6 +504,11 @@ export const estimateSettings = sqliteTable(
     priorYearAgiCents: cents("prior_year_agi_cents"),
     /** Cents per mile for every trip; null for the IRS rate on each trip's date. */
     mileageRate: real("mileage_rate"),
+    /**
+     * Qualified business loss carried into this year (Form 8995 line 3, positive cents) as the seller typed
+     * it; null = worked out from the shop's earlier books (services/books/qbi-carryforward.ts).
+     */
+    qbiLossCarryforwardCents: cents("qbi_loss_carryforward_cents"),
     /** Estimated payments sent toward the April, June, September and January due dates. */
     paidQ1Cents: cents("paid_q1_cents").notNull(),
     paidQ2Cents: cents("paid_q2_cents").notNull(),
