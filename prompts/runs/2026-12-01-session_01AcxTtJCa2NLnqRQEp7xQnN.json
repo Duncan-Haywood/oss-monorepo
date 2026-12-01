@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed browser-test: ventures/einvoice-preflight/rules/rules.test.mjs builds on the old incomplete ubl-invoice.xml; I had run only top-level *.test.mjs locally, not the bare recursive `node --test` the free edition's CI runs. Fixed by deriving the old base in the test (bodies verified byte-identical); full recursive suite 2829 tests, 0 fail."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets led with a red seller-books deploy naming PR #21023; that PR was already active with checks running, so the 'fix it first' line cost a lookup for nothing. It could say whether the named PR was updated in the last hour."
+    },
+    {
+      "file": "ventures/einvoice-preflight (CI)",
+      "issue": "The free edition's CI runs bare recursive `node --test` (catches rules/*.test.mjs), the paid edition runs `*.test.mjs` globs; CLAUDE.md's 'node --test *.test.mjs' hint misses subdirectory suites."
     }
   ],
   "deviations": [
@@ -53,7 +59,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Known gaps updated)"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3). Routed ventures/1. Bet #3 audit gaps: sample audit pack now built with official rules (refuses without them); ubl-invoice.xml valid XRechnung; CII Leitweg-IDs -34 -> -03; site worked example regenerated; free edition ported. Local: paid checker 2556 tests 0 fail (after pack regen), pro 378/378, site 52/52, free node 2809 0 fail, free python 472 OK.",
+  "notes": "Security queue empty (exit 3). Routed ventures/1. Bet #3 audit gaps: sample audit pack now built with official rules (refuses without them); ubl-invoice.xml valid XRechnung; CII Leitweg-IDs -34 -> -03; site worked example regenerated; free edition ported. Local: paid checker 2556 tests 0 fail (after pack regen), pro 378/378, site 52/52, free node 2809 0 fail, free python 472 OK. Runners starved ~20 min after push; required checks then ran.",
   "corrections": [],
   "redteam": null,
   "usage": {
