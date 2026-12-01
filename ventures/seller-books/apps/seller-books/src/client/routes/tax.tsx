@@ -21,7 +21,7 @@ import {
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
 import { useOrgId } from "./org";
-import { ErrorText, useMe } from "./public";
+import { ErrorText } from "./public";
 
 interface ScLine {
   line: string;
@@ -547,22 +547,20 @@ export function ScheduleCPage() {
   const orgId = useOrgId();
   const [year, setYear] = useState(new Date().getFullYear());
   const [rate, setRate] = useState("");
-  // The one rate saved with the year's estimated-tax figures (owner and admins keep them), filled in until
-  // the seller types their own, so this year's line 9 matches the one an earlier-year carryover into a
-  // later Form 8829 is priced at (services/books/service.ts, `priorForm8829Carryover`).
-  const me = useMe();
-  const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role;
+  // The one rate saved with the year's estimated-tax figures (owner and admins save them; every member
+  // reads the rate alone), filled in until the seller types their own, so this year's line 9 matches the
+  // one an earlier-year carryover into a later Form 8829 is priced at (services/books/service.ts,
+  // `priorForm8829Carryover`), whatever the member's role.
   const [rateTyped, setRateTyped] = useState(false);
   const savedRate = useQuery({
-    queryKey: ["estimated-tax-settings", orgId, year],
+    queryKey: ["saved-mileage-rate", orgId, year],
     queryFn: () =>
-      api<{ year: number; settings: { mileageRate: number | null } | null }>(
-        orgPath(orgId, `/reports/estimated-tax/settings/${year}`),
+      api<{ year: number; mileageRate: number | null }>(
+        orgPath(orgId, `/reports/mileage-rate/${year}`),
       ),
-    enabled: role === "owner" || role === "admin",
     staleTime: Number.POSITIVE_INFINITY,
   });
-  const savedMileageRate = savedRate.data?.settings?.mileageRate ?? null;
+  const savedMileageRate = savedRate.data?.mileageRate ?? null;
   useEffect(() => {
     if (!rateTyped) setRate(savedMileageRate == null ? "" : String(savedMileageRate));
   }, [rateTyped, savedMileageRate]);

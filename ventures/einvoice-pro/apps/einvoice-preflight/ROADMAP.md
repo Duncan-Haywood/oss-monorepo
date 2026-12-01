@@ -18,6 +18,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
   workspace (copied by the firm today). Both pages driven in Chromium (README).
 
+- Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
+  beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
+  (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
+  scheme, payment means, VAT category, VATEX, attachment MIME, electronic-address scheme) gained free rule pages in
+  EN/DE/FR/NL (`ventures/einvoice-preflight/rules/data/en16931-cl.json`), and `pro/build-official-catalog.mjs`
+  carries them into `pro/explain-catalog-official.mjs` (206 official rules, was 194), so a deployed paid edition
+  with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
+  rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
+  16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
+  BR-CL-07, -08, -13, -15, -19, -20, -21, -26 have no page; native reads of the DE/FR/NL texts.
+
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
   an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an

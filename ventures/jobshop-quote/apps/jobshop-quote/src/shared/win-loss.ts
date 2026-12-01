@@ -76,6 +76,16 @@ export interface DecidedQuote {
   estimatorId: string | null;
   estimatorName: string | null;
   lines: DecidedLine[];
+  /**
+   * ISO timestamp the quote was sent; null or absent when it never was (marked won straight from a
+   * draft). Optional so older callers still type.
+   */
+  sentAt?: string | null;
+  /**
+   * Follow-ups logged on the quote up to its decision (quote_follow_ups); absent when the caller
+   * did not read them, which leaves the quote out of the follow-up rows.
+   */
+  followUps?: number;
 }
 
 /** One of the shop's saved routings, as the report reads it (today's operations and family). */
@@ -133,6 +143,18 @@ export interface PartPrices {
   entries: PriceEntry[];
 }
 
+/** Follow-up rows: none, 1, 2, then this many or more together. */
+export const FOLLOW_UP_BUCKETS = 3;
+
+export interface DecisionDays {
+  /** Median whole days from sending to the decision, over the won quotes that were sent. */
+  wonMedian: number | null;
+  lostMedian: number | null;
+  /** How many won and lost quotes the medians are over. */
+  wonCount: number;
+  lostCount: number;
+}
+
 export interface WinLossReport {
   quoteCount: number;
   totals: WinLossRow;
@@ -149,6 +171,14 @@ export interface WinLossReport {
   byPartFamily: WinLossRow[];
   /** Calendar months of the decision in `timeZone`, oldest first, gaps filled with zero rows. */
   byMonth: WinLossRow[];
+  /**
+   * By how many follow-ups were logged before the decision: "None logged", "1", "2", "3 or more".
+   * Empty until the window holds a decided quote with at least one logged follow-up, so a shop that
+   * never logs them is not shown a table that says only "None logged".
+   */
+  byFollowUps: WinLossRow[];
+  /** Days from sending to the decision, won against lost. */
+  decisionDays: DecisionDays;
   /** The IANA zone the months were read in: the shop's, or "UTC" when it has none. */
   timeZone: string;
   byMarkup: MarkupBand[];
@@ -392,6 +422,63 @@ function byMonthRows(quotes: DecidedQuote[], timeZone: string): WinLossRow[] {
   return all.map((k) => finish(accs.get(k) ?? newAcc(k, monthLabel(k))));
 }
 
+/** "None logged", "1 follow-up", "2 follow-ups", "3 or more". */
+export function followUpLabel(bucket: number): string {
+  if (bucket <= 0) return "None logged";
+  if (bucket >= FOLLOW_UP_BUCKETS) return `${FOLLOW_UP_BUCKETS} or more`;
+  return bucket === 1 ? "1 follow-up" : `${bucket} follow-ups`;
+}
+
+function byFollowUpRows(quotes: readonly DecidedQuote[]): WinLossRow[] {
+  if (!quotes.some((q) => (q.followUps ?? 0) > 0)) return [];
+  const accs = Array.from({ length: FOLLOW_UP_BUCKETS + 1 }, (_, i) =>
+    newAcc(`follow-ups-${i}`, followUpLabel(i)),
+  );
+  for (const q of quotes) {
+    if (q.followUps == null) continue;
+    const i = Math.min(Math.max(0, Math.floor(q.followUps)), FOLLOW_UP_BUCKETS);
+    const acc = accs[i];
+    if (acc) add(acc, q);
+  }
+  return accs.map(finish);
+}
+
+/**
+ * Whole days from sending to the decision (rounded down: decided the next morning is 0 days if
+ * under 24 hours). Null when the quote was never sent, either date is missing or unreadable, or the
+ * decision is dated before the send (a quote marked lost and then re-sent keeps its old decision).
+ */
+export function daysToDecision(q: Pick<DecidedQuote, "sentAt" | "decidedAt">): number | null {
+  if (!q.sentAt || !q.decidedAt) return null;
+  const ms = Date.parse(q.decidedAt) - Date.parse(q.sentAt);
+  if (!Number.isFinite(ms) || ms < 0) return null;
+  return Math.floor(ms / 86_400_000);
+}
+
+/** Median of whole days; the lower of the middle two for an even count, so it stays whole. */
+function median(xs: number[]): number | null {
+  if (xs.length === 0) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor((s.length - 1) / 2)] ?? null;
+}
+
+function decisionDaysOf(quotes: readonly DecidedQuote[]): DecisionDays {
+  const won: number[] = [];
+  const lost: number[] = [];
+  for (const q of quotes) {
+    if (q.outcome === "expired") continue;
+    const d = daysToDecision(q);
+    if (d == null) continue;
+    (q.outcome === "won" ? won : lost).push(d);
+  }
+  return {
+    wonMedian: median(won),
+    lostMedian: median(lost),
+    wonCount: won.length,
+    lostCount: lost.length,
+  };
+}
+
 export function winLossReport(
   input: DecidedQuote[],
   routings: readonly WinLossRouting[] = [],
@@ -513,6 +600,8 @@ export function winLossReport(
     byRouting: routingsG.rows(),
     byPartFamily: familiesG.rows(),
     byMonth: byMonthRows(quotes, zone),
+    byFollowUps: byFollowUpRows(quotes),
+    decisionDays: decisionDaysOf(quotes),
     timeZone: zone,
     byMarkup: bands.map((b, i) => ({
       ...finish(b),
@@ -546,6 +635,8 @@ export const WIN_LOSS_CSV_HEADER = [
   "Lost reason",
   "Part numbers",
   "Routings",
+  "Follow-ups logged",
+  "Days sent to decision",
 ] as const;
 
 const decimal = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
@@ -556,7 +647,8 @@ const decimal = (cents: number | null) => (cents == null ? "" : (cents / 100).to
  * number; markup is the same cost-weighted figure as the page, blank when no line was priced. Text a
  * spreadsheet would run as a formula gets a leading apostrophe (csvField). "Routings" names the
  * saved routings the quote's lines used, as on the page (blank when the shop has none and no line
- * records one).
+ * records one). "Follow-ups logged" counts those logged up to the decision; "Days sent to decision"
+ * is whole days, blank for a quote never sent.
  */
 export function winLossCsv(
   input: DecidedQuote[],
@@ -593,6 +685,8 @@ export function winLossCsv(
         csvField(q.outcome === "lost" ? (q.lostReason?.trim() ?? "") : ""),
         csvField(parts.join("; ")),
         csvField(routingsCell(q, routings, routingRows)),
+        q.followUps == null ? "" : String(q.followUps),
+        daysToDecision(q)?.toString() ?? "",
       ].join(","),
     );
   }

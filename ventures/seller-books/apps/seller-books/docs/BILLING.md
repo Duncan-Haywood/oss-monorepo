@@ -77,7 +77,10 @@ the portal return to `/o/:orgId/billing`. `GET /api/health` reports `billing: tr
 
 1. Terms, privacy, refund and acceptable-use pages: **built 2026-11-26** (`docs/legal/*.md`, served at
    `/legal/:key` and `/api/legal`, accepted per user and version and required by the API before the books, since 2026-11-26; see ARCHITECTURE.md, "Legal
-   documents"). Paddle's domain review asks for them. Operator, contact email and launch
+   documents"). Paddle's domain review asks for them. The app's `/legal/:key` is a single-page app (an empty
+   shell without JavaScript), so since 2026-12-01 the marketing site also serves the same files as plain HTML at
+   https://marisstella.app/seller-books/terms, `/refunds` and `/acceptable-use` (`apps/seller-books-site/src/legal.mjs`,
+   read from `docs/legal/*.md` at build time), linked from every footer and the pricing page: point Paddle there. Operator, contact email and launch
    authority: `docs/legal/OPERATOR.md` at the repository root (2026-11-26; agents approve launch).
 2. The deploy workflow `seller-books-deploy` (**built 2026-11-26**, [DEPLOY.md](DEPLOY.md)) syncs
    `billing/paddle-catalog.json` to Paddle with `packages/billing/scripts/paddle-catalog.ts` when the
