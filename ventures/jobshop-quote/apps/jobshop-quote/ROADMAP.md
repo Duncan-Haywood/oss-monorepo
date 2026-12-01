@@ -1357,6 +1357,22 @@ checks the pair. No customers yet.
   hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
   ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
   text (each untoleranced dimension at its own range).
+- Tolerance check, ISO 2768 at the part's measured sizes (2026-12-01, every plan, claim
+  `iso-2768-untoleranced-dims`; the entry above's "Not done", from the CAD side). Why: a drawing's
+  title block usually says only "ISO 2768-m" for every untoleranced dimension, so the note fell back to
+  the 6-30 mm value even when the part's CAD file had been measured: a 5 mm pin under ISO 2768-f is
+  ±0.05 mm, half what the note said, and a 250 mm plate's long side is ±0.2 mm. With no size written
+  beside the class, the check now reads it at the part's own sizes from its linked, measured CAD file
+  (`partSizesFromGeometry`: the bounding box's sides and each hole diameter, only what the parser rates
+  medium or high, so a file with an assumed unit gives nothing), at the size whose ± is smallest, and
+  names the loosest ("ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's 12.7 mm side (overall) from
+  its CAD file (6-30 mm, ISO 2768-1); ±0.15 mm at its 101.6 mm side (overall)"). A size written with
+  the class still wins; no CAD file keeps the 6-30 mm assumption. On the RFQ review (following the CAD
+  file picker as it changes) and on the quote line. Reads only. Tests: `src/shared/tolerance.test.ts`
+  ("ISO 2768 at the part's measured sizes", values by hand from table 1);
+  `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
+  done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
+  part's, not a claim that the print leaves that dimension untoleranced.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
