@@ -30,6 +30,7 @@ const current: ShopSettingsDto = {
   defaultLeadTimeText: null,
   quoteTerms: null,
   emailSignature: null,
+  followUpTemplate: null,
   prefillRepeatParts: true,
   defaultFalloutBps: null,
   timeZone: null,
