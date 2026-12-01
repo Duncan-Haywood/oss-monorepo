@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931</title>
-<meta name="description" content="Wat 144 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta name="description" content="Wat 153 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931">
-<meta property="og:description" content="Wat 144 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta property="og:description" content="Wat 153 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Waar komen deze regel-ID's vandaan?","acceptedAnswer":{"@type":"Answer","text":"Uit de officiële validatieartefacten: de EN 16931-validatieartefacten van CEN/TC 434 voor de BR-regels en de BIS Billing 3-regels van OpenPeppol voor de PEPPOL-regels. Elke pagina noemt de versie en linkt ernaar."}},{"@type":"Question","name":"Is een waarschuwing een weigering?","acceptedAnswer":{"@type":"Answer","text":"Nee. Een regel met ernst waarschuwing of informatie weigert de factuur in de officiële regelsets niet op zich, maar een ontvangend platform of accesspoint kan strenger zijn. Een fout (fatal) leidt tot weigering."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Foutmeldingen bij e-facturen, uitgelegd</h1>
-<p>144 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
+<p>153 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
 <nav class="langs" aria-label="Andere talen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a></nav>
 </header>
 <section>
@@ -152,6 +152,15 @@
 <h2>Peppol BIS Billing 3</h2>
 <p class="note"><a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
 <ul class="rules">
+<li><a href="nl-r-001.html"><strong>NL-R-001</strong></a>: Nederlandse creditnota zonder de factuur die ze corrigeert</li>
+<li><a href="nl-r-002.html"><strong>NL-R-002</strong></a>: Adres van Nederlandse verkoper mist straat, plaats of postcode</li>
+<li><a href="nl-r-003.html"><strong>NL-R-003</strong></a>: Juridische id van Nederlandse verkoper is geen KVK- of OIN-nummer</li>
+<li><a href="nl-r-004.html"><strong>NL-R-004</strong></a>: Adres van Nederlandse koper mist straat, plaats of postcode</li>
+<li><a href="nl-r-005.html"><strong>NL-R-005</strong></a>: Juridische id van Nederlandse koper is geen KVK- of OIN-nummer</li>
+<li><a href="nl-r-006.html"><strong>NL-R-006</strong></a>: Adres van Nederlandse fiscaal vertegenwoordiger onvolledig</li>
+<li><a href="nl-r-007.html"><strong>NL-R-007</strong></a>: Nederlandse factuur met te betalen bedrag maar zonder betaalinstructies</li>
+<li><a href="nl-r-008.html"><strong>NL-R-008</strong></a>: Betaalwijzecode niet toegestaan tussen twee Nederlandse partijen</li>
+<li><a href="nl-r-009.html"><strong>NL-R-009</strong></a>: Orderregelverwijzing zonder ordernummer op de factuur</li>
 <li><a href="peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a>: Belgisch ondernemingsnummer (schema 0208) heeft niet het juiste formaat</li>
 <li><a href="peppol-en16931-p0112.html"><strong>PEPPOL-EN16931-P0112</strong></a>: Factuurtypecode 326, 384 of 389 buiten de toegestane landen</li>
 <li><a href="peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a>: Bedrijfsproces (profiel-ID) ontbreekt</li>

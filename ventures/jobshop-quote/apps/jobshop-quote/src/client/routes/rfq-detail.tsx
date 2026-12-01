@@ -470,7 +470,7 @@ function PartForm({
   history: PartHistoryItemDto[];
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
-  cadFiles: { id: string; fileName: string }[];
+  cadFiles: { id: string; fileName: string; geometry?: GeometryFeatures | null }[];
   /** Read by the rule reader (no AI key, or the sample RFQ): the badge must not say AI. */
   readByRules: boolean;
 }) {
@@ -597,7 +597,14 @@ function PartForm({
           <Field label="Tolerances" hint={<Source part={part} field="tolerances" />}>
             <Input value={f.tolerances} onChange={set("tolerances")} />
           </Field>
-          <ToleranceCheck text={f.tolerances} />
+          <ToleranceCheck
+            text={f.tolerances}
+            geometry={
+              f.geometryFileId === (part.geometryFileId ?? "")
+                ? geometry
+                : (cadFiles.find((c) => c.id === f.geometryFileId)?.geometry ?? null)
+            }
+          />
         </div>
         <Field label="Due date" hint={<Source part={part} field="dueDate" />}>
           <Input type="date" value={f.dueDate} onChange={set("dueDate")} />

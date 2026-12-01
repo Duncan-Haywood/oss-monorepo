@@ -23,7 +23,7 @@ def normalize_remittance(value: Any) -> str | None:
     """Uppercase and strip separators. Empty or non-text becomes None."""
     if not isinstance(value, str):
         return None
-    compact = "".join(ch for ch in value.upper() if ch.isalnum())
+    compact = "".join(ch for ch in value.upper() if ch.isascii() and ch.isalnum())
     return compact or None
 
 

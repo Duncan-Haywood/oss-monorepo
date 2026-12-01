@@ -1026,6 +1026,8 @@ export const projectInsuranceRequirements = sqliteTable(
       .notNull()
       .default(false),
     umbrellaCounts: integer("umbrella_counts", { mode: "boolean" }).notNull().default(false),
+    /** The company asks the same of its lower-tier subs on the job (migration 0123). */
+    flowsDown: integer("flows_down", { mode: "boolean" }).notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

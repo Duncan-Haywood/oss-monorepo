@@ -12,7 +12,7 @@ import type {
   RfqDetailDto,
 } from "@shared/api";
 import type { Blank, CostInputs, CostOutcome } from "@shared/costing";
-import { cycleText, falloutBpsFromText } from "@shared/costing";
+import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
 import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
@@ -379,7 +379,13 @@ function LineEditor({
     queryKey: ["rfq", orgId, rfqId],
     queryFn: () => api<RfqDetailDto>(orgApi(orgId, `/rfqs/${rfqId}`)),
     enabled: Boolean(rfqId && line.rfqPartId),
-    select: (r) => r.parts.find((p) => p.id === line.rfqPartId) ?? null,
+    select: (r) => {
+      const part = r.parts.find((p) => p.id === line.rfqPartId);
+      if (!part) return null;
+      // The part's measured CAD file: a general class with no size is read at the part's own sizes.
+      const geometry = r.files.find((f) => f.id === part.geometryFileId)?.geometry ?? null;
+      return { ...part, geometry };
+    },
   });
   // The saved routings this line is built from (win/loss by routing): set when a routing is applied
   // to the line, saved from it or updated from it, and stored with the next Save.
@@ -705,7 +711,11 @@ function LineEditor({
             <div className="mb-1 text-sm font-medium">Operations</div>
             {rfqPart.data?.tolerances ? (
               <div className="mb-1">
-                <ToleranceCheck text={rfqPart.data.tolerances} prefix="Part tolerance: " />
+                <ToleranceCheck
+                  text={rfqPart.data.tolerances}
+                  geometry={rfqPart.data.geometry}
+                  prefix="Part tolerance: "
+                />
               </div>
             ) : null}
             {inputs.operations.map((op, i) => {
@@ -741,8 +751,13 @@ function LineEditor({
                   <Field label="Setup" hint="min">
                     <Input
                       inputMode="decimal"
-                      defaultValue={op.setupMinutes}
-                      onChange={(e) => update({ setupMinutes: num(e.target.value) })}
+                      defaultValue={op.setupMinutes ?? ""}
+                      placeholder="required"
+                      onChange={(e) =>
+                        update({
+                          setupMinutes: e.target.value.trim() === "" ? null : num(e.target.value),
+                        })
+                      }
                     />
                   </Field>
                   <Field label="Cycle" hint="min/pc">
@@ -1272,7 +1287,7 @@ function Routings({
           {chosen.operations
             .map(
               (o) =>
-                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}`,
+                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}`,
             )
             .join("; ")}
           {chosen.finishing.length > 0 &&
@@ -1478,7 +1493,7 @@ function PartHistory({
                   {h.operations
                     .map(
                       (o) =>
-                        `${o.machine}${o.retired ? " (retired)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}`,
+                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}`,
                     )
                     .join("; ")}
                 </div>

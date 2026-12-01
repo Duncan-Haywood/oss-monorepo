@@ -181,6 +181,7 @@ ${stackTables(page.body)}
       <a href="${href("/reseller-no-receipts")}">No receipts</a>
       <a href="${href("/ticket-resale-taxes")}">Ticket resale taxes</a>
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
+      <a href="${href("/estate-sale-flipping-taxes")}">Estate sale flipping taxes</a>
       <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
       <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
@@ -199,6 +200,7 @@ ${stackTables(page.body)}
       <a href="${href("/reseller-tax-calendar")}">Reseller tax calendar</a>
       <a href="${href("/self-employment-tax")}">Self-employment tax</a>
       <a href="${href("/qbi-deduction")}">QBI deduction</a>
+      <a href="${href("/quickbooks-for-resellers")}">QuickBooks for resellers</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>

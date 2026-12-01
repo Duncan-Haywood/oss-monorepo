@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b5bd0ffb-826c-42d4-8c39-8a0400bb2a05",
+  "id": "8e1cf583-f8e7-4173-9ba4-9a129c9c24fe",
   "prevId": "d90b4e76-bb7b-41c6-9418-ddccae097b56",
   "tables": {
     "account": {
@@ -1217,93 +1217,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "customer_addresses": {
-      "name": "customer_addresses",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "customer_key": {
-          "name": "customer_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "bill_to": {
-          "name": "bill_to",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ship_to": {
-          "name": "ship_to",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "customer_addresses_org_id_organization_id_fk": {
-          "name": "customer_addresses_org_id_organization_id_fk",
-          "tableFrom": "customer_addresses",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "customer_addresses_updated_by_user_id_fk": {
-          "name": "customer_addresses_updated_by_user_id_fk",
-          "tableFrom": "customer_addresses",
-          "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "customer_addresses_org_id_customer_key_pk": {
-          "columns": [
-            "org_id",
-            "customer_key"
-          ],
-          "name": "customer_addresses_org_id_customer_key_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -5390,6 +5303,13 @@
         },
         "email_signature": {
           "name": "email_signature",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "follow_up_template": {
+          "name": "follow_up_template",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
