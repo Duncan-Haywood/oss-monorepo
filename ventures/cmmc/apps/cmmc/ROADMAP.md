@@ -28,6 +28,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
   the import reads; the month-grid layout is still refused by the import.
 
+- Provider CRM files count as evidence (2026-12-01, crm-evidence-coverage, every plan to read, Level 2 to record
+  providers): closes part of the evidence-per-control entry's "Not done: files attached through other tabs". A
+  provider's customer responsibility matrix linked as a file on the Providers tab now counts, in
+  `evidenceCountsByControl` (services/evidence), for each requirement the CRM gives wholly to the provider, so a
+  shop whose cloud email provider carries SC.L2-3.13.11 is not told to upload the same matrix to every requirement.
+  A shared requirement is not counted (the shop's own part still needs its own file), a provider marked with no
+  CRM file counts for nothing, and the join on `evidence.org_id` keeps another org's file id from counting.
+  Deleting the file clears the link (existing `unlinkProviderEvidence`) and the requirements are uncovered again.
+  Dashboard note and the marketing site's features line say so. Test: `test/worker/evidence-coverage.test.ts`
+  ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
+  service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
+  policy part of a requirement only); a CRM file is not tagged to assessment objectives, so it does not back an objective marked met.
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
