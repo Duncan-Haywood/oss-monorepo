@@ -12,6 +12,21 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Change order and pay application PDFs kept together (2026-12-01, every plan,
+  payapp-pdf-keep-together; the "Not done" of notice-block-one-page below). The waiver printers'
+  keep rules checked against the change order, RFI and pay application printers, which lay out by
+  hand. Three gaps, all fixed: (1) the change order's "Total of this change order" printed under
+  the last schedule-of-values line even when that line was the last that fitted, so it ran 17 pt
+  into the footer band, 5 pt above the footer rule; the last line now keeps room for the total and
+  moves to the next page with it. (2) "Based on RFI(s)" kept 40 pt below it but the first RFI's
+  subject and answer date need 46, so on a 6 pt window the heading sat alone at the foot of a page;
+  it now keeps 46. (3) A continuation sheet page could start with a unit-price line's quantity row
+  ("300 CY this period; ..."), split from its line on the page before; `continuationChunks` ends
+  such a page one row early. The RFI PDF's own blocks already kept their headings with a line of
+  what follows (checked; no change). Tests: `test/unit/export-pdf-keep.test.ts` walks the table end
+  over 70 lengths and the RFI heading over 141 description lengths, and checks every page split of
+  80 continuation schedules; the first three cases fail on the previous printer. Not done: the RFI
+  PDF's "Answered:" line can still start a page apart from the response's last line.
 - Notices and signatures kept on one page (2026-12-01, every plan, notice-block-one-page; closes the
   California preliminary notice's "keeping the boldface statement on one page"). Every waiver and
   notice PDF (`waiver-pdf.ts`, `keepHeights`) now moves to a new page, before printing, anything a
@@ -22,8 +37,8 @@ nothing to copy. No customers yet. Paid plans are dark
   of what follows. A run too tall for one page keeps each notice paragraph whole instead; a single
   block taller than a page flows as before. Tests: `test/unit/waiver-pdf-keep.test.ts` pushes each
   piece down the page one paragraph at a time (61 positions) and checks it lands on one page; all
-  three cases fail on the previous printer. Not done: the change order, RFI and pay application PDFs
-  use their own printers and were not checked.
+  three cases fail on the previous printer. (The change order, RFI and pay application PDFs: checked
+  in the entry above.)
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
@@ -2441,6 +2456,20 @@ nothing to copy. No customers yet. Paid plans are dark
   retainage waits on getting all of them to the GC in one delivery it can check off; Procore and
   Buildertrend keep close-out documents with files, and part 1 tracked only their dates
   (portfolio bets.md, #1).
+- **Close-out, part 4: the checklist's events in the job history** (2026-12-01, every plan,
+  closeout-history-events): adding a close-out document, the standard list (one row naming what it
+  added), and each change now write the job history, as RFIs do: sent to the GC (and a re-dated or
+  cleared sent date, with the date it replaced), accepted by the GC and by whom (a new name on the
+  same day is its own row), acceptance taken off, marked not required with the reason, required
+  again (with the reason it had), removal from the checklist, and any other field as one "changed"
+  row naming the fields (name, kind, where it is required, due date, note). Values sent back
+  unchanged write nothing; the sample job writes nothing. Rules in `closeoutEvents`
+  (`src/shared/job-history.ts`, pure, `src/shared/job-history-closeout.test.ts`); the route reads
+  the document before and after (`getCloseoutItem`), `routes/org/closeout.ts`; worker test in
+  `test/worker/closeout.test.ts`. Why: retainage is the sub's last and slowest money, and a GC that
+  says a warranty letter or the as-builts never arrived is answered by when it was sent, when and by
+  whom it was accepted, and who marked a document not required and why; until now the history kept
+  only the files (portfolio bets.md, #1).
 - **Close-out, part 3: retainage waiting on close-out** (2026-11-27, every plan,
   closeout-part-3-cash-report): on the cash report, a finished job with retainage held now reads its
   close-out checklist with its punch list (the job page's `closeoutReadiness`). While punch items or
@@ -2577,6 +2606,30 @@ nothing to copy. No customers yet. Paid plans are dark
   carrying the bid's own breakdown means nobody retypes it. Not done: estimate cost lines carried as
   purchase orders (an estimate line has no PO number to commit to), and a cost code below the cost
   type. Subcontracts from the subs' quotes are done (2026-11-28, next entry).
+- Estimates, part 2, suppliers' quotes to purchase orders (2026-12-01, every plan writes the name, Crew
+  and up makes the orders, estimate-supplier-quote-purchase-orders): the "material supplier's quote carried
+  as a purchase order" Next item and the "estimate cost lines carried as purchase orders" Not done of the
+  cost-type budgets entry, taken as table stakes (an estimating tool that turns the won bid into the job
+  and its subcontracts but makes the buyer retype every supplier quote as a PO leaves the job's cost to
+  come short by the material, usually its largest line). Material and equipment lines now keep a vendor
+  as subcontract lines do ("Supplier", "Rental house" on the form; `VENDOR_CATEGORIES`, no migration:
+  `estimate_lines.vendor` already existed). When the bid is
+  won on a plan with job costing, each supplier on a bid item in the job becomes one purchase order per
+  cost type on that item's schedule-of-values line: the lines' cost as bid, no markup, plus on material
+  its share of the item's sales tax (item tax × the order's material / the item's material, rounded
+  down with BigInt, so the orders never pass the tax the bid carried and a supplier of all the item's
+  material gets exactly it), reference "Quote on EST-0007", committed the day the bid was won. The win
+  panel lists them with a box to leave them off (`purchaseOrders: false`); the response counts
+  `purchaseOrdersAdded`. Pure `purchaseOrdersFromEstimate` in `src/shared/estimate.ts`; inserted in
+  `winEstimate` beside the subcontracts. Tests: `src/shared/estimate.test.ts` (hand-worked two-supplier
+  split, one supplier exact, 200 random estimates never over the tax, alternates, $0),
+  `test/unit/estimates-page.test.ts` (which categories send a vendor), `test/worker/estimates.test.ts`
+  (Crew win makes a material PO with its tax and an equipment PO on the right lines; opt-out). The
+  estimating page on the marketing site says so (catalogue re-exported). Not done: a supplier column
+  read by the spreadsheet import (a takeoff material list names no supplier; a supplier's own quote is
+  one supplier for the whole file, which a "supplier for these lines" box would set), the PO number a
+  person gives the order once placed (edited on the job-cost page as for any commitment).
+
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
   sub whose quote it carries (`estimate_lines.vendor`, migration 0095; ignored on other categories,
@@ -3544,7 +3597,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/client/components/pencil-review.tsx`). Next, if contractors ask: the GC's markup saved with
   the draft (it lives in the page until saved into the lines), and reading it from the GC's returned
   spreadsheet with the SOV import's reader instead of a pasted column. Front door: the pencil draft
-  section of pay-app-guides' how-to-fill-out-a-pay-application page.
+  section of pay-app-guides' how-to-fill-out-a-pay-application page, and since 2026-12-01 (pencil-draw)
+  its own page, `pay-app-guides/pencil-draw.html`, with a free in-browser reconciler and cover note.
 - Texas notices of claim, part 5, receipts per record (2026-11-29, Crew and up, tx-notice-receipt):
   each Texas notice in the log (a month's § 53.056 notice, the § 53.057 retainage notice, a § 53.055
   copy of the filed affidavit) keeps its own files: the certified mail receipt, the return receipt,
@@ -3815,7 +3869,7 @@ nothing to copy. No customers yet. Paid plans are dark
   labor rates, the bid-day email drafts, markups to 500% in the form and each line's budget split by
   cost type as bid are done, 2026-11-26): a sub quote on the estimate carried to the job as a
   subcontract commitment is done 2026-11-28 (estimate-sub-quote-commitments); a material supplier's
-  quote carried as a purchase order, if people ask; "last emailed" on an estimate (as change orders
+  quote carried as a purchase order is done 2026-12-01 (estimate-supplier-quote-purchase-orders); "last emailed" on an estimate (as change orders
   keep it), if people ask
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
@@ -3891,11 +3945,9 @@ nothing to copy. No customers yet. Paid plans are dark
 - RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
   done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
   offered as change order backup, if people ask
-- Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
-  email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
-  with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
-  close-out events beyond files in the job history (sent, accepted, not required), if contractors
-  use the checklist.
+- Close-out, part 5: (part 4, the checklist's events in the job history, done 2026-12-01,
+  closeout-history-events) a document's own history on its checklist row (the job history filtered
+  to it, as one change order's history is), if contractors ask.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
   in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
   beyond photos in the job history, and a line on the

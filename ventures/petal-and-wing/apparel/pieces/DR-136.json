@@ -1,0 +1,416 @@
+{
+  "id": "DR-136",
+  "name": "Wide-strap scoop-neck glitter knit mini dress",
+  "category": "dress",
+  "occasion": [
+    "cocktail",
+    "evening",
+    "day"
+  ],
+  "description": "Fitted mini dress in a black stretch double-knit flecked with fine silver glitter, with 4 cm wide straps, a rounded scoop neckline and curved bust-panel seams. The skirt eases into a slight A-line below the hip and has a short side slit on the wearer's left. Pull-on, no fastening; bodice self-lined.",
+  "design_details": [
+    "4 cm wide straps cut in one with the bodice, set slightly inward from the shoulder point",
+    "Rounded scoop front neckline dropping ~14 cm from the strap top, self-faced and twin-needle topstitched",
+    "Curved bust-panel seams running from the neckline at each strap base down and out to the side seam at bust level",
+    "Fitted through waist, easing into a slight A-line from hip to hem; mini length ~88 cm from strap top",
+    "12 cm side slit on wearer's left, bar-tacked at the top, faced edges",
+    "Back: shallower scoop, centre-back seam, no fastening (pull-on stretch fit)",
+    "Fine silver glitter fleck evenly dispersed over the whole surface (first colourway), built into the fabric rather than sprayed on"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 100 L104 30 L128 30 L128 78 C134 122 166 122 172 78 L172 30 L196 30 L200 100 C202 118 206 132 212 140 C206 170 204 195 204 215 C208 245 212 270 214 280 L226 360 C180 368 120 368 74 360 L86 280 C88 270 92 245 96 215 C96 195 94 170 88 140 C94 132 98 118 100 100 Z\" fill=\"#fff\"/><path d=\"M134 80 C140 114 160 114 166 80\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M131 90 C124 128 108 148 90 160 M169 90 C176 128 192 148 210 160\" stroke-width=\"1.2\"/><path d=\"M106 34 L102 98 M194 34 L198 98\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M194 363 L196 330 L198 363\" stroke-width=\"1.2\"/><path d=\"M80 352 C122 359 178 359 220 352\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 100 L104 30 L128 30 L128 70 C132 110 168 110 172 70 L172 30 L196 30 L200 100 C202 118 206 132 212 140 C206 170 204 195 204 215 C208 245 212 270 214 280 L226 360 C180 368 120 368 74 360 L86 280 C88 270 92 245 96 215 C96 195 94 170 88 140 C94 132 98 118 100 100 Z\" fill=\"#fff\"/><path d=\"M134 72 C138 102 162 102 166 72\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M102 363 L104 330 L106 363\" stroke-width=\"1.2\"/><path d=\"M150 106 L150 364\" stroke-width=\"0.8\"/><path d=\"M80 352 C122 359 178 359 220 352\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 40 L60 340 L240 340 L240 40 Z\" fill=\"#fff\"/><path d=\"M60 340 L60 40 M240 40 L240 340\" stroke-width=\"0.8\"/><path d=\"M140 340 L150 160 L160 340\" stroke-width=\"1.5\"/><path d=\"M134 340 L145 150 L155 150 L166 340\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M145 150 L155 150\" stroke-width=\"2\"/><path d=\"M60 318 L140 318 M160 318 L240 318\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Stretch double-knit (ponte-weight) with metallic glitter fleck",
+      "composition": "approx. 85% polyester or viscose, 10% metallic polyester yarn, 5% elastane",
+      "weight": "~280-320 gsm",
+      "width_cm": 150,
+      "consumption": 1.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        30
+      ],
+      "alternatives": [
+        "Plain black viscose ponte (no glitter) for a matte version",
+        "Black ponte with heat-transfer micro-glitter speckle applied at the panel stage",
+        "Wool-blend jersey double-knit for a premium matte version"
+      ],
+      "notes": "Check glitter fleck does not shed: rub test before cutting. Nap/one-way layout if the fleck shows directional sheen."
+    },
+    {
+      "role": "bodice lining",
+      "name": "Stretch jersey lining",
+      "composition": "approx. 90% polyester or viscose, 10% elastane",
+      "weight": "~150-180 gsm",
+      "width_cm": 150,
+      "consumption": 0.35,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ],
+      "notes": "Self-lines the bodice to the bust seam level so the metallic yarn does not touch skin at the neckline and armholes."
+    },
+    {
+      "role": "stabiliser",
+      "name": "Clear elastic / knit stay tape",
+      "composition": "polyurethane or nylon",
+      "weight": "6 mm",
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        0.3,
+        1
+      ],
+      "notes": "Neckline and armhole edges, strap seams, to stop stretching out."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun or woolly nylon looper, black",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Fusible knit stay tape",
+      "spec": "10 mm, black",
+      "qty": 1,
+      "placement": "Slit edges and slit top",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB neck lining; printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single-ply or low lay, one-way layout, stretch direction across the body. Relax knit 24 h before cutting."
+    },
+    {
+      "area": "Bust-panel seams",
+      "spec": "4-thread overlock, 1 cm SA, pressed down toward side; optional 3 mm edge-stitch on the lower panel."
+    },
+    {
+      "area": "Bodice lining",
+      "spec": "Lining cut to the bust-seam line, attached at neckline and armholes with clear elastic in the SA, turned, understitched, then twin-needle topstitched 6 mm from edge."
+    },
+    {
+      "area": "Straps",
+      "spec": "Cut in one with front and back bodice; joined at shoulder with 4-thread overlock, seam taped with clear elastic."
+    },
+    {
+      "area": "CB and side seams",
+      "spec": "4-thread overlock, 1 cm SA. Left side seam stops 12 cm above hem for slit."
+    },
+    {
+      "area": "Slit",
+      "spec": "Slit edges stabilised with fusible knit stay tape, turned 1.5 cm and coverstitched; bar tack 1 cm at slit top."
+    },
+    {
+      "area": "Hem",
+      "spec": "2.5 cm turned hem, 3-needle coverstitch (or twin needle on domestic), hem level checked on form."
+    },
+    {
+      "area": "Stitching",
+      "spec": "Ballpoint/stretch needle 75/11; avoid straight-stitch lockstitch on stretch seams."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled, relaxed",
+      "base": 86,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled, relaxed",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "18 cm below waist, doubled, relaxed",
+      "base": 94,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Top of strap at shoulder seam to hem, straight down",
+      "base": 88,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round, relaxed",
+      "base": 112,
+      "tol": 2,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Strap width",
+      "how": "Across strap at shoulder seam",
+      "base": 4,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Slit height",
+      "how": "Hem to top of bar tack",
+      "base": 12,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Front neck drop",
+      "how": "Top of strap at shoulder seam to lowest point of front scoop",
+      "base": 21,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "I",
+      "name": "Back neck drop",
+      "how": "Top of strap at shoulder seam to lowest point of back scoop",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "mini",
+      "choices": [
+        {
+          "id": "mini",
+          "label": "Mini (base, ~mid-thigh)"
+        },
+        {
+          "id": "above_knee",
+          "label": "Just above knee",
+          "instructions": "Lengthen 10 cm at the lengthen/shorten line below hip; continue A-line flare; keep slit at 12 cm.",
+          "pom_delta": {
+            "D": 10,
+            "E": 8
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 3
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Lengthen 30 cm, extend flare, raise slit to 25 cm for walking ease.",
+          "pom_delta": {
+            "D": 30,
+            "E": 24,
+            "G": 13
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "left",
+      "choices": [
+        {
+          "id": "left",
+          "label": "Wearer's left side, 12 cm (base)"
+        },
+        {
+          "id": "none",
+          "label": "No slit",
+          "instructions": "Close left side seam to hem; add 1.5 cm walking ease to hem sweep.",
+          "pom_delta": {
+            "G": -12,
+            "E": 3
+          },
+          "labour_delta_minutes": -6
+        },
+        {
+          "id": "high",
+          "label": "Higher slit, 20 cm",
+          "instructions": "Extend slit to 20 cm; fuse stay tape full length; add a modesty-length lining panel if requested.",
+          "pom_delta": {
+            "G": 8
+          },
+          "labour_delta_minutes": 4
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neckline depth",
+      "default": "scoop",
+      "choices": [
+        {
+          "id": "scoop",
+          "label": "Scoop (base)"
+        },
+        {
+          "id": "shallow",
+          "label": "Higher scoop",
+          "instructions": "Raise CF neckline 4 cm; re-true bust-panel seam start points; re-cut lining.",
+          "pom_delta": {
+            "H": -4
+          }
+        },
+        {
+          "id": "square",
+          "label": "Square neck",
+          "instructions": "Redraft neckline to a square at the same depth with 1 cm radius corners; clip and reinforce corners with stay tape.",
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "label": "Surface",
+      "default": "glitter_knit",
+      "choices": [
+        {
+          "id": "glitter_knit",
+          "label": "Glitter-fleck knit (base)"
+        },
+        {
+          "id": "matte",
+          "label": "Matte ponte, no glitter",
+          "instructions": "Cut in plain viscose ponte; no change to pattern.",
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "bonded_glitter",
+          "label": "Heat-bonded micro-glitter speckle on matte ponte",
+          "instructions": "Apply flex/glitter transfer speckle to cut panels before assembly; test wash and stretch recovery first.",
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            8,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~negative ease at bust)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed (+4 cm ease)",
+          "pom_delta": {
+            "A": 4,
+            "B": 4,
+            "C": 4
+          },
+          "material_delta": 0.05
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black with silver glitter fleck",
+    "Black matte",
+    "Midnight navy with silver fleck",
+    "Burgundy with gold fleck"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder (strap top) to bust point",
+    "Shoulder to waist (front)",
+    "Waist to desired hem",
+    "Height"
+  ],
+  "labour_minutes": [
+    70,
+    120
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a dressmaker comfortable with knits; needs an overlocker and coverstitch (or careful twin-needle). One fitting on a toile in cheap ponte to set strap position and bust seam placement."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for a knitwear/cut-and-sew MTM line. Specify the glitter knit has passed a rub/shed test; keep metallic fleck off the needle path where possible to avoid skipped stitches."
+    },
+    "bulk_factory": {
+      "notes": "Simple cut-and-sew style. Main risks are glitter shedding and shade variation between fabric rolls: shade-band panels.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Straps equal width and length within 0.3 cm; strap seams taped and flat",
+    "Necklines lie flat with no gaping or rippling; twin-needle stitch even and unbroken when stretched",
+    "Slit edges flat and symmetric, bar tack secure, no puckering at slit top",
+    "Hem level within 0.5 cm all round on a size-correct form",
+    "Glitter fleck: no visible shedding after 10-stroke dry rub test on a scrap",
+    "Measurements within tolerance on POM A-I"
+  ],
+  "care": "Hand wash cold or machine wash 30 C gentle inside out in a mesh bag; do not tumble dry; cool iron on reverse, avoid direct heat on metallic yarn.",
+  "labels": "Main woven label at CB neck on lining; care/content label at left side seam 8 cm above hem (inside, clear of the slit).",
+  "packaging": "Folded flat in tissue in a polybag or garment bag; no hanger loops needed.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShw_IYd1nCebip2ym-YpYP3AJu5Yzbds_4z76R1S1KbQow2O/ (cloths-13.jpg)",
+    "ip_notes": "Generic wide-strap scoop-neck knit mini dress with side slit; no logo, print or branded hardware. The pin shows a consumer glitter spray applied to a plain black dress; this spec reproduces the look with a glitter-fleck knit instead of naming or copying any spray product."
+  },
+  "open_questions": [
+    "Glitter-fleck knit source: confirm a mill sample passes rub and wash tests before committing.",
+    "Does the client want the glitter effect at all, or the matte dress as the base?"
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "id": "TP-004",
+  "name": "Bias silk camisole with lace trim",
+  "category": "top",
+  "occasion": [
+    "evening",
+    "day",
+    "lounge"
+  ],
+  "description": "Hip-length camisole cut on the true bias in silk charmeuse, with a V-cup neckline edged in fine scalloped lace and a matching lace band at the hem. Thin rouleau straps adjust at the back with sliders. Unlined; worn alone, under tailoring or as sleepwear.",
+  "design_details": [
+    "V neckline with shaped cup tops, overlaid with a 5-6 cm scalloped lace galloon and the silk trimmed away behind",
+    "CF seam with a soft gather under the bust; princess seams from cup to hem for shape on the bias",
+    "0.6 cm rouleau straps, fixed at front, through rings and sliders at back",
+    "Straight back neckline finished with a 1 cm self bias facing",
+    "6-8 cm lace galloon band at hem, appliqued over the silk on a zigzag stitch",
+    "French seams at sides and CB"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 56 L124 16 M170 56 L176 16\" stroke-width=\"2\"/><path d=\"M108 72 L130 56 L150 86 L170 56 L192 72 C194 100 192 122 190 142 C192 190 198 232 204 266 C170 274 130 274 96 266 C102 232 108 190 110 142 C108 122 106 100 108 72 Z\" fill=\"#fff\"/><path d=\"M108 72 L130 56 L150 86 L170 56 L192 72 L191 86 L170 72 L150 100 L130 72 L109 86 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M108 72 A2.72 2.72 0 0 1 112.4 68.8 A2.72 2.72 0 0 1 116.8 65.6 A2.72 2.72 0 0 1 121.2 62.4 A2.72 2.72 0 0 1 125.6 59.2 A2.72 2.72 0 0 1 130.0 56.0 A2.58 2.58 0 0 1 132.9 60.3 A2.58 2.58 0 0 1 135.7 64.6 A2.58 2.58 0 0 1 138.6 68.9 A2.58 2.58 0 0 1 141.4 73.1 A2.58 2.58 0 0 1 144.3 77.4 A2.58 2.58 0 0 1 147.1 81.7 A2.58 2.58 0 0 1 150.0 86.0 A2.58 2.58 0 0 1 152.9 81.7 A2.58 2.58 0 0 1 155.7 77.4 A2.58 2.58 0 0 1 158.6 73.1 A2.58 2.58 0 0 1 161.4 68.9 A2.58 2.58 0 0 1 164.3 64.6 A2.58 2.58 0 0 1 167.1 60.3 A2.58 2.58 0 0 1 170.0 56.0 A2.72 2.72 0 0 1 174.4 59.2 A2.72 2.72 0 0 1 178.8 62.4 A2.72 2.72 0 0 1 183.2 65.6 A2.72 2.72 0 0 1 187.6 68.8 A2.72 2.72 0 0 1 192.0 72.0\" stroke-width=\"0.8\"/><circle cx=\"118\" cy=\"74\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132\" cy=\"68\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"142\" cy=\"84\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"158\" cy=\"84\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168\" cy=\"68\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"182\" cy=\"74\" r=\"1.6\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M100 244 C130 250 170 250 200 244 L204 266 C170 274 130 274 96 266 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M96 266 A3.31 3.31 0 0 1 102.5 267.2 A3.31 3.31 0 0 1 109.0 268.5 A3.31 3.31 0 0 1 115.5 269.8 A3.31 3.31 0 0 1 122.0 271.0 A2.81 2.81 0 0 1 127.6 271.4 A2.81 2.81 0 0 1 133.2 271.8 A2.81 2.81 0 0 1 138.8 272.2 A2.81 2.81 0 0 1 144.4 272.6 A2.81 2.81 0 0 1 150.0 273.0 A2.81 2.81 0 0 1 155.6 272.6 A2.81 2.81 0 0 1 161.2 272.2 A2.81 2.81 0 0 1 166.8 271.8 A2.81 2.81 0 0 1 172.4 271.4 A2.81 2.81 0 0 1 178.0 271.0 A3.31 3.31 0 0 1 184.5 269.8 A3.31 3.31 0 0 1 191.0 268.5 A3.31 3.31 0 0 1 197.5 267.2 A3.31 3.31 0 0 1 204.0 266.0\" stroke-width=\"0.8\"/><circle cx=\"108\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"192\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M150 100 L150 244\" stroke-width=\"0.8\"/><path d=\"M128 94 C132 110 136 122 140 132 M172 94 C168 110 164 122 160 132\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M118 78 L124 16 M182 78 L176 16\" stroke-width=\"2\"/><rect x=\"114\" y=\"42\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><rect x=\"178\" y=\"42\" width=\"8\" height=\"5\" rx=\"1\" stroke-width=\"1\"/><path d=\"M108 72 Q150 90 192 72 C194 100 192 122 190 142 C192 190 198 232 204 266 C170 274 130 274 96 266 C102 232 108 190 110 142 C108 122 106 100 108 72 Z\" fill=\"#fff\"/><path d=\"M110 80 Q150 97 190 80\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M100 244 C130 250 170 250 200 244 L204 266 C170 274 130 274 96 266 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M96 266 A3.31 3.31 0 0 1 102.5 267.2 A3.31 3.31 0 0 1 109.0 268.5 A3.31 3.31 0 0 1 115.5 269.8 A3.31 3.31 0 0 1 122.0 271.0 A2.81 2.81 0 0 1 127.6 271.4 A2.81 2.81 0 0 1 133.2 271.8 A2.81 2.81 0 0 1 138.8 272.2 A2.81 2.81 0 0 1 144.4 272.6 A2.81 2.81 0 0 1 150.0 273.0 A2.81 2.81 0 0 1 155.6 272.6 A2.81 2.81 0 0 1 161.2 272.2 A2.81 2.81 0 0 1 166.8 271.8 A2.81 2.81 0 0 1 172.4 271.4 A2.81 2.81 0 0 1 178.0 271.0 A3.31 3.31 0 0 1 184.5 269.8 A3.31 3.31 0 0 1 191.0 268.5 A3.31 3.31 0 0 1 197.5 267.2 A3.31 3.31 0 0 1 204.0 266.0\" stroke-width=\"0.8\"/><circle cx=\"108\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"120\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"132\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"144\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"156\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"168\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"180\" cy=\"258\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><circle cx=\"192\" cy=\"260\" r=\"1.8\" fill=\"#fff\" stroke-width=\"0.6\"/><path d=\"M150 81 L150 244\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M30 60 L110 30 L150 150 L190 30 L270 60 L270 380 L30 380 Z\" fill=\"#fff\"/><path d=\"M30 60 L110 30 L150 150 L190 30 L270 60 L270 110 L190 82 L150 200 L110 82 L30 110 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M30 60 A6.10 6.10 0 0 1 41.4 55.7 A6.10 6.10 0 0 1 52.9 51.4 A6.10 6.10 0 0 1 64.3 47.1 A6.10 6.10 0 0 1 75.7 42.9 A6.10 6.10 0 0 1 87.1 38.6 A6.10 6.10 0 0 1 98.6 34.3 A6.10 6.10 0 0 1 110.0 30.0 A5.75 5.75 0 0 1 113.6 40.9 A5.75 5.75 0 0 1 117.3 51.8 A5.75 5.75 0 0 1 120.9 62.7 A5.75 5.75 0 0 1 124.5 73.6 A5.75 5.75 0 0 1 128.2 84.5 A5.75 5.75 0 0 1 131.8 95.5 A5.75 5.75 0 0 1 135.5 106.4 A5.75 5.75 0 0 1 139.1 117.3 A5.75 5.75 0 0 1 142.7 128.2 A5.75 5.75 0 0 1 146.4 139.1 A5.75 5.75 0 0 1 150.0 150.0 A5.75 5.75 0 0 1 153.6 139.1 A5.75 5.75 0 0 1 157.3 128.2 A5.75 5.75 0 0 1 160.9 117.3 A5.75 5.75 0 0 1 164.5 106.4 A5.75 5.75 0 0 1 168.2 95.5 A5.75 5.75 0 0 1 171.8 84.5 A5.75 5.75 0 0 1 175.5 73.6 A5.75 5.75 0 0 1 179.1 62.7 A5.75 5.75 0 0 1 182.7 51.8 A5.75 5.75 0 0 1 186.4 40.9 A5.75 5.75 0 0 1 190.0 30.0 A6.10 6.10 0 0 1 201.4 34.3 A6.10 6.10 0 0 1 212.9 38.6 A6.10 6.10 0 0 1 224.3 42.9 A6.10 6.10 0 0 1 235.7 47.1 A6.10 6.10 0 0 1 247.1 51.4 A6.10 6.10 0 0 1 258.6 55.7 A6.10 6.10 0 0 1 270.0 60.0\" stroke-width=\"1\"/><path d=\"M30 110 L34.8 111.5 L36.6 104.5 L42.4 108.8 L44.2 101.8 L50.0 106.2 L51.9 99.2 L57.7 103.5 L59.5 96.5 L65.3 100.8 L67.1 93.8 L72.9 98.2 L74.7 91.2 L80.5 95.5 L82.3 88.5 L88.1 92.8 L90.0 85.8 L95.8 90.2 L97.6 83.2 L103.4 87.5 L105.2 80.5 L110.0 82.0 L114.1 84.8 L109.7 90.6 L116.7 92.5 L112.3 98.2 L119.3 100.1 L114.9 105.8 L121.9 107.7 L117.5 113.4 L124.5 115.3 L120.1 121.0 L127.0 122.9 L122.6 128.6 L129.6 130.5 L125.2 136.3 L132.2 138.1 L127.8 143.9 L134.8 145.7 L130.4 151.5 L137.4 153.4 L133.0 159.1 L139.9 161.0 L135.5 166.7 L142.5 168.6 L138.1 174.3 L145.1 176.2 L140.7 181.9 L147.7 183.8 L143.3 189.5 L150.3 191.4 L145.9 197.2 L150.0 200.0 L154.1 197.2 L149.7 191.4 L156.7 189.5 L152.3 183.8 L159.3 181.9 L154.9 176.2 L161.9 174.3 L157.5 168.6 L164.5 166.7 L160.1 161.0 L167.0 159.1 L162.6 153.4 L169.6 151.5 L165.2 145.7 L172.2 143.9 L167.8 138.1 L174.8 136.3 L170.4 130.5 L177.4 128.6 L173.0 122.9 L179.9 121.0 L175.5 115.3 L182.5 113.4 L178.1 107.7 L185.1 105.8 L180.7 100.1 L187.7 98.2 L183.3 92.5 L190.3 90.6 L185.9 84.8 L190.0 82.0 L194.8 80.5 L196.6 87.5 L202.4 83.2 L204.2 90.2 L210.0 85.8 L211.9 92.8 L217.7 88.5 L219.5 95.5 L225.3 91.2 L227.1 98.2 L232.9 93.8 L234.7 100.8 L240.5 96.5 L242.3 103.5 L248.1 99.2 L250.0 106.2 L255.8 101.8 L257.6 108.8 L263.4 104.5 L265.2 111.5 L270.0 110.0\" stroke-width=\"0.7\"/><circle cx=\"60\" cy=\"78\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"66\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"120\" cy=\"92\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"180\" cy=\"92\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"210\" cy=\"66\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"240\" cy=\"78\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"170\" r=\"4\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M150 200 L150 380\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk charmeuse (satin)",
+      "composition": "100% mulberry silk",
+      "weight": "19 momme (~82 gsm)",
+      "width_cm": 114,
+      "consumption": 1.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        24,
+        45
+      ],
+      "alternatives": [
+        "22 momme charmeuse (heavier, more opaque)",
+        "Silk crepe-back satin",
+        "Washable sandwashed silk"
+      ],
+      "notes": "Bias cut; consumption includes rouleau and facing strips. Hang 24 h before hemming."
+    },
+    {
+      "role": "trim lace",
+      "name": "Scalloped lace galloon",
+      "composition": "Cotton or nylon-cotton Leavers-type lace, or a good raschel lace for lower cost",
+      "weight": "fine",
+      "width_cm": 6,
+      "consumption": 1.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        30
+      ],
+      "alternatives": [
+        "Silk-cotton lace",
+        "Embroidered tulle edging"
+      ],
+      "notes": "~0.8 m neckline, ~1.1 m hem incl. motif matching at seams. Lace quality varies hugely; approve a swatch."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Strap sliders",
+      "spec": "8 mm, metal core, covered in self fabric or matching silk",
+      "qty": 2,
+      "placement": "Back straps",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "Strap rings",
+      "spec": "8 mm, metal, matching slider finish",
+      "qty": 2,
+      "placement": "Back strap anchors",
+      "est_cost_each": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "True bias, single ply, pattern weights. Lace cut motif-by-motif so the scallop is continuous across CF and side seams."
+    },
+    {
+      "area": "Seams",
+      "spec": "CF and princess seams 1 cm French seam, stretched slightly while sewing; sides and CB French seams."
+    },
+    {
+      "area": "Neckline lace",
+      "spec": "Lace laid over the shell RS up, scallop edge at the finished edge; joined with a narrow zigzag (1.5 mm wide, 1 mm long) along the lace's motif line; silk trimmed close behind, leaving lace alone above. Lace mitred at the V and at the cup peaks by overlapping motifs and hand-stitching."
+    },
+    {
+      "area": "Back neckline",
+      "spec": "1 cm self bias facing, understitched, slipstitched by hand."
+    },
+    {
+      "area": "Straps",
+      "spec": "0.6 cm rouleau cut on bias, front fixed under lace at cup peak with a bar tack; back through ring and slider."
+    },
+    {
+      "area": "Hem",
+      "spec": "After 24 h hang, hem levelled; lace galloon appliqued over the hem line with zigzag, silk trimmed away under the scallops."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI straight stitch, size 60/8 microtex needle; fine silk thread."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point of cups, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Underbust",
+      "how": "Across front at underbust, doubled",
+      "base": 82,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width",
+      "how": "Across hem, doubled",
+      "base": 104,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Cup peak to hem edge, straight down",
+      "base": 50,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Strap length",
+      "how": "Front attachment to back ring, at default slider setting",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "V depth",
+      "how": "Cup peak level to V point at CF",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "G",
+      "name": "Strap spacing",
+      "how": "Between front strap attachment points",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "waist",
+          "label": "Waist length",
+          "instructions": "Shorten 14 cm; reduce hem flare 2 cm per side.",
+          "pom_delta": {
+            "D": -14,
+            "C": -8
+          },
+          "material_delta": -0.3
+        },
+        {
+          "id": "hip",
+          "label": "Hip length (base)"
+        },
+        {
+          "id": "tunic",
+          "label": "Long tunic",
+          "instructions": "Lengthen 18 cm with 2 cm extra flare per side; lace hem band lengthens accordingly.",
+          "pom_delta": {
+            "D": 18,
+            "C": 10
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lace",
+      "label": "Lace",
+      "default": "neck_hem",
+      "choices": [
+        {
+          "id": "neck_hem",
+          "label": "Neckline and hem lace (base)"
+        },
+        {
+          "id": "neck_only",
+          "label": "Neckline lace only, rolled hem",
+          "instructions": "Omit hem lace; 3 mm rolled hem.",
+          "labour_delta_minutes": -15,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No lace, self-faced neckline",
+          "instructions": "Neckline with 1.5 cm self facing backed with silk organza; rolled hem.",
+          "labour_delta_minutes": -25
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "rouleau_adj",
+      "choices": [
+        {
+          "id": "rouleau_adj",
+          "label": "Adjustable rouleau (base)"
+        },
+        {
+          "id": "fixed",
+          "label": "Fixed rouleau, length set at fitting",
+          "instructions": "Omit rings and sliders; straps stitched inside back facing.",
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "wide",
+          "label": "1.5 cm flat bias straps",
+          "instructions": "Cut 4 cm bias strips, turn and press flat 1.5 cm; slider 15 mm.",
+          "material_delta": 0.05,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            0.5,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "skim",
+      "choices": [
+        {
+          "id": "skim",
+          "label": "Skims body (base)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed (+6 cm)",
+          "pom_delta": {
+            "A": 4,
+            "B": 6,
+            "C": 6
+          },
+          "material_delta": 0.1
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black with black lace",
+    "Champagne with ivory lace",
+    "Navy with navy lace",
+    "Blush with ecru lace"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Bra cup size worn",
+    "Shoulder to bust point",
+    "Bust point to bust point",
+    "Shoulder to desired hem (front)",
+    "Strap position preference"
+  ],
+  "labour_minutes": [
+    100,
+    150
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal route; lace placement and mitring at the V need a skilled hand. One fitting in toile for cup shape and strap length."
+    },
+    "mtm_factory": {
+      "notes": "Lingerie-capable MTM factory needed; ask for samples of lace applique on silk. Bias hang adds a day."
+    },
+    "bulk_factory": {
+      "notes": "Lingerie factory route; lace mitres slow and reject-prone. Plan 5% fabric and lace allowance.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Lace scallop continuous and symmetrical either side of CF; mitre at V point neat with no raw silk visible",
+    "No silk showing above lace at neckline; zigzag joins secure with no pulled threads",
+    "Hem level within 0.5 cm after 24 h hang",
+    "Straps equal within 0.3 cm, sliders hold",
+    "French seams flat, no puckering on bias",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Hand wash cold with silk detergent in a mesh bag or dry clean; do not wring; cool iron on reverse, never iron directly on lace.",
+  "labels": "Small woven main label at CB facing; care/content label (silk shell, lace composition) at left side seam 8 cm above hem.",
+  "packaging": "Folded flat around tissue with lace layered on tissue, in a breathable pouch.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Lace-trimmed bias camisole is a long-standing lingerie archetype. Generic floral lace (no house lace designs reproduced), plain hardware, no logo."
+  },
+  "open_questions": [
+    "Lace choice: Leavers-type lace is far finer and more expensive than raschel; confirm budget with client."
+  ]
+}

@@ -1,0 +1,336 @@
+{
+ "id": "AC-002",
+ "name": "Silk twill square scarf, 90 cm",
+ "category": "accessory",
+ "occasion": [
+  "day",
+  "work",
+  "travel",
+  "evening"
+ ],
+ "description": "A 90 cm square scarf in heavy silk twill, digitally printed with the client's own artwork or dyed a solid colour, finished with a hand-rolled hem rolled to the face side. Drapes well folded as a neckerchief, a headscarf or tied to a bag handle.",
+ "design_details": [
+  "Finished size 90 x 90 cm, square to within 0.5 cm",
+  "Silk twill 14-16 momme with a clear diagonal twill face",
+  "Hand-rolled hem, 4-5 mm roll, rolled towards the printed face and slip-stitched about 3-4 stitches per cm",
+  "Artwork: client-supplied, placed to a 90 x 90 cm print panel with a 3 cm bleed and a safe zone 7 cm in from the edge for important motifs (dashed on the flat)",
+  "Solid option: piece-dyed or printed solid; hand-roll thread matched to ground colour"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"30\" y=\"80\" width=\"240\" height=\"240\" fill=\"#fff\" stroke-width=\"1.8\"/><rect x=\"34\" y=\"84\" width=\"232\" height=\"232\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"58\" y=\"108\" width=\"184\" height=\"184\" stroke-dasharray=\"6 4\" stroke-width=\"0.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"30\" y=\"80\" width=\"240\" height=\"240\" fill=\"#fff\" stroke-width=\"1.8\"/><rect x=\"33\" y=\"83\" width=\"234\" height=\"234\" stroke-width=\"2.6\"/><rect x=\"33\" y=\"83\" width=\"234\" height=\"234\" stroke=\"#fff\" stroke-dasharray=\"1 4\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 60 L260 60 L260 340\" stroke-width=\"0\"/><path d=\"M60 70 L240 70 C254 70 254 70 254 84 L254 360\" fill=\"none\" stroke-width=\"0\"/><path d=\"M40 360 L40 80 C40 66 44 62 58 62 L270 62 L270 360 Z\" fill=\"#fff\" stroke-width=\"0\"/><path d=\"M270 62 L58 62 C46 62 42 66 42 78 L42 360\" stroke-width=\"7\"/><path d=\"M270 62 L58 62 C46 62 42 66 42 78 L42 360\" stroke=\"#fff\" stroke-width=\"4.4\"/><path d=\"M270 62 L58 62 C46 62 42 66 42 78 L42 360\" stroke-width=\"0.8\" stroke-dasharray=\"1 6\"/><path d=\"M270 70 L60 70 C52 70 50 72 50 80 L50 360\" stroke-width=\"0.8\"/><path d=\"M60 380 L270 380\" stroke-width=\"0\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk twill, prepared-for-print (PFP)",
+   "composition": "100% mulberry silk",
+   "weight": "14-16 momme (~60-70 gsm)",
+   "consumption": 1.05,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    40
+   ],
+   "width_cm": 140,
+   "alternatives": [
+    "12 momme silk twill (lighter, more fluid)",
+    "Silk crepe de chine 14 momme (softer, less crisp)",
+    "Silk/cotton voile (casual)"
+   ],
+   "notes": "Cut one 96 x 96 cm square per metre of 140 cm wide fabric; the remaining 40 cm strip is usable for a pocket square or the next scarf's toile."
+  },
+  {
+   "role": "printing",
+   "name": "Digital printing service, reactive or acid dye on silk, steamed and washed",
+   "composition": "Ink/dye",
+   "weight": "n/a",
+   "consumption": 1.05,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    35
+   ],
+   "alternatives": [
+    "Screen printing (only economical over ~50 pieces per colourway)",
+    "Solid piece-dye (no print)"
+   ],
+   "notes": "Price per metre printed; most digital silk printers have a 1-3 m minimum or a setup fee. Colour proof (strike-off) first."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Hand-roll thread",
+   "spec": "Spun silk or fine polyester filament (Tex 18-24), colour matched to the edge",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Strike-off / colour proof",
+   "spec": "Printed test swatch on the same silk to approve colour before the full print",
+   "qty": 1,
+   "est_cost_each": [
+    10,
+    30
+   ]
+  },
+  {
+   "name": "Care label",
+   "spec": "Small printed satin label or swing tag (no sewn label on the scarf face)",
+   "qty": 1,
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Artwork prep",
+   "spec": "Client artwork received as a 300 dpi file at 96 x 96 cm (or vector); check resolution, colour profile and that motifs sit inside the 7 cm safe zone. Confirm with the client in writing that they own or are licensed to use the artwork."
+  },
+  {
+   "area": "Printing",
+   "spec": "Digitally printed on PFP silk twill, steamed to fix dyes, washed and dried; colour approved against strike-off. Solid version piece-dyed or printed in one flat colour."
+  },
+  {
+   "area": "Cutting",
+   "spec": "Cut on the true grain, single ply on a cutting table with fabric squared; pull a thread or use the print border as a cut line; cut 92 x 92 cm (1 cm roll allowance each side)."
+  },
+  {
+   "area": "Hem",
+   "spec": "Hand-rolled hem: edge dampened and rolled between thumb and finger to a 4-5 mm roll towards the face, slip-stitched with 3-4 stitches per cm, stitch hidden inside the roll. Corners mitred by overlapping the rolls, not folded."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Light steam press on the reverse with a pressing cloth; do not flatten the roll."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Edge to edge across, at the middle",
+   "base": 90,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Length",
+   "how": "Edge to edge, perpendicular to A",
+   "base": 90,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Diagonal difference",
+   "how": "Corner to corner, both diagonals; record the difference",
+   "base": 0,
+   "tol": 0.8,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Roll width",
+   "how": "Width of the finished roll",
+   "base": 0.45,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Print safe zone",
+   "how": "Edge to nearest key motif",
+   "base": 7,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "s90",
+   "choices": [
+    {
+     "id": "s70",
+     "label": "70 cm square (neckerchief)",
+     "instructions": "Print panel 76 x 76 cm; cut 72 cm square; two scarves can share 1 m.",
+     "pom_delta": {
+      "A": -20,
+      "B": -20,
+      "E": -2
+     },
+     "material_delta": -0.3,
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "s90",
+     "label": "90 cm square (base)"
+    },
+    {
+     "id": "s110",
+     "label": "110 cm square (shawl)",
+     "instructions": "Needs 140 cm wide silk; print panel 116 x 116 cm; cut 112 cm square.",
+     "pom_delta": {
+      "A": 20,
+      "B": 20,
+      "E": 2
+     },
+     "material_delta": 0.2,
+     "labour_delta_minutes": 25
+    },
+    {
+     "id": "long",
+     "label": "Long rectangle 180 x 45 cm",
+     "instructions": "Print two panels or one 186 x 51 cm panel along the length; roll hem all round.",
+     "pom_delta": {
+      "A": -45,
+      "B": 90
+     },
+     "material_delta": 0.85,
+     "labour_delta_minutes": 30
+    }
+   ]
+  },
+  {
+   "id": "design",
+   "label": "Design",
+   "default": "client_art",
+   "choices": [
+    {
+     "id": "client_art",
+     "label": "Client artwork, digital print (base)"
+    },
+    {
+     "id": "solid",
+     "label": "Solid colour",
+     "instructions": "Piece-dye or print solid; no artwork prep; match roll thread. Printing line becomes a piece-dye or solid print at a similar or lower per-metre rate (costing keeps the print rate, so it slightly overstates).",
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "contrast_border",
+     "label": "Solid with contrast printed border",
+     "instructions": "Print a 3-6 cm border in a second colour; roll thread matched to the border.",
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "hem",
+   "label": "Hem finish",
+   "default": "hand_roll",
+   "choices": [
+    {
+     "id": "hand_roll",
+     "label": "Hand-rolled to the face (base)"
+    },
+    {
+     "id": "machine_roll",
+     "label": "Machine baby-rolled hem 2-3 mm",
+     "instructions": "Narrow-hem foot or rolled-hem overlock; flatter, less luxurious, much faster.",
+     "pom_delta": {
+      "D": -0.2
+     },
+     "labour_delta_minutes": -75
+    },
+    {
+     "id": "fringe",
+     "label": "Hand-frayed fringe 1.5 cm",
+     "instructions": "Stay-stitch 1.5 cm in with a fine straight stitch, then pull weft threads to fray; only on solid or simple prints.",
+     "labour_delta_minutes": -30
+    }
+   ]
+  },
+  {
+   "id": "fabric",
+   "label": "Fabric weight",
+   "default": "twill16",
+   "choices": [
+    {
+     "id": "twill12",
+     "label": "12 momme twill (lighter)",
+     "instructions": "Same cut; roll slightly finer (4 mm). Fabric roughly $3-6/m cheaper, not subtracted in costing."
+    },
+    {
+     "id": "twill16",
+     "label": "14-16 momme twill (base)"
+    },
+    {
+     "id": "twill_heavy",
+     "label": "18-20 momme heavy twill",
+     "instructions": "Heavier roll; increase roll to 5-6 mm.",
+     "pom_delta": {
+      "D": 0.1
+     },
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      6,
+      15
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Client artwork",
+  "Ivory",
+  "Navy",
+  "Black",
+  "Rust",
+  "Sage"
+ ],
+ "mtm_measurements": [
+  "How the client will wear it (neck, head, bag), which sets size",
+  "Artwork file and proof of right to use it",
+  "Preferred dominant colour for the hem thread",
+  "Skin-adjacent colour preferences for solid version"
+ ],
+ "labour_minutes": [
+  90,
+  150
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal for the hand roll; the atelier orders print from a digital silk printer and rolls the hem. Hand rolling 3.6 m of edge is most of the labour."
+  },
+  "mtm_factory": {
+   "notes": "Many accessory factories machine-roll by default; specify hand-rolled to the face and ask for a sample corner. Artwork placement must be approved on a strike-off."
+  },
+  "bulk_factory": {
+   "notes": "Scarf makers handle hand rolling well in bulk; colour consistency between print batches is the main risk. Screen printing only pays at higher runs.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Square within tolerance: sides 90 cm +/-0.5, diagonals within 0.8 cm of each other",
+  "Roll even, 4-5 mm, rolled to the face, no flat spots; stitches invisible from the face",
+  "Corners neat with no bulky lump or open point",
+  "Print colour matches approved strike-off; no smudging, banding or white specks; motif inside safe zone",
+  "No pulls, snags or water marks on the twill face"
+ ],
+ "care": "Dry clean, or hand wash cold with silk detergent, roll in a towel, dry flat out of sun; iron cool on the reverse avoiding the roll.",
+ "labels": "No label sewn to the scarf; care and content (100% silk, country of origin) on a swing tag or the box insert.",
+ "packaging": "Folded in quarters around acid-free tissue in a flat box or envelope; hem roll not pressed flat.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "A hand-rolled silk square is a generic accessory type. The flat shows no print; artwork is the client's own and must be owned or licensed by them, and the spec forbids reproducing any fashion-house print, logo, monogram, equestrian/chain motif or check. No brand-style box or ribbon."
+ },
+ "open_questions": [
+  "Who prepares the artwork file (client or a designer engaged by the service), and the client's written confirmation of the right to use it.",
+  "Which digital silk printer is used: minimums and strike-off fees vary, so get a quote before costing is final."
+ ]
+}

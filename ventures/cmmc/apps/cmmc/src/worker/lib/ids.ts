@@ -15,6 +15,7 @@ export type IdPrefix =
   | "aff"
   | "qcl"
   | "qln"
+  | "cln"
   | "aal"
   | "ast"
   | "esp"

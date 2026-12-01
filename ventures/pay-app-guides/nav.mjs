@@ -30,6 +30,7 @@ export const GROUPS = [
   ]],
   ["Billing guides", [
     ["how-to-fill-out-a-pay-application.html", "How to fill out a pay application"],
+    ["pencil-draw.html", "Pencil draw: compare the GC's markup"],
     ["change-orders-schedule-of-values.html", "Change orders and the SOV"],
     ["stored-materials-billing.html", "Billing stored materials"],
     ["progress-billing.html", "Progress billing and draw schedules"],
@@ -60,6 +61,7 @@ export const GROUPS = [
     ["utah-preliminary-notice.html", "Utah preliminary notice (20 days, registry)"],
     ["washington-notice-to-owner.html", "Washington notice to owner (60-day reach-back)"],
     ["oregon-notice-of-right-to-lien.html", "Oregon notice of right to a lien (8 business days)"],
+    ["nevada-notice-of-right-to-lien.html", "Nevada notice of right to lien (31-day reach-back)"],
     ["texas-lien-notice.html", "Texas monthly lien notice deadlines"],
     ["north-carolina-notice-to-lien-agent.html", "North Carolina notice to lien agent (15 days)"],
     ["notice-of-intent-to-lien.html", "Notice of intent to lien (CO, MO, ND, WY)"],

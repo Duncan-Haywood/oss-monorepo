@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKk3hd9r5b1GQiKU7vh",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T04:30:51Z",
+  "ended": "2026-12-01T05:02:38Z",
+  "wall_minutes": 32.36,
+  "tokens_in": 25091037,
+  "tokens_out": 135672,
+  "cost_usd": 10.4373,
+  "tool_calls": 223,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20927",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --paid --severity high` outlasted the 120 s foreground limit (killed at exit 143); it needed run_in_background. The README gives no hint that queue is slow."
+    },
+    {
+      "file": "platform/ci/quality_mutate.py",
+      "issue": "roofoutline.mjs has the same planSqFt/slopedSqFt line twice; --occurrence numbering is by file order, and the first try mutated the rectilinear twin (line 298) instead of the angled branch (line 250). Printing the line number before running would save a round."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "The email/outreach check fires on 'drip' in a roofing audit (drip edge), a false positive in any construction subject."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/quality_audit.py (mode)",
+      "why": "Today's mode was reflect, but reflection 4 (PR #20902) had just landed for the same week. A second reflection would duplicate it.",
+      "did": "Took the paid flagships that reflection 4 named as never audited (ventures/einvoice-pro, ventures/residential-takeoff), audited them as census/flagship with the full rubric, and fixed the small defects in the same PR.",
+      "result": "Two first audits of for-profit products (12 of 29 never audited goes to 10); 5 defects fixed with tests, 2 surviving mutants now caught."
+    },
+    {
+      "file": "portfolio/quality/README.md (fix forward, separately)",
+      "why": "The small fixes landed in the same PR as the audits, not in separate fix PRs; the scores were recorded before the fixes and fixed_by marks only the defects actually closed.",
+      "did": "One PR, separate commits: audits, then fixes, then marks.",
+      "result": "Scores unchanged; a later re-audit confirms."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-quality-census-paid-flagships.md"
+  ],
+  "goal": null,
+  "notes": "Seed: 2026-12-01-flagship-app (chosen, not drawn: flagship rotation after reflection 4). Subjects: ventures/einvoice-pro (correctness 3, completeness 3, verification 3, craft 3, claims 2, fitness 3, domain 3: below the bar on claims) and ventures/residential-takeoff (3,3,3,2,3,2,3: meets the bar). Share meeting the bar: 1 of 2 (chosen subjects, not in the sampled share). Spot-checked myself: residential L-outline (1120, 1346.07, 148, 14.07) recomputed by hand and in node; einvoice BR-CO-16 invoice (398.50-98.50+0 = 300 vs 310) re-run, fails with BR-CO-16, INV-029, PRO-SUM-001. Fixes in PR #20927: einvoice defects 0 (XML comments fed the PRO scanners; maskComments), 2 (BR-CO-16 rounding test; sign-flip mutant now caught), 5 (stale count), README claim softened (defect 1 partial, site copy still open); residential defects 4 and 6 (README licence and sources), rake-framing note (defect 0 disclosed, not counted), angled and L-outline tests (both sloped-area mutants now caught by roofoutline.test.mjs). Verification: python3 platform/ci/run_venture_tests.py einvoice-pro residential-takeoff -> 2 suites, 0 failed (einvoice-pro 2983 tests, 154 skipped needing slimdom/fontoxpath; residential-takeoff 1692 tests, 2 skipped); billing/admin-metrics TS steps not run here (untouched packages). quality_audit.py validate: 751 files, 0 problems. Large defects in each app's ROADMAP Known gaps.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "69bb0e10-c032-5163-9b20-14fd9b018916",
+    "transcripts": 3,
+    "first": "2026-12-01T04:30:51Z",
+    "last": "2026-12-01T05:03:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 211,
+        "input": 416,
+        "output": 135672,
+        "thinking": 42848,
+        "cache_read": 24597169,
+        "cache_write_5m": 381624,
+        "cache_write_1h": 111828,
+        "api_equivalent_usd": 10.4373,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 211,
+      "input": 416,
+      "output": 135672,
+      "thinking": 42848,
+      "cache_read": 24597169,
+      "cache_write_5m": 381624,
+      "cache_write_1h": 111828,
+      "api_equivalent_usd": 10.4373,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 223,
+    "tools": {
+      "Bash": 217,
+      "Agent": 2,
+      "Write": 2,
+      "SubagentHandback": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 32.36,
+      "active_minutes": 32.36,
+      "model_minutes": 4.57,
+      "tool_minutes": 27.79,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 18.4
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "two first-time expert audits of large apps (recomputations, mutation testing) at ~4 h each plus ~2 h of fixes and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 95.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

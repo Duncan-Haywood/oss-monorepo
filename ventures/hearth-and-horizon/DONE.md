@@ -579,6 +579,19 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   electrical certain). The school buys the cabin; the late trade turns out to
   be the sprinklers (a lowered library ceiling, eleven drops re-cut), not the
   electricians everyone watched; the cabin goes unused.
+- *(Done: The Lowest of Five, Warwick, Queensland, 2026-12-01.)* **The lowest of five**  The winner's curse in construction tendering. A Warwick, Queensland builder's estimating agent proved its prices unbiased by re-pricing 40 finished jobs (mean error under 1%), then won 11 of 48 live tenders and lost money on the renovations. The jobs you win are the ones you priced lowest of five; a site walk (a screwdriver on the bearers) cuts the spread, and padding the price does not.
+- *(Done: Sixteen Hours of Slack, Batchley & Webb Precision (invented), Redditch, Worcestershire, Mon 2 Mar to Fri 3 Jul 2071; text only.)* **Sixteen hours of slack** (Kingman's
+  formula, utilisation and queueing at a bottleneck machine). A machine shop's
+  agent is asked whether a bracket contract (240 a week, 9.6 hours) can be
+  taken on the five-axis without moving the ten-day lead time, and scales the
+  32-hour queue by the 15% added load: 37 hours, lead time 7.8 days, yes. The
+  setter's "no": the spring of 2069 at 90%, nothing under three weeks. The
+  shop's own waits (20, 32, 69 hours at 70%, 80%, 90%) fit Kingman's
+  V x u/(1-u) x t with V = 1 and t = 8 hours, and give 92 hours at 92%
+  (11.25-day lead time). Slack falls from 16 to 6.4 hours a week. A Saturday
+  morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
+  memo promised, for about £15,000 a year against £41,500. Observed after:
+  43 hours. Job-shop setting serves the quoting bet's readers.
 
 ## Little Lamps
 

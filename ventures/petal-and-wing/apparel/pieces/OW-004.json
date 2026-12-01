@@ -1,0 +1,434 @@
+{
+  "id": "OW-004",
+  "name": "Lambskin biker jacket",
+  "category": "outerwear",
+  "occasion": [
+    "day",
+    "travel"
+  ],
+  "description": "Cropped asymmetric-zip biker jacket in soft full-grain lambskin with wide notched lapels that snap down, zip pockets, zip cuffs and a self belt at the hem. Fitted close to the body, lined in cotton or cupro, softer than a heavy moto jacket.",
+  "design_details": [
+    "Asymmetric front zip from hem (wearer's left of centre) to the right collar point",
+    "Wide notched lapels with snap-down studs at lapel points",
+    "Epaulettes with snaps; slanted zip hand pockets and a zip chest pocket",
+    "Self belt at hem through side loops, plain roller buckle",
+    "Two-piece sleeves with 12 cm zip at cuff",
+    "Back yoke with double topstitching; two back panel seams",
+    "Edge and seam topstitching 0.3 cm with leather needle"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 62 L94 76 C102 100 106 104 108 134 L106 268 Q150 268 194 268 L192 134 C194 104 198 100 206 76 L166 62 Q150 70 134 62 Z\" fill=\"#fff\"/><path d=\"M94 76 C84 126 68 230 64 320 L92 322 C96 252 106 164 108 134 C104 104 100 96 94 76 Z\" fill=\"#fff\"/><path d=\"M 206 76 C 216 126 232 230 236 320 L 208 322 C 204 252 194 164 192 134 C 196 104 200 96 206 76 Z\" fill=\"#fff\"/><path d=\"M84 322 L86 280\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M 216 322 L 214 280\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M134 62 Q150 54 166 62 L164 70 Q150 64 136 70 Z\" fill=\"#fff\"/><path d=\"M138 66 L106 94 L114 100 L102 124 L144 104 Z\" fill=\"#fff\"/><path d=\"M162 66 L198 94 L190 100 L204 124 L180 154 L150 108 Z\" fill=\"#fff\"/><path d=\"M108 96 L116 101 L106 120 M196 96 L188 101 L200 122\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"110\" cy=\"115\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"116\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M150 108 L180 154 L180 268\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"3\"/><path d=\"M184 156 L184 266\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M134 70 L98 82 L99 88 L135 76 Z\" fill=\"#fff\"/><path d=\"M 166 70 L 202 82 L 201 88 L 165 76 Z\" fill=\"#fff\"/><circle cx=\"132\" cy=\"74\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"168\" cy=\"74\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M112 150 L136 138\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M116 228 L130 186\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M190 186 L198 226\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M106 250 L194 250 L194 268 L106 268 Z\" fill=\"#fff\"/><path d=\"M112 247 L126 247 L126 271 L112 271 Z\" fill=\"#fff\"/><path d=\"M126 259 L134 259\" stroke-width=\"0.9\"/><path d=\"M188 245 L194 245 L194 272 L188 272 Z\" fill=\"#fff\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 62 L94 76 C102 100 106 104 108 134 L106 268 Q150 268 194 268 L192 134 C194 104 198 100 206 76 L166 62 Q150 70 134 62 Z\" fill=\"#fff\"/><path d=\"M94 76 C84 126 68 230 64 320 L92 322 C96 252 106 164 108 134 C104 104 100 96 94 76 Z\" fill=\"#fff\"/><path d=\"M 206 76 C 216 126 232 230 236 320 L 208 322 C 204 252 194 164 192 134 C 196 104 200 96 206 76 Z\" fill=\"#fff\"/><path d=\"M84 322 L86 280\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M 216 322 L 214 280\" stroke-dasharray=\"1.5 1.5\" stroke-width=\"2.5\"/><path d=\"M134 62 Q150 56 166 62 L170 74 Q150 68 130 74 Z\" fill=\"#fff\"/><path d=\"M100 116 Q150 128 200 116\" stroke-width=\"0.9\"/><path d=\"M102 120 Q150 132 198 120\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M122 124 L120 250 M178 124 L180 250\" stroke-width=\"0.9\"/><path d=\"M134 70 L98 82 L99 88 L135 76 Z\" fill=\"#fff\"/><path d=\"M 166 70 L 202 82 L 201 88 L 165 76 Z\" fill=\"#fff\"/><path d=\"M106 250 L194 250 L194 268 L106 268 Z\" fill=\"#fff\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Lambskin nappa, full-grain, aniline or semi-aniline",
+      "composition": "Lamb leather, chrome or chrome-free tanned",
+      "weight": "0.6-0.8 mm",
+      "consumption": 22,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        4,
+        9
+      ],
+      "alternatives": [
+        "Goatskin (tougher, more grain)",
+        "Cowhide 1.0-1.2 mm (heavier, classic moto feel)",
+        "Vegetable-tanned lamb (pricier, ages more)"
+      ],
+      "notes": "Base jacket ~15-16 sq ft net; consumption includes ~30-35% for skin defects, shape and nesting. Skins 5-8 sq ft each; buy 4-5 matched skins from one dye lot."
+    },
+    {
+      "role": "lining",
+      "name": "Cotton twill or cupro lining",
+      "composition": "100% cotton or 100% cupro",
+      "weight": "~90-120 gsm",
+      "width_cm": 140,
+      "consumption": 1.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        16
+      ]
+    },
+    {
+      "role": "reinforcement",
+      "name": "Leather fusible / non-woven reinforcement tape and pocket stays",
+      "composition": "Non-woven fusible and nylon tape",
+      "width_cm": 100,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Zip lines, pocket mouths, collar, hem band."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front zip",
+      "spec": "#5 metal zip, separating, 55-60 cm, antique brass or gunmetal, plain puller",
+      "qty": 1,
+      "est_cost_each": [
+        4,
+        12
+      ]
+    },
+    {
+      "name": "Pocket zips",
+      "spec": "#5 metal closed-end, 14-16 cm",
+      "qty": 3,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Cuff zips",
+      "spec": "#5 metal closed-end, 12 cm",
+      "qty": 2,
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Snaps",
+      "spec": "15 mm ring snaps, matching finish",
+      "qty": 6,
+      "placement": "Lapel points, epaulettes, belt keeper",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Belt buckle",
+      "spec": "Plain roller buckle 3.5 cm, matching finish",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        8
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon or polyester Tex 40-60",
+      "qty": 1,
+      "est_cost_each": [
+        3,
+        6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, care label with leather content and origin",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Hand-cut on the table from matched skins; lay main panels on the best part of each skin running head to tail; small parts from flanks. No pins: tape or weights only."
+    },
+    {
+      "area": "Seams",
+      "spec": "1 cm seams, glued open with leather cement and hammered/rolled flat, then topstitched 0.3 cm each side where shown. 7-8 SPI, wedge-point leather needle 100/16-110/18. Never backtack on leather; tie off threads."
+    },
+    {
+      "area": "Zips",
+      "spec": "Front zip set into facing with reinforcing tape, topstitched 0.3 cm; zip tapes glued before sewing. Pocket zips as windowed welts with leather facing, bag in cotton drill."
+    },
+    {
+      "area": "Collar and lapels",
+      "spec": "Under-collar and lapel facings in leather, reinforced with non-woven; edges glued, turned and topstitched 0.3 cm. Snaps set through reinforcement patches."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Two-piece sleeve with zip in back seam at cuff; sleeve head eased minimally (leather does not ease like cloth), use 0.5 cm sleeve head tape."
+    },
+    {
+      "area": "Hem and belt",
+      "spec": "Hem turned 3 cm and glued, topstitched; belt 3.5 cm from two layers glued and topstitched, through side loops."
+    },
+    {
+      "area": "Lining",
+      "spec": "Bagged lining with CB pleat; inside welt pocket in lining; lining attached to facings and hem by machine, sleeve lining by hand at cuff."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, zipped, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At belt line, zipped, doubled",
+      "base": 84,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem",
+      "how": "Across hem with belt open, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 52,
+      "tol": 0.8,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 39,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff edge",
+      "base": 61,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, doubled",
+      "base": 32,
+      "tol": 0.6,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Cuff opening",
+      "how": "Across cuff, zip closed, doubled",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "J",
+      "name": "Lapel width",
+      "how": "Across lapel at widest",
+      "base": 11,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "leather",
+      "label": "Leather",
+      "default": "lamb",
+      "choices": [
+        {
+          "id": "lamb",
+          "label": "Lambskin 0.6-0.8 mm (base)"
+        },
+        {
+          "id": "goat",
+          "label": "Goatskin 0.8-1.0 mm",
+          "instructions": "Use goatskin (similar or slightly higher cost per sq ft); adjust needle to 110/18 and SPI to 7."
+        },
+        {
+          "id": "cow",
+          "label": "Cowhide 1.0-1.2 mm",
+          "instructions": "Heavier hide; skive seam allowances to 0.6 mm; add 2 cm chest ease for stiffness.",
+          "pom_delta": {
+            "A": 2
+          },
+          "material_delta": 2,
+          "labour_delta_minutes": 40
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware finish",
+      "default": "brass",
+      "choices": [
+        {
+          "id": "brass",
+          "label": "Antique brass (base)"
+        },
+        {
+          "id": "gunmetal",
+          "label": "Gunmetal"
+        },
+        {
+          "id": "silver",
+          "label": "Polished nickel-free silver tone",
+          "cost_delta": [
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "cropped",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped at high hip (base)"
+        },
+        {
+          "id": "hip",
+          "label": "Hip length",
+          "instructions": "Lengthen 6 cm; move hand pockets down 3 cm; front zip 5 cm longer.",
+          "pom_delta": {
+            "D": 6,
+            "C": 4
+          },
+          "material_delta": 2,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            0.5,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belt",
+      "label": "Hem belt",
+      "default": "belt",
+      "choices": [
+        {
+          "id": "belt",
+          "label": "Self belt with buckle (base)"
+        },
+        {
+          "id": "none",
+          "label": "Clean hem, no belt",
+          "instructions": "Omit belt and loops; side-seam snap tabs instead.",
+          "material_delta": -1,
+          "labour_delta_minutes": -20
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "cotton",
+      "choices": [
+        {
+          "id": "cotton",
+          "label": "Cotton twill (base)"
+        },
+        {
+          "id": "quilted",
+          "label": "Quilted lining for warmth",
+          "instructions": "Quilted lining with 60 gsm wadding; add 2 cm chest ease.",
+          "pom_delta": {
+            "A": 2,
+            "G": 1
+          },
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            12,
+            25
+          ]
+        },
+        {
+          "id": "silk",
+          "label": "Silk habotai",
+          "cost_delta": [
+            20,
+            40
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Dark brown",
+    "Oxblood",
+    "Tobacco",
+    "Navy"
+  ],
+  "mtm_measurements": [
+    "Height",
+    "Full chest/bust",
+    "Waist",
+    "High hip at desired hem",
+    "Across back",
+    "Shoulder slope",
+    "Arm length shoulder point to wrist bone, arm bent",
+    "Bicep",
+    "Wrist",
+    "Nape to desired hem",
+    "What the client wears under it (T-shirt vs knit)"
+  ],
+  "labour_minutes": [
+    360,
+    540
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Leather workshop rather than a dressmaker. Toile in cotton canvas or cheap split to set fit (leather cannot be let out: needle holes stay). One fitting in toile only."
+    },
+    "mtm_factory": {
+      "notes": "Leather garment factories with MTM lines exist; confirm hand-cutting per order and skin matching. Ask for a photo of the cut skins before sewing."
+    },
+    "bulk_factory": {
+      "notes": "Leather jacket factory, not a cut-make-trim apparel line. Skin yield varies; agree consumption and reject allowance in the quote.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Skins matched for colour and grain across panels; no visible scars, holes or loose grain on front panels and sleeves",
+    "Topstitching straight at 0.3 cm, no skipped stitches or extra needle holes",
+    "Zips run smoothly, lie flat with no ripple along front and pocket welts",
+    "Snaps secure with reinforcement; lapels lie symmetrical when snapped",
+    "Seams flat and glued open; no glue on the face",
+    "Lining does not pull; sleeve linings not twisted",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Specialist leather cleaner only. Wipe with a damp cloth; condition once a season; store on a wide hanger away from sunlight; never in plastic.",
+  "labels": "Woven main label at CB neck facing; care/content label (lamb leather, lining fibre, origin, RN/CA no.) in left inside seam.",
+  "packaging": "On a shaped hanger in a breathable cotton bag; tissue between lapels and body to stop snaps marking the leather.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The asymmetric motorcycle jacket is a mid-20th-century generic garment. No branded zip pullers, star studs or embossed logos; hardware is plain, belt buckle plain roller, proportions our own."
+  },
+  "open_questions": [
+    "Chrome vs chrome-free tanning preference",
+    "Whether the client wants a softer drapey lamb or a structured cowhide feel; affects fit ease"
+  ]
+}

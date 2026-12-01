@@ -1,0 +1,431 @@
+{
+  "id": "DR-122",
+  "name": "Strapless chiffon cascade maxi with neck scarf and starfish brooch",
+  "category": "dress",
+  "occasion": [
+    "evening",
+    "resort",
+    "cocktail"
+  ],
+  "description": "Ivory silk chiffon maxi with a ruched strapless bandeau bodice gathered to a centre point, an empire seam just under the bust and a floaty skirt carried by two long cascading ruffles down the front. A thigh-high slit opens on the wearer's left, a long separate chiffon scarf wraps once around the neck and trails down the back, and a crystal starfish brooch sits at the bust gather. Internally boned and lined bodice so it stays up without straps; the skirt is two floating chiffon layers.",
+  "design_details": [
+    "Strapless bandeau bodice, horizontal ruching in double chiffon gathered to a centre-front pleat, slightly curved top edge",
+    "Empire seam 2-3 cm below the bust, skirt gathered into it",
+    "Two full-length circular cascades in single chiffon running down the front, edges finished with a narrow lettuce/rolled hem",
+    "Thigh-high slit on the wearer's left, top of slit about 25 cm below the hip line",
+    "Uneven, softly handkerchief hem from layered chiffon, floor length at CB",
+    "Separate 2.6 m x 18 cm double-chiffon neck scarf, wrapped once at the neck and falling down the back",
+    "Original five-point starfish brooch, ~5 cm, cast metal with pavé crystals, on a pin-and-safety-catch back so it is removable",
+    "Back bodice with shirred elastic panel behind a boned side-front section for grip"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M126 34 C138 44 162 44 174 34 M128 26 C140 36 160 36 172 26\" stroke-width=\"1.2\"/><path d=\"M128 26 C118 22 112 30 126 34 M172 26 C182 22 188 30 174 34\" stroke-width=\"1\"/><path d=\"M106 122 C90 200 64 290 40 380 C60 392 80 384 98 392 C118 384 136 394 154 388 C176 394 196 384 214 390 L216 250 L222 390 C236 386 248 392 262 382 C238 290 210 200 194 122 Z\" fill=\"#fff\"/><path d=\"M100 72 C112 62 138 66 150 78 C162 66 188 62 200 72 C202 90 200 108 194 122 C170 130 130 130 106 122 C100 108 98 90 100 72 Z\" fill=\"#fff\"/><path d=\"M104 84 C120 76 140 80 150 90 M104 98 C122 90 140 94 150 102 M106 112 C124 106 140 108 150 112 M150 90 C160 80 180 76 196 84 M150 102 C160 94 178 90 196 98 M150 112 C160 108 176 106 194 112\" stroke-width=\"0.8\"/><path d=\"M150 78 L150 124\" stroke-width=\"1\"/><path d=\"M176.0 85.0 Q177.1 89.8 178.6 92.4 Q181.6 93.0 186.5 92.6 Q182.3 95.1 180.3 97.4 Q180.6 100.4 182.5 104.9 Q178.7 101.7 176.0 100.5 Q173.3 101.7 169.5 104.9 Q171.4 100.4 171.7 97.4 Q169.7 95.1 165.5 92.6 Q170.4 93.0 173.4 92.4 Q174.9 89.8 176.0 85.0 Z\" stroke-width=\"1\"/><circle cx=\"176\" cy=\"96\" r=\"1.5\" stroke-width=\"0.8\"/><g stroke-width=\"1\"><path d=\"M128 126 C132 170 120 200 128 236 C134 266 118 296 126 330 C130 350 122 370 128 386\"/><path d=\"M128 140 c-10 8 -6 16 2 18 c-12 10 -6 20 0 22 c-12 10 -8 22 -2 26 c-12 12 -10 24 -4 28 c-14 12 -10 26 -4 30 c-14 14 -8 28 -2 32 c-14 14 -10 30 0 40\" stroke-width=\"1.2\"/><path d=\"M182 126 C176 170 188 210 180 250 C176 280 190 310 184 350\"/><path d=\"M182 140 c10 8 6 16 -2 18 c12 10 6 20 0 22 c12 10 8 22 2 26 c12 12 10 24 4 28 c12 10 8 22 2 26 c14 12 10 24 2 30\" stroke-width=\"1.2\"/><path d=\"M150 122 L150 160 M116 130 L110 170 M190 130 L196 170 M140 124 L138 150 M164 124 L166 150\" stroke-width=\"0.7\"/></g><path d=\"M216 250 L216 390\" stroke-width=\"1\"/><path d=\"M42 376 C60 386 80 378 98 386 C118 378 136 388 154 382 C176 388 196 378 212 384 M224 384 C236 380 248 386 258 378\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M126 32 C138 40 162 40 174 32 M128 24 C140 32 160 32 172 24\" stroke-width=\"1.2\"/><path d=\"M106 122 C90 200 64 290 40 380 C60 392 80 384 98 392 C118 384 136 394 154 388 C176 394 196 384 214 390 L222 390 C236 386 248 392 262 382 C238 290 210 200 194 122 Z\" fill=\"#fff\"/><path d=\"M100 80 C130 76 170 76 200 80 C202 96 200 110 194 122 C170 128 130 128 106 122 C100 110 98 96 100 80 Z\" fill=\"#fff\"/><path d=\"M104 88 L196 88 M104 96 L196 96 M104 104 L196 104 M105 112 L195 112\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M150 80 L150 124 M146 80 L146 104 M154 80 L154 104\" stroke-width=\"0.8\"/><path d=\"M140 36 C138 80 130 150 124 230 L132 232 C140 160 146 90 146 38 Z M160 36 C162 80 170 150 176 210 L168 212 C160 150 154 90 154 38 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150 124 L150 390\" stroke-width=\"0.7\"/><path d=\"M110 132 L104 170 M190 132 L196 170\" stroke-width=\"0.7\"/><path d=\"M42 376 C60 386 80 378 98 386 C118 378 136 388 154 382 C176 388 196 378 220 386 C236 380 248 386 258 378\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150.0 58.0 Q158.5 98.1 170.0 120.5 Q194.9 124.5 235.6 120.2 Q200.1 140.6 182.3 158.5 Q186.2 183.4 202.9 220.8 Q172.5 193.4 150.0 182.0 Q127.5 193.4 97.1 220.8 Q113.8 183.4 117.7 158.5 Q99.9 140.6 64.4 120.2 Q105.1 124.5 130.0 120.5 Q141.5 98.1 150.0 58.0 Z\" fill=\"#fff\"/><path d=\"M150.0 86.0 Q155.5 114.1 162.9 130.2 Q180.6 132.3 209.0 128.8 Q184.0 142.7 170.9 154.8 Q174.4 172.2 186.4 198.2 Q165.5 178.7 150.0 170.0 Q134.5 178.7 113.6 198.2 Q125.6 172.2 129.1 154.8 Q116.0 142.7 91.0 128.8 Q119.4 132.3 137.1 130.2 Q144.5 114.1 150.0 86.0 Z\" stroke-dasharray=\"1 3\" stroke-width=\"1.4\"/><circle cx=\"150\" cy=\"148\" r=\"10\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"148\" r=\"4\" stroke-width=\"1\"/><path d=\"M40 280 C70 300 90 268 120 288 C150 308 170 270 200 292 C230 312 250 280 266 296\" stroke-width=\"1.2\"/><path d=\"M40 300 C70 320 90 288 120 308 C150 328 170 290 200 312 C230 332 250 300 266 316\" stroke-width=\"1.2\"/><path d=\"M40 304 C70 324 90 292 120 312 C150 332 170 294 200 316 C230 336 250 304 266 320\" stroke-dasharray=\"1 2\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk chiffon, ivory",
+      "composition": "100% silk",
+      "weight": "6-8 momme (~30 gsm)",
+      "width_cm": 137,
+      "consumption": 6.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        32
+      ],
+      "alternatives": [
+        "Polyester georgette chiffon for a washable, lower-cost version"
+      ],
+      "notes": "Includes 2 skirt layers, 2 cascades, double ruched bodice and scarf (~1.4 m alone). Cut on a paper-backed table."
+    },
+    {
+      "role": "lining",
+      "name": "Silk crepe de chine, ivory",
+      "composition": "100% silk",
+      "weight": "12-14 momme",
+      "width_cm": 114,
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ],
+      "notes": "Bodice lining and mini-length skirt underlayer to mid-thigh with matching slit."
+    },
+    {
+      "role": "corselette",
+      "name": "Cotton coutil",
+      "composition": "100% cotton",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza underlining",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Starfish brooch",
+      "spec": "Original 5-point starfish, ~5 cm, cast brass rhodium-plated, pavé glass crystals, pin back with safety catch",
+      "qty": 1,
+      "placement": "Left bust at ruching gather",
+      "est_cost_each": [
+        25,
+        90
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm, 8 pcs 12-18 cm",
+      "qty": 8,
+      "placement": "Corselette",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Silicone gripper tape",
+      "spec": "10 mm, clear",
+      "qty": 1,
+      "placement": "Inside top edge of bodice, 80 cm",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Shirring elastic",
+      "spec": "0.8 mm round, white",
+      "qty": 1,
+      "placement": "Back panel, 6 rows",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "30 cm, ivory",
+      "qty": 1,
+      "placement": "Left side seam",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester Tex 18, ivory",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Chiffon cut single ply on tissue paper, pattern weights, rotary cutter. Cascades cut as spiral circles; skirt on straight grain with CF fold."
+    },
+    {
+      "area": "Bodice",
+      "spec": "Ruched double chiffon mounted on organza-underlined foundation; ruching hand-tacked every 3 cm. Coutil corselette with 8 spiral steels and a waist stay, attached at top and empire seam. Back: shirred chiffon over power-mesh panel."
+    },
+    {
+      "area": "Skirt",
+      "spec": "Two chiffon layers gathered into empire seam; silk lining to mid-thigh. Slit faced with 1 cm self bias, layers slip-stitched together at slit top with a bar tack."
+    },
+    {
+      "area": "Cascades",
+      "spec": "Circular cascades set into a CF panel seam 4 cm either side of CF, edges 3 mm rolled hem; seam allowances French-seamed."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hang 24 h, level on stand to an intentionally uneven profile, 3 mm machine roll on all chiffon edges."
+    },
+    {
+      "area": "Scarf",
+      "spec": "Double-layer chiffon tube, bagged and turned, ends angled; hand-closed gap."
+    },
+    {
+      "area": "Seams",
+      "spec": "French seams throughout the skirt, 12-14 SPI, 60/8 microtex needle."
+    },
+    {
+      "area": "Brooch",
+      "spec": "Sewn-in thread loop on bodice for the brooch pin to prevent chiffon tearing."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front at fullest point, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Underbust (empire seam)",
+      "how": "Along empire seam, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Bodice depth",
+      "how": "Top edge at CF to empire seam",
+      "base": 17,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "Top of CF bodice to hem at CF",
+      "base": 128,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Slit height",
+      "how": "Hem to top of slit",
+      "base": 70,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Hem sweep",
+      "how": "Along outer chiffon hem, all round",
+      "base": 360,
+      "tol": 6,
+      "grade": 6
+    },
+    {
+      "code": "G",
+      "name": "Scarf length",
+      "how": "End to end",
+      "base": 260,
+      "tol": 3,
+      "grade": 0
+    },
+    {
+      "code": "H",
+      "name": "Hip",
+      "how": "At 20 cm below natural waist, outer layer, doubled",
+      "base": 160,
+      "tol": 3,
+      "grade": 4
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "thigh",
+      "choices": [
+        {
+          "id": "thigh",
+          "label": "Thigh-high (base)"
+        },
+        {
+          "id": "knee",
+          "label": "Knee-height slit",
+          "instructions": "Close slit 25 cm higher; extend lining to knee.",
+          "pom_delta": {
+            "E": -25
+          },
+          "material_delta": 0.2
+        },
+        {
+          "id": "none",
+          "label": "No slit",
+          "instructions": "Close slit; add 20 cm sweep to the front layer.",
+          "pom_delta": {
+            "E": -70,
+            "F": 20
+          },
+          "material_delta": 0.4
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neck scarf",
+      "default": "scarf",
+      "choices": [
+        {
+          "id": "scarf",
+          "label": "Separate neck scarf (base)"
+        },
+        {
+          "id": "halter",
+          "label": "Attached halter tie",
+          "instructions": "Shorten scarf to two 90 cm ties sewn into the CF bodice gather, tie at back neck.",
+          "pom_delta": {
+            "G": -80
+          },
+          "labour_delta_minutes": 20
+        },
+        {
+          "id": "none",
+          "label": "No scarf",
+          "pom_delta": {
+            "G": -260
+          },
+          "material_delta": -1.4,
+          "labour_delta_minutes": -20
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "maxi",
+      "choices": [
+        {
+          "id": "maxi",
+          "label": "Floor (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Shorten 30 cm; shorten cascades proportionally; slit to 45 cm.",
+          "pom_delta": {
+            "D": -30,
+            "E": -25,
+            "F": -80
+          },
+          "material_delta": -1.5,
+          "labour_delta_minutes": -30
+        }
+      ]
+    },
+    {
+      "id": "brooch",
+      "label": "Brooch",
+      "default": "starfish",
+      "choices": [
+        {
+          "id": "starfish",
+          "label": "Crystal starfish (base)"
+        },
+        {
+          "id": "shell",
+          "label": "Pearl shell brooch",
+          "instructions": "Swap for an original scallop-shell brooch, same pin fixing.",
+          "cost_delta": [
+            0,
+            30
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No brooch",
+          "cost_delta": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "Black",
+    "Sky blue",
+    "Blush"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Upper thigh",
+    "Bust point to bust point",
+    "Underbust to floor (in shoes)",
+    "Neck circumference",
+    "Height"
+  ],
+  "labour_minutes": [
+    480,
+    780
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Good route. Two fittings: bodice toile (strapless grip is critical), then skirt hang and slit height. Chiffon handling skills essential."
+    },
+    "mtm_factory": {
+      "notes": "Possible with a bridal/eveningwear MTM line. Specify corselette pattern from client measurements; hem level done after hanging."
+    },
+    "bulk_factory": {
+      "notes": "Silk chiffon cascades are slow in bulk; consider polyester georgette for a run. Brooch needs its own jewellery supplier and MOQ.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Bodice stays up: client raises arms twice without slipping; gripper fully inside",
+    "Ruching even and symmetrical, no visible tack stitches",
+    "Rolled hems even width 3 mm, no skipped stitches on cascades",
+    "Slit lies flat, bar tack secure; lining not visible at slit",
+    "Brooch catch secure, no snag points; thread loop in place",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean only. Remove brooch before cleaning. Steam, do not press the ruching.",
+  "labels": "Main woven label at CB bodice lining; care/content label at left side seam of lining.",
+  "packaging": "Hung on a padded hanger with hanging loops, in a breathable garment bag; scarf rolled in tissue; brooch in a pouch.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShy_fUDOEDI20Se9DC_W-mnqbfNTf7hfhMiJ87LhUX9qm2at/ (fancy-dresses-23.jpg)",
+    "ip_notes": "Strapless ruched bandeau, empire waist, cascading chiffon ruffles and high slit are generic eveningwear elements. The brooch is specified as our own starfish design (proportions, pavé layout and fixing ours), not a reproduction of the pin's brooch. No logos or branded hardware."
+  },
+  "open_questions": [
+    "Jewellery maker for the original starfish brooch (cast or 3D-printed master, plating, stone setting)",
+    "Client choice between silk chiffon and a washable georgette"
+  ]
+}

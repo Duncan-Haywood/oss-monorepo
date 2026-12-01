@@ -6,7 +6,7 @@
 import { type ArtifactLine, artifactLines, SHA256_HEX } from "@shared/artifact-list";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { affirmation, evidence, keptArtifact } from "../../db/schema";
+import { affirmation, controlEvidenceLink, evidence, keptArtifact } from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -109,17 +109,139 @@ export async function uploadEvidence(
 type EvidenceRow = typeof evidence.$inferSelect;
 const toDto = ({ r2Key: _key, ...rest }: EvidenceRow) => rest;
 
+/**
+ * The org's evidence files. With `controlId`: the files uploaded to that requirement, then the
+ * files uploaded elsewhere and linked to it (`linkId` set, so the page offers Unlink, not Delete).
+ */
 export async function listEvidence(ctx: AppContext, orgId: string, controlId?: string) {
-  const where = controlId
-    ? and(eq(evidence.orgId, orgId), eq(evidence.controlId, controlId))
-    : eq(evidence.orgId, orgId);
-  const rows = await ctx.db
-    .select()
+  if (!controlId) {
+    const rows = await ctx.db
+      .select()
+      .from(evidence)
+      .where(eq(evidence.orgId, orgId))
+      .orderBy(desc(evidence.createdAt))
+      .all();
+    return rows.map((r) => ({ ...toDto(r), linkId: null as string | null }));
+  }
+  const [own, linked] = await Promise.all([
+    ctx.db
+      .select()
+      .from(evidence)
+      .where(and(eq(evidence.orgId, orgId), eq(evidence.controlId, controlId)))
+      .orderBy(desc(evidence.createdAt))
+      .all(),
+    ctx.db
+      .select({ linkId: controlEvidenceLink.id, row: evidence })
+      .from(controlEvidenceLink)
+      .innerJoin(
+        evidence,
+        and(eq(evidence.id, controlEvidenceLink.evidenceId), eq(evidence.orgId, orgId)),
+      )
+      .where(
+        and(eq(controlEvidenceLink.orgId, orgId), eq(controlEvidenceLink.controlId, controlId)),
+      )
+      .orderBy(desc(controlEvidenceLink.createdAt))
+      .all(),
+  ]);
+  const ownIds = new Set(own.map((r) => r.id));
+  return [
+    ...own.map((r) => ({ ...toDto(r), linkId: null as string | null })),
+    ...linked
+      .filter((l) => !ownIds.has(l.row.id))
+      .map((l) => ({ ...toDto(l.row), linkId: l.linkId as string | null })),
+  ];
+}
+
+/** Titles of every file that is evidence for one requirement, uploaded to it or linked. */
+export async function evidenceTitlesFor(ctx: AppContext, orgId: string, controlId: string) {
+  return (await listEvidence(ctx, orgId, controlId)).map((f) => ({ title: f.title }));
+}
+
+/**
+ * Requirement id to the distinct evidence files behind it (uploads and links), for counts. A file
+ * linked to the requirement it was uploaded to counts once.
+ */
+export async function evidenceIdsByControl(
+  ctx: AppContext,
+  orgId: string,
+): Promise<Map<string, Set<string>>> {
+  const [own, links] = await Promise.all([
+    ctx.db
+      .select({ id: evidence.id, controlId: evidence.controlId })
+      .from(evidence)
+      .where(eq(evidence.orgId, orgId))
+      .all(),
+    ctx.db
+      .select({ id: controlEvidenceLink.evidenceId, controlId: controlEvidenceLink.controlId })
+      .from(controlEvidenceLink)
+      .where(eq(controlEvidenceLink.orgId, orgId))
+      .all(),
+  ]);
+  const out = new Map<string, Set<string>>();
+  for (const f of [...own, ...links]) {
+    if (!f.controlId) continue;
+    const set = out.get(f.controlId) ?? new Set<string>();
+    set.add(f.id);
+    out.set(f.controlId, set);
+  }
+  return out;
+}
+
+/**
+ * Point another requirement at a file the org already holds. Linking twice, or linking a file to
+ * the requirement it was uploaded to, is a no-op. The route checks the plan for Level 2.
+ */
+export async function linkControlEvidence(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  controlId: string,
+  evidenceId: string,
+) {
+  requireControl(controlId);
+  const file = await ctx.db
+    .select({ id: evidence.id, controlId: evidence.controlId })
     .from(evidence)
+    .where(and(eq(evidence.orgId, orgId), eq(evidence.id, evidenceId)))
+    .get();
+  if (!file) throw notFound("Evidence");
+  if (file.controlId === controlId) return { linked: false };
+  await ctx.db
+    .insert(controlEvidenceLink)
+    .values({ id: newId("cln"), orgId, controlId, evidenceId, linkedBy: actorUserId })
+    .onConflictDoNothing();
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: "evidence.link",
+    targetType: "evidence",
+    targetId: evidenceId,
+  });
+  return { linked: true };
+}
+
+/** Removes the link only; the file stays on the requirement it was uploaded to. */
+export async function unlinkControlEvidence(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  linkId: string,
+) {
+  const where = and(eq(controlEvidenceLink.orgId, orgId), eq(controlEvidenceLink.id, linkId));
+  const row = await ctx.db
+    .select({ evidenceId: controlEvidenceLink.evidenceId })
+    .from(controlEvidenceLink)
     .where(where)
-    .orderBy(desc(evidence.createdAt))
-    .all();
-  return rows.map(toDto);
+    .get();
+  if (!row) throw notFound("Evidence link");
+  await ctx.db.delete(controlEvidenceLink).where(where);
+  await audit(ctx, {
+    orgId,
+    actorUserId,
+    action: "evidence.unlink",
+    targetType: "evidence",
+    targetId: row.evidenceId,
+  });
 }
 
 /**
@@ -127,7 +249,7 @@ export async function listEvidence(ctx: AppContext, orgId: string, controlId?: s
  * how long to keep it, from the CMMC Status Dates recorded on the affirmations page.
  */
 export async function artifactList(ctx: AppContext, orgId: string): Promise<ArtifactLine[]> {
-  const [rows, kept, dates] = await Promise.all([
+  const [rows, kept, dates, links] = await Promise.all([
     ctx.db.select().from(evidence).where(eq(evidence.orgId, orgId)).all(),
     ctx.db.select().from(keptArtifact).where(eq(keptArtifact.orgId, orgId)).all(),
     ctx.db
@@ -135,9 +257,23 @@ export async function artifactList(ctx: AppContext, orgId: string): Promise<Arti
       .from(affirmation)
       .where(eq(affirmation.orgId, orgId))
       .all(),
+    ctx.db
+      .select({
+        evidenceId: controlEvidenceLink.evidenceId,
+        controlId: controlEvidenceLink.controlId,
+      })
+      .from(controlEvidenceLink)
+      .where(eq(controlEvidenceLink.orgId, orgId))
+      .all(),
   ]);
+  const linkedTo = new Map<string, string[]>();
+  for (const l of links)
+    linkedTo.set(l.evidenceId, [...(linkedTo.get(l.evidenceId) ?? []), l.controlId]);
   return artifactLines(
-    [...rows.map(toDto), ...kept.map(keptDto)],
+    [
+      ...rows.map((r) => ({ ...toDto(r), linkedControlIds: (linkedTo.get(r.id) ?? []).sort() })),
+      ...kept.map(keptDto),
+    ],
     dates.map((r) => r.d),
   );
 }
@@ -275,7 +411,10 @@ export async function deleteEvidence(
   id: string,
 ) {
   const row = await getRow(ctx, orgId, id);
-  // Links first: the file may also serve the ISO 9001 checklist.
+  // Links first: the file may also serve other requirements and the ISO 9001 checklist.
+  await ctx.db
+    .delete(controlEvidenceLink)
+    .where(and(eq(controlEvidenceLink.orgId, orgId), eq(controlEvidenceLink.evidenceId, id)));
   await unlinkEvidenceEverywhere(ctx, orgId, id);
   // And any service provider whose service description or CRM it was.
   await unlinkProviderEvidence(ctx, orgId, id);

@@ -28,7 +28,7 @@ class FakeApi:
 
 def args(**kw):
     base = dict(repo="o/r", number=None, title="t", body_file=None, base="main", ready=False,
-                wait=0, method="squash")
+                wait=0, method="squash", no_regen=True)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -154,6 +154,71 @@ class ChecksTest(unittest.TestCase):
     def test_pending_after_wait_exits_3(self):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)
+
+    def test_ready_flag_readies_draft_before_polling(self):
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=True),
+                       ("POST", "repos/o/r/pulls/7/ccr/ready_for_review"): {},
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": [
+                           {"name": "a", "status": "completed", "conclusion": "success"}]}})
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7, ready=True), api)
+        self.assertEqual(code, 0)
+        paths = [p for _, p, _ in api.calls]
+        post = paths.index("repos/o/r/pulls/7/ccr/ready_for_review")
+        first_poll = next(i for i, p in enumerate(paths) if p.startswith("repos/o/r/commits/abc123def/check-runs"))
+        self.assertLess(post, first_poll)
+        self.assertIn("ready: #7", out.getvalue())
+
+    def test_checks_without_ready_flag_leaves_draft(self):
+        self.run_checks([{"name": "a", "status": "completed", "conclusion": "success"}])
+        # run_checks' PR is not a draft; a draft without --ready is not touched either
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=True),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": []}})
+        with redirect_stdout(io.StringIO()):
+            lp.cmd_checks(args(number=7), api)
+        self.assertNotIn("POST", [m for m, _, _ in api.calls])
+
+
+
+class RegenTest(unittest.TestCase):
+    def fake_git(self, diff, status):
+        return lambda *a: {"diff": diff, "status": status}[a[0]]
+
+    def test_no_venture_yaml_change_does_nothing(self):
+        run = unittest.mock.Mock()
+        self.assertEqual(lp.regen_indexes(run, self.fake_git("platform/x.py\nventures/a/x.py", "")), [])
+        run.assert_not_called()
+
+    def test_stale_indexes_are_committed_and_pushed(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
+        git = self.fake_git("ventures/a/VENTURE.yaml", " M portfolio/monetization/verticals.json")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(lp.regen_indexes(run, git), ["portfolio/monetization/verticals.json"])
+        cmds = [c.args[0] for c in run.call_args_list]
+        self.assertTrue(cmds[0][1].endswith("transition.py") and cmds[1][1].endswith("verticals.py"))
+        self.assertEqual(cmds[2][:2], ["git", "add"])
+        self.assertEqual(cmds[3][:2], ["git", "commit"])
+        self.assertEqual(cmds[4][:2], ["git", "push"])
+        self.assertEqual(cmds[3][-1], "portfolio/monetization/verticals.json")
+
+    def test_fresh_indexes_commit_nothing(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=0, stdout="", stderr=""))
+        self.assertEqual(lp.regen_indexes(run, self.fake_git("ventures/a/VENTURE.yaml", "")), [])
+        self.assertEqual(len(run.call_args_list), 2)
+
+    def test_failed_script_stops_before_committing(self):
+        run = unittest.mock.Mock(return_value=SimpleNamespace(returncode=1, stdout="", stderr="boom"))
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(lp.regen_indexes(run, self.fake_git("ventures/a/VENTURE.yaml", "x")), [])
+        self.assertEqual(len(run.call_args_list), 1)
+
+    def test_open_runs_regen_unless_told_not_to(self):
+        api = FakeApi({("GET", "repos/o/r/pulls?head="): [pr()]})
+        regen = unittest.mock.Mock()
+        with unittest.mock.patch.object(lp, "git", return_value="feat"), redirect_stdout(io.StringIO()):
+            lp.cmd_open(args(no_regen=False), api, regen=regen)
+            lp.cmd_open(args(), api, regen=regen)
+        self.assertEqual(regen.call_count, 1)
 
 
 if __name__ == "__main__":
