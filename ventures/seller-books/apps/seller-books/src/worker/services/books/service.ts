@@ -20,6 +20,7 @@ import {
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
+import { getEstimateSettings } from "./estimate-settings";
 import { type Form8829Input, form8829Through } from "./form-8829";
 import {
   carryoverWarnings,
@@ -535,8 +536,10 @@ export async function scheduleCWorksheet(
 
 /**
  * What an earlier year's Form 8829 in the app carries into `year` (form-8829-carryover.ts has the rules).
- * That year's Form 8829 is worked out from its own books, since its line 8 limit is its own line 29; its
- * mileage is priced at the IRS table's rates (the rate typed on the page is for the year being viewed).
+ * That year's Form 8829 is worked out from its own books, since its line 8 limit is its own line 29. Its
+ * mileage is priced at the one rate saved with that year's estimated-tax figures, when the seller saved one
+ * (the only rate the app keeps per year; the rate typed on the worksheet page is for the year being
+ * viewed), and otherwise at the IRS table's rates by date.
  */
 export async function priorForm8829Carryover(
   ctx: AppContext,
@@ -547,8 +550,9 @@ export async function priorForm8829Carryover(
     const home = await getHomeOffice(ctx, orgId, y);
     if (!home) return { kind: "none" };
     if (!home.regular) return { kind: "simplified" };
+    const mileageRateCents = (await getEstimateSettings(ctx, orgId, y))?.mileageRate ?? null;
     const [input, miles] = await Promise.all([
-      loadScheduleCInput(ctx, orgId, y, null),
+      loadScheduleCInput(ctx, orgId, y, mileageRateCents),
       businessMiles(ctx, orgId, `${y}-01-01`, `${y}-12-31`),
     ]);
     const f = buildScheduleC({
@@ -563,6 +567,7 @@ export async function priorForm8829Carryover(
       kind: "form8829",
       line43Cents: f.carryoverOperatingCents,
       line44Cents: f.carryoverDepreciationCents,
+      mileageRateCents,
     };
   });
 }

@@ -7,6 +7,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Form 8829 carryover priced at the earlier year's own mileage rate (2026-12-01, prior-year-mileage-rate), closing
+  the carryover entry's second "Not done". An earlier year's Form 8829 (worked out for this year's lines 25 and
+  31) priced that year's trips at the IRS table even when the seller had saved one rate with that year's
+  estimated-tax figures; at 20 cents a mile against the table's, the car expense moves line 29 and so the line 8
+  limit and the carryover. Now `priorForm8829Carryover` reads that year's saved rate (the only rate the app keeps
+  per year), returns it as `mileageRateCents`, and the worksheet note and the home office form name it. The
+  Schedule C page fills its "one rate" box from the year's saved rate for owners and admins until the seller
+  types one, so the earlier year's own worksheet and the carryover agree. Tests: `test/unit/form-8829-carryover.test.ts`
+  (the rate passed on, the note) and `test/worker/form-8829-carryover.test.ts` (a $1,000 sale and 1,000 miles in
+  2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
+  Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
+  saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
+
 - Reseller tax calendar page and download (2026-12-01, reseller-tax-calendar): the site's `/reseller-tax-calendar`
   is the front door for the "reseller tax deadlines" and "self-employed tax calendar 2027" searches. It lists the
   eleven federal dates from December 31, 2026 to January 31, 2028: both year-end stock counts (line 41), the
