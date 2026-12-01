@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKUJr5RdvpY3SQCWpa",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:07:32Z",
+  "ended": "2026-12-01T14:23:38Z",
+  "wall_minutes": 16.3,
+  "tokens_in": 3739129,
+  "tokens_out": 13886,
+  "cost_usd": 1.6017,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21071",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST hourly budget spent at 14:09 UTC (shared token); waited for the 14:20 reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED for seller-books and pointed to PR #21023; that PR was green except for adversarial-llm, queued 40+ min behind 245 queued runs, and the merge answered 405 'adversarial-gate expected'. Nothing in the docs says what to do when only adversarial-llm is starved; I enabled auto-merge."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Venture CI checks are not required, so a red one can merge and break the deploy that runs the same lint (PR #20992). No doc warned about this; land_pr.py now refuses such a merge."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The route drew ventures, but the top item was a red production deploy for bet #5. Its fix was another session's PR waiting for a runner, so my deliverable is the process guard that stops the cause from happening again, not a feature.",
+      "did": "Verified PR #21023's fix locally (biome ci clean), turned on auto-merge for it, and shipped land_pr.py merge refusing red heads.",
+      "result": "#21023 queued to auto-merge; guard tested and checked against real heads."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No post or agent doc: a tooling change whose explanation is in the module comment and land-your-work.md step 5.",
+      "did": "Documented it in the docstring and land-your-work.md.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). No ideas pending. Local: seller-books main has 1 biome ci error (lot-lines.ts), 0 with the #21023 diff applied; typecheck passes. test_land_pr: 29 OK. red_at_merge on #20992 returns the seller-books check, and on #21023/#21017/#21035 returns [].",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0b6277a2-b173-5e10-a1cb-4ee4b6ead2af",
+    "transcripts": 1,
+    "first": "2026-12-01T14:07:32Z",
+    "last": "2026-12-01T14:24:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 89,
+        "output": 14952,
+        "thinking": 2301,
+        "cache_read": 3769726,
+        "cache_write_5m": 0,
+        "cache_write_1h": 75068,
+        "api_equivalent_usd": 1.6539,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 89,
+      "output": 14952,
+      "thinking": 2301,
+      "cache_read": 3769726,
+      "cache_write_5m": 0,
+      "cache_write_1h": 75068,
+      "api_equivalent_usd": 1.6539,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 47
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.53,
+      "active_minutes": 16.53,
+      "model_minutes": 3.45,
+      "tool_minutes": 13.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "diagnose deploy red, write guard and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 90.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

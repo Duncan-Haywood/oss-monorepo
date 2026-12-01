@@ -2052,7 +2052,12 @@ export interface OshaCaseDto {
 export interface OshaYearDto {
   year: number;
   establishmentName: string | null;
+  /** One line; joined from the parts below when they are typed. */
   establishmentAddress: string | null;
+  establishmentStreet: string | null;
+  establishmentCity: string | null;
+  establishmentState: string | null;
+  establishmentZip: string | null;
   naics: string | null;
   peakEmployees: number | null;
   averageEmployees: number | null;
@@ -2094,4 +2099,6 @@ export interface VendorMergeResultDto {
   commitments: number;
   costs: number;
   certificates: number;
+  /** Bid lines on open (draft and sent) estimates renamed. */
+  bidLines: number;
 }

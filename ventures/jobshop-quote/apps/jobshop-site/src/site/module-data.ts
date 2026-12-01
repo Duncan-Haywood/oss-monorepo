@@ -100,6 +100,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
+      { label: "How to quote thread rolling", path: "/how-to-quote-thread-rolling" },
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
       { label: "How to quote honing", path: "/how-to-quote-honing" },
@@ -511,7 +512,7 @@ export const MODULES: readonly ModuleData[] = [
       'The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too',
       'The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
-      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date, balanced to the cent and saved in the Windows encoding Desktop reads",
       "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
       "Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice",
       'Remembers how your books spell each customer ("Example Robotics, LLC" for the quote\'s "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer',
@@ -554,7 +555,7 @@ export const MODULES: readonly ModuleData[] = [
       "Operations done, recorded per part as the traveler's Op 10, 20, 30 are signed off: shop load plans only the rest, so a job half through frees its machines and the next quote's lead time moves up",
     ],
     limits: [
-      "An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type",
+      "An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type",
       'A machine with no hours a day or a line with no cycle time is listed as "can\'t plan" with the reason',
     ],
     guides: [
