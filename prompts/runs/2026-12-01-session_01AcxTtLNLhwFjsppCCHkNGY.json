@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 24,
   "outcome": "success",
@@ -35,6 +35,10 @@
     {
       "what": "land_pr.py open hit the shared GitHub token's spent hourly REST budget",
       "fix": "waited about 5 minutes with wait_for.py --until rate_limit, then reran"
+    },
+    {
+      "what": "cmmc CI red on biome format of SuspectParts.test.tsx (written after the local biome --write pass)",
+      "fix": "biome check --write, pushed"
     }
   ],
   "integrity_issues": [],
