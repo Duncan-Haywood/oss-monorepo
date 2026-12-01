@@ -32,7 +32,8 @@
   "tests_added": 4,
   "outcome": "success",
   "errors": [
-    "GitHub REST rate limit (core 0 remaining) hit when opening the PR at 10:16 UTC; waited for the 10:20 reset"
+    "GitHub REST rate limit (core 0 remaining) hit when opening the PR at 10:16 UTC; waited for the 10:20 reset",
+    "PR merge returned 405 for a ROADMAP.md conflict with the parallel cross-year-refund entry; merged main in and kept both entries"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -63,7 +64,7 @@
     "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-no-receipts, extended)"
   ],
   "goal": null,
-  "notes": "Verified locally: tsc clean; biome clean apart from 5 warnings already on main; app unit tests 587/587, worker tests 222/222; site tests 319/319. The Playwright e2e was not run, and no spec clicks the new checkbox yet (ROADMAP 'Not done'). Bet #1 deploy red: left to PR #20995 (open, checks queued at 10:10 UTC).",
+  "notes": "Verified locally: tsc clean; biome clean apart from 5 warnings already on main; app unit tests 587/587, worker tests 222/222; site tests 319/319. The Playwright e2e was not run, and no spec clicks the new checkbox yet (ROADMAP 'Not done'). Bet #1 deploy red: left to PR #20995 (open, checks queued at 10:10 UTC). run_workflow_locally.py seller-books-ci.yml: 18/18 run steps passed (build and 'D1 migrations in sync with schema' included; the 9 uses: setup steps were not run). GitHub CI: every required check green on 3c2669c21 after about 55 min of runner queueing. The merge then hit a ROADMAP conflict with cross-year-refund; both entries kept. Re-tested after merging main: unit 590, worker 223, site 319, all pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
