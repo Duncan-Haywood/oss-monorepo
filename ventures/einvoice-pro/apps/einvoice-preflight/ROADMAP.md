@@ -454,6 +454,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   the minimum once as a Paddle one-time charge (packages/billing `chargeUsage`, fake and Paddle,
   contract-tested); margin per unit tested at the minimum and the caps (pro/README.md "The metered
   API plan", docs/BILLING.md).
+- Metered validation API, the OpenAPI document (2026-12-01, metered-validation-api-openapi): vendors on
+  the `api` plan get `GET /v1/openapi.json`, an OpenAPI 3.1 description of every customer route
+  (public, no key, CORS open), to generate a client or import into Postman; operator and webhook
+  routes left out. `pro/openapi.test.mjs` fails when a `/v1` route in server.mjs is undocumented,
+  when a documented operation is not routed, or when a real check's answer has keys the schema
+  lacks. einvoice-site's API page says so in EN/DE/FR/NL, and llms.txt names it (pro/README.md
+  "The OpenAPI document"). Not done: field-by-field schemas for the dashboard, plans, usage
+  statement and convert draft; native reads of the new DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;
