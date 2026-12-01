@@ -33,11 +33,12 @@ import type {
   WaiverFormDto,
   WaiverOverviewDto,
 } from "@shared/api/types";
+import { type CompanyContact, companyContactPrefill } from "@shared/company-contact";
 import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
 import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
-import { propertyPlacePrefill } from "@shared/property-place";
+import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import {
   type WaiverFollowUpInput,
   type WaiverToSend,
@@ -221,6 +222,7 @@ export function prefillFor(
   payAppId: string,
   claimant: string,
   today: string,
+  contact?: CompanyContact,
 ): Record<string, string | number> {
   const { app, computed } = findPayApp(b, payAppId);
   const p = b.project;
@@ -230,8 +232,9 @@ export function prefillFor(
     claimantName: claimant,
     customerName: p.gcName,
     ownerName: p.ownerName,
-    jobLocation: p.location,
-    jobDescription: [p.name, p.location].filter(Boolean).join(", "),
+    // The street address with the town and state the job keeps apart (`jobAddress`).
+    jobLocation: jobAddress(p),
+    jobDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
     projectName: p.name,
     jobNumber: p.number,
     throughDate: app.periodTo,
@@ -250,6 +253,8 @@ export function prefillFor(
     ...maPrefill(b, app, computed.summary, claimant, Math.max(0, amount)),
     // Georgia's, Mississippi's and Massachusetts' county and city blanks, from the job.
     ...propertyPlacePrefill(p),
+    // Michigan's and Missouri's address and telephone blanks, from the company (migration 0121).
+    ...(contact ? companyContactPrefill(contact) : {}),
   };
   return Object.fromEntries(
     Object.entries(out).filter((e): e is [string, string | number] => e[1] != null && e[1] !== ""),
@@ -286,7 +291,7 @@ function maPrefill(
     previousPaymentsCents: s.lessPreviousCertificatesCents,
     currentAmountDueCents: s.currentPaymentDueCents,
     pendingChangeOrders: formatCents(pending),
-    propertyDescription: [b.project.name, b.project.location].filter(Boolean).join(", "),
+    propertyDescription: [b.project.name, jobAddress(b.project)].filter(Boolean).join(", "),
     paymentAmountWords: amountInWords(paymentCents),
     invoiceDate: app.applicationDate,
   };
@@ -357,6 +362,21 @@ export function priorUnpaidConditional(
   return { priorWaiverDates: dates.join("; "), priorUnpaidAmounts: amounts.join("; ") };
 }
 
+/** The company's name, mailing address and telephone, for the forms' claimant blanks. */
+export async function orgContact(ctx: AppContext, orgId: string): Promise<CompanyContact> {
+  const org = await ctx.db
+    .select({
+      name: organization.name,
+      mailingAddress: organization.mailingAddress,
+      phone: organization.phone,
+    })
+    .from(organization)
+    .where(eq(organization.id, orgId))
+    .get();
+  if (!org) throw notFound("Organization");
+  return org;
+}
+
 export async function orgName(ctx: AppContext, orgId: string) {
   const org = await ctx.db
     .select({ name: organization.name })
@@ -383,10 +403,10 @@ export async function waiverOverview(
   stateQuery?: string,
 ): Promise<WaiverOverviewDto> {
   const b = await loadBundle(ctx, orgId, projectId);
-  const [{ plan }, rows, claimant, onJob] = await Promise.all([
+  const [{ plan }, rows, contact, onJob] = await Promise.all([
     orgPlan(ctx, orgId),
     listRows(ctx, orgId, payAppId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
     ctx.db
       .select({
         payAppId: lienWaivers.payAppId,
@@ -432,7 +452,7 @@ export async function waiverOverview(
       : suggestedFor(suggestKind(b, payAppId), forms),
     prefill: {
       ...remainderPrefill(
-        prefillFor(b, payAppId, claimant, ctx.now().toISOString().slice(0, 10)),
+        prefillFor(b, payAppId, contact.name, ctx.now().toISOString().slice(0, 10), contact),
         toSend[0]?.remainingCents,
       ),
       ...priorUnpaidConditional(b, payAppId, onJob, state),

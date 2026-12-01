@@ -1129,6 +1129,24 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(notes, {3: "the address does not yet prefill the state forms' property-description blanks",
                                  12: "a joint check agreement form"})
 
+    def test_not_done_notes_strong_match_needs_no_topic_word(self):
+        # 2026-12-01: --bets offered cmmc's "a Cost column in the site's free NCR log template" after
+        # the entry above had shipped it, and "a cost objective that fills its months" while a fresh
+        # claim held it: the item's topic word ("cost") was its own, so a second one was asked for.
+        roadmap = ("## Done\n\n"
+                   "- NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the\n"
+                   "  first one. Not done: a per-org label.\n"
+                   "- Cost of nonconforming parts (2026-12-01, ncr-cost): totals. Not done: a Cost column in the\n"
+                   "  site's free NCR log template (its formula columns sit after); a cost objective that fills\n"
+                   "  its months from the log by itself rather than by copying; a per-org currency label.\n")
+        live = [("objective-from-ncr-log", "quality objective whose monthly results fill from the NCR log "
+                                           "(cost or count), the ncr-cost Not done")]
+        notes = {n: note for n, _, note in rc.not_done_notes(roadmap, [], live)}
+        self.assertEqual(notes, {3: "a per-org label", 5: "a per-org currency label"})
+        # Three shared words are still not enough without a topic word (the RFI files case).
+        self.assertFalse(rc._covered("files attached to a notice",
+                                     [rc._note_keys("RFI files attachments")], rc._note_keys("State bond claims")))
+
     def test_claimed_by_slug_needs_the_items_own_words(self):
         topic = rc._note_keys("A state picker and the job's street address")
         self.assertTrue(rc._claimed_by_slug("the waiver and notice panels' state boxes", "waiver-notice-state-picker", topic))

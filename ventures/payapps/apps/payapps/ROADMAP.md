@@ -12,6 +12,24 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
+  Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
+  and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
+  Florida Notice to Owner (`lienorAddress`), the Arizona, Michigan and Ohio notices, Wyoming's
+  "Name, address and telephone number" (`claimantContact`), California's "Your company: name,
+  address" (`claimant`), the Miller Act notice and the Texas lien affidavit (§ 53.054(a)(7), "the
+  claimant's name, mailing address"). PayApps filled only the name, so a sub typed its own address
+  on every form. Now `organization.mailing_address` and `organization.phone` (migration 0121) are set
+  by an admin under People and company → Company details (`GET`/`PATCH /api/orgs/:orgId/company`,
+  any member reads, admins write; a blank clears, a field left out is kept, 300 and 40 characters)
+  and fill those blanks (`src/shared/company-contact.ts`: the address blanks, and name then address
+  one per line in the one-blank fields). Forms that ask the name only (Texas notices of claim,
+  `claimantName`) keep the name. A form with an address blank and no saved address links to where to
+  save it (`CompanyAddressHint`). Tests: `src/shared/company-contact.test.ts` (each key is still a
+  field on some state's form, so a renamed field fails here), `test/worker/company-address.test.ts`
+  (MI, MO, FL, WY, CA, TX waivers, notices, affidavit and Miller prefills; editor refused; another
+  company refused). Not done: the sworn statement's "From" address and the G702's contractor block
+  do not read it yet; a separate physical address (Texas affidavit) is the user's to add.
 - The RFI's "Answered:" line kept with the response (2026-12-01, every plan, rfi-answered-keep;
   closes the "Not done" of payapp-pdf-keep-together below). The RFI PDF printed the response line by
   line with room for one line each, then "Answered: <who>, <date>" 18 pt lower, so when the
@@ -87,6 +105,23 @@ nothing to copy. No customers yet. Paid plans are dark
   piece down the page one paragraph at a time (61 positions) and checks it lands on one page; all
   three cases fail on the previous printer. (The change order, RFI and pay application PDFs: checked
   in the entry above.)
+- The job's address with its town and state on every form (2026-12-01, every plan,
+  job-address-prefills-forms; closes the second "Not done" of new-job-state-picker-address below).
+  Since new-job-place the job keeps its street address (`location`), city or town and state in
+  separate fields, so the waivers and notices printed "12 Elm St" with no town: Georgia's and
+  Mississippi's waivers take "the street address of the project" as the property description, and a
+  street alone identifies nothing. `jobAddress` (`src/shared/property-place.ts`) joins them,
+  "12 Elm St, Atlanta, GA", without repeating a town or state the typed address already names
+  (whole words, any case) and without inventing one when there is no street address. It fills every
+  waiver's job location and job description and the Georgia, Mississippi and Massachusetts property
+  description (`waivers.ts`), the Wyoming notice's address, California's and Texas' site and project
+  description, Ohio's property location (`notices.ts`, which now loads the job's state), California's
+  proof of notice and the Miller Act notice's project. The ZIP code stays whatever was typed. Legal
+  descriptions (Missouri, Arizona, the Texas affidavit) are still left to the user: a street address
+  is not one. Tests: `src/shared/property-place.test.ts` (`jobAddress`: joining, no repeats, whole
+  words only, no address from the town alone, regex characters in a town's name),
+  `test/worker/job-address-prefill.test.ts` (GA waiver and WY notice overviews before and after the
+  street is saved, an address already naming its town).
 - A state picker and the job's street address (2026-12-01, every plan, new-job-state-picker-address;
   closes both "Not done" notes of new-job-place below). The new-job form and the job page's lien
   panel ask the property's state from a list of the fifty states and DC (`src/shared/us-states.ts`,
@@ -3907,6 +3942,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
+- **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
 
 ## Next (suite, by promise)
 

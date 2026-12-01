@@ -16,6 +16,7 @@
 import { renderNotice, txLienAffidavit } from "@lien-waivers";
 import type { TxLienAffidavitPdfBody } from "@shared/api/schemas";
 import type { TxLienAffidavitDto } from "@shared/api/types";
+import { nameAndAddress } from "@shared/company-contact";
 import { formatCents } from "@shared/money";
 import {
   txAffidavitMonths,
@@ -29,7 +30,7 @@ import { projects, txNoticeSends } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import { assertLienWaivers, orgPlan } from "../billing";
 import { txAppBalances } from "./tx-notices";
-import { fieldErrors, orgName } from "./waivers";
+import { fieldErrors, orgContact } from "./waivers";
 
 export async function txLienAffidavitDraft(
   ctx: AppContext,
@@ -38,7 +39,7 @@ export async function txLienAffidavitDraft(
   opts: { retainage?: boolean } = {},
 ): Promise<TxLienAffidavitDto> {
   const retainage = opts.retainage === true;
-  const [p, rows, { plan }, claimant, money] = await Promise.all([
+  const [p, rows, { plan }, contact, money] = await Promise.all([
     ctx.db
       .select({
         location: projects.location,
@@ -60,7 +61,7 @@ export async function txLienAffidavitDraft(
       .orderBy(asc(txNoticeSends.sentOn), asc(txNoticeSends.createdAt))
       .all(),
     orgPlan(ctx, orgId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
     txAppBalances(ctx, orgId, projectId),
   ]);
   if (!p) throw notFound("Project");
@@ -79,7 +80,8 @@ export async function txLienAffidavitDraft(
     })),
   );
   const gc = [p.gcName, p.gcAddress].filter(Boolean).join("\n");
-  const prefill: Record<string, string> = { claimant };
+  // § 53.054(a)(7): "the claimant's name, mailing address": the company's saved address (0121).
+  const prefill: Record<string, string> = { claimant: nameAndAddress(contact) };
   const amount = retainage ? money.retainageHeldCents : money.outstandingCents;
   if (amount > 0) prefill.amountClaimed = formatCents(amount);
   // Saved together (txRetainageDatesSchema), so the day comes with how the contract ended.

@@ -22,7 +22,15 @@ import {
   removalRateInputSchema,
 } from "./api";
 import { isDrillingMachine, ROUGHING_MACHINE_KINDS } from "./enums";
-import { clean, csvField, type Grid, nameKey, normHeader, readNumber } from "./rate-card-import";
+import {
+  clean,
+  csvField,
+  type Grid,
+  nameKey,
+  normHeader,
+  plainDecimal,
+  readNumber,
+} from "./rate-card-import";
 
 export type MaterialRateKind = "removal-rates" | "drill-feeds";
 
@@ -437,8 +445,7 @@ export function materialRateTemplateCsv(kind: MaterialRateKind): string {
   return `${materialRateTemplateHeaders(kind).join(",")}\r\n`;
 }
 
-const real = (n: number | null | undefined) =>
-  n == null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+const real = (n: number | null | undefined) => (n == null ? "" : plainDecimal(n));
 
 /** How many rows of this kind the card has now. */
 export const materialRateCount = (kind: MaterialRateKind, card: MaterialRateCard) =>

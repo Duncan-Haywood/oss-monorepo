@@ -83,6 +83,13 @@ const n = (ref, extra = {}) => ({
   description: "Bore undersize",
   ...extra,
 });
+const MONTH_BEFORE_WINDOW = (() => {
+  const t = new Date();
+  // Day 0 of the month COST_MONTHS - 1 back is the last day of the month before the window.
+  return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - (COST_MONTHS - 1), 0))
+    .toISOString()
+    .slice(0, 10);
+})();
 const decided = (d) => ({ disposition: d, dispBy: "Pat", dispOn: excelDate(iso(-39)) });
 
 const NCRS = [
@@ -107,6 +114,20 @@ const NCRS = [
     }),
     STATUS_TEXT.closed,
     2,
+  ],
+  // The last day of the month twelve months back: inside a rolling EDATE(TODAY(),-12) window but
+  // before the first of the twelve month rows, so not in the twelve-month figures either.
+  [
+    n("N-8", {
+      ...decided("Scrap"),
+      found: excelDate(MONTH_BEFORE_WINDOW),
+      dispOn: excelDate(MONTH_BEFORE_WINDOW),
+      closed: excelDate(MONTH_BEFORE_WINDOW),
+      qty: 3,
+      cost: 77,
+    }),
+    STATUS_TEXT.closed,
+    0,
   ],
 ];
 
@@ -190,12 +211,12 @@ test("LibreOffice works out each NCR's status, days open and the Summary to the 
     };
     const f = sum("filled");
     assert.equal(Number(f("NCRs on the log")), NCRS.length);
-    assert.equal(Number(f("Found in the last twelve months")), NCRS.length - 1);
+    assert.equal(Number(f("Found in the last twelve months")), NCRS.length - 2);
     assert.equal(Number(f("Pieces found in the last twelve months")), 2 * 5 + 5);
     assert.equal(Number(f("Open: awaiting disposition")), 2);
     assert.equal(Number(f("Open: awaiting re-inspection")), 1);
     assert.equal(Number(f("Open: ready to close")), 2);
-    assert.equal(Number(f("Closed")), 2);
+    assert.equal(Number(f("Closed")), 3);
     assert.equal(Number(f("Open more than 30 days")), 4);
     assert.equal(Number(f("Pieces dispositioned scrap (twelve months)")), 2 + 5);
     assert.equal(Number(f("Pieces dispositioned rework (twelve months)")), 2);
@@ -225,6 +246,11 @@ test("LibreOffice works out each NCR's status, days open and the Summary to the 
       k === COST_MONTHS - 1 - monthsBack ? 465.5 : 0,
     );
     assert.deepEqual(months, want);
+    // The month rows add up to the twelve-month total: one window for both.
+    assert.equal(
+      months.reduce((a, x) => a + x, 0),
+      Number(f("Cost recorded in the last twelve months")),
+    );
 
     const b = sum("blank");
     assert.equal(Number(b("NCRs on the log")), 0);
