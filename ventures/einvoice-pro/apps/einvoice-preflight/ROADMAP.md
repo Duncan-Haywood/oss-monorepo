@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
+  `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
+  UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
+  bound by `steuerfrei.test.mjs`). The measurement found a made-up VATEX code (`VATEX-DE-4-14`) failing BR-CL-22 while
+  the built-in checks said nothing: `tax.mjs` `inspectExemptionReasonCodes` now reports INV-075 against the 106 codes
+  in `vatex-codes.mjs` (a test fails if BR-CL-22 in `plain/en16931-ubl.json` drifts), in both editions, with
+  EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
+  categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
+  text (education code, medical reason) is caught by nothing; native German read of the page.
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
