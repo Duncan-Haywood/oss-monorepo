@@ -21,6 +21,11 @@ import { badRequest, notFound } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
+import {
+  calendarFeedStatus,
+  deleteCalendarFeed,
+  resetCalendarFeed,
+} from "../../services/books/estimate-calendar";
 import { getReminderSetting, setReminder } from "../../services/books/estimate-reminders";
 import {
   deleteEstimateSettings,
@@ -494,6 +499,23 @@ routes.put(
     return c.json(await setReminder(c.var.ctx, t.orgId, t.userId, enabled));
   },
 );
+
+// The same dates and amounts as a link a calendar app subscribes to (services/books/estimate-calendar.ts):
+// one per owner or admin, made, reset and turned off by that member; the link is shown only once.
+routes.get("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await calendarFeedStatus(c.var.ctx, t.orgId, t.userId));
+});
+
+routes.post("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await resetCalendarFeed(c.var.ctx, t.orgId, t.userId), 201);
+});
+
+routes.delete("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await deleteCalendarFeed(c.var.ctx, t.orgId, t.userId));
+});
 
 // A platform's Form 1099-K against the books. The form's figures come in the POST body and nothing is
 // stored, as with the estimated-tax calculation above.
