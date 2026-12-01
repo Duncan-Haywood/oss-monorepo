@@ -42,3 +42,36 @@ describe("catalog-free CSV helpers", () => {
     expect(from).not.toContain("@shared/controls/csv-import");
   });
 });
+
+// Red team 2026-12-01: this file pinned only the imports, so every mutant of the reader itself got
+// past it. These pin the reader's behaviour where it lives.
+describe("parseCsv", () => {
+  const { parseCsv, IMPORT_MAX_ROWS } = csvParse;
+
+  it("keeps the 3000-row limit the panels quote", () => {
+    expect(IMPORT_MAX_ROWS).toBe(3000);
+  });
+
+  it("reads quoted cells, doubled quotes and quoted newlines", () => {
+    expect(parseCsv('"a, b","say ""hi""","two\nlines",plain')).toEqual([
+      ["a, b", 'say "hi"', "two\nlines", "plain"],
+    ]);
+    // A quote inside an unquoted cell is just a character.
+    expect(parseCsv('5" pipe,x')).toEqual([['5" pipe', "x"]]);
+  });
+
+  it("keeps a last cell with no newline, and adds no row for a trailing newline", () => {
+    expect(parseCsv("only")).toEqual([["only"]]);
+    expect(parseCsv("a\r\n")).toEqual([["a"]]);
+    expect(parseCsv("a,\nb,")).toEqual([
+      ["a", ""],
+      ["b", ""],
+    ]);
+  });
+
+  it("picks the delimiter from the first 10 lines, comma on a tie", () => {
+    expect(parseCsv("a;b,c")).toEqual([["a;b", "c"]]);
+    const lines = [...Array.from({ length: 10 }, () => "a;b"), ",".repeat(30)];
+    expect(parseCsv(lines.join("\n"))[0]).toEqual(["a", "b"]);
+  });
+});
