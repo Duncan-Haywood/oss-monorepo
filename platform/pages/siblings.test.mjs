@@ -200,3 +200,27 @@ test('--check exits 1 when orphans exceed the budget, or when no budget exists',
   assert.equal(run(tight), 1);
   assert.equal(run(path.join(dir, 'missing.json')), 1);
 });
+
+// sibling-links-ci.yml checks out only the venture files this gate opens
+// (docs/history/ci-perf-2026-12-01-sibling-links-sparse.md). A path that
+// discoverSurfaces() or surfaceKind() starts probing for, missing from that
+// list, would not fail: the tool would just vanish from the count in CI. So
+// the list is pinned to the code here.
+test("the workflow's sparse checkout keeps every path the survey probes", async () => {
+  const { ENTRY_CANDIDATES, ENTRY_OVERRIDES, surfaceKind } = await import('./build.mjs');
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const workflow = readFileSync(path.join(here, '..', '..', '.github', 'workflows', 'sibling-links-ci.yml'), 'utf8');
+  const kept = new Set(
+    workflow.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('/ventures/')),
+  );
+  // Only check the venture list when the workflow narrows ventures/ at all.
+  if (!workflow.includes('!/ventures/')) return;
+  const probed = [
+    ...ENTRY_CANDIDATES.map((c) => c.split(path.sep).join('/')),
+    ...Object.values(ENTRY_OVERRIDES).map((dir) => `${dir}/index.html`),
+    ...[...surfaceKind.toString().matchAll(/has\('([^']+)'\)/g)].map((m) => m[1]),
+  ];
+  assert.ok(probed.includes('Dockerfile') && probed.includes('cli.mjs'), 'surfaceKind probes were not read');
+  const missing = probed.filter((name) => !kept.has(`/ventures/*/${name}`));
+  assert.deepEqual(missing, [], `add to sibling-links-ci.yml's sparse-checkout: ${missing.join(', ')}`);
+});
