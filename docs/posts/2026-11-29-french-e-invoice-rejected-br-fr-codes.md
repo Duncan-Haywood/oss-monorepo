@@ -94,6 +94,24 @@ the SIREN on the invoice is the right company's. The pages say what makes
 the file pass. They do not say which VAT treatment applies; that is a
 question for your accountant.
 
+## Which platform checks your invoice? (added 2026-12-01)
+
+The rules above are applied by your plateforme agréée, so the first
+question is which one. The DGFiP publishes the list. We counted the
+spreadsheet behind it on 1 December 2026 (page modified 23 November):
+159 operators have passed every condition, interoperability tests
+included; 116 have a French address and 43 are based abroad (8 in Germany, 6 each
+in Italy and Spain, 5 in Belgium). 147 of them had their
+registration number by 1 September 2026, most in two waves (58 in
+December 2025, 46 in January 2026); 12 more have joined since. A second
+list, of complete files still waiting for their interoperability tests,
+would not download, so it is not in these numbers.
+[Plateformes agréées : la liste officielle comptée](https://marisstella.app/einvoice-preflight/plateforme-agreee-facture-electronique.html)
+gives the counts by month, what a platform does in the DGFiP's own
+words, how it differs from a "solution compatible", and what to ask one
+before choosing. We do not rank operators or copy the list; the page
+links to it.
+
 Check a file against the French rules for free, in the browser, with
 nothing uploaded:
 [Vérifier une facture électronique](https://marisstella.app/einvoice-preflight/verifier-facture-electronique.html).
