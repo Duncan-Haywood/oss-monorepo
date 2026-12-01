@@ -524,4 +524,26 @@ describe("MissingEvidence", () => {
     fireEvent.click(screen.getByRole("button"));
     expect(onOpen).toHaveBeenCalledOnce();
   });
+
+  it("lists objectives marked met with no file behind them", () => {
+    const onOpen = vi.fn();
+    render(
+      <MissingEvidence
+        coverage={{
+          ...cov(0),
+          objectivesWithoutEvidence: [
+            { id: "AC.L2-3.1.1", nistId: "3.1.1", objectiveIds: ["3.1.1[b]", "3.1.1[d]"] },
+          ],
+          objectivesMetWithoutEvidence: 2,
+        }}
+        onOpen={onOpen}
+      />,
+    );
+    const text = screen.getByRole("status").textContent ?? "";
+    expect(text).toContain("2 assessment objective(s) on 1 requirement(s)");
+    expect(text).not.toContain("marked implemented have no");
+    expect(screen.getByText("AC.L2-3.1.1: 3.1.1[b], 3.1.1[d]")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Objective met, no evidence/ }));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
 });

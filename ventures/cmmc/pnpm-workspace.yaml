@@ -8,7 +8,7 @@ onlyBuiltDependencies:
   - workerd
   - sharp
 
-# GHSA-37g9-w4hg-h9qr: miniflare and @cloudflare/vite-plugin pin vulnerable ws
-# 8.21.0/8.22.0; 8.23.0 carries the fix.
+# GHSA-37g9-w4hg-h9qr: miniflare and @cloudflare/vite-plugin pin ws below the
+# fixed release; force the patched one until they bump it.
 overrides:
-  ws: ^8.23.0
+  "ws@<8.23.0": 8.23.0

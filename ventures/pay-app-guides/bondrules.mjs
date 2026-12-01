@@ -8,7 +8,7 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-nine states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the forty states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
@@ -702,6 +702,21 @@ export const STATE_BOND_RULES                                = {
       "The payment bond is required on contracts of $100,000 or more (\u00a7 39-1-1(e)). On written application saying you supplied work and were not paid, the authority gives you a certified copy of the bond and contract (\u00a7 39-1-1(c)).",
     ],
   },
+  WV: {
+    name: "West Virginia",
+    law: "W. Va. Code \u00a7 38-2-39",
+    url: "https://code.wvlegislature.gov/38-2-39/",
+    checkedOn: "2026-12-01",
+    remoteTier:
+      'West Virginia\'s bond answers for the materials, machinery, equipment and labor "delivered to him", the contractor, "for use in" the work (\u00a7 38-2-39), and names no tier: whether it reaches you below a subcontractor is a question for a West Virginia construction attorney.',
+    notes: [
+      "\u00a7 38-2-39 sets no notice to the contractor or the surety and no deadline for a suit on the bond, so PayApps dates nothing here. The bond itself often sets claim terms, and other West Virginia law may limit when a suit can be brought: get a copy of the bond, read its claim terms, and ask a West Virginia construction attorney before you rely on any date.",
+      "With no statutory notice, PayApps suggests (the statute does not say this) sending the contractor and the surety written notice of the amount owed and who you worked for as soon as payment is late, by a method with proof of delivery such as certified mail, return receipt requested.",
+      "There is no mechanics' lien on a public building or improvement or the land under it (\u00a7 38-2-39), so the bond is the security. It makes the sureties responsible to each materialman, furnisher of machinery or equipment and furnisher or performer of labor for the full value of what was delivered for the work and not paid for (\u00a7 38-2-39).",
+      "The bond is recorded \"in the office of the clerk of the county court\" of the county where the work is done, and the contract is not binding until it is (\u00a7 38-2-39), so that clerk's office can give you a copy; the public body's secretary or records custodian holds the original. Instead of a surety the contractor may deposit cash or U.S. or West Virginia bonds with the public body (\u00a7 38-2-39).",
+      "The bond is at least the reasonable cost of the materials, machinery, equipment and labor to complete the contract (\u00a7 38-2-39), and a construction contract let by bid goes to the lowest qualified responsible bidder, who must furnish a performance and payment bond (\u00a7 5-22-1(e)).",
+    ],
+  },
   AK: {
     name: "Alaska",
     law: "AS 36.25.010, 36.25.020",
@@ -1273,6 +1288,20 @@ function stateBondSteps(state        , d          )                  {
           null,
           null,
           "the date of final settlement of the contract",
+        ),
+      ];
+    case "WV":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Make your claim on the payment bond as the bond's own terms say",
+            citation: "W. Va. Code \u00a7 38-2-39",
+            rule: "the statute sets no notice and no suit date, so read the bond's claim terms and ask a West Virginia construction attorney about the time to sue",
+          },
+          null,
+          null,
+          "the bond's own claim terms",
         ),
       ];
     case "AK":

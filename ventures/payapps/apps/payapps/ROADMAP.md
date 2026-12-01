@@ -112,6 +112,31 @@ nothing to copy. No customers yet. Paid plans are dark
   Not done: the company phone (saved since company-address-prefill) on the signature line, one summary per
   establishment for a site lasting a year or more.
 
+- The OSHA 301 incident report for every case on the log (2026-12-01, every plan, editors only,
+  osha-301; closes "the 301 incident report" in osha-300-log's "Not done" below). § 1904.29(b)(2)
+  asks a 301 "or an equivalent form" for each recordable case, within the log's seven days, and
+  (b)(4)-(5) let a computer keep it if it prints a form with "the same information". "301 report" on
+  a case's row opens every numbered field of OSHA's Form 301 (Rev. 04/2004) under its own number and
+  label: the employee's address, birth date, date hired and sex; the physician, the facility (asked
+  only when treatment was away from the worksite), emergency room and overnight in-patient (with the
+  § 1904.39 24-hour reminder); the times, the four case questions with OSHA's prompts and examples,
+  and the date of death (asked only for a death); and "Completed by". Fields 1, 10 and 11 come from
+  the case. Refused: a time that is not HH:MM, a time with "cannot be determined", a hire date after
+  the injury or before the birth date, a date of death on a case not checked as a death or before the
+  injury, a completion date before the injury. Warned, not refused: the employee's name, a phone
+  number or an SSN in fields 14 to 17, which the form asks to keep free of PII. The PDF prints the
+  whole report, or with `?copy=representative` only the "Information about the case" section (fields
+  10 to 18) an authorized employee representative gets under § 1904.35(b)(2)(v)(B), with the name and
+  every other field left out. The form's text (OSHA's forms package, PDF of 2025-08-05) and the part
+  1904 passages are in `docs/sources/osha-form-301.txt`; `src/shared/osha-301.test.ts` checks every
+  quote, label and prompt against it. `src/shared/osha-301.ts`, `services/payapps/osha-301.ts`,
+  `services/export/osha-301-pdf.ts`, `routes/org/osha-301.ts`, `components/osha-301-panel.tsx`,
+  migration 0124 (`osha_incident_reports`, one JSON row per case, deleted with it); tests
+  `src/shared/osha-301.test.ts`, `test/worker/osha-301.test.ts` (blank, save, PUT clears, both PDF
+  copies and what the representative's leaves out, refusals, PII warning, deleted with the case,
+  viewer 403, another company's case 404), `test/unit/osha-301-panel.test.tsx`. Not done: a 301
+  started from the "Add a case" form in one step, a 301 laid out on OSHA's own page, and the 301
+  fields in an Injury Tracking Application case-data upload (2381 at 100+ employees only).
 - OSHA 300 injury and illness log and the 300A summary (2026-12-01, every plan, editors only,
   osha-300-log). A GC's prequalification asks for the OSHA 300A (a Licenses document kind since
   company-documents), but nothing in PayApps kept the log it summarises. `/orgs/:orgId/osha-log`
@@ -2909,6 +2934,24 @@ nothing to copy. No customers yet. Paid plans are dark
   by PO number; an order that carries only "Quote on EST-0007" cannot be matched to the invoice that
   names PO-88213.
 
+- Lower-tier waivers and sub certificates, a typed name matched to the company's own spelling
+  (2026-12-01, every plan that has the page, known-vendor-waivers): the commitment-vendor-match Not done.
+  The pay application's lower-tier waiver list now suggests the company's subs and suppliers in its
+  "Supplier or sub-subcontractor" box (`JobCostDto.knownVendors`, which the panel already fetched,
+  plus the parties on the last application's list), and a typed spelling of one ("A.B.C. Supply Co"
+  for "ABC Supply") shows "On your jobs as ABC Supply. Use that name". This one matters more than the
+  job-cost box did: the waiver rows match parties on `lowerTierPartyKey`, which keeps "Inc." and "Co",
+  so a typed "ABC Supply Inc" did not match the "ABC Supply" purchase order (the order stayed offered as
+  a party still to add) or the address saved under the other spelling. The subs' certificate form
+  offers the open subcontracts' own spelling ("On your subcontracts as ..."); its gaps already match on
+  `vendorKey`, so there the hint keeps the certificate list and the "Subs to chase" names consistent.
+  Nothing is rewritten without the click. `KnownVendorsList` takes a datalist id and `KnownVendorHint` a
+  lead-in (`src/client/components/known-vendor.tsx`); no API or migration change. Tests:
+  `test/unit/lower-tier-waivers-ui.test.tsx` (the list, the exact and unknown names unhinted, the click,
+  a last-application party matched, a name sent as typed), `test/unit/sub-certificate-known-vendor.test.tsx`.
+  Features page re-exported. Not done: matching the waiver list's own `lowerTierPartyKey` to `vendorKey`
+  (it would merge rows already saved under two spellings, so it needs the merge tool's review step).
+
 - Estimates, part 2, a revised takeoff against the bid (2026-12-01, every plan, the change order on any
   plan that has change orders; hand-off-estimating-revised-takeoff, bet #6's "hand-off to estimating in
   #1" growth topic): the plans change after the bid went out or was won, the takeoff is re-run, and
@@ -2943,6 +2986,30 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
+  the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
+  "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
+  item's labor lines by that item's material cost after over before (both priced as the comparison
+  prices them: bid unit costs on kept lines, the file's on new ones), each line keeping its unit cost
+  and its quantity rounded to the thousandth, so 20% more framing material is 1.2 LS of framing
+  labor. Every scaled line is listed as a change with "scaled with the bid item's material, +20.0%:
+  check the hours" (crews do not track material exactly); a bid item whose material all came off
+  loses its labor too; one with labor and no bid material is left as bid and named in a note; a file
+  that carries its own labor is compared line by line and nothing is scaled (a note says so), as is a
+  file with no material. Off by default. The change order and the applied lines carry the scaled labor
+  through the same `computeEstimate` difference, so the bid's tax and markup on labor follow. Pure
+  `scaleLabor` option on `compareTakeoff` (`scaleLaborLines` in `src/shared/takeoff-revision.ts`);
+  the box in `takeoff-revision.tsx`. Tests: `src/shared/takeoff-revision.test.ts` (hand-worked
+  780/700 on a lump sum, all material off, labor with no material, unmoved and unmentioned items, a
+  file with labor or no material, 200 random bids matching the estimate's totals with each labor line
+  within half a thousandth of the material ratio), `test/unit/takeoff-revision-ui.test.tsx` (the box,
+  +$492.40, the applied lines). The estimating section of the marketing site and the estimating post
+  say so (catalogue re-exported). Why: the takeoff carries material only, so a plan revision priced
+  through it moved material and left the labor, usually the larger number on a sub's bid, as bid.
+  Not done: a labor-hours model per unit (hours per stud, per square) from the company's own past
+  jobs, if people ask; the cost budgets moving with the change order (claimed separately,
+  change-order-budget-move).
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
@@ -2961,8 +3028,8 @@ nothing to copy. No customers yet. Paid plans are dark
   job-cost section of the marketing site says so (catalogue re-exported). Why: lower-tier waivers,
   certificate gaps and the job-cost totals group by the commitment's vendor, and the commitments typed
   on this page bypassed the matching the won bid gets. Merging two spellings already saved landed in
-  parallel (vendor-spellings-merge, PR #21041). Not done: the same hint on the lower-tier waiver and
-  certificate pages.
+  parallel (vendor-spellings-merge, PR #21041). The same hint on the lower-tier waiver and certificate
+  pages done 2026-12-01 (known-vendor-waivers).
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
@@ -3707,6 +3774,25 @@ nothing to copy. No customers yet. Paid plans are dark
   (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
   excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
   `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, West Virginia (2026-12-01, every plan, state-bond-claims-west-virginia): W. Va. Code
+  § 38-2-39, read on code.wvlegislature.gov (which timed out for the 2026-11-27 to 29 runs and answered
+  this day), with § 5-22-1(e) for the payment bond on bid construction contracts. The statute sets no
+  notice and no suit date, so `STATE_BOND_RULES.WV` has one undated step for everyone ("make your claim
+  on the payment bond as the bond's own terms say", waiting on "the bond's own claim terms") and notes on
+  what it does say: no lien on public buildings or their land, the bond recorded with the clerk of the
+  county court (so a copy is there), its amount, the cash or securities alternative, and PayApps'
+  suggestion, labelled as not the statute's, to give written notice by certified mail as soon as
+  payment is late. `remoteTier` quotes "delivered to him" (the contractor) for the tier question
+  instead of the generic caution. The front door gains `west-virginia-payment-bond-claims.html` (nav,
+  hub row and counts, llms.txt, sitemap), and its sign-up paragraph no longer says the job page dates
+  the steps for a state where nothing can be dated from the job's days (Alabama, Colorado, Delaware,
+  Kansas, South Dakota, Wyoming and West Virginia; `neverDated` in `bond-states.mjs`). The customer post
+  gains a West Virginia section; the marketing site says forty states (catalogue re-exported). Tests:
+  `src/shared/state-bond.test.ts` (WV on every tier, nothing dated, the remote-tier words, the notes),
+  `pay-app-guides/page.test.mjs` (hub row on the official host, the source excerpt). Not done:
+  Connecticut, New Hampshire, Wisconsin and Illinois still time out; Arkansas, Georgia, Tennessee and
+  Mississippi publish only through Lexis (403); Indiana not tried this run; Vermont has no
+  general little Miller Act (entries below).
 - Public jobs, part 2, New Mexico (2026-11-29, every plan, state-bond-claims-new-mexico): NMSA 1978,
   §§ 13-4-18, 13-4-19, read on NMOneSource, the New Mexico Compilation Commission's official
   compilation (Chapter 13 as its PDF). Two steps: the 90-day notice to the contractor by registered
@@ -4371,5 +4457,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico; West Virginia 2026-12-01, state-bond-claims-west-virginia), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

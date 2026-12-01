@@ -157,6 +157,7 @@ import {
   RESPONSIBILITIES,
   sharesByControl,
 } from "@shared/service-providers";
+import { CUSTOMER_MAX, MAX_GRACE_DAYS } from "@shared/shipments-import";
 import {
   MAX_RECEIPTS_PER_ORG,
   RECEIPT_NOTES_MAX,
@@ -262,7 +263,7 @@ import {
   deleteEvidence,
   deleteKeptArtifact,
   downloadEvidence,
-  evidenceCountsByControl,
+  evidenceBackingByControl,
   linkControlEvidence,
   listEvidence,
   listKeptArtifacts,
@@ -373,6 +374,7 @@ import {
   createObjective,
   deleteObjective,
   deleteResult,
+  importShipments,
   objectiveList,
   objectiveResultsCsv,
   raiseObjectiveCorrectiveAction,
@@ -1680,12 +1682,13 @@ routes.put(
 routes.get("/score", validate("query", levelQuery), async (c) => {
   const level = await levelOf(c, c.req.valid("query").level);
   const orgId = c.var.tenant.orgId;
-  const [rows, counts] = await Promise.all([
+  const [rows, backing] = await Promise.all([
     recordsFor(c.var.ctx, orgId),
-    evidenceCountsByControl(c.var.ctx, orgId),
+    evidenceBackingByControl(c.var.ctx, orgId),
   ]);
   const states = statesFrom(rows);
-  const coverage = evidenceCoverage(level, states, counts);
+  const counts = new Map([...backing].map(([id, b]) => [id, b.count]));
+  const coverage = evidenceCoverage(level, states, counts, backing);
   if (level === 1)
     return c.json({ level, level1: scoreLevel1(states), evidenceCoverage: coverage });
   return c.json({
@@ -2704,6 +2707,27 @@ routes.put(
         value: body.value,
         note: body.note ?? "",
       }),
+    );
+  },
+);
+// On-time delivery from the shop's own shipments export: preview, then apply into a typed objective.
+routes.post(
+  "/quality-objectives/:id/shipments-import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+      graceDays: z.number().int().min(0).max(MAX_GRACE_DAYS).optional(),
+      customer: z.string().max(CUSTOMER_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await importShipments(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
     );
   },
 );

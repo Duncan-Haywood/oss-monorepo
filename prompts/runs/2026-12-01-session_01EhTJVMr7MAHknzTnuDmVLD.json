@@ -65,12 +65,12 @@
       "file": "prompts/security/prompt-0.md",
       "why": "fixed seller-books #1873 implicitly, whose claim another run holds, because it is the same lockfile as my #1874 and a partial fix would leave the file vulnerable",
       "did": "overrode ws in the whole file",
-      "result": "if the other run lands the same override first, merge main and take theirs"
+      "result": "#21173 landed first; took its cmmc and seller-books files in the merge"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "ws pinned exactly by miniflare (8.21.0) and @cloudflare/vite-plugin (8.22.0); override ws ^8.23.0 (pnpm-workspace.yaml overrides / npm overrides). pnpm install --frozen-lockfile --lockfile-only passes in cmmc, jobshop-quote, seller-books. risk_review: nothing blocked.",
+  "notes": "ws pinned exactly by miniflare (8.21.0) and @cloudflare/vite-plugin (8.22.0); override ws ^8.23.0 (pnpm-workspace.yaml overrides / npm overrides). pnpm install --frozen-lockfile --lockfile-only passes in cmmc, jobshop-quote, seller-books. risk_review: nothing blocked. PR #21173 (another run) landed the same fix for cmmc, seller-books and payapps first; the merge of main took its version of those files, so this PR's net change is ai-first-markets, jobshop-quote and real-estate docs-site.",
   "corrections": [],
   "redteam": null,
   "usage": {

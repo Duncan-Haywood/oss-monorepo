@@ -369,6 +369,33 @@ an accountant who gets a `BR-CL-16` from a client's portal reads what to
 change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
 `-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
 
+## Update, 2026-12-01: rent and standing invoices (Dauerrechnung)
+
+German residential lettings are usually VAT-exempt (§ 4 Nr. 12 UStG), and
+an exempt letting generally needs no invoice, so no e-invoice. A landlord
+who opted to charge VAT on commercial premises (§ 9 UStG) does invoice the
+tenant, on the same 2027/2028 deadlines as everyone else, and one standing
+invoice for the first period is generally enough (as summarised by ETL,
+read today; the BMF letter itself was not reachable from here). We wrote one
+commercial rent XRechnung (CII) eight ways and ran each through the official
+rules (the German page
+[E-Rechnung bei Vermietung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-vermietung.html)
+has the table; `vermietung-bench.mjs` makes it):
+
+- **A period with a start date and no end passes every official rule.**
+  EN 16931 asks only for one of the two dates (`BR-CO-19`), which is what an
+  open-ended standing invoice needs; the lease attached as a PDF passes too.
+- **Refused:** a period that ends before it starts (`BR-29`), and an exempt
+  flat (category E) on the same invoice without an exemption reason
+  (`BR-E-10`); with the reason it passes.
+- **Only an information note:** no period and no delivery date at all
+  (`BR-DE-TMP-32`), even when the month is written in the line text.
+
+The measurement found a fault in our own checker: **INV-042 refused the
+open-ended period** that the official rules accept. It is a warning now,
+saying the case is allowed, in both the free and the paid edition; a period
+with no date, or a date that is not one, is still refused.
+
 ## Update, 2026-12-01: invoicing from the Netherlands (NL-R)
 
 A Peppol invoice from a seller with a Dutch address meets nine more rules,
@@ -411,3 +438,40 @@ The paid edition gives the same explanations with no AI model behind it,
 now for 215 official rules. We did not run the separate NLCIUS rule set
 (`plain/nlcius-*.json`, the Dutch CIUS) against these pages;
 the pages cite the Peppol rules only.
+
+## Update, 2026-12-01: tax-exempt lines (category E, BR-E, BR-CL-22)
+
+Doctors' practices, training providers, insurance brokers and landlords bill
+some or all of their work as VAT exempt. In Germany, work exempt under
+§ 4 Nr. 8 to 29 UStG needs no invoice at all (§ 14 Abs. 2 Satz 2 UStG), so
+no e-invoice either. But the Ministry of Finance's letter of 15 October 2025
+says an invoice that mixes exempt and taxable lines must be an e-invoice,
+and so must one for supplies exempt under § 4 Nr. 1 to 7. We took a mixed
+invoice from an occupational-health practice (twelve check-ups as exempt,
+category E with the reason and the code `VATEX-EU-132-1C`, three reports at
+19 %), changed it fourteen ways and ran each file through the official
+EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-steuerfrei.html);
+`steuerfrei-bench.mjs`):
+
+- **A made-up VATEX code rejects the whole invoice.** The VATEX list is
+  built from the articles of the EU VAT Directive and has no German codes.
+  `VATEX-DE-4-14` failed `BR-CL-22`, and the checker's own rules said
+  nothing about it until this measurement. They now report it as
+  `INV-075`, and when the code is a listed one in lower case or with a
+  space, they name the code it should be. The paid edition explains the rule
+  in four languages.
+- **A zero rate is not an exemption.** Category `Z` with an exemption reason
+  failed `BR-Z-10`. The same line as `Z` with no reason passed, which means
+  an exempt supply can be booked as zero-rated and pass every rule.
+- **No rule checks whether the supply is really exempt.** An exempt
+  check-up billed at 19 % passed. So did the code for education next to a
+  reason that cites medical care. The only mismatch the checker reports is a
+  reverse-charge code under category E (`INV-070`, a warning).
+- **The wording is free.** "steuerfrei" with no section number satisfies
+  `BR-E-10` just as a full reason does. A reason with no text at all fails
+  it.
+
+Not done: the checker's own rules still say nothing about `Z` with a reason
+or `O` beside other categories. The official rules, which run beside them,
+catch both.
