@@ -509,6 +509,12 @@ export interface EstimateDetailDto extends EstimateSummaryDto {
   alternates: Alternates;
   /** Won: the keys of the alternates the GC accepted; [] otherwise. */
   acceptedAlternates: string[];
+  /**
+   * The subs and suppliers already on the company's jobs' commitments, most used first (at most
+   * 500): the spellings a won bid's subcontracts and purchase orders take, and the editor's
+   * suggestions for a line's supplier or sub.
+   */
+  knownVendors: string[];
 }
 
 export interface EstimateListDto {

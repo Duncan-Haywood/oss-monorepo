@@ -2712,7 +2712,31 @@ nothing to copy. No customers yet. Paid plans are dark
   estimating page on the marketing site says so (catalogue re-exported). Why: the purchase orders from
   a won bid are only as good as the supplier names on its lines, and the lines mostly arrive by import.
   Not done: matching a typed name against the suppliers already on the company's jobs (two spellings
-  of one supplier make two orders, as typed names do today).
+  of one supplier make two orders, as typed names do today); landed next entry.
+
+- Estimates, part 2, a bid's subs and suppliers matched to the company's own (2026-12-01, every plan
+  sees the suggestions, Crew and up makes the commitments, estimate-vendor-match-known): the Not done
+  of the entry above. A won bid's subcontracts and purchase orders now take the spelling the company
+  already uses on its jobs' commitments (typed or from QuickBooks; the most used spelling first, then
+  the most recent, at most 500), matched on the certificates' `vendorKey` (case, punctuation, "&" as
+  "and" and suffixes such as "Inc.", "LLC" and a dotted "L.L.C." ignored), so "abc supply, inc." and
+  "A.B.C. Supply Co" on two lines make one order written "ABC Supply". Within a bid the same key joins
+  lines too (before, only case-blind), and a name new to the company keeps the bid's first spelling
+  across every item. A different company is never merged ("ABC Supply West" stays its own), and no
+  amount moves (100 random spellings total exactly what one spelling does). The editor suggests the
+  known names on a line's supplier or sub box and says "On your jobs as ABC Supply; the won job uses
+  that name" when a typed name will be rewritten; the win panel's preview uses the same names.
+  `EstimateDetailDto.knownVendors`; pure `vendorSpeller` and `knownSpelling` in
+  `src/shared/estimate.ts`, an optional `knownVendors` argument on `subcontractsFromEstimate` and
+  `purchaseOrdersFromEstimate`; `knownVendors` (one grouped query) in
+  `src/worker/services/payapps/estimates.ts`. Tests: `src/shared/estimate.test.ts` (spellings,
+  suffix-only names, first known spelling wins, one order and one subcontract per company, the
+  random no-amount-change check, the editor hint), `test/worker/estimates.test.ts` (a second won bid
+  writes the first job's spellings; another company's vendors are never offered). The estimating
+  page on the marketing site says so (catalogue re-exported). Why: the job-cost page, lower-tier
+  waivers and certificate gaps all key on the commitment's vendor, so two spellings of one supplier
+  split its spend, its waivers and its insurance check in two. Not done: the same matching when a
+  person types a commitment on the job-cost page, and merging two spellings already saved.
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the

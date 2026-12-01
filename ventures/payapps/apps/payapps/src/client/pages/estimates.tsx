@@ -24,6 +24,7 @@ import {
   type EstimateLineInput,
   type EstimateRates,
   jobFromEstimate,
+  knownSpelling,
   lineVendor,
   MAX_ESTIMATE_LINES,
   MAX_MARKUP_BPS,
@@ -595,8 +596,9 @@ export function EstimatePage() {
     totals: e.totals,
     lineCostCents: e.lines.map((l) => l.costCents),
   };
-  const subs = win ? subcontractsFromEstimate(e.lines, saved, win.accepted) : [];
-  const orders = win ? purchaseOrdersFromEstimate(e.lines, saved, win.accepted) : [];
+  const known = e.knownVendors ?? [];
+  const subs = win ? subcontractsFromEstimate(e.lines, saved, win.accepted, known) : [];
+  const orders = win ? purchaseOrdersFromEstimate(e.lines, saved, win.accepted, known) : [];
   const dirtyLines =
     "lines" in parsed &&
     (!sameAlts(liveAlts, e.alternates) ||
@@ -681,6 +683,13 @@ export function EstimatePage() {
           Lines with the same bid item add up to one line on the proposal, and one line of the job's
           schedule of values when you win.
         </p>
+        {known.length > 0 && (
+          <datalist id="estimate-known-vendors">
+            {known.map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
+        )}
         <table className="w-full min-w-[760px] text-sm">
           <thead>
             <tr className="text-left text-slate-500">
@@ -744,9 +753,19 @@ export function EstimatePage() {
                         maxLength={MAX_VENDOR_LENGTH}
                         disabled={locked}
                         value={r.vendor}
+                        list={known.length ? "estimate-known-vendors" : undefined}
                         onChange={(ev) => setRow(i, { vendor: ev.target.value })}
                       />
                     )}
+                    {VENDOR_CATEGORIES.includes(r.category) &&
+                      (() => {
+                        const as = knownSpelling(r.vendor, known);
+                        return as ? (
+                          <p className="mt-1 text-xs text-slate-500">
+                            On your jobs as {as}; the won job uses that name.
+                          </p>
+                        ) : null;
+                      })()}
                   </td>
                   <td>
                     <input
