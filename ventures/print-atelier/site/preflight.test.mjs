@@ -199,6 +199,16 @@ test("implied DPI is pixels over inches at the target size", () => {
   assert.ok(impliedDpiForNamedSize(3600, 4800, "24x36") < MIN_IMPLIED_DPI);
 });
 
+test("a portrait file between the size's ratio and square stays portrait", () => {
+  // By hand: 2400 px / 11 in = 218, 3000 px / 14 in = 214 -> 214 DPI portrait.
+  assert.equal(Math.round(impliedDpiForNamedSize(2400, 3000, "11x14")), 214);
+  assert.equal(Math.round(impliedDpiForNamedSize(3000, 2400, "11x14")), 214);
+  // 4500/24 = 187.5, 5625/36 = 156.25: clears the 150 floor at 24x36.
+  assert.equal(Math.round(impliedDpiForNamedSize(4500, 5625, "24x36")), 156);
+  const master = preflightImage(file("art-24x36.jpg"), 4500, 5625);
+  assert.ok(!rulesOf(master).includes("implied_dpi"));
+});
+
 test("builds a dated batch export without claiming a print-ready warranty", () => {
   const printReady = preflightImage(file("harbor-18x24.jpg"), 3600, 4800);
   const webExport = preflightImage(file("web-18x24.jpg"), 900, 1200);

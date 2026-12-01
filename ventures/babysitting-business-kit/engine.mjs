@@ -253,8 +253,14 @@ export function quote(sit, rates = DEFAULT_PROFILE.rates, holidays = DEFAULT_PRO
   lines.push({ label: `${r2(hours)} h × $${r2(perHour)}/h (${kids} child${kids > 1 ? "ren" : ""})${hours > actual ? `, ${rates.minimumHours} h minimum` : ""}`, amount: r2(hours * perHour) });
   const late = toMin(rates.lateAfter || "23:00");
   if (num(rates.lateExtra) > 0 && Number.isFinite(late)) {
-    // The late window runs from lateAfter until 6am.
-    const lateMin = Math.max(0, Math.min(e, 1440 + 360) - Math.max(s, late));
+    // The late window runs from lateAfter until 6am. A sit can meet it twice: the
+    // early hours of its start day (a sit that starts at 00:30) and the night that
+    // follows. Before 2026-12-01 only the second was counted, so 00:30-03:00 paid
+    // no late extra (quality audit 2026-12-01).
+    const overlap = (a, b) => Math.max(0, Math.min(e, b) - Math.max(s, a));
+    const morning = late < 360 ? late : 0;
+    const night = late < 360 ? 1440 + late : late;
+    const lateMin = overlap(morning, 360) + overlap(night, 1440 + 360);
     if (lateMin > 0) lines.push({ label: `${r2(lateMin / 60)} h after ${rates.lateAfter} × $${rates.lateExtra}`, amount: r2((lateMin / 60) * rates.lateExtra) });
   }
   let total = lines.reduce((a, l) => a + l.amount, 0);

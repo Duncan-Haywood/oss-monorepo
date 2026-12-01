@@ -19,7 +19,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   2025: $175.36 of depreciation carries at 20 cents, matching 2025's worksheet at 20; more at the IRS rate).
   Not done: the worksheet page's prefill is not covered by an e2e test; editors and viewers (who cannot read the
   saved figures) still see the IRS rates on the page while the carryover uses the saved rate.
-
+- "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
+  the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
+  purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),
+  Publication 583 on account statements and its warning that proof of payment alone is not enough, Treas. Reg.
+  1.6001-1(a), IRC 274(d) and 280F(d)(4) for mileage, Publication 463 on incomplete records, and Publication 583 on
+  how long to keep records (for stock, counted from the year it sells). One invented year of six purchases goes
+  through the app's own `purchaseProof` before and after rebuilding (17 of 25 items with a cost covered, then 24);
+  the record player stays the honest gap. It says plainly not to make a receipt that looks like the seller's.
+  Linked from the cost of goods sold page, every footer, llms.txt and the sitemap. Tests:
+  `../seller-books-site/test/reseller-no-receipts.test.mjs` (both steps against `purchaseProof`, every quote word
+  for word, the links). All quotes read 2026-12-01 from irs.gov and Cornell LII; no court case is cited, since
+  none was reachable. Not done: a "rebuilt" label on a purchase receipt in the app, so the year-end ZIP's README
+  can say which files are reconstructions (the check counts any file today).
 - Reseller tax calendar page and download (2026-12-01, reseller-tax-calendar): the site's `/reseller-tax-calendar`
   is the front door for the "reseller tax deadlines" and "self-employed tax calendar 2027" searches. It lists the
   eleven federal dates from December 31, 2026 to January 31, 2028: both year-end stock counts (line 41), the

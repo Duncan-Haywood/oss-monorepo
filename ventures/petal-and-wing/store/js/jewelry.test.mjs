@@ -54,7 +54,8 @@ test('cards escape text, label estimates and AI images, sanitise CAD SVG', () =>
   assert.match(out, /Quoted per piece/); // pendant has no price
   assert.match(out, /jw-cat">Necklace/);
   assert.equal(mediaFor({ id: 'x' }, null), null);
-  assert.match(cardHTML(cat.get('neck-1'), null), /jw-noimg/);
+  assert.match(cardHTML(cat.get('neck-1'), null), /CAD preview coming/);
+  assert.doesNotMatch(cardHTML(cat.get('neck-1'), null), /card__media/);
 });
 
 test('ring size maths matches the standard chart', () => {
