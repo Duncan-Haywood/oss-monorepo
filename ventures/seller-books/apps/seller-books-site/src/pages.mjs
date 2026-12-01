@@ -6473,7 +6473,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. Estate sales bring a last-day box price, and online estate auctions a buyerA last-day box at an estate sale is the even-split case, and an online estate auction adds its premium and tax to the lot:rsquo;s premium and tax on the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -10717,7 +10717,7 @@ export function thriftMileage(trips = THRIFT_EXAMPLE.trips) {
 export function thriftItems(ex = THRIFT_EXAMPLE) {
   const out = [];
   for (const lot of ex.lots) {
-    const shares = splitLot(lot.totalCents, lot.items, "value");
+    const shares = splitLot(lot.totalCents, lot.items, lot.split ?? "value");
     for (const i of lot.items) {
       out.push({
         ...i,
@@ -10968,6 +10968,345 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Thrift flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /estate-sale-flipping-taxes: the searches estate sale and garage sale flippers make ("estate sale flipping
+// taxes", "do I pay taxes on garage sale flipping", "are estate sale proceeds taxable"). What sets them apart:
+// the same search is made by three different sellers (someone clearing out their own house, an heir selling a
+// parent's things, and a flipper buying to resell), a last-day box price covers a run of near-identical pieces
+// (an even split), an online estate auction's invoice adds a buyer's premium and sales tax to the bid (the
+// storage-unit page's rule), and a Saturday of sales is several stops. No new outside source: the lot split is
+// Treas. Reg. § 1.61-6(a) as quoted on the storage-unit page, the kept piece is Publication 334 as quoted on the
+// unsold-inventory page, records are Publication 583 as quoted on the cost of goods page, the miles are priced at
+// the IRS rates copied from the app (MILEAGE_RATES), and the inherited-basis rule (IRC § 1014, fair market value
+// at the date of death) is stated as this repository's gift-vs-inherit-basis-calculator states it, with no amount
+// or holding-period rule added. No estate sale company or auction site is named or quoted, and no commission,
+// premium or fee rate is stated: every amount is invented. thriftYear does the arithmetic (it takes a lot's
+// `split`), and test/estate-sale-flipping-taxes.test.mjs runs the year through the app's own allocateLotCost,
+// priceMileage and buildScheduleC.
+export const ESTATE_YEAR = 2026;
+export const IRC_1014_URL = "https://www.law.cornell.edu/uscode/text/26/1014";
+/** One invented estate and garage sale flipper's 2026: a last-day box, an online auction lot, two garage sale finds. */
+export const ESTATE_EXAMPLE = {
+  lots: [
+    {
+      id: "box",
+      title: "Estate sale, last-day box price",
+      date: "2026-04-18",
+      totalCents: 4000,
+      split: "even",
+      items: [
+        {
+          id: "plate",
+          title: "Depression glass plate",
+          expectedCents: 2400,
+          sold: { date: "2026-05-03", cents: 2600, feeCents: 338, labelCents: 0 },
+        },
+        {
+          id: "bowl",
+          title: "Depression glass bowl",
+          expectedCents: 2800,
+          sold: { date: "2026-05-19", cents: 2500, feeCents: 325, labelCents: 1125 },
+        },
+        {
+          id: "cups",
+          title: "Depression glass cups, set of four",
+          expectedCents: 2600,
+          sold: { date: "2026-07-11", cents: 3000, feeCents: 390, labelCents: 0 },
+        },
+        { id: "saucers", title: "Depression glass saucers, set of four", expectedCents: 2000 },
+        {
+          id: "platter",
+          title: "Depression glass platter",
+          expectedCents: 3200,
+          sold: { date: "2026-09-26", cents: 3400, feeCents: 442, labelCents: 1310 },
+        },
+      ],
+    },
+    {
+      id: "auction",
+      title: "Online estate auction, one lot",
+      date: "2026-06-09",
+      bidCents: 8500,
+      premiumCents: 1530,
+      taxCents: 703,
+      totalCents: 10733,
+      split: "value",
+      items: [
+        {
+          id: "lamp",
+          title: "Mid-century table lamp",
+          expectedCents: 9000,
+          sold: { date: "2026-07-02", cents: 11000, feeCents: 1430, labelCents: 0 },
+        },
+        {
+          id: "plane",
+          title: "Hand plane",
+          expectedCents: 4000,
+          sold: { date: "2026-08-15", cents: 4500, feeCents: 585, labelCents: 1190 },
+        },
+        { id: "rug", title: "Wool rug", expectedCents: 6000, kept: "2026-06-12" },
+        { id: "sockets", title: "Socket set", expectedCents: 3000 },
+      ],
+    },
+  ],
+  singles: [
+    {
+      id: "skillet",
+      title: "Cast iron skillet, from a garage sale",
+      date: "2026-08-08",
+      costCents: 500,
+      sold: { date: "2026-08-30", cents: 4500, feeCents: 585, labelCents: 1450 },
+    },
+    {
+      id: "camera",
+      title: "Film camera, from a garage sale",
+      date: "2026-08-08",
+      costCents: 1000,
+      sold: { date: "2026-10-04", cents: 6800, feeCents: 884, labelCents: 0 },
+    },
+  ],
+  trips: [
+    { date: "2026-04-17", miles: 14.2, purpose: "Estate sale, first day, nothing bought" },
+    { date: "2026-04-18", miles: 14.2, purpose: "Same sale, last day, the box" },
+    { date: "2026-06-10", miles: 26.8, purpose: "Picking up the auction lot" },
+    { date: "2026-08-08", miles: 11.3, purpose: "Four garage sales, the skillet and the camera" },
+  ],
+  suppliesCents: 2650,
+};
+
+function estateSaleFlippingTaxes() {
+  const path = "/estate-sale-flipping-taxes";
+  const title = "Estate and garage sale flipping taxes";
+  const description =
+    "Garage sale, inherited things or flipping? Who owes tax, a last-day box split evenly, an auction's premium in the cost, and a year to Schedule C.";
+  const ex = ESTATE_EXAMPLE;
+  const y = thriftYear(ex);
+  const m = y.mileage;
+  const [box, auction] = ex.lots;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const rug = item("rug");
+  const lamp = item("lamp");
+  const skillet = item("skillet");
+  const camera = item("camera");
+  const salesCount = y.items.filter((i) => i.sold).length;
+  const unsold = y.items.filter((i) => !i.sold && !i.kept);
+  const rates = m.byRate.map((g) => `${g.miles.toFixed(1)} at ${g.cents}¢`).join(" and ");
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept for yourself"
+        : "in stock Dec 31";
+  const itemRows = (lot) =>
+    y.items
+      .filter((i) => i.lot === lot.id)
+      .map(
+        (i) =>
+          `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.expectedCents)}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+      )
+      .join("\n");
+  const lotTable = (lot, how) => `<div class="table-scroll"><table>
+      <caption>${esc(lot.title)}, ${esc(rateDate(lot.date))}: ${dollars(lot.totalCents)}, split ${esc(how)}</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows(lot)}
+      </tbody>
+    </table></div>`;
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const L = y.lines;
+  const P = y.partIII;
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const lineRows = rows([
+    ["1", `Gross receipts (the ${salesCount} sales)`, L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the four trips)", L[9]],
+    ["10", "Commissions and fees (the marketplace's fees)", L[10]],
+    ["22", "Supplies (boxes, bubble wrap, tape)", L[22]],
+    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    [
+      "36",
+      `Purchases (${dollars(y.purchasesCents)}) less the rug kept (${dollars(y.keptCents)})`,
+      P[36],
+    ],
+    ["41", `Inventory at the end of the year (${unsold.length} pieces unsold)`, P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on money from my own garage sale?",
+      a: "Usually not. Your own furniture, clothes, toys and tools sold for less than you paid for them are personal items sold at a loss: not income, and the loss is not deductible. Something of yours that sells for more than you paid, an antique bought cheap years ago, is a capital gain on Form 8949 and Schedule D. Keep a note of what each larger item sold for, in case a payment app sends a Form 1099-K.",
+    },
+    {
+      q: "Are estate sale proceeds taxable when the things were inherited?",
+      a: "Under IRC § 1014 your basis in what you inherit is generally its fair market value on the date of death, not what the person who died paid. Most household contents sell at an estate sale for that value or less, so there is usually little or no gain to report. Who reports a sale made while the estate is still open, the estate or the heirs, and how the values are set, are questions for the executor and the estate's tax preparer. None of it is Schedule C: an heir clearing a house is not running a reselling business.",
+    },
+    {
+      q: "Do I have to pay taxes on flipping estate sale and garage sale finds?",
+      a: "On the profit, yes, when you buy things in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether or not a Form 1099-K arrives. Profit is what the pieces sold for, less what they cost you, the marketplace's fees, the labels, your sourcing miles and the other costs of the business.",
+    },
+    {
+      q: "How do I split a last-day box price over the pieces in it?",
+      a: `The box's price is one lot, shared over the pieces you list. The rule for something bought for one price and sold in parts, Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”. A box of near-identical pieces, a run of matching glassware, suits an even split: each of the five pieces in the box on this page costs ${dollars(item("plate").costCents)}. A box with one good piece and some filler is better split by expected price, as the auction lot on this page is.`,
+    },
+    {
+      q: "Is the buyer's premium at an online estate auction part of my cost?",
+      a: `Yes. What the lot cost you is the winning bid, plus the buyer's premium, plus any sales tax the auction charged, as on the storage unit page. It is not a separate expense: it comes off through cost of goods sold as each piece sells. The auction lot on this page is a ${dollars(auction.bidCents)} bid, a ${dollars(auction.premiumCents)} premium and ${dollars(auction.taxCents)} of tax, ${dollars(auction.totalCents)} in all; the lamp's share of that is ${dollars(lamp.costCents)}.`,
+    },
+    {
+      q: "Can I deduct the drive to estate sales and garage sales?",
+      a: `Driving to buy stock for the business can be business mileage, a first-day visit that found nothing included, and so can the drive to collect an auction lot. Whether a particular drive counts follows the IRS rules for local transportation in Publication 463; your tax preparer can say how they apply to you. In 2026 a mile is ${MILEAGE_RATES.filter(
+        (r) => r.from.startsWith("2026"),
+      )
+        .map((r) => `${r.cents} cents from ${rateDate(r.from)}`)
+        .join(" and ")}, so each trip needs its date.`,
+    },
+    {
+      q: "What if I keep something I bought for resale?",
+      a: `Its share of the lot comes out of your purchases. Publication 334: “${PUB_334_PERSONAL_QUOTE}” The rug on this page took ${dollars(rug.costCents)} of the auction lot's cost, so line 36 is ${dollars(y.keptCents)} lower and nothing is deducted for it.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">&ldquo;Do I pay tax on estate sale money?&rdquo; is asked by three different people: someone clearing out their own garage, an heir selling a parent's things, and a flipper who buys at estate sales and garage sales to resell. The answers are different. This page gives all three, then works one invented flipper's year, a last-day box, an online auction lot and two garage sale finds, through to Schedule C.</p>
+  <h2>Which seller are you?</h2>
+  <div class="table-scroll"><table>
+    <caption>The same sale, three tax answers</caption>
+    <thead><tr><th scope="col">You are selling</th><th scope="col">Taxable?</th><th scope="col">Where it goes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Your own things, at your garage sale</th><td>Not when sold for less than you paid; a gain if for more</td><td>A loss: nowhere, and not deductible. A gain: Form 8949 and Schedule D</td></tr>
+      <tr><th scope="row">Things you inherited</th><td>Only above their value on the date of death, generally</td><td>Form 8949 and Schedule D for any gain, or the estate's own return while it is open: ask its preparer</td></tr>
+      <tr><th scope="row">Things you bought to resell</th><td>The profit, yes, form or no form</td><td>Schedule C, with cost of goods sold in Part III</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Your own garage sale</h2>
+  <p>A couch, a bike or a box of toys you bought to use and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Something of yours that sells for more than you paid is a capital gain, long-term if you owned it more than a year. Neither is Schedule C. More, including what to do with a <a href="${href("/1099-k")}">Form 1099-K</a> for payments that were your own things: <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>.</p>
+  <h2>A parent's things, sold at their estate sale</h2>
+  <p>Inherited property starts with a new basis. Under <a href="${IRC_1014_URL}">IRC &sect; 1014</a> your basis is generally the property's fair market value on the date of death, not what the person who died paid for it. A dresser worth $400 on that date and sold at the estate sale for $350 shows no gain. Most of a house's contents sell for that value or less, so there is usually little or nothing to report. Who reports a sale made while the estate is still open, the estate on its own return or the heirs, and how the values are set, are questions for the executor and the estate's tax preparer. None of it is a reselling business, and none of it goes on Schedule C. For the house and other larger property, this site's sister tool compares <a href="https://marisstella.app/gift-vs-inherit-basis-calculator/">a gift now with an inheritance later</a>.</p>
+  <h2>Buying at estate sales and garage sales to resell</h2>
+  <p>Buying pieces to resell them is a business, and its profit is taxable whether or not a form arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the marketplace fees and labels on their own lines (<a href="${href("/reseller-tax-deductions")}">which line each goes on</a>), and what each piece cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, only as each one sells. The rest of this page is for you.</p>
+  <h2>The last-day box price</h2>
+  <p>On an estate sale's last day, a box of pieces often goes for one price. That price is one lot, shared over the pieces you list. The rule for something bought for one price and sold in parts, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that its cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. A box of near-identical pieces, a run of matching glassware, suits an even split. A box with one good piece and some filler is better split by what each should sell for, so the good piece carries more of the cost. <a href="${href("/storage-unit-taxes")}">Storage unit and pallet flipping taxes</a> works one lot both ways and shows how the choice moves profit between years.</p>
+  <h2>Online estate auctions: the premium and the tax</h2>
+  <p>An online estate auction's invoice adds a buyer's premium and, often, sales tax to the winning bid. All three are what the lot cost you: the same rule as for a <a href="${href("/storage-unit-taxes")}">storage unit auction</a>. They are not a separate expense; they come off through cost of goods sold as each piece sells. Whether you could have bought without paying the tax, with a resale certificate, is a state question: see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>. Keep the invoice: <a href="${IRS_PUB_583}">Publication 583</a> on inventory, &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; At a garage sale there is no receipt, so write the price and what it bought in your phone before you drive off.</p>
+  <h2>The piece you keep</h2>
+  <p>A lot that turns up something for your own house is no longer all stock. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; The piece keeps its share of the lot's cost, and that share comes out of line 36, so it is never deducted. More on stock that never sells, breaks or is given away: <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>Saturday's miles</h2>
+  <p>A morning of estate sales and garage sales is several stops, and a first-day visit to see what is there is as much a sourcing trip as the last-day visit that buys the box. Those drives can be business mileage; whether a particular drive counts follows the IRS rules for local transportation in <a href="${IRS_PUB_463}">Publication 463</a>. At the standard rate a mile is priced at the rate on the trip's date (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}), and in 2026 the rate changed on July 1, so the log needs each trip's date, where you went, why and the miles. The rest is on <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>One estate sale flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026, cut down to two lots, two garage sale finds and four trips. The box is split evenly, the auction lot by expected price. The auction's premium and tax and the marketplace fees are invented amounts, not any company's rate.</p>
+    ${lotTable(box, "evenly")}
+    <p>The auction lot is a ${dollars(auction.bidCents)} winning bid, a ${dollars(auction.premiumCents)} buyer's premium and ${dollars(auction.taxCents)} of sales tax: ${dollars(auction.totalCents)}.</p>
+    ${lotTable(auction, "by expected price")}
+    <p>Plus two finds from a garage sale on ${esc(rateDate(skillet.date))}, each with its own price: the ${esc(skillet.title.split(",")[0].toLowerCase())} for ${dollars(skillet.costCents)}, ${esc(fate(skillet))}, and the ${esc(camera.title.split(",")[0].toLowerCase())} for ${dollars(camera.costCents)}, ${esc(fate(camera))}.</p>
+    <div class="table-scroll"><table>
+      <caption>Sourcing trips</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The even split gives every piece of glassware the same ${dollars(item("plate").costCents)}, whatever it sold for. The auction's premium and tax are inside the lamp's ${dollars(lamp.costCents)} and the other pieces' shares, not on a line of their own. The ${m.miles.toFixed(1)} miles, ${rates}, are worth ${dollars(L[9])}, the first-day visit that bought nothing included. The unsold saucers and socket set carry ${dollars(P[41])} of cost into 2027 on line 41, where it comes off as they sell; the rug's ${dollars(rug.costCents)} is out of line 36 and in nobody's deduction. The garage sale finds simply cost what was paid for them.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box price or the auction invoice's total and one piece per line, shared evenly or &ldquo;by expected price&rdquo; to the cent (&ldquo;Fill from a receipt photo&rdquo; reads the total and the date off an invoice and keeps the photo with the lot). A garage sale find is an item with its own cost. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/estate-sale-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above, and the dresser, are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "estate" })}</div>`;
+  const text = `# ${title}
+
+Three sellers ask the same question: someone clearing out their own garage, an heir selling a parent's things, and a flipper buying at estate and garage sales to resell.
+
+## Which seller are you?
+
+- Your own things: not income when sold for less than you paid (the loss is not deductible); a gain if for more, on Form 8949 and Schedule D.
+- Inherited things: basis is generally fair market value on the date of death (IRC § 1014, ${IRC_1014_URL}), so there is usually little or no gain; while the estate is open, ask its preparer who reports. Not Schedule C.
+- Things bought to resell: a business; profit on Schedule C, form or no form.
+
+## Lots
+
+A last-day box price is one lot. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): the cost is "${REG_161_6_QUOTE}". Evenly for near-identical pieces, by expected price otherwise. An online estate auction's lot costs the bid plus the buyer's premium plus any sales tax charged. Publication 583 (${IRS_PUB_583}): "${INVENTORY_DOCS_QUOTE}" A kept piece, Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}"
+
+## Miles
+
+Sourcing drives can be business mileage (Publication 463 decides which count), each priced at the rate on its date (${IRS_MILEAGE}, read ${MILEAGE_RATES_CHECKED_ON}).
+
+## One invented year (2026)
+
+${mdList(
+  ex.lots.map(
+    (lot) =>
+      `${lot.title}, ${lot.date}, ${dollars(lot.totalCents)} split ${lot.split === "even" ? "evenly" : "by expected price"}${lot.bidCents ? ` (bid ${dollars(lot.bidCents)}, premium ${dollars(lot.premiumCents)}, tax ${dollars(lot.taxCents)})` : ""}: ${y.items
+        .filter((i) => i.lot === lot.id)
+        .map((i) => `${i.title} (cost ${dollars(i.costCents)}, ${fate(i)})`)
+        .join("; ")}.`,
+  ),
+)}
+${ex.singles.map((s) => `- ${s.title}: ${dollars(s.costCents)}, ${fate(item(s.id))}.`).join("\n")}
+- Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Premium, tax and fees are invented amounts, not any company's rate.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Estate and garage sale flipping taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -14049,6 +14388,7 @@ export function allPages() {
     resellerNoReceipts(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    estateSaleFlippingTaxes(),
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
