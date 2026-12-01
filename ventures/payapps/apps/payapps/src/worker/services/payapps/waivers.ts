@@ -36,7 +36,7 @@ import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
 import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
-import { propertyPlacePrefill } from "@shared/property-place";
+import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import {
   type WaiverFollowUpInput,
   type WaiverToSend,
@@ -216,8 +216,9 @@ export function prefillFor(
     claimantName: claimant,
     customerName: p.gcName,
     ownerName: p.ownerName,
-    jobLocation: p.location,
-    jobDescription: [p.name, p.location].filter(Boolean).join(", "),
+    // The street address with the town and state the job keeps apart (`jobAddress`).
+    jobLocation: jobAddress(p),
+    jobDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
     projectName: p.name,
     jobNumber: p.number,
     throughDate: app.periodTo,
@@ -272,7 +273,7 @@ function maPrefill(
     previousPaymentsCents: s.lessPreviousCertificatesCents,
     currentAmountDueCents: s.currentPaymentDueCents,
     pendingChangeOrders: formatCents(pending),
-    propertyDescription: [b.project.name, b.project.location].filter(Boolean).join(", "),
+    propertyDescription: [b.project.name, jobAddress(b.project)].filter(Boolean).join(", "),
     paymentAmountWords: amountInWords(paymentCents),
     invoiceDate: app.applicationDate,
   };
