@@ -77,7 +77,7 @@ def flagship_subjects(path: Path = FLAGSHIPS) -> list[str]:
     under ventures/, otherwise `ventures/<name>`.
 
     The name alone sent the rotation to the frozen free editions after the 2026-11-27 moves: bet 3's
-    `venture: einvoice-preflight` and bet 6's `venture: wall-framing-takeoff` were audited six and seven times
+    `venture: einvoice-preflight` and bet 6's `venture: wall-framing-takeoff` were each audited six times
     while their paid apps (`app: ventures/einvoice-pro/...`, `ventures/residential-takeoff/...`) never were
     (reflection 4, portfolio/quality/reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md)."""
     if not path.exists():
