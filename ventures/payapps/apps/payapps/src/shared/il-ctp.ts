@@ -278,6 +278,7 @@ export function usDate(iso: string): string {
   return `${m}/${d}/${y}`;
 }
 
+// csv-safe: importer-only. IDOL's Full Import stores text as typed, so no apostrophe (csv-safe.ts).
 function csvCell(v: string): string {
   return /[",\r\n]/.test(v) || v !== v.trim() ? `"${v.replace(/"/g, '""')}"` : v;
 }

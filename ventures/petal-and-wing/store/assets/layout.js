@@ -1,4 +1,4 @@
-// Petal & Wing: shared header, nav and footer for every store page.
+// Für Leya: shared header, nav and footer for every store page.
 //
 // Load as an ES module: <script type="module" src="assets/layout.js"></script>.
 // On DOMContentLoaded it injects the header (wordmark, nav, cart count) at the
@@ -16,7 +16,7 @@
 import { STORAGE_KEY as CART_KEY, loadLines, countUnits } from '../lib/cart.mjs';
 import * as usage from './usage.js';
 
-export const WORDMARK = 'Petal & Wing';
+export const WORDMARK = 'Für Leya';
 
 export const DISCLAIMER =
   'Not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until confirmed in writing.';

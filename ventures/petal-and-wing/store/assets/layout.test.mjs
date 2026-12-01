@@ -22,7 +22,7 @@ test('header marks exactly the current page and shows the cart count', () => {
   const h = L.headerHTML('measure', 3);
   assert.equal((h.match(/aria-current="page"/g) || []).length, 1);
   assert.match(h, /href="measure.html" aria-current="page"/);
-  assert.match(h, /Petal &amp; Wing/);
+  assert.match(h, /Für Leya/);
   assert.match(h, /data-pw-cart-count[^>]*>3</);
 });
 

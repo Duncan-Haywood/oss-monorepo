@@ -64,6 +64,7 @@ test('orderTotals() matches order() sums, plus deposit', () => {
       same(t.lines[i].unitCost[0], ln.unit_cost[0], `line ${i} unit cost`);
       same(t.lines[i].unitPrice[1], ln.unit_price[1], `line ${i} unit price`);
     });
+    assert.deepEqual(t.orderLevel.map((x) => ({ id: x.id, cost: x.cost })), o.orderLevel, 'order-level charges');
     same(t.balance[0] + t.deposit[0], t.price[0], 'balance + deposit');
   }
 });

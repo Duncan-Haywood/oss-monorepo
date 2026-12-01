@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJTfPRxGSYa6JJjRQg",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:36:29Z",
+  "ended": "2026-12-01T06:43:48Z",
+  "wall_minutes": 7.5,
+  "tokens_in": 3405059,
+  "tokens_out": 18877,
+  "cost_usd": 1.684,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20952",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Started main_health and measure in one background call with mkdir racing the second redirect; main_health failed to start and was rerun."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "A run record from earlier today said the file is a gate where only additions pass; gate_weakenings only compares check IDs, secret patterns, gate paths and protected sections, so narrowing an advisory regex is allowed. That belief kept 140+ friction reports from being fixed."
+    },
+    {
+      "file": "prompts/process/prompt-2.md",
+      "issue": "The backlog had no agent-owned row, so the run went to Critique; the most-reported live friction cluster (roadmap_claim --bets) had 8 process commits in the last day, so I picked the next cluster instead. No problem with the prompt, just noting that the top cluster is crowded."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: this is an internal gate-precision fix with no reader outside agents.",
+      "did": "The PR body, P119 and this record carry the evidence.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 1 alert, already claimed (exit 3). ideas.py: nothing pending. route drew process/2. main_health: 368/368 green. Backlog: no workable agent rows, so Critique. Fix: risk_review C-auth-payments/L-email/C-outbound keyword precision. Replay of the last 80 first-parent merges (old rules vs new): auth 7->3, email 7->2, outbound 14->12. I read the 11 dropped hits by hand: drip in a takeoff audit and bid-leveling page, 'Outbound hosts' in CLAUDE.md, outbound in run records, session in quality_metrics/slug_dupe/roadmap_claim/pages.mjs prose, schema.org JSON-LD. All are false positives. test_risk_review: 37/37 OK. Backlog ids: P119 (new, done).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2d83db7-9aea-5ba6-a6c9-b5e83d62e760",
+    "transcripts": 1,
+    "first": "2026-12-01T06:36:29Z",
+    "last": "2026-12-01T06:43:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 75,
+        "output": 18877,
+        "thinking": 4373,
+        "cache_read": 3324831,
+        "cache_write_5m": 0,
+        "cache_write_1h": 80153,
+        "api_equivalent_usd": 1.684,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 75,
+      "output": 18877,
+      "thinking": 4373,
+      "cache_read": 3324831,
+      "cache_write_5m": 0,
+      "cache_write_1h": 80153,
+      "api_equivalent_usd": 1.684,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 41,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.5,
+      "active_minutes": 7.5,
+      "model_minutes": 3.84,
+      "tool_minutes": 3.66,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "an engineer reading friction reports, narrowing three regexes, writing tests and a replay",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 118.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
