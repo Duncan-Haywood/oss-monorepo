@@ -29,6 +29,7 @@ import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mj
 import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs";
 import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
 import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
+import { buildMobileWorkbook, MOBILE_FILE } from "./mobile-devices.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
 import { buildOffboardingWorkbook, OFFBOARDING_FILE } from "./offboarding-checklist.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
@@ -428,6 +429,7 @@ export function build({
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();
   files[MEDIA_LOG_FILE] = buildMediaLogWorkbook();
+  files[MOBILE_FILE] = buildMobileWorkbook();
   files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
