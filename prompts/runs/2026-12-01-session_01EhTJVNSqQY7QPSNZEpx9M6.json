@@ -7,17 +7,19 @@
   "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T07:56:21Z",
   "ended": "2026-12-01T08:14:16Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 20.71,
+  "tokens_in": 20719620,
+  "tokens_out": 136751,
+  "cost_usd": 10.0078,
+  "tool_calls": 186,
   "task": null,
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20976",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -26,14 +28,121 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": null,
+  "outcome": "success",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high --paid` ran past the 120 s tool timeout (about 4 min) with no output until it finished; it gives no progress line, so it looks hung."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`mode` picked `reflect` on the same day a reflection (2026-12-01-the-paid-apps-were-not-in-the-draw.md) had already landed; the seeded draw does not check for a same-day reflection."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The paid-census idea (reflection 4: 12 of 29 for-profit products never audited) has no mode or command; `census` draws uniformly over all subjects, so picking never-audited paid products took a hand loop over transition.py rows."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Today's mode was `reflect`, but reflection 4 had already landed today, and the paid high-severity queue was empty (every paid medium row already had an open PR).",
+      "did": "A census of never-audited for-profit products instead (pay-app-guides, sales-export-to-journal, shed-designer; machine-shop-guides was already claimed by a parallel census, PR #20971), with seed 2026-12-01-paid-never-audited.",
+      "result": "Three first audits, eight defects fixed with tests in the same PR, larger ones logged under Known gaps."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Consolidated posts: a separate census post would have been thin next to today's paid-census post.",
+      "did": "Extended docs/posts/2026-12-01-quality-census-paid-flagships.md with a dated section.",
+      "result": "one post covers all of today's first audits of paid products"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-quality-census-paid-flagships.md (extended section)"
+  ],
   "goal": null,
-  "notes": "",
+  "notes": "Seed 2026-12-01-paid-never-audited (census, not a sample round). Subjects: ventures/pay-app-guides (meets bar), ventures/sales-export-to-journal (misses: correctness/verification/claims 2), ventures/shed-designer (misses: claims 2; high defect README said MIT vs all-rights-reserved LICENSE). Share meeting bar: 1 of 3. Fix PR: #20976 (8 defects fixed_by, each with a test that fails on the old text). Spot-checks by the session: Shopify month-split journal reran (145.05 Oct clearing, -80 Nov, 65.05 agrees; mismatch gives an error and no plug line); Miller Act second-tier notice for last day 2026-03-01 = 2026-05-30 by hand and by millerDeadlines; shed 8x12 classic rafter cut 68.99 in by hand vs 69 from buildShed. Local checks: sales-export-to-journal 93/93 pass; pay-app-guides doc-counts.test.mjs 2/2 (0/2 on old text); shed-designer claims-sync.test.mjs 3/3 (0/3 on old text) plus page/marketing/gallery/integrity 21/21; quality_audit.py validate 755 files 0 problems.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "44dd5e2b-67a6-5360-98aa-739d1cffd799",
+    "transcripts": 4,
+    "first": "2026-12-01T07:56:21Z",
+    "last": "2026-12-01T08:17:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 184,
+        "input": 369,
+        "output": 136751,
+        "thinking": 48981,
+        "cache_read": 20129146,
+        "cache_write_5m": 491785,
+        "cache_write_1h": 98320,
+        "api_equivalent_usd": 10.0078,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 184,
+      "input": 369,
+      "output": 136751,
+      "thinking": 48981,
+      "cache_read": 20129146,
+      "cache_write_5m": 491785,
+      "cache_write_1h": 98320,
+      "api_equivalent_usd": 10.0078,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 186,
+    "tools": {
+      "Bash": 163,
+      "WebSearch": 8,
+      "Agent": 3,
+      "Read": 3,
+      "Write": 3,
+      "SubagentHandback": 3,
+      "WebFetch": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 20.71,
+      "active_minutes": 14.86,
+      "model_minutes": 3.91,
+      "tool_minutes": 10.95,
+      "waiting_on_human_minutes": 5.86,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 19.56
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "three first audits by a senior reviewer (~3 h each) plus fixes and write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 99.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
