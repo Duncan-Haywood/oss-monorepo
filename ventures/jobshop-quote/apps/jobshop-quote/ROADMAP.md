@@ -16,6 +16,14 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
+  https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
+  buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
+  quotes its own pricing, security, integrations and home pages, read 2026-12-01; the page says where
+  Paperless Parts is the better pick (CUI and ITAR work, an ERP on its list, an established product).
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
+  the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
+
 - Terms, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim `jobshop-site-legal`).
   Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant
   domain, and verification is the only step between the plans and a paying shop. Before this,
