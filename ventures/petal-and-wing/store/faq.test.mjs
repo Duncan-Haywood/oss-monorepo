@@ -65,7 +65,7 @@ test('ground rules: estimates, AI label, privacy, no fabricated proof', () => {
   assert.ok(body.includes('until you send an order'));
   assert.match(body, /don't hold any [\w ,]*certification/i);
   assert.match(body, /draft under review/i);
-  for (const bad of [/testimonial/i, /\breviews?\b/i, /as seen in/i, /award/i, /(we are|is|are) certified\b(?!\?)/i, /\d[\d,]* (happy )?(clients|customers)/i, /guarantee/i])
+  for (const bad of [/testimonial/i, /(customer|client|star) reviews?|\d+ reviews|★/i, /as seen in/i, /award/i, /(we are|is|are) certified\b(?!\?)/i, /\d[\d,]* (happy )?(clients|customers)/i, /guarantee/i])
     assert.doesNotMatch(body, bad);
 });
 
