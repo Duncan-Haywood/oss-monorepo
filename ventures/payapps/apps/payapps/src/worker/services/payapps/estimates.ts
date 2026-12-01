@@ -30,7 +30,7 @@ import {
   subcontractsFromEstimate,
   winProblems,
 } from "@shared/estimate";
-import { and, asc, count, desc, eq, inArray, max, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, max, ne } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   estimateAlternates,
@@ -43,7 +43,7 @@ import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
-import { runBatches, setBudgets, setCostTypeBudgets } from "./job-cost";
+import { knownVendors, runBatches, setBudgets, setCostTypeBudgets } from "./job-cost";
 import { addSovLines, createProject } from "./projects";
 
 type EstimateRow = typeof estimates.$inferSelect;
@@ -205,27 +205,6 @@ export async function getEstimate(
     acceptedAlternates: alts.filter((a) => a.accepted).map((a) => a.bidItemKey),
     knownVendors: vendors,
   };
-}
-
-/** Most names kept for matching and suggestions (a sub's whole vendor list is far shorter). */
-export const KNOWN_VENDOR_LIMIT = 500;
-
-/**
- * The subs and suppliers already on the company's jobs (every commitment's vendor, typed or from
- * QuickBooks), the most used spelling first, then the most recent: a won bid's subcontracts and
- * purchase orders take these spellings (`vendorSpeller`), and the editor suggests them.
- */
-export async function knownVendors(ctx: AppContext, orgId: string): Promise<string[]> {
-  const uses = count();
-  const latest = max(jobCostCommitments.committedOn);
-  const rows = await ctx.db
-    .select({ vendor: jobCostCommitments.vendor, uses, latest })
-    .from(jobCostCommitments)
-    .where(eq(jobCostCommitments.orgId, orgId))
-    .groupBy(jobCostCommitments.vendor)
-    .orderBy(desc(uses), desc(latest), asc(jobCostCommitments.vendor))
-    .limit(KNOWN_VENDOR_LIMIT);
-  return rows.map((r) => r.vendor.trim()).filter((v) => v !== "");
 }
 
 const nullIfBlank = (v: string | null | undefined) => (v == null || v === "" ? null : v);

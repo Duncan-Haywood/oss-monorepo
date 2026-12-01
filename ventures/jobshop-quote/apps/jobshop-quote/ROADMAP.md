@@ -32,6 +32,24 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card, which has no connection to read from today.
 
+- An operation in the machine now goes on it first (2026-12-01, every plan, claim
+  `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
+  placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
+  job due next week whose part was half through the mill was planned behind a job due tomorrow, as
+  if the floor would pull the part out mid-run; the earlier job's finish date came out too early by
+  the whole of what was left in the machine. Now the part's next operation (every one before it
+  marked done) with a clock running is placed first on its machine, at its quoted time less the
+  time clocked; two such go in due-date order between themselves; the rest of that job queues in
+  due-date order as before. A clock on a later operation while an earlier one is not signed off is
+  not read as the machine being busy, and a job that can't be planned holds no machine. The job
+  row says "N ops in the machine now (clock running), planned first"; the page text and the site's
+  shop load limits say it. `onMachineNow`, `runningOps`, `opsOnMachineNow` in
+  `src/shared/shop-load.ts`; running clocks read in `services/quotes/shop-load.ts`. Tests:
+  `src/shared/shop-load.test.ts` ("an operation in the machine now goes on it first": ahead of an
+  earlier due date, stopped clock back to due-date order, only the next operation, done jobs, an
+  unplannable job, two in one machine, a new quote's lead time) and `test/worker/op-time.test.ts`
+  (start and stop through the API). Not done: the finish date still counts today in full (the shop
+  has no shift start time to place "now" within the day); the plan still fills no gaps on a machine.
 - JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
   page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
   Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
@@ -74,6 +92,22 @@ checks the pair. No customers yet.
   Paperless Parts is the better pick (CUI and ITAR work, an ERP on its list, an established product).
   Tests: `jobshop-site/test/unit/site.test.ts` ("/paperless-parts-alternative"). Not done: pages for
   the other rivals on `/compare` (ProShop, JobBOSS², QuotedPart).
+
+- Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
+  `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
+  a browser test" notes of the two entries below). Why: the remembered name only helps after
+  someone has typed the books' exact spelling once, and an estimator rarely knows whether the books
+  say "Example Robotics", "Example Robotics, LLC" or "Example Robotics Inc", so the first send for
+  each customer could still add a duplicate. The send card's customer field now suggests the
+  company's own customers and jobs (`GET /api/orgs/:orgId/quickbooks/customers`, estimators and up;
+  `listCustomers` in `packages/qbo-sync`, paged to 10,000) and says before the click whether the
+  name is in the books, new, a job the books lack, or close to a books name, with a one-click "Use"
+  for each close one (`matchBooksName`, `src/shared/qbo-customer.ts`). docs/QUICKBOOKS.md,
+  "Customer names as your books spell them". Tests: `packages/qbo-sync/test/qbo.test.ts` and
+  `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
+  `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
+  `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
+  suggestions on the quote log's batch card, which has no connection to read from today.
 
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send
@@ -1373,6 +1407,22 @@ checks the pair. No customers yet.
   hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
   ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
   text (each untoleranced dimension at its own range).
+- Tolerance check, ISO 2768 at the part's measured sizes (2026-12-01, every plan, claim
+  `iso-2768-untoleranced-dims`; the entry above's "Not done", from the CAD side). Why: a drawing's
+  title block usually says only "ISO 2768-m" for every untoleranced dimension, so the note fell back to
+  the 6-30 mm value even when the part's CAD file had been measured: a 5 mm pin under ISO 2768-f is
+  ±0.05 mm, half what the note said, and a 250 mm plate's long side is ±0.2 mm. With no size written
+  beside the class, the check now reads it at the part's own sizes from its linked, measured CAD file
+  (`partSizesFromGeometry`: the bounding box's sides and each hole diameter, only what the parser rates
+  medium or high, so a file with an assumed unit gives nothing), at the size whose ± is smallest, and
+  names the loosest ("ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's 12.7 mm side (overall) from
+  its CAD file (6-30 mm, ISO 2768-1); ±0.15 mm at its 101.6 mm side (overall)"). A size written with
+  the class still wins; no CAD file keeps the 6-30 mm assumption. On the RFQ review (following the CAD
+  file picker as it changes) and on the quote line. Reads only. Tests: `src/shared/tolerance.test.ts`
+  ("ISO 2768 at the part's measured sizes", values by hand from table 1);
+  `test/e2e/19-cad-hand-part.spec.ts` (a STEP plate measured by the offline server, both pages). Not
+  done: the dimension text on a PDF drawing (each dimension at its own range); a measured size is the
+  part's, not a claim that the print leaves that dimension untoleranced.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):

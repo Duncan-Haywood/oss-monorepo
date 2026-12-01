@@ -81,6 +81,49 @@ describe("evidence coverage on the score", () => {
     expect(c.withEvidence).toBe(2);
   });
 
+  it("counts a provider's CRM file for the requirements it gives wholly to the provider", async () => {
+    const t = await setupTenant();
+    for (const id of ["SC.L2-3.13.11", "AC.L2-3.1.1", "AC.L2-3.1.2"]) await implement(t, id);
+    const crmId = await upload(t, "AC.L2-3.1.2");
+    const controls = [
+      { controlId: "SC.L2-3.13.11", responsibility: "provider" },
+      { controlId: "AC.L2-3.1.1", responsibility: "shared" },
+    ];
+    const body = { name: "Cloud email", data: "cui", isCsp: true, controls };
+    // No CRM file linked yet: the provider's marks alone are not evidence.
+    const created = await api(path(t, "/service-providers"), {
+      method: "POST",
+      as: t.userId,
+      json: body,
+    });
+    expect(created.status, await created.clone().text()).toBe(201);
+    const providerId = ((await created.json()) as { id: string }).id;
+    expect((await coverage(t, 2)).withoutEvidence.map((m) => m.id)).toEqual([
+      "AC.L2-3.1.1",
+      "SC.L2-3.13.11",
+    ]);
+
+    const linked = await api(path(t, `/service-providers/${providerId}`), {
+      method: "PATCH",
+      as: t.userId,
+      json: { crmEvidenceId: crmId },
+    });
+    expect(linked.status, await linked.clone().text()).toBe(200);
+    // The shared requirement still needs the shop's own file.
+    const c = await coverage(t, 2);
+    expect(c.withoutEvidence.map((m) => m.id)).toEqual(["AC.L2-3.1.1"]);
+    expect(c.withEvidence).toBe(2);
+
+    // Deleting the file unlinks it from the provider, and the requirement is uncovered again.
+    const del = await api(path(t, `/evidence/${crmId}`), { method: "DELETE", as: t.userId });
+    expect(del.status, await del.clone().text()).toBeLessThan(300);
+    expect((await coverage(t, 2)).withoutEvidence.map((m) => m.id)).toEqual([
+      "AC.L2-3.1.1",
+      "AC.L2-3.1.2",
+      "SC.L2-3.13.11",
+    ]);
+  });
+
   it("never counts another organization's files", async () => {
     const t = await setupTenant();
     const other = await setupTenant("owner", "Other Shop");
