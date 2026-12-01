@@ -1,11 +1,19 @@
 // The marketing site's /machining-tolerances guide prints how this app's tolerance reader reads a list
 // of callouts (apps/jobshop-site/src/site/tolerance-example.ts). This test runs every callout through
 // the real reader, so the page cannot drift from what the RFQ review shows an estimator.
-import { BAND_LIMITS_IN, IT_GRADES_UM, IT_SIZE_LIMITS_MM, readTolerances } from "@shared/tolerance";
+import {
+  BAND_LIMITS_IN,
+  ISO2768_LINEAR_MM,
+  ISO2768_SIZE_LIMITS_MM,
+  IT_GRADES_UM,
+  IT_SIZE_LIMITS_MM,
+  readTolerances,
+} from "@shared/tolerance";
 import { describe, expect, it } from "vitest";
 import {
   BANDS,
   CALLOUTS,
+  ISO2768_RANGES,
   ISO2768_ROWS,
   IT_ROWS,
   IT_SIZE_LIMITS_MM as SITE_IT_LIMITS,
@@ -35,6 +43,13 @@ describe("site tolerance table", () => {
       const zone = readTolerances(`ISO 2768-${row.cls}`).tightest?.zoneIn;
       expect(zone).toBe(Math.round(((2 * half) / 25.4) * 1e7) / 1e7);
     }
+  });
+
+  it("prints the same ISO 2768-1 table the reader reads sizes from", () => {
+    expect(ISO2768_RANGES.map((r) => Number(r.split("–")[1]))).toEqual([...ISO2768_SIZE_LIMITS_MM]);
+    expect(Object.fromEntries(ISO2768_ROWS.map((r) => [r.cls, r.plusMinusMm]))).toEqual(
+      ISO2768_LINEAR_MM,
+    );
   });
 
   it("prints the same ISO 286 grade table the reader uses", () => {

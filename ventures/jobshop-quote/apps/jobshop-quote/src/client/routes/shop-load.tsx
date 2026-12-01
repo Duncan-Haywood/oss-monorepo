@@ -215,8 +215,10 @@ export function ShopLoadPage() {
           the estimate's order, at each machine's hours a day, Monday to Friday, skipping the days
           the shop is closed. It is an estimate, not a schedule: finishing and outside services are
           not counted, so add their days. Record the operations done on a job's quote page (its Job
-          card) and only what is left is planned; an operation under way counts in full until it is
-          marked done. Mark a job shipped there too.
+          card) and only what is left is planned. Time clocked on an operation not yet marked done
+          (the traveler's QR page) comes off its quoted time; one clocked past its quoted time
+          counts nothing left and is flagged, since the machine is still on it. Mark a job shipped
+          there too.
         </p>
       </Card>
       {r && (
@@ -315,6 +317,17 @@ export function ShopLoadPage() {
                           <span className="text-stone-500">
                             {" "}
                             left · {j.opsDone} of {j.opsTotal} ops done
+                          </span>
+                        )}
+                        {j.clockedHours > 0 && !j.machineWorkDone && (
+                          <span className="block text-xs text-stone-500">
+                            {hrs(j.clockedHours)} clocked off ops under way
+                          </span>
+                        )}
+                        {j.opsPastQuote > 0 && !j.machineWorkDone && (
+                          <span className="block text-xs text-amber-800">
+                            {j.opsPastQuote} op{j.opsPastQuote === 1 ? "" : "s"} clocked past the
+                            quote, not marked done: check the floor
                           </span>
                         )}
                       </td>

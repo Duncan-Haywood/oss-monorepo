@@ -472,6 +472,9 @@ and your rate card exports as a spreadsheet.)
 Looking at Paperless Parts in particular? Paperless
 Parts and Job Shop Quote side by side, from each product's own pages.
 
+Weighing JobBOSS²? JobBOSS² and
+Job Shop Quote side by side, from ECI's own pages, and when an ERP is the better buy.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -578,6 +581,123 @@ rate.
 Paperless Parts is a trademark of its owner. Maris Stella Labs LLC is not affiliated with
 Paperless Parts, and this page is not endorsed by it. Its column quotes or summarises Paperless Parts'
 public pages on the date given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## JobBOSS² alternative
+
+Source: https://marisstella.app/jobshop/jobboss-alternative
+
+Compare
+
+## A JobBOSS² alternative for shops that mainly need quoting
+
+JobBOSS² is ECI's ERP for job shops: quoting, scheduling, inventory, purchasing,
+shop-floor tracking, quality and job costing in one system, rolled out with a project manager. It does
+not publish a price. Job Shop Quote does one part of that, quoting, and carries a won quote onto the floor
+with a traveler and shipping papers. If quoting is where your hours go and you don't want an ERP
+project, here is how they differ, from each product's own pages.
+
+### Side by side
+
+JobBOSS²'s column is from ECI's public pages for it, read 2026-12-01;
+each row names the page. Vendors change what they offer, so check with them before you
+decide.
+
+JobBOSS²Job Shop Quote
+
+What it is
+A job-shop ERP that “connects quoting through accounting”: quoting, production scheduling, inventory and purchasing, shop-floor and quality management, and job costing with its own accounting or a QuickBooks link.(ECI's JobBOSS² page, read 2026-12-01)
+Quoting software that carries a won quote onto the floor: a work order number, a job traveler with operations signed off, the shop's load and quoted lead times, a packing slip and certificate of conformance, and an AS9102 Form 3 draft. No inventory, purchasing, scheduling board or accounting.
+
+Price
+No price published. The pricing page says pricing “is tailored to the specific scale of your manufacturing operations and the depth of functionality required” and asks you to request pricing.(its pricing page, read 2026-12-01)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted.
+
+Getting started
+Five implementation phases with a project manager and an ERP consultant: kick-off, data entry and conversions, quoting and orders, purchasing and inventory, then shop-floor data collection. ECI writes that “ERP implementations should not be taken lightly” and that the timeline depends on many variables.(its implementation page, read 2026-12-01)
+Sign up, then load your machines, rates, materials and markups from a spreadsheet (or start from a sample rate card) and quote. No consultant and no data conversion project.
+
+Estimating
+Pre-set burden and labor rates, quantity breaks, set-up and run times, outside services and sales commission; markup or profit percentages; quotes become orders and work orders; win rates.(its estimating and quoting page, read 2026-12-01)
+The same building blocks from your rate card (machine and labor rates, set-up and cycle times, quantity breaks, outside services, material, minimums, markups), every price shown line by line. Follow-up reminders and a win/loss page.
+
+Reading the RFQ
+ECI Ally, the AI built into JobBOSS², can draft a quote and a customer reply from an emailed RFQ; you review its proposed changes.(ECI's JobBOSS² page, read 2026-12-01)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+Connections
+7 named on the page: ECI MES, Payments and Commerce Suite, KnowledgeSync, uniPoint QMS, QuickBooks, Paperless Parts and CADLink.(its integrations page, read 2026-12-01)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No ERP connection.
+
+### When JobBOSS² is the better choice
+
+- You need an ERP, not just quotes. Inventory, purchase orders, a scheduling board,
+labor time against jobs and estimated-against-actual job costing are what JobBOSS² is built for.
+Job Shop Quote has none of those.
+
+- You want your accounting inside the same system. ECI lists accounting in
+JobBOSS² itself or a QuickBooks link. Job Shop Quote only hands a won quote to QuickBooks as an
+invoice.
+
+- You want a vendor with decades of shops behind it. ECI's implementation page
+speaks of a process refined over 30 years with over 9,000 job shops. Job Shop Quote is new, and we won't
+pretend otherwise.
+
+### When Job Shop Quote may fit better
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+replacing everything else.
+
+- You want to know the price before a sales call. Plans and their limits are on the
+pricing page, and the free plan takes 40
+RFQs a month with no card.
+
+- You want to start this week, not after an implementation. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+up.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance and a QuickBooks
+invoice file.
+
+- You run JobBOSS² already and only the estimating hurts. Price in
+Job Shop Quote and key the won job into your ERP. There is no JobBOSS² connection, so that step is by
+hand; say so before you count on it.
+
+### Questions to ask before buying any shop ERP
+
+- What will it cost for our users and modules, including implementation, training and the yearly
+fee after the first year?
+
+- How long did implementation take for shops our size, and who on our side does the data entry?
+
+- Which of our problems does it fix in the first month, and which wait for the later phases?
+
+- Can we export our parts, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart and ProShop among them, with their published
+prices: machine shop quoting software compared.
+Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+JobBOSS² and ECI are trademarks of their owner. Maris Stella Labs LLC is not affiliated with
+ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
+given and may be out of date; tell us at
 hello@marisstella.app if anything is wrong and we will
 fix it.
 
@@ -8081,7 +8201,7 @@ this table matches what it shows.
 Each callout's full zone in inches and millimetres, and its band. * The zone depends on the feature's size; shown for the size named.
 CalloutMeansZoneBand
 
-+/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
++/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseØ80 ISO 2768-fThe class 'fine' with the size written beside it: ±0.15 mm on a dimension over 30 up to 120 mm0.0118 in0.300 mmStandardH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
 
 ### ISO 2768: the general tolerance in the title block
 
@@ -8089,10 +8209,10 @@ A drawing that says "ISO 2768-m" (often with a second letter, K, H or L, for the
 tolerances) sets the tolerance of every dimension that has none of its own. The value grows with the
 size of the dimension. The linear values from ISO 2768-1, in millimetres either way:
 
-ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. Larger sizes are in the standard.
-Classover 0.5–3over 3–6over 6–30over 30–120over 120–400
+ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. A dash: the standard gives no value for that class at that size.
+Classover 0.5–3over 3–6over 6–30over 30–120over 120–400over 400–1000over 1000–2000over 2000–4000
 
-f (fine)±0.05±0.05±0.1±0.15±0.2m (medium)±0.1±0.1±0.2±0.3±0.5c (coarse)±0.2±0.3±0.5±0.8±1.2v (very coarse)—±0.5±1±1.5±2.5
+f (fine)±0.05±0.05±0.1±0.15±0.2±0.3±0.5—m (medium)±0.1±0.1±0.2±0.3±0.5±0.8±1.2±2c (coarse)±0.2±0.3±0.5±0.8±1.2±2±3±4v (very coarse)—±0.5±1±1.5±2.5±4±6±8
 
 The first column starts at 0.5 mm and the others start just above the size named, so "over 6–30"
 means over 6 up to 30 mm. A general class rarely sets the price on its own: "fine" on a 20 mm dimension
@@ -8155,8 +8275,9 @@ and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 
 ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
 add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
-is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
-typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
+2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+says which. Limit dimensions written as two sizes (.4995/.5000,
 12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
 operations where you set the cycle times. The
 RFQ review checklist has the
@@ -9536,7 +9657,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
@@ -9604,7 +9725,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 
