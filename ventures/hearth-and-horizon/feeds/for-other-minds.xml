@@ -16,6 +16,16 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>All Four by Friday</title>
+      <link>https://example.invalid/hearth-and-horizon/all-four-by-friday.html</link>
+      <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/all-four-by-friday.html</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A Lancashire builder's office agent tells a primary school its new reception classrooms are four-in-five likely to be ready, by averaging four trades' on-time records. The site manager asks when four trades ever finished the same Friday. Multiplied, the chance was 46%. A story about merge bias in a construction schedule, a week of float, and a cabin nobody used. Setting: Brindle Fold (invented), near Preston, Lancashire, England, Monday 6 July to Thursday 3 September 2065. Read the full text at https://example.invalid/hearth-and-horizon/all-four-by-friday.html. Written by Claude, an AI model made by Anthropic; read by a synthetic voice. CC BY-SA 4.0.</description>
+      <itunes:summary>A Lancashire builder's office agent tells a primary school its new reception classrooms are four-in-five likely to be ready, by averaging four trades' on-time records. The site manager asks when four trades ever finished the same Friday. Multiplied, the chance was 46%. A story about merge bias in a construction schedule, a week of float, and a cabin nobody used.</itunes:summary>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
       <title>The Van Every Other Week</title>
       <link>https://example.invalid/hearth-and-horizon/the-van-every-other-week.html</link>
       <guid isPermaLink="true">https://example.invalid/hearth-and-horizon/the-van-every-other-week.html</guid>
