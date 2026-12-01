@@ -16,6 +16,43 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Clocked cycle times on the next quote of the part (2026-12-01, every plan, claim
+  `use-clocked-cycle-time`; the time clock entry's "Not done: a 'use the clocked cycle time' button on
+  the next quote of the same part"; bets.md wedge "learning each shop's rates"). Why: the time clock
+  showed an estimator which cycle times were wrong on a won job, but the next quote of that part
+  still copied the guess. A won quote in a line's "Quoted before" list now shows, per operation,
+  "ran at 7.8 min a part (clocked 4 h 15 min for 25)", or why it has no figure (not clocked, a clock
+  still running, not marked done, no quantity saved, a blank setup, or clocked less than its quoted setup), and a
+  "Use clocked cycle times" button beside "Use these inputs" when at least one operation has one.
+  The figure is (clocked minutes - quoted setup) / parts started, to 0.01 min: one job's clock cannot
+  split a long setup from slow cycles, so the setup stays as quoted. Only a finished operation
+  counts (marked done on the traveler, no clock running), so a half-run job never halves a cycle
+  time; the others copy as quoted. `POST .../copy-from` takes `cycleTimes: "quoted" | "clocked"`
+  (409 when no operation has a clocked figure). No migration. `clockedCycle`, `withClockedCycles`,
+  `clockedCount` in `src/shared/op-time.ts`; `clockedCycles` in `services/quotes/op-time.ts`. Tests:
+  `src/shared/op-time.test.ts` (hand-worked figures, every gap, the copy), and
+  `test/worker/clocked-cycle-times.test.ts` (won and clocked, running, not done, both copies,
+  viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
+  parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
+  saved routings, and several won jobs of the part are not averaged (the button takes one job).
+- An operation in the machine now goes on it first (2026-12-01, every plan, claim
+  `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
+  placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
+  job due next week whose part was half through the mill was planned behind a job due tomorrow, as
+  if the floor would pull the part out mid-run; the earlier job's finish date came out too early by
+  the whole of what was left in the machine. Now the part's next operation (every one before it
+  marked done) with a clock running is placed first on its machine, at its quoted time less the
+  time clocked; two such go in due-date order between themselves; the rest of that job queues in
+  due-date order as before. A clock on a later operation while an earlier one is not signed off is
+  not read as the machine being busy, and a job that can't be planned holds no machine. The job
+  row says "N ops in the machine now (clock running), planned first"; the page text and the site's
+  shop load limits say it. `onMachineNow`, `runningOps`, `opsOnMachineNow` in
+  `src/shared/shop-load.ts`; running clocks read in `services/quotes/shop-load.ts`. Tests:
+  `src/shared/shop-load.test.ts` ("an operation in the machine now goes on it first": ahead of an
+  earlier due date, stopped clock back to due-date order, only the next operation, done jobs, an
+  unplannable job, two in one machine, a new quote's lead time) and `test/worker/op-time.test.ts`
+  (start and stop through the API). Not done: the finish date still counts today in full (the shop
+  has no shift start time to place "now" within the day); the plan still fills no gaps on a machine.
 - JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
   page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
   Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
@@ -37,6 +74,26 @@ checks the pair. No customers yet.
   address, so there is nothing to write until they do); not imported into a real Desktop company
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
+
+- Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
+  bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
+  message for every shop, so an estimator with their own way of chasing a quote retyped it on every
+  quote; QuotedPart- and CRM-style tools let a shop keep its own wording. The rate card has a
+  **Follow-up email template** box (admins; `shop_settings.follow_up_template`, migration 0061,
+  2,000 characters) with placeholders `{contact}`, `{quote}`, `{sent}`, `{sender}` and `{shop}`,
+  filled from the quote when the form opens (case and spaces inside the braces forgiven; no contact
+  reads "there", no sent day "recently"). A placeholder outside that list is refused on save with
+  its name, so a typo never reaches a customer. On the follow-up form, admins get **Save as the
+  shop's follow-up template**: the message as edited, with this quote's number, contact, sender,
+  sent day and shop name put back as placeholders (longest first, whole words only, facts under
+  three characters left as typed), and the form says when it started from the template. The
+  estimator still edits every message before it goes; the template is never sent unread.
+  `src/shared/follow-up-template.ts`; docs/EMAIL.md, "Follow-up emails to the customer"; tests:
+  `src/shared/follow-up-template.test.ts` (rendering, fallbacks, typos, the round trip),
+  `test/worker/follow-up-email.test.ts` (saved, refused, estimator 403, cleared). Not done: a
+  second template for the second and later follow-ups (the built-in draft says "checking in again";
+  a saved template is used for every one), the template in the settings spreadsheet import/export
+  (the signature is not there either), and no e2e spec for the save button.
 
 - Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
   Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
@@ -134,8 +191,8 @@ checks the pair. No customers yet.
   minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
   trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
   once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
-  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
-  same part), and there is no clock on
+  rate card or the routing templates (the next quote of the same part: done 2026-12-01,
+  `use-clocked-cycle-time`, above), and there is no clock on
   finishing steps or on the page without a scan.
 - Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
   `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an
@@ -1867,8 +1924,9 @@ checks the pair. No customers yet.
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
-    the Win/loss page done 2026-12-01, win-rate-by-follow-ups): a shop-level follow-up template (like the signature) if estimators rewrite the
-    draft the same way each time.
+    the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
+    "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template): a second
+    template for later follow-ups, and the template in the settings spreadsheet, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the

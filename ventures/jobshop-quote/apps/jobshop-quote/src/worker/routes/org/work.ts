@@ -23,6 +23,7 @@ import {
   winLossQuerySchema,
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
+import { ROLE_RANK } from "@shared/enums";
 import { form2SaveSchema } from "@shared/fai-forms";
 import { faiSaveSchema } from "@shared/fai-results";
 import { Hono } from "hono";
@@ -487,6 +488,7 @@ export const quoteRoutes = new Hono<AppEnv>()
         c.req.param("quoteId"),
         c.req.param("lineId"),
         c.req.valid("json").sourceLineId,
+        c.req.valid("json").cycleTimes,
       ),
     ),
   )
@@ -550,7 +552,11 @@ export const quoteRoutes = new Hono<AppEnv>()
   // A follow-up email to the customer about the sent quote, logged as a follow-up once it is sent.
   .get("/:quoteId/follow-up-email", async (c) => {
     const t = c.var.tenant;
-    return c.json(await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId")));
+    return c.json(
+      await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId"), {
+        canSaveTemplate: ROLE_RANK[t.role] >= ROLE_RANK.admin,
+      }),
+    );
   })
   .post("/:quoteId/follow-up-email", est, validate("json", emailFollowUpSchema), async (c) => {
     const t = c.var.tenant;

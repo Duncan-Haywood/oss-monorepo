@@ -99,3 +99,32 @@ describe("describeJobEvent: Texas notices", () => {
     );
   });
 });
+
+// Guards from the 2026-12-01 red-team run: the Florida return reason and the Miller Act claim
+// amount in a notice's history sentence, whose mutants escaped every suite.
+describe("describeJobEvent: Florida and Miller Act notices", () => {
+  it("a returned Florida notice names the reason as § 713.18(3) words it", () => {
+    const returned = (flReturnedAs: "refused" | "not-deliverable") =>
+      describeJobEvent("fl_notice_returned_set", {
+        flRecipient: "owner",
+        flReturnedAs,
+        date: "2026-11-02",
+      });
+    expect(returned("refused")).toBe(
+      "Florida Notice to Owner to the owner: returned refused (§ 713.18(3)), served as of 2026-11-02",
+    );
+    expect(returned("not-deliverable")).toBe(
+      "Florida Notice to Owner to the owner: returned undeliverable (§ 713.18(3)), served as of 2026-11-02",
+    );
+  });
+
+  it("a Miller Act notice states the amount claimed only when one was entered", () => {
+    const base = { millerMethod: "certified-mail" as const, date: "2026-11-15" };
+    expect(describeJobEvent("miller_notice_recorded", { ...base, amountCents: 12_345_00 })).toBe(
+      "Miller Act 90-day notice to the prime contractor recorded as sent by certified mail on 2026-11-15, claiming $12,345.00",
+    );
+    expect(describeJobEvent("miller_notice_recorded", base)).toBe(
+      "Miller Act 90-day notice to the prime contractor recorded as sent by certified mail on 2026-11-15",
+    );
+  });
+});
