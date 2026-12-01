@@ -13,6 +13,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
+  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
+  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
+  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
+  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from home and
+  the AC.L2-3.1.9 page. Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  banner field in the app's SSP for 3.1.9, if shops ask.
 - One evidence file, several requirements (2026-12-01, evidence-per-control-shared-files; growth path "evidence per
   control"): a file uploaded to one requirement can be linked to any other from that requirement's Evidence card
   ("Link a file you already uploaded"), the way the ISO 9001 clauses already shared files. Table stakes: one
