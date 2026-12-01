@@ -7,6 +7,7 @@ import { quoteLabel } from "@shared/quote-label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { OpClock } from "../components/op-time";
 import { Button, Card, ErrorText } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId } from "./layout";
@@ -162,6 +163,7 @@ export function OpDonePage() {
         <p className="text-green-800">Saved. Shop load plans only what is left.</p>
       )}
       {save.error && <ErrorText error={save.error} />}
+      <OpClock orgId={orgId} quoteId={quoteId} lineId={lineId} op={target} editable={editable} />
     </div>,
   );
 }

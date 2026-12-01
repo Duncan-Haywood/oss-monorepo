@@ -270,3 +270,77 @@ has the table; `anhang-bench.mjs` makes it):
 No rule we ran sets a size limit; a receiving portal or mailbox may. The
 paid edition explains INV-073 and INV-074 in English, German, French and
 Dutch.
+
+## Update, 2026-12-01: rounding differences (BR-CO-10 to BR-CO-17)
+
+A trade business that prices gross (2.5 hours at 66.00, sealing tape at 4.99,
+silicone at 8.99, a book at 12.99, VAT included) has to turn those prices into
+net amounts, and that is where the cent goes missing. A German page,
+[Rundungsdifferenz in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-rundungsdifferenz.html),
+takes that invoice as the free creator writes it (net prices to four decimals,
+gross total exactly the shelf prices) and rounds it fifteen other ways, in
+UBL and CII (`rundung-bench.mjs`, bound to the page by its test). What it
+found:
+
+- **One cent off in any total is refused.** Line total, VAT total, gross
+  total or amount due one cent away fails BR-CO-10, BR-CO-14, BR-CO-15 or
+  BR-CO-16.
+- **The VAT per rate is tolerated up to one currency unit.** BR-CO-17 accepts
+  VAT rounded per line (33.05 instead of 33.04), truncated, and even a typo of
+  0.50. At exactly 1.00 the UBL version of the rule refuses and the CII version
+  does not. The checker warns on any difference (INV-038).
+- **No official rule checks quantity times price.** Unit prices rounded to
+  cents with the line amounts left alone pass every official rule; only the
+  checker's own INV-012 sees it.
+- **A 5-cent cash rounding** passes with the rounding amount (BT-114) and
+  fails BR-CO-16 without it.
+
+The measurement also found a bug in the checker. A correct CII invoice with a
+rounding amount was refused under BR-CO-16 because the official rules run in
+the browser on floating-point numbers, where 219.93 + 0.02 is not exactly
+219.95. The checker already loosened such equalities by 1e-7 when they stood
+alone or in a plain `or` chain; CII's BR-CO-16 wraps each alternative in its
+own brackets, which the loosening did not look inside. It does now, in the
+free and the paid edition, and can still only clear a finding, never raise
+one.
+
+Not covered: the checker's own rules do not count decimals (four-decimal
+line amounts, a three-decimal VAT amount) or compare the header line total
+with the lines; the official rules catch all three, so the page's button
+always turns them on.
+
+## Update, 2026-12-01: the code lists (BR-CL)
+
+A `BR-CL` rule fires when a field's value is not on the official list it
+must come from. The official message names only the list
+("UNCL4461", "ISO 6523 ICD"), not what was wrong. Twelve more of them now
+have a page in English, German, French and Dutch (`BR-CL-03` to `-06`,
+`-10`, `-11`, `-16` to `-18`, `-22`, `-24`, `-25`), and we ran 37 changed
+copies of the checker's example invoices through the official EN 16931
+rules to check each page's claims (`rules/rules.test.mjs`, "code-list
+pages"):
+
+- **Case matters, except once.** `eur` fails the currency rule (`BR-CL-04`),
+  `s` fails the VAT category (`BR-CL-17`), `em` fails the electronic
+  address scheme (`BR-CL-25`), and `application/PDF` fails the attachment
+  type (`BR-CL-24`). Only the VAT exemption reason code (`BR-CL-22`) ignores
+  case: `vatex-eu-ae` passes.
+- **A word where a number belongs fails.** `SEPA` as the payment means
+  (`BR-CL-16`; SEPA credit transfer is `58`, and `058` fails too), `GLN` as
+  a party identifier scheme (`BR-CL-10`; it is `0088`), `HRB` as a company
+  register scheme (`BR-CL-11`). A German Handelsregister number has no
+  scheme code: leave the attribute off and the rule does not fire.
+- **The two scheme lists are not the same list.** `9930` (German VAT
+  number) and `EM` (email) are electronic-address codes: right on
+  `cbc:EndpointID`, wrong on a party identifier. SEPA is accepted as an
+  identifier scheme for the seller (a creditor identifier), not the buyer.
+- **AA is not a VAT category in EN 16931.** UNCL 5305 has it for a reduced
+  rate; the European norm keeps ten codes, and a reduced rate is `S` with its
+  own percentage.
+- **The VAT date code differs by syntax.** `35` (delivery date) passes in
+  UBL and fails in CII, where the delivery date is `29`.
+
+The paid edition gives the same explanations with no AI model behind it, so
+an accountant who gets a `BR-CL-16` from a client's portal reads what to
+change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
+`-15`, `-19`, `-20`, `-21`, `-26`) still have no page.

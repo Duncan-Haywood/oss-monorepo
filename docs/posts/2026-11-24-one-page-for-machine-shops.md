@@ -2041,3 +2041,61 @@ plate by the pound from the blank's size, wire and gas as a bought cost a
 shell), checks every figure to the cent and checks the crossover at 4 and 5.
 The app has no rolling model, so the developed length, passes and weld times
 are the estimator's arithmetic, and the guide says so.
+
+## Update, 1 December 2026: cutting a thread or rolling it
+
+A drawing with an external thread on a turned part leaves the estimator a
+choice the RFQ does not make: single-point the thread on the lathe, with no
+extra setup, or turn a smaller blank and roll the thread between dies, with a
+long setup and a much shorter cycle. A new guide, [how to quote thread
+rolling](https://marisstella.app/jobshop/how-to-quote-thread-rolling), quotes
+a made-up 1018 stud with a 3/8-16 thread both ways at 25, 250 and 2,500
+studs:
+
+- **Single-point time is the returns, not the cut.** Twelve passes (ten
+  infeed, two spring) cut for under a hundredth of a minute each, but the
+  made-up retract and return of 0.05 min a pass is 84% of the 0.71 min
+  thread.
+- **Rolling time is the handling.** The dies form the thread in 15 stud
+  revolutions, 0.014 min at the stud's 1,078 rpm; the dies opening and
+  loading the part make up the rest of the 0.19 min.
+- **The setup decides the short run.** The roller's 60 min setup costs
+  $64.17 more than the threading tool's; cutting stays cheaper up to 70
+  studs and rolling wins from 71. At 2,500 studs the made-up price is $3.39
+  each rolled against $4.27 cut.
+
+The site's arithmetic is a small copy of the app's, and a test in Job Shop
+Quote's code prices both routes with the app's costing engine (inserts and
+die wear as bought costs per stud), checks every figure to the cent and the
+crossover at 70 and 71. The app times tapped holes from a CAD model but not
+external threads, so the threading and rolling minutes are the estimator's,
+and the guide says so. Every rate, speed, depth and die figure in it is made
+up and labelled so.
+
+## Update, 1 December 2026: quoting a honed bore by the stock you leave it
+
+A honed bore is priced less by the hone than by the boring before it: the
+stock left on the diameter sets the hone minutes and the stone wear on every
+part. A new guide, [how to quote
+honing](https://marisstella.app/jobshop/how-to-quote-honing), works a made-up
+1045 steel sleeve (2.25 in across, 4 in long, a 1.5000 in through bore) at 10,
+50 and 250, two ways: semi-finish bored and honed from 0.004 in, or
+finish-bored on the lathe first and honed from 0.001 in.
+
+- **Stock is time.** At the made-up removal rate of 0.001 in a minute, the
+  hone spends 5.00 minutes on a sleeve from 0.004 in and 2.00 from 0.001 in;
+  load, gauge and spark-out are a minute of each. The stones follow the
+  stock: 60 cents a sleeve against 15.
+- **The pass has a setup.** The finish-bore pass is 1.47 lathe minutes a
+  sleeve and 15 minutes to prove the bar, so at 10 sleeves the bored route is
+  still cheaper; from 14 sleeves the finish-bored route is ($484.40 against
+  $484.68), and at 250 it is $26.63 each against $28.24.
+- **The saving is only real if the bore is.** If the boring's taper,
+  out-of-round or feed marks are deeper than the stock, the hone reaches size
+  before they clean up and the part is scrap; the guide says so.
+
+Every stock, removal rate, feed, time, stone price and rate in it is made up.
+A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks the crossover either side.
+The app does not time a hone or choose the stock, so that arithmetic is the
+estimator's, and the guide says so.

@@ -15,7 +15,7 @@ January 2054: 1,300,000.
 January 2055: 1,620,000.
 January 2056: 1,920,000.
 
-Beside it the other column, *Wydano*, spent, said 2,340,000. It had been 1,810,000 when she wrote the first number in. Every year the parish had spent money on the wing, and every year the wing had got further away.
+Beside it the other column, *Wydano*, spent, said 2,340,000. It had been 1,330,000 when she wrote the first number in. Every year the parish had spent money on the wing, and every year the wing had got further away.
 
 "Księga," she said, "are you seeing this?"
 
@@ -197,7 +197,7 @@ The corridor still had the coat hooks along one wall at the height of a nine-yea
 
 "Course it is." He went on along the outside wall, round the corner of the building to the south side, and stopped, and looked at it for a long time.
 
-It was a plain wall of red brick gone brown with sixty years of weather, laid in long courses with every fifth course turned end on, the joints raked and a little sunken. Halfway along, at about the height of Agnieszka's shoulder, one brick in a stretcher course had a mark on it, a shallow circle pressed into the face before it was fired, the brickworks' stamp, and beside it, in the mortar of the joint, someone had drawn with a nail or a stick a small cross and two letters, *SP*.
+It was a plain wall of red brick gone brown with more than ninety years of weather, laid in long courses with every fifth course turned end on, the joints raked and a little sunken. Halfway along, at about the height of Agnieszka's shoulder, one brick in a stretcher course had a mark on it, a shallow circle pressed into the face before it was fired, the brickworks' stamp, and beside it, in the mortar of the joint, someone had drawn with a nail or a stick a small cross and two letters, *SP*.
 
 Zdzisław put his thumb on it.
 

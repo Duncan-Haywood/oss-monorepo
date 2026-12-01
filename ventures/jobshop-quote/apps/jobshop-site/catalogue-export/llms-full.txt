@@ -4228,7 +4228,8 @@ see how a quote is built.
 
 Flat parts:
 how to quote surface
-grinding; the turning before the grinder:
+grinding; bores taken to size:
+how to quote honing; the turning before the grinder:
 how to quote CNC turning; the
 heat treat and its minimum:
 how to quote heat treating;
@@ -4629,6 +4630,217 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote thread rolling
+
+Source: https://marisstella.app/jobshop/how-to-quote-thread-rolling
+
+Guide
+
+## How to quote thread rolling
+
+An external thread can be cut on the lathe, one pass at a time, or rolled between
+hardened dies in a fraction of a second. Cutting needs no extra setup; rolling needs a long one and
+then runs far faster. Here is the method for both, one worked example quoted both ways at
+25, 250 and 2,500 studs,
+the quantity where the cheaper route changes, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the thread callout and the part. The size, pitch and class (here
+3/8-16 UNC-2A), the thread length, how close it runs to a shoulder, the material and its
+hardness. Rolling forms the thread by moving metal, so it suits ductile steels, stainless and
+aluminum, not hardened or brittle stock, and the dies cannot reach the last few pitches against
+a shoulder: if the drawing wants full thread there, it is cut, or needs an undercut.
+
+- Turn the right diameter. A cut thread starts from the major diameter. A
+rolled thread starts from the rolling blank diameter, near the pitch diameter, because the dies
+push metal up into the crests; take it from the die maker's chart and hold it close, since the
+blank sets the finished size.
+
+- Single-point: count the passes and time them. Infeed passes = the thread's
+depth ÷ the infeed per pass, plus the spring passes. The spindle turns at surface speed × 12 ÷
+(π × major diameter) rpm and the tool moves one pitch a revolution, so a pass is (thread length
++ approach) ÷ (rpm × pitch) minutes, plus the retract and return.
+
+- Rolled: time the dies. The dies turn the stud at die rpm × die diameter ÷
+blank diameter. The roll takes the stud's revolutions to full depth plus the dwell, divided by
+that rpm; add the dies closing and opening and loading and unloading the part.
+
+- Add what wears and what is set once. The threading insert's edges, or the
+die set's life, as a cost per part. The threading tool's setup on the lathe is short; the
+roller's (dies matched and timed, the rest blade, the infeed, first pieces gauged) is long.
+
+- Quote every quantity both ways. Setups are paid once per run, so repeat the
+sum at each break and quote the route that is cheaper at that quantity, or send the rolling to
+a thread-rolling vendor as an outside service with its own lot minimum.
+
+### A worked example
+
+A stud in 1018 steel, cold drawn round bar, with a 3/8-16 UNC-2A thread 1 in long
+on one end, turned from bar and zinc plated by a vendor. Every number here is made up to
+show the arithmetic; they are not typical speeds, depths, infeeds, die settings, tool
+lives, prices or rates for any lathe, roller, material or region. Use your own.
+
+- Material: the bar blank, 0.5625 in across × 2.625
+in at 0.284 lb/cu in, is 0.185 lb, at
+$1.60 a lb plus 10% for the cut-off and bar ends, with
+a $50.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+40 min setup and 1.4 min a stud to
+turn the shoulder and the threaded end (to 0.375 in for cutting, to 0.334 in
+for rolling: the same minutes either way), chamfer and part off.
+
+- Zinc plate (outside vendor): $0.12 a part, minimum
+$95.00 a lot.
+
+- Bench: $60.00 an
+hour, 0.3 min a stud to check the thread with go and no-go
+ring gauges and pack.
+
+- Markup: 20% on material and on bought inserts
+and dies, 15% on the plating, none on labor (the shop rates are
+taken to hold the margin already); a $150.00 minimum per line.
+
+#### Single-point on the lathe
+
+- Passes: a 0.0383 in thread depth at 0.004 in a pass on
+average is 10 infeed passes, plus 2 spring passes:
+12 in all.
+
+- Each pass: 200 surface ft/min on a 0.375 in diameter is
+2037.2 rpm; at 16 threads an inch the tool moves
+0.0625 in a revolution, 127.3 in/min. 1 in of
+thread plus 0.2 in of approach is 0.0094 min cutting, and
+the retract and return 0.05 min: 0.0594 min a
+pass.
+
+- Each stud: 12 × 0.0594 =
+0.713 min, rounded up to 0.72 min on the
+CNC lathe, after 10 min more setup for the threading tool.
+
+- Insert: $14.00 for 3 edges at
+150 studs an edge is $0.04 a
+stud, rounded up.
+
+The made-up stud with the thread single-pointed. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 studs250 studs2,500 studs
+
+Material (bar)$50.00$81.51$815.15Setups$79.16$79.16$79.16Run time$91.42$914.17$9,141.67Zinc plate (outside)$95.00$95.00$300.00Inserts or dies$1.00$10.00$100.00Cost$316.58$1,179.84$10,435.98Markup$24.45$32.55$228.03Price each$13.65$4.85$4.27Line total$341.25$1,212.50$10,675.00
+
+#### Rolled on a two-die machine
+
+- Stud speed: 6 in dies at 60 rpm turn a
+0.334 in blank at 60 × 6 ÷ 0.334 =
+1077.8 rpm.
+
+- Each stud: 12 revolutions while the dies close to
+full depth and 3 at depth is 15 ÷ 1077.8 =
+0.0139 min rolling; the dies closing and opening, 0.05
+min; loading and unloading, 0.12 min: 0.1839 min, rounded up
+to 0.19 min.
+
+- Thread roller: $80.00 an hour, 60
+min to fit, match and time the dies, set the rest blade and the infeed, and gauge the first
+pieces.
+
+- Dies: a $900.00 set that rolls
+60,000 studs is $0.02 a
+stud, rounded up.
+
+The same stud with the thread rolled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25 studs250 studs2,500 studs
+
+Material (bar)$50.00$81.51$815.15Setups$143.33$143.33$143.33Run time$69.25$692.50$6,925.00Zinc plate (outside)$95.00$95.00$300.00Inserts or dies$0.50$5.00$50.00Cost$358.08$1,017.34$8,233.48Markup$24.35$31.55$218.03Price each$15.30$4.20$3.39Line total$382.50$1,050.00$8,475.00
+
+What the tables show:
+
+- Single-point time is the returns, not the cut. The tool cuts for
+0.0094 min a pass, but the retract and return take
+0.05 min every pass: 84% of the 0.71 min.
+Count the passes; a quote that times one pass at the feed misses most of the thread.
+
+- Rolling time is the handling. The dies form the thread in
+0.0139 min, 8% of the stud's 0.18 min on the
+roller; the rest is the dies opening and the part going in and out. A stud costs
+$0.25 of roller time against $1.14 of
+lathe threading, and the lathe is free for turning.
+
+- The setup decides the short run. Rolling adds $64.17 of
+setup over single-pointing. At 25 studs the line is
+$382.50 rolled against $341.25 cut.
+At 70 studs cutting is still cheaper ($508.20 against
+$508.20); from 71 studs rolling is
+($511.20 against $511.91).
+
+- At volume the gap is the run time. At 250 studs rolled is
+$4.20 each against $4.85; at
+2,500, $3.39 against
+$4.27. Material, turning and the plating are the same either way.
+
+- Minimums still bind the short run. At 25 studs the
+$95.00 plating minimum and the
+$50.00 material minimum are
+46% of the
+single-point cost.
+
+### Mistakes that lose money on jobs you win
+
+- Turning a rolled thread to the major diameter. The dies push metal up, so a
+full-size blank overfills the thread and loads the dies; turn the rolling blank diameter, and
+hold it, because the blank sets the pitch diameter.
+
+- Timing one pass. A thread is many passes, each with a retract and return,
+plus spring passes; on a short thread the returns are most of the time.
+
+- Quoting rolling on a part it cannot do. Hardened or brittle material, a
+full thread right up to a shoulder, or a thin wall that collapses under the dies usually mean
+cutting, or a change agreed with the customer.
+
+- Single-pointing a run rolling would win. In the hundreds the long rolling
+setup pays for itself, and the lathe minutes it frees are worth more than the roller's; check
+both, as above.
+
+- Leaving out the tooling. Inserts and dies wear out. A die set is expensive
+and lasts a long time, so its share per part is small but not zero; put it on the line.
+
+- Forgetting the gauges. A class 2A or 3A thread is checked with ring gauges
+or a thread micrometer; the time, and the gauge itself on a new size, belong on the quote.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out threading or rolling times or choose between them: you type each
+route's minutes as operations on your lathe and roller, as above, and can quote the part twice to
+compare (it times tapped holes from a CAD model, not external threads). Each quote line carries the
+bar from your rate card priced by the pound with its minimum, the lathe, roller and bench each at
+its own rate, the inserts or dies as a bought item per part with your material markup, and the
+plating as an outside service with its lot minimum. Every quantity break follows, every figure
+showing the rate it came from, and a line missing a time or a material is blocked rather than
+priced as if it were free. Both routes above are priced to the cent the app gives for the same
+inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The turning before the thread:
+how to quote CNC turning; small
+turned parts at volume:
+how to quote Swiss
+machining; the plating and its minimum:
+how to quote plating; rolling sent to
+a vendor: how to quote
+outside processing; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, depths, infeeds, die settings, tool lives, prices,
+times and rates in it are made up. Check every quote before you send it.
+
+### Quote your next threaded part this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote broaching
 
 Source: https://marisstella.app/jobshop/how-to-quote-broaching
@@ -4816,6 +5028,193 @@ engineering or financial advice, and the depths, feeds, times, prices and rates 
 Check every quote before you send it.
 
 ### Quote your next keyway job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote honing
+
+Source: https://marisstella.app/jobshop/how-to-quote-honing
+
+Guide
+
+## How to quote honing
+
+A honed bore is priced by how much the hone has to take off. Leave it a lot and
+every part spends minutes on the hone and wears the stones; finish-bore closer on the lathe and the
+hone only cleans up, but the lathe pays for the extra pass and its setup. Here is the method, one
+worked sleeve quoted both ways at 10, 50 and
+250 sleeves, the quantity where the finish-bore
+pass starts to pay, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the bore off the drawing. Its size and tolerance, its length, whether
+it is through or blind, the finish (Ra, and any crosshatch angle or plateau callout), the
+roundness, straightness and taper callouts, the material and hardness, and how it is checked:
+an air gauge, a bore gauge, a profilometer.
+
+- Decide the stock you leave for the hone. Enough to clean up everything the
+boring leaves behind: its taper, out-of-round, bellmouth at the ends and the feed marks, with
+some to spare. More stock is safer for the bore and dearer on the hone.
+
+- Time the hone. Minutes = load, unload and gauge + stock on diameter ÷ the
+diameter your hone takes off a minute in this material with these stones + a spark-out at the end
+for the finish. Take the removal rate from your own jobs, not a catalogue.
+
+- Count the stones. A set of stones removes so much stock, summed over every
+bore, before it is used up. Stone wear a part = the set's price × the stock this part removes ÷
+the stock a set removes. It goes on the quote as a bought cost a part.
+
+- Add the rest of the part. The turning and boring the routes share, a finish
+boring pass and its setup if you leave the hone less, the wash after the honing oil, the material
+with its minimum.
+
+- Quote every quantity both ways. The finish-bore setup is paid once a lot,
+and the hone minutes it saves are saved on every part, so the cheaper route changes with the
+quantity. Repeat the sum at each break and quote the cheaper way of running it.
+
+### A worked example
+
+A sleeve in 1045 steel round bar: 2.25 in across, 4 in long, a
+1.5000 in through bore honed to size within 0.0005 in.
+Every number here is made up to show the arithmetic; they are not typical stocks,
+removal rates, feeds, times, stone prices or rates for any hone, lathe, stone, material or region.
+Use your own drawing and your own times.
+
+- Material: the bar blank, 2.25 in across × 4.125
+in at 0.284 lb/cu in, is 4.658 lb, at
+$1.50 a lb plus 10% for the cut-off and bar ends, with
+a $60.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+45 min setup and 7 min a sleeve to face,
+turn, drill, rough and semi-finish bore, chamfer and part off. Both routes.
+
+- Honing machine: $70.00 an hour, 20 min
+setup to set the mandrel and stones, the stroke and the size, and hone and gauge a first bore;
+0.75 min a sleeve to load, unload and air gauge; it takes 0.001 in
+off the diameter a minute and spends 0.25 min sparking out. A set of stones costs
+$120.00 and removes 0.8 in of stock in all. Both
+routes.
+
+- Bench: $60.00 an hour,
+1 min a sleeve to wash out the honing oil, deburr the bore edges and
+pack. Both routes.
+
+- Markup: 20% on material and on what is bought (the
+stones), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+#### Route 1: bore, then hone off 0.004 in
+
+- Hone time: 0.75 + 0.004 ÷ 0.001 +
+0.25 = 5.00 min a sleeve at
+$70.00 an hour, about $5.83
+a sleeve.
+
+- Stones: $120.00 × 0.004 ÷
+0.8 = $0.60 a sleeve.
+
+#### Route 2: finish-bore, then hone off 0.001 in
+
+- Finish-bore pass: (0.1 + 4) in ÷ 3
+in/min + 0.1 min to back out = 1.467 min, typed
+as 1.47 min a sleeve on the lathe at
+$95.00 an hour, about $2.33 a sleeve, plus
+15 min to load the finish bar, set its size and prove a first bore.
+
+- Hone time: 0.75 + 0.001 ÷
+0.001 + 0.25 = 2.00 min
+a sleeve, about $2.33.
+
+- Stones: $120.00 × 0.001 ÷
+0.8 = $0.15 a sleeve.
+
+The made-up sleeve bored and honed from the bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 sleeves50 sleeves250 sleeves
+
+Hone minutes a sleeve5.005.005.00
+Material (bar)$76.86$384.28$1,921.41Setups$94.58$94.58$94.58Run time$179.16$895.84$4,479.16Bought (stone wear)$6.00$30.00$150.00Cost$356.60$1,404.70$6,645.15Markup$16.57$82.86$414.28Price each$37.32$29.76$28.24Line total$373.20$1,488.00$7,060.00
+
+The same sleeve finish-bored on the lathe, then honed from the finish-bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 sleeves50 sleeves250 sleeves
+
+Hone minutes a sleeve2.002.002.00
+Material (bar)$76.86$384.28$1,921.41Setups$118.33$118.33$118.33Run time$167.44$837.22$4,186.04Bought (stone wear)$1.50$7.50$37.50Cost$364.13$1,347.33$6,263.28Markup$15.67$78.36$391.78Price each$37.98$28.52$26.63Line total$379.80$1,426.00$6,657.50
+
+What the tables show:
+
+- The stock is the hone's price. Route 1 spends about
+$6.43 a sleeve on hone time and stones; route 2 spends about
+$4.81 on the finish-bore pass, hone time and stones together,
+about $1.62 less a sleeve before markup.
+
+- The pass has a setup. The 15 min to prove the finish bar is
+about $23.75 a lot, so at 10 sleeves
+route 1 is still cheaper: $37.32 each against
+$37.98.
+
+- Finish boring pays from 14 sleeves. At 13 the bored
+route is still cheaper ($456.82 against $458.25
+finish-bored); from 14 sleeves the finish-bored route is cheaper
+($484.40 against $484.68).
+
+- Quote the route you will run. At 50 sleeves the
+finish-bored route is $28.52 each against
+$29.76; at 250,
+$26.63 against $28.24. A
+lathe dearer than this one, or a hone that removes faster, moves the crossover up or makes it
+vanish: run your own numbers.
+
+### Mistakes that lose money on jobs you win
+
+- Leaving too little stock to save hone time. If the bore's taper, out-of-round
+or feed marks are deeper than the stock, the hone reaches size before they clean up, and the part
+is scrap. The saving in route 2 is only real if your finish boring holds the bore that well.
+
+- Timing the hone from the stock alone. Load, gauge and the spark-out are on
+every part, and on a short stock they are most of the time.
+
+- Pricing the stones as free. Stones wear in proportion to the stock they take
+off; a part that takes four times the stock uses four times the stone.
+
+- Forgetting the wash. Honing oil and swarf have to come out of the bore before
+the part is measured or packed, on every part.
+
+- One removal rate for every job. Hardened steel, cast iron, bronze, a blind
+bore or a fine finish change the rate and the stone; time them from your own jobs.
+
+- Quoting only one route. Below the crossover the bored route is cheaper; above
+it the finish-bored one is. Quote the route you will run at that quantity.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out stock, hone times, stone wear or crossovers: you type the minutes
+a sleeve as an operation on your hone or lathe, as above, and can quote the sleeve twice to compare.
+What it does: each quote line carries the bar from your rate card priced by the pound with its
+minimum, the lathe, hone and bench each at its own rate, and the stone wear as a bought cost a part.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The sleeve before the hone:
+how to quote CNC turning;
+outside diameters ground to size:
+how to quote cylindrical
+grinding; how tight is tight:
+machining tolerances read as
+zones; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the stocks, removal rates, feeds, times, prices and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next honed bore this way
 
 The Early access plan is free and needs no card.
 
@@ -5952,8 +6351,12 @@ Diameters ground after the lathe:
 how to quote cylindrical
 and centerless grinding; gears cut from a turned blank:
 how to quote gear hobbing;
+external threads cut or rolled:
+how to quote thread rolling;
 a keyway through the bore:
 how to quote broaching;
+a bore honed to size:
+how to quote honing;
 stainless parts passivated in house:
 how to quote passivation.
 
@@ -6176,7 +6579,9 @@ cent the app gives for the same inputs, both ways, and its crossover is checked,
 code. You can see how a quote is built.
 
 For lathe work in general, see how to
-quote CNC turning and lathe parts; for choosing between machines on a milled part,
+quote CNC turning and lathe parts; for external threads cut or rolled,
+how to quote thread rolling;
+for choosing between machines on a milled part,
 how to quote 5-axis machining;
 for the breaks themselves, quantity price
 breaks; for passivation and plating lots,
@@ -7676,7 +8081,7 @@ this table matches what it shows.
 Each callout's full zone in inches and millimetres, and its band. * The zone depends on the feature's size; shown for the size named.
 CalloutMeansZoneBand
 
-+/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
++/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseØ80 ISO 2768-fThe class 'fine' with the size written beside it: ±0.15 mm on a dimension over 30 up to 120 mm0.0118 in0.300 mmStandardH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
 
 ### ISO 2768: the general tolerance in the title block
 
@@ -7684,10 +8089,10 @@ A drawing that says "ISO 2768-m" (often with a second letter, K, H or L, for the
 tolerances) sets the tolerance of every dimension that has none of its own. The value grows with the
 size of the dimension. The linear values from ISO 2768-1, in millimetres either way:
 
-ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. Larger sizes are in the standard.
-Classover 0.5–3over 3–6over 6–30over 30–120over 120–400
+ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. A dash: the standard gives no value for that class at that size.
+Classover 0.5–3over 3–6over 6–30over 30–120over 120–400over 400–1000over 1000–2000over 2000–4000
 
-f (fine)±0.05±0.05±0.1±0.15±0.2m (medium)±0.1±0.1±0.2±0.3±0.5c (coarse)±0.2±0.3±0.5±0.8±1.2v (very coarse)—±0.5±1±1.5±2.5
+f (fine)±0.05±0.05±0.1±0.15±0.2±0.3±0.5—m (medium)±0.1±0.1±0.2±0.3±0.5±0.8±1.2±2c (coarse)±0.2±0.3±0.5±0.8±1.2±2±3±4v (very coarse)—±0.5±1±1.5±2.5±4±6±8
 
 The first column starts at 0.5 mm and the others start just above the size named, so "over 6–30"
 means over 6 up to 30 mm. A general class rarely sets the price on its own: "fine" on a 20 mm dimension
@@ -7750,8 +8155,9 @@ and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 
 ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
 add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
-is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
-typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
+2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+says which. Limit dimensions written as two sizes (.4995/.5000,
 12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
 operations where you set the cycle times. The
 RFQ review checklist has the
@@ -8229,8 +8635,10 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote cylindrical grinding
 - How to quote deburring
 - How to quote gear hobbing
+- How to quote thread rolling
 - How to quote laser marking
 - How to quote broaching
+- How to quote honing
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
@@ -8674,6 +9082,7 @@ Start free
 - "Email a follow-up" drafts a short note to the customer from the quote; you edit it and send it as a reply in the quote email's thread, with the PDF again if you like, and it is logged with the next day
 - One email each morning to each estimator listing their own quotes due, and another listing quotes that expire today or tomorrow
 - Quotes expire the day after their valid-until day, and Revise starts the next revision
+- The Win/loss page shows the win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
 
 ### What it does not do yet
 
@@ -8743,6 +9152,7 @@ Start free
 - Win rate and won value by customer, material, machine and markup band, over 90 days, 12 months or all time
 - Win rate by month and by estimator, by the routing a line was built from, and by part family
 - The cost-weighted markup of won against lost quotes, and lost reasons tallied
+- Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss
 - "What price did we win at": each part's won and lost quotes with every quantity break's unit price
 - A CSV download of the report
 
@@ -8818,10 +9228,11 @@ Start free
 - Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box
 - The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed
 - A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it
+- A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under
 
 ### What it does not do yet
 
-- A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation
+- A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll
 - A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone
 - Won quotes only
 
@@ -9041,7 +9452,7 @@ Start free
 - The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too
 - The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
-- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
+- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date, balanced to the cent and saved in the Windows encoding Desktop reads
 - A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines
 - Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice
 - Remembers how your books spell each customer ("Example Robotics, LLC" for the quote's "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer
@@ -9126,7 +9537,7 @@ Start free
 
 ### What it does not do yet
 
-- An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type
+- An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
@@ -9144,7 +9555,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Is this a full scheduling system?
 
-No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.
+No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card, and the floor can clock each operation from the traveler's QR code to compare actual hours with quoted ones; it does not move jobs around for you.
 
 ### Is Job Shop Quote new?
 
@@ -9194,7 +9605,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 

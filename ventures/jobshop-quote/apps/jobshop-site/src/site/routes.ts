@@ -336,11 +336,31 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-thread-rolling",
+      label: "How to quote thread rolling",
+      title: `How to quote thread rolling vs single-point threading · ${SITE_NAME}`,
+      description:
+        "Quote external threads cut or rolled: passes and returns on the lathe, stud rpm from the dies, rolling blank diameter, die life, setups and where rolling wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-broaching",
       label: "How to quote broaching",
       title: `How to quote broaching: push broach vs single point · ${SITE_NAME}`,
       description:
         "Quote keyway broaching: push broach passes and shims, single-point strokes on the lathe, a broach bought for the job, and the quantity where it pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-honing",
+      label: "How to quote honing",
+      title: `How to quote honing: stock, hone time and stones · ${SITE_NAME}`,
+      description:
+        "Quote a honed bore: hone minutes from the stock on diameter, stone wear a part, a finish-bore pass to leave less, and the quantity where it pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

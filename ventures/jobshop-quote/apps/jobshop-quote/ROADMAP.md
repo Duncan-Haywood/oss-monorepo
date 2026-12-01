@@ -16,6 +16,33 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
+  `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
+  imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements
+  even though its due date says Net 30, so each one was opened and fixed by hand. The single and
+  batch Desktop cards have a **Terms** field (placeholder "e.g. Net 30", from the chosen due days,
+  never written unless typed); it goes in a new `TERMS` column after `DUEDATE` on every TRNS row,
+  as the shop's Terms list names it, refused over 31 characters rather than cut. The due date stays
+  in `DUEDATE` (imports do not compute it from terms). docs/QUICKBOOKS.md, "Payment terms"; tests:
+  `src/shared/qbd-iif.test.ts` ("payment terms"), `test/worker/quickbooks.test.ts`,
+  `test/worker/quickbooks-batch.test.ts`. Not done: the bill-to address (quotes keep no customer
+  address, so there is nothing to write until they do); not imported into a real Desktop company
+  file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
+  the list has).
+
+- Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
+  Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
+  "By follow-ups logged" (decided quotes by how many follow-ups were logged before the decision:
+  none, 1, 2, 3 or more, in that fixed order; follow-ups logged after the decision are not counted)
+  and the median whole days from sending to a win and to a loss. The rows stay hidden until the
+  window holds a decided quote with a follow-up, so a shop that never logs one sees only "Time to
+  decision"; quotes never sent, and decisions dated before the send, are left out of the medians.
+  The CSV gains "Follow-ups logged" and "Days sent to decision". One grouped count query with the
+  report's own filter (no IN list), no migration. `byFollowUps`, `decisionDays`, `daysToDecision`,
+  `followUpLabel` in `src/shared/win-loss.ts`; unit tests (buckets, hidden rows, medians, 23 hours
+  is 0 days, CSV) and a worker test (a note after the decision not counted, days, another shop).
+  The site's win/loss module page lists it. Not done: response time to the customer's first reply
+  (needs inbound email on), and whether a second follow-up changes the rate on real shops' data.
 - Paperless Parts alternative page (2026-12-01, front door, claim `paperless-parts-alternative`):
   https://marisstella.app/jobshop/paperless-parts-alternative. Why: "Paperless Parts alternative" is a
   buyer's search the site had no page for (other bets have one per rival). Every Paperless Parts row
@@ -60,6 +87,47 @@ checks the pair. No customers yet.
   1, 2, 3. Tests: `src/shared/settings-import.test.ts` ("work order series"). Not done: a preview
   of the next number beside the fields.
 
+- Time clock per operation (2026-12-01, every plan, claim `op-time-clock`; migration 0060; the traveler
+  QR codes' "Not done"; bets.md wedge "learning each shop's rates"). Why: the quote's cycle times are the
+  estimator's guess, and nothing told the shop which guesses were wrong, so the next quote of a similar
+  part repeated them. The traveler's QR code page now has a clock under "Mark done": "Start the clock on
+  Op 20", then "Stop the clock" (running since 9:14, 42 min). Starting another operation, on this job or
+  another, stops the one running, as a punch clock does, so a member has one clock at a time; two
+  members can clock the same operation at once. The won quote gets a "Time on the floor" card: every
+  operation with its quoted time (setup + cycle x parts started, the figure shop load books, from the
+  traveler's quantity rule) beside the clocked time and the percent over or under, a total over the
+  operations both quoted and clocked (so an unquoted or untimed one cannot skew it), clocks running
+  over 12 hours flagged as probably left on, stretches on an operation the estimate no longer has set
+  aside, and the list of stretches (who, when, how long) with Delete for corrections (estimators).
+  `op_time_entries` (one row a stretch, `ended_at` null while running); `GET /quotes/:id/job/op-time`
+  (any member), `POST` `{ lineId, op, action: "start" | "stop" }` and `DELETE .../op-time/:entryId`
+  (estimators): 409 on a quote not won, a shipped job (a running clock can still be stopped) or a stop
+  with no clock of the caller's running there; 400 past the part's operations, op 0, a fraction, an
+  unknown action or an extra field; 403 viewers; 404 other shops; at most 2,000 stretches a job. Privacy
+  policy 2026-12-01.1 names it; the site's job traveler and shop load pages say it. Arithmetic in
+  `src/shared/op-time.ts` (percent as (actual - quoted) x 100 / quoted: 215 / 200 - 1 is 0.07499... in
+  floating point and rounded a true 7.5% to 7). Tests: `src/shared/op-time.test.ts` (hand-worked
+  minutes, percent, the running clock, orphans, the 12-hour flag), `test/worker/op-time.test.ts` (D1 round
+  trip, quoted minutes after the quantity is saved, one clock per member across jobs, two members at
+  once, delete, every refusal, roles, tenants). Not done: the clocked hours do not yet feed back into the
+  rate card or the routing templates (a "use the clocked cycle time" button on the next quote of the
+  same part), and there is no clock on
+  finishing steps or on the page without a scan.
+- Shop load books only what is left of an operation under way (2026-12-01, every plan, claim
+  `shop-load-clocked-remaining`; the time clock entry's "Not done: the shop load still counts an
+  operation under way in full"). Why: a job four hours into an eight-hour mill op held the mill for
+  all eight until someone marked the op done, so every lead time behind it came out a day long. Now
+  an operation not marked done books its quoted minutes less the minutes clocked on it (running
+  clocks to now, this shop's rows only, shipped jobs skipped). One clocked past its quote books
+  nothing left and the job row says "N ops clocked past the quote, not marked done: check the
+  floor", since the plan cannot know how long the machine stays on it; time on an op already marked
+  done changes nothing. The job row also shows the hours taken off. Model in `src/shared/shop-load.ts`
+  (`workLeft`), clocks summed in `services/quotes/shop-load.ts`; page text and the site's shop load
+  module page say it. Tests: `src/shared/shop-load.test.ts` ("time clocked on operations under
+  way": part-clocked, past the quote, done ops, odd figures, blank cycle, lead time moving up),
+  `test/worker/op-time.test.ts` ("clocked time on the shop load": D1 round trip, another org's row
+  ignored, op marked done). Not done: the finish date still assumes the remaining time starts at the
+  start of today (a clock running now is not placed at its current hour).
 - Next work order preview (2026-12-01, every plan, claim `work-order-preview`; the work order
   series entry's "Not done: a preview of the next number beside the fields"). Why: the hint named
   only the series' first number, so a shop moving over from an ERP learned what its next job would
@@ -1262,6 +1330,26 @@ checks the pair. No customers yet.
   same decimals, at least two, close together) are read as the zone between them. The
   /machining-tolerances guide prints the IT table, held to the reader's by
   `test/unit/site-tolerance-example.test.ts`; `test/e2e/18-tolerance-check.spec.ts` covers the quote line.
+- Tolerance check, ISO 2768 at its size (2026-12-01, every plan, claim `iso-2768-at-size`; Next
+  item 16's "ISO 2768 at the dimension's size when a tolerance line pairs a size with the class").
+  Why: every ISO 2768 class was read at its 6-30 mm value, so "Ø80 ISO 2768-f" showed ±0.1 mm when the
+  standard gives ±0.15 mm there, and "ISO 2768-f at 2" hid that fine is ±0.05 mm on a small feature.
+  The reader now holds ISO 2768-1 table 1 for linear dimensions in full (eight size ranges, 0.5 to
+  4000 mm, `ISO2768_LINEAR_MM`) and reads a size written before the class ("Ø40 ISO 2768-m", "120 mm
+  per ISO 2768-f", "40: ISO 2768-c") or after it ("ISO 2768-m at 40", "@ Ø1500 mm"), in mm unless
+  marked in inches or written inch-style in an inch text, as fits are. The note names the range ("for
+  30-120 mm (ISO 2768-1)"). A number another read owns (±0.1), a scale (1:2), a thread (M40) or a
+  temperature (at 20 °C) is not a size; where the table has no value (fine over 2000 mm, very coarse
+  up to 3 mm, outside 0.5-4000 mm) the class is read at the 6-30 mm value, flagged as assumed, as
+  before. The /machining-tolerances guide prints all eight columns, and its new "Ø80 ISO 2768-f"
+  example runs through the reader (`test/unit/site-tolerance-example.test.ts` now holds the whole
+  table to the reader's). Values: ISO 2768-1:1989 table 1, as the guide already printed for the first
+  five ranges; the three larger ranges (400 to 4000 mm) are the same table's, written from the
+  standard as widely reproduced and not re-read against a copy this run (the proxy refused outside
+  hosts): check them against ISO 2768-1 when a run can. Tests: `src/shared/tolerance.test.ts`
+  ("ISO 2768 at the size written with the class"). Not done: a size from the drawing's own dimension
+  text (each untoleranced dimension at its own range).
+
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
   a draft of the characteristic list AS9102 Form 3 holds, numbered in reading order so the numbers
@@ -1738,9 +1826,8 @@ checks the pair. No customers yet.
     Plus and Advanced companies, and an estimate at "Mark sent" for shops that keep quotes in
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
-    quote and sent threaded, done 2026-11-28): follow-up counts and response time on the Win/loss
-    page (does a second follow-up change the win rate?) once shops have a few months of logged
-    follow-ups; a shop-level follow-up template (like the signature) if estimators rewrite the
+    quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
+    the Win/loss page done 2026-12-01, win-rate-by-follow-ups): a shop-level follow-up template (like the signature) if estimators rewrite the
     draft the same way each time.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
@@ -1758,10 +1845,10 @@ checks the pair. No customers yet.
     preview, if shops send them.
 
 16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
-    callout's size, limit dimensions): the tolerances read from a drawing PDF's dimension text (not
-    only the labelled tolerance line; `fai-characteristics.ts` already finds them), ISO 2768 at the
-    dimension's size when a tolerance line pairs a size with the class, and band limits an admin can
-    set per shop, if shops ask.
+    callout's size, limit dimensions; ISO 2768 at the size written with the class done 2026-12-01,
+    iso-2768-at-size): the tolerances read from a drawing PDF's dimension text (not only the labelled
+    tolerance line; `fai-characteristics.ts` already finds them), and band limits an admin can set per
+    shop, if shops ask.
 
 17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done

@@ -42,7 +42,10 @@ test("the four documents Paddle reads are served, each with its title and versio
     assert.ok(html.includes(`Version ${versionOf(md)}`), `${d.path} shows its version`);
     assert.match(html, /<link rel="canonical"/, `${d.path} is indexable`);
     // platform/pages/check.mjs refuses a description over a search result's 160 characters.
-    assert.ok(d.description.length <= 160, `${d.path} description is ${d.description.length} chars`);
+    assert.ok(
+      d.description.length <= 160,
+      `${d.path} description is ${d.description.length} chars`,
+    );
   }
 });
 

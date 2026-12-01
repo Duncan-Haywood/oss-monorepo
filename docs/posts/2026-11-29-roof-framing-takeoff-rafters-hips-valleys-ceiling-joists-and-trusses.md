@@ -91,6 +91,12 @@ stay in the count either way; notching them for lookouts or dropping the gable w
 call, and the nails and hangers for the rake are not counted. Trusses leave the rake to the truss
 maker, and a hip roof has none.
 
+What the rake costs in lumber depends on whether the blocks fit in offcuts. On 12 gable roofs (24
+to 36 ft wide, 4:12 to 8:12; [gable overhang framing, counted](https://marisstella.app/wall-framing-takeoff/gable-overhang-framing.html)),
+a 12 in ladder added **3.1 to 4.8%** to the roof framing bought, and on 8 of the 12 the only new
+boards were the 4 barges. A 24 in rake on lookouts added **8.9 to 10.8%**, 62 to 198 ft more than
+a ladder at the same rake, because each lookout runs back past the gable wall to the third rafter.
+
 ## The birdsmouth: when the seat cut takes too much rafter
 
 Each rafter sits on the wall plate with a notch: a level seat and a plumb cut. The plumb cut is the

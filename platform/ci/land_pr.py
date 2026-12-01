@@ -15,7 +15,10 @@ one command per step:
     (--body "text" works in place of --body-file; --draft is the default and
     may be written out: two sessions on 2026-11-30 guessed both flags.)
     python3 platform/ci/land_pr.py checks [N] [--ready] [--wait 900]  # check runs on the head
-    python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
+    python3 platform/ci/land_pr.py merge [N] [--allow-red NAME]    # ready + squash-merge
+    (merge refuses a head whose latest run of any check is red, required or
+    not; --allow-red NAME, repeatable, merges past that one check: say why in
+    the run record.)
 
 Mark the PR ready when the work is pushed, not at the merge: `checks --ready
 --wait 1800`. Readying fires `ready_for_review`, which restarts the required
@@ -58,9 +61,46 @@ def gh(path, method="GET", fields=None, runner=subprocess.run):
         stdin = json.dumps(fields)
     proc = runner(cmd, input=stdin, capture_output=True, text=True)
     if proc.returncode != 0:
-        raise ApiError(f"gh api {method} {path}: {(proc.stderr or proc.stdout).strip()[:500]}")
+        msg = (proc.stderr or proc.stdout).strip()[:500]
+        if "rate limit" in msg.lower():
+            msg += rate_limit_hint(runner)
+        raise ApiError(f"gh api {method} {path}: {msg}")
     out = (proc.stdout or "").strip()
     return json.loads(out) if out else {}
+
+
+WAIT_CMD = ("python3 platform/ci/wait_for.py --timeout {secs} --until "
+            "'test $(gh api rate_limit --jq .resources.core.remaining) -gt 100'")
+
+
+def rate_limit_hint(runner=subprocess.run, pushed=True):
+    """Every session shares one token's hourly REST budget; a raw 403 tells a run
+    nothing (13 friction reports, 2026-11-30 to 12-01). Say when it resets and
+    how to wait. `rate_limit` itself costs nothing against the limit. `pushed`
+    is False for the read-only listers (stalled_prs.py, owner_held_prs.py)."""
+    safe = "Your branch is pushed, so nothing is lost: " if pushed else ""
+    proc = runner(["gh", "api", "rate_limit", "--jq", ".resources.core"],
+                  input=None, capture_output=True, text=True)
+    try:
+        core = json.loads(proc.stdout)
+        reset, remaining = int(core["reset"]), int(core["remaining"])
+    except (ValueError, TypeError, KeyError):
+        return ("\nThe shared GitHub token's hourly REST budget is spent; it resets within the hour. "
+                + ("Your branch is pushed: " if pushed else "") + "rerun this command after the reset.")
+    if remaining > 100:
+        # 2026-12-01 (#21055): a 403 "rate limit exceeded for user ID" came back while rate_limit
+        # read 15000 left, and 9 s apart it read 0 then 15000: the reading need not describe the
+        # bucket that refused (a secondary limit, or another token behind the proxy), so waiting on
+        # it passes at once. Retry the command itself after a fixed wait instead.
+        return (f"\nGitHub refused with a rate limit, yet rate_limit reads {remaining} left, so that reading "
+                "does not describe the limit hit (a secondary limit, or another token): waiting on it "
+                "returns at once. Wait about 5 minutes (in the background: python3 platform/ci/wait_for.py "
+                f"--timeout 360 --until 'test $(date +%s) -ge {int(time.time()) + 300}') and rerun this command.")
+    secs = max(0, reset - int(time.time())) + 60
+    at = time.strftime("%H:%M UTC", time.gmtime(reset))
+    return (f"\nThe shared GitHub token's hourly REST budget is spent ({remaining} left); it resets at {at} "
+            f"(in {secs // 60} min). {safe}wait (run it in the background) with\n  "
+            + WAIT_CMD.format(secs=secs) + "\nthen rerun this command.")
 
 
 def git(*args):
@@ -88,8 +128,22 @@ def resolve(repo, number, api=gh):
     return pr
 
 
+def latest_runs(runs):
+    """The newest run of each check name. Marking a draft ready reruns the gates in a new check
+    suite, and the old suite's run of the same name ends `cancelled`; counting it stopped
+    `checks --ready --wait` at once with RED risk-review while the rerun sat queued (#21055,
+    2026-12-01). Run ids grow with time, so the highest id per name is the live one."""
+    best = {}
+    for r in runs:
+        name = r.get("name")
+        if name not in best or (r.get("id") or 0) > (best[name].get("id") or 0):
+            best[name] = r
+    return list(best.values())
+
+
 def summarize_checks(runs):
     """(state, lines): state is 'red', 'pending' or 'green'."""
+    runs = latest_runs(runs)
     lines, red, pending = [], [], []
     for r in runs:
         if r.get("status") != "completed":
@@ -213,9 +267,37 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
         sleep(min(60, max(1, deadline - clock())))
 
 
+# A red check that is not required still lets GitHub merge. PR #20992 merged
+# with `seller-books (lint, types, tests, build, migrations)` red on one
+# unformatted line; the production deploy runs the same `biome ci .`, so it
+# failed on every merge after it (five runs on 2026-12-01, PR #21023 the fix)
+# and nothing merged to bet #5 went live. Superseded runs end "cancelled", so
+# only the newest run of each check counts, and a cancelled one does not.
+MERGE_RED = RED - {"cancelled", "stale"}
+
+
+def red_at_merge(runs, allowed=()):
+    """Names whose newest check run ended red, minus the allowed ones."""
+    newest = {}
+    for r in runs:
+        name = r.get("name")
+        if name not in newest or (r.get("id") or 0) > (newest[name].get("id") or 0):
+            newest[name] = r
+    return sorted(name for name, r in newest.items()
+                  if r.get("status") == "completed" and r.get("conclusion") in MERGE_RED
+                  and name not in set(allowed))
+
+
 def cmd_merge(a, api=gh):
     pr = resolve(a.repo, a.number, api)
     n = pr["number"]
+    red = red_at_merge(check_runs(a.repo, pr["head"]["sha"], api), getattr(a, "allow_red", None) or ())
+    if red:
+        print(f"land_pr: not merging #{n}: red on head {pr['head']['sha'][:9]}: " + ", ".join(red)
+              + ". A red check GitHub does not require still breaks what runs it after the merge "
+              "(a deploy, the next PR). Fix it, or rerun a flaky one; --allow-red NAME merges past "
+              "a check you have shown is unrelated (say why in the run record).", file=sys.stderr)
+        return 1
     if ready(a.repo, pr, api):
         print("note: readying restarts the required checks on this head; if the merge "
               "is refused, run `checks --wait 1800` and merge again (next time, "
@@ -255,6 +337,8 @@ def main(argv=None):
     m = sub.add_parser("merge")
     m.add_argument("number", nargs="?", type=int)
     m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
+    m.add_argument("--allow-red", action="append", default=[], metavar="NAME",
+                   help="merge even though this check's newest run is red (repeatable)")
     a = p.parse_args(argv)
     a.repo = a.repo or repo_from_url(git("remote", "get-url", "origin")) or DEFAULT_REPO
     try:

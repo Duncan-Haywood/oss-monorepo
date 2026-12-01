@@ -88,6 +88,14 @@ import {
   type LoadCheck,
   priceHeatTreatingExample,
 } from "./heat-treating-example";
+import {
+  finishBorePaysFrom,
+  EXAMPLE as HONE_EXAMPLE,
+  type HoneBreak,
+  type HoneQuote,
+  quoteRoute as honeQuoteRoute,
+  priceHoningExample,
+} from "./honing-example";
 import { type Html, html } from "./html";
 import {
   dxfMeasures as dxfLaserMeasures,
@@ -218,6 +226,13 @@ import {
   crossoverQuantity as swissCrossover,
   type TimedSwissCut,
 } from "./swiss-example";
+import {
+  priceThreadRollingExample,
+  priceThreadRoute,
+  rollingFrom,
+  EXAMPLE as THREAD_EXAMPLE,
+  type ThreadBreak,
+} from "./thread-rolling-example";
 import {
   ISO2768_RANGES,
   ISO2768_ROWS,
@@ -5496,7 +5511,8 @@ export function cylindricalGrindingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>Flat parts:
     <a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote surface
-    grinding</a>; the turning before the grinder:
+    grinding</a>; bores taken to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>; the turning before the grinder:
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; the
     heat treat and its minimum:
     <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
@@ -5511,6 +5527,251 @@ export function cylindricalGrindingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make when a drawing calls out an external thread ("how
+ * to quote thread rolling", "thread rolling vs thread cutting cost", "single point threading cycle
+ * time", "thread rolling cycle time"). Method plus one made-up 1018 stud with a 3/8-16 thread quoted
+ * single-pointed on the lathe (infeed and spring passes, rpm from the threading speed, one pitch a
+ * revolution, the retract and return on every pass, insert edges per stud) and rolled on a two-die
+ * cylindrical machine (the blank turned to the rolling diameter, the stud's rpm from the dies, the
+ * revolutions to full depth and the dwell, the handling, die life per stud), priced in
+ * ./thread-rolling-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-thread-rolling-example.test.ts), with the quantity where rolling
+ * becomes the cheaper quote. No industry figures are quoted.
+ */
+export function threadRollingGuidePage(ctx: RenderContext): Html {
+  const e = THREAD_EXAMPLE;
+  const r = priceThreadRollingExample(e);
+  const from = rollingFrom(e);
+  const st = r.singlePointTime;
+  const rt = r.rollingTime;
+  const [sSmall, sMid, sLarge] = r.singlePoint.breaks;
+  const [rSmall, rMid, rLarge] = r.rolling.breaks;
+  if (!sSmall || !sMid || !sLarge || !rSmall || !rMid || !rLarge || from === null || from < 2)
+    throw new Error("the thread rolling guide example quotes three quantities both ways");
+  const at = (route: typeof r.singlePoint, q: number) => {
+    const [b] = priceThreadRoute(e, route.operations, route.extras, [q]);
+    if (!b) throw new Error("the thread rolling guide prices the crossover");
+    return b;
+  };
+  const sBefore = at(r.singlePoint, from - 1);
+  const rBefore = at(r.rolling, from - 1);
+  const sAt = at(r.singlePoint, from);
+  const rAt = at(r.rolling, from);
+  const s = e.singlePoint;
+  const ro = e.rolling;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const rateCents = (i: number) => e.machines[i]?.hourlyRateCents ?? 0;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const returnShare = Math.round(((st.passes * s.returnMinutesPerPass) / st.minutesExact) * 100);
+  const rollShare = Math.round((rt.rollMinutes / rt.minutesExact) * 100);
+  const threadCents = (st.minutes / 60) * rateCents(s.machine);
+  const rollCents = (rt.minutes / 60) * rateCents(ro.machine);
+  const extraSetupCents = rSmall.setupCents - sSmall.setupCents;
+  const lines: [string, (b: ThreadBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Zinc plate (outside)", (b) => usdCents(b.finishingCents)],
+    ["Inserts or dies", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, breaks: readonly ThreadBreak[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${breaks.map((b) => html`<th scope="col">${qty(b.quantity)} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote thread rolling</h1>
+    <p class="lead">An external thread can be cut on the lathe, one pass at a time, or rolled between
+    hardened dies in a fraction of a second. Cutting needs no extra setup; rolling needs a long one and
+    then runs far faster. Here is the method for both, one worked example quoted both ways at
+    ${qty(sSmall.quantity)}, ${qty(sMid.quantity)} and ${qty(sLarge.quantity)} ${plural(sLarge.quantity)},
+    the quantity where the cheaper route changes, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the thread callout and the part.</strong> The size, pitch and class (here
+      ${e.threadCallout}), the thread length, how close it runs to a shoulder, the material and its
+      hardness. Rolling forms the thread by moving metal, so it suits ductile steels, stainless and
+      aluminum, not hardened or brittle stock, and the dies cannot reach the last few pitches against
+      a shoulder: if the drawing wants full thread there, it is cut, or needs an undercut.</li>
+      <li><strong>Turn the right diameter.</strong> A cut thread starts from the major diameter. A
+      rolled thread starts from the rolling blank diameter, near the pitch diameter, because the dies
+      push metal up into the crests; take it from the die maker's chart and hold it close, since the
+      blank sets the finished size.</li>
+      <li><strong>Single-point: count the passes and time them.</strong> Infeed passes = the thread's
+      depth ÷ the infeed per pass, plus the spring passes. The spindle turns at surface speed × 12 ÷
+      (π × major diameter) rpm and the tool moves one pitch a revolution, so a pass is (thread length
+      + approach) ÷ (rpm × pitch) minutes, plus the retract and return.</li>
+      <li><strong>Rolled: time the dies.</strong> The dies turn the stud at die rpm × die diameter ÷
+      blank diameter. The roll takes the stud's revolutions to full depth plus the dwell, divided by
+      that rpm; add the dies closing and opening and loading and unloading the part.</li>
+      <li><strong>Add what wears and what is set once.</strong> The threading insert's edges, or the
+      die set's life, as a cost per part. The threading tool's setup on the lathe is short; the
+      roller's (dies matched and timed, the rest blade, the infeed, first pieces gauged) is long.</li>
+      <li><strong>Quote every quantity both ways.</strong> Setups are paid once per run, so repeat the
+      sum at each break and quote the route that is cheaper at that quantity, or send the rolling to
+      a thread-rolling vendor as an outside service with its own lot minimum.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} in ${e.materialName}, with a ${e.threadCallout} thread ${e.threadLengthIn} in long
+    on one end, turned from bar and zinc plated by a vendor. <strong>Every number here is made up to
+    show the arithmetic</strong>; they are not typical speeds, depths, infeeds, die settings, tool
+    lives, prices or rates for any lathe, roller, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${CARBON_STEEL_LB_PER_IN3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a ${e.partName} to
+      turn the shoulder and the threaded end (to ${e.majorDiaIn} in for cutting, to ${ro.blankDiaIn} in
+      for rolling: the same minutes either way), chamfer and part off.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>${machineName(e.inspection.machine)}:</strong> ${rateOf(e.inspection.machine)} an
+      hour, ${e.inspection.cycleMinutesPerPart} min a ${e.partName} to check the thread with go and no-go
+      ring gauges and pack.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on bought inserts
+      and dies, ${pctBps(e.outsideServiceMarkupBps)} on the plating, none on labor (the shop rates are
+      taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Single-point on the lathe</h3>
+    <ul>
+      <li><strong>Passes:</strong> a ${s.depthIn} in thread depth at ${s.infeedPerPassIn} in a pass on
+      average is ${st.infeedPasses} infeed passes, plus ${s.springPasses} spring passes:
+      ${st.passes} in all.</li>
+      <li><strong>Each pass:</strong> ${s.sfm} surface ft/min on a ${e.majorDiaIn} in diameter is
+      ${st.rpm.toFixed(1)} rpm; at ${e.threadsPerInch} threads an inch the tool moves
+      ${st.pitchIn} in a revolution, ${st.feedInPerMin.toFixed(1)} in/min. ${e.threadLengthIn} in of
+      thread plus ${s.approachIn} in of approach is ${st.cutMinutesPerPass.toFixed(4)} min cutting, and
+      the retract and return ${s.returnMinutesPerPass} min: ${st.minutesPerPass.toFixed(4)} min a
+      pass.</li>
+      <li><strong>Each ${e.partName}:</strong> ${st.passes} × ${st.minutesPerPass.toFixed(4)} =
+      ${st.minutesExact.toFixed(3)} min, rounded up to ${st.minutes.toFixed(2)} min on the
+      ${machineName(s.machine)}, after ${s.setupMinutes} min more setup for the threading tool.</li>
+      <li><strong>Insert:</strong> ${usdCents(s.insertCents)} for ${s.edgesPerInsert} edges at
+      ${s.studsPerEdge} ${plural(s.studsPerEdge)} an edge is ${usdCents(st.insertPerStudCents)} a
+      ${e.partName}, rounded up.</li>
+    </ul>
+    ${table("The made-up stud with the thread single-pointed. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.singlePoint.breaks)}
+
+    <h3>Rolled on a two-die machine</h3>
+    <ul>
+      <li><strong>Stud speed:</strong> ${ro.dieDiaIn} in dies at ${ro.dieRpm} rpm turn a
+      ${ro.blankDiaIn} in blank at ${ro.dieRpm} × ${ro.dieDiaIn} ÷ ${ro.blankDiaIn} =
+      ${rt.studRpm.toFixed(1)} rpm.</li>
+      <li><strong>Each ${e.partName}:</strong> ${ro.penetrationRevs} revolutions while the dies close to
+      full depth and ${ro.dwellRevs} at depth is ${rt.revs} ÷ ${rt.studRpm.toFixed(1)} =
+      ${rt.rollMinutes.toFixed(4)} min rolling; the dies closing and opening, ${ro.infeedRetractMinutes}
+      min; loading and unloading, ${ro.handlingMinutes} min: ${rt.minutesExact.toFixed(4)} min, rounded up
+      to ${rt.minutes.toFixed(2)} min.</li>
+      <li><strong>${machineName(ro.machine)}:</strong> ${rateOf(ro.machine)} an hour, ${ro.setupMinutes}
+      min to fit, match and time the dies, set the rest blade and the infeed, and gauge the first
+      pieces.</li>
+      <li><strong>Dies:</strong> a ${usdCents(ro.dieSetCents)} set that rolls
+      ${qty(ro.studsPerDieSet)} ${plural(ro.studsPerDieSet)} is ${usdCents(rt.diePerStudCents)} a
+      ${e.partName}, rounded up.</li>
+    </ul>
+    ${table("The same stud with the thread rolled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.rolling.breaks)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Single-point time is the returns, not the cut.</strong> The tool cuts for
+      ${st.cutMinutesPerPass.toFixed(4)} min a pass, but the retract and return take
+      ${s.returnMinutesPerPass} min every pass: ${returnShare}% of the ${st.minutesExact.toFixed(2)} min.
+      Count the passes; a quote that times one pass at the feed misses most of the thread.</li>
+      <li><strong>Rolling time is the handling.</strong> The dies form the thread in
+      ${rt.rollMinutes.toFixed(4)} min, ${rollShare}% of the stud's ${rt.minutesExact.toFixed(2)} min on the
+      roller; the rest is the dies opening and the part going in and out. A ${e.partName} costs
+      ${usdCents(Math.round(rollCents))} of roller time against ${usdCents(Math.round(threadCents))} of
+      lathe threading, and the lathe is free for turning.</li>
+      <li><strong>The setup decides the short run.</strong> Rolling adds ${usdCents(extraSetupCents)} of
+      setup over single-pointing. At ${qty(sSmall.quantity)} studs the line is
+      ${usdCents(rSmall.totalCents)} rolled against ${usdCents(sSmall.totalCents)} cut.
+      At ${qty(from - 1)} studs cutting is still cheaper (${usdCents(sBefore.totalCents)} against
+      ${usdCents(rBefore.totalCents)}); from ${qty(from)} studs rolling is
+      (${usdCents(rAt.totalCents)} against ${usdCents(sAt.totalCents)}).</li>
+      <li><strong>At volume the gap is the run time.</strong> At ${qty(sMid.quantity)} studs rolled is
+      ${usdCents(rMid.unitPriceCents)} each against ${usdCents(sMid.unitPriceCents)}; at
+      ${qty(sLarge.quantity)}, ${usdCents(rLarge.unitPriceCents)} against
+      ${usdCents(sLarge.unitPriceCents)}. Material, turning and the plating are the same either way.</li>
+      <li><strong>Minimums still bind the short run.</strong> At ${qty(sSmall.quantity)} studs the
+      ${usdCents(e.finishingLotChargeCents)} plating minimum and the
+      ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((sSmall.finishingCents + sSmall.materialCents) / sSmall.costCents) * 100)}% of the
+      single-point cost.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Turning a rolled thread to the major diameter.</strong> The dies push metal up, so a
+      full-size blank overfills the thread and loads the dies; turn the rolling blank diameter, and
+      hold it, because the blank sets the pitch diameter.</li>
+      <li><strong>Timing one pass.</strong> A thread is many passes, each with a retract and return,
+      plus spring passes; on a short thread the returns are most of the time.</li>
+      <li><strong>Quoting rolling on a part it cannot do.</strong> Hardened or brittle material, a
+      full thread right up to a shoulder, or a thin wall that collapses under the dies usually mean
+      cutting, or a change agreed with the customer.</li>
+      <li><strong>Single-pointing a run rolling would win.</strong> In the hundreds the long rolling
+      setup pays for itself, and the lathe minutes it frees are worth more than the roller's; check
+      both, as above.</li>
+      <li><strong>Leaving out the tooling.</strong> Inserts and dies wear out. A die set is expensive
+      and lasts a long time, so its share per part is small but not zero; put it on the line.</li>
+      <li><strong>Forgetting the gauges.</strong> A class 2A or 3A thread is checked with ring gauges
+      or a thread micrometer; the time, and the gauge itself on a new size, belong on the quote.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out threading or rolling times or choose between them: you type each
+    route's minutes as operations on your lathe and roller, as above, and can quote the part twice to
+    compare (it times tapped holes from a CAD model, not external threads). Each quote line carries the
+    bar from your rate card priced by the pound with its minimum, the lathe, roller and bench each at
+    its own rate, the inserts or dies as a bought item per part with your material markup, and the
+    plating as an outside service with its lot minimum. Every quantity break follows, every figure
+    showing the rate it came from, and a line missing a time or a material is blocked rather than
+    priced as if it were free. Both routes above are priced to the cent the app gives for the same
+    inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The turning before the thread:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; small
+    turned parts at volume:
+    <a class="link" href="${href(ctx, "/how-to-quote-swiss-machining")}">how to quote Swiss
+    machining</a>; the plating and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; rolling sent to
+    a vendor: <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote
+    outside processing</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, depths, infeeds, die settings, tool lives, prices,
+    times and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next threaded part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -5961,6 +6222,229 @@ export function broachingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next keyway job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about honed bores ("how to quote honing", "honing
+ * cost per part", "how much stock to leave for honing", "how long does it take to hone a bore").
+ * Method plus one made-up 1045 sleeve whose bore is honed to size, the bore left for the hone two
+ * ways: bored with a generous stock for the hone, or finish-bored on the lathe first so the hone
+ * takes only a little (hone minutes from the stock on diameter at a removal rate plus a load and
+ * gauge and a spark-out, stone wear from the stock a set removes, the finish-bore pass from its length
+ * and feed), priced in ./honing-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-honing-example.test.ts), with the quantity where the finish-bore
+ * pass pays. No industry figures are quoted.
+ */
+export function honingGuidePage(ctx: RenderContext): Html {
+  const e = HONE_EXAMPLE;
+  const r = priceHoningExample(e);
+  const h = e.hone;
+  const f = e.finishBore;
+  const from = finishBorePaysFrom(e);
+  const [bSmall, bMid, bLarge] = r.bored;
+  const [fSmall, fMid, fLarge] = r.finishBored;
+  if (!bSmall || !bMid || !bLarge || !fSmall || !fMid || !fLarge || from === null || from < 2)
+    throw new Error("the honing guide example quotes three quantities both ways");
+  const bBefore = honeQuoteRoute(e, from - 1, false).break;
+  const fBefore = honeQuoteRoute(e, from - 1, true).break;
+  const bAt = honeQuoteRoute(e, from, false).break;
+  const fAt = honeQuoteRoute(e, from, true).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const honeRate = e.machines[h.machine]?.hourlyRateCents ?? 0;
+  const latheRate = e.machines[f.machine]?.hourlyRateCents ?? 0;
+  const honeCents = (minutes: number) => (minutes / 60) * honeRate;
+  const finishBoreCents = (r.finishBore.minutesPerPart / 60) * latheRate;
+  const boredEach = honeCents(r.honeBored.minutesPerPart) + r.honeBored.stonePerPartCents;
+  const finishedEach =
+    finishBoreCents +
+    honeCents(r.honeFinishBored.minutesPerPart) +
+    r.honeFinishBored.stonePerPartCents;
+  const extraSetupCents = (f.setupMinutes / 60) * latheRate;
+  const lines: [string, (b: HoneBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (stone wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly HoneQuote[],
+    honeMinutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Hone minutes a sleeve</th>${quotes.map(() => html`<td>${honeMinutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote honing</h1>
+    <p class="lead">A honed bore is priced by how much the hone has to take off. Leave it a lot and
+    every part spends minutes on the hone and wears the stones; finish-bore closer on the lathe and the
+    hone only cleans up, but the lathe pays for the extra pass and its setup. Here is the method, one
+    worked sleeve quoted both ways at ${qty(bSmall.break.quantity)}, ${qty(bMid.break.quantity)} and
+    ${qty(bLarge.break.quantity)} ${plural(bLarge.break.quantity)}, the quantity where the finish-bore
+    pass starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the bore off the drawing.</strong> Its size and tolerance, its length, whether
+      it is through or blind, the finish (Ra, and any crosshatch angle or plateau callout), the
+      roundness, straightness and taper callouts, the material and hardness, and how it is checked:
+      an air gauge, a bore gauge, a profilometer.</li>
+      <li><strong>Decide the stock you leave for the hone.</strong> Enough to clean up everything the
+      boring leaves behind: its taper, out-of-round, bellmouth at the ends and the feed marks, with
+      some to spare. More stock is safer for the bore and dearer on the hone.</li>
+      <li><strong>Time the hone.</strong> Minutes = load, unload and gauge + stock on diameter ÷ the
+      diameter your hone takes off a minute in this material with these stones + a spark-out at the end
+      for the finish. Take the removal rate from your own jobs, not a catalogue.</li>
+      <li><strong>Count the stones.</strong> A set of stones removes so much stock, summed over every
+      bore, before it is used up. Stone wear a part = the set's price × the stock this part removes ÷
+      the stock a set removes. It goes on the quote as a bought cost a part.</li>
+      <li><strong>Add the rest of the part.</strong> The turning and boring the routes share, a finish
+      boring pass and its setup if you leave the hone less, the wash after the honing oil, the material
+      with its minimum.</li>
+      <li><strong>Quote every quantity both ways.</strong> The finish-bore setup is paid once a lot,
+      and the hone minutes it saves are saved on every part, so the cheaper route changes with the
+      quantity. Repeat the sum at each break and quote the cheaper way of running it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A sleeve in ${e.materialName}: ${e.blank.diameterIn} in across, ${e.boreLengthIn} in long, a
+    ${e.boreIn.toFixed(4)} in through bore honed to size within ${e.boreToleranceIn} in.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical stocks,
+    removal rates, feeds, times, stone prices or rates for any hone, lathe, stone, material or region.
+    Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${e.densityLbPerIn3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a sleeve to face,
+      turn, drill, rough and semi-finish bore, chamfer and part off. Both routes.</li>
+      <li><strong>${machineName(h.machine)}:</strong> ${rateOf(h.machine)} an hour, ${h.setupMinutes} min
+      setup to set the mandrel and stones, the stroke and the size, and hone and gauge a first bore;
+      ${h.loadGaugeMinutes} min a sleeve to load, unload and air gauge; it takes ${h.removalInPerMin} in
+      off the diameter a minute and spends ${h.sparkOutMinutes} min sparking out. A set of stones costs
+      ${usdCents(h.stoneSetCents)} and removes ${h.stockPerStoneSetIn} in of stock in all. Both
+      routes.</li>
+      <li><strong>${machineName(e.wash.machine)}:</strong> ${rateOf(e.wash.machine)} an hour,
+      ${e.wash.cycleMinutesPerPart} min a sleeve to wash out the honing oil, deburr the bore edges and
+      pack. Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      stones), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: bore, then hone off ${e.boredStockIn} in</h3>
+    <ul>
+      <li><strong>Hone time:</strong> ${h.loadGaugeMinutes} + ${e.boredStockIn} ÷ ${h.removalInPerMin} +
+      ${h.sparkOutMinutes} = ${r.honeBored.minutesPerPart.toFixed(2)} min a sleeve at
+      ${rateOf(h.machine)} an hour, about ${usdCents(Math.round(honeCents(r.honeBored.minutesPerPart)))}
+      a sleeve.</li>
+      <li><strong>Stones:</strong> ${usdCents(h.stoneSetCents)} × ${e.boredStockIn} ÷
+      ${h.stockPerStoneSetIn} = ${usdCents(r.honeBored.stonePerPartCents)} a sleeve.</li>
+    </ul>
+
+    <h3>Route 2: finish-bore, then hone off ${e.finishBoredStockIn} in</h3>
+    <ul>
+      <li><strong>Finish-bore pass:</strong> (${f.clearanceIn} + ${e.boreLengthIn}) in ÷ ${f.feedInPerMin}
+      in/min + ${f.retractMinutes} min to back out = ${r.finishBore.minutesExact.toFixed(3)} min, typed
+      as ${r.finishBore.minutesPerPart.toFixed(2)} min a sleeve on the lathe at
+      ${rateOf(f.machine)} an hour, about ${usdCents(Math.round(finishBoreCents))} a sleeve, plus
+      ${f.setupMinutes} min to load the finish bar, set its size and prove a first bore.</li>
+      <li><strong>Hone time:</strong> ${h.loadGaugeMinutes} + ${e.finishBoredStockIn} ÷
+      ${h.removalInPerMin} + ${h.sparkOutMinutes} = ${r.honeFinishBored.minutesPerPart.toFixed(2)} min
+      a sleeve, about ${usdCents(Math.round(honeCents(r.honeFinishBored.minutesPerPart)))}.</li>
+      <li><strong>Stones:</strong> ${usdCents(h.stoneSetCents)} × ${e.finishBoredStockIn} ÷
+      ${h.stockPerStoneSetIn} = ${usdCents(r.honeFinishBored.stonePerPartCents)} a sleeve.</li>
+    </ul>
+    ${table("The made-up sleeve bored and honed from the bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.bored, r.honeBored.minutesPerPart)}
+    ${table("The same sleeve finish-bored on the lathe, then honed from the finish-bored stock. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.finishBored, r.honeFinishBored.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The stock is the hone's price.</strong> Route 1 spends about
+      ${usdCents(Math.round(boredEach))} a sleeve on hone time and stones; route 2 spends about
+      ${usdCents(Math.round(finishedEach))} on the finish-bore pass, hone time and stones together,
+      about ${usdCents(Math.round(boredEach - finishedEach))} less a sleeve before markup.</li>
+      <li><strong>The pass has a setup.</strong> The ${f.setupMinutes} min to prove the finish bar is
+      about ${usdCents(Math.round(extraSetupCents))} a lot, so at ${qty(bSmall.break.quantity)} sleeves
+      route 1 is still cheaper: ${usdCents(bSmall.break.unitPriceCents)} each against
+      ${usdCents(fSmall.break.unitPriceCents)}.</li>
+      <li><strong>Finish boring pays from ${qty(from)} sleeves.</strong> At ${qty(from - 1)} the bored
+      route is still cheaper (${usdCents(bBefore.totalCents)} against ${usdCents(fBefore.totalCents)}
+      finish-bored); from ${qty(from)} sleeves the finish-bored route is cheaper
+      (${usdCents(fAt.totalCents)} against ${usdCents(bAt.totalCents)}).</li>
+      <li><strong>Quote the route you will run.</strong> At ${qty(bMid.break.quantity)} sleeves the
+      finish-bored route is ${usdCents(fMid.break.unitPriceCents)} each against
+      ${usdCents(bMid.break.unitPriceCents)}; at ${qty(bLarge.break.quantity)},
+      ${usdCents(fLarge.break.unitPriceCents)} against ${usdCents(bLarge.break.unitPriceCents)}. A
+      lathe dearer than this one, or a hone that removes faster, moves the crossover up or makes it
+      vanish: run your own numbers.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Leaving too little stock to save hone time.</strong> If the bore's taper, out-of-round
+      or feed marks are deeper than the stock, the hone reaches size before they clean up, and the part
+      is scrap. The saving in route 2 is only real if your finish boring holds the bore that well.</li>
+      <li><strong>Timing the hone from the stock alone.</strong> Load, gauge and the spark-out are on
+      every part, and on a short stock they are most of the time.</li>
+      <li><strong>Pricing the stones as free.</strong> Stones wear in proportion to the stock they take
+      off; a part that takes four times the stock uses four times the stone.</li>
+      <li><strong>Forgetting the wash.</strong> Honing oil and swarf have to come out of the bore before
+      the part is measured or packed, on every part.</li>
+      <li><strong>One removal rate for every job.</strong> Hardened steel, cast iron, bronze, a blind
+      bore or a fine finish change the rate and the stone; time them from your own jobs.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover the bored route is cheaper; above
+      it the finish-bored one is. Quote the route you will run at that quantity.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out stock, hone times, stone wear or crossovers: you type the minutes
+    a sleeve as an operation on your hone or lathe, as above, and can quote the sleeve twice to compare.
+    What it does: each quote line carries the bar from your rate card priced by the pound with its
+    minimum, the lathe, hone and bench each at its own rate, and the stone wear as a bought cost a part.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+    or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The sleeve before the hone:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>;
+    outside diameters ground to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
+    grinding</a>; how tight is tight:
+    <a class="link" href="${href(ctx, "/machining-tolerances")}">machining tolerances read as
+    zones</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the stocks, removal rates, feeds, times, prices and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next honed bore this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -7496,8 +7980,12 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
     and centerless grinding</a>; gears cut from a turned blank:
     <a class="link" href="${href(ctx, "/how-to-quote-gear-hobbing")}">how to quote gear hobbing</a>;
+    external threads cut or rolled:
+    <a class="link" href="${href(ctx, "/how-to-quote-thread-rolling")}">how to quote thread rolling</a>;
     a keyway through the bore:
     <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>;
+    a bore honed to size:
+    <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>;
     stainless parts passivated in house:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
@@ -7713,7 +8201,9 @@ export function swissGuidePage(ctx: RenderContext): Html {
     cent the app gives for the same inputs, both ways, and its crossover is checked, by a test in its
     code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>For lathe work in general, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to
-    quote CNC turning and lathe parts</a>; for choosing between machines on a milled part,
+    quote CNC turning and lathe parts</a>; for external threads cut or rolled,
+    <a class="link" href="${href(ctx, "/how-to-quote-thread-rolling")}">how to quote thread rolling</a>;
+    for choosing between machines on a milled part,
     <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis machining</a>;
     for the breaks themselves, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price
     breaks</a>; for passivation and plating lots,
@@ -9496,7 +9986,7 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     size of the dimension. The linear values from ISO 2768-1, in millimetres either way:</p>
     <div class="table-wrap">
       <table class="compare">
-        <caption class="fineprint">ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. Larger sizes are in the standard.</caption>
+        <caption class="fineprint">ISO 2768-1 general tolerances for linear dimensions, ± mm, by nominal size in mm. A dash: the standard gives no value for that class at that size.</caption>
         <thead><tr><th scope="col">Class</th>${ISO2768_RANGES.map((r) => html`<th scope="col">over ${r}</th>`)}</tr></thead>
         <tbody>
           ${ISO2768_ROWS.map(
@@ -9567,8 +10057,9 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
     and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
     add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
-    is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
-    typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+    is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
+    2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+    says which. Limit dimensions written as two sizes (.4995/.5000,
     12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
     operations where you set the cycle times. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the
@@ -10199,8 +10690,10 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-cylindrical-grinding": cylindricalGrindingGuidePage,
   "/how-to-quote-gear-hobbing": gearHobbingGuidePage,
+  "/how-to-quote-thread-rolling": threadRollingGuidePage,
   "/how-to-quote-laser-marking": laserMarkingGuidePage,
   "/how-to-quote-broaching": broachingGuidePage,
+  "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

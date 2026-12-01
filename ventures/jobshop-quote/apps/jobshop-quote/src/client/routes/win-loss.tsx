@@ -2,7 +2,7 @@
 // Every figure is counted from the shop's own decided quotes (src/shared/win-loss.ts).
 
 import { WIN_LOSS_WINDOWS, type WinLossDto, type WinLossWindow } from "@shared/api";
-import type { PartPrices, WinLossRow } from "@shared/win-loss";
+import type { DecisionDays, PartPrices, WinLossRow } from "@shared/win-loss";
 import { LOW_SAMPLE } from "@shared/win-loss";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -98,6 +98,7 @@ export function WinLossPage() {
           </p>
           <MonthsCard rows={r.byMonth} />
           <div className="grid gap-4 lg:grid-cols-2">
+            <FollowUpCard rows={r.byFollowUps} days={r.decisionDays} />
             <RowsCard title="By estimator" rows={r.byEstimator} />
             <RowsCard title="By customer" rows={r.byCustomer} />
             <RowsCard title="By markup on cost" rows={r.byMarkup} keepEmpty />
@@ -124,18 +125,62 @@ export function WinLossPage() {
   );
 }
 
+const days = (n: number | null) => (n == null ? "—" : n === 1 ? "1 day" : `${n} days`);
+
+/**
+ * Does following up change the win rate, and how long do buyers take? Rows by follow-ups logged
+ * before the decision (hidden until one is logged) and the median days from sending to a win and a
+ * loss. Hidden entirely when there is neither.
+ */
+function FollowUpCard({ rows, days: d }: { rows: WinLossRow[]; days: DecisionDays }) {
+  const hasDays = d.wonCount + d.lostCount > 0;
+  if (rows.length === 0 && !hasDays) return null;
+  const footer = hasDays ? (
+    <p className="mt-2 text-xs text-stone-600">
+      Median time from sending to a win: <strong>{days(d.wonMedian)}</strong>
+      {d.wonCount > 0 && ` (${d.wonCount} won)`}; to a loss: <strong>{days(d.lostMedian)}</strong>
+      {d.lostCount > 0 && ` (${d.lostCount} lost)`}. A quote still open well past the win median is
+      worth a call.
+    </p>
+  ) : null;
+  if (rows.length === 0) {
+    return (
+      <Card title="Time to decision">
+        {footer}
+        <p className="mt-1 text-xs text-stone-500">
+          Log follow-ups on sent quotes (the quote log's Follow up card) and this card also shows
+          the win rate by how many were logged.
+        </p>
+      </Card>
+    );
+  }
+  return (
+    <RowsCard title="By follow-ups logged" rows={rows} keepEmpty footer={footer}>
+      <p className="mb-2 text-xs text-stone-500">
+        Follow-ups logged before the quote was decided. A quote that was easy to win may need none,
+        so read a gap between rows as a prompt to look, not proof that calling wins work.
+      </p>
+    </RowsCard>
+  );
+}
+
 function RowsCard({
   title,
   rows,
   keepEmpty = false,
+  children,
+  footer,
 }: {
   title: string;
   rows: WinLossRow[];
   keepEmpty?: boolean;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
 }) {
   const shown = keepEmpty ? rows : rows.filter((x) => x.decided + x.expired > 0);
   return (
     <Card title={title}>
+      {children}
       {shown.length === 0 ? (
         <p className="text-sm text-stone-600">Nothing to show yet.</p>
       ) : (
@@ -177,6 +222,7 @@ function RowsCard({
           </tbody>
         </table>
       )}
+      {footer}
     </Card>
   );
 }

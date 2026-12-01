@@ -347,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
             main_blob=blobs.get if blobs else None,
         )
     except Exception as e:  # network, proxy, rate limit
-        print(f"stalled_prs: could not read GitHub ({e}); list open PRs by hand", file=sys.stderr)
+        print(f"stalled_prs: could not read GitHub ({e}); {ohp.unreadable_hint(e)}", file=sys.stderr)
         return 2
     print(json.dumps(rows, indent=2) if args.json else render(rows), end="\n" if args.json else "")
     return 0

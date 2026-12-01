@@ -12,6 +12,45 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The 300A as OSHA's Injury Tracking Application upload file (2026-12-01, every plan, editors only,
+  osha-ita-csv; closes "a CSV in the Injury Tracking Application's upload format" from the entry below).
+  A construction company with 20 to 249 employees files the 300A electronically by March 2 (§ 1904.41),
+  and the log already held every total, so filing meant retyping them into OSHA's web form. The 300A
+  section now builds the CSV ITA's "Upload CSV" takes: OSHA's 28 columns in the order of its
+  "Establishment and Form 300A" data dictionary (`docs/sources/osha-ita-300a-csv-dictionary.txt`,
+  read from osha.gov 2026-12-01; the test checks the column list against the dictionary's table and
+  each quoted rule word for word), the size class from the peak headcount (1, 21, 22, 3), 1 or 2 for
+  "had cases", the totals G to M(6), values with commas or quotes quoted. Every dictionary check runs
+  before the download: what OSHA rejects (EIN not nine digits, PO box, ZIP not five or nine digits,
+  NAICS not six digits, no average or hours, 8,760 hours or more per average employee, days away
+  without a days-away case, as when a death has days typed) keeps the button off with the reason;
+  what OSHA only questions (under 500 hours per employee, an average of 25,000 or more, no more
+  employees than cases) is listed as a warning. The file is built in the browser, because it needs
+  the EIN and PayApps never keeps an EIN (the W-9 rule): the EIN is typed beside the button, used and
+  dropped, and the year schema has no field for it (a worker test sends one and gets 400). The year's
+  facts now take the address in OSHA's parts (street, city, state, ZIP; migration 0122), joined into
+  the 300A's one address line; a line saved before stays until the parts are typed.
+  `src/shared/osha-ita.ts`, `src/client/components/osha-ita-upload.tsx`; tests
+  `src/shared/osha-ita.test.ts`, `test/unit/osha-ita-upload.test.tsx` (the row as downloaded, no
+  fetch made), `test/worker/osha-log.test.ts` (the parts saved and joined, an EIN refused). Not done:
+  a file for several establishments (PayApps keeps one log per company), the 300 and 301 case-data
+  CSV for NAICS 2381 at 100 or more, and a check of the file on OSHA's test site
+  (preview.osha.gov/injuryreporting/ita needs an ITA account, which only the owner can open).
+
+- California proof of notice lists the receipts on file (2026-12-01, Crew and up, with lien waivers;
+  ca-proof-receipts-listed; the "Not done" of California notices part 3 and the Next list's
+  California preliminary notice part 4). The § 8118 proof of notice declaration printed § 8118(b)'s
+  checklist of mail documents to attach, but not which of them the sub had already kept with the
+  record, so whoever filed it had to open the job to see what to staple on. The PDF now adds
+  "Documents on file for this notice (attach a copy of each)": each file kept with the notice
+  record, oldest first, by name and kind (mailing receipt, proof of delivery, other); the signed
+  declaration is left out, being the proof itself. No files, no list. `caProofOfNotice`'s
+  `filesKept` (`packages/lien-waivers/src/ca-proof.ts`), `noticeFilesKept`
+  (`services/payapps/notice-files.ts`, read after the record's org and job check). Tests:
+  `packages/lien-waivers/test/ca-proof.test.ts` (order, placement, blank names, none),
+  `test/worker/ca-notice-files.test.ts` (two receipts and a signed copy uploaded; the PDF lists the
+  two in order, not the signed one). Not done: Code Civ. Proc. § 2015.5's perjury sentence (its
+  official text is still not in the snapshot).
 - The company's own address and phone, saved once (2026-12-01, every plan, company-address-prefill).
   Every state form PayApps fills asks for the claimant, and many ask more than the name: Michigan's
   and Missouri's waivers (`claimantAddress`, `claimantPhone`, `signerAddress`, `signerPhone`), the
@@ -63,7 +102,7 @@ nothing to copy. No customers yet. Paid plans are dark
   0120; tests `src/shared/osha-log.test.ts`, `test/worker/osha-log.test.ts` (numbering, refusals, totals,
   CSV without the private name, coverage, viewer 403, tenant isolation, another company's job refused).
   Not done: a 300A PDF laid out like OSHA's form, the 301 incident report, a CSV in the Injury Tracking
-  Application's upload format, one log per establishment for a company with a site lasting a year or more.
+  Application's upload format (done 2026-12-01, osha-ita-csv, above), one log per establishment for a company with a site lasting a year or more.
 
 - The state picker in the waiver and notice panels, preselected from the job (2026-12-01, picker on
   every plan, the panels Crew and up, waiver-notice-state-picker; closes the first "Not done" note
@@ -1212,8 +1251,18 @@ nothing to copy. No customers yet. Paid plans are dark
   `opening_retainage_differs` check subtracts it and now points to the per-line field; a release
   above what the line held is flagged as on any application; none is accepted on a line with no work
   (400). `sov_lines.opening_released_cents` (migration 0034), `releasedCents` on `PUT
-  .../projects/:id/opening`. Not done: filling it from the last continuation sheet's retainage
-  column (the sheet shows what is held, not why it is lower).
+  .../projects/:id/opening`. Filling it from the last continuation sheet's retainage column done
+  2026-12-01 (opening-release-fill): "Fill from your last continuation sheet" now compares each
+  matched row with work and nothing stored against the job's rate (the line's own rate when it has
+  one) and fills the gap as released before the move, opening the column; a finished line held at
+  $0.00 shows its whole retainage as released. The sheet shows what is held, not why it is lower, so
+  when every row with work holds one same lower rate (two rows or more) it is read as a rate
+  difference: nothing is filled per line and the note says the old line 5a is carried as a whole
+  (`openingCarry`). Rows with stored materials are not compared (the column covers them too). The
+  contractor sees each line's held and due figures in the fill report and saves by hand
+  (`releasedBeforeMove` in `src/shared/sov-import/opening.ts`; tests in `opening.test.ts` and
+  `test/unit/opening-balance.test.tsx`). Not done: a summary-sheet-only fill (no per-row column)
+  still leaves releases to the proportional carry.
 
 - Lien waivers: Missouri (2026-11-25, Crew and up). Mo. Rev. Stat. § 429.016.27, read on the Missouri
   Revisor's site (snapshot `packages/lien-waivers/sources/mo-429-016.txt`), prescribes one form: an
@@ -1343,7 +1392,8 @@ nothing to copy. No customers yet. Paid plans are dark
   deleting the job clears them too). A company that drops below Crew still lists and downloads the
   proof it kept. Rows in `lien_notice_files` (migration 0042); service
   `services/payapps/notice-files.ts`; worker test `test/worker/ca-notice-files.test.ts`. Not done:
-  listing the attached receipts on the § 8118 proof PDF, and the § 2015.5 perjury sentence.
+  listing the attached receipts on the § 8118 proof PDF (done 2026-12-01, ca-proof-receipts-listed),
+  and the § 2015.5 perjury sentence.
 
 - Lien deadline per job (2026-11-27, every plan; job-lien-deadlines). The job page's "Lien deadline"
   panel takes the property's state, whether the job is residential (where the state has a shorter
@@ -2756,6 +2806,60 @@ nothing to copy. No customers yet. Paid plans are dark
   split its spend, its waivers and its insurance check in two. Not done: the same matching when a
   person types a commitment on the job-cost page, and merging two spellings already saved.
 
+- Subs and suppliers, two saved spellings of one company merged (2026-12-01, every member reads,
+  Crew and up merges, as job costing is, vendor-spellings-merge): the second Not done of the entry
+  above. A new company page, `/orgs/$orgId/vendors` ("Subs and suppliers", linked beside "Subs'
+  insurance"), lists every sub and supplier saved on the company's purchase orders and subcontracts,
+  cost entries and sub certificates, one row per company on the certificates' `vendorKey`, with where
+  each is saved and its committed total. A company saved two or more ways ("ABC Supply" on two
+  orders, "abc supply, inc." on one order and its invoice, "A.B.C. Supply Co" on a certificate) is
+  listed first with each spelling and its uses; pick the one to keep (offered: the spelling on the
+  most orders and subcontracts, as `knownVendors` picks for a won bid, then the most used, then the
+  most recent) and "Merge" renames the others on every job in one batch, names and `updatedAt` only,
+  so the job-cost totals are unchanged (the worker test compares them). Names that read as different
+  companies ("Fergusen" into "Ferguson", a typo) merge only with `sameCompany: true`, so "ABC Supply
+  West" is never folded in by a slip; a spelling no row carries is refused, as is another company's
+  name. Lower-tier waivers keep the party name they were requested under (a waiver is a record of
+  what was sent and signed, and the waiver list already matches on `vendorKey`). Pure
+  `vendorGroups` and `planMerge` in `src/shared/vendor-spellings.ts`; `vendorDirectory` and
+  `mergeVendorSpellings` in `src/worker/services/payapps/vendors.ts`; `GET /api/orgs/:orgId/vendors`,
+  `POST .../vendors/merge` (`vendorMergeSchema`) in `src/worker/routes/org/vendors.ts`;
+  `src/client/pages/vendors.tsx`. Tests: `src/shared/vendor-spellings.test.ts` (grouping, never a
+  different company, one spelling across tables and spaces, the kept spelling, 100 random spellings
+  total exactly, the merge checks), `test/worker/vendor-spellings.test.ts` (two jobs, a cost and a
+  certificate merged, totals unchanged; the cross-company confirmation; the plan gate and the viewer
+  role; another company's names neither read nor renamed), `test/unit/vendor-merge.test.tsx` (the
+  form posts the picked spelling). The job-cost section of the marketing site says so (catalogue
+  re-exported). Why: the job-cost page, lower-tier waivers and certificate gaps all key on the
+  vendor, so a company saved two ways splits its spend, its waivers and its insurance check in two,
+  and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
+  estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`; landed
+  2026-12-01, vendor-merge-estimate-lines, next entry), and a
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+
+- Subs and suppliers, the merge reaches open estimates' bid lines (2026-12-01, every member reads,
+  Crew and up merges, vendor-merge-estimate-lines): the first Not done of the entry above. The
+  Subs and suppliers page now also reads the supplier or sub on the lines of the company's draft and
+  sent estimates ("2 lines on open bids" beside a spelling), so a spelling typed or imported on a bid
+  is listed with the company's other spellings, and a supplier quoted on a bid but never ordered from
+  is listed too. "Merge" renames those lines in the same batch (vendor only; the estimate is touched,
+  as saving its lines does), so the bid shows the kept name before it is won, not only the job it
+  makes. Won and lost estimates keep their lines as bid (a won bid's names already went to its job's
+  commitments, which the merge rewrites), so a spelling saved only on a lost bid is not offered and a
+  merge naming only it is refused. The bid-line count does not change which spelling is offered to
+  keep: the one on the most orders and subcontracts still wins, then the most used. One grouped query
+  for the list and one per slice of spellings for the count, the estimate ids taken by subquery (no
+  growing IN list); no migration. `bidLines` on `VendorSpellingUse`, `VendorGroup` and
+  `VendorMergeResultDto`; `openBidLines` in `src/worker/services/payapps/vendors.ts`. Tests:
+  `src/shared/vendor-spellings.test.ts` (counts, a bid-only supplier, orders beat bid lines for the
+  kept spelling), `test/worker/vendor-spellings.test.ts` (a draft and a sent bid renamed with totals
+  unchanged, a lost bid's line left as bid, a lost-only spelling refused),
+  `test/unit/vendor-merge.test.tsx` (the wording). The job-cost section of the marketing site says so
+  (catalogue re-exported). Why: estimators type supplier names on bids before any order exists, and a
+  bid carried with "abc supply, inc." while the jobs say "ABC Supply" kept showing the stray spelling
+  on the bid's lines until the bid was won. Not done: the editor offering a merge
+  from the bid itself (today it suggests the known spelling as you type).
+
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
   suppliers'-quotes entry above. A won bid makes each supplier's order with the reference "Quote on
@@ -4018,8 +4122,8 @@ nothing to copy. No customers yet. Paid plans are dark
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
-  once the official text is reachable; the attached receipts listed on the proof PDF (part 3, the
-  job history and the receipts kept with each record, done 2026-11-26)
+  once the official text is reachable (part 3, the job history and the receipts kept with each
+  record, done 2026-11-26; the receipts listed on the proof PDF, done 2026-12-01)
 - Job costing, part 3 is done (2026-11-26): lines picked by class when a company tracks jobs by
   class instead of customer (bills, checks, card charges, vendor credits, journal entries and
   purchase orders, job-costing-part-3-by-class; docs/QUICKBOOKS.md). Next, if people ask: a class
