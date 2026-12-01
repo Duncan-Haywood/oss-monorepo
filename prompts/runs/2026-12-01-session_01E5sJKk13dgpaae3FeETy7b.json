@@ -47,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: PayApps (bet #1) lien-waivers az/tx-dates/ms-dates (24/24 caught) and app shared il-ctp/or-pwr/qbo-credit/miller-log. 56 seeded, 45 caught, 4 equivalent, 7 gaps closed; after fix 100%. Guard added: src/shared/csv-cells.test.ts requires each csvCell writer to call formulaSafe or carry a '// csv-safe: importer-only' marker (il-ctp and trimble-pay-sov marked). It failed when the il-ctp marker was removed. Verification: vitest unit 206 files / 2112 passed; tsc clean.",
+  "notes": "Targets: PayApps (bet #1) lien-waivers az/tx-dates/ms-dates (24/24 caught) and app shared il-ctp/or-pwr/qbo-credit/miller-log. 56 seeded, 45 caught, 4 equivalent, 7 gaps closed; after fix 100%. Guard added: src/shared/csv-cells.test.ts requires each csvCell writer to call formulaSafe or carry a '// csv-safe: importer-only' marker (il-ctp and trimble-pay-sov marked). It failed when the il-ctp marker was removed. Verification: vitest unit 206 files / 2112 passed; tsc clean. Also fixed main's red pay-app-guides suite (stale nav block from #20906) after CI's changed-ventures caught it; run_venture_tests.py pay-app-guides passes.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -913,7 +913,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/pay-app-guides/nevada-notice-of-right-to-lien.html",
+        "issue": "Red on main: PR #20906 added the Nevada page without running nav.mjs, so page.test.mjs ('every page is in the all-guides list') failed in changed-ventures for every PR touching payapps. Regenerated the nav (also pencil-draw and three-week-lookahead).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20948"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
