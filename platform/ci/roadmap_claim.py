@@ -507,10 +507,19 @@ def ref_name(app: str, slug: str, gen: int) -> str:
 
 
 def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[str, tuple[int, str]]:
-    """{slug: (commit time, message)}, fetching the tiny claim commits once."""
+    """{slug: (commit time, message)}, fetching the tiny claim commits once.
+
+    `--depth=1`: only the claim commits themselves are read, and each is a child of a main
+    commit. Without it, in a shallow clone, git also fetched every ancestor of every claim
+    the clone lacked, down to the root: one `quality_audit.py queue` (49 quality-fix claims)
+    took 413 s and grew a 1,251-commit clone to 25,968 commits and 6.45 GiB of packs
+    (process run, 2026-12-01). With it, 49 claims cost about 7 s and 30 MB in a fresh
+    depth-30 clone, and main's history is not cut: the new shallow boundaries are the claim
+    commits, which main does not reach.
+    """
     if not claims:
         return {}
-    git(repo, "fetch", "-q", "--no-tags", "origin",
+    git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin",
         f"+refs/heads/{PREFIX}{app}/*:{CACHE}{app}/*")
     info = {}
     for slug, (_, sha) in claims.items():
@@ -542,7 +551,7 @@ def release_ref(repo: str, ref: str, sha: str) -> subprocess.CompletedProcess:
     env = {"GIT_AUTHOR_NAME": "roadmap-claim", "GIT_AUTHOR_EMAIL": "roadmap-claim@invalid",
            "GIT_COMMITTER_NAME": "roadmap-claim", "GIT_COMMITTER_EMAIL": "roadmap-claim@invalid"}
     if git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
-        git(repo, "fetch", "-q", "--no-tags", "origin", f"{ref}:{CACHE}release-tmp")
+        git(repo, "fetch", "-q", "--no-tags", "--depth=1", "origin", f"{ref}:{CACHE}release-tmp")
     old = git(repo, "log", "-1", "--format=%s", sha).stdout.strip()
     made = git(repo, "commit-tree", f"{sha}^{{tree}}", "-p", sha, "-m", f"{RELEASED}{old}", env=env)
     if made.returncode == 0:
