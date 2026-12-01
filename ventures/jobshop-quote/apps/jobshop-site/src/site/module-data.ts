@@ -555,7 +555,7 @@ export const MODULES: readonly ModuleData[] = [
       "Operations done, recorded per part as the traveler's Op 10, 20, 30 are signed off: shop load plans only the rest, so a job half through frees its machines and the next quote's lead time moves up",
     ],
     limits: [
-      "An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; finishing, outside-service and shipping days count only as the number you type",
+      "An operation under way books its quoted time less the time clocked on it, and one clocked past its quote counts nothing left and is flagged; one with a clock running now goes on its machine first, ahead of jobs due earlier, since the floor finishes what is in the machine; finishing, outside-service and shipping days count only as the number you type",
       'A machine with no hours a day or a line with no cycle time is listed as "can\'t plan" with the reason',
     ],
     guides: [

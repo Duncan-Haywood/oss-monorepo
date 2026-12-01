@@ -793,5 +793,89 @@ class NoPyYAML(unittest.TestCase):
         self.assertNotIn("PART", lines)
 
 
+class JsSteps(unittest.TestCase):
+    """A named local run runs the venture's own pnpm/npm test steps (2026-12-01: payapps', cmmc's
+    and seller-books' vitest suites were PART and run by hand, or not at all)."""
+
+    venture = FakeVentures.venture
+    PASS = "const test = require('node:test'); test('t', () => {});\n"
+    FAIL = "const test = require('node:test'); test('t', () => { throw new Error('boom'); });\n"
+    WF = ("jobs:\n  t:\n    defaults:\n      run:\n        working-directory: ventures/ws/app\n"
+          "    steps:\n      - run: npm ci\n      - run: node --test unit.test.js\n"
+          "      - run: npx playwright test\n")
+
+    def setUp(self):
+        FakeVentures.setUp(self)
+        top = tempfile.TemporaryDirectory()
+        self.addCleanup(top.cleanup)
+        (Path(top.name) / "ventures").symlink_to(self.root)
+        patcher = mock.patch.object(rvt, "ROOT", Path(top.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        (self.wf / "ws-ci.yml").write_text(self.WF)
+        self.bin = self.root / ".bin"
+        self.bin.mkdir()
+        rvt.JS_RESULT.clear()
+
+    def fake_npm(self, body):
+        npm = self.bin / "npm"
+        npm.write_text("#!/bin/sh\n" + body)
+        npm.chmod(0o755)
+        env = mock.patch.dict("os.environ", {"PATH": f"{self.bin}:{__import__('os').environ['PATH']}"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def main(self, *argv):
+        with mock.patch.object(rvt, "ON_ACTIONS", False), mock.patch("builtins.print") as printed:
+            code = rvt.main([*argv, "ws"])
+        return code, " ".join(str(c.args[0]) for c in printed.call_args_list if c.args)
+
+    def test_the_steps_run_and_only_the_browser_one_is_named(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS})
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertIn("incl. 1 pnpm/npm test step(s) of ws-ci.yml", lines)
+        self.assertIn("NOT run here (browser end-to-end steps are left to CI): 1 step(s)", lines)
+        self.assertNotIn("node --test unit.test.js`", lines)
+
+    def test_a_failing_step_fails_the_venture(self):
+        self.venture("ws", {"app/unit.test.js": self.FAIL})
+        code, lines = self.main()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL ws", lines)
+        self.assertIn("boom", lines)
+
+    def test_no_js_leaves_them_named(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS,
+                            "x.test.mjs": "import test from 'node:test'; test('t', () => {});\n"})
+        code, lines = self.main("--no-js")
+        self.assertEqual(code, 0, lines)
+        self.assertIn("NOT run here: 2 step(s) of ws-ci.yml", lines)
+        self.assertNotIn("pnpm/npm test step(s)", lines)
+
+    def test_the_workspace_is_installed_first(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS, "package-lock.json": "{}"})
+        self.fake_npm("mkdir node_modules\n")
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertTrue((self.root / "ws" / "node_modules").is_dir())
+        self.assertIn("incl. 1 pnpm/npm test step(s)", lines)
+
+    def test_an_unreachable_registry_is_part_not_fail(self):
+        self.venture("ws", {"app/unit.test.js": self.FAIL, "package-lock.json": "{}"})
+        self.fake_npm("echo 'npm ERR! code ENOTFOUND' >&2\nexit 1\n")
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertIn("PART ws", lines)
+        self.assertIn("could not reach the registry", lines)
+
+    def test_a_lockfile_out_of_step_fails(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS, "package-lock.json": "{}"})
+        self.fake_npm("echo 'npm ERR! lockfile out of sync with package.json' >&2\nexit 1\n")
+        code, lines = self.main()
+        self.assertEqual(code, 1, lines)
+        self.assertIn("FAIL ws", lines)
+
+
 if __name__ == "__main__":
     unittest.main()

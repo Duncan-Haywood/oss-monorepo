@@ -14,6 +14,8 @@ import {
   INSURANCE_KINDS,
   type InsuranceKind,
 } from "@shared/insurance";
+import { formatLimit, LIMIT_LABELS } from "@shared/insurance-requirements";
+import { centsToDecimal } from "@shared/money";
 import {
   certificateRequestEmail,
   type SubCertificateGap,
@@ -25,6 +27,7 @@ import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { subCertificatesQuery } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
+import { parseLimit } from "../components/insurance-requirements";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
@@ -44,6 +47,9 @@ interface Form {
   expiresOn: string;
   additionalInsured: boolean;
   waiverOfSubrogation: boolean;
+  primaryNoncontributory: boolean;
+  each: string;
+  aggregate: string;
   notes: string;
 }
 
@@ -59,6 +65,9 @@ const EMPTY: Form = {
   expiresOn: "",
   additionalInsured: false,
   waiverOfSubrogation: false,
+  primaryNoncontributory: false,
+  each: "",
+  aggregate: "",
   notes: "",
 };
 
@@ -74,6 +83,9 @@ export const subCertificateBody = (f: Form) => ({
   expiresOn: f.expiresOn,
   additionalInsured: f.additionalInsured,
   waiverOfSubrogation: f.waiverOfSubrogation,
+  primaryNoncontributory: f.primaryNoncontributory,
+  eachOccurrenceCents: parseLimit(f.each, LIMIT_LABELS[f.kind].each),
+  aggregateCents: parseLimit(f.aggregate, LIMIT_LABELS[f.kind].aggregate),
   notes: f.notes.trim() || null,
 });
 
@@ -89,6 +101,9 @@ const fromDto = (d: SubCertificateDto): Form => ({
   expiresOn: d.expiresOn,
   additionalInsured: d.additionalInsured,
   waiverOfSubrogation: d.waiverOfSubrogation,
+  primaryNoncontributory: d.primaryNoncontributory,
+  each: d.eachOccurrenceCents === null ? "" : centsToDecimal(d.eachOccurrenceCents),
+  aggregate: d.aggregateCents === null ? "" : centsToDecimal(d.aggregateCents),
   notes: d.notes ?? "",
 });
 
@@ -109,6 +124,7 @@ const STATUS_CLASS: Record<SubCertificateDto["status"], string> = {
 const GAP_LABEL: Record<SubCertificateGap["problem"], string> = {
   missing: "None on file",
   expired: "Expired",
+  short: "Below requirements",
   expiring: "Expiring",
 };
 
@@ -208,6 +224,26 @@ function CertificateForm({
         {date("effectiveOn", "Effective (optional)")}
         {date("expiresOn", "Expires", true)}
       </div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block text-sm">
+          <span className="text-slate-600">{LIMIT_LABELS[f.kind].each} (optional, $)</span>
+          <input
+            className="input"
+            inputMode="decimal"
+            value={f.each}
+            onChange={(e) => setF({ ...f, each: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-slate-600">{LIMIT_LABELS[f.kind].aggregate} (optional, $)</span>
+          <input
+            className="input"
+            inputMode="decimal"
+            value={f.aggregate}
+            onChange={(e) => setF({ ...f, aggregate: e.target.value })}
+          />
+        </label>
+      </div>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -223,6 +259,14 @@ function CertificateForm({
           onChange={(e) => setF({ ...f, waiverOfSubrogation: e.target.checked })}
         />
         Waiver of subrogation
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={f.primaryNoncontributory}
+          onChange={(e) => setF({ ...f, primaryNoncontributory: e.target.checked })}
+        />
+        Primary and non-contributory
       </label>
       {text("email", "Email for renewals (optional)", { type: "email" })}
       {text("notes", "Notes (optional)")}
@@ -253,7 +297,12 @@ export function requestMailto(
   const { subject, body } = certificateRequestEmail({
     company,
     vendor,
-    items: mine.map((g) => ({ kind: g.kind, projectName: g.projectName, expiresOn: g.expiresOn })),
+    items: mine.map((g) => ({
+      kind: g.kind,
+      projectName: g.projectName,
+      expiresOn: g.expiresOn,
+      requirement: g.requirement,
+    })),
   });
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
@@ -281,7 +330,8 @@ function GapsSection({
       <h2 className="font-semibold">Subs to chase ({vendors.length})</h2>
       <p className="text-sm text-slate-600">
         The subcontracts on your open jobs' cost pages, each checked for a current general liability
-        and workers' compensation certificate from that sub (for that job, or a blanket one).
+        and workers' compensation certificate from that sub (for that job, or a blanket one), and
+        against any requirement a job's insurance list marks "your subs too".
       </p>
       <ul className="divide-y divide-slate-200 text-sm">
         {vendors.map((v) => {
@@ -304,6 +354,13 @@ function GapsSection({
                     </span>
                     {INSURANCE_KIND_LABELS[g.kind]}, {g.projectName}
                     {g.expiresOn ? ` (${g.expiresOn})` : ""}
+                    {g.shortfalls && g.shortfalls.length > 0 && (
+                      <ul className="list-disc pl-5 text-slate-600">
+                        {g.shortfalls.map((m) => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -341,10 +398,14 @@ export function SubInsurancePage() {
     },
   });
   const update = useMutation({
-    mutationFn: (v: { id: string; body: Record<string, unknown> }) =>
+    // The form's body is built here, not at the call, so a limit typed wrong shows as the error.
+    mutationFn: (v: {
+      id: string;
+      body: Record<string, unknown> | (() => Record<string, unknown>);
+    }) =>
       api<SubCertificateDto>(`${base}/${encodeURIComponent(v.id)}`, {
         method: "PATCH",
-        body: v.body,
+        body: typeof v.body === "function" ? v.body() : v.body,
       }),
     onSuccess: async () => {
       setEditing(null);
@@ -376,7 +437,7 @@ export function SubInsurancePage() {
             pending={update.isPending}
             vendors={vendors}
             jobs={jobs}
-            onSubmit={(f) => update.mutate({ id: c.id, body: subCertificateBody(f) })}
+            onSubmit={(f) => update.mutate({ id: c.id, body: () => subCertificateBody(f) })}
             onCancel={() => setEditing(null)}
           />
         </td>
@@ -392,6 +453,13 @@ export function SubInsurancePage() {
               {c.policyNumber ? ` · ${c.policyNumber}` : ""}
               {c.additionalInsured ? " · additional insured" : ""}
               {c.waiverOfSubrogation ? " · waiver of subrogation" : ""}
+              {c.primaryNoncontributory ? " · primary and non-contributory" : ""}
+              {c.eachOccurrenceCents !== null
+                ? ` · ${LIMIT_LABELS[c.kind].each.toLowerCase()} ${formatLimit(c.eachOccurrenceCents)}`
+                : ""}
+              {c.aggregateCents !== null
+                ? ` · ${LIMIT_LABELS[c.kind].aggregate.toLowerCase()} ${formatLimit(c.aggregateCents)}`
+                : ""}
             </div>
             {c.notes && <div className="text-xs text-slate-500">{c.notes}</div>}
           </td>
