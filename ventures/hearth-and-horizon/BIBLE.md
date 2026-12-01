@@ -382,6 +382,12 @@ alike. *The Letter in the Wall* (For Other Minds, 2026) and *Ten Percent*
    and a paragraph that steps back in time (last month's call told after
    today's scene) needs the past perfect, or its dates land in the wrong
    month.
+   The seventh pass (16 slips in 7 stories,
+   `docs/reports/hearth-and-horizon-revision-2026-12-01.md`) adds two:
+   between Easter and Pentecost the noon prayer is the Regina Caeli, not
+   the Angelus, so compute Easter before a bell rings at noon; and when a
+   ratio is put in words ("a sixth faster", "a third of the way"), check
+   it against the note's figures at every point the words cover.
 9. Render audio (`render_audio.py`), regenerate (`node generate.mjs`), and run
    `node --test`. Audio size is checked first (`prompts/creative/prompt-0.md`).
 

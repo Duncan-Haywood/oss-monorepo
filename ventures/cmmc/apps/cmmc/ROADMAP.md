@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
+  template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
+  on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
+  ones "Download programme (CSV)" writes (`auditProgrammeCsv`), so template, import and export are one layout; a
+  worked-out Check per row in the import's order (no planned date, scope or auditor: left out; done only with a date
+  done not in the future; cancelled; a month typed as text flagged; then overdue, due within 30 days or planned); a
+  Summary with done in the last 12 months, still to do, overdue, and a table of sections 4 to 10 covered when audited
+  in the last 12 months or planned (`AUDIT_COVERAGE_MONTHS`, per section rather than the app's per clause); a Read me.
+  Linked from home, What it does and the management review template. Tests: `apps/cmmc-site/test/audit-schedule.test.mjs`
+  (headers are the export's, LibreOffice recalculates twelve rows and the coverage table, "All" covers every section,
+  the build serves it in the sitemap and llms.txt), `test/unit/audit-schedule-template.test.ts` (the browser's reader
+  picks the sheet, each header on its own field, statuses, sections and window are the app's, filled rows import as
+  the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
+  the import reads; the month-grid layout is still refused by the import.
+
 - Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
   audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
   programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the

@@ -45,6 +45,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "says customer posts lead the blog but does not name where the seller-books customer post lives; found it by grepping docs/posts for for-customers tags"
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/src/pages.mjs",
+      "issue": "one 14k-line file that every front-door page appends to just before allPages(), so parallel page PRs conflict every time (two merges here); one file per page would let them merge cleanly"
     }
   ],
   "deviations": [
@@ -59,7 +63,7 @@
     "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (section added 2026-12-01)"
   ],
   "goal": "bet #5 Seller Books: search traffic to the paid product's front door",
-  "notes": "Security queue empty (15 claimed). No ideas or requests. Routed ventures/1. --bets: Start here pointed at bet #5 (fewest front-door PRs). Claimed reseller-llc. Sources fetched through the proxy 2026-12-01 (irs.gov single-member LLC, LLC, LLC as corp/partnership, S corp compensation; ftb.ca.gov LLC); all 10 quoted strings verified present in the fetched text. Local: seller-books-site node --test 329/329 pass; biome ci apps/seller-books-site clean (1 pre-existing warning). CI: all required checks green; the one red, 'seller-books (lint, types, tests, build, migrations)', is the src/shared/lot-lines.ts biome format error already on main (PR #21023 fixes it), not this diff. A cancelled risk-review (no runner) was superseded by a green rerun. Merged main in to resolve README and QBI-test conflicts (took main's QBI test); site suite then 340/340. Second CI run: changed-ventures red on pay-app-guides (real runner), reproduced on origin/main and fixed with nav.mjs output.",
+  "notes": "Security queue empty (15 claimed). No ideas or requests. Routed ventures/1. --bets: Start here pointed at bet #5 (fewest front-door PRs). Claimed reseller-llc. Sources fetched through the proxy 2026-12-01 (irs.gov single-member LLC, LLC, LLC as corp/partnership, S corp compensation; ftb.ca.gov LLC); all 10 quoted strings verified present in the fetched text. Local: seller-books-site node --test 329/329 pass; biome ci apps/seller-books-site clean (1 pre-existing warning). CI: all required checks green; the one red, 'seller-books (lint, types, tests, build, migrations)', is the src/shared/lot-lines.ts biome format error already on main (PR #21023 fixes it), not this diff. A cancelled risk-review (no runner) was superseded by a green rerun. Merged main in to resolve README and QBI-test conflicts (took main's QBI test); site suite then 340/340. Second CI run: changed-ventures red on pay-app-guides (real runner), reproduced on origin/main and fixed with nav.mjs output. Second main merge (15:2x): /reseller-returns landed in the same place in pages.mjs, so I took main's file and re-applied this page; main had meanwhile fixed pay-app-guides itself, so that file now carries no diff. Local after the merge: seller-books-site 343/343, pay-app-guides 605/605, biome ci clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
