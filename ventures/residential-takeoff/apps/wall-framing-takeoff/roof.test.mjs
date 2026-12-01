@@ -647,3 +647,13 @@ test("a gable with a rake overhang counts its barge rafters, and says so only wh
   assert.ok(!truss.notes.some((n) => /barge/.test(n)), "the truss note already covers the rake");
   assert.equal(truss.barges.length, 0);
 });
+
+test("hip roof: no gable overhang, and hipStarts: false lays no hip starts", () => {
+  const on = layoutRoof(hipRoof(), hipPlan());
+  assert.equal(on.gableOverhang, 0);
+  const off = layoutRoof(hipRoof({ hipStarts: false }), hipPlan());
+  assert.ok(off.ok, JSON.stringify(off.errors));
+  assert.equal(off.gableOverhang, 0);
+  assert.equal(off.sheets.hipStarts, 0);
+  assert.equal(off.sheets.count, off.sheets.withoutReuse);
+});
