@@ -58,9 +58,35 @@ def gh(path, method="GET", fields=None, runner=subprocess.run):
         stdin = json.dumps(fields)
     proc = runner(cmd, input=stdin, capture_output=True, text=True)
     if proc.returncode != 0:
-        raise ApiError(f"gh api {method} {path}: {(proc.stderr or proc.stdout).strip()[:500]}")
+        msg = (proc.stderr or proc.stdout).strip()[:500]
+        if "rate limit" in msg.lower():
+            msg += rate_limit_hint(runner)
+        raise ApiError(f"gh api {method} {path}: {msg}")
     out = (proc.stdout or "").strip()
     return json.loads(out) if out else {}
+
+
+WAIT_CMD = ("python3 platform/ci/wait_for.py --timeout {secs} --until "
+            "'test $(gh api rate_limit --jq .resources.core.remaining) -gt 100'")
+
+
+def rate_limit_hint(runner=subprocess.run):
+    """Every session shares one token's hourly REST budget; a raw 403 tells a run
+    nothing (13 friction reports, 2026-11-30 to 12-01). Say when it resets and
+    how to wait. `rate_limit` itself costs nothing against the limit."""
+    proc = runner(["gh", "api", "rate_limit", "--jq", ".resources.core"],
+                  input=None, capture_output=True, text=True)
+    try:
+        core = json.loads(proc.stdout)
+        reset, remaining = int(core["reset"]), int(core["remaining"])
+    except (ValueError, TypeError, KeyError):
+        return ("\nThe shared GitHub token's hourly REST budget is spent; it resets within the hour. "
+                "Your branch is pushed: rerun this command after the reset.")
+    secs = max(0, reset - int(time.time())) + 60
+    at = time.strftime("%H:%M UTC", time.gmtime(reset))
+    return (f"\nThe shared GitHub token's hourly REST budget is spent ({remaining} left); it resets at {at} "
+            f"(in {secs // 60} min). Your branch is pushed, so nothing is lost: wait (run it in the background) with\n  "
+            + WAIT_CMD.format(secs=secs) + "\nthen rerun this command.")
 
 
 def git(*args):

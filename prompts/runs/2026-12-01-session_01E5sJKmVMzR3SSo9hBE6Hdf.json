@@ -55,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (15 claimed). Route: ventures/1. --bets reported seller-books deploy red (runs 46634797746, 46635589430): `biome ci .` failed on src/shared/lot-lines.ts, which redteam PR #20992 had merged. Ran Biome 2.6.8 format: 1-line wrap. Local checks: biome check . 0 errors; pnpm typecheck passes; test:unit 594/594 pass. PR CI then showed seller-books-site red, also red on main at 2b0406f4f: qbi-deduction.test.mjs pinned the old one-line 2026 QBI threshold literal, which PR #20950 replaced with QBI_THRESHOLD_2026 (adding mfs/qss). Test now reads the amounts from that table; site tests 324/324 pass, biome clean.",
+  "notes": "Security queue: none to take (15 claimed). Route: ventures/1. --bets reported seller-books deploy red (runs 46634797746, 46635589430): `biome ci .` failed on src/shared/lot-lines.ts, which redteam PR #20992 had merged. Ran Biome 2.6.8 format: 1-line wrap. Local checks: biome check . 0 errors; pnpm typecheck passes; test:unit 594/594 pass. PR CI then showed seller-books-site red, also red on main at 2b0406f4f: qbi-deduction.test.mjs pinned the old one-line 2026 QBI threshold literal, which PR #20950 replaced with QBI_THRESHOLD_2026 (adding mfs/qss). Test now reads the amounts from that table; site tests 324/324 pass, biome clean. A parallel run landed the same site-test fix on main first; on merging main I kept main's version, so this PR's net diff is the lot-lines.ts format fix plus this record. Waiting on CI hit the GitHub REST rate limit (0 remaining, about 20 min to reset).",
   "corrections": [],
   "redteam": null,
   "usage": {
