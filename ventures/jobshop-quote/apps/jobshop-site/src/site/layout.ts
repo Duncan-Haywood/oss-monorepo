@@ -126,6 +126,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-heat-treating")}">How to quote heat treating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-anodizing")}">How to quote anodizing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plating")}">How to quote plating</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-passivation")}">How to quote passivation</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tube-bending")}">How to quote tube bending</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plate-rolling")}">How to quote plate rolling</a></li>
             <li><a href="${href(ctx, "/how-to-quote-metal-stamping")}">How to quote metal stamping</a></li>

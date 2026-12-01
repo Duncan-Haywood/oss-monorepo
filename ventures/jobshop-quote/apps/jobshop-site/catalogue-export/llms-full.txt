@@ -1821,6 +1821,210 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote passivation
+
+Source: https://marisstella.app/jobshop/how-to-quote-passivation
+
+Guide
+
+## How to quote passivation
+
+Passivating stainless is a short trip down a tank line, so the quote is set less by the
+acid than by the basket: how many parts fit without touching, how many trips the order takes, and
+the lot charge, certificate and lab test that cost the same for 50 parts as for
+5,000. Here is the method, a worked example at 50,
+500 and 5,000 stainless fittings in citric acid and in nitric acid with
+a lab test, and the quantity that saves a whole trip.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The alloy and its
+condition (free-machining grades and hardened martensitic grades behave differently in the acid),
+the specification and the method or type it names (citric or nitric, and any oxidiser), the tests
+it asks for and who runs them, a certificate of conformance or test report, packaging, and whether
+the parts arrive clean or still carry cutting oil. A missing method or test is a question to the
+customer, not a guess.
+
+- Work out a part's wetted area and weight. Every face the acid touches counts:
+the outside, bores and both ends. The area drives chemistry; the weight checks the basket.
+
+- Find the parts per basket. A basket takes at most its weight limit, and at most
+the spots that keep parts from nesting, touching or holding acid in a pocket. The basket holds the
+lesser of the two; the trip holds that × the baskets the tanks take together.
+
+- Time the trip and share it. The cleaner, rinses, acid, final rinses and drying
+are one cycle for the whole trip. The cycle ÷ the parts in a trip is each part's share of the line,
+rounded up to the time you type.
+
+- Charge the once-per-job work once. The bath concentration check before the job
+and the verification test on sample parts are setups; the certificate is written once per lot; an
+outside lab test is billed per lot, whatever the count.
+
+- Add an allowance for parts that come back. Parts that fail the test or show
+stains are cleaned and passivated again, or rejected, so plan the parts started, not just the parts
+shipped.
+
+- Add a lot charge, quote every quantity and count the trips. Then repeat the sum
+at each break and check how many trips the starts take, and how full the last one is.
+
+### A worked example
+
+Customer-supplied turned 303 stainless fittings, 1 in across with a
+0.5 in through bore, 2 in long, quoted two ways: in citric acid with a
+certificate of conformance, and in nitric acid with a lab test sent out once per lot.
+Every number here is made up to show the arithmetic; they are not typical tank
+times, temperatures, basket sizes, chemistry costs, lab prices, rates or allowances for any alloy,
+specification, line, region or trade, and nothing here says which method or test a part needs. Use
+your own. The only physics is a cylinder's area and volume and stainless steel's density.
+
+- Area and weight: the outside π × 1 × 2, the
+bore π × 0.5 × 2 and the two ring-shaped ends come to
+10.60 sq in, 0.0736 sq ft. The ring × the length is
+the metal's volume; × 0.29 lb per cubic inch it weighs
+0.342 lb.
+
+- Parts per basket: the 60 lb limit would take
+175 fittings, but the basket has 120 spots, so it holds
+120:
+the spots, not the weight, set it.
+The tanks take 2 baskets, so a trip is 240 parts.
+
+- Load the baskets at the Bench at
+$55.00 an hour: 0.1 min a part, one part to a spot.
+
+- The line, passivation line at
+$75.00 an hour: 40 min of cleaning, rinses and drying
+plus 20 min in citric is a 60 min trip, 0.25 min a
+part; with 30 min in nitric a 70 min trip,
+0.2917 min a part, typed as 0.3. The bath check is
+15 min once per job.
+
+- Unload, inspect and bag at the Bench:
+0.15 min a part, and 20 min of verification
+testing on sample parts once per job.
+
+- Chemistry and certificate: $0.15 a sq ft in citric
+is $0.01 a part, $0.30 in nitric
+$0.02; the certificate of conformance is $15.00 a
+lot. Both are marked up 20%.
+
+- Lab test: in the nitric quote, a salt spray test at an outside lab at
+$185.00 a lot, marked up 15% as an outside
+service.
+
+- Parts that come back: 1% of the parts started, so
+50, 500 and 5,000 are priced on 51,
+506 and 5,051 started.
+
+- Markup and lot charge: none on labor (the shop rates are taken to hold the margin
+already); a $150.00 minimum per line as the lot charge.
+
+Citric, with a certificate, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.
+Line50 fittings500 fittings5,000 fittings
+
+Parts started515065,051Setup (bath check, verification test)$37.08$37.08$37.08Run time$27.63$274.09$2,735.96Lab test (outside, per lot)$0.00$0.00$0.00Chemistry and certificate$15.50$20.00$65.00Cost$80.21$331.17$2,838.04Markup$3.10$4.00$13.00Lot charge (line minimum)$66.69$0.00$0.00Price each$3.00$0.671$0.571Line total$150.00$335.50$2,855.00
+
+Nitric, with a lab test per lot: the same fittings, a longer acid step, dearer chemistry and a lab test billed once per lot.
+Line50 fittings500 fittings5,000 fittings
+
+Parts started515065,051Setup (bath check, verification test)$37.08$37.08$37.08Run time$30.82$305.71$3,051.65Lab test (outside, per lot)$185.00$185.00$185.00Chemistry and certificate$16.00$25.00$115.00Cost$268.90$552.79$3,388.73Markup$30.95$32.75$50.75Lot charge (line minimum)$0.00$0.00$0.00Price each$6.00$1.18$0.688Line total$300.00$590.00$3,440.00
+
+Then count the trips the starts need, against the line minutes the per-part share charges:
+
+The line in citric: trips of 240 parts, 60 min each, at $75.00 an hour.
+FittingsStartedTripsMinutes runMinutes chargedNot recovered
+50511 (last 51)6012.75$59.065005063 (last 26)180126.5$66.885,0005,05122 (last 11)1,3201262.75$71.56
+
+What the tables show:
+
+- The small lot is all fixed cost. 50 fittings start
+51, a trip a fifth full of the 240 it holds: the line runs 60 min while the shares
+charge 12.75, $59.06 not recovered. In citric the
+$150.00 minimum adds $66.69, so the order
+is $150.00, $3.00 a part.
+
+- The lab test sets the small nitric price. At 50 parts the
+lab's $185.00 is 69% of the
+cost and the order comes to $300.00, above the minimum on its own; at
+5,000 it is $0.037 a part.
+Ask whether the test is wanted per lot, per shipment or per year before you price it.
+
+- The last trip is the expensive one. 500 parts start
+506: 3 trips, the last with 26 parts in it, and
+$66.88 of line time the shares do not pay for. 475 parts start
+480 and fit in 2 full trips; when the customer's count is near a trip size, offer that quantity too.
+
+- Spots, not weight, fill the basket, so quote per part. The basket is full at
+120 fittings with weight to spare, so a price per pound would charge a heavy
+part more for the same spot. In citric these come to $1.96 a pound at 500 and
+$1.67 at 5,000; a lighter part in the same spot would pay more a pound for
+the same line time.
+
+- Chemistry is pennies; the trip is the cost. The acid and cleaner are
+$0.01 to $0.02 a part, against
+$0.54 of station time a part at
+5,000 in citric. The acid step's minutes move the price more than its price does:
+nitric's longer step is $0.688 against $0.571 each at 5,000, with
+the lab test spread thin.
+
+- Round the share up, not down. Nitric's 0.2917 min
+a part typed as 0.3 charges 2.9% more line time than a full trip
+runs, which a part-full last trip soon uses up.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the pound when spots fill the basket. Small, light parts that must
+not touch take the line's time by count, not by weight.
+
+- Forgetting the parts still carry oil. Parts that arrive dirty need a longer or
+extra clean before the acid; ask, or quote it as its own step.
+
+- Leaving the test and the paperwork off. A verification test, a lab test and a
+certificate cost the same on a small lot as a big one; price each where it belongs, per job or per
+lot.
+
+- No lot charge. A trip with a handful of parts runs the same cycle as a full
+one.
+
+- Ignoring blind holes and pockets. Parts that trap acid need fewer to a basket,
+more rinsing, or a rack; that changes the spots and the trip.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, fill baskets or count trips: you work out the area and
+weight, the parts per trip and each station's share, and type them in. Each quote line then carries
+the customer's parts as customer-supplied material (no material charge), one operation per station at
+that station's rate (bench and passivation line), the bath check and the verification test as setups
+charged once per quantity break, the chemistry as an extra per part and the certificate as an extra
+per lot, the lab test as an outside finishing operation with its lot charge, the allowance for parts
+that come back as fallout, so the station shares are priced on the parts started, and the line minimum
+as the lot charge. Under a dollar a part the app prices each to the tenth of a cent, so rounding up
+does not add to a big order. Both tables are priced to the cent the app gives for the same inputs,
+checked by a test in its code. The trip count is yours: the app charges each part its share. You can
+see how a quote is built.
+
+For passivation sent out to a vendor with a lot minimum rather than done in house, see
+how to quote outside
+processing; for the turned parts before they are passivated,
+how to quote CNC turning and
+how to quote Swiss machining;
+for small steel parts plated in a barrel, how
+to quote plating; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a
+shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a passivation specification requires or which
+method or test a part needs, and the tank times, basket sizes, chemistry costs, lab prices and rates in
+it are made up. Check every quote before you send it.
+
+### Quote your next passivation job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote anodizing
 
 Source: https://marisstella.app/jobshop/how-to-quote-anodizing
@@ -5459,7 +5663,9 @@ how to quote cylindrical
 and centerless grinding; gears cut from a turned blank:
 how to quote gear hobbing;
 a keyway through the bore:
-how to quote broaching.
+how to quote broaching;
+stainless parts passivated in house:
+how to quote passivation.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -5685,7 +5891,8 @@ how to quote 5-axis machining;
 for the breaks themselves, quantity price
 breaks; for passivation and plating lots,
 how to quote outside
-processing.
+processing, and for passivating on your own line,
+how to quote passivation.
 
 This page explains a common costing method. It is not accounting, tax,
 engineering or financial advice, and the speeds, feeds, limits, prices, times and rates in it are made
@@ -5875,7 +6082,9 @@ as a heat treater: how to quote heat
 treating; for anodizing on your own line, or as an anodizer:
 how to quote anodizing; for zinc
 plating in your own barrel line, or as a plater:
-how to quote plating; for what goes on the quote you send, the
+how to quote plating; for stainless
+passivation on your own line, or as a passivator:
+how to quote passivation; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -7726,6 +7935,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote heat treating
 - How to quote anodizing
 - How to quote plating
+- How to quote passivation
 - How to quote cylindrical grinding
 - How to quote gear hobbing
 - How to quote laser marking

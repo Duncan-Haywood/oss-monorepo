@@ -67,3 +67,33 @@ export function newJobPlace(typed: {
     propertyCity: typed.city.trim() || null,
   };
 }
+
+/**
+ * The job's address as the forms' property blanks print it: the street address (`location`) with
+ * the city or town and the state the job keeps apart since 2026-12-01 ("12 Elm St" -> "12 Elm St,
+ * Atlanta, GA"). Georgia's and Mississippi's waivers accept "the street address of the project"
+ * as the property description, and a street with no town identifies nothing. A part the typed
+ * address already names (any case, as a whole word) is not added again, so "12 Elm St, Atlanta
+ * GA 30303" stays as typed. With no street address there is nothing to describe: null, and the
+ * form's own blank shows. The ZIP code is never invented.
+ */
+export function jobAddress(p: {
+  location: string | null;
+  propertyCity: string | null;
+  lienState: string | null;
+}): string | null {
+  const street = (p.location ?? "").trim();
+  if (!street) return null;
+  const parts = [street];
+  const city = (p.propertyCity ?? "").trim();
+  if (city && !namesWord(street, city)) parts.push(city);
+  const state = (p.lienState ?? "").trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(state) && !namesWord(street, state)) parts.push(state);
+  return parts.join(", ");
+}
+
+/** Whether `text` holds `word` as a whole word or phrase, ignoring case. */
+function namesWord(text: string, word: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, "iu").test(text);
+}

@@ -13038,7 +13038,33 @@ export function withLlmsAsOf(text, updated, before) {
   return `${text.replace(/\s+$/, '')}\n\n${line}\n`;
 }
 
-export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before }, baseUrl) {
+/**
+ * How a product's own LICENSE reads, for the generated llms.txt. The served
+ * directory is sometimes a subfolder (`ventures/print-atelier/site`), so the
+ * search walks up to the venture root. Before 2026-12-01 every generated file
+ * said "FSL-1.1-MIT-licensed", including for the paid products whose LICENSE
+ * reserves all rights (quality audit 2026-12-01-print-atelier, defect 1).
+ */
+export function productLicenceLabel(sourceDir) {
+  let dir = path.resolve(sourceDir);
+  for (let i = 0; i < 4; i += 1) {
+    const file = path.join(dir, 'LICENSE');
+    if (existsSync(file)) return licenceLabelFromText(readFileSync(file, 'utf8'));
+    if (path.basename(path.dirname(dir)) === 'ventures' || path.dirname(dir) === dir) break;
+    dir = path.dirname(dir);
+  }
+  return null;
+}
+
+export function licenceLabelFromText(text) {
+  const head = String(text).slice(0, 400);
+  if (/Functional Source License,? Version 1\.1,? MIT Future License/i.test(head)) return 'FSL-1.1-MIT-licensed';
+  if (/All rights reserved/i.test(head) && !/Permission is hereby granted/i.test(text)) return 'source-available (all rights reserved, not open source)';
+  if (/^\s*MIT License/i.test(head) || /Permission is hereby granted, free of charge/i.test(text)) return 'MIT-licensed';
+  return null;
+}
+
+export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before, licence }, baseUrl) {
   const asOf = llmsAsOfLine(updated, before) ? `\n${llmsAsOfLine(updated, before)}\n` : '';
   const one = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
   const body = one(fullDescription || description);
@@ -13049,7 +13075,7 @@ export function renderProductLlmsTxt({ slug, title, description, fullDescription
 ## Pages
 
 - [The tool](${baseUrl}${slug}/): the tool itself, with its own notes and disclaimer.
-- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): FSL-1.1-MIT-licensed code, tests and notes.
+- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): ${licence === undefined ? 'FSL-1.1-MIT-licensed' : licence || 'see its LICENSE file for the terms of the'} code, tests and notes.
 - [All tools](${baseUrl}llms.txt): the catalogue this tool belongs to.
 
 ## Limits
@@ -13899,7 +13925,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const ownLlmsDoc = existsSync(path.join(destination, 'llms.txt'));
     const sourceDate = (file) => sourceDates.get(path.relative(REPO_ROOT, path.join(surface.sourceDir, file)).split(path.sep).join('/'));
     if (!ownLlmsDoc) {
-      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart }, base));
+      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart, licence: productLicenceLabel(surface.sourceDir) }, base));
     } else {
       const own = path.join(destination, 'llms.txt');
       const text = await fs.readFile(own, 'utf8');

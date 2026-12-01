@@ -1,0 +1,476 @@
+{
+  "id": "OW-010",
+  "name": "Double-faced wool-cashmere princess coat with scalloped collar",
+  "category": "outerwear",
+  "occasion": [
+    "day",
+    "work",
+    "evening",
+    "travel"
+  ],
+  "description": "Fitted, knee-length princess coat in double-faced wool-cashmere, shaped through princess seams to the natural waist and flaring into a full skirt. A round collar with a scalloped edge frames the face and the double-breasted front closes with six fabric-covered buttons. Double-faced cloth is split and closed by hand at every seam and edge, so the coat needs no lining: it is light, warm and the same colour inside and out.",
+  "design_details": [
+    "Round collar in two halves meeting at CF, 7 cm deep at CB, with an edge of 3.5 cm scallops; scallops split and hand-closed like the coat edges",
+    "Double-breasted front: 2 x 3 self-covered 22 mm buttons from bust to waist, 12 cm apart across the stance, plus an inside anchor button",
+    "Front and back princess seams from the armhole, fitted to the natural waist and flaring to a full knee-length skirt (about 2.4 m hem sweep at M)",
+    "Double-faced construction: seams split, outer faces joined and pressed open, inner faces turned in and slip-stitched over the seam, so there is no lining and the coat looks finished inside",
+    "Two in-seam pockets in the front princess seams at hip, bagged in cotton-silk pocketing",
+    "Back half-belt at the waist held by two covered buttons; CB inverted pleat from the half-belt to the hem for walking ease",
+    "Two-piece set-in sleeves, full length, with a 6 cm turned-back cuff",
+    "All edges finished with a hand pick-stitch 6 mm in from the edge (dashed on the flats)"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M130 50 L92 64 C100 90 104 110 104 132 C106 160 110 180 112 196 C98 260 82 320 68 368 Q150 382 232 368 C218 320 202 260 188 196 C190 180 194 160 196 132 C196 110 200 90 208 64 L170 50 Q150 56 130 50 Z\" fill=\"#fff\"/><path d=\"M103 100 C114 150 122 178 122 196 C120 260 112 320 108 372\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M103 100 C114 150 122 178 122 196 C120 260 112 320 108 372\" stroke-width=\"0.9\"/></g><path d=\"M121 234 L120 268 M179 234 L180 268\" stroke-width=\"2.2\"/><path d=\"M170 92 L170 375\"/><path d=\"M165 96 L165 374\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M72 360 Q150 374 228 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M92 64 C80 110 68 210 60 292 L88 298 C94 230 100 170 104 132 C104 110 100 90 92 64 Z\" fill=\"#fff\"/><path d=\"M63 268 L91 274\" stroke-width=\"1\"/><path d=\"M61 287 L89 292\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M92 64 C80 110 68 210 60 292 L88 298 C94 230 100 170 104 132 C104 110 100 90 92 64 Z\" fill=\"#fff\"/><path d=\"M63 268 L91 274\" stroke-width=\"1\"/><path d=\"M61 287 L89 292\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></g><path d=\"M130 50 Q136 66 150 70 L150 94 A6.1 6.1 0 0 1 138 95 A6.5 6.5 0 0 1 126 91 A6.2 6.2 0 0 1 116 84 A5.9 5.9 0 0 1 110 74 A6.2 6.2 0 0 1 108 62 L130 50 Z\" fill=\"#fff\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M130 50 Q136 66 150 70 L150 94 A6.1 6.1 0 0 1 138 95 A6.5 6.5 0 0 1 126 91 A6.2 6.2 0 0 1 116 84 A5.9 5.9 0 0 1 110 74 A6.2 6.2 0 0 1 108 62 L130 50 Z\" fill=\"#fff\"/></g><path d=\"M132 56 Q137 70 150 75\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M168 56 Q163 70 150 75\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"138\" cy=\"112\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"162\" cy=\"112\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"138\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"162\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"138\" cy=\"180\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"162\" cy=\"180\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M130 50 L92 64 C100 90 104 110 104 132 C106 160 110 180 112 196 C98 260 82 320 68 368 Q150 382 232 368 C218 320 202 260 188 196 C190 180 194 160 196 132 C196 110 200 90 208 64 L170 50 Q150 56 130 50 Z\" fill=\"#fff\"/><path d=\"M103 100 C114 150 122 178 122 196 C120 260 112 320 108 372\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M103 100 C114 150 122 178 122 196 C120 260 112 320 108 372\" stroke-width=\"0.9\"/></g><path d=\"M150 81 L150 210\" stroke-width=\"0.9\"/><path d=\"M150 210 L150 379\" stroke-width=\"0.9\"/><path d=\"M150 210 L143 378 M150 210 L157 378\" stroke-width=\"0.6\"/><path d=\"M144 210 L156 210 L150 222 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M72 360 Q150 374 228 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M116 188 L184 188 L184 200 L116 200 Z\" fill=\"#fff\"/><path d=\"M118 191 L182 191 M118 197 L182 197\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><circle cx=\"122\" cy=\"194\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"178\" cy=\"194\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 64 C80 110 68 210 60 292 L88 298 C94 230 100 170 104 132 C104 110 100 90 92 64 Z\" fill=\"#fff\"/><path d=\"M63 268 L91 274\" stroke-width=\"1\"/><path d=\"M61 287 L89 292\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M92 64 C80 110 68 210 60 292 L88 298 C94 230 100 170 104 132 C104 110 100 90 92 64 Z\" fill=\"#fff\"/><path d=\"M63 268 L91 274\" stroke-width=\"1\"/><path d=\"M61 287 L89 292\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></g><path d=\"M108 62 L130 50 Q150 56 170 50 L192 62 A6.5 6.5 0 0 1 184 72 A6.8 6.8 0 0 1 172 78 A5.7 5.7 0 0 1 161 80 A5.6 5.6 0 0 1 150 81 A5.6 5.6 0 0 1 139 80 A5.7 5.7 0 0 1 128 78 A6.8 6.8 0 0 1 116 72 A6.5 6.5 0 0 1 108 62 Z\" fill=\"#fff\"/><path d=\"M118 66 Q150 76 182 66\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Double-faced wool-cashmere coating",
+      "composition": "~90% wool, 10% cashmere; two faces woven together with binding threads, same colour both sides",
+      "weight": "~600-700 gsm",
+      "width_cm": 150,
+      "consumption": 3.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        45,
+        110
+      ],
+      "alternatives": [
+        "100% wool double-face (about 30% lower cost)",
+        "70/30 wool-cashmere double-face (softer handle, about 40% higher cost)",
+        "Single-face wool-cashmere melton with a silk lining (easier for a factory, loses the reversible-colour finish)"
+      ],
+      "notes": "Includes collar, half-belt, turned-back cuffs, covered-button tops and ~12% waste for the flared skirt panels. Must be a woven double-face (with binding threads that can be cut to split the faces), not two cloths bonded with adhesive."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton-silk pocketing",
+      "composition": "~70% cotton, 30% silk",
+      "weight": "~90 gsm",
+      "width_cm": 140,
+      "consumption": 0.35,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "notes": "Pocket bags and the inside of the half-belt only; dyed to match."
+    },
+    {
+      "role": "interfacing",
+      "name": "Sew-in wool-hair canvas strips and silk organza stays",
+      "composition": "Wool/goat-hair canvas; 100% silk organza",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        25
+      ],
+      "notes": "Double-face cannot take fusibles on a show face. Canvas strips are laid between the split faces at the buttonhole stand, collar stand and half-belt; organza stays the neckline and armholes."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Covered buttons",
+      "spec": "22 mm self-covered buttons on metal shank forms, covered in the shell cloth (one face trimmed thin)",
+      "qty": 9,
+      "placement": "6 front, 2 half-belt, 1 spare",
+      "est_cost_each": [
+        0.4,
+        1.5
+      ]
+    },
+    {
+      "name": "Anchor button",
+      "spec": "15 mm flat corozo or horn button, plain",
+      "qty": 1,
+      "placement": "Inside left front, holds the under-wrap",
+      "est_cost_each": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "name": "Buttonhole twist",
+      "spec": "Silk buttonhole twist, colour matched, plus gimp cord",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 30 for machine seams; silk for hand closing and pick-stitching",
+      "qty": 1,
+      "est_cost_each": [
+        3,
+        7
+      ]
+    },
+    {
+      "name": "Sleeve-head roll and shoulder shape",
+      "spec": "Bias wool-felt sleeve-head roll; optional 0.5 cm soft shoulder pad",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Hanging loop",
+      "spec": "6 mm satin ribbon loop at CB neck",
+      "qty": 1,
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label and care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, nap one way, face A up throughout. Mark a 2 cm split zone on every seam allowance and edge. Scallop template for the collar edge cut in card; cut the collar with 1 cm allowance around the scallops."
+    },
+    {
+      "area": "Splitting faces",
+      "spec": "At each seam and edge, separate the two faces 2-2.5 cm deep by cutting the binding threads between them with a fine blade; never cut into a face. Practise on a 20 cm offcut of the lot first."
+    },
+    {
+      "area": "Seams",
+      "spec": "Outer faces sewn right sides together at 1.5 cm, 10-11 SPI, pressed open over a seam roll; inner faces trimmed to 1 cm, turned under to meet over the seam and slip-stitched closed by hand. Factory alternative: lapped seam on the inner face, edge-stitched; agree on the sample."
+    },
+    {
+      "area": "Edges",
+      "spec": "Front edges, hem, collar, cuffs and half-belt: faces split 1.5 cm, both turned in towards each other and slip-stitched closed with silk; pick-stitch 6 mm from the edge through both faces."
+    },
+    {
+      "area": "Scalloped collar",
+      "spec": "Stay neck edge with organza. Each scallop clipped to the point, faces turned in and closed by hand; press each scallop over a curved template. Collar set by hand to the split neckline."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Bound buttonholes worked through both faces (atelier), or hand-worked keyhole buttonholes in silk twist with gimp (factory). No machine-cut buttonholes: double-face frays and splits at a cut edge."
+    },
+    {
+      "area": "Pockets",
+      "spec": "In-seam pockets in the front princess seams, 15 cm opening, bags in cotton-silk, front edge stayed with tape; bar-tack top and bottom by hand from inside."
+    },
+    {
+      "area": "Back",
+      "spec": "CB inverted pleat 6 cm deep from the half-belt to the hem, stitched closed above the belt; half-belt 3 cm wide made as a split-and-closed strip, held by the two buttons through to the princess seams."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Two-piece sleeve, 3 cm ease in the head, felt sleeve-head roll; cuff turned back 6 cm and tacked at both seams."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Steam and clapper with a wool press cloth on both faces; never press with a bare iron (shine on cashmere is permanent)."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, buttoned, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At the narrowest point (41 cm below HPS), buttoned, doubled",
+      "base": 80,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem sweep",
+      "how": "Around the hem following the curve, buttoned",
+      "base": 240,
+      "tol": 3,
+      "grade": 6
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 98,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff edge (cuff turned back)",
+      "base": 61,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, doubled",
+      "base": 32,
+      "tol": 0.6,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Cuff opening",
+      "how": "Across cuff edge, doubled",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "J",
+      "name": "HPS to waist",
+      "how": "HPS straight down to the narrowest point",
+      "base": 41,
+      "tol": 0.6,
+      "grade": 0.6
+    },
+    {
+      "code": "K",
+      "name": "Collar depth at CB",
+      "how": "Neck seam to scallop tip at CB",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Short princess jacket (hip length)",
+          "instructions": "Cut the skirt 25 cm shorter with the same flare angle; pockets move up into the shorter panels; pleat 10 cm deep.",
+          "pom_delta": {
+            "D": -25,
+            "C": -80
+          },
+          "material_delta": -0.8,
+          "labour_delta_minutes": -40
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Midi (15 cm below the knee)",
+          "instructions": "Extend all skirt panels 15 cm; keep the flare; the CB pleat runs the full length.",
+          "pom_delta": {
+            "D": 15,
+            "C": 30
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "collar",
+      "label": "Collar",
+      "default": "scalloped",
+      "choices": [
+        {
+          "id": "scalloped",
+          "label": "Scalloped round collar (base)"
+        },
+        {
+          "id": "plain",
+          "label": "Plain round collar",
+          "instructions": "Same collar shape with a smooth outer edge; edges split and closed as the coat edges.",
+          "labour_delta_minutes": -45
+        },
+        {
+          "id": "faux_fur",
+          "label": "Scalloped collar plus detachable faux-fur collar",
+          "instructions": "Add a faux-fur stand-and-fall collar lined in satin that buttons under the scalloped collar on four small flat buttons; faux fur only.",
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            25,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Front closure",
+      "default": "double",
+      "choices": [
+        {
+          "id": "double",
+          "label": "Double-breasted, 6 buttons (base)"
+        },
+        {
+          "id": "single",
+          "label": "Single-breasted, 5 buttons",
+          "instructions": "Narrow the front overlap to 3 cm; one row of five 22 mm buttons on CF; no anchor button.",
+          "material_delta": -0.15,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "concealed",
+          "label": "Concealed fly front",
+          "instructions": "Single-breasted with a fly facing hiding four buttons; collar closes with one hook and bar.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirt",
+      "label": "Skirt fullness",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full flare (base)"
+        },
+        {
+          "id": "a_line",
+          "label": "A-line, less flare",
+          "instructions": "Take 6 cm of flare out of each panel at the hem, graded to nothing at the waist.",
+          "pom_delta": {
+            "C": -60
+          },
+          "material_delta": -0.4,
+          "labour_delta_minutes": -10
+        }
+      ]
+    },
+    {
+      "id": "cuff",
+      "label": "Cuff",
+      "default": "turnback",
+      "choices": [
+        {
+          "id": "turnback",
+          "label": "6 cm turned-back cuff (base)"
+        },
+        {
+          "id": "plain",
+          "label": "Plain cuff, no turn-back",
+          "instructions": "Cut the sleeve 12 cm shorter at the hem and close the edge flat.",
+          "material_delta": -0.1,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "bracelet",
+          "label": "Bracelet length with scalloped edge",
+          "instructions": "Shorten 8 cm; finish the sleeve hem with three scallops matching the collar.",
+          "pom_delta": {
+            "F": -8,
+            "H": 2
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": 25
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush",
+    "Powder blue",
+    "Lilac",
+    "Ivory"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Natural waist",
+    "High hip",
+    "Full hip",
+    "Shoulder width",
+    "Across back",
+    "Across front",
+    "Neck circumference at base",
+    "Arm length shoulder point to wrist",
+    "Upper arm (bicep)",
+    "Wrist",
+    "Nape to waist (back)",
+    "Nape to desired hem",
+    "Height"
+  ],
+  "labour_minutes": [
+    520,
+    780
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Needs a tailor who has worked double-faced cloth: splitting and hand-closing every seam is most of the time. Fit the client's block in calico, then cut the coat cloth; one fitting before collar and hem are closed. A test split on an offcut tells the maker how the binding threads behave."
+    },
+    "mtm_factory": {
+      "notes": "Choose a factory that already makes double-face coats (many Chinese and Portuguese coat makers do); ask for photos of their split-seam finish. The pattern is generated from the client's fit block; confirm hand-closed seams or a lapped seam before cutting. Covered buttons and hand-worked buttonholes must be stated on the order."
+    },
+    "bulk_factory": {
+      "notes": "Double-face is slow on a line; budget a sample round only for the collar scallops and the split seams. Grade the scallops so each size keeps whole scallops (add one scallop per two sizes rather than stretching them).",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Both faces clean: no cut binding threads showing, no shine, no seam impressions",
+    "Scallops even in size and depth, points sharp, both collar halves mirror each other within 0.3 cm",
+    "Hand-closed seams flat and invisible from 1 m; pick-stitch even at 6 mm from the edge",
+    "Double-breasted fronts hang straight and meet; hem level all round; CB pleat closed and hanging straight",
+    "Buttonholes clean through both faces and aligned with buttons; covered buttons smooth with no shell showing",
+    "In-seam pockets do not gape; half-belt level",
+    "Measurements within tolerance on POM A-K"
+  ],
+  "care": "Dry clean only, by a cleaner used to wool-cashmere. Brush with a soft clothes brush after wear and air on a broad shaped hanger; steam out creases rather than ironing. Store in a breathable cotton bag with cedar, never in plastic.",
+  "labels": "Woven main label at CB neck on the inner face; care/content label (fibres of both faces, country of origin, RN/CA number where required) in the left in-seam pocket bag.",
+  "packaging": "On a broad shaped hanger in a breathable cotton garment bag, collar supported with tissue; or folded with tissue between every layer in a coat box for shipping.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "A fitted princess-seam coat with a round collar is a long-standing generic silhouette, and scalloped edges are a traditional dressmaking finish. No brand's signature buttons, hardware, quilting, logo or named collar shape is used; the scallop size, button layout and half-belt are our own proportions."
+  },
+  "open_questions": [
+    "Confirm the double-face lot can be split cleanly (some cheap double-faces are bonded, not woven) before buying cloth",
+    "Whether the client wants the detachable faux-fur collar as a second look for evening"
+  ]
+}

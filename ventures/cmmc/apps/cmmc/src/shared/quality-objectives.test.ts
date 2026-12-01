@@ -3,6 +3,8 @@ import { reviewFacts } from "./management-review";
 import {
   correctiveActionFromObjective,
   FACTS_LISTED,
+  feedMonth,
+  feedResults,
   figure,
   isMonth,
   meetsTarget,
@@ -12,6 +14,7 @@ import {
   objectiveStanding,
   objectivesCsv,
   type QualityObjectiveLike,
+  sameResults,
   targetText,
   upsertResult,
   validateObjective,
@@ -263,5 +266,59 @@ describe("missedRun", () => {
         "Measured as: Orders shipped by the promised date / orders shipped\n" +
         "2026-10: two late POs",
     );
+  });
+});
+
+describe("objectives fed from the NCR log", () => {
+  const ncrs = [
+    { ref: "NCR-0001", foundOn: "2026-09-03", quantity: 6, costCents: 12_050 },
+    { ref: "NCR-0002", foundOn: "2026-09-28", quantity: 4, costCents: null },
+    { ref: "NCR-0003", foundOn: "2026-10-30", quantity: 2, costCents: 3_000 },
+    { ref: "NCR-0004", foundOn: "2026-11-01", quantity: 1, costCents: 100 },
+    { ref: "NCR-0005", foundOn: "2026-12-01", quantity: 9, costCents: 99_900 },
+  ];
+  it("works out each feed for a month, with the NCRs it came from", () => {
+    expect(feedMonth("ncr_count", ncrs, "2026-09")).toEqual({
+      value: 2,
+      note: "From the NCR log: 2 NCRs (NCR-0001, NCR-0002).",
+    });
+    expect(feedMonth("ncr_pieces", ncrs, "2026-09").value).toBe(10);
+    expect(feedMonth("ncr_cost", ncrs, "2026-09")).toEqual({
+      value: 120.5,
+      note: "From the NCR log: 2 NCRs (NCR-0001, NCR-0002); 1 with no cost recorded, counted as nothing.",
+    });
+    expect(feedMonth("ncr_cost", ncrs, "2026-08")).toEqual({
+      value: 0,
+      note: "From the NCR log: no NCRs found this month.",
+    });
+    const many = ["a", "b", "c", "d", "e"].map((r) => ({ ...ncrs[0], ref: r }) as (typeof ncrs)[0]);
+    expect(feedMonth("ncr_count", many, "2026-09").note).toContain("a, b, c and 2 more");
+  });
+
+  it("fills ended months from the first month to the retired month, keeping CA links", () => {
+    const o = {
+      startMonth: "2026-08",
+      retiredOn: null,
+      results: [{ month: "2026-10", value: 9, note: "typed", correctiveActionRef: "CA-0002" }],
+    };
+    const r = feedResults(o, "ncr_count", ncrs, "2026-12-01");
+    expect(r.map((x) => [x.month, x.value])).toEqual([
+      ["2026-08", 0],
+      ["2026-09", 2],
+      ["2026-10", 1],
+      ["2026-11", 1],
+    ]);
+    expect(r[2]?.correctiveActionRef).toBe("CA-0002");
+    expect(r[1]?.correctiveActionRef).toBeUndefined();
+    expect(
+      feedResults({ ...o, retiredOn: "2026-09-15" }, "ncr_count", ncrs, "2026-12-01").map(
+        (x) => x.month,
+      ),
+    ).toEqual(["2026-08", "2026-09"]);
+    expect(feedResults({ ...o, startMonth: "2026-12" }, "ncr_count", ncrs, "2026-12-01")).toEqual(
+      [],
+    );
+    expect(sameResults(r, feedResults(o, "ncr_count", ncrs, "2026-12-01"))).toBe(true);
+    expect(sameResults(r, feedResults(o, "ncr_pieces", ncrs, "2026-12-01"))).toBe(false);
   });
 });
