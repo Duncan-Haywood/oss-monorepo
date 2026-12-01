@@ -75,6 +75,16 @@ const status = (t: Tenant) =>
 const send = (t: Tenant, quoteId: string, choices: unknown[] = [], as = t.userId) =>
   api(t.path(`/quotes/${quoteId}/quickbooks`), { method: "POST", as, json: { choices } });
 
+/** Save a bill-to for the quote's customer, as the quote page's address card does. */
+const saveBillTo = (t: Tenant, quoteId: string, billTo: string) =>
+  json(
+    api(t.path(`/quotes/${quoteId}/customer-address`), {
+      method: "PUT",
+      as: t.userId,
+      json: { billTo, shipTo: "" },
+    }),
+  );
+
 const booksOf = async (t: Tenant) => {
   const realmId = (await status(t)).connection?.realmId ?? "";
   return fakeQuickBooks.books(realmId);
@@ -187,6 +197,8 @@ describe("a won quote as a QuickBooks invoice", () => {
     expect(invoice?.customerMemo).toBe(
       `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`,
     );
+    // No bill-to saved: none is sent, so QuickBooks fills in the customer's own.
+    expect(invoice?.billAddr).toBeUndefined();
     expect(invoice?.lines).toEqual([
       expect.objectContaining({
         description: "BRK-1001 Rev B, Motor bracket",
@@ -797,8 +809,10 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     ]);
     expect(rows[5]?.[10]).toBe("-100");
     // The terms go on the TRNS row by the due date, as the shop's Terms list names them.
-    expect(rows[0]?.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
-    expect(rows[3]?.at(-1)).toBe("Net 15");
+    expect(rows[0]?.slice(11, 13)).toEqual(["DUEDATE", "TERMS"]);
+    expect(rows[3]?.[12]).toBe("Net 15");
+    // No bill-to saved for this customer: the address columns stay blank.
+    expect(rows[3]?.slice(13)).toEqual(["", "", "", "", ""]);
     expect(rows[3]).toHaveLength(rows[0]?.length ?? 0);
 
     const after = await json<QuoteQuickBooksDto>(
@@ -815,11 +829,73 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     expect((await iif(other, q.id, { choices: [], dueDays: 30 })).status).toBe(404);
   });
 
+  it("writes the customer's saved bill-to under the company in ADDR1 to ADDR5", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    await saveBillTo(t, q.id, "12 Mill Road\nSpringfield, OH 45501");
+    const res = await iif(t, q.id, { choices: [], dueDays: 30 });
+    expect(res.status).toBe(200);
+    const rows = (await res.text())
+      .trimEnd()
+      .split("\r\n")
+      .map((r) => r.split("\t"));
+    expect(rows[0]?.slice(13)).toEqual(["ADDR1", "ADDR2", "ADDR3", "ADDR4", "ADDR5"]);
+    expect(rows[3]?.slice(13)).toEqual([
+      "Example Robotics LLC",
+      "12 Mill Road",
+      "Springfield, OH 45501",
+      "",
+      "",
+    ]);
+  });
+
   it("refuses terms longer than QuickBooks Desktop keeps", async () => {
     const { t, one } = await setup();
     const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
     await win(t, q.id);
     const res = await iif(t, q.id, { choices: [], dueDays: 30, terms: "T".repeat(32) });
     expect(res.status).toBe(400);
+  });
+});
+
+describe("the saved bill-to on the QuickBooks Online invoice", () => {
+  it("sends it as BillAddr, the company on the first line, and a 5-line address alone", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    await connect(t);
+    await saveBillTo(t, q.id, "Accounts Payable\n12 Mill Road\nSpringfield, OH 45501");
+    const sent = await json<QuoteQuickBooksDto>(send(t, q.id));
+    const books = await booksOf(t);
+    const invoice = [...books.invoices.values()].find(
+      (i) => i.docNumber === sent.invoice?.docNumber,
+    );
+    expect(invoice?.billAddr).toEqual([
+      "Example Robotics LLC",
+      "Accounts Payable",
+      "12 Mill Road",
+      "Springfield, OH 45501",
+    ]);
+
+    // A full five lines leaves no room for the company: the address goes alone, never cut.
+    const q2 = await quoteWith(t, [{ partNumber: "BRK-2002", inputs: one([10]) }]);
+    await win(t, q2.id);
+    await saveBillTo(
+      t,
+      q2.id,
+      "Attn: AP\nBuilding 3\n12 Mill Road\nSuite 400\nSpringfield, OH 45501",
+    );
+    const sent2 = await json<QuoteQuickBooksDto>(send(t, q2.id));
+    const invoice2 = [...books.invoices.values()].find(
+      (i) => i.docNumber === sent2.invoice?.docNumber,
+    );
+    expect(invoice2?.billAddr).toEqual([
+      "Attn: AP",
+      "Building 3",
+      "12 Mill Road",
+      "Suite 400",
+      "Springfield, OH 45501",
+    ]);
   });
 });

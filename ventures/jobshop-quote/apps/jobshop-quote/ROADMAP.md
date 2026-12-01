@@ -16,6 +16,27 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Bill-to address on the QuickBooks invoices (2026-12-01, every plan, claim `qbo-invoice-bill-to`;
+  the customer address entry's "Not done: the bill-to on the QuickBooks invoices"). Why: the saved
+  bill-to reached the quote PDF but not the bill, so the bookkeeper retyped it on every invoice (or a
+  Desktop import landed with an empty address box), the retyping customer addresses exist to stop.
+  The Online send now sets `BillAddr` (`Line1` to `Line5`; `billAddr` on `InvoiceInput` in
+  `packages/qbo-sync`, checked 1 to 5 non-blank lines of 500 characters, read back from QuickBooks),
+  and the single and batch Desktop IIF files write `ADDR1` to `ADDR5` on each `TRNS` row, each
+  invoice with its own customer's address (`billToByCustomer`, one chunked query). Both take the same
+  lines (`invoiceBillTo`, `src/shared/customer-address.ts`): the quote's company over the saved
+  bill-to, as the PDF prints it, or the five saved lines alone when the company would make a sixth,
+  never cut; nothing when none is saved, so QuickBooks Online keeps the customer's own billing
+  address. docs/QUICKBOOKS.md ("What the invoice says", the IIF "Bill to"); the site's QuickBooks
+  module page says it. Tests: `packages/qbo-sync/test/qbo.test.ts` (BillAddr sent, absent, refused),
+  `fake.test.ts`, `src/shared/customer-address.test.ts` (`invoiceBillTo`), `src/shared/qbd-iif.test.ts`
+  (columns, blanks, escaping, over 5), `test/worker/quickbooks.test.ts` (Online send with 4 and 5
+  lines, none saved; single IIF) and `test/worker/quickbooks-batch.test.ts` (one customer with an
+  address, one without). Not done: the Online import CSV (Intuit's invoice import column list could not
+  be read from this session, so no address column is guessed); the ship-to (`ShipAddr`, IIF
+  `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
+  real Desktop file or sent to a sandbox company; Desktop's per-line length (thought to be 41) is
+  unchecked.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -88,7 +109,7 @@ checks the pair. No customers yet.
   module page says it. Tests: `src/shared/customer-address.test.ts`,
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
-  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  QuickBooks invoices (Online `BillAddr` and Desktop IIF `ADDR` done, `qbo-invoice-bill-to`, above; not the CSV); a customer
   list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an

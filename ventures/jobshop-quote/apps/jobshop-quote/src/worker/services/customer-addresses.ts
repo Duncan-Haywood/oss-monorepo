@@ -8,8 +8,9 @@
 // - Logs carry the org and counts, never the address.
 import { AddressError, type CustomerAddressDto, parseAddressLines } from "@shared/customer-address";
 import { customerKey } from "@shared/qbo-customer";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../context";
+import { allInChunks } from "../db/in-chunks";
 import { customerAddresses, quotes } from "../db/schema";
 import { badRequest, notFound } from "../lib/errors";
 
@@ -35,6 +36,26 @@ export async function addressFor(
     shipTo: row ? split(row.shipTo) : [],
     updatedAt: row ? row.updatedAt.toISOString() : null,
   };
+}
+
+/**
+ * The saved bill-to lines of several customers at once (the batch invoice files), by `customerKey`;
+ * a customer with none saved is absent.
+ */
+export async function billToByCustomer(
+  ctx: AppContext,
+  orgId: string,
+  companies: readonly string[],
+): Promise<Map<string, string[]>> {
+  const keys = [...new Set(companies.map(customerKey).filter(Boolean))];
+  const rows = await allInChunks(keys, (slice) =>
+    ctx.db
+      .select({ key: customerAddresses.customerKey, billTo: customerAddresses.billTo })
+      .from(customerAddresses)
+      .where(and(eq(customerAddresses.orgId, orgId), inArray(customerAddresses.customerKey, slice)))
+      .all(),
+  );
+  return new Map(rows.filter((r) => r.billTo !== "").map((r) => [r.key, split(r.billTo)]));
 }
 
 async function quoteCompany(ctx: AppContext, orgId: string, quoteId: string): Promise<string> {
