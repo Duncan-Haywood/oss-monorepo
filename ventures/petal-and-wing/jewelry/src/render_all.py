@@ -9,9 +9,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RJ = os.path.join(HERE, 'render', 'jobs')
 PNG = os.path.join(HERE, 'render', 'png')
 os.makedirs(PNG, exist_ok=True)
-os.makedirs(os.path.join(HERE, 'render'), exist_ok=True)
-open(os.path.join(HERE, 'render', 'viewer.html'), 'w').write(VIEWER_HTML)
-open(os.path.join(HERE, 'render', 'render.mjs'), 'w').write(RENDER_MJS)
 VIEWER_HTML = r'''<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#fff}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
@@ -80,6 +77,9 @@ await browser.close();
 '''
 COL = {'white': '#cfe0ff', 'pink': '#ff6fae', 'blush': '#ff94bd', 'lavender': '#b48cff', 'aqua': '#5fd4ff',
        'peach': '#ff9a5c', 'mint': '#6fe0a6', 'ruby': '#e0245e', 'sapphire': '#4a6dff', 'champagne': '#f2d9a6', 'yellow': '#ffd43b'}
+os.makedirs(os.path.join(HERE, 'render'), exist_ok=True)
+open(os.path.join(HERE, 'render', 'viewer.html'), 'w').write(VIEWER_HTML)
+open(os.path.join(HERE, 'render', 'render.mjs'), 'w').write(RENDER_MJS)
 only = sys.argv[1:]
 exact = bool(only) and only[0] == '--exact'
 if exact:
