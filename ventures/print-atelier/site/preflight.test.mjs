@@ -227,3 +227,25 @@ test("builds a dated batch export without claiming a print-ready warranty", () =
     "print-masters-18x24-2026-08-25T18-10-00-000Z-preflight.json",
   );
 });
+
+// Quality re-audit 2026-12-01: the web-export token was a substring match, so
+// "spiderweb" and "webster" were blocked; and a 149.9 DPI file read "150 DPI;
+// floor is 150 DPI".
+test("web-export tokens match whole words only", () => {
+  for (const name of ["spiderweb-8x10.jpg", "cobweb-study.png", "webster-portrait.jpg"]) {
+    const result = preflightImage(file(name), 4000, 5000);
+    assert.equal(result.findings.some((f) => f.rule === "web_filename"), false, name);
+  }
+  for (const name of ["harbor-web-8x10.jpg", "harbor_web1080.jpg", "web.jpg", "harbor-instagram.png"]) {
+    const result = preflightImage(file(name), 4000, 5000);
+    assert.equal(result.findings.some((f) => f.rule === "web_filename"), true, name);
+  }
+});
+
+test("a DPI just under the floor is never shown as the floor", () => {
+  const result = preflightImage(file("harbor-11x14.jpg"), 1649, 2100);
+  const finding = result.findings.find((f) => f.rule === "implied_dpi");
+  assert.equal(finding?.detail, "149.9 DPI at 11x14; floor is 150 DPI");
+  const low = preflightImage(file("harbor-8x10.jpg"), 800, 1000);
+  assert.equal(low.findings.find((f) => f.rule === "implied_dpi")?.detail, "100 DPI at 8x10; floor is 150 DPI");
+});

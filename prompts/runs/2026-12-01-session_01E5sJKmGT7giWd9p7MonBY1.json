@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKmGT7giWd9p7MonBY1",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-01T13:31:58Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #6 front door: how-many-sheets-of-drywall search page backed by an engine bench",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21054",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Fewest front-door PRs: bet #6' but doesn't say that bet #6 pages live in two editions (ventures/wall-framing-takeoff free and residential-takeoff paid) that must stay byte-identical. I only found out from a ROADMAP entry after building the page in one of them."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Step 0 security queue: all 15 alerts already claimed. The check cost a minute and produced no work, which is fine and expected."
+    },
+    {
+      "file": "ventures/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Adding one page means `--write` rewrites the nav block in ~70 pages per edition. Any other bet #6 page that merges first makes all of them conflict, and with ~50 min CI on starved runners this happened twice. A nav block injected at build time (not committed into every page) would end the race."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks` counts a superseded, cancelled risk-review run as red and exits at once, even after its rerun passed (already backlog P124). The fleet also exhausted the shared 15k/h REST quota twice while I was polling."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No separate blog post. The new page is itself the customer-facing SEO page for the search, and the 2026-11-24 direction is to consolidate posts rather than add thin ones.",
+      "did": "Shipped the search page and a ROADMAP Done entry instead of a post",
+      "result": "one consolidated page, no thin post"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Skipped venture-preflight.mjs (over 5 minutes). The change is one static page plus nav, sitemap and llms.txt lines in an existing venture, and the venture's own page, title-length and more-tools tests cover the same surface.",
+      "did": "Ran both editions' full node suites instead",
+      "result": "see notes"
+    }
+  ],
+  "writeups": [
+    "ventures/wall-framing-takeoff/how-many-sheets-of-drywall.html",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-sheets-of-drywall.html"
+  ],
+  "goal": "bet #6 demand: a search page for remodelers that funnels into the takeoff",
+  "notes": "Security queue: 15 queued, all claimed (exit 3). The seller-books deploy is red, but PR #21023 is actively fixing it, so I left it alone. Bench finding: area + 10% covered the packed hang on 14 of 16 cases and was 2 sheets short on the 32x48 house with 12 ft sheets (36 ceiling sheets for 32 sheets of area). Limit found: the packed hang never joins offcuts within a course, so on that house the joist-snapped hang buys 2 fewer sheets. This is noted as Not done in the ROADMAP. Targeted tests: 170 pass, 0 fail in each edition. Merged main twice to resolve nav-block conflicts (took main's pages, re-ran more-tools --write, re-added the calculator link); targeted tests 172 pass, full suites 1522 and 1744 pass, preflight clean. Auto-merge enabled after the second resolution.",
+  "corrections": [],
+  "redteam": null
+}

@@ -252,6 +252,18 @@ page says to check them. "Repeat parts" (two or more NCRs on the same part numbe
 case-insensitively) is the app's own heuristic for where a corrective action may be due. AS9100D's
 additions to 8.7 are not covered.
 
+## Receiving log (`src/shared/supplier-receipts.ts`)
+
+No source text is quoted. The module names ISO 9001:2015 clause 8.4 (control of externally provided
+processes, products and services) and 9.3.2 c 7 (the review input it feeds) as pointers only; ISO 9001 and
+AS9100D are copyrighted, and AS9100D's mention of on-time delivery is described, not quoted. The fields
+(PO, item, date promised, date received, quantity, rejected at receiving, NCR) are the app's own reading of
+a machine shop's receiving clipboard. On time means received on or before the promised date, counted in the
+month the delivery arrived; a delivery with no promised date is left out of the on-time share. Accepted is
+pieces received less pieces rejected, over pieces received. The app sets no pass mark for a supplier: that
+is the shop's approved-supplier rule or its customer's flow-down. All figures are arithmetic on the shop's
+own rows, checked in `supplier-receipts.test.ts` with hand-worked cases.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came
