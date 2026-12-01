@@ -3,7 +3,8 @@ title: "Re-audit: Job Shop Quote prices fallout and whole bars to the cent; its 
 seo_title: "Quoting machined parts with fallout and bar yield: a worked check"
 date: 2026-11-28
 tags: [quality-audit, evaluation, manufacturing, jobshop-quote]
-description: "Job Shop Quote re-checked against its 2026-11-26 audit: six of seven defects closed, one partial, three quotes matched to the cent, 5 of 5 seeded bugs caught."
+description: "Job Shop Quote re-checked twice: on 2026-11-28 six of seven defects closed and three quotes matched to the cent; on 2026-12-01 sub-cent stamping prices and the shop-floor time clock matched by hand, and a cleared Setup box no longer prices no setup."
+updated: 2026-12-01
 ---
 
 [Job Shop Quote](https://marisstella.app/jobshop/) prices machined and
@@ -83,6 +84,46 @@ and work on a copy that was no longer maintained. This PR points all four at
 `ventures/`. It also adds a rule to `portfolio/router/validate.py` that fails
 when a bet's private `app:` path also exists under `ventures/*/apps/`, with a
 test.
+
+## Update, 2026-12-01: fifty commits later
+
+Fifty commits landed on the app in three days: prices to the tenth of a cent
+for stamped parts, a time clock per operation on the job traveler, win rate by
+follow-ups, work order numbers and QuickBooks Desktop invoices. We checked it
+again ([re-audit file](../../portfolio/quality/audits/2026-12-01-jobshop-quote-reaudit.json)).
+
+**Verdict: still meets the bar and finished.** All seven dimensions stay at 3.
+
+| check | by hand | engine |
+|---|---|---|
+| 10,000 stamped parts, 0.02 lb steel at $1.20/lb, 0.01 min a hit | $476.00 line, 4.76¢ rounds up to **4.8¢** each, $480.00 | 4.8¢, $480.00 |
+| 25 turned pins from 1 in round, 2% fallout, $250 line minimum | 26 starts, $245.31 priced, $4.69 to the minimum, **$10.00** each | $10.00, $250.00 |
+| clocked vs quoted: 60 min setup + 12 min × 104 starts = 1,308 min quoted, 1,350 clocked | **+3%** | +3% |
+
+All 1,247 unit and 429 worker tests pass, and four bugs we seeded in the new
+code (the mills rounding, the quoted minutes, the time-clock total and the
+median days to a decision) were each caught.
+
+**Fixed in this round:** the cleared Setup box. Clearing it used to send 0,
+so the operation priced with no setup and no warning. Now a cleared box
+blocks the price with "Enter the setup minutes", and a typed 0 still prices,
+for a second operation on a machine that is already set up. The traveler and
+the revision history print "setup not entered" instead of a number.
+
+**Still not at the bar:**
+
+- **Prices to the tenth of a cent only at quantities divisible by 10.** At
+  10,005 pieces the price each rounds up to a whole 5¢, so the line is
+  $500.25 against $480.00 at 10,000: 4.2% more for 0.05% more parts. Until
+  that changes, quote stamped parts at round quantities.
+- **Still no first-article or inspection line.** An extra is still marked up
+  at the material rate, not the labor rate.
+
+What this means if you quote stamped parts: **round the price each up, not
+the total.** At 4.76¢ a part, rounding each part up to a whole cent adds 5%
+to the job. Rounding to the tenth of a cent adds under 1%. Our
+[metal stamping guide](https://marisstella.app/jobshop/how-to-quote-metal-stamping)
+works a strip layout and the die payback.
 
 *Estimates from typed assumptions; not professional advice. Check any quote
 against your own rates before you send it.*
