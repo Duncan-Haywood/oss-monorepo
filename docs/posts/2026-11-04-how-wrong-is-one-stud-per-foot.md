@@ -186,15 +186,18 @@ doors off first. We counted the sheets panel by panel with the wall sheathing
 calculator's engine on four generated houses (40 x 24 to 70 x 36 ft, one
 3 x 4 ft window per 12 ft of wall and two doors) at 8, 9 and 10 ft walls.
 
-- Standing up, one sheet tall, the houses took 32, 39, 47 and 55 sheets at
-  every wall height: the perimeter over 4 ft, plus 0 to 2. A taller wall
+- Standing up, one sheet tall, the houses took 32, 38, 46 and 54 sheets at
+  every wall height: the perimeter over 4 ft, plus 0 to 1. A taller wall
   changes the sheet length, not the count.
-- Taking the openings off ran short on all 32 cases, by 2 to 19 sheets. A
+- Taking the openings off ran short on all 32 cases, by 2 to 17 sheets. A
   window cut out of a sheet is offcut, not a saving.
 - An 8 ft wall on precut studs is 97-1/8 in tall, so 4x8s do not reach the top
-  plate. Laid flat, covering that last 1-1/8 in takes a third course and 5 to 7
+  plate. Laid flat, covering that last 1-1/8 in takes a third course and 2 to 6
   sheets more than the area rule; on 10 ft walls a 25-1/8 in top course cost
-  7 to 10 more.
+  3 to 8 more.
+- Re-measured 2026-12-01, when the count stopped charging a saw kerf between
+  strips cut from one sheet and began choosing joints for whole sheets; until
+  then it was 32, 39, 47 and 55 standing up.
 
 The tables are on the
 [wall sheathing page](https://marisstella.app/wall-framing-takeoff/wall-sheathing-sheets.html);
