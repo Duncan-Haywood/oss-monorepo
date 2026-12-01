@@ -150,9 +150,47 @@ describe("allocateLotCost", () => {
       }
     }
   });
+  // Red-team guards (2026-12-01): the boundaries the first lot tests left open.
+  it("typed-in costs that exactly use up the lot leave no warning and $0 for the rest", () => {
+    const r = allocateLotCost(800, [
+      { id: "a", manualCostCents: 500 },
+      { id: "b", manualCostCents: 300 },
+      { id: "c", manualCostCents: null },
+    ]);
+    expect(r.warnings).toEqual([]);
+    expect(r.costs.get("c")).toBe(0);
+    expect(r.unallocatedCents).toBe(0);
+  });
+  it("a one-cent expected price still counts as priced for the value split", () => {
+    const r = allocateLotCost(
+      1000,
+      [
+        { id: "a", manualCostCents: null, estimatedValueCents: 1 },
+        { id: "b", manualCostCents: null, estimatedValueCents: 9 },
+      ],
+      "value",
+    );
+    expect(r.splitUsed).toBe("value");
+    expect(r.warnings).toEqual([]);
+    expect([...r.costs.values()]).toEqual([100, 900]);
+    expect(r.unallocatedCents).toBe(0);
+  });
+  it("the receipt split carries the whole receipt total, nothing left unallocated", () => {
+    const r = allocateLotCost(
+      2161,
+      [
+        { id: "a", manualCostCents: null, receiptPriceCents: 1500 },
+        { id: "b", manualCostCents: null, receiptPriceCents: 500 },
+      ],
+      "receipt",
+    );
+    expect(r.splitUsed).toBe("receipt");
+    expect(r.unallocatedCents).toBe(0);
+    expect([...r.costs.values()].reduce((s, v) => s + v, 0)).toBe(2161);
+  });
 });
 
-const order = (o: Partial<PnlSaleInput>): PnlSaleInput => ({
+const order =(o: Partial<PnlSaleInput>): PnlSaleInput => ({
   platform: "ebay",
   kind: "order",
   date: "2026-01-10",
