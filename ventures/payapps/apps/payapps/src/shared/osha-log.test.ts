@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  type OshaCaseInput,
-  OSHA_PRIVACY_REASONS,
-  OSHA_QUOTES,
-  PRIVACY_CASE_NAME,
   capDays,
   caseProblems,
   coverage,
   daysAwaySoFar,
   logName,
+  OSHA_PRIVACY_REASONS,
+  OSHA_QUOTES,
+  type OshaCaseInput,
+  PRIVACY_CASE_NAME,
   recordBy,
   summarise,
   yearDates,
@@ -42,7 +42,10 @@ describe("the quotes", () => {
     }
   });
   it("list six privacy concern kinds, as § 1904.29(b)(7) does", () => {
-    const b7 = source.slice(source.indexOf("[§ 1904.29(b)(7)]"), source.indexOf("[§ 1904.29(b)(8)]"));
+    const b7 = source.slice(
+      source.indexOf("[§ 1904.29(b)(7)]"),
+      source.indexOf("[§ 1904.29(b)(8)]"),
+    );
     expect(b7.match(/\((?:i|ii|iii|iv|v|vi)\) /g)).toHaveLength(OSHA_PRIVACY_REASONS.length);
   });
 });
@@ -55,14 +58,18 @@ describe("caseProblems", () => {
     expect(caseProblems(c({ outcome: "death" }))).toEqual([]);
   });
   it("puts a case with days away above a transfer or an other case", () => {
-    expect(caseProblems(c({ outcome: "job_transfer", daysAway: 2, daysRestricted: 3 })).map((p) => p.field)).toEqual([
-      "outcome",
-    ]);
+    expect(
+      caseProblems(c({ outcome: "job_transfer", daysAway: 2, daysRestricted: 3 })).map(
+        (p) => p.field,
+      ),
+    ).toEqual(["outcome"]);
     expect(caseProblems(c({ daysAway: 1 })).map((p) => p.field)).toEqual(["outcome"]);
   });
   it("asks for the days a days-away or transfer case needs", () => {
     expect(caseProblems(c({ outcome: "days_away" })).map((p) => p.field)).toEqual(["daysAway"]);
-    expect(caseProblems(c({ outcome: "job_transfer" })).map((p) => p.field)).toEqual(["daysRestricted"]);
+    expect(caseProblems(c({ outcome: "job_transfer" })).map((p) => p.field)).toEqual([
+      "daysRestricted",
+    ]);
   });
   it("puts a case with restricted days above an other case", () => {
     expect(caseProblems(c({ daysRestricted: 2 })).map((p) => p.field)).toEqual(["outcome"]);
@@ -71,7 +78,9 @@ describe("caseProblems", () => {
     expect(caseProblems(c({ privacyReason: "illness_on_request" })).map((p) => p.field)).toEqual([
       "privacyReason",
     ]);
-    expect(caseProblems(c({ privacyReason: "illness_on_request", caseType: "respiratory" }))).toEqual([]);
+    expect(
+      caseProblems(c({ privacyReason: "illness_on_request", caseType: "respiratory" })),
+    ).toEqual([]);
     expect(caseProblems(c({ privacyReason: "contaminated_sharps" }))).toEqual([]);
   });
 });
@@ -105,9 +114,15 @@ describe("day counts", () => {
 describe("summarise", () => {
   it("totals zeros for a year with no cases", () => {
     const s = summarise(2026, []);
-    expect([s.cases, s.deaths, s.daysAwayCases, s.transferCases, s.otherCases, s.daysAway, s.daysRestricted]).toEqual(
-      [0, 0, 0, 0, 0, 0, 0],
-    );
+    expect([
+      s.cases,
+      s.deaths,
+      s.daysAwayCases,
+      s.transferCases,
+      s.otherCases,
+      s.daysAway,
+      s.daysRestricted,
+    ]).toEqual([0, 0, 0, 0, 0, 0, 0]);
     expect(Object.values(s.byType)).toEqual([0, 0, 0, 0, 0, 0]);
   });
   it("counts each case once in its own year, by outcome and type, with capped days", () => {

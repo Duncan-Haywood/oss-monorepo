@@ -97,18 +97,21 @@ export const OSHA_QUOTES = {
   restrictedOnlyWithout:
     "When an injury or illness involves restricted work or job transfer but does not involve death or days away from work",
   dayCap: "entering 180 in the total days away column will be considered adequate",
-  countFromNextDay: "you begin counting days away on the day after the injury occurred or the illness began",
+  countFromNextDay:
+    "you begin counting days away on the day after the injury occurred or the illness began",
   calendarDays:
     "You must count the number of calendar days the employee was unable to work as a result of the injury or illness, regardless of whether or not the employee was scheduled to work on those day(s).",
   sevenDays:
     "within seven (7) calendar days of receiving information that a recordable injury or illness has occurred",
   privacyName: "enter “privacy case” in the space normally used for the employee's name",
-  privacyComplete: "this is a complete list of all injuries and illnesses considered privacy concern cases",
+  privacyComplete:
+    "this is a complete list of all injuries and illnesses considered privacy concern cases",
   otherIllnessesOnRequest:
     "Other illnesses, if the employee voluntarily requests that his or her name not be entered on the log",
   smallCompany:
     "If your company had 10 or fewer employees at all times during the last calendar year, you do not need to keep OSHA injury and illness records",
-  shortTermSites: "You may keep one OSHA 300 Log that covers all of your short-term establishments.",
+  shortTermSites:
+    "You may keep one OSHA 300 Log that covers all of your short-term establishments.",
   summaryContents:
     "Enter the calendar year covered, the company's name, establishment name, establishment address, annual average number of employees covered by the OSHA 300 Log, and the total hours worked by all employees covered by the OSHA 300 Log.",
   zeros: "if you had no recordable cases, enter zeros for each column total",
@@ -116,11 +119,14 @@ export const OSHA_QUOTES = {
   posting:
     "You must post the summary no later than February 1 of the year following the year covered by the records and keep the posting in place until April 30.",
   retention: "for five (5) years following the end of the calendar year that these records cover",
-  fatality: "Within eight (8) hours after the death of any employee as a result of a work-related incident",
+  fatality:
+    "Within eight (8) hours after the death of any employee as a result of a work-related incident",
   severe:
     "Within twenty-four (24) hours after the in-patient hospitalization of one or more employees or an employee's amputation or an employee's loss of an eye",
-  submit300A: "If your establishment had 20-249 employees at any time during the previous calendar year",
-  submit300A250: "If your establishment had 250 or more employees at any time during the previous calendar year",
+  submit300A:
+    "If your establishment had 20-249 employees at any time during the previous calendar year",
+  submit300A250:
+    "If your establishment had 250 or more employees at any time during the previous calendar year",
   submitByMarch2: "by March 2 of the year after the calendar year covered by the form(s)",
   appendixAConstruction: "23 Construction.",
   appendixB2381: "2381 Foundation, Structure, and Building Exterior Contractors.",
@@ -178,7 +184,8 @@ export function caseProblems(c: OshaCaseInput): OshaCaseProblem[] {
   if (c.daysRestricted > 0 && c.outcome === "other_recordable") {
     out.push({
       field: "outcome",
-      message: "A case with days of job transfer or restriction is checked as a transfer, not as an other case",
+      message:
+        "A case with days of job transfer or restriction is checked as a transfer, not as an other case",
     });
   }
   if (c.privacyReason === "illness_on_request" && c.caseType === "injury") {
@@ -225,9 +232,15 @@ export interface OshaSummary {
 /** The 300A's column totals for one year's cases (zeros when there were none). */
 export function summarise(
   year: number,
-  cases: readonly Pick<OshaCaseInput, "occurredOn" | "outcome" | "daysAway" | "daysRestricted" | "caseType">[],
+  cases: readonly Pick<
+    OshaCaseInput,
+    "occurredOn" | "outcome" | "daysAway" | "daysRestricted" | "caseType"
+  >[],
 ): OshaSummary {
-  const byType = Object.fromEntries(OSHA_CASE_TYPES.map((t) => [t, 0])) as Record<OshaCaseType, number>;
+  const byType = Object.fromEntries(OSHA_CASE_TYPES.map((t) => [t, 0])) as Record<
+    OshaCaseType,
+    number
+  >;
   const s: OshaSummary = {
     year,
     cases: 0,
@@ -312,7 +325,9 @@ export function coverage(i: OshaCoverageInput): OshaCoverage {
     );
   }
   if (i.peakEmployees == null || !i.naics?.trim()) {
-    reasons.push("Enter the year's peak headcount and your NAICS code to see whether electronic filing applies.");
+    reasons.push(
+      "Enter the year's peak headcount and your NAICS code to see whether electronic filing applies.",
+    );
     return { mustKeep, file300A: null, file300And301: null, reasons };
   }
   const n = i.peakEmployees;
@@ -330,16 +345,21 @@ export function coverage(i: OshaCoverageInput): OshaCoverage {
   }
   const file300A = n >= 20;
   const file300And301 = n >= 100 && isAppendixB2381(i.naics);
-  if (n >= 250) reasons.push("250 or more employees: file the 300A electronically (§ 1904.41(a)(1)(ii)).");
+  if (n >= 250)
+    reasons.push("250 or more employees: file the 300A electronically (§ 1904.41(a)(1)(ii)).");
   else if (file300A)
-    reasons.push("20 to 249 employees in construction (appendix A, NAICS 23): file the 300A electronically (§ 1904.41(a)(1)(i)).");
+    reasons.push(
+      "20 to 249 employees in construction (appendix A, NAICS 23): file the 300A electronically (§ 1904.41(a)(1)(i)).",
+    );
   else reasons.push("Fewer than 20 employees: no electronic filing, unless OSHA asks.");
   if (file300And301)
     reasons.push(
       "100 or more employees in NAICS 2381 (appendix B): file the 300 log and 301 reports electronically as well (§ 1904.41(a)(2)).",
     );
   else if (n >= 100)
-    reasons.push("Appendix B lists only 2381 among construction codes, so the 300 and 301 are not filed electronically.");
+    reasons.push(
+      "Appendix B lists only 2381 among construction codes, so the 300 and 301 are not filed electronically.",
+    );
   return { mustKeep, file300A, file300And301, reasons };
 }
 
