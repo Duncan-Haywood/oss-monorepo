@@ -39,12 +39,14 @@ after(() => rmSync(out, { recursive: true, force: true }));
 describe("the no receipts page", () => {
   test("both steps are what the app's receipt check gives", async () => {
     const { purchaseProof } = await import("../../seller-books/src/shared/receipts.ts");
-    const { items, before: b, after: a } = noReceiptsInventory();
+    const { items, before: b, after: a, original } = noReceiptsInventory();
     const [s1, s2] = noReceiptsSteps();
     assert.deepEqual(s1, {
       items: 26,
       covered: 17,
       coveredCents: 45317,
+      rebuiltOnly: 0,
+      rebuiltOnlyCents: 0,
       zeroCost: 1,
       missing: 8,
       missingCents: 21999,
@@ -53,6 +55,9 @@ describe("the no receipts page", () => {
       items: 26,
       covered: 24,
       coveredCents: 64816,
+      // The estate sale's six pieces and the jacket: the two files added in step 2, ticked as rebuilt.
+      rebuiltOnly: 7,
+      rebuiltOnlyCents: 19499,
       zeroCost: 1,
       missing: 1,
       missingCents: 2500,
@@ -61,10 +66,15 @@ describe("the no receipts page", () => {
       [b, s1],
       [a, s2],
     ]) {
-      const { missingIds, ...app } = purchaseProof(items, w);
+      const { missingIds, ...app } = purchaseProof(items, w, original);
       assert.deepEqual(app, mine);
       assert.equal(missingIds.length, mine.missing);
     }
+    // The page says what the panel says about the rebuilt files.
+    assert.ok(
+      html().includes("panel also says 7 of those items ($194.99) have only a rebuilt record"),
+    );
+    assert.ok(read("llms-full.txt").includes("7 of them ($194.99) on rebuilt records only"));
     // Only the record player is left with nothing behind it.
     assert.deepEqual(purchaseProof(items, a).missingIds, ["record-player-1"]);
     // Each lot's items add up to what was paid for it.
