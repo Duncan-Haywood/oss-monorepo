@@ -14,7 +14,7 @@ const rfiLabel = (n: number) => `RFI ${String(n).padStart(3, "0")}`;
 export type ChangeOrderRequestStatus = "pending" | "approved" | "rejected";
 
 export interface ChangeOrderRequestInput {
-  contractor: { name: string };
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: {
     name: string;
     number: string | null;
@@ -91,7 +91,7 @@ export interface ChangeOrderRequestLine {
 }
 
 export interface ChangeOrderRequestData {
-  contractor: { name: string };
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Omit<ChangeOrderRequestInput["project"], "originalContractSumCents">;
   changeOrder: {
     number: string;

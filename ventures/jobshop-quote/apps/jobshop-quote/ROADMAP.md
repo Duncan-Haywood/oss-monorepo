@@ -35,6 +35,14 @@ checks the pair. No customers yet.
   viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
   parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
   saved routings, and several won jobs of the part are not averaged (the button takes one job).
+- JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
+  page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
+  Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
+  ERP. Every JobBOSS² row quotes ECI's own JobBOSS² home, pricing, quoting, integrations and
+  implementation pages, read 2026-12-01 (ECI publishes no price; the `/compare` table's figure is a
+  third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
+  in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
   imported invoice with no terms shows a blank Terms box on the bookkeeper's invoice and statements

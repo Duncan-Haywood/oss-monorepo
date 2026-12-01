@@ -9,6 +9,7 @@
 // statement being typed is checked against the last copy kept for another pay application
 // (compareWithPrevious): a party dropped, or paid or earned to date going down.
 import type { JobCostDto, ProjectDetailDto } from "@shared/api/types";
+import { contactLine } from "@shared/company-contact";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { formatCents } from "@shared/money";
 import {
@@ -32,6 +33,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { companyQuery } from "../components/company-details";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { MoneyInput } from "../components/money-input";
@@ -115,6 +117,9 @@ export function SwornStatementPage() {
     queryFn: () => api<JobCostDto>(projectPath(orgId, projectId, "/job-cost")),
   });
   const me = useQuery(meQuery);
+  // The company's saved address fills "From" on a new statement (a saved draft keeps its own).
+  const company = useQuery(companyQuery(orgId));
+  const companyAddress = contactLine({ mailingAddress: company.data?.mailingAddress }).address;
   const queryClient = useQueryClient();
   const membership = me.data?.memberships.find((m) => m.orgId === orgId);
   const orgName = membership?.orgName ?? "";
@@ -136,8 +141,8 @@ export function SwornStatementPage() {
     by: null,
   });
   const header = useMemo(
-    () => (q.data ? swornHeaderFromProject(q.data, orgName, today()) : null),
-    [q.data, orgName],
+    () => (q.data ? swornHeaderFromProject(q.data, orgName, today(), companyAddress) : null),
+    [q.data, orgName, companyAddress],
   );
   const prefill = useMemo(
     () =>
@@ -146,7 +151,8 @@ export function SwornStatementPage() {
   );
 
   useEffect(() => {
-    if (draft || !header || jc.isLoading || saved.isLoading || !me.data) return;
+    if (draft || !header || jc.isLoading || saved.isLoading || company.isLoading || !me.data)
+      return;
     const server = saved.data?.draft ?? null;
     if (server) {
       lastSaved.current = JSON.stringify(server);
@@ -163,7 +169,17 @@ export function SwornStatementPage() {
         ),
       },
     );
-  }, [header, prefill, draft, key, jc.isLoading, saved.isLoading, saved.data, me.data]);
+  }, [
+    header,
+    prefill,
+    draft,
+    key,
+    jc.isLoading,
+    saved.isLoading,
+    company.isLoading,
+    saved.data,
+    me.data,
+  ]);
 
   const save = useMutation({
     mutationFn: (body: ReturnType<typeof forServer>) =>
