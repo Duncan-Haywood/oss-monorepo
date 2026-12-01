@@ -132,7 +132,7 @@ def build_s29_ring_bypass(size=6.0):
         L = Layout(); bloom(L, 'M', 0, 0, 0, 'lavender')
         sweep(L, 0, 0, 3.7, 200, [('leaf', 3.2), ('leaf', 3.0)], wire=False, tight=0.85)
         return union(L.parts), L.seats
-    return bypass('s29-ring-bypass', size, end_a, end_b, leaves=False)
+    return bypass('s29-ring-bypass', size, end_a, end_b, color='white', leaves=False)
 
 
 @set_piece('s29-ring-toi-et-moi', 'Crescent Toi et Moi', 'ring', SET,
@@ -244,10 +244,11 @@ def build_s29_anklet(size=None):
            bom=BOM['tiara'])
 def build_s29_tiara(size=None):
     def lay(L):
-        cy = 16.0
+        cy = 19.0
         bloom(L, 'XL', 0, cy, 30)
-        sweep(L, 0, cy, 6.6, 270, ['L', 'M', 'S', ('leaf', 3.6), ('leaf', 3.2)], tight=0.92)
-        L.put(capsule_chain([[0, 1.6, 0.5], [0, cy - 6.6, 0.5]], 0.6, 10))
+        sweep(L, 0, cy, 7.4, 270, ['L', 'M', 'M', 'S', ('leaf', 3.8), ('leaf', 3.4)], tight=0.9)
+        for x in (-2.2, 2.2):
+            L.put(capsule_chain([[x, 1.6, 0.5], [x * 0.3, cy - 9.0, 0.5]], 0.6, 10))
         # side sweeps: a falling garland along h(x), wired along its length and posted to the rail
         h = lambda ax: 3.4 + 8.0 * (1 - (ax - 10) / 52) ** 1.4
         for sgn in (-1, 1):
