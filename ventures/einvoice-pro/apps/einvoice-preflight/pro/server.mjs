@@ -66,6 +66,8 @@
 //                                            saving, costs one unit
 //   GET    /v1/clients | POST /v1/clients {name, country?, vatId?, reference?}
 //   GET    /v1/clients/:id | DELETE /v1/clients/:id
+//   PATCH  /v1/clients/:id {name?, country?, vatId?, reference?, size?: "large"|"small"|""}
+//          (size: the class for the client's e-invoicing start date, pro/mandate.mjs)
 //   POST   /v1/clients/:id/batches?lang=&profile=&fix=1   {documents:[{name, content, encoding?}]}
 //                                            -> 201 {run, results, jobs?}      (1 unit per document; jobs: final vs progress invoices, pro/progress.mjs)
 //
@@ -115,6 +117,7 @@ import { digestFrequency, digestLang, sendDigests, validPeriod } from "./digest.
 import { mailerFromEnv, message, normalizeEmail } from "./email.mjs";
 import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
+import { clientSize } from "./mandate.mjs";
 import { draftFromPdf } from "./pdf-draft.mjs";
 import { reconcileJobs, runJobsOf } from "./progress.mjs";
 import { meterStatement, periodOf, PLANS } from "./plans.mjs";
@@ -275,6 +278,14 @@ function json(body) {
 
 /** @param {unknown} v @param {number} max */
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** A client's size class (pro/mandate.mjs): "large", "small", or "" (not set); anything else is refused. @param {unknown} v */
+function sizeOf(v) {
+  if (v === undefined || v === null || v === "") return "";
+  const s = clientSize(v);
+  if (!s) throw new HttpError(400, "invalid", 'size must be "large", "small" or "".');
+  return s;
+}
 
 /** @param {string} name @param {Buffer} bytes @returns {string | Uint8Array} */
 function invoiceSource(name, bytes) {
@@ -972,6 +983,7 @@ export function createProHandler(deps = {}) {
           country: text(body.country, 2).toUpperCase(),
           vatId: text(body.vatId, 30),
           reference: text(body.reference, 100),
+          size: sizeOf(body.size),
         });
         return { status: 201, body: client };
       }
@@ -985,6 +997,22 @@ export function createProHandler(deps = {}) {
       if (rest === "" && method === "DELETE") {
         await store.deleteClient(account.id, client.id);
         return { status: 204, body: null };
+      }
+      if (rest === "" && method === "PATCH") {
+        const body = json(await readBody(req));
+        /** @type {{ name?: string, country?: string, vatId?: string, reference?: string, size?: string }} */
+        const patch = {};
+        if (body.name !== undefined) {
+          patch.name = text(body.name, 200);
+          if (!patch.name) throw new HttpError(400, "invalid", "name cannot be empty.");
+        }
+        if (body.country !== undefined) patch.country = text(body.country, 2).toUpperCase();
+        if (body.vatId !== undefined) patch.vatId = text(body.vatId, 30);
+        if (body.reference !== undefined) patch.reference = text(body.reference, 100);
+        if (body.size !== undefined) patch.size = sizeOf(body.size);
+        const updated = await store.updateClient(account.id, client.id, patch);
+        if (!updated) throw new HttpError(404, "not_found", "No such client.");
+        return { status: 200, body: updated };
       }
       if (rest === "/history" && method === "GET") {
         const limit = Number(url.searchParams.get("limit") ?? "20") || 20;

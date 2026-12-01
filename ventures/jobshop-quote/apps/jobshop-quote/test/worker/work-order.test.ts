@@ -2,14 +2,15 @@
 // shop's highest all-digit one (1001 first), or the one the shop types; the number stays with the
 // job through a lost-then-won correction, a typed number another job has is refused, a customer's
 // online acceptance gives one, each shop counts on its own, and the traveler, packing slip and
-// shop load print it.
-import type { QuoteDetailDto } from "@shared/api";
+// shop load print it. A shop's series (settings: prefix and number to count from) sets where the
+// count starts and which numbers move it.
+import type { QuoteDetailDto, ShopSettingsDto } from "@shared/api";
 import type { CostInputs } from "@shared/costing";
 import type { CreatedCustomerLinkDto } from "@shared/customer-link";
 import { quotes } from "@worker/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { api, json, seedRateCard, setupTenant, testDb } from "./helpers";
+import { addMember, api, json, seedRateCard, setupTenant, testDb } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
 
@@ -102,6 +103,44 @@ describe("work order numbers", () => {
       const res = await outcome(t, e.id, { outcome: "won", workOrderNumber: bad });
       expect(res.status, bad).toBe(400);
     }
+  });
+
+  it("numbers from the shop's prefix and start, counting only that series", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const settings = (body: unknown, as = t.userId) =>
+      api(t.path("/settings"), { method: "PATCH", as, json: body });
+    const [a, b, c, d, e] = [
+      await sentQuote(t, r.mill),
+      await sentQuote(t, r.mill),
+      await sentQuote(t, r.mill),
+      await sentQuote(t, r.mill),
+      await sentQuote(t, r.mill),
+    ];
+    // Before the series: plain numbers, as before.
+    expect((await win(t, a.id)).workOrderNumber).toBe("1001");
+    const saved = await json<ShopSettingsDto>(
+      settings({ workOrderPrefix: " WO- ", workOrderStart: "0500" }),
+    );
+    expect(saved).toMatchObject({ workOrderPrefix: "WO-", workOrderStart: "0500" });
+    // 1001 has no prefix, so it does not count: the series starts at its own first number.
+    expect((await win(t, b.id)).workOrderNumber).toBe("WO-0500");
+    // A typed number in the series moves the count; one with letters after the prefix does not.
+    await win(t, c.id, { workOrderNumber: "WO-0740" });
+    await win(t, d.id, { workOrderNumber: "WO-9999X" });
+    expect((await win(t, e.id)).workOrderNumber).toBe("WO-0741");
+    // Clearing the series goes back to plain numbers, after the highest plain one.
+    const cleared = await json<ShopSettingsDto>(
+      settings({ workOrderPrefix: null, workOrderStart: null }),
+    );
+    expect(cleared).toMatchObject({ workOrderPrefix: null, workOrderStart: null });
+    const f = await sentQuote(t, r.mill);
+    expect((await win(t, f.id)).workOrderNumber).toBe("1002");
+    // Refused: a prefix that could not start a number, a start that is not digits, a non-admin.
+    expect((await settings({ workOrderPrefix: "-WO" })).status).toBe(400);
+    expect((await settings({ workOrderStart: "12a" })).status).toBe(400);
+    const estimator = await addMember(t.path().split("/").pop() ?? "", "estimator");
+    expect((await settings({ workOrderPrefix: "J" }, estimator)).status).toBe(403);
   });
 
   it("counts each shop on its own", async () => {

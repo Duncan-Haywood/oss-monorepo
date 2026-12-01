@@ -18,6 +18,7 @@ main { max-width: 960px; margin: 0 auto; padding: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
 .card h2 { margin-top: 0; font-size: 1.1rem; }
 label { display: block; margin: 8px 0 4px; }
+[hidden] { display: none !important; }
 label.check { display: flex; gap: 8px; align-items: flex-start; }
 input:not([type=checkbox]), select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
 select { width: auto; }

@@ -2,36 +2,54 @@
 // shop records the win or the customer accepts online; kept when the quote already has one, so a
 // number printed on a traveler stays with its job. A typed number taken by another job is refused
 // with that job's quote named; two wins at once that pick the same next number meet the unique
-// index, and the loser takes the one after.
+// index, and the loser takes the one after. The shop's series (prefix and number to count from,
+// shop settings) decides which numbers count and where the count starts.
 
 import { quoteLabel } from "@shared/quote-label";
-import { MAX_COUNTED_DIGITS, nextWorkOrder } from "@shared/work-order";
+import { MAX_COUNTED_DIGITS, nextWorkOrder, type WorkOrderSeries } from "@shared/work-order";
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { quotes } from "../../db/schema";
+import { quotes, shopSettings } from "../../db/schema";
 import { conflict, notFound } from "../../lib/errors";
 
 const ATTEMPTS = 5;
 
-/** The shop's highest all-digit work order number (as written, leading zeros kept), or null. */
-async function highestNumeric(ctx: AppContext, orgId: string): Promise<string | null> {
+/** The shop's work order series; the default when it has set none. */
+export async function workOrderSeries(ctx: AppContext, orgId: string): Promise<WorkOrderSeries> {
   const row = await ctx.db
-    .select({ wo: quotes.workOrderNumber })
+    .select({ prefix: shopSettings.workOrderPrefix, start: shopSettings.workOrderStart })
+    .from(shopSettings)
+    .where(eq(shopSettings.orgId, orgId))
+    .get();
+  return { prefix: row?.prefix ?? null, start: row?.start ?? null };
+}
+
+/**
+ * The digits after `prefix` on the shop's highest work order that is the prefix and only digits
+ * after it (as written, leading zeros kept), or null. The prefix compares case for case.
+ */
+async function highestInSeries(
+  ctx: AppContext,
+  orgId: string,
+  prefix: string,
+): Promise<string | null> {
+  const from = prefix.length + 1;
+  const digits = sql`substr(${quotes.workOrderNumber}, ${from})`;
+  const row = await ctx.db
+    .select({ digits: sql<string>`${digits}` })
     .from(quotes)
     .where(
       and(
         eq(quotes.orgId, orgId),
-        sql`${quotes.workOrderNumber} <> '' and ${quotes.workOrderNumber} not glob '*[^0-9]*'`,
-        sql`length(${quotes.workOrderNumber}) <= ${MAX_COUNTED_DIGITS}`,
+        sql`substr(${quotes.workOrderNumber}, 1, ${prefix.length}) = ${prefix}`,
+        sql`${digits} <> '' and ${digits} not glob '*[^0-9]*'`,
+        sql`length(${digits}) <= ${MAX_COUNTED_DIGITS}`,
       ),
     )
-    .orderBy(
-      sql`cast(${quotes.workOrderNumber} as integer) desc`,
-      sql`length(${quotes.workOrderNumber}) desc`,
-    )
+    .orderBy(sql`cast(${digits} as integer) desc`, sql`length(${digits}) desc`)
     .limit(1)
     .get();
-  return row?.wo ?? null;
+  return row?.digits ?? null;
 }
 
 async function holder(ctx: AppContext, orgId: string, quoteId: string, wo: string) {
@@ -81,7 +99,8 @@ export async function assignWorkOrder(
       .get();
     if (!own) throw notFound("Quote");
     if (own.wo) return own.wo;
-    const next = nextWorkOrder(await highestNumeric(ctx, orgId));
+    const series = await workOrderSeries(ctx, orgId);
+    const next = nextWorkOrder(await highestInSeries(ctx, orgId, series.prefix ?? ""), series);
     try {
       await ctx.db
         .update(quotes)

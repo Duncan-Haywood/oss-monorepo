@@ -227,11 +227,23 @@ export const INVOICE_CSV_HEADER = [
 /** QuickBooks' import takes at most 1,000 rows a file. */
 export const QBO_IMPORT_MAX_ROWS = 1000;
 
-/** The default due date, in days after the invoice date: "Net 30" in the quote terms, else 30. */
+/**
+ * The default due date, in days after the invoice date: "Net 30" in the quote terms; 0 when the
+ * terms say due on (or upon) receipt, COD or cash in advance; else 30.
+ */
 export function dueDaysFromTerms(terms: string | null | undefined): number {
-  const m = /\bnet\s*-?\s*(\d{1,3})\b/i.exec(terms ?? "");
+  const t = terms ?? "";
+  const m = /\bnet\s*-?\s*(\d{1,3})\b/i.exec(t);
   const n = m ? Number(m[1]) : Number.NaN;
-  return Number.isInteger(n) && n >= 0 && n <= 365 ? n : 30;
+  if (Number.isInteger(n) && n >= 0 && n <= 365) return n;
+  if (
+    /\b(?:due\s+(?:up)?on\s+receipt|payable\s+(?:up)?on\s+receipt|c\.?o\.?d\.?|cash\s+(?:in\s+advance|on\s+delivery))(?![a-z])/i.test(
+      t,
+    )
+  ) {
+    return 0;
+  }
+  return 30;
 }
 
 /** "2026-11-28" -> "11/28/2026". */

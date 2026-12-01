@@ -290,10 +290,24 @@ describe("dueDaysFromTerms", () => {
     expect(dueDaysFromTerms("Payment terms: Net 45. FOB origin.")).toBe(45);
     expect(dueDaysFromTerms("net-15")).toBe(15);
     expect(dueDaysFromTerms("NET10")).toBe(10);
-    expect(dueDaysFromTerms("Due on receipt")).toBe(30);
+    expect(dueDaysFromTerms("Net 0")).toBe(0);
+    expect(dueDaysFromTerms("Net 365")).toBe(365);
+    expect(dueDaysFromTerms("Net 366")).toBe(30);
     expect(dueDaysFromTerms(null)).toBe(30);
     expect(dueDaysFromTerms("Net 900")).toBe(30);
     expect(dueDaysFromTerms("Internet 5")).toBe(30);
+  });
+  it("reads due on receipt, COD and cash in advance as 0 days", () => {
+    expect(dueDaysFromTerms("Due on receipt")).toBe(0);
+    expect(dueDaysFromTerms("Payment due upon receipt of invoice.")).toBe(0);
+    expect(dueDaysFromTerms("COD")).toBe(0);
+    expect(dueDaysFromTerms("Terms: C.O.D. FOB origin")).toBe(0);
+    expect(dueDaysFromTerms("Cash in advance for first orders")).toBe(0);
+    // A Net N wins over a receipt phrase about something else, and a word that merely contains
+    // "cod" is not COD.
+    expect(dueDaysFromTerms("Net 30; samples due on receipt")).toBe(30);
+    expect(dueDaysFromTerms("Barcode labels included")).toBe(30);
+    expect(dueDaysFromTerms("Encoder housing")).toBe(30);
   });
   it("formats US dates", () => {
     expect(usDate("2027-01-05")).toBe("01/05/2027");

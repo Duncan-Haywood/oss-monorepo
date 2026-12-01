@@ -39,6 +39,10 @@
     {
       "what": "first version of the new worker test split CSV rows on commas and broke on the quoted 'Example Robotics, LLC'",
       "fixed": true
+    },
+    {
+      "what": "a blanket sed 's/migration 0058/migration 0059/' on ROADMAP.md also changed another run's entry; caught in the diff and reverted",
+      "fixed": true
     }
   ],
   "integrity_issues": [],
@@ -50,6 +54,10 @@
     {
       "file": "ventures/jobshop-quote/apps/jobshop-quote (open PRs #20846, #20831, #20840)",
       "issue": "three open PRs touch the same QuickBooks files (quickbooks.tsx, work.ts, ROADMAP, module-data.ts); I put the new logic in new files to keep conflicts small, but whichever merges last will need a merge of main."
+    },
+    {
+      "file": "ventures/jobshop-quote migrations",
+      "issue": "Two runs added migration 0058 in parallel (work_order_series and mine); the second merge of main hit an add/add conflict on 0058_snapshot.json and _journal.json. Resolved by taking main's meta and rerunning drizzle-kit generate (now 0059). Merging main twice cost about 25 minutes of CI waits."
     }
   ],
   "deviations": [
@@ -71,7 +79,7 @@
     "ventures/jobshop-quote/apps/jobshop-site module page /quickbooks-invoices-from-quotes"
   ],
   "goal": null,
-  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Routed ventures/1 (draw). Local verification: jobshop-quote typecheck + biome clean; unit 1179/1179, worker 417/417; jobshop-site 256/256. No browser test of the two cards (noted as Not done).",
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Routed ventures/1 (draw). Local verification: jobshop-quote typecheck + biome clean; unit 1179/1179, worker 417/417; jobshop-site 256/256. No browser test of the two cards (noted as Not done). Merged main twice (QuickBooks 'not imported' and work-order-series landed meanwhile); after the merges worker tests 419/419, unit 1179/1179. venture-preflight clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

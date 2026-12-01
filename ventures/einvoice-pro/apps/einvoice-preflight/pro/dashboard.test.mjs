@@ -79,7 +79,9 @@ test("status: never, idle, ok, attention; attention first, then idle oldest firs
   assert.equal(d.since, "2026-10-27T00:00:00.000Z");
   assert.deepEqual(
     { ...d.totals },
-    { clients: 5, attention: 1, ok: 1, idle: 2, never: 1, runs: 2, files: 2, passed: 1, failed: 1, fixedToPass: 0, open: 1, passRate: 0.5, jobs: 0, jobsToCheck: 0 },
+    { clients: 5, attention: 1, ok: 1, idle: 2, never: 1, runs: 2, files: 2, passed: 1, failed: 1, fixedToPass: 0, open: 1, passRate: 0.5, jobs: 0, jobsToCheck: 0,
+      // German clients with no size class set (pro/mandate.mjs)
+      issuing: 0, issuingSoon: 0, sizeMissing: 5, nextIssuingDate: null },
   );
   assert.deepEqual(d.topRules, [{ rule: "BR-01", files: 1 }]);
 });
@@ -120,7 +122,7 @@ test("CSV: formula cells neutralised, quotes escaped, BOM, localised headers", (
   assert.ok(csv.startsWith("\uFEFFMandant,Land,"));
   const [, row] = csv.slice(1).trim().split("\r\n");
   assert.ok(row.startsWith(`"'=cmd|`), row);
-  assert.match(row, /,Handlungsbedarf,2026-11-20,1,2,1,1,0,1,50,BR-01 \(1\),0$/);
+  assert.match(row, /,Handlungsbedarf,2026-11-20,1,2,1,1,0,1,50,BR-01 \(1\),0,Größenklasse angeben$/);
   assert.ok(dashboardCsv(d, "fr").includes("Taux de conformité %"));
 });
 
@@ -219,7 +221,8 @@ test("a final invoice to check puts the client under attention; its latest readi
   assert.equal(d.totals.jobsToCheck, 1);
   for (const [lang, head] of [["en", "Final invoices to check"], ["de", "Schlussrechnungen zu prüfen"], ["fr", "Factures finales à vérifier"], ["nl", "Eindfacturen te controleren"], ["pl", "Faktury końcowe do sprawdzenia"]]) {
     const [h, row] = dashboardCsv(d, lang).replace(/^\uFEFF/, "").split("\r\n");
-    assert.ok(h.endsWith(head), lang);
-    assert.ok(row.endsWith(",1"), lang);
+    // the issuing-start column (pro/mandate.mjs) comes after it
+    assert.equal(h.split(",").at(-2), head, lang);
+    assert.equal(row.split(",").at(-2), "1", lang);
   }
 });

@@ -33,6 +33,7 @@ import { moveText, PRICE_IMPACT_THRESHOLDS } from "@shared/material-price-impact
 import { quoteLabel } from "@shared/quote-label";
 import { SAMPLE_RATE_WORDS } from "@shared/sample-rate-card";
 import { knownTimeZones } from "@shared/time-zone";
+import { FIRST_WORK_ORDER } from "@shared/work-order";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
@@ -251,6 +252,8 @@ function SettingsCard({
     currency: settings.currency ?? "",
     priceAge:
       settings.materialPriceMaxAgeDays === null ? "" : String(settings.materialPriceMaxAgeDays),
+    woPrefix: settings.workOrderPrefix ?? "",
+    woStart: settings.workOrderStart ?? "",
   });
   const [prefill, setPrefill] = useState(settings.prefillRepeatParts);
   const [zones] = useState(knownTimeZones);
@@ -292,6 +295,9 @@ function SettingsCard({
         currency: f.currency || null,
         // Blank or 0 turns the stale-price warning off.
         materialPriceMaxAgeDays: Number(f.priceAge) > 0 ? Math.round(Number(f.priceAge)) : null,
+        // Sent as typed: the server trims, and refuses what it cannot number (400).
+        workOrderPrefix: f.woPrefix.trim() || null,
+        workOrderStart: f.woStart.trim() || null,
       },
     }),
   );
@@ -355,6 +361,23 @@ function SettingsCard({
           hint="A draft quote warns when a material's price on this card is older than this. Blank turns it off."
         >
           <Input inputMode="numeric" value={f.priceAge} onChange={set("priceAge")} />
+        </Field>
+        <Field
+          label="Work order prefix"
+          hint={`Printed before each new job's number on the traveler and packing slip. Blank is none; e.g. WO-, or 26- for this year's jobs. A number typed when the quote is won is kept as typed.`}
+        >
+          <Input placeholder="e.g. WO-" value={f.woPrefix} onChange={set("woPrefix")} />
+        </Field>
+        <Field
+          label="Count work orders from"
+          hint={`New jobs are numbered ${f.woPrefix.trim()}${f.woStart.trim() || FIRST_WORK_ORDER} or one past your highest ${f.woPrefix.trim() ? `${f.woPrefix.trim()} ` : ""}number, whichever is higher. Leading zeros set the width (0001).`}
+        >
+          <Input
+            inputMode="numeric"
+            placeholder={String(FIRST_WORK_ORDER)}
+            value={f.woStart}
+            onChange={set("woStart")}
+          />
         </Field>
         <Field label="Default lead time">
           <Input placeholder="e.g. 3-4 weeks ARO" value={f.lead} onChange={set("lead")} />

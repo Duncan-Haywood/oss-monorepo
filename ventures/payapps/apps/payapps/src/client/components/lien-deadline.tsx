@@ -36,6 +36,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
 import { MillerNoticeDraft } from "./miller-notice";
+import { StateSelect } from "./state-select";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -54,6 +55,7 @@ export function LienDeadlinePanel(props: {
 }) {
   const { path, project: p, onSaved } = props;
   const [state, setState] = useState(p.lienState ?? "");
+  const [address, setAddress] = useState(p.location ?? "");
   const [county, setCounty] = useState(p.propertyCounty ?? "");
   const [city, setCity] = useState(p.propertyCity ?? "");
   const [residential, setResidential] = useState(p.lienResidential);
@@ -74,6 +76,7 @@ export function LienDeadlinePanel(props: {
   }, [p.publicOwner, p.millerTier]);
   useEffect(() => {
     setState(p.lienState ?? "");
+    setAddress(p.location ?? "");
     setCounty(p.propertyCounty ?? "");
     setCity(p.propertyCity ?? "");
     setResidential(p.lienResidential);
@@ -88,6 +91,7 @@ export function LienDeadlinePanel(props: {
     setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
+    p.location,
     p.propertyCounty,
     p.propertyCity,
     p.lienResidential,
@@ -128,6 +132,8 @@ export function LienDeadlinePanel(props: {
         method: "PATCH",
         body: {
           lienState: s || null,
+          // The job's street address, printed on its change orders, RFIs and daily reports.
+          location: address.trim() || null,
           // The county and city fill the waivers', notices' and affidavits' blanks (src/shared/property-place.ts).
           propertyCounty: county.trim() || null,
           propertyCity: city.trim() || null,
@@ -432,16 +438,30 @@ export function LienDeadlinePanel(props: {
             )}
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid">
-              <span className="text-slate-600">Property's state</span>
+            <label className="grid w-full">
+              <span className="text-slate-600">Job address</span>
               <input
-                className="input w-20 uppercase"
-                maxLength={2}
-                value={state}
-                onChange={(e) => setState(e.target.value.toUpperCase())}
-                aria-label="State the property is in (two letters)"
+                className="input"
+                maxLength={300}
+                value={address}
+                placeholder="e.g. 1200 Peachtree St NE"
+                onChange={(e) => setAddress(e.target.value)}
+                aria-label="Street address of the job"
               />
             </label>
+            <span className="grid">
+              <label htmlFor="lien-property-state" className="text-slate-600">
+                Property's state
+              </label>
+              <StateSelect
+                id="lien-property-state"
+                className="input w-56"
+                value={state}
+                saved={p.lienState}
+                onChange={setState}
+                ariaLabel="State the property is in"
+              />
+            </span>
             <label className="grid">
               <span className="text-slate-600">County</span>
               <input

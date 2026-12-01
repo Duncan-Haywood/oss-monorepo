@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtLeKPeu2GqjRsryLS5",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T00:07:29Z",
+  "ended": "2026-12-01T00:21:08Z",
+  "wall_minutes": 14.06,
+  "tokens_in": 15489110,
+  "tokens_out": 54710,
+  "cost_usd": 5.6884,
+  "tool_calls": 101,
+  "task": "Bet #3 einvoice-preflight: each client's e-invoicing start date on the accountant dashboard, CSV and summary email (accountant-client-dashboard-mandate-dates)",
+  "projects": [
+    "einvoice-pro",
+    "einvoice-site"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20853",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 13,
+  "outcome": "success",
+  "errors": [
+    "First full venture run: 4 existing tests failed (3 dashboard expectations that needed the new fields, and rules-diff's import scanner reading the CSV header string 'Must issue e-invoices from\"' as an import); fixed. Then green.",
+    "A heredoc wrote a literal U+FEFF into pro/mandate.test.mjs; check_hidden_unicode caught it, and it was replaced with the \\uFEFF escape."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/pro/rules-diff.test.mjs",
+      "issue": "The 'no module outside the app' check matches /from\\s*\"\u2026\"/ anywhere in the source, so a UI string ending in the word 'from' followed by a quote fails it as an import. It cost a debugging round; a parser-based check or one anchored to line starts would not misfire."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets names 'accountant client dashboard' as the least-worked topic, but that ROADMAP's Next item 4 waits on 'if accountants ask'. Finding an ungated part took reading the dashboard code; it did not come from the listing."
+    },
+    {
+      "file": "docs/posts/2026-11-02-e-invoicing-deadlines-next-14-months.md",
+      "issue": "The post's '18 dates' list leaves out Germany's 1 Jan 2027 issuing date, which mandate-dates.json now carries. The new section notes it, but the generated list itself was not regenerated."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Writing goes to consolidated posts: I extended the existing deadlines post with a for-customers section instead of writing a new post, and did not fold the overlapping 2026-11-02 'every dated deadline' post into it (folding needs redirect handling, which is out of this PR's scope).",
+      "did": "extended one post",
+      "result": "one customer section, no new thin post"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "venture-preflight.mjs (5+ min) was not run because no new venture or page was added; run_workflow_locally --for-changes and run_venture_tests cover the changed apps.",
+      "did": "ran the narrower checks",
+      "result": "green locally"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-02-e-invoicing-deadlines-next-14-months.md (extended: 'For accounting firms: which client starts when')",
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md (new section)"
+  ],
+  "goal": "$10k MRR: a table-stakes accountant feature for the e-invoice bet's paid workspace",
+  "notes": "Security queue empty (exit 3); no ideas or requests open. Route: ventures/1. --bets: no free ungated item; picked the least-worked growth topic (accountant client dashboard) and found an ungated part, the per-client issuing date, which needs no accountant demand to justify it. It reuses the free tool's whichapplies.mjs dates (a test enforces agreement). Stores only a size class, never turnover. Privacy Policy and DPA Annex I.B updated in EN/DE/FR (version 2026-12-01); nothing is deployed, so no notice is owed. Verified: run_venture_tests --changed (einvoice-pro 2977 and einvoice-preflight 3282 tests, 0 failed), and in Chromium against node pro/server.mjs (German UI, DE/FR/BE clients, size changed from the list, column dates 1.1.2026 / 1.1.2027 marked / 1.9.2027, no console errors). Found and fixed in the browser: the [hidden] attribute was overridden by label{display:block}; added a [hidden] rule.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "55a77641-2f16-5e38-a395-f01cc1fc254a",
+    "transcripts": 1,
+    "first": "2026-12-01T00:07:29Z",
+    "last": "2026-12-01T00:21:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 97,
+        "input": 188,
+        "output": 54710,
+        "thinking": 9546,
+        "cache_read": 15297169,
+        "cache_write_5m": 0,
+        "cache_write_1h": 191753,
+        "api_equivalent_usd": 5.6884,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 97,
+      "input": 188,
+      "output": 54710,
+      "thinking": 9546,
+      "cache_read": 15297169,
+      "cache_write_5m": 0,
+      "cache_write_1h": 191753,
+      "api_equivalent_usd": 5.6884,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.988,
+    "tool_calls": 101,
+    "tools": {
+      "Bash": 97,
+      "Read": 3,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.06,
+      "active_minutes": 14.06,
+      "model_minutes": 10.89,
+      "tool_minutes": 3.17,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "store field and migration, PATCH route, dashboard/CSV/email in 5 languages, UI, legal text in 3 languages, tests and browser check: about 1.5 senior days",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 175.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

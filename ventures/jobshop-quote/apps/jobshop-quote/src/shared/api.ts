@@ -29,7 +29,7 @@ import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { WinLossReport } from "./win-loss";
-import { workOrderInput } from "./work-order";
+import { workOrderInput, workOrderPrefixInput, workOrderStartInput } from "./work-order";
 
 const cents = z.number().int().min(0).max(1_000_000_000);
 const bps = z.number().int().min(0).max(100_000);
@@ -75,6 +75,10 @@ export const shopSettingsPatchSchema = z
     currency: z.enum(SHOP_CURRENCIES).nullable(),
     /** Warn on draft lines whose material price is older than this; null is off. */
     materialPriceMaxAgeDays: z.number().int().min(1).max(MAX_PRICE_AGE_DAYS_LIMIT).nullable(),
+    /** Written before every counted work order number ("WO-"); null is none. */
+    workOrderPrefix: workOrderPrefixInput,
+    /** The work order number to count from, digits only ("5000", "0001"); null is 1001. */
+    workOrderStart: workOrderStartInput,
   })
   .partial();
 
@@ -620,6 +624,10 @@ export interface ShopSettingsDto {
   hasLogo: boolean;
   /** Draft lines warn when their material price is older than this many days; null is off. */
   materialPriceMaxAgeDays: number | null;
+  /** Written before every counted work order number ("WO-"); null is none. */
+  workOrderPrefix: string | null;
+  /** The work order number to count from, digits as typed; null is 1001 (shared/work-order.ts). */
+  workOrderStart: string | null;
 }
 export interface RateCardDto {
   settings: ShopSettingsDto;
@@ -1263,7 +1271,7 @@ export interface QuoteQuickBooksDto {
   docNumber: string;
   /** The message printed on the invoice (PO and quote). */
   memo: string;
-  /** Days until due for the import file: "Net N" from the quote terms, else 30. */
+  /** Days until due for the import file: "Net N" from the quote terms, 0 for due on receipt or COD, else 30. */
   defaultDueDays: number;
   /** The latest import file this quote went into, if any. */
   inFile: QuickBooksFileExportDto | null;

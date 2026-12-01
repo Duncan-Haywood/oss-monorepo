@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2442b628-9ca4-4b89-af42-ff1cf190333e",
+  "id": "a46b6256-c204-454f-a41e-ead9b4fb2523",
   "prevId": "d0756392-e2ec-4a81-94ea-da70959a4ea3",
   "tables": {
     "account": {
@@ -1739,86 +1739,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "qbo_customer_names": {
-      "name": "qbo_customer_names",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "customer_key": {
-          "name": "customer_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "books_name": {
-          "name": "books_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "qbo_customer_names_org_id_organization_id_fk": {
-          "name": "qbo_customer_names_org_id_organization_id_fk",
-          "tableFrom": "qbo_customer_names",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "qbo_customer_names_updated_by_user_id_fk": {
-          "name": "qbo_customer_names_updated_by_user_id_fk",
-          "tableFrom": "qbo_customer_names",
-          "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "qbo_customer_names_org_id_customer_key_pk": {
-          "columns": [
-            "org_id",
-            "customer_key"
-          ],
-          "name": "qbo_customer_names_org_id_customer_key_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -5390,6 +5310,20 @@
           "notNull": false,
           "autoincrement": false,
           "default": 90
+        },
+        "work_order_prefix": {
+          "name": "work_order_prefix",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "work_order_start": {
+          "name": "work_order_start",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "updated_at": {
           "name": "updated_at",

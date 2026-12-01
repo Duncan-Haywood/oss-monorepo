@@ -7267,7 +7267,7 @@ Start free
 ### What it does
 
 - One sheet per part: customer, quote, PO, work order number and due date; quantity ordered and parts to start at the line's fallout
-- A work order number given when the quote is won: the next after your highest, from 1001, or the one you type from your own system; the packing slip and shop load carry it too
+- A work order number given when the quote is won: the next in your own series (a prefix such as WO- or 26-, counting from the number you set, 1001 if you set none), or the one you type from your own system; the packing slip and shop load carry it too
 - The material, its stock description, the blank and the stock pieces or bars to pull, with a cut list for bar stock
 - Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time
 - Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box
@@ -7494,7 +7494,7 @@ Start free
 - One row per part at the quantity it was quoted at and that quantity's unit price and amount, the stored price exactly
 - The quantity the customer accepted online, the only break, or the one you pick; a multi-break line with none of these is refused, never priced between breaks
 - The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too
-- The due date from "Net N" in your quote terms, else 30 days, changeable before download
+- The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
 - For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
 - A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines

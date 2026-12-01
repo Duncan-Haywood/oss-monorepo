@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Version 2026-11-27** · Maris Stella Labs LLC
+**Version 2026-12-01** · Maris Stella Labs LLC
 
 This policy explains what information the e-invoice workspace and API (the "Service", operated by Maris Stella Labs LLC, "we") collects, why, who processes it, and the choices you have. The early-access list on the marketing website has its own privacy page.
 
@@ -9,7 +9,7 @@ This policy explains what information the e-invoice workspace and API (the "Serv
 - **Account:** the firm or practice name you sign up with, your plan, the date the account was created, and which version of the Terms you accepted. There is no password on the account.
 - **Sign-in email (optional):** if you add one in the workspace, the email address and when you confirmed it, so you can sign in with a one-time link if you lose your API key. We use it only to send the confirmation and sign-in links you ask for and, if you turn it on in the workspace, a weekly or monthly client summary (counts of clients and invoices and the most frequent rule ids; never a client's name or identifiers, a file name or invoice contents), never for newsletters or marketing. If you turn the summary on we keep that setting, its language and the periods a summary was sent for, so none is sent twice; setting it to Off or removing the address stops it. For each link we keep the address it went to, when it was sent, when it expires and whether it was used (to limit how many links an address receives), and the link itself only as a SHA-256 hash; link records are deleted about a day after they expire. Removing the address in the workspace deletes it from the account and stops links already sent from working.
 - **API keys:** each key's name, its first 12 characters (so you can tell keys apart), when it was created, last used and revoked. The key itself is stored only as a SHA-256 hash.
-- **Client companies:** the name, country, VAT identifier and your own reference for each client you add.
+- **Client companies:** the name, country, VAT identifier and your own reference for each client you add, and, if you set it, its size class (above or below the country's e-invoicing threshold), used only to show when that client must start issuing e-invoices.
 - **Check history:** for each batch, the time, the language and rule set chosen, and for each file its name, size, SHA-256 hash, pass or fail, the rule ids it failed and the ids of the fixes applied. **Invoice contents are not stored**: each invoice is read in memory, and the corrected file and diff are returned to you, not kept.
 - **Usage:** per account and calendar month, the number of invoices checked and explained, and the SHA-256 hash of each invoice counted (so the same file is not counted twice).
 - **Billing:** your subscription's plan, status, billing period, price and the merchant of record's customer and subscription identifiers, from its signed notifications, with a log of those notifications (event id, type, outcome) and of each checkout started (plan, time). The email address you give at checkout goes to the merchant of record; we do not store it or any card details.

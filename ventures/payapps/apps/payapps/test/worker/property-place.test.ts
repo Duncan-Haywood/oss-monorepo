@@ -137,4 +137,25 @@ describe("the property's county and city on the job", () => {
     const d = await call<ProjectDetailDto>(`/api/orgs/${orgId}/projects/${p.id}`, { as });
     expect(d).toMatchObject({ lienState: "GA", propertyCounty: "DeKalb", propertyCity: "Decatur" });
   });
+
+  it("keeps the job's street address from the new-job form and the lien panel", async () => {
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: {
+        name: "Ponce Annex",
+        gcName: "Example Builders",
+        originalContractSumCents: 1_000_000,
+        location: "675 Ponce de Leon Ave NE",
+        lienState: "GA",
+      },
+    });
+    const path = `/api/orgs/${orgId}/projects/${p.id}`;
+    expect((await call<ProjectDetailDto>(path, { as })).location).toBe("675 Ponce de Leon Ave NE");
+    await call(path, { method: "PATCH", as, json: { location: "  680 Ponce de Leon Ave NE " } });
+    expect((await call<ProjectDetailDto>(path, { as })).location).toBe("680 Ponce de Leon Ave NE");
+    await call(path, { method: "PATCH", as, json: { location: null } });
+    expect((await call<ProjectDetailDto>(path, { as })).location).toBeNull();
+  });
 });

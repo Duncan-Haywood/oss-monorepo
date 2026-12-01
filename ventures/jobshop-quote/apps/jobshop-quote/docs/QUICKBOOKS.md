@@ -226,7 +226,7 @@ any name it lacks as a new customer. A quote typed for "Example Robotics" import
 call it "Example Robotics, LLC" makes a second customer with one invoice on it, and the bookkeeper
 merges them by hand. And a customer company over Desktop's 41 characters could not go in a batch
 file at all. So the name is typed once and remembered per customer (`qbo_customer_names`, migration
-0058; `src/worker/services/quickbooks-customers.ts`):
+0059; `src/worker/services/quickbooks-customers.ts`):
 
 - Keyed by the quote's customer company with spaces collapsed and case folded
   (`customerKey`, `src/shared/qbo-customer.ts`), so "ACME  Inc" and "Acme Inc" are one customer.
