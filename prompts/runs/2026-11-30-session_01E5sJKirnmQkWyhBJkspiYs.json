@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKirnmQkWyhBJkspiYs",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T23:18:08Z",
+  "ended": "2026-11-30T23:25:29Z",
+  "wall_minutes": 7.52,
+  "tokens_in": 2622649,
+  "tokens_out": 14468,
+  "cost_usd": 1.3378,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20841",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "test_real_verdicts_file unpacked load()'s 5-tuple; widened to *_ after load() gained a sixth element"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "--live --days 3 still listed the einvoice-preflight copies cluster (fixed by #20535) and bets.md / roadmap_claim.py (roadmap_claim changed since): joined file fields and directories never matched a commit path. Fixed in this PR."
+    },
+    {
+      "file": "platform/ci/risk_review.py",
+      "issue": "The 'auth, session or payment' check fires on the word 'session' in friction_rank.py, a local report tool about run sessions; a false positive that every process PR touching run-record tools will hit."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: an internal tool fix to friction_rank.py tells a customer or reader nothing new, and the 2026-11-24 direction is consolidated customer posts, not one per PR.",
+      "did": "Wrote the reasoning and the measurement into the code comments and the PR body.",
+      "result": "null"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 1 alert, claimed (exit 3). Ideas inbox empty. Routed to process/1 by draw. Backlog had no workable agent rows, so this run used Critique mode on the friction_rank clusters. main_health.py: 365/366 pass, 1 skip (pytest missing for check_irs_underpayment_rates.py). PR #20834 already had friction clusters 1 and 20, so this run left them alone. Fix: norm_file splits on / vs + & ;, also_named keeps code names, under() lets edit/fix hints match directories. --live --ungated --days 3 went from 68 to 65 rows; the einvoice cluster now shows fix #20535 and drops to row 32. Tests: test_friction_rank.py 37 passed; validate ok; unittest prompts OK.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c6663ba1-2f65-5fb0-8d52-e838dd70d040",
+    "transcripts": 1,
+    "first": "2026-11-30T23:18:08Z",
+    "last": "2026-11-30T23:25:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 65,
+        "output": 14468,
+        "thinking": 3915,
+        "cache_read": 2555451,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67133,
+        "api_equivalent_usd": 1.3378,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 65,
+      "output": 14468,
+      "thinking": 3915,
+      "cache_read": 2555451,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67133,
+      "api_equivalent_usd": 1.3378,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 35
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.52,
+      "active_minutes": 7.52,
+      "model_minutes": 2.34,
+      "tool_minutes": 5.18,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "reading the tool, a two-part parser fix plus tests and measurement",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 112.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -69,7 +69,7 @@ in order:
    ends ordered: tallest board for all 24.5 to 69.3% over, one per stud 6.6 to 9.5%, paired 0.4 to 4.8% but
    only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
    16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
-   wall's top plate) is not laid out yet.
+   wall's top plate) is laid out since 2026-11-30 (platform-gable, below).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -571,6 +571,7 @@ Ticked items are on `main`.
 
 - 2026-11-28: supplier price lists, part 1 (`pricelist.mjs`, CLI `--price-list=FILE`, page file input under "Lumber you can buy"): a yard's CSV reprices the lumber list and fills the budget's prices; unlisted lengths of a priced size dropped, unpriced sizes named, every unread row listed. `pricelist-bench.mjs`: 1.3-5.3% cheaper lumber than optimising on length then pricing, on invented lists; 0% on the flat control. Next, if people use it: a real yard's export run through it, and the suite's per-org price list (step 4 above).
 - 2026-11-30: supplier price lists, part 2 (supplier-price-lists-exterior-roof-rows). `pricelist.mjs` reads siding, siding starter, house wrap, flashing tape, drip cap, caulk, corners, undersill trim, soffit panels and vents, fascia, siding and roofing nails by name, and J-channel into the soffit and siding prices (both when the row names neither); a per-square, per-foot, per-pound or per-carton price on a by-the-piece item is refused, and "drywall corner bead" is no longer read as a drywall sheet. `materiallist.mjs` takes the plan's `prices`: roof, subfloor (hangers only when single and double are both priced), siding and soffit rows priced in the budget's order, culls priced, and `unpriced` names every row to buy with no price. Example ranch with its gable roof on an invented yard list: roof rows $3,224 of $7,478 (43%) the priced total used to leave out silently. `materiallist-prices.test.mjs`. Not done: the page's material-list download is still unpriced (it has no `--priced` switch), and no real yard's export has been run through it.
+- 2026-11-30: priced material-list download on the page (priced-material-list-download), closing the part 2 entry's first "Not done". A "Price the supplier material list" box beside the download (ticked by itself when a yard's price list is loaded) passes the plan's board prices and the budget's price lines to `materialList`; the status line gives the priced total, names the rows to buy with no price, and says when the board prices are still the 1-per-foot placeholder. `materialListCsv` ends a priced list with a `Total` row (cost of the priced rows, count of unpriced rows to buy), which the contractor suite's estimate import skips as a total row (`estimate-import.test.ts`). Clicked in Chromium (`eval-material-list-click.mjs`: example house plus an invented yard list, rows sum to the total, $7,184.16 priced with 14 rows unpriced); `materiallist-prices.test.mjs`. Not done: no real yard's export has been run through it.
 - 2026-11-30: supplier price lists, part 3, comparing yards (`yards.mjs`, CLI `--compare-yards=a.csv,b.csv[,...]`, text, `--csv`, `--json`; claim supplier-price-lists-compare-yards): the plan priced by each yard's list in turn, each yard's lumber order optimised on its own board prices, then only the lines every yard priced compared (lumber by size, other lines by section and item), lines some yards priced listed rather than netted, sizes no yard priced named, and the cheapest yard per line summed as a split order (an upper bound: delivery and minimums are not in a price list). Hand sums and a 300-case seeded property test in `yards.test.mjs`; the CLI's lumber lines match each list's own `--price-list` budget. Invented lists only. Not done: the page (two file inputs under "Lumber you can buy"), and a real pair of yard quotes for the same house.
 - 2026-11-29: ice and water shield counted in whole courses (underlayment-ice-shield-rolls). `roof.mjs`'s `iceShield` ordered the eave strip's area x 1.10 / 200 sq ft, as if a 36 in roll could be cut to the 37.9 to 46.9 in that 24 in inside the wall takes behind a 12 in overhang; laying the courses out (free edition's `underlayment-bench.mjs`, 16 houses x gable and hip) showed it 1 or 2 rolls short on all 32 roofs (37 rolls against 56 laid on the gables, 57 against 80 on the hips). Now: courses of `iceShieldWidth` (36 in) lapped `iceShieldLap` (3 in), each hip course shortened at its 8 diagonal ends and lapped 6 in over each hip, `iceShieldCourses` and `iceShieldLaid` reported, default waste 1.05 for end laps; never under the laid count, at most one roll over, in both editions (`roof.test.mjs` hand sums). The material list and budget follow by themselves. The underlayment rule was checked the same way and is within one roll. Typed roll sizes and laps, invented houses; no roofer's order compared.
 
@@ -605,6 +606,19 @@ Ticked items are on `main`.
   was MIT, which the page now says).
 
 - Step flashing (2026-11-30, step-flashing): `stepflash.mjs` counts one piece per shingle course a wall crosses along the slope; the gable and shed dormer results carry the two cheeks' count (`flashing.stepPieces`, optional `shingleExposure`), on the card text, the CLI and the supplier material list's Dormer section. `step-flashing-bench.mjs` counts 20 sidewalls, 12 dormers and 15 chimneys against three shortcuts (plan length / exposure short on all 47, by 1 to 14), quoted on `how-much-step-flashing.html` (both editions). Next, if roofers ask: sidewalls and chimneys typed on the main roof (`roofing.stepWalls`) so the roof card counts them too, with apron and kickout pieces.
+
+- Platform-framed gable ends (2026-11-30, platform-gable): a gable wall with `gable.framing: "platform"` (page:
+  "Gable walls" in the settings, "Platform") is framed level to the eave line with its top and cap plates
+  (`layoutWall` without the gable), and a triangle stands on the cap plate: a gable bottom plate spliced over
+  the gable studs, gable studs stacked on the wall's own layout (long point of the angled cut, none under 3 in,
+  one added under the peak), and one sloped gable top plate per slope, cut level where it lands on the bottom
+  plate. The roof line and wall height match the balloon gable, so sheathing, siding and panel weights read the
+  same `gable`; the sheathing nailer over an opening runs to the level top plate. A header rising into the
+  triangle is refused for platform framing. Cut list rows "gable stud", "gable bottom plate", "gable top
+  plate". The 28 ft 6:12 gable end: 28 pieces from 28 boards balloon, 53 from 34 platform, no stud over the
+  precut (`rake-wall-studs.html`). Tests: `platform-gable.test.mjs`. Paid edition only; the frozen free edition
+  is unchanged. Not done: a window or vent inside the triangle, the CLI's help text naming the key, and a check of the triangle's stud lengths against a framer's own
+  gable cut list.
 
 ## Known gaps (quality audit 2026-11-19)
 

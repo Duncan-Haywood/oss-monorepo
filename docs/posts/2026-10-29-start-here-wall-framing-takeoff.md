@@ -81,14 +81,21 @@ sketch of how the rules behave, not a promise about your job.
    which wall, how far from the wall's start, the rough opening width and
    height, and the header size you intend to use.
 5. **Section 4, Lumber you can buy.** Replace the default lengths and prices
-   with your lumberyard's. Until you do, every board costs one unit per foot,
-   so the order saves length, not dollars.
+   with your lumberyard's, or load the yard's price list as a CSV (a
+   description and a price column) and the table fills itself. Until you do,
+   every board costs one unit per foot, so the order saves length, not dollars.
 6. **Press "Run the takeoff."** Read the lumber order, the cut list and the
    per-wall check. If a wall fails, the message says why.
 7. **Take it with you.** "Download CSV" for the order and cut list, "Download
    wall drawings (printable)" or "(PDF)" for the shop sheets, and "Save plan
    file" so you can reopen the job later with "Open plan file". That button
-   also reads an ASCII DXF floor plan.
+   also reads an ASCII DXF floor plan. "Download supplier material list
+   (CSV)" gives one list a yard can quote from: boards, sheets, roofing,
+   siding and the rest. Tick "Price the supplier material list" (it ticks
+   itself when you load a price list) and each row carries its cost from your
+   prices, with a last line giving the total and how many rows still have no
+   price, so a partial total is never mistaken for the whole order (added
+   2026-11-30).
 
 If you work from a terminal, the same engine runs as a Node command with no
 install: `node cli.mjs --example > plan.json`, edit the file, then

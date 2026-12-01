@@ -997,7 +997,19 @@ checks the pair. No customers yet.
   `services/quickbooks-batch.ts` (a fixed number of D1 statements however many quotes). Tests: unit
   (one invoice equals the single file; caps; a number twice) and `test/worker/quickbooks-batch.test.ts`.
   The site's `/quickbooks-invoices-from-quotes` page no longer says "no batch export". Not done: a
-  record of which quotes were imported, a per-quote customer name in the batch IIF, a browser test.
+  record of which quotes were imported (landed next entry), a per-quote customer name in the batch
+  IIF, a browser test.
+- Which quotes went into a QuickBooks file (2026-11-30, every plan, claim `quickbooks-export-record`;
+  docs/QUICKBOOKS.md, "Which quotes went into a file"). Why: without the connection nothing said which
+  wins were already in last week's import, and the batch card ticked every ready quote, so the easy
+  mistake was billing a customer twice. Every Online CSV and Desktop IIF download, single or batch,
+  records each quote it carried (`qbo_file_exports`, migration 0057: format, invoice number, total,
+  who, when; a newer download replaces it; a refused download records nothing). The batch card
+  leaves those quotes unticked, notes the date, and resets after each download; the quote's own
+  QuickBooks card says when it was downloaded and by whom. A reminder, never a refusal (a download
+  is not an import). `services/quickbooks-exports.ts`; worker tests in
+  `test/worker/quickbooks-batch.test.ts`. Not done: a per-quote customer name in the batch IIF, a
+  browser test, a "mark as not imported" action (downloading again is the workaround).
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won

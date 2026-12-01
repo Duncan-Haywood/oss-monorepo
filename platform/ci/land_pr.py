@@ -10,6 +10,8 @@ one command per step:
 
     python3 platform/ci/land_pr.py open --title "..." --body-file body.md [--ready]
     python3 platform/ci/land_pr.py body  [N] --body-file body.md   # update the body
+    (--body "text" works in place of --body-file; --draft is the default and
+    may be written out: two sessions on 2026-11-30 guessed both flags.)
     python3 platform/ci/land_pr.py checks [N] [--wait 900]         # check runs on the head
     python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
 
@@ -103,7 +105,9 @@ def check_runs(repo, sha, api=gh):
         page += 1
 
 
-def read_body(path):
+def read_body(path, text=None):
+    if text is not None:
+        return text
     if not path:
         return None
     with open(path, encoding="utf-8") as fh:
@@ -118,7 +122,7 @@ def cmd_open(a, api=gh):
     else:
         pr = api(f"repos/{a.repo}/pulls", "POST", {
             "title": a.title, "head": branch, "base": a.base,
-            "body": read_body(a.body_file) or "", "draft": not a.ready,
+            "body": read_body(a.body_file, getattr(a, "body", None)) or "", "draft": not a.ready,
         })
         print(f"opened: #{pr['number']} {pr['html_url']}")
     return 0
@@ -126,7 +130,7 @@ def cmd_open(a, api=gh):
 
 def cmd_body(a, api=gh):
     pr = resolve(a.repo, a.number, api)
-    fields = {"body": read_body(a.body_file)}
+    fields = {"body": read_body(a.body_file, getattr(a, "body", None))}
     if a.title:
         fields["title"] = a.title
     api(f"repos/{a.repo}/pulls/{pr['number']}", "PATCH", fields)
@@ -164,12 +168,18 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     o = sub.add_parser("open")
     o.add_argument("--title", required=True)
-    o.add_argument("--body-file")
+    ob = o.add_mutually_exclusive_group()
+    ob.add_argument("--body-file")
+    ob.add_argument("--body", help="body text, in place of --body-file")
     o.add_argument("--base", default="main")
-    o.add_argument("--ready", action="store_true", help="open ready, not draft")
+    od = o.add_mutually_exclusive_group()
+    od.add_argument("--ready", action="store_true", help="open ready, not draft")
+    od.add_argument("--draft", action="store_true", help="open as a draft (the default)")
     b = sub.add_parser("body")
     b.add_argument("number", nargs="?", type=int)
-    b.add_argument("--body-file", required=True)
+    bb = b.add_mutually_exclusive_group(required=True)
+    bb.add_argument("--body-file")
+    bb.add_argument("--body", help="body text, in place of --body-file")
     b.add_argument("--title")
     c = sub.add_parser("checks")
     c.add_argument("number", nargs="?", type=int)

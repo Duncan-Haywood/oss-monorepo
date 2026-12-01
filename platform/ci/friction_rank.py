@@ -153,12 +153,33 @@ def norm_file(f):
     """'prompts/polish/reports (2026-10-30-x)' -> 'prompts/polish/reports'."""
     f = (f or "").strip().strip("`")
     f = re.sub(r"\s*\(.*?\)\s*", "", f)
-    f = re.split(r"\s+and\s+|,\s*", f)[0]
+    # "a.md / b.py", "x vs y", "a + b", "a; b": the joined string matched no commit
+    # path and clustered with nothing (2026-11-27..29, bets.md / roadmap_claim.py and
+    # the two einvoice-preflight copies stayed --live after their fixes landed).
+    f = re.split(JOIN, f)[0]
     f = re.sub(r":\d+(-\d+)?$", "", f)  # drop line numbers
     # "platform/ci/roadmap_claim.py --bets": the flag split one tool's reports into two
     # clusters, and the flagged one never matched a commit path (2026-11-27..29).
     f = re.split(r"\s+(?=-)", f)[0]
     return f or "(unknown)"
+
+
+JOIN = r"\s+(?:and|vs\.?|/|\+|&)\s+|[,;]\s*"
+
+
+def also_named(raw):
+    """Code files the whole reported-file field names, the parts norm_file drops included."""
+    raw = re.sub(r"\s*\(.*?\)\s*", " ", (raw or "").replace("`", " "))
+    return {m.strip("./") for part in re.split(JOIN, raw) for m in NAME.findall(part.strip())
+            if TOOL.search(m)}
+
+
+def under(file, paths):
+    """True when a commit's paths include the reported file, or a file inside it when
+    it names a directory (66 friction entries from 2026-11-24 to 30 named one, e.g.
+    `ventures/einvoice-preflight`; an exact match never fired for them)."""
+    prefix = file.rstrip("/") + "/"
+    return file in paths or any(p.startswith(prefix) for p in paths)
 
 
 def words(text):
@@ -195,7 +216,8 @@ def load(runs_dir=RUNS):
         for it in items:
             if (isinstance(it, dict) and it.get("issue") and not NO_FRICTION.match(str(it["issue"]))
                     and not is_confirmation(str(it["issue"]))):
-                yield date, session, norm_file(it.get("file")), str(it["issue"]), when
+                raw = str(it.get("file") or "")
+                yield date, session, norm_file(raw), str(it["issue"]), when, also_named(raw)
 
 
 def cluster(entries):
@@ -203,6 +225,7 @@ def cluster(entries):
     clusters = []  # each: {"file", "members": [word sets], "items": [...]}
     for date, session, f, issue, *rest in entries:
         when = rest[0] if rest else date
+        also = rest[1] if len(rest) > 1 else set()
         w = words(issue)
         best, score = None, 0.0
         for c in clusters:
@@ -216,8 +239,10 @@ def cluster(entries):
             best["items"].append((date, session, issue, when))
             best["members"].append(w)
             best["last_at"] = max(best["last_at"], when)
+            best["also"] |= also
         else:
-            clusters.append({"file": f, "members": [w], "items": [(date, session, issue, when)], "last_at": when})
+            clusters.append({"file": f, "members": [w], "items": [(date, session, issue, when)],
+                             "last_at": when, "also": set(also)})
     out = []
     for c in clusters:
         sessions = {s for _, s, _, _ in c["items"]}
@@ -229,7 +254,7 @@ def cluster(entries):
             "first": dates[0],
             "last": dates[-1],
             "last_at": c["last_at"],
-            "names": sorted(named(c["file"], [i for _, _, i, _ in c["items"]])),
+            "names": sorted(named(c["file"], [i for _, _, i, _ in c["items"]]) | c["also"]),
             "example": max((i for _, _, i, _ in c["items"]), key=len)[:240],
             "issues": [i for _, _, i, _ in c["items"]],
             "dated": [(w, i) for _, _, i, w in c["items"]],
@@ -428,7 +453,7 @@ def edit_hints(ranked, commits):
             continue
         after = utc(c["last_at"])
         for when, sha, subj, paths in commits:  # newest first
-            if utc(when) > after and c["file"] in paths:
+            if utc(when) > after and under(c["file"], paths):
                 c["edited"] = (when[:10], sha, subj)
                 break
     return ranked
@@ -443,7 +468,7 @@ def fix_hints(ranked, commits):
     for c in ranked:
         after = utc(c["last_at"])
         c["fixes"] = [(when[:10], sha, subj) for when, sha, subj, paths in commits
-                      if utc(when) > after and FIX_SUBJECT.match(subj) and c["file"] in paths]
+                      if utc(when) > after and FIX_SUBJECT.match(subj) and under(c["file"], paths)]
     return ranked
 
 

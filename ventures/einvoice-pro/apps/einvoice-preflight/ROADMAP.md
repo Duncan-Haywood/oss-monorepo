@@ -8,6 +8,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Final invoices in the summary email (2026-11-30, digest-final-invoice-jobs): closes the first "Not done" of
+  the final-invoice history entry below. `pro/digest.mjs` adds a line in DE/FR/EN/NL/PL with how many final
+  invoices' deductions need checking and their PRO-JOB rule ids (most frequent first, ids only: the dashboard
+  caps each client's open jobs, so no per-rule count that could undercount); never a file name. A client that
+  needs attention only for a job gets "Clients that need attention: 1." instead of "with 0 invoice(s) still
+  failing", and the email no longer says nothing is open. 1 new test (`pro/digest.test.mjs`). Not done: native
+  reads of the new Dutch and Polish lines.
+
 - Final invoices in the history, the dashboard, Dutch and Polish (2026-11-30, final-invoice-jobs-nl-pl-history):
   the "Open" of the 2026-11-29 final-invoice entry. `PRO-JOB-001`..`006` in Dutch ("eindfactuur",
   "voorschotfactuur") and Polish ("faktura końcowa", "faktura zaliczkowa", the list kept in the
@@ -17,8 +25,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   deducts wrong under "needs attention" even when every file passes, with a "Final invoices to check"
   column in the table and the CSV (five languages), closed by re-checking the corrected file under its
   name. 6 new tests (`pro/progress.test.mjs`, `pro/dashboard.test.mjs`, `pro/store-contract.test.mjs`
-  round-trip on all four stores). Not done: the summary email does not count jobs; native reads of
-  the Dutch and Polish texts (Next 5, 7).
+  round-trip on all four stores). Not done: native reads of
+  the Dutch and Polish texts (Next 5, 7); the summary email's job count landed in digest-final-invoice-jobs.
 
 - Attachment repair (2026-11-30, attachment-repair): closes the Attachments entry's "Not done". `repair-attachments.mjs`
   fixes what the file itself determines, on attachments INV-073/074 flagged: the MIME code from the content's

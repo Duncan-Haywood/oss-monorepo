@@ -10,6 +10,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
+import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "./phone-row";
 
 const pct = (b: number | null) => (b === null ? "—" : formatBps(b));
 
@@ -31,19 +32,40 @@ export function parseSplit(text: Partial<Record<string, string>>, item: string):
 }
 
 function Row({ r, first, line }: { r: CostTypeRow; first: boolean; line: CostTypeLine | null }) {
+  const head = first && line !== null;
   return (
-    <tr className={r.overBudget ? "text-red-700" : ""}>
-      <td className="td">{first && line ? line.itemNumber : ""}</td>
-      <td className="td">{first && line ? line.description : ""}</td>
-      <td className="td">{COST_CATEGORY_LABELS[r.category]}</td>
-      <td className="td text-right tabular-nums">
+    <tr className={`${r.overBudget ? "text-red-700" : ""} ${PHONE_ROW}`}>
+      {/* On a phone the line's item and description head its first type's block, and the empty
+          cells of the other types' rows drop out. */}
+      <td className={`td ${PHONE_CELL} ${head ? "max-sm:font-medium" : "max-sm:hidden"}`}>
+        {head ? line.itemNumber : ""}
+      </td>
+      <td
+        className={`td ${PHONE_CELL} ${head ? "max-sm:min-w-0 max-sm:basis-3/4 max-sm:grow max-sm:font-medium" : "max-sm:hidden"}`}
+      >
+        {head ? line.description : ""}
+      </td>
+      <td className={`td ${PHONE_CELL} max-sm:order-1 max-sm:min-w-0 max-sm:basis-1/2 max-sm:grow`}>
+        {COST_CATEGORY_LABELS[r.category]}
+      </td>
+      <td className={`td text-right tabular-nums ${PHONE_MONEY} max-sm:order-2`}>
+        <PhoneLabel>Budget</PhoneLabel>
         {line && !line.split ? "—" : formatCents(r.budgetCents)}
       </td>
-      <td className="td text-right tabular-nums">{formatCents(r.costToDateCents)}</td>
-      <td className="td text-right tabular-nums">
+      <td className={`td text-right tabular-nums ${PHONE_MONEY} max-sm:order-2`}>
+        <PhoneLabel>Cost to date</PhoneLabel>
+        {formatCents(r.costToDateCents)}
+      </td>
+      <td className={`td text-right tabular-nums ${PHONE_MONEY} max-sm:order-2`}>
+        <PhoneLabel>Remaining</PhoneLabel>
         {line && !line.split ? "—" : formatCents(r.remainingCents)}
       </td>
-      <td className="td text-right tabular-nums">{pct(r.costPctOfBudgetBps)}</td>
+      <td
+        className={`td text-right tabular-nums ${PHONE_CELL} max-sm:order-1 max-sm:basis-1/3 max-sm:grow`}
+      >
+        <span className="text-xs text-slate-500 sm:hidden">Cost % </span>
+        {pct(r.costPctOfBudgetBps)}
+      </td>
     </tr>
   );
 }
@@ -92,7 +114,7 @@ export function CostTypeBudgets({
   const shown = ct.lines.filter((l) => l.split || l.rows.length > 0 || editing === l.sovLineId);
   const unsplit = ct.lines.filter((l) => !l.split);
   return (
-    <section className="card">
+    <section id="cost-types" className="card">
       <h2 className="font-semibold">Budget by cost type</h2>
       <p className="mb-2 text-sm text-slate-600">
         {ct.splitLineCount > 0
@@ -103,8 +125,8 @@ export function CostTypeBudgets({
       </p>
       {shown.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
+          <table className="w-full max-sm:block">
+            <thead className="max-sm:hidden">
               <tr>
                 <th className="th">Item</th>
                 <th className="th">Description</th>
@@ -117,14 +139,18 @@ export function CostTypeBudgets({
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {shown.map((l) => (
                 <Fragment key={l.sovLineId}>
                   {editing === l.sovLineId ? (
-                    <tr>
-                      <td className="td">{l.itemNumber}</td>
-                      <td className="td">{l.description}</td>
-                      <td className="td" colSpan={5}>
+                    <tr className={PHONE_ROW}>
+                      <td className={`td ${PHONE_CELL} max-sm:font-medium`}>{l.itemNumber}</td>
+                      <td
+                        className={`td ${PHONE_CELL} max-sm:min-w-0 max-sm:flex-1 max-sm:font-medium`}
+                      >
+                        {l.description}
+                      </td>
+                      <td className={`td ${PHONE_CELL} max-sm:basis-full`} colSpan={5}>
                         <div className="flex flex-wrap items-end gap-2">
                           {COST_CATEGORIES.map((c) => (
                             <label key={c} className="text-xs">
@@ -174,10 +200,17 @@ export function CostTypeBudgets({
                   ) : (
                     <>
                       {l.rows.length === 0 && (
-                        <tr>
-                          <td className="td">{l.itemNumber}</td>
-                          <td className="td">{l.description}</td>
-                          <td className="td text-slate-500" colSpan={5}>
+                        <tr className={PHONE_ROW}>
+                          <td className={`td ${PHONE_CELL} max-sm:font-medium`}>{l.itemNumber}</td>
+                          <td
+                            className={`td ${PHONE_CELL} max-sm:min-w-0 max-sm:flex-1 max-sm:font-medium`}
+                          >
+                            {l.description}
+                          </td>
+                          <td
+                            className={`td text-slate-500 ${PHONE_CELL} max-sm:basis-full`}
+                            colSpan={5}
+                          >
                             Split, no amounts and no costs yet
                           </td>
                         </tr>
@@ -185,8 +218,8 @@ export function CostTypeBudgets({
                       {l.rows.map((r, i) => (
                         <Row key={r.category} r={r} first={i === 0} line={l} />
                       ))}
-                      <tr>
-                        <td className="td" colSpan={7}>
+                      <tr className="max-sm:block">
+                        <td className="td max-sm:block max-sm:pb-3" colSpan={7}>
                           <span className="text-xs text-slate-500">
                             {l.split
                               ? `Split total ${formatCents(l.splitCents)}`
@@ -211,8 +244,8 @@ export function CostTypeBudgets({
               ))}
               {ct.totals.length > 0 && ct.splitLineCount > 0 && (
                 <>
-                  <tr>
-                    <td className="td font-semibold" colSpan={7}>
+                  <tr className="max-sm:block">
+                    <td className="td font-semibold max-sm:block" colSpan={7}>
                       Split lines, by cost type
                     </td>
                   </tr>

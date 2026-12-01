@@ -326,6 +326,12 @@ export function materialListCsv(m) {
   const priced = m.totals.cost != null;
   const head = ["section", "item", "size", "length", "qty", "unit", "note", ...(priced ? ["cost"] : [])];
   const lines = [head, ...m.rows.map((x) => [x.section, x.item, x.size, x.length, String(x.qty), x.unit, x.note, ...(priced ? [x.cost == null ? "" : x.cost.toFixed(2)] : [])])];
+  // A priced list ends with its total, saying what it leaves out, so a yard or an estimator reading the file
+  // alone never takes a partial sum for the whole order. The suite's estimate import skips it as a total row.
+  if (priced) {
+    const n = (m.unpriced || []).length;
+    lines.push(["Total", "Total material cost (priced rows)", "", "", "", "", n ? `${n} row${n === 1 ? "" : "s"} to buy ha${n === 1 ? "s" : "ve"} no price and ${n === 1 ? "is" : "are"} not in this total` : "every row to buy is priced", Number(m.totals.cost).toFixed(2)]);
+  }
   return lines.map((l) => l.map(csvCell).join(",")).join("\n") + "\n";
 }
 
