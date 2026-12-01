@@ -8,8 +8,10 @@
 // Rules:
 // - Won quotes only, at most 100 a file (QuickBooks Online's own limit, kept for Desktop too).
 // - Quotes from the sample RFQ are never in a file: their customer is invented.
-// - Records nothing, like the single-quote files; a quote already sent through the connection is
-//   flagged in the list (importing it too would bill it twice) and refused in a file.
+// - A quote already sent through the connection is flagged in the list (importing it too would
+//   bill it twice) and refused in a file. Each download records which quotes it carried
+//   (services/quickbooks-exports.ts); the list shows that and the card leaves them unticked, but a
+//   quote that went into a file is never refused (a download is not proof of an import).
 // - D1 allows 50 queries a request on the free plan, so the list reads quotes, lines, acceptances
 //   and sent invoices in a fixed handful of statements, not one per quote.
 // - Logs carry ids and counts, never customer names or amounts.
@@ -34,6 +36,7 @@ import { allInChunks } from "../db/in-chunks";
 import { qboQuoteInvoices, quoteLines, quoteResponses, quotes, rfqs } from "../db/schema";
 import { badRequest } from "../lib/errors";
 import { onlineImportItemName } from "./quickbooks";
+import { fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getSettings } from "./ratecard";
 
 /** How many recently won quotes the list offers (newest win first). */
@@ -65,7 +68,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         .limit(BATCH_LIST_LIMIT)
         .all();
   const quoteIds = rows.map((r) => r.q.id);
-  const [lines, responses, sent] = await Promise.all([
+  const [lines, responses, sent, files] = await Promise.all([
     allInChunks(quoteIds, (slice) =>
       ctx.db
         .select()
@@ -92,6 +95,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         .where(and(eq(qboQuoteInvoices.orgId, orgId), inArray(qboQuoteInvoices.quoteId, slice)))
         .all(),
     ),
+    fileExportsFor(ctx, orgId, quoteIds),
   ]);
   const linesBy = new Map<string, (typeof lines)[number][]>();
   for (const l of lines) linesBy.set(l.quoteId, [...(linesBy.get(l.quoteId) ?? []), l]);
@@ -126,6 +130,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         totalCents: plan.ok ? plan.totalCents : null,
         lineCount: plan.ok ? plan.lines.length : 0,
         inQuickBooks,
+        inFile: files.get(q.id) ?? null,
         problem,
       },
       quote: {
@@ -178,11 +183,19 @@ async function readyQuotes(ctx: AppContext, orgId: string, quoteIds: readonly st
   return out;
 }
 
+/** What a file records for each quote it carries. */
+const exported = (p: Planned) => ({
+  quoteId: p.item.quoteId,
+  docNumber: p.item.docNumber,
+  totalCents: p.item.totalCents ?? 0,
+});
+
 /** POST /quotes/quickbooks-batch.csv: one QuickBooks Online import file for the chosen won quotes. */
 export async function invoiceBatchCsv(
   ctx: AppContext,
   orgId: string,
   body: { quoteIds: string[]; dueDays: number },
+  userId: string | null = null,
 ): Promise<{ csv: string; count: number }> {
   const [chosen, settings, itemName] = await Promise.all([
     readyQuotes(ctx, orgId, body.quoteIds),
@@ -202,6 +215,7 @@ export async function invoiceBatchCsv(
     })),
   );
   ctx.logger.info("quickbooks.invoice_batch_csv", { orgId, invoices: chosen.length });
+  await recordFileExports(ctx, orgId, userId, "csv", "batch", chosen.map(exported));
   return { csv, count: chosen.length };
 }
 
@@ -215,6 +229,7 @@ export async function invoiceBatchIif(
     itemName?: string | undefined;
     incomeAccount?: string | undefined;
   },
+  userId: string | null = null,
 ): Promise<{ bytes: Uint8Array<ArrayBuffer>; count: number }> {
   const [chosen, settings] = await Promise.all([
     readyQuotes(ctx, orgId, body.quoteIds),
@@ -254,5 +269,6 @@ export async function invoiceBatchIif(
     throw badRequest(e instanceof Error ? e.message : "These invoices cannot be written as IIF");
   }
   ctx.logger.info("quickbooks.invoice_batch_iif", { orgId, invoices: chosen.length });
+  await recordFileExports(ctx, orgId, userId, "iif", "batch", chosen.map(exported));
   return { bytes: toWindows1252(iif), count: chosen.length };
 }

@@ -204,6 +204,13 @@
       "when": 1796074951302,
       "tag": "0028_getting_started_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796081246432,
+      "tag": "0029_sample_opening",
+      "breakpoints": true
     }
   ]
 }

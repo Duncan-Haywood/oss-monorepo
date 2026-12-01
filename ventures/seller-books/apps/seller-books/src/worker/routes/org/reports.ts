@@ -27,6 +27,7 @@ import {
   getEstimateSettings,
   putEstimateSettings,
 } from "../../services/books/estimate-settings";
+import { f8829Text } from "../../services/books/form-8829";
 import {
   buildJournal,
   DEFAULT_JOURNAL_ACCOUNTS,
@@ -190,15 +191,45 @@ const scQuery = z.object({
 // Business use of the home for one tax year (Schedule C line 30, simplified method), saved with the shop
 // so the worksheet and its CSV carry it. Months are 1..12, each one with 15 or more days of business use.
 const yearParam = z.object({ year: z.coerce.number().int().min(2000).max(2100) });
+const cents8829 = z.number().int().min(0).max(1_000_000_000).default(0);
 const homeOfficeBody = z
   .object({
     officeSqft: z.number().int().min(1).max(100_000),
     homeSqft: z.number().int().min(1).max(1_000_000).nullable().default(null),
     months: z.array(z.number().int().min(1).max(12)).min(1).max(12),
+    /** Form 8829 (regular method) figures in cents; omitted or null = the simplified method. */
+    regular: z
+      .object({
+        itemizes: z.boolean(),
+        mortgageInterestCents: cents8829,
+        realEstateTaxesCents: cents8829,
+        insuranceCents: cents8829,
+        rentCents: cents8829,
+        repairsCents: cents8829,
+        utilitiesCents: cents8829,
+        otherCents: cents8829,
+        directRepairsCents: cents8829,
+        carryoverOperatingCents: cents8829,
+        carryoverDepreciationCents: cents8829,
+        depreciation: z
+          .object({
+            basisCents: z.number().int().min(0).max(10_000_000_000),
+            landCents: z.number().int().min(0).max(10_000_000_000),
+            firstUsed: z.string().regex(/^(19|20)\d{2}-(0[1-9]|1[0-2])$/, "Use YYYY-MM"),
+          })
+          .nullable()
+          .default(null),
+      })
+      .nullable()
+      .default(null),
   })
   .refine((b) => b.homeSqft == null || b.officeSqft <= b.homeSqft, {
     message: "The business area cannot be larger than the whole home",
     path: ["officeSqft"],
+  })
+  .refine((b) => b.regular == null || b.homeSqft != null, {
+    message: "Form 8829 needs the whole home's square feet",
+    path: ["homeSqft"],
   });
 
 routes.get("/home-office/:year", validate("param", yearParam), async (c) => {
@@ -560,6 +591,20 @@ function scheduleCCsvRows(
     ...ws.partIII.map((l) => ["III", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.otherExpenses.map((l) => ["V", l.line, l.label, dollars(l.amountCents), ""]),
     ...partIVRows,
+    ...(ws.form8829
+      ? [
+          [],
+          [`Form 8829 ${ws.year} (regular method; line 36 is line 30 above)`],
+          ...ws.form8829.lines.map((l) => ["8829", l.line, l.label, f8829Text(l), l.note ?? ""]),
+          [
+            "8829",
+            "",
+            "Simplified method for the same space, for comparison",
+            dollars(ws.form8829.simplifiedCents),
+            "",
+          ],
+        ]
+      : []),
     ...donationCsvRows(ws.donations),
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
   ];

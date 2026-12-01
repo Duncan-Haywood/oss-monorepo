@@ -171,6 +171,7 @@ describe("pages", () => {
         "PayPal",
         "Venmo",
         "Cash App",
+        "Walmart",
         "Grailed",
         "StockX",
         "Vinted",
@@ -550,7 +551,7 @@ describe("the home office and equipment page", () => {
       "https://www.irs.gov/forms-pubs/about-form-4562",
     ])
       assert.ok(html.includes(url), url);
-    assert.match(html, /regular method \(Form 8829\) and the depreciation itself are not built/);
+    assert.match(html, /choose Form 8829 and enter the home's costs/);
     assert.match(html, /not carried forward/);
     assert.ok(html.includes('"@type":"FAQPage"'));
   });

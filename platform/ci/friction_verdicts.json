@@ -567,6 +567,22 @@
    "by": "biome-lint-merge",
    "at": "2026-11-30T20:45:31Z",
    "note": "venture_lint.py is the one Biome entry (biome_changed.py merged in): workflow paths, pinned cached version, changed files only, --fix/--all; run_venture_tests --changed calls it"
+  },
+  {
+   "file": "prompt.md",
+   "match": "(?:no friction beyond the race)|Security\\ queue:\\ 2\\ queued,\\ both\\ already\\ claimed;\\ \\-\\-claim\\ handled\\ it\\ cleanly\\ \\(exit|Step\\ 0\\ security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed,\\ so\\ step\\ 0\\ w|Step\\ 0:\\ security_next\\.py\\ offered\\ alert\\ \\#1246\\ as\\ workable,\\ but\\ another\\ session\\ ha|security_next\\.py\\ \\-\\-claim\\ found\\ 2\\ alerts\\ both\\ already\\ claimed;\\ fine,\\ went\\ to\\ rout|security_next\\.py\\ \\-\\-claim\\ found\\ one\\ alert\\ and\\ another\\ run\\ had\\ already\\ claimed\\ it,|security_next\\.py\\ \\-\\-claim\\ listed\\ 1\\ alert,\\ already\\ claimed\\ by\\ another\\ run:\\ exit\\ 3\\ |security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert\\ already\\ claimed\\ and\\ none\\ workable;\\ fin|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert\\ already\\ claimed\\ by\\ another\\ run;\\ nothin|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert,\\ already\\ claimed\\ by\\ another\\ run;\\ fine,|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ exit\\ 3\\ as\\ docu|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ worked\\ as\\ docu|security_next\\.py\\ \\-\\-claim\\ reported\\ one\\ alert,\\ already\\ claimed\\ by\\ another\\ run;\\ ste|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed\\ by\\ other\\ runs,\\ 0\\ wo|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed\\ by\\ other\\ runs,\\ so\\ s|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed,\\ 0\\ workable\\.\\ The\\ st|security_next\\.py\\ \\-\\-claim:\\ the\\ one\\ queued\\ alert\\ was\\ already\\ claimed;\\ fine,\\ took\\ \\~|security_next\\.py\\ \\-\\-claim:\\ the\\ only\\ queued\\ alert\\ \\(\\#1548\\)\\ was\\ claimed\\ by\\ another\\ r|security_next\\.py\\ reported\\ the\\ one\\ alert\\ \\(\\#1531\\)\\ as\\ unclaimed\\ while\\ its\\ claim\\ bra",
+   "verdict": "by-design",
+   "by": "prompt.md step 0",
+   "at": "2026-11-30T23:08:47Z",
+   "note": "reports a claim race that falls through to routing as documented; one tool call, not friction"
+  },
+  {
+   "file": "platform/ci/land_pr.py",
+   "match": "(?:no --draft and no --body)|`open`\\ has\\ no\\ \\-\\-draft\\ flag\\ \\(draft\\ is\\ the\\ default,\\ \\-\\-ready\\ opts\\ out\\);\\ passing\\ \\-\\-d",
+   "verdict": "fixed",
+   "by": "land-pr-inline-body PR",
+   "at": "2026-11-30T23:08:48Z",
+   "note": "open/body take --body text; open takes --draft (the default)"
   }
  ]
 }

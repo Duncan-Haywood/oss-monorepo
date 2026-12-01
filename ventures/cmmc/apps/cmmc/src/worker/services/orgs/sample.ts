@@ -28,6 +28,7 @@ import {
   organization,
   orgProfile,
   poamItem,
+  sampleOpening,
 } from "../../db/schema";
 import { badRequest, conflict } from "../../lib/errors";
 import { newId } from "../../lib/ids";
@@ -90,6 +91,8 @@ export async function createSampleOrg(ctx: AppContext, userId: string, level: 1 
     ctx.db
       .insert(orgProfile)
       .values({ orgId, ...(level === 2 ? SAMPLE_PROFILE_LEVEL2 : SAMPLE_PROFILE) }),
+    // Kept after the sample is removed, so the owner's metrics can say who looked before buying.
+    ctx.db.insert(sampleOpening).values({ userId, openedAt: now }).onConflictDoNothing(),
     ...records.map((r) =>
       ctx.db.insert(controlRecord).values({
         id: newId("ctl"),
