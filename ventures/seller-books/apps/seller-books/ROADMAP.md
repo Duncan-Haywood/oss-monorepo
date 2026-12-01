@@ -16,8 +16,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   and DC-holiday move, the 1040-ES rule ported from the app's `src/shared/due-dates.ts`; `build.mjs` writes the
   same events as `reseller-tax-calendar-2027.ics` (all-day, a reminder a week before, stable UIDs so a
   re-import replaces). Linked from the quarterly estimated tax page, every footer, llms.txt and the sitemap.
-  Tests: `test/tax-calendar.test.mjs` checks the dates against `due-dates.ts` for 2026 to 2035 (and against the
-  1099-K checker's and ai-bookkeeper's date code when those ventures are present), the page against the
+  Tests: `test/tax-calendar.test.mjs` checks the dates against `due-dates.ts` for 2026 to 2035 and the January 31
+  dates by hand to 2040 (the rule matches 1099-k-threshold-checker's and ai-bookkeeper's), the page against the
   events, and the file against RFC 5545's line rules. No new outside source. Not done: state income tax and
   sales tax dates; a per-shop calendar feed from the app with the amounts in it (the reminder email covers
   the amounts).

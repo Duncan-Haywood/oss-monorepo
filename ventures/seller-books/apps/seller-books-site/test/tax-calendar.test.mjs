@@ -39,16 +39,21 @@ describe("the calendar's dates", () => {
       assert.deepEqual(estimatedDueDates(y), app.estimatedDueDates(y), `${y}`);
   });
 
-  test("the 1099-K date is the threshold checker's furnish date", async () => {
-    const checker = await import("../../../../1099-k-threshold-checker/calc.mjs");
-    for (let y = 2026; y <= 2035; y++)
-      assert.equal(form1099kDate(y), checker.furnishDeadline(y), `${y}`);
-  });
-
-  test("the file-and-pay date is ai-bookkeeper's", async () => {
-    const ab = await import("../../../../ai-bookkeeper/irsdates.mjs");
-    for (let y = 2026; y <= 2035; y++)
-      assert.equal(fileAndPayDate(y), ab.fileAndPayDeadline(y), `${y}`);
+  test("January 31 dates move past a weekend only (no DC holiday falls on one)", () => {
+    // Checked against a calendar: Jan 31 is a Sunday in 2027, a Saturday in 2032 and 2037.
+    assert.equal(form1099kDate(2026), "2027-02-01");
+    assert.equal(form1099kDate(2027), "2028-01-31");
+    assert.equal(form1099kDate(2031), "2032-02-02");
+    assert.equal(fileAndPayDate(2036), "2037-02-02");
+    for (let y = 2026; y <= 2040; y++) {
+      const d = new Date(`${form1099kDate(y)}T00:00:00Z`);
+      assert.ok(d.getUTCDay() >= 1 && d.getUTCDay() <= 5, `${y}: a weekday`);
+      assert.ok(
+        form1099kDate(y) >= `${y + 1}-01-31` && form1099kDate(y) <= `${y + 1}-02-02`,
+        `${y}`,
+      );
+      assert.equal(fileAndPayDate(y), form1099kDate(y));
+    }
   });
 
   test("the dates the page states, checked by hand against a calendar", () => {

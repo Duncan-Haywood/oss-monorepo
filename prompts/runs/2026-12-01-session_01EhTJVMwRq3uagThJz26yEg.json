@@ -27,13 +27,15 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
-  "tests_added": 10,
+  "tests_added": 9,
   "outcome": "success",
   "errors": [
     "site.test.mjs failed twice on the first full run: its link checker did not know .ics files and the new page's description was 183 characters (limit 160); both fixed",
-    "GitHub REST rate limit hit (0 remaining) when opening the PR; waited for the reset"
+    "GitHub REST rate limit hit (0 remaining) when opening the PR; waited for the reset",
+    "CI seller-books-site job failed: tax-calendar.test.mjs imported two sibling ventures (1099-k-threshold-checker, ai-bookkeeper) that CI's sparse checkout lacks; replaced with self-contained hand-checked January 31 dates (also removes cross-venture coupling)",
+    "codeql (python) failed on this PR, as it does on any venture-only PR: platform/security/codeql_scope.py (#20918) puts a file in CodeQL's paths: list and the Python extractor runs os.listdir on every entry (NotADirectoryError). Not a required check; fixed in a follow-up PR from this session"
   ],
   "integrity_issues": [],
   "doc_friction": [
