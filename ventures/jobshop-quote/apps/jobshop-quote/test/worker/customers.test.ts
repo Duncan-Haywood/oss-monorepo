@@ -1,0 +1,150 @@
+// Customers (services/customers.ts): every company the shop has quoted, with counts, value and the
+// saved address; the address edited from the list; the CSV; estimators save, viewers read; never
+// across shops.
+import type { QuoteDetailDto } from "@shared/api";
+import type { CustomerAddressDto } from "@shared/customer-address";
+import type { CustomersDto } from "@shared/customers";
+import { describe, expect, it } from "vitest";
+import { addMember, api, json, seedRateCard, setupTenant } from "./helpers";
+
+type Tenant = Awaited<ReturnType<typeof setupTenant>>;
+
+async function newQuote(t: Tenant, customerCompany: string, customerContact?: string) {
+  const q = await json<QuoteDetailDto>(
+    api(t.path("/quotes"), { method: "POST", as: t.userId, json: { customerCompany } }),
+    201,
+  );
+  if (customerContact)
+    await json(
+      api(t.path(`/quotes/${q.id}`), { method: "PATCH", as: t.userId, json: { customerContact } }),
+    );
+  return q;
+}
+
+async function sentQuote(t: Tenant, company: string, mill: string) {
+  const q = await newQuote(t, company);
+  await json(
+    api(t.path(`/quotes/${q.id}/lines`), {
+      method: "POST",
+      as: t.userId,
+      json: {
+        partNumber: "BRK-1001",
+        revision: "A",
+        inputs: {
+          quantities: [10],
+          material: null,
+          customerSuppliedMaterial: true,
+          operations: [
+            { machineId: mill, label: "OP10", setupMinutes: 60, cycleMinutesPerPart: 6 },
+          ],
+        },
+      },
+    }),
+    201,
+  );
+  await json(api(t.path(`/quotes/${q.id}/send`), { method: "POST", as: t.userId }));
+  return q.id;
+}
+
+const list = (t: Tenant, as = t.userId) => json<CustomersDto>(api(t.path("/customers"), { as }));
+
+const saveAddress = (
+  t: Tenant,
+  body: { company: string; billTo: string; shipTo?: string },
+  as = t.userId,
+) => api(t.path("/customers/address"), { method: "PUT", as, json: body });
+
+describe("customers", () => {
+  it("lists each customer once with counts, value and win rate", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const won = await sentQuote(t, "Example Robotics LLC", r.mill);
+    await json(
+      api(t.path(`/quotes/${won}/outcome`), {
+        method: "POST",
+        as: t.userId,
+        json: { outcome: "won", poNumber: "PO-1" },
+      }),
+    );
+    await sentQuote(t, " example  robotics llc", r.mill);
+    await newQuote(t, "Sample Aero Inc", "Pat Buyer");
+
+    const dto = await list(t);
+    expect(dto.truncated).toBe(false);
+    expect(dto.customers.map((c) => c.company).sort()).toEqual([
+      "Sample Aero Inc",
+      "example robotics llc",
+    ]);
+    const ex = dto.customers.find((c) => c.key === "example robotics llc");
+    expect(ex).toMatchObject({ quotes: 2, open: 1, won: 1, lost: 0, winRate: 1 });
+    expect(ex?.wonCents).toBeGreaterThan(0);
+    expect(ex?.openCents).toBeGreaterThan(0);
+    expect(ex?.recent).toHaveLength(2);
+    const aero = dto.customers.find((c) => c.key === "sample aero inc");
+    expect(aero).toMatchObject({ quotes: 1, drafts: 1, contact: "Pat Buyer", winRate: null });
+  });
+
+  it("saves an address from the list that the quote's card then reads", async () => {
+    const t = await setupTenant();
+    const q = await newQuote(t, "Example Robotics LLC");
+    const saved = await json<CustomerAddressDto>(
+      saveAddress(t, {
+        company: "EXAMPLE ROBOTICS  LLC",
+        billTo: "100 Main St\nSpringfield, OH 45501",
+        shipTo: "Dock 3",
+      }),
+    );
+    expect(saved).toMatchObject({ company: "Example Robotics LLC", shipTo: ["Dock 3"] });
+    const card = await json<CustomerAddressDto>(
+      api(t.path(`/quotes/${q.id}/customer-address`), { as: t.userId }),
+    );
+    expect(card.billTo).toEqual(["100 Main St", "Springfield, OH 45501"]);
+    const [c] = (await list(t)).customers;
+    expect(c?.billTo).toEqual(["100 Main St", "Springfield, OH 45501"]);
+    expect(c?.shipTo).toEqual(["Dock 3"]);
+
+    // Too long is refused, never cut; a company never quoted is a 404.
+    expect(
+      (await saveAddress(t, { company: "Example Robotics LLC", billTo: "x".repeat(71) })).status,
+    ).toBe(400);
+    expect((await saveAddress(t, { company: "Never Quoted Co", billTo: "1 Road" })).status).toBe(
+      404,
+    );
+  });
+
+  it("lets viewers read but not save, and never shows another shop's customers", async () => {
+    const t = await setupTenant();
+    await newQuote(t, "Example Robotics LLC");
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await list(t, viewer)).customers).toHaveLength(1);
+    expect(
+      (await saveAddress(t, { company: "Example Robotics LLC", billTo: "1 Road" }, viewer)).status,
+    ).toBe(403);
+
+    const other = await setupTenant();
+    expect((await list(other)).customers).toEqual([]);
+    expect(
+      (await saveAddress(other, { company: "Example Robotics LLC", billTo: "1 Road" })).status,
+    ).toBe(404);
+    // A member of one shop cannot read the other's list.
+    expect((await api(t.path("/customers"), { as: other.userId })).status).toBe(404);
+  });
+
+  it("exports the list as CSV, formula text defused", async () => {
+    const t = await setupTenant();
+    await newQuote(t, "=HYPERLINK(1) Inc");
+    await newQuote(t, "Example Robotics LLC");
+    await json(
+      saveAddress(t, { company: "Example Robotics LLC", billTo: "100 Main St\nSpringfield, OH" }),
+    );
+    const res = await api(t.path("/customers/customers.csv"), { as: t.userId });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/csv");
+    const csv = await res.text();
+    const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
+    expect(lines[0]).toMatch(/^Customer,Contact,Email,Quotes/);
+    expect(lines).toHaveLength(3);
+    expect(csv).toContain("'=HYPERLINK(1) Inc");
+    expect(csv).toContain('"100 Main St, Springfield, OH"');
+  });
+});
