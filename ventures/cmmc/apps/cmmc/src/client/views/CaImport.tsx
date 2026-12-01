@@ -5,7 +5,7 @@
 // services/internal-audits/import.ts). The preview works on every plan; adding needs Level 2 + Quality.
 
 import { type CaColumnKind, caRowsIn } from "@shared/ca-import";
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import {
   CA_SOURCE_LABEL,
   CA_STAGE_LABEL,

@@ -131,6 +131,19 @@ jobs:
           path: ventures/payapps/apps/payapps/.wrangler/e2e-migrated
           key: payapps-e2e-d1-${{ hashFiles('ventures/payapps/apps/payapps/migrations/*.sql', 'ventures/payapps/apps/payapps/wrangler.jsonc', 'ventures/payapps/pnpm-lock.yaml') }}
       - run: pnpm test:e2e
+      # On failure keep the screenshots, error-context.md and HTML report Playwright already wrote:
+      # without them a CI-only flake is a guess from one line of log (backlog P119). Offline test
+      # data only (fake companies, example.test addresses), never a secret.
+      - name: Keep the failed e2e run's report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: payapps-e2e-report-${{ github.run_attempt }}
+          path: |
+            ventures/payapps/apps/payapps/playwright-report
+            ventures/payapps/apps/payapps/test-results/e2e
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Save the migrated e2e D1
         if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-d1.outputs.cache-hit != 'true' && hashFiles('ventures/payapps/apps/payapps/.wrangler/e2e-migrated/**') != '' }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

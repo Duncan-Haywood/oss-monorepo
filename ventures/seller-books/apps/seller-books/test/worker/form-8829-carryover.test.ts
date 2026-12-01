@@ -8,6 +8,7 @@ type Prior = {
   operatingCents: number;
   depreciationCents: number;
   heldThrough: number[];
+  mileageRateCents: number | null;
 };
 type Ws = { warnings: string[]; priorForm8829: Prior | null };
 
@@ -44,6 +45,7 @@ describe("Form 8829 carryover from last year", () => {
       operatingCents: 71_000,
       depreciationCents: 61_536,
       heldThrough: [],
+      mileageRateCents: null,
     });
     expect(carryNote(ws)).toEqual([]);
 
@@ -91,6 +93,93 @@ describe("Form 8829 carryover from last year", () => {
       regular: { itemizes: false },
     });
     expect((await sheet(t.userId, t.orgId, 2026)).priorForm8829).toBeNull();
+  });
+
+  it("prices the earlier year's car expense at the rate saved with that year's estimated-tax figures", async () => {
+    const t = await setupTenant();
+    const post = (p: string, body: unknown) =>
+      api(`/api/orgs/${t.orgId}${p}`, { method: "POST", as: t.userId, json: body });
+    // 2025: a $1,000 sale, 1,000 business miles, and a renter's $3,600 of utilities with the office at 10%:
+    // $360 of operating costs and $615.36 of depreciation (as above) against what the sale leaves.
+    expect(
+      (await post("/sales", { date: "2025-06-10", title: "Oak dresser", itemCents: 100_000 }))
+        .status,
+    ).toBe(201);
+    expect(
+      (await post("/mileage", { date: "2025-06-09", purpose: "Estate sale pickup", miles: 1000 }))
+        .status,
+    ).toBe(201);
+    await put(t.userId, t.orgId, 2025, {
+      officeSqft: 200,
+      homeSqft: 2000,
+      months: [1],
+      regular: {
+        itemizes: false,
+        utilitiesCents: 360_000,
+        depreciation: regular.depreciation,
+      },
+    });
+
+    // No saved rate: 2025's miles at the IRS table's rate, the same figures 2025's own worksheet shows.
+    const irs = (await sheet(t.userId, t.orgId, 2026)).priorForm8829;
+    const own = await json<{
+      form8829: { carryoverOperatingCents: number; carryoverDepreciationCents: number };
+    }>(await api(`/api/orgs/${t.orgId}/reports/schedule-c?year=2025`, { as: t.userId }));
+    expect(irs).toMatchObject({
+      fromYear: 2025,
+      operatingCents: own.form8829.carryoverOperatingCents,
+      depreciationCents: own.form8829.carryoverDepreciationCents,
+      mileageRateCents: null,
+    });
+
+    // 20 cents a mile saved with 2025's estimated-tax figures: a $200 car expense leaves $800, enough for
+    // the $360 and $440 of the depreciation, so $175.36 carries; the same as 2025's worksheet at 20.
+    const settings = await api(`/api/orgs/${t.orgId}/reports/estimated-tax/settings/2025`, {
+      method: "PUT",
+      as: t.userId,
+      json: {
+        filing: "single",
+        wages: 0,
+        otherIncome: 0,
+        withholding: 0,
+        priorYearTax: null,
+        priorAgiOver150k: false,
+        mileageRate: 20,
+        paid: [0, 0, 0, 0],
+      },
+    });
+    expect(settings.status).toBe(200);
+    const saved = await sheet(t.userId, t.orgId, 2026);
+    const at20 = await json<{
+      form8829: { carryoverOperatingCents: number; carryoverDepreciationCents: number };
+    }>(
+      await api(`/api/orgs/${t.orgId}/reports/schedule-c?year=2025&mileageRate=20`, {
+        as: t.userId,
+      }),
+    );
+    expect(saved.priorForm8829).toEqual({
+      fromYear: 2025,
+      operatingCents: at20.form8829.carryoverOperatingCents,
+      depreciationCents: at20.form8829.carryoverDepreciationCents,
+      heldThrough: [],
+      mileageRateCents: 20,
+    });
+    expect(at20.form8829).toMatchObject({
+      carryoverOperatingCents: 0,
+      carryoverDepreciationCents: 17_536,
+    });
+    expect(irs?.depreciationCents).toBeGreaterThan(17_536);
+
+    // A 2026 entry with lines 25 and 31 left at 0: the note names the rate behind the figures.
+    await put(t.userId, t.orgId, 2026, {
+      officeSqft: 200,
+      homeSqft: 2000,
+      months: [1],
+      regular: { itemizes: false },
+    });
+    expect(carryNote(await sheet(t.userId, t.orgId, 2026)).join(" ")).toMatch(
+      /carries \$0\.00 \(line 43\) and \$175\.36 \(line 44\) \(its car expense at the 20 cents a mile saved with your 2025 estimated-tax figures\)/,
+    );
   });
 
   it("does not read another shop's Form 8829", async () => {

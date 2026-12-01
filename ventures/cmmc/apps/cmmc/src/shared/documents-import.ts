@@ -14,7 +14,7 @@
 // members by name or email only when exactly one member matches.
 //
 // ISO 9001's text is copyrighted, so nothing here quotes it (docs/SOURCES.md, "Document control").
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,

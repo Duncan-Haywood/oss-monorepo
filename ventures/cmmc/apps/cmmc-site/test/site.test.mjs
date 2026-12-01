@@ -20,12 +20,14 @@ import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
+import { LP_FILE } from "../src/least-privilege.mjs";
 import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
 import { MR_FILE } from "../src/management-review.mjs";
 import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
 import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
 import { MOBILE_FILE } from "../src/mobile-devices.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
+import { OFFBOARDING_FILE } from "../src/offboarding-checklist.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
 import { PHYSICAL_FILE } from "../src/physical-access.mjs";
@@ -175,6 +177,7 @@ for (const [mode, launch] of MODES) {
       `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
+      `/${OFFBOARDING_FILE}`,
       `/${ASSET_FILE}`,
       `/${VISITOR_LOG_FILE}`,
       `/${ACCESS_LIST_FILE}`,
@@ -183,6 +186,7 @@ for (const [mode, launch] of MODES) {
       `/${PHYSICAL_FILE}`,
       `/${MAINTENANCE_FILE}`,
       `/${AUTH_FILE}`,
+      `/${LP_FILE}`,
       `/${AUDIT_LOG_FILE}`,
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,

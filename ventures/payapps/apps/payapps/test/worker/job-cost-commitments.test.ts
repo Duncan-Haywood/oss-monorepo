@@ -120,6 +120,27 @@ describe("committed costs", () => {
     const lower = await call<JobCostDto>(jc, { as });
     expect(lower.report.lines.find((l) => l.sovLineId === b)?.estimateBasis).toBe("budget");
 
+    // The number given once it is placed, a corrected name and a note (the job-cost page's Edit).
+    await call(`${jc}/commitments/${id}`, {
+      method: "PATCH",
+      as,
+      json: {
+        reference: "SC-104-R1",
+        vendor: "Desert Insulation Co.",
+        description: "Batts, rev 1",
+      },
+    });
+    const renamed = await call<JobCostDto>(jc, { as });
+    expect(renamed.commitments[0]).toMatchObject({
+      reference: "SC-104-R1",
+      vendor: "Desert Insulation Co.",
+      description: "Batts, rev 1",
+      amountCents: 2_000_000,
+    });
+    expect(await (await api(`${jc}/job-cost.csv`, { as })).text()).toContain(
+      "Subcontract,SC-104-R1,Desert Insulation Co.",
+    );
+
     // Deleting it keeps the cost, against no commitment.
     await call(`${jc}/commitments/${id}`, { method: "DELETE", as });
     const gone = await call<JobCostDto>(jc, { as });
