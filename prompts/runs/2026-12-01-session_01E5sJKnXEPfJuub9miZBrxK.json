@@ -39,6 +39,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The one internal-source 'Not done' gap --bets listed for seller-books (cross-year refund) was already claimed as cross-year-refund 50 min earlier; --bets could filter Not-done gaps that a live claim already covers."
+    },
+    {
+      "file": "ventures/pay-app-guides",
+      "issue": "Two front-door PRs (#20906, #20907) merged without running nav.mjs, leaving main red for every later PR touching ventures; the next PR's changed-ventures check caught it, not theirs."
     }
   ],
   "deviations": [
@@ -51,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (exit 3). Route: ventures/1. Took payapps Close-out part 4 (claim closeout-history-events). Local verification: tsc clean; biome clean on changed files; unit 205 files/2101 passed; worker 120 files/756 passed.",
+  "notes": "Security queue: none to take (exit 3). Route: ventures/1. Took payapps Close-out part 4 (claim closeout-history-events). Local verification: tsc clean; biome clean on changed files; unit 205 files/2101 passed; worker 120 files/756 passed. CI changed-ventures went red on pay-app-guides from main itself (PR #20906/#20907 pages lacked the nav block); merged main and ran `node nav.mjs` in the same PR, pay-app-guides 570/570 locally.",
   "corrections": [],
   "redteam": null,
   "usage": {
