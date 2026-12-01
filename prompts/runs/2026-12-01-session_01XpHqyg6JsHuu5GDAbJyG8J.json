@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First draft asserted 3.13.8 was worth 5 points in its test; the calculator's data says 3, test corrected before commit (the page itself takes points from the data)."
+    "First draft asserted 3.13.8 was worth 5 points in its test; the calculator's data says 3, test corrected before commit (the page itself takes points from the data).",
+    "changed-ventures CI failed: platform/ci/test_inherited_keys.py flagged OK_LABEL[w.ok] without Object.hasOwn; guarded and pushed. Local test_inherited_keys was not run before the first push (no workflow on PRs runs it except changed-ventures)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
     "ventures/cmmc/apps/cmmc-site/src/cui-email.mjs (/cmmc/how-to-send-cui-by-email)"
   ],
   "goal": null,
-  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. cmmc-site tests 353/353 pass; build writes the page into sitemap and llms.txt. Sources fetched this run: eCFR versioner 32 CFR 2002.14 (200 with --compressed), NIST SP 800-171r2 PDF (200).",
+  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. cmmc-site tests 353/353 pass; build writes the page into sitemap and llms.txt. Sources fetched this run: eCFR versioner 32 CFR 2002.14 (200 with --compressed), NIST SP 800-171r2 PDF (200). CI runners queued ~25 min; shared GitHub REST budget ran out once (reset at 22:20 UTC).",
   "corrections": [],
   "redteam": null,
   "usage": {

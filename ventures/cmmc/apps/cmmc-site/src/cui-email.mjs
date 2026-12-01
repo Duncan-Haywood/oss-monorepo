@@ -231,7 +231,7 @@ export function cuiEmailPage({ cite, statusBox, sourcesList, cta }) {
   const reqRow = (r) =>
     `    <tr><th scope="row"><a href="${r.path}">${r.code}</a></th><td>${esc(r.text)}</td><td>${pointsCell(r)}</td><td>${poamCell(r)}</td></tr>`;
   const wayRow = (w) =>
-    `    <tr><th scope="row">${esc(w.way)}</th><td>${OK_LABEL[w.ok]}</td><td>${w.ids.join(", ")}</td><td>${esc(w.reading)}</td></tr>`;
+    `    <tr><th scope="row">${esc(w.way)}</th><td>${Object.hasOwn(OK_LABEL, w.ok) ? OK_LABEL[w.ok] : esc(w.ok)}</td><td>${w.ids.join(", ")}</td><td>${esc(w.reading)}</td></tr>`;
   return {
     path: CUI_EMAIL_PATH,
     kind: "faq",
