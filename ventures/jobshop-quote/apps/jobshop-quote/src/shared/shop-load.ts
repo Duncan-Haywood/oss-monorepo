@@ -106,6 +106,15 @@ export interface LeadTime {
 }
 
 const EPS = 1e-9;
+/**
+ * The furthest plan the load board makes, in working days (about ten years). Beyond it a date is a
+ * typo (a cycle in seconds typed as minutes, a quantity with extra zeros), and counting day by day
+ * to it would hang the page: the schema allows a line billions of working days long.
+ */
+export const MAX_PLAN_WORKING_DAYS = 2_600;
+export const PAST_HORIZON =
+  "more than 10 years of machine work: check the quantities, cycle times and machine hours";
+const pastHorizon = (end: number) => !(end <= MAX_PLAN_WORKING_DAYS);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function parseDay(day: string): Date {
@@ -328,7 +337,29 @@ function schedule(
       });
       continue;
     }
+    const freeBefore = new Map(free);
+    const hoursBefore = new Map(hoursOn);
     const end = place(job.lines, machines, free, hoursOn);
+    if (pastHorizon(end)) {
+      // Leave this job off the machines so one typo does not push every later job off the plan.
+      for (const [k, v] of freeBefore) free.set(k, v);
+      for (const k of free.keys()) if (!freeBefore.has(k)) free.delete(k);
+      for (const [k, v] of hoursBefore) hoursOn.set(k, v);
+      for (const k of hoursOn.keys()) if (!hoursBefore.has(k)) hoursOn.delete(k);
+      planned.push({
+        id: job.id,
+        label: job.label,
+        customer: job.customer,
+        dueOn: job.dueOn,
+        finishOn: null,
+        workingDays: null,
+        ...counts,
+        machineWorkDone: false,
+        late: false,
+        problems: [PAST_HORIZON],
+      });
+      continue;
+    }
     for (const line of job.lines)
       for (const op of remainingOps(line)) {
         const set = jobsOn.get(op.machineId) ?? new Set<string>();
@@ -400,6 +431,8 @@ export function leadTimes(
     if (problems.length > 0)
       return { quantity, hours, finishOn: null, workingDays: null, problems };
     const end = place([line], base.machines, new Map(base.free));
+    if (pastHorizon(end))
+      return { quantity, hours, finishOn: null, workingDays: null, problems: [PAST_HORIZON] };
     const { day, workingDays } = finishDay(base.load.startOn, end, closed);
     return { quantity, hours, finishOn: day, workingDays, problems: [] };
   });
@@ -488,6 +521,7 @@ export function orderLeadTime(
   };
   if (problems.length > 0) return { ...none, problems: [...new Set(problems)] };
   const end = place(lines, base.machines, new Map(base.free));
+  if (pastHorizon(end)) return { ...none, problems: [PAST_HORIZON] };
   const { day, workingDays } = finishDay(base.load.startOn, end, closed);
   const totalDays = workingDays + extraDays;
   const shipOn = addWorkingDays(day, extraDays, closed);

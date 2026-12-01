@@ -304,6 +304,8 @@ it("previews the weekly list by jobs and insurance certificates to renew", () =>
     morePunchJobs: 0,
     closeoutJobs: [],
     moreCloseoutJobs: 0,
+    subs: [],
+    moreSubs: 0,
   };
   const cert = {
     id: "c",
@@ -343,6 +345,9 @@ it("previews the weekly list by jobs and insurance certificates to renew", () =>
       moreCloseoutJobs: 3,
     }),
   ).toBe("This week's list would cover close-out documents past due on 3 jobs.");
+  expect(digestPreviewText({ ...base, certificates: [], moreCertificates: 0, moreSubs: 1 })).toBe(
+    "This week's list would cover insurance to chase from 1 sub.",
+  );
   expect(
     digestPreviewText({ ...base, moreJobs: 2, certificates: [cert], moreCertificates: 2 }),
   ).toBe("This week's list would cover 2 jobs and 3 insurance certificates to renew.");

@@ -36,6 +36,11 @@ describe("unsubscribe token", () => {
     const sibling = t.slice(0, -1) + alphabet[(i & ~3) + ((i + 1) & 3)];
     expect(await verifyUnsubscribe(SECRET, "org_a", "usr_a", sibling, "onboarding")).toBe(false);
     expect(await verifyUnsubscribe(SECRET, "", "usr_a", t, "onboarding")).toBe(false);
+    // An empty member id is refused even with a token signed for it: one missing id is enough.
+    const noUser = await signUnsubscribe(SECRET, "org_a", "", "onboarding");
+    expect(await verifyUnsubscribe(SECRET, "org_a", "", noUser, "onboarding")).toBe(false);
+    const noOrg = await signUnsubscribe(SECRET, "", "usr_a", "onboarding");
+    expect(await verifyUnsubscribe(SECRET, "", "usr_a", noOrg, "onboarding")).toBe(false);
   });
 
   it("builds the query and needs a secret of 32+ characters", async () => {

@@ -229,6 +229,38 @@ describe("diffQuotes", () => {
     ]);
   });
 
+  it("pairs a part number with the same revision before another revision of it", () => {
+    const a = quote([
+      line({ id: "a1", rfqPartId: null, revision: "A" }),
+      line({ id: "a2", rfqPartId: null, revision: "B" }),
+    ]);
+    const b = quote([line({ id: "b1", rfqPartId: null, revision: "B" })]);
+    const lines = diffQuotes(a, b, names).lines;
+    expect(lines.map((l) => [l.kind, l.fromLineId, l.toLineId])).toEqual([
+      ["unchanged", "a2", "b1"],
+      ["removed", "a1", null],
+    ]);
+  });
+
+  it("marks a line changed when only one operation or one extra changed", () => {
+    const a = quote([line()]);
+    const oneOp = inputs({
+      operations: [
+        { machineId: "m1", label: "OP10", setupMinutes: 90, cycleMinutesPerPart: 12 },
+        { machineId: "m1", label: "OP20", setupMinutes: 30, cycleMinutesPerPart: 6 },
+      ],
+    });
+    const opLine = diffQuotes(a, quote([line({ id: "l2", inputs: oneOp })]), names).lines[0];
+    expect(opLine?.operations).toHaveLength(1);
+    expect(opLine?.kind).toBe("changed");
+    const oneExtra = inputs({
+      extras: [{ label: "Material cert", perPartCents: 0, lotCents: 3000 }],
+    });
+    const exLine = diffQuotes(a, quote([line({ id: "l2", inputs: oneExtra })]), names).lines[0];
+    expect(exLine?.extras).toHaveLength(1);
+    expect(exLine?.kind).toBe("changed");
+  });
+
   it("says when a material or machine is no longer known instead of dropping it", () => {
     const a = quote([line()]);
     const b = quote([

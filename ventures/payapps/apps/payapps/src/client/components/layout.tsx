@@ -10,7 +10,7 @@ import {
   isNetworkFailure,
   readOutbox,
 } from "../lib/outbox";
-import { promptInstall, useInstallPrompt, useOnline } from "../lib/pwa";
+import { promptInstall, registerAppWorker, useInstallPrompt, useOnline } from "../lib/pwa";
 import { browserStore, clearSignupSource, pendingSignupSource } from "../lib/signup-source";
 import { AcceptLegal, LegalLinks } from "../pages/legal";
 import { OutboxPanel } from "./outbox-panel";
@@ -64,6 +64,11 @@ export function Layout() {
       // the next load, until the entry ages out of the window.
       (e) => e instanceof ApiError && e.status === 400 && clearSignupSource(store),
     );
+  }, [signedInId]);
+  // The offline shell's service worker, once someone is signed in: production builds only, so
+  // `vite dev` and its hot reload never sit behind a cache (lib/pwa.ts, `registerAppWorker`).
+  useEffect(() => {
+    if (signedInId && import.meta.env.PROD) registerAppWorker();
   }, [signedInId]);
   const signOut = async () => {
     // Drafts and the outbox belong to whoever is signed in on this device; signing out forgets them.

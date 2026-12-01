@@ -19,6 +19,10 @@ export const NONCONFORMING_CLAUSE_ID = "iso9001-8.7";
 export const MAX_NCRS_PER_ORG = 5000;
 export const NCR_SHORT_MAX = 200;
 export const NCR_TEXT_MAX = 2000;
+/** The largest cost one NCR takes, in cents (ten million in the shop's currency). */
+export const NCR_COST_MAX_CENTS = 1_000_000_000;
+/** How many parts the review and the cost card name one by one. */
+export const COSTLIEST_LISTED = 5;
 /** How many parts the review names one by one as repeats. */
 export const REPEATS_LISTED = 5;
 
@@ -92,6 +96,12 @@ export interface NcrFields {
   reinspectedBy: string;
   closedOn: string | null;
   correctiveActionRef: string;
+  /**
+   * What the nonconformity cost the shop, in cents of the shop's own currency, as the shop works it
+   * out (scrapped material and machine time, rework hours, sorting, re-inspection, freight); null
+   * when not recorded. Optional: the log's rules never need it.
+   */
+  costCents: number | null;
 }
 
 export interface NcrLike extends NcrFields {
@@ -172,6 +182,11 @@ export function validateNcr(n: NcrFields, today: string): string[] {
   if (n.reinspectedOn && !(n.disposition && REINSPECT.includes(n.disposition)))
     errors.push("A re-inspection is recorded only for reworked or repaired parts.");
   if (n.reinspectedOn && !n.reinspectedBy.trim()) errors.push("Say who re-inspected the parts.");
+  if (
+    n.costCents !== null &&
+    !(Number.isSafeInteger(n.costCents) && n.costCents >= 0 && n.costCents <= NCR_COST_MAX_CENTS)
+  )
+    errors.push("Give the cost as an amount of money, zero or more.");
   if (n.closedOn) {
     if (!n.disposition) errors.push("Record the disposition before closing the NCR.");
     else if (REINSPECT.includes(n.disposition) && !n.reinspectedOn)
@@ -228,6 +243,117 @@ export function repeatParts(ncrs: readonly NcrLike[], from: string, to: string):
     .sort((a, b) => b.ncrs - a.ncrs || b.pieces - a.pieces || a.part.localeCompare(b.part));
 }
 
+// ---- cost of nonconforming parts ----
+// The shop's own figure per NCR, in its own currency: the app shows amounts with no currency sign
+// and never converts. Totals count only the NCRs that carry a cost, and every line says how many
+// that is, so a half-costed log is never read as the whole cost.
+
+/**
+ * An amount of money typed or read from a cell, in cents: "1250", "1,250.50", "$1,250", "1250 USD",
+ * "€ 80". Null when the cell is not an amount (a negative, more than two decimals, words). A comma
+ * as the decimal mark ("80,50") is not read, since "1,250" means twelve hundred and fifty.
+ */
+export function parseMoney(cell: string): number | null {
+  const t = cell
+    .trim()
+    .replace(/^(?:[$€£¥]|usd|eur|gbp|cad|aud)\s*/i, "")
+    .replace(/\s*(?:[$€£¥]|usd|eur|gbp|cad|aud)$/i, "")
+    .trim();
+  const m = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(t);
+  if (!m) return null;
+  const whole = Number((m[1] ?? "").replace(/,/g, ""));
+  const cents = Math.round(whole * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0));
+  return Number.isSafeInteger(cents) && cents <= NCR_COST_MAX_CENTS ? cents : null;
+}
+
+/** Cents as the app prints them: 125050 -> "1,250.50" (no currency sign: the shop's own currency). */
+export function formatMoney(cents: number): string {
+  const whole = Math.floor(cents / 100);
+  const rest = String(cents % 100).padStart(2, "0");
+  return `${String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${rest}`;
+}
+
+export interface CostLine {
+  label: string;
+  cents: number;
+  ncrs: number;
+}
+
+export interface NcrCostSummary {
+  from: string;
+  to: string;
+  /** NCRs found in the window. */
+  ncrs: number;
+  /** Of those, the ones with a cost recorded. */
+  costed: number;
+  totalCents: number;
+  /** Costed NCRs by disposition (no disposition yet: "Not decided"), largest first. */
+  byDisposition: CostLine[];
+  /** The costliest parts (part number, ignoring case), largest first, at most COSTLIEST_LISTED. */
+  costliestParts: CostLine[];
+  /** One line per calendar month in the window, oldest first, months with no cost at zero: for a cost objective. */
+  byMonth: CostLine[];
+}
+
+function monthsBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  let y = Number(from.slice(0, 4));
+  let m = Number(from.slice(5, 7));
+  const endY = Number(to.slice(0, 4));
+  const endM = Number(to.slice(5, 7));
+  while ((y < endY || (y === endY && m <= endM)) && out.length < 240) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
+
+/** The cost of the NCRs found between `from` and `to` (inclusive, YYYY-MM-DD). */
+export function ncrCostSummary(ncrs: readonly NcrLike[], from: string, to: string): NcrCostSummary {
+  const found = ncrs.filter((n) => n.foundOn >= from && n.foundOn <= to);
+  const costed = found.filter((n) => n.costCents !== null);
+  const add = (map: Map<string, CostLine>, key: string, label: string, cents: number) => {
+    const l = map.get(key) ?? { label, cents: 0, ncrs: 0 };
+    l.cents += cents;
+    l.ncrs += 1;
+    map.set(key, l);
+  };
+  const disp = new Map<string, CostLine>();
+  const parts = new Map<string, CostLine>();
+  const months = new Map<string, CostLine>(
+    monthsBetween(from, to).map((m) => [m, { label: m, cents: 0, ncrs: 0 }]),
+  );
+  for (const n of costed) {
+    const c = n.costCents as number;
+    const d = n.disposition
+      ? (DISPOSITION_LABEL[n.disposition].split(" (")[0] ?? "")
+      : "Not decided";
+    add(disp, d, d, c);
+    const k = partKey(n);
+    if (k) add(parts, k, n.partNumber.trim(), c);
+    const m = n.foundOn.slice(0, 7);
+    if (months.has(m)) add(months, m, m, c);
+  }
+  const big = (a: CostLine, b: CostLine) => b.cents - a.cents || a.label.localeCompare(b.label);
+  return {
+    from,
+    to,
+    ncrs: found.length,
+    costed: costed.length,
+    totalCents: costed.reduce((s, n) => s + (n.costCents as number), 0),
+    byDisposition: [...disp.values()].sort(big),
+    costliestParts: [...parts.values()]
+      .filter((l) => l.cents > 0)
+      .sort(big)
+      .slice(0, COSTLIEST_LISTED),
+    byMonth: [...months.values()],
+  };
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const listed = (items: string[], max = 4) =>
   items.length > max
@@ -267,6 +393,22 @@ export function ncrFacts(
           .map(([d, k]) => `${DISPOSITION_LABEL[d].split(" (")[0]?.toLowerCase()} ${k}`)
           .join(", ")}.`,
       );
+  }
+  const cost = ncrCostSummary(ncrs, from, to);
+  if (cost.costed) {
+    const split =
+      cost.byDisposition.length > 1
+        ? ` (${cost.byDisposition.map((l) => `${l.label.toLowerCase()} ${formatMoney(l.cents)}`).join(", ")})`
+        : "";
+    const parts = cost.costliestParts.length
+      ? ` Costliest parts: ${cost.costliestParts
+          .slice(0, 3)
+          .map((l) => `${l.label} ${formatMoney(l.cents)}`)
+          .join(", ")}.`
+      : "";
+    out.push(
+      `Cost of nonconforming parts recorded on ${cost.costed} of ${plural(cost.ncrs, "NCR")}: ${formatMoney(cost.totalCents)} in all${split}.${parts}`,
+    );
   }
   const open = ncrs.filter((n) => !n.closedOn && n.foundOn <= today);
   if (open.length) {
@@ -332,6 +474,7 @@ export const NCR_CSV_HEADER = [
   "Disposition on",
   "Customer approval",
   "Disposition notes",
+  "Cost",
   "Re-inspected on",
   "Re-inspected by",
   "Corrective action",
@@ -360,6 +503,7 @@ export function ncrCsv(ncrs: readonly NcrLike[]): string {
       n.dispositionOn ?? "",
       n.customerApproval,
       n.dispositionNotes,
+      n.costCents === null ? "" : formatMoney(n.costCents),
       n.reinspectedOn ?? "",
       n.reinspectedBy,
       n.correctiveActionRef,
