@@ -95,6 +95,22 @@ checks the pair. No customers yet.
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
 
+- Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
+  `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
+  a browser test" notes of the two entries below). Why: the remembered name only helps after
+  someone has typed the books' exact spelling once, and an estimator rarely knows whether the books
+  say "Example Robotics", "Example Robotics, LLC" or "Example Robotics Inc", so the first send for
+  each customer could still add a duplicate. The send card's customer field now suggests the
+  company's own customers and jobs (`GET /api/orgs/:orgId/quickbooks/customers`, estimators and up;
+  `listCustomers` in `packages/qbo-sync`, paged to 10,000) and says before the click whether the
+  name is in the books, new, a job the books lack, or close to a books name, with a one-click "Use"
+  for each close one (`matchBooksName`, `src/shared/qbo-customer.ts`). docs/QUICKBOOKS.md,
+  "Customer names as your books spell them". Tests: `packages/qbo-sync/test/qbo.test.ts` and
+  `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
+  `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
+  `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
+  suggestions on the quote log's batch card, which has no connection to read from today.
+
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
   message for every shop, so an estimator with their own way of chasing a quote retyped it on every
