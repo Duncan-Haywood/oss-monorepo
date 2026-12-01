@@ -72,6 +72,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   simplified hold into the next year, no entry, nothing carried, tenant isolation). Not done: additions and
   improvements after business use began (still in Next); the earlier year's mileage is priced at the IRS
   table's rates, not a rate typed on that year's page.
+- Quarterly estimates on every filing status (2026-12-01, quarterly-estimated-tax-mfs): the page offered single,
+  married filing jointly and head of household only, while its own checkbox already named the $75,000 limit for a
+  separate return. Now `FILINGS` in `src/shared/estimated-tax.ts` adds married filing separately (Rev. Proc. 2024-40
+  and 2025-32 Table 4 brackets, the single standard deduction, the separate-return QBI threshold of $197,300 for
+  2025 and $201,775 for 2026, the $125,000 Additional Medicare threshold) and qualifying surviving spouse (the joint
+  table and standard deduction; the single QBI threshold and $200,000 Additional Medicare threshold, which double
+  only on a joint return). The route, the D1 enum, the saved settings and the page's select all read the one list;
+  the 110% checkbox says $75,000 when "separately" is chosen (IRC 6654(d)(1)(C) looks at the year being
+  estimated). No migration: the column is text. The site's `/quarterly-estimated-tax` gains a "Married sellers"
+  section. Tests: `test/unit/estimated-tax.test.ts` (pinned tables, Table 4's printed "$101,077.25" and
+  "$103,291.75" rows, a $160,000 separate return worked by hand, a surviving spouse's QBI phase-out against the
+  single threshold), `test/worker/estimate-settings.test.ts` (save and figure on "mfs" and "qss"). Not done: the
+  prior-year AGI is still a checkbox, not an amount; state estimated tax.
 - Crosslisting taxes page and the double sale (2026-12-01, crosslisting-taxes): the site's `/crosslisting-taxes` is
   the front door for multi-platform sellers, the bet's own buyer. It works one invented four-platform year: each
   platform counts its own 1099-K threshold (the IRS sentence the PayPal page quotes), so one federal form for
