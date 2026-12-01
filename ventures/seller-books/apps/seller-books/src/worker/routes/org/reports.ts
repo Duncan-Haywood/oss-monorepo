@@ -9,7 +9,7 @@ import {
   type Platform,
   type SaleChannel,
 } from "@shared/enums";
-import { estimate } from "@shared/estimated-tax";
+import { estimate, FILINGS } from "@shared/estimated-tax";
 import { reconcile1099k } from "@shared/reconcile-1099k";
 import { reconcilePayouts } from "@shared/reconcile-payouts";
 import { salesTaxCsvRows, sellerSalesTaxRows } from "@shared/sales-tax";
@@ -377,7 +377,7 @@ const etBody = z.object({
   asOf: isoDate.optional(),
   /** Cents per mile, as on the Schedule C page. */
   mileageRate: z.number().min(0).max(500).optional(),
-  filing: z.enum(["single", "mfj", "hoh"]).default("single"),
+  filing: z.enum(FILINGS).default("single"),
   /** Dollars. */
   wages: dollarsIn.min(0).default(0),
   otherIncome: dollarsIn.default(0),
@@ -425,7 +425,7 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
 // shop's books, so an editor or viewer keeps using the page with figures that stay in their browser.
 // The calculation above still takes its figures in the POST body; this only stores them.
 const estimateSettingsBody = z.object({
-  filing: z.enum(["single", "mfj", "hoh"]),
+  filing: z.enum(FILINGS),
   wages: dollarsIn.min(0),
   otherIncome: dollarsIn,
   withholding: dollarsIn.min(0),

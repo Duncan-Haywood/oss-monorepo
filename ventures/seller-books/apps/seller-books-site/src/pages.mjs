@@ -7335,7 +7335,7 @@ function estimatedTax() {
     },
     {
       q: "How much should a reseller pay each quarter?",
-      a: "Enough that, by each date, you have paid a quarter of the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000). Last year's figure is known in April, so it is the more certain target; the annualized method can ask less early in a year whose sales come late.",
+      a: "Enough that, by each date, you have paid a quarter of the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was over $150,000, or $75,000 married filing separately). Last year's figure is known in April, so it is the more certain target; the annualized method can ask less early in a year whose sales come late.",
     },
     {
       q: "What is the self-employment tax rate?",
@@ -7363,7 +7363,7 @@ ${dueRows}
   <p>To avoid the underpayment penalty, by each date you generally need to have paid a quarter of the smaller of:</p>
   <ul>
     <li>90% of this year's tax, or</li>
-    <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000).</li>
+    <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000, or $75,000 married filing separately).</li>
   </ul>
   <p>Last year's tax is on last year's return, so it is a number you know in April. This year's depends on sales you have not made yet. The rules are in section 6654 of the tax code and on <a href="${IRS_2210}">Form 2210</a>.</p>
   <h2>Self-employment tax is most of it for many sellers</h2>
@@ -7380,6 +7380,8 @@ ${exRows}
     </table></div>
     <p class="muted">Both reach ${dollars(r.required)} by January. By September 15 the annualized method has asked for ${dollars(cum(r.annualized, 2))} instead of ${dollars(cum(r.regular, 2))}. Figured with the standard deduction and the qualified business income deduction; credits, itemized deductions and state tax are left out.</p>
   </div>
+  <h2>Married sellers: filing separately changes three numbers</h2>
+  <p>Most married resellers file jointly. A seller who files separately (to keep their books apart from a spouse's, or for a student-loan plan) figures the estimates on a return of their own, and three limits are lower: the 110% prior-year rule starts at $75,000 of last year's AGI instead of $150,000 (IRC 6654(d)(1)(C)); the 0.9% Additional Medicare Tax starts at $125,000 of combined wages and self-employment income instead of $200,000 (<a href="${IRS_FORM_8959}">Form 8959</a>); and the 35% bracket ends at $384,350 for 2026, half the joint return's $768,700 (Rev. Proc. 2025-32). The standard deduction is the single filer's, $16,100 for 2026. A qualifying surviving spouse uses the joint return's brackets and $32,200 standard deduction, with the single filer's thresholds for the other two.</p>
   <h2>Mistakes that make the payments wrong</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -7388,7 +7390,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
     </tbody>
   </table></div>
   <h2>Quarterly estimates in ${esc(SITE_NAME)}</h2>
-  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal only and leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
+  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Choose your filing status (single, married filing jointly or separately, head of household or qualifying surviving spouse), type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal only and leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7406,7 +7408,11 @@ Source: ${IRS_1040ES}. A date on a weekend or a Washington, DC legal holiday mov
 
 ## How much
 
-By each date, a quarter of the smaller of 90% of this year's tax and 100% of last year's total tax (110% if last year's AGI was over $150,000): IRC 6654(d)(1), Form 2210 (${IRS_2210}). Publication 505: ${IRS_PUB_505}.
+By each date, a quarter of the smaller of 90% of this year's tax and 100% of last year's total tax (110% if last year's AGI was over $150,000, or $75,000 married filing separately): IRC 6654(d)(1), Form 2210 (${IRS_2210}). Publication 505: ${IRS_PUB_505}.
+
+## Married filing separately
+
+The 110% prior-year rule starts at $75,000 of last year's AGI (not $150,000); the Additional Medicare Tax at $125,000 (not $200,000; Form 8959); the 2026 35% bracket ends at $384,350 and the standard deduction is $16,100 (Rev. Proc. 2025-32). A qualifying surviving spouse uses the joint brackets and $32,200 standard deduction.
 
 ## Self-employment tax
 
@@ -7586,7 +7592,7 @@ ${lines.map(([l, t]) => `      <tr><th scope="row">${esc(l)}</th><td>${esc(t)}</
       <tr><th scope="row">Self-employment tax (line 12)</th><td>${dollars(w.withoutWages.tax)}</td><td>${dollars(w.withWages.tax)}</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">With the job, only $${num(SS_WAGE_BASE_2026 - w.wages / 100)} of the wage base is left (line 9), so only that much of the net earnings carries the 12.4%. A job paying less than that leaves room for all of a ${dollars(w.profit)} profit and changes nothing here. Above $200,000 of combined wages and self-employment income ($250,000 married filing jointly), <a href="${IRS_FORM_8959}">Form 8959</a> adds 0.9% Additional Medicare Tax.</p>
+  <p class="muted">With the job, only $${num(SS_WAGE_BASE_2026 - w.wages / 100)} of the wage base is left (line 9), so only that much of the net earnings carries the 12.4%. A job paying less than that leaves room for all of a ${dollars(w.profit)} profit and changes nothing here. Above $200,000 of combined wages and self-employment income ($250,000 married filing jointly, $125,000 married filing separately), <a href="${IRS_FORM_8959}">Form 8959</a> adds 0.9% Additional Medicare Tax.</p>
   <h2>Mistakes that make it wrong</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
