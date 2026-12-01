@@ -56,7 +56,7 @@ const card = (t: Tenant, id: string) =>
 /** The customer cell of each CSV data row. */
 const csvCustomers = async (res: Response) =>
   (await res.text())
-    .replace(/^﻿/, "")
+    .replace(/^\uFEFF/, "")
     .trim()
     .split("\r\n")
     .slice(1)
