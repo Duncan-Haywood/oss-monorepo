@@ -2178,3 +2178,7 @@ subscription, should a scheduled venture run default to launch work
 - Metric: reports of a review drawn just after one merged (1 on
   2026-11-30); compare at the next review.
 - Result: (next review)
+
+## E135: Review 2026-12-01 (second session, reduced pass)
+
+- (in progress)
