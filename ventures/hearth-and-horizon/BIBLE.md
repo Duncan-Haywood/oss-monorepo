@@ -418,6 +418,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *Fifteen straight letters* *(Drafting, 2026-12-01.)* (proposed 2026-12-01): the pigeonhole principle. A Victorian stone chapel on the eroding Holderness coast (invented Ravensker, East Riding of Yorkshire, Sep to Oct 2058) is taken down to be rebuilt inland, and a retired mason cuts two letters on the bed of each of its 912 dressed stones from the fifteen capitals made only of straight strokes (225 pairs). The move's catalogue agent says that however the pairs are handed out, at least one goes on five stones; the method statement the diocese approved fixes two letters, so a third is not quick to add, and a crayoned course number washes off in the equinox gale. The fix is a box the stone carries itself: seven bed heights on the mason's gauge rod (1,575 boxes), with the 255 mm size (301 stones, 76 more than any lettering can tell apart) split into quoins and flat stones. Numbers: classes 74, 58, 186, 301 (140 + 161), 142, 96 and 55 odd shapes; 468 cut by the storm, of which only 23 voussoirs share letters with bellcote stones; from then on letters are cut from one list per class, no third letter needed. 'pigeonhole', 'erosion' and 'Holderness' are unused in `overlap.mjs`.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
