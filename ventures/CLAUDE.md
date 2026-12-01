@@ -42,3 +42,9 @@ Running venture tests: `python3 platform/ci/run_venture_tests.py --changed`
 (or named slugs; no args runs all, in minutes). It is the command
 `ventures-tests.yml` runs, so a local pass is the CI pass; a venture needs no
 `<slug>-ci.yml` just for `node --test`.
+
+Parallel runs on one app take the same migration number (seller-books clashed
+four times in two days). Before readying a PR that adds one, run
+`python3 platform/ci/migration_regen.py` (no args: every app your branch adds a
+migration to; exit 1 on a clash); after merging main, `--fix` regenerates a
+drizzle migration on main's snapshot and journal, or renames a hand-written one.
