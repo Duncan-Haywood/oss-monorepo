@@ -415,6 +415,7 @@ import {
   receiptsCsvFor,
   updateReceipt,
 } from "../../services/suppliers/receipts";
+import { applyReceiptImport, previewReceiptImport } from "../../services/suppliers/receipts-import";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1179,6 +1180,27 @@ routes.get("/supplier-receipts/export.csv", async (c) => {
     },
   });
 });
+// Import a receiving log the shop keeps (CSV, or an .xlsx sheet sent as CSV by the browser):
+// `apply: false` previews (any editor, any plan), `apply: true` adds the deliveries not yet in the
+// log, under the quality plan. Suppliers are matched by name; one not on the tab is never created.
+routes.post(
+  "/supplier-receipts/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewReceiptImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyReceiptImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.post(
   "/supplier-receipts",
   requireRole("editor"),

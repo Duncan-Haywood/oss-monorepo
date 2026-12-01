@@ -13,6 +13,27 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Receiving log import (2026-12-01, receiving-log-import; preview on every plan, adding needs Level 2 + Quality):
+  the first "Not done" of supplier-receiving-log below ("an import of a receiving log the shop already keeps in
+  Excel"). The Receiving log card gains "Import a receiving log": an .xlsx read in the browser (the sheet with
+  the most deliveries picked, only it sent as CSV) or a CSV, previewed, then applied in one D1 batch with one
+  audit entry (`POST /supplier-receipts/import`). Each row needs the date received, the supplier and the
+  quantity; the supplier is matched by name (case and punctuation ignored) to the Suppliers tab, and one not
+  there is left out and named once in the preview, never created; on time comes only from a promised or due
+  date column (an on-time Y/N or days-late column is set aside and the preview says so); rejected comes from
+  a rejected count or received minus accepted, and a rejected result with no count is left out; a part
+  number and a description column are joined into the item; month/day or day/month dates are detected or
+  chosen, as the other imports do; a delivery already in the log (supplier, PO, item, date, quantity) is
+  left as it is, so the log's own export reads back as no change. `src/shared/receipts-import.ts`,
+  `services/suppliers/receipts-import.ts`, `client/views/ReceiptImport.tsx`; tests in
+  `receipts-import.test.ts` (unit: a typical log under a title row, accepted to rejected, on-time column not
+  read, rows left out and why, duplicates and date order, the export round trip), `test/worker/receipts-import.test.ts`
+  (preview writes nothing, apply, no supplier created, figures from the imported rows, re-import and export
+  are no change, plan gate, viewer refused, another org's supplier never matched) and `ReceiptImport.test.tsx`.
+  The 2026-11-28 management review post gains a section on it. Not done: a free receiving log template on
+  the marketing site whose headers are the import's (as the audit schedule template does), a supplier
+  created from the preview in one click, open POs.
+
 - Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
   every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
   receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time

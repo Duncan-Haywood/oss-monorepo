@@ -264,6 +264,12 @@ pieces received less pieces rejected, over pieces received. The app sets no pass
 is the shop's approved-supplier rule or its customer's flow-down. All figures are arithmetic on the shop's
 own rows, checked in `supplier-receipts.test.ts` with hand-worked cases.
 
+The import (`src/shared/receipts-import.ts`, added 2026-12-01) quotes nothing either. Its column hints are
+the app's own guesses at the headers a shop's receiving log uses ("Date Rec'd", "Vendor", "Qty Rejected",
+"Due Date"); none comes from a standard or another product. It reads on time only from a promised date
+(never from an on-time yes/no, which no one can check), and it never creates a supplier from a receiving
+row: the approved supplier list is its own record.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came
