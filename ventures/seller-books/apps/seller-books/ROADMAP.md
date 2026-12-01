@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Terms, Refund Policy and Acceptable Use pages on the marketing site (2026-12-01, seller-books-site-legal; the
+  jobshop-site-legal entry's "Not done: Seller Books' ... marketing site has the same gap"). Why: Paddle's account
+  verification reads pricing, terms, privacy and a refund policy on the merchant domain, and verification is the step
+  between the paid plans and a paying seller. https://marisstella.app/seller-books/terms and `/refunds` answered 404,
+  and the app's `/legal/terms` is a 1.2 KB single-page-app shell to a reviewer without JavaScript. The site now builds
+  `/terms`, `/refunds` and `/acceptable-use` from this app's own `docs/legal/*.md`, read from disk when `build.mjs`
+  runs (`apps/seller-books-site/src/legal.mjs`, with `src/markdown.mjs`, jobshop-site's escaping renderer ported to
+  plain ESM), so there is no bundled copy to drift. Linked from every footer ("Terms", "Refunds"), the pricing page's
+  limits list (cancel any time, 30-day refund) and llms.txt; in the sitemap. Tests: `apps/seller-books-site/test/legal.test.mjs`
+  (every line of each document on its page, version shown, links, no script, pre-launch render, renderer escaping and
+  refusing tables and numbered lists). The site's honesty test bans "guarantee"; it now allows only the refund policy's
+  own "30-day money-back guarantee" heading. Not done: CMMC's marketing site has the same gap (`/cmmc/refunds` 404 on
+  2026-12-01).
+
 - Reseller tax calendar page and download (2026-12-01, reseller-tax-calendar): the site's `/reseller-tax-calendar`
   is the front door for the "reseller tax deadlines" and "self-employed tax calendar 2027" searches. It lists the
   eleven federal dates from December 31, 2026 to January 31, 2028: both year-end stock counts (line 41), the
