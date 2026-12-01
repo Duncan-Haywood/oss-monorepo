@@ -136,7 +136,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/e2-shop-system-alternative",
       label: "E2 Shop System alternative",
-      title: `E2 Shop System alternative: where E2 stands, what comes next · ${SITE_NAME}`,
+      title: `E2 Shop System alternative: where E2 stands · ${SITE_NAME}`,
       description: `E2 is for existing customers and JobBOSS\u00b2 is ECI's go-forward ERP, per ECI's own pages. Three ways E2 shops go next, and where ${SITE_NAME} fits.`,
       changefreq: "monthly",
       priority: 0.8,
