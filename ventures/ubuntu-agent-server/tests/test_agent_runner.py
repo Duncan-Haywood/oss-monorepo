@@ -489,8 +489,16 @@ def test_sandbox_image_does_not_run_as_root():
     assert users, "Dockerfile sets no USER, so the container runs as root"
     assert users[-1] not in {"root", "0", "0:0"}
     assert any("apt-get upgrade" in ln for ln in lines)
-    # npm's bundled deps carry the image's npm CVEs; it is removed after use
-    assert any("rm -rf /usr/local/lib/node_modules/npm" in ln for ln in lines)
+    # npm's bundled deps (brace-expansion, cross-spawn, pacote, ...) carry the
+    # base image's npm CVEs, accepted in platform/security/baseline.yaml on
+    # the grounds that npm is deleted once the CLIs are installed: so the
+    # delete must come after the last npm use, and npx goes with it.
+    code = [ln for ln in lines if ln and not ln.startswith("#")]
+    rm = [i for i, ln in enumerate(code) if "rm -rf /usr/local/lib/node_modules/npm" in ln]
+    assert rm, "npm is not removed from the image"
+    uses = [i for i, ln in enumerate(code) if ln.startswith(("RUN npm ", "&& npm ")) or " npm install" in ln]
+    assert uses and max(uses) < rm[0], "npm is used after it is removed, or never used"
+    assert any("/usr/local/bin/npx" in ln for ln in code[rm[0]:rm[0] + 3])
     # nothing piped from the network into a shell during the build
     assert not any("| bash" in ln or "| sh" in ln for ln in lines if not ln.startswith("#"))
 

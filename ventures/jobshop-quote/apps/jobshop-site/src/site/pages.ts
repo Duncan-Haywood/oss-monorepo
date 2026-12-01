@@ -136,6 +136,7 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
 import {
   largestQuantityInLoads,
   EXAMPLE as PASS_EXAMPLE,
@@ -1090,12 +1091,110 @@ export function comparePage(ctx: RenderContext): Html {
       whether you can export your rate card and quote history. (${SITE_NAME}: never used for training,
       and your rate card exports as a spreadsheet.)</li>
     </ol>
+    <p>Looking at Paperless Parts in particular? <a class="link" href="${href(ctx, "/paperless-parts-alternative")}">Paperless
+    Parts and ${SITE_NAME} side by side</a>, from each product's own pages.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
   </div>
 </section>
 ${ctaBand(ctx, "Try it on last month's RFQs", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /paperless-parts-alternative: for an owner or estimator searching for an alternative to Paperless
+ * Parts. Every statement about Paperless Parts is from its own pages (./paperless-alternative, with
+ * the date read); the page says plainly where Paperless Parts is the better choice.
+ */
+export function paperlessAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A Paperless Parts alternative for smaller job shops</h1>
+    <p class="lead">Paperless Parts is quoting software built for machine shops and fabricators, with a
+    long list of ERP connections and a hosting set-up meant for controlled drawings. It does not publish a
+    price. ${SITE_NAME} is smaller: it prices RFQs from your own rate card, publishes its prices, and is
+    free to start. Here is how they differ, from each product's own pages, and when each is the better
+    pick.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Paperless Parts' column is from its own public pages, read ${PP_READ};
+        each row names the page. Vendors change what they offer, so check with them before you
+        decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Paperless Parts</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${PP_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.paperless}<br><span class="fineprint">(<a class="link" href="${PP_SOURCES[r.source].url}" rel="nofollow">${PP_SOURCES[r.source].label}</a>, read ${PP_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When Paperless Parts is the better choice</h2>
+    <ul>
+      <li><strong>You quote CUI or ITAR work.</strong> Paperless Parts' security page lists ITAR registration and
+      hosting on AWS US GovCloud for that work. ${SITE_NAME} is not for controlled drawings
+      (<a class="link" href="${href(ctx, "/for-cmmc-shops")}">why</a>).</li>
+      <li><strong>Your ERP is on its list and you want quotes to flow into it.</strong> ${SITE_NAME} has no
+      ERP connection.</li>
+      <li><strong>You want an established product over a new one.</strong> ${SITE_NAME} is new, and we
+      won't pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>You want to know the price before a sales call.</strong> Plans and their limits are on
+      the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, and the free plan takes
+      ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You quote commercial work and run QuickBooks, not an ERP.</strong> A won quote becomes a
+      QuickBooks invoice file, a work order number and a
+      <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>; the packing slip and
+      <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> print from the same quote, and an
+      <a class="link" href="${href(ctx, "/first-article-inspection-software")}">AS9102 Form 3</a>
+      characteristic list is drafted from the drawing PDF.</li>
+      <li><strong>You want to check every number.</strong> Prices are plain arithmetic from your
+      machines, rates, materials, minimums and markups, shown line by line; no model sets a price.</li>
+      <li><strong>You want to try it on last month's RFQs first.</strong> Sign up, load your rate card
+      from a spreadsheet, and quote work you have already priced to see whether the numbers agree.</li>
+    </ul>
+
+    <h2>Questions to ask in any quoting software demo</h2>
+    <ol>
+      <li>What does it cost for our number of estimators and RFQs, and what happens at the limit?</li>
+      <li>Which of our processes does it time from the CAD file, and which do we type in?</li>
+      <li>Can we export our rate card and quote history, and are our drawings used to train AI models?
+      (${SITE_NAME}: the rate card exports as a spreadsheet, and drawings are never used for training.)</li>
+      <li>Does it connect to the ERP or accounting system we actually run, and in which direction?</li>
+      <li>Can we quote controlled drawings in it, and what does the vendor say about that in writing?</li>
+    </ol>
+    <p>Other options, a spreadsheet, QuotedPart, JobBOSS\u00b2 and ProShop among them, with their published
+    prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software compared</a>.
+    Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">Paperless Parts is a trademark of its owner. ${PUBLISHER} is not affiliated with
+    Paperless Parts, and this page is not endorsed by it. Its column quotes or summarises Paperless Parts'
+    public pages on the date given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -10077,6 +10176,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/pricing": pricingPage,
   "/for-cmmc-shops": cmmcPage,
   "/compare": comparePage,
+  "/paperless-parts-alternative": paperlessAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
