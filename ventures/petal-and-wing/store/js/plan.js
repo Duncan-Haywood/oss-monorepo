@@ -571,7 +571,7 @@ export function candidateHTML(cat, c, priceOf) {
   </div>
   <div class="plan-item__side">
     <span class="plan-item__price">${r ? esc(formatRange(r)) : 'Price on request'}</span>
-    <button type="button" class="btn btn--sm btn--primary" data-pick="${esc(c.id)}" data-colour="${esc(c.colour)}">Choose</button>
+    <button type="button" class="btn btn--sm btn--primary" data-pick="${esc(c.id)}" data-colour="${esc(c.colour)}" aria-label="Choose ${esc(p.name)} (${esc(c.colour || 'colour on request')})">Choose</button>
   </div>
 </li>`;
 }

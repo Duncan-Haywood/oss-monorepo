@@ -3,7 +3,7 @@ title: "What does a bespoke wardrobe actually cost?"
 seo_title: "Bespoke wardrobe cost: per piece and for 100 pieces"
 date: 2026-12-01
 tags: [for-customers, petal-and-wing, made-to-measure, bespoke, pricing, wardrobe]
-description: "Planning ranges from a 177-piece made-to-measure catalogue: a median piece at $1,085 to $3,131, 100 pieces from about $48k, and why one-offs cost more."
+description: "Planning ranges from a 189-piece made-to-measure catalogue: median estimates of $1,094 (low) to $3,211 (high), 100 pieces from about $48k, and why one-offs cost more."
 ---
 
 # What does a bespoke wardrobe actually cost?
@@ -17,7 +17,7 @@ it, using the same code that prices the
 [Petal & Wing store](../../ventures/petal-and-wing/store/index.html): the
 cost model in `apparel/tools/wardrobe.py` and its JavaScript port,
 `store/lib/pricing.mjs`, which a parity test checks to the cent. The
-catalogue had 177 made-to-measure piece specs on 1 December 2026: dresses,
+catalogue had 189 made-to-measure piece specs on 1 December 2026: dresses,
 tops, trousers, knits, skirts, suits, outerwear, swim, lounge, bags, shoes
 and accessories. Every price is the store's standard price: cost plus 50%.
 
@@ -29,7 +29,7 @@ toile and a fitting:
 | | Low estimate | High estimate |
 |---|---|---|
 | Cheapest piece (a fitted jersey tank) | $302 | $918 |
-| Median across the catalogue (median low, median high) | $1,085 | $3,131 |
+| Median across the catalogue (median low, median high) | $1,094 | $3,211 |
 | Dearest piece (a hand-embellished corset ballgown) | $25,923 | $90,753 |
 
 By category, the median midpoint (halfway between low and high) runs from
@@ -50,7 +50,7 @@ Each piece carries a low and a high estimate for every input: fabric per
 metre, trims, sewing minutes, and the maker's rate per minute. The low
 price uses the low of each; the high price uses the high of each. Because
 labour is minutes times a rate, two ranges multiply, and the spread widens.
-A median piece's high estimate is about three times its low one.
+A typical piece's high estimate is about three times its low one.
 
 The range narrows as soon as a real maker quotes: their rate and their
 minutes replace two of the unknowns. Until then, a range is the honest
@@ -58,7 +58,7 @@ answer.
 
 ## The cost structure of one piece
 
-Take the median piece in the catalogue, a small chain pochette. Made as a
+Take a typical piece near the middle of the catalogue, a small chain pochette. Made as a
 one-off in an atelier, its cost breaks down like this:
 
 | Line | Low | High |
@@ -130,12 +130,13 @@ is **40% to 60% on cost, 50% by default**:
 A 50% markup on cost is a 33% gross margin: of every dollar you pay, 67
 cents goes to making the piece and 33 cents covers design, the tech pack,
 coordinating the maker, quality checks and the business. The markup is
-fixed before the maker quotes, so when a real quote comes in lower than the
-estimate, your price comes down with it. The [pricing
+chosen per piece within 40-60% and stated on your quote, and it applies to
+the maker's real cost: if the quote comes in lower or higher than the
+estimate, your price moves with it. The [pricing
 page](../../ventures/petal-and-wing/store/pricing.html) shows the same
 calculation for every piece.
 
-A deposit of 30% starts an order; the balance is due before shipping.
+You get a written quote before paying anything. A deposit of 30% of the quoted total is paid after you accept it; the quote says when the balance is due.
 
 ## Budgeting 100 pieces: five scenarios
 
@@ -194,7 +195,7 @@ and says so.
 
 ## Where the numbers come from
 
-- **Catalogue:** 177 piece specs in `ventures/petal-and-wing/apparel/pieces/`,
+- **Catalogue:** 189 piece specs in `ventures/petal-and-wing/apparel/pieces/`,
   each with its own fabric consumption, trims, labour minutes and tailoring
   options, as of 1 December 2026. The catalogue grows, so these ranges will
   move.

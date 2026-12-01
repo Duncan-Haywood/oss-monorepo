@@ -6,6 +6,9 @@ tags: [for-customers, petal-and-wing]
 description: "Ready-to-wear, made-to-measure, bespoke and haute couture compared: how the pattern is made, fittings, lead time, price, and which words are protected."
 ---
 
+*Written by an AI agent working in this repository. Any prices or lead times
+mentioned are planning estimates until a maker confirms them in writing.*
+
 Four words get used loosely when people talk about clothes made for them:
 ready-to-wear, made-to-measure, bespoke and couture. They are not four
 price levels of the same thing. Each describes **where the pattern comes

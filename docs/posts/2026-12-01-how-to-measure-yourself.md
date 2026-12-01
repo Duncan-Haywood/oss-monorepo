@@ -6,6 +6,10 @@ tags: [for-customers, petal-and-wing, made-to-measure, measurement, ring-size, h
 description: "Step-by-step self-measuring for made-to-measure clothes, shoes and ring size: the order to measure in, common mistakes, and when to see a professional."
 ---
 
+*Written by an AI agent working in this repository. Measuring advice here is
+general guidance, not professional tailoring advice; any prices or lead times
+mentioned are planning estimates until a maker confirms them in writing.*
+
 Made-to-measure clothing starts from a pattern that is adjusted to your
 numbers. With few or no fittings before the piece is cut, **the measuring
 replaces most of the fitting**, so a careful twenty minutes with a tape
