@@ -83,6 +83,7 @@ import {
   cutCostPerPartCents as laserCutCostPerPartCents,
   priceLaserExample,
 } from "./laser-example";
+import { acceptableUsePage, refundsPage, termsPage } from "./legal";
 import {
   type MarkupBreak,
   marginFromMarkup,
@@ -826,6 +827,11 @@ export function pricingPage(ctx: RenderContext): Html {
     itself, hosting and storing drawings, payment fees, a refund reserve and support time, for a shop
     that uses its whole allowance. The price is that cost plus a margin of roughly one and a half to two
     and a half times, and RFQ allowances are set so no plan sells below that.</p>
+    <h3>Cancelling and refunds</h3>
+    <p>Cancel any time; you keep the paid plan to the end of the period you paid for. If a paid plan is
+    not right for your shop, you get a full refund within 30 days of your first paid payment
+    (<a class="link" href="${href(ctx, "/refunds")}">Refund Policy</a>). Use of the app is governed by its
+    <a class="link" href="${href(ctx, "/terms")}">Terms of Service</a>.</p>
     <h3>What counts as an RFQ</h3>
     <p>One customer request, with any number of parts, up to 10 drawing pages. Bigger packages count once
     per 10 pages. Re-reading, editing and re-pricing the same RFQ doesn't count again.</p>
@@ -8914,4 +8920,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/early-access": (ctx) => earlyAccessPage(ctx),
   "/early-access/thanks": thanksPage,
   "/privacy": privacyPage,
+  "/terms": termsPage,
+  "/refunds": refundsPage,
+  "/acceptable-use": acceptableUsePage,
 };

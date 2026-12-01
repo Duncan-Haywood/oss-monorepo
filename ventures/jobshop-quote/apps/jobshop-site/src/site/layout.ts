@@ -156,6 +156,8 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-a-blanket-order")}">Quoting a blanket order</a></li>
             <li><a href="${href(ctx, "/machine-shop-minimum-charge")}">Minimum charges</a></li>
             <li><a href="${href(ctx, "/privacy")}">Privacy</a></li>
+            <li><a href="${href(ctx, "/terms")}">Terms</a></li>
+            <li><a href="${href(ctx, "/refunds")}">Refunds</a></li>
             <li><a href="${CMMC_SITE_URL}">CMMC Workspace</a></li>
           </ul>
         </nav>
