@@ -648,6 +648,21 @@ Ticked items are on `main`.
   only. Not done: J-channel, trim, tape and caulk round a gable vent (louvered vents bring their own
   flange), and the framer's cut-list check above.
 
+## Known gaps (quality audit 2026-12-01, the paid edition)
+
+From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
+the first audit of this paid edition (it met the bar; craft and fitness 2):
+
+- Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`); counting
+  the members is still to do.
+- Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
+  more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
+- The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
+  and opening heights and headers are still typed. That is the bet's wedge; measure it first.
+- The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
+  diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
+
 ## Known gaps (quality audit 2026-11-19)
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
