@@ -59,6 +59,7 @@ export function TakeoffRevisionPanel(props: {
   const [paste, setPaste] = useState("");
   const [bidItem, setBidItem] = useState("Base bid");
   const [removeMissing, setRemoveMissing] = useState(false);
+  const [scaleLabor, setScaleLabor] = useState(false);
   const [read, setRead] = useState<EstimateImportResult | null>(null);
   const [number, setNumber] = useState<string | null>(null);
   const [applied, setApplied] = useState(false);
@@ -92,6 +93,7 @@ export function TakeoffRevisionPanel(props: {
         alternates: props.alternates,
         accepted: won?.accepted ?? [],
         removeMissingItems: removeMissing,
+        scaleLabor,
       })
     : null;
   const coItems = rev && won ? changeOrderItemsFromRevision(rev, won.sov) : [];
@@ -114,7 +116,7 @@ export function TakeoffRevisionPanel(props: {
         takeoff's CSV, or any sheet the import reads) and see what moved against this bid. A line on
         both keeps the bid's unit cost, a new line takes the file's, and a line the file no longer
         has comes off at its bid cost. Only the categories in the file are compared, so typed labor
-        stays as bid.{" "}
+        stays as bid unless you scale it with each bid item's material.{" "}
         {won
           ? "The difference becomes a pending change order on the job, with the bid's tax and markup."
           : "Apply it to put the revised lines in the editor, then Save lines."}{" "}
@@ -132,6 +134,14 @@ export function TakeoffRevisionPanel(props: {
             onChange={(e) => setRemoveMissing(e.target.checked)}
           />
           <span>Take off bid items the file has no rows for</span>
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={scaleLabor}
+            onChange={(e) => setScaleLabor(e.target.checked)}
+          />
+          <span>Scale labor with each bid item's material</span>
         </label>
         <input
           type="file"
