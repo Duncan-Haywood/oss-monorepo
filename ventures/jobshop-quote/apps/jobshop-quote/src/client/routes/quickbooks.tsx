@@ -401,7 +401,7 @@ export function QuoteQuickBooksCard({
           <ErrorText error={unmark.error} />
           <Field
             label="Due"
-            hint="QuickBooks' import needs a due date. The default reads “Net N” from your quote terms."
+            hint="QuickBooks' import needs a due date. The default reads “Net N” from your quote terms, or today for “due on receipt” or COD."
           >
             <Select value={String(due)} onChange={(e) => setDueDays(Number(e.target.value))}>
               {[...new Set([...DUE_DAY_CHOICES, d.defaultDueDays])]

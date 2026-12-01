@@ -1234,7 +1234,7 @@ export interface QuoteQuickBooksDto {
   docNumber: string;
   /** The message printed on the invoice (PO and quote). */
   memo: string;
-  /** Days until due for the import file: "Net N" from the quote terms, else 30. */
+  /** Days until due for the import file: "Net N" from the quote terms, 0 for due on receipt or COD, else 30. */
   defaultDueDays: number;
   /** The latest import file this quote went into, if any. */
   inFile: QuickBooksFileExportDto | null;
