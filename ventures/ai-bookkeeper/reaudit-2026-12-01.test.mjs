@@ -29,7 +29,7 @@ test("the CLI's estimate dates the plan today when --as-of is not given", () => 
   const dir = mkdtempSync(join(tmpdir(), "abk-est-"));
   try {
     const year = new Date().getFullYear() - 1; // a year whose four dates have all passed
-    const out = execFileSync(process.execPath, ["cli.mjs", "--books", join(dir, "b.json"), "estimate", "--year", String(year), "--other", "80000", "--json"], { encoding: "utf8" });
+    const out = execFileSync(process.execPath, ["cli.mjs", "--books", join(dir, "b.json"), "estimate", "--year", String(year), "--other", "80000", "--json"], { encoding: "utf8", cwd: import.meta.dirname });
     const r = JSON.parse(out);
     assert.ok(r.payments.slice(0, 3).every((p) => p.status === "past"), JSON.stringify(r.payments));
     assert.ok(!r.warnings.some((w) => w.startsWith("No as-of date")));

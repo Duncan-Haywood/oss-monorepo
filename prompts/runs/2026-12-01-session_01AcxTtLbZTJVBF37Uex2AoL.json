@@ -28,13 +28,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 7,
   "outcome": "success",
   "errors": [
     "A background test run started in the same call as `git checkout -B` raced the checkout and ran from the repo root; rerun after.",
-    "My first two-row date check used a Date,Description,Amount header, which bank.mjs identifies as Amex (correctly no note); a generic Debit/Credit header showed the real gap."
+    "My first two-row date check used a Date,Description,Amount header, which bank.mjs identifies as Amex (correctly no note); a generic Debit/Credit header showed the real gap.",
+    "changed-ventures went red: my CLI test spawned cli.mjs by a relative path with no cwd (check_test_spawn_cwd.py); fixed with cwd: import.meta.dirname."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -60,7 +61,7 @@
     "portfolio/quality/audits/2026-12-01-ai-bookkeeper-reaudit.json"
   ],
   "goal": "north star: ai-bookkeeper is a for-profit flagship; meeting the bar and fixing the CLI tax plan improves the paid product",
-  "notes": "Mode reaudit (seeded draw, 91 open highs). reaudit --paid seed 2026-12-01-24ac; picked ventures/ai-bookkeeper (flagship, paid, no open PR naming it; claimed via quality_audit.py claim). Subjects: 1. Share meeting the bar: 1/1 (all seven dimensions 3; claims rose 2->3 after PR #20092). Prior defects: 2 closed (marked), 3 open lows, 1 partial/open clutter. Seven new correctness recomputations against IRS text all pass; spot-checked by me directly (I ran every check myself, no subagents). Mutations: 2/3 caught; the survivor (1,000 exemption boundary) now caught by reaudit-2026-12-01.test.mjs. Fix PRs: #21061 (this PR) closes 5 new/old lows; open: Amex header sniff on generic Date,Description,Amount files, probe-file clutter. Verification: node --test '*.test.mjs' in ventures/ai-bookkeeper: 2914 tests, 2913 pass, 0 fail, 1 skip; quality_audit.py validate 763 files 0 problems.",
+  "notes": "Mode reaudit (seeded draw, 91 open highs). reaudit --paid seed 2026-12-01-24ac; picked ventures/ai-bookkeeper (flagship, paid, no open PR naming it; claimed via quality_audit.py claim). Subjects: 1. Share meeting the bar: 1/1 (all seven dimensions 3; claims rose 2->3 after PR #20092). Prior defects: 2 closed (marked), 3 open lows, 1 partial/open clutter. Seven new correctness recomputations against IRS text all pass; spot-checked by me directly (I ran every check myself, no subagents). Mutations: 2/3 caught; the survivor (1,000 exemption boundary) now caught by reaudit-2026-12-01.test.mjs. Fix PRs: #21061 (this PR) closes 5 new/old lows; open: Amex header sniff on generic Date,Description,Amount files, probe-file clutter. Verification: node --test '*.test.mjs' in ventures/ai-bookkeeper: 2914 tests, 2913 pass, 0 fail, 1 skip; quality_audit.py validate 763 files 0 problems. CI: runners queued ~25 min; changed-ventures red once (spawn cwd), fixed; local run_venture_tests --since origin/main reproduced and then passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
