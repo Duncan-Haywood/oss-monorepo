@@ -31,7 +31,7 @@ economics:
   monthly_cost: 0
   customers: null
 budget:
-  monthly_cap: 0
+  monthly_cap: 1
   protected: true
 kill_criteria:
   - Two test casts fail for reasons in the files (porosity from thin walls, broken prongs) and a fix to the generator does not cure it.
