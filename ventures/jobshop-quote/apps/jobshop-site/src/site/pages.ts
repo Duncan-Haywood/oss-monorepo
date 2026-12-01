@@ -136,6 +136,7 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import { JB_READ, JB_ROWS, JB_SOURCES } from "./jobboss-alternative";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
 import {
   largestQuantityInLoads,
@@ -1093,6 +1094,8 @@ export function comparePage(ctx: RenderContext): Html {
     </ol>
     <p>Looking at Paperless Parts in particular? <a class="link" href="${href(ctx, "/paperless-parts-alternative")}">Paperless
     Parts and ${SITE_NAME} side by side</a>, from each product's own pages.</p>
+    <p>Weighing JobBOSS\u00b2? <a class="link" href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 and
+    ${SITE_NAME} side by side</a>, from ECI's own pages, and when an ERP is the better buy.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1190,6 +1193,109 @@ export function paperlessAlternativePage(ctx: RenderContext): Html {
     <p class="fineprint">Paperless Parts is a trademark of its owner. ${PUBLISHER} is not affiliated with
     Paperless Parts, and this page is not endorsed by it. Its column quotes or summarises Paperless Parts'
     public pages on the date given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /jobboss-alternative: for an owner or estimator weighing JobBOSS² (or replacing it) who mainly needs
+ * quoting. Every statement about JobBOSS² is from ECI's own pages (./jobboss-alternative, with the date
+ * read); the page says plainly that an ERP is the better buy for a shop that needs one.
+ */
+export function jobbossAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A JobBOSS\u00b2 alternative for shops that mainly need quoting</h1>
+    <p class="lead">JobBOSS\u00b2 is ECI's ERP for job shops: quoting, scheduling, inventory, purchasing,
+    shop-floor tracking, quality and job costing in one system, rolled out with a project manager. It does
+    not publish a price. ${SITE_NAME} does one part of that, quoting, and carries a won quote onto the floor
+    with a traveler and shipping papers. If quoting is where your hours go and you don't want an ERP
+    project, here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">JobBOSS\u00b2's column is from ECI's public pages for it, read ${JB_READ};
+        each row names the page. Vendors change what they offer, so check with them before you
+        decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">JobBOSS\u00b2</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${JB_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.jobboss}<br><span class="fineprint">(<a class="link" href="${JB_SOURCES[r.source].url}" rel="nofollow">${JB_SOURCES[r.source].label}</a>, read ${JB_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When JobBOSS\u00b2 is the better choice</h2>
+    <ul>
+      <li><strong>You need an ERP, not just quotes.</strong> Inventory, purchase orders, a scheduling board,
+      labor time against jobs and estimated-against-actual job costing are what JobBOSS\u00b2 is built for.
+      ${SITE_NAME} has none of those.</li>
+      <li><strong>You want your accounting inside the same system.</strong> ECI lists accounting in
+      JobBOSS\u00b2 itself or a QuickBooks link. ${SITE_NAME} only hands a won quote to QuickBooks as an
+      invoice.</li>
+      <li><strong>You want a vendor with decades of shops behind it.</strong> ECI's implementation page
+      speaks of a process refined over 30 years with over 9,000 job shops. ${SITE_NAME} is new, and we won't
+      pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+      replacing everything else.</li>
+      <li><strong>You want to know the price before a sales call.</strong> Plans and their limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, and the free plan takes ${freeRfqs}
+      RFQs a month with no card.</li>
+      <li><strong>You want to start this week, not after an implementation.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run JobBOSS\u00b2 already and only the estimating hurts.</strong> Price in
+      ${SITE_NAME} and key the won job into your ERP. There is no JobBOSS\u00b2 connection, so that step is by
+      hand; say so before you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying any shop ERP</h2>
+    <ol>
+      <li>What will it cost for our users and modules, including implementation, training and the yearly
+      fee after the first year?</li>
+      <li>How long did implementation take for shops our size, and who on our side does the data entry?</li>
+      <li>Which of our problems does it fix in the first month, and which wait for the later phases?</li>
+      <li>Can we export our parts, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart and ProShop among them, with their published
+    prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software compared</a>.
+    Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">JobBOSS\u00b2 and ECI are trademarks of their owner. ${PUBLISHER} is not affiliated with
+    ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
+    given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
   </div>
@@ -10177,6 +10283,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/for-cmmc-shops": cmmcPage,
   "/compare": comparePage,
   "/paperless-parts-alternative": paperlessAlternativePage,
+  "/jobboss-alternative": jobbossAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,

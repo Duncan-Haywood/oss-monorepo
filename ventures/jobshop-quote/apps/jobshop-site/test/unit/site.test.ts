@@ -4,6 +4,7 @@ import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { esc } from "@site/html";
 import { statusLine } from "@site/layout";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
+import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
@@ -314,6 +315,40 @@ describe("/paperless-parts-alternative", () => {
   it("says where Paperless Parts fits better and what this app does not do", () => {
     expect(page).toContain("When Paperless Parts is the better choice");
     expect(page).toContain("Not for CUI or export-controlled drawings");
+    expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/jobboss-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/jobboss-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A JobBOSS² alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/jobboss-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/jobboss-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/jobboss-alternative"',
+    );
+  });
+  it("cites ECI's own page and the read date on every row", () => {
+    expect(JB_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of JB_ROWS) {
+      const src = JB_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/www\.ecisolutions\.com\/products\/jobboss2\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${JB_READ}`);
+  });
+  it("counts the integrations it cites and quotes no price for JobBOSS²", () => {
+    expect(page).toContain(`${JB_INTEGRATIONS.length} named on the page`);
+    for (const r of JB_ROWS) expect(r.jobboss, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where JobBOSS² fits better and what this app does not do", () => {
+    expect(page).toContain("When JobBOSS² is the better choice");
+    expect(page).toContain("There is no JobBOSS² connection");
     expect(page).toContain("No ERP connection");
     expect(page).toContain("not affiliated with");
     expect(page).toContain("AI reading is not switched on yet");
