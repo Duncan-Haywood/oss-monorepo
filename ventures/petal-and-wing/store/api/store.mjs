@@ -21,6 +21,12 @@
 //
 //   findByIdempotencyKey(idempotencyKey)  -> order number | null
 //
+//   countRequest(bucket, day)              -> integer >= 1   (optional)
+//       Atomically increments and returns a per-caller request count for
+//       `day`. `bucket` is a hex digest (the handler hashes the caller's IP),
+//       so no raw address is stored. Used to rate-limit POST /orders before
+//       an order number is spent.
+//
 //   getOrder(number)                       -> record | null
 //
 //   updateOrder(number, record, expectedVersion) -> record
@@ -47,6 +53,10 @@ const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
 
 function checkDay(day) {
   if (!DAY_RE.test(String(day))) throw new Error(`day must be YYYYMMDD, got ${JSON.stringify(day)}`);
+}
+
+function checkBucket(bucket) {
+  if (!/^[0-9a-f]{16,64}$/.test(String(bucket))) throw new Error('bucket must be a hex digest');
 }
 
 /**
@@ -81,6 +91,16 @@ export class MemoryStore {
 
   async findByIdempotencyKey(key) {
     return this.idem.get(key) || null;
+  }
+
+  async countRequest(bucket, day) {
+    checkDay(day);
+    checkBucket(bucket);
+    this.rates = this.rates || new Map();
+    const k = `${day}#${bucket}`;
+    const n = (this.rates.get(k) || 0) + 1;
+    this.rates.set(k, n);
+    return n;
   }
 
   async getOrder(number) {
@@ -158,6 +178,24 @@ export class DynamoDbStore {
     });
     const n = Number(res && res.Attributes && res.Attributes.n);
     if (!Number.isInteger(n) || n < 1) throw new Error('counter update returned no value');
+    return n;
+  }
+
+  async countRequest(bucket, day) {
+    checkDay(day);
+    checkBucket(bucket);
+    const y = +day.slice(0, 4), m = +day.slice(4, 6), d = +day.slice(6, 8);
+    const ttl = Math.floor(Date.UTC(y, m - 1, d) / 1000) + 2 * 86400;
+    const res = await this.doc.update({
+      TableName: this.table,
+      Key: { pk: `RATE#${day}#${bucket}` },
+      UpdateExpression: 'ADD #n :one SET #ttl = if_not_exists(#ttl, :ttl)',
+      ExpressionAttributeNames: { '#n': 'n', '#ttl': 'ttl' },
+      ExpressionAttributeValues: { ':one': 1, ':ttl': ttl },
+      ReturnValues: 'UPDATED_NEW',
+    });
+    const n = Number(res && res.Attributes && res.Attributes.n);
+    if (!Number.isInteger(n) || n < 1) throw new Error('rate update returned no value');
     return n;
   }
 

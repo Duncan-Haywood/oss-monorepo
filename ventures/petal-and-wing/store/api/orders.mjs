@@ -117,6 +117,54 @@ export function parseBody(event, maxBytes = LIMITS.bodyBytes) {
   return data;
 }
 
+/**
+ * Staff check: an authorizer context alone is not enough, since a customer
+ * sign-in or an authorizer that only checks issuer and audience would pass.
+ * Staff means one of:
+ *   - JWT: claims['cognito:groups'] includes `group`, or the token's scopes include `scope`;
+ *   - IAM: the caller's userArn is in `iamArns`;
+ *   - Lambda authorizer: context `{ staff: true }` (the authorizer decides).
+ */
+export function makeIsStaff({ group = 'staff', scope = 'pw/staff', iamArns = [] } = {}) {
+  const arns = new Set((iamArns || []).filter(isStr));
+  const list = (v) => (Array.isArray(v) ? v.map(String)
+    : isStr(v) ? v.replace(/^\[|\]$/g, '').split(/[\s,]+/).filter(Boolean) : []);
+  return (event) => {
+    const a = event && event.requestContext && event.requestContext.authorizer;
+    if (!isObj(a)) return false;
+    const jwt = isObj(a.jwt) ? a.jwt : null;
+    if (jwt) {
+      const claims = isObj(jwt.claims) ? jwt.claims : {};
+      if (list(claims['cognito:groups']).includes(group)) return true;
+      if (list(jwt.scopes).includes(scope) || list(claims.scope).includes(scope)) return true;
+    }
+    const iam = isObj(a.iam) ? a.iam : null;
+    if (iam && isStr(iam.userArn) && arns.has(iam.userArn)) return true;
+    const lam = isObj(a.lambda) ? a.lambda : null;
+    if (lam && lam.staff === true) return true;
+    return false;
+  };
+}
+
+/** makeIsStaff() from PW_STAFF_GROUP, PW_STAFF_SCOPE and PW_STAFF_IAM_ARNS (comma-separated). */
+export function isStaffFromEnv(env = process.env) {
+  return makeIsStaff({
+    group: env.PW_STAFF_GROUP || 'staff',
+    scope: env.PW_STAFF_SCOPE || 'pw/staff',
+    iamArns: String(env.PW_STAFF_IAM_ARNS || '').split(',').map((x) => x.trim()).filter(Boolean),
+  });
+}
+
+/** Per-caller cap on POST /orders per UTC day, checked before an order number is spent. */
+export const DAILY_ORDERS_PER_CALLER = 20;
+
+/** The caller's source IP from API Gateway (v2 or v1 payload), or ''. */
+export function sourceIp(event) {
+  const rc = (event && event.requestContext) || {};
+  const ip = (rc.http && rc.http.sourceIp) || (rc.identity && rc.identity.sourceIp) || '';
+  return isStr(ip) ? ip.slice(0, 64) : '';
+}
+
 /** True when API Gateway attached an authorizer context (JWT, Lambda or IAM). */
 export function hasAuthorizer(event) {
   const a = event && event.requestContext && event.requestContext.authorizer;
@@ -277,13 +325,16 @@ function allowedOriginsFromEnv(env) {
  *   config          store/config.json ({markup, depositPct}); the request never sets these.
  *   catalog         loadCatalog() result; when set, apparel ids must exist and totals are re-estimated.
  *   allowedOrigins  exact origins for CORS (e.g. ['https://example.com']).
- *   now             () => Date. token: () => string. isStaff: (event) => boolean.
+ *   now             () => Date. token: () => string.
+ *   isStaff         (event) => boolean; default makeIsStaff() (staff group or scope, not just any authorizer).
+ *   dailyOrdersPerCaller  POST /orders cap per source IP per UTC day (when the store has countRequest).
  *   log             (level, message, fields) for structured logs; never given personal data.
  */
 export function makeHandlers(deps = {}) {
   const {
     store, config = {}, catalog = null, allowedOrigins = [],
-    now = () => new Date(), token = defaultToken, isStaff = hasAuthorizer,
+    now = () => new Date(), token = defaultToken, isStaff = makeIsStaff(),
+    dailyOrdersPerCaller = DAILY_ORDERS_PER_CALLER,
     log = () => {},
   } = deps;
 
@@ -324,12 +375,21 @@ export function makeHandlers(deps = {}) {
     let idemKey = null;
     if (rawKey != null && rawKey !== '') {
       if (!isStr(rawKey) || rawKey.length > LIMITS.idempotencyKeyLength) throw new HttpError(400, 'Idempotency-Key is too long');
-      idemKey = hashToken(`idem:${rawKey}`);
+      // Bound to the request body: a reused key with a different order is a
+      // different request, so it neither replays nor reveals someone else's number.
+      idemKey = hashToken(`idem:${rawKey}:${hashToken(JSON.stringify(input))}`);
       const existing = await store.findByIdempotencyKey(idemKey);
       if (existing) return [200, { number: existing, replayed: true, estimateNote: ESTIMATE_NOTE }];
     }
 
     const date = now();
+    const ip = sourceIp(event);
+    if (ip && typeof store.countRequest === 'function' && dailyOrdersPerCaller > 0) {
+      const seen = await store.countRequest(hashToken(`rate:${ip}`), utcDay(date));
+      if (seen > dailyOrdersPerCaller) {
+        throw new HttpError(429, 'too many orders from this connection today; please try again tomorrow or contact us');
+      }
+    }
     const counter = await store.nextCounter(utcDay(date));
     if (counter > MAX_COUNTER) throw new HttpError(503, 'the order book is full for today; please try again tomorrow');
 
@@ -448,6 +508,7 @@ function ready() {
       active = makeHandlers({
         store: env.PW_STORE === 'memory' ? new MemoryStore() : null,
         config, catalog, allowedOrigins: allowedOriginsFromEnv(env),
+        isStaff: isStaffFromEnv(env),
         log: (level, message, fields) => console[level === 'error' ? 'error' : 'log'](JSON.stringify({ level, message, ...fields })),
       });
       return active;

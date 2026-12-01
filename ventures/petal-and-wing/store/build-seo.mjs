@@ -126,6 +126,15 @@ function truncate(s, n) {
   return t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}…`;
 }
 
+// Not for Merchant Center yet: g:price is the low end of a planning estimate,
+// while Merchant Center expects the price the buyer pays, which here comes
+// only from a maker's written quote. Before any submission: checkout must
+// charge a stated price, and lookbook.py must write IPTC
+// DigitalSourceType=trainedAlgorithmicMedia into every AI image used as
+// g:image_link. robots.txt keeps crawlers off the file meanwhile.
+export const FEED_NOT_FOR_SUBMISSION =
+  'NOT FOR SUBMISSION to Google Merchant Center: g:price is an estimate floor, not the price a buyer pays. See store/build-seo.mjs.';
+
 /** Google Merchant RSS 2.0 feed text, plus the ids skipped because they have no estimate. */
 export function merchantFeed(cat, { base, markup = null, images = null, now = new Date() } = {}) {
   const env = cat.env;
@@ -163,6 +172,7 @@ export function merchantFeed(cat, { base, markup = null, images = null, now = ne
     items.push(lines.filter(Boolean).join('\n'));
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- ${FEED_NOT_FOR_SUBMISSION} -->
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
     <title>${xmlEsc(BRAND)}: made-to-measure clothes and custom jewelry</title>
@@ -183,6 +193,7 @@ export function robotsTxt({ base = null, placeholder = true } = {}) {
     'Allow: /',
     ...PRIVATE_PAGES.map((f) => `Disallow: /${f}`),
     'Disallow: /api/',
+    'Disallow: /data/products.xml',
   ];
   if (base && !placeholder) {
     lines.push('', `Sitemap: ${new URL('sitemap.xml', base).href}`);

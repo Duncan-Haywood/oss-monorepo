@@ -68,8 +68,8 @@ These are about clothes, not your body.
     at once?
 21. Is there a budget range you'd like us to work within for the first
     stage? (Entirely optional. It just helps us propose the right pieces.
-    Our prices are estimated cost plus a stated 40-60% margin, with a 30%
-    deposit to start.)
+    Our prices are estimated cost plus a stated 40-60% markup on cost. A 30%
+    deposit is paid only after you accept the written quote.)
 
 ## 7. Anything else
 

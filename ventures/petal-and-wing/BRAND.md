@@ -169,6 +169,9 @@ herself: `lookbook.py tryon <her photo> <piece>` puts the piece onto her own pho
   repository.
 - Labelled "AI visualisation" like every other image, with a line that fit and fabric on
   the made piece will differ from the preview.
+- Disclosed to clients in `store/privacy.html`, section "Try-on photos (optional)"
+  (provider, consent, retention). The store's image helper refuses try-ons on public
+  pages (`store/lib/images.mjs`, `imageFor(..., { private: true })`).
 
 ### Art direction
 
@@ -221,7 +224,7 @@ trademarked product lines, and names that imply heritage we don't have ("Maison"
 
 | Do | Don't |
 |---|---|
-| "Estimated $1,240–$1,480. Your maker confirms the price before you pay the balance." | "$1,240" with no estimate label |
+| "Estimated $1,240–$1,480. Your maker confirms the price in a written quote before you pay anything." | "$1,240" with no estimate label |
 | "Made to your measurements in 3–6 weeks (planning estimate)." | "Ships in 3 weeks, guaranteed." |
 | "Cost plus 50%: the making cost is shown on every piece." | "Luxury for less", "insider prices", "80% off retail" |
 | "Alterations for fit are included. Made-to-order pieces can't be returned for a change of mind." | "Easy returns" or burying the no-returns rule |

@@ -2,10 +2,11 @@
 // completeness, the client's name and email (kept in this browser), and
 // checkout.
 //
-// Checkout: when config.checkoutUrl is set (outside the repository), the
-// "Pay your deposit" button links out to it with the order number attached
-// (?order=PW-...). Until then, "Request your quote" downloads the order file
-// and shows the next steps. The file is the JSON `apparel/tools/wardrobe.py
+// Checkout is quote first, deposit second (terms.html, sections 1-2): the
+// button is always "Request your quote", which downloads the order file and
+// shows the next steps. Nothing is charged here. The deposit is a stated
+// amount on the written quote, paid by the link that comes with it (the
+// order-status page uses config.checkoutUrl for that, with ?order=PW-...). The file is the JSON `apparel/tools/wardrobe.py
 // order` reads (order.mjs toWardrobeOrder), with the full order alongside
 // under `order` (wardrobe.py ignores keys it does not use). A jewelry-only
 // order has no wardrobe.py part, so the file is the order itself.
@@ -209,7 +210,7 @@ export function nextSteps({ contactEmail = null, number = '', measuresComplete =
   ];
   if (!measuresComplete) steps.push('Finish your measurements before the pattern is cut; the maker can wait for them.');
   steps.push('A maker reviews the order and replies with a written quote and lead time. Prices on this page are estimates until then.');
-  steps.push('When you accept the quote, you pay the deposit and the maker starts the pattern and toile.');
+  steps.push('When you accept the quote, you pay the deposit by the link that comes with it, and the maker starts the pattern and toile.');
   return steps;
 }
 
@@ -282,8 +283,8 @@ export function summaryHTML(totals, depositPct) {
   return `<dl class="summary">
   <dt>Pieces</dt><dd>${totals.units}</dd>
   <dt>Subtotal (estimate)</dt><dd>${esc(formatRange(totals.price))}</dd>
-  <dt>Deposit to start (${pct}%)</dt><dd>${esc(formatRange(totals.deposit))}</dd>
-  <dt>Balance before shipping</dt><dd>${esc(formatRange(totals.balance))}</dd>
+  <dt>Deposit after you accept the quote (${pct}%)</dt><dd>${esc(formatRange(totals.deposit))}</dd>
+  <dt>Balance (when your quote says)</dt><dd>${esc(formatRange(totals.balance))}</dd>
   <dt class="summary__total">Total (estimate)</dt><dd class="summary__total">${esc(formatRange(totals.price))}</dd>
 </dl>
 ${unpriced}
@@ -341,7 +342,6 @@ export async function init(doc = document) {
   const cat = loadCatalog(raw || {});
   const markup = typeof config.markup === 'number' ? config.markup : null;
   const depositPct = typeof config.depositPct === 'number' ? config.depositPct : DEFAULT_DEPOSIT_PCT;
-  const checkoutUrl = checkoutHref(config.checkoutUrl, 'x') ? config.checkoutUrl : null;
   const contactEmail = typeof config.contactEmail === 'string' && EMAIL_RE.test(config.contactEmail) ? config.contactEmail : null;
 
   const list = $('#cart-lines');
@@ -358,10 +358,9 @@ export async function init(doc = document) {
   for (const k of Object.keys(fields)) fields[k].value = client[k] || '';
   if (!raw) status.textContent = 'The catalogue could not be loaded, so prices are missing. Please refresh the page.';
 
-  submit.textContent = checkoutUrl ? 'Continue to deposit checkout' : 'Request your quote';
-  $('#cart-checkout-note').textContent = checkoutUrl
-    ? `You will pay the ${Math.round(depositPct * 100)}% deposit on our checkout partner's page. Your order file downloads too: keep it, it holds your measurements.`
-    : 'Online deposit payment is not set up yet. Requesting a quote downloads your order file and shows what to do next. Nothing is charged.';
+  submit.textContent = 'Request your quote';
+  $('#cart-checkout-note').textContent =
+    `Nothing is charged now. Requesting a quote downloads your order file and shows what to do next. Your maker sends a written quote; the ${Math.round(depositPct * 100)}% deposit is paid only after you accept it.`;
 
   function totals() {
     return cartTotals(cart.lines, { env: cat.env, pieces: cat, markup, depositPct });
@@ -477,22 +476,10 @@ export async function init(doc = document) {
     $('#cart-done-file').textContent = quote.filename;
     const ol = $('#cart-done-steps');
     ol.innerHTML = '';
-    const steps = checkoutUrl
-      ? [`Pay the deposit on the checkout page that just opened, quoting order ${number}.`,
-        ...nextSteps({ contactEmail, number, measuresComplete: st.complete }).slice(1)]
-      : nextSteps({ contactEmail, number, measuresComplete: st.complete });
+    const steps = nextSteps({ contactEmail, number, measuresComplete: st.complete });
     for (const s of steps) { const li = doc.createElement('li'); li.textContent = s; ol.appendChild(li); }
     done.hidden = false;
-    if (checkoutUrl) {
-      usage.count('cart:checkout_link');
-      const href = checkoutHref(checkoutUrl, number);
-      const a = $('#cart-done-pay');
-      a.href = href;
-      a.hidden = false;
-      globalThis.open?.(href, '_blank', 'noopener');
-    } else {
-      usage.count('cart:request_quote');
-    }
+    usage.count('cart:request_quote');
     done.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     done.focus?.();
   });

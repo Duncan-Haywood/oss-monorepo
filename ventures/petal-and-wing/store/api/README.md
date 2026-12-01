@@ -100,15 +100,25 @@ allowed origins are set outside the repository.
    Without `configure()`, the exported handlers answer `503` unless
    `PW_STORE=memory` (local development only: each instance would keep its own
    orders). Do not enable a Lambda function URL: it would bypass the
-   authorizer, and the staff check only looks for an authorizer context.
+   authorizer. The Lambda's staff check (`makeIsStaff` in `orders.mjs`) needs
+   a staff claim as well as an authorizer: the `staff` Cognito group or the
+   `pw/staff` scope (set others with `PW_STAFF_GROUP` / `PW_STAFF_SCOPE`), an
+   IAM principal listed in `PW_STAFF_IAM_ARNS`, or a Lambda-authorizer context
+   `{ staff: true }`. Any other signed-in caller is treated as a client and
+   needs the order token.
 3. **API Gateway (HTTP API).** Routes as in the table above, payload format
    2.0. Attach a **JWT authorizer** (for example a Cognito user pool, with a
    scope or group that only staff hold) to the two `/staff/...` routes only.
-   Set route throttling (for example 5 requests per second, burst 10, on
-   `POST /orders`) and consider AWS WAF rate rules in front of it.
+   **Required:** route throttling on `POST /orders` (for example 5 requests
+   per second, burst 10) and an AWS WAF rate rule per IP in front of it.
+   The handler also caps each source IP at 20 orders per UTC day
+   (`DAILY_ORDERS_PER_CALLER`, counted in the table as `RATE#<day>#<hash>`,
+   no raw IPs stored), before an order number is used, because the day's
+   number space is 9,999 orders and an anonymous client could otherwise
+   fill it.
 4. **IAM, least privilege.** One execution role per function, or one shared
    role scoped to the table:
-   - `createOrder`: `dynamodb:UpdateItem` (counter), `dynamodb:PutItem`
+   - `createOrder`: `dynamodb:UpdateItem` (order counter and per-IP rate counter), `dynamodb:PutItem`
      (inside the transaction), `dynamodb:GetItem` (idempotency lookup);
      the transaction itself needs no extra action.
    - `getOrder`: `dynamodb:GetItem` only.

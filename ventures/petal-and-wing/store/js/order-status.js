@@ -183,7 +183,8 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
         who: 'you',
         title: 'Waiting for your written quote',
         text: `Send the order file to Petal & Wing if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
-        action: pay ? { label: 'Pay your deposit', href: pay } : null,
+        // The deposit is paid only after the client accepts the written quote.
+        action: pay ? { label: 'Accepted your quote? Pay the deposit', href: pay } : null,
       };
     case 'deposit_paid':
       return apparel

@@ -22,9 +22,10 @@ Contents: [What we sell](#what-we-sell-in-one-breath) ·
 Clothes and jewelry made to order for one person: made-to-measure apparel
 from our own piece library (up to a planned wardrobe of about 100 pieces)
 and custom jewelry. The price is the estimated making cost plus a stated
-margin of 40 to 60%, shown before you commit, with a 30% deposit to start.
+markup of 40 to 60% on cost, shown before you commit. A written quote comes
+first; a 30% deposit is paid only after you accept it.
 That is the custom model: you are paying for a piece cut for you, at a
-margin we tell you, not for a label.
+markup we tell you, not for a label.
 
 Facts a seller can rely on (they come from files, so check before quoting
 them if those files change):
@@ -135,7 +136,7 @@ fit. Have the catalogue and a pricing estimate open.
 1. We plan pieces together from the library, or adapt one to a
    reference she likes (our own design, no brand features).
 2. She gives measurements once, guided, at home or with us.
-3. She sees an **estimate**: cost plus our margin, which we state.
+3. She sees an **estimate**: cost plus our markup, which we state.
 4. A maker quotes; she confirms; a 30% deposit starts the work.
 5. Pattern and toile, a fitting, production, finishing, shipped. Fit
    alterations are included. Made-to-order pieces are not returnable for
@@ -238,7 +239,7 @@ is a promise until it is in a signed written agreement.
 > help.
 >
 > In short: we make clothing and jewelry to your measurements. Prices are
-> our estimated making cost plus a stated margin (40-60%), and every price
+> our estimated making cost plus a stated markup (40-60% on cost), and every price
 > is an estimate until a maker quotes in writing. Planning lead times are
 > about [range] weeks.
 >
@@ -259,7 +260,7 @@ is a promise until it is in a signed written agreement.
 >
 > I found your contact on [your website / introduction from X]. I'm
 > [your name] at Petal & Wing; we make clothing and jewelry to measure,
-> priced at estimated cost plus a stated 40-60% margin.
+> priced at estimated cost plus a stated 40-60% markup on cost.
 >
 > I noticed [specific, true detail: e.g. you style clients for events].
 > If your clients ever need a piece that shops don't carry in their fit,
@@ -313,7 +314,7 @@ are not the right fit", say that.
 
 | Objection | Honest response |
 |---|---|
-| "It's expensive." | "It can be. Made-to-order costs more than mass production because one person cuts and sews one piece. What we can show you is the estimate: what we think it costs to make and the margin we add. If a smaller first stage suits your budget better, let's start there." |
+| "It's expensive." | "It can be. Made-to-order costs more than mass production because one person cuts and sews one piece. What we can show you is the estimate: what we think it costs to make and the markup we add. If a smaller first stage suits your budget better, let's start there." |
 | "How do I know it'll fit?" | "We work from your measurements, make a toile (a test version) for fitting, and fit alterations are included. I won't promise perfection, but fit is the reason we exist." |
 | "Why can't you give me a fixed price now?" | "Because a maker hasn't quoted yet, and I'd rather give you a range that holds than a number that changes. You get the written quote before paying anything." |
 | "I can't return it?" | "Not for change of mind, because it's made for you and can't be resold. Fit problems we alter at no charge. That's in the terms, in plain words." |

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  makeHandlers, parseBody, hasAuthorizer, corsHeaders, validateCreateBody, hashToken, LIMITS, loadDefaults,
+  makeHandlers, parseBody, hasAuthorizer, makeIsStaff, isStaffFromEnv, sourceIp, corsHeaders, validateCreateBody, hashToken, LIMITS, loadDefaults,
 } from './orders.mjs';
 import { MemoryStore, DynamoDbStore, ConflictError, NotFoundError } from './store.mjs';
 import { loadCatalog } from '../lib/catalog.mjs';
@@ -33,11 +33,11 @@ const post = (body, headers = {}) => ({
   body: typeof body === 'string' ? body : JSON.stringify(body),
 });
 const get = (number, headers = {}, staff = false) => ({
-  requestContext: { http: { method: 'GET' }, ...(staff ? { authorizer: { jwt: { claims: { sub: 'staff-1' } } } } : {}) },
+  requestContext: { http: { method: 'GET' }, ...(staff ? { authorizer: { jwt: { claims: { sub: 'staff-1', 'cognito:groups': ['staff'] } } } } : {}) },
   headers, pathParameters: { number },
 });
 const patch = (number, body, staff = true) => ({
-  requestContext: { http: { method: 'PATCH' }, ...(staff ? { authorizer: { jwt: { claims: { sub: 'staff-1' } } } } : {}) },
+  requestContext: { http: { method: 'PATCH' }, ...(staff ? { authorizer: { jwt: { claims: { sub: 'staff-1', 'cognito:groups': ['staff'] } } } } : {}) },
   headers: { 'content-type': 'application/json' }, pathParameters: { number }, body: JSON.stringify(body),
 });
 const good = () => ({
@@ -302,4 +302,64 @@ test('MemoryStore contract', async () => {
   await assert.rejects(s.createOrder({ order: { number: 'PW-20261201-0002' } }, { idempotencyKey: 'i' }), ConflictError);
   assert.equal(await s.findByIdempotencyKey('i'), order.number);
   assert.equal(await s.getOrder('PW-20261201-0009'), null);
+});
+
+test('staff means a staff group, scope or listed IAM principal, not any authorizer', async () => {
+  const isStaff = makeIsStaff({ iamArns: ['arn:aws:iam::000000000000:user/ops'] });
+  const ev = (authorizer) => ({ requestContext: { authorizer } });
+  assert.equal(isStaff(ev({ jwt: { claims: { sub: 'customer-1' } } })), false);
+  assert.equal(isStaff(ev({ jwt: { claims: { 'cognito:groups': ['customers'] } } })), false);
+  assert.equal(isStaff(ev({ jwt: { claims: { 'cognito:groups': ['staff'] } } })), true);
+  assert.equal(isStaff(ev({ jwt: { claims: { 'cognito:groups': '[customers staff]' } } })), true);
+  assert.equal(isStaff(ev({ jwt: { claims: {}, scopes: ['pw/staff'] } })), true);
+  assert.equal(isStaff(ev({ jwt: { claims: { scope: 'openid pw/staff' } } })), true);
+  assert.equal(isStaff(ev({ iam: { userArn: 'arn:aws:iam::000000000000:user/other' } })), false);
+  assert.equal(isStaff(ev({ iam: { userArn: 'arn:aws:iam::000000000000:user/ops' } })), true);
+  assert.equal(isStaff(ev({ lambda: { staff: 'yes' } })), false);
+  assert.equal(isStaff(ev({ lambda: { staff: true } })), true);
+  assert.equal(isStaff({}), false);
+  assert.equal(isStaffFromEnv({ PW_STAFF_GROUP: 'ops' })(ev({ jwt: { claims: { 'cognito:groups': ['ops'] } } })), true);
+
+  const { h } = setup();
+  const a = json(await h.createOrder(post(good())));
+  const customer = { sub: 'customer-1' };
+  const pat = await h.updateStatus({ ...patch(a.number, { status: 'deposit_paid' }), requestContext: { http: { method: 'PATCH' }, authorizer: { jwt: { claims: customer } } } });
+  assert.equal(pat.statusCode, 403);
+  const g = await h.getOrder({ ...get(a.number), requestContext: { http: { method: 'GET' }, authorizer: { jwt: { claims: customer } } } });
+  assert.equal(g.statusCode, 404, 'a signed-in non-staff caller still needs the order token');
+});
+
+test('POST /orders is capped per source IP per day, before a number is spent', async () => {
+  const { h, store } = setup({ dailyOrdersPerCaller: 2 });
+  const from = (ip) => ({ ...post(good()), requestContext: { http: { method: 'POST', sourceIp: ip } } });
+  assert.equal((await h.createOrder(from('198.51.100.7'))).statusCode, 201);
+  assert.equal((await h.createOrder(from('198.51.100.7'))).statusCode, 201);
+  const third = await h.createOrder(from('198.51.100.7'));
+  assert.equal(third.statusCode, 429);
+  assert.equal(await store.nextCounter('20261201'), 3, 'the refused request did not use a number');
+  assert.equal((await h.createOrder(from('203.0.113.9'))).statusCode, 201);
+  assert.equal(sourceIp({ requestContext: { identity: { sourceIp: '192.0.2.1' } } }), '192.0.2.1');
+  assert.equal(sourceIp({}), '');
+  await assert.rejects(store.countRequest('not-hex', '20261201'));
+});
+
+test('an Idempotency-Key reused with a different body is a new order, not a replay', async () => {
+  const { h } = setup();
+  const a = json(await h.createOrder(post(good(), { 'idempotency-key': 'shared' })));
+  const other = { ...good(), client: { name: 'Someone Else', email: 'else@example.com' } };
+  const res = await h.createOrder(post(other, { 'idempotency-key': 'shared' }));
+  assert.equal(res.statusCode, 201);
+  const b = json(res);
+  assert.notEqual(b.number, a.number);
+  assert.equal(b.replayed, undefined);
+});
+
+test('DynamoDbStore.countRequest counts per bucket and day', async () => {
+  const doc = fakeDoc();
+  const store = new DynamoDbStore({ tableName: 'pw-orders', doc, now: () => Date.parse('2026-12-01T10:00:00Z') });
+  const b = hashToken('rate:198.51.100.7');
+  assert.equal(await store.countRequest(b, '20261201'), 1);
+  assert.equal(await store.countRequest(b, '20261201'), 2);
+  assert.equal(await store.countRequest(b, '20261202'), 1);
+  assert.ok(doc.items.has(`RATE#20261201#${b}`));
 });

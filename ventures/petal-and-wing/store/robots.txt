@@ -8,5 +8,6 @@ Disallow: /maker.html
 Disallow: /order-status.html
 Disallow: /checkout.html
 Disallow: /api/
+Disallow: /data/products.xml
 
 # Sitemap: line added when build-seo.mjs runs with --base-url or PW_SITE_URL.

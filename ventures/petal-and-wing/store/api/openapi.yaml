@@ -6,8 +6,13 @@ info:
     Order intake and tracking for made-to-order apparel and jewelry.
     Every price in a response is a planning estimate until a maker quotes in
     writing (`estimate: true`). Handlers: store/api/orders.mjs.
-    Staff routes require an API Gateway authorizer (JWT or IAM); the Lambda
-    holds no secrets.
+    Staff routes require an API Gateway authorizer (JWT or IAM), and the
+    Lambda also checks for a staff claim: the `staff` Cognito group or the
+    `pw/staff` scope (PW_STAFF_GROUP, PW_STAFF_SCOPE), or an IAM principal in
+    PW_STAFF_IAM_ARNS. Any other authorizer context is treated as a client.
+    POST /orders is capped at 20 requests per source IP per UTC day (429),
+    checked before an order number is used; route throttling or WAF in
+    front is still a required deploy step. The Lambda holds no secrets.
 servers:
   - url: https://api.example.invalid
     description: Placeholder. The real URL is set at deploy time, outside the repository.
@@ -28,7 +33,7 @@ paths:
         - name: Idempotency-Key
           in: header
           required: false
-          description: Any string up to 200 characters. A retry with the same key returns the first order's number (without the token) for 24 hours.
+          description: Any string up to 200 characters. A retry with the same key and the same body returns the first order's number (without the token) for 24 hours. The key is bound to the body, so the same key with a different body makes a new order.
           schema: { type: string, maxLength: 200 }
       requestBody:
         required: true
@@ -64,6 +69,7 @@ paths:
         '400': { $ref: '#/components/responses/Invalid' }
         '413': { $ref: '#/components/responses/Error' }
         '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /orders/{number}:
     get:
@@ -143,7 +149,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Checked by the API Gateway JWT authorizer (for example a Cognito user pool with a staff group), not by the Lambda.
+      description: Checked by the API Gateway JWT authorizer (for example a Cognito user pool with a staff group); the Lambda then requires the staff group or scope in the claims.
   parameters:
     Number:
       name: number
