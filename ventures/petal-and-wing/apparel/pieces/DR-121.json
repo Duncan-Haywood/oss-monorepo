@@ -423,6 +423,38 @@
           "labour_delta_minutes": 60
         }
       ]
+    },
+    {
+      "id": "embellishment_method",
+      "label": "Embellishment method",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand embellishment (as specified)",
+          "instructions": "Hand-sewn beads, sequins, crystals or embroidery as in the spec, by the factory's embroidery workshop."
+        },
+        {
+          "id": "machine",
+          "label": "Machine embroidery and hot-fix crystals",
+          "instructions": "Digitise the motif for multi-head machine embroidery; set crystals with hot-fix glue; hand-finish only edges and focal stones.",
+          "labour_delta_minutes": -4830,
+          "cost_delta": [
+            15,
+            60
+          ]
+        },
+        {
+          "id": "ready",
+          "label": "Ready-embellished fabric or appliques",
+          "instructions": "Cut the embellished areas from pre-beaded or sequinned fabric, or apply beaded lace appliques, matched to the motif; hand-tack at seams.",
+          "labour_delta_minutes": -5520,
+          "cost_delta": [
+            40,
+            180
+          ]
+        }
+      ]
     }
   ],
   "colourways": [

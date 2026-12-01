@@ -65,6 +65,8 @@
 //                                            already built this month is not charged again, so building, then
 //                                            saving, costs one unit
 //   GET    /v1/clients | POST /v1/clients {name, country?, vatId?, reference?}
+//   POST   /v1/clients/import?dryRun=1 {csv, update?}  -> {created, updated, skipped, errors, columns}
+//          a client list from a CSV export (pro/client-import.mjs); dryRun previews, writes nothing
 //   GET    /v1/clients/:id | DELETE /v1/clients/:id
 //   PATCH  /v1/clients/:id {name?, country?, vatId?, reference?, size?: "large"|"small"|"micro"|""}
 //          (size: the class for the client's e-invoicing start date, pro/mandate.mjs)
@@ -117,6 +119,7 @@ import { digestFrequency, digestLang, sendDigests, validPeriod } from "./digest.
 import { mailerFromEnv, message, normalizeEmail } from "./email.mjs";
 import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
+import { MAX_CSV_BYTES, matchClients, parseClientCsv } from "./client-import.mjs";
 import { clientSize } from "./mandate.mjs";
 import { draftFromPdf } from "./pdf-draft.mjs";
 import { reconcileJobs, runJobsOf } from "./progress.mjs";
@@ -968,6 +971,62 @@ export function createProHandler(deps = {}) {
         };
       }
       return { status: 200, body: dash };
+    }
+
+    if (p === "/v1/clients/import" && method === "POST") {
+      // A firm's client list in one go. Rows matching a client already there (by reference, else
+      // by name) are skipped, or with `update: true` given the row's non-empty values (an empty
+      // cell never blanks a field). New clients stop at the plan's limit; the rest are reported.
+      const body = json(await readBody(req, MAX_CSV_BYTES * 2));
+      if (typeof body.csv !== "string") throw new HttpError(400, "invalid", "csv must be the file's text.");
+      const dryRun = url.searchParams.get("dryRun") === "1" || body.dryRun === true;
+      const update = body.update === true;
+      const parsed = parseClientCsv(body.csv);
+      const fatal = parsed.errors.find((e) => e.line === 0 || e.code === "no_name_column");
+      if (fatal) throw new HttpError(400, fatal.code, fatal.message);
+      const existing = await store.listClients(account.id);
+      let count = existing.length;
+      /** @type {{ line: number, id: string | null, name: string }[]} */
+      const created = [];
+      /** @type {{ line: number, id: string, name: string, fields: string[] }[]} */
+      const updated = [];
+      /** @type {{ line: number, name: string, reason: "exists" | "duplicate" | "limit" | "unchanged" }[]} */
+      const skipped = [];
+      for (const { row, match, duplicate } of matchClients(parsed.rows, existing)) {
+        if (duplicate) {
+          skipped.push({ line: row.line, name: row.name, reason: "duplicate" });
+          continue;
+        }
+        if (match) {
+          if (!update) {
+            skipped.push({ line: row.line, name: row.name, reason: "exists" });
+            continue;
+          }
+          const old = existing.find((c) => c.id === match);
+          /** @type {Record<string, string>} */
+          const patch = {};
+          for (const f of /** @type {const} */ (["country", "vatId", "reference", "size"])) if (row[f] && row[f] !== (old?.[f] ?? "")) patch[f] = row[f];
+          if (!Object.keys(patch).length) {
+            skipped.push({ line: row.line, name: row.name, reason: "unchanged" });
+            continue;
+          }
+          if (!dryRun) await store.updateClient(account.id, match, { ...patch, ...(patch.size !== undefined ? { size: sizeOf(patch.size) } : {}) });
+          updated.push({ line: row.line, id: match, name: row.name, fields: Object.keys(patch) });
+          continue;
+        }
+        if (count >= plan.clients) {
+          skipped.push({ line: row.line, name: row.name, reason: "limit" });
+          continue;
+        }
+        count++;
+        const fields = { name: row.name, country: row.country, vatId: row.vatId, reference: row.reference, size: sizeOf(row.size) };
+        const client = dryRun ? null : await store.createClient(account.id, fields);
+        created.push({ line: row.line, id: client?.id ?? null, name: row.name });
+      }
+      return {
+        status: dryRun ? 200 : 201,
+        body: { dryRun, created, updated, skipped, errors: parsed.errors, columns: parsed.columns, limit: plan.clients },
+      };
     }
 
     if (p === "/v1/clients") {

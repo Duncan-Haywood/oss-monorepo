@@ -1,4 +1,4 @@
-// Petal & Wing landing page (store/index.html).
+// Für Leya landing page (store/index.html).
 //
 // Pure helpers are exported (and tested in home.test.mjs); the DOM wiring at
 // the bottom runs only in a browser. It fills four slots in index.html from
@@ -18,10 +18,10 @@ import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 
 export const EXAMPLE_ID = 'DR-001';
-export const EXAMPLE_ROUTE = 'atelier_one_off';
+export const EXAMPLE_ROUTE = 'mtm_factory';
 export const FEATURED_COUNT = 6;
 // One piece from each category first, in this order, so the row shows range.
-export const CATEGORY_ORDER = ['dress', 'top', 'trouser', 'knit', 'skirt', 'lounge', 'outerwear', 'suit'];
+export const CATEGORY_ORDER = ['dress', 'shoe', 'outerwear', 'bag', 'top', 'skirt', 'trouser', 'knit', 'lounge', 'suit'];
 
 const CATEGORY_LABEL = {
   dress: 'Dresses', top: 'Tops', trouser: 'Trousers', knit: 'Knitwear', skirt: 'Skirts',
@@ -122,7 +122,8 @@ export function costPlusExample(cat, env, { id = EXAMPLE_ID, config = null } = {
       { label: 'Trims and findings', range: pair('trims') },
       { label: 'Labour', range: pair('labour') },
       { label: 'Workshop overhead', range: pair('overhead') },
-      { label: 'Pattern, toile and fitting', range: pair('setup_share') },
+      { label: 'Pattern from your fit block', range: pair('setup_share') },
+      { label: 'Freight', range: pair('freight') },
     ],
     unitCost,
     markup: { low: mLow, def: mDef, high: mHigh },

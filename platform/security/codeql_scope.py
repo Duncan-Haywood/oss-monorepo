@@ -13,7 +13,7 @@ What it does: on a pull request whose every changed file is inside
 `ventures/<slug>/` (plus the few generated or record files a venture PR
 also carries, FAST_LANE_EXTRA), the javascript-typescript and python
 analyses are limited to the touched venture folders, the ventures that
-reach into them as `../<slug>/`, and an anchor file so the language always
+reach into them as `../<slug>/`, and an anchor folder so the language always
 has some code to extract. Anything else -- a change under platform/,
 .github/, portfolio/, prompts/, a root file, more than MAX_VENTURES
 ventures, the `actions` language, a push to main, the weekly schedule --
@@ -54,11 +54,14 @@ FAST_LANE_EXTRA = re.compile(
     r"|portfolio/monetization/verticals\.json"
     r"|prompts/runs/[^/]+\.json")
 SCOPED_LANGUAGES = {"javascript-typescript", "python"}
-# One small file per language, always analysed, so a scoped database is never
-# empty (CodeQL fails a language it finds no code for).
+# One small folder, always analysed, so a scoped database is never empty
+# (CodeQL fails a language it finds no code for). A folder, not a file: the
+# Python extractor reads every `paths:` entry as a directory and died with
+# NotADirectoryError on a file entry (PR #20943, 2026-12-01).
+ANCHOR_DIR = "platform/security/codeql-anchor"
 ANCHORS = {
-    "javascript-typescript": "platform/security/codeql-anchor.mjs",
-    "python": "platform/security/codeql_scope.py",
+    "javascript-typescript": ANCHOR_DIR,
+    "python": ANCHOR_DIR,
 }
 # A sweep across many ventures is a refactor, not a venture change: full run.
 MAX_VENTURES = 12

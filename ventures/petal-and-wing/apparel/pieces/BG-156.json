@@ -1,418 +1,450 @@
 {
- "id": "BG-156",
- "name": "Cream floral eyelet-canvas half-moon shoulder bag",
- "category": "bag",
- "occasion": [
-  "day",
-  "resort",
-  "travel"
- ],
- "description": "Compact half-moon shoulder bag in cream cotton canvas printed with an original watercolour wild-rose spray and scattered with tiny embroidered eyelets, piped all round in baby-pink leather. A short flap with a soft double-wave lower edge closes with a hidden magnet and a small round stud; a pink leather crescent band wraps the base. A short pink leather shoulder strap clips to silver rings.",
- "design_details": [
-  "Body 25 x 18 x 6 cm: straight top edge and a full half-moon base, symmetrical left to right",
-  "Front flap drop about 6 cm at CF with a double-wave lower edge (two shallow scallops meeting at a centre dip), piped in pink leather",
-  "Original printed motif: loose watercolour dog-roses in pink and coral with butter-yellow centres, sage leaves and tiny yellow buds, sparse on a cream ground; one large bloom placed on the right of the flap, one on the lower left body",
-  "Scattered broderie-style eyelets (3-4 mm) in cream thread across the canvas, about 1 per 15 sq cm",
-  "Baby-pink 3 mm leather piping on every outer seam and the flap edge",
-  "Pink smooth leather crescent band across the base, about 4 cm deep at the centre",
-  "Hidden magnetic snap under the flap with a 9 mm polished silver round stud on the flap face",
-  "Pink leather strap 2.2 cm wide, 22 cm drop, on silver swivel clips and 20 mm O-rings at the top corners",
-  "Back exterior slip pocket with thumb notch; one inner slip pocket"
- ],
- "flats": {
-  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M62 176 C66 70 234 70 238 176\" stroke-width=\"1.5\"/><path d=\"M74 172 C78 84 222 84 226 172\" stroke-width=\"1.5\"/><path d=\"M68 172 C72 77 228 77 232 172\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 C254 262 214 306 150 306 C86 306 46 262 48 186 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 C247 258 210 299 150 299 C90 299 53 258 54 192 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M70 262 C104 280 196 280 230 262\" stroke-width=\"1.6\"/><path d=\"M74 268 C106 285 194 285 226 268\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"252\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"112\" cy=\"258\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"256\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"222\" cy=\"248\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"266\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"168\" cy=\"262\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"96\" cy=\"236\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"206\" cy=\"238\" r=\"1.8\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 L252 220 C232 236 206 236 186 228 C172 240 128 240 114 228 C94 236 68 236 48 220 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 L246 217 C228 230 206 230 186 222 C170 233 130 233 114 222 C94 230 72 230 54 217 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"226\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"82\" cy=\"206\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"122\" cy=\"214\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"176\" cy=\"206\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"216\" cy=\"212\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"224\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
-  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M62 176 C66 70 234 70 238 176\" stroke-width=\"1.5\"/><path d=\"M74 172 C78 84 222 84 226 172\" stroke-width=\"1.5\"/><path d=\"M68 172 C72 77 228 77 232 172\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 C254 262 214 306 150 306 C86 306 46 262 48 186 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 C247 258 210 299 150 299 C90 299 53 258 54 192 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M70 262 C104 280 196 280 230 262\" stroke-width=\"1.6\"/><path d=\"M74 268 C106 285 194 285 226 268\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M78 204 L222 204 L222 248 C190 258 110 258 78 248 Z\" stroke-width=\"1.1\"/><path d=\"M78 210 L222 210\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M143 204 C143 213 157 213 157 204\" stroke-width=\"1\"/><circle cx=\"80\" cy=\"252\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"112\" cy=\"258\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"256\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"222\" cy=\"248\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"266\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"168\" cy=\"262\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"96\" cy=\"236\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"206\" cy=\"238\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"224\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
-  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 120 L260 120 L260 210 C222 238 184 236 160 224\" fill=\"#fff\" stroke-width=\"2.4\"/><path d=\"M48 128 L252 128 L252 205 C220 228 186 228 162 216\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"170\" r=\"22\" stroke-width=\"1.2\"/><circle cx=\"110\" cy=\"170\" r=\"7\" stroke-width=\"1\"/><path d=\"M110 148 L110 163 M110 177 L110 192 M88 170 L103 170 M117 170 L132 170\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"150\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"200\" cy=\"168\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"226\" cy=\"146\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"182\" cy=\"190\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"70\" cy=\"140\" r=\"3\" stroke-width=\"0.9\"/><path d=\"M60 290 C80 270 120 270 140 290 C120 310 80 310 60 290 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"100\" cy=\"290\" r=\"6\" stroke-width=\"1.2\"/><path d=\"M180 270 L240 270 L240 320 L180 320 Z\" stroke-width=\"1.2\"/><circle cx=\"210\" cy=\"295\" r=\"12\" stroke-width=\"1.2\"/><circle cx=\"210\" cy=\"295\" r=\"4\" stroke-width=\"1\"/></svg>"
- },
- "base_size": "ONE",
- "size_range": [
-  "ONE"
- ],
- "materials": [
-  {
-   "role": "shell",
-   "name": "Cotton canvas, digitally printed and eyelet-embroidered",
-   "composition": "100% cotton canvas",
-   "weight": "300-340 gsm",
-   "width_cm": 140,
-   "consumption": 0.45,
-   "unit": "m",
-   "est_cost_per_unit": [
-    14,
-    32
-   ],
-   "notes": "Includes placement waste for the two hero blooms; printed then eyelet-embroidered by the metre before cutting. Price range covers printing and eyelet work; get a quote.",
-   "alternatives": [
-    "Cotton-linen canvas",
-    "Cotton twill"
-   ]
+  "id": "BG-156",
+  "name": "Cream floral eyelet-canvas half-moon shoulder bag",
+  "category": "bag",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Compact half-moon shoulder bag in cream cotton canvas printed with an original watercolour wild-rose spray and scattered with tiny embroidered eyelets, piped all round in baby-pink leather. A short flap with a soft double-wave lower edge closes with a hidden magnet and a small round stud; a pink leather crescent band wraps the base. A short pink leather shoulder strap clips to silver rings.",
+  "design_details": [
+    "Body 25 x 18 x 6 cm: straight top edge and a full half-moon base, symmetrical left to right",
+    "Front flap drop about 6 cm at CF with a double-wave lower edge (two shallow scallops meeting at a centre dip), piped in pink leather",
+    "Original printed motif: loose watercolour dog-roses in pink and coral with butter-yellow centres, sage leaves and tiny yellow buds, sparse on a cream ground; one large bloom placed on the right of the flap, one on the lower left body",
+    "Scattered broderie-style eyelets (3-4 mm) in cream thread across the canvas, about 1 per 15 sq cm",
+    "Baby-pink 3 mm leather piping on every outer seam and the flap edge",
+    "Pink smooth leather crescent band across the base, about 4 cm deep at the centre",
+    "Hidden magnetic snap under the flap with a 9 mm polished silver round stud on the flap face",
+    "Pink leather strap 2.2 cm wide, 22 cm drop, on silver swivel clips and 20 mm O-rings at the top corners",
+    "Back exterior slip pocket with thumb notch; one inner slip pocket"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M62 176 C66 70 234 70 238 176\" stroke-width=\"1.5\"/><path d=\"M74 172 C78 84 222 84 226 172\" stroke-width=\"1.5\"/><path d=\"M68 172 C72 77 228 77 232 172\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 C254 262 214 306 150 306 C86 306 46 262 48 186 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 C247 258 210 299 150 299 C90 299 53 258 54 192 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M70 262 C104 280 196 280 230 262\" stroke-width=\"1.6\"/><path d=\"M74 268 C106 285 194 285 226 268\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"80\" cy=\"252\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"112\" cy=\"258\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"256\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"222\" cy=\"248\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"266\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"168\" cy=\"262\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"96\" cy=\"236\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"206\" cy=\"238\" r=\"1.8\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 L252 220 C232 236 206 236 186 228 C172 240 128 240 114 228 C94 236 68 236 48 220 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 L246 217 C228 230 206 230 186 222 C170 233 130 233 114 222 C94 230 72 230 54 217 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"226\" r=\"4.5\" fill=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"82\" cy=\"206\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"122\" cy=\"214\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"176\" cy=\"206\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"216\" cy=\"212\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"224\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M62 176 C66 70 234 70 238 176\" stroke-width=\"1.5\"/><path d=\"M74 172 C78 84 222 84 226 172\" stroke-width=\"1.5\"/><path d=\"M68 172 C72 77 228 77 232 172\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M48 186 L252 186 C254 262 214 306 150 306 C86 306 46 262 48 186 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M54 192 L246 192 C247 258 210 299 150 299 C90 299 53 258 54 192 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M70 262 C104 280 196 280 230 262\" stroke-width=\"1.6\"/><path d=\"M74 268 C106 285 194 285 226 268\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M78 204 L222 204 L222 248 C190 258 110 258 78 248 Z\" stroke-width=\"1.1\"/><path d=\"M78 210 L222 210\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M143 204 C143 213 157 213 157 204\" stroke-width=\"1\"/><circle cx=\"80\" cy=\"252\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"112\" cy=\"258\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"190\" cy=\"256\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"222\" cy=\"248\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"140\" cy=\"266\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"168\" cy=\"262\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"96\" cy=\"236\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"206\" cy=\"238\" r=\"1.8\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"182\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"224\" y=\"164\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 120 L260 120 L260 210 C222 238 184 236 160 224\" fill=\"#fff\" stroke-width=\"2.4\"/><path d=\"M48 128 L252 128 L252 205 C220 228 186 228 162 216\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"110\" cy=\"170\" r=\"22\" stroke-width=\"1.2\"/><circle cx=\"110\" cy=\"170\" r=\"7\" stroke-width=\"1\"/><path d=\"M110 148 L110 163 M110 177 L110 192 M88 170 L103 170 M117 170 L132 170\" stroke-width=\"0.8\"/><circle cx=\"170\" cy=\"150\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"200\" cy=\"168\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"226\" cy=\"146\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"182\" cy=\"190\" r=\"3\" stroke-width=\"0.9\"/><circle cx=\"70\" cy=\"140\" r=\"3\" stroke-width=\"0.9\"/><path d=\"M60 290 C80 270 120 270 140 290 C120 310 80 310 60 290 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"100\" cy=\"290\" r=\"6\" stroke-width=\"1.2\"/><path d=\"M180 270 L240 270 L240 320 L180 320 Z\" stroke-width=\"1.2\"/><circle cx=\"210\" cy=\"295\" r=\"12\" stroke-width=\"1.2\"/><circle cx=\"210\" cy=\"295\" r=\"4\" stroke-width=\"1\"/></svg>"
   },
-  {
-   "role": "trim leather",
-   "name": "Smooth baby-pink calf (piping, base band, strap, tabs)",
-   "composition": "Chrome-tanned calf",
-   "weight": "0.8-1.0 mm",
-   "consumption": 3.0,
-   "unit": "sq_ft",
-   "est_cost_per_unit": [
-    8,
-    16
-   ],
-   "notes": "Piping strips cut on the length; band and strap from the best part of the skin."
-  },
-  {
-   "role": "lining",
-   "name": "Cotton sateen",
-   "composition": "100% cotton",
-   "width_cm": 145,
-   "consumption": 0.4,
-   "unit": "m",
-   "est_cost_per_unit": [
-    6,
-    12
-   ]
-  },
-  {
-   "role": "reinforcement",
-   "name": "Woven fusible plus non-woven bag stiffener",
-   "composition": "Cotton woven fusible; polyester non-woven",
-   "consumption": 0.5,
-   "unit": "m",
-   "est_cost_per_unit": [
-    4,
-    9
-   ],
-   "notes": "Fusible on all canvas panels; stiffener on flap and body front/back only so the curve keeps its shape."
-  }
- ],
- "trims": [
-  {
-   "name": "Piping cord",
-   "spec": "3 mm cotton piping cord, wrapped in leather",
-   "qty": 2.2,
-   "placement": "Outer seams and flap edge (metres)",
-   "est_cost_each": [
-    0.3,
-    1
-   ]
-  },
-  {
-   "name": "Magnetic snap",
-   "spec": "18 mm sew-in or prong magnetic snap, nickel-free",
-   "qty": 1,
-   "placement": "Under flap / body front",
-   "est_cost_each": [
-    0.8,
-    3
-   ]
-  },
-  {
-   "name": "Decorative stud",
-   "spec": "9 mm polished silver round dome stud, screw back",
-   "qty": 1,
-   "placement": "Flap CF",
-   "est_cost_each": [
-    0.5,
-    2
-   ]
-  },
-  {
-   "name": "O-rings",
-   "spec": "20 mm polished silver cast O-ring",
-   "qty": 2,
-   "placement": "Top corners",
-   "est_cost_each": [
-    0.8,
-    3
-   ]
-  },
-  {
-   "name": "Swivel snap clips",
-   "spec": "Polished silver 15 mm swivel clips",
-   "qty": 2,
-   "placement": "Strap ends",
-   "est_cost_each": [
-    1.5,
-    5
-   ]
-  },
-  {
-   "name": "Edge paint",
-   "spec": "Pale pink edge paint",
-   "qty": 1,
-   "est_cost_each": [
-    1,
-    3
-   ]
-  },
-  {
-   "name": "Thread",
-   "spec": "Bonded nylon Tex 45, ivory and pale pink",
-   "qty": 1,
-   "est_cost_each": [
-    2,
-    5
-   ]
-  }
- ],
- "construction": [
-  {
-   "area": "Cutting",
-   "spec": "Place the two hero blooms per marker (right flap, lower left body). Fuse all canvas panels with woven fusible; add stiffener to flap and front/back body. Leather piping strips 22 mm wide, skived to 0.4 mm along both edges."
-  },
-  {
-   "area": "Flap",
-   "spec": "Canvas flap and lining flap sewn right sides together with leather piping sandwiched in, turned, edge pressed; stud set before lining closes; topstitched 4 mm inside the piping."
-  },
-  {
-   "area": "Body",
-   "spec": "Pink leather base band appliqued to front and back panels (edge turned 4 mm, topstitched 2 mm). Front and back joined to a 6 cm gusset with leather piping in both seams, turned. Gusset tapers to 4 cm at the top corners."
-  },
-  {
-   "area": "Hardware",
-   "spec": "O-rings held in 2-layer leather tabs stitched into the top-corner seams and riveted through a leather backer; magnetic snap set with backing washer and a leather patch on the inside."
-  },
-  {
-   "area": "Strap",
-   "spec": "Pink calf folded to 2.2 cm over a 1 mm nylon reinforcement, edges painted, stitched both sides at 3 mm, ends looped through swivel clips and box-stitched."
-  },
-  {
-   "area": "Lining and finish",
-   "spec": "Cotton sateen lining with one slip pocket, dropped in, top edge faced with pink calf and topstitched. Back slip pocket built into the back panel before assembly."
-  }
- ],
- "pom": [
-  {
-   "code": "A",
-   "name": "Width",
-   "how": "Across the top edge, piping to piping",
-   "base": 25,
-   "tol": 0.5,
-   "grade": 0
-  },
-  {
-   "code": "B",
-   "name": "Height",
-   "how": "Top edge to lowest point of the curve at CF",
-   "base": 18,
-   "tol": 0.5,
-   "grade": 0
-  },
-  {
-   "code": "C",
-   "name": "Depth",
-   "how": "Gusset width at the base",
-   "base": 6,
-   "tol": 0.3,
-   "grade": 0
-  },
-  {
-   "code": "D",
-   "name": "Flap drop",
-   "how": "Top edge to lowest flap point, beside CF dip",
-   "base": 6,
-   "tol": 0.3,
-   "grade": 0
-  },
-  {
-   "code": "E",
-   "name": "Strap drop",
-   "how": "Top edge of bag to inside top of strap, held upright",
-   "base": 22,
-   "tol": 0.5,
-   "grade": 0
-  },
-  {
-   "code": "F",
-   "name": "Strap width",
-   "how": "Across strap at centre",
-   "base": 2.2,
-   "tol": 0.1,
-   "grade": 0
-  },
-  {
-   "code": "G",
-   "name": "Base band depth",
-   "how": "Lower band seam to base at CF",
-   "base": 4,
-   "tol": 0.3,
-   "grade": 0
-  }
- ],
- "tailoring_options": [
-  {
-   "id": "size",
-   "label": "Size",
-   "default": "medium",
-   "choices": [
+  "base_size": "ONE",
+  "size_range": [
+    "ONE"
+  ],
+  "materials": [
     {
-     "id": "small",
-     "label": "Small (21 x 15 x 5 cm)",
-     "instructions": "Scale pattern 84%; keep piping, stud and ring sizes.",
-     "pom_delta": {
-      "A": -4,
-      "B": -3,
-      "C": -1,
-      "D": -1,
-      "G": -0.5
-     },
-     "material_delta": -0.08,
-     "labour_delta_minutes": -25
+      "role": "shell",
+      "name": "Cotton canvas, digitally printed and eyelet-embroidered",
+      "composition": "100% cotton canvas",
+      "weight": "300-340 gsm",
+      "width_cm": 140,
+      "consumption": 0.45,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        32
+      ],
+      "notes": "Includes placement waste for the two hero blooms; printed then eyelet-embroidered by the metre before cutting. Price range covers printing and eyelet work; get a quote.",
+      "alternatives": [
+        "Cotton-linen canvas",
+        "Cotton twill"
+      ]
     },
     {
-     "id": "medium",
-     "label": "Medium (base)"
+      "role": "trim leather",
+      "name": "Smooth baby-pink calf (piping, base band, strap, tabs)",
+      "composition": "Chrome-tanned calf",
+      "weight": "0.8-1.0 mm",
+      "consumption": 3.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        8,
+        16
+      ],
+      "notes": "Piping strips cut on the length; band and strap from the best part of the skin."
     },
     {
-     "id": "large",
-     "label": "Large (30 x 22 x 7 cm)",
-     "instructions": "Scale pattern 120%; add a zipped inner pocket.",
-     "pom_delta": {
-      "A": 5,
-      "B": 4,
-      "C": 1,
-      "D": 1.5,
-      "G": 0.8
-     },
-     "material_delta": 0.12,
-     "labour_delta_minutes": 35,
-     "cost_delta": [
-      3,
-      8
-     ]
+      "role": "lining",
+      "name": "Cotton sateen",
+      "composition": "100% cotton",
+      "width_cm": 145,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ]
+    },
+    {
+      "role": "reinforcement",
+      "name": "Woven fusible plus non-woven bag stiffener",
+      "composition": "Cotton woven fusible; polyester non-woven",
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ],
+      "notes": "Fusible on all canvas panels; stiffener on flap and body front/back only so the curve keeps its shape."
     }
-   ]
-  },
-  {
-   "id": "strap",
-   "label": "Strap",
-   "default": "short",
-   "choices": [
+  ],
+  "trims": [
     {
-     "id": "short",
-     "label": "Short shoulder strap, 22 cm drop (base)"
+      "name": "Piping cord",
+      "spec": "3 mm cotton piping cord, wrapped in leather",
+      "qty": 2.2,
+      "placement": "Outer seams and flap edge (metres)",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
     },
     {
-     "id": "long",
-     "label": "Shoulder strap, 30 cm drop",
-     "instructions": "Lengthen strap by 16 cm total (8 cm drop).",
-     "pom_delta": {
-      "E": 8
-     },
-     "labour_delta_minutes": 5
+      "name": "Magnetic snap",
+      "spec": "18 mm sew-in or prong magnetic snap, nickel-free",
+      "qty": 1,
+      "placement": "Under flap / body front",
+      "est_cost_each": [
+        0.8,
+        3
+      ]
     },
     {
-     "id": "both",
-     "label": "Add a 120 cm adjustable crossbody strap",
-     "instructions": "Second strap in pink calf, 2 cm, silver buckle and two swivel clips.",
-     "labour_delta_minutes": 50,
-     "cost_delta": [
-      8,
-      18
-     ]
+      "name": "Decorative stud",
+      "spec": "9 mm polished silver round dome stud, screw back",
+      "qty": 1,
+      "placement": "Flap CF",
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    },
+    {
+      "name": "O-rings",
+      "spec": "20 mm polished silver cast O-ring",
+      "qty": 2,
+      "placement": "Top corners",
+      "est_cost_each": [
+        0.8,
+        3
+      ]
+    },
+    {
+      "name": "Swivel snap clips",
+      "spec": "Polished silver 15 mm swivel clips",
+      "qty": 2,
+      "placement": "Strap ends",
+      "est_cost_each": [
+        1.5,
+        5
+      ]
+    },
+    {
+      "name": "Edge paint",
+      "spec": "Pale pink edge paint",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 45, ivory and pale pink",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
     }
-   ]
-  },
-  {
-   "id": "surface",
-   "label": "Body surface",
-   "default": "printed_eyelet",
-   "choices": [
+  ],
+  "construction": [
     {
-     "id": "printed_eyelet",
-     "label": "Printed canvas with eyelets (base)"
+      "area": "Cutting",
+      "spec": "Place the two hero blooms per marker (right flap, lower left body). Fuse all canvas panels with woven fusible; add stiffener to flap and front/back body. Leather piping strips 22 mm wide, skived to 0.4 mm along both edges."
     },
     {
-     "id": "printed",
-     "label": "Printed canvas, no eyelets",
-     "instructions": "Omit eyelet embroidery; lining shows less, use cream lining.",
-     "labour_delta_minutes": -10,
-     "cost_delta": [
-      0,
-      0
-     ]
+      "area": "Flap",
+      "spec": "Canvas flap and lining flap sewn right sides together with leather piping sandwiched in, turned, edge pressed; stud set before lining closes; topstitched 4 mm inside the piping."
     },
     {
-     "id": "leather",
-     "label": "All-over pale-pink smooth calf",
-     "instructions": "Cut body and flap in calf with leatherboard on base; piping in cream calf for contrast.",
-     "material_delta": -0.45,
-     "labour_delta_minutes": 30,
-     "cost_delta": [
-      30,
-      70
-     ]
+      "area": "Body",
+      "spec": "Pink leather base band appliqued to front and back panels (edge turned 4 mm, topstitched 2 mm). Front and back joined to a 6 cm gusset with leather piping in both seams, turned. Gusset tapers to 4 cm at the top corners."
+    },
+    {
+      "area": "Hardware",
+      "spec": "O-rings held in 2-layer leather tabs stitched into the top-corner seams and riveted through a leather backer; magnetic snap set with backing washer and a leather patch on the inside."
+    },
+    {
+      "area": "Strap",
+      "spec": "Pink calf folded to 2.2 cm over a 1 mm nylon reinforcement, edges painted, stitched both sides at 3 mm, ends looped through swivel clips and box-stitched."
+    },
+    {
+      "area": "Lining and finish",
+      "spec": "Cotton sateen lining with one slip pocket, dropped in, top edge faced with pink calf and topstitched. Back slip pocket built into the back panel before assembly."
     }
-   ]
-  },
-  {
-   "id": "hardware",
-   "label": "Hardware finish",
-   "default": "silver",
-   "choices": [
+  ],
+  "pom": [
     {
-     "id": "silver",
-     "label": "Polished silver (base)"
+      "code": "A",
+      "name": "Width",
+      "how": "Across the top edge, piping to piping",
+      "base": 25,
+      "tol": 0.5,
+      "grade": 0
     },
     {
-     "id": "gold",
-     "label": "Brushed light gold",
-     "instructions": "All hardware in light-gold plated brass, nickel-free.",
-     "cost_delta": [
-      0,
-      6
-     ]
+      "code": "B",
+      "name": "Height",
+      "how": "Top edge to lowest point of the curve at CF",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "C",
+      "name": "Depth",
+      "how": "Gusset width at the base",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Flap drop",
+      "how": "Top edge to lowest flap point, beside CF dip",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Strap drop",
+      "how": "Top edge of bag to inside top of strap, held upright",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Strap width",
+      "how": "Across strap at centre",
+      "base": 2.2,
+      "tol": 0.1,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Base band depth",
+      "how": "Lower band seam to base at CF",
+      "base": 4,
+      "tol": 0.3,
+      "grade": 0
     }
-   ]
-  }
- ],
- "colourways": [
-  "Cream with pink roses / baby-pink leather / silver",
-  "Ivory with blue forget-me-nots / powder-blue leather / silver",
-  "Cream with lilac sweet peas / lilac leather / gold"
- ],
- "mtm_measurements": [
-  "Preferred strap drop (worn under the arm)",
-  "Height",
-  "Carry side",
-  "Items to fit (phone size, cardholder)"
- ],
- "labour_minutes": [
-  480,
-  720
- ],
- "environments": {
-  "atelier_one_off": {
-   "notes": "Leather goods workshop comfortable with mixed canvas-and-leather work and leather piping on curves. Mock up in plain calico with real piping to check the half-moon curve sits smooth and the flap clears the stud."
+  ],
+  "tailoring_options": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": "medium",
+      "choices": [
+        {
+          "id": "small",
+          "label": "Small (21 x 15 x 5 cm)",
+          "instructions": "Scale pattern 84%; keep piping, stud and ring sizes.",
+          "pom_delta": {
+            "A": -4,
+            "B": -3,
+            "C": -1,
+            "D": -1,
+            "G": -0.5
+          },
+          "material_delta": -0.08,
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "medium",
+          "label": "Medium (base)"
+        },
+        {
+          "id": "large",
+          "label": "Large (30 x 22 x 7 cm)",
+          "instructions": "Scale pattern 120%; add a zipped inner pocket.",
+          "pom_delta": {
+            "A": 5,
+            "B": 4,
+            "C": 1,
+            "D": 1.5,
+            "G": 0.8
+          },
+          "material_delta": 0.12,
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            3,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "label": "Strap",
+      "default": "short",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Short shoulder strap, 22 cm drop (base)"
+        },
+        {
+          "id": "long",
+          "label": "Shoulder strap, 30 cm drop",
+          "instructions": "Lengthen strap by 16 cm total (8 cm drop).",
+          "pom_delta": {
+            "E": 8
+          },
+          "labour_delta_minutes": 5
+        },
+        {
+          "id": "both",
+          "label": "Add a 120 cm adjustable crossbody strap",
+          "instructions": "Second strap in pink calf, 2 cm, silver buckle and two swivel clips.",
+          "labour_delta_minutes": 50,
+          "cost_delta": [
+            8,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "label": "Body surface",
+      "default": "printed_eyelet",
+      "choices": [
+        {
+          "id": "printed_eyelet",
+          "label": "Printed canvas with eyelets (base)"
+        },
+        {
+          "id": "printed",
+          "label": "Printed canvas, no eyelets",
+          "instructions": "Omit eyelet embroidery; lining shows less, use cream lining.",
+          "labour_delta_minutes": -10,
+          "cost_delta": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "leather",
+          "label": "All-over pale-pink smooth calf",
+          "instructions": "Cut body and flap in calf with leatherboard on base; piping in cream calf for contrast.",
+          "material_delta": -0.45,
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            30,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware finish",
+      "default": "silver",
+      "choices": [
+        {
+          "id": "silver",
+          "label": "Polished silver (base)"
+        },
+        {
+          "id": "gold",
+          "label": "Brushed light gold",
+          "instructions": "All hardware in light-gold plated brass, nickel-free.",
+          "cost_delta": [
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embellishment_method",
+      "label": "Embellishment method",
+      "default": "hand",
+      "choices": [
+        {
+          "id": "hand",
+          "label": "Hand embellishment (as specified)",
+          "instructions": "Hand-sewn beads, sequins, crystals or embroidery as in the spec, by the factory's embroidery workshop."
+        },
+        {
+          "id": "machine",
+          "label": "Machine embroidery and hot-fix crystals",
+          "instructions": "Digitise the motif for multi-head machine embroidery; set crystals with hot-fix glue; hand-finish only edges and focal stones.",
+          "labour_delta_minutes": -252,
+          "cost_delta": [
+            15,
+            60
+          ]
+        },
+        {
+          "id": "ready",
+          "label": "Ready-embellished fabric or appliques",
+          "instructions": "Cut the embellished areas from pre-beaded or sequinned fabric, or apply beaded lace appliques, matched to the motif; hand-tack at seams.",
+          "labour_delta_minutes": -288,
+          "cost_delta": [
+            40,
+            180
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Cream with pink roses / baby-pink leather / silver",
+    "Ivory with blue forget-me-nots / powder-blue leather / silver",
+    "Cream with lilac sweet peas / lilac leather / gold"
+  ],
+  "mtm_measurements": [
+    "Preferred strap drop (worn under the arm)",
+    "Height",
+    "Carry side",
+    "Items to fit (phone size, cardholder)"
+  ],
+  "labour_minutes": [
+    480,
+    720
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Leather goods workshop comfortable with mixed canvas-and-leather work and leather piping on curves. Mock up in plain calico with real piping to check the half-moon curve sits smooth and the flap clears the stud."
+    },
+    "mtm_factory": {
+      "notes": "Small-batch handbag factory; approve a print strike-off and an eyelet sample on the actual canvas before cutting. Piping on a tight curve needs clipping and is the main reject risk."
+    },
+    "bulk_factory": {
+      "notes": "Standard handbag line; printed and eyelet-embroidered canvas is ordered by the metre, so the MOQ is set by the print mill. Bloom placement needs a marker per panel.",
+      "moq": [
+        50,
+        200
+      ]
+    }
   },
-  "mtm_factory": {
-   "notes": "Small-batch handbag factory; approve a print strike-off and an eyelet sample on the actual canvas before cutting. Piping on a tight curve needs clipping and is the main reject risk."
+  "qc": [
+    "Hero blooms placed per marker within 1 cm",
+    "Piping even, no puckers or flat spots on the curve; leather piping joins hidden at the base",
+    "Eyelets clean, no frayed holes; no eyelet within 1 cm of a seam",
+    "Flap closes with the magnet centred, stud straight",
+    "Strap and clips pass a 10 kg pull test",
+    "Dimensions within tolerance on POM A-G"
+  ],
+  "care": "Spot clean canvas with a damp cloth and mild soap; keep leather dry; do not machine wash; store stuffed in the dust bag away from sunlight to keep the cream ground from yellowing.",
+  "labels": "Woven label and care/content label in the inner pocket; no exterior logo.",
+  "packaging": "Stuffed with tissue, stud and hardware wrapped, in a cotton dust bag and a rigid box.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShzo1MIRF8e7Dzq7AXYR1_MkmrbN5SbdMQHS7ahkLGYSyLs0/ (purses-08.jpg)",
+    "ip_notes": "The pin shows a branded saddle bag: its protected trade dress is the asymmetric saddle body with the kidney-shaped flap, the two hanging leather straps and the dangling initial-letter charm, plus the brand's printed floral artwork. This design keeps the mood (cream floral canvas with eyelets, baby-pink leather piping, pink leather base accent, silver hardware, short pink shoulder strap, similar size) but changes: a symmetrical half-moon body instead of the saddle shape; a short straight flap with a double-wave edge instead of the saddle flap; no hanging straps and no letter charm (hidden magnet plus a plain round stud); round O-rings instead of the pin's fittings; a crescent base band instead of the corner patch; an original watercolour dog-rose print; no logo or brand name."
   },
-  "bulk_factory": {
-   "notes": "Standard handbag line; printed and eyelet-embroidered canvas is ordered by the metre, so the MOQ is set by the print mill. Bloom placement needs a marker per panel.",
-   "moq": [
-    50,
-    200
-   ]
-  }
- },
- "qc": [
-  "Hero blooms placed per marker within 1 cm",
-  "Piping even, no puckers or flat spots on the curve; leather piping joins hidden at the base",
-  "Eyelets clean, no frayed holes; no eyelet within 1 cm of a seam",
-  "Flap closes with the magnet centred, stud straight",
-  "Strap and clips pass a 10 kg pull test",
-  "Dimensions within tolerance on POM A-G"
- ],
- "care": "Spot clean canvas with a damp cloth and mild soap; keep leather dry; do not machine wash; store stuffed in the dust bag away from sunlight to keep the cream ground from yellowing.",
- "labels": "Woven label and care/content label in the inner pocket; no exterior logo.",
- "packaging": "Stuffed with tissue, stud and hardware wrapped, in a cotton dust bag and a rigid box.",
- "inspiration": {
-  "source": "https://www.pinterest.com/pin/e1_AfqPShzo1MIRF8e7Dzq7AXYR1_MkmrbN5SbdMQHS7ahkLGYSyLs0/ (purses-08.jpg)",
-  "ip_notes": "The pin shows a branded saddle bag: its protected trade dress is the asymmetric saddle body with the kidney-shaped flap, the two hanging leather straps and the dangling initial-letter charm, plus the brand's printed floral artwork. This design keeps the mood (cream floral canvas with eyelets, baby-pink leather piping, pink leather base accent, silver hardware, short pink shoulder strap, similar size) but changes: a symmetrical half-moon body instead of the saddle shape; a short straight flap with a double-wave edge instead of the saddle flap; no hanging straps and no letter charm (hidden magnet plus a plain round stud); round O-rings instead of the pin's fittings; a crescent base band instead of the corner patch; an original watercolour dog-rose print; no logo or brand name."
- },
- "open_questions": [
-  "Commission the original dog-rose artwork and approve a strike-off on canvas.",
-  "Confirm the eyelet embroidery is done by the metre (mill) or per panel (embroiderer): affects cost and MOQ."
- ]
+  "open_questions": [
+    "Commission the original dog-rose artwork and approve a strike-off on canvas.",
+    "Confirm the eyelet embroidery is done by the metre (mill) or per panel (embroiderer): affects cost and MOQ."
+  ]
 }

@@ -325,3 +325,113 @@ export function objectivesCsv(objectives: readonly QualityObjectiveLike[]): stri
       ]);
   return `${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
+
+// ---- objectives that fill themselves from the NCR log ----
+// Three objectives most shops track are already in the NCR log: how many NCRs were raised, how many
+// pieces were found wrong, and what they cost. An objective can take its monthly results from the
+// log instead of being typed in. Only months that have ended are filled (a running figure for the
+// current month would read as "met" for an at-most target until the month's NCRs came in), from the
+// objective's first month to the month it was retired. A month with no NCRs is a real zero, not a
+// gap: the log is the record. The figure counts NCRs by the day the parts were found.
+
+export const OBJECTIVE_FEEDS = ["manual", "ncr_count", "ncr_pieces", "ncr_cost"] as const;
+export type ObjectiveFeed = (typeof OBJECTIVE_FEEDS)[number];
+export type NcrFeed = Exclude<ObjectiveFeed, "manual">;
+
+export const FEED_LABEL: Record<ObjectiveFeed, string> = {
+  manual: "Typed in each month",
+  ncr_count: "NCRs raised (from the NCR log)",
+  ncr_pieces: "Pieces found nonconforming (from the NCR log)",
+  ncr_cost: "Cost of nonconforming parts (from the NCR log)",
+};
+
+/** What the form fills in when a feed is picked; the shop can still change all of it. */
+export const FEED_DEFAULTS: Record<NcrFeed, { measure: string; unit: string }> = {
+  ncr_count: { measure: "NCRs logged with a found date in the month", unit: "NCRs" },
+  ncr_pieces: {
+    measure: "Pieces found nonconforming in the month (the quantity on each NCR)",
+    unit: "pieces",
+  },
+  ncr_cost: {
+    measure: "Cost recorded on NCRs found in the month, in the shop's currency",
+    unit: "",
+  },
+};
+
+export interface FeedNcr {
+  ref: string;
+  foundOn: string;
+  quantity: number;
+  costCents: number | null;
+}
+
+const refsListed = (refs: string[]) =>
+  refs.length > 3 ? `${refs.slice(0, 3).join(", ")} and ${refs.length - 3} more` : refs.join(", ");
+
+/** One ended month's figure for a feed, with a note saying which NCRs it came from. */
+export function feedMonth(
+  feed: NcrFeed,
+  ncrs: readonly FeedNcr[],
+  month: string,
+): { value: number; note: string } {
+  const found = ncrs.filter((n) => monthOf(n.foundOn) === month);
+  if (!found.length) return { value: 0, note: "From the NCR log: no NCRs found this month." };
+  const refs = found.map((n) => n.ref);
+  const which = `${plural(found.length, "NCR")} (${refsListed(refs)})`;
+  if (feed === "ncr_count") return { value: found.length, note: `From the NCR log: ${which}.` };
+  if (feed === "ncr_pieces")
+    return {
+      value: found.reduce((s, n) => s + n.quantity, 0),
+      note: `From the NCR log: ${which}.`,
+    };
+  const costed = found.filter((n) => n.costCents !== null);
+  const cents = costed.reduce((s, n) => s + (n.costCents as number), 0);
+  const uncosted = found.length - costed.length;
+  return {
+    value: cents / 100,
+    note: `From the NCR log: ${which}${uncosted ? `; ${uncosted} with no cost recorded, counted as nothing` : ""}.`,
+  };
+}
+
+/**
+ * Every result a fed objective should hold today: one per ended month from its first month to the
+ * month it was retired (the latest MAX_OBJECTIVE_RESULTS of them). A corrective action already
+ * raised on a month stays linked to it.
+ */
+export function feedResults(
+  o: Pick<QualityObjectiveFields, "startMonth" | "retiredOn"> & {
+    results: readonly MonthlyResult[];
+  },
+  feed: NcrFeed,
+  ncrs: readonly FeedNcr[],
+  today: string,
+): MonthlyResult[] {
+  if (!isMonth(o.startMonth)) return [];
+  const current = monthOf(today);
+  let last = current;
+  if (o.retiredOn && monthOf(o.retiredOn) < last) last = monthOf(o.retiredOn);
+  const months = monthsBetween(o.startMonth, last).filter((m) => m < current);
+  const refs = new Map(
+    o.results.flatMap((r) => (r.correctiveActionRef ? [[r.month, r.correctiveActionRef]] : [])),
+  );
+  return months.slice(-MAX_OBJECTIVE_RESULTS).map((month) => {
+    const ref = refs.get(month);
+    return { month, ...feedMonth(feed, ncrs, month), ...(ref ? { correctiveActionRef: ref } : {}) };
+  });
+}
+
+/** Whether two result lists say the same thing (so a sync writes only when the log changed). */
+export function sameResults(a: readonly MonthlyResult[], b: readonly MonthlyResult[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((r, i) => {
+      const s = b[i] as MonthlyResult;
+      return (
+        r.month === s.month &&
+        r.value === s.value &&
+        r.note === s.note &&
+        (r.correctiveActionRef ?? "") === (s.correctiveActionRef ?? "")
+      );
+    })
+  );
+}

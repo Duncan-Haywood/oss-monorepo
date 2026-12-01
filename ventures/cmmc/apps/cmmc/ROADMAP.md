@@ -13,23 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
-- Implemented with no evidence (2026-12-01, evidence-per-control-implemented-without-evidence, every plan): the
-  "evidence per control" growth topic, started where the ISO side already was. The clause checklist has flagged
-  "in place with no evidence file" since 2026-11-25; the CMMC requirements, the wedge, had no such check, so a shop
-  could mark all 110 implemented, see a score, and meet the gap at the assessment. `evidenceCoverage` (pure,
-  `src/shared/controls/evidence-coverage.ts`) lists the requirements whose status is "implemented" with no
-  uploaded or linked file and no kept artifact (not applicable needs a reason, not a file, so it is left out); for Level 2
-  a file on the Level 1 requirement mapped to the same NIST number counts, so a shop that started on Level 1 is
-  not told to upload twice. `evidenceCountsByControl` (services/evidence) counts per requirement in SQL, no names
-  leave the query. `GET /score` returns `evidenceCoverage` beside the score (which it never changes); the
-  dashboard shows the first eight with a link to the requirements, and the requirements list gains an
-  "Implemented, no evidence" filter. Marketing site's features list says so. Tests:
-  `src/shared/controls/evidence-coverage.test.ts`, `test/worker/evidence-coverage.test.ts` (uploads, kept
-  artifacts, another org's files never counted), `views/Dashboard.test.tsx`. Not done: evidence per assessment
-  objective (a file tagged to 3.1.1[a] rather than the requirement), files attached through other tabs (a
-  policy's or provider's file counts only when it is on or linked to the requirement), and the line in the SSP's
-  self-assessment summary, left out because the SSP goes to the assessor.
-
+- Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
+  readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
+  An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
+  pieces found nonconforming (the NCR quantity) or cost of nonconforming parts (cents / 100, uncosted NCRs
+  counted as nothing and said so in the note). `quality_objective.feed`, migration 0032; `feed` on POST/PATCH.
+  Every ended month from the first month to the retired month takes the log's figure by found date (the current
+  month waits until it ends, so an at-most target is not "met" on the 3rd); a month with no NCRs is a zero. The
+  results are stored and re-derived on every read of the register, the CSV and the management review
+  (`syncFed`, written only when a figure changed, not audited; the switch is), so an NCR edited or backdated
+  shows at once; a corrective action raised on a run of missed months keeps its link. Typed results are refused
+  (409) on a fed objective; switching back to typed keeps the log's figures. Picking a feed on the form fills
+  the log's measure and unit and an at-most target. `feedMonth`/`feedResults` in
+  `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
+  `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
+  time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
 - NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
   ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
   worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import
@@ -91,6 +89,23 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   order (dates, held, present, inputs, decisions, actions), recalculated in LibreOffice in seven cases. Linked
   from home, what it does and the 2026-11-28 management review post. Not done: an import of past reviews from
   the file into the Mgmt review tab (no shop has asked), and AS9100's on-time delivery input as its own row.
+
+- Implemented with no evidence (2026-12-01, evidence-per-control-implemented-without-evidence, every plan): the
+  "evidence per control" growth topic, started where the ISO side already was. The clause checklist has flagged
+  "in place with no evidence file" since 2026-11-25; the CMMC requirements, the wedge, had no such check, so a shop
+  could mark all 110 implemented, see a score, and meet the gap at the assessment. `evidenceCoverage` (pure,
+  `src/shared/controls/evidence-coverage.ts`) lists the requirements whose status is "implemented" with no
+  uploaded or linked file and no kept artifact (not applicable needs a reason, not a file, so it is left out); for Level 2
+  a file on the Level 1 requirement mapped to the same NIST number counts, so a shop that started on Level 1 is
+  not told to upload twice. `evidenceCountsByControl` (services/evidence) counts per requirement in SQL, no names
+  leave the query. `GET /score` returns `evidenceCoverage` beside the score (which it never changes); the
+  dashboard shows the first eight with a link to the requirements, and the requirements list gains an
+  "Implemented, no evidence" filter. Marketing site's features list says so. Tests:
+  `src/shared/controls/evidence-coverage.test.ts`, `test/worker/evidence-coverage.test.ts` (uploads, kept
+  artifacts, another org's files never counted), `views/Dashboard.test.tsx`. Not done: evidence per assessment
+  objective (a file tagged to 3.1.1[a] rather than the requirement), files attached through other tabs (a
+  policy's or provider's file counts only when it is on or linked to the requirement), and the line in the SSP's
+  self-assessment summary, left out because the SSP goes to the assessor.
 
 - Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
   counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,

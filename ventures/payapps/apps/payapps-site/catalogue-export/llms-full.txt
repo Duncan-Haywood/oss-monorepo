@@ -310,6 +310,7 @@ Keep the papers a GC asks for besides insurance in one place: contractor's licen
 - A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
 - "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
 - It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+- The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
 
 [More on licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
@@ -484,7 +485,7 @@ Built · in testing
 Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.
 
 - Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded
-- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason
+- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping
 - Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check
 - A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it
 - Add and deduct alternates, numbered on the proposal with a box for the GC to tick; when you win, the accepted ones decide the job's schedule of values
@@ -2072,7 +2073,7 @@ Built · in testing
 
 # Estimates and proposals that become the job
 
-Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values; with job costing (Crew and up), each line's cost budget comes from the bid and each sub's quote becomes a subcontract on the job.
+Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values; with job costing (Crew and up), each line's cost budget comes from the bid, each sub's quote becomes a subcontract on the job and each supplier's or rental house's quote a purchase order, material with its sales tax.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Festimates)
 
@@ -2081,7 +2082,7 @@ Price a bid from labor, material, equipment and subcontract lines rolled into bi
 Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.
 
 - Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded
-- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason
+- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping
 - Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check
 - A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it
 - Add and deduct alternates, numbered on the proposal with a box for the GC to tick; when you win, the accepted ones decide the job's schedule of values
@@ -2526,6 +2527,7 @@ Keep the papers a GC asks for besides insurance in one place: contractor's licen
 - A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
 - "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
 - It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+- The OSHA 300 log itself: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
 
 ## Plans
 

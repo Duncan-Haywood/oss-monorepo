@@ -85,6 +85,11 @@ const documentsRoute = createRoute({
   path: "/orgs/$orgId/documents",
   component: lazyRouteComponent(() => import("./pages/documents"), "DocumentsPage"),
 });
+const oshaLogRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/orgs/$orgId/osha-log",
+  component: lazyRouteComponent(() => import("./pages/osha-log"), "OshaLogPage"),
+});
 const subInsuranceRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orgs/$orgId/sub-insurance",
@@ -182,6 +187,7 @@ export const router = createRouter({
     teamRoute,
     insuranceRoute,
     documentsRoute,
+    oshaLogRoute,
     subInsuranceRoute,
     quickbooksRoute,
     projectRoute,

@@ -1,6 +1,6 @@
 {"client": {"name": "Sample Client", "size": "M", "measurements": {"Full bust": 91, "Underbust": 76, "Waist": 70, "High hip": 86, "Full hip": 98, "Height (with shoes worn)": 172}},
- "route": "atelier_one_off", "markup": 0.5,
+ "route": "mtm_factory", "markup": 0.5,
  "lines": [
-  {"piece": "DR-001", "colour": "Black", "qty": 1, "options": {"length": "maxi", "back": "low", "lining": "silk_habotai"}},
-  {"piece": "DR-001", "colour": "Champagne", "qty": 2, "options": {"length": "knee"}, "route": "mtm_factory"}
+  {"piece": "DR-001", "colour": "Black", "qty": 1, "options": {"length": "maxi", "back": "low", "lining": "silk_habotai"}, "route": "atelier_one_off"},
+  {"piece": "DR-001", "colour": "Champagne", "qty": 2, "options": {"length": "knee"}}
  ]}

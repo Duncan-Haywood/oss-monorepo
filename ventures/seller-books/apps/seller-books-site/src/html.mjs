@@ -178,6 +178,7 @@ ${stackTables(page.body)}
       <a href="${href("/storage-unit-taxes")}">Storage unit taxes</a>
       <a href="${href("/trading-card-taxes")}">Trading card taxes</a>
       <a href="${href("/unsold-inventory")}">Unsold inventory</a>
+      <a href="${href("/reseller-no-receipts")}">No receipts</a>
       <a href="${href("/ticket-resale-taxes")}">Ticket resale taxes</a>
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
       <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
@@ -194,6 +195,7 @@ ${stackTables(page.body)}
       <a href="${href("/reseller-tax-deductions")}">Reseller tax deductions</a>
       <a href="${href("/reseller-sales-tax")}">Sales tax for resellers</a>
       <a href="${href("/quarterly-estimated-tax")}">Quarterly estimated tax</a>
+      <a href="${href("/reseller-tax-calendar")}">Reseller tax calendar</a>
       <a href="${href("/self-employment-tax")}">Self-employment tax</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>

@@ -1296,7 +1296,7 @@ test("the wall sheathing page: FAQ matches its data and the stated figures are w
   const b = run({ windows: 6, doors: 2 });
   assert.equal(b.summary.sheets, 32); assert.equal(Math.round(b.summary.areaBought), 1152); assert.equal(Math.round(b.summary.areaCovered), 923); assert.equal(Math.round(b.summary.waste * 100), 20); // 33 sheets before 2026-11-26, when openings were centred too close together
   const c = run({ windows: 6, doors: 2, orientation: "horizontal" });
-  assert.equal(c.summary.sheets, 27); assert.equal(c.summary.panels, 38); assert.equal(c.order.label, "4x12");
+  assert.equal(c.summary.sheets, 38); assert.equal(c.summary.panels, 52); assert.equal(c.order.label, "4x8"); assert.equal(Math.round(c.summary.areaBought), 1216); // 27 sheets of 4x12 (1,296 sq ft) until 2026-12-01, when a 1/8 in rip kerf stopped being charged between strips
   // an 8 ft wall is 97-1/8 in: one 4x8 sheet cannot cover it
   const h8 = houseSheathingPlan({ length: 480, width: 288, height: "8ft", windows: 0, doors: 0, sheetLength: 96 });
   assert.equal(sheathe(h8.plan, takeoff(h8.plan)).ok, false);

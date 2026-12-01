@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { updateProjectSchema } from "./api/schemas";
 import {
   LATE_INTEREST_PRESETS,
   type LateInterestTerms,
@@ -101,6 +102,22 @@ describe("parseRatePct and rateLabel", () => {
     expect(parseRatePct("1e1", "year")).toBeUndefined();
     expect(parseRatePct("0", "month")).toBeUndefined();
     expect(parseRatePct("1.555", "month")).toBeUndefined();
+  });
+
+  it("caps a monthly rate at 5% and a yearly one at 60%, the caps themselves allowed", () => {
+    expect(parseRatePct("5", "month")).toBe(500);
+    expect(parseRatePct("5.01", "month")).toBeUndefined();
+    expect(parseRatePct("60", "year")).toBe(6000);
+    expect(parseRatePct("60.01", "year")).toBeUndefined();
+  });
+
+  it("keeps the rate's source to MAX_LATE_INTEREST_SOURCE (200) characters on save", () => {
+    expect(updateProjectSchema.safeParse({ lateInterestSource: "x".repeat(200) }).success).toBe(
+      true,
+    );
+    expect(updateProjectSchema.safeParse({ lateInterestSource: "x".repeat(201) }).success).toBe(
+      false,
+    );
   });
 
   it("says the rate in words", () => {

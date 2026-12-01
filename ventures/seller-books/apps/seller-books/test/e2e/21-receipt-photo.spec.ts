@@ -56,10 +56,12 @@ test("opening the photo picker starts loading the OCR engine before a photo is c
     page.waitForEvent("filechooser"),
     lotForm.getByText("Fill from a receipt photo").click(),
   ]);
-  await expect.poll(() => ocrFiles.some((p) => p.endsWith("/ocr/worker.min.js"))).toBe(true);
-  await expect.poll(() => ocrFiles.some((p) => p.includes("/ocr/core/"))).toBe(true);
+  // Under a versioned directory (vite.config.ts, OCR_DIR): /ocr/tesseract-<v>-eng-<v>/...
+  const engineWorker = /\/ocr\/[^/]+\/worker\.min\.js$/;
+  await expect.poll(() => ocrFiles.some((p) => engineWorker.test(p))).toBe(true);
+  await expect.poll(() => ocrFiles.some((p) => /\/ocr\/[^/]+\/core\//.test(p))).toBe(true);
   await chooser.setFiles({ name: "thrift.jpg", mimeType: "image/jpeg", buffer: PHOTO });
   await expect(lotForm.getByPlaceholder(/Total cost/)).toHaveValue("21.41", { timeout: 90_000 });
   // One engine: the read reused the one the picker started.
-  expect(ocrFiles.filter((p) => p.endsWith("/ocr/worker.min.js"))).toHaveLength(1);
+  expect(ocrFiles.filter((p) => engineWorker.test(p))).toHaveLength(1);
 });

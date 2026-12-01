@@ -14,6 +14,7 @@ const otd: ObjectiveItem = {
   owner: "Dana",
   startMonth: "2026-01",
   retiredOn: null,
+  feed: "manual",
   results: [{ month: "2026-10", value: 93, note: "" }],
   standing: {
     met: 0,
@@ -101,6 +102,44 @@ describe("ObjectivesCard", () => {
       target: 2,
       unit: "%",
       startMonth: "2026-01",
+    });
+  });
+
+  it("adds an objective that fills from the NCR log, with the log's measure and unit", async () => {
+    const { calls } = setup(true, []);
+    await screen.findByText(/No objectives yet/);
+    fireEvent.click(screen.getByText("Add an objective"));
+    fireEvent.change(screen.getByLabelText(/Results come from/), {
+      target: { value: "ncr_cost" },
+    });
+    fireEvent.change(screen.getByLabelText("Objective"), { target: { value: "Scrap cost" } });
+    fireEvent.change(screen.getByLabelText("Target"), { target: { value: "500" } });
+    fireEvent.click(screen.getByText("Add objective"));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toMatchObject({
+      title: "Scrap cost",
+      feed: "ncr_cost",
+      direction: "at_most",
+      unit: "",
+      measure: "Cost recorded on NCRs found in the month, in the shop's currency",
+      target: 500,
+    });
+  });
+
+  it("shows a fed objective's months without the typing form, and switches it back", async () => {
+    const fed: ObjectiveItem = { ...otd, feed: "ncr_count", unit: "NCRs" };
+    const { calls } = setup(true, [fed]);
+    expect(await screen.findByText(/Fills itself from the NCR log/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Results"));
+    expect(screen.queryByText("Save")).toBeNull();
+    expect(screen.queryByText("Remove")).toBeNull();
+    vi.stubGlobal("confirm", () => true);
+    fireEvent.change(screen.getByLabelText(/Results come from/), { target: { value: "manual" } });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]).toMatchObject({
+      url: "/api/orgs/org_1/quality-objectives/qob_1",
+      method: "PATCH",
+      body: { feed: "manual" },
     });
   });
 

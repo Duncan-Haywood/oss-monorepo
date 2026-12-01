@@ -21,8 +21,8 @@ export const ESTIMATE_NOTE = 'A planning estimate until a maker confirms in writ
 
 // Plain-words explanation of each making route (the env's own `who` text is longer).
 export const ROUTE_BLURBS = {
-  atelier_one_off: 'One maker cuts and sews your piece by hand from a pattern drafted to your measurements, with a toile and a fitting. Best fit, highest labour cost.',
-  mtm_factory: 'A made-to-measure workshop adjusts a graded base pattern to your measurements. Lower labour cost; a toile only on the first order of a style.',
+  mtm_factory: 'Made to measure in a factory from your fit block, sewn with the rest of your order in one batch. The default: lowest cost for a one-off.',
+  atelier_one_off: 'Atelier finish: a local dressmaker or tailor works from your fit block and fits this piece in person. For hand finishing and statement pieces.',
   bulk_factory: 'A production run of graded sizes. Setup is shared across a minimum run (about 50 units), so it only pays for group or repeat orders.',
 };
 
@@ -315,6 +315,32 @@ export function routesHTML(env, cfg) {
     }).join('')}</fieldset>`;
 }
 
+/** Label for the per-piece setup row, by route (no toile per piece: fit is settled once, on the fit block). */
+export function setupLabel(q) {
+  if (q.qty > 1 || q.route === 'bulk_factory') return 'Pattern and setup (share per piece)';
+  if (q.route === 'atelier_one_off') return 'Pattern from your fit block and a fitting for this piece';
+  return 'Pattern from your fit block';
+}
+
+/**
+ * The one-time fit block at the store's markup, as an estimate range, or null
+ * when this piece's category does not need one (shoes, bags, accessories) or
+ * the planning file has none. Charged once, on a client's first garment order.
+ */
+export function fitBlockRange(env, piece = null, markup = null) {
+  const fb = env && env.order_level && env.order_level.fit_block;
+  if (!fb || !Array.isArray(fb.cost)) return null;
+  if (piece && Array.isArray(fb.applies_to_categories) && !fb.applies_to_categories.includes(piece.category)) return null;
+  const m = markupOf(env, markup);
+  return [cents(fb.cost[0] * (1 + m)), cents(fb.cost[1] * (1 + m))];
+}
+
+export function fitBlockNoteHTML(env, piece = null, markup = null) {
+  const r = fitBlockRange(env, piece, markup);
+  if (!r) return '';
+  return `<p class="field__hint pd-fitblock"><strong>Fit block, once:</strong> your first garment order also carries a one-time fit block of about ${esc(formatRange(r))} (estimate): a measurement review, a bodice, skirt and trouser toile, one fitting, and your corrected block saved. Every later piece is cut from it, so it is not added to each piece.</p>`;
+}
+
 export function breakdownHTML(q) {
   if (!q) return '<p class="muted">Price on request.</p>';
   const b = q.breakdown;
@@ -325,7 +351,7 @@ export function breakdownHTML(q) {
   ${row('Trims and hardware', b.trims)}
   ${row('Making (labour)', b.labour)}
   ${row('Workshop overhead', b.overhead)}
-  ${row(q.qty > 1 || q.route === 'bulk_factory' ? 'Pattern and setup (share per piece)' : 'Pattern, toile and fitting', b.setup)}
+  ${row(setupLabel(q), b.setup)}
   ${row('Our cost per piece', b.cost)}
   ${row(`Our margin (cost plus ${pct}%)`, b.margin)}
   <dt class="summary__total">Price per piece (estimate)</dt><dd class="summary__total">${esc(formatRange(q.unit))}</dd>
@@ -402,7 +428,7 @@ export async function init(doc = document) {
   if (!piece || piece.kind !== 'apparel') {
     status.hidden = true;
     $('#pd-missing').hidden = false;
-    doc.title = 'Piece not found | Petal & Wing';
+    doc.title = 'Piece not found | Für Leya';
     return;
   }
 
@@ -414,7 +440,7 @@ export async function init(doc = document) {
   let cfg = normalizeConfig(piece, q0, env);
 
   // static content
-  doc.title = `${piece.name} | Petal & Wing`;
+  doc.title = `${piece.name} | Für Leya`;
   const metaDesc = $('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute('content', `${piece.name}: made to your measurements, priced at cost plus ${Math.round(markupOf(env, priceOpts.markup) * 100)}%. ${piece.description}`.slice(0, 300));
   $('#pd-eyebrow').textContent = [categoryLabel(piece.category), (piece.occasion || []).map(cap).join(', ')].filter(Boolean).join(' · ');
@@ -474,7 +500,7 @@ export async function init(doc = document) {
       $('#pd-sticky-price').textContent = 'Price on request';
     }
     $('#pd-price-note').textContent = `Cost plus ${pct}%. ${ESTIMATE_NOTE}`;
-    setHTML($('#pd-breakdown'), breakdownHTML(q));
+    setHTML($('#pd-breakdown'), breakdownHTML(q) + (q ? fitBlockNoteHTML(env, piece, priceOpts.markup) : ''));
     const bulkWarn = $('#pd-bulk-note');
     const runQty = env?.environments?.bulk_factory?.default_run_qty;
     bulkWarn.hidden = !(cfg.route === 'bulk_factory' && runQty && cfg.qty < runQty);
