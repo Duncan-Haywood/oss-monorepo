@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Counterfeit parts front door (2026-12-01, counterfeit-parts-prevention, marketing site): the "counterfeit-parts register
+  on the 8.1.4 row" from ISO 9001 part 3's Next item, started as a free page and workbook rather than an app feature nobody
+  has asked for yet. `/counterfeit-parts-prevention` says which rules reach a small shop (FAR 52.246-26 for any item, bar
+  stock and fasteners included, flowed down for higher-level quality and critical items and not for commercial products;
+  DFARS 252.246-7008 and -7007 for electronic parts, 7007 only from CAS-covered primes and never in small business
+  set-asides), the 60-day notice and GIDEP report, and the twelve 7007(c) areas as an outline for a small shop's
+  procedure, all quoted from eCFR text saved in `apps/cmmc-site/fixtures/counterfeit/` (hash-pinned). The free
+  `counterfeit-parts-register.xlsx` keeps suspect items with their report-by date and a check, sources in the 7008 order,
+  and alert screening. `apps/cmmc-site/src/counterfeit-parts.mjs`, `test/counterfeit-parts.test.mjs` (LibreOffice
+  recalculation). Not done: a register inside the app (the 8.1.4 row takes the file as evidence today), if aerospace
+  shops ask; the GIDEP report itself stays with the shop.
+
 - Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
   counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,
   the getting-started checklist counted across organizations (reached and stalled per step, all and created in the
