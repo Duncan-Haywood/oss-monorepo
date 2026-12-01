@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycemNmAFF6u8bSf17L",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T11:38:52Z",
+  "ended": "2026-12-01T11:47:32Z",
+  "wall_minutes": 8.92,
+  "tokens_in": 5221235,
+  "tokens_out": 34516,
+  "cost_usd": 2.7721,
+  "tool_calls": 49,
+  "task": "Front-door page for bet #1 (PayApps): mobilization billing guide with a step and cap calculator",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21034",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 10,
+  "outcome": "success",
+  "errors": [
+    "check_csv_formula_guard.py flagged mobilization.mjs before the guard comment was added; fixed in the same commit"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets led with DEPLOY RED for seller-books, but PR #21023 already owned the fix and was 11 minutes old with queued checks. It took three API calls to work out that there was nothing for this run to do; the line could say how fresh the named PR is."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "Adding a page means touching nav.mjs GROUPS, industry-construction.mjs, sitemap.xml, the hand-written llms.txt entry, the README table and two literal lists in page.test.mjs (the no-network module list and FAQ_PAGES). Only the first two are named in nav.mjs's header comment."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The prompt says the DEPLOY RED item comes first. PR #21023 already owned it, so I left the deploy to that PR as --bets itself suggests.",
+      "did": "Followed the Start here line instead: a front-door page for bet #1.",
+      "result": "Shipped the page; no duplicate work on the deploy fix."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No separate post or agent doc. The page is itself the customer-facing SEO piece (tagged to the product line's front door), and a new short post would go against the 2026-11-24 consolidation direction.",
+      "did": "Updated the README table and llms.txt entry instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/mobilization-billing.html (customer guide, front door for PayApps)",
+    "ventures/pay-app-guides/README.md row"
+  ],
+  "goal": "$10k MRR: traffic to PayApps from searches subcontractors make",
+  "notes": "Security queue empty (15 claimed). No ideas pending. Route: ventures/1 by draw. Local verification: mobilization + page + cta + doc-counts tests 58 pass; run_venture_tests pay-app-guides pass; unwired_checks 341/344 (3 skipped: missing npm packages); platform/pages industry*.test 73 pass; Playwright phone smoke on the example ($19,200.00 allowed, $1,200.00 this period, $4,800.00 left, 54.82% earned), no page errors, no horizontal scroll. The example's steps are labelled made up; no agency schedule is quoted, because none was read this session.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5f3f498a-9d42-51d7-834f-9c1141ea8267",
+    "transcripts": 1,
+    "first": "2026-12-01T11:38:52Z",
+    "last": "2026-12-01T11:47:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 89,
+        "output": 34516,
+        "thinking": 5264,
+        "cache_read": 5088171,
+        "cache_write_5m": 0,
+        "cache_write_1h": 132975,
+        "api_equivalent_usd": 2.7721,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 89,
+      "output": 34516,
+      "thinking": 5264,
+      "cache_read": 5088171,
+      "cache_write_5m": 0,
+      "cache_write_1h": 132975,
+      "api_equivalent_usd": 2.7721,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 45,
+      "Write": 4
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.92,
+      "active_minutes": 8.92,
+      "model_minutes": 5.06,
+      "tool_minutes": 3.85,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "researching, writing and testing a guide page with a calculator, from comparable allowance page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 180.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
