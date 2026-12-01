@@ -393,6 +393,11 @@ describe("state bond claims", () => {
       ) ?? "";
     expect(passed).toMatch(/^Kentucky lien on public funds step passed on 2026-09-29/);
     expect(passed).toContain("what is left on the lien.");
+    // Red team 2026-12-01: `retainageHeldCents > 0` -> `> 1` escaped; a single held cent is retainage.
+    const cent =
+      stateBondText(ky, { outstandingCents: 0, retainageHeldCents: 1 }, "2026-09-20", "second") ??
+      "";
+    expect(cent).toContain("$0.01 of retainage is still held on this job");
   });
 
   it("Kentucky: the filing day entered ends the filing step and dates the six-month suit", () => {

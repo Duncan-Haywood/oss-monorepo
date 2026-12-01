@@ -2,7 +2,7 @@
 title: "France's e-reporting file (Flux 10): what the official controls miss"
 seo_title: "France Flux 10 e-reporting: checking the file before the PPF"
 date: 2026-11-17
-tags: [einvoice-preflight, ventures]
+tags: [einvoice-preflight, ventures, france, e-invoicing]
 description: "E-Invoice Preflight now reads France's Flux 10 e-reporting file and runs the PPF's controls offline. A 20% VAT line with 0.00 VAT passes all 150 of them."
 ---
 
@@ -40,6 +40,16 @@ The more useful result is the list of broken files that neither engine flags. Th
 The tool's own checks, FR-F10-101 to FR-F10-107, catch each of these. The ones that are a judgment call are warnings, not errors. For example, a daily B2C total is the sum of many receipts, each rounded on its own, so the VAT check allows half a cent per sale counted before it says anything.
 
 Two quirks in the official set are worth knowing too, though we left them alone. A report period whose end date equals its start date is refused (G6.25 wants the end strictly after the start), so a one-day period fails. And every 10.1 invoice must carry a buyer company id (G6.28).
+
+## Update, 1 December 2026: a French page for the business, and one crash fixed
+
+The readers above are mostly integrators. The business owner searching "e-reporting" wants something else first: am I in scope, from when, and what goes wrong. So there is now a page in French, [E-reporting : ce que votre plateforme transmet pour vous](https://marisstella.app/einvoice-preflight/facture-electronique-e-reporting.html). It gives the three parts of the reform and the dates as impots.gouv.fr states them (1 September 2026 for large and mid-sized companies, 1 September 2027 for SMEs and micro-businesses, with consumer-only sellers "a minima" in scope). It also gives what the DGFiP's start-up guide says to do when a report goes out late: a temporary e-reporting problem does not invalidate the invoices, and the catch-up has to be checked, not sent in bulk.
+
+It does not give the reporting frequencies. They depend on the VAT regime and are set by articles 41 septies J to P of annex IV to the CGI, which the guide cites. Légifrance was not reachable from where this was written, so the page sends the reader to their platform for their own schedule rather than copying a table we could not check.
+
+The page's table is a new, smaller bench (`ereporting-bench.mjs`): the three example files and 16 mistakes a spreadsheet or an export makes easily, each run through the official controls and the tool's own. Ten are refused, with the code the platform will quote: a day's VAT that does not add up (G1.53), a decimal comma (G1.14), `TLB` instead of `TLB1` (G1.68), dashed dates (G1.09), a one-day period (G6.25), the company's SIREN given as the sender (G6.22), both reports in one file (G6.29), a foreign buyer with no id (G6.28), a corrective invoice with no original (G1.32), a negative payment (G1.16). Six pass, and the tool's own checks flag each of them: 31 November, VAT that is not base times rate, a day or a payment outside the period, a SIREN or a French VAT number with the wrong key. The page's test binds every row to the bench.
+
+Writing the bench found a bug. A file carrying both a transactions report and a payments report did not get the G6.29 message it deserves. The summary line read its totals as payments and threw, so the user saw "Cannot read properties of undefined" instead. Such a file is now read from its transactions report, as the reader already did, and the official control names the problem. The fix is in both editions.
 
 ## Limits
 

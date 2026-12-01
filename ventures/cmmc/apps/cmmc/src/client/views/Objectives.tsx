@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { ShipmentsImport } from "./ShipmentsImport";
 
 export interface ObjectiveItem {
   id: string;
@@ -58,7 +59,7 @@ export function lastMonth(today: string): string {
 }
 
 const EXAMPLES = [
-  "On-time delivery: orders shipped on or before the promised date, at least 95%",
+  "On-time delivery: orders shipped on or before the promised date, at least 95% (from your ERP's shipments file)",
   "Customer returns: parts returned / parts shipped, at most 500 ppm",
   "First article passed first time, at least 90%",
   "Scrap cost, at most a set amount a month (fills itself from the NCR log)",
@@ -98,7 +99,8 @@ export function ObjectivesCard({ orgId, canRecord }: { orgId: string; canRecord:
         Record them here and the management review's quality objectives input fills itself in for
         its period: months met, the latest result, and months with nothing recorded. NCR counts,
         pieces found wrong and scrap cost can fill themselves from the NCR log each month, and
-        calibrations done on time and gauges found out of tolerance from the gauge list.
+        calibrations done on time and gauges found out of tolerance from the gauge list. On-time
+        delivery can be worked out from the shipments file your ERP exports.
       </p>
       {data && data.items.length === 0 && (
         <p className="mb-3 text-sm text-stone-600">
@@ -186,6 +188,7 @@ function ObjectiveRow({
 }) {
   const url = `/api/orgs/${orgId}/quality-objectives/${o.id}`;
   const [open, setOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
   // Months as YYYY-MM compare as strings: the later of last month and the first month.
   const [month, setMonth] = useState(() => [lastMonth(today), o.startMonth].sort()[1] ?? "");
   const [value, setValue] = useState("");
@@ -324,6 +327,27 @@ function ObjectiveRow({
               </button>
             </form>
           )}
+          {!fed &&
+            !o.retiredOn &&
+            (importing ? (
+              <ShipmentsImport
+                orgId={orgId}
+                objectiveId={o.id}
+                unit={o.unit}
+                today={today}
+                canAdd={canRecord}
+                onImported={onChanged}
+                onClose={() => setImporting(false)}
+              />
+            ) : (
+              <p className="text-xs text-stone-600">
+                <button type="button" className="underline" onClick={() => setImporting(true)}>
+                  Fill from a shipments file
+                </button>{" "}
+                for on-time delivery: the order lines your ERP exports, with promised and ship
+                dates, worked out month by month.
+              </p>
+            ))}
           {o.results.length === 0 ? (
             <p className="text-xs text-stone-500">No results recorded.</p>
           ) : (

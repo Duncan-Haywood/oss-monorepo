@@ -20,6 +20,7 @@ interface Saved {
     priorYearTax: number | null;
     priorAgiOver150k: boolean;
     mileageRate: number | null;
+    qbiLossCarryforward: number | null;
     paid: number[];
     updatedAt: string;
   } | null;
@@ -33,6 +34,7 @@ const FIGURES = {
   priorYearTax: 6800.1,
   priorAgiOver150k: false,
   mileageRate: 70,
+  qbiLossCarryforward: 1250.5,
   paid: [1200, 1200.33, 0, 0],
 };
 
@@ -64,12 +66,20 @@ describe("saved estimated-tax figures", () => {
     const again = await api(path(t), {
       method: "PUT",
       as: t.userId,
-      json: { ...FIGURES, priorYearTax: null, mileageRate: null, paid: [1500, 1500, 1500, 0] },
+      json: {
+        ...FIGURES,
+        priorYearTax: null,
+        mileageRate: null,
+        qbiLossCarryforward: undefined,
+        paid: [1500, 1500, 1500, 0],
+      },
     });
     expect(again.status).toBe(200);
     const read = await json<Saved>(await api(path(t), { as: t.userId }));
     expect(read.settings?.priorYearTax).toBeNull();
     expect(read.settings?.mileageRate).toBeNull();
+    // Left out (a page from before the field): null, so the carry-in comes from the books.
+    expect(read.settings?.qbiLossCarryforward).toBeNull();
     expect(read.settings?.paid).toEqual([1500, 1500, 1500, 0]);
 
     // The export carries the year's row, in cents, without the org id.
@@ -97,6 +107,7 @@ describe("saved estimated-tax figures", () => {
       { ...FIGURES, wages: -1 },
       { ...FIGURES, filing: "separate" },
       { ...FIGURES, mileageRate: 900 },
+      { ...FIGURES, qbiLossCarryforward: -5 },
       { ...FIGURES, withholding: undefined },
     ]) {
       const res = await api(path(t), { method: "PUT", as: t.userId, json: bad });
