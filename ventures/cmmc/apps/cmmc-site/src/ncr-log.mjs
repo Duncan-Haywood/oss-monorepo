@@ -5,7 +5,9 @@
 //
 // The sheet works out each NCR's status the way the app does (apps/cmmc ncrStatus: closed, awaiting
 // disposition, awaiting re-inspection for rework and repair, ready to close) and how many days it has
-// been open. The status column is one the importer finds and never reads as a record; "Days open"
+// been open. An optional Cost column (the shop's own currency, never converted) feeds a twelve-month
+// cost of nonconforming parts on the Summary, by disposition and by month found, the figures the
+// workspace's NCR cost card shows (apps/cmmc ncrCostSummary). The status column is one the importer finds and never reads as a record; "Days open"
 // matches no hint.
 //
 // ISO 9001:2015 is copyrighted: no text of it is quoted here or on the page, only the clause number and
@@ -189,6 +191,14 @@ export const COLUMNS = [
     about: "When the parts were dealt with and the NCR closed.",
   },
   {
+    key: "cost",
+    header: "Cost",
+    width: 11,
+    imported: "cost",
+    about:
+      "Optional: what this NCR cost the shop (scrapped material and hours, rework time, freight), in your own currency, as a plain amount such as 1250.50. The Summary totals it for the last twelve months and month by month, ready for a scrap-cost quality objective.",
+  },
+  {
     key: "status",
     header: "Status",
     width: 22,
@@ -247,6 +257,7 @@ function logSheet(ncrs, cached) {
           if (col.key === "status") return fcell(ref, f.status, S.text, cached);
           if (col.key === "days") return fcell(ref, f.days, S.int, cached);
           const v = own[col.key] ?? "";
+          if (col.key === "cost") return cell(ref, v, S.inputMoney);
           const style = DATE_KEYS.has(col.key)
             ? S.inputDate
             : WRAP_KEYS.has(col.key)
@@ -263,6 +274,7 @@ function logSheet(ncrs, cached) {
     listValidation(SOURCES, span("source"), "Where found"),
     listValidation(DISPOSITIONS, span("disposition"), "Disposition"),
     `<dataValidation type="whole" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorTitle="Quantity" error="A whole number of pieces, at least 1." sqref="${span("qty")}"><formula1>1</formula1></dataValidation>`,
+    `<dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorTitle="Cost" error="An amount, such as 1250.50, with no currency sign." sqref="${span("cost")}"><formula1>0</formula1></dataValidation>`,
     `<dataValidation type="date" operator="greaterThan" allowBlank="1" showErrorMessage="1" errorTitle="Date" error="Enter a date, such as 2026-03-15." sqref="${dates}"><formula1>1</formula1></dataValidation>`,
   ];
   const validation = `<dataValidations count="${v.length}">${v.join("")}</dataValidations>`;
@@ -281,12 +293,24 @@ function logSheet(ncrs, cached) {
 
 const rng = (k) => `'${LOG_SHEET}'!$${COL[k]}$${FIRST}:$${COL[k]}$${LAST}`;
 
-/** Summary lines: [label, value or formula, style]. Row numbers are fixed so tests can read them. */
+/** Months in the Summary's cost-by-month block: this month and the eleven before it, oldest first. */
+export const COST_MONTHS = 12;
+
+/**
+ * Summary lines: [label, value or formula, style, label style?]. Row numbers are fixed so tests can
+ * read them (SUMMARY).
+ */
 export function summaryLines() {
   const count = (t) => `COUNTIF(${rng("status")},"${t}")`;
   const yearAgo = `EDATE(TODAY(),-12)`;
   const pieces = (d) =>
     `SUMIFS(${rng("qty")},${rng("disposition")},"${d}",${rng("found")},">="&${yearAgo})`;
+  const costBy = (d) =>
+    `SUMIFS(${rng("cost")},${rng("disposition")},"${d}",${rng("found")},">="&${yearAgo})`;
+  // Month k of the block (0 = oldest): its first day, and the cost of the NCRs found in it.
+  const monthStart = (k) => `DATE(YEAR(TODAY()),MONTH(TODAY())-${COST_MONTHS - 1 - k},1)`;
+  const monthCost = (r) =>
+    `SUMIFS(${rng("cost")},${rng("found")},">="&A${r},${rng("found")},"<"&EDATE(A${r},1))`;
   return [
     ["NCR log: summary", "", S.title],
     ["Today", { f: "TODAY()" }, S.date],
@@ -312,12 +336,33 @@ export function summaryLines() {
       S.int,
     ]),
     [
+      "Cost recorded in the last twelve months",
+      { f: `SUMIFS(${rng("cost")},${rng("found")},">="&${yearAgo})` },
+      S.money,
+    ],
+    [
+      "NCRs found in the last twelve months with a cost recorded",
+      { f: `COUNTIFS(${rng("found")},">="&${yearAgo},${rng("cost")},">=0")` },
+      S.int,
+    ],
+    ...DISPOSITIONS.map((d) => [
+      `Cost dispositioned ${d.toLowerCase()} (twelve months)`,
+      { f: costBy(d) },
+      S.money,
+    ]),
+    [
       "What an auditor would ask about first",
       {
         f: `IF(B3=0,"The log is empty: an auditor will ask how bad parts are kept from shipping",IF(B6>0,"NCRs with no disposition: decide them, and record who decided and when",IF(B7>0,"Reworked or repaired parts not yet re-inspected: inspect them before they ship","Nothing waiting on a decision today")))`,
       },
       S.bold,
     ],
+    ["", "", S.text],
+    ["Cost by month found (month starting)", "", S.bold],
+    ...Array.from({ length: COST_MONTHS }, (_, k) => {
+      const r = COST_FIRST_ROW + k;
+      return [{ f: monthStart(k) }, { f: monthCost(r) }, S.money, S.date];
+    }),
     ["", "", S.text],
     [
       "ISO 9001 clause 8.7 (control of nonconforming outputs) is where an auditor asks about this log. The checks here are our reading of what auditors of machine shops ask to see, not the standard's text; you need your own copy of ISO 9001. Whether a customer must approve a use-as-is or repair is set by their order. Not affiliated with ISO.",
@@ -326,6 +371,9 @@ export function summaryLines() {
     ],
   ];
 }
+const VERDICT_ROW = 11 + 2 * DISPOSITIONS.length + 2;
+/** First row of the cost-by-month block, under the verdict, a blank line and its heading. */
+export const COST_FIRST_ROW = VERDICT_ROW + 3;
 export const SUMMARY = {
   today: "B2",
   ncrs: "B3",
@@ -338,13 +386,23 @@ export const SUMMARY = {
   openOver30: "B10",
   /** B11..B15, one per DISPOSITIONS entry. */
   firstDisposition: 11,
-  verdict: `B${11 + DISPOSITIONS.length}`,
+  costLastYear: `B${11 + DISPOSITIONS.length}`,
+  costed: `B${12 + DISPOSITIONS.length}`,
+  /** One per DISPOSITIONS entry, after the two cost lines. */
+  firstDispositionCost: 13 + DISPOSITIONS.length,
+  verdict: `B${VERDICT_ROW}`,
+  /** A{n}: the month's first day; B{n}: its cost. COST_MONTHS rows, oldest first. */
+  costMonths: COST_FIRST_ROW,
 };
 
 function summarySheet() {
-  const rows = summaryLines().map(([label, value, style], i) =>
+  const rows = summaryLines().map(([label, value, style, labelStyle], i) =>
     row(i + 1, [
-      cell(`A${i + 1}`, label, i === 0 ? S.title : style === S.note ? S.note : S.bold),
+      cell(
+        `A${i + 1}`,
+        label,
+        i === 0 ? S.title : style === S.note ? S.note : (labelStyle ?? S.bold),
+      ),
       cell(`B${i + 1}`, value, style === S.note || i === 0 ? S.text : style),
     ]),
   );
@@ -362,6 +420,7 @@ export const READ_ME = [
   "When parts are found: fill in the number on the red tag, the date, where they were found, the part, rev and job, how many pieces, what is wrong against which requirement, and what was done straight away to keep them from moving on (containment).",
   "The disposition: use as is, rework (back to the drawing), repair (usable, not to the drawing), scrap or return to supplier, with who decided and when. For use as is and repair, check whether the customer's order asks for their approval (a concession or deviation) and write its number down.",
   "Rework and repair: the parts are inspected again before they ship. Record who re-inspected them and when, then close the NCR.",
+  "Cost (optional): what the NCR cost the shop, in your own currency, as a plain amount. The Summary adds it up for the last twelve months, by disposition and month by month, so a quality objective such as \"scrap cost under 1% of sales\" has its monthly figures. Totals count only the NCRs with a cost, and the Summary says how many that is.",
   "A repeat part, a customer return or anything worth fixing at the root opens a corrective action: write its number in the Corrective action column. Filter the log by part number to see what keeps coming back.",
   "Moving to the Compliance Workspace: on its NCRs page choose Import an NCR log and pick this file. It reads the NCR log sheet, keeps your NCR numbers, shows each row before anything is saved, and records a disposition, re-inspection or closing only where it says who and when; otherwise the NCR comes in at the step before, with your words in its notes. A corrective action is linked when it is in the workspace's own log.",
   "General information, not a certification or legal advice. Not affiliated with ISO. Free template from https://marisstella.app/cmmc/ncr-log-template",
@@ -423,7 +482,7 @@ export function ncrLogPage({ cite, sourcesList, cta, paidOn }) {
   const faq = [
     {
       q: "Is there a free NCR log template in Excel?",
-      a: `Yes: this workbook is free and needs no sign-up. An NCR log with ${COLUMNS.length} columns (the NCR number, date and where found, part, rev, job, customer, supplier, quantity, what is wrong, containment, the disposition with who and when, customer approval, re-inspection, corrective action and the date closed), each NCR's status and days open worked out, and a Summary of what is open and the pieces scrapped, reworked and returned over the last twelve months.`,
+      a: `Yes: this workbook is free and needs no sign-up. An NCR log with ${COLUMNS.length} columns (the NCR number, date and where found, part, rev, job, customer, supplier, quantity, what is wrong, containment, the disposition with who and when, customer approval, re-inspection, corrective action, the date closed and an optional cost), each NCR's status and days open worked out, and a Summary of what is open, the pieces scrapped, reworked and returned over the last twelve months, and what they cost, month by month.`,
     },
     {
       q: "What should a nonconformance report include?",
@@ -439,7 +498,7 @@ export function ncrLogPage({ cite, sourcesList, cta, paidOn }) {
     },
     {
       q: "Does it work in Google Sheets and LibreOffice?",
-      a: "It is a plain .xlsx with ordinary formulas (IF, COUNTIF, COUNTIFS, SUMIFS, EDATE, TODAY), so it opens in Excel, Google Sheets, LibreOffice and Numbers. Our tests recalculate it in LibreOffice.",
+      a: "It is a plain .xlsx with ordinary formulas (IF, COUNTIF, COUNTIFS, SUMIFS, EDATE, DATE, TODAY), so it opens in Excel, Google Sheets, LibreOffice and Numbers. Our tests recalculate it in LibreOffice.",
     },
   ];
   return {
@@ -465,10 +524,11 @@ nonconforming outputs). No sign-up, no macros.</p>
     .map((s) => s.toLowerCase())
     .join(", ")}), part number, rev, job, customer, supplier, quantity, what is
   wrong and the containment; then the disposition (${DISPOSITIONS.map((d) => d.toLowerCase()).join(", ")}) with who decided
-  and when, any customer approval, the re-inspection, the corrective action and the date closed. Two columns are worked out:
+  and when, any customer approval, the re-inspection, the corrective action, the date closed and, if you track it, what the NCR cost. Two columns are worked out:
   <em>Status</em> (${Object.values(STATUS_TEXT).join(", ")}) and <em>Days open</em>.</li>
   <li><strong>Summary:</strong> NCRs and pieces found in the last twelve months, how many are waiting on a disposition or a
-  re-inspection, how many have been open over 30 days, the pieces by disposition, and the first thing an auditor would ask about.</li>
+  re-inspection, how many have been open over 30 days, the pieces by disposition, the cost of nonconforming parts over twelve
+  months (by disposition, and month by month for a scrap-cost objective), and the first thing an auditor would ask about.</li>
   <li><strong>Read me:</strong> how to fill it in, column by column.</li>
 </ul>
 <h2>What an auditor looks for on an NCR</h2>

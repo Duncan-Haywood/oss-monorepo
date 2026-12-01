@@ -13,6 +13,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
+  ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
+  worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import
+  reads as `costCents`. Its Summary adds the cost recorded over twelve months, how many NCRs carry one, the cost by
+  disposition, and a cost-by-month block (this month and the eleven before, oldest first, by month found) whose
+  figures go straight into a scrap-cost objective. Recalculated in LibreOffice in `cmmc-site/test/ncr-log.test.mjs`
+  (an older NCR's cost stays out); `test/unit/ncr-log-import.test.ts` imports 1250.5 as 125050 cents and a blank
+  as null. Two shared styles (money, inputMoney) appended to `assessment-sheet.mjs` STYLES. Not done: the
+  objective feed (PR 20916) and a per-org currency label.
+
 - Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
   "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
   a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the
