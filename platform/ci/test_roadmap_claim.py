@@ -1,4 +1,5 @@
 """Tests for roadmap_claim.py: parsing, and create-only claims against a real local remote."""
+import calendar
 import contextlib
 import importlib.util
 import io
@@ -8,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -1317,7 +1319,7 @@ class RedDeployTest(unittest.TestCase):
         buf = io.StringIO()
         red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 4, "2026-11-28T01:00:00Z")}
         with contextlib.redirect_stdout(buf):
-            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=None)
+            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=None, claims=None)
         self.assertEqual(ranks, [2])
         self.assertNotIn("Open PR", buf.getvalue())
         self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
@@ -1335,11 +1337,52 @@ class RedDeployTest(unittest.TestCase):
         buf = io.StringIO()
         with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
                 contextlib.redirect_stdout(buf):
-            self.assertEqual(rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=rows), [4])
+            self.assertEqual(rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=rows,
+                                                    claims=None), [4])
         out = buf.getvalue()
         self.assertIn("Open PR #20797 names this deploy", out)
         self.assertNotIn("#20800", out)
         self.assertNotIn("#20801", out)
+
+    def test_a_fresh_deploy_claim_is_named_when_no_pr_is_open_yet(self):
+        # 2026-12-01: claim/payapps/payapps-deploy-red-dup-key existed minutes before PR #20995.
+        bets = [(1, "Pay apps", "payapps")]
+        red = {"payapps": ("priv-payapps-deploy.yml", 2, "2026-12-01T09:10:00Z")}
+        at = lambda hm: calendar.timegm(time.strptime(f"2026-12-01T{hm}", "%Y-%m-%dT%H:%M"))
+        info = {"payapps-deploy-red-dup-key": (at("09:30"), "claim payapps #- x {run aaaaaaaaaa}"),
+                "payapps-deploy-red-url-stub": (at("01:00"), "claim payapps #- old fix"),
+                "payapps-deploy-red-blob-nav": (at("09:20"), "claim payapps #- merged fix"),
+                "retainage-deployment-notes": (at("09:40"), "claim payapps #- not a deploy word"),
+                "lien-waiver-form": (at("09:41"), "claim payapps #- a feature")}
+        merged = {"payapps-deploy-red-blob-nav": "payapps: ... [payapps-deploy-red-blob-nav]"}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=[],
+                                 claims=lambda home, app: (info, merged), now=at("09:35"))
+        out = buf.getvalue()
+        self.assertIn("Another run claimed the fix (payapps-deploy-red-dup-key (5 min ago))", out)
+        for gone in ("url-stub", "blob-nav", "retainage", "lien"):
+            self.assertNotIn(gone, out)
+        # The claiming run itself is told to go ahead, not to leave it to itself.
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=[], tag="aaaaaaaaaa",
+                                 claims=lambda home, app: (info, merged), now=at("09:35"))
+        self.assertIn("--slug payapps-deploy-red-2026120109", buf.getvalue())
+
+    def test_with_no_pr_or_claim_the_line_names_one_slug_to_claim_first(self):
+        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-11-30T19:05:00Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            rc.print_red_deploys([(4, "CMMC", "cmmc")], rc.DEFAULT_REPO, red=red, open_rows=[],
+                                 claims=lambda home, app: ({}, {}))
+        self.assertIn("Claim it before reading the log", buf.getvalue())
+        self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
+        self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
+        self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},
