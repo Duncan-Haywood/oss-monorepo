@@ -34,7 +34,9 @@
   "errors": [
     "First claim (ksef-smallest-wave) refused with exit 4: another run had claimed pl-smallest-wave-client-size 2 h earlier; picked client-list-import instead.",
     "Workspace card first rendered 'fill is not defined' in Chromium: fill() is local to dashboardPanel; added a local copy. Caught by driving the page, not by any unit test.",
-    "land_pr.py open hit the GitHub REST rate limit (15000/15000 used, shared across sessions); it reset within seconds and the retry worked."
+    "land_pr.py open hit the GitHub REST rate limit (15000/15000 used, shared across sessions); it reset within seconds and the retry worked.",
+    "Merge returned 405 (conflict): a parallel run edited the same einvoice-site accountants paragraph and added a 'micro' size class (Poland's last KSeF wave). Merged main, kept both paragraphs, and made the import keep 'micro'/'mikro'/'TPE' as micro instead of folding them into small.",
+    "venture-preflight caught literal U+FEFF characters in three new files and a CSV-exporter false positive (decodeCsv matched the *Csv exporter name pattern); fixed with escapes and a rename."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -70,7 +72,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md 'Importing the client list'"
   ],
   "goal": "$10k MRR: removes a sign-up friction point for the accountant plan (bet #3)",
-  "notes": "Verification: node --test pro/client-import.test.mjs 10/10; full pro/*.test.mjs 359/359; workspace string-parity tests 24/24; einvoice-site test/*.test.mjs 47/47; Chromium 390px with a Windows-1252 DATEV-style CSV: 3 added, 2 problems listed by row, no console errors, scrollWidth 390. venture_lint: no changed file under a biome ci path. Not tried on a real DATEV export.",
+  "notes": "Verification: node --test pro/client-import.test.mjs 10/10; full pro/*.test.mjs 359/359; workspace string-parity tests 24/24; einvoice-site test/*.test.mjs 47/47; Chromium 390px with a Windows-1252 DATEV-style CSV: 3 added, 2 problems listed by row, no console errors, scrollWidth 390. venture_lint: no changed file under a biome ci path. Not tried on a real DATEV export. After merging main: pro/*.test.mjs 363/363 (then client-import + mandate 27/27), einvoice-site 47/47; venture-preflight clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
