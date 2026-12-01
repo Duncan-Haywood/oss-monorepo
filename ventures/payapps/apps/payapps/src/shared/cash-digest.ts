@@ -103,6 +103,7 @@ import { type CompanyPunchInput, type PunchJobOverdue, punchOverdueByJob } from 
 import { type CompanyRfiInput, type OverdueRfi, overdueRfis } from "./rfi";
 import type { HolidayCalendar } from "./schedule";
 import {
+  type FlowDowns,
   type SubCertificateInput,
   type SubcontractInput,
   type SubToChase,
@@ -138,6 +139,8 @@ export const MAX_DIGEST_SUBS = 10;
 export interface CompanySubInsuranceInput {
   subcontracts: SubcontractInput[];
   certificates: SubCertificateInput[];
+  /** Each job's requirements that flow down to its subs (sub-certificates.ts). */
+  flowDowns?: FlowDowns;
 }
 
 /** One certificate to renew, as the email lists it. */
@@ -266,9 +269,12 @@ export function cashDigest(
   const closeout = closeoutOverdueByJob(closeoutItems, report.asOf, retainageByJob);
   const keepsSubCertificates = subInsurance.certificates.length > 0;
   const subs = subsToChase(
-    subCertificateGaps(subInsurance.subcontracts, subInsurance.certificates, report.asOf).filter(
-      (g) => g.problem !== "missing" || keepsSubCertificates,
-    ),
+    subCertificateGaps(
+      subInsurance.subcontracts,
+      subInsurance.certificates,
+      report.asOf,
+      subInsurance.flowDowns,
+    ).filter((g) => g.problem !== "missing" || keepsSubCertificates),
   );
   const subsSend = subs.length > 0;
   if (
@@ -387,10 +393,12 @@ export function cashDigest(
   if (subs.length > 0) {
     const expired = subs.filter((v) => v.gaps.some((g) => g.problem === "expired")).length;
     const missing = subs.filter((v) => v.gaps.some((g) => g.problem === "missing")).length;
+    const short = subs.filter((v) => v.gaps.some((g) => g.problem === "short")).length;
     const subsText = subs.length === 1 ? "1 sub" : `${subs.length} subs`;
     const detail = [
       ...(missing > 0 ? [`${missing} missing a certificate`] : []),
       ...(expired > 0 ? [`${expired} with one expired`] : []),
+      ...(short > 0 ? [`${short} below a job's requirements`] : []),
     ];
     summary.push(
       `Lower-tier subs' insurance to chase: ${subsText}${detail.length ? `, ${detail.join(" and ")}` : ", certificates expiring soon"}.`,
