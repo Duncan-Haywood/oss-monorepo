@@ -16,6 +16,24 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- An operation in the machine now goes on it first (2026-12-01, every plan, claim
+  `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
+  placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
+  job due next week whose part was half through the mill was planned behind a job due tomorrow, as
+  if the floor would pull the part out mid-run; the earlier job's finish date came out too early by
+  the whole of what was left in the machine. Now the part's next operation (every one before it
+  marked done) with a clock running is placed first on its machine, at its quoted time less the
+  time clocked; two such go in due-date order between themselves; the rest of that job queues in
+  due-date order as before. A clock on a later operation while an earlier one is not signed off is
+  not read as the machine being busy, and a job that can't be planned holds no machine. The job
+  row says "N ops in the machine now (clock running), planned first"; the page text and the site's
+  shop load limits say it. `onMachineNow`, `runningOps`, `opsOnMachineNow` in
+  `src/shared/shop-load.ts`; running clocks read in `services/quotes/shop-load.ts`. Tests:
+  `src/shared/shop-load.test.ts` ("an operation in the machine now goes on it first": ahead of an
+  earlier due date, stopped clock back to due-date order, only the next operation, done jobs, an
+  unplannable job, two in one machine, a new quote's lead time) and `test/worker/op-time.test.ts`
+  (start and stop through the API). Not done: the finish date still counts today in full (the shop
+  has no shift start time to place "now" within the day); the plan still fills no gaps on a machine.
 - JobBOSS² alternative page (2026-12-01, front door, claim `jobboss-alternative`; the Paperless Parts
   page's "Not done: pages for the other rivals on `/compare`"): https://marisstella.app/jobshop/jobboss-alternative.
   Why: shops searching "JobBOSS alternative" are often ones that mainly need quoting and were shown an
