@@ -30,7 +30,7 @@ BOWS = dict(
     XL=dict(Lx=8.2, W=7.4, t=1.3, lined=True, Win=1.5, knot=5.0, loop_d=1.5, tail=(8.0, 3.4), puff=1.15),
     L=dict(Lx=6.4, W=6.0, t=1.2, lined=True, Win=1.1, knot=3.5, loop_d=1.5, tail=(6.0, 2.6), puff=0.9),
     M=dict(Lx=5.0, W=4.5, t=1.1, lined=False, Win=0, knot=2.5, loop_d=2.0, tail=(4.2, 2.0), puff=0.7),
-    S=dict(Lx=3.6, W=3.3, t=1.0, lined=False, Win=0, knot=2.0, loop_d=1.5, tail=(3.0, 1.6), puff=0.5),
+    S=dict(Lx=3.6, W=3.3, t=1.15, lined=False, Win=0, knot=2.0, loop_d=1.5, tail=(3.0, 1.6), puff=0.5),
 )
 LOOP_TILT = 9.0  # loops rise a little from the knot
 
@@ -233,7 +233,7 @@ def build_s10_ring_stacker(size=6.0):
            'Open bypass ring: a puffed bow on one end, a pink heart stone on the other.')
 def build_s10_ring_bypass(size=6.0):
     def end_a():
-        return puffed_bow_end('M', knot='white', tail_len=0.85)
+        return puffed_bow_end('L', knot='white', tail_len=0.75)
 
     def end_b():
         Lb = Layout()
@@ -272,14 +272,15 @@ def build_s10_cuff_bow_parade(size=None):
 
 
 @set_piece('s10-bangle-bows', 'Coquette Bow Bangle', 'bracelet', SET,
-           'Slim closed bangle with ten little bows spaced round it, knots alternating pink and white.')
+           'Slim closed bangle with eight puffed bows spaced round it, knots alternating pink and white.')
 def build_s10_bangle_bows(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        n = 10
+        n = 8
         for i in range(n):
             x = (i * 2 * math.pi * R / n + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            bow(L, 'S', x, 0.5, knot='pink' if i % 2 else 'white', loops=('blush', 'pink' if i % 2 else 'blush'))
+            bow(L, 'M', x, 0.8, knot='pink' if i % 2 else 'white', loops=('blush', 'pink' if i % 2 else 'blush'),
+                tail_len=0.85)
     with _puffed():
         return bangle('s10-bangle-bows', lay, w=2.6, t=1.6)
 
@@ -343,8 +344,9 @@ def build_s10_anklet(size=None):
            'A swag of ribbon garland rising to a big stone-lined bow with a white heart knot, little bows along it, '
            'for a stock tiara band.', bom=BOM['tiara'])
 def build_s10_tiara(size=None):
-    spec = [(0, 'XL', 15.0, 'white'), (-20, 'L', 11.0, 'pink'), (20, 'L', 11.0, 'pink'),
-            (-36, 'M', 8.0, 'white'), (36, 'M', 8.0, 'white'), (-50, 'S', 5.8, 'pink'), (50, 'S', 5.8, 'pink')]
+    spec = [(0, 'XL', 21.0, 'white'), (-19, 'L', 15.5, 'pink'), (19, 'L', 15.5, 'pink'),
+            (-35, 'M', 11.0, 'white'), (35, 'M', 11.0, 'white'), (-48.5, 'S', 7.6, 'pink'), (48.5, 'S', 7.6, 'pink'),
+            (-59.5, 'S', 5.4, 'white'), (59.5, 'S', 5.4, 'white')]
 
     def lay(L):
         for x, s, h, k in spec:
