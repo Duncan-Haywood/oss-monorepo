@@ -269,5 +269,30 @@ Each fix comes with a test that fails on the old text:
 **Still open.** The siding warning, the stale "does not do" list, and the sales-export
 detection and Etsy gaps are under each README's new "Known gaps", with the audit linked.
 
+## Re-audit the same day: the shed designer's open defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-shed-designer-reaudit.json) checked all
+eight shed-designer defects against `main` after #20976. Three were closed: the licence line,
+the piece count and the gallery count. Five were still open on arrival, so **claims stays at 2**
+and the designer still misses the bar until a later round re-scores it. Three new
+hand recomputations on the 8x12 classic matched the engine:
+- rafter cut of 69 in;
+- gravel pad of 1.728 cu yd;
+- roof deck of 134.16 sq ft.
+
+**Fixed in [#21002](https://github.com/Duncan-Haywood/oss-monorepo/pull/21002):**
+- **Siding clearance.** T1-11, LP SmartSide panels and board-and-batten under 6 in from the
+  ground now get a warning that cites IRC R317.1. The five presets that sat their skids
+  straight on the gravel now stand on 4 in solid blocks. That gives 9-1/2 in of clearance and
+  adds $32.04 to the classic 8x12 ($3,451.61 before tax). A seeded change to the 6 in limit is
+  caught.
+- **Limits that match the code.** The README's "What it does not do" and the worked page's
+  "When to use something else" now list what the tool checks and frames: headers sized by
+  load, uplift, racking and the foundation, plus lean-to, saltbox, gambrel and loft.
+- **One structural engine in two places.** A test now fails if `structure.mjs` drifts from
+  its `open-house-plans` original.
+
+Still open: `model.mjs` is one 2,644-line module.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*

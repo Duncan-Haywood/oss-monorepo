@@ -1,9 +1,11 @@
-// People in one company: members (roles, remove) and invitations (invite by email, cancel).
+// People in one company: members (roles, remove) and invitations (invite by email, cancel), and
+// the company's own mailing address and phone the state forms fill in.
 import type { InvitationDto, MemberDto } from "@shared/api/types";
 import { MEMBER_ROLES, type MemberRole, ROLE_RANK } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { CompanyDetailsCard } from "../components/company-details";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
@@ -174,69 +176,72 @@ export function TeamPage() {
         )}
       </section>
 
-      {isAdmin ? (
-        <form
-          className="card space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSent(null);
-            invite.mutate();
-          }}
-        >
-          <h2 className="font-semibold">Invite someone</h2>
-          <p className="text-sm text-slate-600">
-            Your project manager, bookkeeper or office manager. They don't need an account yet: they
-            create one with this address and accept.
-          </p>
-          <label className="block text-sm">
-            <span className="text-slate-600">Email</span>
-            <input
-              className="input"
-              type="email"
-              autoComplete="off"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="text-slate-600">Role</span>
-            <select
-              className="input"
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as MemberRole })}
-            >
-              {INVITE_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r}: {ROLE_HELP[r]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <ErrorText error={invite.error} />
-          {sent && (
-            <p role="status" className="text-sm text-slate-700">
-              {sent.emailSent
-                ? `Invitation sent to ${sent.email}.`
-                : `Invitation saved for ${sent.email}, but no email went out. Tell them to sign up with that address and open Invitations.`}{" "}
-              It expires {day(sent.expiresAt)}.
+      <div className="space-y-6">
+        {isAdmin ? (
+          <form
+            className="card space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSent(null);
+              invite.mutate();
+            }}
+          >
+            <h2 className="font-semibold">Invite someone</h2>
+            <p className="text-sm text-slate-600">
+              Your project manager, bookkeeper or office manager. They don't need an account yet:
+              they create one with this address and accept.
             </p>
-          )}
-          <button className="btn" type="submit" disabled={invite.isPending}>
-            Send invitation
-          </button>
-          <p className="text-xs text-slate-500">
-            Pending invitations count toward your plan's users.{" "}
-            <Link to="/orgs/$orgId/billing" params={{ orgId }} className="underline">
-              Plan and billing
-            </Link>
-          </p>
-        </form>
-      ) : (
-        <div className="card text-sm text-slate-600">
-          Ask an admin of this company to invite people or change roles.
-        </div>
-      )}
+            <label className="block text-sm">
+              <span className="text-slate-600">Email</span>
+              <input
+                className="input"
+                type="email"
+                autoComplete="off"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="text-slate-600">Role</span>
+              <select
+                className="input"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value as MemberRole })}
+              >
+                {INVITE_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}: {ROLE_HELP[r]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <ErrorText error={invite.error} />
+            {sent && (
+              <p role="status" className="text-sm text-slate-700">
+                {sent.emailSent
+                  ? `Invitation sent to ${sent.email}.`
+                  : `Invitation saved for ${sent.email}, but no email went out. Tell them to sign up with that address and open Invitations.`}{" "}
+                It expires {day(sent.expiresAt)}.
+              </p>
+            )}
+            <button className="btn" type="submit" disabled={invite.isPending}>
+              Send invitation
+            </button>
+            <p className="text-xs text-slate-500">
+              Pending invitations count toward your plan's users.{" "}
+              <Link to="/orgs/$orgId/billing" params={{ orgId }} className="underline">
+                Plan and billing
+              </Link>
+            </p>
+          </form>
+        ) : (
+          <div className="card text-sm text-slate-600">
+            Ask an admin of this company to invite people or change roles.
+          </div>
+        )}
+        <CompanyDetailsCard orgId={orgId} canEdit={isAdmin} />
+      </div>
     </div>
   );
 }

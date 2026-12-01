@@ -5,7 +5,7 @@
 import type { AssetCategory, SpecializedType } from "@shared/assets";
 import { CATEGORY_INFO, SPECIALIZED_LABEL } from "@shared/assets";
 import { assetRowsIn } from "@shared/assets-import";
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import { readXlsx } from "@shared/xlsx";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

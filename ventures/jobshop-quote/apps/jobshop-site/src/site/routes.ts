@@ -107,6 +107,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/paperless-parts-alternative",
+      label: "Paperless Parts alternative",
+      title: `Paperless Parts alternative for smaller job shops · ${SITE_NAME}`,
+      description: `Paperless Parts and ${SITE_NAME} side by side from each product's own pages: price, processes, ERP links, CUI and ITAR, and when each fits.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -227,6 +236,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plate-rolling",
+      label: "How to quote plate rolling",
+      title: `How to quote plate rolling: pre-bend or trim · ${SITE_NAME}`,
+      description:
+        "Quote a rolled plate shell: developed length from the mean diameter, pre-bent ends or trimmed flats, roll passes, the seam weld, and when pre-bending pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-assembly",
       label: "How to quote an assembly",
       title: `How to quote an assembly · ${SITE_NAME}`,
@@ -292,6 +311,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote cylindrical and centerless grinding · ${SITE_NAME}`,
       description:
         "Quote OD grinding between centers and centerless: stock per side, passes, work rpm and traverse, throughfeed rate, dressing, setups and where centerless wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-deburring",
+      label: "How to quote deburring",
+      title: `How to quote deburring: hand or vibratory · ${SITE_NAME}`,
+      description:
+        "Quote deburring from edge length and hole edges, or by the bowl load: parts per load, cycle and handling shared, media per load, and where the bowl wins.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
