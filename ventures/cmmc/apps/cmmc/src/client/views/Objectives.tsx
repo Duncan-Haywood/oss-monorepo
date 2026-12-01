@@ -6,6 +6,7 @@
 import {
   FEED_DEFAULTS,
   FEED_LABEL,
+  feedSource,
   figure,
   MISSED_RUN_FOR_CA,
   type MonthlyResult,
@@ -61,6 +62,7 @@ const EXAMPLES = [
   "Customer returns: parts returned / parts shipped, at most 500 ppm",
   "First article passed first time, at least 90%",
   "Scrap cost, at most a set amount a month (fills itself from the NCR log)",
+  "Gauges calibrated on time, at least 100% (fills itself from the gauge list)",
 ];
 
 export function ObjectivesCard({ orgId, canRecord }: { orgId: string; canRecord: boolean }) {
@@ -95,7 +97,8 @@ export function ObjectivesCard({ orgId, canRecord }: { orgId: string; canRecord:
         The few numbers the shop has decided to hit, each with its target and a result per month.
         Record them here and the management review's quality objectives input fills itself in for
         its period: months met, the latest result, and months with nothing recorded. NCR counts,
-        pieces found wrong and scrap cost can fill themselves from the NCR log each month.
+        pieces found wrong and scrap cost can fill themselves from the NCR log each month, and
+        calibrations done on time and gauges found out of tolerance from the gauge list.
       </p>
       {data && data.items.length === 0 && (
         <p className="mb-3 text-sm text-stone-600">
@@ -240,7 +243,7 @@ function ObjectiveRow({
           <p className="text-xs text-stone-500">{o.measure}</p>
           {fed && (
             <p className="text-xs text-stone-600">
-              Fills itself from the NCR log once each month ends ({FEED_LABEL[o.feed]}).
+              Fills itself from {feedSource(o.feed)} once each month ends ({FEED_LABEL[o.feed]}).
             </p>
           )}
           <p className={`text-xs ${latest && !latest.met ? "text-amber-800" : "text-stone-700"}`}>
@@ -379,8 +382,8 @@ function ObjectiveRow({
                   const feed = e.target.value as ObjectiveFeed;
                   const warn =
                     feed === "manual"
-                      ? "Enter results by hand from now on? The months the NCR log filled stay as they are."
-                      : `Fill this objective from the NCR log? Every ended month from ${o.startMonth} is rewritten from the log${o.results.length ? ", replacing the results typed in" : ""}.`;
+                      ? "Enter results by hand from now on? The months already filled stay as they are."
+                      : `Fill this objective from ${feedSource(feed)}? Every ended month from ${o.startMonth} is rewritten from it${o.results.length ? ", replacing the results typed in" : ""}.`;
                   if (window.confirm(warn)) relink.mutate(feed);
                 }}
               >
@@ -477,19 +480,16 @@ function NewObjective({
     >
       <Field
         label="Results come from"
-        hint="The NCR log ones fill every ended month from the first month; no typing"
+        hint="The NCR log and gauge list ones fill every ended month from the first month; no typing"
       >
         <select
           className={inputCls}
           value={f.feed}
           onChange={(e) => {
             const feed = e.target.value as ObjectiveFeed;
-            // A log figure is a count or a cost: a ceiling, with the log's measure and unit.
-            setF(
-              feed === "manual"
-                ? { ...f, feed }
-                : { ...f, feed, ...FEED_DEFAULTS[feed], direction: "at_most" },
-            );
+            // A record's figure comes with its measure, unit and the usual direction (a count or a
+            // cost is a ceiling, calibrations on time a floor).
+            setF(feed === "manual" ? { ...f, feed } : { ...f, feed, ...FEED_DEFAULTS[feed] });
           }}
         >
           {OBJECTIVE_FEEDS.map((x) => (
