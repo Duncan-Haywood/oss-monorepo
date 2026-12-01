@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
+  security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
+  `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
+  (`apps/cmmc-site/src/security-assessment.mjs`). A Schedule sheet prefilled with the 14 families (requirement
+  count and points from `sprs.mjs`) for the shop's own frequency in days, whose Check reads the Assessments log
+  (a complete row for the family or for All within the frequency: Never assessed, Assessment overdue, In order);
+  an Assessments log (date, family, requirements, SP 800-171A method, assessor, result, findings, POA&M item: a
+  result short of Effective is not complete until both are written); a Monitoring sheet (activity, requirements
+  watched, every N days, owner, last done, last result, follow-up). SP 800-171 sets no frequency: the yearly cycle
+  and the nine suggested checks are labelled ours. Linked from CA.L2-3.12.1, CA.L2-3.12.3 and home; the SSP post
+  gains a section. `test/security-assessment.test.mjs` (LibreOffice recalculates every Check and the Summary). Not
+  done: the app has no per-family assessment schedule or monitoring list (it keeps the three-yearly
+  self-assessment and annual affirmation dates); build one if shops ask.
 - Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
   door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
   (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
