@@ -341,9 +341,9 @@ export const changeOrders = sqliteTable(
      */
     lastEmailedOn: text("last_emailed_on"),
     /**
-     * The job-cost budget the approval moved, in cents, summed over its lines (migration 0124);
+     * The job-cost budget the approval moved, in cents, summed over its lines (migration 0125);
      * null: approval moved none (no budget change stated, no job costing on the plan, or before
-     * 0124). See src/shared/change-order-budget.ts.
+     * 0125). See src/shared/change-order-budget.ts.
      */
     budgetMovedCents: cents("budget_moved_cents"),
     createdAt: createdAt(),
@@ -369,7 +369,7 @@ export const changeOrderItems = sqliteTable(
     amountCents: cents("amount_cents").notNull(),
     /**
      * The cost budget change on the item (cost with tax), moved onto the line's job-cost budget when
-     * the change order is approved; null: none stated (migration 0124).
+     * the change order is approved; null: none stated (migration 0125).
      */
     budgetCents: cents("budget_cents"),
     /** That change by cost type; null: not split. */

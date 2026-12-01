@@ -53,6 +53,8 @@ interface Worksheet {
   homeOffice: HomeOffice | null;
   form8829?: Form8829Result | null;
   priorForm8829?: PriorForm8829 | null;
+  /** Form 8995 lines 2, 3, 4 and 16 for this business (services/books/qbi-carryforward.ts). */
+  form8995?: { lines: ScLine[]; source: "typed" | "books"; savedFigures: boolean };
   vehicle: Vehicle | null;
   partIV: { lines: PartIVLine[] };
   openingInventory: { booksCents: number; filedCents: number | null };
@@ -789,6 +791,20 @@ export function ScheduleCPage() {
             <section className="card">
               <h2 className="mb-2 font-medium">Part V: other expenses</h2>
               <Lines lines={ws.otherExpenses} />
+            </section>
+          )}
+          {ws.form8995 && (
+            <section className="card">
+              <h2 className="mb-1 font-medium">Form 8995: qualified business income</h2>
+              <p className="mb-2 text-sm text-stone-600">
+                This business's lines on the QBI deduction form, and the loss to keep for next year.
+                Lines 5 to 15 need the whole return; the{" "}
+                <Link to="/o/$orgId/estimated-tax" params={{ orgId }} className="underline">
+                  estimated-tax page
+                </Link>{" "}
+                works them out with your other income.
+              </p>
+              <Lines lines={ws.form8995.lines} />
             </section>
           )}
         </>

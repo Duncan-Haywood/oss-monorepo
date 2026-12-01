@@ -16,6 +16,12 @@
 //   items the file has rows for: a bid item the file never mentions is listed and left as bid
 //   unless `removeMissingItems` is set (a takeoff run without its siding section is not a plan
 //   that dropped the siding).
+// - labor, when `scaleLabor` is set and the file carries no labor: each bid item's labor lines are
+//   scaled by that item's material cost after over before (both at the prices above), so 20% more
+//   framing material is 20% more framing labor hours. Flagged on every line, since crews do not
+//   scale exactly with material (a takeoff of fewer, longer studs is less material and as much
+//   labor). A bid item with labor but no material in the bid has nothing to scale from and is left
+//   as bid, named in the notes.
 // The price change per bid item is the estimate's own math (`computeEstimate`) on the lines after
 // minus the lines before, so the change order carries the same tax and markup the bid did. The cost
 // budget change per bid item is the same subtraction on the budget a won bid sets (`jobFromEstimate`:
@@ -99,6 +105,11 @@ export interface TakeoffRevisionOptions {
   accepted?: readonly string[];
   /** Remove a bid item's compared lines when the file has no rows for it at all. */
   removeMissingItems?: boolean;
+  /**
+   * Scale each bid item's labor lines with that item's material cost change (only when the file
+   * carries material and no labor of its own: labor in the file is compared line by line instead).
+   */
+  scaleLabor?: boolean;
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -250,6 +261,16 @@ export function compareTakeoff(
     });
   }
 
+  const scaling = options.scaleLabor === true && compared.has("material") && !compared.has("labor");
+  const labor = scaling ? scaleLaborLines(bid, lines) : null;
+  if (labor) {
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i] as EstimateLineInput;
+      lines[i] = labor.replace.get(l) ?? l;
+    }
+    changes.push(...labor.changes);
+  }
+
   const was = computeEstimate([...bid], rates, alternates);
   const now = computeEstimate(lines, rates, alternates);
   const accepted = new Set((options.accepted ?? []).map(bidItemKey));
@@ -283,7 +304,23 @@ export function compareTakeoff(
     notes.push(
       `${missing.size} bid item${missing.size === 1 ? " has" : "s have"} no rows in the revised file and ${missing.size === 1 ? "was" : "were"} left as bid: ${[...missing.values()].join(", ")}.`,
     );
-  const other = [...new Set(bid.map((l) => l.category))].filter((c) => !compared.has(c));
+  const other = [...new Set(bid.map((l) => l.category))].filter(
+    (c) => !compared.has(c) && !(labor && c === "labor"),
+  );
+  if (labor && labor.changes.length > 0)
+    notes.push(
+      `Labor is scaled with each bid item's material cost (${labor.changes.length} line${labor.changes.length === 1 ? "" : "s"}): check the hours, since crews do not scale exactly with material.`,
+    );
+  if (labor && labor.unscaled.length > 0)
+    notes.push(
+      `Labor left as bid in ${labor.unscaled.join(", ")}: no material in the bid to scale it from.`,
+    );
+  if (options.scaleLabor && !scaling)
+    notes.push(
+      compared.has("labor")
+        ? "The file carries labor, so labor is compared line by line, not scaled."
+        : "The file carries no material, so labor is not scaled.",
+    );
   if (other.length > 0)
     notes.push(
       `Only ${categories.join(" and ")} lines are compared (the categories in the file); ${other.join(", ")} lines are left as bid, so re-price labor by hand if the change moves it.`,
@@ -309,6 +346,84 @@ export function compareTakeoff(
     lines,
     notes,
   };
+}
+
+const materialCostBy = (ls: readonly EstimateLineInput[]) => {
+  const out = new Map<string, number>();
+  for (const l of ls)
+    if (l.category === "material") {
+      const k = bidItemKey(l.bidItem);
+      out.set(k, (out.get(k) ?? 0) + extendCents(l.quantityMilli, l.unitCostMicros));
+    }
+  return out;
+};
+
+interface LaborGroup {
+  first: EstimateLineInput;
+  was: EstimateLineInput[];
+  now: EstimateLineInput[];
+  ratio: number;
+}
+
+/**
+ * The bid's labor lines scaled by their bid item's material cost, after (the revised `lines`) over
+ * before (the bid). Each labor line keeps its unit cost; its quantity is scaled and rounded to the
+ * thousandth. Returns the replacement for each bid line object that moved, the change rows (one per
+ * labor key, as the compared lines are), and the bid items with labor but no bid material.
+ */
+function scaleLaborLines(bid: readonly EstimateLineInput[], lines: readonly EstimateLineInput[]) {
+  const before = materialCostBy(bid);
+  const after = materialCostBy(lines);
+  const replace = new Map<EstimateLineInput, EstimateLineInput>();
+  const unscaled = new Map<string, string>();
+  const groups = new Map<string, LaborGroup>();
+  for (const l of bid) {
+    if (l.category !== "labor") continue;
+    const item = bidItemKey(l.bidItem);
+    const b = before.get(item) ?? 0;
+    if (b <= 0) {
+      if (!unscaled.has(item)) unscaled.set(item, l.bidItem.trim().replace(/\s+/g, " "));
+      continue;
+    }
+    const ratio = (after.get(item) ?? 0) / b;
+    const scaled = { ...l, quantityMilli: Math.round(l.quantityMilli * ratio) };
+    if (scaled.quantityMilli === l.quantityMilli) continue;
+    replace.set(l, scaled);
+    const k = lineKey(l);
+    let g = groups.get(k);
+    if (!g) {
+      g = { first: l, was: [], now: [], ratio };
+      groups.set(k, g);
+    }
+    g.was.push(l);
+    g.now.push(scaled);
+  }
+  const sum = (ls: EstimateLineInput[], f: (l: EstimateLineInput) => number) =>
+    ls.reduce((s, l) => s + f(l), 0);
+  const cost = (l: EstimateLineInput) => extendCents(l.quantityMilli, l.unitCostMicros);
+  const changes: TakeoffChange[] = [];
+  for (const g of groups.values()) {
+    const afterMilli = sum(g.now, (l) => l.quantityMilli);
+    const pct = (g.ratio - 1) * 100;
+    const units = new Set(g.was.map((l) => l.unitCostMicros));
+    changes.push({
+      kind: afterMilli === 0 ? "removed" : "changed",
+      bidItem: g.first.bidItem,
+      category: "labor",
+      description: g.first.description,
+      unit: g.first.unit,
+      beforeMilli: sum(g.was, (l) => l.quantityMilli),
+      afterMilli,
+      unitCostMicros: units.size === 1 ? g.first.unitCostMicros : 0,
+      costDeltaCents: sum(g.now, cost) - sum(g.was, cost),
+      flags: [
+        afterMilli === 0
+          ? "the bid item's material came off entirely: its labor comes off too"
+          : `scaled with the bid item's material, ${pct > 0 ? "+" : ""}${pct.toFixed(1)}%: check the hours`,
+      ],
+    });
+  }
+  return { replace, changes, unscaled: [...unscaled.values()] };
 }
 
 export interface SovLineRef {

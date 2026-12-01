@@ -233,9 +233,9 @@ export const TEMPLATES = {
     fr: ["Une adresse électronique n'a pas la forme exigée par son schéma.", "Vérifiez l'adresse auprès de la partie (chiffres, longueur, clé de contrôle)."],
   },
   "INV-042": {
-    en: ["The invoicing period is incomplete or malformed.", "Give both a start and an end date as YYYY-MM-DD, or remove the period."],
-    de: ["Der Leistungszeitraum ist unvollständig oder fehlerhaft.", "Geben Sie Beginn und Ende als JJJJ-MM-TT an oder entfernen Sie den Zeitraum."],
-    fr: ["La période de facturation est incomplète ou mal formée.", "Indiquez une date de début et de fin au format AAAA-MM-JJ, ou supprimez la période."],
+    en: ["The invoicing period is incomplete or malformed.", "Write each date as YYYY-MM-DD. One date alone is allowed (an open-ended contract has a start and no end), so that case is only a warning; give the other date if it is known."],
+    de: ["Der Leistungszeitraum ist unvollständig oder fehlerhaft.", "Schreiben Sie jedes Datum als JJJJ-MM-TT. Ein Datum allein ist erlaubt (eine Dauerrechnung hat einen Beginn und kein Ende), dann ist es nur eine Warnung; geben Sie das andere Datum an, wenn es feststeht."],
+    fr: ["La période de facturation est incomplète ou mal formée.", "Écrivez chaque date au format AAAA-MM-JJ. Une seule date est admise (un contrat à durée indéterminée a un début sans fin) : ce cas n'est qu'un avertissement ; ajoutez l'autre date si elle est connue."],
   },
   "INV-043": {
     en: ["The invoicing period ends before it starts.", "Swap or correct the start and end dates."],

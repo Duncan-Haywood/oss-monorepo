@@ -98,3 +98,30 @@ it("sends a won bid's difference, with its cost budget, as one pending change or
     ],
   });
 });
+
+it("scales the bid item's labor with its material when the box is ticked", () => {
+  const onApply = vi.fn<(l: EstimateLineInput[]) => void>();
+  render(
+    <TakeoffRevisionPanel
+      label="EST-0007"
+      bidLines={bid}
+      rates={rates}
+      alternates={{}}
+      onApply={onApply}
+    />,
+  );
+  fireEvent.click(screen.getByText("Compare a revised takeoff"));
+  fireEvent.click(screen.getByLabelText("Scale labor with each bid item's material"));
+  fireEvent.change(screen.getByLabelText("Revised takeoff rows"), { target: { value: PASTE } });
+  fireEvent.click(screen.getByText("Compare pasted rows"));
+  // 20% more studs: the $2,000 lump sum becomes 1.2 LS, +$400 with no labor markup, on top of $92.40.
+  expect(screen.getByText(/2 lines moved, 0 unchanged\. Price change: \+\$492\.40/)).toBeTruthy();
+  expect(
+    screen.getByText("scaled with the bid item's material, +20.0%: check the hours"),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByText("Apply to the estimate's lines"));
+  expect(onApply.mock.calls[0]?.[0].map((l) => [l.description, l.quantityMilli])).toEqual([
+    ["Stud 2x4 8 ft", 120_000],
+    ["Frame walls", 1200],
+  ]);
+});

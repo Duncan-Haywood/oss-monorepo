@@ -8,6 +8,7 @@ import {
   compareTakeoff,
   revisionDescription,
 } from "./takeoff-revision";
+import { extendCents } from "./unit-price";
 
 const rates: EstimateRates = {
   markupBps: { labor: 0, material: 1000, equipment: 0, subcontract: 0, other: 0 },
@@ -180,6 +181,112 @@ describe("compareTakeoff", () => {
       ["changed", 8000],
       ["changed", 3000],
     ]);
+  });
+});
+
+describe("compareTakeoff with scaleLabor", () => {
+  it("scales a bid item's labor by its material cost change, and flags it", () => {
+    // Framing material 100 x $4 + 20 x $15 = $700 -> 120 x $4 + 20 x $15 = $780: x 780/700.
+    const revised = [
+      line("Framing", "material", "2x4 8 ft", 120, "pcs", 4),
+      line("Framing", "material", "OSB 7/16", 20, "sht", 15),
+    ];
+    const plain = compareTakeoff(bid, revised, rates);
+    const rev = compareTakeoff(bid, revised, rates, { scaleLabor: true });
+    const labor = rev.changes.find((c) => c.category === "labor");
+    // 1 LS x 780/700 = 1.114 LS (to the thousandth) at $2,000 = $2,228.00.
+    expect(labor).toMatchObject({
+      kind: "changed",
+      description: "Frame walls",
+      beforeMilli: 1000,
+      afterMilli: 1114,
+      unitCostMicros: 2_000_000_000,
+      costDeltaCents: 22800,
+    });
+    expect(labor?.flags[0]).toBe("scaled with the bid item's material, +11.4%: check the hours");
+    // Labor has no tax or markup here: the price moves by the labor cost on top of the material's.
+    expect(rev.priceDeltaCents - plain.priceDeltaCents).toBe(22800);
+    expect(rev.lines.find((l) => l.category === "labor")?.quantityMilli).toBe(1114);
+    expect(rev.notes.join(" ")).toContain("Labor is scaled with each bid item's material cost");
+    expect(rev.notes.join(" ")).not.toContain("labor lines are left as bid");
+    // Siding has no labor; nothing else moves.
+    expect(rev.changes).toHaveLength(2);
+  });
+
+  it("takes the labor off with the material, and leaves labor with no bid material", () => {
+    const withPermit = [...bid, line("Permits", "labor", "Pull permit", 2, "hr", 60)];
+    const revised = [line("Siding", "material", "Vinyl siding", 12, "sq", 100)];
+    const rev = compareTakeoff(withPermit, revised, rates, {
+      scaleLabor: true,
+      removeMissingItems: true,
+    });
+    const labor = rev.changes.filter((c) => c.category === "labor");
+    expect(labor.map((c) => [c.kind, c.description, c.afterMilli, c.costDeltaCents])).toEqual([
+      ["removed", "Frame walls", 0, -200000],
+    ]);
+    expect(labor[0]?.flags[0]).toContain("material came off entirely");
+    expect(rev.notes.join(" ")).toContain("Labor left as bid in Permits");
+    expect(rev.lines.find((l) => l.description === "Pull permit")?.quantityMilli).toBe(2000);
+  });
+
+  it("leaves labor alone when the bid item's material did not move or the item is not in the file", () => {
+    const revised = [line("Siding", "material", "Vinyl siding", 12, "sq", 100)];
+    const rev = compareTakeoff(bid, revised, rates, { scaleLabor: true });
+    expect(rev.changes.filter((c) => c.category === "labor")).toEqual([]);
+    expect(rev.missingItems).toEqual(["Framing"]);
+  });
+
+  it("does not scale when the file carries labor or no material", () => {
+    const withLabor = [
+      line("Framing", "material", "2x4 8 ft", 120, "pcs", 4),
+      line("Framing", "labor", "Frame walls", 1, "LS", 2000),
+    ];
+    const a = compareTakeoff(bid, withLabor, rates, { scaleLabor: true });
+    expect(a.notes.join(" ")).toContain("labor is compared line by line, not scaled");
+    const subOnly = [line("Framing", "subcontract", "Crane", 1, "day", 900)];
+    const b = compareTakeoff(bid, subOnly, rates, { scaleLabor: true });
+    expect(b.changes.filter((c) => c.category === "labor")).toEqual([]);
+    expect(b.notes.join(" ")).toContain("carries no material, so labor is not scaled");
+  });
+
+  it("matches the estimate's own totals and the material ratio on random revisions", () => {
+    let seed = 7;
+    const rnd = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed % n;
+    };
+    for (let t = 0; t < 200; t++) {
+      const items = ["Framing", "Siding", "Roof"];
+      const bidLines: EstimateLineInput[] = [];
+      for (const it of items) {
+        for (let j = 0; j < 1 + rnd(3); j++)
+          bidLines.push(line(it, "material", `m${j}`, 1 + rnd(200), "ea", 1 + rnd(50)));
+        for (let j = 0; j < rnd(3); j++)
+          bidLines.push(line(it, "labor", `l${j}`, 1 + rnd(80), "hr", 40 + rnd(40)));
+      }
+      const revised = bidLines
+        .filter((l) => l.category === "material" && rnd(5) > 0)
+        .map((l) => ({
+          ...l,
+          quantityMilli: Math.max(0, l.quantityMilli + (rnd(41) - 20) * 1000),
+        }));
+      const rev = compareTakeoff(bidLines, revised, rates, { scaleLabor: true });
+      const was = computeEstimate(bidLines, rates, {});
+      const now = computeEstimate(rev.lines, rates, {});
+      expect(rev.priceDeltaCents).toBe(now.totals.priceCents - was.totals.priceCents);
+      for (const l of rev.lines.filter((x) => x.category === "labor")) {
+        const orig = bidLines.find(
+          (b) =>
+            b.category === "labor" && b.bidItem === l.bidItem && b.description === l.description,
+        ) as EstimateLineInput;
+        const mat = (ls: EstimateLineInput[]) =>
+          ls
+            .filter((x) => x.category === "material" && x.bidItem === l.bidItem)
+            .reduce((s, x) => s + extendCents(x.quantityMilli, x.unitCostMicros), 0);
+        const ratio = mat(rev.lines) / mat(bidLines);
+        expect(Math.abs(l.quantityMilli - orig.quantityMilli * ratio)).toBeLessThanOrEqual(0.5);
+      }
+    }
   });
 });
 
