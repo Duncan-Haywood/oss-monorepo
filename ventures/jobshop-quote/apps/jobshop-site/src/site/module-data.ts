@@ -404,9 +404,10 @@ export const MODULES: readonly ModuleData[] = [
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
+      "A time clock per operation on the same page: start the clock when the setup begins and stop it when the operation ends (starting another stops the one running), and the won quote shows each operation's clocked hours beside the hours it was quoted at, with the percent over or under",
     ],
     limits: [
-      "A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation",
+      "A traveler is a PDF to print: there is no job status beyond operations done and the time clocked on each operation, and the clock does not feed payroll",
       "A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone",
       "Won quotes only",
     ],
@@ -567,7 +568,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     faq: {
       q: "Is this a full scheduling system?",
-      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.",
+      a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card, and the floor can clock each operation from the traveler's QR code to compare actual hours with quoted ones; it does not move jobs around for you.",
     },
     shot: {
       key: "shopLoad",

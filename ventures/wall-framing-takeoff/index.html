@@ -319,6 +319,7 @@
       <div><label for="eaFasciaStock">Fascia board length, in (blank: 192)</label><input id="eaFasciaStock" type="number" min="48" max="288" step="1" placeholder="192"></div>
       <div><label for="eaChannelStock">J-channel length, in (blank: 144)</label><input id="eaChannelStock" type="number" min="48" max="288" step="1" placeholder="144"></div>
       <div><label for="eaWaste">Waste (fraction; blank: 0.1)</label><input id="eaWaste" type="number" min="0" max="0.3" step="0.01" placeholder="0.1"></div>
+      <div><label for="eaRun">Soffit panels hung</label><select id="eaRun"><option value="" selected>across the overhang, wall to fascia</option><option value="along">along the wall, in courses</option></select></div>
       <div><label for="eaRake">Rake soffit</label><select id="eaRake"><option value="" selected>open or fascia only</option><option value="true">box the rakes with soffit too</option></select></div>
       <div><label for="eaPanelPrice">Price per soffit panel (blank: none)</label><input id="eaPanelPrice" type="number" min="0" step="0.01" placeholder="e.g. 12"></div>
       <div><label for="eaFasciaPrice">Price per fascia board (blank: none)</label><input id="eaFasciaPrice" type="number" min="0" step="0.01" placeholder="e.g. 25"></div>
@@ -962,6 +963,7 @@
         const ea = {};
         for (const [id, key] of [["eaPanelWidth", "panelWidth"],["eaPanelStock", "panelStock"],["eaFasciaStock", "fasciaStock"],["eaChannelStock", "channelStock"],["eaWaste", "waste"],["eaPanelPrice", "panelPrice"],["eaFasciaPrice", "fasciaPrice"],["eaChannelPrice", "channelPrice"]]) if ($("#" + id).value.trim()) ea[key] = Number($("#" + id).value);
         if ($("#eaRake").value) ea.rakeSoffit = true;
+        if ($("#eaRun").value === "along") ea.panelRun = "along";
         plan.eaves = ea;
       }
       if ($("#dmOn").checked) {
@@ -1202,7 +1204,7 @@
     function renderEaves(ea) {
       $("#eavesCard").hidden = !ea;
       if (!ea) return;
-      $("#eavesOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(eavesText(ea).join("\n"))}</pre><p class="note">Runs come from the roof's eave and rake overhangs; each course is packed first fit decreasing into the stock length you typed. Not counted: corner mitres, frieze, drip edge, nails, caulk and paint. Not checked against a real soffit order.</p>`;
+      $("#eavesOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(eavesText(ea).join("\n"))}</pre><p class="note">Runs come from the roof's eave and rake overhangs; panels hung across the overhang are cut one per panel width of eave, the overhang deep (courses along the wall if you chose that), and packed first fit decreasing into the stock length you typed. Not counted: corner mitres, frieze, drip edge, nails, caulk and paint. Not checked against a real soffit order.</p>`;
     }
     function renderTrim(tr) {
       $("#trimCard").hidden = !tr;
@@ -1552,6 +1554,7 @@
       $("#eaOn").checked = Boolean(eav); $("#eaFields").hidden = !eav;
       for (const [id, key] of [["eaPanelWidth", "panelWidth"],["eaPanelStock", "panelStock"],["eaFasciaStock", "fasciaStock"],["eaChannelStock", "channelStock"],["eaWaste", "waste"],["eaPanelPrice", "panelPrice"],["eaFasciaPrice", "fasciaPrice"],["eaChannelPrice", "channelPrice"]]) $("#" + id).value = eav && eav[key] != null ? String(eav[key]) : "";
       $("#eaRake").value = eav?.rakeSoffit ? "true" : "";
+      $("#eaRun").value = eav?.panelRun === "along" ? "along" : "";
       const dmp = plan.dormer && typeof plan.dormer === "object" ? plan.dormer : null;
       $("#dmOn").checked = Boolean(dmp); $("#dmFields").hidden = !dmp;
       $("#dmShape").value = dmp?.shape === "shed" ? "shed" : ""; $("#dmWinW").value = dmp?.window?.width != null ? String(dmp.window.width) : ""; $("#dmWinH").value = dmp?.window?.height != null ? String(dmp.window.height) : ""; $("#dmWinSill").value = dmp?.window?.sill != null ? String(dmp.window.sill) : ""; $("#dmOpening").value = dmp?.roofOpening && typeof dmp.roofOpening === "object" && dmp.roofOpening.depth != null ? String(dmp.roofOpening.depth) : "";

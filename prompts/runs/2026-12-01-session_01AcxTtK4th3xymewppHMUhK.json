@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtK4th3xymewppHMUhK",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:34:14Z",
+  "ended": "2026-12-01T06:43:36Z",
+  "wall_minutes": 9.67,
+  "tokens_in": 7317310,
+  "tokens_out": 34622,
+  "cost_usd": 3.313,
+  "tool_calls": 61,
+  "task": "einvoice-site worked example page (bet #3 front door) [site-sample-report]",
+  "projects": [
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20951",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "A PreToolUse hook blocked a whole compound command because of an `npx biome` probe at its end, so the README/ROADMAP edits earlier in that same command did not run; re-ran them on their own."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "`roadmap_claim.py --bets` said 'Start here: front-door pages for bet #3', but the einvoice-site app has only ~10 pages while the free edition has hundreds; the tool doesn't tell the marketing site apart from the free tool's SEO pages, so it took manual reading to see the paid site had no page showing the product's output."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/pro/fixes.mjs",
+      "issue": "Fix labels exist in en/de/fr only while the explanation catalogs cover nl and pl; the site had to carry its own Dutch labels."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Did not take the 'Finish first' stalled PR #20875 (another session's run record for a private-monorepo PR, which I can't verify without that clone).",
+      "did": "Built the bet #3 product-facing page instead.",
+      "result": "Landed one product page; #20875 is left for a session that has the private clone."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the deliverable is itself a marketing page for the paid product's buyers, and a post about it would be thin.",
+      "did": "Wrote the page in four languages plus README and ROADMAP entries.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-site/README.md (The worked example)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
+  ],
+  "goal": "Bet #3: a conversion page showing the real product output to accountants before checkout goes live.",
+  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. Routed to ventures/1. Claimed einvoice-preflight --slug site-sample-report. Verification: einvoice-site `node --test test/*.test.mjs` 52/52 pass; `node build.mjs` built 60 pages; Playwright screenshots at 1200 and 390 px showed no horizontal overflow. risk_review.py: nothing blocked; the only flag was the word 'phone' (the sample invoice's missing seller phone).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bd5e2272-c010-5acd-9108-856d2093680f",
+    "transcripts": 1,
+    "first": "2026-12-01T06:34:14Z",
+    "last": "2026-12-01T06:43:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 59,
+        "input": 116,
+        "output": 34622,
+        "thinking": 6110,
+        "cache_read": 7168908,
+        "cache_write_5m": 0,
+        "cache_write_1h": 148286,
+        "api_equivalent_usd": 3.313,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 59,
+      "input": 116,
+      "output": 34622,
+      "thinking": 6110,
+      "cache_read": 7168908,
+      "cache_write_5m": 0,
+      "cache_write_1h": 148286,
+      "api_equivalent_usd": 3.313,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 61,
+    "tools": {
+      "Bash": 58,
+      "Write": 2,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.67,
+      "active_minutes": 9.67,
+      "model_minutes": 6.94,
+      "tool_minutes": 2.73,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a developer writing a generated, test-tied 4-language example page plus copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 120.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -114,6 +114,16 @@ async function loadAll(ctx: AppContext, orgId: string) {
   return { audits, findings, actions, clauses };
 }
 
+/** Every audit on the programme, oldest planned first (the programme's CSV export). */
+export async function listAudits(ctx: AppContext, orgId: string) {
+  return ctx.db
+    .select()
+    .from(internalAudit)
+    .where(eq(internalAudit.orgId, orgId))
+    .orderBy(asc(internalAudit.plannedOn))
+    .all();
+}
+
 export async function listCorrectiveActions(ctx: AppContext, orgId: string) {
   return ctx.db
     .select()
