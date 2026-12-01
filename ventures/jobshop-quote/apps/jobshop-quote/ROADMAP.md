@@ -16,6 +16,16 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
+  https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
+  "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
+  JobBOSS² page, so every E2 shop faces a choice, and "E2 Shop System alternative" is a search they make
+  at that moment. Every E2 fact quotes ECI's own pages (the 2020 Shoptech acquisition release, the 2021
+  JobBOSS² launch release, the E2 MFG page, the customer events page, a migration webinar page), read
+  2026-12-01; the page never says E2 is discontinued or end of life, because ECI does not, and a test
+  holds that. It says what E2 does that this app does not, that there is no E2 connection, and links the
+  JobBOSS² and ProShop pages. Tests: `jobshop-site/test/unit/site.test.ts` ("/e2-shop-system-alternative").
+  Not done: a QuotedPart page; whether E2 can export rates to a spreadsheet (not on ECI's public pages).
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
