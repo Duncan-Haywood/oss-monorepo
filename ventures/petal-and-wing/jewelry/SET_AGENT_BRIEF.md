@@ -4,6 +4,17 @@ Working dir: `ventures/petal-and-wing/jewelry/src` in the repo checkout
 (`/home/user/oss-monorepo/ventures/petal-and-wing/jewelry/src`). Always `cd` there and use `python3`.
 Prefix every jtool call with `PLAYWRIGHT_DIR=/opt/node22/lib/node_modules/`.
 
+## Setup in a fresh cloud session (skip if `python3 -c "import manifold3d"` already works)
+```
+cd ventures/petal-and-wing/jewelry/src
+pip install manifold3d trimesh shapely numpy scipy rtree pillow
+npm init -y >/dev/null; npm install three@0.170.0          # renderer; Chromium + Playwright are preinstalled
+export PLAYWRIGHT_DIR=$(npm root -g)/                     # use this in place of /opt/node22/lib/node_modules/ if it differs
+python3 jtool.py check s00-ring-statement                  # smoke test: must print a PASS verdict
+```
+In a cloud session of your own: commit ONLY your `sets/<id>_<theme>.py` and push it to your branch when done
+(and once midway); do not open a pull request; the coordinating session merges your file.
+
 ## What the client wants
 The brand is **Für Leya** (working name; the first collection was "Petal & Wing"). It sells girly,
 princessy jewellery that is cast one-off in sterling silver, gold vermeil or solid gold and set with CZ stones.
@@ -13,8 +24,8 @@ worn together. Your set has these pieces:
 | pieces | type | notes |
 |---|---|---|
 | 6 | rings | a range: statement, cluster or cocktail, eternity or half-eternity band, dainty stacker, bypass or open ring, and one more (toi et moi, chevron, garland...) |
-| 2-3 | bracelets | cuff (sized to a 6.5 in wrist), closed bangle (64 mm, must pass over the hand), chain bracelet with a cast station |
-| 1-2 | necklaces | pendant on an 18 in chain, plus a station/bar necklace on 16 in |
+| 3 | bracelets | cuff (sized to a 6.5 in wrist), closed bangle (64 mm, must pass over the hand), chain bracelet with a cast station |
+| 2 | necklaces | pendant on an 18 in chain, plus a station/bar necklace on 16 in |
 | 2 pairs | earrings | studs, and drops on ear wires (a pair = cast twice: `qty=2`) |
 | 1 | anklet | a cast station on a 9 in anklet chain (7.5 in ankle) |
 | 1 | tiara | the front of a tiara on the head curve, wired to a stock tiara band |

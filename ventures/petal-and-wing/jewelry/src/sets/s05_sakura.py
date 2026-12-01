@@ -122,6 +122,67 @@ def bud(L, x, y, d=2.0, color='pink', back=180.0, sepals=3, z=0.0, plate_t=0.95)
     L.put(union(parts), seats, x=x, y=y, z=z)
 
 
+def s05_pear_head(L, W, pr=None):
+    """jlib.fancy_head with the gallery rail dropped and widened and the prong tips a touch taller (from b06): the
+    stock 5x3 head leaves thin slivers where the seat cutter meets the rail."""
+    import jlib
+    poly = fancy_outline('pear', L, W, 64)
+    m = min(L, W)
+    pr = prong_radius(m) if pr is None else pr
+    base_z = -(0.43 * m + 0.6)
+    top_z = 0.12 * m + 0.3
+    parts = []
+    for q in jlib._prong_points('pear', poly, L, W):
+        nrm = q / (np.linalg.norm(q) + 1e-9)
+        top = q + nrm * (pr - 0.22)
+        bot = q * 0.45
+        knee = M.sphere(pr, 14).translate([top[0], top[1], -0.25 * m])
+        parts.append(M.batch_hull([M.sphere(pr, 14).translate([bot[0], bot[1], base_z]), knee]))
+        parts.append(M.batch_hull([knee, M.sphere(pr, 14).translate([top[0], top[1], top_z])]))
+    gal = sa.scale(poly, 0.75, 0.75, origin=(0, 0))
+    parts.append(plate(gal.difference(gal.buffer(-1.0)), 0.7, -0.3 * m - 1.15, refine=None))
+    parts.append(plate(sa.scale(poly, 0.45, 0.45, origin=(0, 0)).buffer(pr), 2.4, base_z - 1.8, refine=None))
+    return union(parts)
+
+
+class S05Piece(Piece):
+    """Piece whose prong-set pears use s05_pear_head (both variants); everything else as jlib."""
+
+    def build(self, gems=True):
+        import jlib
+        metal = union(self.metal)
+        cuts, stones, adds = list(self.cutters), [], []
+        for s in self.seats:
+            pear = s.shape_name == 'pear' and s.kind != 'bezel'
+            if gems:
+                add, cut, stone = seat_parts(s)
+                if pear:
+                    add = s05_pear_head(*s.d).transform(s.frame)
+                if add is not None:
+                    adds.append(add)
+                cuts.append(cut)
+                stones.append((stone, s))
+            else:
+                if pear:
+                    adds.append(fancy_bead(jlib.Seat('bezel', s.d, s.frame, s.color, s.bead, 'pear')))
+                    adds.append(s05_pear_head(*s.d).transform(s.frame))
+                else:
+                    adds.append(bead_parts(s))
+        metal = union([metal] + adds)
+        if cuts:
+            metal = metal - union(cuts)
+        if self.finger_cut is not None:
+            metal = metal - self.finger_cut
+        metal, self.bridges = bridge_components(metal)
+        return metal, stones
+
+
+def s05(p):
+    """swap in the sturdier pear head (library builders create plain Pieces)."""
+    p.__class__ = S05Piece
+    return p
+
+
 def sprig(L, x, y, rot, length=3.6, z=0.1):
     L.put(leaf(length, length * 0.53, 0.0, 6), x=x, y=y, rot=rot, z=z)
 
@@ -421,3 +482,17 @@ def build_s05_tiara(size=None):
             twig(L, [(s * 19.0, h(19.0) + 0.8), (s * 19.6, h(19.6) + 2.8)], 0.55, 0.47)
             twig(L, [(s * 31.0, h(31.0) + 0.6), (s * 31.0, h(31.0) + 2.2)], 0.55, 0.47)
     return tiara('s05-tiara', lay)
+
+
+@set_piece('s05-tmp-a', 'tmp', 'earrings', SET, '', bom=BOM['drop'], qty=2)
+def build_s05_tmp_a(size=None):
+    return s05(build_s05_drops())
+
+
+@set_piece('s05-tmp-b', 'tmp', 'earrings', SET, '', bom=BOM['drop'], qty=2)
+def build_s05_tmp_b(size=None):
+    PEAR['L']['center_d'] = 2.5
+    try:
+        return build_s05_drops()
+    finally:
+        PEAR['L']['center_d'] = 2.0

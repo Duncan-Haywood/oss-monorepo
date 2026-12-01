@@ -33,16 +33,16 @@ def stone_clover(s, colors=('mint', 'mint', 'pink', 'mint'), plate_t=0.9, kind='
     # prong heads hang a base plate ~1.8 mm under the seat cone: on a flat piece it pokes out the back and is
     # drilled hollow (thin). Bezel hearts sit low on a heart-shaped plate (open back under each stone), so the
     # no-gem variant's domed hearts rest on metal instead of overhanging with knife edges.
-    gz = plate_t + (fz(s) - 0.3 if kind == 'prong' else 0.35)
+    gz = plate_t + (fz(s) - 0.3 if kind == 'prong' else 0.1)
     seats, discs = [], [sg.Point(0, 0).buffer(0.9)]
     for i, a in enumerate(LEAF_ANGLES):
         ca, sa_ = math.cos(math.radians(a)), math.sin(math.radians(a))
         x, y = r * ca, r * sa_
         seats.append(dict(kind=kind, shape='heart', d=(s, s), pos=(x, y, gz), rot=a + 180,
                           color=colors[i % len(colors)]))
-        k = 0.55 if kind == 'prong' else 0.9   # bezel: the plate carries the whole heart, so the no-gem dome sits on it
+        k = 0.55 if kind == 'prong' else 1.0   # bezel: the plate carries the whole heart, so the no-gem dome sits on it
         discs.append(sa.translate(sa.rotate(sa.scale(heart_poly(s), k, k, origin=(0, 0)), a + 180, origin=(0, 0)),
-                                  x, y).buffer(0.6 if kind == 'prong' else 0.35))
+                                  x, y).buffer(0.6 if kind == 'prong' else 0.1))
     base = so.unary_union(discs).buffer(0.3).buffer(-0.3)
     return plate(base, plate_t, refine=None), seats
 
@@ -204,18 +204,18 @@ def build_s18_station_necklace(size=None):
 # ------------------------------------------------------------------ earrings (2 pairs)
 
 @set_piece('s18-studs', 'Lucky Clover Studs', 'earrings', SET,
-           'Heart-stone clover studs (pair), three mint leaves and one pink.', bom=BOM['stud'], qty=2)
+           'Pierced silver heart-clover studs (pair) with a little mint stone at the centre.', bom=BOM['stud'], qty=2)
 def build_s18_studs(size=None):
-    return earring('s18-studs', lambda L: clover(L, 'M'), 'stud')
+    return earring('s18-studs', lambda L: clover(L, 'PL', center='mint'), 'stud')
 
 
 @set_piece('s18-drops', 'Lucky Clover Drops', 'earrings', SET,
-           'Pierced silver heart clovers with mint centres, hanging from their stems on ear wires (pair).',
+           'Heart-stone clovers (three mint leaves, one pink) hanging from their curly stems on ear wires (pair).',
            bom=BOM['drop'], qty=2)
 def build_s18_drops(size=None):
     def lay(L):
-        clover(L, 'PL', 0, 0, 180, center='mint')
-        stem(L, 'PL', 0, 0, 180, 3.2, -0.3, 0.5)
+        clover(L, 'M', 0, 0, 0)
+        stem(L, 'M', 0, 0, 180, 2.6, -0.4, 0.5)
     return earring('s18-drops', lay, 'drop')
 
 

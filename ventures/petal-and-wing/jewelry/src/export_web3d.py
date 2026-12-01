@@ -3,7 +3,7 @@
 
     python3 export_web3d.py <slug> [<slug> ...]      # after build.py / jtool.py check <slug>
     python3 export_web3d.py --all                    # every design with an out/<slug>/spec.json
-    options: --tris 20000  --no-gems  --out web3d
+    options: --tris 20000  --max-kb 400  --no-gems  --out web3d
 
 Writes web3d/<slug>.glb and web3d/<slug>.anchors.json (see ../AR_TRYON.md for how the store uses them).
 
@@ -245,17 +245,21 @@ def weld(m, cell=0.04):
 
 
 def decimate(m, target, cell=0.04):
-    """quadric edge collapse (fast-simplification) to `target` triangles, after a fine weld."""
+    """quadric edge collapse (fast-simplification) to about `target` triangles. Each pass welds first; when
+    the collapse stalls above target (needle triangles again), the weld cell doubles, up to 0.32 mm."""
     if len(m.faces) <= target:
         return m
     import fast_simplification as fs
-    w = weld(m, cell)
-    if len(w.faces) <= target:
-        return w
-    v, f = fs.simplify(w.vertices, w.faces, target_count=int(target), agg=7)
-    out = trimesh.Trimesh(v, f, process=True)
-    out.remove_unreferenced_vertices()
-    return out
+    out = m
+    while True:
+        out = weld(out, cell)
+        if len(out.faces) > target:
+            v, f = fs.simplify(out.vertices, out.faces, target_count=int(target), agg=7)
+            out = trimesh.Trimesh(v, f, process=True)
+            out.remove_unreferenced_vertices()
+        if len(out.faces) <= target * 1.05 or cell >= 0.32:
+            return out
+        cell *= 2
 
 
 def shade(m, crease_deg):
@@ -311,7 +315,7 @@ class GLB:
             baseColorFactor=list(color) + [1.0], metallicFactor=metallic, roughnessFactor=roughness)))
         return len(self.materials) - 1
 
-    def write(self, path, root_name, extras):
+    def to_bytes(self, root_name, extras):
         mesh_nodes = []
         for i, m in enumerate(self.meshes):
             self.nodes.append(dict(name=m['name'], mesh=i, scale=[GRID_M] * 3))
@@ -327,28 +331,17 @@ class GLB:
         while len(self.bin) % 4:
             self.bin.append(0)
         total = 12 + 8 + len(js) + 8 + len(self.bin)
-        with open(path, 'wb') as f:
-            f.write(struct.pack('<4sII', b'glTF', 2, total))
-            f.write(struct.pack('<I4s', len(js), b'JSON')); f.write(js)
-            f.write(struct.pack('<I4s', len(self.bin), b'BIN\x00')); f.write(self.bin)
+        return (struct.pack('<4sII', b'glTF', 2, total) + struct.pack('<I4s', len(js), b'JSON') + js
+                + struct.pack('<I4s', len(self.bin), b'BIN\x00') + bytes(self.bin))
 
 
 # ------------------------------------------------------------------ main
 
-def export(slug, outdir, tris=20000, gems=True, D=None):
-    D = D or builder_defaults()
-    d = os.path.join(OUT, slug)
-    spec = json.load(open(os.path.join(d, 'spec.json')))
-    metal = trimesh.load(os.path.join(d, f"{slug}_{'with-gems' if gems else 'no-gems'}.stl"), force='mesh')
-    stones = load_stones(slug, spec, gems)
-    ptype = piece_type(spec)
-    R = ROT_X_M90 if ptype in ('ring', 'wrapped', 'tiara') else np.eye(3)
-
-    A = anchors_cad(ptype, metal, spec, D)
+def build_glb(slug, metal, stones, R, tris, extras_fn):
+    """decimate to `tris` (metal + stones) and pack. Returns (glb bytes, triangle counts)."""
     st_tris = sum(len(s.faces) for s in stones.values())
     st_budget = min(st_tris, max(2000, tris // 5))
     metal_d = decimate(metal, tris - st_budget)
-
     g = GLB()
     metal_key = 'silver'
     mm = g.material('metal', METAL_PBR[metal_key]['color'], 1.0, METAL_PBR[metal_key]['roughness'])
@@ -358,31 +351,49 @@ def export(slug, outdir, tris=20000, gems=True, D=None):
     st_out, prims = {}, []
     for col, s in stones.items():
         sd = decimate(s, max(12, int(len(s.faces) * st_budget / max(st_tris, 1))))
-        V, F, N = _flat(sd)
+        V, F, N = _flat(sd)  # faceted stones: one normal per facet
         mi = g.material(f'stone_{col}', srgb_hex_to_linear(STONE_HEX.get(col, '#ffffff')), 0.0, 0.05)
         prims.append(g.primitive((V @ R.T) / (GRID_M * 1000), F, N @ R.T, mi))
         st_out[col] = len(sd.faces)
     if prims:
         g.meshes.append(dict(name='stones', primitives=prims))
+    counts = dict(metal=int(len(metal_d.faces)), stones=int(sum(st_out.values())), source_metal=int(len(metal.faces)))
+    extras = extras_fn(counts, st_out)
+    return g.to_bytes(slug, extras), extras
 
-    allv = np.concatenate([metal_d.vertices] + [s.vertices for s in stones.values()]) @ R.T / 1000
-    anchors = dict(schema=1, slug=slug, title=spec.get('title'), kind=spec['kind'], type=ptype,
-                   variant='with-gems' if gems else 'no-gems',
-                   units='positions in metres in the GLB scene frame; *_mm values in millimetres',
-                   frame=dict(up=[0, 1, 0], front=[0, 0, 1],
-                              cad_to_glb=R.astype(int).tolist(),
-                              note='glb = cad_to_glb @ cad_mm / 1000. Rings/cuffs/bangles: axis along Z, top +Y. '
-                                   'Tiara and flat pieces: front +Z, up +Y.'),
-                   bounds_m=dict(min=allv.min(0).round(6).tolist(), max=allv.max(0).round(6).tolist()),
-                   meshes=dict(metal='metal', stones='stones' if prims else None,
-                               stone_materials=[f'stone_{c}' for c in st_out]),
-                   triangles=dict(metal=int(len(metal_d.faces)), stones=int(sum(st_out.values())),
-                                  source_metal=int(len(metal.faces))),
-                   anchor=to_glb_frame(A, R))
+
+def export(slug, outdir, tris=20000, gems=True, D=None, max_kb=400):
+    D = D or builder_defaults()
+    d = os.path.join(OUT, slug)
+    spec = json.load(open(os.path.join(d, 'spec.json')))
+    metal = trimesh.load(os.path.join(d, f"{slug}_{'with-gems' if gems else 'no-gems'}.stl"), force='mesh')
+    stones = load_stones(slug, spec, gems)
+    ptype = piece_type(spec)
+    R = ROT_X_M90 if ptype in ('ring', 'wrapped', 'tiara') else np.eye(3)
+    A = to_glb_frame(anchors_cad(ptype, metal, spec, D), R)
+    allv = np.concatenate([metal.vertices] + [s.vertices for s in stones.values()]) @ R.T / 1000
+
+    def extras_fn(counts, st_out):
+        return dict(schema=1, slug=slug, title=spec.get('title'), kind=spec['kind'], type=ptype,
+                    variant='with-gems' if gems else 'no-gems',
+                    units='positions in metres in the GLB scene frame; *_mm values in millimetres',
+                    frame=dict(up=[0, 1, 0], front=[0, 0, 1], cad_to_glb=R.astype(int).tolist(),
+                               note='glb = cad_to_glb @ cad_mm / 1000. Rings/cuffs/bangles: axis along Z, top +Y. '
+                                    'Tiara and flat pieces: front +Z, up +Y.'),
+                    bounds_m=dict(min=allv.min(0).round(6).tolist(), max=allv.max(0).round(6).tolist()),
+                    meshes=dict(metal='metal', stones='stones' if st_out else None,
+                                stone_materials=[f'stone_{c}' for c in st_out]),
+                    triangles=counts, anchor=A)
+
+    # size cap: crease splits make bytes per triangle vary (12-22 B), so shrink the budget until it fits
+    for _ in range(5):
+        data, anchors = build_glb(slug, metal, stones, R, tris, extras_fn)
+        if len(data) <= max_kb * 1024 * 1.03 or tris <= 6000:
+            break
+        tris = max(6000, int(tris * max_kb * 1024 / len(data) * 0.95))
     os.makedirs(outdir, exist_ok=True)
-    gp = os.path.join(outdir, f'{slug}.glb')
-    g.write(gp, slug, anchors)
-    anchors['glb_bytes'] = os.path.getsize(gp)
+    open(os.path.join(outdir, f'{slug}.glb'), 'wb').write(data)
+    anchors['glb_bytes'] = len(data)
     json.dump(anchors, open(os.path.join(outdir, f'{slug}.anchors.json'), 'w'), indent=1)
     return anchors
 
@@ -392,6 +403,7 @@ def main():
     ap.add_argument('slugs', nargs='*')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--tris', type=int, default=20000, help='triangle budget, metal + stones')
+    ap.add_argument('--max-kb', type=int, default=400, help='GLB size cap; the triangle budget shrinks to meet it')
     ap.add_argument('--no-gems', action='store_true', help='export the no-gems (domed cabochon) variant')
     ap.add_argument('--out', default=os.path.join(HERE, 'web3d'))
     a = ap.parse_args()
@@ -404,7 +416,7 @@ def main():
     bad = 0
     for s in slugs:
         try:
-            r = export(s, a.out, a.tris, not a.no_gems, D)
+            r = export(s, a.out, a.tris, not a.no_gems, D, a.max_kb)
             fit = r['anchor'].get('fit')
             warn = '' if fit is None or fit >= 0.8 else f'  WARNING loop/bail fit {fit}: check anchors'
             print(f"{s:40s} {r['type']:8s} tris {r['triangles']['metal']}+{r['triangles']['stones']} "
