@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJsFi1B9d6w3A8NrZ4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T18:07:21Z",
+  "ended": "2026-12-01T18:14:36Z",
+  "wall_minutes": 7.89,
+  "tokens_in": 5263085,
+  "tokens_out": 22240,
+  "cost_usd": 2.4058,
+  "tool_calls": 52,
+  "task": "seller-books expense-receipt-rebuilt (bet #5 product gap from PR #21007's Not done) + wall-framing-takeoff port-roof drift review",
+  "projects": [
+    "seller-books",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21129",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested the wall-framing-takeoff port as free work; the one drifted line was already equivalent in the paid edition (only a record entry was needed), so the 'port first' lead cost a claim and a diff read for no code change."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "The personal-data check fired on the word 'email' inside a test fixture string ('the order email'); a test-file string match is a weak trigger for a GDPR/PECR question."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': I wrote no new post. The change is a small product slice, and the customer page that covers it (/reseller-no-receipts) was extended by one sentence instead, in line with the consolidation direction.",
+      "did": "Extended the existing 'No receipts?' customer page.",
+      "result": "Site test passes; no thin new post."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-no-receipts: expenses take the rebuilt mark too)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
+  ],
+  "goal": "Move bet #5 Seller Books toward a paying customer: year-end package a preparer can trust",
+  "notes": "Security queue: exit 3 (all 12 claimed). Route: ventures/1 by draw. Local verification: run_venture_tests.py seller-books -> ok (58.2s, 1386 tests) incl. typecheck, unit, worker; biome ci ok; site page checks ok; unwired tree checks 90/90. Targeted: vitest unit zip 9 passed, worker receipts+purchase-receipts 12 passed, site reseller-no-receipts 4 passed. Migration generated with drizzle-kit as 0028, renumbered to 0029 after main landed 0028_estimate_calendar_feed (merge conflict at merge time; journal and 0028 snapshot taken from main, 0029 regenerated). edition_drift.py --slug wall-framing-takeoff now 0 drifted files.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "eaa55c96-b29d-580a-b46e-5df8bae03d8d",
+    "transcripts": 1,
+    "first": "2026-12-01T18:07:21Z",
+    "last": "2026-12-01T18:15:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 96,
+        "output": 22240,
+        "thinking": 2093,
+        "cache_read": 5146581,
+        "cache_write_5m": 0,
+        "cache_write_1h": 116408,
+        "api_equivalent_usd": 2.4058,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 96,
+      "output": 22240,
+      "thinking": 2093,
+      "cache_read": 5146581,
+      "cache_write_5m": 0,
+      "cache_write_1h": 116408,
+      "api_equivalent_usd": 2.4058,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 52
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.89,
+      "active_minutes": 7.89,
+      "model_minutes": 4.39,
+      "tool_minutes": 3.51,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "mirror an existing feature across schema, migration, API, UI, ZIP/README and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 166.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

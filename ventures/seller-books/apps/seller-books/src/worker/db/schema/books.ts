@@ -284,6 +284,11 @@ export const expenseReceipt = sqliteTable(
     contentType: text("content_type").notNull(),
     size: integer("size").notNull(),
     sha256: text("sha256").notNull(),
+    /**
+     * A record put together after the fact (a card or bank statement line, an order confirmation, a dated
+     * note), not the vendor's own receipt (2026-12-01, expense-receipt-rebuilt, migration 0029).
+     */
+    rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     /** Who added it; null once that user is gone. */
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
