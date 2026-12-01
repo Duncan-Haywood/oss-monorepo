@@ -40,6 +40,41 @@ describe("describeJobEvent: job terms", () => {
   });
 });
 
+describe("describeJobEvent: schedule of values", () => {
+  it("names one added line by number, several by count", () => {
+    expect(
+      describeJobEvent("sov_lines_added", {
+        count: 1,
+        itemNumber: "3",
+        description: "Rough-in",
+        amountCents: 12_500_00,
+      }),
+    ).toBe("Line 3 (Rough-in) added to the schedule of values at $12,500.00");
+    expect(describeJobEvent("sov_lines_added", { count: 2, amountCents: 20_000_00 })).toBe(
+      "2 lines added to the schedule of values, $20,000.00 in all",
+    );
+  });
+
+  it("states a retainage rate change as percentages, and other fields by label", () => {
+    expect(
+      describeJobEvent("sov_line_changed", {
+        itemNumber: "3",
+        fields: ["retainagePctBps", "description"],
+        beforeRateBps: 1000,
+        rateBps: 550,
+      }),
+    ).toBe("Line 3 changed: retainage 10% to 5.5%; description");
+    expect(
+      describeJobEvent("sov_line_changed", {
+        itemNumber: "3",
+        fields: ["retainagePctBps"],
+        beforeRateBps: null,
+        rateBps: 1250,
+      }),
+    ).toBe("Line 3 changed: retainage each application's rate to 12.5%");
+  });
+});
+
 describe("describeJobEvent: Texas notices", () => {
   it("names each kind of notice", () => {
     expect(

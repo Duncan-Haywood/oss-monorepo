@@ -171,7 +171,9 @@ and the page says when the board prices are still the 1-per-foot placeholder. Wh
 strip, corner boards, house wrap rolls, opening trim boards, head flashing, flashing tape,
 caulk tubes, nail boxes, the net wall area in sq ft and, when turned on (2026-11-30), vinyl
 J-channel round openings and up the gable rakes (`jChannel`), undersill trim (`undersillTrim`) and
-inside corner posts (`insideCorners`), each the siding module's own count
+inside corner posts (`insideCorners`); since 2026-12-01 a vent or window in a platform gable
+triangle gets the same J-channel, trim, undersill, head flashing, tape and caulk as a window (`gableVents:
+"flanged"` for a louvered vent with its own flange: tape, flashing and caulk only), each the siding module's own count
 (waste included as typed), priced with `--priced` only from the siding prices you typed. The
 contractor suite's estimate import (`apps/payapps`, "Import from a spreadsheet") reads the
 section as a "Siding" bid item. When the plan has `eaves` and a framed roof (page: the soffit and

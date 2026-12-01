@@ -1,0 +1,427 @@
+{
+  "id": "SH-006",
+  "name": "Knee-high leather boot with block heel",
+  "category": "shoe",
+  "occasion": [
+    "day",
+    "work",
+    "evening"
+  ],
+  "description": "Fitted knee-high boot in full-grain calf on a 70 mm block heel, with a full-length inside zip and a shaft made to the client's calf. Fully leather-lined with a leatherboard counter and toe puff, cement-lasted and stitched onto a leather sole with a rubber top piece. Clean lines with one ankle seam and a centre-back seam.",
+  "design_details": [
+    "Shaft cut to the client's calf and ankle girths with 1-1.5 cm ease over a thin trouser or tight",
+    "Full-length inside (medial) zip, 38 cm, metal teeth, with a leather zip guard behind",
+    "Centre-back seam with double-needle topstitching; topline turned and edge-stitched",
+    "Curved ankle seam joining vamp to shaft, set above the ankle bone",
+    "70 mm stacked or covered block heel, 45 x 40 mm top lift",
+    "Almond toe on a 70 mm boot last; leather sole with rubber half-sole option"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M58 328 L100 330 L96 380 L62 380 Z\" fill=\"#fff\"/><path d=\"M62 374 L96.5 374\" stroke-width=\"0.8\"/><path d=\"M100 330 C130 342 160 364 190 370 L240 370 C254 370 258 378 248 382 L190 382 C160 378 128 352 100 340 Z\" fill=\"#fff\"/><path d=\"M60 328 C55 296 62 272 62 246 C62 200 48 160 52 110 C54 84 56 70 58 54 L142 50 C140 88 134 128 132 170 C130 210 128 240 132 262 C146 296 186 330 226 350 C246 358 254 364 244 370 L190 370 C160 364 130 340 100 330 Z\" fill=\"#fff\"/><path d=\"M58 60 L141 56\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M63 266 C86 272 110 272 132 262\" stroke-width=\"1.2\"/><path d=\"M63 271 C86 277 112 277 134 267\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M62 290 C76 296 92 310 100 330\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M104 334 C132 346 162 364 192 366 L246 366\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M108 370 C96 370 92 374 92 377 C92 381 96 382 108 382 L192 382 C204 382 208 381 208 377 C208 374 204 370 192 370 Z\" fill=\"#fff\"/><path d=\"M100 54 L200 54 C204 90 206 120 204 150 C200 200 186 240 182 270 C186 296 186 318 184 330 L116 330 C114 318 114 296 118 270 C114 240 100 200 96 150 C94 120 96 90 100 54 Z\" fill=\"#fff\"/><path d=\"M101 60 L199 60\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 54 L150 330\" stroke-width=\"1\"/><path d=\"M146 60 L146 328 M154 60 L154 328\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 330 L188 330 L188 338 L112 338 Z\" fill=\"#fff\"/><path d=\"M124 338 L176 338 L172 380 L128 380 Z\" fill=\"#fff\"/><path d=\"M128.5 374 L171.5 374\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M58 328 L100 330 L96 380 L62 380 Z\" fill=\"#fff\"/><path d=\"M62 374 L96.5 374\" stroke-width=\"0.8\"/><path d=\"M100 330 C130 342 160 364 190 370 L240 370 C254 370 258 378 248 382 L190 382 C160 378 128 352 100 340 Z\" fill=\"#fff\"/><path d=\"M60 328 C55 296 62 272 62 246 C62 200 48 160 52 110 C54 84 56 70 58 54 L142 50 C140 88 134 128 132 170 C130 210 128 240 132 262 C146 296 186 330 226 350 C246 358 254 364 244 370 L190 370 C160 364 130 340 100 330 Z\" fill=\"#fff\"/><path d=\"M58 60 L141 56\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M63 266 C86 272 110 272 132 262\" stroke-width=\"1.2\"/><path d=\"M63 271 C86 277 112 277 134 267\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M62 290 C76 296 92 310 100 330\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M104 334 C132 346 162 364 192 366 L246 366\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M70 66 C70 120 66 170 72 220 C76 250 78 270 82 300\" stroke-width=\"1.2\"/><path d=\"M66 66 C66 120 62 170 68 220 C72 250 74 270 78 300 M74 66 C74 120 70 170 76 220 C80 250 82 270 86 300\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"66\" y=\"64\" width=\"8\" height=\"12\" rx=\"2\" fill=\"#fff\"/></g></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Full-grain calf, boot weight",
+      "composition": "Chrome-tanned calfskin, full grain",
+      "weight": "1.2-1.4 mm",
+      "consumption": 9.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        13
+      ],
+      "alternatives": [
+        "Suede calf",
+        "Waxed or oiled calf",
+        "Stretch nappa for slimmer legs"
+      ],
+      "notes": "Shafts need long uniform panels; cut from the butt and match the pair from the same hide."
+    },
+    {
+      "role": "lining",
+      "name": "Calf or goat lining",
+      "composition": "Chrome-tanned leather",
+      "weight": "0.7-0.8 mm",
+      "consumption": 7.5,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        6
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Leather sole",
+      "composition": "Vegetable-tanned bend leather",
+      "weight": "4.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        8,
+        20
+      ]
+    },
+    {
+      "role": "heel",
+      "name": "70 mm block heel",
+      "composition": "Stacked leather (or covered wood) with rubber top lift",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        6,
+        15
+      ]
+    },
+    {
+      "role": "insole",
+      "name": "Cellulose insole with steel shank",
+      "composition": "Cellulose board, steel shank",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        2,
+        5
+      ]
+    },
+    {
+      "role": "reinforcements",
+      "name": "Counter, toe puff, shaft interlining",
+      "composition": "Leatherboard counter, thermoplastic toe puff, non-woven bonded interlining on shaft",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Metal zip",
+      "spec": "No. 5 metal teeth, 38 cm, auto-lock slider, antique brass or nickel, unbranded",
+      "qty": 2,
+      "placement": "Inside shaft",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 70 / Tex 40",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Heel and sole finish",
+      "spec": "Edge ink, heel wax, PU cement",
+      "qty": 1,
+      "est_cost_each": [
+        1.5,
+        3.5
+      ]
+    },
+    {
+      "name": "Sock lining",
+      "spec": "Calf sock with 3 mm foam, blind size stamp",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last and shaft pattern",
+      "spec": "Boot last with 70 mm heel pitch. Shaft drafted from client's ankle, calf and below-knee girths and height; first make a fitting shaft in cheap leather or bonded material."
+    },
+    {
+      "area": "Closing",
+      "spec": "Vamp to shaft at curved ankle seam (lapped, double stitched). Centre-back closed seam, opened and taped, double-needle topstitched 3 mm each side. Zip set on medial side with leather zip guard and taped stop. Topline turned 5 mm over tape and edge-stitched."
+    },
+    {
+      "area": "Interlining",
+      "spec": "Bonded non-woven on shaft to stop slouching; omit for a slouch option."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Leatherboard counter and thermoplastic toe puff; cement-lasted, 14 mm lasting margin, shank fitted."
+    },
+    {
+      "area": "Bottoming",
+      "spec": "Leather sole cemented and stitched (Blake or stitch-down); heel attached with nails and screws through insole; edges trimmed, inked, waxed."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Shaft shaped on boot trees with heat; creamed and polished; zip runs checked full length."
+    }
+  ],
+  "pom": [
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Back of heel, ground to top of insole",
+      "base": 7,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel point to toe point along the last bottom",
+      "base": 26.0,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "TS",
+      "name": "Toe spring",
+      "how": "Ground to underside of toe tip",
+      "base": 1.0,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "SH",
+      "name": "Shaft height",
+      "how": "Top of insole at heel seat to topline at centre back",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "CG",
+      "name": "Calf girth (shaft)",
+      "how": "Round the shaft at the widest calf point, closed",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "AG",
+      "name": "Ankle girth (shaft)",
+      "how": "Round the shaft at the narrowest point above the ankle",
+      "base": 25,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "TG",
+      "name": "Topline girth",
+      "how": "Round the topline, closed",
+      "base": 35,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "ZL",
+      "name": "Zip length",
+      "how": "Top stop to bottom stop",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "shaft",
+      "label": "Shaft height",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "below_knee",
+          "label": "Below knee (-4 cm)",
+          "instructions": "Shorten shaft and zip 4 cm; re-take topline girth at new height.",
+          "pom_delta": {
+            "SH": -4,
+            "ZL": -4
+          },
+          "material_delta": -0.8
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base, 2-3 cm below kneecap)"
+        },
+        {
+          "id": "over_knee",
+          "label": "Over the knee (+10 cm)",
+          "instructions": "Extend shaft 10 cm with a soft topline (no interlining in top 12 cm); widen topline to thigh measurement; add elastic gusset at back top.",
+          "pom_delta": {
+            "SH": 10,
+            "ZL": 10,
+            "TG": 8
+          },
+          "material_delta": 2.0,
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calf",
+      "label": "Calf fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, 1-1.5 cm ease)"
+        },
+        {
+          "id": "wide",
+          "label": "Wide calf",
+          "instructions": "Add 4 cm at calf and topline, grade into ankle.",
+          "pom_delta": {
+            "CG": 4,
+            "TG": 4,
+            "AG": 1
+          },
+          "material_delta": 0.6
+        },
+        {
+          "id": "slouch",
+          "label": "Slouch, unstructured",
+          "instructions": "Omit shaft interlining; add 6 cm at calf and topline; lengthen shaft 4 cm to allow folds; zip shortened to ankle-to-mid-calf.",
+          "pom_delta": {
+            "CG": 6,
+            "TG": 6,
+            "SH": 4,
+            "ZL": -15
+          },
+          "material_delta": 0.8
+        }
+      ]
+    },
+    {
+      "id": "heel",
+      "label": "Heel height",
+      "default": "70",
+      "choices": [
+        {
+          "id": "40",
+          "label": "40 mm block",
+          "instructions": "Use 40 mm boot last and heel; shaft pattern re-checked at ankle.",
+          "pom_delta": {
+            "HH": -3
+          }
+        },
+        {
+          "id": "70",
+          "label": "70 mm block (base)"
+        },
+        {
+          "id": "90",
+          "label": "90 mm block",
+          "instructions": "Use 90 mm boot last; increase toe spring to 12 mm.",
+          "pom_delta": {
+            "HH": 2,
+            "TS": 0.2
+          },
+          "cost_delta": [
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "inside_zip",
+      "choices": [
+        {
+          "id": "inside_zip",
+          "label": "Full inside zip (base)"
+        },
+        {
+          "id": "pull_on",
+          "label": "Pull-on with hidden elastic gusset",
+          "instructions": "Remove zip; add 4 x 12 cm leather-covered elastic gusset at inside ankle; requires shaft to pass over the heel (check instep-heel diagonal).",
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "back_zip",
+          "label": "Exposed centre-back zip",
+          "instructions": "Replace CB seam with exposed metal zip, leather pull tab.",
+          "labour_delta_minutes": 15
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black calf",
+    "Dark brown calf",
+    "Cognac calf",
+    "Taupe suede",
+    "Oxblood calf"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth (joint girth round 1st and 5th metatarsal heads), both feet",
+    "Ball width (straight across the joints, standing)",
+    "Waist and instep girth",
+    "Ankle girth (narrowest point)",
+    "Calf girth at widest point and its height from floor",
+    "Below-knee girth and height from floor",
+    "Heel-to-instep diagonal girth (for pull-on)",
+    "Whether boots will be worn over jeans or tights"
+  ],
+  "labour_minutes": [
+    420,
+    600
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route for unusual calf proportions: bespoke shaft pattern and a fitting shaft. Two fittings: shaft and finished boot."
+    },
+    "mtm_factory": {
+      "notes": "MTM boot factories commonly offer calf-girth made-to-measure; supply calf, ankle and shaft height. Allow one remake budget per new client."
+    },
+    "bulk_factory": {
+      "notes": "Bulk runs graded by foot size with 2-3 calf widths; full MTM calf is not practical in bulk.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Shaft girths within tolerance at calf, ankle and topline; both boots matched within 0.5 cm",
+    "Zip runs smoothly full length, guard lies flat, no puckering along tape",
+    "CB seam straight and vertical, topstitch even",
+    "Heel vertical, attachment pull test passes, top lift seated",
+    "Leather on both shafts from the same hide, shade matched",
+    "No wrinkling of lining inside the shaft; no glue on uppers"
+  ],
+  "care": "Store on boot shapers; condition calf every few weeks of wear; protect suede with a spray. Resoleable; replace top lifts as worn.",
+  "labels": "Size and country of origin blind-stamped in the sock lining; content on the box.",
+  "packaging": "Boot shapers in each shaft, dust bags, long rigid box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Plain knee-high riding-style boot is a public-domain archetype. No signature hardware, logo plaques, branded zip pulls, horsebit straps or coloured sole."
+  },
+  "open_questions": [
+    "Stacked leather vs covered block heel (covered matches upper, stacked reads more classic)",
+    "Lead time for a fitting shaft adds about one week in atelier route"
+  ]
+}

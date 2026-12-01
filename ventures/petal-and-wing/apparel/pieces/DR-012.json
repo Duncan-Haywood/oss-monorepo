@@ -1,0 +1,419 @@
+{
+  "id": "DR-012",
+  "name": "Ponte knit sheath dress with cap sleeves",
+  "category": "dress",
+  "occasion": [
+    "work",
+    "day",
+    "travel"
+  ],
+  "description": "Knee-length sheath in a firm double-knit ponte with short cap sleeves and a soft scoop neckline. Shaped with bust darts and front and back fish darts rather than relying on stretch alone, so it reads as tailored but wears like a knit. Centre-back invisible zip and walking vent; unlined.",
+  "design_details": [
+    "Scoop neckline 6 cm deep at CF, finished with a 1 cm self-fabric binding, coverstitched",
+    "Cap sleeves cut in one with a shaped extension, 8 cm underarm, set into a shallow armhole and hemmed 2 cm",
+    "Side bust darts and full-length fish darts front and back for a close but not clingy fit",
+    "CB seam with 50 cm invisible zip from neck",
+    "CB walking vent 4 cm overlap, 40 cm high, left over right",
+    "Knee length, 3 cm twin-needle hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 38 Q150 68 172 38 L200 48 L216 70 L198 88 C194 120 190 150 190 170 C196 195 200 212 200 230 L195 340 L105 340 L100 230 C100 212 104 195 110 170 C110 150 106 120 102 88 L84 70 L100 48 Z\" fill=\"#fff\"/><path d=\"M133 41 Q150 62 167 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 48 C103 62 103 76 102 88\" stroke-width=\"1\"/><path d=\"M200 48 C197 62 197 76 198 88\" stroke-width=\"1\"/><path d=\"M88 67 L103 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M212 67 L197 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 334 L194 334\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M107 108 L128 114\" stroke-width=\"1\"/><path d=\"M193 108 L172 114\" stroke-width=\"1\"/><path d=\"M128 135 L131 172 L128 212\" stroke-width=\"1\"/><path d=\"M172 135 L169 172 L172 212\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 38 Q150 48 172 38 L200 48 L216 70 L198 88 C194 120 190 150 190 170 C196 195 200 212 200 230 L195 340 L105 340 L100 230 C100 212 104 195 110 170 C110 150 106 120 102 88 L84 70 L100 48 Z\" fill=\"#fff\"/><path d=\"M132 41 Q150 50 168 41\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 48 C103 62 103 76 102 88\" stroke-width=\"1\"/><path d=\"M200 48 C197 62 197 76 198 88\" stroke-width=\"1\"/><path d=\"M88 67 L103 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M212 67 L197 82\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M106 334 L194 334\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 46 L150 340\" stroke-width=\"1\"/><path d=\"M147 47 L147 140\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M153 47 L153 140\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M147 140 L153 140\" stroke-width=\"1\"/><path d=\"M150 300 L156 304 L156 340\" stroke-width=\"1\"/><path d=\"M126 130 L129 172 L126 215\" stroke-width=\"1\"/><path d=\"M174 130 L171 172 L174 215\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Ponte di Roma double knit",
+      "composition": "~68% viscose, 27% nylon, 5% elastane",
+      "weight": "330-360 gsm",
+      "width_cm": 150,
+      "consumption": 1.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        24
+      ],
+      "alternatives": [
+        "Merino wool double jersey / wool ponte (~300 gsm), warmer and more breathable, roughly double the cost",
+        "Cotton/modal interlock for a softer summer version (needs firmer stabilising)"
+      ],
+      "notes": "Lay single-ply or double-ply with face in, all pieces one direction (ponte can shade). Relax rolls 24 h before cutting. Consumption includes ~12% waste and vent extension."
+    },
+    {
+      "role": "stabiliser",
+      "name": "Fusible knit tricot interfacing",
+      "composition": "Polyester",
+      "weight": "~30 gsm",
+      "width_cm": 90,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        8
+      ],
+      "notes": "Zip seam allowance strips and vent extensions."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "No. 3 invisible, 50 cm, colour matched",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "1 cm clear polyurethane elastic or knit stay tape",
+      "qty": 1,
+      "placement": "Shoulder seams and neckline binding",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Small, size 1, black or nickel",
+      "qty": 1,
+      "placement": "Top of CB zip",
+      "est_cost_each": [
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24 plus woolly nylon for coverstitch looper",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB neck, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Straight grain, greatest stretch around the body. Relax fabric 24 h. All pieces one way for shading."
+    },
+    {
+      "area": "Darts",
+      "spec": "Bust darts sewn from side seam to point, tied off (no backstitch at point). Fish darts sewn with a slight stretch stitch, pressed toward CF/CB."
+    },
+    {
+      "area": "Seams",
+      "spec": "Side and shoulder seams 1.5 cm, sewn on lockstitch with a narrow zigzag (0.5 mm) or stretch stitch, pressed open, edges left raw (ponte does not fray) or overlocked separately. Shoulders stabilised with stay tape."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Cap sleeve set flat before side seams; sleeve hem 2 cm turned and twin-needle stitched, 4 mm gauge."
+    },
+    {
+      "area": "Neckline",
+      "spec": "1 cm finished self binding, cut across the stretch 8% shorter than the neckline, sewn right sides together, wrapped and coverstitched from the face."
+    },
+    {
+      "area": "CB zip and vent",
+      "spec": "Zip seam allowances interfaced with 2 cm tricot strip; invisible zip set before closing CB. Vent extension interfaced, mitred at hem, bar-tacked at top."
+    },
+    {
+      "area": "Hem",
+      "spec": "3 cm turned hem, twin-needle or coverstitch; on atelier route a hand catch-stitch is acceptable."
+    },
+    {
+      "area": "Stitching",
+      "spec": "10-12 SPI, size 75/11 stretch or ballpoint needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "HPS to hem",
+      "base": 98,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem width",
+      "how": "Straight across at hem, doubled",
+      "base": 92,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "F",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point, straight",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Sleeve length",
+      "how": "Shoulder point to sleeve hem along the cap",
+      "base": 9,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "H",
+      "name": "Front neck drop",
+      "how": "HPS level to CF neckline",
+      "base": 10,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "J",
+      "name": "Vent height",
+      "how": "Hem to top of vent",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "above_knee",
+          "label": "Above knee (-6 cm)",
+          "instructions": "Shorten 6 cm at hem; shorten vent 4 cm.",
+          "pom_delta": {
+            "D": -6,
+            "J": -4
+          },
+          "material_delta": -0.06
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Below knee (+12 cm)",
+          "instructions": "Lengthen 12 cm below hip, keep pencil taper; raise vent 6 cm.",
+          "pom_delta": {
+            "D": 12,
+            "J": 6,
+            "E": -2
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 5
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "cap",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless",
+          "instructions": "Remove cap extension, raise underarm 1.5 cm, bind armhole as neckline.",
+          "pom_delta": {
+            "G": -9
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": 5
+        },
+        {
+          "id": "cap",
+          "label": "Cap sleeve (base)"
+        },
+        {
+          "id": "elbow",
+          "label": "Set-in elbow sleeve",
+          "instructions": "Draft one-piece fitted sleeve with elbow dart, 30 cm from shoulder point; set in round, ease cap 1.5 cm.",
+          "pom_delta": {
+            "G": 21
+          },
+          "material_delta": 0.35,
+          "labour_delta_minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "scoop",
+      "choices": [
+        {
+          "id": "scoop",
+          "label": "Scoop (base)"
+        },
+        {
+          "id": "bateau",
+          "label": "Bateau",
+          "instructions": "Widen neck 3 cm each side at HPS, raise CF to 3 cm drop; finish with self facing coverstitched, add stay tape along the neck edge.",
+          "pom_delta": {
+            "H": -7
+          },
+          "labour_delta_minutes": 5
+        },
+        {
+          "id": "v",
+          "label": "V neck",
+          "instructions": "Drop CF to 16 cm, straight V; bind with mitred self binding at CF.",
+          "pom_delta": {
+            "H": 6
+          },
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~2 cm ease at hip)"
+        },
+        {
+          "id": "easy",
+          "label": "Easy (+4 cm at waist and hip)",
+          "instructions": "Reduce fish dart intake 1 cm each, add 0.5 cm at side seams.",
+          "pom_delta": {
+            "B": 4,
+            "C": 4,
+            "E": 4
+          },
+          "material_delta": 0.05
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Unlined (base)"
+        },
+        {
+          "id": "jersey",
+          "label": "Stretch mesh / tricot lining",
+          "instructions": "Full lining in power-mesh or nylon tricot, attached at neck and zip, free-hanging hem 2 cm shorter; armholes bagged out (sleeveless) or lining stops at underarm.",
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            10,
+            20
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Navy",
+    "Charcoal",
+    "Oxblood",
+    "Camel"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "High bust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across back shoulder",
+    "Shoulder point to bust point",
+    "Nape to waist",
+    "Waist to knee",
+    "Upper arm circumference",
+    "Height"
+  ],
+  "labour_minutes": [
+    70,
+    110
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Needs a dressmaker set up for knits (coverstitch or twin needle, walking foot). One toile in a similar-weight ponte is enough; one fitting for dart placement and hem."
+    },
+    "mtm_factory": {
+      "notes": "Straightforward for any knit-capable factory. Confirm they use stretch stitches on lockstitch seams and a coverstitch machine for binding."
+    },
+    "bulk_factory": {
+      "notes": "Low-risk bulk style. Shrinkage and shading test on each dye lot; grade the binding length with the neckline.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Neckline binding lies flat with no rippling or gaping; coverstitch catches the underside all round",
+    "Dart points smooth, no pucker or bubble at the bust point",
+    "Invisible zip runs freely, no shell caught, seam closes flat below the zip stop",
+    "Vent lies closed, mitre square, bar-tack secure",
+    "No skipped stitches or popped stitches when seams are stretched 20%",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Machine wash cold, gentle, inside out, or dry clean; dry flat; cool iron with a pressing cloth.",
+  "labels": "Main woven label at CB neck below the hook; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam, 10 cm above hem.",
+  "packaging": "Folded once at the waist around tissue in a polybag or garment bag; knit should not be hung long-term on a narrow hanger.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Cap-sleeve sheath is a long-standing public-domain silhouette. No logo, signature hardware, or branded trim; plain self binding and an ordinary invisible zip."
+  },
+  "open_questions": [
+    "Viscose-blend ponte vs merino double jersey: the wool option is warmer and breathes better but costs about twice as much per metre."
+  ]
+}

@@ -1,0 +1,448 @@
+{
+ "id": "TR-004",
+ "name": "Straight-leg selvedge denim jean",
+ "category": "trouser",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Mid-rise five-pocket jean with a straight leg from thigh to hem, cut in rigid indigo selvedge denim so the selvedge finishes the outseam. Button fly, plain unbranded rivets and plain double-stitched back pockets. Rigid cotton softens and moulds to the wearer; the pattern allows for shrinkage if unsanforised cloth is chosen.",
+ "design_details": [
+  "Mid rise, 26 cm front rise, contoured back yoke",
+  "Five pockets: two scoop front pockets, small coin pocket, two plain patch back pockets with double topstitch only (no decorative stitching)",
+  "Button fly with four shanked tack buttons (one waistband, three fly), unbranded metal",
+  "Outseam finished on the selvedge (clean finish, shows when cuffed); inseam flat-felled",
+  "Straight leg, leg opening 36 cm circumference, chain-stitched 2 cm hem",
+  "Unbranded copper or antique-brass rivets at front pocket corners only; back pockets bar-tacked (no rivets, to avoid furniture scratches)"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M212 32 L228 72 233 100 234 122 221 240 219 372 165 372 163 240 150 122 137 240 135 372 81 372 79 240 66 122 67 100 72 72 88 32 Z\" fill=\"#fff\"/><path d=\"M82.8 45 L217.2 45\"/><path d=\"M89 34.5 L211 34.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M85.8 42.5 L214.2 42.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 45 L150 122\" stroke-width=\"1\"/><path d=\"M138 45 L138 96 Q138 108 150 112\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M142 45 L142 96 Q142 105 150 108\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M112 45 Q110 83 69.3 87\" stroke-width=\"1.2\"/><path d=\"M116 45 Q114 87 68.6 91\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"72.3\" cy=\"86\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><circle cx=\"112\" cy=\"48\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><path d=\"M188 45 Q190 83 230.7 87\" stroke-width=\"1.2\"/><path d=\"M184 45 Q186 87 231.4 91\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"227.7\" cy=\"86\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><circle cx=\"188\" cy=\"48\" r=\"1.6\" fill=\"#111\" stroke=\"none\"/><path d=\"M89.8 45 L89.8 65 L109.8 65 L111.8 51\" stroke-width=\"1\"/><path d=\"M89.8 48 L110.8 48\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"107.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"187.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"91.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"203.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"149\" cy=\"38.5\" r=\"3.4\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"144\" cy=\"57\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"144\" cy=\"71\" r=\"1.2\" stroke-width=\"0.8\"/><circle cx=\"144\" cy=\"85\" r=\"1.2\" stroke-width=\"0.8\"/><path d=\"M80.9 365 L135.1 365\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M219.1 365 L164.9 365\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M212 32 L229 72 234 100 235 124 222 240 220 372 165 372 163 240 150 124 137 240 135 372 80 372 78 240 65 124 66 100 71 72 88 32 Z\" fill=\"#fff\"/><path d=\"M82.5 45 L217.5 45\"/><path d=\"M88.9 34.5 L211.1 34.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M85.5 42.5 L214.5 42.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M74.8 63 L150 77\" stroke-width=\"1.2\"/><path d=\"M73.1 67 L150 81\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M134 83 L94 80 L95 118 L114 129 L133 121 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M131 89 L97 86 L98 117 L114 126 L130 120 Z\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M134 86 L94 83\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M225.2 63 L150 77\" stroke-width=\"1.2\"/><path d=\"M226.9 67 L150 81\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M166 83 L206 80 L205 118 L186 129 L167 121 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M169 89 L203 86 L202 117 L186 126 L170 120 Z\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M166 86 L206 83\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 45 L150 124\" stroke-width=\"1.2\"/><path d=\"M153 77 L153 120\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"99.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"195.5\" y=\"30\" width=\"5\" height=\"18\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M79.9 365 L135.1 365\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M220.1 365 L164.9 365\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 30 L196 30 L200 290 L100 290 Z\" fill=\"#fff\"/><path d=\"M150 30 L150 290\" stroke-width=\"0.7\"/><path d=\"M94 290 L206 290 L206 340 L94 340 Z\" fill=\"#fff\"/><path d=\"M188 290 L188 340\" stroke-width=\"1\"/><path d=\"M192 290 L192 340\" stroke-width=\"1\"/><path d=\"M197 290 L197 340\" stroke-dasharray=\"4 2\" stroke-width=\"1.4\"/><path d=\"M94 336 L206 336\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M196 30 L200 290\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "28 (waist size; fits UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "30",
+  "31",
+  "32"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Rigid selvedge denim, indigo warp",
+   "composition": "100% cotton",
+   "weight": "13.5-14.5 oz/sq yd (~460-490 gsm)",
+   "width_cm": 80,
+   "consumption": 2.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    14,
+    32
+   ],
+   "alternatives": [
+    "Sanforised 12 oz selvedge (less shrinkage, softer)",
+    "Non-selvedge 14 oz rigid denim at 150 cm width (1.5 m, cheaper, outseam overlocked/felled)"
+   ],
+   "notes": "Narrow-loom selvedge (~76-82 cm) forces each leg panel along the selvedge: 2.6 m includes 10% waste. If unsanforised, cut 5-8% oversize in length and 2-3% in width, or pre-soak fabric."
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton twill pocketing",
+   "composition": "100% cotton",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ],
+   "alternatives": [
+    "Selvedge chambray pocketing"
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Tack buttons",
+   "spec": "17 mm, unbranded, plain domed face, copper or brass finish, nickel-free",
+   "qty": 4,
+   "placement": "Waistband and fly",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Rivets",
+   "spec": "9 mm, unbranded, plain cap, copper finish",
+   "qty": 4,
+   "placement": "Front pocket corners",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Cotton-wrapped polyester core Tex 60-80 topstitch in tobacco or gold; Tex 40 construction",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    6
+   ]
+  },
+  {
+   "name": "Leather or jacron back patch (optional)",
+   "spec": "Plain, unbranded, vegetable-tanned leather 6 x 9 cm, blind-embossed size only",
+   "qty": 1,
+   "placement": "Right back waistband",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label inside waistband; care/content label inside left pocket bag",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Each leg panel placed with its outseam on the selvedge, single or double ply on the selvedge line. Waistband cut on the lengthwise grain. Mark rivets and buttonholes with awl holes inside seam allowances only."
+  },
+  {
+   "area": "Front",
+   "spec": "Scoop pockets: facing and pocket bag sewn, edge-stitched and topstitched 6 mm with two needles. Coin pocket on wearer's right pocket facing, selvedge top edge, double topstitched. Button fly: fly facing and buttonhole side interfaced with self, J-stitch double row."
+  },
+  {
+   "area": "Back",
+   "spec": "Yoke joined to back legs with a felled seam (two-needle, 6 mm), CB seam felled. Patch pockets: top hemmed 2.5 cm double-stitched, sides and base edge-stitched and 6 mm double topstitched, bar-tacked at top corners."
+  },
+  {
+   "area": "Seams",
+   "spec": "Inseam flat-felled (two-needle feller, 6 mm). Outseam plain 1.5 cm with selvedge edges left clean and pressed open, topstitched on the front panel 2.5 cm down from the pocket for strength, bar-tacked at pocket opening."
+  },
+  {
+   "area": "Waistband",
+   "spec": "4 cm finished (shown 3.8-4 cm), self-faced, sewn on with a waistband attaching machine or folded and edge-stitched both sides. Five belt loops 1.2 cm x 5 cm, bar-tacked top and bottom."
+  },
+  {
+   "area": "Hardware",
+   "spec": "Buttonholes keyhole-type, purl-stitched (atelier) or keyhole machine. Tack buttons and rivets set with matching dies, checked for pull strength."
+  },
+  {
+   "area": "Hem",
+   "spec": "2 cm double-turned hem chain-stitched (single-needle chain stitch) so it ropes after washing. Atelier without a chain-stitch machine: lockstitch 8 SPI in Tex 60 and note it on the label."
+  },
+  {
+   "area": "Stitching",
+   "spec": "Topstitch 8-9 SPI Tex 60-80, construction 10-11 SPI Tex 40, size 100/16-110/18 jeans needle."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, buttoned, doubled",
+   "base": 74,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "B",
+   "name": "High hip",
+   "how": "10 cm below waistband top, doubled",
+   "base": 86,
+   "tol": 1,
+   "grade": 2.5
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "18 cm below waistband top, doubled",
+   "base": 98,
+   "tol": 1.5,
+   "grade": 2.5
+  },
+  {
+   "code": "D",
+   "name": "Front rise",
+   "how": "Waistband top at CF to crotch junction",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0.4
+  },
+  {
+   "code": "E",
+   "name": "Back rise",
+   "how": "Waistband top at CB to crotch junction",
+   "base": 37,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Thigh",
+   "how": "2.5 cm below crotch junction, doubled",
+   "base": 58,
+   "tol": 1,
+   "grade": 1.6
+  },
+  {
+   "code": "G",
+   "name": "Knee",
+   "how": "33 cm below crotch junction, doubled",
+   "base": 41,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Leg opening",
+   "how": "Across hem, doubled",
+   "base": 36,
+   "tol": 0.5,
+   "grade": 0.6
+  },
+  {
+   "code": "I",
+   "name": "Inseam",
+   "how": "Crotch junction to hem",
+   "base": 79,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "J",
+   "name": "Outseam",
+   "how": "Waistband top to hem along selvedge",
+   "base": 103,
+   "tol": 1,
+   "grade": 0.4
+  },
+  {
+   "code": "K",
+   "name": "Back pocket",
+   "how": "Width at top edge x depth at centre (width recorded)",
+   "base": 14,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "L",
+   "name": "Waistband height",
+   "how": "At CF",
+   "base": 4,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "inseam",
+   "label": "Inseam / length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "Ankle (cropped straight)",
+     "instructions": "Shorten 7 cm; keep leg opening.",
+     "pom_delta": {
+      "I": -7,
+      "J": -7
+     },
+     "material_delta": -0.15
+    },
+    {
+     "id": "full",
+     "label": "Full length to shoe (base)"
+    },
+    {
+     "id": "cuffed",
+     "label": "Long, for a 4 cm turn-up showing the selvedge",
+     "instructions": "Add 8 cm length; hem chain-stitched as base, then turned twice; check leg opening at least 36 cm so the cuff sits cleanly.",
+     "pom_delta": {
+      "I": 8,
+      "J": 8
+     },
+     "material_delta": 0.15
+    }
+   ]
+  },
+  {
+   "id": "rise",
+   "label": "Rise",
+   "default": "mid",
+   "choices": [
+    {
+     "id": "mid",
+     "label": "Mid rise (base)"
+    },
+    {
+     "id": "high",
+     "label": "High rise (+4 cm front, +4 cm back)",
+     "instructions": "Raise waistline 4 cm; contour waistband; reduce waist to client's natural waist.",
+     "pom_delta": {
+      "D": 4,
+      "E": 4,
+      "A": -4
+     },
+     "material_delta": 0.05
+    }
+   ]
+  },
+  {
+   "id": "fly",
+   "label": "Fly",
+   "default": "button",
+   "choices": [
+    {
+     "id": "button",
+     "label": "Button fly (base)"
+    },
+    {
+     "id": "zip",
+     "label": "Zip fly",
+     "instructions": "Metal #4.5 brass zip, 15 cm, unbranded pull; single waistband tack button.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "label": "Leg shape",
+   "default": "straight",
+   "choices": [
+    {
+     "id": "straight",
+     "label": "Straight (base)"
+    },
+    {
+     "id": "taper",
+     "label": "Slight taper below knee",
+     "instructions": "Take 1.5 cm off each side of the leg opening, blending from knee.",
+     "pom_delta": {
+      "H": -6,
+      "G": -1
+     }
+    },
+    {
+     "id": "wide",
+     "label": "Wide straight",
+     "instructions": "Add 2 cm each side from thigh to hem.",
+     "pom_delta": {
+      "F": 4,
+      "G": 6,
+      "H": 8
+     },
+     "material_delta": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "copper",
+   "choices": [
+    {
+     "id": "copper",
+     "label": "Antique copper (base)"
+    },
+    {
+     "id": "brass",
+     "label": "Brushed brass",
+     "cost_delta": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "black",
+     "label": "Black oxide",
+     "cost_delta": [
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Raw indigo (rigid)",
+  "Rinsed indigo",
+  "Ecru (undyed)",
+  "Black-over-black"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Waist at intended rise (measured where the waistband will sit)",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Upper thigh (2.5 cm below crotch)",
+  "Knee",
+  "Calf",
+  "Ankle",
+  "Seated crotch depth (side waist to chair seat)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outseam from waist to desired hem, with intended shoes on",
+  "Inseam",
+  "Height",
+  "Preferred fit after break-in: snug or easy (rigid denim gives ~2-3 cm at the waist)"
+ ],
+ "labour_minutes": [
+  140,
+  200
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a maker with a flat-felling attachment, bar-tack and buttonhole capability and ideally a chain-stitch hemmer; many dressmakers lack these. A jeanswear workshop is the right atelier."
+  },
+  "mtm_factory": {
+   "notes": "Jeans MTM factories exist; confirm they can cut on the selvedge and keep the outseam clean. Agree shrinkage treatment (pre-soak vs cut oversize) before cutting."
+  },
+  "bulk_factory": {
+   "notes": "Denim factories normally run much larger quantities; selvedge lines carry a premium and longer lead times. Check rivet/button die setup and pull tests.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Selvedge lines meet at the hem and run straight along the outseam on both legs",
+  "Felled seams flat with no skipped stitches; topstitch rows parallel within 1 mm",
+  "Buttons and rivets pass a pull test (e.g. 90 N) with no spinning caps",
+  "Back pockets symmetric within 0.3 cm in height and angle",
+  "Hem chain stitch continuous with secured ends; legs equal length within 0.5 cm",
+  "Measurements within tolerance on POM A-L after any agreed pre-wash"
+ ],
+ "care": "Wash inside out cold and rarely; line dry. Unsanforised denim shrinks on first wash; follow the soak instructions on the care label.",
+ "labels": "Woven main label inside back waistband; care/content label (100% cotton, country of origin, RN/CA no. where required) inside left front pocket bag.",
+ "packaging": "Folded in thirds with tissue in a cotton bag; include a care card for raw denim.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Five-pocket straight jean is a generic workwear archetype. Avoided: any back-pocket arcuate or decorative stitch, coloured side-seam tabs, branded or two-horse patches, branded rivets and buttons. Back pockets are plain double-stitched; hardware is unbranded and plain-faced."
+ },
+ "open_questions": [
+  "Sanforised versus unsanforised selvedge: unsanforised needs a soak-and-shrink plan and a client willing to break them in.",
+  "Whether the client wants the optional plain leather back patch at all."
+ ]
+}
