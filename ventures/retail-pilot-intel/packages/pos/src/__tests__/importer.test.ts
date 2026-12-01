@@ -228,7 +228,7 @@ test("importSaleEventsFromCsv upper-cases a currency code and rejects one that i
 // Italian/European till format) imported 0 baskets, every row "missing".
 test("importSaleEventsFromCsv reads a semicolon-delimited export with a byte-order mark", () => {
   const csv =
-    "﻿receipt_id;closed_at;sku;quantity;unit_price_cents;description\n" +
+    "\uFEFFreceipt_id;closed_at;sku;quantity;unit_price_cents;description\n" +
     'RCP-1;2026-08-19T10:00:00+02:00;LEATHER-BAG-01;2;28500;"Borsa; pelle"\n' +
     "RCP-1;2026-08-19T10:00:00+02:00;DISC;1;-2000;\n";
   const { events, issues } = importSaleEventsFromCsv(csv, "pilot-leather-01");
