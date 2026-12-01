@@ -2798,8 +2798,32 @@ nothing to copy. No customers yet. Paid plans are dark
   re-exported). Why: the job-cost page, lower-tier waivers and certificate gaps all key on the
   vendor, so a company saved two ways splits its spend, its waivers and its insurance check in two,
   and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
-  estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`), and a
+  estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`; landed
+  2026-12-01, vendor-merge-estimate-lines, next entry), and a
   QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+
+- Subs and suppliers, the merge reaches open estimates' bid lines (2026-12-01, every member reads,
+  Crew and up merges, vendor-merge-estimate-lines): the first Not done of the entry above. The
+  Subs and suppliers page now also reads the supplier or sub on the lines of the company's draft and
+  sent estimates ("2 lines on open bids" beside a spelling), so a spelling typed or imported on a bid
+  is listed with the company's other spellings, and a supplier quoted on a bid but never ordered from
+  is listed too. "Merge" renames those lines in the same batch (vendor only; the estimate is touched,
+  as saving its lines does), so the bid shows the kept name before it is won, not only the job it
+  makes. Won and lost estimates keep their lines as bid (a won bid's names already went to its job's
+  commitments, which the merge rewrites), so a spelling saved only on a lost bid is not offered and a
+  merge naming only it is refused. The bid-line count does not change which spelling is offered to
+  keep: the one on the most orders and subcontracts still wins, then the most used. One grouped query
+  for the list and one per slice of spellings for the count, the estimate ids taken by subquery (no
+  growing IN list); no migration. `bidLines` on `VendorSpellingUse`, `VendorGroup` and
+  `VendorMergeResultDto`; `openBidLines` in `src/worker/services/payapps/vendors.ts`. Tests:
+  `src/shared/vendor-spellings.test.ts` (counts, a bid-only supplier, orders beat bid lines for the
+  kept spelling), `test/worker/vendor-spellings.test.ts` (a draft and a sent bid renamed with totals
+  unchanged, a lost bid's line left as bid, a lost-only spelling refused),
+  `test/unit/vendor-merge.test.tsx` (the wording). The job-cost section of the marketing site says so
+  (catalogue re-exported). Why: estimators type supplier names on bids before any order exists, and a
+  bid carried with "abc supply, inc." while the jobs say "ABC Supply" kept showing the stray spelling
+  on the bid's lines until the bid was won. Not done: the editor offering a merge
+  from the bid itself (today it suggests the known spelling as you type).
 
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the

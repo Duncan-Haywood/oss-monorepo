@@ -2094,4 +2094,6 @@ export interface VendorMergeResultDto {
   commitments: number;
   costs: number;
   certificates: number;
+  /** Bid lines on open (draft and sent) estimates renamed. */
+  bidLines: number;
 }
