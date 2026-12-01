@@ -632,8 +632,21 @@ Ticked items are on `main`.
   driven in Chromium. The CLI help now names the gable keys (`framing`, `openings`). The 28 ft 6:12
   platform gable with an 18 x 24 vent: 60 pieces from 36 boards (`rake-wall-studs.html`, pinned by
   `platform-gable.test.mjs`). Not done: an off-centre or second vent on the page (the plan key takes
-  any number), the vent's area taken off the gable sheathing and siding, and the framer's cut-list check
+  any number), the vent's area taken off the gable sheathing and siding (landed next entry), and the framer's cut-list check
   above.
+
+- Gable vent area off the sheathing and siding (2026-12-01, gable-vent-area-sheathing-siding): a vent or
+  window in a platform gable triangle (`gable.openings`) is now cut out of the gable sheathing panels it
+  crosses (`areaCovered` down, `areaCutOut` up, the panel's `cutouts` name it; panel breaks do not move,
+  since its kings are full gable studs and only cripples stand inside it) and out of the siding: lap
+  courses the vent clears run short by its width, vertical columns it spans leave a piece above and below,
+  and the house wrap's net area drops by its area. The vent's sill sits `bottom` above the gable bottom
+  plate on the eave line. Why: the takeoff framed the vent but still bought sheathing and siding as if the
+  triangle were solid, so the net areas a sub checks against a supplier's quote were high by the vents.
+  The 28 ft 6:12 gable's 18 x 24 vent: 325.5 to 322.5 sq ft sheathed, 566 to 561.5 ft of lap runs, the
+  same 9 sheets and 53 boards (`rake-wall-studs.html`). Tests: `gable-vent-area.test.mjs`. Paid edition
+  only. Not done: J-channel, trim, tape and caulk round a gable vent (louvered vents bring their own
+  flange), and the framer's cut-list check above.
 
 ## Known gaps (quality audit 2026-11-19)
 

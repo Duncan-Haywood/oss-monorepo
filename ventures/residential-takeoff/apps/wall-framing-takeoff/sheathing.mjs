@@ -538,6 +538,10 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
       return base + (x <= mid ? slopeL * x : slopeR * (L - x)) + 2 * THICK * Math.sqrt(1 + slope * slope);
     };
     const ops = (pw?.openings || []).slice().sort((a, b) => a.offset - b.offset);
+    // Vents and windows framed in a platform gable triangle (`gable.openings`, 2026-12-01) are cut out of the
+    // panels' area too. Their kings are full gable studs and nothing but cripples stands between them, so no
+    // panel edge lands inside one and they need no nailer.
+    const gops = pw?.gable?.framing === "platform" && Array.isArray(pw.gable.openings) ? pw.gable.openings : [];
     const centres = [...new Set(w.members.filter((m) => m.orient === "v" && ["stud", "king", "corner", "tee"].includes(m.kind)).map((m) => Math.round((m.x + THICK / 2) * 16) / 16))].sort((a, b) => a - b);
     const found = panelBreaks(L, centres, SHEET_WIDTH, cfg.minStrip, ops.map((o) => [o.offset, o.offset + o.width]));
     if (!found) { notes.push(`${w.id}: gable wall with no stud within ${formatInches(SHEET_WIDTH)} of a panel edge; sheathe it by hand.`); continue; }
@@ -562,13 +566,13 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
       let under = 0;
       for (let k = 0; k + 1 < xs.length; k++) under += ((topAt(xs[k]) + topAt(xs[k + 1])) / 2) * (xs[k + 1] - xs[k]);
       let open = 0;
-      for (const op of ops) {
+      for (const op of [...ops, ...gops]) {
         const x0 = Math.max(a, op.offset), x1 = Math.min(b, op.offset + op.width);
         if (x1 - x0 > EPS) open += (x1 - x0) * op.height;
       }
       covered += area(under, 1) - area(open, 1);
       cutOut += area(open, 1);
-      panels.push({ id: `${w.id}-${i + 1}`, x0: a, x1: b, width: b - a, height, bandHeights: courses.map((c) => c.y1 - c.y0), cutouts: ops.filter((op) => Math.min(b, op.offset + op.width) - Math.max(a, op.offset) > EPS).map((op) => op.label || op.kind), sheets: courses.map((c) => c.sheet.label || `${formatInches(c.sheet.width)} x ${formatInches(c.sheet.length)}`) });
+      panels.push({ id: `${w.id}-${i + 1}`, x0: a, x1: b, width: b - a, height, bandHeights: courses.map((c) => c.y1 - c.y0), cutouts: [...ops, ...gops].filter((op) => Math.min(b, op.offset + op.width) - Math.max(a, op.offset) > EPS).map((op) => op.label || op.kind || "gable vent"), sheets: courses.map((c) => c.sheet.label || `${formatInches(c.sheet.width)} x ${formatInches(c.sheet.length)}`) });
       courses.forEach((c, ci) => {
         // The top course is a trapezoid; two of them can nest when it may straddle the peak (a three-point top) and the roof line stays above the course's bottom.
         const e1 = topAt(a) - c.y0, e2 = topAt(b) - c.y0;
