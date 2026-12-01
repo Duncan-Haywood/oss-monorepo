@@ -3,7 +3,7 @@ title: "Re-audit: Retail Pilot Intel counts the right store on the right Rome da
 seo_title: "Store conversion by local day: POS timestamps need a time zone"
 date: 2026-11-28
 tags: [quality-audit, evaluation, retail, retail-pilot-intel]
-description: "Retail Pilot Intel re-checked twice: the high defect closed on 2026-11-28; by 2026-12-01 it meets the bar on the computed gates but still has no door-counter import."
+description: "Retail Pilot Intel re-checked twice: the high defect closed 2026-11-28; by 2026-12-01 it meets the bar on the gates but still has no door-counter import."
 ---
 
 Retail Pilot Intel joins door counts to point-of-sale receipts so a small shop
