@@ -34,13 +34,18 @@
   "errors": [
     "Two of my own copy errors were caught by writing tests against the engine before merge. (1) The draft said the $250k row was below the QBI threshold, but its taxable income ($219k) is in the phase-in, so I replaced it with $200k. (2) The draft said 'from $40,000 it is the full 20% of QBI', but with no other income the taxable-income cap binds on every row; the copy was rewritten and a test now holds it.",
     "A shell heredoc that wrote a test file containing rmSync was refused by the rm safety check, so I wrote the file with the Write tool instead.",
-    "The meta description was 172 chars and site.test.mjs caps it at 160; shortened."
+    "The meta description was 172 chars and site.test.mjs caps it at 160; shortened.",
+    "My own per-check polling loop (wait_for.py --until with a gh api call) used up the GitHub REST rate limit (5,000/h) and stalled the merge for about 20 min. Poll with a sleep between calls of at least a minute, not wait_for's default interval."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/ventures/prompt-1.md",
       "issue": "roadmap_claim.py --bets pointed straight at bet #5 front-door work in about 30 s; no friction. Finding which pages exist meant calling allPages() by hand, because pages.mjs is 13.5k lines with paths built dynamically, so grepping 'path:' finds nothing."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` stopped at once with RED on a risk-review run that the ready event had cancelled, even though a newer risk-review run on the same head had succeeded. It should take the latest run per check name. ci_starvation.py correctly called it 'never got a runner'."
     }
   ],
   "deviations": [],
@@ -48,7 +53,7 @@
     "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (new section: the 20% QBI deduction, why a small seller often gets $0)"
   ],
   "goal": "$10k MRR: search traffic to Seller Books (bet #5)",
-  "notes": "The IRS sources were read live from irs.gov (rp-25-32.pdf and i8995.pdf both returned 200 through the proxy). Site tests: 320 run, 1 failure (description length) fixed, and the affected files re-run 113/113 pass. venture-preflight was run in the background; its result is appended below if it finished before the merge.",
+  "notes": "The IRS sources were read live from irs.gov (rp-25-32.pdf and i8995.pdf both returned 200 through the proxy). Site tests: 320 run, 1 failure (description length) fixed, and the affected files re-run 113/113 pass. venture-preflight was run in the background; its result is appended below if it finished before the merge. venture-preflight.mjs seller-books: 'preflight clean for seller-books', exit 0.",
   "corrections": [],
   "redteam": null,
   "usage": {
