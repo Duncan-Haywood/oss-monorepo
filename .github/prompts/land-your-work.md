@@ -40,12 +40,20 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    The body says what you verified and how (a CI run, or the local checklist
    output). For a user-facing surface, the body also says where the
    disclaimer and the usage tracking are.
-4. **Verify.** CI should be green on the current head. If
+4. **Verify.** Once your last commit is pushed, mark the PR ready *before*
+   you wait: `land_pr.py checks --ready --wait 1800`. Readying fires
+   `ready_for_review`, which restarts the required gates on the same head;
+   done first, it cancels the queued run and costs nothing, done at the merge
+   it starts a second full round (PR #20877: green at +73 min, merged at
+   +135 min). `land_pr.py open` already regenerated any stale portfolio index
+   (`generated_indexes.py`), so a new venture does not fail
+   `portfolio-validate` a round later. CI should be green on the current head. If
    `python3 platform/ci/ci_starvation.py --run <id>` says runners are starved,
    run the local checklist in `CLAUDE.md` ("Ship without review ceremony")
    instead and paste its results into the PR.
-5. **Merge it yourself.** Mark the draft ready (a merge answers 405 on a draft;
-   `land_pr.py merge` readies it first) and squash-merge. A research
+5. **Merge it yourself.** Squash-merge (a merge answers 405 on a draft;
+   `land_pr.py merge` readies one, but then the gates rerun and the merge
+   waits for them: ready it in step 4). A research
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:

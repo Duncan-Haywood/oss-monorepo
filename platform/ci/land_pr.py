@@ -12,19 +12,34 @@ one command per step:
     python3 platform/ci/land_pr.py body  [N] --body-file body.md   # update the body
     (--body "text" works in place of --body-file; --draft is the default and
     may be written out: two sessions on 2026-11-30 guessed both flags.)
-    python3 platform/ci/land_pr.py checks [N] [--wait 900]         # check runs on the head
+    python3 platform/ci/land_pr.py checks [N] [--ready] [--wait 900]  # check runs on the head
     python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
+
+Mark the PR ready when the work is pushed, not at the merge: `checks --ready
+--wait 1800`. Readying fires `ready_for_review`, which restarts the required
+checks (risk-review, security-scan, adversarial-gate) on the same head. Done
+before the wait, the restart cancels the run still queued (both gates use
+`cancel-in-progress`) and costs nothing; done by `merge` after the checks
+went green, it starts a second full round and the merge waits for it. On
+2026-12-01 that second round took PR #20877 from green at +73 min to merged
+at +135 min (docs/reports/2026-12-01-venture-fast-lane.md).
 
 N defaults to the open PR whose head is the current branch. `open` first looks
 for that PR and returns it instead of creating a duplicate (a create that
 errored can still have made the PR). The repository comes from `origin`'s URL;
 pass `--repo owner/name` for another (e.g. private-monorepo).
 
+`open` first regenerates the portfolio indexes a new or moved venture makes
+stale (platform/ci/generated_indexes.py: verticals.json, transition.json)
+and stops if it rewrote any, so they go in the first push instead of a
+second CI round after portfolio-validate fails.
+
 Exit codes: 0 done (checks: all finished green), 1 failed (checks: a red
 check run), 2 usage or API error, 3 checks still pending after --wait.
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -114,7 +129,24 @@ def read_body(path, text=None):
         return fh.read()
 
 
-def cmd_open(a, api=gh):
+def index_check():
+    """Regenerate stale portfolio indexes; returns the files it rewrote."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import generated_indexes as gi
+    todo = gi.stale()
+    if todo:
+        gi.regenerate(todo)
+    return todo
+
+
+def cmd_open(a, api=gh, indexes=index_check):
+    if a.repo == DEFAULT_REPO and not getattr(a, "skip_index_check", False):
+        rewrote = indexes()
+        if rewrote:
+            print("land_pr: regenerated " + ", ".join(rewrote) + " (portfolio-validate would fail "
+                  "on them a full CI round later); commit and push them, then run `open` again. "
+                  "--skip-index-check skips this.", file=sys.stderr)
+            return 2
     branch = git("branch", "--show-current")
     pr = find_pr(a.repo, branch, api)
     if pr:
@@ -138,8 +170,19 @@ def cmd_body(a, api=gh):
     return 0
 
 
+def ready(repo, pr, api=gh):
+    """Mark a draft ready for review; True when it was a draft."""
+    if not pr.get("draft"):
+        return False
+    api(f"repos/{repo}/pulls/{pr['number']}/ccr/ready_for_review", "POST", {})
+    print(f"ready: #{pr['number']}")
+    return True
+
+
 def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     deadline = clock() + (a.wait or 0)
+    if getattr(a, "ready", False):
+        ready(a.repo, resolve(a.repo, a.number, api), api)
     while True:
         pr = resolve(a.repo, a.number, api)
         state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
@@ -153,9 +196,10 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
 def cmd_merge(a, api=gh):
     pr = resolve(a.repo, a.number, api)
     n = pr["number"]
-    if pr.get("draft"):
-        api(f"repos/{a.repo}/pulls/{n}/ccr/ready_for_review", "POST", {})
-        print(f"ready: #{n}")
+    if ready(a.repo, pr, api):
+        print("note: readying restarts the required checks on this head; if the merge "
+              "is refused, run `checks --wait 1800` and merge again (next time, "
+              "`checks --ready` before the wait)", file=sys.stderr)
     res = api(f"repos/{a.repo}/pulls/{n}/merge", "PUT",
               {"merge_method": a.method, "sha": pr["head"]["sha"]})
     print(f"merged: #{n} {res.get('sha', '')[:9]} {pr['html_url']}")
@@ -175,6 +219,8 @@ def main(argv=None):
     od = o.add_mutually_exclusive_group()
     od.add_argument("--ready", action="store_true", help="open ready, not draft")
     od.add_argument("--draft", action="store_true", help="open as a draft (the default)")
+    o.add_argument("--skip-index-check", action="store_true",
+                   help="do not regenerate stale portfolio indexes first (generated_indexes.py)")
     b = sub.add_parser("body")
     b.add_argument("number", nargs="?", type=int)
     bb = b.add_mutually_exclusive_group(required=True)
@@ -184,6 +230,8 @@ def main(argv=None):
     c = sub.add_parser("checks")
     c.add_argument("number", nargs="?", type=int)
     c.add_argument("--wait", type=int, default=0, help="poll up to N seconds while pending")
+    c.add_argument("--ready", action="store_true",
+                   help="mark a draft ready first, so the gates' restart overlaps the wait")
     m = sub.add_parser("merge")
     m.add_argument("number", nargs="?", type=int)
     m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
