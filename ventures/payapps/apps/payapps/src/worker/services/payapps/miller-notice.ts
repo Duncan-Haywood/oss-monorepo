@@ -15,6 +15,7 @@ import type { MillerNoticeSendBody } from "@shared/api/schemas";
 import type { MillerNoticeDto, MillerNoticeSendDto, NoticeFormDto } from "@shared/api/types";
 import { isCalendarDate } from "@shared/calendar-date";
 import { projectCash } from "@shared/cash-report";
+import { nameAndAddress } from "@shared/company-contact";
 import {
   checkMillerRecord,
   MILLER_SERVICE_METHOD_LABELS,
@@ -23,6 +24,7 @@ import {
   millerNoticeTiming,
 } from "@shared/miller-log";
 import { formatCents } from "@shared/money";
+import { jobAddress } from "@shared/property-place";
 import { millerDates } from "@shared/public-jobs";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -32,7 +34,7 @@ import { assertLienWaivers, orgPlan } from "../billing";
 import { loadBundle } from "./bundle";
 import { isoDay, toCashInput } from "./cash";
 import { millerNoticeFileCounts, purgeMillerNoticeFiles } from "./miller-notice-files";
-import { fieldErrors, orgName } from "./waivers";
+import { fieldErrors, orgContact } from "./waivers";
 
 function noticeDto(): NoticeFormDto {
   const n = millerActNotice();
@@ -60,17 +62,19 @@ export async function millerNoticeOverview(
   orgId: string,
   projectId: string,
 ): Promise<MillerNoticeDto> {
-  const [b, { plan }, claimant] = await Promise.all([
+  const [b, { plan }, contact] = await Promise.all([
     loadBundle(ctx, orgId, projectId),
     orgPlan(ctx, orgId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
   ]);
+  // "Your company: name and address", the company's saved address on the line under its name.
+  const claimant = nameAndAddress(contact);
   const p = b.project;
   const cash = projectCash(toCashInput(b), isoDay(ctx.now()));
   const unpaid = cash.outstandingCents + cash.retainageHeldCents;
   const prefill: Record<string, string> = {
     noticeDate: isoDay(ctx.now()),
-    project: [p.name, p.location].filter(Boolean).join("\n"),
+    project: [p.name, jobAddress(p)].filter(Boolean).join("\n"),
     claimant,
     furnishedTo: [p.gcName, p.gcAddress].filter(Boolean).join("\n"),
   };

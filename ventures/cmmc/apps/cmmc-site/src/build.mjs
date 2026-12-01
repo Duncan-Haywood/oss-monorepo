@@ -31,6 +31,7 @@ import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
 import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
 import { buildMobileWorkbook, MOBILE_FILE } from "./mobile-devices.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
+import { buildOffboardingWorkbook, OFFBOARDING_FILE } from "./offboarding-checklist.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs";
 import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
@@ -38,6 +39,7 @@ import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
+import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -429,9 +431,11 @@ export function build({
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();
   files[MEDIA_LOG_FILE] = buildMediaLogWorkbook();
   files[MOBILE_FILE] = buildMobileWorkbook();
+  files[SC_FILE] = buildScWorkbook();
   files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
+  files[OFFBOARDING_FILE] = buildOffboardingWorkbook();
   files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {

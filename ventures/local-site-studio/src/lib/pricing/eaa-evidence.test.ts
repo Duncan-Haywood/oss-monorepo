@@ -72,9 +72,18 @@ describe("qualifyEaaBuyer", () => {
     expect(qualifyEaaBuyer({ employees: 25, turnoverEur: 500_000 })).toBe("obligated");
   });
 
-  it("treats >€2M turnover as obligated even with unknown or small headcount", () => {
-    expect(qualifyEaaBuyer({ employees: null, turnoverEur: 2_000_001 })).toBe("obligated");
-    expect(qualifyEaaBuyer({ employees: 3, turnoverEur: 3_000_000 })).toBe("obligated");
+  it("does not call a small shop obligated on turnover alone: the balance sheet can still exempt it (2003/361/EC Art. 2(3))", () => {
+    expect(qualifyEaaBuyer({ employees: null, turnoverEur: 2_000_001 })).toBe("unknown");
+    expect(qualifyEaaBuyer({ employees: 3, turnoverEur: 3_000_000 })).toBe("unknown");
+    expect(
+      qualifyEaaBuyer({ employees: 5, turnoverEur: 3_000_000, balanceSheetEur: 1_500_000 }),
+    ).toBe("exempt-microenterprise");
+    expect(
+      qualifyEaaBuyer({ employees: 5, turnoverEur: 3_000_000, balanceSheetEur: 2_500_000 }),
+    ).toBe("obligated");
+    expect(
+      qualifyEaaBuyer({ employees: null, turnoverEur: 3_000_000, balanceSheetEur: 2_500_000 }),
+    ).toBe("obligated");
   });
 
   it("requires both small headcount and small turnover before calling a shop exempt", () => {
@@ -143,9 +152,12 @@ describe("buildEaaInquiryMailto", () => {
     expect(employeesDecoded).toContain("Turnover EUR: (unknown)");
     expect(employeesDecoded).not.toMatch(/Turnover EUR: null/);
 
+    // Turnover alone no longer qualifies a shop (2003/361/EC Art. 2(3)): the
+    // balance sheet must also exceed €2M when headcount is unknown.
     const turnoverOnly = buildEaaInquiryMailto("support@example.com", {
       ...draft,
       employees: null,
+      balanceSheetEur: 2_600_000,
     });
     expect(turnoverOnly.ok).toBe(true);
     if (!turnoverOnly.ok) return;
