@@ -17,6 +17,7 @@ import type { AsFound } from "./calibration";
 import type { CaSource, FindingKind } from "./internal-audits";
 import { type NcrLike, ncrFacts } from "./nonconforming";
 import { objectiveFacts, type QualityObjectiveLike } from "./quality-objectives";
+import { type FeedReceipt, receiptFacts } from "./supplier-receipts";
 
 export const MANAGEMENT_REVIEW_CLAUSE_ID = "iso9001-9.3";
 export const REVIEW_INTERVAL_MONTHS = 12;
@@ -285,6 +286,8 @@ export interface FactsInput {
   objectives: readonly QualityObjectiveLike[];
   /** The nonconforming-parts log (8.7). Optional so older callers and tests need not pass it. */
   ncrs?: readonly NcrLike[];
+  /** The receiving log (8.4). Optional so older callers and tests need not pass it. */
+  receipts?: readonly FeedReceipt[];
 }
 
 const inPeriod = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
@@ -427,7 +430,9 @@ export function reviewFacts(d: FactsInput): ReviewFacts {
     );
   }
 
-  // c 7: suppliers (problems logged as corrective actions, and the CMMC flow-down register).
+  // c 7: suppliers (deliveries in the receiving log, problems logged as corrective actions, and the
+  // CMMC flow-down register).
+  facts.suppliers.push(...receiptFacts(d.receipts ?? [], from, to));
   const supplierCas = raised.filter((c) => c.source === "supplier");
   if (supplierCas.length || cas.length)
     facts.suppliers.push(

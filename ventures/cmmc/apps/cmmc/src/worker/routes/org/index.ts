@@ -157,6 +157,14 @@ import {
   RESPONSIBILITIES,
   sharesByControl,
 } from "@shared/service-providers";
+import { CUSTOMER_MAX, MAX_GRACE_DAYS } from "@shared/shipments-import";
+import {
+  MAX_RECEIPTS_PER_ORG,
+  RECEIPT_NOTES_MAX,
+  RECEIPT_QTY_MAX,
+  RECEIPT_REF_MAX,
+  RECEIPT_SHORT_MAX,
+} from "@shared/supplier-receipts";
 import {
   INFO_FLOWED,
   INFO_FLOWED_LABEL,
@@ -366,6 +374,7 @@ import {
   createObjective,
   deleteObjective,
   deleteResult,
+  importShipments,
   objectiveList,
   objectiveResultsCsv,
   raiseObjectiveCorrectiveAction,
@@ -401,6 +410,13 @@ import {
   updateSupplier,
 } from "../../services/suppliers";
 import { applySupplierImport, previewSupplierImport } from "../../services/suppliers/import";
+import {
+  createReceipt,
+  deleteReceipt,
+  receiptList,
+  receiptsCsvFor,
+  updateReceipt,
+} from "../../services/suppliers/receipts";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1123,6 +1139,71 @@ routes.patch(
 routes.delete("/suppliers/:id", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   await deleteSupplier(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- Receiving log (ISO 9001 8.4): deliveries from those suppliers ----
+// Every member reads on every plan; recording needs the Level 2 + Quality plan
+// (services/suppliers/receipts); deleting works on any plan. Each supplier's on-time and accepted
+// figures over the last year come back with the list.
+const receiptBody = z.object({
+  supplierId: z.string().min(1).max(100),
+  poRef: text(RECEIPT_REF_MAX).optional(),
+  item: text(RECEIPT_SHORT_MAX).optional(),
+  dueOn: isoDay,
+  receivedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+    .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+  quantity: z.number().int().min(1).max(RECEIPT_QTY_MAX),
+  rejectedQty: z.number().int().min(0).max(RECEIPT_QTY_MAX).optional(),
+  ncrRef: text(RECEIPT_REF_MAX).optional(),
+  notes: text(RECEIPT_NOTES_MAX).optional(),
+});
+routes.get(
+  "/supplier-receipts",
+  validate(
+    "query",
+    z.object({
+      supplierId: z.string().max(100).optional(),
+      limit: z.coerce.number().int().min(1).max(MAX_RECEIPTS_PER_ORG).optional(),
+    }),
+  ),
+  async (c) => c.json(await receiptList(c.var.ctx, c.var.tenant.orgId, c.req.valid("query"))),
+);
+routes.get("/supplier-receipts/export.csv", async (c) => {
+  const csv = await receiptsCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="receiving-log.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post(
+  "/supplier-receipts",
+  requireRole("editor"),
+  validate("json", receiptBody),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createReceipt(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+  },
+);
+routes.patch(
+  "/supplier-receipts/:id",
+  requireRole("editor"),
+  validate("json", receiptBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/supplier-receipts/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 
@@ -2625,6 +2706,27 @@ routes.put(
         value: body.value,
         note: body.note ?? "",
       }),
+    );
+  },
+);
+// On-time delivery from the shop's own shipments export: preview, then apply into a typed objective.
+routes.post(
+  "/quality-objectives/:id/shipments-import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+      graceDays: z.number().int().min(0).max(MAX_GRACE_DAYS).optional(),
+      customer: z.string().max(CUSTOMER_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await importShipments(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
     );
   },
 );

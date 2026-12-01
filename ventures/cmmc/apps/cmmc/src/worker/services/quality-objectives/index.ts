@@ -3,6 +3,8 @@
 // Quality plan, like the rest of the ISO 9001 side. An objective with results is retired, not
 // deleted, so the months a past management review counted stay on the record. The rules are pure,
 // in @shared/quality-objectives.
+
+import type { DateOrder } from "@shared/controls/poam-import";
 import {
   correctiveActionFromObjective,
   type DerivedFeed,
@@ -12,10 +14,12 @@ import {
   feedSource,
   isGaugeFeed,
   isNcrFeed,
+  isReceiptFeed,
   MAX_OBJECTIVE_RESULTS,
   MAX_OBJECTIVES_PER_ORG,
   MISSED_RUN_FOR_CA,
   type MonthlyResult,
+  meetsTarget,
   missedRun,
   type ObjectiveFeed,
   objectiveStanding,
@@ -27,6 +31,12 @@ import {
   validateObjective,
   validateResult,
 } from "@shared/quality-objectives";
+import {
+  customerKey,
+  onTimeMonths,
+  planShipmentsImport,
+  shipmentCustomers,
+} from "@shared/shipments-import";
 import { and, asc, count, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { correctiveAction, qualityObjective } from "../../db/schema";
@@ -37,6 +47,7 @@ import { assertQualityPlan } from "../billing";
 import { feedCalibrations } from "../calibration";
 import { insertCorrectiveAction } from "../internal-audits";
 import { listNcrRows } from "../nonconforming";
+import { feedReceipts } from "../suppliers/receipts";
 
 export type ObjectiveRow = typeof qualityObjective.$inferSelect;
 export type ObjectiveInput = Omit<QualityObjectiveFields, "retiredOn"> & {
@@ -73,11 +84,12 @@ async function syncFed(ctx: AppContext, orgId: string, rows: ObjectiveRow[]) {
   const fed = rows.filter((r) => r.feed !== "manual");
   if (!fed.length) return rows;
   // Read only the records some objective feeds from.
-  const [ncrs, calibrations] = await Promise.all([
+  const [ncrs, calibrations, receipts] = await Promise.all([
     fed.some((r) => isNcrFeed(r.feed)) ? listNcrRows(ctx, orgId) : [],
     fed.some((r) => isGaugeFeed(r.feed)) ? feedCalibrations(ctx, orgId) : [],
+    fed.some((r) => isReceiptFeed(r.feed)) ? feedReceipts(ctx, orgId) : [],
   ]);
-  const sources: FeedSources = { ncrs, calibrations };
+  const sources: FeedSources = { ncrs, calibrations, receipts };
   const on = today(ctx);
   const synced = new Map<string, MonthlyResult[]>();
   for (const r of fed) {
@@ -360,4 +372,102 @@ export async function raiseObjectiveCorrectiveAction(
     .where(and(eq(qualityObjective.id, id), eq(qualityObjective.orgId, orgId)));
   await record(ctx, orgId, actorUserId, "corrective_action", id);
   return { correctiveAction: ca, objective: describe(await getRow(ctx, orgId, id), today(ctx)) };
+}
+
+// ---- on-time delivery from a shipments export (@shared/shipments-import) ----
+
+export interface ShipmentsImportInput {
+  csv: string;
+  apply: boolean;
+  dateOrder?: DateOrder;
+  graceDays?: number;
+  /** A customerKey from the preview's list, for one customer's on-time figure; empty for all. */
+  customer?: string;
+}
+
+/**
+ * Reads a shipments export into a typed objective's monthly results: each ended month the file has
+ * shipments in gets the share shipped on time, with a note naming the late lines. The preview says
+ * which months would be added and which typed results it would replace; applying writes them in one
+ * update with one audit entry. Months before the objective's first month, or after it was retired,
+ * are left out and said so. An objective that fills from the NCR log or the gauge list refuses, as it
+ * refuses a typed month. The preview works on every plan; writing needs the quality plan.
+ */
+export async function importShipments(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  id: string,
+  input: ShipmentsImportInput,
+) {
+  const row = await getRow(ctx, orgId, id);
+  assertTyped(row);
+  const on = today(ctx);
+  const plan = planShipmentsImport(input.csv, on, input.dateOrder);
+  const customers = shipmentCustomers(plan.lines);
+  const chosen = input.customer
+    ? customers.find((c) => c.key === customerKey(input.customer ?? ""))
+    : undefined;
+  const months = onTimeMonths(plan.lines, on, {
+    graceDays: input.graceDays,
+    customer: input.customer ?? "",
+    customerName: chosen?.name,
+  });
+  const issues = [...plan.issues];
+  const lastMonth = row.retiredOn ? row.retiredOn.slice(0, 7) : null;
+  const early = months.filter((m) => m.month < row.startMonth).map((m) => m.month);
+  const late = lastMonth ? months.filter((m) => m.month > lastMonth).map((m) => m.month) : [];
+  if (early.length)
+    issues.push({
+      line: null,
+      message: `${early.length} month${early.length === 1 ? "" : "s"} before this objective's first month (${row.startMonth}) left out: ${early[0]} to ${early[early.length - 1]}. Move its first month back to record them.`,
+    });
+  if (late.length)
+    issues.push({
+      line: null,
+      message: `${late.length} month${late.length === 1 ? "" : "s"} after the objective was retired left out.`,
+    });
+  const kept = months
+    .filter((m) => m.month >= row.startMonth && (!lastMonth || m.month <= lastMonth))
+    .slice(-MAX_OBJECTIVE_RESULTS);
+  const byMonth = new Map(row.results.map((r) => [r.month, r]));
+  let results = row.results;
+  for (const m of kept)
+    results = upsertResult(results, { month: m.month, value: m.value, note: m.note });
+  if (results.length > MAX_OBJECTIVE_RESULTS)
+    issues.push({
+      line: null,
+      message: `An objective keeps at most ${MAX_OBJECTIVE_RESULTS} monthly results; import a shorter range.`,
+    });
+  const preview = {
+    columns: plan.columns,
+    dates: plan.dates,
+    counted: kept.reduce((s, m) => s + m.shipped, 0),
+    linesRead: plan.lines.length,
+    notShipped: plan.notShipped,
+    customers,
+    customer: chosen?.key ?? "",
+    months: kept.map((m) => ({
+      month: m.month,
+      shipped: m.shipped,
+      onTime: m.onTime,
+      value: m.value,
+      note: m.note,
+      met: meetsTarget(row, m.value),
+      replaces: byMonth.get(m.month)?.value ?? null,
+    })),
+    issues,
+    applied: false,
+  };
+  if (!input.apply) return preview;
+  await assertQualityPlan(ctx, orgId);
+  if (!kept.length) throw badRequest("No ended month in the file has shipments to record.");
+  if (results.length > MAX_OBJECTIVE_RESULTS)
+    throw conflict(`An objective keeps at most ${MAX_OBJECTIVE_RESULTS} monthly results.`);
+  await ctx.db
+    .update(qualityObjective)
+    .set({ results })
+    .where(and(eq(qualityObjective.id, id), eq(qualityObjective.orgId, orgId)));
+  await record(ctx, orgId, actorUserId, "results_import", id);
+  return { ...preview, applied: true, objective: describe(await getRow(ctx, orgId, id), on) };
 }

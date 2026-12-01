@@ -8,6 +8,25 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
+  `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
+  letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
+  `vermietung-bench.mjs`: a commercial rent XRechnung written 8 ways. A start-only period passes every official rule
+  (BR-CO-19), end before start is BR-29, an exempt line without reason BR-E-10, no period only BR-DE-TMP-32. Fix in
+  both editions: INV-042 refused a start-only (or end-only) period the official rules accept; it is now a warning,
+  and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
+  summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
+  check that a Dauerrechnung says it is one.
+- Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
+  the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
+  may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
+  out one § 33 omission at a time: no invoice number BR-02, no buyer BR-07/BR-10/BR-11, no VAT ID or tax number
+  BR-CO-26/BR-S-02 (+BR-DE-16 as XRechnung), no BT-10 BR-DE-15 and no payment means BR-DE-1 (XRechnung only), no
+  delivery date only BR-DE-TMP-32 (information); the § 33 fields alone fail nine rules as XRechnung, six as
+  ZUGFeRD. The page's test binds every row. Linked from the German checker, Pflicht 2027, Kleinunternehmer page,
+  sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
+  ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
+  FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
 - Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
   the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
   (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
@@ -481,8 +500,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   routes left out. `pro/openapi.test.mjs` fails when a `/v1` route in server.mjs is undocumented,
   when a documented operation is not routed, or when a real check's answer has keys the schema
   lacks. einvoice-site's API page says so in EN/DE/FR/NL, and llms.txt names it (pro/README.md
-  "The OpenAPI document"). Not done: field-by-field schemas for the dashboard, plans, usage
-  statement and convert draft; native reads of the new DE/FR/NL paragraph.
+  "The OpenAPI document"). Field-by-field response schemas done 2026-12-01
+  (openapi-response-schemas): plans, account, usage statement, keys, clients, runs, dashboard, the
+  PDF converter's draft and the build result, checked against real answers by a strict validator
+  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. Not done:
+  the batch's `jobs` and `/v1/legal` schemas; native reads of the DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;

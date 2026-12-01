@@ -50,7 +50,8 @@ SMBs; revisit as a research-derived product).
 
 Each bet's **Growth path** is a plan, not evidence: the topics a run opens
 with `python3 platform/ci/roadmap_claim.py <app> --slug` when the ROADMAP's Next list has nothing
-free. `roadmap_claim.py --bets` lists them with the claims already on each.
+free. `roadmap_claim.py --bets` lists them with the claims already on each, leaving out any
+marked "(built: <where>)", which the run that finds a topic shipped adds.
 
 ### 1. Pay-app billing for subcontractors, the wedge into a contractor suite
 
@@ -243,8 +244,9 @@ free. `roadmap_claim.py --bets` lists them with the claims already on each.
   reviewers call it "pricey, especially for small nonprofits"
   ([Capterra](https://www.capterra.com/p/233384/Instrumentl/reviews/)). Low end crowded
   ($29–89 AI writers). Finish the paid path; no large new build.
-- **Growth path:** checkout and plan limits, deadline reminders, report
-  drafting.
+- **Growth path:** checkout and plan limits, deadline reminders (built:
+  deadline emails at 14/7/3/1 days, award report reminders at 30/14/3, digest
+  and calendar feed; four runs checked, 2026-12-01), report drafting.
 
 ### Evidence for "not now" (short)
 

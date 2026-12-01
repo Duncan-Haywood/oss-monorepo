@@ -7,6 +7,7 @@ import {
   PLATFORM_LABELS,
   PLATFORMS,
   type Platform,
+  ROLE_RANK,
   type SaleChannel,
 } from "@shared/enums";
 import { estimate, FILINGS } from "@shared/estimated-tax";
@@ -21,6 +22,11 @@ import { badRequest, notFound } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
+import {
+  calendarFeedStatus,
+  deleteCalendarFeed,
+  resetCalendarFeed,
+} from "../../services/books/estimate-calendar";
 import { getReminderSetting, setReminder } from "../../services/books/estimate-reminders";
 import {
   deleteEstimateSettings,
@@ -40,6 +46,7 @@ import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
 } from "../../services/books/purchase-receipts";
+import type { Form8995Figures } from "../../services/books/qbi-carryforward";
 import { receiptBytes, receiptZipName, yearReceipts } from "../../services/books/receipts";
 import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
@@ -55,6 +62,7 @@ import {
   putFiledInventory,
   putHomeOffice,
   putVehicle,
+  qbiCarryIn,
   salesLedger,
   scheduleCWorksheet,
   stockReport,
@@ -79,6 +87,14 @@ import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate } from "./schemas";
 
 const routes = new Hono<AppEnv>();
+
+/**
+ * Whether the member may read the taxpayer's saved figures (wages, typed QBI carry-ins), which are owner and
+ * admin only (the estimated-tax settings routes below). Anything worked out from them is too.
+ */
+const saved = (c: { var: AppEnv["Variables"] }) => ({
+  savedFigures: ROLE_RANK[c.var.tenant.role] >= ROLE_RANK.admin,
+});
 
 routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), async (c) => {
   const { from, to } = c.req.valid("query");
@@ -361,7 +377,13 @@ routes.delete(
 routes.get("/schedule-c", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   return c.json(
-    await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null),
+    await scheduleCWorksheet(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      q.year,
+      q.mileageRate ?? null,
+      saved(c),
+    ),
   );
 });
 
@@ -384,6 +406,8 @@ const etBody = z.object({
   withholding: dollarsIn.min(0).default(0),
   priorYearTax: dollarsIn.min(0).nullable().optional(),
   priorAgiOver150k: z.boolean().default(false),
+  /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
+  qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -392,13 +416,10 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
   const q = c.req.valid("json");
   const asOf = q.asOf ?? new Date().toISOString().slice(0, 10);
   const cents = (d: number) => Math.round(d * 100);
-  const books = await profitToDateByPeriod(
-    c.var.ctx,
-    c.var.tenant.orgId,
-    q.year,
-    asOf,
-    q.mileageRate ?? null,
-  );
+  const [books, carry] = await Promise.all([
+    profitToDateByPeriod(c.var.ctx, c.var.tenant.orgId, q.year, asOf, q.mileageRate ?? null),
+    qbiCarryIn(c.var.ctx, c.var.tenant.orgId, q.year, q.qbiLossCarryforward ?? null, saved(c)),
+  ]);
   const est = estimate({
     year: q.year,
     asOf,
@@ -411,12 +432,14 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     paid: q.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
+    qbiLossCarryforward: carry.cents,
   });
   return c.json({
     ...est,
     rows: est.rows.map((r, i) => ({ ...r, homeOfficeToDate: books.homeOfficeToDate[i] ?? null })),
     homeOffice: books.homeOffice,
-    warnings: [...est.warnings, ...books.warnings],
+    qbiLossCarryIn: carry,
+    warnings: [...est.warnings, ...carry.warnings, ...books.warnings],
   });
 });
 
@@ -432,6 +455,7 @@ const estimateSettingsBody = z.object({
   priorYearTax: dollarsIn.min(0).nullable(),
   priorAgiOver150k: z.boolean(),
   mileageRate: z.number().min(0).max(500).nullable(),
+  qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 
@@ -506,6 +530,23 @@ routes.put(
   },
 );
 
+// The same dates and amounts as a link a calendar app subscribes to (services/books/estimate-calendar.ts):
+// one per owner or admin, made, reset and turned off by that member; the link is shown only once.
+routes.get("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await calendarFeedStatus(c.var.ctx, t.orgId, t.userId));
+});
+
+routes.post("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await resetCalendarFeed(c.var.ctx, t.orgId, t.userId), 201);
+});
+
+routes.delete("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await deleteCalendarFeed(c.var.ctx, t.orgId, t.userId));
+});
+
 // A platform's Form 1099-K against the books. The form's figures come in the POST body and nothing is
 // stored, as with the estimated-tax calculation above.
 const formDollars = z.number().finite().min(0).max(1e9);
@@ -579,7 +620,7 @@ routes.post("/payout-reconcile", validate("json", payoutBody), async (c) => {
 const dollars = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
 
 function scheduleCCsvRows(
-  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV },
+  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures },
   mileageRate: number | null,
 ): CsvRow[] {
   const partIVRows: CsvRow[] = ws.partIV
@@ -617,6 +658,19 @@ function scheduleCCsvRows(
         ]
       : []),
     ...donationCsvRows(ws.donations),
+    ...(ws.form8995
+      ? [
+          [],
+          [`Form 8995 ${ws.year}, this business (lines 5 to 15 need the whole return)`],
+          ...ws.form8995.lines.map((l) => [
+            "8995",
+            l.line,
+            l.label,
+            dollars(l.amountCents),
+            l.note ?? "",
+          ]),
+        ]
+      : []),
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
   ];
 }
@@ -651,7 +705,13 @@ function donationCsvRows(d: ScWorksheet["donations"]): CsvRow[] {
 
 routes.get("/schedule-c.csv", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
-  const ws = await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null);
+  const ws = await scheduleCWorksheet(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    q.year,
+    q.mileageRate ?? null,
+    saved(c),
+  );
   return new Response(toCsv(scheduleCCsvRows(ws, q.mileageRate ?? null)), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
@@ -674,7 +734,7 @@ routes.get("/schedule-c.pdf", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   const rate = q.mileageRate ?? null;
   const [ws, name] = await Promise.all([
-    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate),
+    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate, saved(c)),
     shopName(c),
   ]);
   return new Response(scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }), {
@@ -739,7 +799,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
   const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
     await Promise.all([
-      scheduleCWorksheet(ctx, orgId, q.year, rate),
+      scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
       yearEndTrips(ctx, orgId, q.year),
       yearEndExpenses(ctx, orgId, q.year),

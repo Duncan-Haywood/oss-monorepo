@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJfBRntbpxwrpfwALC",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T17:07:30Z",
+  "ended": "2026-12-01T17:24:11Z",
+  "wall_minutes": 17.1,
+  "tokens_in": 5011407,
+  "tokens_out": 26136,
+  "cost_usd": 2.3486,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21114",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "run_workflow_locally.py --for-changes ran past the 600 s tool timeout (the pages build step) and left ventures/shed-designer/gallery-data.mjs modified; reverted, not committed"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_mutate.py",
+      "issue": "--occurrence N counts in file order; I assumed the 2nd days(120) was NY and mutated NC instead. Printing the matched line's context before running would save a rerun."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "--for-changes on a docs/posts change runs the full pages build (>600 s) and rewrites ventures/shed-designer/gallery-data.mjs in the working tree as a side effect"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Steps 1-5 describe a sample round; mode printed reaudit, so I followed the README's reaudit row and extended the subject's existing post instead of writing a round post",
+      "did": "reaudit of ventures/pay-app-guides (bet #1 front door; --paid queue, chosen over same-day subjects with no real changes because 5 new calculators had landed since its audit)",
+      "result": "4 of 4 prior defects closed (2 by this PR), 2 new low defects recorded"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-quality-census-paid-flagships.md (new section: pay-app guides re-audit)",
+    "portfolio/quality/audits/2026-12-01-pay-app-guides-reaudit.json"
+  ],
+  "goal": null,
+  "notes": "Mode reaudit (seed 2026-12-01-5d0c). Subject ventures/pay-app-guides, still meets the bar (3 x7). Prior defects: 4/4 closed (0,1 by #20976; 2,3 by #21114). 11 outputs recomputed by hand, all matched. Mutants: 5/6 non-equivalent caught. Tests 605 -> 611 pass. Fix PR: #21114. Local checks: run_workflow_locally --for-changes: ventures-tests 6/6, portfolio-validate 110/110, pages 6/6 and 13 other workflows green; pages full build not run (timeout); quality_audit validate 764 files 0 problems.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4a07b1ba-5cc4-5f30-93a5-b6617ff393e1",
+    "transcripts": 1,
+    "first": "2026-12-01T17:07:30Z",
+    "last": "2026-12-01T17:24:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 99,
+        "output": 26136,
+        "thinking": 5221,
+        "cache_read": 4905762,
+        "cache_write_5m": 0,
+        "cache_write_1h": 105546,
+        "api_equivalent_usd": 2.3486,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 99,
+      "output": 26136,
+      "thinking": 5221,
+      "cache_read": 4905762,
+      "cache_write_5m": 0,
+      "cache_write_1h": 105546,
+      "api_equivalent_usd": 2.3486,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 52
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 17.1,
+      "active_minutes": 17.1,
+      "model_minutes": 5.24,
+      "tool_minutes": 11.86,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "re-auditing a billing/bond tool suite with hand recomputation and two small fixes with tests, about a day for a billing specialist plus developer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 212.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

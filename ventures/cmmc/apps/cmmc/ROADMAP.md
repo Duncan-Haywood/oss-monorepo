@@ -13,6 +13,59 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
+  preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
+  left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
+  rather than a second shipping log, "Fill from a shipments file" on a typed objective reads the order-line export
+  the shop's ERP or shipping log already makes (.xlsx or CSV): each ended month gets lines shipped on or before
+  the promised date / lines shipped, with up to three late lines named in its note ("SO-1003/1 (promised
+  2026-10-20, shipped 2026-10-31, 11 days late)"). Header words pick the promised date (promise or commit
+  first, then due, then required or requested, then scheduled), the ship date (never a header naming a plan,
+  so "Requested ship date" is not when it shipped), the order, job or packing slip with its line number, and the
+  customer. Rules (`src/shared/shipments-import.ts`, pure): no ship date is not shipped (counted once, left out);
+  a ship date after today, a shipped line with no promise and an unreadable date are left out and named; the
+  month is the ship month and the current month waits until it ends; lines, not pieces; 0 to 30 days' grace the
+  shop chooses; one customer's figure on its own for a prime's scorecard. The preview lists each month with the
+  typed result it would replace (a confirm before replacing); months before the objective's first month or after
+  it was retired are left out and said so; a fed objective refuses (409). One update, one audit entry
+  (`quality_objective.results_import`). No migration. `POST /quality-objectives/:id/shipments-import`,
+  `importShipments` in `services/quality-objectives`, `src/client/views/ShipmentsImport.tsx`. Tests:
+  `src/shared/shipments-import.test.ts`, `test/worker/shipments-import.test.ts`,
+  `src/client/views/ShipmentsImport.test.tsx`. Not done: header words checked against real ERP exports once
+  shops send theirs; an early-shipment window (some primes count more than N days early as not on time);
+  pieces-weighted on-time (supplier on-time delivery now comes from the receiving log, supplier-receiving-log); a free on-time delivery
+  template on the marketing site whose columns the import reads.
+- Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
+  every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
+  receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
+  delivery, and the management review's "Supplier performance" input had only the CMMC flow-down gaps and
+  supplier CAs to say. The Suppliers tab gains a Receiving log card: each delivery's supplier, PO, item, promised
+  date (optional), received date, pieces and pieces rejected at receiving (and the NCR for them); per supplier over
+  the last 365 days, worst first, the on-time share (over deliveries with a promised date), late count and mean
+  days late, accepted share, and rejected deliveries with no NCR named. Two objective feeds, `sup_on_time` and
+  `sup_rejected` (no migration: `feed` is text), by the month each delivery arrived; the review's supplier input
+  gains the period's deliveries, on-time share, late deliveries by supplier and pieces rejected. CSV export.
+  `supplier_receipt` table (migration 0034, cascades with its supplier), `src/shared/supplier-receipts.ts`,
+  `services/suppliers/receipts.ts`, `client/views/Receipts.tsx`; tests in `supplier-receipts.test.ts` (unit, hand-
+  worked), `test/worker/supplier-receipts.test.ts` (D1 round trip, tenants, plan, roles, cascade, objective feed,
+  review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
+  receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
+  until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
+
 - Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
   security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
   `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
@@ -84,7 +137,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
   `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
   (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
-  first), a per-org currency label.
+  first; done 2026-12-01, supplier-receiving-log, above), a per-org currency label.
 - Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
   files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
   requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than
@@ -1071,6 +1124,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
   AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
   banner field in the app's SSP for 3.1.9, if shops ask.
+- Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
+  `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant's
+  domain, and that review is what stands between the Level 2 plans and a paying shop. Before this,
+  https://marisstella.app/cmmc/terms and `/refunds` answered 404, and the app's `/legal/*` pages are a
+  single-page app a reviewer without JavaScript sees as an empty shell. `apps/cmmc-site/src/legal.mjs` now
+  renders this app's own `docs/legal/{terms,refunds,privacy,acceptable-use}.md` (the text the app asks users
+  to accept, so there is one source) to static `/terms`, `/refunds`, `/privacy-policy` and `/acceptable-use`
+  on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
+  the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
+  and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
 ## Must do before a public launch
 
