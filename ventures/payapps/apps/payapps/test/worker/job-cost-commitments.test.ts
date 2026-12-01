@@ -270,3 +270,28 @@ describe("committed costs", () => {
     ).toBe(404);
   });
 });
+
+describe("the company's known vendors on the job-cost page", () => {
+  it("lists the vendors on the company's jobs, most used first, and never another company's", async () => {
+    const { as, jc, a, b } = await job();
+    expect((await call<JobCostDto>(jc, { as })).knownVendors).toEqual([]);
+    for (const [line, vendor] of [
+      [a, "ABC Supply"],
+      [b, "ABC Supply"],
+      [b, "Desert Insulation LLC"],
+    ] as const) {
+      await call(`${jc}/commitments`, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: { ...sub(line, 100_000), vendor },
+      });
+    }
+    expect((await call<JobCostDto>(jc, { as })).knownVendors).toEqual([
+      "ABC Supply",
+      "Desert Insulation LLC",
+    ]);
+    const other = await job();
+    expect((await call<JobCostDto>(other.jc, { as: other.as })).knownVendors).toEqual([]);
+  });
+});

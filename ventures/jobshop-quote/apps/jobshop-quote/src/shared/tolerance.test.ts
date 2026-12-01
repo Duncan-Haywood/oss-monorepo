@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { bandFor, formatZone, readTolerances, toleranceNote } from "./tolerance";
+import type { GeometryFeatures } from "./geometry";
+import {
+  bandFor,
+  formatZone,
+  iso2768AtPartSizes,
+  partSizesFromGeometry,
+  readTolerances,
+  toleranceNote,
+} from "./tolerance";
 
 const zones = (text: string) => readTolerances(text).reads.map((r) => [r.kind, r.zoneIn]);
 
@@ -227,5 +235,104 @@ describe("ISO 2768 at the size written with the class", () => {
       "Standard: Ø40 ISO 2768-f, a 0.0118 in (0.30 mm) zone, for 30-120 mm (ISO 2768-1).",
     );
     expect(toleranceNote("ISO 2768-f at 2")?.line).toContain("for 0.5-3 mm (ISO 2768-1)");
+  });
+});
+
+describe("ISO 2768 at the part's measured sizes", () => {
+  // A 10 x 4 x 0.5 in plate with two 0.25 in holes, measured from its STEP file.
+  const plate: GeometryFeatures = {
+    format: "step",
+    volumeIn3: 19.9,
+    boundingBoxIn: { xIn: 10, yIn: 4, zIn: 0.5 },
+    surfaceAreaIn2: null,
+    holes: [{ diameterIn: 0.25, depthIn: 0.5, count: 2, threaded: false }],
+    confidence: { boundingBox: "high", volume: "high", holes: "high" },
+    source: "test",
+  };
+
+  it("lists the box's sides and the hole diameters in mm, without a DXF's zero thickness", () => {
+    const sizes = partSizesFromGeometry(plate);
+    expect(sizes.map((s) => s.label)).toEqual([
+      "254 mm side (overall)",
+      "101.6 mm side (overall)",
+      "12.7 mm side (overall)",
+      "Ø6.35 mm hole",
+    ]);
+    const flat = { ...plate, format: "dxf" as const, boundingBoxIn: { xIn: 10, yIn: 10, zIn: 0 } };
+    expect(partSizesFromGeometry(flat).map((s) => s.label)).toEqual([
+      "254 mm side (overall)",
+      "Ø6.35 mm hole",
+    ]);
+  });
+
+  it("gives nothing the parser rates low (a unit it assumed), and nothing for no file", () => {
+    const assumed = {
+      ...plate,
+      confidence: { boundingBox: "low", volume: "low", holes: "low" },
+    } as GeometryFeatures;
+    expect(partSizesFromGeometry(assumed)).toEqual([]);
+    expect(partSizesFromGeometry(null)).toEqual([]);
+    const holesLow = {
+      ...plate,
+      confidence: { boundingBox: "high", volume: "high", holes: "low" },
+    };
+    expect(partSizesFromGeometry(holesLow as GeometryFeatures).map((s) => s.label)).not.toContain(
+      "Ø6.35 mm hole",
+    );
+  });
+
+  it("finds the tightest and loosest size by hand from ISO 2768-1 table 1", () => {
+    // m: 6.35 mm (6-30) ±0.2; 12.7 (6-30) ±0.2; 101.6 (30-120) ±0.3; 254 (120-400) ±0.5.
+    const at = iso2768AtPartSizes("m", partSizesFromGeometry(plate));
+    expect(at?.tightest).toMatchObject({ label: "Ø6.35 mm hole", plusMinusMm: 0.2 });
+    expect(at?.loosest).toMatchObject({ label: "254 mm side (overall)", plusMinusMm: 0.5 });
+    // A size outside the table (0.3 mm) is skipped; none in the table gives null.
+    expect(iso2768AtPartSizes("m", [{ label: "x", mm: 0.3 }])).toBeNull();
+    expect(iso2768AtPartSizes("v", [{ label: "x", mm: 2 }])).toBeNull();
+  });
+
+  it("reads a class with no size at the part's tightest size instead of assuming 6-30 mm", () => {
+    const partSizes = partSizesFromGeometry(plate);
+    const r = readTolerances("UNLESS OTHERWISE SPECIFIED ISO 2768-f", { partSizes }).tightest;
+    // f at 6.35 mm is ±0.1 (6-30 mm), loosest ±0.2 at 254 mm (120-400 mm).
+    expect(r).toMatchObject({
+      kind: "general",
+      sizeAssumed: false,
+      sizeMm: 6.35,
+      partSize: {
+        label: "Ø6.35 mm hole",
+        loosest: { label: "254 mm side (overall)", plusMinusMm: 0.2 },
+      },
+    });
+    expect(Math.round((r?.zoneIn ?? 0) * 25.4 * 1000) / 1000).toBe(0.2);
+    const note = toleranceNote("ISO 2768-f", { partSizes });
+    expect(note?.detail).toBe(
+      "ISO 2768-f, a 0.0079 in (0.20 mm) zone, at the part's Ø6.35 mm hole from its CAD file (6-30 mm, ISO 2768-1); ±0.2 mm at its 254 mm side (overall).",
+    );
+  });
+
+  it("reads a small part tighter than the old 6-30 mm assumption", () => {
+    // A 5 x 3 x 2 mm pin: f at 5 mm is ±0.05 (3-6 mm), half the assumed ±0.1.
+    const pin = [
+      { label: "5 mm side (overall)", mm: 5 },
+      { label: "3 mm side (overall)", mm: 3 },
+      { label: "2 mm side (overall)", mm: 2 },
+    ];
+    const r = readTolerances("ISO 2768-fH", { partSizes: pin }).tightest;
+    expect(r?.sizeMm).toBe(2);
+    expect(r?.partSize?.loosest).toBeNull();
+    expect(Math.round((r?.zoneIn ?? 0) * 25.4 * 1000) / 1000).toBe(0.1);
+  });
+
+  it("keeps a size written with the class over the part's sizes, and the assumption with none", () => {
+    const partSizes = partSizesFromGeometry(plate);
+    const written = readTolerances("Ø40 ISO 2768-m", { partSizes }).tightest;
+    expect(written).toMatchObject({ sizeMm: 40, sizeAssumed: false });
+    expect(written?.partSize).toBeUndefined();
+    const none = readTolerances("ISO 2768-m").tightest;
+    expect(none).toMatchObject({ sizeMm: null, sizeAssumed: true });
+    expect(toleranceNote("ISO 2768-m", { partSizes: [] })?.detail).toContain(
+      "for a 6-30 mm feature",
+    );
   });
 });
