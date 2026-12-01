@@ -1,0 +1,55 @@
+29 CFR part 1904 (Recording and Reporting Occupational Injuries and Illnesses), excerpts.
+Read 2026-12-01 from the eCFR versioner API, the full text of part 1904 as of 2025-11-01:
+https://www.ecfr.gov/api/versioner/v1/full/2025-11-01/title-29.xml?part=1904
+Tags stripped and whitespace collapsed; nothing else changed. Non-Mandatory Appendix A to Subpart B
+(partially exempt industries) lists no NAICS code beginning 23 in that text: construction is not exempt.
+
+[§ 1904.1(a)] (1) If your company had 10 or fewer employees at all times during the last calendar year, you do not need to keep OSHA injury and illness records unless OSHA or the Bureau of Labor Statistics informs you in writing that you must keep records under § 1904.41 or § 1904.42. However, as required by § 1904.39, all employers covered by the OSH Act must report to OSHA any work-related incident that results in a fatality, the in-patient hospitalization of one or more employees, an employee amputation, or an employee loss of an eye.
+
+[§ 1904.1(a)(2)] (2) If your company had more than ten (10) employees at any time during the last calendar year, you must keep OSHA injury and illness records unless your establishment is classified as a partially exempt industry under § 1904.2.
+
+[§ 1904.7(b)(2)] (2) How do I record a work-related injury or illness that results in the employee's death? You must record an injury or illness that results in death by entering a check mark on the OSHA 300 Log in the space for cases resulting in death. You must also report any work-related fatality to OSHA within eight (8) hours, as required by § 1904.39.
+
+[§ 1904.7(b)(3)] (3) How do I record a work-related injury or illness that results in days away from work? When an injury or illness involves one or more days away from work, you must record the injury or illness on the OSHA 300 Log with a check mark in the space for cases involving days away and an entry of the number of calendar days away from work in the number of days column. If the employee is out for an extended period of time, you must enter an estimate of the days that the employee will be away, and update the day count when the actual number of days is known. (i) Do I count the day on which the injury occurred or the illness began? No, you begin counting days away on the day after the injury occurred or the illness began.
+
+[§ 1904.7(b)(3)(iv)] (iv) How do I count weekends, holidays, or other days the employee would not have worked anyway? You must count the number of calendar days the employee was unable to work as a result of the injury or illness, regardless of whether or not the employee was scheduled to work on those day(s). Weekend days, holidays, vacation days or other days off are included in the total number of days recorded if the employee would not have been able to work on those days because of a work-related injury or illness.
+
+[§ 1904.7(b)(3)(vii)] (vii) Is there a limit to the number of days away from work I must count? Yes, you may “cap” the total days away at 180 calendar days. You are not required to keep track of the number of calendar days away from work if the injury or illness resulted in more than 180 calendar days away from work and/or days of job transfer or restriction. In such a case, entering 180 in the total days away column will be considered adequate.
+
+[§ 1904.7(b)(3)(ix)] (ix) If a case occurs in one year but results in days away during the next calendar year, do I record the case in both years? No, you only record the injury or illness once. You must enter the number of calendar days away for the injury or illness on the OSHA 300 Log for the year in which the injury or illness occurred.
+
+[§ 1904.7(b)(4)] (4) How do I record a work-related injury or illness that results in restricted work or job transfer? When an injury or illness involves restricted work or job transfer but does not involve death or days away from work, you must record the injury or illness on the OSHA 300 Log by placing a check mark in the space for job transfer or restriction and an entry of the number of restricted or transferred days in the restricted workdays column.
+
+[§ 1904.29(b)(3)] (3) How quickly must each injury or illness be recorded? You must enter each recordable injury or illness on the OSHA 300 Log and 301 Incident Report within seven (7) calendar days of receiving information that a recordable injury or illness has occurred.
+
+[§ 1904.29(b)(6)] (6) Are there situations where I do not put the employee's name on the forms for privacy reasons? Yes, if you have a “privacy concern case,” you may not enter the employee's name on the OSHA 300 Log. Instead, enter “privacy case” in the space normally used for the employee's name.
+
+[§ 1904.29(b)(7)] (7) How do I determine if an injury or illness is a privacy concern case? You must consider the following injuries or illnesses to be privacy concern cases: (i) An injury or illness to an intimate body part or the reproductive system; (ii) An injury or illness resulting from a sexual assault; (iii) Mental illnesses; (iv) HIV infection, hepatitis, or tuberculosis; (v) Needlestick injuries and cuts from sharp objects that are contaminated with another person's blood or other potentially infectious material (see § 1904.8 for definitions); and (vi) Other illnesses, if the employee voluntarily requests that his or her name not be entered on the log.
+
+[§ 1904.29(b)(8)] (8) May I classify any other types of injuries and illnesses as privacy concern cases? No, this is a complete list of all injuries and illnesses considered privacy concern cases for part 1904 purposes.
+
+[§ 1904.30(b)(1)] (1) Do I need to keep OSHA injury and illness records for short-term establishments (i.e., establishments that will exist for less than a year)? Yes, however, you do not have to keep a separate OSHA 300 Log for each such establishment. You may keep one OSHA 300 Log that covers all of your short-term establishments.
+
+[§ 1904.32(b)(2)] (2) How do I complete the annual summary? You must: (i) Total the columns on the OSHA 300 Log (if you had no recordable cases, enter zeros for each column total); and (ii) Enter the calendar year covered, the company's name, establishment name, establishment address, annual average number of employees covered by the OSHA 300 Log, and the total hours worked by all employees covered by the OSHA 300 Log.
+
+[§ 1904.32(b)(3)] (3) How do I certify the annual summary? A company executive must certify that he or she has examined the OSHA 300 Log and that he or she reasonably believes, based on his or her knowledge of the process by which the information was recorded, that the annual summary is correct and complete.
+
+[§ 1904.32(b)(6)] (6) When do I have to post the annual summary? You must post the summary no later than February 1 of the year following the year covered by the records and keep the posting in place until April 30.
+
+[§ 1904.33(a)] You must save the OSHA 300 Log, the privacy case list (if one exists), the annual summary, and the OSHA 301 Incident Report forms for five (5) years following the end of the calendar year that these records cover.
+
+[§ 1904.39(a)(1)-(2)] (1) Within eight (8) hours after the death of any employee as a result of a work-related incident, you must report the fatality to the Occupational Safety and Health Administration (OSHA), U.S. Department of Labor. (2) Within twenty-four (24) hours after the in-patient hospitalization of one or more employees or an employee's amputation or an employee's loss of an eye, as a result of a work-related incident, you must report the in-patient hospitalization, amputation, or loss of an eye to OSHA.
+
+[§ 1904.41(a)(1)(i)] (i) If your establishment had 20-249 employees at any time during the previous calendar year, and your establishment is classified in an industry listed in appendix A to subpart E of this part, then you must electronically submit information from OSHA Form 300A Summary of Work-Related Injuries and Illnesses to OSHA or OSHA's designee. You must submit the information once a year, no later than the date listed in paragraph (c) of this section of the year after the calendar year covered by the form.
+
+[§ 1904.41(a)(1)(ii)] (ii) If your establishment had 250 or more employees at any time during the previous calendar year, and this part requires your establishment to keep records, then you must electronically submit information from OSHA Form 300A Summary of Work-Related Injuries and Illnesses to OSHA or OSHA's designee. You must submit the information once a year, no later than the date listed in paragraph (c) of this section of the year after the calendar year covered by the form.
+
+[§ 1904.41(a)(2)] If your establishment had 100 or more employees at any time during the previous calendar year, and your establishment is classified in an industry listed in appendix B to subpart E of this part, then you must electronically submit information from OSHA Forms 300 and 301 to OSHA or OSHA's designee.
+
+[§ 1904.41(c)] (c) Reporting dates. Establishments that are required to submit under paragraph (a)(1) or (2) of this section must submit all of the required information by March 2 of the year after the calendar year covered by the form(s) (for example, by March 2, 2024, for the forms covering 2023).
+
+[Appendix A to Subpart E] Appendix A to Subpart E of Part 1904—Designated Industries for § 1904.41(a)(1)(i) Annual Electronic Submission of Information From OSHA Form 300A Summary of Work-Related Injuries and Illnesses by Establishments With 20-249 Employees in Designated Industries NAICS Industry 11 Agriculture, Forestry, Fishing and Hunting. 22 Utilities. 23 Construction.
+
+[Appendix B to Subpart E] Appendix B to Subpart E of Part 1904—Designated Industries for § 1904.41(a)(2) Annual Electronic Submission of Information From OSHA Form 300 Log of Work-Related Injuries and Illnesses and OSHA Form 301 Injury and Illness Incident Report by Establishments With 100 or More Employees in Designated Industries NAICS Industry
+
+[Appendix B to Subpart E (construction entry)] 2381 Foundation, Structure, and Building Exterior Contractors.

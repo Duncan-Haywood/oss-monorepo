@@ -1,0 +1,383 @@
+{
+  "id": "TP-009",
+  "name": "Linen camp-collar shirt",
+  "category": "top",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Relaxed short-sleeve shirt in mid-weight washed linen with a one-piece camp (revere) collar, straight hem with side vents and a single chest pocket. Cut boxy with a dropped shoulder so it can be worn open over a camisole or buttoned and untucked. Flat-felled seams throughout.",
+  "design_details": [
+    "One-piece camp collar rolling into a self-faced revere; no collar stand, top loop-and-button optional",
+    "Four 15 mm corozo buttons on a self-facing (no separate placket)",
+    "Single patch pocket on wearer's left chest with pointed base and 2 cm turned top",
+    "Back yoke, double layer, with a 3 cm CB box pleat below",
+    "Dropped shoulder (3 cm), short straight sleeves with 3 cm turned hem",
+    "Straight hem 2 cm double-turned, 7 cm side vents reinforced with a bar tack"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 44 L88 58 L104 128 L102 300 L198 300 L196 128 L212 58 L172 44 Z\" fill=\"#fff\"/><path d=\"M88 58 L58 140 L94 150 L104 128 Z\" fill=\"#fff\"/><path d=\"M212 58 L242 140 L206 150 L196 128 Z\" fill=\"#fff\"/><path d=\"M62 132 L96 142 M238 132 L204 142\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M140 56 Q150 50 160 56\" stroke-width=\"1\"/><path d=\"M128 44 L110 76 L125 80 L150 120 L140 56 Z\" fill=\"#fff\"/><path d=\"M172 44 L190 76 L175 80 L150 120 L160 56 Z\" fill=\"#fff\"/><path d=\"M152 120 L152 300\" stroke-width=\"1\"/><path d=\"M158 124 L158 296\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"150\" cy=\"140\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"178\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"216\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"254\" r=\"2.8\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M165 128 L195 128 L195 158 L180 164 L165 158 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M168 132 L192 132 M167 128 L167 157 L180 162 L193 157 L193 128\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M104 294 L196 294\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M102 284 L108 284 L108 300 M198 284 L192 284 L192 300\" stroke-width=\"0.9\"/><path d=\"M88 58 C96 90 100 110 104 128 M212 58 C204 90 200 110 196 128\" stroke-width=\"0.9\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 44 L88 58 L104 128 L102 300 L198 300 L196 128 L212 58 L172 44 Z\" fill=\"#fff\"/><path d=\"M88 58 L58 140 L94 150 L104 128 Z\" fill=\"#fff\"/><path d=\"M212 58 L242 140 L206 150 L196 128 Z\" fill=\"#fff\"/><path d=\"M62 132 L96 142 M238 132 L204 142\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M126 46 C140 58 160 58 174 46 L172 40 C160 34 140 34 128 40 Z\" fill=\"#fff\"/><path d=\"M92 76 C120 82 180 82 208 76\" stroke-width=\"1\"/><path d=\"M93 81 C120 87 180 87 207 81\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M144 80 L144 96 M156 80 L156 96 M144 82 L150 92 L156 82\" stroke-width=\"0.8\"/><path d=\"M104 294 L196 294\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M102 284 L108 284 L108 300 M198 284 L192 284 L192 300\" stroke-width=\"0.9\"/><path d=\"M88 58 C96 90 100 110 104 128 M212 58 C204 90 200 110 196 128\" stroke-width=\"0.9\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Washed linen, plain weave",
+      "composition": "100% linen (European flax)",
+      "weight": "~170-190 gsm",
+      "width_cm": 145,
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        28
+      ],
+      "alternatives": [
+        "Linen-cotton 55/45 (less creasing)",
+        "Linen-silk noil blend for evening",
+        "Washed cotton-silk"
+      ],
+      "notes": "Pre-washed (stone/enzyme) linen to avoid post-make shrinkage; if unwashed, wash before cutting (up to 5%)."
+    },
+    {
+      "role": "interfacing",
+      "name": "Light woven fusible",
+      "composition": "Cotton",
+      "weight": "~50 gsm",
+      "width_cm": 112,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ],
+      "notes": "Under collar and front facings only, so the collar rolls softly."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Buttons",
+      "spec": "15 mm (24L) corozo or horn, 4-hole",
+      "qty": 5,
+      "placement": "CF (4) + spare",
+      "est_cost_each": [
+        0.5,
+        1.8
+      ]
+    },
+    {
+      "name": "Hanging loop",
+      "spec": "Self-fabric 0.6 cm loop at CB yoke seam",
+      "qty": 1,
+      "est_cost_each": [
+        0,
+        0.2
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24-27, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Pre-washed linen, straight grain, check that slubs and colour are consistent across fronts. Collar cut on straight grain, under collar fused."
+    },
+    {
+      "area": "Body seams",
+      "spec": "Shoulder, armhole and side seams 1 cm flat-felled, topstitched 6 mm."
+    },
+    {
+      "area": "Yoke",
+      "spec": "Burrito method: outer and inner yoke enclose back and fronts; edge-stitched 1.5 mm along the back seam."
+    },
+    {
+      "area": "Collar and facings",
+      "spec": "Top collar joined to fused under collar, turned, edge-stitched 6 mm; set between yoke and front self-facings; facings folded back on the roll line and hand-tacked at shoulder."
+    },
+    {
+      "area": "Pocket",
+      "spec": "2 cm turned top, edges pressed over template, edge-stitched 1.5 mm with bar-tacked corners."
+    },
+    {
+      "area": "Hem and vents",
+      "spec": "Side vents 7 cm, mitred, bar tack at top; hem 2 cm double-turned, topstitched."
+    },
+    {
+      "area": "Stitching",
+      "spec": "10-12 SPI, 90/14 needle; buttonholes vertical, 17 mm."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "2.5 cm below underarm, buttoned, doubled",
+      "base": 116,
+      "tol": 1.5,
+      "grade": 5
+    },
+    {
+      "code": "B",
+      "name": "Hem width",
+      "how": "Straight across hem, buttoned, doubled",
+      "base": 114,
+      "tol": 1.5,
+      "grade": 5
+    },
+    {
+      "code": "C",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 68,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Shoulder width",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 46,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Sleeve length",
+      "how": "Shoulder seam to sleeve hem",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "Sleeve opening",
+      "how": "Across sleeve hem, doubled",
+      "base": 38,
+      "tol": 0.7,
+      "grade": 1.5
+    },
+    {
+      "code": "G",
+      "name": "Collar length",
+      "how": "Along neck seam, point to point",
+      "base": 44,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "H",
+      "name": "Side vent",
+      "how": "Hem to top of vent",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "relaxed",
+      "choices": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed boxy (base, ~24 cm ease)"
+        },
+        {
+          "id": "neat",
+          "label": "Neater fit",
+          "instructions": "Take out 8 cm at side seams, 3 cm at shoulders; reduce drop shoulder to 1 cm.",
+          "pom_delta": {
+            "A": -8,
+            "B": -8,
+            "D": -3,
+            "F": -3
+          },
+          "material_delta": -0.1
+        },
+        {
+          "id": "oversized",
+          "label": "Oversized",
+          "instructions": "Add 8 cm across body and 4 cm drop; lengthen 4 cm.",
+          "pom_delta": {
+            "A": 8,
+            "B": 8,
+            "D": 4,
+            "C": 4
+          },
+          "material_delta": 0.15
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "short",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Short (base)"
+        },
+        {
+          "id": "elbow",
+          "label": "Elbow with turn-up",
+          "instructions": "Lengthen to elbow; 4 cm cuff turned up and tacked at seam.",
+          "pom_delta": {
+            "E": 12
+          },
+          "material_delta": 0.2,
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "long",
+          "label": "Long with barrel cuff",
+          "instructions": "Full-length sleeve with tower placket and 6 cm single-button barrel cuff.",
+          "pom_delta": {
+            "E": 38,
+            "F": -16
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hem",
+      "label": "Hem",
+      "default": "straight",
+      "choices": [
+        {
+          "id": "straight",
+          "label": "Straight with side vents (base)"
+        },
+        {
+          "id": "curved",
+          "label": "Curved shirt-tail",
+          "instructions": "Shirt-tail hem, 0.6 cm narrow hem, gussets at side; remove vents.",
+          "pom_delta": {
+            "C": 6,
+            "H": -7
+          },
+          "material_delta": 0.1
+        },
+        {
+          "id": "cropped",
+          "label": "Cropped boxy",
+          "instructions": "Shorten 12 cm; reduce vents to 4 cm.",
+          "pom_delta": {
+            "C": -12,
+            "H": -3
+          },
+          "material_delta": -0.15
+        }
+      ]
+    },
+    {
+      "id": "pockets",
+      "label": "Pockets",
+      "default": "one",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No pocket",
+          "labour_delta_minutes": -8
+        },
+        {
+          "id": "one",
+          "label": "One chest pocket (base)"
+        },
+        {
+          "id": "two",
+          "label": "Two chest pockets",
+          "instructions": "Mirror pocket on right chest, aligned at same height.",
+          "labour_delta_minutes": 8
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Natural flax",
+    "White",
+    "Navy",
+    "Olive",
+    "Terracotta",
+    "Black"
+  ],
+  "mtm_measurements": [
+    "Chest / full bust",
+    "Waist",
+    "Hip (where the hem falls)",
+    "Shoulder width across back",
+    "Nape to desired hem",
+    "Bicep",
+    "Neck circumference",
+    "Preferred ease (relaxed, neat, oversized)"
+  ],
+  "labour_minutes": [
+    110,
+    160
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Easy one-off; one fitting optional. Flat-felling linen by hand-guided machine at this level gives the cleanest finish."
+    },
+    "mtm_factory": {
+      "notes": "Ideal for a shirt factory's MTM line; confirm they pre-wash linen and use flat-felled, not overlocked, seams."
+    },
+    "bulk_factory": {
+      "notes": "Commodity-level make; the quality lever is the linen. Approve a washed sample to check shrinkage and collar roll.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Collar revers lie flat and symmetric, points equal within 0.3 cm",
+    "Flat-felled seams straight, no skipped stitches or puckering",
+    "Pocket square to CF and level with chest line",
+    "Vent corners mitred and bar-tacked; hem level",
+    "Buttons secure with shank, aligned with buttonholes",
+    "Measurements within tolerance on POM A-H after one wash"
+  ],
+  "care": "Machine wash 40 C, gentle spin; line or tumble low; iron hot while damp. Expect softening and some wrinkling; that is the linen.",
+  "labels": "Main woven label at CB inner yoke; care/content label at left side seam above vent.",
+  "packaging": "Folded around a tissue board, collar laid open; recycled paper sleeve.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Camp-collar shirt is a generic mid-century menswear archetype. No print, embroidery, branded buttons or label placement copied."
+  },
+  "open_questions": [
+    "Whether to offer prints: any print must be an original or licensed design, not copied from an existing brand."
+  ]
+}

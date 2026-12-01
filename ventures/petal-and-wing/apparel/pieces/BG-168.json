@@ -1,0 +1,413 @@
+{
+ "id": "BG-168",
+ "name": "Ivory channel-quilted mini top-handle bag",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "work"
+ ],
+ "description": "Mini structured top-handle flap bag in ivory nappa, quilted in straight horizontal channels and outlined with contrast black leather piping. A rolled black top handle sits on two tabs, a slim rectangular push-lock in antique brass closes the flap, and a detachable black leather cross-body strap clips to small D-rings. No logo hardware.",
+ "design_details": [
+  "Body 21 x 15.5 x 8 cm with 1.2 cm rounded corners; padded flap covering two-thirds of the front (drop 10.5 cm)",
+  "Horizontal channel quilting at 2.4 cm pitch through nappa and 3 mm foam, ivory thread, on flap, back and lower front",
+  "3 mm black calf piping on the flap edge and on all body/gusset seams",
+  "Rolled black top handle, 1.2 cm round, 8 cm drop, on 2 x 1.8 cm tabs",
+  "Closure: slim rectangular push-lock 4 x 1.4 cm, antique brass, plain plate with bevelled edge",
+  "Detachable 1.5 cm black calf strap, 105-125 cm adjustable, on 15 mm antique-brass D-rings at the top side seams"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 186 C44 100 90 30 150 26 C210 30 256 100 240 186\" stroke-width=\"1.4\"/><path d=\"M68 186 C54 106 96 38 150 34 C204 38 246 106 232 186\" stroke-width=\"1.4\"/><path d=\"M112 176 C110 110 190 110 188 176\" stroke-width=\"6\"/><path d=\"M112 176 C110 110 190 110 188 176\" stroke=\"#fff\" stroke-width=\"3\"/><rect x=\"104\" y=\"168\" width=\"16\" height=\"14\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"180\" y=\"168\" width=\"16\" height=\"14\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"176\" width=\"180\" height=\"134\" rx=\"10\" fill=\"#fff\" stroke-width=\"3\"/><path d=\"M62 276 L238 276\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 294 L238 294\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M60 176 L240 176 L240 248 C240 258 232 266 222 266 L78 266 C68 266 60 258 60 248 Z\" fill=\"#fff\" stroke-width=\"3\"/><path d=\"M63 194 L237 194\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M63 212 L237 212\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M63 230 L237 230\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M63 248 L237 248\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"130\" y=\"250\" width=\"40\" height=\"14\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.6\"/><rect x=\"134\" y=\"253\" width=\"32\" height=\"8\" rx=\"1\" stroke-width=\"0.8\"/><path d=\"M58 182 L58 192 L66 192 L66 182 C66 176 58 176 58 182 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M234 182 L234 192 L242 192 L242 182 C242 176 234 176 234 182 Z\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 186 C44 100 90 30 150 26 C210 30 256 100 240 186\" stroke-width=\"1.4\"/><path d=\"M68 186 C54 106 96 38 150 34 C204 38 246 106 232 186\" stroke-width=\"1.4\"/><path d=\"M112 176 C110 110 190 110 188 176\" stroke-width=\"6\"/><path d=\"M112 176 C110 110 190 110 188 176\" stroke=\"#fff\" stroke-width=\"3\"/><rect x=\"104\" y=\"168\" width=\"16\" height=\"14\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"180\" y=\"168\" width=\"16\" height=\"14\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"60\" y=\"176\" width=\"180\" height=\"134\" rx=\"10\" fill=\"#fff\" stroke-width=\"3\"/><path d=\"M62 194 L238 194\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 212 L238 212\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 230 L238 230\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 248 L238 248\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 266 L238 266\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M62 284 L238 284\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M58 182 L58 192 L66 192 L66 182 C66 176 58 176 58 182 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M234 182 L234 192 L242 192 L242 182 C242 176 234 176 234 182 Z\" fill=\"#fff\" stroke-width=\"1.2\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"40\" y=\"120\" width=\"220\" height=\"160\" rx=\"8\" fill=\"#fff\" stroke-width=\"3\"/><path d=\"M43 152 L257 152\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M43 184 L257 184\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M43 216 L257 216\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M43 248 L257 248\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"100\" y=\"230\" width=\"100\" height=\"34\" rx=\"4\" fill=\"#fff\" stroke-width=\"2\"/><rect x=\"110\" y=\"238\" width=\"80\" height=\"18\" rx=\"2\" stroke-width=\"1\"/><rect x=\"138\" y=\"264\" width=\"24\" height=\"16\" rx=\"3\" stroke-width=\"1.4\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Nappa lambskin or soft calf, ivory",
+   "composition": "Ovine or bovine leather, chrome tan, aniline/semi-aniline",
+   "weight": "0.8-1.0 mm",
+   "consumption": 4.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    16
+   ],
+   "alternatives": [
+    "Soft calf 1.0 mm (more durable, less puffy quilting)"
+   ],
+   "notes": "Includes ~30% waste; quilting takes up ~8% in height, so cut oversize and recut after quilting."
+  },
+  {
+   "role": "trim leather",
+   "name": "Smooth calf, black",
+   "composition": "Bovine leather",
+   "weight": "1.0 mm",
+   "consumption": 2.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "notes": "Piping, handle, strap, tabs."
+  },
+  {
+   "role": "padding",
+   "name": "Polyurethane foam 3 mm with scrim backing",
+   "composition": "PU foam",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Microsuede, black",
+   "composition": "Polyester microfibre",
+   "width_cm": 145,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Leatherboard gusset and base; fibre stiffener on body",
+   "composition": "Cellulose/latex board",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1.5,
+    5
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Push-lock",
+   "spec": "Rectangular push-lock 40 x 14 mm, antique brass, plain bevelled plate, screw-back",
+   "qty": 1,
+   "placement": "Flap / front",
+   "est_cost_each": [
+    5,
+    15
+   ]
+  },
+  {
+   "name": "D-rings",
+   "spec": "15 mm antique-brass D-rings",
+   "qty": 2,
+   "placement": "Top side seams",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Swivel clips",
+   "spec": "15 mm antique-brass swivel clips",
+   "qty": 2,
+   "placement": "Strap",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Strap buckle",
+   "spec": "15 mm buckle, antique brass",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Piping cord",
+   "spec": "2.5 mm cord wrapped in black calf",
+   "qty": 2.0,
+   "placement": "Flap edge and seams (metres)",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Handle filler cord",
+   "spec": "6 mm cotton/PE cord",
+   "qty": 0.3,
+   "placement": "Handle (metres)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "10 mm domed feet, antique brass",
+   "qty": 4,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Edge paint and thread",
+   "spec": "Black edge paint; bonded nylon Tex 45 ivory for quilting, Tex 70 black for assembly",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    7
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Quilting",
+   "spec": "Nappa bonded lightly to scrim-backed foam; channels marked with a chalk template and stitched at 3.5 mm, ivory thread, lockstitched start/stop hidden under piping. Recut panels to pattern after quilting."
+  },
+  {
+   "area": "Flap",
+   "spec": "Quilted flap lined with black microsuede over fibre stiffener; black piping set round the edge in a turned seam; push-lock male part screwed through a backer."
+  },
+  {
+   "area": "Body",
+   "spec": "Quilted front and back joined to an 8 cm leatherboard-backed gusset with black piping in turned seams; feet set through the base."
+  },
+  {
+   "area": "Handle and tabs",
+   "spec": "Black calf rolled over 6 mm cord, ends in tabs stitched to the top through a backer at 18 cm apart."
+  },
+  {
+   "area": "Strap",
+   "spec": "1.5 cm black calf faced back-to-back over nylon tape; painted edges; buckle with holes at 2.5 cm."
+  },
+  {
+   "area": "Lining",
+   "spec": "Black microsuede with one slip pocket and a card slot, dropped in and stitched under the top binding."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the base, seam to seam",
+   "base": 21,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to top seam at CF",
+   "base": 15.5,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "Gusset width",
+   "base": 8,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Flap drop",
+   "how": "Top seam to flap edge at CF",
+   "base": 10.5,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Handle drop",
+   "how": "Top seam to inside top of handle, upright",
+   "base": 8,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Clip to clip on the middle hole",
+   "base": 115,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Channel pitch",
+   "how": "Between quilting lines, centre to centre",
+   "base": 2.4,
+   "tol": 0.1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "mini",
+   "choices": [
+    {
+     "id": "mini",
+     "label": "Mini 21 x 15.5 x 8 cm (base)"
+    },
+    {
+     "id": "small",
+     "label": "Small 26 x 18 x 10 cm",
+     "instructions": "Scale 122%; keep channel pitch 2.4 cm (more channels); handle drop 9 cm.",
+     "pom_delta": {
+      "A": 5,
+      "B": 2.5,
+      "C": 2,
+      "D": 2,
+      "E": 1
+     },
+     "material_delta": 1.4,
+     "labour_delta_minutes": 60
+    }
+   ]
+  },
+  {
+   "id": "quilting",
+   "label": "Quilting",
+   "default": "channel",
+   "choices": [
+    {
+     "id": "channel",
+     "label": "Horizontal channels 2.4 cm (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide channels 3.5 cm",
+     "instructions": "Re-mark template at 3.5 cm pitch.",
+     "pom_delta": {
+      "G": 1.1
+     },
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "plain",
+     "label": "Unquilted smooth panels",
+     "instructions": "Omit foam and quilting; body in 1.0 mm calf over stiffener.",
+     "material_delta": -1.0,
+     "labour_delta_minutes": -90
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "leather",
+   "choices": [
+    {
+     "id": "leather",
+     "label": "Black calf strap (base)"
+    },
+    {
+     "id": "none",
+     "label": "Handle only",
+     "instructions": "Omit strap, clips and buckle; keep D-rings.",
+     "pom_delta": {
+      "F": -115
+     },
+     "material_delta": -0.4,
+     "labour_delta_minutes": -40
+    },
+    {
+     "id": "chain_leather",
+     "label": "Antique-brass box chain with leather shoulder pad",
+     "instructions": "Box chain 115 cm with a 25 cm black leather pad, on the same clips.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      12,
+      35
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contrast",
+   "label": "Piping and handle colour",
+   "default": "black",
+   "choices": [
+    {
+     "id": "black",
+     "label": "Black (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "Tonal ivory",
+     "instructions": "Piping, handle, strap in ivory."
+    },
+    {
+     "id": "chocolate",
+     "label": "Chocolate brown",
+     "instructions": "Piping, handle, strap in dark brown calf."
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ivory / black",
+  "Black / black",
+  "Blush / ivory",
+  "Taupe / chocolate"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Preferred strap drop",
+  "Carry style (hand, crook of arm, cross-body)",
+  "Items to fit"
+ ],
+ "labour_minutes": [
+  540,
+  840
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather goods workshop with quilting experience on a flatbed or walking-foot machine. Quilt a test panel first to agree puff and pitch."
+  },
+  "mtm_factory": {
+   "notes": "Handbag factory with piped turned-seam construction; quilting template supplied. Check stock push-locks carry no third-party marks."
+  },
+  "bulk_factory": {
+   "notes": "Quilted pale nappa has high soiling and needle-mark risk; budget 6-8% reject. Template-guided quilting for consistent pitch.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Channel lines straight, parallel and aligned across the flap edge and body within 0.2 cm",
+  "Piping continuous with no gaps or twisting at corners",
+  "Push-lock centred and closes cleanly; flap sits flat",
+  "Handle and D-rings pass a 15 kg pull test",
+  "Ivory nappa free of marks, glue and dye transfer from black trims",
+  "Dimensions within tolerance on POM A-G"
+ ],
+ "care": "Wipe with a soft dry cloth; use a colourless leather protector on ivory nappa; store stuffed, in its dust bag, away from dark fabrics.",
+ "labels": "Blind maker's stamp on the inner slip pocket; content tag in lining seam.",
+ "packaging": "Tissue-stuffed, handle wrapped, cotton dust bag, plain box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShzEwuHP3MN8RRUSYMNqLQFPLim2iHw1eRCgcWDC-QANcKay/ (purses-21.jpg)",
+  "ip_notes": "The pin shows a branded mini top-handle bag with the brand's diagonal chevron quilting, its interlocking double-letter logo closure, and branded box and card. This design keeps the mood (ivory leather, contrast black piping, black rolled top handle, black strap, antique-gold hardware, mini size) but changes: straight horizontal channel quilting instead of diagonal/chevron; a plain rectangular push-lock instead of the logo closure; leather-only strap with no chain; D-rings at the top side seams; plain packaging; no logo or brand name."
+ },
+ "open_questions": [
+  "Source for the plain antique-brass rectangular push-lock.",
+  "Confirm lambskin vs calf for durability with the client."
+ ]
+}

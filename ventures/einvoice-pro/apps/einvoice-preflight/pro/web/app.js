@@ -6,6 +6,8 @@
 import {
   canCreateKey,
   convertBlockers,
+  decodeCsvBytes,
+  IMPORT_TEXT,
   convertRows,
   discountText,
   diffName,
@@ -100,6 +102,22 @@ const T = {
     topRules: "Most frequent rules",
     dashTotals: "{c} clients · {f} invoices · {o} still failing · {a} need attention",
     addClient: "Add client",
+    imp: "Import clients from a CSV file",
+    impP: "A list exported from your accounting program or a spreadsheet: the first row names the columns (name, country, VAT ID, reference, size). Commas, semicolons or tabs. Nothing is saved until you press Import.",
+    impChoose: "Choose CSV file",
+    impUpdate: "Update clients already in the list (an empty cell changes nothing)",
+    impPreview: "{n} new · {u} to update · {s} skipped · {e} rows with a problem",
+    impDone: "{n} added · {u} updated · {s} skipped",
+    impGo: "Import",
+    impLine: "Row {l}",
+    impNoName: "no client name, not imported",
+    impCountry: "country not read, imported without one",
+    impSize: "size not read, imported without one",
+    impExists: "already in your list",
+    impDuplicate: "repeats a row above",
+    impLimit: "over your plan's client limit",
+    impUnchanged: "nothing to change",
+    impCols: "Columns read: {c}",
     clientName: "Company name",
     country: "Country (DE, FR, …)",
     vatId: "VAT ID",
@@ -259,6 +277,22 @@ const T = {
     topRules: "Häufigste Regeln",
     dashTotals: "{c} Mandanten · {f} Rechnungen · {o} noch fehlerhaft · {a} mit Handlungsbedarf",
     addClient: "Mandant hinzufügen",
+    imp: "Mandanten aus einer CSV-Datei importieren",
+    impP: "Eine Liste aus Ihrem Kanzleiprogramm (etwa DATEV) oder einer Tabelle: Die erste Zeile benennt die Spalten (Mandant, Land, USt-IdNr., Mandantennummer, Größe). Komma, Semikolon oder Tabulator. Gespeichert wird erst, wenn Sie auf Importieren klicken.",
+    impChoose: "CSV-Datei wählen",
+    impUpdate: "Bereits vorhandene Mandanten aktualisieren (eine leere Zelle ändert nichts)",
+    impPreview: "{n} neu · {u} zu aktualisieren · {s} übersprungen · {e} Zeilen mit Problem",
+    impDone: "{n} hinzugefügt · {u} aktualisiert · {s} übersprungen",
+    impGo: "Importieren",
+    impLine: "Zeile {l}",
+    impNoName: "kein Mandantenname, nicht importiert",
+    impCountry: "Land nicht erkannt, ohne Land importiert",
+    impSize: "Größe nicht erkannt, ohne Größe importiert",
+    impExists: "bereits in Ihrer Liste",
+    impDuplicate: "wiederholt eine Zeile weiter oben",
+    impLimit: "über der Mandantenzahl Ihres Tarifs",
+    impUnchanged: "nichts zu ändern",
+    impCols: "Erkannte Spalten: {c}",
     clientName: "Firmenname",
     country: "Land (DE, FR, …)",
     vatId: "USt-IdNr.",
@@ -418,6 +452,22 @@ const T = {
     topRules: "Règles les plus fréquentes",
     dashTotals: "{c} clients · {f} factures · {o} encore non conformes · {a} à traiter",
     addClient: "Ajouter un client",
+    imp: "Importer des clients depuis un fichier CSV",
+    impP: "Une liste exportée de votre logiciel comptable ou d'un tableur : la première ligne nomme les colonnes (raison sociale, pays, n° TVA, référence, taille). Virgules, points-virgules ou tabulations. Rien n'est enregistré avant que vous cliquiez sur Importer.",
+    impChoose: "Choisir le fichier CSV",
+    impUpdate: "Mettre à jour les clients déjà présents (une cellule vide ne change rien)",
+    impPreview: "{n} nouveaux · {u} à mettre à jour · {s} ignorés · {e} lignes avec un problème",
+    impDone: "{n} ajoutés · {u} mis à jour · {s} ignorés",
+    impGo: "Importer",
+    impLine: "Ligne {l}",
+    impNoName: "pas de nom de client, non importée",
+    impCountry: "pays non reconnu, importé sans pays",
+    impSize: "taille non reconnue, importé sans taille",
+    impExists: "déjà dans votre liste",
+    impDuplicate: "répète une ligne précédente",
+    impLimit: "au-delà du nombre de clients de votre offre",
+    impUnchanged: "rien à modifier",
+    impCols: "Colonnes lues : {c}",
     clientName: "Raison sociale",
     country: "Pays (FR, DE, …)",
     vatId: "N° de TVA",
@@ -578,6 +628,22 @@ const T = {
     topRules: "Najczęstsze reguły",
     dashTotals: "Klienci: {c} · faktury: {f} · nadal błędne: {o} · wymaga uwagi: {a}",
     addClient: "Dodaj klienta",
+    imp: "Import klientów z pliku CSV",
+    impP: "Lista wyeksportowana z programu księgowego lub arkusza: pierwszy wiersz nazywa kolumny (nazwa, kraj, NIP / nr VAT, numer referencyjny, wielkość). Przecinki, średniki lub tabulatory. Nic nie zostanie zapisane, dopóki nie klikniesz Importuj.",
+    impChoose: "Wybierz plik CSV",
+    impUpdate: "Aktualizuj klientów, którzy są już na liście (pusta komórka niczego nie zmienia)",
+    impPreview: "Nowi: {n} · do aktualizacji: {u} · pominięci: {s} · wiersze z problemem: {e}",
+    impDone: "Dodani: {n} · zaktualizowani: {u} · pominięci: {s}",
+    impGo: "Importuj",
+    impLine: "Wiersz {l}",
+    impNoName: "brak nazwy klienta, nie zaimportowano",
+    impCountry: "nie rozpoznano kraju, zaimportowano bez kraju",
+    impSize: "nie rozpoznano wielkości, zaimportowano bez niej",
+    impExists: "już jest na liście",
+    impDuplicate: "powtarza wcześniejszy wiersz",
+    impLimit: "ponad limit klientów w Twoim planie",
+    impUnchanged: "nic do zmiany",
+    impCols: "Rozpoznane kolumny: {c}",
     clientName: "Nazwa firmy",
     country: "Kraj (PL, DE, FR, …)",
     vatId: "NIP / numer VAT",
@@ -737,6 +803,22 @@ const T = {
     topRules: "Meest voorkomende regels",
     dashTotals: "{c} klanten · {f} facturen · {o} nog afgekeurd · {a} met actie nodig",
     addClient: "Klant toevoegen",
+    imp: "Klanten importeren uit een CSV-bestand",
+    impP: "Een lijst uit uw boekhoudprogramma of een spreadsheet: de eerste rij noemt de kolommen (klantnaam, land, btw-nummer, klantnummer, grootte). Komma's, puntkomma's of tabs. Er wordt niets opgeslagen tot u op Importeren klikt.",
+    impChoose: "CSV-bestand kiezen",
+    impUpdate: "Klanten die al in de lijst staan bijwerken (een lege cel verandert niets)",
+    impPreview: "{n} nieuw · {u} bij te werken · {s} overgeslagen · {e} rijen met een probleem",
+    impDone: "{n} toegevoegd · {u} bijgewerkt · {s} overgeslagen",
+    impGo: "Importeren",
+    impLine: "Rij {l}",
+    impNoName: "geen klantnaam, niet geïmporteerd",
+    impCountry: "land niet herkend, zonder land geïmporteerd",
+    impSize: "grootte niet herkend, zonder grootte geïmporteerd",
+    impExists: "staat al in uw lijst",
+    impDuplicate: "herhaalt een rij hierboven",
+    impLimit: "boven het aantal klanten van uw abonnement",
+    impUnchanged: "niets te wijzigen",
+    impCols: "Gelezen kolommen: {c}",
     clientName: "Bedrijfsnaam",
     country: "Land (NL, BE, …)",
     vatId: "Btw-nummer",
@@ -1755,7 +1837,81 @@ async function clientsView() {
         ),
       )
     : h("p", {}, t("noClients"));
-  show(header(), accountPanel() ?? "", msg, convertCard(), state.clients.length ? dashboardPanel() : "", h("section", { class: "card" }, h("h2", {}, t("clients")), list), add, state.account ? keysPanel() : "", state.account && state.emailOn ? emailPanel() : "", footer());
+  show(header(), accountPanel() ?? "", msg, convertCard(), state.clients.length ? dashboardPanel() : "", h("section", { class: "card" }, h("h2", {}, t("clients")), list), add, importCard(msg), state.account ? keysPanel() : "", state.account && state.emailOn ? emailPanel() : "", footer());
+}
+
+/**
+ * Import a client list from CSV (POST /v1/clients/import): choosing a file runs a dry run and
+ * shows what would happen; "Import" then writes it. @param {HTMLElement} msg
+ */
+function importCard(msg) {
+  /** @param {string} s @param {Record<string, unknown>} v */
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+  const out = h("div", { "aria-live": "polite" });
+  const update = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", id: "impupdate" }));
+  const input = /** @type {HTMLInputElement} */ (h("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain", class: "visually-hidden", id: "impfile" }));
+  /** @type {string | null} */
+  let csv = null;
+  /** @param {any} r */
+  const problems = (r) => {
+    const items = [
+      ...r.errors.map((/** @type {any} */ e) => [e.line, IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (e.code)] ? t(IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (e.code)]) : e.message]),
+      ...r.skipped.map((/** @type {any} */ s) => [s.line, `${s.name}: ${t(IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (s.reason)] ?? "impExists")}`]),
+    ].sort((a, b) => a[0] - b[0]);
+    return items.length ? h("ul", { class: "import-notes" }, ...items.map(([l, text]) => h("li", {}, `${fill(t("impLine"), { l })}: ${text}`))) : "";
+  };
+  /** @param {boolean} dryRun */
+  async function send(dryRun) {
+    msg.replaceChildren();
+    const r = await api("POST", `/v1/clients/import${dryRun ? "?dryRun=1" : ""}`, { csv, update: update.checked });
+    const cols = Object.values(r.columns ?? {}).join(", ");
+    const counts = { n: r.created.length, u: r.updated.length, s: r.skipped.length, e: r.errors.length };
+    return { r, head: [cols ? h("p", { class: "muted" }, fill(t("impCols"), { c: cols })) : "", h("p", {}, h("strong", {}, fill(t(dryRun ? "impPreview" : "impDone"), counts)))] };
+  }
+  async function preview() {
+    if (csv === null) return;
+    try {
+      const { r, head } = await send(true);
+      const go = h(
+        "button",
+        {
+          type: "button",
+          disabled: !r.created.length && !r.updated.length,
+          onclick: async () => {
+            try {
+              const done = await send(false);
+              csv = null;
+              input.value = "";
+              await clientsView();
+              msg.replaceChildren(h("div", { class: "card" }, ...done.head, problems(done.r)));
+            } catch (err) {
+              msg.replaceChildren(errorBox(err));
+            }
+          },
+        },
+        t("impGo"),
+      );
+      out.replaceChildren(...head, problems(r), go);
+    } catch (err) {
+      out.replaceChildren(errorBox(err));
+    }
+  }
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    csv = decodeCsvBytes(new Uint8Array(await file.arrayBuffer()));
+    await preview();
+  });
+  update.addEventListener("change", () => preview());
+  return h(
+    "section",
+    { class: "card" },
+    h("h2", {}, t("imp")),
+    h("p", {}, t("impP")),
+    h("label", { for: "impupdate", class: "check" }, update, ` ${t("impUpdate")}`),
+    h("p", {}, h("label", { for: "impfile", class: "button secondary" }, t("impChoose")), input),
+    out,
+  );
 }
 
 /** @param {any} r one batch result */

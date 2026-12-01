@@ -1,0 +1,398 @@
+{
+ "id": "DR-007",
+ "name": "Satin wrap midi dress with tie waist",
+ "category": "dress",
+ "occasion": [
+  "evening",
+  "cocktail",
+  "day"
+ ],
+ "description": "True wrap dress in silk crepe-back satin with a crossover V neckline, a seamed natural waist and long ties that pass through a side-seam slot and knot at the left hip. Three-quarter set-in sleeves and a gently flared midi skirt whose front overlap is deep enough not to open when walking. Satin face out, self-faced front edges, unlined.",
+ "design_details": [
+  "Crossover V neckline: right front laps over left, V point 13 cm below the high-point shoulder level at base size",
+  "Front edges finished with a 4 cm self facing, understitched, so the satin face shows on both sides of the wrap",
+  "Natural waist seam joining bodice to a six-panel flared skirt (two fronts, two side fronts lapping, back in two panels)",
+  "Two 140 cm x 4 cm finished ties: the right tie wraps through a 4 cm buttonhole-bound slot in the left side seam and knots with the left tie at the left hip",
+  "Inside snap at the left side waist and a hidden press stud at the V point to stop gaping",
+  "Three-quarter set-in sleeves with a 3 cm blind-stitched hem; bodice back with two waist darts each side (fisheye into the skirt)",
+  "Skirt front overlap 22 cm at the hem so the wrap stays closed in motion"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M132 38 L100 50 C101 70 103 90 106 108 L112 150 L72 368 C120 378 180 378 228 368 L188 150 L194 108 C197 90 199 70 200 50 L168 38 C160 44 140 44 132 38 Z\" fill=\"#fff\"/><path d=\"M100 50 C88 100 74 160 62 206 L86 213 C93 172 100 138 106 108 C103 90 101 70 100 50 Z\" fill=\"#fff\"/><path d=\"M200 50 C212 100 226 160 238 206 L214 213 C207 172 200 138 194 108 C197 90 199 70 200 50 Z\" fill=\"#fff\"/><path d=\"M66 199 L88 205 M234 199 L212 205\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M132 38 C150 80 172 120 188 150\" stroke-width=\"1.5\"/><path d=\"M168 38 C163 52 157 66 152 79\" stroke-width=\"1.2\"/><path d=\"M137 40 C154 80 175 118 189 144\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M112 150 L188 150\" stroke-width=\"1\"/><path d=\"M188 150 C196 190 204 260 212 371\" stroke-width=\"1.2\"/><path d=\"M184 158 C192 200 198 260 205 370\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M186 146 L196 144 L198 156 L188 158 Z\" fill=\"#fff\"/><path d=\"M196 147 C210 150 216 160 212 172 L206 170 C208 162 204 155 197 153 Z\" fill=\"#fff\"/><path d=\"M194 157 C200 190 206 220 204 252 L196 252 C198 222 194 190 189 158 Z\" fill=\"#fff\"/><path d=\"M197 156 C210 185 220 210 222 236 L214 238 C212 214 204 190 194 160 Z\" fill=\"#fff\"/><path d=\"M76 362 C120 371 180 371 224 362\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M132 38 L100 50 C101 70 103 90 106 108 L112 150 L72 368 C120 378 180 378 228 368 L188 150 L194 108 C197 90 199 70 200 50 L168 38 C160 42 140 42 132 38 Z\" fill=\"#fff\"/><path d=\"M100 50 C88 100 74 160 62 206 L86 213 C93 172 100 138 106 108 C103 90 101 70 100 50 Z\" fill=\"#fff\"/><path d=\"M200 50 C212 100 226 160 238 206 L214 213 C207 172 200 138 194 108 C197 90 199 70 200 50 Z\" fill=\"#fff\"/><path d=\"M66 199 L88 205 M234 199 L212 205\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M134 46 C142 49 158 49 166 46\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M150 41 L150 374\" stroke-width=\"0.8\"/><path d=\"M112 150 L188 150\" stroke-width=\"1\"/><path d=\"M128 150 L131 110 L134 150 M172 150 L169 110 L166 150\" stroke-width=\"0.9\"/><path d=\"M128 150 L130 196 L132 150 M172 150 L170 196 L168 150\" stroke-width=\"0.9\"/><path d=\"M76 362 C120 371 180 371 224 362\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk crepe-back satin",
+   "composition": "100% mulberry silk",
+   "weight": "20 momme (~85 gsm)",
+   "width_cm": 114,
+   "consumption": 3.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    30,
+    58
+   ],
+   "alternatives": [
+    "Heavier 24 momme silk crepe-back satin for more body",
+    "Acetate/viscose satin for a lower-cost, washable-ish version",
+    "Silk crepe de chine for a matte version"
+   ],
+   "notes": "Wrap fronts, ties and deep skirt overlap drive consumption; ties cut on straight grain in two pieces each with a hidden join at the side. Satin face out; mark crepe side on every piece to avoid mixing faces."
+  },
+  {
+   "role": "interfacing",
+   "name": "Silk organza (front edge and waist stay)",
+   "composition": "100% silk",
+   "weight": "~35 gsm",
+   "width_cm": 140,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    25
+   ],
+   "notes": "Straight-grain organza stay along the front wrap edge and waist seam prevents stretching on the bias part of the V."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Press studs",
+   "spec": "7 mm, nickel-free, colour-matched, thread-covered",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.0
+   ],
+   "placement": "V point underlap; left side waist inside"
+  },
+  {
+   "name": "Twill stay tape",
+   "spec": "6 mm cotton or silk tape",
+   "qty": 1.5,
+   "est_cost_each": [
+    0.4,
+    1.0
+   ],
+   "placement": "Waist seam stay, metres"
+  },
+  {
+   "name": "Thread",
+   "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single ply, satin face down, pattern weights. Bodice fronts straight grain, skirt panels straight grain with flare added at side seams. Ties cut straight grain, 9 cm wide before folding."
+  },
+  {
+   "area": "Seams",
+   "spec": "1 cm French seams on sleeves and skirt panel seams; bodice side seams 1.5 cm, pressed open and Hong Kong bound in self-colour silk habotai bias strip so the wrap can open without raw edges showing."
+  },
+  {
+   "area": "Front edges",
+   "spec": "Organza stay hand-basted to the front edge, 4 cm self facing joined, understitched 2 mm, facing catch-stitched to seam allowances only."
+  },
+  {
+   "area": "Waist",
+   "spec": "Bodice to skirt with twill stay tape in the seam; seam allowances pressed up and edge-stitched to the bodice inside. Ties inserted at both front edges at waist level."
+  },
+  {
+   "area": "Tie slot",
+   "spec": "4 cm opening left in the left side seam at the waist, edges bound and bar-tacked top and bottom by hand."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Set-in, eased cap (2-2.5 cm ease), seam allowance bound; 3 cm hem blind-stitched by hand."
+  },
+  {
+   "area": "Hem",
+   "spec": "Leveled on the stand after 24 h hang (the flared panels have bias sections). 2 cm double-fold hem edge-stitched at 1.5 mm, or 3 mm machine-rolled hem on the flared panels if the fabric dimples."
+  },
+  {
+   "area": "Stitching",
+   "spec": "12-14 SPI, 70/10 microtex needle; walking foot or tissue under the satin to stop the layers creeping."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Bust",
+   "how": "Across front 2.5 cm below underarm with the wrap closed, doubled",
+   "base": 94,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "Along waist seam with wrap closed, doubled",
+   "base": 76,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waist, wrap closed, doubled",
+   "base": 104,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "High-point shoulder to hem, straight down",
+   "base": 118,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem edge, all round with wrap closed",
+   "base": 220,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "V depth",
+   "how": "High-point shoulder level to V point",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "G",
+   "name": "Sleeve length",
+   "how": "Shoulder point to sleeve hem",
+   "base": 46,
+   "tol": 0.7,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point, back",
+   "base": 38,
+   "tol": 0.7,
+   "grade": 1.2
+  },
+  {
+   "code": "J",
+   "name": "Tie length",
+   "how": "Finished tie, side seam to end",
+   "base": 140,
+   "tol": 2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "midi",
+   "choices": [
+    {
+     "id": "knee",
+     "label": "Knee",
+     "instructions": "Shorten 20 cm at the skirt lengthen/shorten line; reduce flare per panel proportionally; overlap stays 22 cm at hem.",
+     "pom_delta": {
+      "D": -20,
+      "E": -30
+     },
+     "material_delta": -0.5
+    },
+    {
+     "id": "midi",
+     "label": "Midi (base)"
+    },
+    {
+     "id": "maxi",
+     "label": "Floor length",
+     "instructions": "Lengthen skirt 32 cm, increase overlap to 26 cm at hem so it stays closed; add 2 cm flare per side seam.",
+     "pom_delta": {
+      "D": 32,
+      "E": 50
+     },
+     "material_delta": 0.9,
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "three_quarter",
+   "choices": [
+    {
+     "id": "sleeveless",
+     "label": "Sleeveless",
+     "instructions": "Raise underarm 1.5 cm, finish armhole with self bias facing turned to inside, edge-stitched.",
+     "pom_delta": {
+      "G": -46
+     },
+     "material_delta": -0.4,
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "three_quarter",
+     "label": "Three-quarter (base)"
+    },
+    {
+     "id": "long_cuff",
+     "label": "Long sleeve with 6 cm cuff",
+     "instructions": "Lengthen sleeve to wrist, add 2 cm placket and 6 cm interfaced cuff with one covered button and rouleau loop.",
+     "pom_delta": {
+      "G": 14
+     },
+     "material_delta": 0.3,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neckline",
+   "label": "V depth",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "high",
+     "label": "Higher V (-4 cm)",
+     "instructions": "Raise V point 4 cm by extending the crossover line; re-check wrap angle on the toile.",
+     "pom_delta": {
+      "F": -4
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (base)"
+    },
+    {
+     "id": "deep",
+     "label": "Deeper V (+5 cm) with modesty stud",
+     "instructions": "Lower V point 5 cm; add a second press stud 6 cm above the V point.",
+     "pom_delta": {
+      "F": 5
+     },
+     "labour_delta_minutes": 5,
+     "cost_delta": [
+      0.3,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "Unlined (base)"
+    },
+    {
+     "id": "bodice",
+     "label": "Bodice lined in silk habotai",
+     "instructions": "Line bodice to the waist in 8 momme habotai; facings remain self satin so the wrap edge stays satin.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      10,
+      20
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Ink navy",
+  "Garnet",
+  "Bronze",
+  "Sage"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Natural waist",
+  "High hip",
+  "Full hip",
+  "Across back",
+  "Shoulder width",
+  "Shoulder to bust point",
+  "Shoulder to waist (front and back)",
+  "Arm length to desired sleeve hem",
+  "Upper arm",
+  "Waist to desired hem",
+  "Preferred V depth (from a dress the client owns)"
+ ],
+ "labour_minutes": [
+  180,
+  260
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Good route. Toile in viscose satin to set the V depth and wrap angle on the body; one fitting on the toile, one pre-hem. Ask the client to sit and walk in the toile to check the skirt overlap."
+  },
+  "mtm_factory": {
+   "notes": "Straightforward for a factory used to silk wovens. Send the client's V depth and overlap as explicit measurements; most fit complaints on wrap dresses come from gaping at the V."
+  },
+  "bulk_factory": {
+   "notes": "Wrap dresses grade well. Satin slippage on long tie seams and the bound tie slot are the main quality risks; ask for pre-production photos of both.",
+   "moq": [
+    30,
+    80
+   ]
+  }
+ },
+ "qc": [
+  "V point sits flat with no gape when the wearer is seated (check on a form with arms forward)",
+  "Wrap overlap at hem not less than 20 cm; skirt does not open with a 60 cm stride",
+  "Tie slot bound neatly, bar-tacks secure, no fraying after 10 pulls of the tie",
+  "Front facing does not roll to the outside; understitching invisible from the right side",
+  "Hem level within 0.5 cm after 24 h hang",
+  "No needle marks, pulls or water spots on the satin face",
+  "Measurements within tolerance on POM A-J"
+ ],
+ "care": "Dry clean recommended. Hand wash cold with silk detergent only if the client accepts some loss of lustre; cool iron on the crepe side.",
+ "labels": "Main woven label on the back neck facing; care/content label (100% silk, country of origin, RN/CA no. where required) in the left side seam 8 cm above the waist, clear of the tie slot.",
+ "packaging": "Hung on a padded hanger with the ties looped loosely over the hanger, in a breathable garment bag; or folded around tissue with ties rolled.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The wrap dress is a long-established public-domain silhouette. No print, logo, branded label placement or signature hardware; plain solid satin, tie closure only. Not a copy of any named designer's jersey wrap dress: woven satin, seamed waist and flared panelled skirt."
+ },
+ "open_questions": [
+  "Whether the client wants a tie that wraps once (base) or twice round the waist (adds 60 cm per tie and about 0.2 m of fabric).",
+  "Satin face or crepe face as the primary side; reversing faces changes the look of the facings."
+ ]
+}

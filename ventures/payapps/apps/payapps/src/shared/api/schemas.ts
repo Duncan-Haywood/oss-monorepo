@@ -51,6 +51,7 @@ import {
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
 import { MILLER_SERVICE_METHODS } from "../miller-log";
+import { OSHA_CASE_TYPES, OSHA_DAY_CAP, OSHA_OUTCOMES, OSHA_PRIVACY_REASONS } from "../osha-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
 import {
   MAX_PRICE_CODE_LENGTH,
@@ -406,6 +407,11 @@ export const winEstimateSchema = z
      * with job costing). Left out, true.
      */
     subcontracts: z.boolean().optional(),
+    /**
+     * Each supplier named on a material or equipment line becomes a purchase order on the job for
+     * its quote (on plans with job costing). Left out, true.
+     */
+    purchaseOrders: z.boolean().optional(),
   })
   .strict();
 export type EstimateInputBody = z.infer<typeof estimateSchema>;
@@ -1623,4 +1629,65 @@ export const workerWeekSchema = z
 /** POST /timesheets/weeks/:weekStart/post: the week's labor onto each job's costs. */
 export const postTimesheetWeekSchema = z
   .object({ burdenBps: z.number().int().min(0).max(TIMESHEET_MAX_BURDEN_BPS).default(0) })
+  .strict();
+
+/** An OSHA 300 Log case (src/shared/osha-log.ts). Day counts are calendar days, capped at 180. */
+const oshaDays = z
+  .number()
+  .int()
+  .min(0)
+  .max(OSHA_DAY_CAP, "Enter 180 for a longer count (§ 1904.7(b)(3)(vii))");
+const oshaCaseFields = {
+  projectId: z.string().min(1).max(64).nullish(),
+  caseNumber: optText(20),
+  jobTitle: optText(120),
+  location: optText(300),
+  daysAway: oshaDays.default(0),
+  daysRestricted: oshaDays.default(0),
+  privacyReason: z.enum(OSHA_PRIVACY_REASONS).nullish(),
+};
+export const oshaCaseSchema = z
+  .object({
+    employeeName: text(200),
+    occurredOn: isoDate,
+    description: text(2000),
+    outcome: z.enum(OSHA_OUTCOMES),
+    caseType: z.enum(OSHA_CASE_TYPES),
+    ...oshaCaseFields,
+  })
+  .strict();
+export const updateOshaCaseSchema = z
+  .object({
+    employeeName: text(200).optional(),
+    occurredOn: isoDate.optional(),
+    description: text(2000).optional(),
+    outcome: z.enum(OSHA_OUTCOMES).optional(),
+    caseType: z.enum(OSHA_CASE_TYPES).optional(),
+    projectId: z.string().min(1).max(64).nullish(),
+    caseNumber: optText(20),
+    jobTitle: optText(120),
+    location: optText(300),
+    daysAway: oshaDays.optional(),
+    daysRestricted: oshaDays.optional(),
+    privacyReason: z.enum(OSHA_PRIVACY_REASONS).nullish(),
+  })
+  .strict();
+const count = (max: number) => z.number().int().min(0).max(max).nullish();
+/** PUT /osha-log/years/:year: what the 300A asks besides the totals. */
+export const oshaYearSchema = z
+  .object({
+    establishmentName: optText(200),
+    establishmentAddress: optText(300),
+    naics: z
+      .string()
+      .trim()
+      .regex(/^(\d{2,6})?$/, "A NAICS code is 2 to 6 digits")
+      .nullish(),
+    peakEmployees: count(1_000_000),
+    averageEmployees: count(1_000_000),
+    hoursWorked: count(2_000_000_000),
+    certifiedBy: optText(200),
+    certifiedTitle: optText(120),
+    certifiedOn: isoDate.nullish(),
+  })
   .strict();

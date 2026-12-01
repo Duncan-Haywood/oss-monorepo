@@ -604,6 +604,34 @@ Tests: `pro/mandate.test.mjs` (13: the table against `whichapplies.mjs`, labels,
 the CSV, the email in five languages, the memory and SQL stores including a database created
 before the column, and the PATCH route with another account's client).
 
+## Importing the client list (2026-12-01, client-list-import)
+
+An accountant with forty clients should not fill in forty forms. "Import clients from a CSV file"
+on the workspace page (and `POST /v1/clients/import {csv, update?}`, `?dryRun=1` to preview) reads
+the list an accounting program or a spreadsheet exports (`client-import.mjs`, pure):
+
+- **Columns** by their header, exact names only, in EN/DE/FR/NL/PL: name (`Mandant`, `Raison
+  sociale`, `Klantnaam`, `Nazwa`, …), country, VAT id (`USt-IdNr.`, `N° TVA`, `BTW-nummer`, `NIP`),
+  reference (`Mandantennummer`, `Code client`, `Klantnummer`, …) and size (`Größe`: `groß`/`klein`,
+  `PME`, `GE`, …; `micro`/`mikro`/`TPE` keep the `micro` class for Poland's last KSeF wave). The workspace's own dashboard CSV reads back in all five languages.
+- **Format**: comma, semicolon or tab (taken from the header line), RFC 4180 quotes, a BOM; the page
+  decodes UTF-8 and falls back to Windows-1252, which German and French Excel still write
+  (`decodeCsvBytes` in `web/workspace-lib.mjs`). At most 512 KiB and 1,000 rows.
+- **Never guessed**: a row with no name, a country that is not a code or a known name, a size that
+  is not a known word: each is listed by line, and the client is imported without the unreadable
+  field (or not at all, for no name). An empty country cell takes the VAT id's prefix (`EL` → GR).
+- **Matching**: by reference, else by name (case and accents ignored), but never two clients with
+  the same name and different references. A match is skipped, or with "update" gets the row's
+  non-empty values (an empty cell never clears a field). New clients stop at the plan's limit and
+  the rest are reported as `limit`.
+- **Preview first**: choosing the file runs the dry run and shows counts and every problem; nothing
+  is written until "Import". It reads only fields the client form already has, so the Privacy
+  Policy and DPA Annex I.B are unchanged.
+
+Tests: `pro/client-import.test.mjs` (10). Driven in Chromium at phone width with a Windows-1252
+DATEV-style file: 3 clients added, a missing name and an unknown size listed by row, no console
+errors, no horizontal scroll.
+
 ## Paid path: dark
 
 Paid plans (Firm S/M/L at €19/€29/€49 a month, the tiers the marketing site publishes) are
