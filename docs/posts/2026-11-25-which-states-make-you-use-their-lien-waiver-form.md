@@ -571,3 +571,25 @@ starts every later progress waiver on that job on the § 32(4) partial waiver, t
 spells out for a sub with a notice on record. A no starts it on the general form. Either way the reason
 is shown and you can switch. Whether a notice was properly filed, and whether any other waiver holds up
 on a Massachusetts job, is a question for a Massachusetts lawyer. Not legal advice.
+
+## Update, 2026-12-01: your own address, typed once
+
+Most of these forms ask who you are as well as who you worked for, and some ask more than your
+name. Michigan's waivers want your address and phone. Missouri's want the signer's address and phone.
+Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, and Arizona's preliminary
+notice all have an address blank. Wyoming's notice asks your "name, address and telephone number".
+California's preliminary notice asks for your company's name and address. The Texas lien affidavit
+asks for "the claimant's name, mailing address" (Prop. Code § 53.054(a)(7)). PayApps already filled in
+your company name, so the address was the line you typed again on every form.
+
+Now you save it once. An admin enters the company's mailing address and phone under **People and
+company → Company details**. From then on every waiver and notice starts with them: in the address
+and telephone blanks, and on the line under your name where a form asks for name and address in one
+blank. The Miller Act notice works the same way. You can still change the address on any single form,
+for example when a notice must give a branch office's address. Until an address is saved, a form that
+asks for one says where to save it. Forms that ask only for your name, such as the Texas notices of
+claim, still get only the name.
+
+What it does not do: it does not check the address, and it does not pick between a mailing address and
+a different physical address where the Texas affidavit asks for both. If yours differ, add the
+physical one on the affidavit. Not legal advice.

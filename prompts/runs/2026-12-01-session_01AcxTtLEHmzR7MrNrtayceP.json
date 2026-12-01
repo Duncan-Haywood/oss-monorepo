@@ -1,0 +1,521 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtLEHmzR7MrNrtayceP",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T09:26:24Z",
+  "ended": "2026-12-01T09:27:43Z",
+  "wall_minutes": 8.55,
+  "tokens_in": 4146936,
+  "tokens_out": 19654,
+  "cost_usd": 1.8407,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20993",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/workflows/payapps-ci.yml",
+      "issue": "PR #20984 merged while its payapps CI run was cancelled by a newer push, so a TS1117 typecheck error reached main; nothing re-checks a cancelled required run before merge."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "the tally printed after each campaign covers only that campaign, not the record, which reads as if earlier campaigns were dropped."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 3 says each gap should read caught_after_fix true; one mutant (procore-ssov.ts:146) only re-ranks a heuristic where no answer is clearly right",
+      "did": "left it false with the reason in note instead of pinning an arbitrary ranking with a test; its first test exposed and fixed a real tiebreak defect",
+      "result": "21/22 non-equivalent mutants caught; no arbitrary behaviour frozen"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "no post written: a red-team pass on importer edge cases has nothing new for a customer-facing post",
+      "did": "findings recorded in this record and the PR body",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: payapps gc-export importers (never mutated before). Guard: payapps-ci already typechecks; the notices.ts break got through because the PR's run was cancelled, not because a check was missing. Local verification (CI runners starved; ci_starvation.py on runs 46617957020 and 46618115732: risk-review never got a runner): payapps biome ci . (0 errors, 29 pre-existing warnings); tsc --noEmit clean; vitest unit 212 files / 2181 passed / 4 skipped; vitest worker 123 files / 769 passed; vite build ok; risk_review.py blocked on nothing; promptctl validate ok; unittest discover -s prompts 198 OK.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gc-export/procore-ssov.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 932624157,
+        "commit": "abc0ddfa6",
+        "sites": 58,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 39,
+            "col": 10,
+            "operator": "true-to-false",
+            "before": "| { ok: true; template: SsovTemplate }",
+            "after": "| { ok: false; template: SsovTemplate }",
+            "line_text": "  | { ok: true; template: SsovTemplate }",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "type-only edit in a TypeScript union; vitest strips types and tsc reports nothing a user sees, so runtime behaviour cannot change"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 68,
+            "col": 9,
+            "operator": "lt-to-le",
+            "before": "if (at < 0)",
+            "after": "if (at <= 0)",
+            "line_text": "  if (at < 0)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 85,
+            "col": 19,
+            "operator": "or-to-and",
+            "before": "if (pos === \"\" || seen.has(pos)) continue;",
+            "after": "if (pos === \"\" && seen.has(pos)) continue;",
+            "line_text": "    if (pos === \"\" || seen.has(pos)) continue;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 91,
+            "col": 25,
+            "operator": "and-to-or",
+            "before": "amountCents: money && \"cents\" in money ? money.cents : null,",
+            "after": "amountCents: money || \"cents\" in money ? money.cents : null,",
+            "line_text": "      amountCents: money && \"cents\" in money ? money.cents : null,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "an unreadable or missing SOV Amount came back undefined, or threw on a template with no amount column; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 146,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "const score = shared / Math.max(1, Math.min(lw.size, pw.size));",
+            "after": "const score = shared / Math.max(2, Math.min(lw.size, pw.size));",
+            "line_text": "      const score = shared / Math.max(1, Math.min(lw.size, pw.size));",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": false,
+            "note": "score = shared / max(2, ...) only re-ranks positions; its test exposed a real defect instead (tied scores fell to template order, so 'Fire alarm' went under an earlier 'Alarm'), now fixed with a shared-word tiebreak. After the fix the mutant still escapes: it differs only where a one-word position competes with a longer one scoring between 0.5 and 1, a ranking with no clearly right answer, and the suggestion is shown to the user to confirm. Left open rather than pinned by an arbitrary test."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 147,
+            "col": 37,
+            "operator": "and-to-or",
+            "before": "if (shared > 0 && score >= 0.5 && (!best || score > best.score))",
+            "after": "if (shared > 0 && score >= 0.5 || (!best || score > best.score))",
+            "line_text": "      if (shared > 0 && score >= 0.5 && (!best || score > best.score))",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 194,
+            "col": 31,
+            "operator": "neq-flip",
+            "before": "if (t.col.subDescription !== null && description !== null)",
+            "after": "if (t.col.subDescription === null && description !== null)",
+            "line_text": "      if (t.col.subDescription !== null && description !== null)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+            "line": 204,
+            "col": 40,
+            "operator": "plus-to-minus",
+            "before": "subCents: mine.reduce((s, l) => s + l.cents, 0),",
+            "after": "subCents: mine.reduce((s, l) => s - l.cents, 0),",
+            "line_text": "      subCents: mine.reduce((s, l) => s + l.cents, 0),",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gc-export/trimble-pay-sov.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 638769022,
+        "commit": "abc0ddfa6",
+        "sites": 68,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 77,
+            "col": 78,
+            "operator": "const-plus-one",
+            "before": "const missing = out.map((r, i) => (r === null ? i : -1)).filter((i) => i >= 0);",
+            "after": "const missing = out.map((r, i) => (r === null ? i : -1)).filter((i) => i >= 1);",
+            "line_text": "  const missing = out.map((r, i) => (r === null ? i : -1)).filter((i) => i >= 0);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "column A was never filled by elimination; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 90,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "const header = [rows[0] ?? [], rows[1] ?? []].map((r) => {",
+            "after": "const header = [rows[0] ?? [], rows[2] ?? []].map((r) => {",
+            "line_text": "  const header = [rows[0] ?? [], rows[1] ?? []].map((r) => {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 96,
+            "col": 50,
+            "operator": "eq-flip",
+            "before": "if ([0, 1, 2].every((c) => (h1[c] ?? \"\").trim() === \"\" && (h2[c] ?? \"\").trim() === \"\"))",
+            "after": "if ([0, 1, 2].every((c) => (h1[c] ?? \"\").trim() !== \"\" && (h2[c] ?? \"\").trim() === \"\"))",
+            "line_text": "  if ([0, 1, 2].every((c) => (h1[c] ?? \"\").trim() === \"\" && (h2[c] ?? \"\").trim() === \"\"))",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 109,
+            "col": 8,
+            "operator": "true-to-false",
+            "before": "ok: true,",
+            "after": "ok: false,",
+            "line_text": "    ok: true,",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 116,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "[0, 1, 2].map((c) => (h2[c] ?? \"\").trim() || (h1[c] ?? \"\").trim()) as [",
+            "after": "[0, 1, 3].map((c) => (h2[c] ?? \"\").trim() || (h1[c] ?? \"\").trim()) as [",
+            "line_text": "        [0, 1, 2].map((c) => (h2[c] ?? \"\").trim() || (h1[c] ?? \"\").trim()) as [",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "column C's role read from column D's header; test with a fourth 'Cost Code' column added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 122,
+            "col": 71,
+            "operator": "neq-flip",
+            "before": "existingRows: rows.slice(2).filter((r) => r.some((c) => c.trim() !== \"\")).length,",
+            "after": "existingRows: rows.slice(2).filter((r) => r.some((c) => c.trim() === \"\")).length,",
+            "line_text": "      existingRows: rows.slice(2).filter((r) => r.some((c) => c.trim() !== \"\")).length,",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 160,
+            "col": 46,
+            "operator": "plus-to-minus",
+            "before": "const totalCents = lines.reduce((s, l) => s + l.cents, 0);",
+            "after": "const totalCents = lines.reduce((s, l) => s - l.cents, 0);",
+            "line_text": "  const totalCents = lines.reduce((s, l) => s + l.cents, 0);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/trimble-pay-sov.ts",
+            "line": 235,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": ".slice(0, 60);",
+            "after": ".slice(1, 60);",
+            "line_text": "    .slice(0, 60);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gc-export/textura-billing.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 445878297,
+        "commit": "abc0ddfa6",
+        "sites": 104,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 76,
+            "col": 10,
+            "operator": "false-to-true",
+            "before": "| { ok: false; error: string };",
+            "after": "| { ok: true; error: string };",
+            "line_text": "  | { ok: false; error: string };",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "type-only edit in a TypeScript union; vitest strips types and tsc reports nothing a user sees, so runtime behaviour cannot change"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 172,
+            "col": 29,
+            "operator": "plus-to-minus",
+            "before": "const body = grid.slice(at + 1).map((r) => header.map((_, i) => r[i] ?? \"\"));",
+            "after": "const body = grid.slice(at - 1).map((r) => header.map((_, i) => r[i] ?? \"\"));",
+            "line_text": "  const body = grid.slice(at + 1).map((r) => header.map((_, i) => r[i] ?? \"\"));",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 175,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "heads.some(toDate) && !heads.some(thisPeriod) ? \"toDate\" : \"thisPeriod\";",
+            "after": "heads.some(toDate) || !heads.some(thisPeriod) ? \"toDate\" : \"thisPeriod\";",
+            "line_text": "    heads.some(toDate) && !heads.some(thisPeriod) ? \"toDate\" : \"thisPeriod\";",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a template with both This Period and To Date columns, or neither, read as To Date; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 206,
+            "col": 21,
+            "operator": "and-to-or",
+            "before": "if (phase === \"\" && description === \"\") return;",
+            "after": "if (phase === \"\" || description === \"\") return;",
+            "line_text": "    if (phase === \"\" && description === \"\") return;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 207,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "if (isTotal([phase, description, r[0] ?? \"\"])) return;",
+            "after": "if (isTotal([phase, description, r[1] ?? \"\"])) return;",
+            "line_text": "    if (isTotal([phase, description, r[0] ?? \"\"])) return;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a total row labelled only in column A (not the phase column) was billed as a line; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 243,
+            "col": 23,
+            "operator": "neq-flip",
+            "before": "if (out[r.index] !== undefined) continue;",
+            "after": "if (out[r.index] === undefined) continue;",
+            "line_text": "      if (out[r.index] !== undefined) continue;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 327,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (id === undefined || !byId.has(id)) continue;",
+            "after": "if (id !== undefined || !byId.has(id)) continue;",
+            "line_text": "    if (id === undefined || !byId.has(id)) continue;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/gc-export/textura-billing.ts",
+            "line": 328,
+            "col": 39,
+            "operator": "plus-to-minus",
+            "before": "taken.set(id, (taken.get(id) ?? 0) + 1);",
+            "after": "taken.set(id, (taken.get(id) ?? 0) - 1);",
+            "line_text": "    taken.set(id, (taken.get(id) ?? 0) + 1);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/gc-export/procore-ssov.ts",
+        "issue": "suggestPositions broke tied word scores by template order, so a line 'Fire alarm' was suggested under an earlier position 'Alarm' instead of 'Fire alarm'. Fixed: on a tie the position sharing more words wins; test added.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20993"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/notices.ts",
+        "issue": "loadProject's select listed lienState twice (TS1117), so `pnpm typecheck` in payapps-ci failed on main after PR #20984 merged with its CI cancelled. Removed the duplicate; tsc clean.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20993"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "abc73c3f-bcd4-5a96-9783-0a6ce1fd9374",
+    "transcripts": 1,
+    "first": "2026-12-01T09:26:24Z",
+    "last": "2026-12-01T09:34:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 95,
+        "output": 19654,
+        "thinking": 6096,
+        "cache_read": 4067632,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79209,
+        "api_equivalent_usd": 1.8407,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 95,
+      "output": 19654,
+      "thinking": 6096,
+      "cache_read": 4067632,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79209,
+      "api_equivalent_usd": 1.8407,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 50
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.55,
+      "active_minutes": 8.55,
+      "model_minutes": 4.35,
+      "tool_minutes": 4.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "three mutation campaigns, six tests, two fixes by a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 163.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

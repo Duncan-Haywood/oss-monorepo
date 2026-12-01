@@ -297,6 +297,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-deburring",
+      label: "How to quote deburring",
+      title: `How to quote deburring: hand or vibratory · ${SITE_NAME}`,
+      description:
+        "Quote deburring from edge length and hole edges, or by the bowl load: parts per load, cycle and handling shared, media per load, and where the bowl wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-gear-hobbing",
       label: "How to quote gear hobbing",
       title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,

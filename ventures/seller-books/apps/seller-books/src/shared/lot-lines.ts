@@ -11,11 +11,14 @@ export interface LotLine {
 
 const HEADER = /^(item|items|title|item name|item title|name|description|product)$/i;
 
-/** "$1,200.50" -> 120050; throws naming the line when a cell is not a dollar amount. */
+/**
+ * "$1,200.50" -> 120050, "$.99" -> 99, "5." -> 500; throws naming the line when a cell is not a dollar
+ * amount. A cents-only figure with no leading zero is read as the CSV importer reads it (importers/parse.ts).
+ */
 function cents(cell: string, line: number, what: string): number | null {
   const t = cell.replace(/[$,\s]/g, "");
   if (t === "") return null;
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error(`Line ${line}: "${cell}" is not a ${what}.`);
+  if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(t)) throw new Error(`Line ${line}: "${cell}" is not a ${what}.`);
   return Math.round(Number(t) * 100);
 }
 
