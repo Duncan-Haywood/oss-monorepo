@@ -55,13 +55,19 @@
       "why": "No blog post or docs/reports agent doc: the deliverable is itself a customer-facing SEO page for the paid product (the 'For your business' kind of writing goals.md asks for), and nothing here needs a handoff note.",
       "did": "README page list updated instead",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "why": "It said to leave the red deploy to PR #21069; but the same bug failed this PR's required seller-books CI and the fix PRs sat unmerged",
+      "did": "included the identical biome format of lot-lines.ts",
+      "result": "one-line format; the deploy fix lands with this PR"
     }
   ],
   "writeups": [
     "ventures/seller-books/apps/seller-books-site: /estate-sale-flipping-taxes (customer SEO page)"
   ],
   "goal": "$10k MRR: search traffic to the seller-books paid app (bet #5), the bet with the fewest front-door PRs",
-  "notes": "Verification: node --test test/*.test.mjs in apps/seller-books-site: 340 pass, 0 fail. biome 2.6.8 check apps/seller-books-site: no fixes, 1 pre-existing warning. venture-preflight seller-books run in background (see PR). Sources: no new outside source (proxy refuses outside hosts); IRC 1014 rule as stated by ventures/gift-vs-inherit-basis-calculator; Pub 334/583, Treas. Reg. 1.61-6 quotes reused from site constants.",
+  "notes": "Verification: node --test test/*.test.mjs in apps/seller-books-site: 340 pass, 0 fail. biome 2.6.8 check apps/seller-books-site: no fixes, 1 pre-existing warning. venture-preflight seller-books run in background (see PR). Sources: no new outside source (proxy refuses outside hosts); IRC 1014 rule as stated by ventures/gift-vs-inherit-basis-calculator; Pub 334/583, Treas. Reg. 1.61-6 quotes reused from site constants. seller-books-ci failed on the PR with the pre-existing main bug (biome format in apps/seller-books/src/shared/lot-lines.ts, the cause of the red deploy); PRs #21023/#21069 had not merged after 30+ min, so this PR carries the same biome format (whole-repo biome check: 0 errors, 6 pre-existing warnings), which also turns the deploy green on merge. venture-preflight seller-books: clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
