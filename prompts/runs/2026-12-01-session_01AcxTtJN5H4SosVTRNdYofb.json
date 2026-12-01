@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 10,
   "outcome": "success",
@@ -36,7 +36,8 @@
     "Workspace card first rendered 'fill is not defined' in Chromium: fill() is local to dashboardPanel; added a local copy. Caught by driving the page, not by any unit test.",
     "land_pr.py open hit the GitHub REST rate limit (15000/15000 used, shared across sessions); it reset within seconds and the retry worked.",
     "Merge returned 405 (conflict): a parallel run edited the same einvoice-site accountants paragraph and added a 'micro' size class (Poland's last KSeF wave). Merged main, kept both paragraphs, and made the import keep 'micro'/'mikro'/'TPE' as micro instead of folding them into small.",
-    "venture-preflight caught literal U+FEFF characters in three new files and a CSV-exporter false positive (decodeCsv matched the *Csv exporter name pattern); fixed with escapes and a rename."
+    "venture-preflight caught literal U+FEFF characters in three new files and a CSV-exporter false positive (decodeCsv matched the *Csv exporter name pattern); fixed with escapes and a rename.",
+    "The first merge commit carried unresolved markers in ROADMAP.md and einvoice-site de.mjs: `git merge ... | tail -5` cut the CONFLICT lines for those two files, and the conflict-markers check went red. Resolved (both entries kept). Lesson: run check_conflict_markers.py before committing a merge."
   ],
   "integrity_issues": [],
   "doc_friction": [
