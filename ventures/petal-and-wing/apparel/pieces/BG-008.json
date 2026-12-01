@@ -1,0 +1,495 @@
+{
+ "id": "BG-008",
+ "name": "Slouchy leather hobo bag",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Unstructured crescent-shaped shoulder bag in soft full-grain leather that collapses into a relaxed slouch when worn. A single continuous shoulder strap grows out of the body's side gussets and adjusts with a centre-back buckle. Zip top under a soft dipped mouth, cotton twill lining with zip and slip pockets, turned edges on the body and painted edges on the strap.",
+ "design_details": [
+  "Crescent body 42 cm wide at the widest point, 30 cm tall at CF from base seam to dip, 12 cm base gusset tapering to 4 cm at the top of the side",
+  "Gusset continues up into an integrated 3.5 cm shoulder strap; strap joins the body with a lapped, double-row stitched seam at each top corner",
+  "Strap adjusts by 10 cm through a single-prong roller buckle and two keepers at the top of the strap, 22-27 cm drop",
+  "Soft dipped mouth with a 35 cm #5 metal zip set 1.5 cm below the top edge on lining-side zip tapes; leather pull tab",
+  "Body panels in two pieces each side joined by a centre seam that falls in the slouch; no interfacing except a 4 cm strip of fusible tricot along the mouth and lightweight board in the strap",
+  "Back exterior slip pocket 20 x 18 cm, turned top edge",
+  "Interior: cotton twill lining, one 18 cm zip pocket and one 2-division slip pocket 16 x 14 cm; key-clip tab"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M86 182 C72 110 110 44 150 44 C190 44 228 110 214 182 L200 187 C212 122 182 62 150 62 C118 62 88 122 100 187 Z\" fill=\"#fff\"/><path d=\"M93 180 C81 114 116 52 150 52 C184 52 219 114 207 180\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M86 182 C64 240 54 302 84 340 C118 366 182 366 216 340 C246 302 236 240 214 182 C196 205 104 205 86 182 Z\" fill=\"#fff\"/><path d=\"M90 190 C70 244 62 300 89 334 C121 358 179 358 211 334 C238 300 230 244 210 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M95 344 C128 356 172 356 205 344\" stroke-width=\"1\"/><path d=\"M100 186 L100 194 M200 186 L200 194\" stroke-width=\"1\"/><rect x=\"92\" y=\"150\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.2\" transform=\"rotate(-8 101 158)\"/><path d=\"M95 156 L107 154\" stroke-width=\"2.2\"/><path d=\"M106 196 C130 208 170 208 194 196\" stroke-width=\"1\"/><path d=\"M106 199 C130 211 170 211 194 199\" stroke-dasharray=\"1 1.5\" stroke-width=\"0.8\"/><rect x=\"186\" y=\"196\" width=\"6\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M189 208 L189 222\" stroke-width=\"1.8\"/><path d=\"M128 212 C124 250 126 290 132 330 M172 212 C176 250 174 290 168 330 M150 210 L150 250\" stroke-width=\"0.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M86 182 C72 110 110 44 150 44 C190 44 228 110 214 182 L200 187 C212 122 182 62 150 62 C118 62 88 122 100 187 Z\" fill=\"#fff\"/><path d=\"M93 180 C81 114 116 52 150 52 C184 52 219 114 207 180\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M86 182 C64 240 54 302 84 340 C118 366 182 366 216 340 C246 302 236 240 214 182 C196 205 104 205 86 182 Z\" fill=\"#fff\"/><path d=\"M90 190 C70 244 62 300 89 334 C121 358 179 358 211 334 C238 300 230 244 210 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M95 344 C128 356 172 356 205 344\" stroke-width=\"1\"/><path d=\"M100 186 L100 194 M200 186 L200 194\" stroke-width=\"1\"/><rect x=\"92\" y=\"150\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.2\" transform=\"rotate(-8 101 158)\"/><path d=\"M95 156 L107 154\" stroke-width=\"2.2\"/><path d=\"M106 196 C130 208 170 208 194 196\" stroke-width=\"1\"/><path d=\"M110 236 L190 236 L188 300 C188 304 186 306 182 306 L118 306 C114 306 112 304 112 300 Z\" stroke-width=\"1\"/><path d=\"M110 240 L190 240\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M116 236 L116 300 M184 236 L184 300\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 40 L260 40 L250 220 C248 232 240 238 228 238 L72 238 C60 238 52 232 50 220 Z\" fill=\"#fff\"/><path d=\"M46 46 L254 46 L245 218 C243 226 238 231 228 231 L72 231 C62 231 57 226 55 218 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"70\" y=\"70\" width=\"70\" height=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M70 71 L140 71\" stroke-width=\"2\"/><rect x=\"132\" y=\"66\" width=\"6\" height=\"11\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"66\" y=\"66\" width=\"78\" height=\"64\" rx=\"3\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M160 100 L230 100 L230 170 L160 170 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M160 104 L230 104\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M195 104 L195 170\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M135 260 L165 260 L165 390 L135 390 Z\" fill=\"#fff\"/><path d=\"M139 262 L139 390 M161 262 L161 390\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"122\" y=\"300\" width=\"56\" height=\"34\" rx=\"4\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M150 300 L150 334\" stroke-width=\"2\"/><path d=\"M135 318 L150 318\" stroke-width=\"2\"/><rect x=\"131\" y=\"346\" width=\"38\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"150\" cy=\"370\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"382\" r=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M135 280 L165 280\" stroke-width=\"0.6\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Full-grain soft cow nappa or calf, milled or lightly pebbled",
+   "composition": "Bovine leather, chrome or chrome-free (wet-white) tanned",
+   "weight": "1.1-1.3 mm",
+   "consumption": 9.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    13
+   ],
+   "alternatives": [
+    "Full-grain goat 1.0 mm (softer, lighter)",
+    "Vegetable-tanned 'buttero'-type soft finish (ages, heavier)"
+   ],
+   "notes": "Net ~5.6 sq ft: 4 body panels, 2 gusset/strap pieces (strap cut along the backbone where stretch is least), back pocket, pull, keepers, facings. Allow ~40% waste for a soft hide with belly stretch."
+  },
+  {
+   "role": "lining",
+   "name": "Cotton twill / drill, garment-dyed",
+   "composition": "100% cotton",
+   "weight": "~220 gsm",
+   "consumption": 0.8,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "width_cm": 145,
+   "alternatives": [
+    "Cotton-linen canvas",
+    "Microsuede (cheaper, can pill)",
+    "Lambskin 0.5 mm (heavier, +labour)"
+   ],
+   "notes": "Includes lining body, gussets, pockets and zip facings."
+  },
+  {
+   "role": "reinforcement",
+   "name": "Fusible woven tricot interfacing",
+   "composition": "Polyester/cotton",
+   "weight": "~60 gsm",
+   "consumption": 0.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    8
+   ],
+   "width_cm": 112,
+   "notes": "Mouth facing strip and pocket openings only, so the body stays soft."
+  },
+  {
+   "role": "strap reinforcement",
+   "name": "Salpa / bonded leather board strip",
+   "composition": "Leather fibre with latex",
+   "weight": "0.8 mm",
+   "consumption": 0.4,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1,
+    2.5
+   ],
+   "notes": "Laminated inside the two-ply strap from buckle to body joint to stop stretch."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Top zip",
+   "spec": "#5 metal teeth, closed-end, 35 cm, antique-brass or nickel to match buckle",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    6
+   ],
+   "placement": "Mouth"
+  },
+  {
+   "name": "Pocket zip",
+   "spec": "#3 metal or coil, 18 cm",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ],
+   "placement": "Interior"
+  },
+  {
+   "name": "Roller buckle",
+   "spec": "30-35 mm inner width, solid brass, single prong with roller",
+   "qty": 1,
+   "est_cost_each": [
+    4,
+    12
+   ],
+   "placement": "Strap adjuster"
+  },
+  {
+   "name": "Key clip",
+   "spec": "Small brass trigger snap on a 12 mm leather tab",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ],
+   "placement": "Interior"
+  },
+  {
+   "name": "Rivets",
+   "spec": "Solid brass double-cap or Chicago screw, 6 mm",
+   "qty": 2,
+   "est_cost_each": [
+    0.2,
+    1
+   ],
+   "placement": "Buckle fold"
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon or polyester Tex 70-90 for topstitch, Tex 40 for assembly, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Water-based leather edge paint, colour matched, 3-4 coats sanded between",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Adhesive",
+   "spec": "Water-based contact cement for leather (solvent-free preferred)",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Maker's mark",
+   "spec": "Blind deboss of the service's mark on interior pocket facing (no metal plate)",
+   "qty": 1,
+   "est_cost_each": [
+    0.5,
+    2
+   ],
+   "placement": "Interior"
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Click or hand-cut; strap pieces along the backbone, body panels from shoulder/side with grain running top-to-base; check hide for stretch direction and mark grain on every piece. Skive all turned edges to 0.6 mm over 10 mm."
+  },
+  {
+   "area": "Body",
+   "spec": "Join two body panels per side at CF/CB with a 6 mm seam, open and glued flat, topstitched 3 mm each side (8-9 SPI). Back pocket applied to back panel before assembly: top edge turned 10 mm and stitched."
+  },
+  {
+   "area": "Gusset/strap",
+   "spec": "Two-ply strap: outer and inner leather laminated with salpa strip between, edges trimmed flush, sanded, edge-painted 3-4 coats; double-row topstitch 3 mm from each edge. Gusset section below the strap is single ply, turned-seam joined to body."
+  },
+  {
+   "area": "Assembly",
+   "spec": "Bag sewn inside-out on a post-bed machine: body to gusset with 6 mm turned seam, then turned through mouth. Seam allowances glued open and tapped down before turning; corners at base notched."
+  },
+  {
+   "area": "Mouth",
+   "spec": "Mouth edge turned 10 mm over tricot strip and topstitched 3 mm; zip set on lining-side zip facings, zip line 1.5 cm below edge so the zip is hidden when closed."
+  },
+  {
+   "area": "Lining",
+   "spec": "Drop-in cotton twill lining with zip pocket (welt, 18 cm) on back and 2-division patch pocket on front; lining hand- or machine-felled to mouth facing and caught at gusset base with a 2 cm tack so it does not pull out."
+  },
+  {
+   "area": "Strap adjustment",
+   "spec": "Top of one strap end folds around the roller buckle (riveted or Chicago-screwed so it can be replaced); other end punched with 5 holes at 2.5 cm pitch, tapered tip; two keepers, one fixed, one floating."
+  },
+  {
+   "area": "Stitching",
+   "spec": "Topstitch 8-9 SPI (3-3.5 mm), assembly 10 SPI, leather point needle size 100-110; backtack 3 stitches and burn/seal thread ends."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Body width",
+   "how": "Widest point across the body, laid flat, gusset folded in",
+   "base": 42,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Body height",
+   "how": "Base seam to lowest point of mouth dip at CF",
+   "base": 30,
+   "tol": 0.8,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Base gusset",
+   "how": "Gusset width at base centre",
+   "base": 12,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Strap drop",
+   "how": "Mouth dip at CF to inside top of strap, buckle on middle hole",
+   "base": 24,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap width",
+   "how": "Across strap at shoulder",
+   "base": 3.5,
+   "tol": 0.15,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Mouth opening",
+   "how": "Along zip, stop to stop",
+   "base": 35,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Back pocket",
+   "how": "Width x height of pocket opening (width recorded)",
+   "base": 20,
+   "tol": 0.4,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Bag size",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "compact",
+     "label": "Compact (36 cm wide)",
+     "instructions": "Scale body and gusset pattern to 86%; 30 cm zip; strap unchanged.",
+     "pom_delta": {
+      "A": -6,
+      "B": -4,
+      "C": -2,
+      "F": -5,
+      "G": -3
+     },
+     "material_delta": -1.6,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "standard",
+     "label": "Standard 42 cm (base)"
+    },
+    {
+     "id": "large",
+     "label": "Large tote-hobo (48 cm wide)",
+     "instructions": "Scale body to 115%, gusset +2 cm; add 2 cm to strap drop for under-arm clearance with a full bag.",
+     "pom_delta": {
+      "A": 6,
+      "B": 4,
+      "C": 2,
+      "D": 2,
+      "F": 5
+     },
+     "material_delta": 1.8,
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      0.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap style",
+   "default": "integrated",
+   "choices": [
+    {
+     "id": "integrated",
+     "label": "Integrated 3.5 cm strap with buckle (base)"
+    },
+    {
+     "id": "rolled_fixed",
+     "label": "Rolled shoulder strap, fixed length",
+     "instructions": "Replace buckle strap with a 1.6 cm rolled strap (cord core), stitched into gusset tops; drop fixed at client's measured length; no buckle (saves the buckle cost, ~$4-12; costing does not subtract it).",
+     "pom_delta": {
+      "E": -1.9
+     },
+     "material_delta": -0.3,
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "crossbody",
+     "label": "Add detachable crossbody strap",
+     "instructions": "Add two 12 mm D-ring tabs inside the gusset tops and a 2 cm adjustable strap 105-125 cm with trigger clips and slider.",
+     "material_delta": 1.2,
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      5,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "zip",
+   "choices": [
+    {
+     "id": "zip",
+     "label": "Hidden zip top (base)"
+    },
+    {
+     "id": "magnet",
+     "label": "Open top with concealed magnetic snap",
+     "instructions": "Omit top zip and zip facings; add 18 mm sew-in magnetic snap between mouth facing and lining at CF (zip saving ~$2-6 not subtracted in costing).",
+     "labour_delta_minutes": -15,
+     "cost_delta": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "drawcord",
+     "label": "Leather drawcord through eyelets",
+     "instructions": "Omit zip; punch 10 eyelets 2 cm below edge; 4 mm round lace 110 cm with leather toggle.",
+     "material_delta": 0.4,
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "cotton",
+   "choices": [
+    {
+     "id": "cotton",
+     "label": "Cotton twill (base)"
+    },
+    {
+     "id": "suede",
+     "label": "Goat or pig suede lining",
+     "instructions": "Replace cotton lining with 0.6-0.7 mm suede, same pattern; pockets in suede with turned edges.",
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      20,
+      40
+     ]
+    },
+    {
+     "id": "unlined",
+     "label": "Unlined, finished seams",
+     "instructions": "Omit lining; bind interior seams with 2 cm leather tape and finish flesh side with a tokonole-type gum; interior pocket in leather. Saves the cotton lining (~$7-13, not subtracted in costing).",
+     "labour_delta_minutes": 25
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "antique_brass",
+   "choices": [
+    {
+     "id": "antique_brass",
+     "label": "Antique / brushed brass (base)"
+    },
+    {
+     "id": "nickel",
+     "label": "Nickel-free palladium or brushed stainless",
+     "cost_delta": [
+      1,
+      4
+     ]
+    },
+    {
+     "id": "tone",
+     "label": "Leather-covered buckle, tone-on-tone",
+     "instructions": "Wrap buckle frame in skived self leather and edge-glue.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Cognac",
+  "Chocolate",
+  "Taupe",
+  "Bone",
+  "Olive"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Preferred carry: shoulder or under-arm",
+  "Shoulder-to-hip distance at side (for strap drop)",
+  "Typical contents to carry (laptop/tablet size, water bottle)",
+  "Hand preference (which side the bag is worn)",
+  "Shoulder width, to check strap slip"
+ ],
+ "labour_minutes": [
+  300,
+  480
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route for a one-off: a small leather workshop with a post-bed machine and edge-paint setup. Make a mock-up in cheap soft leather or felt-backed vinyl to check the slouch and strap drop on the client before cutting the final hide; client picks the hide in person if possible."
+  },
+  "mtm_factory": {
+   "notes": "Factory adjusts strap drop and size option from the graded base pattern; ask for photos of previous turned-seam soft bags, as unstructured bags show every uneven seam. Leather sourcing by the factory is usually cheaper than client-supplied hides."
+  },
+  "bulk_factory": {
+   "notes": "Standard soft-bag construction for a leather-goods factory. Hide selection drives quality: specify grade (A/B), maximum allowable scars per panel and stretch direction in the spec sheet. Expect a 5-8% leather reject allowance.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Strap ply edges flush, edge paint smooth with no cracks, bubbles or bleeding onto grain",
+  "Topstitch straight, even 8-9 SPI, no skipped stitches; back-tacks sealed",
+  "Strap joint to gusset holds a 10 kg static pull test for 1 minute without seam movement",
+  "Zip runs smoothly end to end; lining does not catch in zip",
+  "Body symmetrical: left and right halves within 0.5 cm at POM A",
+  "No scars, brand marks or growth lines on front panels; minor natural marks only on gusset/interior",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Wipe with a damp cloth; condition 1-2 times a year with a neutral leather cream; keep out of prolonged sun; stuff with tissue and store in the dust bag.",
+ "labels": "Blind-debossed maker's mark on interior pocket facing; printed fabric care/content label (leather type, lining content, country of origin) sewn into lining side seam.",
+ "packaging": "Stuffed with acid-free tissue, strap laid flat, in a cotton dust bag; buckle wrapped in tissue to avoid marking the leather.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The crescent hobo is a generic, decades-old shoulder-bag shape. No logo, monogram, woven-leather pattern, signature hardware or branded closure; the buckle is a plain roller buckle and the only mark is a blind deboss of the service's own mark inside."
+ },
+ "open_questions": [
+  "Hide choice (cow nappa vs goat) and finish (smooth vs milled) - best decided with physical swatches.",
+  "Whether the client wants the crossbody option given the slouchy shape tends to sit low on shorter clients."
+ ]
+}

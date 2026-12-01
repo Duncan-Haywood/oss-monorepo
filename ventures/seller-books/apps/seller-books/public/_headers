@@ -3,3 +3,9 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin
+
+# The OCR engine and model (vite.config.ts, OCR_DIR): the directory is named for the tesseract.js and model
+# versions, so a file here never changes. Without this, a returning seller's browser asks again for each of
+# them (the default is max-age=0, must-revalidate) before the receipt reader starts (perf, 2026-12-01).
+/ocr/*
+  Cache-Control: public, max-age=31536000, immutable
