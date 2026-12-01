@@ -1,0 +1,468 @@
+{
+ "id": "BG-003",
+ "name": "Leather crossbody camera bag",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "travel"
+ ],
+ "description": "Compact boxy crossbody with a zip-around top, a front slip pocket and an adjustable crossbody strap on side D-rings. Full-grain calf over a light bonded reinforcement so it holds its shape, lined in cotton twill with a removable padded divider for a small camera or daily kit. Painted edges throughout.",
+ "design_details": [
+  "Boxy body 22 x 15 x 7 cm with radiused corners (12 mm), front and back panels joined to a continuous U-gusset",
+  "Two-way zip-around top (#5 metal zip) running 4 cm down each side for wide opening, double leather-tab pullers",
+  "Front slip pocket with a shallow thumb-scoop at the top edge, painted edge, edge-stitched 3 mm",
+  "Back flat zip pocket, 14 cm, welted, lined in self-coloured cotton",
+  "Side tabs with 20 mm D-rings carrying a 2.5 cm adjustable strap (pin buckle or slider, see options)",
+  "Removable padded divider insert (closed-cell foam in cotton twill, hook-and-loop free: friction fit)",
+  "Edge stitching 3 mm from all panel edges at 8 SPI in Tex 70 thread"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M55 188 C48 104 96 32 150 30 C204 32 252 104 245 188 L237 188 C243 110 198 40 150 38 C102 40 57 110 63 188 Z\" fill=\"#fff\"/><path d=\"M58 186 C52 108 98 36 150 34 C202 36 248 108 242 186\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><rect x=\"56\" y=\"112\" width=\"20\" height=\"9\" rx=\"1.5\" transform=\"rotate(-62 66 116)\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M61 118 L71 113\" stroke-width=\"1\"/><rect x=\"62\" y=\"198\" width=\"176\" height=\"124\" rx=\"12\" fill=\"#fff\"/><rect x=\"67\" y=\"203\" width=\"166\" height=\"114\" rx=\"9\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"51\" y=\"186\" width=\"16\" height=\"8\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"233\" y=\"186\" width=\"16\" height=\"8\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"54\" y=\"192\" width=\"10\" height=\"22\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"236\" y=\"192\" width=\"10\" height=\"22\" rx=\"1.5\" fill=\"#fff\"/><path d=\"M56 196 L56 211 M62 196 L62 211 M238 196 L238 211 M244 196 L244 211\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M74 210 L226 210\" stroke-width=\"2.4\"/><path d=\"M74 210 L226 210\" stroke=\"#fff\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 1.5\"/><rect x=\"208\" y=\"205\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M213 215 L213 228\" stroke-width=\"2.2\"/><path d=\"M80 246 L132 246 C136 246 138 252 150 252 C162 252 164 246 168 246 L220 246 L220 306 C220 312 216 314 210 314 L90 314 C84 314 80 312 80 306 Z\" fill=\"#fff\"/><path d=\"M85 251 L131 251 M169 251 L215 251\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M85 251 L85 306 C85 308 87 309 90 309 L210 309 C213 309 215 308 215 306 L215 251\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M55 188 C48 104 96 32 150 30 C204 32 252 104 245 188 L237 188 C243 110 198 40 150 38 C102 40 57 110 63 188 Z\" fill=\"#fff\"/><path d=\"M58 186 C52 108 98 36 150 34 C202 36 248 108 242 186\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><rect x=\"56\" y=\"112\" width=\"20\" height=\"9\" rx=\"1.5\" transform=\"rotate(-62 66 116)\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M61 118 L71 113\" stroke-width=\"1\"/><rect x=\"62\" y=\"198\" width=\"176\" height=\"124\" rx=\"12\" fill=\"#fff\"/><rect x=\"67\" y=\"203\" width=\"166\" height=\"114\" rx=\"9\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"51\" y=\"186\" width=\"16\" height=\"8\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"233\" y=\"186\" width=\"16\" height=\"8\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"54\" y=\"192\" width=\"10\" height=\"22\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"236\" y=\"192\" width=\"10\" height=\"22\" rx=\"1.5\" fill=\"#fff\"/><path d=\"M56 196 L56 211 M62 196 L62 211 M238 196 L238 211 M244 196 L244 211\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M74 210 L226 210\" stroke-width=\"2.4\"/><path d=\"M74 210 L226 210\" stroke=\"#fff\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 1.5\"/><rect x=\"208\" y=\"205\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M213 215 L213 228\" stroke-width=\"2.2\"/><path d=\"M86 244 L214 244\" stroke-width=\"2.2\"/><path d=\"M82 240 L218 240 L218 248 L82 248 Z\" stroke-width=\"0.8\"/><path d=\"M80 239 L220 239 L220 249 L80 249 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"88\" y=\"242\" width=\"7\" height=\"8\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M91.5 250 L91.5 258\" stroke-width=\"2\"/><path d=\"M62 300 L238 300\" stroke-width=\"0.6\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"40\" y=\"70\" width=\"220\" height=\"80\" rx=\"22\" fill=\"#fff\"/><rect x=\"46\" y=\"76\" width=\"208\" height=\"68\" rx=\"18\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M70 110 L230 110\" stroke-width=\"3\"/><path d=\"M70 110 L230 110\" stroke=\"#fff\" stroke-width=\"1\" stroke-dasharray=\"1.5 1.5\"/><rect x=\"140\" y=\"104\" width=\"10\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"152\" y=\"104\" width=\"10\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"26\" y=\"102\" width=\"14\" height=\"16\" rx=\"7\" fill=\"#fff\"/><rect x=\"260\" y=\"102\" width=\"14\" height=\"16\" rx=\"7\" fill=\"#fff\"/><rect x=\"60\" y=\"210\" width=\"180\" height=\"120\" rx=\"10\" fill=\"#fff\"/><rect x=\"66\" y=\"216\" width=\"168\" height=\"108\" rx=\"7\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M140 216 L140 324 M160 216 L160 324\"/><path d=\"M143 222 L143 318 M157 222 L157 318\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M100 216 L100 324\" stroke-dasharray=\"4 3\" stroke-width=\"0.9\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Full-grain calf, semi-aniline",
+   "composition": "Bovine leather, chrome or chrome-free tanned",
+   "weight": "1.4-1.6 mm (body), 1.2 mm skived to 0.6 mm at turn-ins",
+   "consumption": 4.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    7,
+    14
+   ],
+   "alternatives": [
+    "Vegetable-tanned full-grain (will patina, stiffer)",
+    "Pebbled full-grain calf (hides marks better for travel)"
+   ],
+   "notes": "Net panel area ~2.6 sq ft (body, gusset, pocket, double-layer strap, tabs); ~38% added for clicking waste around hide defects."
+  },
+  {
+   "role": "reinforcement",
+   "name": "Bonded leather fibre board / salpa",
+   "composition": "Leather fibre with latex binder",
+   "weight": "0.8-1.0 mm",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1,
+    2.5
+   ],
+   "notes": "Laminated to front, back and gusset, set back 6 mm from seam allowances."
+  },
+  {
+   "role": "lining",
+   "name": "Cotton twill lining",
+   "composition": "100% cotton",
+   "weight": "~220 gsm",
+   "width_cm": 145,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ]
+  },
+  {
+   "role": "padding",
+   "name": "Closed-cell foam for divider",
+   "composition": "PE foam 5 mm",
+   "consumption": 1,
+   "unit": "piece",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip-around top zip",
+   "spec": "#5 metal teeth, two-way, 46 cm, tape colour matched, antique brass or nickel",
+   "qty": 1,
+   "placement": "Top",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Back pocket zip",
+   "spec": "#3 metal teeth, 14 cm closed-end",
+   "qty": 1,
+   "placement": "Back pocket",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "D-rings",
+   "spec": "20 mm solid brass or zinc-free stainless, welded",
+   "qty": 2,
+   "placement": "Side tabs",
+   "est_cost_each": [
+    0.8,
+    2.5
+   ]
+  },
+  {
+   "name": "Strap buckle",
+   "spec": "20 mm roller or plain pin buckle, solid brass, matching finish",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Strap keeper",
+   "spec": "Self-leather fixed keeper",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    0,
+    0.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded polyester or linen thread Tex 70-90 (topstitch), Tex 40 (assembly), colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Water-based leather edge paint, colour matched, 3-4 coats sanded between",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Adhesive",
+   "spec": "Water-based contact cement for leather (solvent-free preferred)",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Maker's mark",
+   "spec": "Blind deboss of the service's mark on interior tab or lining patch (no metal plate)",
+   "qty": 1,
+   "placement": "Interior",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Clicking",
+   "spec": "Cut front/back and strap from the backbone/butt (firmest area); gusset may come from shoulder. Strap cut along the backbone to resist stretch."
+  },
+  {
+   "area": "Skiving",
+   "spec": "Skive gusset seam allowances to 0.8 mm over 8 mm; skive strap ends and tab folds to 0.6 mm; zip turn-ins skived to 0.5 mm."
+  },
+  {
+   "area": "Reinforcement",
+   "spec": "Salpa laminated to front, back and gusset with water-based cement, set back 6 mm from edges so seams stay thin."
+  },
+  {
+   "area": "Front pocket",
+   "spec": "Pocket top edge painted and edge-stitched before attaching; basted to front panel 2 mm inside edge, captured in the body seam."
+  },
+  {
+   "area": "Zip",
+   "spec": "Zip set into two 3 cm zip panels (skived, turned edge) that join the gusset at each end; topstitched 3 mm; ends finished with leather stop tabs."
+  },
+  {
+   "area": "Body assembly",
+   "spec": "Lining assembled separately and cemented in. Panels joined to gusset as a flat (edge-to-edge, painted) seam with saddle-stitch look from a machine lockstitch at 8 SPI; corners eased with relief nicks in the reinforcement only."
+  },
+  {
+   "area": "Edges",
+   "spec": "All raw edges bevelled, sanded 400 grit, edge paint 3-4 coats with sanding and heat-creasing between coats; finished edge smooth, no ridges."
+  },
+  {
+   "area": "Strap",
+   "spec": "Two layers of 1.0 mm leather cemented flesh-to-flesh, edge-stitched both sides, painted. Holes punched 2.5 cm apart (7 holes). Ends folded through D-rings and stitched with a box stitch."
+  },
+  {
+   "area": "Divider",
+   "spec": "Foam sandwiched in cotton twill, bound with self-bias; friction fit, removable."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the base, seam to seam",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to top edge at centre front",
+   "base": 15,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Gusset / depth",
+   "how": "Gusset width at base",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Strap drop",
+   "how": "Top edge of bag to top of strap at centre, at middle buckle hole",
+   "base": 55,
+   "tol": 1.5,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap total length",
+   "how": "D-ring to D-ring along the strap, middle hole",
+   "base": 125,
+   "tol": 1.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Strap width",
+   "how": "Across strap",
+   "base": 2.5,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Front pocket height",
+   "how": "Pocket top edge at sides to base seam",
+   "base": 10,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "strap",
+   "label": "Strap style",
+   "default": "leather_buckle",
+   "choices": [
+    {
+     "id": "leather_buckle",
+     "label": "2.5 cm leather strap with pin buckle (base)"
+    },
+    {
+     "id": "webbing",
+     "label": "3.8 cm cotton webbing strap with leather ends",
+     "instructions": "Replace leather strap with heavyweight cotton webbing, leather end caps stitched through D-rings, sliding adjuster.",
+     "pom_delta": {
+      "F": 1.3
+     },
+     "material_delta": -0.9,
+     "labour_delta_minutes": -15,
+     "cost_delta": [
+      4,
+      9
+     ]
+    },
+    {
+     "id": "detachable",
+     "label": "Detachable strap on trigger clips",
+     "instructions": "Fold strap ends around 20 mm trigger clips instead of stitching to D-rings; add a second short wrist strap.",
+     "material_delta": 0.3,
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      6,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap_length",
+   "label": "Strap drop",
+   "default": "cross",
+   "choices": [
+    {
+     "id": "shoulder",
+     "label": "Shoulder length",
+     "instructions": "Shorten strap 20 cm; keep 7 holes.",
+     "pom_delta": {
+      "D": -10,
+      "E": -20
+     },
+     "material_delta": -0.3
+    },
+    {
+     "id": "cross",
+     "label": "Crossbody (base, set from client torso)"
+    },
+    {
+     "id": "long",
+     "label": "Long crossbody for tall client / over coats",
+     "instructions": "Lengthen strap 15 cm; add two holes.",
+     "pom_delta": {
+      "D": 7.5,
+      "E": 15
+     },
+     "material_delta": 0.2
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "label": "Body size",
+   "default": "base",
+   "choices": [
+    {
+     "id": "base",
+     "label": "22 x 15 x 7 cm (base)"
+    },
+    {
+     "id": "large",
+     "label": "Large 26 x 18 x 9 cm (mirrorless camera with lens)",
+     "instructions": "Scale pattern; zip to 54 cm; divider becomes two-section.",
+     "pom_delta": {
+      "A": 4,
+      "B": 3,
+      "C": 2,
+      "G": 2
+     },
+     "material_delta": 1.1,
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "brass",
+   "choices": [
+    {
+     "id": "brass",
+     "label": "Polished or antique solid brass (base)"
+    },
+    {
+     "id": "nickel_free_silver",
+     "label": "Brushed stainless / palladium-plated",
+     "instructions": "Swap D-rings, buckle and zip slider to brushed silver finish; nickel-free if the client has a sensitivity.",
+     "cost_delta": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "matte_black",
+     "label": "Matte black",
+     "instructions": "Black-coated brass hardware and black zip teeth.",
+     "cost_delta": [
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "divider",
+   "label": "Padded divider",
+   "default": "yes",
+   "choices": [
+    {
+     "id": "yes",
+     "label": "Removable padded divider (base)"
+    },
+    {
+     "id": "no",
+     "label": "No divider, add interior slip pocket",
+     "instructions": "Omit divider; add a 12 x 10 cm cotton slip pocket to back lining.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Dark brown",
+  "Tan",
+  "Olive",
+  "Navy"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Torso: top of shoulder to opposite hip bone (diagonal, over usual clothing)",
+  "Preferred bag position (hip, upper thigh) shown on client",
+  "What it must carry (camera body + lens dimensions, phone, wallet)",
+  "Left- or right-shoulder wear (sets pocket and puller side)"
+ ],
+ "labour_minutes": [
+  360,
+  540
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Independent leather workshop with a skiving machine (or bell skiver access), edge-paint station and a post-bed or cylinder-arm machine. One card/salpa mock-up to check proportions on the client before cutting leather. One fitting on the client with a card mock-up and a test strap to set drop."
+  },
+  "mtm_factory": {
+   "notes": "Leather-goods factory with a small-batch line. Send the cutting dies or digital pattern; ask for photos of previous painted-edge work and a sample of their edge finish before the first order. Strap length cut per client; body is a fixed base pattern."
+  },
+  "bulk_factory": {
+   "notes": "Quality-tier leather-goods factory. Expect clicking yield to vary hide to hide; quote with 10-15% hide reject allowance and agree a hide-grade standard (no grain breaks, healed scars only on gusset/back). Zip-around corners are the slow point; ask for a pre-production sample showing corner rounding.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Panels square: diagonals equal within 0.4 cm; corners rounded evenly",
+  "Zip runs smoothly end to end both directions; no tape showing more than 2 mm past zip panels",
+  "Edge paint smooth, no cracking when strap is flexed around a 3 cm radius",
+  "Stitch length consistent 8 SPI, no skipped stitches, back-tacks hidden",
+  "D-ring tabs withstand a 10 kg static pull for 30 s without stitch slip",
+  "Measurements within tolerance on POM A-G; no grain breaks on front panel"
+ ],
+ "care": "Wipe with a dry soft cloth; condition leather 2-3 times a year with a neutral cream; keep out of prolonged sun and rain; store stuffed in its dust bag.",
+ "labels": "Blind-debossed maker's mark on interior leather patch; sewn-in care/content tag on lining side seam (leather type, country of origin).",
+ "packaging": "Stuffed with acid-free tissue, strap coiled inside, in a cotton dust bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "A boxy zip-top camera bag is a long-standing utility shape. No logo plate, monogram, branded zip pullers, quilting or signature strap hardware; plain painted edges and a generic pin buckle."
+ },
+ "open_questions": [
+  "Exact camera/lens the client wants to carry (sets size option and divider layout).",
+  "Chrome-tanned or vegetable-tanned leather: veg-tan patinas but marks easily and is stiffer."
+ ]
+}

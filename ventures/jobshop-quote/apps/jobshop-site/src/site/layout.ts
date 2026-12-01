@@ -139,6 +139,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-broaching")}">How to quote broaching</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-laser-marking")}">How to quote laser marking</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-routing")}">How to quote CNC routing</a></li>
             <li><a href="${href(ctx, "/how-to-quote-5-axis-machining")}">How to quote 5-axis machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tooling-and-nre")}">How to quote tooling and NRE</a></li>
@@ -157,6 +158,8 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-a-blanket-order")}">Quoting a blanket order</a></li>
             <li><a href="${href(ctx, "/machine-shop-minimum-charge")}">Minimum charges</a></li>
             <li><a href="${href(ctx, "/privacy")}">Privacy</a></li>
+            <li><a href="${href(ctx, "/terms")}">Terms</a></li>
+            <li><a href="${href(ctx, "/refunds")}">Refunds</a></li>
             <li><a href="${CMMC_SITE_URL}">CMMC Workspace</a></li>
           </ul>
         </nav>

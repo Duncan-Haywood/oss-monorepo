@@ -1,0 +1,527 @@
+{
+  "id": "SU-005",
+  "name": "Fitted skirt-suit jacket",
+  "category": "suit",
+  "occasion": [
+    "work",
+    "day"
+  ],
+  "description": "Close-fitting single-breasted jacket with notched lapels, two buttons and princess seams front and back, cut to sit just over the high hip above a matching pencil or A-line skirt. Lightly structured with a fused front and a canvas chest piece, flap pockets and a clean ventless back. Fully lined in cupro.",
+  "design_details": [
+    "Notched lapels 7.5 cm wide with a 3 cm notch, roll to the top of two buttons",
+    "Two 24L buttons, 9 cm apart; womenswear wrap, wearer's right over left; gently rounded front corners",
+    "Front princess seams from mid-armhole over the bust to the hem; back princess seams from the armhole",
+    "Two flap pockets, 12 x 4.5 cm flaps, set into the princess seam line area",
+    "Two-piece sleeve, 3 kissing buttons at the cuff, slightly narrower than menswear for the line over a blouse",
+    "Hip length, 58 cm at CB, sits at the high hip so the skirt waistband is covered",
+    "Ventless back, CB seam for alteration"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"matrix(-1 0 0 1 300 0)\"><path d=\"M92 78 C78 86 70 104 66 136 L54 268 L80 272 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 268 L 220 272 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 260 L80 264\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 260 L 220 264\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"252\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"252\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"245\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"245\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"238\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"238\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 204 186 204 202 C208 236 216 244 220 274 L80 274 C84 244 92 236 96 202 C96 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M88 118 C106 140 112 170 110 202 C110 230 106 252 102 274\" stroke-width=\"1\"/><path d=\"M 212 118 C 194 140 188 170 190 202 C 190 230 194 252 198 274\" stroke-width=\"1\"/><path d=\"M144 172 L144 250 C144 264 138 271 128 274\"/><path d=\"M134 61 C142 65 158 65 166 61\" stroke-width=\"1\"/><path d=\"M137 100 L122 98 L112 92 C116 80 120 70 124 62 L134 61 Z\" fill=\"#fff\"/><path d=\"M 163 100 L 178 98 L 188 92 C 184 80 180 70 176 62 L 166 61 Z\" fill=\"#fff\"/><path d=\"M144 172 C128 142 112 144 106 120 L104 104 L120 102 L137 100 Z\" fill=\"#fff\"/><path d=\"M 156 172 C 172 142 188 144 194 120 L 196 104 L 180 102 L 163 100 Z\" fill=\"#fff\"/><circle cx=\"151\" cy=\"184\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"151\" cy=\"220\" r=\"3.5\" fill=\"#fff\"/><path d=\"M106 238 L134 236 L134 248 L107 250 Z\" fill=\"#fff\"/><path d=\"M 194 238 L 166 236 L 166 248 L 193 250 Z\" fill=\"#fff\"/><path d=\"M84 269 L126 269 M176 269 L216 269 M147 172 L147 250\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 78 C78 86 70 104 66 136 L54 268 L80 272 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 268 L 220 272 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 260 L80 264\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 260 L 220 264\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"252\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"252\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"245\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"245\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"238\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"238\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 204 186 204 202 C208 236 216 244 220 274 L80 274 C84 244 92 236 96 202 C96 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M76 120 C72 170 66 220 62 268\" stroke-width=\"1\"/><path d=\"M 224 120 C 228 170 234 220 238 268\" stroke-width=\"1\"/><path d=\"M120 62 C138 55 162 55 180 62 L186 76 C164 70 136 70 114 76 Z\" fill=\"#fff\"/><path d=\"M150 70 L150 274\" stroke-width=\"1\"/><path d=\"M98 118 C116 140 122 170 120 202 C118 236 116 244 114 274\" stroke-width=\"1\"/><path d=\"M 202 118 C 184 140 178 170 180 202 C 182 236 184 244 186 274\" stroke-width=\"1\"/><path d=\"M84 269 L216 269\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool crepe or fine wool suiting",
+      "composition": "100% wool, or wool with 2-3% elastane for comfort",
+      "weight": "~230-270 gsm",
+      "width_cm": 150,
+      "consumption": 1.45,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        60
+      ],
+      "alternatives": [
+        "Wool bouclé 350-450 gsm (generic, not a branded fantasy tweed); add 0.2 m and change to a cut-on facing",
+        "Silk/wool blend for evening",
+        "Cotton/wool gabardine"
+      ],
+      "notes": "Buy jacket and skirt from the same piece/lot so colour matches; the skirt is a separate piece spec."
+    },
+    {
+      "role": "lining",
+      "name": "Bemberg cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70-85 gsm",
+      "width_cm": 140,
+      "consumption": 1.35,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Silk twill or silk habotai (warmer, more fragile, +$20-60 per jacket)",
+        "Viscose twill (cheaper)"
+      ],
+      "notes": "Cut body and sleeve linings; sleeve lining may be a striped cupro if the client wants contrast."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible for facings, hems, pocket mouths and undercollar stand",
+      "composition": "cotton/polyester woven base, low-melt adhesive",
+      "weight": "~40-60 gsm",
+      "width_cm": 112,
+      "consumption": 0.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Test bond on the actual shell first: wool flannel and crepe can bubble or show strike-through."
+    },
+    {
+      "role": "chest piece",
+      "name": "Hair canvas chest piece",
+      "composition": "wool/goat hair/viscose",
+      "weight": "~180-220 gsm",
+      "width_cm": 150,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        32
+      ]
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing twill",
+      "composition": "100% cotton",
+      "weight": "~110-130 gsm",
+      "width_cm": 150,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    },
+    {
+      "role": "undercollar",
+      "name": "Wool melton or self-fabric undercollar",
+      "composition": "100% wool",
+      "weight": "~350-400 gsm",
+      "width_cm": 150,
+      "consumption": 0.1,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        40
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front buttons",
+      "spec": "24L real horn, corozo or plain gilt/silver-tone metal shank, no logo or crest",
+      "qty": 2,
+      "placement": "CF wearer's left front",
+      "est_cost_each": [
+        1.5,
+        6
+      ]
+    },
+    {
+      "name": "Cuff buttons",
+      "spec": "18L, matching front",
+      "qty": 6,
+      "placement": "3 per sleeve",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Anchor buttons",
+      "spec": "18L flat plastic inside facing",
+      "qty": 2,
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Spare buttons",
+      "spec": "One of each size",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        5
+      ]
+    },
+    {
+      "name": "Shoulder pads",
+      "spec": "Light set-in pads 0.5-0.7 cm",
+      "qty": 1,
+      "placement": "Pair",
+      "est_cost_each": [
+        2,
+        7
+      ]
+    },
+    {
+      "name": "Sleeve heads",
+      "spec": "Wool/felt sleeve head roll, 4 cm",
+      "qty": 1,
+      "placement": "Pair",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "10 mm cotton linen tape for roll line, front edge, armhole",
+      "qty": 3,
+      "placement": "Roll line, front edges, armholes (metres)",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 27 for seams; silk buttonhole twist and basting cotton for hand work",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at inside back neck; printed care/content label (fibre content, country of origin, RN/CA no. where required) in left inside seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Hanger loop",
+      "spec": "Self lining chain or woven tape, 6 cm",
+      "qty": 1,
+      "placement": "Inside back neck",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply for one-offs; nap one way. Cut jacket and its skirt from the same lot; mark face side."
+    },
+    {
+      "area": "Fronts",
+      "spec": "Fronts and side fronts fully fused with lightweight woven fusible (tested); canvas chest piece basted over; princess seams pressed open, clipped over the bust; roll line taped and eased 0.5 cm."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Flap pockets with jetted mouths 3 mm; flaps 4.5 cm deep, lined; set level across both fronts within 0.3 cm."
+    },
+    {
+      "area": "Front edge and collar",
+      "spec": "Facing in shell; front edge taped; edge understitched below the break and pick-stitched 0.5 cm along lapel and front (hand at atelier, machine pick-stitch in factory). Undercollar bias, felled or machine-joined."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Two-piece sleeve, 2.5-3 cm cap ease, set with sleeve head roll; faced 4 cm hem; mitred vent, 3 buttons kissing."
+    },
+    {
+      "area": "Back and lining",
+      "spec": "Back princess seams and CB seam pressed open; ventless. Lining bagged with 2 cm CB pleat and jump hems; inside welt pocket in left facing optional (base: none, keeps the line clean)."
+    },
+    {
+      "area": "Buttonholes and finish",
+      "spec": "Two keyhole buttonholes 2.2 cm and one lapel buttonhole; final press on a form with lapels rolled."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Buttoned, 2.5 cm below underarm, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Buttoned, 40 cm below HPS, doubled",
+      "base": 80,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem sweep",
+      "how": "Buttoned, along hem, doubled",
+      "base": 100,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB collar seam to hem",
+      "base": 58,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point along outer sleeve to hem",
+      "base": 59,
+      "tol": 0.7,
+      "grade": 0.6
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below underarm, doubled",
+      "base": 32,
+      "tol": 0.7,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Sleeve opening",
+      "how": "At hem, doubled",
+      "base": 25,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "I",
+      "name": "Lapel width",
+      "how": "Widest point, perpendicular to roll line",
+      "base": 7.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Top button position",
+      "how": "HPS to centre of top button",
+      "base": 36,
+      "tol": 0.7,
+      "grade": 0.7
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "two",
+      "choices": [
+        {
+          "id": "one",
+          "label": "One button at the waist",
+          "instructions": "Lower the break to the waist button; lengthen lapel and facing. Saves roughly $1.5-6 in materials/trims (not deducted by the costing tool; re-quote).",
+          "pom_delta": {
+            "J": 5
+          }
+        },
+        {
+          "id": "two",
+          "label": "Two buttons (base)"
+        },
+        {
+          "id": "collarless",
+          "label": "Collarless, edge-to-edge with hook and eye",
+          "instructions": "Remove lapels and collar; round neckline 2 cm below base of neck, faced; two concealed hook-and-eye pairs at CF; front edge pick-stitched. Saves roughly $2-8 in materials/trims (not deducted by the costing tool; re-quote).",
+          "pom_delta": {
+            "I": -7.5
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -30
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "high_hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped to waist",
+          "instructions": "Shorten 12 cm; omit pockets or move to welt pockets at the waist seam.",
+          "pom_delta": {
+            "D": -12,
+            "C": -14
+          },
+          "material_delta": -0.2,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "high_hip",
+          "label": "High hip (base)"
+        },
+        {
+          "id": "peplum",
+          "label": "Peplum at waist",
+          "instructions": "Cut through at the waist; add a circle-cut peplum 12 cm long; pockets become hidden in the waist seam.",
+          "pom_delta": {
+            "C": 40,
+            "D": 2
+          },
+          "material_delta": 0.35,
+          "labour_delta_minutes": 45
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Full length (base)"
+        },
+        {
+          "id": "three_quarter",
+          "label": "Three-quarter with turned cuff",
+          "instructions": "Shorten to mid-forearm; add a 6 cm self cuff; drop cuff buttons. Saves roughly $1-6 in materials/trims (not deducted by the costing tool; re-quote).",
+          "pom_delta": {
+            "F": -16,
+            "H": 2
+          },
+          "material_delta": -0.05,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~6 cm bust ease)"
+        },
+        {
+          "id": "easy",
+          "label": "Easy fit (+4 cm)",
+          "pom_delta": {
+            "A": 4,
+            "B": 5,
+            "C": 4,
+            "G": 1.5
+          },
+          "material_delta": 0.05
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Edge trim",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Plain edges (base)"
+        },
+        {
+          "id": "piping",
+          "label": "Contrast self-colour or tonal piping on lapel and front edge",
+          "instructions": "2 mm corded piping inserted in front edge and lapel seam; generic piping, not a branded braid or fringe.",
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            3,
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Navy",
+    "Ivory",
+    "Dove grey",
+    "Red",
+    "Camel"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across shoulder (shoulder point to shoulder point, over back)",
+    "Across back (10 cm below nape)",
+    "Across front (armhole crease to armhole crease)",
+    "Neck base",
+    "Nape to waist",
+    "HPS to bust point",
+    "Arm length (shoulder point over bent elbow to wrist bone)",
+    "Bicep (fullest, relaxed)",
+    "Wrist",
+    "Desired finished jacket length at CB",
+    "Posture notes and photos: shoulder slope, forward or erect stance, prominent shoulder blades, one shoulder lower"
+  ],
+  "labour_minutes": [
+    280,
+    390
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Dressmaker-tailor route. Toile fitting for the princess seams over the bust is essential; second fitting for sleeves and length with the skirt on."
+    },
+    "mtm_factory": {
+      "notes": "Suits a women's tailoring MTM line; send bust cup/HPS-to-bust-point with measurements because princess seams are fitted through the bust."
+    },
+    "bulk_factory": {
+      "notes": "Straightforward fused-front construction; fit risk is bust shaping across sizes. Approve on two cup sizes.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Princess seams smooth over the bust, no puckering or dimpling at the apex",
+    "Lapels and notches symmetric within 0.3 cm; roll stops at the top button",
+    "Buttoned, no drag lines from the buttons; hem level within 0.5 cm",
+    "Pocket flaps level and matched to the body grain",
+    "Sleeves hang without twist; buttons secure with a thread shank",
+    "Lining does not show at hem or cuffs; jump hems even",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean; brush and steam between wears; hang on a shaped hanger.",
+  "labels": "Main woven label at inside back neck facing; care/content label in left lining side seam.",
+  "packaging": "Shaped hanger with tissue in the sleeves; breathable garment bag, hung with its skirt.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The fitted notched-lapel skirt-suit jacket is a public-domain mid-century archetype. No branded fantasy tweed, chain-weighted hem, braid trim, logo or lion-head buttons, or other house signature trims; any piping option is plain corded piping."
+  },
+  "open_questions": [
+    "Matching skirt shape (pencil or A-line) is a separate piece; confirm it is ordered from the same lot.",
+    "Inside pocket or not: some clients prefer a clean lining for a slimmer line."
+  ]
+}

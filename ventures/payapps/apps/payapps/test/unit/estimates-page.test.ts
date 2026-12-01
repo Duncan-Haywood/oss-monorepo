@@ -56,15 +56,25 @@ it("reads cost lines and skips empty rows", () => {
   });
 });
 
-it("keeps the sub's name on a subcontract line only", () => {
+it("keeps the sub's or supplier's name on subcontract, material and equipment lines only", () => {
   const r = parseLines([
     row({ category: "subcontract", vendor: "  Acme   Insulation ", quantity: "1", unit: "LS" }),
-    // A name typed before the category changed away from subcontract is not sent.
+    // A name typed before the category changed to labor or other is not sent.
     row({ category: "labor", vendor: "Acme Insulation" }),
     row({ category: "subcontract", vendor: "   ", quantity: "1" }),
+    row({ category: "material", vendor: " ABC  Supply" }),
+    row({ category: "equipment", vendor: "Sunbelt Rentals" }),
+    row({ category: "other", vendor: "Permit office" }),
   ]);
   if (!("lines" in r)) throw new Error("expected lines");
-  expect(r.lines.map((l) => l.vendor)).toEqual(["Acme Insulation", null, null]);
+  expect(r.lines.map((l) => l.vendor)).toEqual([
+    "Acme Insulation",
+    null,
+    null,
+    "ABC Supply",
+    "Sunbelt Rentals",
+    null,
+  ]);
 });
 
 it("names the first line that does not read", () => {

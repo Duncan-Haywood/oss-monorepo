@@ -14,6 +14,8 @@ import { launchState } from "../src/launch.mjs";
 import {
   buildNcrLogWorkbook,
   COLUMNS,
+  COST_FIRST_ROW,
+  COST_MONTHS,
   NCR_LOG_FILE,
   NCR_LOG_PATH,
   NCR_ROWS,
@@ -85,10 +87,14 @@ const decided = (d) => ({ disposition: d, dispBy: "Pat", dispOn: excelDate(iso(-
 
 const NCRS = [
   [n("N-1"), STATUS_TEXT.awaiting_disposition, 40],
-  [n("N-2", decided("Rework")), STATUS_TEXT.awaiting_reinspection, 40],
+  [n("N-2", { ...decided("Rework"), cost: 45 }), STATUS_TEXT.awaiting_reinspection, 40],
   [n("N-3", { ...decided("Repair"), reOn: excelDate(iso(-38)) }), STATUS_TEXT.ready_to_close, 40],
-  [n("N-4", decided("Scrap")), STATUS_TEXT.ready_to_close, 40],
-  [n("N-5", { ...decided("Scrap"), qty: 5, closed: excelDate(iso(-30)) }), STATUS_TEXT.closed, 10],
+  [n("N-4", { ...decided("Scrap"), cost: 120.5 }), STATUS_TEXT.ready_to_close, 40],
+  [
+    n("N-5", { ...decided("Scrap"), qty: 5, closed: excelDate(iso(-30)), cost: 300 }),
+    STATUS_TEXT.closed,
+    10,
+  ],
   [n("N-6", { found: excelDate(iso(-5)) }), STATUS_TEXT.awaiting_disposition, 5],
   // Found over a year ago: on the log, not in the twelve-month counts.
   [
@@ -97,6 +103,7 @@ const NCRS = [
       found: excelDate(iso(-500)),
       dispOn: excelDate(iso(-499)),
       closed: excelDate(iso(-498)),
+      cost: 999,
     }),
     STATUS_TEXT.closed,
     2,
@@ -194,10 +201,36 @@ test("LibreOffice works out each NCR's status, days open and the Summary to the 
     assert.equal(Number(f("Pieces dispositioned rework (twelve months)")), 2);
     assert.equal(Number(f("Pieces dispositioned use as is (twelve months)")), 0);
     assert.match(f("What an auditor would ask about first"), /^NCRs with no disposition/);
+    // Cost: the three costed NCRs of the last twelve months (N-7's 999 is older), by disposition.
+    assert.equal(Number(f("Cost recorded in the last twelve months")), 465.5);
+    assert.equal(Number(f("NCRs found in the last twelve months with a cost recorded")), 3);
+    assert.equal(Number(f("Cost dispositioned scrap (twelve months)")), 420.5);
+    assert.equal(Number(f("Cost dispositioned rework (twelve months)")), 45);
+    assert.equal(Number(f("Cost dispositioned repair (twelve months)")), 0);
+    // Month by month: all of it in the month 40 days back, nothing in the other eleven.
+    const summaryRows = read("filled", "Summary").split("\n").map(parse);
+    const months = summaryRows
+      .slice(COST_FIRST_ROW - 1, COST_FIRST_ROW - 1 + COST_MONTHS)
+      .map((r) => Number(r[1]));
+    assert.equal(months.length, COST_MONTHS);
+    assert.ok(
+      months.every((x) => Number.isFinite(x)),
+      `months: ${months}`,
+    );
+    const back = new Date(Date.now() - 40 * DAY);
+    const now = new Date();
+    const monthsBack =
+      (now.getFullYear() - back.getFullYear()) * 12 + now.getMonth() - back.getMonth();
+    const want = Array.from({ length: COST_MONTHS }, (_, k) =>
+      k === COST_MONTHS - 1 - monthsBack ? 465.5 : 0,
+    );
+    assert.deepEqual(months, want);
 
     const b = sum("blank");
     assert.equal(Number(b("NCRs on the log")), 0);
     assert.match(b("What an auditor would ask about first"), /^The log is empty/);
+    assert.equal(Number(b("Cost recorded in the last twelve months")), 0);
+    assert.equal(Number(b("NCRs found in the last twelve months with a cost recorded")), 0);
     const blankLines = read("blank", "NCR log").split("\n").filter(Boolean).map(parse);
     for (const cells of blankLines.slice(1))
       assert.ok(
