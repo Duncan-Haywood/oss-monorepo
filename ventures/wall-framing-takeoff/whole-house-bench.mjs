@@ -26,7 +26,7 @@ export function nominal(size) {
 export const boardFeet = (size, inches, qty = 1) => { const { t, w } = nominal(size); return (t * w * inches * qty) / 144; };
 
 const FLOOR_KINDS = /floor|rim board|joist$|trimmer|tail joist/;
-const ROOF_KINDS = /rafter|ridge|ceiling joist|collar|fly rafter|lookout|barge/;
+const ROOF_KINDS = /rafter|ridge|ceiling joist|collar|fly rafter|lookout|barge|rake/;
 /** Which part of the house a cut piece belongs to, from its kind. */
 export function part(kind) {
   if (ROOF_KINDS.test(kind)) return "roof";

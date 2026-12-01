@@ -9,7 +9,7 @@ import { run } from "./roof-framing-guide-bench.mjs";
 
 const out = await run();
 
-test("gable at 16 in: the rafter rule is exact, the lumber is 143 boards", () => {
+test("gable at 16 in: the rafter rule is exact, the lumber is 149 boards with the rake framed", () => {
   const g = out.gable;
   assert.equal(g.rise, 56);
   assert.equal(g.rafters, 62);
@@ -20,19 +20,23 @@ test("gable at 16 in: the rafter rule is exact, the lumber is 143 boards", () =>
   assert.equal(g.ceilingJoists, 62);
   assert.equal(g.collarTies, 16);
   assert.equal(g.collarLength, 145.5);
-  assert.deepEqual(g.boards, { "2x8": { 16: 62 }, "2x10": { 12: 1, 16: 2 }, "2x6": { 16: 62 }, "2x4": { 14: 16 } });
-  assert.equal(g.totalBoards, 143);
-  assert.equal(g.boardFeet, 2252);
+  assert.deepEqual(g.boards, { "2x8": { 14: 1, 16: 67 }, "2x10": { 12: 1, 16: 2 }, "2x6": { 16: 62 }, "2x4": { 14: 16 } });
+  assert.equal(g.totalBoards, 149);
+  assert.equal(g.boardFeet, 2346);
+  // the rake overhang (2026-12-01): 4 barges of the common's length and 8 ladder blocks on each
+  assert.equal(g.pieces["barge rafter"], 4);
+  assert.equal(g.pieces["rake ladder block"], 32);
+  assert.ok(g.cuts.includes("32 x 2x8 10.5 rake ladder block"));
   assert.deepEqual(g.birdsmouth, { plumb: 1.167, notch: 1.107, fraction: 0.153, maxBearing: 5.73, ok: true });
 });
 
-test("gable at 24 in: 42 rafters, 98 boards", () => {
+test("gable at 24 in: 42 rafters, 104 boards", () => {
   const g = out.at24;
   assert.equal(g.rafters, 42);
   assert.equal(g.rule.rafters, 42);
   assert.equal(g.collarTies, 11);
-  assert.equal(g.totalBoards, 98);
-  assert.equal(g.boardFeet, 1542);
+  assert.equal(g.totalBoards, 104);
+  assert.equal(g.boardFeet, 1636);
 });
 
 test("steeper pitches: 6:12 needs 18 footers; 8:12 and 12:12 fail the notch until the rafter is deeper", () => {
@@ -52,7 +56,8 @@ test("steeper pitches: 6:12 needs 18 footers; 8:12 and 12:12 fail the notch unti
   assert.equal(out.pitch12x12.birdsmouth.fraction, 0.22);
   assert.equal(out.pitch12x12.birdsmouth.ok, true);
   assert.equal(out.pitch12x12.collarLength, 49.5);
-  assert.deepEqual(out.pitch12x12.boards["2x12"], { 20: 1, 22: 62, 24: 1 });
+  assert.deepEqual(out.pitch12x12.boards["2x12"], { 22: 53, 24: 15 });
+  assert.equal(out.pitch6long.boards["2x8"][18], 66); // 62 rafters and 4 barges
 });
 
 test("trusses: 21 at 24 in, no rafter lumber", () => {
@@ -80,8 +85,10 @@ test("L-shaped house: valleys, valley jacks and the wing's own ridge", () => {
   assert.deepEqual(w.wing, { rafters: 24, jacks: 16, valleys: [191.8125, 191.8125], ridges: [188, 136], ceilingJoists: 24, collarTies: 6 });
   assert.equal(w.pieces.rafter, 45);
   assert.equal(w.pieces["valley jack rafter"], 33);
-  assert.equal(w.totalBoards, 201);
-  assert.equal(w.boardFeet, 2960);
+  assert.equal(w.totalBoards, 207);
+  assert.equal(w.boardFeet, 3084);
+  assert.equal(w.pieces["barge rafter"], 6);
+  assert.equal(w.pieces["rake ladder block"], 44);
   assert.ok(w.notes.some((n) => n.startsWith("Wing ceiling joists are two pieces")));
   assert.ok(!w.notes.some((n) => n.includes("Ceiling joists are Wing")));
 });
