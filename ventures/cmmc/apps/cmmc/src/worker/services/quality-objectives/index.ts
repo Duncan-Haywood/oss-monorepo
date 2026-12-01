@@ -12,6 +12,7 @@ import {
   feedSource,
   isGaugeFeed,
   isNcrFeed,
+  isReceiptFeed,
   MAX_OBJECTIVE_RESULTS,
   MAX_OBJECTIVES_PER_ORG,
   MISSED_RUN_FOR_CA,
@@ -37,6 +38,7 @@ import { assertQualityPlan } from "../billing";
 import { feedCalibrations } from "../calibration";
 import { insertCorrectiveAction } from "../internal-audits";
 import { listNcrRows } from "../nonconforming";
+import { feedReceipts } from "../suppliers/receipts";
 
 export type ObjectiveRow = typeof qualityObjective.$inferSelect;
 export type ObjectiveInput = Omit<QualityObjectiveFields, "retiredOn"> & {
@@ -73,11 +75,12 @@ async function syncFed(ctx: AppContext, orgId: string, rows: ObjectiveRow[]) {
   const fed = rows.filter((r) => r.feed !== "manual");
   if (!fed.length) return rows;
   // Read only the records some objective feeds from.
-  const [ncrs, calibrations] = await Promise.all([
+  const [ncrs, calibrations, receipts] = await Promise.all([
     fed.some((r) => isNcrFeed(r.feed)) ? listNcrRows(ctx, orgId) : [],
     fed.some((r) => isGaugeFeed(r.feed)) ? feedCalibrations(ctx, orgId) : [],
+    fed.some((r) => isReceiptFeed(r.feed)) ? feedReceipts(ctx, orgId) : [],
   ]);
-  const sources: FeedSources = { ncrs, calibrations };
+  const sources: FeedSources = { ncrs, calibrations, receipts };
   const on = today(ctx);
   const synced = new Map<string, MonthlyResult[]>();
   for (const r of fed) {
