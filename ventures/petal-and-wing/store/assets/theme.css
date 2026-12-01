@@ -1,5 +1,5 @@
-/* Petal & Wing design system
- * Soft blush, ivory and deep plum. Serif display, clean sans body.
+/* Für Leya design system
+ * Rose pink on cream and white, with blush washes. Serif display, clean sans body.
  * Fonts are optional: pages may add the Google Fonts <link> shown in
  * store/STYLE.md; without it the system serif/sans stacks are used.
  * Documentation and HTML snippets: store/STYLE.md
@@ -10,13 +10,13 @@
   color-scheme: light;
 
   /* palette */
-  --pw-ivory: #fbf7f2;
-  --pw-blush-50: #fbf0ee;
-  --pw-blush-100: #f5e1de;
-  --pw-blush-300: #e6b9b3;
-  --pw-plum-700: #5a2a4e;
-  --pw-plum-800: #47203e;
-  --pw-ink-900: #2a2027;
+  --pw-ivory: #fff9f4;        /* cream */
+  --pw-blush-50: #fdeef1;
+  --pw-blush-100: #fbe1e9;
+  --pw-blush-300: #f2b8ca;
+  --pw-plum-700: #b83a6a;      /* rose: 5.2:1 on cream, white text 5.45:1 */
+  --pw-plum-800: #8e2550;
+  --pw-ink-900: #3a2430;
   --pw-sage: #5f7a64;
   --pw-gold: #a5813f;        /* decoration only: 3.4:1 on ivory, too low for text */
   --pw-rose-err: #a3343f;
@@ -25,12 +25,12 @@
   --bg: var(--pw-ivory);
   --bg-tint: var(--pw-blush-50);
   --surface: #ffffff;
-  --surface-2: #fdfaf7;
+  --surface-2: #fffcfa;
   --ink: var(--pw-ink-900);
-  --ink-soft: #5e5159;
-  --muted: #776a72;          /* 4.9:1 on --bg */
-  --line: #eadfd9;
-  --line-strong: #d6c6bf;
+  --ink-soft: #5e4653;
+  --muted: #6f5866;          /* 6.2:1 on --bg */
+  --line: #f2dce2;
+  --line-strong: #e7c3ce;
   --accent: var(--pw-plum-700);
   --accent-hover: var(--pw-plum-800);
   --accent-ink: #ffffff;
@@ -40,13 +40,13 @@
   --success: #4d6652;        /* 4.5:1+ on --success-soft; --pw-sage is decoration only */
   --success-soft: #e7efe7;
   --warning: #8a5a12;
-  --warning-soft: #f8ecd7;
+  --warning-soft: #fcf1e6;   /* cream; --warning text 5.9:1 on it */
   --danger: var(--pw-rose-err);
   --danger-soft: #f8e3e4;
-  --focus: #9a4c84;
+  --focus: #c2457a;
   --flat-bg: #ffffff;        /* flat sketches are drawn dark-on-white */
-  --flat-ink: #2a2027;
-  --overlay: rgba(42, 32, 39, 0.42);
+  --flat-ink: #3a2430;
+  --overlay: rgba(58, 36, 48, 0.42);
 
   /* type */
   --font-display: "Cormorant Garamond", "Cormorant", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
@@ -76,12 +76,12 @@
   --maxw: 1200px;
   --maxw-text: 68ch;
   --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  --r-md: 14px;
+  --r-lg: 22px;
   --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(71, 32, 62, 0.06), 0 1px 1px rgba(71, 32, 62, 0.04);
-  --shadow-2: 0 6px 20px -8px rgba(71, 32, 62, 0.18), 0 2px 6px rgba(71, 32, 62, 0.06);
-  --shadow-3: 0 24px 60px -20px rgba(71, 32, 62, 0.35);
+  --shadow-1: 0 1px 2px rgba(184, 58, 106, 0.07), 0 1px 1px rgba(184, 58, 106, 0.04);
+  --shadow-2: 0 10px 28px -12px rgba(184, 58, 106, 0.28), 0 2px 6px rgba(184, 58, 106, 0.06);
+  --shadow-3: 0 28px 64px -24px rgba(184, 58, 106, 0.38);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 160ms;
   --header-h: 60px;
@@ -620,3 +620,87 @@ dialog.dialog[open] { animation: pw-rise 220ms var(--ease); }
   body { background: #fff; color: #000; }
   .card, .table-wrap { break-inside: avoid; box-shadow: none; }
 }
+
+/* ---------- Für Leya skin: pink, cream and white (2026-12-01) ----------
+ * Owner: "make the ui pretty and pink and cream/white". Layered last so the
+ * component rules above stay the structure; this only dresses them.
+ */
+:root { --pw-petal: #f7c9d8; --pw-cream-deep: #fbefe4; }
+body {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, color-mix(in srgb, var(--bg-tint) 80%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, color-mix(in srgb, var(--pw-cream-deep) 70%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1, h2, .display { letter-spacing: -0.01em; }
+h1 em, h2 em, .display em { font-style: italic; color: var(--accent); }
+.eyebrow { color: var(--accent); }
+
+.site-header {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.01em; }
+.nav__link { border-radius: var(--r-pill); }
+
+.hero {
+  position: relative;
+  padding-block: var(--s-8) var(--s-7);
+  background:
+    radial-gradient(60% 80% at 85% 20%, color-mix(in srgb, var(--pw-petal) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--bg-tint) 60%, var(--bg)) 100%);
+  overflow: hidden;
+}
+.hero h1 { font-size: clamp(2.6rem, 1.8rem + 3.4vw, 4.4rem); line-height: 1.05; }
+
+.section--tint {
+  background: linear-gradient(180deg, var(--bg-tint), color-mix(in srgb, var(--bg-tint) 40%, var(--bg)));
+}
+.ornament { color: var(--blush); }
+
+.btn { border-radius: var(--r-pill); font-weight: 500; letter-spacing: 0.01em;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.btn--primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.btn--primary:hover { background: var(--accent-hover); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 80%, transparent); }
+.btn:not(.btn--primary):not(.btn--ghost):not(.btn--soft):not(.btn--danger) { background: var(--surface); }
+
+.card {
+  border-radius: var(--r-lg);
+  border-color: var(--line);
+  background: var(--surface);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+a.card:hover, .card--link:hover, .card:has(> a:hover) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+  border-color: var(--line-strong);
+}
+.card__media { background: linear-gradient(180deg, var(--pw-blush-50), var(--surface)); }
+.card__title { font-size: 1.3rem; }
+.price__amount { color: var(--accent-hover); }
+
+.chip { border-radius: var(--r-pill); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+}
+.badge--accent { background: var(--pw-petal); color: var(--pw-plum-800); }
+
+.site-footer {
+  background: linear-gradient(180deg, var(--bg), var(--pw-blush-50));
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .btn { transition: none; }
+  a.card:hover, .card--link:hover, .card:has(> a:hover) { transform: none; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --pw-petal: #5a2b40; --pw-cream-deep: #231a20; --pw-blush-50: #22181e; }
+}
+:root[data-theme="dark"] { --pw-petal: #5a2b40; --pw-cream-deep: #231a20; --pw-blush-50: #22181e; }

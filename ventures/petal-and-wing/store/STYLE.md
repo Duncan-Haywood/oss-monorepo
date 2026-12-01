@@ -1,4 +1,4 @@
-# Petal & Wing style guide
+# Für Leya style guide
 
 Everything lives in one file, `store/assets/theme.css`. Plain CSS, no build step and no
 framework. Each page loads it first:
@@ -11,8 +11,10 @@ framework. Each page loads it first:
 
 ## Mood
 
-The look is refined and calm, with no shouting. The page sits on ivory with blush tints. Deep
-plum is the one accent colour. Headings use a high-contrast serif (Cormorant Garamond, falling
+The look is pretty and soft: rose pink on cream and white, with blush washes (owner,
+2026-12-01: "make the ui pretty and pink and cream/white"). The page sits on cream with
+blush gradients; rose pink (`#b83a6a`) is the one accent colour, used for actions, links and
+prices. Pills for buttons and chips, large rounded cards that lift on hover. Headings use a high-contrast serif (Cormorant Garamond, falling
 back to Palatino or Georgia). Body text uses a clean sans (Inter, falling back to system-ui).
 Corners are generous, shadows are soft, and space does more work than lines. The motifs are
 a petal-shaped dot in the AI badge and the `.ornament` divider (a centred petal between two
