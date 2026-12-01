@@ -140,7 +140,7 @@
   <section class="card" aria-labelledby="h-walls">
     <h2 id="h-walls">2. Walls</h2>
     <p class="note">"Corner at start" adds corner backing at the start end. "Walls meet at" lists where other walls tee into this one (comma-separated positions), which adds backing there. "Butts into" is optional and used with the corner-lap setting: <code>Front @ 14'</code> means this wall's start ends against wall Front 14' along it (add <code>end</code> for its far end); its cap plate then runs over that wall and that wall's cap is cut for it.</p>
-    <table class="edit"><thead><tr><th>Name</th><th>Length</th><th>Studs</th><th>Treated bottom plate</th><th>Corner at start</th><th>Walls meet at</th><th>Butts into (tee lap)</th><th>Gable pitch (rise per 12 in)</th><th>Gable peak at</th><th>Partition (no sheathing)</th><th>Free ends (drywall bead)</th><th>Steps (position : stud length, ...)</th><th></th></tr></thead><tbody id="walls"></tbody></table>
+    <table class="edit"><thead><tr><th>Name</th><th>Length</th><th>Studs</th><th>Treated bottom plate</th><th>Corner at start</th><th>Walls meet at</th><th>Butts into (tee lap)</th><th>Gable pitch (rise per 12 in)</th><th>Gable peak at</th><th>Gable vent (W x H, platform gable)</th><th>Partition (no sheathing)</th><th>Free ends (drywall bead)</th><th>Steps (position : stud length, ...)</th><th></th></tr></thead><tbody id="walls"></tbody></table>
     <button type="button" class="secondary" id="addWall">Add a wall</button>
   </section>
 
@@ -742,7 +742,20 @@
       if (!t) return {};
       const pitch = Number(t);
       if (!(pitch > 0 && pitch <= 24)) { bad.push(`Wall ${w.id}, gable pitch: write the rise per 12 in of run, more than 0 and at most 24 (6 means 6:12).`); return {}; }
-      return { gable: { pitch, ...(String(w.peak || "").trim() ? { peak: L(w.peak, `wall ${w.id}, gable peak`) } : {}), ...($("#gableFraming").value === "platform" ? { framing: "platform" } : {}) } };
+      const gable = { pitch, ...(String(w.peak || "").trim() ? { peak: L(w.peak, `wall ${w.id}, gable peak`) } : {}), ...($("#gableFraming").value === "platform" ? { framing: "platform" } : {}) };
+      // gable vent "18 x 24" (rough width x height, centred under the peak), optional "@ 12" sill above the gable bottom plate
+      const v = String(w.vent ?? "").trim();
+      if (v) {
+        const m = v.match(/^(.+?)\s*[x×]\s*(.+?)(?:\s*@\s*(.+))?$/i);
+        if (!m) bad.push(`Wall ${w.id}, gable vent: write the rough opening as  18 x 24  (width x height, centred under the peak), with  @ 12  for its sill above the gable bottom plate.`);
+        else {
+          const width = L(m[1], `wall ${w.id}, gable vent width`);
+          const height = L(m[2], `wall ${w.id}, gable vent height`);
+          const peak = gable.peak ?? L(w.length, `wall ${w.id}, length`) / 2;
+          gable.openings = [{ label: "gable vent", offset: Math.round((peak - width / 2) * 16) / 16, width, height, ...(m[3] ? { bottom: L(m[3], `wall ${w.id}, gable vent sill`) } : {}) }];
+        }
+      }
+      return { gable };
     }
 
     // "10 ft : 6 ft, 20 ft : 9 ft": where each step starts along the wall and the stud length from there on; blank: a level wall
@@ -762,7 +775,7 @@
 
     function fromPlan(plan) {
       return {
-        walls: plan.walls.map((w) => ({ id: w.id, length: len(w.length), stud: w.stud || "2x4", treatedPlate: Boolean(w.treatedPlate), corner: Boolean(w.corner), tees: (w.tees || []).map(len).join(", "), tee: w.tee ? `${w.tee.wall} @ ${len(w.tee.at)}${w.tee.end === "end" ? " end" : ""}` : "", gable: w.gable ? String(w.gable.pitch) : "", peak: w.gable?.peak !== undefined ? len(w.gable.peak) : "", partition: w.sheathed === false, freeEnds: String(w.freeEnds || 0), steps: (w.steps || []).map((s) => `${len(s.at)} : ${len(s.studLength)}`).join(", ") })),
+        walls: plan.walls.map((w) => ({ id: w.id, length: len(w.length), stud: w.stud || "2x4", treatedPlate: Boolean(w.treatedPlate), corner: Boolean(w.corner), tees: (w.tees || []).map(len).join(", "), tee: w.tee ? `${w.tee.wall} @ ${len(w.tee.at)}${w.tee.end === "end" ? " end" : ""}` : "", gable: w.gable ? String(w.gable.pitch) : "", peak: w.gable?.peak !== undefined ? len(w.gable.peak) : "", vent: w.gable?.openings?.length ? `${len(w.gable.openings[0].width)} x ${len(w.gable.openings[0].height)}${w.gable.openings[0].bottom !== undefined ? ` @ ${len(w.gable.openings[0].bottom)}` : ""}` : "", partition: w.sheathed === false, freeEnds: String(w.freeEnds || 0), steps: (w.steps || []).map((s) => `${len(s.at)} : ${len(s.studLength)}`).join(", ") })),
         openings: plan.walls.flatMap((w) => (w.openings || []).map((o) => ({ wall: w.id, kind: o.kind, label: o.label || "", offset: len(o.offset), width: len(o.width), height: len(o.height), headerHeight: o.headerHeight ? len(o.headerHeight) : "", header: o.header || "2x10", plies: o.headerPlies ?? "", jacks: o.jacks ?? 1, sillPlies: o.sillPlies }))),
         stock: plan.stock.map((s) => ({ size: s.size, length: len(s.length), price: s.price, label: s.label || "" })),
         settings: { gableFraming: plan.walls.some((w) => w.gable?.framing === "platform") ? "platform" : "", studLength: plan.studLength, spacing: plan.studSpacing, headerHeight: plan.defaultHeaderHeight, lap: plan.topPlateLap, kerf: plan.kerf, cornerStuds: plan.cornerExtraStuds, teeStuds: plan.teeExtraStuds, blockRows: plan.blocking?.rows || 0, fire: Boolean(plan.blocking?.fire), plateLaps: Boolean(plan.plateLaps), cullPct: plan.culls?.pct ? Math.round(plan.culls.pct * 1000) / 10 : 0, advFrame: plan.advanced ? (plan.advanced.singleTopPlate ? "single" : plan.advanced.twoStudCorners && plan.advanced.ladderTees ? "both" : plan.advanced.twoStudCorners ? "corners" : plan.advanced.ladderTees ? "tees" : "") : "" },
@@ -1131,6 +1144,7 @@
         <td>${f("walls", i, "tee", w.tee, `Wall ${i + 1} wall it butts into, position and end`)}</td>
         <td>${f("walls", i, "gable", w.gable, `Wall ${i + 1} gable pitch`, 'placeholder="level"')}</td>
         <td>${f("walls", i, "peak", w.peak, `Wall ${i + 1} gable peak position`, 'placeholder="middle"')}</td>
+        <td>${f("walls", i, "vent", w.vent, `Wall ${i + 1} gable vent rough opening, width x height`, 'placeholder="none"')}</td>
         <td>${chk("walls", i, "partition", w.partition, `Wall ${i + 1} is an interior partition without sheathing`)}</td>
         <td>${sel("walls", i, "freeEnds", String(w.freeEnds || 0), ["0", "1", "2"], `Wall ${i + 1} free ends, where the wall ends without meeting another wall`)}</td>
         <td>${f("walls", i, "steps", w.steps, `Wall ${i + 1} steps, position and stud length`, 'placeholder="level"')}</td>
@@ -1717,7 +1731,7 @@
         later(run, 0);
       }
     });
-    $("#addWall").addEventListener("click", () => { ui.walls.push({ id: `Wall ${ui.walls.length + 1}`, length: "12'", stud: "2x4", treatedPlate: false, corner: false, tees: "", tee: "", gable: "", peak: "", partition: false, freeEnds: "0", steps: "" }); renderAll(); later(run, 0); });
+    $("#addWall").addEventListener("click", () => { ui.walls.push({ id: `Wall ${ui.walls.length + 1}`, length: "12'", stud: "2x4", treatedPlate: false, corner: false, tees: "", tee: "", gable: "", peak: "", vent: "", partition: false, freeEnds: "0", steps: "" }); renderAll(); later(run, 0); });
     $("#addOpening").addEventListener("click", () => { ui.openings.push({ wall: ui.walls[0]?.id || "", kind: "window", label: "", offset: "24", width: "36", height: "48", headerHeight: "", header: "2x10", plies: "", jacks: 1 }); renderOpenings(); later(run, 0); });
     $("#addStock").addEventListener("click", () => { ui.stock.push({ size: "2x4", length: "8'", price: 8, label: "" }); renderStock(); });
     $("#priceListFile").addEventListener("change", async (e) => {
@@ -1795,7 +1809,7 @@
     $("#sheathR").addEventListener("change", () => run());
     $("#run").addEventListener("click", () => { if (run()) record("takeoff_run"); });
     $("#example").addEventListener("click", () => { if (load(samplePlan())) { record("example_loaded"); $("#status").textContent = "Example: an invented 40 x 28 ft ranch, not a real plan."; } });
-    $("#clear").addEventListener("click", () => { ui.walls = [{ id: "Wall 1", length: "12'", stud: "2x4", treatedPlate: false, corner: false, tees: "", tee: "", gable: "", peak: "", partition: false, freeEnds: "0", steps: "" }]; ui.openings = []; renderAll(); run(); $("#status").textContent = "Started an empty plan with one wall."; });
+    $("#clear").addEventListener("click", () => { ui.walls = [{ id: "Wall 1", length: "12'", stud: "2x4", treatedPlate: false, corner: false, tees: "", tee: "", gable: "", peak: "", vent: "", partition: false, freeEnds: "0", steps: "" }]; ui.openings = []; renderAll(); run(); $("#status").textContent = "Started an empty plan with one wall."; });
     $("#wallPick").addEventListener("change", showWall);
     const download = (name, type, text) => {
       const a = document.createElement("a");
