@@ -37,7 +37,7 @@ export function planOrder(event) {
       add(c.budget, 'ship', b.shipping || 0);
     } else if (line.kind === 'apparel') {
       // each garment category usually has its own maker: dress, shoes, coat, knitwear (hat/gloves/socks)
-      const key = APPAREL_CHAIN[line.category] || 'dress';
+      const key = Object.hasOwn(APPAREL_CHAIN, line.category) ? APPAREL_CHAIN[line.category] : 'dress';
       const c = (chains[key] ||= { kind: key, lines: [], budget: {} });
       c.lines.push(line.lineId);
       add(c.budget, 'make', (b.subtotal || 0) - (b.shipping || 0));
