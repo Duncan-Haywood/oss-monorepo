@@ -352,7 +352,7 @@ Give each schedule-of-values line a cost budget from your bid, then enter or pas
 - Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine
 - When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it
 - Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments
-- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes
+- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes. Typing a new PO, subcontract or cost, the vendor box suggests those names and offers your spelling of a typed one
 - A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit
 - CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement
 - Crew plan and up
@@ -1500,7 +1500,7 @@ Give each schedule-of-values line a cost budget from your bid, then enter or pas
 - Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine
 - When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it
 - Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments
-- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes
+- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes. Typing a new PO, subcontract or cost, the vendor box suggests those names and offers your spelling of a typed one
 - A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit
 - CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement
 - Crew plan and up
@@ -2515,7 +2515,7 @@ Built · in testing
 
 # Contractor's licenses and compliance documents, kept with your pay apps
 
-Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has.
+Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has. The OSHA 300A itself comes from the injury log PayApps keeps: the log's totals, your establishment and the executive's certification on one page to sign and post from February 1 to April 30, marked as a draft while anything it needs is missing.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
 

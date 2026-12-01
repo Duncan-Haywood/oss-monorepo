@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { osha300aFileName, osha300aPdf } from "../../services/export/osha-300a-pdf";
 import {
   createOshaCase,
   deleteOshaCase,
@@ -39,6 +40,21 @@ routes.get("/:year{[0-9]{4}\\.csv}", async (c) => {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="osha-300-log-${year}.csv"`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+});
+
+// The year's 300A summary as a page to certify and post (services/export/osha-300a-pdf.ts). Totals
+// only, no names, but still behind the editor gate with the rest of the log.
+routes.get("/:year{[0-9]{4}-300a\\.pdf}", async (c) => {
+  const year = parseYear(c.req.param("year").slice(0, 4), 0);
+  const pdf = osha300aPdf(await oshaLog(c.var.ctx, c.var.tenant.orgId, year));
+  return new Response(pdf.slice().buffer, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${osha300aFileName(year)}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

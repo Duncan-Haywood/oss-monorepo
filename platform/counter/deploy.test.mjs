@@ -50,6 +50,11 @@ test('Caddy is built from the pinned module with x/net >= 0.62.0, not pulled as 
   assert.match(d, /^USER caddy$/m);
   assert.match(d, /setcap cap_net_bind_service=\+ep \/usr\/bin\/caddy/);
   assert.match(d, /XDG_DATA_HOME=\/data/);
+  // alerts #1853-#1856: the runtime stage pulls Alpine's security fixes
+  // (OpenSSL 3.5.9-r2) ahead of a rebuilt base, before anything else installs.
+  const runtime = d.slice(d.lastIndexOf('\nFROM '));
+  const firstRun = runtime.match(/^RUN\s+(.*)$/m);
+  assert.ok(firstRun && /^apk upgrade --no-cache\b/.test(firstRun[1]), 'runtime stage must start with apk upgrade --no-cache');
   const mod = read('caddy/go.mod');
   assert.match(mod, /github\.com\/caddyserver\/caddy\/v2 v2\.\d+\.\d+/);
   const net = mod.match(/^replace golang\.org\/x\/net => golang\.org\/x\/net v0\.(\d+)\.\d+$/m)
