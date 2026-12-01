@@ -28,21 +28,42 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Duplicate re-land: PR #21000 landed by another run while this run's re-land (#21087) waited in a starved CI queue."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "The re-land recipe for another session's stalled PR had no claim step, so two runs re-landed #21000 at once; fixed in this PR."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Finish first' only treated a PR as re-landed when a newer title named its number or the exact same [slug]; a [slug-reland] title or a reland claim was invisible. Fixed in this PR."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md",
+      "issue": "Every PR prepends to the top of Done, so a PR waiting on CI re-conflicts with each merge to main (three times in this run)."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/ventures/prompt-1.md",
-      "why": "No new post or agent doc: this run re-lands another session's finished bet #2 feature (PR #21000), whose docs/QUICKBOOKS.md section and ROADMAP entry already carry the write-up.",
-      "did": "Followed roadmap_claim --bets 'Finish first' and re-landed the stalled PR instead of starting new work.",
-      "result": "Feature reaches main; no duplicate write-up."
+      "why": "The venture work became a duplicate; the run's landed deliverable is a process fix to the routing tool that caused the duplicate.",
+      "did": "Shipped the roadmap_claim.py reland-claim fix and land-your-work.md step in the same PR.",
+      "result": "Later runs see the claim line and skip PRs another run is re-landing."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No post: a tooling fix with no reader-facing content; the run record and docstrings carry the why.",
+      "did": "Docstrings + test + run record.",
+      "result": "n/a"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets listed PR #21000 (jobshop-quote QuickBooks customer picker) as green but conflicted, quiet 2 h. Merged origin/main into its branch on this session's branch; conflicts in ROADMAP.md (kept both Done entries) and routes/quickbooks.tsx (merged imports). Local verification after the merge: jobshop-quote `pnpm typecheck` clean, `test:unit` passed, `test:worker` 67 files / 434 tests passed. risk_review.py: blocked on nothing.",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. roadmap_claim --bets 'Finish first' listed PR #21000 (jobshop-quote QuickBooks customer picker, green but conflicted). Re-landed it on this branch as #21087: merged main, resolved ROADMAP/quickbooks.tsx conflicts, local typecheck + unit + worker tests (434) passed. CI then sat ~3 h: adversarial-llm queued for an hour per push (162 runs queued repo-wide), the REST budget ran out once, and each main merge re-conflicted at the top of the ROADMAP Done list. Meanwhile another run merged main into #21000 itself and landed it at 17:30, so the re-land became a duplicate. Shipped instead: roadmap_claim.py 'Finish first' now hides a stalled bet PR that another run has claimed to re-land (claim/<app>/reland-<N>, fresh within 6 h) or that an open/merged PR re-lands under a [slug-reland] title, and tells runs to claim before re-landing; land-your-work.md says the same. test_roadmap_claim: 83 tests OK (unittest; pytest absent). Live --bets prints the new line.",
   "corrections": [],
   "redteam": null,
   "usage": {
@@ -50,45 +71,45 @@
     "session_id": "cf2f5bcd-e4df-56b6-a3dd-3ac68d81ba4f",
     "transcripts": 1,
     "first": "2026-12-01T15:37:49Z",
-    "last": "2026-12-01T15:42:53Z",
+    "last": "2026-12-01T20:35:06Z",
     "primary_model": "claude-opus-5-5",
     "models": {
       "claude-opus-5-5": {
-        "requests": 22,
-        "input": 42,
-        "output": 5826,
-        "thinking": 641,
-        "cache_read": 1416304,
+        "requests": 86,
+        "input": 183,
+        "output": 25149,
+        "thinking": 3820,
+        "cache_read": 7666306,
         "cache_write_5m": 0,
-        "cache_write_1h": 49243,
-        "api_equivalent_usd": 0.7939,
+        "cache_write_1h": 95777,
+        "api_equivalent_usd": 2.8032,
         "fast_requests": 0
       }
     },
     "totals": {
-      "requests": 22,
-      "input": 42,
-      "output": 5826,
-      "thinking": 641,
-      "cache_read": 1416304,
+      "requests": 86,
+      "input": 183,
+      "output": 25149,
+      "thinking": 3820,
+      "cache_read": 7666306,
       "cache_write_5m": 0,
-      "cache_write_1h": 49243,
-      "api_equivalent_usd": 0.7939,
+      "cache_write_1h": 95777,
+      "api_equivalent_usd": 2.8032,
       "api_equivalent_complete": true
     },
-    "cache_hit_share": 0.966,
-    "tool_calls": 22,
+    "cache_hit_share": 0.988,
+    "tool_calls": 76,
     "tools": {
-      "Bash": 22
+      "Bash": 76
     },
     "web_searches": 0,
     "time": {
-      "wall_minutes": 5.07,
-      "active_minutes": 5.07,
-      "model_minutes": 1.48,
-      "tool_minutes": 3.59,
-      "waiting_on_human_minutes": 0.0,
-      "human_prompts": 1,
+      "wall_minutes": 297.28,
+      "active_minutes": 24.71,
+      "model_minutes": 6.39,
+      "tool_minutes": 18.31,
+      "waiting_on_human_minutes": 272.57,
+      "human_prompts": 11,
       "stalls": 0,
       "subagent_minutes": 0.0
     },
@@ -97,12 +118,12 @@
       "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
     },
     "human_equivalent": {
-      "hours": 0.75,
-      "basis": "merge main, resolve two conflicts, rerun the app's test suite, review the diff",
+      "hours": 1.5,
+      "basis": "re-land and verify a PR, then a small tool fix with a test",
       "rate_usd_per_hour": 100.0,
-      "usd": 75.0
+      "usd": 150.0
     },
-    "leverage": 94.5,
+    "leverage": 53.5,
     "certainty": {
       "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
       "model": "high: the `model` field on each API response, not the configured model",

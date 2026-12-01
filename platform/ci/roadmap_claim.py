@@ -1607,15 +1607,51 @@ def superseded(row: dict, others: list[dict]) -> int | None:
     (#20358, #20356, each "re-landed from PR #N ... [same-slug]"); two records that day spent
     a slug_dupe round-trip finding out.
     """
-    slug = TITLE_SLUG.search(row["title"])
+    slug = title_slug(row["title"])
     ref = re.compile(rf"#{row['number']}\b")
     for o in others:
         if o["number"] <= row["number"]:
             continue
-        o_slug = TITLE_SLUG.search(o["title"])
-        if ref.search(o["title"]) or (slug and o_slug and slug.group(1) == o_slug.group(1)):
+        if ref.search(o["title"]) or (slug and slug == title_slug(o["title"])):
             return o["number"]
     return None
+
+
+def title_slug(title: str) -> str | None:
+    """The title's trailing [slug], a `-reland`/`reland-` affix dropped.
+
+    2026-12-01: #21087 re-landed #21000 as [qbo-customer-picker-reland] without naming
+    #21000 in its title, so "Finish first" kept listing #21000 to later runs.
+    """
+    m = TITLE_SLUG.search(title)
+    return re.sub(r"^re-?land-|-re-?land$", "", m.group(1)) if m else None
+
+
+RELAND_SLUG = re.compile(r"^reland-(\d+)(?:--\d+)?$")
+
+
+def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]:
+    """PR numbers some run has claimed to re-land (`claim/<app>/reland-<N>`) in the last `stale_s`.
+
+    2026-12-01: two runs re-landed #21000 at once (one merged main into its branch, the other
+    re-landed it on its own branch as #21087, which then sat three hours in a starved CI queue
+    and landed nothing). A re-land is a claim like any other item: `--slug reland-<N>`.
+    """
+    ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
+    if ls.returncode != 0:
+        return set()
+    out: set[int] = set()
+    for line in ls.stdout.splitlines():
+        sha, _, ref = line.partition("\t")
+        m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
+        if not m or int(m.group(1)) in out:
+            continue
+        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
+        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
+        ts, _, msg = r.stdout.strip().partition("\t")
+        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(int(m.group(1)))
+    return out
 
 
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
@@ -1630,7 +1666,8 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
                   key=lambda r: r["updated"])
 
 
-def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=()) -> int:
+def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
+                          claimed: set[int] | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1640,11 +1677,19 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
     and verified is the cheapest revenue work there is: it needs a main merge, not a session.
     """
-    if rows is None:
+    live = rows is None
+    if live:
         rows = open_bet_prs(repo)
         relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
     stalled = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
     old = len(stalled_bet_prs(rows, now, relands)) - len(stalled)
+    if claimed is None:
+        claimed = reland_claims(repo, now) if stalled and live else set()
+    taken = [r for r in stalled if r["number"] in claimed]
+    stalled = [r for r in stalled if r["number"] not in claimed]
+    if taken:
+        print(f"(Being re-landed by another run, not listed: "
+              f"{', '.join('#%d' % r['number'] for r in taken)}.)")
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
@@ -1653,7 +1698,8 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
           f"(merge main in, re-verify, merge) ships finished work before new work starts. "
           f"`stalled_prs.py` says which are green, conflicted or red; one on another session's "
-          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"):")
+          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"). "
+          f"Claim it first, `roadmap_claim.py <app> --slug reland-<N>` (exit 4: another run has it):")
     for r in stalled[:show]:
         print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
     if len(stalled) > show:
