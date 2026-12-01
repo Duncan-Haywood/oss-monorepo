@@ -57,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps gc-export importers (never mutated before). Guard: payapps-ci already typechecks; the notices.ts break got through because the PR's run was cancelled, not because a check was missing.",
+  "notes": "Targets: payapps gc-export importers (never mutated before). Guard: payapps-ci already typechecks; the notices.ts break got through because the PR's run was cancelled, not because a check was missing. Local verification (CI runners starved; ci_starvation.py on runs 46617957020 and 46618115732: risk-review never got a runner): payapps biome ci . (0 errors, 29 pre-existing warnings); tsc --noEmit clean; vitest unit 212 files / 2181 passed / 4 skipped; vitest worker 123 files / 769 passed; vite build ok; risk_review.py blocked on nothing; promptctl validate ok; unittest discover -s prompts 198 OK.",
   "corrections": [],
   "redteam": {
     "campaigns": [
