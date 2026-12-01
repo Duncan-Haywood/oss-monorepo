@@ -2650,9 +2650,28 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/estimates-page.test.ts` (which categories send a vendor), `test/worker/estimates.test.ts`
   (Crew win makes a material PO with its tax and an equipment PO on the right lines; opt-out). The
   estimating page on the marketing site says so (catalogue re-exported). Not done: a supplier column
-  read by the spreadsheet import (a takeoff material list names no supplier; a supplier's own quote is
-  one supplier for the whole file, which a "supplier for these lines" box would set), the PO number a
+  read by the spreadsheet import (landed next entry), the PO number a
   person gives the order once placed (edited on the job-cost page as for any commitment).
+
+- Estimates, part 2, the supplier or sub read by the spreadsheet import (2026-12-01, every plan,
+  estimate-import-supplier): the import now reads a "Supplier", "Vendor", "Quoted by", "Subcontractor
+  name", "Rental house" or "Distributor" column into the line's vendor, and a "Supplier or sub for
+  these lines" box sets one name for a file that has none (a supplier's own quote, the takeoff's
+  material list); a row's own cell wins over the box. Kept on material, equipment and subcontract lines
+  only (a cell on a labor or other line is left off and counted in the notes); a bid-sheet row with
+  costs in two of those categories (material and sub on one row) gets no name, flagged, since one name
+  cannot be both quotes' company; a name over 200 characters is shortened and flagged. The preview
+  shows a "Supplier or sub" column when any line has one; the price list's import has no box (its
+  items keep no supplier). From the editor the name rides the existing save, so the won bid's purchase
+  orders and subcontracts (entries above) come straight from the imported file. Pure, in
+  `src/shared/estimate-import.ts` (`defaultVendor` option, `vendor` field); `estimate-import.tsx`.
+  Tests: `src/shared/estimate-import.test.ts` (column on three categories and off labor, the box and a
+  row's own cell, the takeoff list, a two-category row, the length cap),
+  `test/unit/estimate-import-supplier.test.tsx` (typed box to `onAdd`, no box on the price list). The
+  estimating page on the marketing site says so (catalogue re-exported). Why: the purchase orders from
+  a won bid are only as good as the supplier names on its lines, and the lines mostly arrive by import.
+  Not done: matching a typed name against the suppliers already on the company's jobs (two spellings
+  of one supplier make two orders, as typed names do today).
 
 - Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
   makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
