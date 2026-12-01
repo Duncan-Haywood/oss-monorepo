@@ -17,7 +17,7 @@
   "tokens_out": 19396,
   "cost_usd": 1.9204,
   "tool_calls": 48,
-  "task": "grants (bet #7) front door: matching funds and cost sharing guide [grant-matching-funds-cost-share]",
+  "task": "grants (bet #7) front door: matching funds and cost sharing guide, plus the red grants checks that block every deploy [grant-matching-funds-cost-share]",
   "projects": [
     "private-monorepo/apps/grants"
   ],
@@ -29,10 +29,11 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 0,
+  "tests_added": 1,
   "outcome": "success",
   "errors": [
-    "eCFR versioner API returned 406 without Accept-Encoding (needs --compressed), then blocked this IP after ~15 section fetches"
+    "eCFR versioner API returned 406 without Accept-Encoding (needs --compressed), then blocked this IP after ~15 section fetches",
+    "grants CI and grants-deploy red on main since about 2026-11-25: dashboard smoke test read the real clock against fixed fixtures, AWS DDL left ALTER TABLE ADD columns as 32-bit integer (epoch-ms overflow), smoke-lambda hardcoded the migration list and a stale policyVersion. All four fixed in private-monorepo PR 600"
   ],
   "integrity_issues": [
     "First draft reused eCFR long-form URLs with subject-group ids copied from other sections (one wrong for 200.434); replaced with the short /current/title-2/section-200.NNN form before commit"
@@ -53,13 +54,20 @@
       "why": "run record lands in oss-monorepo while the work merged in private-monorepo, as earlier grants runs did",
       "did": "separate oss PR with the record only",
       "result": "same pattern as PR #20858"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "merge with two pre-existing red checks (e2e 04-draft-submit, tofu provider checksums) that are red identically on main and on every grants PR since 2026-11-27; this PR fixes the other two causes",
+      "did": "documented both in the PR body and here and merged",
+      "result": null
     }
   ],
   "writeups": [
-    "private-monorepo apps/grants/src/client/content/resources/matching-funds.ts (/resources/grant-matching-funds-cost-share)"
+    "private-monorepo apps/grants/src/client/content/resources/matching-funds.ts (/resources/grant-matching-funds-cost-share)",
+    "docs/reports/2026-12-01-grants-ci-red.md"
   ],
   "goal": "bet #7 Grant Autopilot front door: a search page (\"grant matching funds\", \"cost share in-kind\") that leads to the budget builder's cost-share checks",
-  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. Released claim indirect-cost-rate-guide (overlaps grant-budget guide); evaluation-plan taken by a parallel run. Verified in private-monorepo: resources unit tests 17 passed, typecheck clean, biome clean, pnpm build + check-seo 27 pages OK. Facts from eCFR 2 CFR 200.306/200.1/200.434 (2025-06-01 version; no change since 2024-10-01) and FR 2024-07496.",
+  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. Released claim indirect-cost-rate-guide (overlaps grant-budget guide); evaluation-plan taken by a parallel run. Verified in private-monorepo: resources unit tests 17 passed, typecheck clean, biome clean, pnpm build + check-seo 27 pages OK. Facts from eCFR 2 CFR 200.306/200.1/200.434 (2025-06-01 version; no change since 2024-10-01) and FR 2024-07496. Found every grants PR merging red and grants-deploy failing on main (its unit step). Fixed in the same PR: pages.smoke.test.tsx pins Date to the fixtures' NOW; aws/ddl.ts maps ALTER TABLE ADD column types (new unit test) and migrations-pg/0002 regenerated (nothing applied on AWS); smoke-lambda.mjs reads migrations-pg/ and POLICY_VERSION; resources count test is a floor. Local: 96 unit tests in touched areas, aws-postgres.test.ts on local Postgres 16 (8 passed), build-lambda.sh + smoke-lambda.mjs 'smoke ok'. Left red, pre-existing: e2e 04-draft-submit (FakeLlm leaves a 'Missing information' blocker on the cost-share section so Approve stays disabled; red since at least 2026-11-27) and tofu validate (provider checksums don't match .terraform.lock.hcl; supply-chain control, not regenerated blind).",
   "corrections": [],
   "redteam": null,
   "usage": {
