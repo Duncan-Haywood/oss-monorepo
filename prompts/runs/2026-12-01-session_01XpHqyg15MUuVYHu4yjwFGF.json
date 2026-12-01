@@ -39,6 +39,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets says einvoice-preflight lives in ventures/einvoice-pro/apps/einvoice-preflight, but its front-door pages live in ventures/einvoice-preflight (free edition); took a few minutes to learn which tree gets pages and which gets both."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight",
+      "issue": "No reservation for new INV-* rule ids: two parallel runs both took INV-075 on 2026-12-01; claiming the slug does not claim the id. A rule-id claim (roadmap_claim.py --slug rule-inv-NNN) or a registry file would prevent the renumbering merge."
     }
   ],
   "deviations": [
@@ -53,7 +57,7 @@
     "ventures/einvoice-preflight/e-rechnung-lastschrift.html (customer-facing German page for bet #3; no separate blog post, since consolidated posts are preferred and this is a product SEO page)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Route: ventures/1. Claimed slug e-rechnung-lastschrift. Verification: free edition node --test 2879 tests 0 fail, paid edition node --test '*.test.mjs' 'pro/*.test.mjs' 2963 tests 0 fail, both with slimdom 4.3.5 + fontoxpath 3.34.0 so the official-rule rows ran. Creditor-ID algorithm checked against the Bundesbank test number DE98ZZZ09999999999 (bundesbank.de creditor-identifier page, read 2026-12-01).",
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Route: ventures/1. Claimed slug e-rechnung-lastschrift. Verification: free edition node --test 2879 tests 0 fail, paid edition node --test '*.test.mjs' 'pro/*.test.mjs' 2963 tests 0 fail, both with slimdom 4.3.5 + fontoxpath 3.34.0 so the official-rule rows ran. Creditor-ID algorithm checked against the Bundesbank test number DE98ZZZ09999999999 (bundesbank.de creditor-identifier page, read 2026-12-01). Merge: another run merged INV-075 (VATEX codes, e-rechnung-steuerfrei) while this PR waited; renumbered this rule to INV-076 and resolved six conflicts by keeping both; suites re-run after the merge: free 2902 tests 0 fail, paid 2966 tests 0 fail.",
   "corrections": [],
   "redteam": null,
   "usage": {

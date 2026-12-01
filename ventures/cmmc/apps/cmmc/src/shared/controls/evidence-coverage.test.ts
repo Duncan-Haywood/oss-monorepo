@@ -36,6 +36,8 @@ describe("evidenceCoverage", () => {
       withEvidence: 0,
       withoutEvidence: [],
       percentWithEvidence: null,
+      objectivesWithoutEvidence: [],
+      objectivesMetWithoutEvidence: 0,
     });
   });
 
@@ -78,5 +80,98 @@ describe("evidenceCoverage", () => {
     expect(
       evidenceCoverage(1, all(LEVEL1_REQUIREMENTS.map((r) => r.id)), new Map()).withoutEvidence,
     ).toHaveLength(15);
+  });
+
+  describe("objectives marked met with nothing behind them", () => {
+    const met = (status: ControlState["status"], results: Record<string, "met" | "not_met">) => ({
+      status,
+      objectiveResults: results,
+    });
+
+    it("lists met objectives no tagged file names when nothing backs the whole requirement", () => {
+      const states = new Map<string, ControlState>([
+        [
+          "AC.L2-3.1.1",
+          met("implemented", {
+            "3.1.1[a]": "met",
+            "3.1.1[b]": "met",
+            "3.1.1[c]": "not_met",
+            "3.1.1[d]": "met",
+          }),
+        ],
+      ]);
+      const counts = new Map([["AC.L2-3.1.1", 1]]);
+      const backing = new Map([["AC.L2-3.1.1", { whole: 0, tagged: ["3.1.1[a]", "3.1.1[c]"] }]]);
+      const c = evidenceCoverage(2, states, counts, backing);
+      expect(c.withoutEvidence).toEqual([]);
+      expect(c.objectivesWithoutEvidence).toEqual([
+        { id: "AC.L2-3.1.1", nistId: "3.1.1", objectiveIds: ["3.1.1[b]", "3.1.1[d]"] },
+      ]);
+      expect(c.objectivesMetWithoutEvidence).toBe(2);
+    });
+
+    it("is satisfied by anything that backs the whole requirement", () => {
+      const states = new Map<string, ControlState>([
+        ["AC.L2-3.1.1", met("implemented", { "3.1.1[a]": "met" })],
+      ]);
+      const backing = new Map([["AC.L2-3.1.1", { whole: 1, tagged: [] }]]);
+      const c = evidenceCoverage(2, states, new Map([["AC.L2-3.1.1", 1]]), backing);
+      expect(c.objectivesWithoutEvidence).toEqual([]);
+    });
+
+    it("does not list a requirement twice, and skips not applicable", () => {
+      const states = new Map<string, ControlState>([
+        ["AC.L2-3.1.1", met("implemented", { "3.1.1[a]": "met" })],
+        ["AC.L2-3.1.2", met("not_applicable", { "3.1.2[a]": "met" })],
+        ["AC.L2-3.1.3", met("partially_implemented", { "3.1.3[a]": "met" })],
+      ]);
+      const c = evidenceCoverage(2, states, new Map(), new Map());
+      expect(c.withoutEvidence.map((r) => r.id)).toEqual(["AC.L2-3.1.1"]);
+      // Partially implemented is not in the requirement-level list, so its met objective shows here.
+      expect(c.objectivesWithoutEvidence).toEqual([
+        { id: "AC.L2-3.1.3", nistId: "3.1.3", objectiveIds: ["3.1.3[a]"] },
+      ]);
+    });
+
+    it("counts a Level 1 file mapped to the same NIST number, whole or tagged", () => {
+      const l1 = LEVEL1_REQUIREMENTS.find((r) => r.nistIds.includes("3.1.1"));
+      if (!l1) throw new Error("no Level 1 requirement for 3.1.1");
+      const states = new Map<string, ControlState>([
+        ["AC.L2-3.1.1", met("implemented", { "3.1.1[a]": "met", "3.1.1[b]": "met" })],
+      ]);
+      const counts = new Map([[l1.id, 1]]);
+      const tagged = evidenceCoverage(
+        2,
+        states,
+        counts,
+        new Map([[l1.id, { whole: 0, tagged: ["3.1.1[a]"] }]]),
+      );
+      expect(tagged.objectivesWithoutEvidence[0]?.objectiveIds).toEqual(["3.1.1[b]"]);
+      const whole = evidenceCoverage(
+        2,
+        states,
+        counts,
+        new Map([[l1.id, { whole: 1, tagged: [] }]]),
+      );
+      expect(whole.objectivesWithoutEvidence).toEqual([]);
+    });
+
+    it("works for Level 1 requirements on their own results", () => {
+      const l1 = LEVEL1_REQUIREMENTS[0];
+      if (!l1) throw new Error("no Level 1 requirements");
+      const first = l1.objectives[0]?.id ?? "";
+      const states = new Map<string, ControlState>([
+        [l1.id, met("implemented", { [first]: "met" })],
+      ]);
+      const c = evidenceCoverage(
+        1,
+        states,
+        new Map([[l1.id, 1]]),
+        new Map([[l1.id, { whole: 0, tagged: [] }]]),
+      );
+      expect(c.objectivesWithoutEvidence).toEqual([
+        { id: l1.id, nistId: l1.id, objectiveIds: [first] },
+      ]);
+    });
   });
 });

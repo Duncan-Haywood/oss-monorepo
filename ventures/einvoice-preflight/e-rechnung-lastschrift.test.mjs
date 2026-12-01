@@ -26,12 +26,12 @@ test("German page with the disclaimer, the licence line and the count it states"
   assert.ok(desc.length <= 160, desc.length);
 });
 
-test("the built-in checks give what the page says: INV-075 refuses both typos and warns on missing details", () => {
+test("the built-in checks give what the page says: INV-076 refuses both typos and warns on missing details", () => {
   assert.ok(rows.every((r) => r.read), "every file is read");
   for (const r of rows) assert.ok(html.includes(`<tr><td>${r.label}</td><td>${builtinCell(r)}</td>`), r.label);
-  assert.deepEqual(by["Gläubiger-ID mit einer falschen Ziffer"].blocking, ["INV-075"]);
-  assert.deepEqual(by["IBAN des Kunden mit Tippfehler"].blocking, ["INV-075"]);
-  assert.deepEqual(by["Mandatsreferenz fehlt (BT-89)"].warnings, ["INV-075"]);
+  assert.deepEqual(by["Gläubiger-ID mit einer falschen Ziffer"].blocking, ["INV-076"]);
+  assert.deepEqual(by["IBAN des Kunden mit Tippfehler"].blocking, ["INV-076"]);
+  assert.deepEqual(by["Mandatsreferenz fehlt (BT-89)"].warnings, ["INV-076"]);
   const clean = rows[0];
   assert.deepEqual([clean.blocking, clean.warnings], [[], []]);
   assert.equal(rows.filter((r) => r.blocking.length).length, 2);

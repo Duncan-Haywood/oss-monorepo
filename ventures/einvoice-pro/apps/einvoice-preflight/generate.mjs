@@ -647,7 +647,7 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
         : "The customer's IBAN for the direct debit fails its checksum: copy it again from the signed SEPA mandate.");
     }
     if (profile === "xrechnung") {
-      if (!mandate) warn("payment.mandate_reference", "A direct debit needs the mandate reference (BT-89) the customer signed, so their bank and bookkeeping can match the debit; no official rule checks it (INV-075).");
+      if (!mandate) warn("payment.mandate_reference", "A direct debit needs the mandate reference (BT-89) the customer signed, so their bank and bookkeeping can match the debit; no official rule checks it (INV-076).");
       if (!creditorId) warn("payment.creditor_id", "XRechnung requires your creditor identifier (Gläubiger-ID) for a direct debit (BT-90, BR-DE-30).");
       if (!debitedIban) warn("payment.debited_iban", "XRechnung requires the customer's IBAN the amount is collected from (BT-91, BR-DE-31).");
     }
