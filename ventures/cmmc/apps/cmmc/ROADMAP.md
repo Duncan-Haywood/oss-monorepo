@@ -345,7 +345,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
   format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
   free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
-  never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+  never come here. Hashing files that live only in the shop's systems from inside the app: done 2026-11-30, kept artifacts (artifact-hash-only-records, above).
 - Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
   requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
   count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1
