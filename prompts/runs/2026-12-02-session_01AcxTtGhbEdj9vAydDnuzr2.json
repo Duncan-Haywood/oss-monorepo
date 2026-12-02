@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First pay-app-guides test run failed: new page's meta description was over 160 characters; shortened, 611/611 pass."
+    "First pay-app-guides test run failed: new page's meta description was over 160 characters; shortened, 611/611 pass.",
+    "adversarial-gate (required) red on PR #21345: main's priv-security-gate.yml sparse checkout (since #21211) omits platform/security/locks/pyyaml.txt; main frozen since 2026-12-02 03:26 UTC. Fix PRs #21267/#21288/#21293 fail the same main-copy check; owner admin merge needed. Owner notified by push."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "portfolio/monetization/bets.md",
       "issue": "The bet #1 state bond-claim front door is stuck on unreachable statute sites (cga.ct.gov, ilga.gov, docs.legis.wisconsin.gov and gc.nh.gov all timed out through the proxy on 2026-12-02), as earlier runs found. Nothing tells a run to skip those states before probing."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy can't be fixed by a PR when main's copy is broken; no documented break-glass path besides the owner's admin merge."
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (extended)"
   ],
   "goal": null,
-  "notes": "Security queue: none workable (82 claimed). Ideas inbox empty. Routed ventures/1. Bet #1 front door: new elevator-contractor-billing trade page, wired into nav, sitemap, llms, hub and post.",
+  "notes": "Security queue: none workable (82 claimed). Ideas inbox empty. Routed ventures/1. Bet #1 front door: new elevator-contractor-billing trade page, wired into nav, sitemap, llms, hub and post. Not merged: blocked on the frozen adversarial-gate; owner notified to admin-merge #21267.",
   "corrections": [],
   "redteam": null,
   "usage": {
