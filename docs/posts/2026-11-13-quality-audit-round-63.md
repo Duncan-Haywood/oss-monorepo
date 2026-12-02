@@ -127,3 +127,9 @@ Nothing was re-audited, so there is no before-and-after this round. Three of the
 - the condition under which a stake deters at all.
 
 Two subjects that were otherwise right still misquoted their own results tables. The authors' tests asserted what the authors believed. One survivor test asserted the wrong limit rule. Recomputing outputs from sources the authors did not write is what found every one of these defects.
+
+## Fix pass, 2026-12-02: the survivor calculator re-checked
+
+A fix-mode session re-checked all seven defects in the Social Security survivor and spousal calculator's round-63 audit against the current code. Its audit listed round 63's PR #15464 as the fix but marked no defect fixed, which since 2026-12-01 leaves them counted as open. Recomputed by hand: a deceased worker's PIA of $3,000 claimed at 62, survivor at 60, now gives $2,145 (the widow(er)'s limit caps the age-reduced amount instead of being reduced again); the spousal top-up for $3,000 / $1,000 at 62 gives $325 (total $1,025); a worker who died at 63 without claiming gives the full $3,000 at survivor full retirement age. Four seeded mutations, among them the old double reduction and adding survivor and own benefits instead of taking the larger, each failed the suite. Defects 0 to 5 are now marked fixed by PR #15464.
+
+The one left open was low: every input said `min="0"` while the calculator rejected anything outside its own range, and a survivor full retirement age of 60 was accepted. SSA's survivor table runs from 65 to 67. PR #21292 sets each input's bounds to what the calculator accepts, rejects 60, and adds a test that checks the page's bounds against the parser at both ends.

@@ -198,28 +198,32 @@
    "what": "The $5 Workers Paid charge is modelled as a floor (total = max(5, usage)) instead of the subscription Cloudflare adds to metered usage; Cloudflare's own Example 1 is $8.00, the tool says $5.00; every Workers Paid total is low by up to $5, and R2-only accounts (billed regardless of the Workers plan) are topped up to $5 they do not pay. engine.test.mjs:42-52 enshrines the floor, so the correct model fails the suite.",
    "where": "ventures/cloudflare-bill-estimator/engine.mjs:96",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15362"
   },
   {
    "severity": "high",
    "what": "'Cache at the edge ... so the Worker never runs' removes 40% of Worker requests, but Cloudflare bills cached hits at the per-request rate and only CPU is saved; on the worked example the lever shows $17.44 where the vendor rule gives $4.24, and it ranks third instead of near the bottom.",
    "where": "ventures/cloudflare-bill-estimator/engine.mjs:121",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292"
   },
   {
    "severity": "medium",
    "what": "<title> reads 'Estimate Your Monthly Postgres Bill and the Levers That Cut It', copied from the neon sibling; it ships on the served page and is what search results show.",
    "where": "ventures/cloudflare-bill-estimator/index.html:6",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15362"
   },
   {
    "severity": "medium",
    "what": "Guide and price table state the bill 'never falls below' the minimum (floor model), contradicting Cloudflare's subscription-plus-usage examples and the guide's own line 25 ('a monthly minimum plus separately metered usage').",
    "where": "ventures/cloudflare-bill-estimator/how-to-reduce-your-cloudflare-bill.html:56",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15362"
   },
   {
    "severity": "medium",
@@ -233,25 +237,29 @@
    "what": "Four of six seeded mutations survive 29 tests: lever threshold, cache lever's CPU term (only `> 0` asserted), budget gate > vs >=, and the 100% assumption clamp; no test compares a total to a Cloudflare-published example.",
    "where": "ventures/cloudflare-bill-estimator/engine.test.mjs:62",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292"
   },
   {
    "severity": "low",
    "what": "Browser form turns a negative or non-numeric usage field into 0 silently (normalizeUsage), while the CLI rejects the same input with exit 2.",
    "where": "ventures/cloudflare-bill-estimator/index.html:153",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292"
   },
   {
    "severity": "low",
    "what": "PRICES_AS_OF is 'approximate ... 2025' with one URL; no per-product source or verification date for the KV and R2 rates.",
    "where": "ventures/cloudflare-bill-estimator/engine.mjs:13",
    "category": "source-data",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292"
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15362"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15362",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21292"
  ],
  "verdict": "Every per-product rate and allowance matches Cloudflare's published Workers, KV and R2 pricing (fetched 2026-11-13), and each line item recomputes to the cent. The totals and one key lever are still wrong. The $5 Workers Paid charge is treated as a floor rather than the subscription it is, so Cloudflare's own Example 1 comes out $5.00 instead of $8.00, the page's worked example $181 instead of $186, and a 100 GB R2-only account $5.00 instead of $1.35. The tests lock that model in: the correct formula fails the suite. 'Cache at the edge so the Worker never runs' assumes cached hits are not billed, but Cloudflare bills them as requests, which overstates that saving about fourfold ($17.44 against $4.24). The page title says 'Postgres', and Durable Objects, D1, Queues and KV storage are missing from a 'developer-platform' estimator. Four of six seeded mutations survive. The CLI, budget gate and code are tidy. It does not meet the bar: correctness, verification and claims are 1, fitness and domain 2, completeness and craft 3."
 }
