@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21225 could not merge: the required adversarial-gate fails on every PR since #21211 (its sparse verdict job omits platform/security/locks/pyyaml.txt); the fix, PR #21267, is blocked by the same gate because the gate runs main's copy. Owner notified to admin-merge #21267. Auto-merge (squash) is enabled on #21225."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,14 @@
     {
       "file": "CLAUDE.md",
       "issue": "A heredoc that wrote a test file containing the text `rmSync` was refused by the removal safety check. Writing test files with the Write tool avoids it; the docs don't mention this."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait 1800` returned exit 3 (pending) within minutes several times instead of waiting; polling in a loop was needed."
+    },
+    {
+      "file": "ventures/seller-books (PR #21229)",
+      "issue": "Main moved Schedule C other expenses from line 27a to 27b while this PR was open; a new page modelled on an older one (retail arbitrage) inherited 27a and the worksheet test caught it after merging main."
     }
   ],
   "deviations": [
@@ -53,7 +63,7 @@
     "ventures/seller-books/apps/seller-books-site /dropshipping-taxes (customer-facing SEO page for bet #5); no separate agent doc, since the README pages list and the claim note record it"
   ],
   "goal": null,
-  "notes": "Local checks: seller-books-site node --test 360/360 pass; venture_lint biome ci ok. Gap found: the app cannot edit an item's cost in the UI, so a supplier refund arriving after a dropship sale is linked has no step; the page says so. Worth a ROADMAP item (edit cost / supplier refund on a sold item).",
+  "notes": "Local checks: seller-books-site node --test 360/360 pass; venture_lint biome ci ok. Gap found: the app cannot edit an item's cost in the UI, so a supplier refund arriving after a dropship sale is linked has no step; the page says so. Worth a ROADMAP item (edit cost / supplier refund on a sold item). Merged main twice (tax-software page, then the 27b change); page moved to 27b; 368/368 site tests pass on the merged tree.",
   "corrections": [],
   "redteam": null,
   "usage": {
