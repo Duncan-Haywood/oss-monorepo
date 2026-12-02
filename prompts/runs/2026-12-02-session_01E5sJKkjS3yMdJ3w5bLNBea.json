@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "Chaining the claim with `| tail -1 && ...` hides its exit 4; I started merging #21186 before reading TAKEN. The --bets 'Finish first' list could mark PRs already claimed for re-land so runs skip them."
+    },
+    {
+      "file": "ventures/residential-takeoff",
+      "issue": "A change to a takeoff module PayApps vendors (#21125, roof.mjs) merged without running ventures/payapps/apps/payapps/scripts/sync-takeoff.mjs, leaving main red on the payapps job; residential-takeoff's own CI does not run the parity test."
     }
   ],
   "deviations": [
@@ -47,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Merged #21183 (cmmc-site cui-email, green and clean). Re-landed #21193 (payapps OSHA 300 log page): resolved seo.ts/llms.txt conflict on the Insurance certificates line (kept main's, added OSHA), regenerated catalogue export (no further diff). Verification: payapps-site test:unit 58/58, test:worker 11/11, typecheck clean; run_venture_tests.py pay-app-guides 611 tests ok, site page checks ok. #21186 re-land was claimed by another run first; left to it.",
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Merged #21183 (cmmc-site cui-email, green and clean). Re-landed #21193 (payapps OSHA 300 log page): resolved seo.ts/llms.txt conflict on the Insurance certificates line (kept main's, added OSHA), regenerated catalogue export (no further diff). Verification: payapps-site test:unit 58/58, test:worker 11/11, typecheck clean; run_venture_tests.py pay-app-guides 611 tests ok, site page checks ok. #21186 re-land was claimed by another run first; left to it. CI on the PR showed main red on payapps: takeoff-vendor-parity failed because #21125 changed residential-takeoff roof.mjs without running sync-takeoff.mjs; re-synced (two note strings) in this PR [sync-takeoff-roof].",
   "corrections": [],
   "redteam": null,
   "usage": {
