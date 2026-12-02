@@ -47,6 +47,7 @@ import {
   scoreLevel1,
   scoreLevel2,
 } from "@shared/controls";
+import { customerAnswersCsv, customerAnswersMarkdown } from "@shared/customer-answers";
 import {
   DOC_KIND_LABEL,
   DOC_KINDS,
@@ -246,6 +247,7 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
+import { customerAnswersFor } from "../../services/customer-answers";
 import {
   controlledCopyFiles,
   createDocument,
@@ -1861,6 +1863,35 @@ routes.get("/ssp/download.docx", validate("query", levelQuery), async (c) => {
 });
 
 // ---- SPRS affirmations (32 CFR 170.22): a record of what the affirming official entered ----
+// Answers to a prime's CMMC supplier questionnaire, from the workspace's own records
+// (services/customer-answers). Every member may read them, like the tabs they come from.
+routes.get("/customer-answers", async (c) =>
+  c.json(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/customer-answers.csv", async (c) => {
+  const csv = customerAnswersCsv(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/customer-answers.docx", async (c) => {
+  const a = await customerAnswersFor(c.var.ctx, c.var.tenant.orgId);
+  const docx = markdownToDocx(customerAnswersMarkdown(a, a.orgName), {
+    title: "CMMC supplier information",
+    footerNote: `As of ${a.today}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.docx"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );
