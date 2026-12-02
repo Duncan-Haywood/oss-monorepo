@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtJg2mSiXqzGzyhP4eE",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T01:06:20Z",
+  "ended": "2026-12-02T01:19:57Z",
+  "wall_minutes": 13.94,
+  "tokens_in": 13400260,
+  "tokens_out": 57580,
+  "cost_usd": 5.1461,
+  "tool_calls": 107,
+  "task": "bet #5 seller-books: startup costs (IRC 195) in the Schedule C worksheet, plus the /reseller-startup-costs front-door page",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21240",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    "Two site honesty checks failed on the first full run: a $600.00 example amount hit the blanket '$600' ban, and the blanket '$5,000' ban blocked the section 195 cap. Fixed by changing the amount and scoping the $5,000 rule like the existing $2,500 one."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "A 'released' claim (claim/seller-books/reseller-startup-costs, released 7 minutes after it was made, with no PR) still shows up as a slug_dupe notice. It took a git log on the claim branch to learn the slug was free."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
+      "issue": "'$5,000' was banned site-wide as an old 1099-K amount, which also blocked a page on the section 195 $5,000 cap. Replaced with a scoped rule."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' line asks for a front-door page, but the page's honest pitch needed the app to actually handle startup costs, and it did not. Without the feature the page would have claimed something the app couldn't do.",
+      "did": "Built the app feature first (pure function, worksheet rows, table, API, form, tests), then the page on top of it.",
+      "result": "The page's 'In Seller Books' section describes code that exists, and its numbers are tested against the app."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /reseller-startup-costs (customer post: an SEO page aimed at new resellers); ROADMAP Done entry with a Not done list"
+  ],
+  "goal": null,
+  "notes": "Security queue: none workable (13 claimed). Ideas inbox empty. Route: ventures/1. Took bet #5, which had the fewest front-door PRs, and the slug reseller-startup-costs (an earlier claim had been released without a PR). Verification: site node --test 370/370 pass; app vitest unit 681 pass (66 files), worker 244 pass (52 files); tsc clean; biome 0 errors. IRS sources fetched through the proxy on 2026-12-02: i1040sc, i4562, p334, p583, Tax Tip 2021-166.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2a034fe-c4e7-5ee8-bba2-b292642fb162",
+    "transcripts": 1,
+    "first": "2026-12-02T01:06:20Z",
+    "last": "2026-12-02T01:20:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 101,
+        "input": 193,
+        "output": 57580,
+        "thinking": 10922,
+        "cache_read": 13231637,
+        "cache_write_5m": 0,
+        "cache_write_1h": 168430,
+        "api_equivalent_usd": 5.1461,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 101,
+      "input": 193,
+      "output": 57580,
+      "thinking": 10922,
+      "cache_read": 13231637,
+      "cache_write_5m": 0,
+      "cache_write_1h": 168430,
+      "api_equivalent_usd": 5.1461,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 107,
+    "tools": {
+      "Bash": 104,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.94,
+      "active_minutes": 13.94,
+      "model_minutes": 11.64,
+      "tool_minutes": 2.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a developer adding a tax rule, a table, an API route, a form and tests, plus a sourced SEO page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 116.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
