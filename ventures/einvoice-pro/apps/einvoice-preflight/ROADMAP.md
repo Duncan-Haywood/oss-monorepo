@@ -8,6 +8,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Preiseinheit in der E-Rechnung (2026-12-02, e-rechnung-preiseinheit): a German front-door page in the free edition,
+  `e-rechnung-preiseinheit.html`, for a price per 100 units (base quantity BT-149, unit BT-150). `preiseinheit-bench.mjs`
+  turns the creator's example's second line into 400 screws at 12.50 per 100 and changes one thing at a time, in UBL
+  and CII (9 variants): three correct forms pass; no official XRechnung rule recomputes the line net, so a missing base
+  quantity, base 0 and base -100 pass them (INV-012 catches them); a stray base quantity on a per-piece price and a base
+  unit unlike the quantity's passed every check, built-in too. New INV-081 warning (`units.mjs` `inspectBaseQuantity`,
+  both editions) names both readings of the net. Linked from the German checker and the Rabatt page, error-code page,
+  sitemap, llms.txt/llms-answers.txt. Not done: INV-081 is not yet explained in the paid catalogue's EN/DE/FR/NL rule
+  texts; the gross price (BT-148) with its own base quantity is not measured; the Python CLI is silent on it.
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preiseinheit in der E-Rechnung: Preis je 100 Stück in XRechnung</title>
+<meta name="description" content="Preis je 100 Stück, je 1.000 Blatt oder je Tonne in der XRechnung: Basismenge BT-149 richtig angeben. 9 Schreibweisen gemessen, die offiziellen Regeln rechnen den Positionsbetrag nicht nach.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-preiseinheit.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Preiseinheit in der E-Rechnung: Preis je 100 Stück in XRechnung">
+<meta property="og:description" content="Preis je 100 Stück, je 1.000 Blatt oder je Tonne in der XRechnung: Basismenge BT-149 richtig angeben. 9 Schreibweisen gemessen, die offiziellen Regeln rechnen den Positionsbetrag nicht nach.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-preiseinheit.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie gebe ich einen Preis je 100 Stück in einer XRechnung an?", "acceptedAnswer": {"@type": "Answer", "text": "Als Preis (BT-146) mit Basismenge (BT-149): Preis 12,50, Basismenge 100, Einheit der Basismenge (BT-150) wie die Einheit der Menge, etwa C62 für Stück. Der Positionsbetrag (BT-131) ist dann Menge mal Preis geteilt durch Basismenge: 400 × 12,50 ÷ 100 = 50,00 Euro. In UBL steht die Basismenge als cbc:BaseQuantity im cac:Price, in CII als ram:BasisQuantity im ram:NetPriceProductTradePrice."}}, {"@type": "Question", "name": "Muss ich eine Basismenge angeben?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Ohne Basismenge gilt der Preis für eine Einheit. 400 Schrauben zu 0,125 Euro je Stück ergeben ebenfalls 50,00 Euro und bestanden in unserer Messung alle Regeln. Die Basismenge lohnt sich, wenn der Preis auf dem Papier je 100 oder je 1.000 Einheiten steht und der Kunde ihn so wiedererkennen soll."}}, {"@type": "Question", "name": "Prüfen die offiziellen Regeln, ob der Positionsbetrag zum Preis passt?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Keine Regel der EN 16931 und der XRechnung rechnet Menge mal Preis durch Basismenge nach. In unserer Messung bestanden eine Position mit Preis 12,50 je 100 ohne Basismenge (Menge mal Preis wären 5.000,00 Euro, angegeben waren 50,00), eine Basismenge 0 und eine Basismenge −100 alle offiziellen Prüfungen. Dieses Werkzeug meldet alle drei (INV-012)."}}, {"@type": "Question", "name": "Was passiert, wenn die Basismenge eine andere Einheit hat als die Menge?", "acceptedAnswer": {"@type": "Answer", "text": "Die offiziellen Regeln prüfen nur, dass beide Einheiten gültige UN/ECE-Codes sind. Menge 400 Stück (C62) mit einem Preis je 100 Kilogramm (KGM) bestand alle offiziellen Prüfungen, obwohl die Software des Empfängers den Preis dann je Stück liest. Dieses Werkzeug gibt dafür einen Hinweis (INV-081)."}}, {"@type": "Question", "name": "Warum hat der Fehler BR-CO-10 mit der Preiseinheit zu tun?", "acceptedAnswer": {"@type": "Answer", "text": "Wenn das Rechnungsprogramm die Basismenge vergisst und den Positionsbetrag als Menge mal Preis ausrechnet (400 × 12,50 = 5.000,00 statt 50,00), stimmt die Summe der Positionsbeträge (BT-106) nicht mehr mit den Positionen überein. Die offiziellen Regeln melden dann BR-CO-10 und BR-S-08, aber nicht die Ursache in der Position."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-rabatt.html">Rabatt in der E-Rechnung</a></p>
+<header>
+<h1>Preiseinheit in der E-Rechnung: Preis je 100 Stück richtig angeben</h1>
+<p class="lede">Schrauben je 100 Stück, Papier je 1.000 Blatt, Kies je Tonne: Im Großhandel und im Handwerk steht der Preis oft für mehr als eine Einheit. In der XRechnung und in ZUGFeRD heißt das Basismenge (BT-149), und der Positionsbetrag ist Menge mal Preis geteilt durch sie. Wir haben 9 Schreibweisen gemessen, in UBL und in CII: Die offiziellen Regeln rechnen den Positionsbetrag nicht nach. Eine fehlende Basismenge, eine Basismenge 0 und eine negative Basismenge bestanden jede offizielle Prüfung.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit Preiseinheit prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was eine Position mit Preiseinheit braucht</h2>
+<p>Eine Rechnungsposition (BG-25) hat in der Norm EN 16931 eine Menge (BT-129) mit Einheit (BT-130), einen Nettopreis (BT-146) und einen Positionsbetrag (BT-131). Gilt der Preis für mehr als eine Einheit, kommt die Basismenge dazu:</p>
+<ul>
+<li><strong>Basismenge</strong> (BT-149): die Menge, für die der Preis gilt, etwa <code>100</code>. In UBL <code>cbc:BaseQuantity</code> im <code>cac:Price</code>, in CII <code>ram:BasisQuantity</code> im <code>ram:NetPriceProductTradePrice</code>.</li>
+<li><strong>Einheit der Basismenge</strong> (BT-150): freiwillig, und wenn sie dasteht, dieselbe wie die Einheit der Menge, etwa <code>C62</code> für Stück. Beide müssen UN/ECE-Codes sein (<a href="rules/de/br-cl-23.html">BR-CL-23</a>).</li>
+<li><strong>Positionsbetrag</strong> (BT-131) = Menge × Preis ÷ Basismenge, abzüglich Nachlässen und zuzüglich Zuschlägen auf die Position: 400 × 12,50 ÷ 100 = 50,00 Euro.</li>
+<li><strong>Ohne Basismenge</strong> gilt der Preis für eine Einheit. 0,125 Euro je Stück ist genauso richtig; der Preis darf mehr als zwei Nachkommastellen haben, der Positionsbetrag nicht.</li>
+</ul>
+<p class="fine">Quelle: die Geschäftsregeln der EN 16931 und die XRechnung-Regeln der KoSIT, wie sie dieses Werkzeug mitliefert, etwa <a href="rules/de/br-co-10.html">BR-CO-10</a> (Summe der Positionsbeträge), <a href="rules/de/br-s-08.html">BR-S-08</a> (Bemessungsgrundlage je Steuersatz) und <a href="rules/de/br-27.html">BR-27</a> (Preis nicht negativ). In der XRechnung wird die Formel für BT-131 nicht als Regel geprüft, wie die Messung unten zeigt. Andere Regelwerke tun es: Peppol BIS Billing verlangt eine Basismenge über null (PEPPOL-EN16931-R121) und dieselbe Einheit wie die Menge (PEPPOL-EN16931-R130), Peppol PINT für die Vereinigten Arabischen Emirate rechnet den Positionsbetrag nach (ibr-147-ae). Diese Regeln stehen in den Regeldateien, die dieses Werkzeug mitliefert; an XRechnung-Dateien gemessen haben wir sie hier nicht.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt: 200,00 Euro Beratung zu 19 % und 400 Schrauben M8 zu 7 %, zusammen 50,00 Euro. Danach wurde jeweils eine Sache an der Schraubenposition geändert. Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die eigenen Prüfungen dieses Werkzeugs. Die Spalte „offizielle Regeln“ nennt nur, was die eigenen Prüfungen nicht schon melden. UBL und CII ergaben in jeder Zeile dasselbe Ergebnis.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: 0,125 je Stück, ohne Basismenge</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: 12,50 je 100 Stück, Basismenge 100</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: Basismenge 100 ohne Einheit</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Preis je 100, Basismenge fehlt</td><td>keine Meldung</td><td>abgewiesen: INV-012</td></tr>
+<tr><td>Basismenge 100, Preis je Stück (0,125)</td><td>keine Meldung</td><td>Hinweis: INV-081</td></tr>
+<tr><td>Basismenge in anderer Einheit (KGM)</td><td>keine Meldung</td><td>Hinweis: INV-081</td></tr>
+<tr><td>Basismenge 0</td><td>keine Meldung</td><td>abgewiesen: INV-012</td></tr>
+<tr><td>Basismenge −100</td><td>keine Meldung</td><td>abgewiesen: INV-012</td></tr>
+<tr><td>Positionsbetrag ohne Basismenge gerechnet (5000,00)</td><td>abgewiesen: BR-CO-10, BR-S-08</td><td>abgewiesen: INV-014, INV-018, INV-038; Hinweis: INV-081</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 2. Dezember 2026 mit <code>preiseinheit-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Preis so vereinbart ist. Ein „Hinweis“ hält die Datei nicht auf.</p>
+<p><strong>Was keine offizielle Regel sieht:</strong> ob der Positionsbetrag zu Menge, Preis und Basismenge passt. Ein Preis von 12,50 je 100 ohne Basismenge heißt für die Software des Empfängers 12,50 je Stück, also 5.000,00 Euro, und trotzdem bestand die Position mit 50,00 Euro jede offizielle Prüfung. Eine Basismenge 0 oder −100 ebenso. Dieses Werkzeug rechnet jede Position nach und meldet alle drei (INV-012) mit dem Betrag, der zu den Angaben passt.</p>
+<p><strong>Was bis zu dieser Messung auch dieses Werkzeug durchließ:</strong> eine Basismenge 100 an einem Preis, der schon je Stück gilt (0,125 Euro), und eine Basismenge in Kilogramm an einer Menge in Stück. Der Positionsbetrag 50,00 Euro passte in beiden Fällen zu Menge mal Preis, und weil manche Ersteller den Betrag so rechnen, obwohl sie eine Basismenge angeben, nimmt das Werkzeug diese Lesart an. Jetzt gibt es dazu einen Hinweis (INV-081) mit beiden Lesarten: 0,50 Euro mit Basismenge, 50,00 Euro ohne.</p>
+<p><strong>Die Basismenge vergessen:</strong> Rechnet das Programm den Positionsbetrag als 400 × 12,50 = 5.000,00 Euro, melden die offiziellen Regeln BR-CO-10 und BR-S-08, weil Summen und Aufschlüsselung nicht mehr aufgehen. Die Ursache steht in keiner Meldung; dieses Werkzeug nennt sie (INV-081).</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Preis, Basismenge und Betrag zusammen prüfen:</strong> Menge × Preis ÷ Basismenge muss den Positionsbetrag ergeben. Das rechnet keine offizielle Prüfung nach, der Kunde beim Abgleich mit seiner Bestellung schon.</li>
+<li><strong>Dieselbe Einheit:</strong> Menge in Stück, Basismenge in Stück. Wer je Kilogramm verkauft, gibt auch die Menge in Kilogramm an.</li>
+<li><strong>Im Zweifel ohne Basismenge:</strong> 0,125 Euro je Stück ist zulässig und lässt keinen Raum für zwei Lesarten.</li>
+<li><strong>Stammdaten prüfen:</strong> Steht im Artikelstamm „Preis je 100“, muss das Rechnungsprogramm die Basismenge in die XML-Datei schreiben. Eine Rechnung mit so einem Artikel durch die Prüfung schicken zeigt, ob es das tut.</li>
+<li><strong>Einheiten als Code:</strong> „Stk“ oder „100 St.“ sind keine Codes, siehe <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, Positionsbeträge und Summen nachrechnet und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie gebe ich einen Preis je 100 Stück in einer XRechnung an?</h3>
+<p>Als Preis (BT-146) mit Basismenge (BT-149): Preis 12,50, Basismenge 100, Einheit der Basismenge (BT-150) wie die Einheit der Menge, etwa C62 für Stück. Der Positionsbetrag (BT-131) ist dann Menge mal Preis geteilt durch Basismenge: 400 × 12,50 ÷ 100 = 50,00 Euro. In UBL steht die Basismenge als cbc:BaseQuantity im cac:Price, in CII als ram:BasisQuantity im ram:NetPriceProductTradePrice.</p>
+<h3>Muss ich eine Basismenge angeben?</h3>
+<p>Nein. Ohne Basismenge gilt der Preis für eine Einheit. 400 Schrauben zu 0,125 Euro je Stück ergeben ebenfalls 50,00 Euro und bestanden in unserer Messung alle Regeln. Die Basismenge lohnt sich, wenn der Preis auf dem Papier je 100 oder je 1.000 Einheiten steht und der Kunde ihn so wiedererkennen soll.</p>
+<h3>Prüfen die offiziellen Regeln, ob der Positionsbetrag zum Preis passt?</h3>
+<p>Nein. Keine Regel der EN 16931 und der XRechnung rechnet Menge mal Preis durch Basismenge nach. In unserer Messung bestanden eine Position mit Preis 12,50 je 100 ohne Basismenge (Menge mal Preis wären 5.000,00 Euro, angegeben waren 50,00), eine Basismenge 0 und eine Basismenge −100 alle offiziellen Prüfungen. Dieses Werkzeug meldet alle drei (INV-012).</p>
+<h3>Was passiert, wenn die Basismenge eine andere Einheit hat als die Menge?</h3>
+<p>Die offiziellen Regeln prüfen nur, dass beide Einheiten gültige UN/ECE-Codes sind. Menge 400 Stück (C62) mit einem Preis je 100 Kilogramm (KGM) bestand alle offiziellen Prüfungen, obwohl die Software des Empfängers den Preis dann je Stück liest. Dieses Werkzeug gibt dafür einen Hinweis (INV-081).</p>
+<h3>Warum hat der Fehler BR-CO-10 mit der Preiseinheit zu tun?</h3>
+<p>Wenn das Rechnungsprogramm die Basismenge vergisst und den Positionsbetrag als Menge mal Preis ausrechnet (400 × 12,50 = 5.000,00 statt 50,00), stimmt die Summe der Positionsbeträge (BT-106) nicht mehr mit den Positionen überein. Die offiziellen Regeln melden dann BR-CO-10 und BR-S-08, aber nicht die Ursache in der Position.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
