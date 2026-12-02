@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "gh search API hit a secondary rate limit once; retried later and it worked"
+    "gh search API hit a secondary rate limit once; retried later and it worked",
+    "Required check adversarial-gate failed on infrastructure: main's priv-security-gate.yml (since PR #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt. It runs on pull_request_target, so the fix PR #21267 can't pass it either; main has been frozen since ~03:26 UTC. Owner notified to admin-merge #21267. This PR waits behind it."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "ventures/hearth-and-horizon/BIBLE.md",
       "issue": "All three Next up shelves were empty, so every run on this shelf has to invent and check a proposal before drafting."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes required checks can go green; when a pull_request_target gate on main is broken, no session can land anything, and nothing in the landing docs says what to do beyond flagging the owner"
     }
   ],
   "deviations": [
@@ -61,7 +66,7 @@
     "ventures/hearth-and-horizon/stories/the-lot-he-would-rather-have.md"
   ],
   "goal": null,
-  "notes": "Creative track, Hearth & Horizon shelf: new story 'The Lot He Would Rather Have' (slug the-lot-he-would-rather-have), about 5,700 words, text only. Fair division of an inheritance on Pico, Azores, 2068: Knaster's sealed bids (each heir 30k above a third by their own figures) still leave one heir envious by 10k; moving 5k makes it envy-free (Alkan, Demange and Gale 1991). Numbers checked with exact rational arithmetic; weekdays, Easter/Pentecost 2068 and twilight in Madalena computed.",
+  "notes": "Creative track, Hearth & Horizon shelf: new story 'The Lot He Would Rather Have' (slug the-lot-he-would-rather-have), about 5,700 words, text only. Fair division of an inheritance on Pico, Azores, 2068: Knaster's sealed bids (each heir 30k above a third by their own figures) still leave one heir envious by 10k; moving 5k makes it envy-free (Alkan, Demange and Gale 1991). Numbers checked with exact rational arithmetic; weekdays, Easter/Pentecost 2068 and twilight in Madalena computed. Not merged in-session: blocked by the frozen-main adversarial-gate bug (fix in PR #21267 needs owner admin merge).",
   "corrections": [],
   "redteam": null,
   "usage": {
