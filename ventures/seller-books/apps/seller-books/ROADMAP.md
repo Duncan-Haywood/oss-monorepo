@@ -22,6 +22,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   pages, a purchase four years back). Built without a seller asking. Not done: the books span leaves out stock
   purchases, so a shop with only inventory entered gets "Nothing imported yet" on the P&L and estimates; the
   receipts card reads its years from the first 500 items.
+- Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
+  the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
+  equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
+  and `irs-prior/f1040sc--2025.pdf`, read 2026-12-02) and the 2025 instructions ("What's New": "Other expenses
+  (from line 48). The expense is now reported on line 27b") swap them: 27a is now the energy efficient
+  commercial buildings deduction (Form 7205), so a seller typing our "27a" into tax software would have
+  claimed a deduction that needs Form 7205. `otherExpensesLine(year)` in `schedule-c.ts` prints 27b for 2025
+  on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
+  column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
+  posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
+  page say why. Not done: the other free tools that still say 27a are listed in
+  `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
+
+
 - Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
   gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
   `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
@@ -306,6 +320,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
   return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
   links to it yet.
+- eBay claims and payment disputes (2026-12-02, ebay-claim-credits-disputes): eBay's reconciliation help page
+  (id 4847) opened from the session for the first time and defines Claim as "Charges or credits related to eBay
+  Money Back Guarantee (eMBG) refunds" and Payment dispute as a buyer asking their bank for the money back. The
+  importer booked every Claim row as a refund, so a claim eBay paid to the seller added a second refund to line 2
+  (a $45 credit moved line 2 up $45 instead of down), and it did not know Payment dispute rows, which fell to
+  "other" expenses rather than returns. Now a Claim or Payment dispute paying the buyer is a refund like a Refund
+  row (fee credits, tax out), and one paying the seller is a negative return that undoes it, as the Shopify
+  importer books "Chargeback won" (`importers/ebay.ts`; `test/unit/importers.test.ts`, both fail on the old
+  importer). eBay's most-categories final value rate and per-order fee are recorded in `reference/fee-sources.ts`
+  with verbatim quotes from the selling fees page (id 4822), for reference only: fees still come from the report.
+  The site's `/reseller-returns` gains an "eBay claims and payment disputes" section quoting both definitions
+  (closes part of that entry's "Not done"). Not done: eBay's fee credits page (id 4128) answered with a bot check,
+  so which fees come back on a refund is still read only from the report's columns; no real report with a Claim
+  or Payment dispute row has been seen, so the fixture rows are the Refund row's columns with the type changed.
 - Filing in tax software page (2026-12-01, reseller-tax-software): the site's `/reseller-tax-software` is the
   front door for the searches resellers make when they sit down to file ("turbotax for resellers", "how to enter
   ebay sales in turbotax", "freetaxusa cost of goods sold"). It works from Schedule C's own lines, not any

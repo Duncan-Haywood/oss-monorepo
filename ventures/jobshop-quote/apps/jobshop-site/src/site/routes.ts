@@ -134,6 +134,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/e2-shop-system-alternative",
+      label: "E2 Shop System alternative",
+      title: `E2 Shop System alternative: where E2 stands · ${SITE_NAME}`,
+      description: `E2 is for existing customers and JobBOSS\u00b2 is ECI's go-forward ERP, per ECI's own pages. Three ways E2 shops go next, and where ${SITE_NAME} fits.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -199,6 +208,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote heat treating jobs · ${SITE_NAME}`,
       description:
         "Quote heat treating: part weight, parts per furnace load, soak from the thickest section, a share of each load, lot charges, re-treats and a load check.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-black-oxide",
+      label: "How to quote black oxide",
+      title: `How to quote black oxide: per part vs per pound · ${SITE_NAME}`,
+      description:
+        "Quote hot black oxide on steel parts: parts per basket by weight, each part's share of a trip, pickling scaled parts, lot charges and per-pound price lists.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
