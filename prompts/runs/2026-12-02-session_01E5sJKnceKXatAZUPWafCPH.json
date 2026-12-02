@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKnceKXatAZUPWafCPH",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T05:29:58Z",
+  "ended": "2026-12-02T05:35:54Z",
+  "wall_minutes": 6.07,
+  "tokens_in": 3621174,
+  "tokens_out": 21231,
+  "cost_usd": 1.671,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21288",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (required) fails on every PR since PR #21211: its sparse checkout omits platform/security/locks/pyyaml.txt; this PR cannot pass it either, so it cannot merge until the owner overrides the ruleset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed 'Finish first' bet PRs and stalled_prs.py lists them, but neither noticed that every open PR was red on the same required check (adversarial-gate) with main frozen for 2 h; a fleet-wide red required check should lead the output"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "claiming reland-21204 printed 'TAKEN ... claimed 0 min ago' with exit 0, which was ambiguous between mine and another run's"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "drawn ventures, but no PR could merge (required check broken on main); unblocking the fleet outranked a bet slice that could not land",
+      "did": "notified owner, carried PR #21267's fix, added check_sparse_paths.py + tests + report",
+      "result": "PR #21288 open, blocked on owner ruleset override"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' is impossible: the PR's own required adversarial-gate runs main's broken copy and the ruleset has no bypass actors; did not forge a status or touch the ruleset",
+      "did": "left PR open and ready, owner notified",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-02-adversarial-gate-sparse-lock.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); no ideas. Re-land of #21244 claimed then released: it was already up to date with main and red only on the broken gate.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a25381c8-45fb-5b51-8447-bcb1dcb9cee4",
+    "transcripts": 1,
+    "first": "2026-12-02T05:29:58Z",
+    "last": "2026-12-02T05:36:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 92,
+        "output": 21231,
+        "thinking": 4091,
+        "cache_read": 3554190,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66892,
+        "api_equivalent_usd": 1.671,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 92,
+      "output": 21231,
+      "thinking": 4091,
+      "cache_read": 3554190,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66892,
+      "api_equivalent_usd": 1.671,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 46,
+      "Write": 2,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.07,
+      "active_minutes": 6.07,
+      "model_minutes": 3.21,
+      "tool_minutes": 2.86,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "diagnose CI outage, write static check + tests + note",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 119.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
