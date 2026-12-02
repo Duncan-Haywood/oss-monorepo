@@ -2163,3 +2163,12 @@ export interface VendorMergeResultDto {
   /** Bid lines on open (draft and sent) estimates renamed. */
   bidLines: number;
 }
+
+/** GET /estimates/:id/takeoff-plan: the plan kept on the estimate, or null. */
+export interface EstimateTakeoffPlanDto {
+  fileName: string;
+  /** The plan JSON as it was chosen. */
+  plan: string;
+  /** ISO time it was kept or last replaced. */
+  updatedAt: string;
+}

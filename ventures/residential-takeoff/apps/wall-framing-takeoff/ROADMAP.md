@@ -130,8 +130,13 @@ in order:
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
    **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
    material list against the bid and turns the priced difference into the open bid's lines or a won
-   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). Still to do: the plan
-   kept on the job itself, so the re-run happens there without a file.
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). The plan kept on the
+   estimate, **done 2026-12-01** (takeoff-plan-on-job): `planlist.mjs` (`materialListFromPlan`) is the
+   CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
+   covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
+   payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
+   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.

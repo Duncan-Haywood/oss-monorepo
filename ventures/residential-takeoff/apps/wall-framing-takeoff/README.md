@@ -472,6 +472,13 @@ ganging now runs before the skip.
 $149/month plan). While no checkout link is set, both are free; see
 [`docs/PRICING.md`](docs/PRICING.md).
 
+**A plan's material list as one function (2026-12-01).** `materialListFromPlan(plan)` in
+`planlist.mjs` gives the list `node cli.mjs plan.json --material-list` gives (its CSV is checked
+equal to the CLI's on plans with every section, `planlist.test.mjs`), with no file system, so a
+browser can run it. The contractor suite (`ventures/payapps`) keeps a plan on an estimate and re-runs
+it with this on a copy of these modules: after changing `planlist.mjs` or a module it imports, run
+`node ventures/payapps/apps/payapps/scripts/sync-takeoff.mjs`, or `payapps CI`'s parity test fails.
+
 ## Supplier price lists (2026-11-28)
 
 **Price list** (`pricelist.mjs`; CLI `--price-list=yard.csv`; page "Lumber you can buy", "load
