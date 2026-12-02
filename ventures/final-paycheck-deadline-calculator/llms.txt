@@ -1,6 +1,6 @@
 # When is the final paycheck legally due?
 
-> Free calculator for the legal deadline on a departing employee's final paycheck — by US state and separation type (fired/laid off vs. quit), including California's notice-based rule, Minnesota's demand-triggered 24-hour rule, and whether the state requires accrued unused vacation/PTO to be paid out.
+> Free calculator for the legal deadline on a departing employee's final paycheck — by US state and separation type (fired/laid off vs. quit), for seventeen states and DC, including the notice-based quit rules in California, Oregon, Hawaii and New Hampshire, Utah's 24-hour and Vermont's and New Hampshire's 72-hour discharge clocks, Minnesota's demand-triggered 24-hour rule, and whether the state requires accrued unused vacation/PTO to be paid out.
 
 Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 

@@ -26,11 +26,16 @@ Wage Act guidance, and others), cross-checked against each other:
   until the next regularly scheduled payday for either separation type;
   Texas gives 6 calendar days for a firing; Arizona gives 7 working days
   or the next payday, whichever is sooner; Montana and Nevada apply an
-  "earlier of two deadlines" rule for a voluntary quit.
+  "earlier of two deadlines" rule for a voluntary quit. Oregon,
+  Connecticut and DC give until the next business or working day after a
+  discharge, Utah 24 hours, Vermont and New Hampshire 72 hours (added
+  2026-12-02 from each statute and the US DOL final-pay table).
 - **California's voluntary-quit rule turns on notice, not on state
   boundaries alone.** An employee who gives at least 72 hours' notice
   before quitting is treated the same as a firing — paid on the last day
   worked. Without that notice, the employer has 3 calendar days instead.
+  Oregon (48 hours' notice), Hawaii and New Hampshire (one pay period's
+  notice) have their own notice branches.
 - **Minnesota's deadline for a firing is triggered by a demand, not by
   time alone.** Wages become due upon the employee's written demand for
   payment, and the employer then has 24 hours from that demand — not from
@@ -67,9 +72,10 @@ All in [`calc.mjs`](calc.mjs), as pure functions with no dependencies:
   choose the state; the tool does not infer it.
 - No city or county ordinances, which can be stricter than state law.
 - No commissions, bonuses, or expense reimbursement timing rules.
-- Eleven states only (California, Colorado, Massachusetts, Montana,
-  Illinois, Minnesota, Arizona, Texas, New York, Washington, Nevada); every
-  other state uses a general next-payday default.
+- Seventeen states and DC only (California, Colorado, Massachusetts,
+  Montana, Illinois, Minnesota, Arizona, Texas, New York, Washington,
+  Nevada, Oregon, Connecticut, Hawaii, Utah, Vermont, New Hampshire, DC);
+  every other state uses a general next-payday default with a warning.
 - Point-in-time figures; a state's statute can change.
 
 ## Disclaimers
@@ -107,10 +113,14 @@ test suite are done; no external user contact has happened yet — see
 
 From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-final-paycheck-deadline-calculator.json):
 
-- Only eleven states are modelled. Any other state gets the next-payday
-  fallback with a high-severity warning, because several are stricter on a
-  discharge: Oregon (ORS 652.140(1)), Connecticut, Hawaii, DC, Utah,
-  Vermont and New Hampshire. Encoding their rules is the next step.
+- Seventeen states and DC are modelled (Oregon, Connecticut, Hawaii, DC,
+  Utah, Vermont and New Hampshire added 2026-12-02, closing the audit's
+  first defect). Any other state gets the next-payday fallback with a
+  high-severity warning, because some are stricter on a discharge:
+  Missouri, Alaska, Wyoming, Idaho and Louisiana. Encoding them is next.
+- Hour-based deadlines (Utah 24 h, Vermont and New Hampshire 72 h) are
+  counted from the start of the separation date, since only a date is
+  entered.
 - Waiting-time penalties are named for California only (Lab. Code § 203).
 - A next payday before the separation date is accepted; an invalid date is
   reported as missing; working days skip weekends but not holidays.
