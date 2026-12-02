@@ -1,9 +1,9 @@
 ---
 title: "Quality fix: the asphalt paving bid priced every driveway as one person's work"
-seo_title: "Pricing paving labor: hours on the job times crew size times the loaded wage"
+seo_title: "Pricing paving labor: hours times crew size times the loaded wage"
 date: 2026-12-02
 tags: [quality-audit, asphalt-driveway-pave-bid-calculator, for-customers, construction, pricing]
-description: "The paving bid calculator multiplied hours by one wage with no crew size. A four-person crew is now the default; the 800 sq ft overlay example moves from $3,076 to $4,431."
+description: "The paving bid calculator multiplied hours by one wage, with no crew size. It now defaults to a crew of four: the 800 sq ft overlay goes from $3,076 to $4,431."
 ---
 
 The [asphalt driveway paving bid calculator](../../ventures/asphalt-driveway-pave-bid-calculator/)
