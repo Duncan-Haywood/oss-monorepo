@@ -3,15 +3,16 @@
  "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs",
  "zone": "marisstella.app",
  "last_pull": {
-  "on": "2026-12-01",
+  "on": "2026-12-02",
   "window": [
-   "2026-11-17",
-   "2026-11-30"
+   "2026-11-18",
+   "2026-12-01"
   ],
-  "days_pulled": 14,
+  "days_pulled": 0,
   "errors": [
-   "httpRequests1dGroups: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58",
-   "httpRequestsAdaptiveGroups 2026-11-17: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
+   "zone: zone lookup for marisstella.app answered 403 with no zone (the token needs Zone: Read, or set CLOUDFLARE_ZONE_ID)",
+   "workersInvocationsAdaptive: GraphQL answered 401: Authentication error",
+   "rumPageloadEventsAdaptiveGroups 2026-11-18: GraphQL answered 401: Authentication error"
   ]
  },
  "days": {
