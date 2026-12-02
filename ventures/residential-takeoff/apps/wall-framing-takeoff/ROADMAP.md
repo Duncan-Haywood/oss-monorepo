@@ -750,7 +750,7 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
   A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
   too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
-  back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
+  back to the first rafter at least the overhang in (twice the cantilever since 2026-12-02, below), floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
   editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
@@ -786,7 +786,17 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
 - Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
   lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a
   24 in rake cantilevers 22-1/2 in on a 31-1/4 in back span (about 1.4 : 1). The common rule of thumb is
-  about 2 : 1. Either reach further back or name the rule in the rake note.
+  about 2 : 1. Either reach further back or name the rule in the rake note. **Fixed 2026-12-02**
+  (rake-lookout-back-span), both: lookouts now reach the first rafter whose face is at least
+  `rakeFraming.backSpan` (default 2, typed 1 to 4) times their cantilever (rake - 1-1/2 in) in, and the rake
+  note names the rule ("two inside for one outside is a rule of thumb, not a span check"). On 16 in centres a
+  24 in rake's lookouts go from 4' 5-3/4" (to the rafter 31-1/4 in in) to 5' 9-3/4" (47-1/4 in, against 45
+  needed); a 12 in rake's from 2' 1-3/4" to 3' 5-3/4"; 16 in is unchanged. On the 12 bench roofs 24 in
+  lookouts now add 192 to 372 ft (9.9 to 12.9% of roof framing) against 174 to 308 ft before;
+  `gable-overhang-framing.html` (both editions) re-run and re-pinned. Both editions' `roof.mjs` changed (the
+  bench test holds them equal). Tests: `rake-framing.test.mjs` (both editions; the seeded sweep over 400+
+  roofs now also asserts back span >= 2 x cantilever), `gable-overhang-bench.test.mjs`. Not done: no
+  real roof's lookout detail compared, and the page has no field for `backSpan` (plan key and CLI only).
 
 ## Known gaps (quality audit 2026-11-19)
 
