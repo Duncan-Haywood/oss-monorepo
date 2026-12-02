@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Wall plates: **front door 2026-12-01** (wall-plates-counted). `how-much-lumber-for-wall-plates.html` (both
+   editions): bottom, top and cap plates spliced over stud centres on 20 houses (five footprints with a partition;
+   16 oc, 24 oc, lapped, single top plate), bought from 16 ft boards only and from 8 to 16 ft mixed. 3 x wall
+   length / 16 ft + 10% was never short of the 16s and 0 to 3 over; treated bottom plates were 8 to 14 of them;
+   mixed lengths took 2.4 to 12.5% fewer feet but 2 to 11 more boards (`plates-bench.mjs`, pinned by its test).
+   Not done: the material list does not yet show the treated/untreated plate split on its own line, and no
+   second storey or rake plates in the bench.
    Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
    bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
    with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the

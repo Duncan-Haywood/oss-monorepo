@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVNLGGu5S1sVCazrEeF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T16:56:03Z",
+  "ended": "2026-12-01T17:03:44Z",
+  "wall_minutes": 7.93,
+  "tokens_in": 6756953,
+  "tokens_out": 32761,
+  "cost_usd": 3.1455,
+  "tool_calls": 55,
+  "task": "bet #6 front door: wall plates counted on 20 houses (wall-plates-counted)",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21112",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 0,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "First page title was 80 characters; title-length tests in both editions caught it, shortened to 52.",
+    "Merge conflict with main on 138 pages' more-tools nav: PR #21027/how-many-rafters landed a nav entry while CI ran. Resolved by taking main's pages, re-applying the two in-page links and rerunning more-tools.mjs --write; suites green again (1768 + 1526 tests)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff (page template)",
+      "issue": "No shared generator for the counted front-door pages. Each run copies the previous page's head, style, nav and footer by hand, and if the nav is regenerated before a rebuild from those copies, the new link drops out. A small page builder fed by a bench would remove that step."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Title (70) and description (160) length limits are enforced by venture tests but not listed in the front-door checklist the ventures prompt points to, so the limits only show up after a full suite run of about 75 s."
+    },
+    {
+      "file": "ventures/wall-framing-takeoff/more-tools.mjs",
+      "issue": "The nav block is pasted into about 70 pages per edition, so any two front-door PRs open at once conflict on about 140 files. Injecting the block at build time (platform/pages) instead of committing it to every page would end this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the page itself is the consolidated, data-backed search page for this topic, and the owner asked for fewer short posts.",
+      "did": "Wrote the page in both editions and added a ROADMAP Done entry with the findings and what was not done",
+      "result": "one page with 5 pinned tests"
+    }
+  ],
+  "writeups": [
+    "ventures/wall-framing-takeoff/how-much-lumber-for-wall-plates.html",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (Done entry)"
+  ],
+  "goal": "$10k MRR via bet #6 traffic: a search page ('how much lumber for wall plates', 'how many 16 ft 2x4 for plates') pointing to /residential-takeoff/",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. --bets said every Next item waits on demand; front-door pages are the work; #6 among least worked. Claimed wall-framing-takeoff --slug wall-plates-counted. Bench runs engine.mjs takeoff on 20 houses, packs plates alone with optimizeStock. Verification: plates-bench.test.mjs 5/5; more-tools tests pass in both editions; run_venture_tests.py residential-takeoff wall-framing-takeoff: 1757 + 1518 tests ok, site page checks ok, typecheck ok (first run failed only on title length, fixed).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "991ea7b6-2bd6-5589-855b-c45262a17fbe",
+    "transcripts": 1,
+    "first": "2026-12-01T16:56:03Z",
+    "last": "2026-12-01T17:03:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 100,
+        "output": 32761,
+        "thinking": 5161,
+        "cache_read": 6610893,
+        "cache_write_5m": 0,
+        "cache_write_1h": 145960,
+        "api_equivalent_usd": 3.1455,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 100,
+      "output": 32761,
+      "thinking": 5161,
+      "cache_read": 6610893,
+      "cache_write_5m": 0,
+      "cache_write_1h": 145960,
+      "api_equivalent_usd": 3.1455,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 53,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.93,
+      "active_minutes": 7.93,
+      "model_minutes": 5.11,
+      "tool_minutes": 2.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator writing a bench on 20 layouts, a page and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 159.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
