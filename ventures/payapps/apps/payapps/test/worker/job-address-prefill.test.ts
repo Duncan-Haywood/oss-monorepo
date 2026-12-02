@@ -1,6 +1,8 @@
 // The job's street address with its town and state (src/shared/property-place.ts, `jobAddress`)
 // fills the forms' property blanks: Georgia's waiver property description and job location, the
-// Wyoming notice's address, California's site description and Ohio's property location. Before
+// Wyoming notice's address, California's site description and Ohio's property location; and
+// (2026-12-02, notice-property-address) the property description of Georgia's and Mississippi's
+// affidavits of nonpayment on the notices panel, whose forms take the street address there. Before
 // 2026-12-01 they printed the street alone ("12 Elm St"), since the new-job form keeps the town
 // and state in their own fields. A job with no street address gets no invented one.
 
@@ -63,6 +65,8 @@ describe("the job's address on the forms", () => {
     const wy = await call<Prefilled>(`${job}/notices?state=WY`, { as });
     expect(wy.prefill.propertyAddress).toBeUndefined();
     expect(wy.prefill.propertyLocation).toBe("Harbor Lofts");
+    const gaNotice = await call<Prefilled>(`${job}/notices?state=GA`, { as });
+    expect(gaNotice.prefill.propertyDescription).toBe("Harbor Lofts");
   });
 
   it("prints the street with the town and the state on waivers and notices", async () => {
@@ -80,6 +84,19 @@ describe("the job's address on the forms", () => {
     expect(wy.prefill.propertyLocation).toBe(full);
     expect(wy.prefill.siteDescription).toBe(`Harbor Lofts, ${full}`);
     expect(wy.prefill.projectDescription).toBe(`Harbor Lofts, ${full}`);
+  });
+
+  it("describes the property by its street address on Georgia's and Mississippi's affidavits", async () => {
+    const ga = await call<Prefilled>(`${job}/notices?state=GA`, { as });
+    expect(ga.prefill.propertyDescription).toBe("Harbor Lofts, 12 Elm St, Atlanta, GA");
+    const ms = await call<Prefilled>(`${job}/notices?state=MS`, { as });
+    expect(ms.prefill.propertyDescription).toBe("Harbor Lofts, 12 Elm St, Atlanta, GA");
+    // A legal description is asked in Florida and Texas, and Wyoming prints the address on its own
+    // line: the job's name stays the only prefill there.
+    for (const st of ["FL", "TX", "WY"]) {
+      const other = await call<Prefilled>(`${job}/notices?state=${st}`, { as });
+      expect(other.prefill.propertyDescription).toBe("Harbor Lofts");
+    }
   });
 
   it("keeps an address that already names its town and state as typed", async () => {
