@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "first combined `pnpm lint && ...` ran in apps/jobshop-site, where no lint script exists (it lives at the ventures/jobshop-quote workspace root)"
+    "first combined `pnpm lint && ...` ran in apps/jobshop-site, where no lint script exists (it lives at the ventures/jobshop-quote workspace root)",
+    "PR #21315 not merged: required check adversarial-gate fails on main's own workflow copy (finalize job sparse-checks-out .github and platform/ci only, then pip-installs platform/security/locks/pyyaml.txt). Every PR is blocked since 2026-12-02T03:26Z; fix PRs #21267/#21288/#21293 hit the same failure and need an owner bypass merge."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Finish first' lists bet PRs quiet 2+ h, but stalled_prs.py does not list several of them (e.g. #21207, #21256, #21194: mergeable_state 'blocked' by red checks), so I had to read check runs by hand to find the cause"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "a required gate that runs main's copy cannot be fixed by a PR when it breaks itself; there is no documented break-glass path besides an owner bypass"
     }
   ],
   "deviations": [
@@ -49,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets: no free items; took 'Finish first' re-land of PR #21207 (jobshop-site Fulcrum alternative, bet #2, least-worked front door). Fixed stale catalogue export; spot-checked 3 Fulcrum FAQ quotes against the live page.",
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets: no free items; took 'Finish first' re-land of PR #21207 (jobshop-site Fulcrum alternative, bet #2, least-worked front door). Fixed stale catalogue export; spot-checked 3 Fulcrum FAQ quotes against the live page. Main frozen by the adversarial-gate self-break; owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
