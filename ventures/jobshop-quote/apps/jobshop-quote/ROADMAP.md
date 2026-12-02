@@ -16,6 +16,45 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Shift start: the plan starts now, not this morning (2026-12-01, every plan to read, admins to set, claim
+  `shop-load-shift-start`; the running-clock entry's "Not done: the finish date still counts today in full (the
+  shop has no shift start time to place "now" within the day)"). Why: a lead time worked out at 2 pm gave every
+  machine the whole of today, so an 8-hour job on a one-shift mill came out "done today" when the shift had two
+  hours left. Now an admin saves when the first shift starts ("07:00", on the Shop load page, in the shop's time
+  zone); the hours of today already past come off each machine's day before anything is placed (4 of an 8-hour
+  mill's at 11:00, all of them after 15:00, a quarter of a 16-hour lathe's), so open jobs, running clocks, each
+  quote break and the whole-order lead time all start from now. Nothing changes with no shift start saved, before
+  it, or on a closed day (the plan then starts at the next working day's start). A machine's booked days are the
+  work on it from now, not the hours already gone. `shiftHoursGone`, `dayGone`, `normalShiftStart` in
+  `src/shared/shop-load.ts`; `zonedMinutesOfDay` in `src/shared/time-zone.ts`; `shop_settings.shift_start`
+  (migration 0063); `PUT /shop-load/shift-start` (admin). The site's shop load module page lists it. Tests:
+  `src/shared/shop-load.test.ts` ("the hours of today already past": parsing, the shop's clock, per machine,
+  past the shift, closed days, running clocks, lead times) and `test/worker/shop-load.test.ts` ("shift start":
+  round trip, refusals, estimator 403, another shop, cleared). Not done: one start for the whole shop (a machine
+  on a second shift starting at 15:00 is read as starting at the first shift's time); breaks inside the shift are
+  not taken out; the settings CSV import and export do not carry it.
+- Customers page (2026-12-01, every plan, claim `customers-page`; the customer address entry's "Not
+  done: a customer list page to edit addresses without opening a quote"). Why: the app knew every
+  company a shop had quoted only as text on separate quotes, so "how much open work does Beta have
+  out with us, and what's their address" meant scrolling the quote log; every quoting tool and CRM a
+  shop compares us with has a customer list. A new **Customers** page (nav, after the quote log)
+  lists each company once (spellings that differ only in case or spacing are one, keyed like the
+  saved addresses and QuickBooks names), newest quote first, with its quotes and drafts, open
+  (sent) count and smallest-quantity value, win rate (won / (won + lost), the quote log's measure;
+  expired counted apart), won PO value, newest contact and email, first and last quote day. A search
+  box matches every word against name, contact, email and address. Opening a row lists its 10 newest
+  quotes (linked) and edits the saved bill-to and ship-to in place (`PUT
+  /api/orgs/:orgId/customers/address`, estimators; only a company the shop has a quote for, else
+  404), which the quote page's address card then reads. A superseded quote is counted by its
+  revision, never twice. "Download CSV" (`/customers/customers.csv`, formula text defused) gives the
+  list for a spreadsheet or CRM import. Reads the newest 5,000 quotes and says so beyond that. No
+  migration. Logic `src/shared/customers.ts`; service `services/customers.ts`; page
+  `src/client/routes/customers.tsx`. Tests: `src/shared/customers.test.ts` (grouping, every status,
+  superseded, PO fallback, recent cap, search), `test/worker/customers.test.ts` (counts, address
+  saved from the list read by the quote card, 400/404, viewer 403, other shop, CSV),
+  `test/e2e/32-customers-page.spec.ts`. The site's win/loss and CoC module pages and llms.txt say it.
+  Not done: renaming or merging two customers spelled differently ("Beta Inc" vs "Beta Machining");
+  customer notes, payment terms or a default contact kept per customer; several ship-to addresses.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -76,7 +115,7 @@ checks the pair. No customers yet.
   no bill-to, which a buyer's purchasing desk expects and every quoting tool shops compare us with
   keeps. Every quote page now has a "<customer>: address" card with **Bill to** and **Ship to**
   (street, city, state, ZIP; up to 5 lines of 70 characters, refused rather than cut; ship-to blank
-  means the bill-to), saved per customer in `customer_addresses` (migration 0062), keyed like the
+  means the bill-to), saved per customer in `customer_addresses` (migration 0063), keyed like the
   QuickBooks names (company, spaces collapsed, case folded), so a second quote to "example robotics
   llc" shows it already filled; both blank forgets it. The quote PDF prints the bill-to under the
   company and contact in "Prepared for" (a sent quote keeps the PDF it went out with); the packing

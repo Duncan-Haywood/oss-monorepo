@@ -104,6 +104,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
       { label: "How to quote honing", path: "/how-to-quote-honing" },
+      { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -370,6 +371,7 @@ export const MODULES: readonly ModuleData[] = [
       "Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
+      "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV",
     ],
     limits: [
       'Counted from your own decided quotes only; rows under 5 decided quotes are marked "few"',
@@ -435,7 +437,7 @@ export const MODULES: readonly ModuleData[] = [
       "Many machined-part POs ask for a certificate of conformance in the box, and the quote already holds the part numbers, revisions, material and outside processing it lists. On a won quote, the app prints the packing slip and the certificate together, with no prices, for your quality person to sign.",
     does: [
       "A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked",
-      "Each customer's bill-to and ship-to address saved once on any quote to them: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
+      "Each customer's bill-to and ship-to address saved once on any quote to them, or on the Customers page: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
       "A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter",
       "A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them",
       "Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed",
@@ -549,6 +551,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       "Open jobs (won and not shipped) placed on the machines by due date, each operation in the estimate's order at setup plus cycle times the starts",
       "Each machine's hours a day, Monday to Friday, set by an admin",
+      "The time the first shift starts, so a lead time quoted at 2 pm counts only the hours left in today, not the whole day",
       "The days the shop is closed (holidays, a shutdown week), typed or started from the federal holiday list and then edited, skipped by every finish day and lead time; a promise that spans one names the days it skips",
       "Each job's finish day and \"after the due date\" when it is late; each machine's open hours and the day it is booked until",
       'On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break',

@@ -1,5 +1,6 @@
 // Receipts on expenses: upload, list, download byte for byte, delete, the checks on what is kept, the
-// limits, roles, other shops, cascade on deleting the expense, the shop export and the year-end ZIP.
+// limits, roles, other shops, cascade on deleting the expense, the shop export, the year-end ZIP and the
+// rebuilt-record mark (expense-receipt-rebuilt).
 import { env } from "cloudflare:workers";
 import { MAX_RECEIPTS_PER_EXPENSE } from "@shared/receipts";
 import { member } from "@worker/db/schema";
@@ -221,6 +222,101 @@ describe("expense receipts", () => {
     expect(files.get(name)).toEqual(body);
     const readme = new TextDecoder().decode(files.get("README.txt"));
     expect(readme).toContain("1 file(s) on 1 of the 1 expense(s)");
+  });
+
+  it("marks a rebuilt record on upload or later, and names it in the year-end ZIP", async () => {
+    const { userId, orgId } = await setupTenant();
+    const uline = await addExpense(orgId, userId, "2026-03-04", "Uline");
+    const usps = await addExpense(orgId, userId, "2026-06-10", "USPS");
+    const note = pdf("rebuilt from the card statement line of March 4 and the order email");
+    const res = await api(
+      `/api/orgs/${orgId}/expenses/${uline}/receipts?name=${encodeURIComponent("uline-note.pdf")}&rebuilt=1`,
+      {
+        method: "POST",
+        as: userId,
+        headers: { "Content-Type": "application/octet-stream" },
+        body: note,
+      },
+    );
+    expect(res.status).toBe(201);
+    const rebuilt = await json<{ id: string; rebuilt: boolean }>(res);
+    expect(rebuilt.rebuilt).toBe(true);
+    const original = await json<{ id: string; rebuilt: boolean }>(
+      await upload(orgId, usps, "usps.pdf", pdf("the post office's own receipt"), userId),
+    );
+    expect(original.rebuilt).toBe(false);
+    // A bad rebuilt flag on upload is refused, not read as false.
+    expect(
+      (
+        await api(`/api/orgs/${orgId}/expenses/${usps}/receipts?name=x.pdf&rebuilt=yes`, {
+          method: "POST",
+          as: userId,
+          headers: { "Content-Type": "application/octet-stream" },
+          body: pdf(),
+        })
+      ).status,
+    ).toBe(400);
+
+    const listed = await json<{ items: { id: string; rebuilt: boolean }[] }>(
+      await api(`/api/orgs/${orgId}/expenses/${uline}/receipts`, { as: userId }),
+    );
+    expect(listed.items).toEqual([expect.objectContaining({ id: rebuilt.id, rebuilt: true })]);
+
+    const patch = (expenseId: string, id: string, body: unknown, as = userId) =>
+      api(`/api/orgs/${orgId}/expenses/${expenseId}/receipts/${id}`, {
+        method: "PATCH",
+        as,
+        json: body,
+      });
+    // Marked, then unmarked, from the list; bad bodies and the wrong expense are refused.
+    let r = await patch(usps, original.id, { rebuilt: true });
+    expect(r.status).toBe(200);
+    expect((await json<{ rebuilt: boolean }>(r)).rebuilt).toBe(true);
+    r = await patch(usps, original.id, { rebuilt: false });
+    expect((await json<{ rebuilt: boolean }>(r)).rebuilt).toBe(false);
+    expect((await patch(usps, original.id, { rebuilt: "yes" })).status).toBe(400);
+    expect((await patch(usps, original.id, { rebuilt: true, extra: 1 })).status).toBe(400);
+    expect((await patch(uline, original.id, { rebuilt: true })).status).toBe(404);
+
+    // Another shop cannot change it, and a viewer cannot either.
+    const other = await setupTenant();
+    expect(
+      (
+        await api(`/api/orgs/${other.orgId}/expenses/${uline}/receipts/${rebuilt.id}`, {
+          method: "PATCH",
+          as: other.userId,
+          json: { rebuilt: false },
+        })
+      ).status,
+    ).toBe(404);
+    const viewer = await createTestUser();
+    await testDb()
+      .insert(member)
+      .values({ id: newId("mem"), organizationId: orgId, userId: viewer.id, role: "viewer" });
+    expect((await patch(uline, rebuilt.id, { rebuilt: false }, viewer.id)).status).toBe(403);
+
+    const exported = await json<{ records: Record<string, Record<string, unknown>[]> }>(
+      await api(`/api/orgs/${orgId}/export`, { as: userId }),
+    );
+    expect(
+      exported.records.expenseReceipts?.filter((x) => x.rebuilt === true).map((x) => x.id),
+    ).toEqual([rebuilt.id]);
+
+    const zipRes = await api(`/api/orgs/${orgId}/reports/year-end.zip?year=2026`, { as: userId });
+    expect(zipRes.status).toBe(200);
+    const files = unzipStoredBytes(new Uint8Array(await zipRes.arrayBuffer()));
+    const rebuiltName = `receipts/2026-03-04 Uline 42.17 REBUILT ${rebuilt.id}.pdf`;
+    const originalName = `receipts/2026-06-10 USPS 42.17 ${original.id}.pdf`;
+    expect([...files.keys()].filter((k) => k.startsWith("receipts/")).sort()).toEqual(
+      [originalName, rebuiltName].sort(),
+    );
+    expect(files.get(rebuiltName)).toEqual(note);
+    const readme = new TextDecoder().decode(files.get("README.txt"));
+    expect(readme).toContain("2 file(s) on 2 of the 2 expense(s)");
+    expect(readme).toContain("1 of these files is marked REBUILT in its name");
+    expect(readme).toContain("receipt from the vendor:");
+    expect(readme).toContain(`      ${rebuiltName}\r\n`);
+    expect(readme).not.toContain(`      ${originalName}`);
   });
 
   it("says so in the year-end README when no receipts are attached", async () => {
