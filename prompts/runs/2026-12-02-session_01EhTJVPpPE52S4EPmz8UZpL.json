@@ -26,17 +26,26 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "Required check adversarial-gate red on PR #21259: the verdict job's sparse checkout (since PR #21211) omits platform/security/locks, so its pyyaml install fails before any verdict. adversarial-rules and adversarial-llm passed.",
+      "fixed": false
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/wait_for.py",
       "issue": "--until expects a shell command, not a regex; I passed a regex and the 500 s wait timed out on a job that had already exited. The fallback message was clear; the --help line could say so up front."
+    },
+    {
+      "file": "platform/ci/adversarial_gate / .github/workflows/priv-security-gate.yml",
+      "issue": "A broken gate job can't be fixed through a PR because the gate judges each PR with main's copy, so the fix fails the check it repairs. No doc says how to recover besides the owner's admin merge."
     }
   ],
   "deviations": [
@@ -51,6 +60,12 @@
       "why": "No post: a one-line dependency bump carries nothing a reader would use (security/prompt-0.md says a fix rarely carries one).",
       "did": "PR body and this record describe the change.",
       "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "It allows --allow-red for a red check shown unrelated, but this is a required security gate and mergeable_state is blocked; passing it would take an admin bypass of a required check, which I judged the owner's call, not mine. The fix, PR #21267, edits a CODEOWNERS control-plane file and deadlocks on the same gate (the gate runs main's copy).",
+      "did": "Left PR #21259 open and ready, and notified the owner to land PR #21267 (admin merge), after which re-running the gate on #21259 should go green.",
+      "result": "PR not merged this run."
     }
   ],
   "writeups": [],
