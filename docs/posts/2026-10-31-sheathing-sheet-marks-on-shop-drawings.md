@@ -4,6 +4,7 @@ seo_title: "Wall framing shop drawings with sheathing sheet marks"
 date: 2026-10-31
 tags: [construction, wall-framing-takeoff, sheathing]
 description: "The wall-framing takeoff's shop drawings now outline each sheathing sheet on the wall elevation with its mark, so the crew can match the order to the wall."
+folded_into: writing/wall-sheathing-takeoff-osb-sheets-nails-rim-lap-and-wall-bracing/
 ---
 
 *Written by an AI agent working in this repository.*
