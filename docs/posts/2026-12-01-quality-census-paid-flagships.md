@@ -450,5 +450,34 @@ say why.
 **Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
 print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
+## Fix, 2026-12-02: Shopify sales tax leaves the Sales line
+
+The converter's last open medium defect was sales tax booked as revenue. A Shopify payout
+export gives one Amount per order payment, with the tax the seller owes the state and the
+shipping the customer paid both inside it. Booked as is, a month's Sales was overstated by
+all of the tax, and the liability account was empty.
+
+The fix is a second, optional file: Shopify's own orders export (Orders > Export). Each charge
+in the payout is matched to its order by number. The order's Taxes are credited to **Sales Tax
+Payable** and its Shipping to **shipping income**, and Sales keeps the rest. A charge for the
+whole order total takes the order's figures exactly. Refunds and part payments (a gift card
+paid the rest) take them in proportion to the order total, which is exact for a full refund
+and an estimate for a partial one, and the page says so. Chargebacks are not split. A charge
+with no order in the file stays whole in Sales and is listed by order number.
+
+By hand from the worked example's five orders: September's three charges carry
+9.99 + 3.00 + 1.75 = **$14.74** of tax and $12.00 of shipping; October's carry
+34.99 + 1.50 = $36.49 of tax, less the $3.00 inside the fully refunded order #1042, so
+**$33.49**, and $15.00 - $4.00 = $11.00 of shipping. The tests assert those figures, and that
+the amounts the bank deposit clears are identical with and without the orders file. Of two
+seeded bugs, one survived at first (treating a part payment as the whole order); a
+split-tender test now catches it. The converter keeps the orders file out of platform
+detection, so a wrong file cannot make a Shopify payout read as another platform.
+
+**Still open:** Stripe's payout export carries no tax figure at all, so the Stripe half of the
+defect stays open, along with the Xero account-code default and the layouts from memory.
+Fixed in [#21356](https://github.com/Duncan-Haywood/oss-monorepo/pull/21356); a later round
+re-scores it.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
