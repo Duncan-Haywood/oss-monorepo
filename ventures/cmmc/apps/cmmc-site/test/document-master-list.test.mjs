@@ -96,8 +96,6 @@ const doc = (number, extra = {}) => ({
   ...extra,
 });
 
-const Y = new Date().getUTCFullYear();
-
 // [row, expected check, expected next review (ISO) or ""]
 const DOCS = [
   [doc("D-1"), CHECK_TEXT.ok, addMonths(iso(-100), 12)],
@@ -124,12 +122,12 @@ const DOCS = [
     addMonths(iso(-100), 24),
   ],
   [doc("D-11", { status: "Obsolete", withdrawn: excelDate(iso(-5)) }), CHECK_TEXT.obsolete, ""],
-  // A month-end approval on a 36-month cycle, kept at least 13 months from due whatever today is
-  // (it was fixed at 2024-01-31 and fell inside the 60-day window on 2026-12-02).
+  // Three-yearly review, dated from today so the row never drifts into "due soon" (a fixed
+  // 2024-01-31 approval did on 2026-12-02, 60 days before its 2027-01-31 review).
   [
-    doc("D-12", { approvedOn: excelDate(`${Y - 1}-01-31`), every: "36" }),
+    doc("D-12", { approvedOn: excelDate(iso(-100)), every: "36" }),
     CHECK_TEXT.ok,
-    `${Y + 2}-01-31`,
+    addMonths(iso(-100), 36),
   ],
 ];
 

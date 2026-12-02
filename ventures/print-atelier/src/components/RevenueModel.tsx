@@ -223,7 +223,7 @@ export default function RevenueModel() {
               <span>Sale Price</span> <span>${retailPrice.toFixed(2)}</span>
             </div>
             <div className="flex justify-between border-b pb-1 text-red-600 dark:text-red-400">
-              <span>Payment Processing (~3%)</span> <span>-${economics.paymentFee.toFixed(2)}</span>
+              <span>Card processing (2.9% + $0.30)</span> <span>-${economics.paymentFee.toFixed(2)}</span>
             </div>
             <div className="flex justify-between border-b pb-1 text-red-600 dark:text-red-400">
               <span>POD Print + Shipping</span> <span>-${podCost.toFixed(2)}</span>
