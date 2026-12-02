@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21302 cannot merge: the required adversarial-gate check (main's copy of priv-security-gate.yml, pull_request_target) fails on every PR. Its sparse checkout since PR #21211 leaves out platform/security/locks/pyyaml.txt. The fixes are PRs #21267, #21288 and #21293; they need an admin merge, and #21293 says the owner has been notified. All other checks are pending or green. Auto-merge is enabled."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/hearth-and-horizon/BIBLE.md",
       "issue": "The For Other Minds 'Next up' list was empty, so I wrote a proposal and marked it Done in one step. The overlap check for agent names needed several manual greps: 'Scribe' and 'Gauge' were already used. overlap.mjs could list character and agent names."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The required adversarial-gate job does a sparse checkout of .github and platform/ci only, then installs platform/security/locks/pyyaml.txt. Main has been frozen since 03:26 UTC on 2026-12-02 and needs an admin merge of PR #21267 or #21293."
     }
   ],
   "deviations": [
