@@ -8553,6 +8553,17 @@ means over 6 up to 30 mm. A general class rarely sets the price on its own: "fin
 is ±0.1 mm, about ±.004 in, a close tolerance most CNC work holds. The dimensions toleranced on their
 own are the ones to look for.
 
+Radii and chamfers have their own, looser table in ISO 2768-1 (table 2, broken edges: external
+radii and chamfer heights). Fine and medium share a row, as do coarse and very coarse:
+
+ISO 2768-1 general tolerances for external radii and chamfer heights, ± mm, by nominal size in mm.
+Classes0.5–33–6over 6
+
+f and m±0.2±0.5±1c and v±0.4±1±2
+
+So an R2 under ISO 2768-m is ±0.2 mm where a 2 mm length is ±0.1 mm. Angles have a third table,
+read at the length of the angle's shorter leg.
+
 ### Fits: H7, g6 and the rest
 
 A letter and number on a bore or a pin (H7, h6, H7/g6) is an ISO 286 fit. The letter places the
@@ -8610,7 +8621,9 @@ and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
 add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
 is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
-2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+2768-f, "ISO 2768-m at 40"). A class with no size is read at each untoleranced dimension in a metric
+drawing PDF's text, radii and chamfers (R2, 1 x 45°) on the broken-edge table, else at the part's
+sizes from its CAD file; a fit or a class with none of these is read at a typical size, and the note
 says which. Limit dimensions written as two sizes (.4995/.5000,
 12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
 operations where you set the cycle times. The
@@ -9986,6 +9999,7 @@ Start free
 
 - Open jobs (won and not shipped) placed on the machines by due date, each operation in the estimate's order at setup plus cycle times the starts
 - Each machine's hours a day, Monday to Friday, set by an admin
+- The time the first shift starts, so a lead time quoted at 2 pm counts only the hours left in today, not the whole day
 - The days the shop is closed (holidays, a shutdown week), typed or started from the federal holiday list and then edited, skipped by every finish day and lead time; a promise that spans one names the days it skips
 - Each job's finish day and "after the due date" when it is late; each machine's open hours and the day it is booked until
 - On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break
@@ -10064,7 +10078,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text (radii and chamfers on table 2), else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 

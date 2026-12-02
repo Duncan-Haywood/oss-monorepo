@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leistungsdatum in der E-Rechnung: wo es steht, was geprüft wird</title>
+<meta name="description" content="Leistungsdatum und Leistungszeitraum in XRechnung und ZUGFeRD (BT-72, BG-14): elf Varianten gemessen. Fehlt das Datum, meldet kein Validator einen Fehler.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-leistungsdatum.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Leistungsdatum in der E-Rechnung: wo es steht, was geprüft wird">
+<meta property="og:description" content="Leistungsdatum und Leistungszeitraum in XRechnung und ZUGFeRD (BT-72, BG-14): elf Varianten gemessen. Fehlt das Datum, meldet kein Validator einen Fehler.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-leistungsdatum.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Muss das Leistungsdatum auf einer E-Rechnung stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. § 14 Abs. 4 Satz 1 Nr. 6 UStG verlangt den Zeitpunkt der Lieferung oder sonstigen Leistung auf jeder Rechnung, auch auf einer E-Rechnung. Ausgenommen sind Kleinbetragsrechnungen bis 250 Euro brutto (§ 33 UStDV). Die offiziellen Prüfregeln erzwingen es trotzdem nicht: ohne Datum gibt es als XRechnung nur einen Hinweis (BR-DE-TMP-32), als ZUGFeRD gar keine Meldung."}}, {"@type": "Question", "name": "Wo steht das Leistungsdatum in der XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ein einzelner Tag gehört in das tatsächliche Lieferdatum BT-72 (in CII ram:ActualDeliverySupplyChainEvent, in UBL cbc:ActualDeliveryDate). Ein Zeitraum, etwa ein Wartungsmonat, gehört in den Rechnungszeitraum BG-14 mit Beginn BT-73 und Ende BT-74; gilt er nur für eine Position, in den Positionszeitraum BG-26."}}, {"@type": "Question", "name": "Reicht der Monat als Leistungsdatum?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Nach § 31 Abs. 4 UStDV kann als Zeitpunkt der Lieferung oder sonstigen Leistung der Kalendermonat angegeben werden, in dem die Leistung ausgeführt wird. In der E-Rechnung schreiben Sie den Monat als Rechnungszeitraum BG-14, etwa vom 1. bis 31. Oktober; das bestand in unserem Versuch alle Prüfungen."}}, {"@type": "Question", "name": "Genügt der Satz „Leistungsdatum entspricht Rechnungsdatum“?", "acceptedAnswer": {"@type": "Answer", "text": "Als Text in einer Bemerkung (BT-22) bestand die Datei in unserem Versuch alle Regeln, als XRechnung blieb der Hinweis BR-DE-TMP-32, weil die Software des Empfängers einen Text nicht als Datum lesen kann. Der Satz ist in der Praxis üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung. Eindeutiger ist, das Datum in BT-72 einzutragen."}}, {"@type": "Question", "name": "Was bedeuten BR-29, BR-30 und BR-CO-19?", "acceptedAnswer": {"@type": "Answer", "text": "BR-29: Der Rechnungszeitraum endet vor seinem Beginn. BR-30: dasselbe für den Zeitraum einer Position. BR-CO-19: Der Rechnungszeitraum ist angelegt, enthält aber weder Beginn noch Ende. Alle drei weisen die Datei ab, als XRechnung wie als ZUGFeRD."}}, {"@type": "Question", "name": "Darf das Leistungsdatum nach dem Rechnungsdatum liegen?", "acceptedAnswer": {"@type": "Answer", "text": "Die offiziellen Regeln haben nichts dagegen: eine Rechnung vom 2. November mit Leistungsdatum 14. Dezember bestand in unserem Versuch alle Prüfungen. Das passt zu einer Rechnung vor der Leistung, etwa einer Anzahlungsrechnung; für sie verlangt das Gesetz statt des Leistungszeitpunkts den Zeitpunkt der Zahlung, sofern er feststeht und vom Rechnungsdatum abweicht. Ein Tippfehler im Jahr fällt so keiner Prüfung auf."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a></p>
+<header>
+<h1>Leistungsdatum in der E-Rechnung: wo es steht, was geprüft wird</h1>
+<p class="lede">Das Leistungsdatum ist eine Pflichtangabe jeder Rechnung über 250 Euro, auch einer XRechnung oder ZUGFeRD-Datei. Die offiziellen Prüfregeln verlangen es aber nicht: Fehlt es, besteht die Datei. Geprüft wird nur, ob ein angegebener Zeitraum in sich stimmt. Wir haben eine monatliche Wartungsrechnung elfmal erzeugt, jedes Mal mit einer anderen Art, den Leistungszeitpunkt anzugeben oder falsch anzugeben, und jede Datei mit den offiziellen Regeln geprüft.</p>
+<p><a class="cta" href="xrechnung-erstellen.html">E-Rechnung erstellen</a> <a class="cta alt" href="./?profil=xrechnung#drop">XRechnung prüfen</a> <a class="cta alt" href="./?profil=en16931#drop">ZUGFeRD prüfen</a></p>
+<p class="fine">Ersteller und Prüfer sind kostenlos, ohne Konto, und laufen im Browser; die Oberfläche ist bisher englisch.</p>
+</header>
+<section>
+<h2>Was das Gesetz verlangt, und wo es in der Datei steht</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col">Quelle</th></tr></thead>
+<tbody>
+<tr><td>Pflicht?</td><td>Ja: der Zeitpunkt der Lieferung oder sonstigen Leistung gehört auf jede Rechnung. Bei einer Rechnung vor der Leistung (Anzahlung) stattdessen der Zeitpunkt der Zahlung, sofern er feststeht und nicht mit dem Rechnungsdatum übereinstimmt.</td><td><a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">§ 14 Abs. 4 Satz 1 Nr. 6 UStG</a></td></tr>
+<tr><td>Reicht der Monat?</td><td>Ja: als Zeitpunkt kann der Kalendermonat angegeben werden, in dem die Leistung ausgeführt wird.</td><td><a href="https://www.gesetze-im-internet.de/ustdv_1980/__31.html" rel="noopener">§ 31 Abs. 4 UStDV</a></td></tr>
+<tr><td>Ausnahme</td><td>Kleinbetragsrechnungen bis 250 Euro brutto brauchen kein Leistungsdatum.</td><td><a href="https://www.gesetze-im-internet.de/ustdv_1980/__33.html" rel="noopener">§ 33 UStDV</a>; <a href="e-rechnung-kleinbetragsrechnung.html">Kleinbetragsrechnung</a></td></tr>
+<tr><td>Ein Tag</td><td>Tatsächliches Lieferdatum BT-72: in CII <code>ram:ActualDeliverySupplyChainEvent</code>, in UBL <code>cbc:ActualDeliveryDate</code>.</td><td>EN 16931-1</td></tr>
+<tr><td>Ein Zeitraum</td><td>Rechnungszeitraum BG-14 mit Beginn BT-73 und Ende BT-74 (CII <code>ram:BillingSpecifiedPeriod</code>, UBL <code>cac:InvoicePeriod</code>); für einzelne Positionen der Positionszeitraum BG-26.</td><td>EN 16931-1</td></tr>
+<tr><td>Was XRechnung dazu sagt</td><td>Fehlen BT-72, BG-14 und ein Zeitraum auf jeder Position, meldet die KoSIT-Regel BR-DE-TMP-32 einen Hinweis der Stufe „information“, keinen Fehler.</td><td>XRechnung 3.0, KoSIT-Schematron</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Gesetzestexte am 1. Dezember 2026 auf gesetze-im-internet.de gelesen. Welche weiteren Angaben auf eine E-Rechnung gehören, an einer Rechnung gemessen: <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>.</p>
+</section>
+<section>
+<h2>Gemessen: elf Arten, das Leistungsdatum anzugeben</h2>
+<p>Ausgangspunkt ist eine Rechnung des kostenlosen Erstellers vom 2. November 2026: eine Position „Wartung Heizungsanlage, Oktober 2026“, 450,00 Euro netto, 19 % Umsatzsteuer, 535,50 Euro brutto. Sie wurde als XRechnung (CII) und als ZUGFeRD im Profil EN 16931 (CII) erzeugt, jedes Mal mit einer anderen Angabe zum Leistungszeitpunkt. Die fehlerhaften Varianten lehnt der Ersteller selbst ab; sie wurden deshalb nachträglich in die XML-Datei geschrieben, so wie andere Software sie erzeugt. Jede Datei lief durch das offizielle EN-16931-Schematron und, als XRechnung, die Regeln der KoSIT.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe zum Leistungszeitpunkt</th><th scope="col">als XRechnung</th><th scope="col">als ZUGFeRD EN 16931</th></tr></thead>
+<tbody>
+<tr><td>Leistungsdatum (BT-72): 14.10.2026</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Leistungszeitraum (BG-14): 01.10. bis 31.10.2026</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>beides: Leistungsdatum und Leistungszeitraum</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>weder Leistungsdatum noch Leistungszeitraum</td><td>Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>keine Meldung</td></tr>
+<tr><td>nur der Text „Leistungsdatum entspricht Rechnungsdatum“ als Bemerkung (BT-22)</td><td>Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>keine Meldung</td></tr>
+<tr><td>nur der Beginn des Zeitraums (BT-73), kein Ende</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Zeitraum endet vor dem Beginn (31.10. bis 01.10.2026)</td><td>abgewiesen: <a href="rules/de/br-29.html">BR-29</a></td><td>abgewiesen: <a href="rules/de/br-29.html">BR-29</a></td></tr>
+<tr><td>leerer Zeitraum: das Element ohne Beginn und Ende</td><td>abgewiesen: <a href="rules/de/br-co-19.html">BR-CO-19</a></td><td>abgewiesen: <a href="rules/de/br-co-19.html">BR-CO-19</a></td></tr>
+<tr><td>Positionszeitraum (BG-26) endet vor dem Beginn</td><td>abgewiesen: <a href="rules/de/br-30.html">BR-30</a></td><td>abgewiesen: <a href="rules/de/br-30.html">BR-30</a></td></tr>
+<tr><td>Leistungsdatum im deutschen Format (14.10.2026 statt 20261014)</td><td>abgewiesen: <code>CII-DT-097</code>, dazu die Warnung <a href="rules/de/br-tmp-7.html">BR-TMP-7</a></td><td>abgewiesen: <code>CII-DT-097</code></td></tr>
+<tr><td>Leistungsdatum nach dem Rechnungsdatum (14.12.2026)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">„Abgewiesen“ heißt: Die offizielle Regel meldet einen Fehler der Stufe „fatal“, den ein Validator wie der der KoSIT als nicht bestanden wertet; „Hinweis“ ist eine Meldung der Stufe „information“, „Warnung“ eine der Stufe „warning“; beide lassen die Prüfung nicht scheitern. Gemessen am 1. Dezember 2026 mit <code>leistungsdatum-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden.</p>
+<p><strong>Fehlt das Datum, scheitert nichts.</strong> Eine Rechnung ganz ohne Leistungszeitpunkt besteht alle offiziellen Regeln, als XRechnung mit einem Hinweis, als ZUGFeRD ohne jede Meldung. Ob das Datum fehlt, sehen Sie also nur, wenn Sie Hinweise lesen oder die Datei selbst prüfen; dieser Prüfer warnt dann bei einer XRechnung (XR-014).</p>
+<p><strong>Ein falsches Datum fällt oft nicht auf.</strong> Ein Leistungsdatum sechs Wochen nach dem Rechnungsdatum bestand jede Prüfung. Abgewiesen wurde nur, was in sich widersprüchlich oder falsch geschrieben ist: ein Zeitraum, der vor seinem Beginn endet, ein leerer Zeitraum und ein Datum im deutschen Format, wo CII acht Ziffern verlangt.</p>
+<p><strong>Was der Prüfer seit heute zusätzlich findet.</strong> Bis zu dieser Messung fanden die eigenen Prüfungen dieses Werkzeugs drei der abgewiesenen Fälle nicht; nur das offizielle Regelwerk, das der Prüfer im Browser ebenfalls ausführt, meldete sie. Jetzt meldet er den Positionszeitraum, der vor seinem Beginn endet (INV-043), den leeren Rechnungszeitraum auch in einer ZUGFeRD-Datei (INV-042) und ein Leistungsdatum, das kein gültiges Datum ist (INV-076), als XRechnung wie als ZUGFeRD und auch in UBL-Dateien.</p>
+</section>
+<section>
+<h2>So geben Sie das Leistungsdatum richtig an</h2>
+<ul>
+<li><strong>Einmalige Lieferung oder Leistung:</strong> den Tag als BT-72 eintragen. Fällt er auf das Rechnungsdatum, trotzdem eintragen; das ist eindeutiger als ein Satz in der Bemerkung.</li>
+<li><strong>Wartung, Miete, Abonnement, Stundenabrechnung:</strong> den Monat oder Abrechnungszeitraum als BG-14 mit Beginn und Ende eintragen (§ 31 Abs. 4 UStDV erlaubt den Kalendermonat). Wie das bei Mietrechnungen aussieht: <a href="e-rechnung-vermietung.html">E-Rechnung bei Vermietung</a>.</li>
+<li><strong>Positionen aus verschiedenen Zeiträumen:</strong> jeder Position ihren Zeitraum BG-26 geben, etwa bei einer Sammelrechnung über mehrere Monate.</li>
+<li><strong>Abschlags- und Anzahlungsrechnungen:</strong> vor der Leistung zählt der Zeitpunkt der Zahlung, sofern er feststeht und vom Rechnungsdatum abweicht; wie Abschläge in der E-Rechnung stehen: <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a>.</li>
+<li><strong>Datum aus Excel oder einem alten Programm:</strong> in CII muss ein Datum als acht Ziffern mit <code>format="102"</code> stehen (20261014), in UBL als 2026-10-14. Ein „14.10.2026“ weist das offizielle Regelwerk ab: <a href="e-rechnung-aus-excel.html">E-Rechnung aus Excel</a>.</li>
+</ul>
+<p>Welches Format, XRechnung oder ZUGFeRD? Der Unterschied, an derselben Rechnung gemessen: <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>.</p>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und viele Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Muss das Leistungsdatum auf einer E-Rechnung stehen?</h3>
+<p>Ja. § 14 Abs. 4 Satz 1 Nr. 6 UStG verlangt den Zeitpunkt der Lieferung oder sonstigen Leistung auf jeder Rechnung, auch auf einer E-Rechnung. Ausgenommen sind Kleinbetragsrechnungen bis 250 Euro brutto (§ 33 UStDV). Die offiziellen Prüfregeln erzwingen es trotzdem nicht: ohne Datum gibt es als XRechnung nur einen Hinweis (BR-DE-TMP-32), als ZUGFeRD gar keine Meldung.</p>
+<h3>Wo steht das Leistungsdatum in der XRechnung?</h3>
+<p>Ein einzelner Tag gehört in das tatsächliche Lieferdatum BT-72 (in CII ram:ActualDeliverySupplyChainEvent, in UBL cbc:ActualDeliveryDate). Ein Zeitraum, etwa ein Wartungsmonat, gehört in den Rechnungszeitraum BG-14 mit Beginn BT-73 und Ende BT-74; gilt er nur für eine Position, in den Positionszeitraum BG-26.</p>
+<h3>Reicht der Monat als Leistungsdatum?</h3>
+<p>Ja. Nach § 31 Abs. 4 UStDV kann als Zeitpunkt der Lieferung oder sonstigen Leistung der Kalendermonat angegeben werden, in dem die Leistung ausgeführt wird. In der E-Rechnung schreiben Sie den Monat als Rechnungszeitraum BG-14, etwa vom 1. bis 31. Oktober; das bestand in unserem Versuch alle Prüfungen.</p>
+<h3>Genügt der Satz „Leistungsdatum entspricht Rechnungsdatum“?</h3>
+<p>Als Text in einer Bemerkung (BT-22) bestand die Datei in unserem Versuch alle Regeln, als XRechnung blieb der Hinweis BR-DE-TMP-32, weil die Software des Empfängers einen Text nicht als Datum lesen kann. Der Satz ist in der Praxis üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung. Eindeutiger ist, das Datum in BT-72 einzutragen.</p>
+<h3>Was bedeuten BR-29, BR-30 und BR-CO-19?</h3>
+<p>BR-29: Der Rechnungszeitraum endet vor seinem Beginn. BR-30: dasselbe für den Zeitraum einer Position. BR-CO-19: Der Rechnungszeitraum ist angelegt, enthält aber weder Beginn noch Ende. Alle drei weisen die Datei ab, als XRechnung wie als ZUGFeRD.</p>
+<h3>Darf das Leistungsdatum nach dem Rechnungsdatum liegen?</h3>
+<p>Die offiziellen Regeln haben nichts dagegen: eine Rechnung vom 2. November mit Leistungsdatum 14. Dezember bestand in unserem Versuch alle Prüfungen. Das passt zu einer Rechnung vor der Leistung, etwa einer Anzahlungsrechnung; für sie verlangt das Gesetz statt des Leistungszeitpunkts den Zeitpunkt der Zahlung, sofern er feststeht und vom Rechnungsdatum abweicht. Ein Tippfehler im Jahr fällt so keiner Prüfung auf.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Fristen und Schwellenwerte können sich ändern; maßgeblich sind die aktuellen Texte des Bundesministeriums der Finanzen.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

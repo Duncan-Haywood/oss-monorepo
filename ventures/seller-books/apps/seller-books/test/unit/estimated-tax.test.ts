@@ -9,6 +9,8 @@ import {
   estimatedDueDates,
   FILING_LABELS,
   FILINGS,
+  priorAgiLimit,
+  priorYearPercent,
   SS_WAGE_BASE,
   selfEmploymentTax,
   yearTax,
@@ -212,7 +214,14 @@ describe("estimate", () => {
   it("lets a fourth-quarter seller pay nothing until January under Schedule AI", () => {
     // Required: smaller of 90% x 7,426.93 = 6,684.24 and last year's 6,000 = 6,000; 1,500 a quarter.
     const e = estimate(yearOver({ priorYearTax: 600_000 }));
-    expect(e.safeHarbor).toEqual({ current90: 668_424, prior: 600_000, required: 600_000 });
+    expect(e.safeHarbor).toEqual({
+      current90: 668_424,
+      prior: 600_000,
+      required: 600_000,
+      priorPercent: 100,
+      priorPercentFrom: "default",
+      agiLimit: 15_000_000,
+    });
     expect(e.rows.map((r) => r.regularInstallment)).toEqual([150_000, 150_000, 150_000, 150_000]);
     // No profit until the last period; then 90% x 7,426.93 is capped by the four regular quarters.
     expect(e.rows.map((r) => r.annualizedInstallment)).toEqual([0, 0, 0, 600_000]);
@@ -225,6 +234,45 @@ describe("estimate", () => {
     const e = estimate(yearOver({ priorYearTax: 600_000, priorAgiOver150k: true }));
     expect(e.safeHarbor.prior).toBe(660_000);
     expect(e.safeHarbor.required).toBe(660_000);
+    expect(e.safeHarbor.priorPercentFrom).toBe("checkbox");
+  });
+  it("decides 100% or 110% from last year's AGI when it is typed, over the checkbox", () => {
+    // $150,000.01 is "more than $150,000" (IRC 6654(d)(1)(C)(i)): 110% of $6,000 = $6,600.
+    const over = estimate(yearOver({ priorYearTax: 600_000, priorYearAgi: 15_000_001 }));
+    expect(over.safeHarbor).toMatchObject({
+      prior: 660_000,
+      priorPercent: 110,
+      priorPercentFrom: "agi",
+    });
+    // Exactly $150,000 is not over it, and a typed AGI overrides a ticked box left from before.
+    const at = estimate(
+      yearOver({ priorYearTax: 600_000, priorYearAgi: 15_000_000, priorAgiOver150k: true }),
+    );
+    expect(at.safeHarbor).toMatchObject({
+      prior: 600_000,
+      priorPercent: 100,
+      priorPercentFrom: "agi",
+    });
+    // A loss year's negative AGI is under any line.
+    expect(
+      estimate(yearOver({ priorYearTax: 600_000, priorYearAgi: -500_000 })).safeHarbor.prior,
+    ).toBe(600_000);
+  });
+  it("uses the $75,000 line for a separate return in the year being estimated", () => {
+    // IRC 6654(d)(1)(C)(ii): $80,000 of AGI is over it when filing separately, not on any other status.
+    expect(priorAgiLimit("mfs")).toBe(7_500_000);
+    for (const f of FILINGS.filter((x) => x !== "mfs")) expect(priorAgiLimit(f)).toBe(15_000_000);
+    const mfs = estimate(
+      yearOver({ filing: "mfs", priorYearTax: 600_000, priorYearAgi: 8_000_000 }),
+    );
+    expect(mfs.safeHarbor).toMatchObject({
+      prior: 660_000,
+      priorPercent: 110,
+      agiLimit: 7_500_000,
+    });
+    expect(
+      priorYearPercent({ filing: "mfj", priorAgiOver150k: false, priorYearAgi: 8_000_000 }).percent,
+    ).toBe(100);
   });
   it("counts payments and withholding against the target", () => {
     const even = [1_000_000, 1_666_667, 2_666_667, 4_000_000];
@@ -270,7 +318,7 @@ describe("estimate", () => {
   it("uses only last year's tax for a year with no brackets on file", () => {
     const e = estimate(yearOver({ year: 2031, asOf: "2032-01-02", priorYearTax: 400_000 }));
     expect(e.bracketsOnFile).toBe(false);
-    expect(e.safeHarbor).toEqual({ current90: null, prior: 400_000, required: 400_000 });
+    expect(e.safeHarbor).toMatchObject({ current90: null, prior: 400_000, required: 400_000 });
     expect(e.rows.map((r) => r.cumulativeTarget)).toEqual([100_000, 200_000, 300_000, 400_000]);
   });
 });

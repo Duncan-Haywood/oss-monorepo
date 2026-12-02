@@ -139,6 +139,14 @@ class Check:
     paths: str | None = None  # regex on changed path
     added: str | None = None  # regex on added lines (case-insensitive)
     added_paths: str | None = None  # limit `added` to paths matching this
+    skip_paths: str | None = None  # paths `added` never reads (tests: they ship nothing)
+    markup_added: str | None = None  # replaces `added` on markup files, whose words are prose
+
+
+MARKUP = r"\.(html?|md)$"
+# Test files and fixtures run in CI but collect, store and send nothing.
+TEST_PATHS = (r"(^|/)(tests?|__tests__|fixtures?)/|\.(test|spec)\.[a-z]+$"
+              r"|(^|/)test_[^/]*\.py$|_test\.py$")
 
 
 CHECKS = [
@@ -191,7 +199,16 @@ CHECKS = [
     Check("L-privacy", "legal", "Personal data, tracking or forms changed",
           "What personal data is collected, why, for how long, and does the privacy line say so? Consent where the law needs it (GDPR, PECR, CCPA); no IPs or raw user agents stored in this public repository.",
           added=r"\b(email|phone|address|date of birth|ssn|social security|ip address|localStorage|cookie|analytics|beacon|tracking|<form\b|type=\"email\"|type=\"tel\")",
-          added_paths=r"\.(m?js|ts|tsx|html|py)$"),
+          added_paths=r"\.(m?js|ts|tsx|html|py)$",
+          # In a page, "email", "address" and "cookies" are prose (the shared
+          # privacy line says "No accounts, cookies or analytics vendor"); what
+          # collects or stores data is markup and script. Replayed over the 100
+          # merges to f5daecd6b this fired on 36, mostly page prose and tests
+          # (60+ run records' doc_friction, 2026-11-25 to 2026-12-01).
+          skip_paths=TEST_PATHS,
+          markup_added=r"<form\b|<input\b[^>]*\btype=[\"']?(email|tel)\b|\bautocomplete=[\"']?(email|tel|street-address|address-line\d|postal-code|bday)"
+                       r"|\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie|sendBeacon"
+                       r"|\b(gtag|googletagmanager|google-analytics|plausible|posthog|mixpanel|hotjar|fbq)\b|segment\.(com|io)|clarity\.ms"),
     Check("L-claims", "legal", "Marketing or trust claims added",
           "Every claim backed by a file; no fake reviews, testimonials, user counts or ratings; no 'certified', 'SOC 2 compliant', 'guaranteed' or '#1' without evidence (Hard limits, honest marketing).",
           added=r"\b(guarantee[ds]?|#1|number one|best[- ]in[- ]class|certified|soc ?2 (compliant|certified)|hipaa compliant|gdpr compliant|trusted by|testimonial|\d[\d,]* (users|customers|businesses)|5[- ]star|rated)\b",
@@ -200,7 +217,9 @@ CHECKS = [
           "CAN-SPAM, GDPR and PECR: sender identified, working one-click unsubscribe honoured everywhere, no deceptive subjects, opt-in for consumer marketing, no bought or scraped lists (goals.md, pivot point 7).",
           # "outbound" and "drip" only as outreach phrases: alone they fired on
           # run records and roofing "drip edge" pages (33 and 9 run records).
-          added=r"\b(unsubscribe|newsletter|outbound (e-?mails?|messages?|campaigns?|sequences?|sales|outreach)|cold (e-?mail|outreach)|sendEmail|send_email|SES|Resend|mailing list"
+          # SES and Resend match case-sensitively: "ses" is French for "its"
+          # and "resend" an English verb (3 of 4 hits in the same replay).
+          added=r"\b(unsubscribe|newsletter|outbound (e-?mails?|messages?|campaigns?|sequences?|sales|outreach)|cold (e-?mail|outreach)|sendEmail|send_email|(?-i:SES)(v2)?(Client)?|client-sesv?2?|(?-i:Resend)|resend\.emails|RESEND_API_KEY|mailing list"
                 r"|drip[- ](campaigns?|e-?mails?|sequences?|series|marketing)|nurture|list-unsubscribe)\b"),
     Check("L-advice", "legal", "Regulated-advice surface changed",
           "Tax, legal, medical, financial or safety output carries the disclaimer from PRODUCT_PLAYBOOK.md §5b and does not present itself as professional advice.",
@@ -386,9 +405,10 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
                 hit_paths.append(f.path)
             elif c.added and not f.path.startswith("platform/security/") and (
                 not c.added_paths or re.search(c.added_paths, f.path, re.I)
-            ):
+            ) and not (c.skip_paths and re.search(c.skip_paths, f.path, re.I)):
                 # platform/security/ holds the patterns themselves.
-                found = matched_terms(c.added, f.added)
+                pattern = c.markup_added if c.markup_added and re.search(MARKUP, f.path, re.I) else c.added
+                found = matched_terms(pattern, f.added)
                 if found:
                     hit_paths.append(f.path)
                     terms[f.path] = found

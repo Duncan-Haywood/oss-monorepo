@@ -7,6 +7,7 @@ import {
   jobOpsDoneSchema,
   machineHoursSchema,
   opTimeClockSchema,
+  shiftStartSchema,
   shopJobSchema,
 } from "@shared/api";
 import { Hono } from "hono";
@@ -24,6 +25,7 @@ import {
   saveQuoteJob,
   setJobOpsDone,
   setMachineHours,
+  setShiftStart,
 } from "../../services/quotes/shop-load";
 import type { AppEnv } from "../../types";
 
@@ -42,6 +44,9 @@ export const shopLoadRoutes = new Hono<AppEnv>()
           c.req.valid("json").hoursPerDay,
         ),
       ),
+  )
+  .put("/shift-start", requireRole("admin"), validate("json", shiftStartSchema), async (c) =>
+    c.json(await setShiftStart(c.var.ctx, c.var.tenant.orgId, c.req.valid("json").shiftStart)),
   )
   .post("/closed-days", requireRole("admin"), validate("json", addClosedDaysSchema), async (c) =>
     c.json(await addClosedDays(c.var.ctx, c.var.tenant.orgId, c.req.valid("json"))),

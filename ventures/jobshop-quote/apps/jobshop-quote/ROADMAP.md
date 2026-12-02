@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Shift start: the plan starts now, not this morning (2026-12-01, every plan to read, admins to set, claim
+  `shop-load-shift-start`; the running-clock entry's "Not done: the finish date still counts today in full (the
+  shop has no shift start time to place "now" within the day)"). Why: a lead time worked out at 2 pm gave every
+  machine the whole of today, so an 8-hour job on a one-shift mill came out "done today" when the shift had two
+  hours left. Now an admin saves when the first shift starts ("07:00", on the Shop load page, in the shop's time
+  zone); the hours of today already past come off each machine's day before anything is placed (4 of an 8-hour
+  mill's at 11:00, all of them after 15:00, a quarter of a 16-hour lathe's), so open jobs, running clocks, each
+  quote break and the whole-order lead time all start from now. Nothing changes with no shift start saved, before
+  it, or on a closed day (the plan then starts at the next working day's start). A machine's booked days are the
+  work on it from now, not the hours already gone. `shiftHoursGone`, `dayGone`, `normalShiftStart` in
+  `src/shared/shop-load.ts`; `zonedMinutesOfDay` in `src/shared/time-zone.ts`; `shop_settings.shift_start`
+  (migration 0063); `PUT /shop-load/shift-start` (admin). The site's shop load module page lists it. Tests:
+  `src/shared/shop-load.test.ts` ("the hours of today already past": parsing, the shop's clock, per machine,
+  past the shift, closed days, running clocks, lead times) and `test/worker/shop-load.test.ts` ("shift start":
+  round trip, refusals, estimator 403, another shop, cleared). Not done: one start for the whole shop (a machine
+  on a second shift starting at 15:00 is read as starting at the first shift's time); breaks inside the shift are
+  not taken out; the settings CSV import and export do not carry it.
 - Customers page (2026-12-01, every plan, claim `customers-page`; the customer address entry's "Not
   done: a customer list page to edit addresses without opening a quote"). Why: the app knew every
   company a shop had quoted only as text on separate quotes, so "how much open work does Beta have
@@ -98,7 +115,7 @@ checks the pair. No customers yet.
   no bill-to, which a buyer's purchasing desk expects and every quoting tool shops compare us with
   keeps. Every quote page now has a "<customer>: address" card with **Bill to** and **Ship to**
   (street, city, state, ZIP; up to 5 lines of 70 characters, refused rather than cut; ship-to blank
-  means the bill-to), saved per customer in `customer_addresses` (migration 0062), keyed like the
+  means the bill-to), saved per customer in `customer_addresses` (migration 0063), keyed like the
   QuickBooks names (company, spaces collapsed, case folded), so a second quote to "example robotics
   llc" shows it already filled; both blank forgets it. The quote PDF prints the bill-to under the
   company and contact in "Prepared for" (a sent quote keeps the PDF it went out with); the packing
@@ -1532,6 +1549,25 @@ checks the pair. No customers yet.
   not in the text, so a print full of them is read as untoleranced; every size names its text line
   for the estimator to check); a scanned drawing's OCR text; ISO 2768-1 table 2 for radii and
   chamfers; the angular table.
+- Tolerance check, ISO 2768-1 table 2 for radii and chamfers on the drawing (2026-12-01, every plan,
+  claim `iso-2768-radii-chamfers-angles`; the entry above's "Not done"). Why: a large plate whose
+  lengths are all 30 mm or more, with R2 edges and 0.5 x 45° chamfers, was read at its smallest length
+  (±0.3 mm under m) while the class allows ±0.2 mm at those edges; ISO 2768-1 gives broken edges
+  (external radii and chamfer heights) their own table, looser than table 1 at the same size, so a
+  radius can be a part's tightest general tolerance only when its lengths are all large.
+  `drawingSizesFromText` now reads R and CR radii and chamfers by their height ("1 x 45°", "45° X
+  0,5") on dimension-only lines as `feature: "edge"` sizes ("R2 mm radius (text line 4)"), and
+  `iso2768AtPartSizes` reads those on `ISO2768_EDGE_MM` (0.5-3, 3-6, over 6 mm; f and m ±0.2/0.5/1,
+  c and v ±0.4/1/2): "ISO 2768-m, a 0.0157 in (0.40 mm) zone, at the drawing's 0.5 mm chamfer (text
+  line 6) (0.5-3 mm, ISO 2768-1 table 2); ±1 mm at its CR8 mm radius (text line 7)". Left out and said
+  so: SR (a spherical surface, not an edge), repeats (4X R3), C-notation (C1 reads the same as a
+  border zone reference), and the angular table (table 3 reads an angle at its shorter leg, which the
+  text does not give). The /machining-tolerances guide prints table 2, held to the reader's by
+  `test/unit/site-tolerance-example.test.ts`; catalogue re-exported. Values: ISO 2768-1 table 2 as
+  widely reproduced, not re-read against a copy this run. Tests: `src/shared/drawing-sizes.test.ts`
+  ("radii and chamfers, ISO 2768-1 table 2", `iso2768EdgePlusMinusMm`). Not done: an internal radius
+  is read on the same table (a text layer cannot tell them apart; the label names it); the angular
+  table; C-notation chamfers.
 
 - First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
   on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
