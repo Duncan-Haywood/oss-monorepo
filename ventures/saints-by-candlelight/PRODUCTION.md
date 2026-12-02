@@ -199,7 +199,6 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - David and the Song of the Bow, the lament for Saul and Jonathan, swifter than eagles and stronger than lions (Second Samuel 1; left by episode 147).
 - Abiathar who escaped from Nob with the ephod, told carefully and without the slaughter in detail, and David's 'stay with me, do not be afraid' (First Samuel 22:6-23 and 23:6; the bread at Nob is told in episode 184; left by episodes 148 and 184).
 - David in the cave at En-gedi or in the forest of Hereth with the prophet Gad, and the psalms whose titles say 'when he was in the cave', a quieter episode about praying in hiding (Psalms 57 and 142, First Samuel 22:5 and 23:1-14 for Keilah; left by episode 184).
-- The wise woman of Abel Beth-maacah, who talked Joab out of a siege from the city wall, a mother in Israel (Second Samuel 20:14-22; left by episode 154).
 - Hosea and the names of his children, the prophet of the northern kingdom in the same years as Amos, told gently and carefully, ending with 'I will heal their faithlessness' and the dew to Israel (Hosea 1-3, 11:1-4 and 14; left by episode 175).
 - Jonah son of Amittai of Gath-hepher and the word to Jeroboam about the borders, the prophet before the fish, a short quiet episode with Second Kings 14:23-29 (left by episode 175).
 - Uzziah king of Judah, the towers in the wilderness and the cisterns, the king who loved the soil, and the day he went into the temple to burn incense, told carefully, with Isaiah 6:1 (Second Chronicles 26; left by episode 175).
@@ -247,11 +246,14 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
 - Nahum of Elkosh and the fall of Nineveh, 'the Lord is good, a stronghold in the day of trouble', and the feet on the mountains of one who brings good news, told without the battle in detail (Nahum 1:7 and 1:15, with 3:7; left by episode 190).
 - Jeremiah's call in the thirteenth year of Josiah, 'I am only a boy', the branch of almond and the watching word, told as a quiet episode about being young and sent (Jeremiah 1:1-12; left by episode 190).
+- The quarrel at Gilgal told whole, Barzillai sent home and Chimham taken on, and the men of Judah and the men of Israel who argued over ten shares in the king, a quieter episode about pride after a hard year (Second Samuel 19:31-43; left by episode 191).
+- Deborah's song, 'until I arose, a mother in Israel', the villages that were empty and the stars that fought from their courses, told as an episode about a song rather than a battle (Judges 5; left by episode 191).
+- The poor wise man who delivered the little city and no one remembered him, Ecclesiastes' parable told as a quiet episode about forgotten wisdom (Ecclesiastes 9:13-18; left by episode 191).
 
 ## Audio status
 
 <!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
-Audio: 29 of 190 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 190.
+Audio: 29 of 191 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 191.
 <!-- /audio-status -->
 
 Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.
