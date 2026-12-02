@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtKmqo41GGuXumuYXHH",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T07:06:32Z",
+  "ended": "2026-12-02T07:20:58Z",
+  "wall_minutes": 15.11,
+  "tokens_in": 9123999,
+  "tokens_out": 31826,
+  "cost_usd": 3.4603,
+  "tool_calls": 84,
+  "task": "Explore: extend the public retainage cap table (bet #1 front door and PayApps' cap check) with Montana and Nebraska from the statutes",
+  "projects": [
+    "ventures/payapps",
+    "ventures/pay-app-guides"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21308",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    "Local site checks: llms-answers.test.mjs failed because ventures/pay-app-guides llms.txt Answers needed regenerating after the llms.txt edit; fixed with node platform/pages/llms-answers.mjs"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/pay-app-guides/llms.txt",
+      "issue": "Editing llms.txt by hand silently needs `node platform/pages/llms-answers.mjs <venture>` afterwards; only the site page checks say so, not the venture README."
+    },
+    {
+      "file": "ventures/pay-app-guides/sources/retainage-caps.txt",
+      "issue": "I chose Rhode Island first, then found this file already says why it is excluded. A list of excluded states at the top of the guide's sources file would have saved the fetch."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "Free-choice slot spent on a ranked bet's front door and paid feature, not a new idea, following the north-star note and roadmap_claim --bets ('a bet's work now is demand')",
+      "did": "Two more sourced states in RETAINAGE_CAPS and the guide",
+      "result": "Merged with tests; the stale 16-state customer post was corrected along the way"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: this work extends an existing customer post (docs/posts/2026-11-27-public-jobs-miller-act-notice-and-retainage-caps.md), per the 'consolidated posts' guidance",
+      "did": "Rebuilt that post's table to 33 states and marked it updated",
+      "result": "One current post instead of a thin new one"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-public-jobs-miller-act-notice-and-retainage-caps.md (extended, updated 2026-12-02)"
+  ],
+  "goal": null,
+  "notes": "Idea: retainage-caps-ne-ri. Montana (MCA 18-2-316) and Nebraska (Neb. Rev. Stat. 45-1204) added from the legislature sites. Rhode Island kept out (earlier reasoned exclusion). Blocked hosts this run: docs.legis.wisconsin.gov, cga.ct.gov, gc.nh.gov (proxy), capitol.hawaii.gov and law.justia.com (403); sdlegislature.gov needs JS. Alaska AS 36.90.250 has no cap, only interest.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5423340a-fe75-50e7-bbdd-70c7a2da60f4",
+    "transcripts": 1,
+    "first": "2026-12-02T07:06:32Z",
+    "last": "2026-12-02T07:21:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 156,
+        "output": 31826,
+        "thinking": 7137,
+        "cache_read": 8995850,
+        "cache_write_5m": 0,
+        "cache_write_1h": 127993,
+        "api_equivalent_usd": 3.4603,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 156,
+      "output": 31826,
+      "thinking": 7137,
+      "cache_read": 8995850,
+      "cache_write_5m": 0,
+      "cache_write_1h": 127993,
+      "api_equivalent_usd": 3.4603,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 84,
+    "tools": {
+      "Bash": 76,
+      "WebFetch": 3,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.11,
+      "active_minutes": 15.11,
+      "model_minutes": 7.42,
+      "tool_minutes": 7.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "reading two states' statutes, editing data, table, tests, pages and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 86.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
