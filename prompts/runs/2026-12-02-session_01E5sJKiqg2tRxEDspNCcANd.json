@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKiqg2tRxEDspNCcANd",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T10:18:10Z",
+  "ended": "2026-12-02T10:34:34Z",
+  "wall_minutes": 20.61,
+  "tokens_in": 16102322,
+  "tokens_out": 66852,
+  "cost_usd": 6.1157,
+  "tool_calls": 115,
+  "task": "bet #3 front door: Mengeneinheit in der E-Rechnung page + INV-080 + creator package units [e-rechnung-mengeneinheit]",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": 21332,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 14,
+  "outcome": "partial",
+  "errors": [
+    "Main frozen since 03:26 UTC: the required adversarial-gate verdict job fails on every PR (sparse checkout from PR #21211 omits platform/security/locks/pyyaml.txt). Fix PR #21267 waits on an owner admin merge; this PR cannot merge until then.",
+    "Auto-mode classifier refused require()-ing a downloaded npm package; read it as text with grep/regex instead.",
+    "First full test run: 3 failures per edition from my change (tests used 'Eimer' as an unknown unit; rule reference page lacked INV-080); fixed in the second commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Finish first: 34 open bet PRs' and leads with re-lands, but does not say main is frozen and every one of them is red on the same broken required check; a freeze line at the top would have saved ~10 minutes of reading stalled PRs."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "No guidance for when main is frozen by a broken required check that only an admin can merge past: whether to build at all, and how to record the unmergeable PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work' cannot be followed: main is frozen on the adversarial-gate bug (PR #21267 needs an owner admin merge).",
+      "did": "Built, verified and opened PR #21332 ready to merge once #21267 lands (needs main merged in afterwards); did not bypass the gate.",
+      "result": "PR open, not merged."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (update section, 2026-12-02: units of measure)",
+    "ventures/einvoice-preflight/e-rechnung-mengeneinheit.html"
+  ],
+  "goal": null,
+  "notes": "Verified PR #21267's one-line fix is sufficient: gate.py finalize exits 0 in a tree holding only .github, platform/ci and platform/security/locks. Bench found PAL/KTN/STK pass every official rule while naming pascal/kilotonne/cigarette sticks; main's creator silently wrote 'Pal' as PAL. Sources: BR-CL-23 list in repo; code names from MIT npm package un-ece-recommendation 0.1.1 read as data. Full node --test after the fix commit: free edition 2916 pass / 0 fail, paid edition 2976 pass / 0 fail (official rules installed).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c45aed52-391a-57a2-b1de-607f134176b2",
+    "transcripts": 1,
+    "first": "2026-12-02T10:18:10Z",
+    "last": "2026-12-02T10:38:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 110,
+        "input": 211,
+        "output": 66852,
+        "thinking": 14364,
+        "cache_read": 15902451,
+        "cache_write_5m": 0,
+        "cache_write_1h": 199660,
+        "api_equivalent_usd": 6.1157,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 110,
+      "input": 211,
+      "output": 66852,
+      "thinking": 14364,
+      "cache_read": 15902451,
+      "cache_write_5m": 0,
+      "cache_write_1h": 199660,
+      "api_equivalent_usd": 6.1157,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.988,
+    "tool_calls": 115,
+    "tools": {
+      "Bash": 112,
+      "Write": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 20.61,
+      "active_minutes": 20.61,
+      "model_minutes": 9.6,
+      "tool_minutes": 11.01,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "page + bench + 14 tests + new check in two editions + 4-language catalogue text, estimate for a mid-level engineer familiar with the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 98.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
