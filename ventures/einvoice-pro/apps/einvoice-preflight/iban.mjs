@@ -177,3 +177,77 @@ export function inspectPaymentIban(invoice) {
   if (iban === undefined || iban === null || iban === "") return [];
   return checkExplicit(iban, "/payment/iban");
 }
+
+// INV-079 (2026-12-01): the two direct-debit identifiers a typo breaks without any official rule
+// noticing (e-rechnung-lastschrift.html, lastschrift-bench.mjs). BT-90, the SEPA creditor
+// identifier (Gläubiger-Identifikationsnummer), carries ISO 7064 mod 97-10 check digits computed
+// over the national part and the country code, skipping the three-character business code; BT-91,
+// the payer's IBAN the amount is collected from, carries the IBAN's own. EN 16931 and XRechnung
+// check that both are present, not that their digits add up. Typo catch only, not a bank lookup.
+
+/** True when a SEPA creditor identifier ("DE98ZZZ09999999999") has valid check digits. */
+export function creditorIdOk(value) {
+  if (typeof value !== "string") return false;
+  const compact = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  // Country, two check digits, a three-character business code, then the national identifier.
+  const m = /^([A-Z]{2})(\d{2})[A-Z0-9]{3}([A-Z0-9]{1,28})$/.exec(compact);
+  if (!m) return false;
+  // Germany's national part is 11 characters (Bundesbank); other countries vary.
+  if (m[1] === "DE" && m[3].length !== 11) return false;
+  let remainder = 0;
+  for (const char of m[3] + m[1] + m[2]) {
+    for (const digit of parseInt(char, 36).toString(10)) remainder = (remainder * 10 + Number(digit)) % 97;
+  }
+  return remainder === 1;
+}
+
+/** INV-079: a creditor identifier (BT-90) or debited IBAN (BT-91) that fails its check digits. */
+export function inspectDirectDebit(invoice) {
+  const payment = invoice && typeof invoice === "object" ? invoice.payment : null;
+  if (!payment || typeof payment !== "object" || Array.isArray(payment)) return [];
+  const findings = [];
+  // A debit (59) that leaves out what the customer's bank and bookkeeping match it by. No official
+  // rule asks for the mandate reference (BT-89): in the bench a 59 without it passed EN 16931 and
+  // XRechnung alike. A warning, since EN 16931 makes the three optional outside XRechnung.
+  const means = typeof payment.means === "string" ? payment.means.trim() : "";
+  if (means === "59") {
+    const has = (key) => typeof payment[key] === "string" && payment[key].trim() !== "";
+    const missing = [["mandate", "mandate reference (BT-89)"], ["creditor_id", "creditor identifier (BT-90)"], ["debited_iban", "customer's IBAN (BT-91)"]]
+      .filter(([key]) => !has(key)).map(([, label]) => label);
+    if (missing.length) {
+      findings.push({
+        ...finding(
+          "INV-079",
+          `A SEPA direct debit (payment means 59) without the ${missing.join(", the ")}.`,
+          "Copy the mandate reference, your creditor identifier (Gläubiger-ID) and the customer's IBAN from the signed SEPA mandate into the payment details, so the customer can match the debit to the invoice.",
+          "/payment",
+        ),
+        severity: "warning",
+      });
+    }
+  }
+  const creditor = typeof payment.creditor_id === "string" ? payment.creditor_id.trim() : "";
+  if (creditor && !creditorIdOk(creditor)) {
+    findings.push(finding(
+      "INV-079",
+      "The SEPA creditor identifier (BT-90) fails its check digits or its shape.",
+      "Copy the creditor identifier (Gläubiger-ID) again from the bank's or Bundesbank's letter: two letters, two check digits, a three-character business code (usually ZZZ) and the national number. This is a typo check, not a registry lookup.",
+      "/payment/creditor_id",
+    ));
+  }
+  const debited = typeof payment.debited_iban === "string" ? payment.debited_iban.trim() : "";
+  if (debited) {
+    const compact = normalizeIban(debited);
+    const kind = compact === null ? "unknown" : classify(compact);
+    const ok = kind === "checksum" && mod97Ok(compact) && nationalCheckOk(compact.slice(0, 2), compact.slice(4));
+    if (!ok) {
+      findings.push(finding(
+        "INV-079",
+        "The payer's IBAN for the direct debit (BT-91) fails the published length or checksum.",
+        "Copy the customer's IBAN again from the signed SEPA mandate. A wrong IBAN here means the debit bounces or reaches the wrong account. This is a checksum check, not a bank lookup.",
+        "/payment/debited_iban",
+      ));
+    }
+  }
+  return findings;
+}
