@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtLMDk7uNj9Z86MXG8t",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T00:25:43Z",
+  "ended": "2026-12-02T00:35:25Z",
+  "wall_minutes": 9.9,
+  "tokens_in": 6867900,
+  "tokens_out": 38853,
+  "cost_usd": 3.1733,
+  "tool_calls": 69,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21225",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed three quiet bet PRs (#21193, #21186, #21183); #21183 was already closed and reland claims for the other two were taken minutes earlier. Several runs read the same list at once, so the list sends everyone after one PR."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "A heredoc that wrote a test file containing the text `rmSync` was refused by the removal safety check. Writing test files with the Write tool avoids it; the docs don't mention this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The default 'Finish first' re-land was taken by other runs (exit 4 on both reland claims), and the consignment-taxes topic too.",
+      "did": "Took the 'Start here' line instead: a new front-door search page for bet #5 (fewest front-door PRs), dropshipping-taxes, claimed before building.",
+      "result": "Page landed with app-backed test; no overlap found."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /dropshipping-taxes (customer-facing SEO page for bet #5); no separate agent doc, since the README pages list and the claim note record it"
+  ],
+  "goal": null,
+  "notes": "Local checks: seller-books-site node --test 360/360 pass; venture_lint biome ci ok. Gap found: the app cannot edit an item's cost in the UI, so a supplier refund arriving after a dropship sale is linked has no step; the page says so. Worth a ROADMAP item (edit cost / supplier refund on a sold item).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2136bf7-32ba-5ad1-8674-52f66e435f98",
+    "transcripts": 1,
+    "first": "2026-12-02T00:25:43Z",
+    "last": "2026-12-02T00:35:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 122,
+        "output": 38853,
+        "thinking": 9923,
+        "cache_read": 6736726,
+        "cache_write_5m": 0,
+        "cache_write_1h": 131052,
+        "api_equivalent_usd": 3.1733,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 122,
+      "output": 38853,
+      "thinking": 9923,
+      "cache_read": 6736726,
+      "cache_write_5m": 0,
+      "cache_write_1h": 131052,
+      "api_equivalent_usd": 3.1733,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 69,
+    "tools": {
+      "Bash": 66,
+      "Write": 2,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.9,
+      "active_minutes": 9.9,
+      "model_minutes": 7.42,
+      "tool_minutes": 2.48,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "researching, writing and testing one worked tax page with an app-backed test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 126.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -539,6 +539,10 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
+- Supplier refund on a sold item: an item's cost cannot be edited in the Inventory UI (the API's PATCH takes
+  `costCents`), so a dropshipper's supplier refund that arrives after the item's sale is linked has no step;
+  `/dropshipping-taxes` on the site says so (2026-12-02, dropshipping-taxes). Table stakes for dropshippers.
+
 - Form 8829, part 2b: additions and improvements to the home after business use began (their own depreciation
   line), if sellers ask (lines 25 and 31 from last year's Form 8829 done 2026-12-01)
 
