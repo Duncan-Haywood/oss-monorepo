@@ -288,6 +288,38 @@ describe("finding the schedule of values", () => {
     expect(!txt.ok && txt.error).toMatch(/Framing \(line 2\) is not a dollar amount \("TBD"\)/);
   });
 
+  it("reads an accounting-format negative with the dollar sign outside the parentheses", () => {
+    // Excel's Accounting format shows -$1,234.50 as "$ (1,234.50)", and a CSV saved as displayed keeps it.
+    expect(readMoney("$(1,234.50)")).toMatchObject({ cents: -123_450 });
+    expect(readMoney("$ (500.00)")).toMatchObject({ cents: -50_000 });
+    expect(readMoney("($500.00)")).toMatchObject({ cents: -50_000 });
+    const neg = findSov(parseCsv('Item,Description,Amount\n1,Deduct,"$ (500.00)"'));
+    expect(!neg.ok && neg.error).toMatch(/negative.*change order/);
+  });
+
+  it("checks the sheet's own total to within a cent a line, and no further", () => {
+    const sheet = (total: string) =>
+      ok(
+        findSov(
+          parseCsv(`Item,Description,Amount\n1,Framing,100.00\n2,Drywall,200.00\nTotal,,${total}`),
+        ),
+      );
+    expect(sheet("300.02").checks).toEqual([]); // two lines, two cents of rounding allowed
+    expect(
+      sheet("300.03")
+        .checks.map((c) => c.message)
+        .join(" "),
+    ).toMatch(/sheet's own total/);
+  });
+
+  it("keeps a last line with one cell and no newline after it", () => {
+    expect(parseCsv("Amount\n5")).toEqual([["Amount"], ["5"]]);
+    expect(parseCsv("a,b\n1,2\n")).toEqual([
+      ["a", "b"],
+      ["1", "2"],
+    ]);
+  });
+
   it("says what it looked for when there is no header, and refuses a blank template", () => {
     const none = findSov(parseCsv("foo,bar\n1,2"));
     expect(!none.ok && none.error).toMatch(/Could not find the table header/);
