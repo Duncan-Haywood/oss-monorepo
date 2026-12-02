@@ -14,11 +14,14 @@ import {
   leadTimes,
   leadTimeText,
   MAX_PLAN_WORKING_DAYS,
+  normalShiftStart,
   orderLeadTime,
   PAST_HORIZON,
+  shiftHoursGone,
   shopLoad,
   weeksAro,
 } from "./shop-load";
+import { zonedMinutesOfDay } from "./time-zone";
 
 // 2026-11-30 is a Monday.
 const MON = "2026-11-30";
@@ -698,6 +701,19 @@ describe("idle stretches on a machine are filled", () => {
     expect(load.jobs.find((j) => j.id === "J4")).toMatchObject({ workingDays: 3 });
   });
 
+  it("the hours of today already past are not an idle stretch", () => {
+    // At 11:00 (4 h gone on every machine): J1's lathe 0.25 to 1.25, its mill 1.25 to 2.25; the
+    // mill's gone half day is not idle, so J2's 4 h go 0.5 to 1 and the mill idles 1 to 1.25 (2 h).
+    const load = shopLoad([j1, j2], [mill, lathe], MON, undefined, 4);
+    expect(load.jobs.find((j) => j.id === "J2")).toMatchObject({ workingDays: 1, finishOn: MON });
+    expect(load.jobs.find((j) => j.id === "J1")).toMatchObject({ workingDays: 3 });
+    expect(load.machines.find((m) => m.id === "mill")).toMatchObject({
+      hours: 12,
+      bookedDays: 1.75,
+      idleHours: 2,
+    });
+  });
+
   it("a new quote's lead time uses the idle stretch", () => {
     const inputs = { ...emptyCostInputs(), quantities: [100], operations: [op("mill", 0, 2.4)] };
     // Behind J1 alone the mill is idle on day 1, so a 4 h job is done on Monday.
@@ -707,5 +723,113 @@ describe("idle stretches on a machine are filled", () => {
     });
     const order = orderLeadTime([{ partNumber: "NEW", inputs }], [j1], [mill, lathe], MON, 0);
     expect(order).toMatchObject({ machineDays: 1, machineDoneOn: MON });
+  });
+});
+
+describe("the hours of today already past (shift start)", () => {
+  it("reads the shift start against the shop's clock", () => {
+    expect(shiftHoursGone("07:00", 11 * 60)).toBe(4);
+    expect(shiftHoursGone("6:30", 7 * 60)).toBe(0.5);
+    expect(shiftHoursGone("07:00", 6 * 60)).toBe(0); // before the shift
+    expect(shiftHoursGone(null, 11 * 60)).toBe(0); // not set: today in full, as before
+    expect(shiftHoursGone("7am", 11 * 60)).toBe(0);
+    expect(shiftHoursGone("24:00", 11 * 60)).toBe(0);
+    expect(normalShiftStart(" 6:30 ")).toBe("06:30");
+    expect(normalShiftStart("06:60")).toBeNull();
+  });
+
+  it("reads the wall clock in the shop's time zone", () => {
+    const at = Date.parse("2026-12-01T15:30:00Z");
+    expect(zonedMinutesOfDay(at, "America/Chicago")).toBe(9 * 60 + 30); // CST, UTC-6
+    expect(zonedMinutesOfDay(at, null)).toBe(15 * 60 + 30);
+    expect(zonedMinutesOfDay(Date.parse("2026-12-01T06:05:00Z"), "UTC")).toBe(6 * 60 + 5);
+  });
+
+  // 8 h on the mill: 60 + 105 × 4 = 480 min.
+  const eight = (id: string, dueOn: string | null = "2026-12-04") =>
+    job(id, dueOn, [{ partNumber: `${id}-1`, starts: 105, operations: [op("mill", 60, 4)] }]);
+
+  it("starts work planned now after the hours already past, per machine", () => {
+    const before = shopLoad([eight("A")], [mill, lathe], MON);
+    expect(before.jobs[0]).toMatchObject({ finishOn: MON, workingDays: 1 });
+    expect(before.hoursGone).toBe(0);
+    // 4 h of an 8 h mill day gone at 11:00: half the day; the 8 h job ends at 1.5 days, Tuesday.
+    const at11 = shopLoad([eight("A")], [mill, lathe], MON, undefined, 4);
+    expect(at11.hoursGone).toBe(4);
+    expect(at11.jobs[0]).toMatchObject({ finishOn: "2026-12-01", workingDays: 2 });
+    const m = at11.machines.find((x) => x.id === "mill");
+    // Booked days are the work on it from now, not the hours already past.
+    expect(m).toMatchObject({ hours: 8, bookedDays: 1, bookedUntil: "2026-12-01" });
+    // The lathe has no work: still free, though a quarter of its 16 h day is gone.
+    expect(at11.machines.find((x) => x.id === "lathe")).toMatchObject({
+      bookedDays: 0,
+      bookedUntil: null,
+    });
+  });
+
+  it("a machine that runs longer keeps part of today", () => {
+    // 12 h on the 16 h lathe at 11:00 with a 7:00 start: 4 h gone, 12 h left, done today.
+    const lj = job("L", null, [
+      { partNumber: "L-1", starts: 100, operations: [op("lathe", 120, 6)] },
+    ]);
+    expect(shopLoad([lj], [lathe], MON, undefined, 4).jobs[0]).toMatchObject({
+      finishOn: MON,
+      workingDays: 1,
+    });
+    expect(shopLoad([lj], [lathe], MON, undefined, 5).jobs[0]).toMatchObject({
+      finishOn: "2026-12-01",
+    });
+  });
+
+  it("after the shift has ended, nothing is left today", () => {
+    const one = job("S", null, [
+      { partNumber: "S-1", starts: 1, operations: [op("mill", 30, 30)] },
+    ]);
+    // 1 h job, 1 h of the 8 h day left at 7 h gone: done today; past the shift, tomorrow.
+    expect(shopLoad([one], [mill], MON, undefined, 7).jobs[0]?.finishOn).toBe(MON);
+    expect(shopLoad([one], [mill], MON, undefined, 10).jobs[0]).toMatchObject({
+      finishOn: "2026-12-01",
+      workingDays: 2,
+    });
+  });
+
+  it("on a day the shop is closed the plan starts at the next working day's start", () => {
+    const sat = shopLoad([eight("A")], [mill], "2026-11-28", undefined, 4);
+    expect(sat.hoursGone).toBe(0);
+    expect(sat.jobs[0]).toMatchObject({ finishOn: MON, workingDays: 1 });
+    const holiday = shopLoad([eight("A")], [mill], MON, new Set([MON]), 4);
+    expect(holiday.jobs[0]).toMatchObject({ finishOn: "2026-12-01", workingDays: 1 });
+  });
+
+  it("an operation in the machine now starts from now too", () => {
+    const running = job("R", "2026-12-10", [
+      {
+        partNumber: "R-1",
+        starts: 105,
+        operations: [op("mill", 60, 4)],
+        clockedMinutes: { 1: 120 },
+        runningOps: [1],
+      },
+    ]);
+    // 6 h left on it, from 11:00 (half the mill day gone): ends at 1.25 days.
+    const load = shopLoad([running, eight("A", "2026-12-01")], [mill], MON, undefined, 4);
+    expect(load.jobs.find((j) => j.id === "R")).toMatchObject({ finishOn: "2026-12-01" });
+    // A queues behind it: 1.25 + 1 = 2.25 days, Wednesday.
+    expect(load.jobs.find((j) => j.id === "A")).toMatchObject({ finishOn: "2026-12-02" });
+  });
+
+  it("moves a new quote's lead time and the whole order's", () => {
+    const inputs = {
+      ...emptyCostInputs(),
+      quantities: [105],
+      operations: [op("mill", 60, 4)],
+    };
+    expect(leadTimes(inputs, "Q-1", [], [mill], MON)[0]?.finishOn).toBe(MON);
+    expect(leadTimes(inputs, "Q-1", [], [mill], MON, undefined, 4)[0]?.finishOn).toBe("2026-12-01");
+    const parts = [{ partNumber: "Q-1", inputs }];
+    expect(orderLeadTime(parts, [], [mill], MON, 0)?.machineDoneOn).toBe(MON);
+    expect(orderLeadTime(parts, [], [mill], MON, 0, undefined, 4)?.machineDoneOn).toBe(
+      "2026-12-01",
+    );
   });
 });

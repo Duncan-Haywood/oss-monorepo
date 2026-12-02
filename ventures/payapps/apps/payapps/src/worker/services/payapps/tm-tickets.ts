@@ -563,7 +563,8 @@ export async function changeOrderFromTickets(
 }
 
 export interface TmTicketDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Pick<
     ProjectRow,
     "name" | "number" | "location" | "gcName" | "ownerName" | "architectName" | "isSample"
@@ -578,7 +579,11 @@ export interface TmTicketDocument {
 
 export async function contractor(ctx: AppContext, orgId: string) {
   const org = await ctx.db
-    .select({ name: organization.name })
+    .select({
+      name: organization.name,
+      mailingAddress: organization.mailingAddress,
+      phone: organization.phone,
+    })
     .from(organization)
     .where(eq(organization.id, orgId))
     .get();
