@@ -28,13 +28,14 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "land_pr.py open hit the shared GitHub token's hourly REST limit once; waited 2 min for the reset",
     "Merged main four times while CI ran (about 3 h): the migration number was taken twice (0125, then 0126; now 0127) and the policy version once",
     "Main's takeoff roof.mjs copy was out of date (takeoff-vendor-parity failing); re-synced in this PR",
     "One payapps CI job hit 30 s worker-test timeouts on a slow runner; a re-run of the failed job passed",
-    "The container restarted mid-wait"
+    "The container restarted mid-wait",
+    "Not merged. Since #21211 (02:17 UTC 2026-12-02), main's adversarial-gate job sparse-checks-out only .github and platform/ci, then pip-installs platform/security/locks/pyyaml.txt, so the required check fails at setup on every PR. That includes the fix, PR #21267, because the gate always runs main's copy. Merging #21267 needs the owner's admin bypass. PR #21194 has auto-merge on, and everything else on its head is green."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,6 +50,10 @@
     {
       "file": "platform/ci/land_pr.py",
       "issue": "Polling 'checks' while the shared token was rate limited cost about 40 minutes. While checks ran, main moved, and the merge API then answered 'merge conflicts'. Checks never report the PR's mergeable_state, so it was only seen at merge time."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The 'sparse verdict job' from #21211 left out platform/security/locks. Because the gate judges its own fix with main's broken copy, it deadlocks the repository. A change to the gate's own job could be dry-run on a branch push before it merges."
     }
   ],
   "deviations": [
