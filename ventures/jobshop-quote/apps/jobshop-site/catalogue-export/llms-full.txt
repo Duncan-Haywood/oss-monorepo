@@ -483,6 +483,9 @@ Weighing Fulcrum? Fulcrum and
 Job Shop Quote side by side, from Fulcrum's own pages, and when running the whole floor in one system
 is the better buy.
 
+Still on E2? Where E2 stands, from
+ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -962,6 +965,128 @@ hello@marisstella.app if anything is wrong and we will
 fix it.
 
 ### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## E2 Shop System alternative
+
+Source: https://marisstella.app/jobshop/e2-shop-system-alternative
+
+Compare
+
+## An E2 Shop System alternative: what to do while ECI moves shops to JobBOSS²
+
+E2 is a job-shop ERP: quoting, scheduling, purchasing, shipping and accounting in one.
+Since ECI bought Shoptech in 2020, its own pages call JobBOSS² the go-forward ERP for job
+shops and list E2 MFG as for existing customers. If your E2 contract is coming up, here is where E2
+stands, from ECI's own pages, the three ways shops go from here, and where Job Shop Quote, a quoting
+tool rather than an ERP, fits.
+
+### Where E2 stands, from ECI's own pages
+
+Each row is from the ECI page it names, read 2026-12-01. ECI's pages
+do not say E2 will stop being supported, and neither do we; ask ECI for the dates that apply to
+your contract.
+
+WhenWhat ECI's page says
+
+November 2020
+ECI Software Solutions completed its acquisition of Shoptech Industrial Software, the Glastonbury, Connecticut maker of E2, and put it in ECI's Manufacturing Division. Terms were not disclosed.(ECI's press release on the Shoptech acquisition (2020-11-10), read 2026-12-01)
+
+May 2021
+ECI launched JobBOSS² as its “go-forward cloud-based ERP for the job shop and make-to-order segment”, “combining the strengths of existing ERP products, JobBOSS and E2 SHOP”.(ECI's JobBOSS² launch press release (2021-05-04), read 2026-12-01)
+
+Now
+ECI's manufacturing products list leads with JobBOSS² and lists E2 MFG as “Shop management software for small to mid-sized businesses (for existing customers)”; the E2 MFG page is headed “E2 MFG for Existing Customers” and sits under Customer Support.(ECI's E2 MFG page, read 2026-12-01)
+
+Now
+shoptech.com, the old home of E2, opens ECI's JobBOSS² page.(shoptech.com, read 2026-12-01)
+
+Now
+ECI runs migration webinars that invite existing customers onto JobBOSS², “the next-generation platform built to support your business well into 2026 and beyond” (that page addresses JobBOSS customers).(ECI's JobBOSS² migration webinar page, read 2026-12-01)
+
+### Three ways E2 shops go from here
+
+- Stay on E2. ECI's E2 MFG page still offers customer support, and
+ECI's customer-only events for E2 MFG list E2
+MFG next to JobBOSS². If E2 runs your shop well, nothing on ECI's pages says you
+must move this year. Ask ECI in writing how long your edition will get updates and support.
+
+- Move to JobBOSS². ECI calls it its go-forward ERP for job shops, combining
+JobBOSS and E2 SHOP, and ECI runs migration webinars for it. It is a full ERP with its own price and
+implementation; JobBOSS² and
+Job Shop Quote side by side, from ECI's pages, covers that.
+
+- Move to another ERP, or split quoting off first. Other shop ERPs, such as
+ProShop, sell to the same shops. Some
+shops take the change as the moment to fix the slowest step, quoting, with a smaller tool, and pick
+the ERP afterwards without a backlog of RFQs waiting on it.
+
+### What E2 does that Job Shop Quote does not
+
+ECI's E2 MFG page says it includes accounting, job costing and tracking, quality control, purchasing, estimating, project scheduling and shipping,
+with advanced scheduling, data analysis and multi-level bills of materials
+(ECI's E2 MFG page, read 2026-12-01).
+Job Shop Quote is not an ERP. It has no accounting, purchasing, inventory, scheduling board or
+multi-level bills of materials, and it does not replace E2 for running the shop. It is not for CUI or
+export-controlled drawings.
+
+### Where Job Shop Quote fits
+
+- Quotes priced from your own rates. Machine and labor rates, set-up and cycle
+times, quantity breaks, outside services, material, minimums and markups, every price shown line by
+line. Your rate
+spreadsheet imports from Excel or CSV with a preview of every row, so if you can get your rates out
+of E2 into a spreadsheet, you can quote from them the day you sign up.
+
+- The paperwork after the win. A won quote gets a work order number, a
+job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance and a QuickBooks
+invoice file, enough for a small shop that keeps its books in QuickBooks.
+
+- Follow-up and win rates.
+Follow-up reminders and a
+win/loss page.
+
+- A published price. Free for up to 40 RFQs a month with no card; paid
+plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+See the pricing page.
+
+- Alongside E2, if you stay. Price in Job Shop Quote and key the won job into E2.
+There is no E2 connection, so that step is by hand; count it before you decide.
+
+### Before you sign anything, get these from ECI or any vendor
+
+- How long will our E2 edition get updates and support, in writing?
+
+- What does moving to JobBOSS² cost for our users: licence, migration, training and the
+yearly fee after the first year?
+
+- Which of our E2 records move across (customers, parts, routings, rates, open jobs, quote history),
+and which we re-key?
+
+- Can we export everything to plain files, now and if we leave later?
+
+- Who on our side does the work during the migration, and how long are we running two systems?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them,
+with their published prices: machine shop quoting
+software compared. Before any tool quotes well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+E2, E2 Shop System, E2 SHOP, E2 MFG, JobBOSS² and Shoptech are trademarks of
+their owners. Maris Stella Labs LLC is not affiliated with ECI Software Solutions, and this page is not endorsed
+by it. Its statements about E2 and JobBOSS² quote or summarise ECI's public pages on the date
+given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs from your E2 rates
 
 The Early access plan is free and needs no card.
 
@@ -8684,6 +8809,17 @@ means over 6 up to 30 mm. A general class rarely sets the price on its own: "fin
 is ±0.1 mm, about ±.004 in, a close tolerance most CNC work holds. The dimensions toleranced on their
 own are the ones to look for.
 
+Radii and chamfers have their own, looser table in ISO 2768-1 (table 2, broken edges: external
+radii and chamfer heights). Fine and medium share a row, as do coarse and very coarse:
+
+ISO 2768-1 general tolerances for external radii and chamfer heights, ± mm, by nominal size in mm.
+Classes0.5–33–6over 6
+
+f and m±0.2±0.5±1c and v±0.4±1±2
+
+So an R2 under ISO 2768-m is ±0.2 mm where a 2 mm length is ±0.1 mm. Angles have a third table,
+read at the length of the angle's shorter leg.
+
 ### Fits: H7, g6 and the rest
 
 A letter and number on a bore or a pin (H7, h6, H7/g6) is an ISO 286 fit. The letter places the
@@ -8741,7 +8877,9 @@ and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
 add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
 is read at that size from the table above, and so is an ISO 2768 class written with a size (Ø80 ISO
-2768-f, "ISO 2768-m at 40"); a fit or a class with no size is read at a typical size, and the note
+2768-f, "ISO 2768-m at 40"). A class with no size is read at each untoleranced dimension in a metric
+drawing PDF's text, radii and chamfers (R2, 1 x 45°) on the broken-edge table, else at the part's
+sizes from its CAD file; a fit or a class with none of these is read at a typical size, and the note
 says which. Limit dimensions written as two sizes (.4995/.5000,
 12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
 operations where you set the cycle times. The
@@ -10196,7 +10334,7 @@ Start free
 - On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
 - What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
 - Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
-- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text (radii and chamfers on table 2), else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
 - Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
 - The same note on the quote line, under "Operations" where the cycle times are set
 
