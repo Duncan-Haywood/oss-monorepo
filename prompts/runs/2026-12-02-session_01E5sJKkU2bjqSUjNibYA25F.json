@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "Merging #21202 with main exposed a rule-id collision: both sides defined INV-076 (main: delivery date; #21202: SEPA direct debit). Renumbered the direct-debit check to INV-079.",
-    "A naive keep-both conflict resolution in pro/explain-catalog.mjs dropped a closing brace; caught by importing the module before tests."
+    "A naive keep-both conflict resolution in pro/explain-catalog.mjs dropped a closing brace; caught by importing the module before tests.",
+    "Not merged: required check adversarial-gate fails on every PR and on main (sparse checkout of .github + platform/ci from 33f1a66d6 omits platform/security/locks/pyyaml.txt). Fix PR #21267 is itself blocked by the gate; owner notified 2026-12-02 ~04:15 UTC. All other checks green; venture-preflight clean after regenerating llms Answers."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "ventures/einvoice-pro (process)",
       "issue": "Parallel einvoice front-door PRs pick the next INV-0NN by reading main, so open PRs collide: #21254 and #21219 both add INV-077, #21202 and main both used INV-076. A reservation step (like roadmap_claim) for rule ids would prevent the re-land renumbering."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy can break itself with no in-band fix path: #21267 cannot pass the gate it repairs, so every merge waits on an owner admin merge."
     }
   ],
   "deviations": [
