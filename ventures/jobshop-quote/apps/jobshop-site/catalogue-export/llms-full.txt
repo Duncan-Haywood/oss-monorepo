@@ -479,6 +479,9 @@ Weighing ProShop? ProShop and
 Job Shop Quote side by side, from ProShop's own pages, and when its ERP and quality system is the
 better buy.
 
+Still on E2? Where E2 stands, from
+ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -831,6 +834,128 @@ hello@marisstella.app if anything is wrong and we will
 fix it.
 
 ### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## E2 Shop System alternative
+
+Source: https://marisstella.app/jobshop/e2-shop-system-alternative
+
+Compare
+
+## An E2 Shop System alternative: what to do while ECI moves shops to JobBOSS²
+
+E2 is a job-shop ERP: quoting, scheduling, purchasing, shipping and accounting in one.
+Since ECI bought Shoptech in 2020, its own pages call JobBOSS² the go-forward ERP for job
+shops and list E2 MFG as for existing customers. If your E2 contract is coming up, here is where E2
+stands, from ECI's own pages, the three ways shops go from here, and where Job Shop Quote, a quoting
+tool rather than an ERP, fits.
+
+### Where E2 stands, from ECI's own pages
+
+Each row is from the ECI page it names, read 2026-12-01. ECI's pages
+do not say E2 will stop being supported, and neither do we; ask ECI for the dates that apply to
+your contract.
+
+WhenWhat ECI's page says
+
+November 2020
+ECI Software Solutions completed its acquisition of Shoptech Industrial Software, the Glastonbury, Connecticut maker of E2, and put it in ECI's Manufacturing Division. Terms were not disclosed.(ECI's press release on the Shoptech acquisition (2020-11-10), read 2026-12-01)
+
+May 2021
+ECI launched JobBOSS² as its “go-forward cloud-based ERP for the job shop and make-to-order segment”, “combining the strengths of existing ERP products, JobBOSS and E2 SHOP”.(ECI's JobBOSS² launch press release (2021-05-04), read 2026-12-01)
+
+Now
+ECI's manufacturing products list leads with JobBOSS² and lists E2 MFG as “Shop management software for small to mid-sized businesses (for existing customers)”; the E2 MFG page is headed “E2 MFG for Existing Customers” and sits under Customer Support.(ECI's E2 MFG page, read 2026-12-01)
+
+Now
+shoptech.com, the old home of E2, opens ECI's JobBOSS² page.(shoptech.com, read 2026-12-01)
+
+Now
+ECI runs migration webinars that invite existing customers onto JobBOSS², “the next-generation platform built to support your business well into 2026 and beyond” (that page addresses JobBOSS customers).(ECI's JobBOSS² migration webinar page, read 2026-12-01)
+
+### Three ways E2 shops go from here
+
+- Stay on E2. ECI's E2 MFG page still offers customer support, and
+ECI's customer-only events for E2 MFG list E2
+MFG next to JobBOSS². If E2 runs your shop well, nothing on ECI's pages says you
+must move this year. Ask ECI in writing how long your edition will get updates and support.
+
+- Move to JobBOSS². ECI calls it its go-forward ERP for job shops, combining
+JobBOSS and E2 SHOP, and ECI runs migration webinars for it. It is a full ERP with its own price and
+implementation; JobBOSS² and
+Job Shop Quote side by side, from ECI's pages, covers that.
+
+- Move to another ERP, or split quoting off first. Other shop ERPs, such as
+ProShop, sell to the same shops. Some
+shops take the change as the moment to fix the slowest step, quoting, with a smaller tool, and pick
+the ERP afterwards without a backlog of RFQs waiting on it.
+
+### What E2 does that Job Shop Quote does not
+
+ECI's E2 MFG page says it includes accounting, job costing and tracking, quality control, purchasing, estimating, project scheduling and shipping,
+with advanced scheduling, data analysis and multi-level bills of materials
+(ECI's E2 MFG page, read 2026-12-01).
+Job Shop Quote is not an ERP. It has no accounting, purchasing, inventory, scheduling board or
+multi-level bills of materials, and it does not replace E2 for running the shop. It is not for CUI or
+export-controlled drawings.
+
+### Where Job Shop Quote fits
+
+- Quotes priced from your own rates. Machine and labor rates, set-up and cycle
+times, quantity breaks, outside services, material, minimums and markups, every price shown line by
+line. Your rate
+spreadsheet imports from Excel or CSV with a preview of every row, so if you can get your rates out
+of E2 into a spreadsheet, you can quote from them the day you sign up.
+
+- The paperwork after the win. A won quote gets a work order number, a
+job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance and a QuickBooks
+invoice file, enough for a small shop that keeps its books in QuickBooks.
+
+- Follow-up and win rates.
+Follow-up reminders and a
+win/loss page.
+
+- A published price. Free for up to 40 RFQs a month with no card; paid
+plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+See the pricing page.
+
+- Alongside E2, if you stay. Price in Job Shop Quote and key the won job into E2.
+There is no E2 connection, so that step is by hand; count it before you decide.
+
+### Before you sign anything, get these from ECI or any vendor
+
+- How long will our E2 edition get updates and support, in writing?
+
+- What does moving to JobBOSS² cost for our users: licence, migration, training and the
+yearly fee after the first year?
+
+- Which of our E2 records move across (customers, parts, routings, rates, open jobs, quote history),
+and which we re-key?
+
+- Can we export everything to plain files, now and if we leave later?
+
+- Who on our side does the work during the migration, and how long are we running two systems?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them,
+with their published prices: machine shop quoting
+software compared. Before any tool quotes well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+E2, E2 Shop System, E2 SHOP, E2 MFG, JobBOSS² and Shoptech are trademarks of
+their owners. Maris Stella Labs LLC is not affiliated with ECI Software Solutions, and this page is not endorsed
+by it. Its statements about E2 and JobBOSS² quote or summarise ECI's public pages on the date
+given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs from your E2 rates
 
 The Early access plan is free and needs no card.
 
@@ -1951,6 +2076,224 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote black oxide
+
+Source: https://marisstella.app/jobshop/how-to-quote-black-oxide
+
+Guide
+
+## How to quote black oxide
+
+Small steel parts go down a black oxide line by the basketful, so a price per pound
+looks like the natural way to quote them, and many price lists are written that way. It works only
+while the pound tracks what the line spends: the trips, the steps in each trip, and the bath check,
+colour check and certificate that cost the same for 100 parts as for
+10,000. Here is the method, a worked example at 100, 1,000
+and 10,000 steel spacers arriving clean and arriving scaled from heat treat, and what a
+flat per-pound list would have charged for the same work.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The steel and its
+condition (machined clean, or heat treated with scale, or rusty from storage), the specification
+and class it names, the finish over the black (oil, wax or a dry film), any test it asks for, a
+certificate of conformance, packaging, and whether parts must be kept apart or may tumble together
+in bulk. A missing specification or finish is a question to the customer, not a guess.
+
+- Work out a part's area and weight. Every face the solution touches counts:
+the outside, bores and both ends. The area drives chemistry and oil; the weight fills the
+basket.
+
+- Find the parts per basket. Small parts that may touch go in bulk, so a
+basket takes its weight limit ÷ a part's weight. Parts that must not touch, or that nest or trap
+solution, are racked or spaced instead, and then count, not weight, fills the basket. The trip
+holds the basket's parts × the baskets the tanks take together.
+
+- Time the trip and share it. The cleaner, rinses, any acid pickle, the
+blackening tank, the final rinse and the oil dip are one cycle for the whole trip. The cycle ÷ the
+parts in a trip is each part's share of the line, rounded up to the time you type. A pickle for
+scaled parts adds to every trip.
+
+- Charge the once-per-job work once. The bath check before the job and the
+first colour check are setups; the certificate is written once per lot.
+
+- Add an allowance for parts that come back. Parts with uneven colour, red rust
+or bare spots are stripped and run again, so plan the parts started, not just the parts
+shipped.
+
+- Add a lot charge, quote every quantity and check the result per pound. Repeat
+the sum at each break, count the trips the starts take, and set the price per pound it comes to
+beside your price list before you send it.
+
+### A worked example
+
+Customer-supplied turned 1018 steel spacers, 1.5 in across with a
+0.75 in through bore, 1 in long, hot black oxided with an oil finish,
+quoted two ways: arriving clean from machining, and arriving scaled from heat treat, which needs an
+acid pickle in every trip. Every number here is made up to show the arithmetic;
+they are not typical tank times, temperatures, basket sizes, chemistry costs, finishers' prices,
+rates or allowances for any steel, specification, line, region or trade, and nothing here says which
+process or finish a part needs. Use your own. The only physics is a cylinder's area and volume and
+steel's density.
+
+- Area and weight: the outside π × 1.5 × 1, the
+bore π × 0.75 × 1 and the two ring-shaped ends come to
+9.72 sq in, 0.0675 sq ft. The ring × the length is
+the metal's volume; × 0.284 lb per cubic inch it weighs
+0.376 lb.
+
+- Parts per basket: the spacers may touch, so they go in bulk: the
+50 lb limit ÷ 0.376 lb is 132 spacers.
+The tanks take 2 baskets, so a trip is 264 parts.
+
+- Weigh the parts into the baskets at the Bench at
+$55.00 an hour: 0.02 min a part, counted by the scale.
+
+- The line, black oxide line at
+$80.00 an hour: 30 min of cleaning, rinses and the oil
+dip plus 15 min in the blackening tank is a 45 min trip,
+0.1705 min a part, typed as 0.18. Scaled parts add
+15 min of pickle and rinse: a 60 min trip,
+0.2273 min a part, typed as 0.23. The bath check is
+15 min once per job.
+
+- Dry, check the colour and bag by weight at the Bench:
+0.04 min a part, and 10 min for the first colour
+check once per job.
+
+- Chemistry, oil and certificate: $0.20 a sq ft for
+clean parts is $0.01 a part; $0.35 with the
+pickle is $0.02. The certificate of conformance is
+$15.00 a lot. Both are marked up 20%.
+
+- Parts that come back: 1% of the parts started, so
+100, 1,000 and 10,000 are priced on 102,
+1,011 and 10,102 started.
+
+- Markup and lot charge: none on labor (the shop rates are taken to hold the margin
+already); a $125.00 minimum per line as the lot charge.
+
+Clean from machining, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.
+Line100 spacers1,000 spacers10,000 spacers
+
+Parts started1021,01110,102Setup (bath check, first colour check)$29.17$29.17$29.17Run time$30.09$298.25$2,980.09Chemistry, oil and certificate$16.00$25.00$115.00Cost$75.26$352.42$3,124.26Markup$3.20$5.00$23.00Lot charge (line minimum)$46.54$0.00$0.00Price each$1.25$0.358$0.315Line total$125.00$358.00$3,150.00
+
+Scaled from heat treat, pickled first: the same spacers, a longer trip and dearer chemistry.
+Line100 spacers1,000 spacers10,000 spacers
+
+Parts started1021,01110,102Setup (bath check, first colour check)$29.17$29.17$29.17Run time$36.89$365.65$3,653.56Chemistry, oil and certificate$17.00$35.00$215.00Cost$83.06$429.82$3,897.73Markup$3.40$7.00$43.00Lot charge (line minimum)$38.54$0.00$0.00Price each$1.25$0.437$0.395Line total$125.00$437.00$3,950.00
+
+Then count the trips the starts need, against the line minutes the per-part share charges:
+
+The line, clean parts: trips of 264 parts, 45 min each, at $80.00 an hour.
+SpacersStartedTripsMinutes runMinutes chargedNot recovered
+1001021 (last 102)4518.36$35.521,0001,0114 (last 219)180181.98$-2.6410,00010,10239 (last 70)1,7551,818.36$-84.48
+
+And set each quote beside a flat price list of $0.75 a pound with a
+$125.00 lot minimum (made up too), the kind of list that is quoted from the
+weight alone:
+
+Pounds shipped (spacers × 0.376 lb), the flat list's charge, and each quote per pound with how much more it is than the list.
+SpacersPoundsFlat listClean, a poundScaled, a pound
+10037.64$125.00$3.32 ($0.00 more)$3.32 ($0.00 more)1,000376.40$282.30$0.95 ($75.70 more)$1.16 ($154.70 more)10,0003764.02$2,823.02$0.84 ($326.98 more)$1.05 ($1,126.98 more)
+
+What the tables show:
+
+- The small lot is all fixed cost. 100 spacers start
+102, a trip well under half full of the 264 it holds: the line runs
+45 min while the shares charge 18.36,
+$35.52 not recovered. The $125.00 minimum adds
+$46.54 clean and $38.54
+scaled, so both orders are $125.00, $1.25 a part and
+$3.32 a pound. A per-pound list needs its lot minimum for exactly this
+order.
+
+- A flat per-pound list undercharges the big orders here. At
+10,000 clean spacers the list's $2,823.02 is
+$326.98 under the quote and below the $3,124.26 cost
+itself: $0.75 a pound against $0.84. The made-up
+list is simply set too low for this line; the point is to work out your own cost per pound from the
+trip before you publish one.
+
+- Scale costs the same steel more. The pickle adds 15 min to every
+trip, so 10,000 scaled spacers come to $3,950.00 against
+$3,150.00 clean, $1.05 a pound against
+$0.84. A list that charges by weight alone charges both the same
+$2,823.02, $1,126.98 short on the scaled order. Ask
+how the parts arrive, or price scaled and rusty work at its own rate.
+
+- The last trip. 10,000 parts start 10,102:
+39 trips, the last with 70 parts in it. 9,931 parts start
+10,032 and fit in 38 full trips; when the customer's count is near a trip size,
+offer that quantity too.
+
+- Rounding the share up pays for part-full trips. The clean share of
+0.1705 min typed as 0.18 charges 5.6% more
+line time than full trips run, which is why the 1,000 and 10,000 rows
+charge a little more than the line runs (a negative "not recovered") even with a part-full last
+trip.
+
+- Chemistry is pennies; the trip is the cost. Chemistry and oil are
+$0.01 to $0.02 a part, against
+$0.30 of station time a part at 10,000
+clean.
+
+### Mistakes that lose money on jobs you win
+
+- One per-pound price for every part. Weight fills a bulk basket, but it does not
+know about scale, blind holes, racking or a part too light to fill the basket's weight before it is
+full by volume. Check the list against the trip.
+
+- Not asking how the parts arrive. Heat-treat scale, rust or heavy cutting oil
+needs a pickle or a longer clean in every trip; quote it as its own step.
+
+- Leaving the paperwork off. A certificate costs the same on a small lot as a big
+one; price it per lot.
+
+- No lot charge. A trip with a handful of parts runs the same cycle as a full
+one.
+
+- Racked parts priced as bulk. Parts that must not touch take the line's time by
+count, not by weight; quote them per part, as in
+how to quote passivation.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, fill baskets, count trips or keep a per-pound price
+list: you work out the area and weight, the parts per trip and each station's share, and type them
+in. Each quote line then carries the customer's parts as customer-supplied material (no material
+charge), one operation per station at that station's rate (bench and black oxide line), the bath check
+and the first colour check as setups charged once per quantity break, chemistry and oil as an extra
+per part and the certificate as an extra per lot, the allowance for parts that come back as fallout,
+so the station shares are priced on the parts started, and the line minimum as the lot charge. Under a
+dollar a part the app prices each to the tenth of a cent, so rounding up does not add to a big order.
+Both tables are priced to the cent the app gives for the same inputs, checked by a test in its code.
+The trip count and the per-pound check are yours. You can
+see how a quote is built.
+
+For black oxide sent out to a finisher with a lot minimum rather than done in house, see
+how to quote outside
+processing; for small steel parts zinc plated in a barrel,
+how to quote plating; for the heat
+treat that leaves the scale, how to
+quote heat treating; for the turned parts before they are blackened,
+how to quote CNC turning; for lot
+charges in general, machine shop
+minimum charges; for your rates,
+how to work out a shop hourly
+rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a black oxide specification requires or which
+process or finish a part needs, and the tank times, basket sizes, chemistry costs, prices and rates in
+it are made up. Check every quote before you send it.
+
+### Quote your next black oxide job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plating
 
 Source: https://marisstella.app/jobshop/how-to-quote-plating
@@ -2164,7 +2507,8 @@ how to quote outside
 processing; for aluminum parts on your own anodize line,
 how to quote anodizing; for
 hardening before plating, how to
-quote heat treating; for lot charges in general,
+quote heat treating; for steel parts blackened in bulk baskets instead,
+how to quote black oxide; for lot charges in general,
 machine shop minimum charges;
 for your rates, how to work out a
 shop hourly rate.
@@ -2368,7 +2712,8 @@ processing; for the turned parts before they are passivated,
 how to quote CNC turning and
 how to quote Swiss machining;
 for small steel parts plated in a barrel, how
-to quote plating; for lot charges in general,
+to quote plating; for steel parts blackened in bulk,
+how to quote black oxide; for lot charges in general,
 machine shop minimum charges;
 for your rates, how to work out a
 shop hourly rate.
@@ -7438,7 +7783,9 @@ how to quote anodizing; for zinc
 plating in your own barrel line, or as a plater:
 how to quote plating; for stainless
 passivation on your own line, or as a passivator:
-how to quote passivation; for what goes on the quote you send, the
+how to quote passivation; for black
+oxide in bulk baskets, on your own line or as a finisher:
+how to quote black oxide; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -9304,6 +9651,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote anodizing
 - How to quote plating
 - How to quote passivation
+- How to quote black oxide
 - How to quote cylindrical grinding
 - How to quote deburring
 - How to quote gear hobbing
