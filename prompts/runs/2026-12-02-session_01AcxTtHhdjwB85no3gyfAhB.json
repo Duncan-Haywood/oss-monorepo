@@ -26,12 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": true,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Required check adversarial-gate fails on every PR: main's priv-security-gate.yml (since PR #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt. Main has had no merge since 03:26 UTC; fixes PR #21267/#21288/#21293 are blocked by the same check and need an admin merge. PR #21360 set to auto-merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,10 @@
     {
       "file": "prompts/creative/prompt-0.md",
       "issue": "The Hearth & Horizon 'Next up' list in BIBLE.md was empty, so every run on this shelf now writes its own proposal and claim commit first; the prompt still reads as if a proposal list is usually waiting."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes required checks can pass; with main's own adversarial-gate broken, no session can merge, and nothing in the landing docs says how to recognise a frozen main early (stale_base_checks.py in PR #21327 would)."
     }
   ],
   "deviations": [
@@ -67,7 +73,7 @@
     "ventures/hearth-and-horizon/stories/twenty-millimetres-under-the-f.md"
   ],
   "goal": null,
-  "notes": "Project: hearth-and-horizon (Hearth & Horizon shelf). Piece: twenty-millimetres-under-the-f, 'Twenty Millimetres Under the F', ~4,900 words, text only. Load line / dock-water allowance on a wind-assisted coaster in the Gulf of Gda\u0144sk, May 2061: FWA 83.3 mm, DWA 80.0 vs 63.3 mm at 1.001 vs 1.006, 15.7 t. Numbers and weekdays/Easter 2061 checked by script; adversarial re-read fixed a 40-t trailer, a 20-bag crane sling, 'morning watch' at noon (forenoon), and water-use timing.",
+  "notes": "Project: hearth-and-horizon (Hearth & Horizon shelf). Piece: twenty-millimetres-under-the-f, 'Twenty Millimetres Under the F', ~4,900 words, text only. Load line / dock-water allowance on a wind-assisted coaster in the Gulf of Gdańsk, May 2061: FWA 83.3 mm, DWA 80.0 vs 63.3 mm at 1.001 vs 1.006, 15.7 t. Numbers and weekdays/Easter 2061 checked by script; adversarial re-read fixed a 40-t trailer, a 20-bag crane sling, 'morning watch' at noon (forenoon), and water-use timing.",
   "corrections": [],
   "redteam": null,
   "usage": {
