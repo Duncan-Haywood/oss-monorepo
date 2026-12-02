@@ -28,7 +28,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 12,
   "outcome": "success",
@@ -40,6 +40,10 @@
     {
       "what": "A python heredoc that only edited files was blocked by the rm safety parser",
       "fix": "made the edits with the Edit tool"
+    },
+    {
+      "what": "changed-ventures went red: my engine.d.mts shadowed engine.mjs for the @ts-check vendor modules (40 TS2305 errors). The payapps tsc that I ran locally does not check those files",
+      "fix": "removed the .d.mts, typed the two functions at the import; node platform/pages/typecheck.mjs payapps residential-takeoff gives 0 diagnostics"
     }
   ],
   "integrity_issues": [],
@@ -51,6 +55,10 @@
     {
       "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
       "issue": "The 'Still to do' for the suite hand-off was buried inside Next item 3's long paragraph. I found it by grepping 'hand-off' after --bets named the topic, not from the --bets output."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/client/vendor/takeoff/README.md",
+      "issue": "It does not say that a .d.mts beside a vendored .mjs shadows it for the @ts-check modules (planlist.d.mts is safe only because nothing imports planlist). The CI step platform/pages/typecheck.mjs catches it, and the app's own tsc does not."
     }
   ],
   "deviations": [
