@@ -10,13 +10,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 - SEPA direct debit (2026-12-01, e-rechnung-lastschrift): the creator writes payment means 59 with BG-19 (mandate
   reference BT-89, creditor identifier BT-90, customer IBAN BT-91) in UBL and CII and leaves the seller's IBAN out
-  (BR-DE-25-b); both readers read BG-19; INV-076 refuses a creditor ID (ISO 7064 mod 97-10) or debited IBAN with bad
+  (BR-DE-25-b); both readers read BG-19; INV-079 refuses a creditor ID (ISO 7064 mod 97-10) or debited IBAN with bad
   check digits and warns on a 59 without the three details; explain catalog entries in en/de/fr/nl. Both editions
   (`directdebit.test.mjs`). German front-door page `ventures/einvoice-preflight/e-rechnung-lastschrift.html`, bound to
   `lastschrift-bench.mjs` (9 files): the official rules let through a missing mandate reference and a mistyped
   creditor ID and only note a mistyped customer IBAN (BR-DE-20). Not done: the create form (`create-form.mjs`) has
   no direct-debit fields yet (JSON and API drafts only), the CSV import has no columns for them, the Python CLI does
-  not run INV-076, and no repair in `pro/fixes.mjs` (a typo has no one right answer to repair to).
+  not run INV-079, and no repair in `pro/fixes.mjs` (a typo has no one right answer to repair to).
 - Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
   `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
   UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,

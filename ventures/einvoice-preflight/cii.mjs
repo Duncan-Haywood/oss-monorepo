@@ -345,7 +345,7 @@ function paymentFrom(settlement) {
   if (account) payment.iban = account;
   const meansCode = textOf(means, "TypeCode");
   if (meansCode) payment.means = meansCode;
-  // BG-19, the direct debit (2026-12-01, INV-076): BT-90 creditor ID, BT-91 payer IBAN, BT-89 mandate.
+  // BG-19, the direct debit (2026-12-01, INV-079): BT-90 creditor ID, BT-91 payer IBAN, BT-89 mandate.
   const creditorId = nestedText(settlement, "CreditorReferenceID");
   if (creditorId) payment.creditor_id = creditorId;
   const debited = firstNonEmpty(

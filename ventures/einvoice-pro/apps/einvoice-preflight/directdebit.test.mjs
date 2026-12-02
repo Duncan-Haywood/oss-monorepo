@@ -1,6 +1,6 @@
 // SEPA direct debit (payment means 59, BG-19), 2026-12-01: the creator writes the mandate reference
 // (BT-89), creditor identifier (BT-90) and the customer's IBAN (BT-91) in UBL and CII; both readers
-// read them back; INV-076 refuses a creditor ID or debited IBAN with bad check digits and warns on a
+// read them back; INV-079 refuses a creditor ID or debited IBAN with bad check digits and warns on a
 // 59 without the three details. The paid edition carries the same file.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -23,10 +23,10 @@ test("creditor identifier check digits: the Bundesbank test number passes, a typ
   assert.equal(creditorIdOk(42), false);
 });
 
-test("INV-076: typos are blocking, missing details on a 59 are a warning, other means are left alone", () => {
+test("INV-079: typos are blocking, missing details on a 59 are a warning, other means are left alone", () => {
   assert.deepEqual(inspectDirectDebit({ payment: { ...DEBIT, mandate: "M" } }), []);
   const typos = inspectDirectDebit({ payment: { mandate: "M", creditor_id: "DE98ZZZ09999999990", debited_iban: "DE89370400440532013001" } });
-  assert.deepEqual(typos.map((f) => [f.rule, f.path, f.severity]), [["INV-076", "/payment/creditor_id", undefined], ["INV-076", "/payment/debited_iban", undefined]]);
+  assert.deepEqual(typos.map((f) => [f.rule, f.path, f.severity]), [["INV-079", "/payment/creditor_id", undefined], ["INV-079", "/payment/debited_iban", undefined]]);
   const missing = inspectDirectDebit({ payment: { means: "59" } });
   assert.equal(missing.length, 1);
   assert.equal(missing[0].severity, "warning");
@@ -54,10 +54,10 @@ for (const format of ["ubl", "cii"]) {
       assert.match(r.xml, /<ram:DirectDebitMandateID>MANDAT-0815<\/ram:DirectDebitMandateID>/);
     }
     const report = (await preflightDocuments([{ name: `x.${format}.xml`, source: r.xml }], { profile: "xrechnung" })).reports[0];
-    assert.deepEqual(report.errors.filter((f) => f.rule === "INV-076"), []);
+    assert.deepEqual(report.errors.filter((f) => f.rule === "INV-079"), []);
     const typo = r.xml.replace("DE98ZZZ09999999999", "DE98ZZZ09999999990");
     const bad = (await preflightDocuments([{ name: `y.${format}.xml`, source: typo }], { profile: "xrechnung" })).reports[0];
-    assert.deepEqual(bad.errors.filter((f) => f.rule === "INV-076").map((f) => f.path), ["/payment/creditor_id"]);
+    assert.deepEqual(bad.errors.filter((f) => f.rule === "INV-079").map((f) => f.path), ["/payment/creditor_id"]);
   });
 }
 

@@ -176,7 +176,7 @@ export function checkInvoice(invoice) {
   for (const finding of inspectPaymentIban(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
-  // INV-076 (2026-12-01): direct-debit creditor ID (BT-90) and payer IBAN (BT-91) check digits.
+  // INV-079 (2026-12-01): direct-debit creditor ID (BT-90) and payer IBAN (BT-91) check digits.
   for (const finding of inspectDirectDebit(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }

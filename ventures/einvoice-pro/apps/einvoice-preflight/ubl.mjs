@@ -401,7 +401,7 @@ function payeePayment(root) {
         }
       }
     }
-    // BG-19, the direct debit (2026-12-01, INV-076): the mandate reference (BT-89) and the
+    // BG-19, the direct debit (2026-12-01, INV-079): the mandate reference (BT-89) and the
     // payer's account it is collected from (BT-91), inside cac:PaymentMandate.
     const mandate = means.children.find((child) => child.name === "PaymentMandate");
     if (mandate) {

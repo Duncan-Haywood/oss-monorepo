@@ -178,7 +178,7 @@ export function inspectPaymentIban(invoice) {
   return checkExplicit(iban, "/payment/iban");
 }
 
-// INV-076 (2026-12-01): the two direct-debit identifiers a typo breaks without any official rule
+// INV-079 (2026-12-01): the two direct-debit identifiers a typo breaks without any official rule
 // noticing (e-rechnung-lastschrift.html, lastschrift-bench.mjs). BT-90, the SEPA creditor
 // identifier (Gläubiger-Identifikationsnummer), carries ISO 7064 mod 97-10 check digits computed
 // over the national part and the country code, skipping the three-character business code; BT-91,
@@ -201,7 +201,7 @@ export function creditorIdOk(value) {
   return remainder === 1;
 }
 
-/** INV-076: a creditor identifier (BT-90) or debited IBAN (BT-91) that fails its check digits. */
+/** INV-079: a creditor identifier (BT-90) or debited IBAN (BT-91) that fails its check digits. */
 export function inspectDirectDebit(invoice) {
   const payment = invoice && typeof invoice === "object" ? invoice.payment : null;
   if (!payment || typeof payment !== "object" || Array.isArray(payment)) return [];
@@ -217,7 +217,7 @@ export function inspectDirectDebit(invoice) {
     if (missing.length) {
       findings.push({
         ...finding(
-          "INV-076",
+          "INV-079",
           `A SEPA direct debit (payment means 59) without the ${missing.join(", the ")}.`,
           "Copy the mandate reference, your creditor identifier (Gläubiger-ID) and the customer's IBAN from the signed SEPA mandate into the payment details, so the customer can match the debit to the invoice.",
           "/payment",
@@ -229,7 +229,7 @@ export function inspectDirectDebit(invoice) {
   const creditor = typeof payment.creditor_id === "string" ? payment.creditor_id.trim() : "";
   if (creditor && !creditorIdOk(creditor)) {
     findings.push(finding(
-      "INV-076",
+      "INV-079",
       "The SEPA creditor identifier (BT-90) fails its check digits or its shape.",
       "Copy the creditor identifier (Gläubiger-ID) again from the bank's or Bundesbank's letter: two letters, two check digits, a three-character business code (usually ZZZ) and the national number. This is a typo check, not a registry lookup.",
       "/payment/creditor_id",
@@ -242,7 +242,7 @@ export function inspectDirectDebit(invoice) {
     const ok = kind === "checksum" && mod97Ok(compact) && nationalCheckOk(compact.slice(0, 2), compact.slice(4));
     if (!ok) {
       findings.push(finding(
-        "INV-076",
+        "INV-079",
         "The payer's IBAN for the direct debit (BT-91) fails the published length or checksum.",
         "Copy the customer's IBAN again from the signed SEPA mandate. A wrong IBAN here means the debit bounces or reaches the wrong account. This is a checksum check, not a bank lookup.",
         "/payment/debited_iban",
