@@ -28,12 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 3,
   "outcome": "partial",
   "errors": [
-    "Main is frozen (since 03:26 UTC): the required adversarial-gate job runs main's copy with a sparse checkout that omits platform/security/locks/pyyaml.txt, so every PR fails it, this one included. Fix PRs #21267/#21288/#21293/#21303 exist and need an admin merge; this run could not merge."
+    "Main is frozen (since 03:26 UTC): the required adversarial-gate job runs main's copy with a sparse checkout that omits platform/security/locks/pyyaml.txt, so every PR fails it, this one included. Fix PRs #21267/#21288/#21293/#21303 exist and need an admin merge; this run could not merge.",
+    "CI: pro/explain-official.test.mjs read the free edition's rule data, which the paid-layer job's checkout does not include (ENOENT). That check now sits behind the existing DATA_DIR skip guard."
   ],
   "integrity_issues": [
     "The existing BR-33 rule page (four languages) said UNCL 5189 code 100 means 'special agreement'; OpenPeppol's UNCL5189.xml says 100 is 'Special rebate' and 64 'Special agreement'. Corrected in this PR."
