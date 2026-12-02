@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21329 could not merge: the required adversarial-gate check fails on every PR since #21211 (sparse checkout drops platform/security/locks/pyyaml.txt). It runs on pull_request_target, so fix PR #21267 cannot pass it either; this needs an owner admin merge. changed-ventures is also red, on check_site_fresh.py, because the Cloudflare token cannot deploy."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": ".github/workflows/priv-cmmc-deploy.yml",
       "issue": "The 'No workers.dev subdomain: open Workers & Pages' error named the wrong cause (the token lost Workers access). Fixed in this PR for all five Worker deploys."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets did not mention that main is frozen (required check red on main's own copy since 03:26). I learned it only after opening a PR and waiting about 25 min on checks. stale_base_checks.py (PR #21327) would surface it, but it is itself stuck behind the freeze."
     }
   ],
   "deviations": [
@@ -57,7 +63,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue had nothing to take (82 claimed). No ideas were pending. CLOUDFLARE_API_TOKEN verifies but gets 10000/9109 on Workers and zone calls since about 03:13 UTC 2026-12-02. First failure was priv-portfolio-pages run 46797790978. PR #21211 had changed priv-portfolio-pages at 02:17, but cmmc and seller-books (not touched by it) failed the same way, so the cause is the token and not that PR.",
+  "notes": "Security queue had nothing to take (82 claimed). No ideas were pending. CLOUDFLARE_API_TOKEN verifies but gets 10000/9109 on Workers and zone calls since about 03:13 UTC 2026-12-02. First failure was priv-portfolio-pages run 46797790978. PR #21211 had changed priv-portfolio-pages at 02:17, but cmmc and seller-books (not touched by it) failed the same way, so the cause is the token and not that PR. The owner got push notifications for the token scope (two, one a correction) and for the main freeze (admin-merge #21267).",
   "corrections": [],
   "redteam": null,
   "usage": {
