@@ -18,6 +18,37 @@ piece is then a pattern generated from her block, cut and sewn by an
 finish** by a local maker is the upgrade for hand finishing. Heavily
 embellished pieces offer hand, machine or ready-embellished methods.
 
+## Jewelry first: road to the first UK sale (added 2026-12-02)
+
+The store now leads with jewelry, sold to the UK in pounds (owner,
+2026-12-02). Jewelry needs no fitting and no factory batch, so it is the
+shorter road to a first sale. Steps, in order:
+
+1. **Test casts (agent prepares, Owner orders).** Order 3 to 5 representative
+   pieces from a UK caster that hallmarks: `jewelry/vendors.yaml` lists
+   Cooksongold, which records "hallmarking GBP 6 inc VAT per item" and 10–13
+   working days. Use one statement ring, one stud pair, one pendant, one cuff
+   and one tiara. Their STLs come from `jewelry/src/build.py <slug>`. Check them
+   against the kill criteria in `VENTURE.yaml` (porosity, broken prongs).
+2. **Sponsor's mark (Owner).** To have pieces hallmarked and sell them as
+   silver or gold in the UK, the business registers a sponsor's mark with a UK
+   Assay Office (London, Birmingham, Sheffield or Edinburgh). Some casters
+   hallmark under their own mark for trade customers: ask the caster first.
+3. **Prices from real quotes (agent).** Replace the casting and setting
+   planning rates in `jewelry/costs.json` with the test-cast invoices, rerun
+   `make_store_catalog.py` and the store build, and note which numbers are
+   quote-backed.
+4. **Exchange rate and VAT (Owner).** Confirm the planning rate in
+   `store/config.json` (`gbpPerUsd`), or move costs to pounds once the caster
+   is UK-based. Register for VAT when the threshold or the processor requires
+   it, then set `vatRegistered` and add VAT to displayed prices.
+5. **Checkout link and contact address (Owner)**: as in step 5 below, the same
+   link serves jewelry.
+6. **Photographs (agent, after step 1).** Photograph the test casts, label them
+   as photographs of samples, and add them beside the CAD renders.
+7. **Try-on tuning (agent).** Calibrate the placement heuristics in
+   `store/js/tryon.js` on real phones (`jewelry/AR_TRYON.md`, "unverified").
+
 ## Status today (2026-12-01)
 
 Built: 189 piece specs, tech packs, the RFQ tool (`apparel/tools/rfq.py`),
