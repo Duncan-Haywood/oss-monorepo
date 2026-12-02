@@ -141,6 +141,20 @@
           ordered without a try-on.</p>
       </section>
 
+      <section id="camera" aria-labelledby="camera-title">
+        <h2 id="camera-title">5a. Live camera try-on (jewelry)</h2>
+        <p>A jewelry page can show a piece on your hand or face through your device's camera. It runs only after you
+          tap <em>Try it on</em> and then <em>Start camera</em>, and your browser asks your permission first.</p>
+        <ul>
+          <li>The camera picture is processed on your device, in the page. It is not uploaded, recorded or saved,
+            and we never see it.</li>
+          <li>To find your hand or face, the page downloads Google's open-source MediaPipe code from jsDelivr
+            (cdn.jsdelivr.net) and its hand or face model from Google (storage.googleapis.com). Like any download,
+            those servers see your device's IP address and browser. Nothing from the camera is sent to them.</li>
+          <li><em>Stop camera</em>, closing the page or leaving it turns the camera off.</li>
+        </ul>
+      </section>
+
       <section id="control" aria-labelledby="control-title">
         <h2 id="control-title">6. Your controls</h2>
         <ul>

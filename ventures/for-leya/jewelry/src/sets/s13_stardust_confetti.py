@@ -215,7 +215,7 @@ def build_s13_chain_bracelet(size=None):
 @set_piece('s13-pendant', 'Stardust Confetti Pendant', 'necklace', SET,
            'Big confetti cluster pendant, thirteen pastel stones and silver dots, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s13_pendant(size=None):
-    return pendant('s13-pendant', lambda L: cl(L, 'XL', seed=61, aspect=0.85, flat=True))
+    return pendant('s13-pendant', lambda L: cl(L, 'XL', seed=26, aspect=0.85, flat=True))
 
 
 @set_piece('s13-station-necklace', 'Stardust Confetti Bar Necklace', 'necklace', SET,
@@ -236,7 +236,7 @@ def build_s13_studs(size=None):
 @set_piece('s13-drops', 'Stardust Confetti Drops', 'earrings', SET,
            'Tall confetti cluster drops (pair) on ear wires.', bom=BOM['drop'], qty=2)
 def build_s13_drops(size=None):
-    return earring('s13-drops', lambda L: cl(L, 'M', seed=90, aspect=0.6, flat=True), 'drop')
+    return earring('s13-drops', lambda L: cl(L, 'M', seed=87, aspect=0.6, flat=True), 'drop')
 
 
 # ------------------------------------------------------------------ anklet + tiara

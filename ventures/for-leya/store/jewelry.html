@@ -4,177 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Custom jewelry | Für Leya</title>
-  <meta name="description" content="Custom rings and bracelets made to order: choose size, metal and stones, approve a CAD preview, then it is cast and finished. Plus a home ring-size guide.">
+  <title>Jewelry | Für Leya</title>
+  <meta name="description" content="The Für Leya jewelry collection is now the home page.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="index.html">
   <link rel="stylesheet" href="assets/theme.css">
-  <style>
-    .jw-wrap { max-width: 880px; }
-    .jw-grid { list-style: none; margin: 0 0 var(--s-5); padding: 0; }
-    .jw-grid > li { display: flex; min-width: 0; }
-    .jw-grid .card { flex: 1; }
-    .jw-cat { margin: var(--s-5) 0 var(--s-3); font-size: var(--fs-xl); }
-    .jw-desc { font-size: var(--fs-sm); color: var(--ink-soft); margin: 0; }
-    .jw-model { position: absolute; left: var(--s-2); bottom: var(--s-2); z-index: 1; font-size: var(--fs-xs);
-      background: var(--surface); color: var(--muted); padding: 2px 8px; border-radius: var(--r-pill); max-width: calc(100% - 2 * var(--s-2)); overflow-wrap: anywhere; }
-    .jw-steps { counter-reset: jw; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-5); }
-    .jw-step { counter-increment: jw; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
-    .jw-step::before {
-      content: counter(jw); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-      background: var(--accent-soft); color: var(--accent-soft-ink, var(--accent)); border: 1px solid var(--accent);
-      font-weight: 600; font-variant-numeric: tabular-nums;
-    }
-    .jw-step h3 { margin: 4px 0 var(--s-2); font-size: var(--fs-xl); }
-    .jw-step p, .jw-step ul { margin: 0 0 var(--s-2); }
-    .jw-step ul, .jw-list { padding-left: 1.2em; }
-    .jw-step li, .jw-list li { margin-bottom: 6px; }
-    .jw-cols { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 760px) { .jw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .jw-cols .card--panel h3 { margin-top: 0; }
-    .jw-modes { border: 0; padding: 0; margin: 0 0 var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-    .jw-modes input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-    .jw-modes legend { font-size: var(--fs-sm); font-weight: 500; margin-bottom: var(--s-2); padding: 0; }
-    .jw-modes label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-    .jw-sizer-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: end; }
-    .jw-sizer-row .field { flex: 1 1 180px; margin-bottom: 0; }
-    #jw-sizer-out { margin-top: var(--s-3); }
-    section[id] { scroll-margin-top: var(--s-4); }
-  </style>
-  <div class="pw-static-legal" id="pw-static-legal">
-  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
-</div>
-<script type="module" src="assets/layout.js"></script>
-  <script type="module" src="js/jewelry.js"></script>
+  <script>
+    // The jewelry is the home page now. Keep any #anchor (a piece id or #jw-sizer),
+    // and send a piece id to its own page.
+    (function () {
+      var h = location.hash.slice(1);
+      if (/^[a-z0-9][a-z0-9-]{0,80}$/.test(h) && !/^jw-|^ring-size$|^process$/.test(h)) location.replace('jewel.html?id=' + h);
+      else location.replace('index.html' + location.hash);
+    })();
+  </script>
 </head>
-<body data-page="jewelry">
-  <main id="main">
-    <header class="hero container">
-      <p class="eyebrow">Jewelry</p>
-      <h1>Rings and bracelets, made for one person</h1>
-      <span class="ornament" aria-hidden="true"></span>
-      <p class="lede">Each piece is modelled in CAD to your size, metal and stone, shown to you as a
-        preview, then cast and finished by your maker. Priced at cost plus 40–60%, with every price a
-        planning estimate until a maker quotes in writing.</p>
-    </header>
-
-    <section class="section" aria-labelledby="jw-coll-title">
-      <div class="container">
-        <h2 id="jw-coll-title">The collection</h2>
-        <p id="jw-status" role="status" aria-live="polite">Loading the collection…</p>
-        <div id="jw-collection" hidden>
-          <div id="jw-list"></div>
-        </div>
-        <div class="notice" id="jw-atelier-note" hidden>
-          <p><strong>The jewelry collection is in the atelier.</strong> We are still drawing the
-            first designs, so there are no pieces or prices to show yet. Below is how a custom ring
-            or bracelet will be made, and how to find your ring size now so you are ready.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--tint" id="process" aria-labelledby="process-title">
-      <div class="container jw-wrap">
-        <h2 id="process-title">How a custom piece is made</h2>
-        <ol class="jw-steps">
-          <li class="jw-step"><div>
-            <h3>Size</h3>
-            <p>For a ring, your finger size (the <a href="#ring-size">guide below</a> shows how to
-              measure at home). For a bracelet, your wrist: wrap a soft tape just below the wrist
-              bone, then add 1.5 to 2 cm for a comfortable fit.</p>
-          </div></li>
-          <li class="jw-step"><div>
-            <h3>Metal</h3>
-            <p>You choose from the metals the design allows, typically silver, gold in different
-              karats and colours, or platinum. The metal is usually the largest part of the cost,
-              so the estimate changes with your choice.</p>
-          </div></li>
-          <li class="jw-step"><div>
-            <h3>Stone</h3>
-            <p>A design may take a stone or none. Where it does, you choose the type and size, and
-              whether it is natural or lab-grown. The stone's details are written into your quote.</p>
-          </div></li>
-          <li class="jw-step"><div>
-            <h3>CAD preview</h3>
-            <p>The piece is modelled in CAD from your choices and you see a preview before anything
-              is made. You can ask for changes at this stage. Previews are renders of a model, not
-              photographs of a made piece.</p>
-          </div></li>
-          <li class="jw-step"><div>
-            <h3>Casting</h3>
-            <p>Once you approve the preview and the written quote, the model is printed as a wax or
-              resin pattern and cast in your chosen metal.</p>
-          </div></li>
-          <li class="jw-step"><div>
-            <h3>Setting and finishing</h3>
-            <p>Stones are set, then the piece is cleaned, polished and checked against your size
-              before it ships. Lead times are planning estimates until confirmed in writing.</p>
-          </div></li>
-        </ol>
-        <div class="notice notice--estimate" style="margin-top: var(--s-5)">
-          <p>Made-to-order jewelry is not returnable for a change of mind. Resizing for fit is
-            included where the design allows it. See the <a href="terms.html">terms</a> (a draft
-            for review).</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="ring-size" aria-labelledby="ring-size-title">
-      <div class="container jw-wrap">
-        <h2 id="ring-size-title">How to measure your ring size at home</h2>
-        <div class="jw-cols">
-          <div class="card card--panel">
-            <h3>With a string or paper strip</h3>
-            <ol class="jw-list">
-              <li>Cut a thin strip of paper or use non-stretchy string.</li>
-              <li>Wrap it around the base of the finger, snug but not tight.</li>
-              <li>Mark where it overlaps, then lay it flat and measure to the mark in millimetres.</li>
-              <li>That is the circumference. Enter it below.</li>
-            </ol>
-          </div>
-          <div class="card card--panel">
-            <h3>With a ring that fits</h3>
-            <ol class="jw-list">
-              <li>Pick a ring that fits the same finger well.</li>
-              <li>Lay it on a ruler and measure the inside edge to inside edge, across the middle.</li>
-              <li>That is the inner diameter. Enter it below.</li>
-            </ol>
-          </div>
-        </div>
-        <ul class="jw-list" style="margin-top: var(--s-4)">
-          <li>Measure at the end of the day, when fingers are a little larger, and not when cold.</li>
-          <li>If your knuckle is wide, measure there too and choose a size that slides over it.</li>
-          <li>Wide bands fit tighter: for a band wider than about 6 mm, go up half a size.</li>
-          <li>Measure two or three times. If you fall between sizes, choose the larger.</li>
-        </ul>
-
-        <form class="card card--panel" id="jw-sizer" novalidate style="margin-top: var(--s-5)">
-          <h3 style="margin-top:0">Find your size</h3>
-          <fieldset class="jw-modes">
-            <legend>What did you measure?</legend>
-            <label><input type="radio" name="mode" value="circumference" checked> Circumference (string)</label>
-            <label><input type="radio" name="mode" value="diameter"> Diameter (a ring)</label>
-          </fieldset>
-          <div class="jw-sizer-row">
-            <div class="field">
-              <label class="field__label" for="jw-mm">Measurement in mm</label>
-              <input id="jw-mm" name="mm" inputmode="decimal" autocomplete="off" placeholder="e.g. 54">
-            </div>
-            <button class="btn btn--primary" type="submit">Find size</button>
-          </div>
-          <p id="jw-sizer-out" class="notice" role="status" aria-live="polite" hidden></p>
-        </form>
-
-        <h3 style="margin-top: var(--s-6)">Size chart</h3>
-        <p class="field__hint">US sizes from the standard rule (inner diameter 11.63 mm plus 0.8128 mm per
-          size); ISO is the inner circumference in mm. Charts differ by up to half a size between
-          makers, so your maker confirms the size before casting.</p>
-        <div class="table-wrap">
-          <table class="table table--stack">
-            <thead><tr><th>US / CA</th><th>UK / AU</th><th class="num">Diameter</th><th class="num">Circumference</th><th class="num">ISO / EU</th></tr></thead>
-            <tbody id="jw-chart-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+<body>
+  <main class="container" style="padding-block: 48px">
+    <p>The jewelry collection has moved to the <a href="index.html">home page</a>.</p>
   </main>
 </body>
 </html>

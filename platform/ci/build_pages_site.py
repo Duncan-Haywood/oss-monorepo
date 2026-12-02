@@ -75,6 +75,8 @@ WEB_SUFFIXES = frozenset(
         ".map",
         # dupehound's browser build; GitHub Pages serves it as application/wasm.
         ".wasm",
+        # for-leya jewelry 3D models (binary glTF), loaded by store/js/viewer3d.js.
+        ".glb",
     }
 )
 

@@ -716,6 +716,9 @@ export const SERVED_EXTENSIONS = new Map([
   // page never fetches. mime-db has no .data entry, so a visitor who opens one directly downloads it, harmless for
   // a fixture (added 2026-11-13 after PR #15447 broke the pages check).
   ['.data', 'stock'],
+  // for-leya's jewelry 3D models (store/web3d/*.glb, binary glTF from jewelry/src/export_web3d.py), loaded by
+  // js/viewer3d.js. mime-db (Cloudflare's asset server) types .glb as model/gltf-binary.
+  ['.glb', 'stock'],
 ]);
 
 /**

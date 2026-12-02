@@ -28,6 +28,7 @@ import {
 import { esc, setHTML } from '../assets/layout.js';
 import { formatRange } from './shop.js';
 import * as usage from '../assets/usage.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const CLIENT_KEY = 'pw.checkout.v1';
 export const ROUTE_LABELS = {
@@ -117,10 +118,20 @@ export function checkoutHref(url, number) {
 // ---------- lines ----------
 
 /** Human text for a line's options, e.g. "Length: Floor length · Lining: Silk habotai bias lining". */
+const JEWELRY_OPTION_LABELS = { metal: 'Metal', size: 'Size', engraving: 'Engraving', giftNote: 'Gift note' };
+
 export function optionSummary(piece, line) {
   const opts = (line && line.options) || {};
   const defs = (piece && (piece.tailoringOptions || piece.tailoring_options)) || [];
   const parts = [];
+  if (line && line.kind === 'jewelry') {
+    for (const [k, v] of Object.entries(opts)) {
+      const variant = k === 'metal' && piece && Array.isArray(piece.variants) ? piece.variants.find((x) => x && x.id === v) : null;
+      const label = Object.hasOwn(JEWELRY_OPTION_LABELS, k) ? JEWELRY_OPTION_LABELS[k] : k;
+      parts.push(`${label}: ${variant ? variant.label : k === 'engraving' || k === 'giftNote' ? `“${v}”` : v}`);
+    }
+    return parts.join(' · ');
+  }
   for (const [k, v] of Object.entries(opts)) {
     const def = defs.find((d) => d && d.id === k);
     const choice = def && (def.choices || []).find((c) => c && c.id === v);
@@ -259,7 +270,7 @@ export function lineHTML(v, line, piece, idx) {
   return `<li class="cart-line" data-key="${esc(v.key)}">
   <div class="cart-line__head">
     <div>
-      <h3 class="cart-line__title">${v.known && v.kind === 'apparel' ? `<a href="product.html?id=${esc(encodeURIComponent(v.id))}">${esc(v.name)}</a>` : esc(v.name)}</h3>
+      <h3 class="cart-line__title">${v.known ? `<a href="${v.kind === 'jewelry' ? 'jewel' : 'product'}.html?id=${esc(encodeURIComponent(v.id))}">${esc(v.name)}</a>` : esc(v.name)}</h3>
       ${meta ? `<p class="cart-line__meta">${esc(meta)}</p>` : ''}
       ${v.options ? `<p class="cart-line__meta">${esc(v.options)}</p>` : ''}
       ${unknown}
@@ -343,6 +354,7 @@ export async function init(doc = document) {
   const store = storageOrNull();
   const cart = createCart();
   const [raw, config] = await Promise.all([getJSON('data/catalog.json', null), getJSON('config.json', {})]);
+  setDisplay(config);
   const cat = loadCatalog(raw || {});
   const markup = typeof config.markup === 'number' ? config.markup : null;
   const depositPct = typeof config.depositPct === 'number' ? config.depositPct : DEFAULT_DEPOSIT_PCT;

@@ -19,6 +19,7 @@ import { esc, setHTML } from '../assets/layout.js';
 import { formatRange } from './shop.js';
 import { ROUTE_LABELS, optionSummary, loadClient, checkoutHref } from './cart.js';
 import * as usage from '../assets/usage.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const ORDERS_KEY = 'pw.orders.v1';
 export const MAX_SAVED = 20;
@@ -357,6 +358,7 @@ export async function init(doc = document) {
   const $ = (sel) => doc.querySelector(sel);
   const store = storageOrNull();
   const [raw, config] = await Promise.all([getJSON('data/catalog.json', null), getJSON('config.json', {})]);
+  setDisplay(config);
   const cat = loadCatalog(raw || {});
   const opts = {
     checkoutUrl: typeof config.checkoutUrl === 'string' ? config.checkoutUrl : null,

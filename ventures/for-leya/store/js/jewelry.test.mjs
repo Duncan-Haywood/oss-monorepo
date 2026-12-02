@@ -9,13 +9,13 @@ import {
   usToDiameter, sizeRow, sizeChart, parseMM, sizeFrom, resultText, chartRowsHTML,
 } from './jewelry.js';
 
-const html = readFileSync(fileURLToPath(new URL('../jewelry.html', import.meta.url)), 'utf8');
+const html = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
 
 test('empty catalogue renders no products and the page has the atelier note', () => {
   assert.equal(collectionHTML(loadCatalog({ apparel: [], jewelry: [] })), '');
   assert.equal(collectionHTML(loadCatalog(null)), '');
   assert.match(html, /collection is in the atelier/);
-  for (const w of ['Size', 'Metal', 'Stone', 'CAD preview', 'Casting']) assert.ok(html.includes(`<h3>${w}`), w);
+  for (const w of ['Size', 'Metal', 'Stones', 'See it in 3D', 'Casting']) assert.ok(html.includes(`<h3>${w}`), w);
   assert.doesNotMatch(html, /\$\d/); // no invented prices in the copy
   assert.match(html, /assets\/layout\.js/);
   assert.match(html, /name="viewport"/);
@@ -109,4 +109,31 @@ test('rings lead the collection', () => {
   ] });
   const html = collectionHTML(cat, null);
   assert.ok(html.indexOf('Ring') < html.indexOf('Anklet'));
+});
+
+test('filterSort: type filter and sorts', async () => {
+  const { filterSort, gridHTML, setsHTML } = await import('./jewelry.js');
+  const list = [
+    { id: 'a', name: 'Anklet', category: 'anklet', variants: [{ price: 50 }], set: { id: 's01' } },
+    { id: 'r', name: 'Ring', category: 'ring', variants: [{ price: 90 }, { price: 900 }], set: { id: 's02' } },
+    { id: 't', name: 'Tiara', category: 'tiara', variants: [{ price: 300 }], set: { id: 's01' } },
+  ];
+  assert.deepEqual(filterSort(list).map((p) => p.id), ['r', 'a', 't']);
+  assert.deepEqual(filterSort(list, { type: 'tiara' }).map((p) => p.id), ['t']);
+  assert.deepEqual(filterSort(list, { sort: 'price-asc' }).map((p) => p.id), ['a', 'r', 't']);
+  assert.deepEqual(filterSort(list, { sort: 'price-desc' }).map((p) => p.id), ['t', 'r', 'a']);
+  assert.deepEqual(filterSort(list, { sort: 'set' }).map((p) => p.id), ['a', 't', 'r']);
+  assert.match(gridHTML([]), /Nothing here yet/);
+  const tiles = setsHTML({ sets: [
+    { id: 's00', title: 'Sweetheart <Garden>', image: 'img/jewelry/sets/s00-flatlay.webp', piece_count: 15 },
+    { id: 'x', title: 'bad', image: 'https://evil.example/x.webp' },
+  ] });
+  assert.match(tiles, /Sweetheart &lt;Garden&gt;/);
+  assert.doesNotMatch(tiles, /evil/);
+});
+
+test('cards link to the piece page and flag 3D and try-on', () => {
+  const html = cardHTML({ id: 's01-ring-trio', name: 'Trio Ring', category: 'ring', model: 'web3d/s01-ring-trio.glb', tryOn: 'ring', variants: [{ id: 'silver', price: 96 }] }, null);
+  assert.match(html, /href="jewel\.html\?id=s01-ring-trio"/);
+  assert.match(html, /Turn in 3D · Try on/);
 });

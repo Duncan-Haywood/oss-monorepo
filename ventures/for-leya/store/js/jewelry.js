@@ -20,6 +20,7 @@ import { imageFor, sanitizeSvg, AI_LABEL } from '../lib/images.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
 import { categoryLabel, formatRange } from './shop.js';
+import { setDisplay } from '../lib/money.mjs';
 
 // ---------- catalogue ----------
 
@@ -102,10 +103,15 @@ export function cardHTML(piece, images = null) {
     ? `<span class="price"><span class="price__amount">${esc(priceText)}</span></span>
       <span class="badge badge--estimate" title="A planning estimate until a maker quotes in writing">Estimate</span>`
     : '<span class="price"><span class="price__amount">Quoted per piece</span></span>';
+  const tags = [piece.model ? 'Turn in 3D' : '', piece.tryOn && TRY_ON_TYPES.has(piece.tryOn) ? 'Try on' : ''].filter(Boolean);
+  const title = piece.variants && piece.variants.length
+    ? `<a class="card__link" href="jewel.html?id=${encodeURIComponent(piece.id)}">${esc(piece.name)}</a>`
+    : esc(piece.name);
   return `<li><article class="card" id="${esc(piece.id)}" data-id="${esc(piece.id)}">
   ${media ? `<div class="card__media">${media}</div>` : '<p class="jw-soon">CAD preview coming</p>'}
   <div class="card__body">
-    <h3 class="card__title">${esc(piece.name)}</h3>
+    <h3 class="card__title">${title}</h3>
+    ${tags.length ? `<p class="jw-tag">${esc(tags.join(' · '))}</p>` : ''}
     <p class="card__meta">${esc(meta.join(' · '))}</p>
     ${piece.description ? `<p class="jw-desc">${esc(piece.description)}</p>` : ''}
     <div class="card__foot">${priceHTML}</div>
@@ -125,6 +131,53 @@ export function collectionHTML(cat, images = null) {
   const showHeads = keys.length > 1;
   return keys.map((k) => `${showHeads ? `<h3 class="jw-cat">${esc(categoryLabel(k))}</h3>` : ''}
 <ul class="grid jw-grid">${groups[k].map((p) => cardHTML(p, images)).join('')}</ul>`).join('');
+}
+
+/** Piece types the camera try-on supports (js/tryon.js trackerFor). */
+export const TRY_ON_TYPES = new Set(['ring', 'wrapped', 'stud', 'drop', 'tiara', 'pendant']);
+
+const fromPrice = (p) => {
+  const vs = (p && Array.isArray(p.variants) ? p.variants : []).map((v) => v && v.price).filter(Number.isFinite);
+  return vs.length ? Math.min(...vs) : Infinity;
+};
+
+/** Filter by category and sort: 'featured' (rings first, then by set), 'price-asc', 'price-desc', 'set'. */
+export function filterSort(list, { type = '', sort = 'featured' } = {}) {
+  const rank = (k) => { const i = JEWELRY_ORDER.indexOf(k); return i < 0 ? JEWELRY_ORDER.length : i; };
+  const setId = (p) => (p.set && p.set.id) || 'zz';
+  const out = (list || []).filter((p) => p && (!type || p.category === type));
+  const by = {
+    featured: (a, b) => rank(a.category) - rank(b.category) || setId(a).localeCompare(setId(b)) || a.name.localeCompare(b.name),
+    'price-asc': (a, b) => fromPrice(a) - fromPrice(b) || a.name.localeCompare(b.name),
+    'price-desc': (a, b) => fromPrice(b) - fromPrice(a) || a.name.localeCompare(b.name),
+    set: (a, b) => setId(a).localeCompare(setId(b)) || rank(a.category) - rank(b.category),
+  }[sort] || (() => 0);
+  return out.slice().sort(by);
+}
+
+/** Hero pieces: up to n rendered statement pieces (ring, tiara, cuff, pendant), one per set. */
+export function heroPicks(list, n = 4) {
+  const want = [/-ring-statement$/, /-tiara$/, /-cuff/, /-pendant$/];
+  const out = [];
+  const usedSets = new Set();
+  for (const re of want) {
+    const p = (list || []).find((x) => x && x.image && re.test(x.id) && !usedSets.has(x.set && x.set.id));
+    if (p) { out.push(p); usedSets.add(p.set && p.set.id); }
+  }
+  return out.slice(0, n);
+}
+
+/** Cards for a flat list. */
+export function gridHTML(list, images = null) {
+  return list.length ? `<ul class="grid jw-grid">${list.map((p) => cardHTML(p, images)).join('')}</ul>` : '<p class="muted">Nothing here yet.</p>';
+}
+
+/** Set tiles from data/jewelry-sets.json: the flat-lay picture, title and piece count. */
+export function setsHTML(setsData) {
+  const sets = (setsData && Array.isArray(setsData.sets) ? setsData.sets : [])
+    .filter((s) => s && /^s\d{2}$/.test(String(s.id)) && /^img\/jewelry\/sets\/[\w-]+\.webp$/.test(String(s.image || '')));
+  return sets.map((s) => `<li><a href="#jw-coll-title" data-set="${esc(s.id)}"><img src="${esc(s.image)}" alt="${esc(s.title)} set laid out: renders of its CAD models" loading="lazy" decoding="async" width="800" height="600">
+    <strong>${esc(s.title)}</strong><small>${esc(String(s.piece_count || ''))} pieces${s.collection ? ` · ${esc(s.collection)}` : ''}</small></a></li>`).join('');
 }
 
 // ---------- ring sizing ----------
@@ -245,20 +298,81 @@ export async function init(doc = document) {
   initSizer(doc);
 
   const status = doc.getElementById('jw-status');
-  const [raw, images] = await Promise.all([
+  const [raw, images, config, setsData] = await Promise.all([
     getJSON('data/catalog.json', null),
     getJSON('data/images.json', null),
+    getJSON('config.json', {}),
+    getJSON('data/jewelry-sets.json', null),
   ]);
+  setDisplay(config);
   const cat = loadCatalog(raw || {});
   const html = collectionHTML(cat, images);
   const coll = doc.getElementById('jw-collection');
   const atelier = doc.getElementById('jw-atelier-note');
   if (html) {
-    setHTML(doc.getElementById('jw-list'), html);
+    const list = doc.getElementById('jw-list');
+    const filters = doc.querySelector('[data-jw-filters]');
+    const state = { type: '', sort: 'featured', set: '' };
+    const paint = () => {
+      let pieces = filterSort(cat.jewelry, state);
+      if (state.set) pieces = pieces.filter((p) => p.set && p.set.id === state.set);
+      setHTML(list, gridHTML(pieces, images));
+      status.textContent = `${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'}${state.set ? ' in this set' : ''}`;
+    };
+    if (filters) {
+      filters.hidden = false;
+      filters.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-type]');
+        if (!b) return;
+        state.type = b.dataset.type;
+        state.set = '';
+        for (const c of filters.querySelectorAll('button[data-type]')) c.setAttribute('aria-pressed', String(c === b));
+        paint();
+        usage.count(`jewelry:filter:${state.type || 'all'}`);
+      });
+      filters.querySelector('[data-jw-sort]').addEventListener('change', (ev) => { state.sort = ev.target.value; paint(); });
+      paint();
+    } else {
+      setHTML(list, html);
+    }
     coll.hidden = false;
     atelier.hidden = true;
-    const n = cat.jewelry.length;
-    status.textContent = `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+    if (!filters) {
+      const n = cat.jewelry.length;
+      status.textContent = `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+    }
+
+    // Sets: flat-lay tiles; choosing one filters the collection to it.
+    const setsBox = doc.querySelector('[data-jw-sets]');
+    const tiles = setsHTML(setsData);
+    if (setsBox && tiles) {
+      setHTML(setsBox, tiles);
+      doc.getElementById('jw-sets').hidden = false;
+      setsBox.addEventListener('click', (ev) => {
+        const a = ev.target.closest('a[data-set]');
+        if (!a) return;
+        state.set = a.dataset.set;
+        state.type = '';
+        paint();
+        usage.count('jewelry:open_set');
+      });
+      const hero = doc.querySelector('[data-jw-hero]');
+      // Hero: four statement pieces from different sets, as single renders.
+      const picks = heroPicks(cat.jewelry);
+      if (hero) setHTML(hero, picks.map((p) => `<a href="jewel.html?id=${encodeURIComponent(p.id)}" tabindex="-1"><img src="${esc(p.image)}" alt="" width="600" height="600" decoding="async"></a>`).join(''));
+    }
+
+    // Saved pieces (the heart on a piece page), kept in this browser.
+    const savedBox = doc.querySelector('[data-jw-saved]');
+    if (savedBox) {
+      let saved = [];
+      try { saved = JSON.parse(globalThis.localStorage.getItem('fl.wishlist.v1') || '[]'); } catch { saved = []; }
+      const pieces = (Array.isArray(saved) ? saved : []).map((id) => cat.get(id)).filter((p) => p && cat.jewelry.includes(p));
+      if (pieces.length) {
+        setHTML(savedBox, pieces.map((p) => cardHTML(p, images)).join(''));
+        doc.getElementById('jw-saved').hidden = false;
+      }
+    }
     // Feed and search links point at jewelry.html#<id>; the cards arrive after
     // load, so the browser's own jump to the anchor has already missed.
     const id = decodeURIComponent((doc.defaultView && doc.defaultView.location.hash || '').slice(1));

@@ -36,7 +36,7 @@ export const ESTIMATE_NOTE =
 export const PUBLIC_PAGES = [
   ['index.html', '1.0', 'weekly'],
   ['shop.html', '0.9', 'weekly'],
-  ['jewelry.html', '0.8', 'weekly'],
+  ['clothing.html', '0.8', 'weekly'],
   ['plan.html', '0.8', 'monthly'],
   ['how-it-works.html', '0.7', 'monthly'],
   ['pricing.html', '0.7', 'monthly'],
@@ -83,7 +83,7 @@ export function resolveBase({ argv = [], env = {}, config = {} } = {}) {
 // (its id is the card's anchor). Linking jewelry to product.html sent every
 // sitemap and feed visitor to "We couldn't find that piece".
 export const productPath = (p) => (p.kind === 'jewelry'
-  ? `jewelry.html#${encodeURIComponent(p.id)}`
+  ? `jewel.html?id=${encodeURIComponent(p.id)}`
   : `product.html?id=${encodeURIComponent(p.id)}`);
 
 const isoDate = (d) => d.toISOString().slice(0, 10);
@@ -94,9 +94,12 @@ export function sitemapXml(cat, { base, pages = PUBLIC_PAGES, lastmod } = {}) {
   for (const [file, pri, freq] of pages) {
     urls.push({ loc: file === 'index.html' ? base : new URL(file, base).href, pri, freq });
   }
-  // Jewelry pieces share jewelry.html (listed above): an #anchor is not a URL of its own.
+  // Every apparel piece and every priced jewelry piece has a page of its own.
   for (const p of cat.apparel) {
     urls.push({ loc: new URL(productPath(p), base).href, pri: '0.6', freq: 'monthly' });
+  }
+  for (const p of cat.jewelry) {
+    if (Array.isArray(p.variants) && p.variants.length) urls.push({ loc: new URL(productPath({ ...p, kind: 'jewelry' }), base).href, pri: '0.7', freq: 'monthly' });
   }
   const body = urls.map((u) => [
     '  <url>',

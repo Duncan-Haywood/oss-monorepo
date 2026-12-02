@@ -20,10 +20,11 @@ VD = dict(XL=3.0, L=2.5, M=2.0, S=1.5)           # centre stone
 VIOLET_LEAF = dict(a=0.5, b=0.5, notch=0.0)
 
 
-def violet_motif(size='M', color='lavender', back=False):
-    """One sweet violet, flower 'up' = +y. Returns (metal, seats) in a flat local frame."""
+def violet_motif(size='M', color='lavender', back=False, flat=None, pt=0.95):
+    """One sweet violet, flower 'up' = +y. Returns (metal, seats) in a flat local frame.
+    flat=True forces flat petals (studs: small tilted petal tips cast thin)."""
     k, d = VK[size], VD[size]
-    flat = size in ('M', 'S')
+    flat = size in ('M', 'S') if flat is None else flat
     tf = 1.0 if size == 'XL' else 0.6 if size == 'L' else 0.0
     rnd = ROUND
     side = ROUND if flat else dict(a=0.55, b=0.3, ruffle=0.05, ruffle_n=3)
@@ -34,12 +35,12 @@ def violet_motif(size='M', color='lavender', back=False):
     parts = []
     for ang, Lp, Wp, tilt, z, shp in spec:
         if flat:
-            pt = petal3d(Lp * k, Wp * k, 0.95, shp, 0, 0.0, 0.05, False)
+            ptm = petal3d(Lp * k, Wp * k, pt, shp, 0, 0.0, 0.05, False)
             z = z * 0.6
         else:
-            pt = petal3d(Lp * k, Wp * k, 0.95, shp, tilt * tf, 0.18 * tf, 0.28 * tf, k > 0.9)
+            ptm = petal3d(Lp * k, Wp * k, pt, shp, tilt * tf, 0.18 * tf, 0.28 * tf, k > 0.9)
             z = z * k
-        parts.append(pt.translate([0, 0, z]).rotate([0, 0, ang]))
+        parts.append(ptm.translate([0, 0, z]).rotate([0, 0, ang]))
     if flat:
         zc = 0.42 + 0.45 + 0.43 * d
         kind = 'bezel'
@@ -52,8 +53,8 @@ def violet_motif(size='M', color='lavender', back=False):
     return union(parts), [dict(kind=kind, d=d, pos=(0, 0, zc), color=color)]
 
 
-def violet(L, size='M', x=0.0, y=0.0, rot=0.0, color='lavender', z=0.0, back=False):
-    m, s = violet_motif(size, color, back)
+def violet(L, size='M', x=0.0, y=0.0, rot=0.0, color='lavender', z=0.0, back=False, flat=None, pt=0.95):
+    m, s = violet_motif(size, color, back, flat, pt)
     L.put(m, s, x=x, y=y, z=z, rot=rot)
 
 
@@ -180,9 +181,11 @@ def build_s15_cuff(size=None):
 def build_s15_bangle(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.6 - 0.35
-        for i in range(8):
-            x = (i * 2 * math.pi * R / 8 + math.pi * R) % (2 * math.pi * R) - math.pi * R
-            violet(L, 'M', x, 0, 0, 'lavender' if i % 2 else 'white')
+        C = 2 * math.pi * R
+        for i in range(6):
+            x = (i * C / 6 + C / 2) % C - C / 2
+            violet(L, 'L', x, 0, 0, 'lavender' if i % 2 else 'white')
+            lavender(L, x + 4.0, 0, -90, n=4, stem=0.4, tip=True)
     return bangle('s15-bangle', lay, w=2.6, t=1.6)
 
 
@@ -199,12 +202,13 @@ def build_s15_chain_bracelet(size=None):
 # ------------------------------------------------------------------ necklaces (2)
 
 @set_piece('s15-pendant', 'Violet & Lavender Pendant', 'necklace', SET,
-           'A large violet over two crossed lavender sprigs, a posy on an 18 in chain.', bom=BOM['necklace18'])
+           'A large violet with two lavender sprigs falling below it in a V between heart-leaves, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s15_pendant(size=None):
     def lay(L):
-        lavender(L, 2.2, -9.0, 16, n=6, stem=2.0, back=True)
-        lavender(L, -2.2, -9.0, -16, n=6, stem=2.0, back=True)
-        violet(L, 'XL', 0, -1.0, 0, 'lavender', z=0.3, back=True)
+        lavender(L, -0.9, -1.5, 162, n=5, stem=3.6, back=True)
+        lavender(L, 0.9, -1.5, 198, n=5, stem=3.6, back=True)
+        vleaf(L, -3.4, -4.6, 215, 3.4); vleaf(L, 3.4, -4.6, -35, 3.4)
+        violet(L, 'XL', 0, 0, 0, 'lavender', z=0.3, back=True)
     return pendant('s15-pendant', lay)
 
 
@@ -223,7 +227,7 @@ def build_s15_station_necklace(size=None):
 @set_piece('s15-studs', 'Violet Studs', 'earrings', SET, 'Sweet-violet studs (pair) with lavender centres.',
            bom=BOM['stud'], qty=2)
 def build_s15_studs(size=None):
-    return earring('s15-studs', lambda L: violet(L, 'L', back=True), 'stud')
+    return earring('s15-studs', lambda L: violet(L, 'L', back=True, flat=True), 'stud')
 
 
 @set_piece('s15-drops', 'Lavender & Violet Drops', 'earrings', SET,
@@ -253,13 +257,10 @@ def build_s15_anklet(size=None):
 def build_s15_tiara(size=None):
     def lay(L):
         xs = [x for x in range(-56, 57, 8)]
-        for x in xs:
-            ax = abs(x)
-            if ax == 0:
-                continue
+        for sx in range(-52, 53, 8):   # sprigs between the violets, symmetric about the centre
+            ax = abs(sx)
             n = 8 if ax <= 8 else 7 if ax <= 24 else 6 if ax <= 40 else 4
-            lean = -x * 0.35
-            lavender(L, x + 4, 1.2, lean, n=n, stem=4.5 + max(0, 4 - ax / 14.0), back=True)
+            lavender(L, sx, 1.2, -sx * 0.35, n=n, stem=4.5 + max(0, 4 - ax / 14.0), back=True)
         for x in xs:
             ax = abs(x)
             s = 'XL' if ax == 0 else 'L' if ax <= 16 else 'M' if ax <= 40 else 'S'

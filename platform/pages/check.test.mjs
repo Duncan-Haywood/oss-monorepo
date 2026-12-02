@@ -929,9 +929,9 @@ test('entities are counted as the one character a reader sees', async () => {
 // nosniff set a browser refuses the module outright.
 
 test('an extension nothing knows how to type fails the check', () => {
-  const problems = checkServedExtensions(['tool/model.glb']);
+  const problems = checkServedExtensions(['tool/model.blend']);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /nothing says how the site should type "\.glb"/);
+  assert.match(problems[0], /nothing says how the site should type "\.blend"/);
   // The message has to carry the fix, because the person who trips it is
   // adding an asset to a venture and has no reason to know about MIME types.
   assert.match(problems[0], /SERVED_EXTENSIONS/);
@@ -950,7 +950,7 @@ test('a dotfile with no extension is not flagged', () => {
 
 test('each extension is reported once, not once per file', () => {
   // 552 .mjs files must not produce 552 problems.
-  const files = Array.from({ length: 50 }, (_, i) => `tool/a${i}.glb`);
+  const files = Array.from({ length: 50 }, (_, i) => `tool/a${i}.blend`);
   assert.equal(checkServedExtensions(files).length, 1);
 });
 

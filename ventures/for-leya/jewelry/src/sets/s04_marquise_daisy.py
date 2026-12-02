@@ -36,9 +36,9 @@ DAISY_PETAL = dict(a=0.45, b=0.3)
 class MarqD(tuple):
     """(length, width) of a marquise seat that also carries its prong plan through Layout/Seat."""
 
-    def __new__(cls, L, W, angs, pr):
+    def __new__(cls, L, W, angs, pr, floor=None):
         t = super().__new__(cls, (L, W))
-        t.angs, t.pr = angs, pr
+        t.angs, t.pr, t.floor = angs, pr, floor  # floor: seat height above the piece's base (z=0)
         return t
 
 
@@ -55,7 +55,7 @@ def _prong_xy(L, W, angs, pr):
     return out
 
 
-def _head(L, W, angs, pr):
+def _head(L, W, angs, pr, floor=None):
     poly = fancy_outline('marquise', L, W, 64)
     m = min(L, W)
     base_z, top_z = -(0.43 * m + 0.6), 0.12 * m + 0.3
@@ -66,7 +66,8 @@ def _head(L, W, angs, pr):
         parts.append(M.batch_hull([M.sphere(pr, 14).translate([bot[0], bot[1], base_z]), knee]))
         parts.append(M.batch_hull([knee, M.sphere(pr, 14).translate([top[0], top[1], top_z])]))
     parts.append(plate(sa.scale(poly, 0.9, 0.9, origin=(0, 0)), 0.7, -0.27 * m - 0.8, refine=None))  # solid gallery
-    parts.append(plate(sa.scale(poly, 0.45, 0.45, origin=(0, 0)).buffer(pr), 2.4, base_z - 1.8, refine=None))
+    ped_lo = base_z - 1.8 if floor is None else max(base_z - 1.8, -floor)  # no pedestal below the base
+    parts.append(plate(sa.scale(poly, 0.45, 0.45, origin=(0, 0)).buffer(pr), base_z + 0.6 - ped_lo, ped_lo, refine=None))
     return union(parts)
 
 
@@ -79,14 +80,14 @@ def _cutter(L, W):
                   M.hull_points(np.concatenate([_J._poly_pts(hole, -0.26 * m), _J._poly_pts(hole, -(m + 1.6))]))])
 
 
-def _dome(L, W, angs, pr):
+def _dome(L, W, angs, pr, floor=None):
     """no-gem version: a smooth domed metal cabochon of the marquise outline in the same head."""
     poly = fancy_outline('marquise', L, W, 64)
     m = min(L, W)
     layers = [_J._poly_pts(sa.scale(poly, 0.6, 0.6, origin=(0, 0)), -(0.43 * m)), _J._poly_pts(poly, -0.02 * m)]
     for ph in np.linspace(0.15, 1.45, 9):
         layers.append(_J._poly_pts(sa.scale(poly, math.cos(ph), math.cos(ph), origin=(0, 0)), 0.3 * m * math.sin(ph)))
-    return union([M.hull_points(np.concatenate(layers)), _head(L, W, angs, pr)])
+    return union([M.hull_points(np.concatenate(layers)), _head(L, W, angs, pr, floor)])
 
 
 def finish(piece):
@@ -99,11 +100,11 @@ def finish(piece):
             if isinstance(s.d, MarqD):
                 L, W = s.d
                 if gems:
-                    adds.append(_head(L, W, s.d.angs, s.d.pr).transform(T))
+                    adds.append(_head(L, W, s.d.angs, s.d.pr, s.d.floor).transform(T))
                     cuts.append(_cutter(L, W).transform(T))
                     stones.append((_J.fancy_stone('marquise', L, W).transform(T), s))
                 else:
-                    adds.append(_dome(L, W, s.d.angs, s.d.pr).transform(T))
+                    adds.append(_dome(L, W, s.d.angs, s.d.pr, s.d.floor).transform(T))
             elif gems:
                 add, cut, stone = _J.seat_parts(s)
                 if add is not None:
@@ -135,7 +136,7 @@ def stone_daisy_part(size='L', centre='yellow', petal='white'):
     for i in range(n):
         a = 90 + 360.0 * i / n
         x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
-        seats.append(dict(kind='prong', shape='marquise', d=MarqD(pl, pw, (0, 180), pr), pos=(x, y, zg), rot=a,
+        seats.append(dict(kind='prong', shape='marquise', d=MarqD(pl, pw, (0, 180), pr, zg), pos=(x, y, zg), rot=a,
                           color=petal))
         out = sa.translate(sa.rotate(fancy_outline('marquise', pl, pw), a, origin=(0, 0)), x, y)
         polys.append(out)
@@ -184,8 +185,9 @@ def petal_stone(L, x, y, rot, size=(4.0, 2.0), color='white'):
     """A lone white marquise 'fallen petal' in a six-prong head on a small plate."""
     pl, pw = size
     base = plate(sa.scale(fancy_outline('marquise', pl, pw), 0.6, 0.6, origin=(0, 0)).buffer(0.55), PT, refine=None)
-    seat = dict(kind='prong', shape='marquise', d=MarqD(pl, pw, (0, 180, 62, -62, 118, -118), 0.48),
-                pos=(0, 0, PT + 0.43 * min(pl, pw) + 0.35), rot=0, color=color)
+    zs = PT + 0.43 * min(pl, pw) + 0.35
+    seat = dict(kind='prong', shape='marquise', d=MarqD(pl, pw, (0, 180, 62, -62, 118, -118), 0.48, zs),
+                pos=(0, 0, zs), rot=0, color=color)
     L.put(base, [seat], x=x, y=y, rot=rot)
 
 
@@ -236,7 +238,7 @@ def build_s04_ring_stacker(size=6.0):
            'Open bypass ring: a marquise daisy on one end, a slim metal daisy and leaf on the other.')
 def build_s04_ring_bypass(size=6.0):
     return finish(bypass('s04-ring-bypass', size, lambda: _sub(lambda L: daisy(L, 'M')),
-                         lambda: _sub(lambda L: (daisy(L, 'S'), blade(L, 2.2, -2.2, -60, 3.2))), leaves=False,
+                         lambda: _sub(lambda L: (daisy(L, 'S'), blade(L, -1.8, 1.2, 150, 3.4))), leaves=False,
                          color='white'))
 
 
@@ -287,7 +289,7 @@ def build_s04_chain_bracelet(size=None):
 @set_piece('s04-pendant', 'Marquise Daisy Pendant', 'necklace', SET,
            'Big marquise daisy with a slim leaf, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s04_pendant(size=None):
-    return finish(pendant('s04-pendant', lambda L: (daisy(L, 'XL'), blade(L, 4.6, -7.6, -60, 4.4))))
+    return finish(pendant('s04-pendant', lambda L: (daisy(L, 'XL'), blade(L, 2.3, -5.5, -67.5, 5.2))))
 
 
 @set_piece('s04-station-necklace', 'Marquise Daisy Station Necklace', 'necklace', SET,

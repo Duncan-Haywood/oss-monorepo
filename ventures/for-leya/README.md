@@ -5,8 +5,10 @@ The brand (a play on *Für Elise*), always written with the umlaut. Its first co
 A girly, made-to-order line: flowers, butterflies, hearts and bows, made for
 one person and priced in the open at cost plus 40-60%.
 
-- **[store/](store/)**: the custom-order storefront. Shop jewelry and
-  apparel, configure each piece, measure from a phone, plan a 100-piece
+- **[store/](store/)**: the custom-order storefront, selling to the UK in
+  pounds. Jewelry is the home page: every piece turns in 3D, switches metal and
+  can be tried on with the phone camera (`js/viewer3d.js`, `js/tryon.js`).
+  Clothing: configure each piece, measure from a phone, plan a 100-piece
   wardrobe and request a quote. Static HTML and ES modules; run
   `node store/build.mjs` after the catalogue changes. Brief: [GOALS.md](GOALS.md).
 - **[marketing/](marketing/README.md)**: the marketing plan. The story: our

@@ -103,7 +103,22 @@ function toStoreJewelryV2(it, variants, markup, ctx) {
     markup: Number.isFinite(ctx.markup) ? ctx.markup : markup,
     ...(set ? { set: { id: String(it.set), theme: String(set.theme || it.set) } } : {}),
     ...(image ? { image } : {}),
+    ...(typeof ctx.web3dFor === 'function' ? ctx.web3dFor(String(it.id)) : {}),
   };
+}
+
+/**
+ * The 3D model for a piece and its try-on type, from jewelry/web3d-index.json
+ * (written by jewelry/src/pack_web3d.py). A model is a byte range of a per-set
+ * pack in store/web3d/: {model: {pack, offset, length}, tryOn} or {}.
+ */
+export function web3dFor(id, index, store = STORE) {
+  const m = index && index.models && Object.hasOwn(index.models, id) ? index.models[id] : null;
+  if (!m || !/^web3d\/[\w-]+-pack\.glb$/.test(String(m.pack))) return {};
+  if (!Number.isInteger(m.offset) || !Number.isInteger(m.length) || m.offset < 0 || m.length <= 0) return {};
+  if (!existsSync(join(store, m.pack))) return {};
+  const tryOn = typeof m.type === 'string' && /^[a-z]+$/.test(m.type) ? m.type : '';
+  return { model: { pack: m.pack, offset: m.offset, length: m.length }, ...(tryOn ? { tryOn } : {}) };
 }
 
 // Spec inspiration (reference links, notes on others' trade dress) is for
@@ -173,6 +188,8 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
       const j = readJson(jPath);
       const items = Array.isArray(j) ? j : j.jewelry || j.items || j.pieces || [];
       const config = existsSync(join(STORE, 'config.json')) ? readJson(join(STORE, 'config.json')) : {};
+      const idxPath = join(root, 'jewelry', 'web3d-index.json');
+      const web3dIndex = existsSync(idxPath) ? readJson(idxPath) : null;
       const ctx = {
         metals: j.metals || {},
         sets: Object.fromEntries((Array.isArray(j.sets) ? j.sets : []).filter((x) => x && x.id).map((x) => [x.id, x])),
@@ -181,6 +198,7 @@ export function build({ root = ROOT, out = join(STORE, 'data', 'catalog.json') }
           const rel = `img/jewelry/pieces/${id}.webp`;
           return /^[\w-]+$/.test(id) && existsSync(join(STORE, rel)) ? rel : null;
         },
+        web3dFor: (id) => web3dFor(id, web3dIndex),
       };
       jewelry = items.filter((it) => it && it.id).map((it) => toStoreJewelry(it, config.markup ?? 0.5, ctx));
     } catch (e) {
