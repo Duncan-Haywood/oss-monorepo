@@ -14,6 +14,13 @@
 //     capped at the line amount. Under-charges are never netted against these.
 //   * A repeat of an earlier line (same description, qty, rate and amount) is a
 //     duplicate: the whole repeat is recoverable and no other check runs on it.
+//   * Quantities are summed per fee, not per line: every line of a category
+//     draws on the same recorded count in invoice order, so receiving split by PO
+//     or storage split by zone is checked against one total.
+//   * Postage, shipping labels and freight are carrier pass-through charges: they
+//     are held for review (check them against the carrier's bill and any
+//     contracted markup), never counted as recoverable, and not in the minimum
+//     or surcharge base.
 //   * A charge with no rate-card fee behind it is recoverable in full, pending
 //     a written agreement.
 //   * Account minimum: the 3PL may bill only the shortfall between the minimum
@@ -37,6 +44,21 @@ export const CATEGORIES = {
   minimum: { label: 'Account minimum', card: 'accountMinimum', record: null, section: 'Account minimum clause', recordName: 'The rest of the same invoice', unit: 'month' },
   fuel: { label: 'Fuel surcharge', card: 'fuelSurchargePct', record: null, section: 'Surcharge clause (fuel)', recordName: 'The corrected base charges on the same invoice', unit: 'percent' },
   handling: { label: 'Handling surcharge', card: 'handlingSurchargePct', record: null, section: 'Surcharge clause (handling)', recordName: 'The corrected base charges on the same invoice', unit: 'percent' },
+  pass_through: { label: 'Carrier pass-through (postage, labels, freight)', card: null, record: null, section: 'Shipping / pass-through clause', recordName: "The carrier's invoice or label manifest", unit: 'charge' },
+};
+
+const PASS_THROUGH_NOTE = 'Carrier pass-through (postage, labels or freight): check it against the carrier invoice or label manifest plus any markup your contract allows. Not counted as recoverable.';
+
+export const FIELD_LABELS = {
+  receivingPerPallet: 'Receiving, per pallet', receivingPerCarton: 'Receiving, per carton',
+  storagePerPalletMonth: 'Storage, per pallet per month', storagePerBinMonth: 'Storage, per bin per month',
+  longTermStoragePerPalletMonth: 'Long-term storage surcharge', pickFirst: 'Pick fee, first unit',
+  pickAdditional: 'Pick fee, each additional unit', packPerOrder: 'Pack and materials, per order',
+  returnsPerUnit: 'Returns processing, per unit', kittingPerKit: 'Kitting, per kit', accountMinimum: 'Account minimum',
+  fuelSurchargePct: 'Fuel surcharge (%)', handlingSurchargePct: 'Handling surcharge (%)',
+  ordersShipped: 'Orders shipped', unitsShipped: 'Units shipped', palletsReceived: 'Pallets received',
+  cartonsReceived: 'Cartons received', avgPalletsOnHand: 'Average pallets on hand', avgBinsOnHand: 'Average bins on hand',
+  longTermPallets: 'Pallets past the long-term storage threshold', returnsProcessed: 'Returns processed', kitsAssembled: 'Kits assembled',
 };
 
 export const RATE_CARD_FIELDS = [
@@ -66,7 +88,7 @@ export function normalizeRateCard(raw) {
   const r = raw || {};
   const out = {};
   for (const k of RATE_CARD_FIELDS) {
-    out[k] = optionalNumber(`Rate card: ${k}`, r[k], { max: k.endsWith('Pct') ? 100 : 1e7 });
+    out[k] = optionalNumber(`Rate card: ${FIELD_LABELS[k]}`, r[k], { max: k.endsWith('Pct') ? 100 : 1e7 });
     // A rate of zero means the fee is not in the contract, the same as blank.
   }
   if (!RATE_CARD_FIELDS.some((k) => out[k] !== null && out[k] > 0)) {
@@ -78,7 +100,7 @@ export function normalizeRateCard(raw) {
 export function normalizeRecords(raw) {
   const r = raw || {};
   const out = {};
-  for (const k of RECORD_FIELDS) out[k] = optionalNumber(`Record: ${k}`, r[k], { max: 1e9 });
+  for (const k of RECORD_FIELDS) out[k] = optionalNumber(`Record: ${FIELD_LABELS[k]}`, r[k], { max: 1e9 });
   return out;
 }
 
@@ -187,6 +209,8 @@ export function classifyDescription(description, card = {}) {
   const d = String(description).toLowerCase();
   if (/\b(minimum|min\.?\s*(monthly|account|fee|charge)|monthly\s*min)\b/.test(d)) return { category: 'minimum' };
   if (/\bfuel\b/.test(d)) return { category: 'fuel' };
+  if (/\b(postage|freight|labels?|ups|usps|fedex|dhl|ontrac|carrier|ltl|courier|parcel|shipping)\b/.test(d)
+    && !/\b(labell?ing|pick|pack|receiv\w*|unload\w*|storage|kit\w*)\b/.test(d)) return { category: 'pass_through' };
   if (/long[\s-]*term|\blts\b|aged\s+inventory|over\s*(90|180|365)|(90|180|365)\+?\s*days?/.test(d)) return { category: 'long_term_storage' };
   if (/\bstorage\b|\bstor\b|\bwarehousing\b/.test(d)) {
     return { category: /\b(bin|shelf|shelving|tote)\b/.test(d) ? 'storage_bin' : 'storage_pallet' };
@@ -202,6 +226,7 @@ export function classifyDescription(description, card = {}) {
     if (hasP && hasC) return { category: null, ambiguous: 'Receiving line does not say pallet or carton; add a category column.' };
     return { category: 'receiving_pallet' };
   }
+  if (/\border\s+handling\b|\bhandling\s+(fee\s+)?per\s+order\b|\bper[\s-]order\s+handling\b/.test(d)) return { category: 'pick_first' };
   if (/\bpick/.test(d)) {
     return { category: /additional|addl|add'l|extra|subsequent|each\s+add|2nd|second/.test(d) ? 'pick_additional' : 'pick_first' };
   }
@@ -234,6 +259,7 @@ export function auditInvoice(rawInput) {
   if (parsed.length === 0) throw new Error('The invoice has no lines.');
 
   const seen = new Set();
+  const qtyGroups = new Map();
   const lines = parsed.map((p, i) => {
     const description = String(p.description ?? '').trim();
     if (!description) throw new Error(`Invoice row ${i + 1}: the description is empty.`);
@@ -271,6 +297,7 @@ export function auditInvoice(rawInput) {
     }
     if (line.status === 'needs-review') continue;
     const cat = line.category;
+    if (cat === 'pass_through') { line.status = 'needs-review'; line.note = PASS_THROUGH_NOTE; continue; }
     if (!cat || !(card[CATEGORIES[cat].card] > 0)) {
       if (cat === 'minimum' || cat === 'fuel' || cat === 'handling') {
         const noun = CATEGORIES[cat].label.toLowerCase();
@@ -288,17 +315,31 @@ export function auditInvoice(rawInput) {
     line.contractRate = contractRate;
     const actual = recordQty(records, meta.record);
     line.recordedQty = actual;
-    const effQty = actual !== null ? actual : line.qty;
-    line.expectedAmount = cents(contractRate * effQty);
+    // The recorded count is shared by every line of this fee, in invoice order: a fee split
+    // across lines (receiving by PO, storage by zone) is checked against one total.
+    let allowed = line.qty;
+    let group = null;
+    if (actual !== null) {
+      group = qtyGroups.get(cat) || { remaining: actual, billed: 0, lines: 0 };
+      qtyGroups.set(cat, group);
+      allowed = Math.max(0, Math.min(line.qty, group.remaining));
+      group.remaining -= allowed;
+    }
+    line.expectedAmount = cents(contractRate * allowed);
     const rateOver = Math.max(0, line.rate - contractRate) * line.qty;
-    const qtyOver = actual !== null ? Math.max(0, line.qty - actual) * Math.min(line.rate, contractRate) : 0;
+    const qtyOver = actual !== null ? Math.max(0, line.qty - allowed) * Math.min(line.rate, contractRate) : 0;
     const mathOver = Math.max(0, line.amount - line.qty * line.rate);
     if (line.rate - contractRate > RATE_EPS) {
       addIssue(line, 'rate', rateOver, `Billed ${fmt(line.rate)} per ${meta.unit}; contract is ${fmt(contractRate)}.`, [contractProof(cat)]);
     }
-    if (actual !== null && line.qty > actual) {
+    if (actual !== null && line.qty - allowed > 1e-9) {
       const type = cat === 'storage_pallet' || cat === 'storage_bin' ? 'storage' : 'quantity';
-      addIssue(line, type, qtyOver, `Billed ${trim(line.qty)} ${meta.unit}${line.qty === 1 ? '' : 's'}; your records show ${trim(actual)}.`, [meta.recordName]);
+      const plural = (n) => `${trim(n)} ${meta.unit}${n === 1 ? '' : 's'}`;
+      const earlier = actual - allowed - group.remaining; // what earlier lines of this fee already used
+      const detail = earlier > 1e-9
+        ? `Billed ${plural(line.qty)} on this line after ${plural(earlier)} on earlier ${meta.label.toLowerCase()} lines; your records show ${trim(actual)} in all.`
+        : `Billed ${plural(line.qty)}; your records show ${trim(actual)}.`;
+      addIssue(line, type, qtyOver, detail, [meta.recordName]);
     }
     if (mathOver > 0.005) {
       addIssue(line, 'math', mathOver, `${trim(line.qty)} x ${fmt(line.rate)} is ${fmt(cents(line.qty * line.rate))}, but the line says ${fmt(line.amount)}.`, ['The invoice itself (re-multiply quantity and rate)']);
@@ -332,7 +373,7 @@ export function auditInvoice(rawInput) {
   }
 
   // Pass 3: account minimum, on every other charge as corrected.
-  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
+  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.category !== 'pass_through' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
   for (const line of lines.filter((l) => l.category === 'minimum' && !l.duplicate && l.amount > 0 && card.accountMinimum > 0 && l.status !== 'overcharge')) {
     const topUp = Math.max(0, card.accountMinimum - owedExMinimum);
     line.contractRate = card.accountMinimum;

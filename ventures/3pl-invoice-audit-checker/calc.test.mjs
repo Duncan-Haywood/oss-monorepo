@@ -312,7 +312,7 @@ test('auditInvoice rejects malformed pre-parsed lines', () => {
 
 test('every category points at a rate-card field and names a proving record', () => {
   for (const [id, c] of Object.entries(CATEGORIES)) {
-    assert.ok(c.label && c.card && c.section && c.recordName, id);
+    assert.ok(c.label && (c.card || id === 'pass_through') && c.section && c.recordName, id);
   }
 });
 
@@ -380,4 +380,80 @@ test('account minimum is judged on the corrected fuel surcharge (audit 2026-11-3
   });
   // Fuel should be 4% of 900 = 36, so the 64 top-up is exactly owed: only the fuel's 114 is recoverable.
   assert.equal(r.totals.recoverable, 114);
+});
+
+// ---- 2026-12-02 quality fix: pass-through, per-fee quantities, order handling, field labels
+
+test('postage, label and freight lines are held for review, never counted as recoverable', () => {
+  const r = run(`description,qty,rate,amount
+Pick fee - first unit,3200,1.85,5920.00
+UPS Ground shipping labels,3200,8.40,26880.00
+USPS postage,10,4.10,41.00
+LTL freight - outbound,1,640,640.00`);
+  for (const i of [1, 2, 3]) {
+    assert.equal(r.lines[i].category, 'pass_through', r.lines[i].description);
+    assert.equal(r.lines[i].status, 'needs-review');
+    assert.equal(r.lines[i].overcharge, 0);
+  }
+  assert.equal(r.totals.recoverable, 0);
+  assert.equal(r.needsReview.length, 3);
+  assert.match(r.needsReview[0].note, /carrier invoice/);
+});
+
+test('pass-through words inside a warehouse fee keep that fee', () => {
+  assert.equal(classifyDescription('Pick and pack shipping orders').category, 'pick_first');
+  assert.equal(classifyDescription('Freight receiving - pallet').category, 'receiving_pallet');
+  assert.equal(classifyDescription('FNSKU labeling').category, null);
+  assert.equal(classifyDescription('Return shipping label').category, 'pass_through');
+});
+
+test('pass-through charges do not count toward the account minimum', () => {
+  // 1,000 of fulfilment fees + 5,000 of postage: the 1,500 minimum still needs a 500 top-up.
+  const r = run(`description,qty,rate,amount
+Pick fee - first unit,1000,1.00,1000.00
+Postage,1,5000,5000.00
+Account minimum top-up,1,500,500.00`, { pickFirst: 1, accountMinimum: 1500 }, {});
+  assert.equal(r.lines[2].expectedAmount, 500);
+  assert.equal(r.totals.recoverable, 0);
+});
+
+test('quantities are summed per fee across split lines (receiving by PO)', () => {
+  const r = run(`description,qty,rate,amount
+Receiving - pallet PO 1001,30,6.50,195.00
+Receiving - pallet PO 1002,30,6.50,195.00`);
+  // records: 40 pallets received; 60 billed -> 20 x 6.50 = 130 on the second line
+  assert.equal(r.lines[0].overcharge, 0);
+  assert.equal(r.lines[0].expectedAmount, 195);
+  assert.equal(r.lines[1].overcharge, 130);
+  assert.equal(r.lines[1].expectedAmount, 65);
+  assert.match(r.lines[1].issues[0].detail, /after 30 pallets on earlier receiving per pallet lines; your records show 40 in all/);
+  assert.equal(r.totals.recoverable, 130);
+});
+
+test('storage split by zone is checked against one on-hand average', () => {
+  const r = run(`description,qty,rate,amount
+Pallet storage - zone A,150,18,2700
+Pallet storage - zone B,90,18,1620`);
+  // 240 billed vs 210 on hand -> 30 x 18 = 540
+  assert.equal(r.totals.recoverable, 540);
+  assert.equal(r.lines[1].issues[0].type, 'storage');
+  assert.equal(r.lines[0].expectedAmount + r.lines[1].expectedAmount, 210 * 18);
+});
+
+test('a single line still shows its own expected amount, not the period total', () => {
+  const r = run(`description,qty,rate,amount
+Returns processing,100,2.25,225`);
+  assert.equal(r.lines[0].expectedAmount, 225); // 100 of the 140 recorded, not 140 x 2.25
+  assert.equal(r.totals.recoverable, 0);
+});
+
+test('"order handling fee" is a per-order fee, not the handling surcharge percent', () => {
+  assert.equal(classifyDescription('Order handling fee').category, 'pick_first');
+  assert.equal(classifyDescription('Handling fee per order').category, 'pick_first');
+  assert.equal(classifyDescription('Handling surcharge').category, 'handling');
+});
+
+test('validation errors name the field the user sees, not an internal key', () => {
+  assert.throws(() => normalizeRecords({ ordersShipped: -1 }), /^Error: Record: Orders shipped cannot be negative\.$/);
+  assert.throws(() => normalizeRateCard({ pickFirst: 'x' }), /Rate card: Pick fee, first unit must be a number/);
 });

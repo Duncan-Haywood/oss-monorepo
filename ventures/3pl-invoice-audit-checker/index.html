@@ -80,7 +80,7 @@
           <label for="kitsAssembled">Kits assembled<span class="hint">Proof: Kit work orders</span><input id="kitsAssembled" type="number" min="0" step="any" value="" inputmode="decimal"></label>
         </fieldset>
         <fieldset><legend>Invoice lines</legend>
-          <label for="invoiceCsv">Paste CSV with columns description, qty, rate, amount<span class="hint">Optional fifth column: category (for example receiving_pallet, storage_bin, pick_first). Credits can be negative or in brackets.</span>
+          <label for="invoiceCsv">Paste CSV with columns description, qty, rate, amount<span class="hint">Optional fifth column: category (for example receiving_pallet, storage_bin, pick_first, pass_through). Postage, label and freight lines are held for review, not counted. Credits can be negative or in brackets.</span>
             <textarea id="invoiceCsv" rows="12" spellcheck="false">description,qty,rate,amount
 Receiving - pallet,40,6.50,260.00
 Pallet storage (monthly),240,18.00,4320.00
