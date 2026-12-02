@@ -181,6 +181,18 @@ class TouchedTest(unittest.TestCase):
         self.assertIn("mark-fixed", text)
         self.assertEqual(m.touched_lines([]), [])
 
+    def test_reads_only_the_touched_subjects_but_answers_as_the_full_queue_does(self):
+        # touched() skips other subjects before classifying (0.22 s -> 5 ms a call on 770 audits, 2026-12-02);
+        # its rows must stay the full queue's rows for those subjects, in the queue's order.
+        audits = [audit(subject=f"ventures/v{i}", _file=f"2026-11-0{1 + i % 8}-v{i}.json",
+                        defects=[{"severity": sev, "what": f"{sev} {i}"} for sev in ("low", "high", "medium")])
+                  for i in range(6)]
+        for paths in (["ventures/v1/a.mjs"], ["ventures/v2", "ventures/v4/x/y.py"], ["ventures/v"], ["docs/a.md"]):
+            for sev in ("low", "medium", "high"):
+                full = [r for r in m.queue(audits, sev)
+                        if any(p == r["subject"] or p.startswith(r["subject"] + "/") for p in paths)]
+                self.assertEqual(m.touched(audits, paths, sev), full, (paths, sev))
+
 
 class FixLoopTest(unittest.TestCase):
     """Reflection 2 (2026-11-17): fixes were recorded but never re-checked, and the mutation share saturated."""
