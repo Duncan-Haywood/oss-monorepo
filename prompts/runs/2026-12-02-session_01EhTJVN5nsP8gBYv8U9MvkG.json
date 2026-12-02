@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Line POST ignores routingIds (only PATCH records them); the first worker test assumed POST and failed until it used PATCH as win-loss.test.ts does."
+    "Line POST ignores routingIds (only PATCH records them); the first worker test assumed POST and failed until it used PATCH as win-loss.test.ts does.",
+    "Required adversarial-gate red on every PR since #21211 (02:17 UTC): its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt. Fix PR #21267 fails the same gate (pull_request_target runs main's copy), so it needs an admin merge; owner notified. PR #21232 is green apart from that check and waits on it."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,14 @@
     {
       "file": "CLAUDE.md",
       "issue": "'roadmap_claim.py <app> --claim N' in Duplicate PRs reads as if --claim takes the slug too; I first ran '--slug x --claim' and got an argparse error."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "#21211's sparse verdict job installs platform/security/locks/pyyaml.txt but checks out only .github and platform/ci; a change to the gate is judged by the old gate, so a broken gate cannot be fixed by an agent PR (needs an owner bypass or a pre-merge test that runs the new workflow)."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md",
+      "issue": "New Done entries go at the top of the list, so every parallel jobshop PR conflicts at the same line; I merged main twice in one run. Adding entries at the end of Done, or one file per entry, would avoid it."
     }
   ],
   "deviations": [],
@@ -48,7 +57,7 @@
     "docs/posts/2026-11-25-quoted-vs-actual-hours-for-machine-shops.md (extended: 'Feed it back into the next quote and the routing')"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Routed ventures/1. Took bet #2 product gap from ROADMAP 'Not done' (clocked times into saved routings), claim clocked-to-routing; averaging (#21204) left to its PR. Verification: typecheck clean; jobshop-quote unit 1334/1334, worker 448/448; jobshop-site 302+13; biome clean; risk_review nothing blocked. CI starved: after ~45 min only risk-review had run; security-scan and adversarial-rules stayed queued. The first merge attempt hit conflicts with main (ROADMAP Done entries, an import in shop-load.ts); I merged main in, then re-ran typecheck and tests on the merged tree: unit 1342/1342, worker 449/449, site 302/302. run_workflow_locally --for-changes: every runnable step ok, page checks 1906 pass; codeql and security-gate reached no verdict locally (exit 5, they need GitHub context). venture-preflight jobshop-quote: clean.",
+  "notes": "Security queue: none to take (13 claimed). Ideas inbox empty. Routed ventures/1. Took bet #2 product gap from ROADMAP 'Not done' (clocked times into saved routings), claim clocked-to-routing; averaging (#21204) left to its PR. Verification: typecheck clean; jobshop-quote unit 1334/1334, worker 448/448; jobshop-site 302+13; biome clean; risk_review nothing blocked. CI starved: after ~45 min only risk-review had run; security-scan and adversarial-rules stayed queued. The first merge attempt hit conflicts with main (ROADMAP Done entries, an import in shop-load.ts); I merged main in, then re-ran typecheck and tests on the merged tree: unit 1342/1342, worker 449/449, site 302/302. run_workflow_locally --for-changes: every runnable step ok, page checks 1906 pass; codeql and security-gate reached no verdict locally (exit 5, they need GitHub context). venture-preflight jobshop-quote: clean. Second merge of main (ROADMAP again), with the catalogue re-exported (it also fixed link-list drift between two of main's parallel PRs): unit 1350/1350, worker 449/449, site 311+13. Not merged at the end of the run: blocked on the gate breakage above.",
   "corrections": [],
   "redteam": null,
   "usage": {
