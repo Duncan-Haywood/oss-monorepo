@@ -197,6 +197,20 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A suite that reaches the file through a module re-exporting it runs too
+        # (payapps' cash-report.test.ts guards pay-dates.ts through `export {...} from
+        # "./pay-dates"`: red team 2026-12-02 read 3 of its 5 caught mutants as escaped),
+        # through a chain of re-exports, while a plain import of it is not followed.
+        (app / "src" / "r.ts").write_text("export const r = 3 > 2;\n")
+        (app / "src" / "r.test.ts").write_text('import "./r";\n')
+        (app / "src" / "hub.ts").write_text('export {\n  r,\n} from "./r";\nexport const x = 1;\n')
+        (app / "src" / "hub2.ts").write_text('export * from "./hub";\n')
+        (app / "src" / "user.ts").write_text('import { r } from "./r";\nexport const u = r;\n')
+        (unit / "hub.test.ts").write_text('import { r } from "@src/hub";\n')
+        (unit / "hub2.test.ts").write_text('import * as h from "../../src/hub2.js";\n')
+        (unit / "user.test.ts").write_text('import { u } from "@src/user";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "r.ts", self.repo)[0][-3:],
+                         ["src/r.test.ts", "test/unit/hub.test.ts", "test/unit/hub2.test.ts"])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"

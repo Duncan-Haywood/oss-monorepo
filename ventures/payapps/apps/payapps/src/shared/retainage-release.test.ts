@@ -144,6 +144,12 @@ describe("planRetainageRelease", () => {
     }
   });
 
+  it("releases a dollar amount as small as one cent", () => {
+    const p = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents: 1 });
+    expect(p.issues).toEqual([]);
+    expect(p.releaseCents).toBe(1);
+  });
+
   it("says when nothing is complete, nothing is held, or a line is unknown", () => {
     const none = [cl("L3", 1_000_000, 0, 0)];
     expect(

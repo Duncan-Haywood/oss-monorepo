@@ -345,6 +345,30 @@ ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
 SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+# `export * from "./x"`, `export * as n from "./x"` or `export {\n a,\n b,\n} from "./x"`.
+REEXPORT = re.compile(r"""\bexport\s*(?:type\s*)?(?:\*(?:\s*as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
+
+
+_REEXPORT_CACHE: dict[Path, tuple[tuple[tuple[str, int], ...], dict[Path, list[str]]]] = {}
+
+
+def _reexports(app: Path) -> dict[Path, list[str]]:
+    """{source module: the specifiers it re-exports} under app/src, for the modules that
+    re-export anything. Cached on the files' mtimes: `targets` asks once per file."""
+    sources = [f for f in sorted((app / "src").rglob("*.ts*"))
+               if f.suffix in (".ts", ".tsx") and ".test." not in f.name
+               and "node_modules" not in f.parts]
+    key = tuple((f.as_posix(), f.stat().st_mtime_ns) for f in sources)
+    hit = _REEXPORT_CACHE.get(app)
+    if hit is not None and hit[0] == key:
+        return hit[1]
+    specs: dict[Path, list[str]] = {}
+    for f in sources:
+        found = REEXPORT.findall(f.read_text(encoding="utf-8", errors="replace"))
+        if found:
+            specs[f] = found
+    _REEXPORT_CACHE[app] = (key, specs)
+    return specs
 
 
 def vitest_guards(path: Path, app: Path) -> list[Path]:
@@ -356,16 +380,20 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
-    runs, whatever directory it sits in."""
+    runs, whatever directory it sits in. So does one that imports a module re-exporting
+    `path` (`export {...} from "./pay-dates"` in payapps' cash-report.ts, through any
+    chain of re-exports): its cash-report.test.ts caught 3 mutants of pay-dates.ts that
+    a campaign running only pay-dates.test.ts read as escaped (red team 2026-12-02)."""
     aliases: dict[str, Path] = {}
     try:
         text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
+    def stem(p: Path) -> str:
+        return TS_EXT.sub("", p.resolve().as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def resolves(test: Path, spec: str, wanted: set[str] | None = None) -> bool:
         if spec.startswith("."):
             base = (test.parent / spec).resolve()
         else:
@@ -374,7 +402,20 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
                 return False
             base = (aliases[name] / rest).resolve()
         got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+        targets = want if wanted is None else wanted
+        return TS_EXT.sub("", got) in targets or got in targets
+
+    # `path` and every source module that re-exports it, directly or through others.
+    want = {stem(path)}
+    specs = _reexports(app)
+    grew = True
+    while grew:
+        grew = False
+        for f, found_specs in specs.items():
+            if found_specs and stem(f) not in want and \
+                    any(resolves(f, s, want) for s in found_specs):
+                want.add(stem(f))
+                grew = True
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []
