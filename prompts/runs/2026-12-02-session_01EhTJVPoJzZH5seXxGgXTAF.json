@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVPoJzZH5seXxGgXTAF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T12:55:47Z",
+  "ended": "2026-12-02T13:00:08Z",
+  "wall_minutes": 4.5,
+  "tokens_in": 1451077,
+  "tokens_out": 6531,
+  "cost_usd": 0.7732,
+  "tool_calls": 22,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21341",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "PR #21275 (a red production deploy fix) was listed only in the long 'Finish first' list; its sole red check was adversarial-gate failing on a missing file that exists on main (stale branch), which a 'stale branch: merge main in' hint would have surfaced in one line."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took the seller-books red-deploy re-land (roadmap_claim --bets says a red deploy comes before any item) instead of a new front-door page.",
+      "did": "Cherry-picked PR #21275 onto today's main as PR #21341, re-verified the retry helper with a mocked curl.",
+      "result": "Merging redeploys seller-books from main."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: a CI retry fix for a deploy is not customer-facing writing; the original PR's record documents the cause."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (82 claimed). Ideas inbox empty. Routed ventures/1. Re-landed #21275 (seller-books deploy red since 03:21 UTC; transient empty Cloudflare lookups in Resolve URL).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7d9cc64e-13a7-5aee-95ac-55b34268caf2",
+    "transcripts": 1,
+    "first": "2026-12-02T12:55:47Z",
+    "last": "2026-12-02T13:00:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 22,
+        "input": 42,
+        "output": 6531,
+        "thinking": 1033,
+        "cache_read": 1405885,
+        "cache_write_5m": 0,
+        "cache_write_1h": 45150,
+        "api_equivalent_usd": 0.7732,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 22,
+      "input": 42,
+      "output": 6531,
+      "thinking": 1033,
+      "cache_read": 1405885,
+      "cache_write_5m": 0,
+      "cache_write_1h": 45150,
+      "api_equivalent_usd": 0.7732,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 22,
+    "tools": {
+      "Bash": 22
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.5,
+      "active_minutes": 4.5,
+      "model_minutes": 1.43,
+      "tool_minutes": 3.07,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "read a red deploy log, review and re-test a 4-file workflow retry, re-land",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 97.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
