@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (required, runs main's copy via pull_request_target) fails on every PR: since #21211 its verdict job sparse-checks-out only .github and platform/ci, but installs platform/security/locks/pyyaml.txt. Fix PRs #21267/#21288/#21293 fail the same gate; main frozen since 03:26 UTC, needs an admin merge past the gate. PR #21309 left ready, unmerged."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets listed 20 stalled bet PRs as 'Finish first' but did not say that at least three (#21244, #21250, #21252) are blocked only by an adversarial-gate failure from a missing platform/security/locks/pyyaml.txt that main has since fixed. I had to read a job log to learn it. A main merge (or a re-land) clears them."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing tells a run to check whether main is frozen before re-landing. I spent the run re-landing a PR that can't merge for the same reason as the original. roadmap_claim.py --bets could print 'MAIN FROZEN' when every recent PR fails one required check."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (exit 3), ideas inbox empty, routed ventures/1. Took 'Finish first' from --bets: re-landed PR #21252 (cmmc login banner for Macs) onto today's main. Its only red check was adversarial-gate, which failed on a lock file missing from its older tree. 372/372 cmmc-site tests pass.",
+  "notes": "Security queue empty (exit 3), ideas inbox empty, routed ventures/1. Took 'Finish first' from --bets: re-landed PR #21252 (cmmc login banner for Macs) onto today's main. Its only red check was adversarial-gate, which failed on a lock file missing from its older tree. 372/372 cmmc-site tests pass. Main is frozen (adversarial-gate sparse checkout bug), so #21309 waits for an admin merge of #21267 or #21293.",
   "corrections": [],
   "redteam": null,
   "usage": {
