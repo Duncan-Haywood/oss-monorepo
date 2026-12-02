@@ -810,7 +810,8 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       ? [
           {
             line: "32",
-            label: "If you have a loss, check the box that describes your investment in this activity",
+            label:
+              "If you have a loss, check the box that describes your investment in this activity",
             amountCents: null,
             note: LOSS_LINE_32_NOTE,
           },

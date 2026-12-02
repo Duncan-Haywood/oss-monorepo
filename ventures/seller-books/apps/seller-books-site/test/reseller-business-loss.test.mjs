@@ -60,7 +60,8 @@ describe("the reseller business loss page", () => {
     const { buildScheduleC, lossWarning } = await app("worker/services/books/schedule-c.ts");
     const ws = buildScheduleC(lossInput());
     const all = new Map();
-    for (const l of [...ws.lines, ...ws.partIII]) if (!all.has(l.line)) all.set(l.line, l.amountCents);
+    for (const l of [...ws.lines, ...ws.partIII])
+      if (!all.has(l.line)) all.set(l.line, l.amountCents);
     const L = lossLines();
     for (const [n, k] of [
       ["1", "line1"],

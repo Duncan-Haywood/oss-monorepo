@@ -15415,7 +15415,11 @@ export function lossInput(ex = LOSS_EXAMPLE) {
     }),
     charges: [],
     expenses: [
-      { date: ex.subscription.date, category: "software_subscriptions", amountCents: ex.subscription.cents },
+      {
+        date: ex.subscription.date,
+        category: "software_subscriptions",
+        amountCents: ex.subscription.cents,
+      },
       { date: ex.supplies.date, category: "supplies", amountCents: ex.supplies.cents },
     ],
     items: ex.items.map((i) => ({
@@ -15451,14 +15455,26 @@ export function lossLines(ex = LOSS_EXAMPLE) {
   const line31 = line5 - line28;
   /** Cash in less cash out: every purchase counted the day it was paid, which the form does not do. */
   const cash = line1 - line36 - line28;
-  return { line1, line4: line42, line5, line10, line22, line27b, line28, line31, line36, line41, cash };
+  return {
+    line1,
+    line4: line42,
+    line5,
+    line10,
+    line22,
+    line27b,
+    line28,
+    line31,
+    line36,
+    line41,
+    cash,
+  };
 }
 
 function resellerBusinessLoss() {
   const path = "/reseller-business-loss";
   const title = "Can a reseller deduct a loss?";
   const description =
-    "When a reselling year ends in a loss: what Schedule C counts (and why unsold stock is not part of it), lines 31 and 32, the hobby rule, and a first year worked through.";
+    "A reselling year that ends in a loss: what Schedule C counts (unsold stock is not part of it), lines 31 and 32, the hobby rule, and a first year worked.";
   const L = lossLines();
   const usd = (c) =>
     `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -15518,7 +15534,7 @@ function resellerBusinessLoss() {
   <h2>What the form asks before the loss goes in</h2>
   <p>The Schedule C instructions: &ldquo;${esc(SC_LOSS_ORDER_QUOTE)}&rdquo; (<a href="${IRS_SC_INSTRUCTIONS}">Instructions for Schedule C</a>, line 31.)</p>
   <ul>
-    <li><strong>Line 32, at risk.</strong> &ldquo;${esc(SC_AT_RISK_QUOTE)}&rdquo; &ldquo;${esc(SC_32A_QUOTE)}&rdquo; A reseller who paid for stock and costs with their own money, or with loans they must repay personally, is usually 32a. 32b (with Form 6198) is for money that is not at risk: a nonrecourse loan not secured by your own property, money protected by a guarantee, or a loan from someone with an interest in the business.</li>
+    <li><strong>Line 32, at risk.</strong> &ldquo;${esc(SC_AT_RISK_QUOTE)}&rdquo; &ldquo;${esc(SC_32A_QUOTE)}&rdquo; A reseller who paid for stock and costs with their own money, or with loans they must repay personally, is usually 32a. 32b (with Form 6198) is for money that is not at risk: a nonrecourse loan not secured by your own property, money protected against loss by a stop-loss or similar agreement, or a loan from someone with an interest in the business.</li>
     <li><strong>Line G, material participation.</strong> If you did not materially participate, the business is passive and its loss goes through Form 8582. A seller who sources, lists and ships themselves usually participates; the instructions list the seven tests.</li>
     <li><strong>Form 461.</strong> &ldquo;${esc(SC_461_QUOTE)}&rdquo; The limit is set far above the losses most resellers have, but the instructions point every loss to it.</li>
   </ul>
