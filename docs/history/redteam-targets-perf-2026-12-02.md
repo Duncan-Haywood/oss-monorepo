@@ -74,7 +74,11 @@ tests found.
   (`/tmp` harness importing main's `redteam.py` beside the new one).
   `uninstalled_apps()` returned the same dict
   (`{cmmc: 69, jobshop-quote: 95, jobshop-site: 44, payapps-site: 20, payapps: 165, seller-books: 77}`).
-- **whole tree:** see "Equivalence over the whole tree" below.
+- **whole tree:** old and new `suite_for` (the argv and cwd for each file's guarding
+  suite, which is what `list_targets` filters on) for all 30,867 tracked
+  `.mjs/.js/.ts/.py` files, with the new side inside `_scan_cache()`, gave 8,086
+  targets and 0 differences. This ran as four shards of 1,152 to 1,397 s each,
+  almost all of it on the old side.
 - **new test:** `test_redteam.py` now checks that inside `_scan_cache()` each
   test file is read once across three `suite_for` calls, that the cache is
   `None` afterwards, and that a test file added after the scan is picked up.
