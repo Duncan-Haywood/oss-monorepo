@@ -28,13 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on every PR since #21211: its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt (fix in open PR #21267, unmerged when this run ended)",
+    "GitHub REST rate limit for the account hit 0 at about 04:06 UTC, so land_pr.py could not check or merge"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "security-alerts:alerts/1882.md",
       "issue": "The 'To fix' steps assume a code fix. For trivy-image findings on a FROM ref whose Dockerfile already upgrades OS packages, the answer is always a baseline entry, and finding that out took reading scan.py. Filed as P128."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "Polling with gh api in a loop drains the account-wide REST quota that parallel sessions share. A rate-limit 403 body also contains no 'null', so my ad hoc watcher read it as merged. land_pr could use git ls-remote where it can and report 403 rate limits explicitly."
     }
   ],
   "deviations": [
@@ -55,7 +62,7 @@
     "prompts/process/backlog/P128-trivy-image-upgrade-after-from.json"
   ],
   "goal": null,
-  "notes": "Alerts #1882/#1883 (CVE-2026-107494, libssl3/libcrypto3 3.5.9-r1 in the nginx:1.30-alpine-slim base). Alpine 3.22-3.24 main ship 3.5.10-r0, and Docker Hub still serves the same base digest. Added two fingerprinted baseline entries.",
+  "notes": "Alerts #1882/#1883 (CVE-2026-107494, libssl3/libcrypto3 3.5.9-r1 in the nginx:1.30-alpine-slim base). Alpine 3.22-3.24 main ship 3.5.10-r0, and Docker Hub still serves the same base digest. Added two fingerprinted baseline entries. Not merged: the required adversarial-gate failed for an infrastructure reason (PR #21267 fixes it). I didn't merge past it with --allow-red because this PR edits the sensitive baseline.yaml that the gate exists to review.",
   "corrections": [],
   "redteam": null,
   "usage": {
