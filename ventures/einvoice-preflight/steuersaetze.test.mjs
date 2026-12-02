@@ -123,14 +123,13 @@ test("INV-078: a German seller's S rate other than 7 or 19, once per rate, a war
   assert.deepEqual(inspectGermanVatRates(de("x", { tax_breakdown: [null, 3] })), []);
 });
 
-test("both editions carry the same INV-078 and the paid edition explains it", async () => {
-  const pro = new URL("../einvoice-pro/apps/einvoice-preflight/", import.meta.url);
+// The paid tree is absent where CI checks out this venture alone; the test runs wherever both are.
+const pro = new URL("../einvoice-pro/apps/einvoice-preflight/", import.meta.url);
+test("both editions carry the same INV-078 and the paid edition explains it", { skip: !fs.existsSync(new URL("tax.mjs", pro)) && "paid edition not checked out" }, async () => {
   assert.equal(read("tax.mjs"), fs.readFileSync(new URL("tax.mjs", pro), "utf8"));
   for (const f of ["checks.mjs"]) assert.match(fs.readFileSync(new URL(f, pro), "utf8"), /inspectGermanVatRates\(invoice\)/);
   assert.match(read("checks.mjs"), /inspectGermanVatRates\(invoice\)/);
-  const { EXPLAIN } = await import(new URL("pro/explain-catalog.mjs", pro)).catch(() => ({}));
   const catalog = fs.readFileSync(new URL("pro/explain-catalog.mjs", pro), "utf8");
-  assert.ok(EXPLAIN === undefined || EXPLAIN["INV-078"] || catalog.includes('"INV-078"'));
   assert.match(catalog, /"INV-078": \{/);
   assert.match(fs.readFileSync(new URL("pro/explain-catalog-nl.mjs", pro), "utf8"), /"INV-078": \[/);
 });
