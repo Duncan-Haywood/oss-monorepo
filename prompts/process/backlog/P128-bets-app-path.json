@@ -1,0 +1,25 @@
+{
+  "id": "P128",
+  "title": "--bets named a bet's app but not its directory, and a same-named edition sat elsewhere",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Each bet line in `roadmap_claim.py --bets` ended ', claims in /home/user/oss-monorepo' (the clone, which every run already knows) and never the app's directory. Bet #6's app is ventures/residential-takeoff/apps/wall-framing-takeoff, while a frozen free edition with its own ROADMAP sits at ventures/wall-framing-takeoff; bet #3 has the same split (einvoice-pro/apps/einvoice-preflight vs ventures/einvoice-preflight). Runs read the wrong ROADMAP.",
+  "evidence": [
+    "prompts/runs/2026-12-02-session_01AcxTtGr8gJ1aAg2TEDKGt7.json doc_friction: read the free edition's ROADMAP by mistake; 'printing the app's path would have saved that'",
+    "prompts/runs/2026-12-02-session_01AcxTtKngQBnXRLCLzgBkc3.json doc_friction: ~5 min to work out where bet #6 is built"
+  ],
+  "change": "New app_where(): each bet line ends ', code in <path relative to the repo>' and, when ventures/<app> exists and is not that directory or its parent, '(not ventures/<app>, a separate edition)'.",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/test_roadmap_claim.py"
+  ],
+  "metric": "run records whose doc_friction says a run read the wrong edition's ROADMAP or could not find where a bet is built, in the 7 days after merge",
+  "baseline": "2 such reports on 2026-12-02 (records above)",
+  "opened": "2026-12-02",
+  "source": null,
+  "pr": "this",
+  "result": null,
+  "history": []
+}
