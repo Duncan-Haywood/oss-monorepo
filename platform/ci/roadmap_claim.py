@@ -2140,6 +2140,11 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
                   + (f" (next least worked: {rest})" if rest else "")
                   + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
             print(tally)
+            # 80 Seller Books guides and the PayApps site showed no Web Analytics views in 15 days
+            # while runs kept adding pages (explore run, 2026-12-01, bet-traffic): which doors draw
+            # anyone is measured, so point at it before the next page is picked by guess.
+            print("  Which doors draw anyone: `node platform/counter/bet-traffic.mjs` (page views per "
+                  "bet's free tools, marketing pages and app, and the site's search referrals).")
             if elsewhere:
                 print("  Not counted (built outside this repository; search that repository's PRs): "
                       + "; ".join(f"#{r} {a}" for r, a in elsewhere) + ".")

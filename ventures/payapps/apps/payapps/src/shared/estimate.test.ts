@@ -17,7 +17,9 @@ import {
   subcontractsFromEstimate,
   vendorSpeller,
   winProblems,
+  withKnownSpellings,
 } from "./estimate";
+import { vendorKey } from "./sub-certificates";
 
 const rates: EstimateRates = {
   markupBps: { labor: 1500, material: 1000, equipment: 0, subcontract: 500, other: 0 },
@@ -541,5 +543,48 @@ describe("matching a bid's subs and suppliers to the company's own", () => {
     expect(knownSpelling("  ABC   Supply ", known)).toBeNull();
     expect(knownSpelling("Graybar", known)).toBeNull();
     expect(knownSpelling("", known)).toBeNull();
+  });
+});
+
+describe("withKnownSpellings: the editor's 'Use your jobs' spellings'", () => {
+  const known = ["ABC Supply", "Ferguson", "Smith Electric LLC"];
+  const rows = [
+    { category: "material" as const, vendor: "abc supply, inc.", costCents: 100 },
+    { category: "material" as const, vendor: "A.B.C. Supply Co", costCents: 200 },
+    { category: "material" as const, vendor: "ABC Supply West", costCents: 300 },
+    { category: "subcontract" as const, vendor: "smith electric", costCents: 400 },
+    { category: "labor" as const, vendor: "abc supply", costCents: 500 },
+    { category: "equipment" as const, vendor: "", costCents: 600 },
+    { category: "material" as const, vendor: "Ferguson", costCents: 700 },
+    { category: "material" as const, vendor: "Graybar", costCents: 800 },
+  ];
+
+  it("rewrites every other spelling of a known company, and nothing else", () => {
+    const out = withKnownSpellings(rows, known);
+    expect(out.changed).toBe(3);
+    expect(out.rows.map((r) => r.vendor)).toEqual([
+      "ABC Supply",
+      "ABC Supply",
+      "ABC Supply West", // a different company
+      "Smith Electric LLC",
+      "abc supply", // labor lines carry no supplier
+      "",
+      "Ferguson", // already the company's spelling
+      "Graybar", // new to the company
+    ]);
+    expect(out.rows.map((r) => r.costCents)).toEqual(rows.map((r) => r.costCents));
+    expect(rows[0]?.vendor).toBe("abc supply, inc."); // input untouched
+  });
+
+  it("with onlyKey moves only that company's lines", () => {
+    const out = withKnownSpellings(rows, known, vendorKey("abc supply, inc."));
+    expect(out.changed).toBe(2);
+    expect(out.rows[3]?.vendor).toBe("smith electric");
+    expect(out.rows[1]?.vendor).toBe("ABC Supply");
+  });
+
+  it("changes nothing with no known names, and a second pass changes nothing", () => {
+    expect(withKnownSpellings(rows, []).changed).toBe(0);
+    expect(withKnownSpellings(withKnownSpellings(rows, known).rows, known).changed).toBe(0);
   });
 });

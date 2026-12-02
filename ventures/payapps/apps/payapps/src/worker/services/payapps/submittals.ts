@@ -380,7 +380,8 @@ export async function submittalLogCsv(
  * revision it replaces (with what the GC said about it), if any, and the files attached to it that
  * go to the reviewer (every one but the stamped copy returned), oldest first. */
 export interface SubmittalTransmittal {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: ProjectRow;
   submittal: SubmittalDto;
   previous: SubmittalDto | null;
@@ -397,7 +398,11 @@ export async function loadSubmittalTransmittal(
     getProjectRow(ctx, orgId, projectId),
     getRow(ctx, orgId, projectId, id),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
@@ -432,7 +437,7 @@ export async function loadSubmittalTransmittal(
           .get()
       : undefined;
   return {
-    contractor: { name: org.name },
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
     project,
     submittal: dto(row),
     previous: prev ? dto(prev) : null,
