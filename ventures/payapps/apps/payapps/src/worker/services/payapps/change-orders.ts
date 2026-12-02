@@ -6,7 +6,12 @@
 // change order moves the job-cost budgets by it, on plans with job costing
 // (src/shared/change-order-budget.ts).
 import type { ChangeOrderInputBody } from "@shared/api/schemas";
-import { type BudgetPlan, type BudgetSplit, planBudgetMoves } from "@shared/change-order-budget";
+import {
+  type BudgetPlan,
+  type BudgetSplit,
+  itemMovesBudget,
+  planBudgetMoves,
+} from "@shared/change-order-budget";
 import { COST_CATEGORIES } from "@shared/job-cost";
 import { addDays } from "@shared/lien-deadline";
 import { and, eq, inArray, max, ne } from "drizzle-orm";
@@ -153,7 +158,7 @@ async function budgetStatements(
     .select()
     .from(changeOrderItems)
     .where(and(eq(changeOrderItems.orgId, orgId), eq(changeOrderItems.changeOrderId, coId)));
-  if (!items.some((i) => i.budgetCents !== null && i.budgetCents !== 0)) return none;
+  if (!items.some(itemMovesBudget)) return none;
   const { plan } = await orgPlan(ctx, orgId);
   if (!plan.jobCosting) return none;
   const ids = [...new Set(items.map((i) => i.sovLineId))];

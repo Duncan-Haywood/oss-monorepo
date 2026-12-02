@@ -1,6 +1,8 @@
 // The price list's matching and merging, worked by hand: which lines and items are the same price,
 // what a batch adds or updates, which older estimate lines would change, and the picker's search.
+
 import { describe, expect, it } from "vitest";
+import { priceItemSchema } from "./api/schemas";
 import type { EstimateLineInput } from "./estimate";
 import {
   itemProblems,
@@ -230,5 +232,28 @@ describe("searchItems", () => {
     expect(searchItems(list, "ferguson flex").map((i) => i.id)).toEqual(["2"]);
     expect(searchItems(list, "duct", "material").map((i) => i.id)).toEqual(["2", "1"]);
     expect(searchItems(list, "").map((i) => i.id)).toEqual(["4", "3", "2", "1"]);
+  });
+});
+
+describe("priceItemSchema bounds (the sizes the price-list page promises)", () => {
+  const ok = {
+    category: "material",
+    code: null,
+    description: "1/2 in. copper, type L",
+    unit: "LF",
+    unitCostMicros: 4_250_000,
+    note: null,
+  };
+  const parses = (patch: Record<string, unknown>) =>
+    priceItemSchema.safeParse({ ...ok, ...patch }).success;
+
+  it("takes a note, code and description up to their limits and refuses one more character", () => {
+    expect(parses({ note: "q".repeat(300) })).toBe(true);
+    expect(parses({ note: "q".repeat(301) })).toBe(false);
+    expect(parses({ code: "C".repeat(40) })).toBe(true);
+    expect(parses({ code: "C".repeat(41) })).toBe(false);
+    expect(parses({ description: "d".repeat(300) })).toBe(true);
+    expect(parses({ description: "d".repeat(301) })).toBe(false);
+    expect(parses({ unitCostMicros: -1 })).toBe(false);
   });
 });

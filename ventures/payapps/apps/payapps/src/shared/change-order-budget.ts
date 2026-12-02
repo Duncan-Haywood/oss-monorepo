@@ -15,6 +15,8 @@
 //   "not split", as a hand-typed budget change does (src/shared/cost-type-budget.ts).
 // - A move that would take the line's budget, or one of its types, below $0 is not made and is
 //   listed, to be re-budgeted by hand.
+// - A $0 change split by type ("$1,000 of labor becomes material") moves a split line type by
+//   type, leaving its total; on a line with no split (or no budget) it has nothing to move.
 // Several items on one line add up first. Runs in the Worker and the browser.
 
 import { COST_CATEGORIES, type CostCategory } from "./job-cost";
@@ -66,6 +68,17 @@ const hasSplit = (s: BudgetSplit | null | undefined): s is BudgetSplit =>
 export const budgetSplitSum = (s: BudgetSplit | null | undefined): number =>
   s ? COST_CATEGORIES.reduce((sum, c) => sum + (s[c] ?? 0), 0) : 0;
 
+/** True when any type in the split moves (a value other than 0). */
+const splitMoves = (s: BudgetSplit | null | undefined): boolean =>
+  !!s && COST_CATEGORIES.some((c) => (s[c] ?? 0) !== 0);
+
+/**
+ * Whether an item asks approval to move a budget: a non-zero change, or a $0 change that shifts
+ * budget between cost types.
+ */
+export const itemMovesBudget = (i: Pick<ChangeOrderBudgetItem, "budgetCents" | "budgetSplit">) =>
+  i.budgetCents !== null && (i.budgetCents !== 0 || splitMoves(i.budgetSplit));
+
 /** The difference after - before by type, types with no change left out; null when none moved. */
 export function splitDelta(before: BudgetSplit, after: BudgetSplit): BudgetSplit | null {
   const out: BudgetSplit = {};
@@ -95,7 +108,7 @@ export function planBudgetMoves(
 ): BudgetPlan {
   const byLine = new Map<string, { cents: number; split: BudgetSplit | null; unsplit: boolean }>();
   for (const i of items) {
-    if (i.budgetCents === null || i.budgetCents === 0) continue;
+    if (i.budgetCents === null || !itemMovesBudget(i)) continue;
     const acc = byLine.get(i.sovLineId) ?? { cents: 0, split: null, unsplit: false };
     acc.cents += i.budgetCents;
     if (hasSplit(i.budgetSplit)) {
@@ -114,9 +127,15 @@ export function planBudgetMoves(
   const moves: BudgetMove[] = [];
   const skipped: BudgetSkip[] = [];
   for (const [sovLineId, change] of byLine) {
-    if (change.cents === 0) continue;
     const typed = change.unsplit ? null : change.split;
     const line = now.get(sovLineId);
+    const lineSplit = line?.split;
+    // A $0 change moves something only as a shift between the types of a split line.
+    if (
+      change.cents === 0 &&
+      !(splitMoves(typed) && hasSplit(lineSplit) && line?.budgetCents != null)
+    )
+      continue;
     const before = line?.budgetCents ?? null;
     if (before === null) {
       if (!newLines.has(sovLineId)) {
@@ -135,7 +154,6 @@ export function planBudgetMoves(
       skipped.push({ sovLineId, changeCents: change.cents, reason: "below-zero" });
       continue;
     }
-    const lineSplit = line?.split;
     if (hasSplit(lineSplit) && typed) {
       const next: BudgetSplit = { ...lineSplit };
       let negative = false;
