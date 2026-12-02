@@ -115,10 +115,16 @@ function readSummary({ name, grid, where, printed }: SummarySheet): G702Summary 
       const order = Array.from({ length: Math.max(0, row.length - c - 1) }, (_, i) =>
         printed ? c + 1 + i : row.length - 1 - i,
       );
-      for (const k of order) {
-        const v = row[k] ?? "";
+      // The label's own cell comes last: "Total retainage: $5,000.00" typed in one cell.
+      const candidates: [string, number][] = order.map((k) => [row[k] ?? "", k]);
+      if (inline) candidates.push([inline, c]);
+      for (const [v, k] of candidates) {
         if (!v || /%/.test(v)) continue;
         if (printed && !PRINTED_AMOUNT.test(v)) continue;
+        // A bare "Retainage" row (no "total") holding a whole number up to 100 is the rate, not dollars.
+        if (line === "line5" && !/total/i.test(cell) && /^\d{1,3}$/.test(v) && Number(v) <= 100) {
+          continue;
+        }
         const m = readMoney(v);
         if ("cents" in m) {
           amounts[line] = m.cents;
