@@ -1,0 +1,25 @@
+{
+  "id": "P130",
+  "title": "--bets 'Start here' sends runs to a crowded front door before the product gaps",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "When no bet has a free Next item, roadmap_claim.py --bets led 'Start here' with the bet that has the fewest front-door PRs, even when that bet already had 60 to 70 of them. It printed 'Front doors are crowded, so a product gap is often the better pick' only three lines down, as an 'Or'. Runs followed the lead line, spent 10 to 15 minutes finding every search already covered or claimed, then took a 'Not done:' gap anyway.",
+  "evidence": [
+    "43 of 348 run records dated 2026-12-01 to 02 have a doc_friction entry naming 'Start here' plus a crowded, saturated, taken or already-built front door (prompts/runs/*.json; one-line regex over doc_friction)",
+    "roadmap_claim.py --bets on 2026-12-02: the least-worked bet (#4) had 67 merged and 3 open front-door PRs in the window, against CROWDED = 30"
+  ],
+  "change": "When the least-worked bet's front-door count is at or above CROWDED and Not-done gaps exist, 'Start here' leads with those gaps and the front-door page becomes the 'Or'. Below CROWDED the output is unchanged.",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/test_roadmap_claim.py"
+  ],
+  "metric": "run records whose doc_friction names 'Start here' with a crowded/saturated/taken front door, per 100 records, in the week after merge vs 2026-12-01 to 02",
+  "baseline": "43 of 348 records (12 per 100), 2026-12-01 to 02",
+  "opened": "2026-12-02",
+  "source": null,
+  "pr": "this",
+  "result": null,
+  "history": []
+}
