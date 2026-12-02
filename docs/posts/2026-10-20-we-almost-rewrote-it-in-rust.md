@@ -447,7 +447,7 @@ out, so the shortcut cannot quietly skip a tool. Notes:
 
 Our red-team tool plants small bugs in the code to see whether the tests
 catch them. Before it starts, it lists every file it could test, and for each
-file it works out which tests reach it. That listing took BEFORE_MIN. A
+file it works out which tests reach it. Over the whole repository, that listing ran for 54 minutes before we stopped it; for one product it took up to 89 seconds. A
 profile showed why: for every one of 30,867 files, the tool re-read that
 file's whole product and searched every file in it again, 2.5 million
 regex searches in all. The answer only depends on the files on disk, which

@@ -1,4 +1,4 @@
-# Perf 2026-12-02: `redteam.py targets` reads each venture once per listing (BEFORE_FULL -> 15 s), and the Prompts suite loses 25 s
+# Perf 2026-12-02: `redteam.py targets` reads each venture once per listing (over 54 min -> 15 s), and the Prompts suite loses 25 s
 
 Perf track, `perf/0`.
 
@@ -68,7 +68,11 @@ was doing the same work thousands of times.
   dumped to JSON before and after on the real tree: byte-identical (`cmp`).
 - `REF_TOKEN` against the regex, for every file name in every venture: 23,454
   names in 1,453 ventures, 0 mismatches (lists compared in order).
-- `redteam.py targets` output before and after: TARGETS_CMP.
+- `redteam.py targets` prints a random sample of 20, so its bytes differ by
+  design. Instead `list_targets(under=...)` and each target's `suite_for` argv
+  were dumped to JSON in a worktree of `origin/main` and here, for
+  `ventures/payapps`, `ventures/residential-takeoff`, `ventures/cmmc`,
+  `ventures/seller-books` and `platform` (842 targets): byte-identical.
 - Two new assertions in `test_redteam.py` pin a shared index to a fresh read:
   four files of a vitest app fixture, and four files of a plain-JS venture
   fixture asked in an order that fills the index from a file no suite reaches.
@@ -78,8 +82,10 @@ was doing the same work thousands of times.
 
 | what | before | after | how |
 |---|---:|---:|---|
-| `redteam.py targets` (whole repo) | BEFORE_FULL | 15.2 s | one run each, before from a worktree of `origin/main` |
-| `redteam.py targets --under ventures/payapps` | 10.6 s | 3.2 s | under cProfile, one run each |
+| `redteam.py targets` (whole repo) | over 54 min (stopped unfinished) | 15.2 s | one run each, before from a worktree of `origin/main` |
+| `targets --under ventures/residential-takeoff` | 89.3 s | 0.5 s | one run each, same pair of trees |
+| `targets --under ventures/cmmc` | 56.2 s | 0.6 s | one run each |
+| `targets --under ventures/payapps` | 21.5 s | 1.0 s | one run each |
 | `uninstalled_apps()` | 21.95 s | 0.72 s | one call each, same process shape |
 | `unittest discover -s prompts` | 45.0 / 43.4 s | 18.9 / 18.9 s | interleaved, two each (before in the worktree) |
 
