@@ -139,7 +139,7 @@ ${PRODUCT_CARD_CSS}`;
 
 const DISCLAIMER = `<p>Product descriptions say what each product is for and whether it is live. Anything marked
   “in development” or “long-term” is not for sale yet, and nothing here is a promise of a feature, a price or a date. Free tools and
-  open designs are provided as-is, with no warranty of any kind, and are not legal, tax, accounting, engineering or professional advice.
+  designs are provided as-is, with no warranty of any kind, and are not legal, tax, accounting, engineering or professional advice.
   Questions: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>`;
 
 function page({ toRoot, current, slug, title, description, canonical, crumbs, body, jsonLd }) {
@@ -208,8 +208,8 @@ ${renderProductGrid(software, { toRoot, published })}
 </section>
 <section class="band" id="hardware" aria-labelledby="hardware-h">
 <h2 id="hardware-h">Hardware</h2>
-<p class="band-lede">Open designs for machines that take routine physical work off a crew. Each has CAD, firmware and a parts list in the open.
-Nothing has been physically built or tested yet, and a manufactured product is a long-term plan. More on each design's stage: <a href="${esc(toRoot)}hardware/">open hardware for businesses</a>.</p>
+<p class="band-lede">Our designs for machines that take routine physical work off a crew, each with CAD, firmware and a parts list. They are closed (all rights reserved): a manufacturer can license one with its production setup, or we will make it ourselves.
+Nothing has been physically built or tested yet, and a manufactured product is a long-term plan. More on each design's stage: <a href="${esc(toRoot)}hardware/">hardware designs for businesses</a>.</p>
 ${renderProductGrid(hardware, { toRoot, published })}
 </section>
 <section class="band" id="yours" aria-labelledby="yours-h">

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderHardwarePage, HARDWARE, HARDWARE_PATH, interestHref } from './hardware-page.mjs';
+import { renderHardwarePage, HARDWARE, HARDWARE_PATH, interestHref, licenceHref } from './hardware-page.mjs';
 import { renderHubSitemap } from './build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -29,12 +29,22 @@ test("each stage is still true: its README carries the evidence phrase", () => {
 
 test('the licences claimed are the licences committed', () => {
   for (const h of HARDWARE) {
-    // research/ stays MIT; ventures are FSL-1.1-MIT since 2026-11-24.
+    // research/ stays MIT; open ventures are FSL-1.1-MIT since 2026-11-24;
+    // the robot designs are closed, all rights reserved, since 2026-12-02.
     const research = h.repo.startsWith('research/');
     const lic = path.join(ROOT, research ? 'research/LICENSE' : `${h.repo}/LICENSE`);
-    assert.match(readFileSync(lic, 'utf8'), research ? /^MIT License/ : /^# Functional Source License, Version 1\.1, MIT Future License/, lic);
-    assert.match(h.licence, research ? /^MIT/ : /^FSL-1\.1-MIT/);
+    const want = research ? /^MIT License/ : h.closed ? /All rights reserved\./ : /^# Functional Source License, Version 1\.1, MIT Future License/;
+    assert.match(readFileSync(lic, 'utf8'), want, lic);
+    assert.match(h.licence, research ? /^MIT/ : h.closed ? /^All rights reserved/ : /^FSL-1\.1-MIT/);
   }
+});
+
+test('the closed robot designs offer licensing by email and no build-it-yourself licence', () => {
+  const closed = HARDWARE.filter((h) => h.closed);
+  assert.deepEqual(closed.map((h) => h.repo).sort(), ['ventures/open-floor-robots', 'ventures/open-robot-mower', 'ventures/open-tennis-robots']);
+  for (const h of closed) assert.ok(html.includes(licenceHref(h).replace(/&/g, '&amp;')), h.id);
+  assert.doesNotMatch(text, /Anyone may build and change these designs/);
+  assert.doesNotMatch(text, /published under the MIT licence/);
 });
 
 test('says plainly that nothing is built or for sale, and quotes no price, date or pre-order', () => {

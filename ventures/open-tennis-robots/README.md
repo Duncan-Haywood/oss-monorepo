@@ -1,7 +1,8 @@
-# Open Tennis Robots: DIY tennis ball machine with a moving catch net, and a tennis ball pickup robot
+# Tennis Robots: a tennis ball machine with a moving catch net, and a tennis ball pickup robot
 
-Open-source hardware and software for two robots that make solo and coached
-tennis practice better:
+A proprietary design by this project (CAD, firmware, parts list) for two
+robots that make solo and coached tennis practice better. Nothing has been
+built yet; the design is tested in simulation:
 
 - **Feeder with a moving catch net.** A ball machine with a two-wheel
   launcher (topspin, backspin, programmable drills). It tracks your return
@@ -15,14 +16,21 @@ tennis practice better:
 **Try the shot planner, the drill builder and the route demo in your browser:**
 https://marisstella.app/open-tennis-robots/
 
-Everything is FSL-1.1-MIT-licensed. You can build it, change it and use it.
-Selling it as a product is a Competing Use until each version turns MIT, two
-years after release; before then, ask for permission ([seller's guide](sell/README.md),
-including a one-command Amazon listing tool for when you may).
+**All rights reserved** ([LICENSE](LICENSE), from 2026-12-02). The source is
+visible in this repository, but no licence is granted: using, building,
+copying or selling the design needs a written licence from the copyright
+holder. The browser shot planner, drill builder and route demo stay free to
+try. Two routes: manufacturers and partners can ask to license the design and
+its production setup, and coaches and clubs can ask to hear when we make it,
+both at hello@marisstella.app. Earlier versions stay under the licence they
+were published with, at those commits; this notice covers the versions from
+2026-12-02 on. The [seller's guide](sell/README.md) and its
+listing tool are tooling for the licence holder (us, or a licensed
+manufacturer).
 
 ## Manufacture it
 
-**The collector is ready to manufacture.** A parametric CAD model in code
+**The collector is ready to manufacture** (for us or a licensed manufacturer). A parametric CAD model in code
 ([`cad/`](cad/README.md), build123d) generates the whole fab package. It
 is committed at
 [`manufacturing/collector-package.zip`](manufacturing/collector-package.zip),
@@ -100,8 +108,7 @@ netting.
 
 > **Status:** the collector is design v0.2 with a complete package; the
 > feeder is a v0.1 design. The physics, planners, tracker and firmware
-> logic are tested in simulation. No robot has been built yet. Builders:
-> please open issues with what you find.
+> logic are tested in simulation. No robot has been built yet.
 
 ## What's here
 
@@ -115,10 +122,13 @@ netting.
 | [`src/tennisbots/`](src/tennisbots/) | Python package for the Raspberry Pi: flight model, launcher aiming, tracker, catch planner, collector routing, path following, vision, serial protocol, listing tool |
 | [`firmware/esp32/`](firmware/esp32/README.md) | MicroPython motor-control firmware with watchdog, e-stop and bumper logic |
 | [`cad/`](cad/README.md), [`manufacturing/`](manufacturing/) | Parametric CAD (build123d) and the generated fab packages (DXF, STL, STEP, BOM, drawings) |
-| [`sell/`](sell/README.md) | How to sell builds legally, and the Amazon listing tool |
+| [`sell/`](sell/README.md) | Compliance checklist and Amazon listing tool for the licence holder |
 | `index.html`, `sim.mjs` | The browser simulator (a port of the Python model, tested against it) |
 
 ## Quick start (software)
+
+For this project's own development and for licence holders; running the
+software outside those needs a written licence ([LICENSE](LICENSE)).
 
 ```
 pip install "git+https://github.com/duncan-haywood/oss-monorepo#subdirectory=ventures/open-tennis-robots"
@@ -506,7 +516,7 @@ PYTHONPATH=src python3 -m tennisbots.fixtures          # regenerate fixtures aft
    returns (the main error source; see `tests/test_robots.py`).
 8. UWB or line-based localisation for the collector on unlit courts.
 9. An illustrated assembly guide (the collector's and the feeder's landed 2026-11-20, generated from the CAD)
-   and a kit for sellers.
+   and a kit for the licence holder.
 
 ### Known gaps (quality audit, 2026-11-08)
 
@@ -545,14 +555,14 @@ injury arising from its use. Read [`hardware/safety.md`](hardware/safety.md)
 before building.
 
 **Best-effort hosting, no SLA.** The web page is free and experimental and
-may move or go offline without notice. Clone the repository to keep a copy.
+may move or go offline without notice.
 
 **Privacy.** The web page runs entirely in your browser. Nothing is
 uploaded, and there are no accounts, cookies or analytics vendor. Anonymous
 feature counts stay in your browser's local storage and can be switched
 off on the page. The CLI sends nothing anywhere. The exception is
 `tennisbots listing types|submit --validate|--live`, which calls Amazon's
-API with the seller's own credentials.
+API with the licence holder's own seller credentials.
 
 Not affiliated with any ball machine maker, tennis brand, or Amazon.
 Sponsor the work: https://github.com/sponsors/Duncan-Haywood

@@ -30,7 +30,7 @@ test("JSON-LD parses and the FAQ matches the visible questions", () => {
 
 test("SEO basics", () => {
   const html = page("index.html");
-  assert.match(html, /<title>Open Floor Robots — build your own robot vacuum, robot mop/);
+  assert.match(html, /<title>Floor Robots — a robot vacuum, robot mop and vacuum-mop combo design/);
   assert.match(html, /<meta name="description" content="[^"]{80,}/);
   assert.match(html, /<link rel="canonical" href="\.\/index\.html">/);
   assert.match(html, /<meta property="og:title"/);
@@ -79,7 +79,29 @@ test("the manufacturing packages the page offers are committed next to it", () =
   }
 });
 
-// One-hop sibling links (platform/pages/siblings.mjs): the other open-hardware pages.
+// Closed 2026-12-02 (owner): the design is proprietary, all rights reserved.
+test("the page and docs describe a closed design truthfully", () => {
+  const LIC = "https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/open-floor-robots/LICENSE";
+  for (const f of ["index.html", "README.md", "llms.txt", "VENTURE.yaml", "pyproject.toml", "hardware/safety.md"]) {
+    const s = page(f)
+      .replace(/^#.*$/gm, (l) => (f === "VENTURE.yaml" ? "" : l)) // historical YAML comments
+      .replace(/earlier under MIT or FSL-1\.1-MIT stay under that licence/, "") // true history
+      .replace(/existing\s+open-source SLAM/g, ""); // someone else's project
+    assert.doesNotMatch(s, /open[- ]source|FSL|MIT licen[cs]e|your own brand|free to build|\bDIY\b|build your own/i, f);
+    assert.doesNotMatch(s, /Open Floor Robots|Open Tennis Robots/, f);
+  }
+  const html = page("index.html");
+  assert.match(html, /all rights reserved/i);
+  assert.match(html, /written licence/);
+  assert.match(html, /mailto:hello@marisstella\.app/);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(ld.name, "Floor Robots");
+  assert.equal(ld.license, LIC);
+  assert.match(ld.offers.description, /simulator/);
+  assert.match(page("pyproject.toml"), /license = \{text = "LicenseRef-AllRightsReserved"\}/);
+});
+
+// One-hop sibling links (platform/pages/siblings.mjs): the other hardware design pages.
 test("index links one hop to the mower and tennis sibling pages", () => {
   const html = page("index.html");
   assert.match(html, /href="\.\.\/open-robot-mower\/"/);

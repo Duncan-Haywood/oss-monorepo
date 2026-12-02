@@ -1,6 +1,6 @@
 # Parametric CAD and manufacturing packages
 
-Code-CAD for Open Floor Robots, built on [build123d](https://github.com/gumyr/build123d)
+Code-CAD for Floor Robots (all rights reserved; see [LICENSE](../LICENSE)), built on [build123d](https://github.com/gumyr/build123d)
 (OpenCascade). One command per robot turns the parameters into everything
 a fabricator needs:
 
@@ -70,5 +70,5 @@ the datasheet of the part you actually buy before cutting metal.
 Design v0.1 for all three builds; none has been built. Not yet modelled:
 the dock, wire routing, the charging contacts, sprung wheel suspension
 and the belt guard for the roller drive. The STEP/DXF normalisation, the
-deterministic zip and the drawing views are reused from the Open Tennis
+deterministic zip and the drawing views are reused from the Tennis
 Robots generator (`ventures/open-tennis-robots/cad`).

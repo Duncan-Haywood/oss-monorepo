@@ -6,7 +6,7 @@ Keep it free of dataclasses, f-string debugging and typing imports.
 
 Frame:  0xA5 | cmd | len | payload[len] | crc8(cmd, len, payload)
 All integers little-endian. CRC-8 polynomial 0x07, init 0x00.
-(The framing is the one Open Tennis Robots uses, so tools carry over.)
+(The framing is the one Tennis Robots design uses, so tools carry over.)
 """
 
 import struct

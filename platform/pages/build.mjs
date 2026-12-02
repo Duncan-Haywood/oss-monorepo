@@ -4202,10 +4202,12 @@ const CATEGORY_RULES = [
     // catch-all to 6: on the same axis, a thing to build from open files
     // (public-domain plan sets with DXF, IFC and a bill of materials).
     id: 'open-hardware',
-    title: 'Open hardware, robots & house plans',
+    // 2026-12-02: the robot designs closed (all rights reserved); the
+    // simulators stay free to try and the house plans stay open.
+    title: 'Hardware, robots & house plans',
     accent: '#7a4a12',
-    card: 'Things you can build and change: FSL-1.1-MIT-licensed robot CAD, firmware and simulators, and public-domain house plans.',
-    blurb: 'Things you can build and change: FSL-1.1-MIT-licensed robot CAD with laser-cut and 3D-print files, firmware, bills of materials and a browser simulator for each (a robot vacuum and mop, a robotic lawn mower, tennis ball robots), and a generator of public-domain house plans with drawings, IFC and DXF.',
+    card: 'Robot design simulators you can try free (the designs are ours, to license), and public-domain house plans.',
+    blurb: 'Browser simulators for our robot designs (a robot vacuum and mop, a robotic lawn mower, tennis ball robots), whose CAD, firmware and bills of materials are all rights reserved and available to license, and a generator of public-domain house plans with drawings, IFC and DXF.',
     test: (slug) => ['open-floor-robots', 'open-robot-mower', 'open-tennis-robots', 'open-house-plans'].includes(slug),
   },
   {
@@ -8305,7 +8307,7 @@ ${IN_DEVELOPMENT.map(([name, what]) => `        <li><strong>${escapeHtml(name)}<
       <ul>
         <li><strong>Agents.</strong> Scheduled agent sessions pick the next job from a written queue, build it, check it and merge it. What they did and why is in the repository; the <a href="${escapeHtml(`${toRoot}${UPDATES_PATH}`)}">updates page</a> summarises each week.</li>
         <li><strong>Open research.</strong> The <a href="${escapeHtml(`${toRoot}${RESEARCH_PATH}`)}">research projects</a> are published with their code, tests and limitations. New research is aimed at a product: a question gets studied because the answer goes into something a business will use.</li>
-        <li><strong>Open hardware designs.</strong> <a href="${escapeHtml(`${toRoot}${HARDWARE_PATH}`)}">Robot and house-plan designs for businesses</a> are published with their CAD, firmware and bills of materials, FSL-1.1-MIT licensed. They are at the design and simulation stage: nothing has been built and nothing physical is for sale. Real hardware products are a long-term goal.</li>
+        <li><strong>Hardware designs.</strong> <a href="${escapeHtml(`${toRoot}${HARDWARE_PATH}`)}">Robot and house-plan designs for businesses</a>: the robot designs (CAD, firmware, bills of materials) are ours, all rights reserved, to license to a manufacturer or make ourselves; the house plans stay open. They are at the design and simulation stage: nothing has been built and nothing physical is for sale. Real hardware products are a long-term goal.</li>
         <li><strong>Source available.</strong> The free tools and the hardware designs are FSL-1.1-MIT licensed: use them, change them or run your own copy for anything but a competing commercial product, and each version becomes MIT two years after release. The research is MIT licensed. The paid products are developed privately.</li>
       </ul>
 
@@ -13180,7 +13182,7 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
       : `- [Full text](${baseUrl}llms-full.txt): every tool with its complete description and the LLM docs a product ships; large (several hundred KB), fetch only when the index does not answer the question.`,
     `- [About and press kit](${baseUrl}${ABOUT_PATH}): who runs the company (one owner, AI agents), what is live and in development, how the free tools handle what you type (it stays in the browser${exceptions.length ? ', with a documented exception listed there' : ''}), the licence, and pre-written boilerplate for citing or linking to these tools.`,
     `- [Privacy Policy](${baseUrl}${PRIVACY_PATH}): what the site collects (request data seen by the host, Cloudflare${analyticsOn() ? '; cookieless Cloudflare Web Analytics' : ''}${counterOn() ? '; aggregate daily page counts on a first-party counter' : ''}; email and feedback you send), why, and your rights. The [Terms of Use](${baseUrl}${TERMS_PATH}) and [Cookie Policy](${baseUrl}${COOKIES_PATH}) sit beside it.`,
-    `- [Open hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. Every design is FSL-1.1-MIT licensed (MIT two years after release) and at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
+    `- [Hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. The robot designs are all rights reserved (to license to a manufacturer, or to make ourselves); the house plans stay FSL-1.1-MIT. Every design is at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
     // Full file only: the short index sits at its 50,000-byte cap (build.test.mjs).
     ...(full ? [`- [Pricing](${baseUrl}${PRICING_PATH}): the paid products sold on this site, each linked to its own plans and prices; the [Refund Policy](${baseUrl}${REFUNDS_PATH}) beside it: payment through Paddle as merchant of record; a full refund within 30 days of the first paid subscription payment (or of a one-off purchase).`] : []),
     ...(full ? [`- [Online sellers](${baseUrl}${ONLINE_SELLERS_PATH}): resellers on eBay, Etsy, Poshmark, Mercari, Whatnot, Depop: profit after fees, payouts, cost of goods, mileage, Schedule C; Seller Books (in development) and free tools.`] : []),

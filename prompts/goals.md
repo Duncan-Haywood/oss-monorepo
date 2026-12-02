@@ -202,6 +202,11 @@ together; where older directions below pull another way, these win.
   stay public as marketing. The research integrity rules below are unchanged,
   and the product claims only what the research showed. See
   `research/CLAUDE.md`.
+- **Hardware designs closed, 2026-12-02.** The owner, on the three robot
+  designs: "i think we close these either sell designs and product set up or
+  try to get products going ourselves. i don't mean stop them i mean close
+  them". They are all rights reserved, to license to a manufacturer or make
+  ourselves (`portfolio/monetization/hardware-closed.md`).
 - **Open hardware: real hardware companies, long term.** The owner: "the open
   hardware becomes long term goals for real hardware companies run entirely in
   an automated way outsourcing what is needed to be done physically such ad

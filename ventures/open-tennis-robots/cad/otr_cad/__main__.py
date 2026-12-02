@@ -31,7 +31,7 @@ def main(argv=None) -> int:
     if argv[:1] == ["fit-ring"]:
         return fit_ring(argv[1:])
     from .package import build          # build123d: not needed for fit-ring
-    ap = argparse.ArgumentParser(prog="otr_cad", description="Build a manufacturing package for an Open Tennis Robots machine.")
+    ap = argparse.ArgumentParser(prog="otr_cad", description="Build a manufacturing package for a Tennis Robots machine.")
     ap.add_argument("robot", choices=["collector", "feeder"])
     ap.add_argument("--out", default=None)
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",

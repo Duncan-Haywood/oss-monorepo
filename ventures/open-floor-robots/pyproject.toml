@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "floorbots"
 version = "0.1.0"
-description = "Open-source robot vacuum, robot mop and vacuum-mop combo: coverage planner, noisy coverage simulation, battery and dock planning, fan and mop-water sizing, ESP32 protocol"
+description = "Floor Robots (proprietary, all rights reserved; unbuilt, simulation-tested design): robot vacuum, robot mop and vacuum-mop combo coverage planner, noisy coverage simulation, battery and dock planning, fan and mop-water sizing, ESP32 protocol"
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "FSL-1.1-MIT"}
+license = {text = "LicenseRef-AllRightsReserved"}
 keywords = ["robot vacuum", "robot mop", "coverage path planning", "boustrophedon", "open hardware", "raspberry pi", "esp32"]
 classifiers = [
   "Programming Language :: Python :: 3",

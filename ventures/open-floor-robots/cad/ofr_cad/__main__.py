@@ -8,7 +8,7 @@ from .params import VARIANTS, Robot
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="ofr_cad", description="Build a manufacturing package for an Open Floor Robots variant.")
+    ap = argparse.ArgumentParser(prog="ofr_cad", description="Build a manufacturing package for a Floor Robots variant.")
     ap.add_argument("variant", choices=VARIANTS)
     ap.add_argument("--out", default=None)
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",

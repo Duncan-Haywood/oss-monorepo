@@ -13,7 +13,7 @@ from . import ballistics as bl
 from . import catcher, collector, court, launcher, listing
 
 DISCLAIMER = (
-    "No warranty. Provided free and as-is, without warranty of any kind. Not engineering or "
+    "No warranty. Provided as-is, without warranty of any kind. Not engineering or "
     "safety advice; you are responsible for verifying every output and for building and "
     "operating any machine safely. Ball launchers and moving robots can injure people."
 )
@@ -298,8 +298,8 @@ def cmd_listing(a: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="tennisbots", description="Open-source tennis robots: plan shots, size the "
-                                "catch net, route the ball collector.", epilog=DISCLAIMER)
+    p = argparse.ArgumentParser(prog="tennisbots", description="Tennis Robots (proprietary design, all rights reserved): plan "
+                                "shots, size the catch net, route the ball collector.", epilog=DISCLAIMER)
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -399,7 +399,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--waypoints", action="store_true")
     s.set_defaults(func=cmd_collect)
 
-    s = sub.add_parser("listing", help="sell a build: Amazon listing from a seller config (your own account)")
+    s = sub.add_parser("listing", help="for the licence holder: Amazon listing from a seller config (your own account)")
     s.add_argument("action", choices=["build", "types", "submit"])
     s.add_argument("config", help="seller JSON (see sell/seller.example.json)")
     s.add_argument("-o", "--out", help="build: write the listing JSON here")
