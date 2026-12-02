@@ -19,6 +19,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   invoice that passes; whether plateformes agréées accept VATEX-EU-79-C is unmeasured; Z with a reason (BR-Z-10)
   still official-only; the expert-comptable review list does not yet rerun this bench; native French read.
 
+
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
 - Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
   `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
   UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,

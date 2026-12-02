@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVNWrW1gbEEDZoPNkmS",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:55:43Z",
+  "ended": "2026-12-01T20:11:09Z",
+  "wall_minutes": 15.75,
+  "tokens_in": 22898134,
+  "tokens_out": 68844,
+  "cost_usd": 7.8145,
+  "tool_calls": 137,
+  "task": "bet #6 suite step 3 / payapps: keep the takeoff plan on the estimate and re-run it without a file (takeoff-plan-on-job)",
+  "projects": [
+    "payapps",
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21157",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 24,
+  "outcome": "success",
+  "errors": [
+    "planlist.test.mjs first drafts used plans the takeoff refuses (a wall typed shorter than its openings, a dormer missing eaveHeight); fixed the fixtures, not the code",
+    "a worker test assumed a non-member gets 403 on another org's route; it is 404 ('Organization not found'), test corrected"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "suite step 2 says the engine package waits on the owner, and a cross-venture alias would break the payapps deploy (sparse checkout of ventures/payapps alone); found only by reading priv-payapps-deploy.yml. A vendored copy with a parity test (the lien-calculator pattern) was the way through."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "--bets 'Start here' pointed at another bet #6 front-door page (10 merged, 3 open); the ROADMAP's suite 'Still to do' line was a better product slice, but --bets surfaces only 'Not done:' text, not 'Still to do'."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/migrations",
+      "issue": "three open PRs (21150, 21095, 21044) also take migration 0124; nothing reserves a number, so whichever lands second renumbers by hand."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "two runs fixed the same estimate-import bug (members rows) in parallel: claims cover the slug, not a bug found on the way; the merge took main's fix."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "took a product slice (the hand-off between bets #6 and #1) instead of the 'Start here' front-door page for bet #6",
+      "did": "built takeoff-plan-on-job across both ventures",
+      "result": "feature with 24 tests; extended the existing customer post rather than a new one"
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "why": "'engine as a package' waits on the owner; copying the 23 modules into payapps with a sync script and a byte-parity test needs no new package and keeps the deploy's sparse checkout working",
+      "did": "scripts/sync-takeoff.mjs, src/shared/takeoff-vendor-parity.test.ts, payapps-ci sparse checkout",
+      "result": "payapps build ok, lazy 106 KB gz chunk"
+    },
+    {
+      "file": "ventures/residential-takeoff (both editions)",
+      "why": "planlist.mjs is added to the paid edition only, the one the suite consumes",
+      "did": "noted as Not done in the payapps ROADMAP",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-26-subcontractor-estimate-to-schedule-of-values.md (extended)",
+    "ventures/payapps/apps/payapps/ROADMAP.md",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md and README.md"
+  ],
+  "goal": "$10k MRR: the takeoff (bet #6) as the suite's (bet #1) estimating module",
+  "notes": "Local checks: payapps biome ci clean (29 pre-existing warnings), typecheck clean, test:unit 228 files/2302 tests pass, worker estimates + estimate-takeoff-plan 17 pass, build ok (planlist chunk 315.9 KB / 106 KB gz). residential-takeoff run_venture_tests 1785 tests pass plus site page checks. I also found the takeoff list's 'Members cut from those boards' rows coming into estimates as $0 material lines, but takeoff-to-estimate landed the same fix (plus measurement rows) on main during this run, so the merge took main's version and dropped mine.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bd4ad13f-cff3-5022-9047-f41d5a73d042",
+    "transcripts": 1,
+    "first": "2026-12-01T19:55:43Z",
+    "last": "2026-12-01T20:11:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 130,
+        "input": 248,
+        "output": 68844,
+        "thinking": 13186,
+        "cache_read": 22659803,
+        "cache_write_5m": 0,
+        "cache_write_1h": 238083,
+        "api_equivalent_usd": 7.8145,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 130,
+      "input": 248,
+      "output": 68844,
+      "thinking": 13186,
+      "cache_read": 22659803,
+      "cache_write_5m": 0,
+      "cache_write_1h": 238083,
+      "api_equivalent_usd": 7.8145,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.99,
+    "tool_calls": 137,
+    "tools": {
+      "Bash": 135,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.75,
+      "active_minutes": 15.75,
+      "model_minutes": 11.24,
+      "tool_minutes": 4.5,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 14.0,
+      "basis": "a senior full-stack dev: pure takeoff entry with CLI parity tests, D1 table+routes+tenant tests, browser re-run UI and tests, vendoring script and CI wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1400.0
+    },
+    "leverage": 179.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
