@@ -72,3 +72,11 @@ test("the sample payouts load from the page and the account list defaults to the
   assert.match(html, /sampleReport/);
   assert.match(html, /mappingText\(\)/);
 });
+
+test("the orders export input is labelled, wired to validate and explained (quality fix 2026-12-02)", () => {
+  const html = page("index.html");
+  assert.match(html, /<label for="orders-file">/);
+  assert.match(html, /orders: ordersText \|\| undefined/);
+  assert.match(html, /Sales tax and shipping:<\/strong>/);
+  assert.doesNotMatch(html, /are not split out\)/);
+});

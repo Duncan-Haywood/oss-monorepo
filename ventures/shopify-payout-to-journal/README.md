@@ -33,6 +33,16 @@ node --test ventures/shopify-payout-to-journal/
 
 FSL-1.1-MIT. See `LICENSE`.
 
+## Sales tax and shipping
+
+The payout export's Amount is the whole order payment. Add Shopify's orders export (Orders > Export)
+as the optional second file and each charge is matched to its order by number: the order's Taxes are
+credited to Sales Tax Payable and its Shipping to shipping income instead of Sales. A charge for the
+full order total takes the order's figures exactly; refunds and part payments take them in proportion
+to the order total (exact for a full refund, an estimate for a partial one); chargebacks are not split;
+charges with no order in the file stay whole in Sales and are listed. `sampleOrders()` in `calc.mjs`
+is the worked example the tests check by hand.
+
 ## No warranty
 
 This tool is free and as-is. It is not legal, financial, tax or professional

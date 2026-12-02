@@ -140,3 +140,17 @@ test("a Stripe Balance all-transactions export is detected as Stripe and proves 
   assert.equal(by.refunds, 2000);
   assert.equal(by.sales, -10000);
 });
+
+// Quality defect (2026-12-01-sales-export-to-journal-reaudit.json #0): Shopify sales tax was booked to Sales.
+import { sampleOrders } from "./engines/shopify.mjs";
+test("a Shopify orders export splits tax out of sales through the hub, and never changes detection", () => {
+  const text = sampleReport("shopify");
+  const plain = convert(text), split = convert(text, { orders: sampleOrders() });
+  assert.equal(split.platform.id, "shopify");
+  assert.deepEqual(split.detection.ranked, plain.detection.ranked);
+  const tax = split.result.journals.flatMap((j) => j.lines).filter((l) => l.category === "tax").reduce((a, l) => a + l.credit - l.debit, 0);
+  assert.equal(tax, 4823); // 9.99 + 3.00 + 1.75 + 34.99 + 1.50 - 3.00 refunded, by hand from sampleOrders()
+  assert.deepEqual(split.result.journals.map((j) => j.clearing), plain.result.journals.map((j) => j.clearing));
+  // a bad orders file must not cost Shopify the detection
+  assert.equal(convert(text, { orders: "foo,bar\n1,2\n" }).platform.id, "shopify");
+});

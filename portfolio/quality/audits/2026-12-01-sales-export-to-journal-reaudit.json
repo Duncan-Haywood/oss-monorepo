@@ -233,7 +233,8 @@
       "what": "Shopify and Stripe payout exports carry no tax or shipping amount, so sales tax the seller must remit is credited to Sales; documented on the page, but a bookkeeper must still split the liability by hand (needs the order export as a second input)",
       "where": "ventures/shopify-payout-to-journal/calc.mjs:1",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21356"
     },
     {
       "severity": "low",
@@ -251,7 +252,8 @@
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21356"
   ],
   "verdict": "On arrival the hub still missed the bar on correctness and verification (2 each): the engines were unchanged since this morning's census, and three of its wrong outputs reproduced (a Stripe Balance export read as Gumroad, Etsy ad and label rows booked as fees, Amazon Cost of Advertising rows uncategorised), while the census's two overclaims and the README command had been closed by PR #20976, so claims is now 3. PR #21206 fixes all four open medium/low engine and test defects with tests that fail on the old code; it does not touch the sales-tax scope gap or the Xero account-code default. Scores are the arrival state; a later round should re-score correctness and verification."
 }

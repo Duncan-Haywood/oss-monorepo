@@ -14,10 +14,18 @@
 // Rows no rule recognises are never dropped: they land in an "uncategorised" line and
 // are reported, so the journal still equals the net.
 //
+// The payout export's Amount is the whole order payment: sales tax the seller must remit and
+// shipping charged to the customer are inside it. An optional second file, Shopify's orders export
+// (Orders > Export), carries each order's Taxes and Shipping; given it, a charge whose Order matches
+// is split into Sales, Sales Tax Payable and Shipping Income. Refunds are split in the same
+// proportions as their order, which is exact for a full refund and an estimate for a partial one.
+//
 // Everything is integer cents. Nothing here touches the network or the DOM.
 
 export const CATEGORIES = {
   sales: { label: "Order payments (gross)", account: "Shopify Sales" },
+  tax: { label: "Sales tax collected (from the orders export)", account: "Sales Tax Payable" },
+  delivery: { label: "Shipping charged to customers (from the orders export)", account: "Shopify Shipping Income" },
   refunds: { label: "Refunds", account: "Shopify Refunds" },
   disputes: { label: "Chargebacks and dispute fees", account: "Shopify Chargebacks" },
   shipping: { label: "Shipping labels bought in Shopify", account: "Shopify Shipping Labels" },
@@ -168,6 +176,69 @@ export function parsePayouts(text, opts = {}) {
   return { payouts, findings, summary: { rows, payouts: payouts.length } };
 }
 
+// Shopify's orders export: one row per line item, the order's Name ("#1041") repeated on every
+// row and its totals (Subtotal, Shipping, Taxes, Total) on the first. Fields can hold quoted line
+// breaks (addresses, notes), so this reads records, not lines.
+function csvRecords(text, d) {
+  const recs = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === d) { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); recs.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur !== "" || row.length) { row.push(cur); recs.push(row); }
+  return recs.filter((r) => r.some((c) => c.trim()));
+}
+export const orderKey = (s) => String(s ?? "").trim().replace(/^#/, "").toLowerCase();
+
+// -> { orders: Map(orderKey -> { name, total, tax, shipping, line }), findings }
+export function parseOrders(text) {
+  const findings = [];
+  const add = (severity, title, detail, line) => findings.push({ severity, title, detail, line: line || 0 });
+  const orders = new Map();
+  const body = String(text || "").replace(/^\uFEFF/, "");
+  if (!body.trim()) return { orders, findings };
+  const firstLine = body.split(/\r?\n/).find((l) => l.trim()) || "";
+  const d = (firstLine.match(/\t/g) || []).length > (firstLine.match(/,/g) || []).length ? "\t" : ",";
+  const recs = csvRecords(body, d);
+  const head = recs[0].map(norm);
+  const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  const I = { name: col("name", "order", "order-name"), total: col("total"), tax: col("taxes", "tax", "total-tax"), shipping: col("shipping", "shipping-charged") };
+  if (I.name < 0 || I.total < 0 || (I.tax < 0 && I.shipping < 0)) {
+    add("error", "The orders file does not look like a Shopify orders export", "It needs Name, Total and Taxes (or Shipping) columns. In Shopify admin open Orders, choose Export, and pick a CSV for Excel or plain CSV file. The payout was journalled without a tax split.", 1);
+    return { orders, findings };
+  }
+  for (let r = 1; r < recs.length; r++) {
+    const cells = recs[r], get = (k) => (I[k] >= 0 ? (cells[I[k]] ?? "").trim() : "");
+    const key = orderKey(get("name"));
+    if (!key || orders.has(key)) continue; // later rows of an order are its other line items
+    const totalS = get("total");
+    if (totalS === "") continue; // a line-item row whose order row came earlier in a different sort
+    const total = parseAmount(totalS), tax = get("tax") === "" ? 0 : parseAmount(get("tax")), shipping = get("shipping") === "" ? 0 : parseAmount(get("shipping"));
+    if ([total, tax, shipping].some(Number.isNaN)) { add("error", `Order ${get("name")}: Total, Taxes or Shipping is not a number`, "That order is left out of the tax split; its payment stays in Sales.", r + 1); continue; }
+    if (tax + shipping > total && total > 0) { add("warning", `Order ${get("name")}: tax and shipping exceed the order total`, "That order is left out of the tax split; its payment stays in Sales.", r + 1); continue; }
+    orders.set(key, { name: get("name"), total, tax, shipping, line: r + 1 });
+  }
+  if (!orders.size) add("warning", "No orders read from the orders file", "The header was read but no row carried an order Name and Total.", 1);
+  return { orders, findings };
+}
+
+// The tax and shipping inside one payout row, from its order. Charges for the whole order total
+// take the order's figures exactly; any other amount (split tender, partial capture, refund) takes
+// them in proportion to the order total.
+export function orderSplit(row, category, orders) {
+  const none = { tax: 0, shipping: 0, match: null };
+  if (!orders || !orders.size || (category !== "sales" && category !== "refunds")) return none;
+  const o = orders.get(orderKey(row.id));
+  if (!o || !o.total) return { ...none, match: "unmatched" };
+  if (category === "sales" && row.gross === o.total) return { tax: o.tax, shipping: o.shipping, match: "exact" };
+  const share = (x) => Math.round((x * row.gross) / o.total);
+  return { tax: share(o.tax), shipping: share(o.shipping), match: "pro-rata" };
+}
+
 // ---- categorising ------------------------------------------------------------
 
 const FEE_CATS = /^(fee|.*_fee|.*_fees|.*_cost|.*_costs|app_fee|referral_fee|tax|vat|billing|currency_conversion|fx)$/;
@@ -192,6 +263,8 @@ export function buildJournals(payouts, opts = {}) {
   const split = opts.split || "month";
   const findings = [];
   const journals = [];
+  const orders = opts.orderMap || null;
+  const tally = { exact: 0, "pro-rata": 0, unmatched: 0, tax: 0, shipping: 0, unmatchedIds: [] };
   for (const s of payouts) {
     const sum = s.rows.reduce((a, r) => a + r.net, 0);
     const cur = s.currency || "USD";
@@ -209,7 +282,12 @@ export function buildJournals(payouts, opts = {}) {
       if (!periods.has(ym)) periods.set(ym, new Map());
       const m = periods.get(ym);
       const add = (k, amt) => { if (!amt) return; const e = m.get(k) || { net: 0, count: 0 }; e.net += amt; e.count++; m.set(k, e); };
-      add(categoryOf(r), r.gross);
+      const cat = categoryOf(r), sp = orderSplit(r, cat, orders);
+      if (sp.match) { tally[sp.match]++; if (sp.match === "unmatched" && cat === "sales") tally.unmatchedIds.push(r.id || `line ${r.line}`); }
+      tally.tax += sp.tax; tally.shipping += sp.shipping;
+      add(cat, r.gross - sp.tax - sp.shipping);
+      add("tax", sp.tax);
+      add("delivery", sp.shipping);
       add("fees", -r.fee);
     }
     if (undated) findings.push({ severity: "warning", title: `${undated} row${undated === 1 ? "" : "s"} in payout ${s.id} had no created date`, detail: "They were placed in the payout's final month.", line: 0 });
@@ -232,6 +310,11 @@ export function buildJournals(payouts, opts = {}) {
     const unknown = s.rows.filter((r) => categoryOf(r) === "uncategorised");
     if (unknown.length) findings.push({ severity: "warning", title: `Payout ${s.id} has ${unknown.length} item${unknown.length === 1 ? "" : "s"} no rule recognised`, detail: `${[...new Set(unknown.map((r) => r.cat || r.desc))].slice(0, 5).join(", ")}. They are journalled to "${mapping.uncategorised}" so the journal still equals the net. Review them and reclassify by hand if needed.`, line: unknown[0].line });
   }
+  if (orders && orders.size) {
+    const cur = payouts[0]?.currency || "USD";
+    findings.push({ severity: "info", title: `Orders export applied: ${money(tally.tax, cur)} sales tax and ${money(tally.shipping, cur)} shipping moved out of Sales`, detail: `${tally.exact} charge${tally.exact === 1 ? "" : "s"} matched an order's total exactly${tally["pro-rata"] ? `; ${tally["pro-rata"]} refund or part-payment row${tally["pro-rata"] === 1 ? " was" : "s were"} split in proportion to the order's tax and shipping share, which is exact for a full refund and an estimate for a partial one (check those against the refund in Shopify)` : ""}. Tax is credited to "${mapping.tax}", a liability, not revenue.`, line: 0 });
+    if (tally.unmatchedIds.length) findings.push({ severity: "warning", title: `${tally.unmatchedIds.length} charge${tally.unmatchedIds.length === 1 ? "" : "s"} had no order in the orders export`, detail: `${tally.unmatchedIds.slice(0, 8).join(", ")}${tally.unmatchedIds.length > 8 ? ", ..." : ""}. Their tax and shipping stay in "${mapping.sales}". Export orders covering the payout's dates (an order paid out in October may have been placed in September).`, line: 0 });
+  }
   return { journals, findings };
 }
 
@@ -247,10 +330,12 @@ export function reconciliation(payouts, journals) {
   });
 }
 
+// opts.orders: the text of a Shopify orders export, optional; it splits tax and shipping out of Sales.
 export function validate(text, opts = {}) {
   const p = parsePayouts(text, opts);
-  const b = buildJournals(p.payouts, opts);
-  const findings = [...p.findings, ...b.findings];
+  const o = opts.orders ? parseOrders(opts.orders) : { orders: null, findings: [] };
+  const b = buildJournals(p.payouts, { ...opts, orderMap: o.orders });
+  const findings = [...p.findings, ...o.findings, ...b.findings];
   const order = { error: 0, warning: 1, info: 2 };
   findings.sort((a, b2) => order[a.severity] - order[b2.severity]);
   return { payouts: p.payouts, journals: b.journals, findings, reconciliation: reconciliation(p.payouts, b.journals), summary: { ...p.summary, journals: b.journals.length } };
@@ -354,4 +439,18 @@ export function sampleBrokenReport() {
   const items = SAMPLE_ITEMS.filter((r) => r[1] !== "shipping_label");
   items.push(["2026-10-06", "mystery_item", 1.23, 0, "#1099"], ["2026-10-06", "charge", "12..5", 0, "#1098"]);
   return buildReport({ items, totalOverride: total, withPayoutRow: true });
+}
+
+// A Shopify orders export for the sample payout's orders (Name, totals on each order's first row, a
+// second line-item row for #1044 with blank totals). Made up, like the payout.
+export function sampleOrders() {
+  return [
+    "Name,Email,Financial Status,Paid at,Currency,Subtotal,Shipping,Taxes,Total,Lineitem quantity,Lineitem name,Lineitem price,Billing Address1",
+    "#1041,a@example.com,paid,2026-09-28 11:59:00 -0400,USD,112.00,8.00,9.99,129.99,1,Canvas tote,112.00,\"1 Main St\"",
+    "#1042,b@example.com,refunded,2026-09-29 11:59:00 -0400,USD,42.00,4.00,3.00,49.00,1,Mug,42.00,\"2 Main St\"",
+    "#1043,c@example.com,paid,2026-09-30 11:59:00 -0400,USD,17.25,0.00,1.75,19.00,1,Sticker pack,17.25,\"3 Main St\"",
+    "#1044,d@example.com,paid,2026-10-01 11:59:00 -0400,USD,400.00,15.00,34.99,449.99,1,Desk lamp,350.00,\"4 Main St\nUnit 2\"",
+    "#1044,d@example.com,,,,,,,,1,Bulb,50.00,",
+    "#1045,e@example.com,paid,2026-10-02 11:59:00 -0400,USD,17.50,0.00,1.50,19.00,1,Sticker pack,17.50,\"5 Main St\"",
+  ].join("\n") + "\n";
 }
