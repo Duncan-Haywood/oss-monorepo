@@ -3,7 +3,8 @@
 // and the subcontracts on open jobs (typed on each job's cost page) with no current general
 // liability or workers' compensation certificate. Editors add, change, archive and delete; every
 // member reads. A request email per sub opens in the user's own email program. Also a one-line note
-// on the Projects page while a gap is open.
+// on the Projects page while a gap is open. Below them, the subs' W-9s and licenses
+// (components/sub-documents.tsx).
 
 import type { ProjectDto, SubCertificateDto } from "@shared/api/types";
 import { dayWord } from "@shared/day-word";
@@ -30,6 +31,7 @@ import { ErrorText } from "../components/error";
 import { parseLimit } from "../components/insurance-requirements";
 import { KnownVendorHint } from "../components/known-vendor";
 import { meQuery } from "../components/layout";
+import { SubDocumentsSection } from "../components/sub-documents";
 import { api, orgPath } from "../lib/api";
 
 // The dashboard note and the shared query live with the other compliance alerts, so the org page
@@ -601,6 +603,13 @@ export function SubInsurancePage() {
           )}
         </section>
         {gaps.length > 0 && <GapsSection gaps={gaps} items={items} company={company} />}
+        <SubDocumentsSection
+          orgId={orgId}
+          canEdit={canEdit}
+          company={company}
+          certificateVendors={items.map((c) => c.vendor)}
+          certificateEmails={items.map((c) => ({ vendor: c.vendor, email: c.email }))}
+        />
       </div>
       {canEdit && (
         <section className="card space-y-2">

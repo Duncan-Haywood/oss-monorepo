@@ -4351,7 +4351,35 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
+  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses (done
+  2026-12-01, part 6).
+- Subcontractors' W-9s and licenses, part 6 (2026-12-01, every plan,
+  subcontractor-compliance-documents-sub-w9-licenses): the last "Not done" of parts 1 and 5. A
+  "W-9s and licenses" section on `/orgs/:orgId/sub-insurance` keeps each lower-tier sub's W-9 (the
+  date it was signed or received and notes, never the tax ID: a number or an expiry on a W-9 is
+  refused, and turning a numbered license into a W-9 is refused until the number is cleared) and its
+  contractor licenses (name or class, number, state or board, issue and expiry dates, an email for
+  requests). Every sub with a subcontract on an open job (the insurance check's input, names matched
+  by `vendorKey`) with no active W-9 is listed under "To collect", one row a sub naming every job;
+  a license with an expiry date that has expired or expires within 30 days is listed too (the latest
+  expiry of a same-state, same-name license decides, so an unarchived old copy is quiet). A sub with
+  no license is never flagged: which trades need one depends on the state. "Email a request" opens
+  the contractor's own mail with the W-9 asked for through a secure route (it carries the tax ID)
+  and the renewed licenses, addressed to the email typed on the sub's documents or certificates. A
+  vendor merge renames the documents too. Endpoints `GET/POST /api/orgs/:orgId/sub-documents`,
+  `PATCH/DELETE .../:id` (editors; viewers read); rules `src/shared/sub-documents.ts`, service
+  `services/sub-documents.ts`, component `src/client/components/sub-documents.tsx`, table
+  `sub_documents` (migration 0127; in the company export by its `org_id`). Privacy policy version
+  2026-12-01.6 names the new data. Why: a W-9 gives the contractor the TIN it needs for each sub's
+  1099-NEC, and the IRS's Form W-9 instructions say a payer without one may have to apply backup
+  withholding, so the W-9 is collected before the first payment, not in January; a sub's lapsed
+  license is what an owner's or GC's audit finds. COI and vendor-compliance tools small GCs pay
+  for collect both beside the insurance certificate. Tests: `src/shared/sub-documents.test.ts`
+  (status, one row a sub, spellings, archived, renewed license, the email),
+  `test/worker/sub-documents.test.ts` (flow, closed jobs, W-9 refusals, vendor merge, roles, two
+  companies). Not done, if people ask: the missing W-9s in the weekly email and on the job-cost
+  page's pay warning, files kept with each W-9 or license (a signed W-9 file needs the consent the
+  company W-9 file has), and the 1099-NEC totals per sub from the job costs.
 
 ## Must do before a public launch
 

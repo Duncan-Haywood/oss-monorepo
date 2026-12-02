@@ -1,5 +1,6 @@
 // The company's subs and suppliers (/api/orgs/:orgId/vendors): every spelling saved on its jobs'
-// purchase orders and subcontracts, cost entries and sub certificates, and on its open (draft and
+// purchase orders and subcontracts, cost entries and sub certificates (a merge also renames the
+// subs' W-9s and licenses), and on its open (draft and
 // sent) estimates' bid lines, grouped by company (src/shared/vendor-spellings.ts), and the merge that
 // rewrites two spellings of one company as one. Won and lost estimates keep their lines as bid: a won
 // bid's names already went to its job's commitments, which the merge rewrites.
@@ -21,6 +22,7 @@ import {
   jobCostCommitments,
   jobCostEntries,
   subCertificates,
+  subDocuments,
 } from "../../db/schema";
 import { badRequest } from "../../lib/errors";
 import { orgPlan } from "../billing";
@@ -125,7 +127,12 @@ async function storedSpellings(
 ): Promise<string[]> {
   const want = new Set(names);
   const raw = new Set<string>();
-  for (const table of [jobCostCommitments, jobCostEntries, subCertificates] as const) {
+  for (const table of [
+    jobCostCommitments,
+    jobCostEntries,
+    subCertificates,
+    subDocuments,
+  ] as const) {
     const rows = await ctx.db
       .selectDistinct({ vendor: table.vendor })
       .from(table)
@@ -205,6 +212,12 @@ export async function mergeVendorSpellings(
       .update(subCertificates)
       .set({ vendor: plan.into, updatedAt: now })
       .where(and(eq(subCertificates.orgId, orgId), inArray(subCertificates.vendor, slice))),
+    // Subs' W-9s and licenses follow the name too (not counted in the result: they are papers
+    // about the sub, not money or certificates).
+    ctx.db
+      .update(subDocuments)
+      .set({ vendor: plan.into, updatedAt: now })
+      .where(and(eq(subDocuments.orgId, orgId), inArray(subDocuments.vendor, slice))),
     ctx.db
       .update(estimateLines)
       .set({ vendor: plan.into })

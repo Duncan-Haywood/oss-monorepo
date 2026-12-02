@@ -97,7 +97,7 @@ async function jobsOf(ctx: AppContext, orgId: string) {
 }
 
 /** The lower-tier subcontracts on the company's open jobs. */
-async function openSubcontracts(
+export async function openSubcontracts(
   ctx: AppContext,
   orgId: string,
   jobs: { id: string; name: string; status: string }[],

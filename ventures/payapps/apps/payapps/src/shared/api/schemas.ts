@@ -71,6 +71,7 @@ import {
   MAX_SCHEDULE_ACTIVITIES,
   MAX_SHIFT_WORKDAYS,
 } from "../schedule";
+import { SUB_DOCUMENT_KINDS } from "../sub-documents";
 import {
   MAX_SUBMITTAL_DAYS,
   MAX_SUBMITTALS_PER_JOB,
@@ -1349,6 +1350,31 @@ export const updateSubCertificateSchema = z
     kind: z.enum(INSURANCE_KINDS).optional(),
     expiresOn: isoDate.optional(),
     ...subCertificateFields,
+    archived: z.boolean().optional(),
+  })
+  .strict();
+/** A sub-subcontractor's W-9 or license (src/shared/sub-documents.ts). */
+const subDocumentFields = {
+  email: optEmail,
+  label: optText(120),
+  number: optText(100),
+  jurisdiction: optText(60),
+  receivedOn: isoDate.nullish(),
+  expiresOn: isoDate.nullish(),
+  notes: optText(2000),
+};
+export const subDocumentSchema = z
+  .object({
+    vendor: z.string().trim().min(1, "Enter the subcontractor's name").max(200),
+    kind: z.enum(SUB_DOCUMENT_KINDS),
+    ...subDocumentFields,
+  })
+  .strict();
+export const updateSubDocumentSchema = z
+  .object({
+    vendor: z.string().trim().min(1).max(200).optional(),
+    kind: z.enum(SUB_DOCUMENT_KINDS).optional(),
+    ...subDocumentFields,
     archived: z.boolean().optional(),
   })
   .strict();

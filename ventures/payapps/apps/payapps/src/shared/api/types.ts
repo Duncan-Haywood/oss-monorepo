@@ -70,6 +70,7 @@ import type {
 } from "../schedule";
 import type { DelayLog } from "../schedule-delays";
 import type { SubCertificateGap } from "../sub-certificates";
+import type { SubDocumentGap, SubDocumentKind, SubDocumentStatus } from "../sub-documents";
 import type { SubmittalAction, SubmittalType } from "../submittals";
 import type {
   TmEquipmentLine,
@@ -1499,6 +1500,36 @@ export interface SubCertificateDto {
   status: "current" | "expiring" | "expired";
   daysLeft: number;
   updatedAt: string;
+}
+
+/** One sub-subcontractor W-9 or license (GET /api/orgs/:orgId/sub-documents). */
+export interface SubDocumentDto {
+  id: string;
+  vendor: string;
+  email: string | null;
+  kind: SubDocumentKind;
+  label: string | null;
+  /** License number; always null for a W-9 (its tax ID is never stored). */
+  number: string | null;
+  jurisdiction: string | null;
+  receivedOn: string | null;
+  expiresOn: string | null;
+  notes: string | null;
+  archived: boolean;
+  /** On the server's today (UTC); "on_file" for a W-9 or a license with no expiry date. */
+  status: SubDocumentStatus;
+  daysLeft: number | null;
+  updatedAt: string;
+}
+
+export interface SubDocumentListDto {
+  /** Active first, then archived; each by vendor, then kind. */
+  items: SubDocumentDto[];
+  /** Open-job subs with no W-9 on file, and licenses on file that have expired or are expiring. */
+  gaps: SubDocumentGap[];
+  /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
+  vendors: string[];
+  today: string;
 }
 
 export interface SubCertificateListDto {

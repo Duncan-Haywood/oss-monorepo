@@ -487,6 +487,7 @@ export const FEATURES: readonly Feature[] = [
       "A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown",
       "Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save",
       "The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it",
+      "Your own subs' W-9s and contractor licenses beside their certificates: every sub on an open job with no W-9 on file is listed before you pay them, with a request email drafted that asks for a secure way to send it, and a sub's license with an expiry date you type is flagged 30 days before it lapses. PayApps keeps the date a W-9 was signed, never the tax ID, and does not check a license with the state board",
       "It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney",
     ],
   },
