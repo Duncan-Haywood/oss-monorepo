@@ -3645,6 +3645,20 @@ nothing to copy. No customers yet. Paid plans are dark
   California (claimed separately), Georgia, Pennsylvania, Illinois and Connecticut (their sites
   refused or timed out through the proxy on 2026-11-27), New Jersey, Colorado and the rest.
 
+- Retainage caps, Montana and Nebraska (2026-12-02, retainage-caps-ne-ri, every plan): two more
+  rows in `RETAINAGE_CAPS`, 33 states, each read on the legislature's own site, text in
+  `ventures/pay-app-guides/sources/retainage-caps.txt`. Montana (Mont. Code Ann. § 18-2-316): 5% on
+  state, county, city and school district construction contracts, and the owner's rate is the most
+  the prime may hold from a sub (flows down); § 28-2-2110 sets the same for private jobs (in the
+  note). Nebraska (Neb. Rev. Stat. § 45-1204(1), the Construction Prompt Pay Act): 10%, then no
+  more than 5% of later payments once the scope is 50% complete with assurances, binding owners,
+  contractors and subs alike (flows down); political subdivisions and private owners, not State of
+  Nebraska contracts (§ 45-1202). The guide's table, the Montana and Nebraska bond pages (now with a
+  retainage section), the marketing site's count and the 2026-11-27 customer post (its table rebuilt
+  from the guide's 33 rows) follow. Rhode Island stays out for the reason already given (the slug
+  names it because it was the first candidate). Tried and not added: Wisconsin, Connecticut and New
+  Hampshire (the proxy refused their statute sites), Hawaii and Tennessee (403), Alaska (AS
+  36.90.250 sets interest on retainage, no cap). Tests in `public-jobs.test.ts`.
 - Retainage caps, Louisiana, Maryland, Colorado, Wyoming and New Jersey (2026-11-28,
   retainage-caps-co-la-md-ok, every plan): five more rows in `RETAINAGE_CAPS`, 31 states, each read on
   the state's own site (New Jersey from the Legislature's full-text statutes file). Louisiana (R.S.

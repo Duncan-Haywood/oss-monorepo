@@ -13,14 +13,14 @@
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
-//    checked against the cap in the 31 states the public guide lists.
+//    checked against the cap in the 33 states the public guide lists.
 //
 // Sources. Miller Act rules ported from ventures/pay-app-guides/millerbond.mjs (40 U.S.C. 3131 and
 // 3133 read on govinfo.gov and law.cornell.edu on 2026-11-25; J.W. Bateson Co. v. United States,
 // 434 U.S. 586 (1978)). Retainage caps from the table in
-// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 31
-// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the
-// 2026-11-28 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
+// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 33
+// states"), read on each legislature's own site on 2026-11-24, 2026-11-25, 2026-11-28 and 2026-12-02 (the
+// 2026-11-28 and 2026-12-02 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
 // rows were re-read from the statute page itself. Statutes change and have exceptions not modeled
 // here: every result carries its citation and link, and the panel says it is not legal advice.
 //
@@ -332,6 +332,16 @@ export const RETAINAGE_CAPS                               = {
     flowsDown: true,
     notes: "Formerly RSMo 34.057 (transferred 2022).",
   },
+  MT: {
+    name: "Montana",
+    citation: "Mont. Code Ann. \u00a7 18-2-316",
+    url: "https://archive.legmt.gov/bills/MCA/title_0180/chapter_0020/part_0030/section_0160/0180-0020-0030-0160.html",
+    cap: "5% if the contractor is performing by the terms of the contract",
+    capBps: 500,
+    flowsDown: true,
+    notes:
+      "Covers construction contracts of the state and its agencies, counties, cities and school districts. Private jobs: the same 5% cap and flow-down in \u00a7 28-2-2110, with retainage released on final acceptance of each separately priced portion of the work.",
+  },
   NC: {
     name: "North Carolina",
     citation: "N.C. Gen. Stat. § 143-134.1",
@@ -354,6 +364,19 @@ export const RETAINAGE_CAPS                               = {
     flowsDown: false,
     notes:
       "At 95% complete the governing body may pay up to 95% of what it has retained; the rest is paid when the architect or engineer approves. Retained money may be invested for the contractor's benefit. An estimate unpaid more than 30 days after approval earns interest (\u00a7 48-01.2-14).",
+  },
+  NE: {
+    name: "Nebraska",
+    citation: "Neb. Rev. Stat. \u00a7 45-1204(1)",
+    url: "https://nebraskalegislature.gov/laws/statutes.php?statute=45-1204",
+    cap: "10%, and no more than 5% of each later progress payment once the work is 50% complete",
+    capBps: 1000,
+    lowerBps: 500,
+    lowerWhen:
+      "once the scope of work is 50% complete, if the work follows the contract and the contractor or subcontractor gives satisfactory and reasonable assurances of continued performance and financial responsibility",
+    flowsDown: true,
+    notes:
+      "The Nebraska Construction Prompt Pay Act covers political subdivisions and private owners, not State of Nebraska contracts or state-paid federal-aid and state-aid projects (\u00a7 45-1202), nor homes of up to four units (\u00a7 45-1207). Retainage is released within 45 days after substantial completion, and a sub's within 10 days after the contractor receives it (\u00a7 45-1203(3)).",
   },
   NJ: {
     name: "New Jersey",
