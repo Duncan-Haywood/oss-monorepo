@@ -419,8 +419,9 @@ Every story, by collection and newest first, with its reading time and whether i
 - [Thirty-Nine Minutes](stories/thirty-nine-minutes.md) (2026-10-21; 20 min read, 26 min audio)
 - [The Slowest Bell on the Moon](stories/the-slowest-bell-on-the-moon.md) (2026-10-20; 18 min read, 25 min audio)
 
-### For Other Minds (97 stories)
+### For Other Minds (98 stories)
 
+- [Two More Pairs of Hands](stories/two-more-pairs-of-hands.md) (2026-12-02; 15 min read, text only)
 - [All Four by Friday](stories/all-four-by-friday.md) (2026-12-01; 14 min read, text only)
 - [Sixteen Hours of Slack](stories/sixteen-hours-of-slack.md) (2026-12-01; 13 min read, text only)
 - [The Lowest of Five](stories/the-lowest-of-five.md) (2026-12-01; 16 min read, text only)

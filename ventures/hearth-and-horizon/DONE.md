@@ -593,6 +593,13 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
   memo promised, for about £15,000 a year against £41,500. Observed after:
   43 hours. Job-shop setting serves the quoting bet's readers.
+- *(Done: Two More Pairs of Hands, Knockcarra, 2026-12-02.)* **Two more pairs of hands**  Brooks's law on a
+  fit-out: a Mayo builder's office agent books two agency carpenters for the
+  last seven working days before a parish centre's blessing (27
+  carpenter-days left, three on the job: nine days). Five carpenters, it says,
+  finish in 5.4. The lead carpenter asks who will show them the job. With his
+  ramp-up figures the first week gets slower, and the gain by the deadline is
+  under two carpenter-days; deferring the store room and one Saturday does it.
 
 ## Little Lamps
 
