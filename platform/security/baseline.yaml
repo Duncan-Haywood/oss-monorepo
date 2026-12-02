@@ -946,6 +946,11 @@ accepted:
     reason: "picomatch 4.0.3 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
     added: 2026-11-30
   - tool: trivy-image
+    rule: CVE-2026-48815
+    path: ventures/trial-converter/Dockerfile
+    reason: "sigstore 3.1.0 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both). The 2026-11-30 entries above covered the other npm-bundled CVEs from this base but missed this one, so code-scanning alert #1758 stayed open after PR #20656."
+    added: 2026-12-02
+  - tool: trivy-image
     rule: CVE-2026-102276
     path: ventures/photo-nutrition-agent/self-host/Dockerfile
     fingerprint: 5c195fa56191f524

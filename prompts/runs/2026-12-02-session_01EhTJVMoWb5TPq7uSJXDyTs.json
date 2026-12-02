@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVMoWb5TPq7uSJXDyTs",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T02:56:03Z",
+  "ended": "2026-12-02T02:58:04Z",
+  "wall_minutes": 2.16,
+  "tokens_in": 1319258,
+  "tokens_out": 6823,
+  "cost_usd": 0.755,
+  "tool_calls": 21,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21260",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR not merged: required adversarial-gate is red on every PR since PR #21211 (its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt). The fix, PR #21267, fails the same gate because pull_request_target runs main's copy. Needs an owner admin merge of #21267."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "git show origin/security-alerts:alerts/1758.md",
+      "issue": "The alert file tells the run to fix the root cause. For a trivy-image finding on a base image whose Dockerfile already removes the package, no Dockerfile change can clear it, because scan.py scans only the FROM ref. The stale-claim note pointed at PR #20656, but the real cause, a missing baseline entry, took a script comparing baseline rules across sibling Dockerfiles to find. The alert template could say so for trivy-image."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A change to a gate that runs main's copy can break every PR and its own fix too. PR #21211 shipped a sparse checkout without the lock file it installs from, and no PR can repair it without an admin merge. A test that checks every path a gate job reads is inside its sparse-checkout list would have caught it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No new test: the fix is a baseline entry, not code. The existing dockerfile.test.mjs already checks the property the entry relies on (npm is deleted).",
+      "did": "Ran dockerfile.test.mjs and test_scan.py",
+      "result": "both pass"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No post: a single baseline entry for a security alert does not support a write-up (prompt-0.md says a security fix rarely carries one)",
+      "did": "none",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed alert #1758, offered again as a stale claim. trial-converter's baseline had 8 of the 9 npm-bundled CVEs from node:22-alpine. Added the missing sigstore CVE-2026-48815 entry. The other 3 Dockerfiles with the same pattern already had it.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4cadd677-3c25-5dda-bdac-b0b58a394474",
+    "transcripts": 1,
+    "first": "2026-12-02T02:56:03Z",
+    "last": "2026-12-02T02:58:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 20,
+        "input": 38,
+        "output": 6823,
+        "thinking": 1635,
+        "cache_read": 1273769,
+        "cache_write_5m": 0,
+        "cache_write_1h": 45451,
+        "api_equivalent_usd": 0.755,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 20,
+      "input": 38,
+      "output": 6823,
+      "thinking": 1635,
+      "cache_read": 1273769,
+      "cache_write_5m": 0,
+      "cache_write_1h": 45451,
+      "api_equivalent_usd": 0.755,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 21,
+    "tools": {
+      "Bash": 21
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.16,
+      "active_minutes": 2.16,
+      "model_minutes": 1.35,
+      "tool_minutes": 0.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
