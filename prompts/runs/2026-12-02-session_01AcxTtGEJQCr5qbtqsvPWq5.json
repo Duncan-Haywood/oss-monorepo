@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21262 not merged: required check adversarial-gate is red for an unrelated infra reason (verdict job cannot install PyYAML from a sparse checkout, since #21211). The fix PR #21267 is red on the same gate because the gate runs main's copy. A merge over the red gate was refused in this session, so the owner has to merge #21267 (or allow the red check) to unblock every PR."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/security/tools.yaml",
       "issue": "trivy-image scans only the FROM ref, so every Alpine OpenSSL CVE that apk upgrade already fixes still shows up as a fresh alert batch that needs baseline entries (#1853-1856 yesterday, #1878-1881 today). Scanning the built runtime stage, or keying the baseline on package plus digest across rules, would stop this recurring work."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "#21211's sparse verdict-job checkout leaves out platform/security/locks, so adversarial-gate fails at pip install on every PR and on main. The fix (PR #21267) cannot pass the gate either, because the gate runs main's copy."
     }
   ],
   "deviations": [
