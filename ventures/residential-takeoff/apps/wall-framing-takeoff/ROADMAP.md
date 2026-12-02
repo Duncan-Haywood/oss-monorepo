@@ -798,6 +798,13 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   bench test holds them equal). Tests: `rake-framing.test.mjs` (both editions; the seeded sweep over 400+
   roofs now also asserts back span >= 2 x cantilever), `gable-overhang-bench.test.mjs`. Not done: no
   real roof's lookout detail compared, and the page has no field for `backSpan` (plan key and CLI only).
+  **Page field added 2026-12-02** (rake-backspan-field): "Lookout back span, inside per 1 outside (blank: 2)"
+  on the gable roof form, checked 1 to 4 with a message, saved as `roof.rakeFraming.backSpan` and restored from a
+  plan file. A loaded plan's `rakeFraming.spacing` and `size` (no field) now ride along on the next save instead
+  of being dropped, as `roof.sheet` already did for outline roofs. Typed 3 on the sample roof with a 24 in rake,
+  the lookouts go from 69-3/4" to 101-3/4" and the note says "the figure you typed". Tests:
+  `rake-framing.test.mjs`, `eval-rake-backspan-click.mjs` (Chromium, 10 checks). Still not done: no real roof's
+  lookout detail compared.
 
 ## Known gaps (quality audit 2026-11-19)
 
