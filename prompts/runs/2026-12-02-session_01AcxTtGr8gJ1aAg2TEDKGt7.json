@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI pass red on payapps takeoff-vendor-parity: the vendored roof.mjs was stale. Fixed by running sync-takeoff.mjs."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The 'Start here' line pointed to 'supplier price lists' as the least-worked growth topic, but four claims on it (CSV import, exterior rows, compare yards, compare-yards page) have merged since 2026-11-28. Its count of '2 merged' missed claims whose slugs have suffixes."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "The 'Known gaps' note says shared fixes are made twice, in the free and paid editions. A third copy also exists: payapps vendors roof.mjs (apps/payapps/scripts/sync-takeoff.mjs). CI payapps went red on takeoff-vendor-parity until I ran the sync. venture-preflight and the takeoff's own tests do not catch this."
     }
   ],
   "deviations": [
