@@ -122,6 +122,14 @@ These are the owner-only items in `CLAUDE.md`:
 - publishing under the portfolio's public name
 - unattended paid automation
 - a secret only the owner holds
+- a required check that fails in main's own copy: `priv-security-gate.yml` runs on
+  `pull_request_target`, so the PR that fixes it is judged by the broken copy and only
+  the owner's admin merge lands it. 2026-12-02: PR #21211 dropped a file the
+  `adversarial-gate` job installs from, every PR went red, and main took no merge for
+  17 h while three runs opened fix PRs (#21267, #21288, #21293) that could not land and
+  none asked the owner. The sign: the same required check red on every recent PR, with
+  the same error. Find the open fix PR (or open one), then tell the owner which PR to
+  merge (a scheduled run: `PushNotification`), rather than opening another fix.
 
 Even then, **open the PR** and leave it open with one comment naming the
 blocker and its `decision_queue.py` row: a named blocker is visible, a branch is not.

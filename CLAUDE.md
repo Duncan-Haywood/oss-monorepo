@@ -111,7 +111,9 @@ and usage tracking. Checklist: [`.github/prompts/verify-and-merge.md`](.github/p
 **Flag the owner only when you cannot finish without them:** moving money;
 accounts needing a card, ID, domain or bank; publishing under the
 portfolio's public name; unattended automation that spends paid budget; a
-secret only they hold. `python3 portfolio/ledger/decision_queue.py`
+secret only they hold; a required check broken in main's own copy
+(a `pull_request_target` gate judges its fix PR too, so only their admin
+merge lands it). `python3 portfolio/ledger/decision_queue.py`
 lists what is already asked.
 
 ## Hosting
