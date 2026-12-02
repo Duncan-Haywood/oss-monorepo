@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVL2h2s5a4pmb9197i4",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T20:56:45Z",
+  "ended": "2026-12-02T20:58:14Z",
+  "wall_minutes": 1.59,
+  "tokens_in": 896732,
+  "tokens_out": 4016,
+  "cost_usd": 0.5227,
+  "tool_calls": 15,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21383",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "pytest not installed in the container; ran test_scan with unittest from platform/security instead (35 tests OK)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post: a one-line security fix to a scanner config comment has nothing for customers or SEO (prompts/security/prompt-0.md says security fixes rarely carry one).",
+      "did": "shipped fix + regression test only",
+      "result": "PR #21383"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Alert #1958 was a false-positive-shaped true match: a comment in tools.yaml quoted the plaintext websocket scheme. Reworded the comment instead of baselining it, since the comment was the only content and rewording removes the alert at its source; test_scan now guards tools.yaml and baseline.yaml.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "16b53218-2a72-56c8-8e37-ec99f87607a6",
+    "transcripts": 1,
+    "first": "2026-12-02T20:56:45Z",
+    "last": "2026-12-02T20:58:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 15,
+        "input": 29,
+        "output": 4016,
+        "thinking": 283,
+        "cache_read": 862989,
+        "cache_write_5m": 0,
+        "cache_write_1h": 33714,
+        "api_equivalent_usd": 0.5227,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 15,
+      "input": 29,
+      "output": 4016,
+      "thinking": 283,
+      "cache_read": 862989,
+      "cache_write_5m": 0,
+      "cache_write_1h": 33714,
+      "api_equivalent_usd": 0.5227,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.962,
+    "tool_calls": 15,
+    "tools": {
+      "Bash": 15
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 1.59,
+      "active_minutes": 1.59,
+      "model_minutes": 0.87,
+      "tool_minutes": 0.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.5,
+      "basis": "read alert, reword comment, add assertion, open PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 50.0
+    },
+    "leverage": 95.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
