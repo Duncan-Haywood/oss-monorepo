@@ -4351,7 +4351,28 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
+  the same note on a QuickBooks bill import line for that sub (done 2026-12-02, part 6), subs' W-9s
+  and licenses.
+- Subcontractors' insurance, part 6, on QuickBooks bill import (2026-12-02, every plan with
+  QuickBooks, qbo-bill-sub-insurance): the first "Not done" of part 5. Under "Costs from
+  QuickBooks", each bill, check or card line not yet imported whose vendor is one of the job's subs
+  with a gap carries the job-cost page's warning ("Ace Drywall: workers' compensation expired
+  2026-11-20. Get a current certificate before paying them." and the Subs' insurance link), matched
+  by `vendorKey` (QuickBooks' "ACE Drywall, Inc." is the subcontract's "Ace Drywall"). While a
+  ticked line is from such a sub, a line under "Import n as costs" names the subs once each and says
+  importing records the cost and the certificates are checked before the bill is paid. A credit
+  (vendor credit, card credit) and an already imported line say nothing. Warns, never blocks. The
+  bookkeeper enters most subs' invoices in QuickBooks, not on the cost form, so without this the
+  part 5 warning was never seen for them. `vendorsWithGaps`, `importGapText` in
+  `src/shared/sub-certificates.ts`; `SubInsuranceWarning` moved to
+  `src/client/components/sub-insurance-warning.tsx` (re-exported from the job-cost page). No new
+  data, so no privacy policy change. Marketing features and llms.txt say so (catalogue
+  re-exported). Tests: `src/shared/sub-certificates.test.ts` ("vendorsWithGaps and
+  importGapText"), `test/unit/job-cost-qbo.test.tsx` (rows warned in two spellings, credit and
+  imported line quiet, the import line goes when the sub's lines are unticked). Not done, if people
+  ask: a sub's bill whose vendor has no subcontract typed on the job is not checked (gaps come from
+  the job's subcontracts, as in parts 1 to 5); purchase order lines (a PO imported as a subcontract
+  is warned on its row once imported).
 
 ## Must do before a public launch
 

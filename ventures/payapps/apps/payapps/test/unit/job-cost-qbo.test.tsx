@@ -160,3 +160,79 @@ it("links a job by class, offering the job's invoice class first", async () => {
     classId: "k2",
   });
 });
+
+it("warns on a bill from a sub with an insurance gap, and again under the import button", async () => {
+  const gapLines: JobCostQboLinesDto = {
+    ...lines,
+    lines: [
+      line({ source: "9130:Bill:200:1", vendor: "ACE Drywall, Inc.", account: "Subcontractors" }),
+      line({ source: "9130:Bill:201:1", vendor: "Ace Drywall LLC", amountCents: 20_000 }),
+      // A credit from the same sub pays nobody, and an imported bill is past deciding: no note.
+      line({
+        source: "9130:VendorCredit:202:1",
+        txnType: "VendorCredit",
+        label: "Vendor credit",
+        vendor: "Ace Drywall",
+        amountCents: -5_000,
+      }),
+      line({
+        source: "9130:Bill:203:1",
+        vendor: "Ace Drywall",
+        imported: { entryId: "jce_9", projectId: "prj_1", thisJob: true, amountCents: 125_040 },
+      }),
+      line({ source: "9130:Bill:204:1", vendor: "Graybar Electric" }),
+    ],
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/lines?")) return Response.json(gapLines);
+      return Response.json({
+        available: true,
+        reason: null,
+        link: { by: "customer", id: "c2", name: "Acme General:Riverside Clinic" },
+      });
+    }),
+  );
+  const withGap = {
+    ...d,
+    subInsuranceGaps: [
+      {
+        vendor: "Ace Drywall",
+        projectId: "prj_1",
+        projectName: "Riverside Clinic",
+        kind: "workers_comp",
+        problem: "expired",
+        certificateId: "sc_1",
+        expiresOn: "2026-11-20",
+        daysLeft: -11,
+        message: "",
+      },
+    ],
+  } as JobCostDto;
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CostsFromQuickBooks
+        d={withGap}
+        base="/api/orgs/org_1/projects/prj_1/job-cost"
+        onSaved={async () => {}}
+      />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Read from QuickBooks" }));
+  await screen.findByLabelText("Import ACE Drywall, Inc. $1,250.40");
+  const notes = screen.getAllByRole("note");
+  // Two open bills from the sub (any spelling) and the line under the button.
+  expect(notes).toHaveLength(3);
+  expect(notes[0]?.textContent).toContain(
+    "workers' compensation expired 2026-11-20. Get a current certificate before paying them.",
+  );
+  expect(notes[0]?.querySelector("a")?.getAttribute("href")).toBe("/orgs/org_1/sub-insurance");
+  expect(notes[2]?.textContent).toBe(
+    "ACE Drywall, Inc. has an insurance gap on this job (see the lines above). Importing records the cost; check their certificates before the bill is paid.",
+  );
+  // Untick the sub's bills: the line under the button goes; the row warnings stay.
+  fireEvent.click(screen.getByLabelText("Import ACE Drywall, Inc. $1,250.40"));
+  fireEvent.click(screen.getByLabelText("Import Ace Drywall LLC $200.00"));
+  expect(screen.getAllByRole("note")).toHaveLength(2);
+});

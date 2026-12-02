@@ -14,11 +14,13 @@ import type {
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { linkLabel } from "@shared/job-cost-qbo";
 import { formatCents } from "@shared/money";
+import { importGapText, vendorsWithGaps } from "@shared/sub-certificates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
 import { PurchaseOrdersFromQuickBooks } from "./job-cost-qbo-po";
+import { SubInsuranceWarning } from "./sub-insurance-warning";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -135,6 +137,7 @@ export function CostsFromQuickBooks({
   const set = (source: string, patch: Partial<Pick>) =>
     setPicks((p) => ({ ...p, [source]: { ...(p[source] as Pick), ...patch } }));
   const total = chosen.reduce((a, l) => a + l.amountCents, 0);
+  const gapNote = importGapText(vendorsWithGaps(chosen, d.subInsuranceGaps ?? []));
 
   return (
     <section className="card space-y-3 overflow-x-auto">
@@ -246,7 +249,7 @@ export function CostsFromQuickBooks({
       )}
       {read.error && <ErrorText error={read.error} />}
 
-      {list && <QboLines d={d} list={list} picks={picks} set={set} />}
+      {list && <QboLines d={d} base={base} list={list} picks={picks} set={set} />}
       {list && list.lines.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -258,6 +261,11 @@ export function CostsFromQuickBooks({
             Import {chosen.length} as costs ({formatCents(total)})
           </button>
           {done && <span className="text-sm text-green-700">{done}</span>}
+          {gapNote && (
+            <span role="note" className="basis-full text-sm text-amber-800">
+              {gapNote}
+            </span>
+          )}
         </div>
       )}
       {importLines.error && <ErrorText error={importLines.error} />}
@@ -327,11 +335,13 @@ function ClassPicker({
 
 function QboLines({
   d,
+  base,
   list,
   picks,
   set,
 }: {
   d: JobCostDto;
+  base: string;
   list: JobCostQboLinesDto;
   picks: Record<string, Pick>;
   set: (source: string, patch: Partial<Pick>) => void;
@@ -365,7 +375,7 @@ function QboLines({
         </thead>
         <tbody>
           {list.lines.map((l) => (
-            <QboLineRow key={l.source} d={d} l={l} pick={picks[l.source]} set={set} />
+            <QboLineRow key={l.source} d={d} base={base} l={l} pick={picks[l.source]} set={set} />
           ))}
         </tbody>
       </table>
@@ -384,11 +394,13 @@ export function importedNote(l: JobCostQboLineDto): string | null {
 
 function QboLineRow({
   d,
+  base,
   l,
   pick,
   set,
 }: {
   d: JobCostDto;
+  base: string;
   l: JobCostQboLineDto;
   pick: Pick | undefined;
   set: (source: string, patch: Partial<Pick>) => void;
@@ -419,6 +431,9 @@ function QboLineRow({
           <span className="block text-xs">
             Made from a purchase order: counted against it once that order is imported below.
           </span>
+        )}
+        {l.imported === null && l.vendor && l.amountCents > 0 && (
+          <SubInsuranceWarning d={d} base={base} vendor={l.vendor} />
         )}
       </td>
       <td className="td">
