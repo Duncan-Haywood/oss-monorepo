@@ -1764,6 +1764,24 @@ into and the lot's split shares only what the lot cost. The page,
 [furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
 has every line, and a test runs the year through the app's own worksheet.
 
+## Coin flipping: stock, not a collection (added 2026-12-02)
+
+Coins a collector sells at a gain can be collectibles, which IRS Topic 409
+caps at a 28% rate on Schedule D. Coins a flipper buys to resell are
+inventory: ordinary Schedule C income, through cost of goods sold. A coin
+shop that buys bullion files a Form 1099-B only for some sales: the Form
+1099-B instructions exclude metal in a form with no CFTC-approved futures
+contract and quantities below a contract's minimum, and their own example
+is that a single gold coin needs no form when contracts call for at least
+25. In an invented year, six buys cost $1,132.50, a Morgan dollar's $43.00
+grading fee goes into its cost on line 39, five Silver Eagles sold to a
+shop for $12.50 under cost lower gross profit inside line 42, and a
+December roll of halves waits in closing inventory ($438.00 with a proof
+set). Net profit is $31.60 after a show table and holders. The page,
+[coin flipping taxes](https://marisstella.app/seller-books/coin-flipping-taxes),
+also quotes the IRS Form 8300 guide on cash over $10,000, and a test runs the
+year through the app's own worksheet.
+
 ## Antique mall booths: the check is not your sales (added 2026-11-30)
 
 In an antique mall the buyer pays the mall. It keeps a commission, often a
