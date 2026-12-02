@@ -814,6 +814,12 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Elevators, escalators and lifts](https://marisstella.app/pay-app-guides/elevator-contractor-billing.html)
+  (added 2026-12-02): an equipment deposit or billable off-site storage
+  asked for before signing, stored equipment carried until it is installed,
+  an unready hoistway, pit or power by others sent as an RFI with photos,
+  a car used as a construction hoist agreed and priced in writing, and
+  retainage asked for per car or when the inspection passes.
 
 ## What exists now, free
 
