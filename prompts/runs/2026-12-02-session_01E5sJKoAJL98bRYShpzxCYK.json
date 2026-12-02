@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "description-length.test.mjs failed on the first draft (meta description 167 chars); shortened to 159 and re-ran green",
-    "the free edition's test first read the post at the paid edition's relative depth (../../../../docs); fixed to ../../docs as the roof guide's free test does"
+    "the free edition's test first read the post at the paid edition's relative depth (../../../../docs); fixed to ../../docs as the roof guide's free test does",
+    "PR #21326 cannot merge: the required adversarial-gate check fails on every PR since #21211 (its sparse verdict job omits platform/security/locks/pyyaml.txt). The fix, PR #21267 (and #21288, #21293), is CODEOWNERS-gated and fails the same gate, so only the owner can land it; owner notified 2026-12-02 ~09:45 UTC."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "A Bash heredoc that wrote a test file was refused by the removal safety check although it deleted nothing; the Write tool worked."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed by a PR: the fix fails the broken gate it repairs. Main had been frozen ~6 h with four fix PRs open and no owner ping in decision_queue.py."
     }
   ],
   "deviations": [],
@@ -50,7 +55,7 @@
     "docs/posts/2026-11-28-siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing.md: new 'Pricing a re-siding job, worked' section"
   ],
   "goal": null,
-  "notes": "Security queue empty (82 claimed), no ideas, routed ventures. Bet #6 relands all claimed; took the --bets 'Start here' pick (bet #6, fewest front-door PRs) with a buyer-intent how-to page for siding contractors, built on siding.mjs via a pinned bench. Both editions give identical figures. Venture tests: wall-framing-takeoff 1557 ok, residential-takeoff 1809 ok; site page checks green after the description fix.",
+  "notes": "Security queue empty (82 claimed), no ideas, routed ventures. Bet #6 relands all claimed; took the --bets 'Start here' pick (bet #6, fewest front-door PRs) with a buyer-intent how-to page for siding contractors, built on siding.mjs via a pinned bench. Both editions give identical figures. Venture tests: wall-framing-takeoff 1557 ok, residential-takeoff 1809 ok; site page checks green after the description fix. Not merged: main frozen by the adversarial-gate sparse-checkout bug; PR left ready for the owner's unblock (merge main in, then land).",
   "corrections": [],
   "redteam": null,
   "usage": {
