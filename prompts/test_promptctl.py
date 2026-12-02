@@ -7,6 +7,7 @@ import io
 import json
 import os
 import random
+import subprocess
 import tempfile
 import unittest
 import unittest.mock
@@ -248,6 +249,16 @@ class RouteTest(PromptTestCase):
             promptctl.print_route(promptctl.route(self.fx.root, track="ventures",
                                                   rng=random.Random(0)))
         self.assertIn("Focus:", out.getvalue())
+
+    def test_main_quiet_line_warns_only_when_main_is_old(self):
+        with unittest.mock.patch.object(promptctl.subprocess, "run",
+                               return_value=subprocess.CompletedProcess([], 0, "1000\n", "")):
+            self.assertIsNone(promptctl.main_quiet_line(Path("."), now=1000 + 3 * 3600))
+            line = promptctl.main_quiet_line(Path("."), now=1000 + 20 * 3600)
+        self.assertIn("20 h", line)
+        with unittest.mock.patch.object(promptctl.subprocess, "run",
+                               return_value=subprocess.CompletedProcess([], 128, "", "bad ref")):
+            self.assertIsNone(promptctl.main_quiet_line(Path("."), now=1e10))
 
     def test_task_text_without_a_hint_leaves_the_draw(self):
         a = promptctl.route(self.fx.root, rng=random.Random(3), task="tidy up")
@@ -869,13 +880,13 @@ class MeasureToleratesFreeTextEntriesTest(unittest.TestCase):
         from unittest import mock
         run = mock.Mock(return_value=mock.Mock(stdout="abc123 2026-10-20T04:30:00+00:00\n"))
         promptctl._GIT_MEMO.clear()
-        with mock.patch.object(promptctl.subprocess, "run", run), \
+        with unittest.mock.patch.object(promptctl.subprocess, "run", run), \
                 mock.patch.object(promptctl, "_shallow_boundary", return_value={"abc123"}):
             note, changed = promptctl._changed_note("CLAUDE.md")
         self.assertEqual(changed, "")
         self.assertIn("shallow-clone edge", note)
         promptctl._GIT_MEMO.clear()
-        with mock.patch.object(promptctl.subprocess, "run", run), \
+        with unittest.mock.patch.object(promptctl.subprocess, "run", run), \
                 mock.patch.object(promptctl, "_shallow_boundary", return_value=set()):
             self.assertEqual(promptctl._changed_note("CLAUDE.md")[1], "2026-10-20T04:30:00+00:00")
 

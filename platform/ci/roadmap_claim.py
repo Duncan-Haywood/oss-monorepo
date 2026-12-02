@@ -1678,6 +1678,35 @@ def relanded_prs(repo: Path) -> list[dict]:
     return parse_pr_rows(r.stdout) if r.returncode == 0 else []
 
 
+def merged_twins(repo: Path, rows: list[dict]) -> list[dict]:
+    """Merged PRs whose title names one of `rows`' numbers or shares its [slug]: one search per row.
+
+    The "re-landed" title search misses other wording: GitHub does not stem, so "re-land #21134"
+    (#21170, merged 2026-12-01) never matched it and "Finish first" kept listing the duplicate
+    #21169; two run records (2026-12-01..02) spent a lookup finding that out.
+    """
+    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if not m:
+        return []
+    out: list[dict] = []
+    for row in rows:
+        slug = title_slug(row["title"])
+        terms = f"{row['number']} OR {slug}" if slug else str(row["number"])
+        q = f"repo:{m.group(1)}/{m.group(2)} is:pr is:merged in:title {terms}"
+        try:
+            r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}",
+                                "-f", "per_page=20", "--jq",
+                                '.items[] | [.number, .updated_at, (.draft // false), .title] | @tsv'],
+                               capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.TimeoutExpired):
+            return out
+        if r.returncode != 0:
+            return out
+        out += parse_pr_rows(r.stdout)
+    return out
+
+
 def superseded(row: dict, others: list[dict]) -> int | None:
     """The number of a newer PR that re-lands `row` (names its number or shares its [slug]), else None.
 
@@ -1745,7 +1774,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1759,12 +1788,16 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if live:
         rows = open_bet_prs(repo)
         relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
+        fresh = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
+        relands += merged_twins(repo, fresh[:show + 4])
     stalled = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
     old = len(stalled_bet_prs(rows, now, relands)) - len(stalled)
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = [r for r in stalled if r["number"] not in claimed]
+    # 2026-12-01..02: three records found the first "Finish first" PR claimed by another run
+    # 0 min before them (#21200); ~16 runs an hour all read the same oldest-first list.
+    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
@@ -2025,7 +2058,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if closed:
             print(closed)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now)
+        print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None

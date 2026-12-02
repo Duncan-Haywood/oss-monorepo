@@ -1356,6 +1356,40 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
+    def test_finish_first_spreads_runs_and_sees_merged_twins(self):
+        # 2026-12-01..02: runs collided on the first listed PR (#21200), and #21169 stayed
+        # listed after #21170 ("re-land #21134", not "re-landed") merged its slug.
+        rows = rc.parse_pr_rows(
+            "21100\t2026-12-01T10:00:00Z\tfalse\tcmmc (bet #4): a [a-slug]\n"
+            "21101\t2026-12-01T11:00:00Z\tfalse\tcmmc (bet #4): b [b-slug]\n"
+            "21102\t2026-12-01T12:00:00Z\tfalse\tcmmc (bet #4): c [c-slug]\n"
+            "21169\t2026-12-01T13:00:00Z\tfalse\teinvoice-preflight (bet #3): re-land of PR #21134 [facture-ec]\n")
+        now = rc.calendar.timegm((2026, 12, 2, 0, 0, 0, 0, 0, 0))
+
+        def first(tag):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            return re.search(r"  - #(\d+)", buf.getvalue()).group(1)
+
+        self.assertEqual(first(None), "21100")
+        self.assertEqual(len({first(f"{i:010x}") for i in range(9)}), 3)
+        self.assertEqual(first("0000000004"), first("0000000004"))
+        searched = []
+
+        def fake_run(cmd, **kw):
+            q = next(a for a in cmd if a.startswith("q="))
+            searched.append(q)
+            hit = "21170\t2026-12-01T23:40:00Z\tfalse\teinvoice-preflight (bet #3): re-land #21134 [facture-ec]\n"
+            return mock.Mock(returncode=0, stdout=hit if "facture-ec" in q else "")
+
+        with mock.patch.object(rc, "git", lambda *a, **k: mock.Mock(stdout="https://github.com/o/r.git\n")), \
+                mock.patch.object(rc.subprocess, "run", fake_run):
+            twins = rc.merged_twins(Path("."), rows)
+        self.assertIn("is:merged in:title 21169 OR facture-ec", searched[-1])
+        self.assertEqual([t["number"] for t in twins], [21170])
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now, twins)], [21100, 21101, 21102])
+
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
         rows = rc.parse_pr_rows(

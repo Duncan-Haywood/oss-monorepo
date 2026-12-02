@@ -432,6 +432,34 @@ def print_route(r: dict[str, Any]) -> None:
           f"--version {r['version']} --session <session url>")
 
 
+MAIN_QUIET_H = 4  # ~16 runs an hour merge many PRs; this long with none means main is blocked
+
+
+def main_quiet_line(repo: Path, now: float | None = None, hours: float = MAIN_QUIET_H) -> str | None:
+    """A warning when origin/main's last commit is over `hours` old, else None.
+
+    2026-12-02: a required check (adversarial-gate) failed on every PR from 03:26 UTC, so
+    nothing merged for 20+ hours; its fix (PR #21267) failed the same gate. main_health.py
+    stayed green and routing said nothing, so runs built, verified and opened PRs before
+    finding out at merge time (run record 2026-12-02-session_01EhTJVQ6jyej2DVcHE4NFW5).
+    Reads the local ref only: a cloud clone is fresh, and route must stay fast and offline.
+    """
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%ct", "origin/main"],
+                           capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    ts = r.stdout.strip()
+    if r.returncode != 0 or not ts.isdigit():
+        return None
+    age_h = ((now if now is not None else datetime.now(timezone.utc).timestamp()) - int(ts)) / 3600
+    if age_h < hours:
+        return None
+    return (f"Main:    no commit on origin/main for {age_h:.0f} h (fetch it if this clone is old). "
+            f"Usually a required check fails on every PR: read the failing check of the newest "
+            f"open PRs before building, and if only an admin can land the fix, notify the owner.")
+
+
 # --------------------------------------------------------------------------
 # record
 
@@ -1729,6 +1757,9 @@ def main(argv: list[str] | None = None) -> int:
         rng = random.Random(args.seed) if args.seed is not None else None
         r = route(ROOT, args.track, args.skip_review, rng, task=args.task)
         print(json.dumps(r, indent=2)) if args.json else print_route(r)
+        quiet = None if args.json else main_quiet_line(ROOT.parent)
+        if quiet:
+            print(quiet)
         return 0
     if args.cmd == "record":
         path = record(ROOT, args.track, args.version, args.session, args.model, args.input, args.date, args.repo)
