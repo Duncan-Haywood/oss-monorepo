@@ -536,11 +536,11 @@ describe("the home office and equipment page", () => {
       150000,
       "300 cap",
     );
-    assert.equal(equipmentLine(250000), "Line 27a, its own row", "exactly the limit is de minimis");
+    assert.equal(equipmentLine(250000), "Line 27b, its own row", "exactly the limit is de minimis");
     assert.equal(equipmentLine(250001), "Form 4562, then line 13");
     assert.deepEqual(
       EQUIPMENT_EXAMPLE.map((e) => equipmentLine(e.cents)),
-      ["Line 27a, its own row", "Line 27a, its own row", "Form 4562, then line 13"],
+      ["Line 27b, its own row", "Line 27b, its own row", "Form 4562, then line 13"],
     );
     const html = htmlOf(page());
     assert.match(html, /An invented example/);
@@ -950,7 +950,7 @@ describe("the Poshmark taxes page", () => {
     assert.match(imp, /shippingLabelCents: shipDiscount \+ upgraded/);
     assert.match(imp, /\/cancel\//);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /add\("27a:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
   });
 
@@ -961,11 +961,11 @@ describe("the Poshmark taxes page", () => {
       poshFee: 2150,
       texas: 6,
       line10: 2156,
-      line27a: 199,
+      line27b: 199,
       net: 7645,
     });
     const L = poshmarkLines();
-    assert.equal(L.line1 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$100.00", "$21.56", "$21.50", "$0.06", "$1.99", "$76.45", "$9.60", "$2.95"])
       assert.ok(html.includes(s), s);
@@ -1079,7 +1079,7 @@ describe("the eBay taxes page", () => {
     assert.match(imp, /itemCents: abs\(parseMoney\(row\.get\("itemSubtotal"\)\)\)/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
     assert.match(sc, /add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
   });
 
@@ -1089,12 +1089,12 @@ describe("the eBay taxes page", () => {
       line2: 4500,
       line8: 1240,
       line10: 18768,
-      line27a: 875,
+      line27b: 875,
       tax: 8143,
       net: 104117,
     });
     const L = ebayLines();
-    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b, L.net);
     // 13.6% of $48.30 is $6.5688, so $6.57, plus $0.40 on an order over $10; $0.30 at $10 or less.
     assert.equal(ebayPublishedFeeCents(4830), 697);
     assert.equal(ebayPublishedFeeCents(1000), 136 + 30);
@@ -1190,7 +1190,7 @@ describe("the Whatnot taxes page", () => {
     assert.match(imp, /only USD is supported/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /else returns \+= s\.refundCents/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
   });
 
   test("the Schedule C lines, by hand", () => {
@@ -1198,11 +1198,11 @@ describe("the Whatnot taxes page", () => {
       line1: 10500,
       line2: 4000,
       line10: 1275,
-      line27a: 624,
+      line27b: 624,
       net: 4601,
     });
     const L = whatnotLines();
-    assert.equal(L.line1 - L.line2 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line2 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$105.00", "$40.00", "$12.75", "$6.24", "$46.01", "$9.07", "$0.13", "$4.99"])
       assert.ok(html.includes(s), s);
@@ -1333,7 +1333,7 @@ describe("the Mercari taxes page", () => {
     assert.match(imp, /shippingChargedCents: buyerShip/);
     assert.match(imp, /Order not completed yet/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /add\("27a:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
   });
 
@@ -1343,12 +1343,12 @@ describe("the Mercari taxes page", () => {
       buyerShip: 599,
       line1: 8599,
       line10: 985,
-      line27a: 1849,
+      line27b: 1849,
       salesTax: 640,
       net: 5765,
     });
     const L = mercariLines();
-    assert.equal(L.line1 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$85.99", "$9.85", "$18.49", "$57.65", "$6.40", "$92.39", "2026-01-03"])
       assert.ok(html.includes(s), s);
@@ -1552,10 +1552,10 @@ describe("the Amazon taxes page", () => {
     assert.match(imp, /only amazon\.com, in USD, is supported/);
     assert.match(imp, /may belong on line 6 \(other income\)/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
     assert.match(
       sc,
-      /else if \(c\.kind === "subscription"\) add\("27a:software", c\.amountCents\)/,
+      /else if \(c\.kind === "subscription"\) add\("27b:software", c\.amountCents\)/,
     );
     assert.match(sc, /else add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
@@ -1686,7 +1686,7 @@ describe("the TikTok Shop taxes page", () => {
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
     assert.match(sc, /add\(f\.kind === "advertising" \? "8" : "10", f\.amountCents\)/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
   });
 
   test("the Schedule C lines, by hand", () => {
@@ -1695,12 +1695,12 @@ describe("the TikTok Shop taxes page", () => {
       line2: 3000,
       line8: 640,
       line10: 578,
-      line27a: 1224,
+      line27b: 1224,
       net: 3757,
       salesTax: 431,
     });
     const L = tiktokLines();
-    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$91.99", "$30.00", "$6.40", "$5.78", "$12.24", "$37.57", "$4.31", "$3.25"])
       assert.ok(html.includes(s), s);
@@ -1828,7 +1828,7 @@ describe("the Etsy taxes page", () => {
     assert.match(imp, /type === "marketing"\s*\? "advertising"/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
     assert.match(sc, /add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
   });
 
@@ -1838,7 +1838,7 @@ describe("the Etsy taxes page", () => {
       line2: 2000,
       line8: 300,
       line10: 562,
-      line27a: 510,
+      line27b: 510,
       tax: 662,
       net: 7898,
     });
@@ -1951,12 +1951,12 @@ describe("the Depop taxes page", () => {
       line2: 9500,
       line8: 176,
       line10: 524,
-      line27a: 1740,
+      line27b: 1740,
       tax: 936,
       net: 9760,
     });
     const L = depopLines();
-    assert.equal(L.line1 - L.line8 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line8 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$122.00", "$95.00", "$1.76", "$5.24", "$17.40", "$9.36", "$97.60", "$78.65"])
       assert.ok(html.includes(s), s);

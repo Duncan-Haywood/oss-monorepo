@@ -63,6 +63,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
   warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
   assessor).
+- Quality objectives template (2026-12-01, quality-objectives-template, marketing site):
+  `/iso-9001-quality-objectives-template` and a free `iso-9001-quality-objectives-template.xlsx`, the front door
+  for the Objectives register: an Objectives sheet (up to 50, `MAX_OBJECTIVES_PER_ORG`) and a Results sheet whose
+  first eight headers are `objectivesCsv`'s, counting months as `objectiveStanding` and `missedRun` do (met,
+  missing for ended months with no result, the current month only once recorded, retired objectives expected to
+  their retired month, two consecutive misses flagged for a corrective action), a Summary and a Read me with six
+  example objectives (four are `FEED_DEFAULTS` measures word for word; targets labelled examples). Linked from
+  home, what it does and the management review template. Test: `apps/cmmc-site/test/quality-objectives.test.mjs`
+  (reads the app's source for limits, headers, messages and measures; LibreOffice recalculation). Not done: an
+  import of the Results sheet into the register (the app has no objectives import; build it if shops ask).
 - On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
   preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
   left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
