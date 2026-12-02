@@ -4,6 +4,7 @@
 // that long and takes floor(188.9375 / 24) + 1 = 8 blocks or lookouts at 24 in along the slope.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { takeoff, samplePlan, EPS } from "./engine.mjs";
 import { layoutRoof, roofCuts, roofText, sampleRoof, validateRoof } from "./roof.mjs";
 
@@ -151,4 +152,16 @@ test("a barge that is a whole number of spacings long still takes a block at eac
   assert.equal(l.rafterLength, 188.9375);
   assert.equal(l.rakeFraming.perBarge, 9);
   assert.equal(qty(l, "rake ladder block"), 36);
+});
+
+// The page's field for rakeFraming.backSpan (ROADMAP "Re-audit 2026-12-01", not done: "the page has no field for
+// backSpan"; claim rake-backspan-field). The click-through is eval-rake-backspan-click.mjs.
+test("the page types, checks, saves and restores the lookout back span, keeping a loaded rake's other keys", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /<input id="rfBackSpan" type="number" min="1" max="4"/);
+  assert.match(html, /lookout back span must be a number from 1 to 4/);
+  assert.match(html, /if \(Object\.keys\(rk\)\.length\) rf\.rakeFraming = rk;/);
+  assert.match(html, /const rk = \{ \.\.\.loadedRakeFraming \};/);
+  assert.match(html, /\$\("#rfBackSpan"\)\.value = typeof loadedRakeFraming\.backSpan === "number"/);
+  assert.match(html, /loadedRakeFraming = \{\}; \$\("#rfBackSpan"\)\.value = "";/);
 });
