@@ -2078,4 +2078,9 @@ test("members: a raking column extruded obliquely is as long as its depth, and i
   const square = takeoff(parseStep(rakeFile().replace("#16=IFCDIRECTION((0.6,0.,0.8))", "#16=IFCDIRECTION((0.,0.,1.))"))).rows[0];
   close(square.computed.length, 3.048, 1e-9);
   close(square.computed.areas.cross.gross, 0.04, 1e-6);
+  // a slab extruded the same way keeps its plan area: the profile, cut
+  // normal to the profile plane, not to the lean
+  const slab = takeoff(parseStep(rakeFile().replace("IFCCOLUMN(", "IFCSLAB("))).rows[0];
+  close(slab.computed.areas.plan.gross, 0.04, 1e-6);
+  assert.equal(slab.computed.length, undefined);
 });

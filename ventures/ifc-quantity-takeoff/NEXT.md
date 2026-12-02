@@ -16,7 +16,7 @@
 
 From `portfolio/quality/audits/2026-12-01-ifc-quantity-takeoff-reaudit.json` (hand-written model `eval/audit-2026-12-01/audit-ft.ifc`):
 
-- (landed 2026-12-02, quality fix) Oblique extrusion: a raking member's length is its extrusion depth and its cross-section is cut square to the lean (`geom.mjs` IFCEXTRUDEDAREASOLID `axisLength`, test in engine.test.mjs). Left: a member body of several oblique items is still measured by extent; no public model was found with a stored CrossSectionArea on an oblique extrusion to compare against (see the PR's eval run).
+- (landed 2026-12-02, quality fix) Oblique extrusion: a raking member's length is its extrusion depth and its cross-section is cut square to the lean (`geom.mjs` IFCEXTRUDEDAREASOLID `lean`, used only by `memberLength` and the cross-section cut; a slab's plan area still cuts normal to the profile; test in engine.test.mjs). On 26 public models (ThatOpen web-ifc `tests/ifcfiles/public`, Viadotto left out) 465 of 31,201 extrusions are oblique, none of them a single-item member body: 0 of 40,983 rows changed length, cross-section, volume or plan area. Left: a member body of several oblique items is still measured by extent; no public raking member with a stored Length or CrossSectionArea has been found to check against.
 - A partial-depth recess is deducted from a slab's net plan area only when it reaches the mid-depth cut: a 0.26 ft recess in a 0.5 ft slab takes off its 4 ft2, a 0.24 ft one nothing. Volumes are right either way; decide whether recesses reduce plan area at all (a QS would not deduct one from the soffit).
 - `geom.mjs` 3,278 lines, `qto.mjs` 2,001: still growing (open since 2026-11-28).
 
