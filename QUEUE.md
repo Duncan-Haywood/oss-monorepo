@@ -7,13 +7,11 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `b897e18bbbd9` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat b897e18bbbd9 origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 6aa46378fa14 origin/main -- <path>` before fixing (each alert file says how).
 
 - [critical] #1838 `GHSA-ghv9-86vm-4v8m` in `ventures/local-site-studio/package-lock.json:1`: alerts/1838.md
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
-- [high] #1864 `GHSA-37g9-w4hg-h9qr` in `ventures/ai-first-markets/package-lock.json:1`: alerts/1864.md
 - [high] #1869 `GHSA-37g9-w4hg-h9qr` in `ventures/local-site-studio/package-lock.json:1`: alerts/1869.md
-- [high] #1872 `GHSA-37g9-w4hg-h9qr` in `ventures/real-estate-agent-photo-app/docs-site/package-lock.json:1`: alerts/1872.md
 - [high] #1878 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1878.md
 - [high] #1879 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1879.md
 - [high] #1880 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1880.md
@@ -30,6 +28,69 @@ Scanned commit: `b897e18bbbd9` (the commit most open alerts were last seen on). 
 - [high] #1891 `CVE-2026-84384` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1891.md
 - [high] #1892 `CVE-2026-84447` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1892.md
 - [high] #1893 `CVE-2026-140252` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1893.md
+- [high] #1895 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1895.md
+- [high] #1896 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1896.md
+- [high] #1897 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1897.md
+- [high] #1898 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1898.md
+- [high] #1899 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1899.md
+- [high] #1900 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1900.md
+- [high] #1901 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1901.md
+- [high] #1902 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1902.md
+- [high] #1903 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1903.md
+- [high] #1904 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1904.md
+- [high] #1905 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1905.md
+- [high] #1906 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1906.md
+- [high] #1907 `CVE-2026-140234` in `ventures/trial-converter/Dockerfile:1`: alerts/1907.md
+- [high] #1908 `CVE-2026-140235` in `ventures/trial-converter/Dockerfile:1`: alerts/1908.md
+- [high] #1909 `CVE-2026-140236` in `ventures/trial-converter/Dockerfile:1`: alerts/1909.md
+- [high] #1910 `CVE-2026-140238` in `ventures/trial-converter/Dockerfile:1`: alerts/1910.md
+- [high] #1911 `CVE-2026-140239` in `ventures/trial-converter/Dockerfile:1`: alerts/1911.md
+- [high] #1912 `CVE-2026-140240` in `ventures/trial-converter/Dockerfile:1`: alerts/1912.md
+- [high] #1913 `CVE-2026-140241` in `ventures/trial-converter/Dockerfile:1`: alerts/1913.md
+- [high] #1914 `CVE-2026-140242` in `ventures/trial-converter/Dockerfile:1`: alerts/1914.md
+- [high] #1915 `CVE-2026-140244` in `ventures/trial-converter/Dockerfile:1`: alerts/1915.md
+- [high] #1916 `CVE-2026-140245` in `ventures/trial-converter/Dockerfile:1`: alerts/1916.md
+- [high] #1917 `CVE-2026-140246` in `ventures/trial-converter/Dockerfile:1`: alerts/1917.md
+- [high] #1918 `CVE-2026-140247` in `ventures/trial-converter/Dockerfile:1`: alerts/1918.md
+- [high] #1919 `CVE-2026-140248` in `ventures/trial-converter/Dockerfile:1`: alerts/1919.md
+- [high] #1920 `CVE-2026-140249` in `ventures/trial-converter/Dockerfile:1`: alerts/1920.md
+- [high] #1921 `CVE-2026-140250` in `ventures/trial-converter/Dockerfile:1`: alerts/1921.md
+- [high] #1922 `CVE-2026-140251` in `ventures/trial-converter/Dockerfile:1`: alerts/1922.md
+- [high] #1923 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1923.md
+- [high] #1924 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1924.md
+- [high] #1925 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1925.md
+- [high] #1926 `CVE-2026-140234` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1926.md
+- [high] #1927 `CVE-2026-140235` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1927.md
+- [high] #1928 `CVE-2026-140236` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1928.md
+- [high] #1929 `CVE-2026-140238` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1929.md
+- [high] #1930 `CVE-2026-140239` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1930.md
+- [high] #1931 `CVE-2026-140240` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1931.md
+- [high] #1932 `CVE-2026-140241` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1932.md
+- [high] #1933 `CVE-2026-140242` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1933.md
+- [high] #1934 `CVE-2026-140244` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1934.md
+- [high] #1935 `CVE-2026-140245` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1935.md
+- [high] #1936 `CVE-2026-140246` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1936.md
+- [high] #1937 `CVE-2026-140247` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1937.md
+- [high] #1938 `CVE-2026-140248` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1938.md
+- [high] #1939 `CVE-2026-140249` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1939.md
+- [high] #1940 `CVE-2026-140250` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1940.md
+- [high] #1941 `CVE-2026-140251` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1941.md
+- [high] #1942 `CVE-2026-140234` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1942.md
+- [high] #1943 `CVE-2026-140235` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1943.md
+- [high] #1944 `CVE-2026-140236` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1944.md
+- [high] #1945 `CVE-2026-140238` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1945.md
+- [high] #1946 `CVE-2026-140239` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1946.md
+- [high] #1947 `CVE-2026-140240` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1947.md
+- [high] #1948 `CVE-2026-140241` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1948.md
+- [high] #1949 `CVE-2026-140242` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1949.md
+- [high] #1950 `CVE-2026-140244` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1950.md
+- [high] #1951 `CVE-2026-140245` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1951.md
+- [high] #1952 `CVE-2026-140246` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1952.md
+- [high] #1953 `CVE-2026-140247` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1953.md
+- [high] #1954 `CVE-2026-140248` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1954.md
+- [high] #1955 `CVE-2026-140249` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1955.md
+- [high] #1956 `CVE-2026-140250` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1956.md
+- [high] #1957 `CVE-2026-140251` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1957.md
 
 ## Triaged, awaiting dismissal
 
