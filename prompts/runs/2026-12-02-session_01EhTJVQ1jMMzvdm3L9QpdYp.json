@@ -28,15 +28,21 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Sloppy first draft of the survivor page test (referenced an out-of-scope variable, dead regex expression); caught by the suite and rewritten before commit."
+    "Sloppy first draft of the survivor page test (referenced an out-of-scope variable, dead regex expression); caught by the suite and rewritten before commit.",
+    "PR #21292 could not merge: required adversarial-gate fails on every PR since PR #21211 (main's finalize job sparse-checks out .github + platform/ci but installs platform/security/locks/pyyaml.txt). Fix PRs #21288/#21293 fail the same main-copy gate; main frozen since 03:26 UTC. Owner notified.",
+    "A wait loop read a GitHub rate-limit error body as merged_at and reported a false 'merged'; caught before acting."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/quality/prompt-0.md",
       "issue": "Steps 1-5 describe a sample round, but the mode draw sent this run to fix mode; the README's Five modes table is the real instruction. Two files to read before knowing what to do."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required check that runs main's copy cannot be fixed by a PR: a bug in it deadlocks every merge, including its own fix. Needs an owner bypass path or a self-test of the gate on the PR's copy before it ships."
     }
   ],
   "deviations": [
