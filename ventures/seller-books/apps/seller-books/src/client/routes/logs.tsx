@@ -294,10 +294,10 @@ export function ExpensesPage() {
           <p className="text-sm text-stone-600 md:col-span-6">
             Equipment is something you keep and use, not sell: a camera, label printer, shelving or
             a laptop. Enter each item as its own expense. At $2,500 or less an item it goes on line
-            27a under the de minimis safe harbor (an election you attach to your return); over
-            $2,500 it is depreciated on Form 4562 (line 13): the Schedule C worksheet works that out
-            (bonus depreciation unless you choose section 179 or no bonus there) for your preparer
-            to check.
+            27b (27a on 2024 and earlier forms) under the de minimis safe harbor (an election you
+            attach to your return); over $2,500 it is depreciated on Form 4562 (line 13): the
+            Schedule C worksheet works that out (bonus depreciation unless you choose section 179 or
+            no bonus there) for your preparer to check.
           </p>
         )}
         <ErrorText error={add.error} />
