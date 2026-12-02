@@ -27,13 +27,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Local site checks: llms-answers.test.mjs failed because ventures/pay-app-guides llms.txt Answers needed regenerating after the llms.txt edit; fixed with node platform/pages/llms-answers.mjs"
+    "Local site checks: llms-answers.test.mjs failed because ventures/pay-app-guides llms.txt Answers needed regenerating after the llms.txt edit; fixed with node platform/pages/llms-answers.mjs",
+    "PR #21308 cannot merge: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); fixes #21267/#21288/#21293 cannot land themselves (main's copy runs, ruleset has no bypass). Main frozen since 03:26 UTC; owner action needed."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "ventures/pay-app-guides/sources/retainage-caps.txt",
       "issue": "I chose Rhode Island first, then found this file already says why it is excluded. A list of excluded states at the top of the guide's sources file would have saved the fetch."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' has no step for a main-wide frozen required check; roadmap_claim --bets and stalled_prs.py did not surface the freeze before I started, I found it only when my own gate went red."
     }
   ],
   "deviations": [
