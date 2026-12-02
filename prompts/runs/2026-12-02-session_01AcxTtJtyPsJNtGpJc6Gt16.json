@@ -28,10 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21263: main's priv-security-gate.yml verdict job sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt (broken since PR #21211). Fix PR #21267 fails the same main-copy gate, so neither can merge without an owner admin merge."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be repaired through a PR when main's copy itself is broken; no documented recovery path short of an owner admin merge."
+    }
+  ],
   "deviations": [
     {
       "file": "prompt.md",
@@ -42,7 +49,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed security alerts #1884-#1886 (Trivy on node:22-alpine FROM ref in trial-converter). Verified Alpine 3.24 APKINDEX ships openssl 3.5.10-r0 so the existing apk upgrade fixes the built image; tar 7.5.22 sits in deleted npm/corepack. Accepted all three in baseline.yaml with package-tied fingerprints.",
+  "notes": "Claimed security alerts #1884-#1886 (Trivy on node:22-alpine FROM ref in trial-converter). Verified Alpine 3.24 APKINDEX ships openssl 3.5.10-r0 so the existing apk upgrade fixes the built image; tar 7.5.22 sits in deleted npm/corepack. Accepted all three in baseline.yaml with package-tied fingerprints. Not merged: blocked on the main-wide adversarial-gate breakage; owner notified to admin-merge PR #21267, after which this branch needs main merged in and land_pr.py checks/merge.",
   "corrections": [],
   "redteam": null,
   "usage": {
