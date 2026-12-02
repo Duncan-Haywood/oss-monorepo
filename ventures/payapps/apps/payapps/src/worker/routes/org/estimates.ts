@@ -5,6 +5,7 @@
 import {
   estimateLinesSchema,
   estimateSchema,
+  estimateTakeoffPlanSchema,
   updateEstimateSchema,
   winEstimateSchema,
 } from "@shared/api/schemas";
@@ -15,10 +16,13 @@ import { proposalFileName, proposalPdf } from "../../services/export/estimate-pd
 import {
   createEstimate,
   deleteEstimate,
+  deleteTakeoffPlan,
   getEstimate,
+  getTakeoffPlan,
   listEstimates,
   loadEstimateDocument,
   setEstimateLines,
+  setTakeoffPlan,
   updateEstimate,
   winEstimate,
 } from "../../services/payapps/estimates";
@@ -68,6 +72,27 @@ routes.post("/:estimateId/win", editor, validate("json", winEstimateSchema), asy
 
 routes.delete("/:estimateId", editor, async (c) => {
   await deleteEstimate(c.var.ctx, c.var.tenant.orgId, c.req.param("estimateId"));
+  return c.json({ ok: true });
+});
+
+// The takeoff plan the bid was made from, kept so a revised takeoff re-runs in the browser without
+// a file. Every member reads it (the page re-runs it to compare); editors keep, replace or drop it.
+routes.get("/:estimateId/takeoff-plan", async (c) =>
+  c.json(await getTakeoffPlan(c.var.ctx, c.var.tenant.orgId, c.req.param("estimateId"))),
+);
+
+routes.put(
+  "/:estimateId/takeoff-plan",
+  editor,
+  validate("json", estimateTakeoffPlanSchema),
+  async (c) =>
+    c.json(
+      await setTakeoffPlan(c.var.ctx, c.var.tenant, c.req.param("estimateId"), c.req.valid("json")),
+    ),
+);
+
+routes.delete("/:estimateId/takeoff-plan", editor, async (c) => {
+  await deleteTakeoffPlan(c.var.ctx, c.var.tenant.orgId, c.req.param("estimateId"));
   return c.json({ ok: true });
 });
 
