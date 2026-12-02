@@ -403,6 +403,44 @@ describe("invoices and payments", () => {
     assert.equal("BillEmail" in jsonBody(http2.requests[0]), false);
   });
 
+  it("sends the bill-to as BillAddr Line1 to Line5, and nothing when unset", async () => {
+    const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync.createInvoice({
+      customerId: "58",
+      billAddr: ["Example Robotics LLC", "12 Mill Road", "Springfield, OH 45501"],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    assert.deepEqual(jsonBody(http.requests[0]).BillAddr, {
+      Line1: "Example Robotics LLC",
+      Line2: "12 Mill Road",
+      Line3: "Springfield, OH 45501",
+    });
+    const { http: http2, sync: sync2 } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync2.createInvoice({ customerId: "58", lines: [{ itemId: "12", amountCents: 100 }] });
+    assert.equal("BillAddr" in jsonBody(http2.requests[0]), false);
+  });
+
+  it("refuses a bill-to that is empty, over 5 lines, blank, multi-line or over 500 characters", async () => {
+    const { http, sync } = setup([]);
+    for (const billAddr of [
+      [],
+      ["1", "2", "3", "4", "5", "6"],
+      ["12 Mill Road", "  "],
+      ["12 Mill Road\nSpringfield"],
+      ["x".repeat(501)],
+    ]) {
+      await assert.rejects(
+        sync.createInvoice({
+          customerId: "58",
+          billAddr,
+          lines: [{ itemId: "12", amountCents: 1 }],
+        }),
+        /billAddr/,
+      );
+    }
+    assert.equal(http.requests.length, 0);
+  });
+
   it("sends the customer memo as CustomerMemo and the request id as requestid", async () => {
     const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
     await sync.createInvoice({

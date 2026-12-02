@@ -149,6 +149,13 @@ describe("won quotes for one QuickBooks file", () => {
 
   it("writes one Desktop IIF with a balanced block per quote, in the shop's item and account", async () => {
     const { t, a, b } = await shop();
+    await json(
+      api(t.path(`/quotes/${a.id}/customer-address`), {
+        method: "PUT",
+        as: t.userId,
+        json: { billTo: "12 Mill Road\nSpringfield, OH 45501", shipTo: "" },
+      }),
+    );
     const res = await batch(t, "iif", {
       quoteIds: [a.id, b.id],
       dueDays: 30,
@@ -187,7 +194,16 @@ describe("won quotes for one QuickBooks file", () => {
     ]);
     expect([rows[8]?.[4], rows[8]?.[12]]).toEqual(["Sales:Machining", "Parts"]);
     // One set of terms for the file, on every invoice's TRNS row.
-    expect([rows[3]?.at(-1), rows[7]?.at(-1)]).toEqual(["Net 30", "Net 30"]);
+    expect([rows[3]?.[12], rows[7]?.[12]]).toEqual(["Net 30", "Net 30"]);
+    // Each invoice carries its own customer's saved bill-to; Northwind has none, so blanks.
+    expect(rows[3]?.slice(13)).toEqual([
+      "Example Robotics LLC",
+      "12 Mill Road",
+      "Springfield, OH 45501",
+      "",
+      "",
+    ]);
+    expect(rows[7]?.slice(13)).toEqual(["", "", "", "", ""]);
   });
 
   it("refuses a quote that is not ready, naming it, and writes nothing", async () => {

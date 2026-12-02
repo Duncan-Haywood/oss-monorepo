@@ -518,7 +518,7 @@ export const MODULES: readonly ModuleData[] = [
       'The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too',
       'The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
-      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date and the customer's saved bill-to address, balanced to the cent and saved in the Windows encoding Desktop reads",
       "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
       "Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice",
       'Remembers how your books spell each customer ("Example Robotics, LLC" for the quote\'s "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer',

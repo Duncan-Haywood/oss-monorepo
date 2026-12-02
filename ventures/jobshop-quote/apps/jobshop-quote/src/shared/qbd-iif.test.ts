@@ -57,6 +57,11 @@ describe("invoiceIif", () => {
       "N",
       "12/30/2026",
       "",
+      "",
+      "",
+      "",
+      "",
+      "",
     ]);
     expect(r[4]).toEqual([
       "SPL",
@@ -109,22 +114,55 @@ describe("invoiceIif", () => {
 
   it("writes the payment terms as the shop's Terms list names them, beside the due date", () => {
     const head = rows(invoiceIif(base))[0] ?? [];
-    expect(head.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
+    expect(head.slice(11, 13)).toEqual(["DUEDATE", "TERMS"]);
     const r = rows(invoiceIif({ ...base, dueDays: 0, terms: "  Due on receipt " }));
-    expect(r[3]?.slice(-2)).toEqual(["11/30/2026", "Due on receipt"]);
+    expect(r[3]?.slice(11, 13)).toEqual(["11/30/2026", "Due on receipt"]);
     expect(r[3]).toHaveLength(head.length);
     // Blank writes none: the invoice keeps its due date and the column stays empty.
-    expect(rows(invoiceIif({ ...base, terms: "  " }))[3]?.slice(-2)).toEqual(["12/30/2026", ""]);
-    expect(rows(invoiceIif({ ...base, terms: "2%\t10 Net 30" }))[3]?.at(-1)).toBe("2% 10 Net 30");
+    expect(rows(invoiceIif({ ...base, terms: "  " }))[3]?.slice(11, 13)).toEqual([
+      "12/30/2026",
+      "",
+    ]);
+    expect(rows(invoiceIif({ ...base, terms: "2%\t10 Net 30" }))[3]?.[12]).toBe("2% 10 Net 30");
     // A longer name would be a new Terms entry: refused, never cut.
     expect(() => invoiceIif({ ...base, terms: "T".repeat(32) })).toThrow(/at most 31/);
     expect(invoiceIif({ ...base, terms: "T".repeat(31) })).toContain("T".repeat(31));
   });
 
+  it("writes the bill-to in ADDR1 to ADDR5 on the TRNS row, and blanks when none", () => {
+    const head = rows(invoiceIif(base))[0] ?? [];
+    expect(head.slice(13)).toEqual(["ADDR1", "ADDR2", "ADDR3", "ADDR4", "ADDR5"]);
+    expect(rows(invoiceIif(base))[3]?.slice(13)).toEqual(["", "", "", "", ""]);
+    const r = rows(
+      invoiceIif({
+        ...base,
+        billTo: [
+          "Example Robotics LLC",
+          "12 Mill Rd\tUnit 4",
+          '=Dock "B"',
+          "Springfield, OH 45501",
+        ],
+      }),
+    );
+    expect(r[3]?.slice(13)).toEqual([
+      "Example Robotics LLC",
+      "12 Mill Rd Unit 4",
+      "'=Dock ''B''",
+      "Springfield, OH 45501",
+      "",
+    ]);
+    expect(r[3]).toHaveLength(head.length);
+    // The SPL rows carry no address.
+    expect(r[4]).toHaveLength(rows(invoiceIif(base))[1]?.length ?? 0);
+    expect(() => invoiceIif({ ...base, billTo: ["1", "2", "3", "4", "5", "6"] })).toThrow(
+      /at most 5 lines/,
+    );
+  });
+
   it("suggests QuickBooks' own terms names, never writing them unasked", () => {
     expect(suggestedTermsName(0)).toBe("Due on receipt");
     expect(suggestedTermsName(30)).toBe("Net 30");
-    expect(rows(invoiceIif(base))[3]?.at(-1)).toBe("");
+    expect(rows(invoiceIif(base))[3]?.[12]).toBe("");
   });
 
   it("refuses what is not an invoice we priced", () => {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { AddressError, deliveryLines, parseAddressLines, shipToBlock } from "./customer-address";
+import {
+  AddressError,
+  deliveryLines,
+  invoiceBillTo,
+  parseAddressLines,
+  shipToBlock,
+} from "./customer-address";
 
 const RLO = String.fromCharCode(0x202e);
 
@@ -23,5 +29,24 @@ describe("customer address lines", () => {
     expect(deliveryLines({ billTo: ["A"], shipTo: ["B"] })).toEqual(["B"]);
     expect(shipToBlock("Acme", "Sam", ["B"])).toEqual(["Acme", "Attn: Sam", "B"]);
     expect(shipToBlock("Acme", null, [])).toEqual(["Acme"]);
+  });
+});
+
+describe("invoiceBillTo", () => {
+  it("puts the company over the saved bill-to, as the quote PDF does", () => {
+    expect(
+      invoiceBillTo("Example  Robotics LLC ", ["12 Mill Road", "Springfield, OH 45501"]),
+    ).toEqual(["Example Robotics LLC", "12 Mill Road", "Springfield, OH 45501"]);
+  });
+  it("writes nothing when no bill-to is saved", () => {
+    expect(invoiceBillTo("Example Robotics LLC", [])).toEqual([]);
+  });
+  it("leaves the company off when it would make a sixth line, and never cuts the address", () => {
+    const five = ["a", "b", "c", "d", "e"];
+    expect(invoiceBillTo("Example Robotics LLC", five)).toEqual(five);
+    expect(invoiceBillTo("Example Robotics LLC", five.slice(0, 4))).toHaveLength(5);
+  });
+  it("uses the address alone for a blank company", () => {
+    expect(invoiceBillTo("  ", ["12 Mill Road"])).toEqual(["12 Mill Road"]);
   });
 });
