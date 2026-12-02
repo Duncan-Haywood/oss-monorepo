@@ -443,6 +443,21 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-02: a test report that quietly downloaded history
+
+The pay-application app's browser tests took 82 s on a pull request and
+60 s on the main branch, with the same code and the same tests. The gap sat
+before the first test ran. The test runner (Playwright) adds the pull
+request's diff to its HTML report, so it asks git for the base commit. CI
+checks out a single commit with file contents left out, so git went to
+fetch the missing commit over the network, and with it history: 28 s
+measured on a fresh copy. The runner prints "timeout of 3000ms exceeded"
+but waits for the command to finish anyway. Turning off the diff in the
+report (`captureGitInfo: { diff: false }`) took the set-up from 31-39 s to
+1.2 s. All ten tests still pass, and the report keeps the commit it ran.
+Notes:
+[`docs/history/playwright-git-diff-perf-2026-12-02.md`](/docs/history/playwright-git-diff-perf-2026-12-02.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

@@ -34,6 +34,11 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // Playwright's git probe diffs a pull request against its base commit. CI checks out one commit
+  // with blobs filtered out, so `git cat-file` on the base lazily fetches history: 25-28 s before the
+  // first test, on every PR run. The report keeps the commit (`git log -1`, instant); the diff is on
+  // the PR. docs/history/playwright-git-diff-perf-2026-12-02.md
+  captureGitInfo: { diff: false },
   use: {
     baseURL,
     trace: "off",
