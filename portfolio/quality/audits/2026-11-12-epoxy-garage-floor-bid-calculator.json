@@ -207,7 +207,8 @@
       "what": "vs-flat-rate page labels the bid price ($1,743, $2,073) as the walk-away price and says a $1,600 flyer is underwater on the full-grind job; actual walk-away is $1,132.65 / $1,347.30, so $1,600 clears break-even on both. Repeated in FAQ JSON-LD (:13) and the page test pins result.price, so it locks the mislabel in",
       "where": "ventures/epoxy-garage-floor-bid-calculator/vs-a-flat-rate-per-square-foot.html:94",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15144"
     },
     {
       "severity": "medium",
@@ -228,46 +229,53 @@
       "what": "moisture-vapor barrier adds material only, no application hours (it is an extra coat)",
       "where": "ventures/epoxy-garage-floor-bid-calculator/calc.mjs:172",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     },
     {
       "severity": "low",
       "what": "coat labour hours computed on the waste-inflated area (+1.5% price on the default job)",
       "where": "ventures/epoxy-garage-floor-bid-calculator/calc.mjs:160",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     },
     {
       "severity": "low",
       "what": "coats override changes labour but not coating material",
       "where": "ventures/epoxy-garage-floor-bid-calculator/calc.mjs:169",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     },
     {
       "severity": "low",
       "what": "starved-flake 0.12 boundary untested: < -> <= survives",
       "where": "ventures/epoxy-garage-floor-bid-calculator/calc.mjs:195",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     },
     {
       "severity": "low",
       "what": "vs-coatingos claims the tool models coverage; it does not",
       "where": "ventures/epoxy-garage-floor-bid-calculator/vs-coatingos.html:13",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     },
     {
       "severity": "low",
       "what": "says the $1,743/$2,073 job is 'described in its README'; the README has no worked example",
       "where": "ventures/epoxy-garage-floor-bid-calculator/vs-a-flat-rate-per-square-foot.html:99",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15144"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15144",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21392"
   ],
   "verdict": "The arithmetic is right: four jobs recomputed by an independent model match to the cent, margin is taken on price, and 118 tests catch 5 of 6 seeded bugs. It misses the bar on claims: the vs-flat-rate page calls the bid price the walk-away price and so says a $1,600 flyer is underwater when the walk-away is $1,347. A senior coater would also miss a material order (no coverage/mils/gallons, a polyaspartic kit about 3x a data-sheet build), trip days per system (the 1-day polyaspartic point), and moisture-barrier labour. A sound gut-check, not yet the bid sheet."
 }

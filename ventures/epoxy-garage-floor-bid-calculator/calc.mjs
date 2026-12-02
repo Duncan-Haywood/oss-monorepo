@@ -157,16 +157,25 @@ export function calculateBid(input) {
   const loadedWage = hourlyWage * (1 + burdenRate / 100);
 
   const prepHours = squareFeet / prepSqFtPerHour;
-  const coatHours = (billableSquareFeet / coatSqFtPerHour) * coats;
+  // Rollers cover the slab, not the waste: waste is material left in the
+  // tray and the bucket, so coat hours run on the slab's own area (quality
+  // audit 2026-11-12, defect 4). The moisture barrier is one more coat on
+  // the bare slab, so it carries one coat's hours as well as its material
+  // (defect 3).
+  const coatHours = (squareFeet / coatSqFtPerHour) * coats;
+  const moistureHours = moistureBarrier ? squareFeet / coatSqFtPerHour : 0;
   const crackHours = crackLinearFeet / crackLfPerHour;
   const pitHours = pitSquareFeet / pitSqFtPerHour;
-  const shopHours = prepHours + coatHours + crackHours + pitHours;
+  const shopHours = prepHours + coatHours + moistureHours + crackHours + pitHours;
   const travelHours = roundTripMiles / travelMph;
   const laborHours = shopHours + travelHours;
 
   const laborCost = laborHours * loadedWage;
   const vehicleCost = roundTripMiles * vehiclePerMile;
-  const coatingCost = billableSquareFeet * coatingPerSqFt;
+  // The kit $/sq ft is for the system's own coat count. Overriding the coat
+  // count scales the kit with it, so an extra coat costs material as well as
+  // hours (defect 5).
+  const coatingCost = billableSquareFeet * coatingPerSqFt * (coats / system.coats);
   const flakePounds = billableSquareFeet * flakeLbPerSqFt;
   const flakeCost = flakePounds * flakePricePerLb;
   const moistureCost = moistureBarrier ? squareFeet * moisturePerSqFt : 0;
@@ -229,6 +238,7 @@ export function calculateBid(input) {
     hours: {
       prep: prepHours,
       coat: coatHours,
+      moisture: moistureHours,
       crack: crackHours,
       pit: pitHours,
       shop: shopHours,

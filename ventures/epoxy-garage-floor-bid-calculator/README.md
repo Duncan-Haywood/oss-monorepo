@@ -45,11 +45,14 @@ coating system.
 
 ## How it works
 
-1. **Slab.** Width × length, or a 1-/2-/3-car preset. Waste applies to coats
-   and flake, not to the moisture barrier (that goes on the concrete once).
+1. **Slab.** Width × length, or a 1-/2-/3-car preset. Waste applies to the
+   coating kit and flake, not to the moisture barrier (that goes on the
+   concrete once) and not to labour (waste is material left in the tray).
 2. **Prep hours.** Square feet ÷ grind or etch rate. Degrease-only is flagged
    on flake, metallic, and polyaspartic jobs.
-3. **Coat hours.** Billable square feet ÷ coat rate × coats.
+3. **Coat hours.** Slab square feet ÷ coat rate × coats, plus one more coat
+   when a moisture barrier goes down. The kit $/sq ft is for the system's
+   own coat count; overriding the count scales the kit with it.
 4. **Patch.** Cracks and pits as extra hours and extra fill.
 5. **Travel.** Round-trip miles ÷ mph × loaded wage, plus $/mile.
 6. **Loaded labor.** Wage × (1 + payroll burden %).
@@ -66,6 +69,20 @@ dependency. See [`calc.test.mjs`](calc.test.mjs).
 
 See also: [this calculator vs. a flat rate per square foot](vs-a-flat-rate-per-square-foot.html)
 and [this calculator vs. CoatingOS](vs-coatingos.html).
+
+### Worked example
+
+The figures on [the flat-rate page](vs-a-flat-rate-per-square-foot.html) come
+from this job, and `vs-a-flat-rate-per-square-foot.test.mjs` recomputes them:
+a 2-car (20×20, 400 sq ft) slab, solid-color 2-coat epoxy at the default kit
+and rates, no cracks or pits, no moisture barrier, $45/h wage, 22% burden,
+$40 other job cost, 30 round-trip miles at 35 mph and $0.85/mile, 15%
+overhead and a 35% target margin.
+
+| prep | prep h | coat h | walk-away | bid at 35% | margin left by a $4/sq ft ($1,600) flyer |
+|---|---|---|---|---|---|
+| degrease only | 1.60 | 2.67 | $1,119 | $1,722 | 30% |
+| full diamond grind | 5.00 | 2.67 | $1,334 | $2,052 | 17% |
 
 ## Privacy
 
@@ -95,6 +112,10 @@ Events counted: `bid_calculated`, `garage_size_changed`, `system_changed`,
   - Travel is one round trip for one person whatever the system, so a
     two-day epoxy job costs the same to reach as a one-day polyaspartic
     one. The time the polyaspartic guide sells never shows in the price.
+  - Fixed 2026-12-02 (a later round re-audits): coat hours ran on the
+    waste-inflated area, the moisture barrier carried no labour, and a coat
+    count override changed hours but not the kit. The example bid moved from
+    $1,743/$2,073 to $1,722/$2,052.
 
 ## Disclaimer
 
