@@ -2929,7 +2929,26 @@ nothing to copy. No customers yet. Paid plans are dark
   (catalogue re-exported). Why: estimators type supplier names on bids before any order exists, and a
   bid carried with "abc supply, inc." while the jobs say "ABC Supply" kept showing the stray spelling
   on the bid's lines until the bid was won. Not done: the editor offering a merge
-  from the bid itself (today it suggests the known spelling as you type).
+  from the bid itself (today it suggests the known spelling as you type; landed 2026-12-01,
+  estimate-vendor-use-known, next entry).
+
+- Estimates, the company's spelling put on a bid's lines in one click (2026-12-01, every plan,
+  estimate-vendor-use-known): the Not done of the entry above. The editor already said "On your jobs
+  as ABC Supply; the won job uses that name" under a line typed "abc supply, inc.", but the bid kept
+  the stray spelling until it was won (or until someone ran the company-wide merge). Now that hint
+  has a button, "Use that name on this bid" (or "on the 3 lines" when other lines name the same
+  company), and above the lines a note counts every line spelled differently from the jobs with
+  "Use your jobs' spellings" to fix them all; both change the editor's rows, saved with Save lines
+  as any edit is. Only lines on material, equipment and subcontract keep a supplier; a name new to
+  the company, one already spelled its way, a blank and a different company on the key ("ABC Supply
+  West") are left alone, and only the vendor moves, so no amount does. Hidden on a won bid (its lines
+  are locked). Pure `withKnownSpellings` (optional `onlyKey`, a `vendorKey`) in `src/shared/estimate.ts`,
+  on `knownSpelling`. Tests: `src/shared/estimate.test.ts` (three spellings rewritten and five lines
+  left, amounts unchanged, input not mutated, one company only, nothing known, a second pass changes
+  nothing). The estimating section of the marketing site says so (catalogue re-exported). Why: a bid's
+  lines are printed nowhere by vendor, but the estimator reads them, and the merge page was the only
+  other way to tidy a bid. Not done: no component test renders the estimate page's buttons (the page
+  needs the router and query client; the logic is in the pure function), and no e2e test.
 
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the

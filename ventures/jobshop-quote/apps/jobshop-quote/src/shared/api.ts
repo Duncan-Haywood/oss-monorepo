@@ -33,6 +33,7 @@ import type { ClockedAverage, ClockedCycle } from "./op-time";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
+import { normalShiftStart, SHIFT_START_RE } from "./shop-load";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { PartSize } from "./tolerance";
@@ -660,6 +661,8 @@ export interface ShopSettingsDto {
   workOrderPrefix: string | null;
   /** The work order number to count from, digits as typed; null is 1001 (shared/work-order.ts). */
   workOrderStart: string | null;
+  /** When the first shift starts, "07:00" on the shop's clock; null counts today in full on the shop load. */
+  shiftStart: string | null;
 }
 export interface RateCardDto {
   settings: ShopSettingsDto;
@@ -1474,6 +1477,18 @@ export type OpTimeClockInput = z.infer<typeof opTimeClockSchema>;
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z
   .object({ hoursPerDay: z.number().min(0.5).max(24).nullable() })
+  .strict();
+
+/** PUT /shop-load/shift-start: when the first shift starts ("07:00", 24-hour clock); null clears it. */
+export const shiftStartSchema = z
+  .object({
+    shiftStart: z
+      .string()
+      .max(5)
+      .regex(SHIFT_START_RE, "use a 24-hour time such as 07:00")
+      .transform((v) => normalShiftStart(v) as string)
+      .nullable(),
+  })
   .strict();
 
 /** POST /shop-load/closed-days: days the shop is closed (typed, or the federal list it then edits). */

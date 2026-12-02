@@ -278,6 +278,7 @@ set of systems for that reason (<a href="/cmmc-enclave">CMMC enclave or whole co
   decides the level you flow down.</li>
 </ol>
 <p>The level comparison is on <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>. ITAR drawings are CUI too, and owe a separate set of rules: <a href="/itar-vs-cmmc">ITAR vs CMMC</a>.</p>
+<p>Once a drawing is CUI, sending it on is its own question: <a href="/how-to-send-cui-by-email">how to send CUI by email</a> covers the transmission rules, the covering email's marking and the ways that pass.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <section class="sibling">
