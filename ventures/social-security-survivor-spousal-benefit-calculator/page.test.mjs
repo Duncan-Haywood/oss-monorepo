@@ -62,3 +62,19 @@ test("every question is rendered and a sibling tool is linked", () => {
   assert.match(html, /href="\.\.\/social-security-claiming-age-calculator\/"/);
   assert.match(html, /id="strategies"/);
 });
+
+// Round 63 audit defect 6: the inputs said min="0" while parse() rejects anything outside its own range, and a survivor
+// full retirement age of 60 was accepted (it is 65 to 67 in SSA's table). Each input's min/max must match parse().
+test("input min/max match the ranges parse() accepts", async () => {
+  const { parse, SAMPLE } = await import("./calc.mjs");
+  const html = page("index.html");
+  for (const [id, lo, hi] of [["birthYear", 1925, 1990], ["deceasedPia", 1, 20000], ["deceasedBirthYear", 1900, 1990], ["survivorFraYears", 65, 67], ["planAge", 70, 105], ["spousalClaimAge", 62, 70]]) {
+    const tag = html.match(new RegExp(`<input id="${id}"[^>]*>`))[0];
+    assert.match(tag, new RegExp(`min="${lo}" max="${hi}"`), id);
+    assert.deepEqual(parse({ ...SAMPLE, [id]: lo }).errors, [], `${id}=${lo}`);
+    assert.deepEqual(parse({ ...SAMPLE, [id]: hi }).errors, [], `${id}=${hi}`);
+    assert.equal(parse({ ...SAMPLE, [id]: lo - 1 }).errors.length, 1, `${id}=${lo - 1}`);
+    assert.equal(parse({ ...SAMPLE, [id]: hi + 1 }).errors.length, 1, `${id}=${hi + 1}`);
+  }
+  assert.doesNotMatch(html, /<input id="(birthYear|deceasedBirthYear|survivorFraYears|planAge|spousalClaimAge)" type="number" min="0"/);
+});
