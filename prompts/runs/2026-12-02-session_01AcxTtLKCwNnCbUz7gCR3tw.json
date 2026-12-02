@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First page-generation script used backslashes inside an f-string, which this container's Python rejects; rewrote it with a template file."
   ],
@@ -41,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py --bets",
       "issue": "It says DEPLOY RED for cmmc and seller-books and points runs at PR #21384 (retrying empty Cloudflare lookups), but the real cause is the refused CLOUDFLARE_API_TOKEN (Authentication error 10000; PR #21329, owner ask cloudflare-token-scope). The site deploy has also failed every run since 03:26 UTC. The retry PR cannot fix that, and --bets does not mention the site deploy or the owner ask."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The verdict job's sparse checkout (PR #21211) leaves out platform/security/locks/pyyaml.txt, which the next step installs, so adversarial-gate fails on every PR. Re-land PRs (#21350, #21384) misread it as the lock file missing from main."
     }
   ],
   "deviations": [
@@ -49,13 +53,19 @@
       "why": "No new post: the page is linked into the existing customer post's 'By trade' list, following the owner's 2026-11-24 instruction to consolidate posts instead of writing one per PR.",
       "did": "Extended docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md",
       "result": "one consolidated post instead of a thin new one"
+    },
+    {
+      "file": "CLAUDE.md (gate false positive: separate PR first)",
+      "why": "This session may push only to its own branch, so the one-line gate fix rides on PR #21390 instead of a separate PR. Either way it needs an admin merge, because the gate runs main's copy.",
+      "did": "Fix committed on the same branch and flagged at the top of the PR body",
+      "result": "waiting on the owner"
     }
   ],
   "writeups": [
     "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (By trade entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. The re-lands of red bet #1 front-door PRs were already claimed by another run, so this run shipped a new fence contractor billing page (claim fence-contractor-billing). The live site has been stale since about 03:26 UTC: priv-portfolio-pages fails with Cloudflare Authentication error 10000, an owner-only token fix (PR #21329). Merges are not publishing until that is fixed.",
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. The re-lands of red bet #1 front-door PRs were already claimed by another run, so this run shipped a new fence contractor billing page (claim fence-contractor-billing). The live site has been stale since about 03:26 UTC: priv-portfolio-pages fails with Cloudflare Authentication error 10000, an owner-only token fix (PR #21329). Merges are not publishing until that is fixed. Then found why adversarial-gate fails on every PR: PR #21211 sparse-checks out only .github and platform/ci in the verdict job, which then installs platform/security/locks/pyyaml.txt. Added the locks directory to that sparse checkout. The gate runs main's copy (pull_request_target), so the PR needs an owner admin merge; it was not self-merged.",
   "corrections": [],
   "redteam": null,
   "usage": {
