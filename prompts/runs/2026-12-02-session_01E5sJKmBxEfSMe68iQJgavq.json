@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (required) fails on every PR: priv-security-gate.yml verdict job's sparse checkout omits platform/security/locks/pyyaml.txt since #21211; fix PR #21267 cannot pass the same gate. PR #21331 left open and ready; owner notified for an admin merge of #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets listed reland-21194 as available but it had been claimed 0 min earlier by a parallel run; the list does not check live claims for its 'Finish first' PRs."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' advises re-landing stalled PRs without saying main is frozen by a required check that fails on every PR; a re-land cannot merge until #21267 is admin-merged."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (82 claimed), ideas inbox empty. Re-landed stalled bet #1 PR #21243 (revised takeoff on the won job's page); its only red check was an adversarial-gate infra error (missing lock file, since fixed on main). 21 unit tests + typecheck green locally.",
+  "notes": "Security queue empty (82 claimed), ideas inbox empty. Re-landed stalled bet #1 PR #21243 (revised takeoff on the won job's page); its only red check was an adversarial-gate infra error (missing lock file, since fixed on main). 21 unit tests + typecheck green locally. Could not merge: main frozen by the adversarial-gate sparse-checkout bug.",
   "corrections": [],
   "redteam": null,
   "usage": {
