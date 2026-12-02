@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First version redirected `axis` to the lean, which would also have tilted slab and roof plan-area cuts (qto.mjs computeAreas uses body.axis); caught by reading the other axis consumer before merge, restructured into a separate `lean` field with a slab test."
   ],
@@ -41,6 +41,10 @@
     {
       "file": "ventures/ifc-quantity-takeoff",
       "issue": "`node --test ventures/ifc-quantity-takeoff/` from the repo root fails (1 suite, path resolution); run_venture_tests.py or cd into the venture works."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "Required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); fix PR #21267 can't pass its own gate because the check runs main's copy. Merge blocked; owner notified for an admin merge."
     }
   ],
   "deviations": [],
@@ -48,7 +52,7 @@
     "docs/posts/2026-11-28-quality-reaudit-ifc-quantity-takeoff.md (new dated section 2026-12-02)"
   ],
   "goal": null,
-  "notes": "Quality mode: fix (seeded draw; 89 high defects open). High queue rows were all assumed-fixed; paid high queue empty. Took ventures/ifc-quantity-takeoff (construction, paid) medium defect #0 from 2026-12-01 reaudit: oblique extrusion length/cross-section. Fixed (3.048 m and A*cos lean), regression test, 4 seeded mutations all caught, auditor's hand-written audit-ft.ifc now matches hand figures. Corpus: 26 public web-ifc models, 465 oblique extrusions, 0 of 40,983 rows changed. Fix PR: #21334. Share meeting the bar: n/a (fix round, no scores changed).",
+  "notes": "Quality mode: fix (seeded draw; 89 high defects open). High queue rows were all assumed-fixed; paid high queue empty. Took ventures/ifc-quantity-takeoff (construction, paid) medium defect #0 from 2026-12-01 reaudit: oblique extrusion length/cross-section. Fixed (3.048 m and A*cos lean), regression test, 4 seeded mutations all caught, auditor's hand-written audit-ft.ifc now matches hand figures. Corpus: 26 public web-ifc models, 465 oblique extrusions, 0 of 40,983 rows changed. Fix PR: #21334. Share meeting the bar: n/a (fix round, no scores changed). Not merged: required adversarial-gate red main-wide (see doc_friction); PR left ready for a later run to land once #21267 merges.",
   "corrections": [],
   "redteam": null,
   "usage": {
