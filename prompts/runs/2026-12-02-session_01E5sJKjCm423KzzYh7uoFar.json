@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21278 not merged: required check adversarial-gate red on every PR since #21211 (finalize job's sparse checkout omits platform/security/locks/pyyaml.txt). Fix is open as PR #21267 but cannot pass, since the gate runs main's broken copy; needs the owner (CODEOWNERS on .github/workflows/priv-*, ruleset has no bypass)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets listed PR #21257 as stalled; its only red check was adversarial-gate failing on a lock file missing at that commit (infra), which stalled_prs.py's summary does not surface; reading the job log was needed to see it was not the diff."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "PR #21211 sparse-checked-out .github and platform/ci in the finalize job but still installs platform/security/locks/pyyaml.txt; a self-referencing required gate cannot land its own fix (PR #21267) without the owner."
     }
   ],
   "deviations": [
@@ -55,7 +61,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (entry from PR #21257)"
   ],
   "goal": null,
-  "notes": "Security queue: 21 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Re-land of PR #21257.",
+  "notes": "Security queue: 21 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Re-land of PR #21257. Owner notified to admin-merge PR #21267; PR #21278 is ready and green otherwise, and merges once the gate is fixed.",
   "corrections": [],
   "redteam": null,
   "usage": {
