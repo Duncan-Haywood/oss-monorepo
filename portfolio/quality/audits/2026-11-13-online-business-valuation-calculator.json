@@ -168,14 +168,16 @@
    "what": "'What to fix' lever values ignore the 0.8x floor: with stacked penalties the table promises e.g. $70,000 for fixing concentration while the midpoint does not move at all. Sellers act on this ranking.",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:99",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "high",
    "what": "For SaaS valued on both SDE and ARR, lever value counts only the SDE leg and ignores the halving in the blend: owner-hours fix shown as $50,000, actual midpoint gain from removing the penalty $92,500.",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:99",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "high",
@@ -196,28 +198,32 @@
    "what": "No check that MRR x 12 is consistent with TTM revenue; revenue 10,000 with MRR 100,000 returns a $1.29m midpoint and 257-year payback.",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:80",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   },
   {
    "severity": "medium",
    "what": "A blank SaaS churn field becomes 0% and earns the best churn band (+0.3x) instead of an error or the neutral default.",
    "where": "ventures/online-business-valuation-calculator/index.html:136",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   },
   {
    "severity": "medium",
    "what": "3 of 4 seeded mutations in band constants and the ARR scale survive; no test pins an absolute value for a full case or checks levers against the actual change in mid.",
    "where": "ventures/online-business-valuation-calculator/calc.test.mjs:1",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   },
   {
    "severity": "low",
    "what": "No range validation for ageMonths, monthlyChurn or growth (negative age and churn accepted; churn -50% earns the +0.3 bonus).",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:68",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   },
   {
    "severity": "low",
@@ -231,18 +237,21 @@
    "what": "Churn of exactly 5% takes the heaviest -0.6 band but the 'Churn is above what buyers accept' finding fires only above 5.",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:110",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   },
   {
    "severity": "low",
    "what": "Dead outputs askingHint, revenueMult, buyerAnnualReturn are computed and never shown; redundant fee clamp and '/ 1'.",
    "where": "ventures/online-business-valuation-calculator/calc.mjs:118",
    "category": "code-craft",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21285"
  ],
  "verdict": "Does not meet the bar. The core arithmetic is right (three hand recomputations match) and the page is honest that its multiples are unaudited heuristics, with a clear disclaimer and not-modelled list. But the multiples and adjustments are uncited, the 50/50 SDE/ARR blend is not broker practice and prices the shipped sample at 5.3x SDE against the page's own 2-4x claim, and the 'what to fix' lever table, the feature the README sells, is wrong for blended SaaS (understates by ~46%) and invents value at the 0.8x floor. Three of four seeded mutations survive. A broker would treat it as a rough teaser, not a number to list at."
 }
