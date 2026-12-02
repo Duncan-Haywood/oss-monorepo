@@ -411,7 +411,10 @@ export const FEATURES: readonly Feature[] = [
     title: "Change orders",
     status: "built",
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
-    bullets: ["The change-order log per job, with approval dates"],
+    bullets: [
+      "The change-order log per job, with approval dates",
+      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun",
+    ],
     shot: SHOT_CHANGE_ORDER,
   },
   {
@@ -534,6 +537,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Budget, cost to date and what is left on every line, with cost percent next to billed percent",
       "Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine",
+      "An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set",
       "When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it",
       "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments",
       "A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident",
