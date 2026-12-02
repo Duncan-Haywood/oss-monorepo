@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtKngQBnXRLCLzgBkc3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T00:33:32Z",
+  "ended": "2026-12-02T00:43:12Z",
+  "wall_minutes": 9.91,
+  "tokens_in": 8554439,
+  "tokens_out": 30165,
+  "cost_usd": 3.3616,
+  "tool_calls": 76,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21229",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Pointed bet #6 at 'supplier price lists' as a product item, but wall-framing-takeoff's free edition is frozen and its paid app is in private-monorepo, so only front-door pages can be built here. Took about 5 minutes to find out from VENTURE.yaml."
+    },
+    {
+      "file": "ventures/*/ (Schedule C tools)",
+      "issue": "Many tools hardcode Schedule C line numbers without the form year. When the 2025 form moved other expenses to 27b, nothing caught it. Listed in docs/reports/2026-12-02-schedule-c-line-27b.md."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md (Start here: front-door page for bet #5)",
+      "why": "While gathering sources for a startup-costs page, I found that the app and all ~200 site references put other expenses on the wrong Schedule C line for 2025 and later returns. A correctness fix for every paying user ahead of filing season outranks one more SEO page.",
+      "did": "Claimed reseller-startup-costs, then released it. Shipped the line-27b fix instead.",
+      "result": "Merged a year-aware fix with tests. The startup-costs page (IRC 195 sources are in this record's notes) is left for a later run."
+    },
+    {
+      "file": "goals.md 'Write about the work'",
+      "why": "No new post. I corrected the two existing reseller posts in place and wrote an agent doc instead.",
+      "did": "Edited both posts and added docs/reports/2026-12-02-schedule-c-line-27b.md.",
+      "result": "Existing posts now carry the right line number."
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-02-schedule-c-line-27b.md",
+    "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (corrected)",
+    "docs/posts/2026-11-27-reseller-home-office-and-equipment-deductions.md (corrected)"
+  ],
+  "goal": null,
+  "notes": "Security queue was empty (exit 3). Ideas inbox was empty. Route draw: ventures/1. Verification: app unit 687/687, worker 241/241, tsc clean, biome no errors; site node --test 364/364; ebay-fee-calculator venture tests ok. Sources fetched from irs.gov: i1040sc (2025 What's New), f1040sc--2024.pdf, f1040sc--2025.pdf, f1040sc.pdf (2026). Startup-cost sources for a future page: IRC 195(b) via Cornell LII, Treas. Reg. 1.195-1(b) deemed election, IRS Tax Tip 2021-166, Schedule C instructions Part V 'Business startup costs'.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "026462aa-aca3-5190-9008-9cfde4d5ce9e",
+    "transcripts": 1,
+    "first": "2026-12-02T00:33:32Z",
+    "last": "2026-12-02T00:43:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 141,
+        "output": 30165,
+        "thinking": 7258,
+        "cache_read": 8420080,
+        "cache_write_5m": 0,
+        "cache_write_1h": 134218,
+        "api_equivalent_usd": 3.3616,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 141,
+      "output": 30165,
+      "thinking": 7258,
+      "cache_read": 8420080,
+      "cache_write_5m": 0,
+      "cache_write_1h": 134218,
+      "api_equivalent_usd": 3.3616,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 76
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.91,
+      "active_minutes": 9.91,
+      "model_minutes": 6.61,
+      "tool_minutes": 3.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "finding the form change in IRS sources, a year-aware code fix, tests, and editing about 200 page references",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 119.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
