@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtKbh798v8EcuGGost8",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T09:07:18Z",
+  "ended": "2026-12-02T09:09:58Z",
+  "wall_minutes": 2.81,
+  "tokens_in": 1599679,
+  "tokens_out": 7814,
+  "cost_usd": 0.8967,
+  "tool_calls": 24,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21322",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Not merged: the required adversarial-gate check runs main's copy, which fails with no such file platform/security/locks/pyyaml.txt (sparse checkout leaves it out). Main has had no merge since 03:26 UTC. The fix PRs #21267 and #21293 fail the same gate, so only an owner admin merge can break the deadlock. I left PR #21322 open and ready; it is unrelated to the failure."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "--claim gave this run one tar alert (#1939) while six sibling alerts with the same root cause in the same Dockerfile went to other runs one at a time. The claim was per alert, not per file, so up to seven PRs each append one baseline entry for the same package. Batching by (path, package fingerprint) would turn that into a single PR."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The required adversarial-gate runs main's copy. When main's copy breaks, the PR that fixes it fails too, and no doc covers that bootstrapping case beyond telling the owner."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "I did not batch the other node-tar alerts in this file (#1935-#1938, #1940, #1941) because other runs had already claimed them. No post either: this is a one-line false-positive acceptance with nothing new to write up.",
+      "did": "accepted only #1939",
+      "result": "one entry, no overlap with claimed work"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "node-tar 7.5.22 lives in npm's bundled deps in the node:22-alpine base, which the Dockerfile deletes. trivy-image scans only the FROM ref, so this is a false positive for the shipped image. Added a fingerprinted baseline entry, following PR #21321 for trial-converter.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c5c45d14-a491-5f81-bd74-5dbdf121e0ec",
+    "transcripts": 1,
+    "first": "2026-12-02T09:07:18Z",
+    "last": "2026-12-02T09:10:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 23,
+        "input": 45,
+        "output": 7814,
+        "thinking": 1947,
+        "cache_read": 1545752,
+        "cache_write_5m": 0,
+        "cache_write_1h": 53882,
+        "api_equivalent_usd": 0.8967,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 23,
+      "input": 45,
+      "output": 7814,
+      "thinking": 1947,
+      "cache_read": 1545752,
+      "cache_write_5m": 0,
+      "cache_write_1h": 53882,
+      "api_equivalent_usd": 0.8967,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 24,
+    "tools": {
+      "Bash": 24
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.81,
+      "active_minutes": 2.81,
+      "model_minutes": 1.74,
+      "tool_minutes": 1.07,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.5,
+      "basis": "read alert, confirm base-image-only scan, add one baseline entry",
+      "rate_usd_per_hour": 100.0,
+      "usd": 50.0
+    },
+    "leverage": 55.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
