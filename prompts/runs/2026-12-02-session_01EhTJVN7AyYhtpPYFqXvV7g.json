@@ -26,11 +26,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "roadmap_claim.py: guessed a --claim-note flag that does not exist",
@@ -42,6 +42,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Finish first' says to claim with --slug reland-<N> but does not show the --note argument; I guessed --claim-note first"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' sends runs to re-land stalled PRs while main is frozen by a broken required check (adversarial-gate, since #21211); it should say main is frozen so runs don't re-land work that cannot merge"
     }
   ],
   "deviations": [
@@ -56,7 +60,7 @@
     "ventures/cmmc/apps/cmmc-site/src/contract-review.mjs (customer page from #21244, re-landed)"
   ],
   "goal": "bet #4 cmmc demand: front-door page for 'contract review checklist' searches",
-  "notes": "Security queue empty (82 alerts all claimed). IDEAS.md empty. #21244 was green except adversarial-gate, which failed only because its branch predated platform/security/locks/pyyaml.txt; merged that branch into origin/main on this session's branch (clean). After merge, #21244 should be closed as superseded by #21348. Full cmmc-site suite locally: node --test test/*.test.mjs 375/375 pass.",
+  "notes": "Security queue empty (82 alerts all claimed). IDEAS.md empty. #21244 was green except adversarial-gate, which failed only because its branch predated platform/security/locks/pyyaml.txt; merged that branch into origin/main on this session's branch (clean). After merge, #21244 should be closed as superseded by #21348. Full cmmc-site suite locally: node --test test/*.test.mjs 375/375 pass. BLOCKER: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); no merge on main since 03:26 UTC. Fix PR #21267 (one line, verified complete: finalize reads only artifacts and platform/ci) cannot pass its own gate because the gate runs main's copy; needs an owner admin merge. Owner notified by push. #21348 left open, ready; it will pass on a re-run once #21267 lands.",
   "corrections": [],
   "redteam": null,
   "usage": {
