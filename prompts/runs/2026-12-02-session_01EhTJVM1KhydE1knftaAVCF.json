@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red: main's priv-security-gate.yml finalize job sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt ('No such file'). This has broken every PR since #21211 (merged 02:17 UTC), and main has had no merge since 03:26. The fix is PR #21267, which can't pass the gate it fixes, so it needs an owner admin merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/saints-by-candlelight/PRODUCTION.md",
       "issue": "Episode numbers are claimed by writing the next integer, and three open PRs (#21286, #21371, #21354) already used 191 before this run, so four PRs now share it. The episodes test needs numbers 1..n with no gaps, which means every PR after the first has to renumber after merging main."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's own copy can't be repaired by a PR, because the fix has to pass the broken gate first. Fix PRs #21267, #21288 and #21293 have all been stuck since early 2026-12-02. There is no documented break-glass path short of the owner's admin merge."
     }
   ],
   "deviations": [
@@ -47,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Saints by Candlelight, episode 191: the-wise-woman-of-abel-beth-maacah (2 Samuel 20). No blog post: the episode is itself the creative deliverable, and the owner asked for consolidated posts rather than one per PR.",
+  "notes": "Saints by Candlelight, episode 191: the-wise-woman-of-abel-beth-maacah (2 Samuel 20). No blog post: the episode is itself the creative deliverable, and the owner asked for consolidated posts rather than one per PR. PR #21377 is ready with every check except adversarial-gate. It was left open, not merged, because main is frozen.",
   "corrections": [],
   "redteam": null,
   "usage": {
