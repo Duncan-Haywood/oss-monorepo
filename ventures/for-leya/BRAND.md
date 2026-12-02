@@ -32,7 +32,7 @@ How to write it:
 
 - Always **Petal & Wing**, with the ampersand and both capitals. Never "Petal and Wing",
   "P&W", "PetalWing" or all caps in running text.
-- In URLs, file names and code: `petal-and-wing`.
+- In URLs, file names and code, the brand slug `for-leya` (the site lives at `/for-leya/`; the old `/petal-and-wing/` path redirects there). Use `petal-and-wing` only for things named after the collection itself, such as a design slug or a collection download.
 - The visual motif is the `.ornament`: a petal between two wings. Use it at most once per
   screen, under a hero heading.
 

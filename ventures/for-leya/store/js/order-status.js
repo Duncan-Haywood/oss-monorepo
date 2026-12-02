@@ -383,7 +383,7 @@ export async function init(doc = document) {
     if (hint) {
       hint.hidden = !last || known;
       hint.textContent = last && !known
-        ? `Your most recent quote request from this browser was ${last}. Open its downloaded file (petal-and-wing-${last}.json) to track it here.`
+        ? `Your most recent quote request from this browser was ${last}. Open its downloaded file (for-leya-${last}.json) to track it here.`
         : '';
     }
   }

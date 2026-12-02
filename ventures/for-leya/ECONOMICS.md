@@ -319,7 +319,7 @@ Constraints to check before selling it:
 
 ## Reproduce
 
-From `ventures/petal-and-wing/`:
+From `ventures/for-leya/`:
 
 ```bash
 # Section 1: per-route medians, quartiles, means and labour share over every piece

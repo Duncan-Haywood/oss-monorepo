@@ -285,7 +285,7 @@ export function validateOrder(o) {
 
 /** File name for the "Request your quote" download. */
 export function orderFileName(order) {
-  return `petal-and-wing-${order.number}.json`;
+  return `for-leya-${order.number}.json`;
 }
 
 // ---------- bridge to apparel/tools/wardrobe.py ----------

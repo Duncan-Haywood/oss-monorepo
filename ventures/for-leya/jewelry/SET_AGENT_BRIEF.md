@@ -1,12 +1,12 @@
 # Brief: themed matching sets (for set agents)
 
-Working dir: `ventures/petal-and-wing/jewelry/src` in the repo checkout
-(`/home/user/oss-monorepo/ventures/petal-and-wing/jewelry/src`). Always `cd` there and use `python3`.
+Working dir: `ventures/for-leya/jewelry/src` in the repo checkout
+(`/home/user/oss-monorepo/ventures/for-leya/jewelry/src`). Always `cd` there and use `python3`.
 Prefix every jtool call with `PLAYWRIGHT_DIR=/opt/node22/lib/node_modules/`.
 
 ## Setup in a fresh cloud session (skip if `python3 -c "import manifold3d"` already works)
 ```
-cd ventures/petal-and-wing/jewelry/src
+cd ventures/for-leya/jewelry/src
 pip install manifold3d trimesh shapely numpy scipy rtree pillow
 npm init -y >/dev/null; npm install three@0.170.0          # renderer; Chromium + Playwright are preinstalled
 export PLAYWRIGHT_DIR=$(npm root -g)/                     # use this in place of /opt/node22/lib/node_modules/ if it differs

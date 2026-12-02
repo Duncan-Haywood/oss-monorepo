@@ -59,7 +59,7 @@ test('buildOrder merges cart, profile and client details', () => {
   assert.equal(o.depositPct, 0.3);
   assert.equal(o.estimate, true);
   assert.deepEqual(validateOrder(o), []);
-  assert.equal(orderFileName(o), 'petal-and-wing-PW-20261201-0001.json');
+  assert.equal(orderFileName(o), 'for-leya-PW-20261201-0001.json');
   // round-trips through JSON (the download file) and stays valid
   assert.deepEqual(validateOrder(JSON.parse(JSON.stringify(o))), []);
 });

@@ -31,7 +31,10 @@ option on 41 pieces.
 
 Not done: no factory, workshop or maker has quoted, no fit block has been
 made, there are no pattern files, `checkoutUrl` and `contactEmail` are
-`null`, nothing is hosted, and no client exists.
+`null`, the order-intake API is not deployed, and no client exists. The
+storefront itself is published with the catalogue at
+https://marisstella.app/for-leya/ (the old `/petal-and-wing/` path 301s there);
+step 6 below is the planned move to its own AWS hosting.
 
 ## 1. Decide the commercial terms (Owner, about 1 day)
 

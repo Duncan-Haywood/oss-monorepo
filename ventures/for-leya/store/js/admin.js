@@ -546,7 +546,7 @@ export async function init(doc = document) {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const a = doc.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `petal-and-wing-orders-estimates-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `for-leya-orders-estimates-${new Date().toISOString().slice(0, 10)}.csv`;
     doc.body.appendChild(a);
     a.click();
     a.remove();
@@ -558,7 +558,7 @@ export async function init(doc = document) {
     const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
     const a = doc.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `petal-and-wing-orders-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `for-leya-orders-${new Date().toISOString().slice(0, 10)}.json`;
     doc.body.appendChild(a);
     a.click();
     a.remove();

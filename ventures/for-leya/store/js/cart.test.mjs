@@ -132,7 +132,7 @@ test('apparel cart: lines, totals, completeness and the order file', { skip }, (
   });
   assert.deepEqual(validateOrder(q.order), []);
   assert.equal(q.order.number, number);
-  assert.equal(q.filename, `petal-and-wing-${number}.json`);
+  assert.equal(q.filename, `for-leya-${number}.json`);
   // wardrobe.py shape at the top level, apparel lines only
   assert.equal(q.file.client.name, `Ada Example ${number}`);
   assert.equal(q.file.lines.length, 1);

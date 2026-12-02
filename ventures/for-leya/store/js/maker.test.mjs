@@ -156,7 +156,7 @@ test('apparel orders offer toile after deposit', { skip }, () => {
 test('exports: order file, maker file, wardrobe input', { skip }, () => {
   const o = apparelOrder();
   const eo = exportOrder(o);
-  assert.equal(eo.name, `petal-and-wing-${o.number}.json`);
+  assert.equal(eo.name, `for-leya-${o.number}.json`);
   assert.deepEqual(JSON.parse(eo.text), o);
   const w = exportWardrobe(o, cat.measure.items);
   assert.equal(w.name, `wardrobe-order-${o.number}.json`);

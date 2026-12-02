@@ -260,7 +260,7 @@ function storedText(k, v, rawKeys) {
 
 /** File name for the export. */
 export function exportFileName(now = new Date()) {
-  return `petal-and-wing-my-data-${new Date(now).toISOString().slice(0, 10)}.json`;
+  return `for-leya-my-data-${new Date(now).toISOString().slice(0, 10)}.json`;
 }
 
 /**

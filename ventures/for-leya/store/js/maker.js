@@ -325,7 +325,7 @@ export function exportProgress(order, progress) {
     order,
     progress: normalizeProgress(progress, order.number),
   };
-  return { name: `petal-and-wing-${order.number}-maker.json`, text: `${JSON.stringify(body, null, 2)}\n` };
+  return { name: `for-leya-${order.number}-maker.json`, text: `${JSON.stringify(body, null, 2)}\n` };
 }
 
 /** Same folder name wardrobe.py derives from the client name (lowercase, non-alphanumerics to '-'). */
@@ -349,7 +349,7 @@ export function exportWardrobe(order, measurementItems = null) {
     text: `${JSON.stringify(w, null, 2)}\n`,
     slug,
     commands: [
-      'cd ventures/petal-and-wing/apparel',
+      'cd ventures/for-leya/apparel',
       `python3 tools/wardrobe.py order ~/Downloads/${name}`,
       `node tools/pdf.mjs out/orders/${slug}/html`,
     ],

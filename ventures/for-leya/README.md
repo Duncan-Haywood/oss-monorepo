@@ -1,6 +1,6 @@
 # Für Leya
 
-The brand (a play on *Für Elise*), always written with the umlaut. Its first collection is **Petal & Wing**; the repo folder keeps the `petal-and-wing` slug for now.
+The brand (a play on *Für Elise*), always written with the umlaut. Its first collection is **Petal & Wing**. The repo folder and the site path are `for-leya` (`https://marisstella.app/for-leya/`; renamed from `petal-and-wing` on 2026-12-02, and the old path redirects).
 
 A girly, made-to-order line: flowers, butterflies, hearts and bows, made for
 one person and priced in the open at cost plus 40-60%.

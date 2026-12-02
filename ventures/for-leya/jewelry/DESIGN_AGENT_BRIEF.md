@@ -1,6 +1,6 @@
 # Brief: girly sterling-silver jewelry CAD (for design agents)
 
-Working dir: `ventures/petal-and-wing/src`
+Working dir: `ventures/for-leya/src`
 (always `cd` there; use `python3`).
 
 ## The client and the goal
