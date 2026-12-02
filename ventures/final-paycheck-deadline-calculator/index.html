@@ -4,14 +4,14 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231b7e1b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EF%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Final Paycheck Deadline Calculator — By State, Free</title>
-  <meta name="description" content="Free calculator for the legal deadline on a departing employee's final paycheck — by US state and separation type (fired/laid off vs. quit), including California's notice-based rule, Minnesota's demand-triggered 24-hour rule, and whether the state requires accrued unused vacation/PTO to be paid out.">
+  <meta name="description" content="Free calculator for the legal deadline on a departing employee's final paycheck — for seventeen US states and DC by separation type (fired/laid off vs. quit), including notice-based quit rules, Minnesota's demand-triggered 24-hour rule, and whether the state requires accrued unused vacation/PTO to be paid out.">
   <meta property="og:title" content="Final Paycheck Deadline Calculator — free, by state">
   <meta property="og:description" content="Computes the calendar deadline for a final paycheck by state and separation type, and whether accrued vacation/PTO must be paid out as wages. Entirely client-side.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Final Paycheck Deadline Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Computes the legal deadline for a departing employee's final paycheck for California, Colorado, Massachusetts, Montana, Illinois, Minnesota, Arizona, Texas, New York, Washington, and Nevada, plus a general next-payday default for every other state, by separation type (fired/laid off vs. quit) -- including California's notice-based rule and Minnesota's demand-triggered 24-hour rule -- and reports whether that state requires accrued unused vacation/PTO to be paid out as wages. Entirely client-side; nothing is uploaded.","featureList":"Eleven-state final-paycheck-deadline lookup plus a general default, involuntary vs. voluntary separation handling, California 72-hour-notice carve-out, Minnesota 24-hour demand clock, earlier-of-two-deadlines rules for Montana/Arizona/Nevada, accrued vacation/PTO payout requirement by state, payout dollar amount from hours and rate"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Final Paycheck Deadline Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Computes the legal deadline for a departing employee's final paycheck for California, Colorado, Massachusetts, Montana, Illinois, Minnesota, Arizona, Texas, New York, Washington, Nevada, Oregon, Connecticut, Hawaii, Utah, Vermont, New Hampshire and the District of Columbia, plus a general next-payday default for every other state, by separation type (fired/laid off vs. quit) -- including California's notice-based rule and Minnesota's demand-triggered 24-hour rule -- and reports whether that state requires accrued unused vacation/PTO to be paid out as wages. Entirely client-side; nothing is uploaded.","featureList":"Seventeen-state-plus-DC final-paycheck-deadline lookup plus a general default, involuntary vs. voluntary separation handling, notice-dependent quit rules for California, Oregon, Hawaii and New Hampshire, 24- and 72-hour discharge clocks for Utah, Vermont and New Hampshire, Minnesota 24-hour demand clock, earlier-of-two-deadlines rules for Montana/Arizona/Nevada, accrued vacation/PTO payout requirement by state, payout dollar amount from hours and rate"}
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When is a final paycheck legally due after being fired or laid off?","acceptedAnswer":{"@type":"Answer","text":"It depends entirely on the state. California, Colorado, Massachusetts, and Nevada require same-day payment. Montana defaults to immediate but lets a written employer policy extend it to the next payday or 15 days, whichever is sooner. Minnesota starts a 24-hour clock from the employee's written demand. Arizona gives 7 working days or the next payday, whichever is sooner. Texas gives 6 calendar days. Illinois, New York, and Washington all use the next regularly scheduled payday. Most other states have no specific statute and default to the next regular payday."}},{"@type":"Question","name":"Does the deadline change if I quit instead of being fired?","acceptedAnswer":{"@type":"Answer","text":"In most modeled states, yes — a voluntary quit gets the next regular payday rather than an immediate or same-day deadline. California is the sharpest exception: quitting with at least 72 hours' notice is due on your last day worked, the same as a firing, while quitting without notice gives the employer 3 calendar days."}},{"@type":"Question","name":"Is my employer required to pay out my unused vacation or PTO when I leave?","acceptedAnswer":{"@type":"Answer","text":"Only in some states. California, Colorado, Massachusetts, Montana, and Illinois treat accrued unused vacation as earned wages, so it must be paid out on the same deadline as the rest of the final paycheck. California and Colorado also bar use-it-or-lose-it forfeiture; in Massachusetts and Illinois a written policy given with notice can make it expire before you leave. In every other state modeled here — and in most states generally — payout depends entirely on the employer's written policy or the employment contract, not on a state mandate."}},{"@type":"Question","name":"What if my state is not one of the eleven listed?","acceptedAnswer":{"@type":"Answer","text":"This tool does not model that state. It shows the next regularly scheduled payday as a fallback and warns that the state's own law may be stricter. Several are: Oregon (end of the first business day after a discharge), Connecticut, Hawaii and DC (the next business or working day), Utah (24 hours) and Vermont and New Hampshire (72 hours). Nebraska, Louisiana and North Dakota also require accrued vacation to be paid out. Check the state's statute before relying on the fallback date."}},{"@type":"Question","name":"Is this legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. This tool applies a published state statute to the dates you enter. It does not determine which state's law actually governs your situation, does not model city or county ordinances that can be stricter than state law, and does not cover commissions, bonuses, or expense reimbursement. It is not a substitute for reviewing current state guidance or consulting a qualified employment attorney or HR compliance professional."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When is a final paycheck legally due after being fired or laid off?","acceptedAnswer":{"@type":"Answer","text":"It depends entirely on the state. California, Colorado, Massachusetts, and Nevada require same-day payment. Montana defaults to immediate but lets a written employer policy extend it to the next payday or 15 days, whichever is sooner. Minnesota starts a 24-hour clock from the employee's written demand. Arizona gives 7 working days or the next payday, whichever is sooner. Texas gives 6 calendar days. Oregon, Connecticut and DC give until the next business or working day, Hawaii requires payment at discharge, Utah 24 hours, and Vermont and New Hampshire 72 hours. Illinois, New York, and Washington all use the next regularly scheduled payday. For a state not listed here the tool shows the next payday as a fallback with a warning, because several unlisted states are stricter."}},{"@type":"Question","name":"Does the deadline change if I quit instead of being fired?","acceptedAnswer":{"@type":"Answer","text":"In most modeled states, yes — a voluntary quit gets the next regular payday rather than an immediate or same-day deadline. California is the sharpest exception: quitting with at least 72 hours' notice is due on your last day worked, the same as a firing, while quitting without notice gives the employer 3 calendar days. Oregon (48 hours' notice), Hawaii and New Hampshire (one pay period's notice) also shorten the quit deadline when notice was given."}},{"@type":"Question","name":"Is my employer required to pay out my unused vacation or PTO when I leave?","acceptedAnswer":{"@type":"Answer","text":"Only in some states. California, Colorado, Massachusetts, Montana, and Illinois treat accrued unused vacation as earned wages, so it must be paid out on the same deadline as the rest of the final paycheck. California and Colorado also bar use-it-or-lose-it forfeiture; in Massachusetts and Illinois a written policy given with notice can make it expire before you leave. In every other state modeled here — and in most states generally — payout depends entirely on the employer's written policy or the employment contract, not on a state mandate."}},{"@type":"Question","name":"What if my state is not one of the eighteen listed?","acceptedAnswer":{"@type":"Answer","text":"This tool does not model that state. It shows the next regularly scheduled payday as a fallback and warns that the state's own law may be stricter. Several are: Missouri (the day of discharge), Alaska (3 working days after a discharge), Wyoming (5 working days), Idaho (the next payday or 10 days, whichever is first) and Louisiana (the next payday or 15 days, whichever is first). Nebraska, Louisiana and North Dakota also require accrued vacation to be paid out. Check the state's statute before relying on the fallback date."}},{"@type":"Question","name":"Is this legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. This tool applies a published state statute to the dates you enter. It does not determine which state's law actually governs your situation, does not model city or county ordinances that can be stricter than state law, and does not cover commissions, bonuses, or expense reimbursement. It is not a substitute for reviewing current state guidance or consulting a qualified employment attorney or HR compliance professional."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f2f4f7; }
     body { max-width: 1000px; margin: auto; padding: 28px; }
@@ -77,6 +77,13 @@
           <option value="NY">New York — next payday (either)</option>
           <option value="WA">Washington — next payday (either)</option>
           <option value="NV">Nevada — immediate (fired); earlier-of (quit)</option>
+          <option value="OR">Oregon — end of next business day (fired); notice-dependent (quit)</option>
+          <option value="CT">Connecticut — next business day (fired); next payday (quit)</option>
+          <option value="HI">Hawaii — at discharge (fired); notice-dependent (quit)</option>
+          <option value="DC">District of Columbia — next working day (fired); earlier-of (quit)</option>
+          <option value="UT">Utah — 24 hours (fired); next payday (quit)</option>
+          <option value="VT">Vermont — 72 hours (fired); next payday (quit)</option>
+          <option value="NH">New Hampshire — 72 hours (fired); notice-dependent (quit)</option>
           <option value="OTHER" selected>Other / not listed — not modelled, next-payday fallback</option>
         </select>
       </div>
@@ -89,14 +96,15 @@
       </div>
     </div>
 
-    <div id="ca-notice-field" hidden>
-      <label for="ca-notice">Did you give your employer at least 72 hours' notice before quitting?</label>
-      <select id="ca-notice">
-        <option value="yes">Yes, 72+ hours' notice</option>
-        <option value="no">No notice, or less than 72 hours</option>
+    <div id="notice-field" hidden>
+      <label for="notice">Did the employee give <span id="notice-question">at least 72 hours' notice</span> before quitting?</label>
+      <select id="notice">
+        <option value="yes">Yes, that much notice</option>
+        <option value="no">No notice, or less than that</option>
       </select>
-      <p class="note">California treats notice of 72+ hours the same as a
-      firing — due on your last day worked. Without that notice, the
+      <p class="note">In California, Oregon, Hawaii and New Hampshire a quit's
+      deadline depends on notice. California treats 72 hours' notice
+      the same as a firing — due on the last day worked; without it, the
       employer has 3 calendar days.</p>
     </div>
 
@@ -179,9 +187,10 @@
       <li><strong>No commissions, bonuses, or expense reimbursement
       rules.</strong> Several states apply separate timing rules to these —
       not modeled.</li>
-      <li><strong>Eleven states only.</strong> Every other state uses the
-      general next-payday default shown above; confirm separately whether
-      that state has since adopted its own statute.</li>
+      <li><strong>Seventeen states and DC only.</strong> Every other state uses the
+      general next-payday default shown above, with a warning; confirm that
+      state's own statute before relying on it. Business and working days
+      skip weekends but not public holidays.</li>
       <li><strong>Point-in-time figures.</strong> State final-pay statutes
       can change; verify against your state's labor department before
       relying on a deadline for an actual separation.</li>
@@ -191,13 +200,13 @@
   <section class="card">
     <h2>Common questions</h2>
     <h3>When is a final paycheck legally due after being fired or laid off?</h3>
-    <p>It depends entirely on the state. California, Colorado, Massachusetts, and Nevada require same-day payment. Montana defaults to immediate but lets a written employer policy extend it to the next payday or 15 days, whichever is sooner. Minnesota starts a 24-hour clock from the employee's written demand. Arizona gives 7 working days or the next payday, whichever is sooner. Texas gives 6 calendar days. Illinois, New York, and Washington all use the next regularly scheduled payday. Most other states have no specific statute and default to the next regular payday.</p>
+    <p>It depends entirely on the state. California, Colorado, Massachusetts, and Nevada require same-day payment. Montana defaults to immediate but lets a written employer policy extend it to the next payday or 15 days, whichever is sooner. Minnesota starts a 24-hour clock from the employee's written demand. Arizona gives 7 working days or the next payday, whichever is sooner. Texas gives 6 calendar days. Oregon, Connecticut and DC give until the next business or working day, Hawaii requires payment at discharge, Utah 24 hours, and Vermont and New Hampshire 72 hours. Illinois, New York, and Washington all use the next regularly scheduled payday. For a state not listed here the tool shows the next payday as a fallback with a warning, because several unlisted states are stricter.</p>
     <h3>Does the deadline change if I quit instead of being fired?</h3>
-    <p>In most modeled states, yes — a voluntary quit gets the next regular payday rather than an immediate or same-day deadline. California is the sharpest exception: quitting with at least 72 hours' notice is due on your last day worked, the same as a firing, while quitting without notice gives the employer 3 calendar days.</p>
+    <p>In most modeled states, yes — a voluntary quit gets the next regular payday rather than an immediate or same-day deadline. California is the sharpest exception: quitting with at least 72 hours' notice is due on your last day worked, the same as a firing, while quitting without notice gives the employer 3 calendar days. Oregon (48 hours' notice), Hawaii and New Hampshire (one pay period's notice) also shorten the quit deadline when notice was given.</p>
     <h3>Is my employer required to pay out my unused vacation or PTO when I leave?</h3>
     <p>Only in some states. California, Colorado, Massachusetts, Montana, and Illinois treat accrued unused vacation as earned wages, so it must be paid out on the same deadline as the rest of the final paycheck. California and Colorado also bar use-it-or-lose-it forfeiture; in Massachusetts and Illinois a written policy given with notice can make it expire before you leave. In every other state modeled here — and in most states generally — payout depends entirely on the employer's written policy or the employment contract, not on a state mandate.</p>
-    <h3>What if my state is not one of the eleven listed?</h3>
-    <p>This tool does not model that state. It shows the next regularly scheduled payday as a fallback and warns that the state's own law may be stricter. Several are: Oregon (end of the first business day after a discharge), Connecticut, Hawaii and DC (the next business or working day), Utah (24 hours) and Vermont and New Hampshire (72 hours). Nebraska, Louisiana and North Dakota also require accrued vacation to be paid out. Check the state's statute before relying on the fallback date.</p>
+    <h3>What if my state is not one of the eighteen listed?</h3>
+    <p>This tool does not model that state. It shows the next regularly scheduled payday as a fallback and warns that the state's own law may be stricter. Several are: Missouri (the day of discharge), Alaska (3 working days after a discharge), Wyoming (5 working days), Idaho (the next payday or 10 days, whichever is first) and Louisiana (the next payday or 15 days, whichever is first). Nebraska, Louisiana and North Dakota also require accrued vacation to be paid out. Check the state's statute before relying on the fallback date.</p>
     <h3>Is this legal advice?</h3>
     <p>No. This tool applies a published state statute to the dates you enter. It does not determine which state's law actually governs your situation, does not model city or county ordinances that can be stricter than state law, and does not cover commissions, bonuses, or expense reimbursement. It is not a substitute for reviewing current state guidance or consulting a qualified employment attorney or HR compliance professional.</p>
   </section>
@@ -216,14 +225,16 @@
 </footer>
 
   <script type="module">
-    import { finalPaycheckDeadline, formatDate, money } from "./calc.mjs";
+    import { finalPaycheckDeadline, formatDate, money, STATE_RULES } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
+    const NOTICE_QUESTIONS = Object.fromEntries(Object.entries(STATE_RULES)
+      .filter(([, r]) => r.voluntaryNotice).map(([k, r]) => [k, r.voluntaryNotice.question]));
 
     const els = {
       state: $("#state"), separationType: $("#separation-type"),
-      caNoticeField: $("#ca-notice-field"), caNotice: $("#ca-notice"),
+      noticeField: $("#notice-field"), notice: $("#notice"), noticeQuestion: $("#notice-question"),
       mnDemandField: $("#mn-demand-field"), mnDemand: $("#mn-demand"),
       mnDemandDateField: $("#mn-demand-date-field"), mnDemandDate: $("#mn-demand-date"),
       separationDate: $("#separation-date"), nextPayday: $("#next-payday"),
@@ -233,8 +244,9 @@
     };
 
     function updateConditionalFields() {
-      const showCa = els.state.value === "CA" && els.separationType.value === "voluntary";
-      els.caNoticeField.hidden = !showCa;
+      const question = NOTICE_QUESTIONS[els.state.value];
+      els.noticeField.hidden = !(question && els.separationType.value === "voluntary");
+      if (question) els.noticeQuestion.textContent = question;
       const showMn = els.state.value === "MN" && els.separationType.value === "involuntary";
       els.mnDemandField.hidden = !showMn;
       els.mnDemandDateField.hidden = !(showMn && els.mnDemand.value === "yes");
@@ -259,7 +271,7 @@
         separationDate: els.separationDate.value,
         nextPaydayDate: els.nextPayday.value,
         demandDate: els.mnDemandDate.value,
-        noticeGiven: els.caNotice.value === "yes",
+        noticeGiven: els.notice.value === "yes",
         demandMade: els.mnDemand.value === "yes",
         accruedPtoHours: Number(els.accruedHours.value) || 0,
         hourlyRate: Number(els.hourlyRate.value) || 0,
@@ -292,7 +304,7 @@
       els.state.value = "CA";
       els.separationType.value = "voluntary";
       updateConditionalFields();
-      els.caNotice.value = "no";
+      els.notice.value = "no";
       els.separationDate.value = "2026-10-01";
       els.nextPayday.value = "";
       els.accruedHours.value = "40";

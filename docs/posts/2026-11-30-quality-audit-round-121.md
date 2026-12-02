@@ -135,6 +135,25 @@ The fallback also said vacation payout is not required. Nebraska, Louisiana and 
 
 The date shown for an unlisted state is still the fallback, so defect 1 stays open. Encoding the seven stricter states is listed in the README's new "Known gaps".
 
+### Update, 2026-12-02: the seven stricter states are encoded
+
+A fix session ([PR #21328](https://github.com/Duncan-Haywood/oss-monorepo/pull/21328)) closed defect 1. Oregon, Connecticut, Hawaii, DC, Utah, Vermont and New Hampshire now have their own rules, taken from each statute and checked against the US Department of Labor's final-pay table. So the calculator now covers seventeen states and DC.
+
+The audit's own example is fixed. An Oregon firing on Friday 2026-11-20, with the next payday on 2026-12-04, is now due Monday 2026-11-23. That is the end of the first business day after the discharge (ORS 652.140(1)).
+
+Each rule is pinned by a test against a date worked out by hand. All seven tests fail on the old engine, which gave 2026-12-04 for every one of them. Two kinds of rule needed something new:
+
+- **Notice on a quit.** California already had a notice rule. That branch is now general, so it also covers Oregon (48 hours' notice, not counting weekends and holidays), Hawaii and New Hampshire (one pay period's notice). The page asks the question that fits the state picked.
+- **Hour clocks.** Utah gives 24 hours after a discharge. Vermont and New Hampshire give 72 hours. Only a date is typed in, so the clock starts at the beginning of that day. The result says to pay sooner if the separation happened early in the day.
+
+**Still open:**
+
+- The warning for unlisted states now names other states with a stricter discharge rule: Missouri, Alaska, Wyoming, Idaho and Louisiana. Their dates are still the fallback.
+- Business days skip weekends but not public holidays. On a holiday week the tool gives a date one day early. That is the safe direction, but it is still a gap.
+- Waiting-time penalties are still named for California only.
+
+The score above stays as audited. A later round re-audits.
+
 ## platform/theme
 
 The reviewer is a senior design-systems engineer with accessibility expertise. This directory is the light/dark pass that runs over every built page.
