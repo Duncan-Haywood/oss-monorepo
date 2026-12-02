@@ -74,6 +74,7 @@ import {
   type FiveAxisBreak,
   priceRouting,
 } from "./five-axis-example";
+import { FC_READ, FC_ROWS, FC_SOURCES } from "./fulcrum-alternative";
 import {
   CARBON_STEEL_LB_PER_IN3,
   EXAMPLE as GEAR_EXAMPLE,
@@ -1136,6 +1137,9 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Weighing Fulcrum? <a class="link" href="${href(ctx, "/fulcrum-alternative")}">Fulcrum and
+    ${SITE_NAME} side by side</a>, from Fulcrum's own pages, and when running the whole floor in one system
+    is the better buy.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
@@ -1338,6 +1342,110 @@ export function jobbossAlternativePage(ctx: RenderContext): Html {
     <p class="fineprint">JobBOSS\u00b2 and ECI are trademarks of their owner. ${PUBLISHER} is not affiliated with
     ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
     given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /fulcrum-alternative: for an owner or estimator weighing Fulcrum who mainly needs quoting. Every
+ * statement about Fulcrum is from its own pages (./fulcrum-alternative, with the date read); the page says
+ * plainly that Fulcrum is the better buy for a shop that wants one system to run the floor.
+ */
+export function fulcrumAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A Fulcrum alternative for shops that mainly need quoting</h1>
+    <p class="lead">Fulcrum is a cloud system for running a CNC or sheet metal shop: quoting, scheduling,
+    job tracking, inventory, purchasing and quality in one place, set up with a Launch Manager after a guided
+    demo. It does not publish a price or offer a self-serve trial. ${SITE_NAME} does one part of that,
+    quoting, and carries a won quote onto the floor with a traveler and shipping papers. If quoting is where
+    your hours go, here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Fulcrum's column is from its public pages, read ${FC_READ}; each row names
+        the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Fulcrum</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${FC_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.fulcrum}<br><span class="fineprint">(<a class="link" href="${FC_SOURCES[r.source].url}" rel="nofollow">${FC_SOURCES[r.source].label}</a>, read ${FC_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When Fulcrum is the better choice</h2>
+    <ul>
+      <li><strong>You want one system to run the floor.</strong> Live scheduling, operation-level job
+      tracking, inventory and remnants, purchasing, quality checkpoints and estimated-against-actual job
+      costing are what Fulcrum is built for. ${SITE_NAME} has none of those.</li>
+      <li><strong>You cut sheet and want nesting in the quote.</strong> Fulcrum's quoting page says a DXF
+      uploaded on a quote generates a nest and updates material and machine time, and it imports nest results
+      from ProNest, Radan, AMNEST and others. ${SITE_NAME} measures a flat pattern but does not nest.</li>
+      <li><strong>You want hands-on help moving off old software.</strong> Fulcrum's launch team migrates your
+      data and trains your people for a fixed fee. ${SITE_NAME} is self-serve, and new; we won't pretend
+      otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+      replacing everything else.</li>
+      <li><strong>You want to know the price, and try it, before a sales call.</strong> Plans and their limits
+      are on the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, and the free plan takes
+      ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run Fulcrum already and only the estimating hurts.</strong> Price in ${SITE_NAME} and
+      key the won job into Fulcrum. There is no Fulcrum connection, so that step is by hand; say so before you
+      count on it.</li>
+    </ul>
+    <p>${SITE_NAME} is not for CUI or export-controlled drawings: quote your commercial work in it and keep
+    controlled drawings where they are.</p>
+
+    <h2>Questions to ask before buying any shop system</h2>
+    <ol>
+      <li>What will it cost for our shop, including the launch fee and the yearly price after the first
+      year?</li>
+      <li>How long did launch take for shops our size, and how many of our people's hours does it need?</li>
+      <li>Which of our problems does it fix in the first month?</li>
+      <li>Can we export our parts, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS\u00b2 and ProShop among them, with
+    their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">Fulcrum is a trademark of its owner. ${PUBLISHER} is not affiliated with Fulcrum, and
+    this page is not endorsed by it. Its column quotes or summarises Fulcrum's public pages on the date given
+    and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
   </div>
@@ -11555,6 +11663,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/compare": comparePage,
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
+  "/fulcrum-alternative": fulcrumAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,

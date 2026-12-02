@@ -2,6 +2,13 @@
 import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "@site/build";
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "@site/e2-alternative";
+import {
+  FC_INTEGRATION_EXAMPLES,
+  FC_INTEGRATIONS_LISTED,
+  FC_READ,
+  FC_ROWS,
+  FC_SOURCES,
+} from "@site/fulcrum-alternative";
 import { esc } from "@site/html";
 import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { statusLine } from "@site/layout";
@@ -352,6 +359,42 @@ describe("/jobboss-alternative", () => {
     expect(page).toContain("When JobBOSS² is the better choice");
     expect(page).toContain("There is no JobBOSS² connection");
     expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/fulcrum-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/fulcrum-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A Fulcrum alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/fulcrum-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/fulcrum-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/fulcrum-alternative"',
+    );
+  });
+  it("cites Fulcrum's own page and the read date on every row", () => {
+    expect(FC_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of FC_ROWS) {
+      const src = FC_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/fulcrumpro\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${FC_READ}`);
+  });
+  it("says the integration list mixes live and planned, and quotes no price for Fulcrum", () => {
+    expect(page).toContain(`${FC_INTEGRATIONS_LISTED} listed`);
+    expect(page).toContain("ones it sees potential in");
+    for (const n of FC_INTEGRATION_EXAMPLES) expect(page).toContain(esc(n));
+    for (const r of FC_ROWS) expect(r.fulcrum, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where Fulcrum fits better and what this app does not do", () => {
+    expect(page).toContain("When Fulcrum is the better choice");
+    expect(page).toContain("There is no Fulcrum connection");
+    expect(page).toContain("not for CUI or export-controlled drawings");
     expect(page).toContain("not affiliated with");
     expect(page).toContain("AI reading is not switched on yet");
     expect(page).toContain("not on sale yet");

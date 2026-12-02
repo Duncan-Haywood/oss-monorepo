@@ -479,6 +479,10 @@ Weighing ProShop? ProShop and
 Job Shop Quote side by side, from ProShop's own pages, and when its ERP and quality system is the
 better buy.
 
+Weighing Fulcrum? Fulcrum and
+Job Shop Quote side by side, from Fulcrum's own pages, and when running the whole floor in one system
+is the better buy.
+
 Still on E2? Where E2 stands, from
 ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
 
@@ -705,6 +709,133 @@ rate.
 JobBOSS² and ECI are trademarks of their owner. Maris Stella Labs LLC is not affiliated with
 ECI, and this page is not endorsed by it. Its column quotes or summarises ECI's public pages on the date
 given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Fulcrum alternative
+
+Source: https://marisstella.app/jobshop/fulcrum-alternative
+
+Compare
+
+## A Fulcrum alternative for shops that mainly need quoting
+
+Fulcrum is a cloud system for running a CNC or sheet metal shop: quoting, scheduling,
+job tracking, inventory, purchasing and quality in one place, set up with a Launch Manager after a guided
+demo. It does not publish a price or offer a self-serve trial. Job Shop Quote does one part of that,
+quoting, and carries a won quote onto the floor with a traveler and shipping papers. If quoting is where
+your hours go, here is how they differ, from each product's own pages.
+
+### Side by side
+
+Fulcrum's column is from its public pages, read 2026-12-01; each row names
+the page. Vendors change what they offer, so check with them before you decide.
+
+FulcrumJob Shop Quote
+
+What it is
+A cloud manufacturing operations platform that “replaces traditional ERP, MRP, and MES systems” with one system for quoting, scheduling, production tracking, inventory, purchasing and quality, for high-mix CNC shops and sheet metal fabricators.(Fulcrum's FAQ, read 2026-12-01)
+Quoting software that carries a won quote onto the floor: a work order number, a job traveler with operations signed off, the shop's load and quoted lead times, a packing slip and certificate of conformance, and an AS9102 Form 3 draft. No inventory, purchasing, scheduling board or MES.
+
+Price
+No price published. The FAQ says pricing “is based on company size, scope, and implementation requirements”, is not per user, and is “typically evaluated during a guided demo”.(Fulcrum's FAQ, read 2026-12-01)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+
+Trying it
+No self-serve free trial: the FAQ says Fulcrum “offers guided demos rather than a self-serve free trial”, and there is a self-guided tour.(Fulcrum's FAQ, read 2026-12-01)
+Sign up and quote real RFQs on the free plan (40 a month), no demo call needed.
+
+Getting started
+Four launch phases (define, build, validate, launch) with a dedicated Launch Manager who migrates your data and trains your team, for a “fixed, one-time launch fee”, then unlimited support and an account manager.(its implementation page, read 2026-12-01)
+Load your machines, rates, materials and markups from a spreadsheet (or start from a sample rate card) and quote the same day. No launch project and no launch fee.
+
+Estimating
+Quotes tied to BOMs, routings and past production data; BOMs imported from drawings or CAD; a DXF uploaded on a quote generates a nest that updates material and machine time; lead times from its autoschedule (“capable to promise”); a customer portal.(its quoting page, read 2026-12-01)
+Your rate card's machine and labor rates, set-up and cycle times, quantity breaks, outside services, material, minimums and markups, every price shown line by line. DXF flat patterns and STEP, IGES and STL solids are measured; no nesting. Lead times from the shop's load. Follow-up reminders and a win/loss page.
+
+AI
+Archie answers questions from your live Fulcrum data and can act on them (change a due date, update a record); its Builder makes custom apps. A quoting agent (“drop a drawing · get a quote”) is listed as coming soon.(its Archie page, read 2026-12-01)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest.
+
+Accounting
+Not included: the FAQ says Fulcrum “doesn’t include native accounting or general ledger functionality” and integrates with accounting systems instead.(Fulcrum's FAQ, read 2026-12-01)
+Not included either. A won quote goes to QuickBooks as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it.
+
+Connections
+48 listed, which the page says mix integrations live today with ones it sees potential in; among them QuickBooks Online, QuickBooks Desktop, Xero, NetSuite, Paperless Parts, SolidWorks, Net-Inspect and ProNest. APIs for custom integrations.(its integrations page, read 2026-12-01)
+QuickBooks only (above). No ERP, CRM or nesting connection.
+
+### When Fulcrum is the better choice
+
+- You want one system to run the floor. Live scheduling, operation-level job
+tracking, inventory and remnants, purchasing, quality checkpoints and estimated-against-actual job
+costing are what Fulcrum is built for. Job Shop Quote has none of those.
+
+- You cut sheet and want nesting in the quote. Fulcrum's quoting page says a DXF
+uploaded on a quote generates a nest and updates material and machine time, and it imports nest results
+from ProNest, Radan, AMNEST and others. Job Shop Quote measures a flat pattern but does not nest.
+
+- You want hands-on help moving off old software. Fulcrum's launch team migrates your
+data and trains your people for a fixed fee. Job Shop Quote is self-serve, and new; we won't pretend
+otherwise.
+
+### When Job Shop Quote may fit better
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+replacing everything else.
+
+- You want to know the price, and try it, before a sales call. Plans and their limits
+are on the pricing page, and the free plan takes
+40 RFQs a month with no card.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+up.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance and a QuickBooks
+invoice file.
+
+- You run Fulcrum already and only the estimating hurts. Price in Job Shop Quote and
+key the won job into Fulcrum. There is no Fulcrum connection, so that step is by hand; say so before you
+count on it.
+
+Job Shop Quote is not for CUI or export-controlled drawings: quote your commercial work in it and keep
+controlled drawings where they are.
+
+### Questions to ask before buying any shop system
+
+- What will it cost for our shop, including the launch fee and the yearly price after the first
+year?
+
+- How long did launch take for shops our size, and how many of our people's hours does it need?
+
+- Which of our problems does it fix in the first month?
+
+- Can we export our parts, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them, with
+their published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+Fulcrum is a trademark of its owner. Maris Stella Labs LLC is not affiliated with Fulcrum, and
+this page is not endorsed by it. Its column quotes or summarises Fulcrum's public pages on the date given
+and may be out of date; tell us at
 hello@marisstella.app if anything is wrong and we will
 fix it.
 
