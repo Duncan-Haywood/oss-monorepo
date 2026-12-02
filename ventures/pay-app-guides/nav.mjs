@@ -62,6 +62,7 @@ export const GROUPS = [
     ["california-preliminary-notice.html", "California 20-day preliminary notice"],
     ["arizona-preliminary-notice.html", "Arizona 20-day preliminary notice"],
     ["florida-notice-to-owner.html", "Florida Notice to Owner (45 days)"],
+    ["georgia-notice-to-contractor.html", "Georgia notice to contractor (30 days)"],
     ["michigan-notice-of-furnishing.html", "Michigan notice of furnishing (20 days)"],
     ["ohio-notice-of-furnishing.html", "Ohio notice of furnishing (21 days)"],
     ["utah-preliminary-notice.html", "Utah preliminary notice (20 days, registry)"],
