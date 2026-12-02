@@ -88,6 +88,15 @@ in order:
    without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
    24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
    done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
+   Hurricane (rafter) ties: **front door 2026-12-01** (hurricane-ties). `how-many-hurricane-ties.html` (both
+   editions): the takeoff's `fasteners.rafterTies` count (one per rafter and jack heel, two per truss) on four
+   houses as 16 in gables, 24 in truss gables and 16 in hips at 6:12: 2 x (length / spacing + 1) is the gable and
+   truss count on all four; a hip takes 54% and 61% more than a gable on the same walls; perimeter / 16 lands
+   within 3 ties on 665 of 901 hip footprints (-4 to +6) but orders 57 to 65% too many for a gable; pitch moves
+   nothing (`hurricane-ties-bench.mjs`, pinned by its test). Also fixed: both roof notes said hurricane ties were
+   "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
+   labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
+   gable-end truss clips (both left to the engineer, listed beside the count).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -121,8 +130,13 @@ in order:
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
    **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
    material list against the bid and turns the priced difference into the open bid's lines or a won
-   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). Still to do: the plan
-   kept on the job itself, so the re-run happens there without a file.
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). The plan kept on the
+   estimate, **done 2026-12-01** (takeoff-plan-on-job): `planlist.mjs` (`materialListFromPlan`) is the
+   CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
+   covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
+   payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
+   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.
@@ -619,6 +633,7 @@ Ticked items are on `main`.
 - 2026-11-30: supplier price lists, part 3, comparing yards (`yards.mjs`, CLI `--compare-yards=a.csv,b.csv[,...]`, text, `--csv`, `--json`; claim supplier-price-lists-compare-yards): the plan priced by each yard's list in turn, each yard's lumber order optimised on its own board prices, then only the lines every yard priced compared (lumber by size, other lines by section and item), lines some yards priced listed rather than netted, sizes no yard priced named, and the cheapest yard per line summed as a split order (an upper bound: delivery and minimums are not in a price list). Hand sums and a 300-case seeded property test in `yards.test.mjs`; the CLI's lumber lines match each list's own `--price-list` budget. Invented lists only. Not done: the page (two file inputs under "Lumber you can buy"), and a real pair of yard quotes for the same house.
 - 2026-11-30: comparing yards on the page (supplier-price-lists-compare-yards-page): one multi-file input under "Lumber you can buy" ("Compare lumberyards on this job", 2 to 8 CSVs, each yard named after its file). Each yard's list is applied to the run's plan, the walls' order re-solved on that yard's boards with the same extra pieces (floor, roof, stairs, nailers; `last.extraCuts`), budgeted with the typed prices plus the list's, and passed to `compareYards`; the card shows the same-scope totals, the split, the line-by-line table, the lines only some yards priced, the sizes no yard priced, and a CSV download (`yardsCsv`). The lumber table and typed prices are not changed. Events `yards_compared`, `yards_csv_downloaded` (named in the privacy line). `eval-yards-click.mjs`: two invented yards on the example house, totals 1,232.90 and 1,308.00 equal the CLI's `--compare-yards` on the same lists, split 1,214.40, treated plates listed as priced by one yard only, refusals for one file and an unreadable list, no page errors. Not done: an outline roof's framing is chosen from the page's lumber table, not each yard's (its pieces are still bought from each yard's boards), and no real pair of yard quotes yet.
 - 2026-12-01: an outline roof framed on each yard's boards (compare-yards-outline-roof), closing the entry above's first "Not done". The page now frames the outline roof again for each yard (`outlineRoofParts`, the same frame and sheathing code `run()` uses, on the yard's `applyPriceList` stock) and swaps those pieces for the ones laid out on the page's table. Found while checking that gap: a yard whose boards cannot frame the roof (a 198" hip, 10 ft 2x8s) was compared without its rafters, hips and valleys and so looked cheaper, on the CLI as well as the page. Both now refuse that pair, naming the yard and the member; when no yard frames it the yards are compared without the roof's framing and the output says so (`main`'s `--budget --json` result carries `roofFramed`). Before: the 30 x 30 ft stair-step at 6:12 (its hips longer than the page's 16 ft 2x8s) was 1,143.02 at both of two 20 ft yards on the page against the CLI's 1,944.02 and 1,928.12; after, the page equals the CLI. `eval-yards-click.mjs` (fails on the old page), `yards.test.mjs`. Invented lists only. Not done: a real pair of yard quotes.
+- 2026-12-01: hand-off to estimating, front door and fix (hand-off-estimating-takeoff-to-estimate-page). `how-to-turn-a-takeoff-into-an-estimate.html` answers "takeoff vs. estimate" on the bid guide's house: the priced material list ($5,051.80; 16 lumber rows, 3 subfloor rows, 15 member rows) imported into a PayApps estimate, three labor lines ($4,689.00), 8% tax and 21% markup to $12,275.38 (17.36% margin), won into three schedule-of-values lines with their cost budgets. Every figure is computed by the suite's own import and estimate code from this app's own output, in `ventures/payapps/apps/payapps/src/shared/takeoff-handoff-parity.test.ts` (which also reads the page), not by hand. Running it found the hand-off's bug: the 15 "Members cut from those boards" rows came in as $0 lines to price (billing the lumber twice) and a $0 schedule-of-values line; the suite's import now leaves them, and unpriced sq ft / ft / squares measurements, out of a file with this list's exact header (the same rows `toBuy` leaves out of `unpriced`). Both editions carry the page byte-identical (free `ventures/wall-framing-takeoff/` too), linked from the bid guide, in their more-tools blocks, sitemaps and llms.txt; `payapps-ci.yml` checks this app out for the test. Not done: the import does not yet read `cut length:` rows (dormer pieces without a stock list) as anything but $0 lines to price.
 - 2026-12-01: front door for comparing yards (compare-lumber-quotes): `how-to-compare-lumber-quotes.html` (both editions, byte-identical) walks the example ranch, whole (walls, framed floor, gable roof, wall sheathing), through three invented yards' lists by the CLI's own `--compare-yards` (`yard-quotes-bench.mjs`, every figure pinned by `yard-quotes-bench.test.mjs`). It shows the four mechanisms a builder trips on: a lumber-only quote's total about half the others (4,771.41 against 9,829.50), so compare the six lines all three priced (Valley 108.59 under Hilltop); a by-the-foot yard with no 14 ft 2x10 paying 300.96 more on 2x10 (166-1/2 in joists from 16 ft boards) but least on 2x4 (two studs per 16 ft board, 156 boards against 262); one yard's lumber list sent to another finding 279 boards it does not stock; and a 14 ft-max 2x8 yard refused rather than priced short. The split (209.89 under the cheapest yard) is called an upper bound before delivery. Invented prices only, said on the page; the yard comparison is the paid edition's, not on sale, and the free edition's CTA is the takeoff that makes the lumber list. Added to both more-tools blocks, sitemaps and llms.txt. Not done: a real pair of yard quotes for the same house (the entry above's gap), which would replace the invented lists.
 - 2026-11-29: ice and water shield counted in whole courses (underlayment-ice-shield-rolls). `roof.mjs`'s `iceShield` ordered the eave strip's area x 1.10 / 200 sq ft, as if a 36 in roll could be cut to the 37.9 to 46.9 in that 24 in inside the wall takes behind a 12 in overhang; laying the courses out (free edition's `underlayment-bench.mjs`, 16 houses x gable and hip) showed it 1 or 2 rolls short on all 32 roofs (37 rolls against 56 laid on the gables, 57 against 80 on the hips). Now: courses of `iceShieldWidth` (36 in) lapped `iceShieldLap` (3 in), each hip course shortened at its 8 diagonal ends and lapped 6 in over each hip, `iceShieldCourses` and `iceShieldLaid` reported, default waste 1.05 for end laps; never under the laid count, at most one roll over, in both editions (`roof.test.mjs` hand sums). The material list and budget follow by themselves. The underlayment rule was checked the same way and is within one roll. Typed roll sizes and laps, invented houses; no roofer's order compared.
 - 2026-12-01: floor joists counted, front door (how-many-floor-joists). `how-many-floor-joists.html` answers "how many floor joists do I need" from `floor-joist-bench.mjs` (pinned by `floor-joist-bench.test.mjs`): the rule width / spacing rounded up + 1 against `joistCentres` on every width from 20 to 60 ft at 12, 16, 19.2 and 24 in (at 16 in 331 of 481 widths match, 150 one over, the widths 1 to 5 in past a multiple of the spacing where the layout drops a mark beside the end joist; never under), then the 2x10 boards the cutting-stock solver buys for the eight subfloor-bench floors with a mid-depth beam: lines x 2 + rims is the count or 1 over plain, a 42 x 120 in stairwell adds 3 to 5 boards and 8 hangers (the shortcut 2 to 5 short), a wall along the joists adds 2, 24 in saves 18 to 29. Linked from `floor-calculator.html`, the more-tools block, sitemap and llms.txt. Generated floors only; spans not checked; no framer's order compared.
@@ -735,7 +750,7 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
   A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
   too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
-  back to the first rafter at least the overhang in, floor(barge / spacing) + 1 per barge. The
+  back to the first rafter at least the overhang in (twice the cantilever since 2026-12-02, below), floor(barge / spacing) + 1 per barge. The
   example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
   and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
   editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
@@ -771,7 +786,17 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
 - Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
   lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a
   24 in rake cantilevers 22-1/2 in on a 31-1/4 in back span (about 1.4 : 1). The common rule of thumb is
-  about 2 : 1. Either reach further back or name the rule in the rake note.
+  about 2 : 1. Either reach further back or name the rule in the rake note. **Fixed 2026-12-02**
+  (rake-lookout-back-span), both: lookouts now reach the first rafter whose face is at least
+  `rakeFraming.backSpan` (default 2, typed 1 to 4) times their cantilever (rake - 1-1/2 in) in, and the rake
+  note names the rule ("two inside for one outside is a rule of thumb, not a span check"). On 16 in centres a
+  24 in rake's lookouts go from 4' 5-3/4" (to the rafter 31-1/4 in in) to 5' 9-3/4" (47-1/4 in, against 45
+  needed); a 12 in rake's from 2' 1-3/4" to 3' 5-3/4"; 16 in is unchanged. On the 12 bench roofs 24 in
+  lookouts now add 192 to 372 ft (9.9 to 12.9% of roof framing) against 174 to 308 ft before;
+  `gable-overhang-framing.html` (both editions) re-run and re-pinned. Both editions' `roof.mjs` changed (the
+  bench test holds them equal). Tests: `rake-framing.test.mjs` (both editions; the seeded sweep over 400+
+  roofs now also asserts back span >= 2 x cantilever), `gable-overhang-bench.test.mjs`. Not done: no
+  real roof's lookout detail compared, and the page has no field for `backSpan` (plan key and CLI only).
 
 ## Known gaps (quality audit 2026-11-19)
 

@@ -411,7 +411,10 @@ export const FEATURES: readonly Feature[] = [
     title: "Change orders",
     status: "built",
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
-    bullets: ["The change-order log per job, with approval dates"],
+    bullets: [
+      "The change-order log per job, with approval dates",
+      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun",
+    ],
     shot: SHOT_CHANGE_ORDER,
   },
   {
@@ -534,6 +537,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Budget, cost to date and what is left on every line, with cost percent next to billed percent",
       "Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine",
+      "An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set",
       "When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it",
       "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments",
       "A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident",
@@ -663,7 +667,7 @@ export const FEATURES: readonly Feature[] = [
     body: "Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.",
     bullets: [
       "Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded",
-      "Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping. A name already on your jobs is matched however it was typed (\"abc supply, inc.\" is your ABC Supply), so one company gets one order",
+      "Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping. A name already on your jobs is matched however it was typed (\"abc supply, inc.\" is your ABC Supply), so one company gets one order, and one click puts your spelling on every line of the bid that names that company",
       "Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check",
       "Plans revised? Compare the re-run takeoff with the bid: what was added, taken off or changed quantity, priced at the bid's own unit costs, tax and markup, with each bid item's labor scaled to its material if you choose. An open bid takes the revised lines; a won one becomes a pending change order on the job's matching lines",
       "A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it",

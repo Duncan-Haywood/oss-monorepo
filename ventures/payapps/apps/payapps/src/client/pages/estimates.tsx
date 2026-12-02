@@ -33,11 +33,13 @@ import {
   purchaseOrdersFromEstimate,
   subcontractsFromEstimate,
   VENDOR_CATEGORIES,
+  withKnownSpellings,
 } from "@shared/estimate";
 import type { ImportedEstimateLine } from "@shared/estimate-import";
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { formatBps, formatCents, parsePercentToBps } from "@shared/money";
 import { itemsFromLines, linesOnList, priceKey, searchItems } from "@shared/price-list";
+import { vendorKey } from "@shared/sub-certificates";
 import {
   extendCents,
   formatUnitPrice,
@@ -633,6 +635,7 @@ export function EstimatePage() {
         ));
   const setRow = (i: number, patch: Partial<LineForm>) =>
     setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  const respelled = withKnownSpellings(rows, known);
   const lastItem = rows.length ? (rows[rows.length - 1]?.bidItem ?? "") : "";
   const listItems = prices.data?.items ?? [];
   const listPrices = withListPrices(rows, listItems);
@@ -700,6 +703,18 @@ export function EstimatePage() {
           Lines with the same bid item add up to one line on the proposal, and one line of the job's
           schedule of values when you win.
         </p>
+        {!locked && respelled.changed > 0 && (
+          <p className="mb-2 text-xs text-slate-600">
+            {respelled.changed === 1
+              ? "1 line names a sub or supplier"
+              : `${respelled.changed} lines name subs or suppliers`}{" "}
+            spelled differently from your jobs.{" "}
+            <button type="button" className="underline" onClick={() => setRows(respelled.rows)}>
+              Use your jobs' spellings
+            </button>{" "}
+            (then Save lines; amounts do not change).
+          </p>
+        )}
         {known.length > 0 && (
           <datalist id="estimate-known-vendors">
             {known.map((v) => (
@@ -777,11 +792,32 @@ export function EstimatePage() {
                     {VENDOR_CATEGORIES.includes(r.category) &&
                       (() => {
                         const as = knownSpelling(r.vendor, known);
-                        return as ? (
+                        if (!as) return null;
+                        const same = withKnownSpellings(rows, known, vendorKey(r.vendor)).changed;
+                        return (
                           <p className="mt-1 text-xs text-slate-500">
                             On your jobs as {as}; the won job uses that name.
+                            {!locked && (
+                              <>
+                                {" "}
+                                <button
+                                  type="button"
+                                  className="underline"
+                                  aria-label={`Use ${as} on this bid`}
+                                  onClick={() =>
+                                    setRows(
+                                      withKnownSpellings(rows, known, vendorKey(r.vendor)).rows,
+                                    )
+                                  }
+                                >
+                                  {same > 1
+                                    ? `Use that name on the ${same} lines`
+                                    : "Use that name on this bid"}
+                                </button>
+                              </>
+                            )}
                           </p>
-                        ) : null;
+                        );
                       })()}
                   </td>
                   <td>
@@ -1009,6 +1045,7 @@ export function EstimatePage() {
               rates={rates}
               alternates={liveAlts}
               onApply={(lines) => setRows(lines.map(lineFormOf))}
+              planPath={`${path}/takeoff-plan`}
             />
           </div>
         )}
@@ -1019,6 +1056,7 @@ export function EstimatePage() {
               bidLines={e.lines}
               rates={rates}
               alternates={e.alternates}
+              planPath={`${path}/takeoff-plan`}
               won={{
                 accepted: e.acceptedAlternates,
                 sov: wonJob.data.sovLines,
@@ -1026,6 +1064,7 @@ export function EstimatePage() {
                 onChangeOrder: (co) => revisionCo.mutate(co),
                 pending: revisionCo.isPending,
                 created: revisionCo.isSuccess,
+                budgets: e.budgetsOnWin,
               }}
             />
             <ErrorText error={revisionCo.error} />

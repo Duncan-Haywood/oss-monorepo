@@ -15,7 +15,7 @@ import { inspectDocumentType } from "./document.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
-import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
+import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
 import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
@@ -238,7 +238,7 @@ export function checkInvoice(invoice) {
   for (const finding of breakdownFindings) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
-  for (const finding of inspectInvoicePeriod(invoice)) {
+  for (const finding of [...inspectInvoicePeriod(invoice), ...inspectSupplyDates(invoice)]) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectCommercialReferences(invoice)) {

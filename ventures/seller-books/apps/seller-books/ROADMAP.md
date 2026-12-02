@@ -12,7 +12,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   reduce line 2) are still not modelled". A reseller who buys their own health plan or puts money in a SEP or
   solo 401(k) deducts both on Schedule 1 (lines 17 and 16), and both also come off QBI (Form 8995
   instructions); the estimate ignored them, so it overstated the tax and the QBI deduction. Two new boxes on the
-  Estimated tax page, saved per year with the other figures (migration 0031, owner and admin only, like wages).
+  Estimated tax page, saved per year with the other figures (migration 0032, owner and admin only, like wages).
   `selfEmployedAdjustments` (`src/shared/estimated-tax.ts`) holds the premiums to Form 7206 (2026, read from
   irs.gov this day): line 31 less the deductible half of SE tax less the retirement contributions; the
   contributions are held to the same earned income, and the plans' own limits are not checked (the page says
@@ -33,7 +33,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   6654(d)(1)(C)), so exactly $150,000 stays at 100% and a loss year's negative AGI is under any line. A typed AGI
   wins over the old checkbox, which is shown only while the box is blank (figures saved before it keep working).
   The projection table gains a "100% / 110% of last year's tax" row saying what set the share. Saved per shop
-  and year (migration 0030, nullable `prior_year_agi_cents`; an older client's PUT without it saves null), and
+  and year (migration 0031, nullable `prior_year_agi_cents`; an older client's PUT without it saves null), and
   read by the reminder email and calendar feed. The site's `/quarterly-estimated-tax` says where both figures
   are on the 1040 and that the $75,000 line follows this year's filing status. Tests:
   `test/unit/estimated-tax.test.ts` (over by a cent, exactly at, checkbox overridden, negative AGI, the MFS
@@ -103,6 +103,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/estimate-calendar.test.ts` (made, shown once, reset, off, roles, per member, the amount against
   `reminderFigures`, covered after a September payment, demoted and removed members, 404s). Not done: no e2e test
   of the card; Google Calendar refreshes a subscription on its own schedule (up to about a day), which the page says.
+- Rebuilt expense records labelled (2026-12-01, expense-receipt-rebuilt): the first "Not done" of the "Rebuilt records
+  labelled" entry below. An expense's receipt can be marked as a rebuilt record (a card or bank statement line, the order
+  confirmation, a dated note of what it was for, put together after the expense rather than the vendor's receipt): the
+  same "Rebuilt record" box when attaching a file and "Mark rebuilt" / "Not rebuilt" on each file, worded for a vendor
+  rather than a seller (`expense_receipt.rebuilt`, migration 0030; `?rebuilt=1` on upload, a bad value refused;
+  `PATCH /expenses/:id/receipts/:receiptId`, editors only). The file still counts as the expense's receipt; the year-end
+  ZIP puts REBUILT in its `receipts/` name and the README lists each one by name in the vendor's words. The shop export
+  carries the flag. Why: an expense rebuilt from a statement is at least as common as a rebuilt purchase (a shipping
+  label bought online, a supply run paid by card), and a preparer reading the ZIP should see which files are not
+  the vendor's own. Tests: `test/worker/receipts.test.ts` (upload with and without the mark, a bad flag, mark and
+  unmark, wrong expense, other shop, viewer, export, ZIP names and README), `test/unit/zip.test.ts` (the README's
+  expense wording, singular and plural, none). Not done: no e2e spec clicks either box; the expense list does not
+  count expenses whose only receipt is rebuilt (there is no expense "proof" panel to put it in yet).
 - Sourcing-sheet lots, part 2 (2026-12-01, sourcing-sheet-lots-part-2): a lot whose items sit on rows with different
   purchase dates. An estate sale run Friday to Sunday is written with its receipt on Friday's first row and the other
   days' rows left without a cost; grouped by name and date, those rows were skipped ("no cost on any of its rows").
@@ -200,7 +213,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   against the app's `purchaseProof`). Tests: `test/unit/receipts.test.ts`, `test/unit/zip.test.ts`,
   `test/worker/purchase-receipts.test.ts` (upload, mark, unmark, proof, other shop, viewer, export, ZIP and
   README), `../seller-books-site/test/reseller-no-receipts.test.mjs`. Not done: expense receipts have no such
-  mark (an expense rebuilt from a statement is common too); no e2e spec clicks the new box.
+  mark (an expense rebuilt from a statement is common too; done 2026-12-01, expense-receipt-rebuilt, above); no e2e
+  spec clicks the new box.
 - "No receipts?" page (2026-12-01, reseller-no-receipts): the site's `/reseller-no-receipts` is the front door for
   the tax-season searches "reselling no receipts" and "lost receipts cost of goods". It quotes what the IRS asks of a
   purchase record (payee, amount, proof of payment, date, description; "a combination of supporting documents"),
@@ -296,6 +310,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   the worksheet raises no warning. Linked from every footer, llms.txt and the sitemap. Not done: no platform's
   return or fee-refund policy is stated (no outside host was reachable from the session), and no platform page
   links to it yet.
+- Filing in tax software page (2026-12-01, reseller-tax-software): the site's `/reseller-tax-software` is the
+  front door for the searches resellers make when they sit down to file ("turbotax for resellers", "how to enter
+  ebay sales in turbotax", "freetaxusa cost of goods sold"). It works from Schedule C's own lines, not any
+  program's screens: what to have ready, the form's order (Part I, Part III into line 4, Part II, Part V), and four
+  entries that go wrong, each priced on one invented 2026: payouts typed as gross receipts with the fees still
+  deducted, line 35 left at zero, stock purchases deducted as supplies, and every mile at one rate across the
+  July 1, 2026 change. The year runs through `buildScheduleC` and `priceMileage` in
+  `seller-books-site/test/reseller-tax-software.test.mjs`: 19 lines match the page, the worksheet raises no
+  warning. Linked from every footer, the Schedule C worksheet page, llms.txt and the sitemap. Not done: no
+  program's screens, editions or prices are described (none could be opened from the session), and the app has
+  no export in a tax program's import format (TXF or similar); demand first.
 
 - Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
   report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount

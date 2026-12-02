@@ -285,6 +285,17 @@ describe("honesty rules", () => {
   const allText = () =>
     [...pages.map(htmlOf), read("llms.txt"), read("llms-full.txt")].join("\n").toLowerCase();
 
+  // A botched find-and-replace once left "a buyerA last-day box ... lot:rsquo;s" on the cost of goods
+  // page and "Rent (line 20b)ldquo;rentunder" on the antique mall page: an entity name with its "&"
+  // lost shows as raw text to every reader. Any entity name must follow "&".
+  test("no HTML entity has lost its ampersand", () => {
+    const broken = /(?<![&a-z])(?:[lr][sd]quo|[mn]dash|nbsp|hellip|middot);/gi;
+    for (const page of pages) {
+      const found = htmlOf(page).match(broken);
+      assert.equal(found, null, `${page.path}: entity without "&": ${found}`);
+    }
+  });
+
   test("every page says what is open, what is not on sale, and not tax advice", () => {
     for (const page of pages) {
       const html = htmlOf(page);

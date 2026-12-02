@@ -15,7 +15,8 @@
       "!**/routeTree.gen.ts",
       "!**/migrations/meta",
       "!**/*.md",
-      "!**/catalogue-export"
+      "!**/catalogue-export",
+      "!**/vendor/takeoff"
     ]
   },
   "formatter": {

@@ -1,5 +1,6 @@
 // One project: schedule of values, change orders and pay applications.
 import type { PayAppDetailDto, ProjectDetailDto, RfiDto, SovLineDto } from "@shared/api/types";
+import { changeOrderBudgetNote } from "@shared/change-order-budget";
 import { lastEmailedText } from "@shared/change-order-email";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { changeOrderDraftFromRfi, rfiLabel } from "@shared/rfi";
@@ -124,6 +125,7 @@ export function ProjectPage() {
     target: "",
     newItem: "",
     amount: "",
+    budget: "",
     sent: "",
     days: "",
   });
@@ -144,10 +146,22 @@ export function ProjectPage() {
       const days = co.days.trim();
       if (days !== "" && !/^\d{1,4}$/.test(days))
         throw new Error("Enter the contract time requested in whole calendar days (0 for none)");
+      // The cost budget change (optional): approving the change order moves the line's job-cost
+      // budget by it (src/shared/change-order-budget.ts).
+      const budgetText = co.budget.trim();
+      const budgetCents = budgetText === "" ? null : parseDollarsToCents(budgetText);
+      if (budgetText !== "" && budgetCents === null)
+        throw new Error(
+          "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
+        );
       const item =
         co.target === "new"
-          ? { newLine: { itemNumber: co.newItem, description: co.description }, amountCents: cents }
-          : { sovLineId: co.target, amountCents: cents };
+          ? {
+              newLine: { itemNumber: co.newItem, description: co.description },
+              amountCents: cents,
+              budgetCents,
+            }
+          : { sovLineId: co.target, amountCents: cents, budgetCents };
       return api<ProjectDetailDto>(path("/change-orders"), {
         method: "POST",
         body: {
@@ -176,6 +190,7 @@ export function ProjectPage() {
         target: "",
         newItem: "",
         amount: "",
+        budget: "",
         sent: "",
         days: "",
       });
@@ -772,6 +787,14 @@ export function ProjectPage() {
                           ? "no time added"
                           : `+${c.scheduleDays} calendar day${c.scheduleDays === 1 ? "" : "s"}`}
                     </div>
+                    {changeOrderBudgetNote(c) && (
+                      <div
+                        className="text-xs text-slate-500"
+                        title="The job-cost budget change on this change order (cost with tax). Approving it moves the lines' budgets, so the job-cost report counts the new scope against a budget that includes it."
+                      >
+                        {changeOrderBudgetNote(c)}
+                      </div>
+                    )}
                   </td>
                   <td className="td max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0 sm:text-right">
                     <a
@@ -1040,6 +1063,17 @@ export function ProjectPage() {
           >
             Add change order
           </button>
+          <label className="col-span-2 flex items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+            <span className="shrink-0">Cost budget change ($, optional)</span>
+            <input
+              className="input w-32 text-right"
+              inputMode="decimal"
+              aria-label="Cost budget change in dollars (optional)"
+              title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
+              value={co.budget}
+              onChange={(e) => setCo({ ...co, budget: e.target.value })}
+            />
+          </label>
         </form>
         <ErrorText error={addCo.error} />
       </section>
