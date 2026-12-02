@@ -51,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Took --bets 'Finish first': PR #21161 (seller-books prior-year AGI) green but 2 h quiet; claimed reland-21161, merged origin/main (ROADMAP conflict only; both entries kept), diff reviewed as sensitive. Local tests not run (no node_modules in the clone); CI on the merged tree is the verification.",
+  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Took --bets 'Finish first': PR #21161 (seller-books prior-year AGI) green but 2 h quiet; claimed reland-21161, merged origin/main (ROADMAP conflict only; both entries kept), diff reviewed as sensitive. Local tests not run (no node_modules in the clone); CI on the merged tree is the verification. Second merge of main (2026-12-02): main took migration 0030, so per ventures/CLAUDE.md kept main's meta files and regenerated the AGI column as 0031 with drizzle-kit; then locally pnpm typecheck clean, test:unit 676/676, test:worker 242/242. First CI wait hit the shared token's REST rate limit, then adversarial-gate queued ~40 min.",
   "corrections": [],
   "redteam": null,
   "usage": {
