@@ -278,6 +278,19 @@ class PullRequestTrigger(unittest.TestCase):
                 self.assertTrue(out.startswith(u.SKIPPED))
 
 
+    def test_a_plain_suite_gets_its_own_pytest_temp_root(self):
+        # 2026-12-02: main_health.py runs suites in parallel; under pytest's shared
+        # /tmp/pytest-of-<user>, one run's cleanup of the dead `pytest-current` symlink
+        # raced another's (FileNotFoundError) and a green suite read FAIL. The race is
+        # rare, so this checks its cause: tmp_path must not sit in the shared root.
+        if not u.pytest_python():
+            self.skipTest("no python3 here has pytest")
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d) / "test_tmp.py"
+            t.write_text("def test_x(tmp_path):\n    assert 'pytest-of-' not in str(tmp_path), tmp_path\n")
+            name, rc, out = u.run_suite(t)
+        self.assertEqual(rc, 0, out)
+
     def test_a_plain_suite_runs_under_another_python_that_has_pytest(self):
         # 2026-11-17: this python3 lacked pytest, /usr/bin/python3.x had it,
         # and every plain suite showed as a skip.
