@@ -26,19 +26,28 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First triaged ms-dates.ts:28 or-to-and as a gap; rerun showed caught_after_fix false, and reasoning showed it is equivalent (t is NaN iff the regex fails). Re-triaged as equivalent.",
       "fixed": true
+    },
+    {
+      "what": "PR #21385 could not merge: the adversarial-gate check is red for every PR because of main's broken workflow, not this diff.",
+      "fixed": false
     }
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "Required adversarial-gate verdict job sparse-checks out .github and platform/ci but installs from platform/security/locks/pyyaml.txt; red on every PR since #21211 (main frozen since ~03:26 UTC). Fix PR #21267 (and #21288/#21293) cannot pass the gate running main's own copy; it needs an owner admin merge. Owner notified by this run."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
