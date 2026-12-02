@@ -8,11 +8,13 @@
 // ISO 9001 asks a shop to evaluate and monitor the performance of its external providers (8.4.1),
 // and AS9100D names on-time delivery among the things to monitor; neither text is quoted here (both
 // are copyrighted; docs/SOURCES.md, "Receiving log"). The figures are plain arithmetic on the rows
-// the shop recorded. The app sets no pass mark: a shop's own approved-supplier rules (or its
-// customer's) say what on-time share keeps a supplier approved. Shared by the Worker and the SPA;
-// everything here is pure.
+// the shop recorded. The app sets no default pass mark: a shop's own approved-supplier rules (or its
+// customer's) say what on-time share keeps a supplier approved, so the shop types its own marks
+// (supplier review, at the end of this file) and the app only compares. Shared by the Worker and the
+// SPA; everything here is pure.
 
 import { daysBetween, isIsoDate } from "./affirmation";
+import { addMonths } from "./calendar-date";
 
 export const RECEIPTS_CLAUSE_ID = "iso9001-8.4";
 /** Hard cap per organization, so one tenant cannot fill the database (about 50 a working day for a year and a half). */
@@ -332,4 +334,167 @@ export function receiptsCsv(rows: readonly (ReceiptLike & { supplierName: string
       ];
     });
   return `${[head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
+// ---- Supplier review: the shop's own pass marks and a periodic review date ----
+//
+// AS9100D 8.4.1.1 c asks for a periodic review of each external provider's performance, conformity
+// and on-time delivery included (IAQG's 9100:2016-series clarification table, row 8.4.1.1, says so in
+// those words; docs/SOURCES.md, "Supplier review"), and ISO 9001 8.4.1 asks a shop to monitor and
+// re-evaluate its providers against criteria it sets. Neither sets a number. So the marks are the
+// shop's: an on-time share and an accepted share a supplier should reach over the last year, each
+// optional, and how often each supplier with deliveries is reviewed. The app flags a supplier below a
+// mark and one whose review is due; whether it stays approved is the shop's decision, recorded as the
+// review's date and a note.
+
+/** How often a supplier's performance is reviewed, in months; the shop picks one. */
+export const REVIEW_MONTH_CHOICES = [3, 6, 12, 24] as const;
+export const DEFAULT_REVIEW_MONTHS = 12;
+export const REVIEW_NOTE_MAX = 2000;
+/** Days before a review falls due that the card starts saying so. */
+export const REVIEW_DUE_SOON_DAYS = 30;
+
+export interface ReviewPolicy {
+  /** The on-time share (%) a supplier should reach; null when the shop sets none. */
+  onTimeMin: number | null;
+  /** The accepted share (%) of pieces a supplier should reach; null when the shop sets none. */
+  acceptedMin: number | null;
+  /** Months between a supplier's performance reviews. */
+  reviewEveryMonths: number;
+}
+
+export const DEFAULT_REVIEW_POLICY: ReviewPolicy = {
+  onTimeMin: null,
+  acceptedMin: null,
+  reviewEveryMonths: DEFAULT_REVIEW_MONTHS,
+};
+
+const isMark = (v: number | null) => v === null || (Number.isFinite(v) && v >= 0 && v <= 100);
+
+/** Problems that stop the marks being saved; an empty list means they can be saved. */
+export function validateReviewPolicy(p: ReviewPolicy): string[] {
+  const errors: string[] = [];
+  if (!isMark(p.onTimeMin))
+    errors.push("The on-time mark must be a percentage from 0 to 100, or blank.");
+  if (!isMark(p.acceptedMin))
+    errors.push("The accepted mark must be a percentage from 0 to 100, or blank.");
+  if (!(REVIEW_MONTH_CHOICES as readonly number[]).includes(p.reviewEveryMonths))
+    errors.push(`Review every ${REVIEW_MONTH_CHOICES.join(", ")} months.`);
+  return errors;
+}
+
+/** Problems that stop a review being recorded. */
+export function validateSupplierReview(
+  r: { reviewedOn: string; note: string },
+  today: string,
+): string[] {
+  const errors: string[] = [];
+  if (!isIsoDate(r.reviewedOn)) errors.push("The review date must be a date (YYYY-MM-DD).");
+  else if (r.reviewedOn > today) errors.push("The review date cannot be in the future.");
+  if (r.note.length > REVIEW_NOTE_MAX)
+    errors.push(`The review note can be at most ${REVIEW_NOTE_MAX} characters.`);
+  return errors;
+}
+
+export type ReviewFlag = "below_on_time" | "below_accepted" | "never_reviewed" | "review_overdue";
+
+export interface SupplierReviewStatus {
+  supplierId: string;
+  /** Why the supplier needs looking at, in the order they matter; empty when nothing does. */
+  flags: ReviewFlag[];
+  reviewedOn: string | null;
+  /** The date the next review is due; null when never reviewed (due now). */
+  nextReviewOn: string | null;
+  /** True when the next review falls within REVIEW_DUE_SOON_DAYS days (and is not yet overdue). */
+  dueSoon: boolean;
+}
+
+/**
+ * Each supplier with deliveries in the window, set against the shop's marks and its review interval.
+ * A mark only flags a figure that exists: a supplier with no promised dates is never "below on time".
+ * A supplier with no deliveries in the window is not listed (nothing to review it on).
+ */
+export function supplierReviews(
+  performance: readonly SupplierPerformance[],
+  reviewed: readonly { id: string; performanceReviewedOn: string | null }[],
+  policy: ReviewPolicy,
+  today: string,
+): SupplierReviewStatus[] {
+  const reviewedOn = new Map(reviewed.map((s) => [s.id, s.performanceReviewedOn]));
+  return performance.map((p) => {
+    const flags: ReviewFlag[] = [];
+    if (policy.onTimeMin !== null && p.onTimePct !== null && p.onTimePct < policy.onTimeMin)
+      flags.push("below_on_time");
+    if (policy.acceptedMin !== null && p.acceptedPct !== null && p.acceptedPct < policy.acceptedMin)
+      flags.push("below_accepted");
+    const last = reviewedOn.get(p.supplierId) ?? null;
+    const next = last ? addMonths(last, policy.reviewEveryMonths) : null;
+    if (!last) flags.push("never_reviewed");
+    else if (next && next <= today) flags.push("review_overdue");
+    const dueSoon = !!next && next > today && daysBetween(today, next) <= REVIEW_DUE_SOON_DAYS;
+    return { supplierId: p.supplierId, flags, reviewedOn: last, nextReviewOn: next, dueSoon };
+  });
+}
+
+/** The words for a flag, as the card and the management review print them. */
+export function reviewFlagText(flag: ReviewFlag, policy: ReviewPolicy): string {
+  switch (flag) {
+    case "below_on_time":
+      return `on time below your ${policy.onTimeMin}% mark`;
+    case "below_accepted":
+      return `accepted below your ${policy.acceptedMin}% mark`;
+    case "never_reviewed":
+      return "never reviewed";
+    case "review_overdue":
+      return "review overdue";
+  }
+}
+
+/**
+ * The management review's lines on supplier review, as of today: who is below the shop's marks and
+ * how many reviews are due. Empty when the shop set no marks and has no supplier with deliveries.
+ */
+export function supplierReviewFacts(
+  statuses: readonly (SupplierReviewStatus & { name: string })[],
+  policy: ReviewPolicy,
+): string[] {
+  if (!statuses.length) return [];
+  const out: string[] = [];
+  const hasMarks = policy.onTimeMin !== null || policy.acceptedMin !== null;
+  if (hasMarks) {
+    const below = statuses.filter((s) =>
+      s.flags.some((f) => f === "below_on_time" || f === "below_accepted"),
+    );
+    out.push(
+      below.length
+        ? `Below your pass marks today (last 365 days): ${listed(
+            below.map(
+              (s) =>
+                `${s.name} (${s.flags
+                  .filter((f) => f === "below_on_time" || f === "below_accepted")
+                  .map((f) => reviewFlagText(f, policy))
+                  .join(", ")})`,
+            ),
+            5,
+          )}.`
+        : `Every supplier with deliveries in the last 365 days meets your pass marks (${[
+            policy.onTimeMin !== null ? `on time ${policy.onTimeMin}%` : null,
+            policy.acceptedMin !== null ? `accepted ${policy.acceptedMin}%` : null,
+          ]
+            .filter(Boolean)
+            .join(", ")}).`,
+    );
+  } else out.push("No supplier pass marks set (Suppliers tab, Receiving log).");
+  const due = statuses.filter((s) =>
+    s.flags.some((f) => f === "never_reviewed" || f === "review_overdue"),
+  );
+  out.push(
+    due.length
+      ? `Supplier performance reviews due today: ${plural(due.length, "supplier")} of ${statuses.length} with deliveries (${listed(
+          due.map((s) => s.name),
+          5,
+        )}).`
+      : `Supplier performance reviews: all ${statuses.length} with deliveries reviewed within ${policy.reviewEveryMonths} months.`,
+  );
+  return out;
 }
