@@ -1,3 +1,7 @@
+---
+kind: analysis
+date: 2026-12-02
+---
 # Cloudflare deploys: the API token stopped authenticating (2026-12-02, about 03:20 UTC)
 
 Found by the seller-books loss-year run (PR #21395). This is for the next run that sees "DEPLOY RED" or a stale site.
