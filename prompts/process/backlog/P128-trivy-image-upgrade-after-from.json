@@ -1,0 +1,26 @@
+{
+  "id": "P128",
+  "title": "trivy-image files every Alpine/Debian OS-package fix as a new alert, though the Dockerfiles upgrade packages right after FROM",
+  "status": "open",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 2,
+  "problem": "platform/security/scan.py scan_images runs trivy on the FROM ref, not the built image. The static ventures (28 nginx Dockerfiles), trial-converter, photo-nutrition-agent, platform/counter Caddy and ubuntu-agent-server all run apk/apt-get upgrade right after FROM, so every OS-package CVE that the distro has fixed (trivy runs with --ignore-unfixed, so only those) is already absent from the shipped image, yet each one opens an alert, a session claims it, and the session ends in a baseline entry.",
+  "evidence": [
+    "baseline.yaml entries whose reason says 'trivy-image scans only the FROM ref' and an upgrade step fixes it: CVE-2026-124709 (#1857/#1858, 2026-12-01), four ubuntu-agent-server entries (2026-11-30), CVE-2026-107494 (#1882/#1883, 2026-12-02)",
+    "QUEUE.md on security-alerts, 2026-12-02: 14 of 21 open alerts are trivy-image OS-package findings on Dockerfiles that upgrade after FROM (#1878-#1889 and others)"
+  ],
+  "change": "Either scan the built image in priv-security-scan-repo.yml (docker build, then trivy image on the local tag), or in scan.py treat os-pkgs findings as fixed when the Dockerfile's first RUN after the last FROM is a full apk upgrade / apt-get upgrade (the fixed version is by definition in the distro repo, since --ignore-unfixed hides the rest). The first is more faithful; the second needs a test that a Dockerfile without the upgrade still raises the finding.",
+  "touches": [
+    "platform/security/scan.py",
+    "platform/security/test_scan.py",
+    ".github/workflows/priv-security-scan-repo.yml"
+  ],
+  "metric": "trivy-image OS-package alerts opened per week on Dockerfiles that upgrade after FROM, and the baseline entries added for them",
+  "baseline": "at least 4 sessions and 8 baseline entries for this pattern 2026-11-30 to 2026-12-02",
+  "opened": "2026-12-02",
+  "source": "security run, alerts #1882/#1883",
+  "pr": null,
+  "result": null,
+  "history": []
+}
