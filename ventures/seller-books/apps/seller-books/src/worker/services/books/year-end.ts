@@ -301,7 +301,12 @@ export interface YearEndReadmeInput {
     expensesCents: number;
   };
   /** The receipts in the package's receipts/ folder; left out, the README does not mention them. */
-  receipts?: { files: number; expenses: number };
+  receipts?: {
+    files: number;
+    expenses: number;
+    /** The ZIP names of the files marked as rebuilt records (expense-receipt-rebuilt), listed by name. */
+    rebuilt?: string[];
+  };
   /** The receipts in purchase-receipts/ (on the year's lots and items); left out, not mentioned. */
   purchaseReceipts?: {
     files: number;
@@ -333,16 +338,29 @@ function partIVReadme(p: YearEndReadmeInput["worksheet"]["partIV"]): string[] {
 }
 
 /**
- * The README's lines on rebuilt records: how many, that they are reconstructions and not the seller's own
- * receipts, and each one by name (every name already carries REBUILT). Nothing when there are none.
+ * The README's lines on rebuilt records: how many, that they are reconstructions and not the seller's or the
+ * vendor's own receipts, and each one by name (every name already carries REBUILT). Nothing when there are
+ * none. `kind` picks the words: stock bought ("purchase") or a business expense ("expense").
  */
-function rebuiltReadme(names: string[]): string[] {
+function rebuiltReadme(names: string[], kind: "purchase" | "expense"): string[] {
   if (names.length === 0) return [];
+  const one = names.length === 1;
+  const lead = one
+    ? "    1 of these files is marked REBUILT in its name: a record you put together after the"
+    : `    ${names.length} of these files are marked REBUILT in their names: records you put together after the`;
+  if (kind === "expense") {
+    return [
+      lead,
+      "    expense (from a card or bank statement, an order confirmation or a dated note), not the",
+      one ? "    receipt from the vendor:" : "    receipts from the vendors:",
+      ...names.map((n) => `      ${n}`),
+    ];
+  }
   return [
-    names.length === 1
+    one
       ? "    1 of these files is marked REBUILT in its name: a record you put together after the purchase"
-      : `    ${names.length} of these files are marked REBUILT in their names: records you put together after the`,
-    names.length === 1
+      : lead,
+    one
       ? "    (from a statement, a listing, photos or a dated note), not the receipt from the seller:"
       : "    purchase (from a statement, a listing, photos or a dated note), not the receipts from the seller:",
     ...names.map((n) => `      ${n}`),
@@ -404,6 +422,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
             "  receipts/",
             `    The receipt files attached in the app: ${r.receipts.files} file(s) on ${r.receipts.expenses} of the ${c.expenses} expense(s),`,
             "    each named by the expense's date, vendor and amount, so it lines up with the expense list.",
+            ...rebuiltReadme(r.receipts.rebuilt ?? [], "expense"),
           ]),
     ...(r.purchaseReceipts == null
       ? []
@@ -417,7 +436,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
             `    The receipts for stock bought this year: ${r.purchaseReceipts.files} file(s) on ${r.purchaseReceipts.lots} lot(s) and ${r.purchaseReceipts.items} item(s),`,
             "    each named by the purchase date, the vendor (or the lot's name) and what was paid. A lot's receipt",
             "    covers every item in it.",
-            ...rebuiltReadme(r.purchaseReceipts.rebuilt ?? []),
+            ...rebuiltReadme(r.purchaseReceipts.rebuilt ?? [], "purchase"),
           ]),
     `  ${f.journal}`,
     "    The same sales as QuickBooks Online journal entries, one per platform per month, with the default",

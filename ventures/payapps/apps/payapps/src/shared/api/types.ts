@@ -45,6 +45,7 @@ import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
 import type { MillerServiceMethod } from "../miller-log";
+import type { Osha301Fields } from "../osha-301";
 import type {
   OshaCaseType,
   OshaCoverage,
@@ -2101,6 +2102,27 @@ export interface OshaLogDto {
   today: string;
 }
 
+/** GET /osha-log/cases/:id/incident-report: the case's OSHA 301 (src/shared/osha-301.ts). */
+export interface Osha301Dto {
+  caseId: string;
+  /** Fields 1, 10 and 11, and what the rules need, from the case on the log. */
+  caseNumber: string;
+  employeeName: string;
+  occurredOn: string;
+  outcome: OshaOutcome;
+  privacyReason: OshaPrivacyReason | null;
+  /** The case's description on the log, shown beside fields 14 to 17. */
+  logDescription: string;
+  /** The typed fields; all blank (and `saved` false) before the first save. */
+  fields: Osha301Fields;
+  saved: boolean;
+  updatedAt: string | null;
+  /** The form's fields still blank (those that apply), as "3) Date of birth". */
+  missing: string[];
+  /** Names, phone numbers or SSNs typed in fields 14 to 17. */
+  warnings: string[];
+}
+
 /** GET /api/orgs/:orgId/vendors: the company's subs and suppliers, grouped by company. */
 export interface VendorDirectoryDto {
   groups: VendorGroup[];
@@ -2119,4 +2141,13 @@ export interface VendorMergeResultDto {
   certificates: number;
   /** Bid lines on open (draft and sent) estimates renamed. */
   bidLines: number;
+}
+
+/** GET /estimates/:id/takeoff-plan: the plan kept on the estimate, or null. */
+export interface EstimateTakeoffPlanDto {
+  fileName: string;
+  /** The plan JSON as it was chosen. */
+  plan: string;
+  /** ISO time it was kept or last replaced. */
+  updatedAt: string;
 }

@@ -20,7 +20,11 @@
 // (Company details).
 // "2026-12-01.3": the company's mailing address and telephone are also printed on the pay
 // application summary and change order requests, and fill a new sworn statement.
-export const POLICY_VERSION = "2026-12-01.3";
+// "2026-12-01.4": the Privacy Policy covers the OSHA 301 incident report a company may keep for a
+// case (the employee's address, date of birth, date hired and sex, and the treatment details).
+// "2026-12-01.5": the mailing address and telephone are also printed on proposals, RFIs, submittal
+// and close-out transmittals, daily reports and T&M tickets.
+export const POLICY_VERSION = "2026-12-01.5";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

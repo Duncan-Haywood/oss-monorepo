@@ -1018,6 +1018,18 @@ accepted:
     added: 2026-12-01
   - tool: trivy-image
     rule: CVE-2026-124709
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0695e66c07cd6571
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC stream memory-leak DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-01 no node:22-alpine or alpine:3.24 tag shipped the fix; the Dockerfile runs apk upgrade --no-cache before USER, which installs Alpine 3.24's fixed 3.5.9-r2 into the built image (self-host/test/dockerfile.test.mjs checks the step). The fingerprint ties the entry to this digest. Fixed in PR #21084; code-scanning alert #1861."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0923904952bec245
+    reason: "libssl3 3.5.9-r0 (OpenSSL QUIC stream memory-leak DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-01 no node:22-alpine or alpine:3.24 tag shipped the fix; the Dockerfile runs apk upgrade --no-cache before USER, which installs Alpine 3.24's fixed 3.5.9-r2 into the built image (self-host/test/dockerfile.test.mjs checks the step). The fingerprint ties the entry to this digest. Fixed in PR #21084; code-scanning alert #1862."
+    added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-124709
     path: platform/counter/deploy/Dockerfile.caddy
     fingerprint: d5ee9f537f4bd411
     reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC stream memory leak) in the alpine 3.24.4 base pinned by digest; Docker Hub had not rebuilt alpine:3.24 with 3.5.9-r2 on 2026-12-01. trivy-image scans only the FROM ref; the runtime stage's first RUN is apk upgrade, which installs the fixed package (deploy.test.mjs checks it), and Caddy is a static Go binary that uses Go's crypto, not OpenSSL. The fingerprint ties the entry to this digest, so a rebuilt base re-scans clean. Code-scanning alert #1853."
