@@ -9,10 +9,19 @@ export function detectDelimiter(firstLine: string): string {
     ["\t", 0],
     [";", 0],
   ]);
+  // A quote opens a quoted cell only at the start of a cell (an inch mark in `2" conduit` is text).
   let q = false;
-  for (const c of firstLine) {
-    if (c === '"') q = !q;
-    else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);
+  let blank = true;
+  for (let i = 0; i < firstLine.length; i++) {
+    const c = firstLine[i] ?? "";
+    if (q) {
+      if (c === '"' && firstLine[i + 1] === '"') i++;
+      else if (c === '"') q = false;
+    } else if (c === '"' && blank) q = true;
+    else if (counts.has(c)) {
+      counts.set(c, (counts.get(c) ?? 0) + 1);
+      blank = true;
+    } else if (c.trim() !== "") blank = false;
   }
   let best = ",";
   for (const [d, n] of counts) if (n > (counts.get(best) ?? 0)) best = d;
@@ -35,7 +44,9 @@ export function parseCsv(text: string): Grid {
         i++;
       } else if (c === '"') q = false;
       else field += c;
-    } else if (c === '"') q = true;
+    } else if (c === '"' && field.trim() === "") q = true;
+    // A quote anywhere else in a cell is text, as in `Install 2" conduit` or `4" CMU wall`; reading it as the
+    // start of a quoted cell swallowed every line up to the next quote into one line.
     else if (c === delim) {
       row.push(field);
       field = "";
