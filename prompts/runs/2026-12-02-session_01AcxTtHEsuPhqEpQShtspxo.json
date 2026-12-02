@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "redteam.py rerun reported the csv.ts:49 gap as not caught: the campaign's suite for csv.ts omits sov-import.test.ts (it imports parseCsv via index.ts). Moved the CSV tests to a sibling csv.test.ts; rerun then read true.",
-    "First tsc run failed on the new delimiter loops (string | undefined from index access); fixed with ?? \"\"."
+    "First tsc run failed on the new delimiter loops (string | undefined from index access); fixed with ?? \"\".",
+    "jobshop-site check was red on main (catalogue-export stale after PR #21208 and PR #21234 merged side by side); regenerated with pnpm export:catalogue in this PR."
   ],
   "integrity_issues": [],
   "doc_friction": [
