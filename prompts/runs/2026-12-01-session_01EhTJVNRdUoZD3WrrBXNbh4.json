@@ -26,17 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 7,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required adversarial-gate fails on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); the fix PR #21267 runs main's broken pull_request_target workflow too, so it cannot pass. Owner notified for an admin merge of #21267."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Start here' pointed at bet #5 (seller-books) front-door pages, but its two open Not-done product gaps (expense-receipt-rebuilt, se-health-insurance-retirement) were already claimed by open PRs; slug_dupe found that only after reading the ROADMAP. --bets could mark Not-done gaps that a live claim already names."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A gate change judged by the old gate deadlocks when the old gate itself is broken: #21211's sparse verdict job cannot read platform/security/locks/pyyaml.txt, and no PR (the fix #21267 included) can pass it. docs/security/agent-hardening.md has no recovery path for a broken gate besides the owner."
     }
   ],
   "deviations": [
@@ -58,7 +64,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
   ],
   "goal": "Move bet #2 toward paying job shops: estimates that learn from the shop's own clocked jobs (bets.md wedge 'learning each shop's rates')",
-  "notes": "Security queue: 13 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1 by weighted draw. Checks: jobshop-quote `pnpm test` 133 unit files / 1326 tests and 71 worker files / 444 tests passed; tsc --noEmit clean; biome clean on changed files; jobshop-site unit 31 files / 299 tests passed; catalogue re-exported. risk_review.py: nothing blocked, no check triggered.",
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1 by weighted draw. Checks: jobshop-quote `pnpm test` 133 unit files / 1326 tests and 71 worker files / 444 tests passed; tsc --noEmit clean; biome clean on changed files; jobshop-site unit 31 files / 299 tests passed; catalogue re-exported. risk_review.py: nothing blocked, no check triggered. PR #21204 was green on 37 checks twice; merge conflicts in ROADMAP.md from parallel runs were resolved three times (both entries kept, tests re-run each time). Auto-merge (squash) is enabled on #21204.",
   "corrections": [],
   "redteam": null,
   "usage": {
