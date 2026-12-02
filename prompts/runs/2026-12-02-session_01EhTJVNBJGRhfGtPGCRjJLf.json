@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVNBJGRhfGtPGCRjJLf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T00:09:38Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #3 front door: débours sur une facture électronique (French search page), measured; INV-076 built-in check",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget was 0 at the start (stalled_prs.py 403) and again after its reset, so the stalled-PR re-land the --bets output put first could not be assessed; built new work while waiting",
+    "first full venture run failed: two other bound pages (e-rechnung-reverse-charge-13b, e-factuur-bouw-medecontractant) now see INV-076 on their O rows; updated tests and page cells"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Finish first: 3 open bet PRs quiet 2+ h' but stalled_prs.py, the tool it sends you to, needs REST budget that is often spent; no offline hint which of the three is green"
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/what-does-this-e-invoice-error-code-mean.html",
+      "issue": "the paid edition's copy links e-rechnung-handwerker.html and facture-electronique-btp.html relatively, but those pages exist only in the free edition, so the links are broken there; used an absolute URL for the new row"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/einvoice-preflight/debours-facture-electronique.html",
+      "why": "earlier French pages quote BOFiP; no outside host was reachable, so CGI art. 267 II-2 is summarised and the page says it is a summary, not a quotation",
+      "did": "marked summary and pointed readers to Légifrance; test asserts the marker",
+      "result": "page ships without an unverifiable quotation"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "opened the PR after the work was done, not at first push, because the REST budget was 0",
+      "did": "pushed early and opened the PR when the budget reset",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: 'Update, 2026-12-02: disbursements (débours) and category O')"
+  ],
+  "goal": "$10k MRR via bet #3 (E-invoice fix-and-explain): French search traffic to the free checker, front door to the paid accountant plan",
+  "notes": "Local verification: python3 platform/ci/run_venture_tests.py einvoice-preflight einvoice-pro -> 2 suites run, 0 failed (einvoice-preflight 3378 tests, einvoice-pro 3206 tests), site page checks, typecheck and unwired checks ok. Official rules run with slimdom 4.3.5 + fontoxpath 3.34.0 installed. risk_review.py: nothing blocked; one 'address' hit on france-e-invoice-mandate.html is an existing sentence about delivery addresses, no personal data. Bench: O beside S rejected (BR-O-11/12/02), E + Débours (with or without VATEX-EU-79-C) passes, S 20% and Z pass, amount added to due without a line fails BR-CO-16, O-only invoice passes only without VAT numbers.",
+  "corrections": [],
+  "redteam": null
+}
