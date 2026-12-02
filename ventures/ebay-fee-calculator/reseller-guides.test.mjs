@@ -59,7 +59,7 @@ test('Schedule C worked year adds up', () => {
   const cell = (line) => money(html.match(new RegExp(`<td>${line}[^<]*</td><td>.*?</td><td class="num">([^<]+)</td>`))[1]);
   const gross = cell('1 Gross') - cell('2 Returns') - cell('4 Cost');
   assert.equal(gross, cell('5 Gross profit'));
-  const expenses = cell('8 Advertising') + cell('10 Commissions') + cell('18 Office') + cell('22 Supplies') + cell('27a Other');
+  const expenses = cell('8 Advertising') + cell('10 Commissions') + cell('18 Office') + cell('22 Supplies') + cell('27b Other');
   assert.equal(expenses, cell('28 Total'));
   assert.equal(gross - expenses, cell('31 Net profit'));
   const cogs = read(GUIDES[1]);

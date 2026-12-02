@@ -2,7 +2,7 @@
 title: "One page for machine shops: quoting, CMMC and the free tools already here"
 seo_title: "Software for CNC job shops: quoting, CMMC, ISO 9001"
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [manufacturing, machine-shops, cmmc, quoting, iso-9001, for-customers]
 description: "Quoting software (Job Shop Quote) and a CMMC workspace, both free to start, and free tools for CNC shops, mapped to four shop problems."
 ---
@@ -2124,3 +2124,32 @@ up. A test in Job Shop Quote's code prices both routes with the app's costing
 engine, checks every figure to the cent and checks the crossover either side.
 The app does not time drilling cycles, so that arithmetic is the estimator's,
 and the guide says so.
+
+## Update, 2 December 2026: black oxide, and when a price per pound stops working
+
+Small steel parts go down a black oxide line in bulk baskets, so per-pound
+price lists are common. A new guide, [how to quote black
+oxide](https://marisstella.app/jobshop/how-to-quote-black-oxide), works a
+made-up 1018 steel spacer (1.5 in across, a 3/4 in bore, 1 in long, 0.376 lb)
+at 100, 1,000 and 10,000, arriving clean from machining and arriving scaled
+from heat treat, then sets each quote beside a flat list of 75¢ a pound with
+a $125 lot minimum.
+
+- **Weight fills a bulk basket.** 50 lb ÷ 0.376 lb is 132 spacers a basket,
+  264 a trip of two baskets. A 45-minute trip is 0.1705 min a part, typed as
+  0.18; with a 15-minute pickle for scaled parts, 0.23.
+- **The small lot is the minimum either way.** 100 spacers come to $125 clean
+  or scaled, $3.32 a pound, so a per-pound list needs its lot minimum for
+  this order.
+- **The flat list loses on the big and the scaled orders.** At 10,000 clean
+  spacers the quote is $3,150 (84¢ a pound) and the list charges $2,823.02,
+  below the $3,124.26 cost. Scaled, the quote is $3,950 and the list charges
+  the same $2,823.02, $1,126.98 short, because the pickle adds time to every
+  trip while the steel weighs the same.
+
+Every rate, tank time, basket size, chemistry cost and list price in it is
+made up; the point is to work out a cost per pound from the trip before
+publishing a list. A test in Job Shop Quote's code prices both conditions
+with the app's costing engine and checks every figure to the cent. The app
+does not measure area, fill baskets or keep a per-pound list, so that
+arithmetic is the estimator's, and the guide says so.

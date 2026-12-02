@@ -599,6 +599,14 @@
    "by": "platform/ci/pyenv.py bare-python3 warning",
    "at": "2026-12-01T02:59:40Z",
    "note": "pyenv.py now warns on stderr when the PATH python3 cannot import the modules, naming the path to use"
+  },
+  {
+   "file": "platform/ci/security_next.py",
+   "match": "(?:claimed by other runs|0 workable|saturated by claims)|12\\ alerts\\ queued,\\ all\\ 12\\ already\\ claimed:\\ none\\ workable,\\ went\\ to\\ route\\.",
+   "verdict": "fixed",
+   "by": "security_next.py stale_claims (security-next-stale-claims)",
+   "at": "2026-12-02T01:13:45Z",
+   "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
   }
  ]
 }
