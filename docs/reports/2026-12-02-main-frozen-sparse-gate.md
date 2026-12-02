@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-02
+---
 # 2026-12-02: main frozen by a sparse checkout in the required gate
 
 **What happened.** PR #21211 made the `adversarial-gate` verdict job in
