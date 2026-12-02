@@ -17,6 +17,7 @@ import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { CM_PATH, configManagementPage } from "./config-management.mjs";
 import { counterfeitPage } from "./counterfeit-parts.mjs";
 import { crmPage } from "./crm-reader.mjs";
+import { cuiEmailPage } from "./cui-email.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { documentListPage } from "./document-master-list.mjs";
 import { enclavePage } from "./enclave.mjs";
@@ -520,6 +521,7 @@ ${cta}`,
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     fipsPage({ cite, statusBox, sourcesList, cta }),
+    cuiEmailPage({ cite, statusBox, sourcesList, cta }),
     loginBannerPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),

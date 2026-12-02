@@ -361,6 +361,14 @@ export const SOURCES = [
     note: "CUI, CUI Basic and CUI Specified; read on the eCFR versioner API, 28 Nov 2026; text kept in fixtures/cui/.",
   },
   {
+    id: "cfr-2002-14",
+    title: "32 CFR 2002.14, Safeguarding (Controlled Unclassified Information)",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.14",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Reasonable precautions, shipping and mailing CUI, and NIST SP 800-171 for non-Federal systems; read on the eCFR versioner API, 1 Dec 2026; text kept in fixtures/cui-email/.",
+  },
+  {
     id: "cfr-2002-20",
     title: "32 CFR 2002.20, Marking (Controlled Unclassified Information)",
     url: "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.20",
