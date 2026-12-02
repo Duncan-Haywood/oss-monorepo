@@ -1,0 +1,25 @@
+{
+  "id": "P128",
+  "title": "Every shared fetch failed at once on a live fetch's shallow.lock, so tools read a stale main",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "git fails a fetch immediately when another fetch in the clone holds .git/shallow.lock. friction_rank waited for the lock (2026-11-17) and roadmap_claim's claim fetch retried (P126), but shallow_repair.fetch, which fetch_ref and so slug_dupe, roadmap_claim's merged-claim read, quality_audit, security_next, run_venture_tests and polish_next go through, did not: run beside a backgrounded `promptctl.py measure` (70 s to 3 min) they warned and read a stale origin/main, so slug_dupe could miss a duplicate that had just merged.",
+  "evidence": [
+    "run record 2026-12-01T13:33 doc_friction, platform/ci/slug_dupe.py: 'Run while promptctl measure ran in the background: shallow.lock was held, so it read a stale origin/main with only a warning. Measure and slug_dupe should not overlap.'",
+    "reproduced in this run: a git process live in the clone plus .git/shallow.lock made `slug_dupe.py` print 'could not refresh origin/main; reading the local ref' on main's code; with this change it printed 'waiting up to 240 s', then fetched once the lock went (16 s)"
+  ],
+  "change": "shallow_repair.fetch waits for a lock a live process holds (stale ones were already removed) up to LOCK_WAIT_S = 240 s, or the caller's timeout when shorter, saying so once on stderr, and retries once if the fetch still loses the race to a fetch that began after the wait. Every caller gets it without change.",
+  "touches": [
+    "platform/ci/shallow_repair.py",
+    "platform/ci/test_shallow_repair.py"
+  ],
+  "metric": "run records whose doc_friction or errors say a tool read a stale main or failed because shallow.lock was held, in the 7 days after this merges",
+  "baseline": "1 doc_friction report in the 3 days before 2026-12-02 (`promptctl.py measure`, slug_dupe.py); P126 and friction_rank cite earlier ones",
+  "opened": "2026-12-02",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21374",
+  "result": null,
+  "history": []
+}
