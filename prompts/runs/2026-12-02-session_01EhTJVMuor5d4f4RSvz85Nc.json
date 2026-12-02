@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVMuor5d4f4RSvz85Nc",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T01:57:27Z",
+  "ended": "2026-12-02T02:11:08Z",
+  "wall_minutes": 18.15,
+  "tokens_in": 8209362,
+  "tokens_out": 38135,
+  "cost_usd": 3.6287,
+  "tool_calls": 67,
+  "task": "bet #6 front door: how many roofing nails per square, counted on the takeoff's own shingle layout [how-many-roofing-nails]",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21247",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "First local site-page run failed description-length (166 chars on the new page); shortened to 152 and re-ran the seven page checks green.",
+    "Typecheck flagged roofing-nails-bench.mjs passing the 3-tab shingle to shingle-bench's literal-typed coursePieces; cast with a comment.",
+    "adversarial-gate red on main's copy for every PR since #21211 (02:17 UTC): its verdict job's sparse checkout (.github, platform/ci) omits platform/security/locks/pyyaml.txt, which the next step installs from. Another run's PR #21267 fixes it; this PR was held with auto-merge on until it landed.",
+    "Required security gates sat queued about 40 min for a runner before starting; a container restart killed one wait."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Still listed bet #6's 'supplier price lists' as the least-worked growth topic although pricelist.mjs, yards.mjs and the page import/comparison landed 2026-11-28 to 12-01 (four ROADMAP Done entries); cost ~10 min to establish. Marked (built: ...) in bets.md in this PR."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "The paid app's ROADMAP is ~800 lines; finding what is built for a topic needed grep, not reading. A per-topic index at the top would help."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets said 'Finish first: 7 open bet PRs quiet 2+ h'. All were 2 h quiet, likely still in CI or being re-landed by their own runs; re-landing one would likely collide with that run.",
+      "did": "Took the 'Start here' line instead: a front-door page for the least-worked bet (#6).",
+      "result": "Page, bench and test landed; no collision."
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No separate blog post: the page itself is the customer-facing SEO write-up for the bet's buyers (roofers), the consolidation direction argues against a thin post per page.",
+      "did": "Wrote the search page and the ROADMAP entry.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-roofing-nails.html (and the free edition's byte-identical copy)",
+    "ROADMAP.md entry under 'Joining the contractor suite' step 1"
+  ],
+  "goal": "North star $10k MRR: traffic to bet #6 (residential takeoff), whose paid edition feeds the contractor suite (#1).",
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). IDEAS and requests empty. Routed ventures/1 by draw. Bench finding: roof.mjs's default 320 nails a square is 3-tab x 4; it orders 27.5-34.3% too many for laminated at 4 nails and is short on every roof at 6 nails (9.0-13.6% laminated, 25.8-28.6% 3-tab); shingles a square x nails a shingle + default waste covered all 64 cases. Left the engine default alone: changing it moves pinned totals and the payapps vendor copy (sync-takeoff parity). Verification: node --test roofing-nails-bench.test.mjs more-tools.test.mjs 10/10 in both editions; run_venture_tests.py wall-framing-takeoff residential-takeoff: both suites ok (1553 and 1806 tests), typecheck ok, unwired checks ok; site page checks failed once on description length, then 38/38 after the fix; venture-preflight residential-takeoff: clean (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9d30fbc2-49aa-5d50-a842-1dca103311e3",
+    "transcripts": 1,
+    "first": "2026-12-02T01:57:27Z",
+    "last": "2026-12-02T02:15:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 121,
+        "output": 38135,
+        "thinking": 8993,
+        "cache_read": 8052356,
+        "cache_write_5m": 0,
+        "cache_write_1h": 156885,
+        "api_equivalent_usd": 3.6287,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 121,
+      "output": 38135,
+      "thinking": 8993,
+      "cache_read": 8052356,
+      "cache_write_5m": 0,
+      "cache_write_1h": 156885,
+      "api_equivalent_usd": 3.6287,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 67,
+    "tools": {
+      "Bash": 63,
+      "Write": 3,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.15,
+      "active_minutes": 18.15,
+      "model_minutes": 6.93,
+      "tool_minutes": 11.22,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "bench on existing layout, 64-case analysis, page in two editions with pinned test: a day for an estimator-developer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 165.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
