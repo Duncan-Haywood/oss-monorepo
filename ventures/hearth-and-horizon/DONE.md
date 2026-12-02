@@ -593,6 +593,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
   memo promised, for about £15,000 a year against £41,500. Observed after:
   43 hours. Job-shop setting serves the quoting bet's readers.
+- *(Done: The Tenth Is Not the First, Aspen Bluff, Saskatchewan, 2026-12-02.)* **The tenth is not the first**  Wright's law: a Saskatchewan modular-classroom maker's estimating agent prices six classrooms at the average of the nine it has built and loses the tender by 7%; the production lead's board of hours per unit falls about a fifth with each doubling. Its overcorrection cuts the whole price by the labour ratio, and timber does not learn.
 
 ## Little Lamps
 
