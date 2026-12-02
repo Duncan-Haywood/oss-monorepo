@@ -835,6 +835,12 @@ schedule of values, and where that trade usually loses money.
   mapped to SOV lines, roof attachment questions settled in an RFI before
   the first hole, and final payment tied to what the installer controls
   rather than the utility's permission to operate.
+- [Elevators, escalators and lifts](https://marisstella.app/pay-app-guides/elevator-contractor-billing.html)
+  (added 2026-12-02): an equipment deposit or billable off-site storage
+  asked for before signing, stored equipment carried until it is installed,
+  an unready hoistway, pit or power by others sent as an RFI with photos,
+  a car used as a construction hoist agreed and priced in writing, and
+  retainage asked for per car or when the inspection passes.
 
 ## What exists now, free
 
