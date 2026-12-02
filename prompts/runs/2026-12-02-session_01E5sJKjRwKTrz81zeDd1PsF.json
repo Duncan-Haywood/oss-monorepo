@@ -26,14 +26,15 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 5,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First version of the per-process trace missed every chdir and clone result because strace pads short calls (`chdir(\"/x\")    = 0`); caught when the second trace moved 101 -> 100 items, fixed, re-traced.",
-    "dup/close first-argument parsing was wrong in the first draft; caught by the new unit test."
+    "dup/close first-argument parsing was wrong in the first draft; caught by the new unit test.",
+    "Could not merge: required adversarial-gate fails on every PR since 03:26Z (its sparse checkout drops platform/security/locks/pyyaml.txt; fix in PR #21288, owner-tier priv-security-gate.yml, blocked). ventures tests red only on check_site_fresh.py (live site stale from the Cloudflare token outage), unrelated. Local run_workflow_locally.py --for-changes: 9/9 selected workflows passed; priv-security-gate.yml and priv-codeql.yml reach no verdict locally. Owner notified of both."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -48,6 +49,10 @@
     {
       "file": "prompt.md",
       "issue": "The site deploy (priv-portfolio-pages.yml) has failed since 03:26Z on a Cloudflare auth error (10000); check_site_fresh fails inside every ventures-tests run, which reads like a per-PR failure. Not this track's work; owner notified."
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "issue": "The actions/runs?head_sha= and ?branch= filters returned no runs for this PR's head for ~10 min while the runs existed (listing without a filter showed them); a run reading only filtered results concludes 'no CI fired'."
     }
   ],
   "deviations": [
@@ -62,7 +67,7 @@
     "docs/history/ci-perf-2026-12-02-unwired-reads-retrace.md"
   ],
   "goal": "CI throughput (runner pool) so product PRs land faster",
-  "notes": "Metric: share of serial unwired-pool work a commit needs (150 most recent main commits, weighted by per-item time from one timed local pool run, 4 cores, Python 3.13). Data-only median 92% before -> 76% after (re-trace alone 87%). Wall clock of run_everything(changed=...) with the map swapped by file, 2 interleaved runs each: reports-only change 46.5 s -> 29.4 s (168 -> 91 items); ventures/pay-app-guides change 70.7 s -> 59.3 s (269 -> 225 items). Items mapped to '*' 101 -> 85. Code changes still run everything. Also: notified owner that the Cloudflare deploy token is refused (site stale since 01:07Z).",
+  "notes": "Metric: share of serial unwired-pool work a commit needs (150 most recent main commits, weighted by per-item time from one timed local pool run, 4 cores, Python 3.13). Data-only median 92% before -> 76% after (re-trace alone 87%). Wall clock of run_everything(changed=...) with the map swapped by file, 2 interleaved runs each: reports-only change 46.5 s -> 29.4 s (168 -> 91 items); ventures/pay-app-guides change 70.7 s -> 59.3 s (269 -> 225 items). Items mapped to '*' 101 -> 85. Code changes still run everything. Also: notified owner that the Cloudflare deploy token is refused (site stale since 01:07Z). PR left open and ready: blocked only by the repo-wide adversarial-gate breakage (PR #21288).",
   "corrections": [],
   "redteam": null,
   "usage": {
