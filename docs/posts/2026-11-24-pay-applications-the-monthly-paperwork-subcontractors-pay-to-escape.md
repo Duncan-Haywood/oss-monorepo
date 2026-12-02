@@ -814,6 +814,11 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Fence and temporary fence](https://marisstella.app/pay-app-guides/fence-contractor-billing.html)
+  (added 2026-12-02): footage billed against the contract quantity, posts
+  set on their own line before the fabric goes up, made-to-order gates as
+  stored materials, temporary fence split into install, monthly rental and
+  removal, relocations on signed T&M tickets, and retainage asked for by phase.
 
 ## What exists now, free
 
