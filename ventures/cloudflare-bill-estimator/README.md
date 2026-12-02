@@ -35,13 +35,13 @@ affiliated with Cloudflare.
 From the quality audit of 2026-11-13
 ([`portfolio/quality/audits/2026-11-13-cloudflare-bill-estimator.json`](../../portfolio/quality/audits/2026-11-13-cloudflare-bill-estimator.json)):
 
-- The "cache at the edge" lever removes Worker requests as well as CPU time.
-  A Worker on a route runs (and is billed per request) even when it answers
-  from the Cache API, so for that case the lever overstates the saving; only
-  traffic that never reaches the Worker (static assets, a cache rule ahead of
-  it) saves the request charge.
 - Durable Objects, D1, Queues, KV storage, deletes and lists, and R2
   Infrequent Access cannot be entered.
+- Fixed on 2026-12-02: the "cache at the edge" lever removed Worker requests
+  as well as CPU time; a Worker answering from the Cache API is still billed
+  per request, so it now saves CPU time only ($4.24 on the worked example, not
+  $17.44). The browser page now rejects a negative or non-numeric usage field
+  as the CLI does, instead of counting it as 0.
 - Fixed on 2026-11-13: the $5 Workers Paid charge was treated as a floor that
   usage counted toward. Cloudflare bills it as a subscription on top of usage
   (its own example: $5 + $1.50 + $1.50 = $8; the tool said $5).

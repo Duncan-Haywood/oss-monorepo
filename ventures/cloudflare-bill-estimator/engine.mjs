@@ -12,6 +12,17 @@
 
 export const PRICES_AS_OF = "approximate public Workers Paid, KV and R2 list prices, 2025; verify at https://developers.cloudflare.com/workers/platform/pricing/";
 export const PRICING_URL = "https://developers.cloudflare.com/workers/platform/pricing/";
+// Where each default rate and allowance comes from. They were last checked against these pages in 2025; a session
+// that cannot reach them must not move this date forward (verify before relying on a figure).
+export const PRICE_SOURCES = {
+  workers_requests_m: PRICING_URL,
+  workers_cpu_m_ms: PRICING_URL,
+  kv_reads_m: "https://developers.cloudflare.com/kv/platform/pricing/",
+  kv_writes_m: "https://developers.cloudflare.com/kv/platform/pricing/",
+  r2_storage_gb: "https://developers.cloudflare.com/r2/pricing/",
+  r2_class_a_m: "https://developers.cloudflare.com/r2/pricing/",
+  r2_class_b_m: "https://developers.cloudflare.com/r2/pricing/",
+};
 
 // Editable. `included` is what the plan bundles per month; `rate` is the
 // price per `per` units above it.
@@ -36,7 +47,10 @@ export const DEFAULT_MINIMUM_USD = DEFAULT_SUBSCRIPTION_USD;
 // What each lever *assumes*. A saving is "if you did this much of it", so
 // every assumption is shown next to the dollar figure and can be overridden.
 export const DEFAULT_ASSUMPTIONS = {
-  cachePct: 40, // share of Worker requests (and their CPU time) served from the edge cache instead of running the Worker
+  // share of Worker requests answered from the Cache API, skipping the Worker's heavy work. A Worker on a route still
+  // runs and is billed per request when it answers from cache, so this lever saves CPU time only, not requests
+  // (audit 2026-11-13 defect 1). Traffic that never reaches the Worker (Static Assets) is a different change.
+  cachePct: 40,
   cpuPct: 25, // share of CPU time removed by trimming per-request work (lazy parsing, smaller bundles, fewer awaits on CPU-bound code)
   kvReadPct: 50, // share of KV reads removed by caching hot keys in the Worker or the Cache API
   kvWritePct: 40, // share of KV writes removed by skipping unchanged values and batching updates
@@ -122,8 +136,8 @@ export function rankLevers(usageIn, prices = DEFAULT_PRICES, assumptions = DEFAU
     if (saving > 0.005) levers.push({ id, title, assumption, saving, after: round2(next), pctOfBill: base ? round2((saving / base) * 100) : 0 });
   };
 
-  push("cache-at-the-edge", "Cache at the edge: serve repeat requests from the Cache API or CDN so the Worker never runs",
-    `${A.cachePct}% fewer Worker requests and CPU time`, { workers_requests_m: u.workers_requests_m * keep(A.cachePct), workers_cpu_m_ms: u.workers_cpu_m_ms * keep(A.cachePct) });
+  push("cache-at-the-edge", "Cache at the edge: answer repeat requests from the Cache API so the Worker skips its heavy work (each request is still billed)",
+    `${A.cachePct}% of requests served from cache: that much less CPU time, the same request count`, scale(["workers_cpu_m_ms"], keep(A.cachePct)));
   push("trim-cpu-time", "Trim CPU time per request: lazy-parse, shrink the bundle, move heavy work off the hot path",
     `${A.cpuPct}% less CPU time`, scale(["workers_cpu_m_ms"], keep(A.cpuPct)));
   push("cache-kv-reads", "Cache hot KV keys in the Worker or Cache API instead of reading them every request",

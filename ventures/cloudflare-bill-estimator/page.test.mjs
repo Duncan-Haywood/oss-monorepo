@@ -46,3 +46,10 @@ test("index links one hop to the neon, supabase and vercel estimator siblings", 
   const idx = await read("index.html");
   for (const slug of ["neon", "supabase", "vercel"]) assert.match(idx, new RegExp(`href="\\.\\./${slug}-bill-estimator/"`));
 });
+
+test("the page rejects a negative or non-numeric usage field instead of counting it as 0 (CLI exits 2)", async () => {
+  const idx = await read("index.html");
+  assert.doesNotMatch(idx, /Number\(\$\("#f-" \+ f\.key\)\.value\) \|\| 0/);
+  assert.match(idx, /Enter a number of 0 or more for:/);
+  assert.doesNotMatch(idx, /without running the Worker|so the Worker never runs/);
+});
