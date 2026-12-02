@@ -69,9 +69,17 @@ jobs:
       KILL_SWITCH_LIVE: ${{ vars.AWS_KILL_SWITCH_LIVE }}
       # Dependency order: org makes the accounts; baseline the roles in them;
       # app-identity reads llm's and email's outputs; cutover-access reads org's account IDs; ci-runners needs only org.
-      # spend comes last: in single-account mode its freeze names the roles
+      # github-oidc reads org's account IDs and reuses llm's OIDC provider in apps; it makes the
+      # per-stack CI roles the workload stacks (site, dns, products) apply with in later jobs.
+      # edge-api and email-ops still apply with these management credentials (github-oidc
+      # README, "Not yet CI-ready"); email-ops reads edge-api's and email's state.
+      # email-ops leaves MX alone (receive_mail defaults to false).
+      # spend comes after them: in single-account mode its freeze names the roles
       # that exist when it is applied (stacks/spend/freeze.tf).
-      STACKS: org baseline llm email app-identity cutover-access ci-runners spend
+      # site is not here: it applies in shared-infra with its own state there and its own
+      # gha-oss-monorepo-site-apply role (stacks/github-oidc, site README); its first apply
+      # was run by hand on 2026-12-02 (docs/history/2026-12-02-aws-site-first-apply.md).
+      STACKS: org baseline llm email app-identity cutover-access ci-runners github-oidc edge-api email-ops spend
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

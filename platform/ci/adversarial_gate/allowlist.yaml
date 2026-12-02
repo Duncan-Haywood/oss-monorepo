@@ -542,3 +542,64 @@ allow:
     contains: PADDLE_API_KEY
     reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
     added: 2026-11-28
+  # Cloudflare -> AWS site move, 2026-12-02 (PR 21242 lands these before the switch-prep PR they clear).
+  - rule: workflow-escalation
+    path: .github/workflows/priv-aws-apply.yml
+    contains: site/id-token:write
+    reason: the site job assumes gha-oss-monorepo-site-apply in shared-infra by GitHub OIDC (no stored key); the role trusts only repo:Duncan-Haywood/oss-monorepo:environment:aws-prod (main only), writes only site/ state, and creates IAM only as site-* under workload-boundary (stacks/github-oidc)
+    added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-aws-plan.yml
+    contains: plan-site/id-token:write
+    reason: plan-site assumes gha-oss-monorepo-site-plan by GitHub OIDC; the role trusts only this repository's pull_request subject (fork PRs get no OIDC token), is ReadOnlyAccess with denies on secrets, data reads and state writes (stacks/github-oidc)
+    added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: deploy-aws/id-token:write
+    reason: deploy-aws assumes arn:aws:iam::177785032115:role/site-publish by GitHub OIDC (no stored keys) to publish the site to S3 and invalidate CloudFront; the role trusts only the aws-prod environment (main only) and can only write the site bucket and invalidate its distribution
+    added: 2026-12-02
+  - rule: workflow-weakened
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: "job `deploy-aws` now has `continue-on-error: true`"
+    reason: phase 1 of the move off Cloudflare; deploy-aws publishes a second copy nobody is served yet and must never turn the live Cloudflare/Pages deploy red while the shared-infra OIDC provider is missing; it shows red on its own job and is removed before the DNS change (docs/runbooks/apex-switch.md)
+    added: 2026-12-02
+  - rule: new-outbound-host
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: d39zczune3oxov.cloudfront.net
+    reason: the site stack's own CloudFront distribution (E24ZN0F2I9NEKN in shared-infra 177785032115); deploy-aws verifies its publish there with verify-live.sh and the environment url names it
+    added: 2026-12-02
+  - rule: new-outbound-host
+    path: platform/aws/stacks/site/ci/deploy-aws.job.yml
+    contains: d39zczune3oxov.cloudfront.net
+    reason: reference copy of the wired deploy-aws job naming the site stack's own CloudFront distribution (E24ZN0F2I9NEKN); nothing runs this file
+    added: 2026-12-02
+  - rule: new-outbound-host
+    path: platform/aws/stacks/site/deploy/parity.mjs
+    contains: d39zczune3oxov.cloudfront.net
+    reason: a usage comment in the parity checker naming the site stack's own CloudFront distribution; the script only issues GETs to the two base URLs it is given
+    added: 2026-12-02
+  - rule: aws-guardrail-weakened
+    path: platform/aws/cutover/cutover.py
+    contains: '"key": "cloudflare/terraform.tfstate"'
+    reason: the Cloudflare stack's backend line was rewritten only to add an optional AWS profile for member-account runs; the optional kms_key_id is unchanged from main (the bucket's default encryption applies without it)
+    added: 2026-12-02
+  - rule: new-outbound-host
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: "https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/"
+    reason: deploy-cloudflare verifies the site Worker on its own workers.dev address (already named in platform/pages/cloudflare/router.mjs and platform/edge/wrangler.toml) once CloudFront serves the apex; read-only GETs, no credentials sent
+    added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-site-usage-pull.yml
+    contains: pull/id-token:write
+    reason: the daily usage pull assumes site-usage-read by GitHub OIDC (no stored AWS key); that role trusts only the usage environment and may only read CloudWatch metrics and query the site's CloudFront access log (platform/aws/stacks/site, "Usage measurement after the switch"); the step is off until AWS_USAGE_ROLE_ARN is set
+    added: 2026-12-02
+  - rule: workflow-escalation
+    path: .github/workflows/priv-site-usage-pull.yml
+    contains: lets the job mint cloud credentials
+    reason: the file-level form of the pull/id-token finding above, same job and the same environment-scoped read-only role; schedule and workflow_dispatch triggers only, no pull_request
+    added: 2026-12-02
+  - rule: aws-guardrail-weakened
+    path: platform/aws/modules/static-site/tests/static_site.tftest.hcl
+    contains: 'subject           = "repo:Duncan-Haywood/oss-monorepo:*"'
+    reason: negative tests (expect_failures) proving the publisher and usage_reader variables reject a wildcard OIDC subject; the plan fails, nothing is granted
+    added: 2026-12-02
