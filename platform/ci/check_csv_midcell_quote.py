@@ -30,8 +30,9 @@ Exit 1 lists each hit.  Usage: python3 platform/ci/check_csv_midcell_quote.py [-
 """
 import pathlib
 import re
-import subprocess
 import sys
+
+from repo_files import ls_files
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASELINE = pathlib.Path(__file__).with_name("csv_midcell_quote_baseline.txt")
@@ -47,9 +48,7 @@ def scan_text(text):
 
 
 def tracked_files():
-    out = subprocess.run(["git", "ls-files", "ventures", "platform", "research"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    for rel in out.splitlines():
+    for rel in ls_files(ROOT, "ventures", "platform", "research"):
         if rel.endswith(EXTS) and not (SKIP_PARTS & set(rel.split("/"))) and ".min." not in rel:
             yield rel
 
