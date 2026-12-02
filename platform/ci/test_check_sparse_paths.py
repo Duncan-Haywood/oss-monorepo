@@ -146,6 +146,10 @@ class SparsePaths(unittest.TestCase):
         self.wf(BROKEN)
         self.assertEqual(csp.main(["--root", str(self.root)]), 1)
 
+    def test_an_empty_root_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(csp.main(["--root", d]), 2)
+
     def test_this_repository_is_clean(self):
         self.assertEqual(csp.main([]), 0)
 

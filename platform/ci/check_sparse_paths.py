@@ -25,7 +25,7 @@ Only existing paths count, so files a step creates (build output, temp files)
 are never reported. A job that checks out more than once, or into a `path:`,
 is skipped: the paths it runs are relative to a tree this check cannot pin.
 
-    python3 platform/ci/check_sparse_paths.py [--root DIR]   # exit 1 if any found
+    python3 platform/ci/check_sparse_paths.py [--root DIR]   # exit 1 if any found, 2 if no workflows
 """
 import argparse
 import fnmatch
@@ -168,7 +168,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root = Path(args.root)
     found = []
-    for wf in sorted((root / ".github" / "workflows").glob("*.y*ml")):
+    workflows = sorted((root / ".github" / "workflows").glob("*.y*ml"))
+    if not workflows:
+        # A wrong --root must not pass while it reads nothing
+        # (test_checks_refuse_empty_root.py).
+        print(f"check_sparse_paths: no workflows under {root / '.github' / 'workflows'}: wrong --root?")
+        return 2
+    for wf in workflows:
         found.extend(check_workflow(wf, root))
     for wf, job, step, rel in found:
         print(f"{Path(wf).relative_to(root)}: job `{job}`, step `{step}` uses {rel}, "
