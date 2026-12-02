@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First new test named its fake git helper `run`, shadowing TestCase.run; renamed.",
-    "First cut waited twice when the lock outlived a timeout-bounded wait; the retry now runs only when the first wait succeeded."
+    "First cut waited twice when the lock outlived a timeout-bounded wait; the retry now runs only when the first wait succeeded.",
+    "PR #21374 cannot merge: the required adversarial-gate runs main's priv-security-gate.yml, whose verdict job (sparse checkout since PR #21211, 02:17 UTC) cannot open platform/security/locks/pyyaml.txt. Every PR has been red since ~03:20, with no merge to main since 03:26 UTC. Fix PR #21267 has been ready since 03:20 and is blocked by the same gate. Owner notified to admin-merge it."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +43,10 @@
     {
       "file": "platform/ci/test_friction_rank.py",
       "issue": "Imports pytest, which is not installed in the container, so `python3 -m unittest test_friction_rank` errors at import; platform/ci/pyenv.py is the documented workaround."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Merge it yourself' has no path when a required check that runs main's copy is broken on main: the fix (PR #21267) cannot pass its own gate, and about 250 PRs queued for 16 h. An owner-bypass ask for a broken required gate belongs in the 'Flag the owner' list."
     }
   ],
   "deviations": [
@@ -60,7 +65,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Backlog: P128 (new, done). Security queue: none workable (82 claimed). Ideas inbox empty. Fix: shallow_repair.fetch waits out a live shallow.lock (240 s or the caller's timeout) and retries once.",
+  "notes": "Backlog: P128 (new, done). Security queue: none workable (82 claimed). Ideas inbox empty. Fix: shallow_repair.fetch waits out a live shallow.lock (240 s or the caller's timeout) and retries once. Main frozen since 03:26 UTC by the adversarial-gate sparse-checkout bug; push notification sent asking the owner to admin-merge PR #21267.",
   "corrections": [],
   "redteam": null,
   "usage": {
