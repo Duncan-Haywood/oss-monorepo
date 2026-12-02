@@ -1,0 +1,281 @@
+// Customers: every company the shop has quoted (services/customers.ts), with its quotes, win rate,
+// open and won value and newest contact; open a row to see its recent quotes and edit the saved
+// bill-to and ship-to without going through a quote.
+
+import type { CustomerAddressDto } from "@shared/customer-address";
+import { MAX_ADDRESS_LINE_LENGTH, MAX_ADDRESS_LINES } from "@shared/customer-address";
+import { type CustomerDto, type CustomersDto, filterCustomers } from "@shared/customers";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorText,
+  Field,
+  Input,
+  STATUS_TONE,
+  Textarea,
+} from "../components/ui";
+import { api, money, orgApi } from "../lib/api";
+import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+
+const customersKey = (orgId: string) => ["customers", orgId] as const;
+
+export function CustomersPage() {
+  const orgId = useOrgId();
+  const role = useOrg(orgId).data?.role;
+  const shopDayOf = useShopDay(orgId);
+  const [query, setQuery] = useState("");
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const list = useQuery({
+    queryKey: customersKey(orgId),
+    queryFn: () => api<CustomersDto>(orgApi(orgId, "/customers")),
+  });
+  const all = list.data?.customers ?? [];
+  const shown = useMemo(() => filterCustomers(all, query), [all, query]);
+  return (
+    <Card
+      title="Customers"
+      actions={
+        all.length > 0 && (
+          <>
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, contact, email, address"
+              aria-label="Search customers"
+              className="w-64"
+            />
+            <a
+              href={orgApi(orgId, "/customers/customers.csv")}
+              download
+              className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-50"
+            >
+              Download CSV
+            </a>
+          </>
+        )
+      }
+    >
+      <p className="mb-3 text-sm text-stone-600">
+        Every company you have quoted, newest first. Spellings that differ only in case or spacing
+        are one customer. Win rate is won out of won and lost; open is sent and waiting for an
+        answer, at the smallest-quantity total; won is the PO amount. Open a customer to see their
+        quotes and keep their bill-to and ship-to, which every quote PDF and packing slip to them
+        uses.
+      </p>
+      {list.error && <ErrorText error={list.error} />}
+      {list.data?.truncated && (
+        <p className="mb-2 text-sm text-amber-800">
+          Counted from your newest 5,000 quotes; older quotes are left out.
+        </p>
+      )}
+      {list.data && all.length === 0 && (
+        <p className="text-sm text-stone-600">
+          No customers yet. A customer appears here once a quote names them.{" "}
+          <Link to="/app/$orgId/rfqs" params={{ orgId }} className="text-sky-800 underline">
+            Start from an RFQ
+          </Link>
+          .
+        </p>
+      )}
+      {all.length > 0 && shown.length === 0 && (
+        <p className="text-sm text-stone-600">No customer matches "{query.trim()}".</p>
+      )}
+      {shown.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-stone-500">
+              <tr>
+                <th className="py-1">Customer</th>
+                <th className="text-right">Quotes</th>
+                <th className="text-right">Open</th>
+                <th className="text-right">Win rate</th>
+                <th className="text-right">Won</th>
+                <th className="text-right">Last quote</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((c) => (
+                <CustomerRow
+                  key={c.key}
+                  orgId={orgId}
+                  customer={c}
+                  open={openKey === c.key}
+                  onToggle={() => setOpenKey(openKey === c.key ? null : c.key)}
+                  canEdit={canEstimate(role)}
+                  shopDayOf={shopDayOf}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function CustomerRow({
+  orgId,
+  customer: c,
+  open,
+  onToggle,
+  canEdit,
+  shopDayOf,
+}: {
+  orgId: string;
+  customer: CustomerDto;
+  open: boolean;
+  onToggle: () => void;
+  canEdit: boolean;
+  shopDayOf: (iso: string) => string;
+}) {
+  return (
+    <>
+      <tr className="border-t border-stone-100 align-top">
+        <td className="py-1.5">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            className="text-left font-medium text-sky-800 underline"
+          >
+            {c.company}
+          </button>
+          {(c.contact || c.email) && (
+            <div className="text-xs text-stone-500">
+              {[c.contact, c.email].filter(Boolean).join(" · ")}
+            </div>
+          )}
+          {c.billTo.length === 0 && <div className="text-xs text-stone-400">No address saved</div>}
+        </td>
+        <td className="text-right">
+          {c.quotes}
+          {c.drafts > 0 && <div className="text-xs text-stone-500">{c.drafts} draft</div>}
+        </td>
+        <td className="text-right">
+          {c.open > 0 ? (
+            <>
+              {c.open}
+              <div className="text-xs text-stone-500">{money(c.openCents)}</div>
+            </>
+          ) : (
+            "—"
+          )}
+        </td>
+        <td className="text-right">
+          {c.winRate === null ? "—" : `${Math.round(c.winRate * 100)}%`}
+          {c.won + c.lost > 0 && (
+            <div className="text-xs text-stone-500">
+              {c.won} of {c.won + c.lost}
+            </div>
+          )}
+        </td>
+        <td className="text-right">{c.won > 0 ? money(c.wonCents) : "—"}</td>
+        <td className="text-right text-stone-500">{shopDayOf(c.lastQuoteAt)}</td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={6} className="pb-4">
+            <div className="grid gap-4 rounded-md bg-stone-50 p-3 md:grid-cols-2">
+              <div>
+                <h3 className="mb-1 text-sm font-semibold text-stone-800">
+                  Recent quotes{c.expired > 0 ? ` (${c.expired} expired)` : ""}
+                </h3>
+                <ul className="flex flex-col gap-1 text-sm">
+                  {c.recent.map((q) => (
+                    <li key={q.id} className="flex flex-wrap items-center gap-2">
+                      <Link
+                        to="/app/$orgId/quotes/$quoteId"
+                        params={{ orgId, quoteId: q.id }}
+                        className="text-sky-800 underline"
+                      >
+                        {q.label}
+                      </Link>
+                      <Badge tone={STATUS_TONE[q.status]}>{q.status}</Badge>
+                      <span className="text-stone-600">{money(q.valueCents)}</span>
+                      <span className="text-stone-500">{shopDayOf(q.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-xs text-stone-500">
+                  Customer since {shopDayOf(c.firstQuoteAt)}.
+                </p>
+              </div>
+              <AddressEditor orgId={orgId} customer={c} canEdit={canEdit} />
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function AddressEditor({
+  orgId,
+  customer: c,
+  canEdit,
+}: {
+  orgId: string;
+  customer: CustomerDto;
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [billTo, setBillTo] = useState(c.billTo.join("\n"));
+  const [shipTo, setShipTo] = useState(c.shipTo.join("\n"));
+  const save = useMutation({
+    mutationFn: () =>
+      api<CustomerAddressDto>(orgApi(orgId, "/customers/address"), {
+        method: "PUT",
+        body: { company: c.company, billTo, shipTo },
+      }),
+    onSuccess: (saved) => {
+      setBillTo(saved.billTo.join("\n"));
+      setShipTo(saved.shipTo.join("\n"));
+      // The list and every quote page's address card read the saved row.
+      void queryClient.invalidateQueries({ queryKey: customersKey(orgId) });
+      void queryClient.invalidateQueries({ queryKey: ["customer-address", orgId] });
+    },
+  });
+  const dirty = billTo.trim() !== c.billTo.join("\n") || shipTo.trim() !== c.shipTo.join("\n");
+  return (
+    <div>
+      <h3 className="mb-1 text-sm font-semibold text-stone-800">Address</h3>
+      <div className="grid gap-2">
+        <Field
+          label="Bill to"
+          hint={`street, city, state, ZIP: up to ${MAX_ADDRESS_LINES} lines of ${MAX_ADDRESS_LINE_LENGTH} characters`}
+        >
+          <Textarea
+            rows={3}
+            value={billTo}
+            disabled={!canEdit}
+            placeholder={"100 Main St\nSpringfield, OH 45501"}
+            onChange={(e) => setBillTo(e.target.value)}
+          />
+        </Field>
+        <Field label="Ship to" hint="blank ships to the bill-to address">
+          <Textarea
+            rows={3}
+            value={shipTo}
+            disabled={!canEdit}
+            placeholder="Same as bill to"
+            onChange={(e) => setShipTo(e.target.value)}
+          />
+        </Field>
+      </div>
+      {canEdit && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>
+            {save.isPending ? "Saving..." : "Save address"}
+          </Button>
+          {save.isSuccess && !dirty && <span className="text-sm text-stone-600">Saved</span>}
+          {save.error && <ErrorText error={save.error} />}
+        </div>
+      )}
+    </div>
+  );
+}

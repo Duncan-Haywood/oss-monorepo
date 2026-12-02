@@ -255,7 +255,7 @@ ${EXAMPLES.map(row).join("\n")}
 </table></div>
 <p>One CUI drawing is enough to bring every system it touches into Level 2 scope: the CAM workstation, the file share,
 the email account it arrived in and the machine control it was loaded onto. Shops often keep CUI on a small, separate
-set of systems for that reason; the <a href="/what-it-does">workspace</a> records that boundary in the SSP.</p>
+set of systems for that reason (<a href="/cmmc-enclave">CMMC enclave or whole company</a>); the <a href="/what-it-does">workspace</a> records that boundary in the SSP.</p>
 <h2>How CUI is marked</h2>
 <ul>
   <li><strong>Banner.</strong> ${q("banner")} The banner ${q("sameEveryPage")} (${cite("cfr-2002-20", "32 CFR 2002.20(b), (c)")}).</li>
@@ -278,6 +278,7 @@ set of systems for that reason; the <a href="/what-it-does">workspace</a> record
   decides the level you flow down.</li>
 </ol>
 <p>The level comparison is on <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>. ITAR drawings are CUI too, and owe a separate set of rules: <a href="/itar-vs-cmmc">ITAR vs CMMC</a>.</p>
+<p>Once a drawing is CUI, sending it on is its own question: <a href="/how-to-send-cui-by-email">how to send CUI by email</a> covers the transmission rules, the covering email's marking and the ways that pass.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <section class="sibling">

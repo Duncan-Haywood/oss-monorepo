@@ -1,9 +1,9 @@
 // Win/loss analytics: where the shop wins, at what markup, and what each repeat part went at.
 // Every figure is counted from the shop's own decided quotes (src/shared/win-loss.ts).
 
-import { WIN_LOSS_WINDOWS, type WinLossDto, type WinLossWindow } from "@shared/api";
-import type { DecisionDays, PartPrices, WinLossRow } from "@shared/win-loss";
-import { LOW_SAMPLE } from "@shared/win-loss";
+import type { WinLossDto } from "@shared/api";
+import type { DecisionDays, PartPrices, WinLossRow, WinLossWindow } from "@shared/win-loss";
+import { LOW_SAMPLE, WIN_LOSS_WINDOWS } from "@shared/win-loss";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

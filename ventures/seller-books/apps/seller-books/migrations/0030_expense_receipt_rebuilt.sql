@@ -1,0 +1,1 @@
+ALTER TABLE `expense_receipt` ADD `rebuilt` integer DEFAULT false NOT NULL;

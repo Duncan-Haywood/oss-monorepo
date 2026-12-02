@@ -26,6 +26,28 @@ checks the pair. No customers yet.
   quote, a launch team) and that there is no Fulcrum connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/fulcrum-alternative"). Not done: a QuotedPart page, an E2 /
   Global Shop page (claim `e2-shop-system-alternative` was taken by another run).
+- Customers page (2026-12-01, every plan, claim `customers-page`; the customer address entry's "Not
+  done: a customer list page to edit addresses without opening a quote"). Why: the app knew every
+  company a shop had quoted only as text on separate quotes, so "how much open work does Beta have
+  out with us, and what's their address" meant scrolling the quote log; every quoting tool and CRM a
+  shop compares us with has a customer list. A new **Customers** page (nav, after the quote log)
+  lists each company once (spellings that differ only in case or spacing are one, keyed like the
+  saved addresses and QuickBooks names), newest quote first, with its quotes and drafts, open
+  (sent) count and smallest-quantity value, win rate (won / (won + lost), the quote log's measure;
+  expired counted apart), won PO value, newest contact and email, first and last quote day. A search
+  box matches every word against name, contact, email and address. Opening a row lists its 10 newest
+  quotes (linked) and edits the saved bill-to and ship-to in place (`PUT
+  /api/orgs/:orgId/customers/address`, estimators; only a company the shop has a quote for, else
+  404), which the quote page's address card then reads. A superseded quote is counted by its
+  revision, never twice. "Download CSV" (`/customers/customers.csv`, formula text defused) gives the
+  list for a spreadsheet or CRM import. Reads the newest 5,000 quotes and says so beyond that. No
+  migration. Logic `src/shared/customers.ts`; service `services/customers.ts`; page
+  `src/client/routes/customers.tsx`. Tests: `src/shared/customers.test.ts` (grouping, every status,
+  superseded, PO fallback, recent cap, search), `test/worker/customers.test.ts` (counts, address
+  saved from the list read by the quote card, 400/404, viewer 403, other shop, CSV),
+  `test/e2e/32-customers-page.spec.ts`. The site's win/loss and CoC module pages and llms.txt say it.
+  Not done: renaming or merging two customers spelled differently ("Beta Inc" vs "Beta Machining");
+  customer notes, payment terms or a default contact kept per customer; several ship-to addresses.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop

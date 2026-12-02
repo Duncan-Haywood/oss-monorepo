@@ -311,6 +311,31 @@ export function knownSpelling(typed: string, known: readonly string[]): string |
   return hit && hit.trim().replace(/\s+/g, " ") !== name ? hit.trim() : null;
 }
 
+/**
+ * The bid's lines with each sub or supplier rewritten to the company's own spelling (`knownSpelling`),
+ * and how many lines changed. With `onlyKey` (a `vendorKey`), only the lines naming that company move:
+ * the editor's "Use that name on this bid" under one line. Lines outside `VENDOR_CATEGORIES`, a blank
+ * name, a name new to the company and one already spelled the company's way are left as they are.
+ * Only the vendor moves, so no amount does.
+ */
+export function withKnownSpellings<T extends { category: CostCategory; vendor?: string | null }>(
+  rows: readonly T[],
+  known: readonly string[],
+  onlyKey?: string,
+): { rows: T[]; changed: number } {
+  let changed = 0;
+  const out = rows.map((r) => {
+    if (!VENDOR_CATEGORIES.includes(r.category)) return r;
+    const typed = r.vendor ?? "";
+    if (onlyKey !== undefined && vendorKey(typed) !== onlyKey) return r;
+    const as = knownSpelling(typed, known);
+    if (!as) return r;
+    changed += 1;
+    return { ...r, vendor: as };
+  });
+  return { rows: out, changed };
+}
+
 /** A sub's quote carried to the won job as a lower-tier subcontract (a job-cost commitment). */
 export interface SubcontractFromEstimate {
   /** Index into JobFromEstimate.lines: the schedule-of-values line the subcontract is on. */

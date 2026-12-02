@@ -82,6 +82,15 @@ import {
   priceGrindingExample,
   THICKNESS_CALLOUT,
 } from "./grinding-example";
+import {
+  type DrillBreak,
+  type DrillQuote,
+  EXAMPLE as GUN_EXAMPLE,
+  gunDrillPaysFrom,
+  quoteRoute as gunQuoteRoute,
+  peckRapidTravelIn,
+  priceGunDrillingExample,
+} from "./gun-drilling-example";
 import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
 import {
   EXAMPLE as HEAT_EXAMPLE,
@@ -6756,6 +6765,8 @@ export function honingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>The sleeve before the hone:
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>;
+    a long bore drilled before it is honed:
+    <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
     outside diameters ground to size:
     <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
     grinding</a>; how tight is tight:
@@ -6769,6 +6780,238 @@ export function honingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next honed bore this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about deep holes ("how to quote gun drilling", "gun
+ * drilling cost per inch", "gun drilling vs peck drilling", "deep hole drilling cost"). Method plus one
+ * made-up 4140 shaft with a long through hole drilled two ways: peck drilled on the CNC lathe with an
+ * extra-long drill (cut time, the full-retract rapid travel that grows with the square of the depth, a
+ * dwell a peck, drill wear) or gun drilled in one pass (load, penetration, retract, a long setup, gun
+ * drill wear), priced in ./gun-drilling-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-gun-drilling-example.test.ts), with the quantity where gun
+ * drilling pays. No industry figures are quoted.
+ */
+export function gunDrillingGuidePage(ctx: RenderContext): Html {
+  const e = GUN_EXAMPLE;
+  const r = priceGunDrillingExample(e);
+  const p = e.peck;
+  const g = e.gun;
+  const from = gunDrillPaysFrom(e);
+  const [pSmall, pMid, pLarge] = r.pecked;
+  const [gSmall, gMid, gLarge] = r.gunDrilled;
+  if (!pSmall || !pMid || !pLarge || !gSmall || !gMid || !gLarge || from === null || from < 2)
+    throw new Error("the gun drilling guide example quotes three quantities both ways");
+  const pBefore = gunQuoteRoute(e, from - 1, false).break;
+  const gBefore = gunQuoteRoute(e, from - 1, true).break;
+  const pAt = gunQuoteRoute(e, from, false).break;
+  const gAt = gunQuoteRoute(e, from, true).break;
+  const deeper = peckRapidTravelIn(e.depthIn * 2, p.peckIn);
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const latheRate = e.machines[p.machine]?.hourlyRateCents ?? 0;
+  const gunRate = e.machines[g.machine]?.hourlyRateCents ?? 0;
+  const peckEach = (r.peck.minutesPerPart / 60) * latheRate + r.peck.toolPerPartCents;
+  const gunEach = (r.gun.minutesPerPart / 60) * gunRate + r.gun.toolPerPartCents;
+  const extraSetupCents = (g.setupMinutes / 60) * gunRate - (p.setupMinutes / 60) * latheRate;
+  const notCutting = 1 - r.peck.cutMinutes / r.peck.minutesExact;
+  const lines: [string, (b: DrillBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (tool wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly DrillQuote[],
+    drillMinutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Drilling minutes a shaft</th>${quotes.map(() => html`<td>${drillMinutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote gun drilling</h1>
+    <p class="lead">A deep hole is priced by how the chips get out. Peck drill it on the lathe and the
+    drill backs out to the top at every peck, so the deeper the hole, the more of the cycle is spent
+    travelling instead of cutting; gun drill it and the coolant carries the chips out in one pass, but the
+    machine, the setup and the tool cost more. Here is the method, one worked shaft quoted both ways at
+    ${qty(pSmall.break.quantity)}, ${qty(pMid.break.quantity)} and ${qty(pLarge.break.quantity)}
+    ${plural(pLarge.break.quantity)}, the quantity where gun drilling starts to pay, and the mistakes
+    that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the hole off the drawing.</strong> Its diameter and tolerance, its depth, through
+      or blind, the depth to diameter ratio, the straightness or drift allowed at the far end, the
+      finish, the material and hardness, and whether a cross hole breaks into it.</li>
+      <li><strong>Decide whether a twist drill can do it.</strong> Past some depth to diameter ratio your
+      drills wander, pack with chips or break; where that line sits depends on your drills, your
+      coolant and the straightness the drawing asks for. If it is past your line, the usual route is a
+      gun drill, in house or sent out.</li>
+      <li><strong>Time the peck cycle.</strong> Cut minutes = depth ÷ (feed a rev × rpm). With a full
+      retract the drill rapids out of the hole after every peck and back down to where it stopped, so
+      the rapid travel is the sum of every depth reached plus every depth returned to. Add a dwell a peck
+      for the chips to clear.</li>
+      <li><strong>Time the gun drill.</strong> Minutes = load and unload + (depth + the entry through the
+      guide bushing) ÷ the penetration rate + depth ÷ the retract rate. Take the penetration rate from
+      your own jobs in this material, not a catalogue.</li>
+      <li><strong>Count the tools.</strong> A drill makes so many inches of hole, regrinds included,
+      before it is scrapped. Tool wear a part = the tool's price × the depth drilled ÷ the inches a tool
+      makes. It goes on the quote as a bought cost a part.</li>
+      <li><strong>Quote every quantity both ways.</strong> The gun drill's setup is paid once a lot, and
+      the minutes it saves are saved on every part, so the cheaper route changes with the quantity.
+      Repeat the sum at each break and quote the cheaper way you can actually run.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A shaft in ${e.materialName}: ${e.blank.diameterIn} in across, ${e.depthIn} in long, with a
+    ${e.holeIn} in hole through its length, a depth of ${r.depthToDiameter.toFixed(1)} times its
+    diameter. <strong>Every number here is made up to show the arithmetic</strong>; they are not
+    typical speeds, feeds, pecks, penetration rates, tool lives, tool prices or rates for any machine,
+    drill, material or region. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${e.densityLbPerIn3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a shaft to face both
+      ends, turn the outside, chamfer and part off. Both routes.</li>
+      <li><strong>${machineName(e.finish.machine)}:</strong> ${rateOf(e.finish.machine)} an hour,
+      ${e.finish.cycleMinutesPerPart} min a shaft to deburr the hole ends, blow out the chips, check the
+      runout at the far end and pack. Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      drills), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: peck drill on the ${machineName(p.machine).replace(/^CNC /, "")}</h3>
+    <ul>
+      <li><strong>Cutting:</strong> ${e.depthIn} ÷ (${p.feedInPerRev} × ${qty(p.rpm)} rpm) =
+      ${r.peck.cutMinutes.toFixed(3)} min.</li>
+      <li><strong>Pecks:</strong> ${e.depthIn} in ÷ ${p.peckIn} in a peck = ${r.peck.pecks} pecks. Out
+      from each and back down to the last: ${r.peck.rapidTravelIn.toFixed(0)} in of rapid travel for an
+      ${e.depthIn} in hole, ÷ ${p.rapidInPerMin} in/min = ${r.peck.rapidMinutes.toFixed(2)} min, plus
+      ${r.peck.pecks} × ${p.dwellMinutesPerPeck} min dwell = ${r.peck.dwellMinutes.toFixed(2)} min.</li>
+      <li><strong>Drilling time:</strong> ${r.peck.cutMinutes.toFixed(3)} + ${r.peck.rapidMinutes.toFixed(2)}
+      + ${r.peck.dwellMinutes.toFixed(2)} = ${r.peck.minutesExact.toFixed(3)}, typed as
+      ${r.peck.minutesPerPart.toFixed(2)} min a shaft at ${rateOf(p.machine)} an hour, about
+      ${usdCents(Math.round((r.peck.minutesPerPart / 60) * latheRate))} a shaft, plus ${p.setupMinutes} min
+      to load the long drill, set its length and check a first hole.</li>
+      <li><strong>Drill wear:</strong> an extra-long drill at ${usdCents(p.toolCents)} makes
+      ${qty(p.inchesPerTool)} in of hole: ${usdCents(p.toolCents)} × ${e.depthIn} ÷ ${qty(p.inchesPerTool)} =
+      ${usdCents(r.peck.toolPerPartCents)} a shaft.</li>
+    </ul>
+
+    <h3>Route 2: gun drill</h3>
+    <ul>
+      <li><strong>Drilling time:</strong> ${g.loadMinutes} min to load + (${e.depthIn} + ${g.entryIn}) in ÷
+      ${g.penetrationInPerMin} in/min + ${e.depthIn} ÷ ${g.retractInPerMin} in/min to withdraw =
+      ${r.gun.minutesExact.toFixed(4)}, typed as ${r.gun.minutesPerPart.toFixed(2)} min a shaft on the
+      ${machineName(g.machine).toLowerCase()} at ${rateOf(g.machine)} an hour, about
+      ${usdCents(Math.round((r.gun.minutesPerPart / 60) * gunRate))} a shaft, plus ${g.setupMinutes} min
+      to set the guide bushing and whip supports, bring up the coolant pressure, and drill and check a
+      first hole for drift.</li>
+      <li><strong>Gun drill wear:</strong> a gun drill at ${usdCents(g.toolCents)} makes
+      ${qty(g.inchesPerTool)} in of hole over its regrinds: ${usdCents(g.toolCents)} × ${e.depthIn} ÷
+      ${qty(g.inchesPerTool)} = ${usdCents(r.gun.toolPerPartCents)} a shaft.</li>
+    </ul>
+    ${table("The made-up shaft peck drilled on the CNC lathe. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.pecked, r.peck.minutesPerPart)}
+    ${table("The same shaft gun drilled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.gunDrilled, r.gun.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Pecking is mostly not cutting.</strong> The drill cuts for
+      ${r.peck.cutMinutes.toFixed(2)} of the ${r.peck.minutesExact.toFixed(2)} minutes; the other
+      ${Math.round(notCutting * 100)}% is rapids and dwells. Double the hole to ${e.depthIn * 2} in at the
+      same peck and the rapid travel goes from ${r.peck.rapidTravelIn.toFixed(0)} in to
+      ${qty(Math.round(deeper.travelIn))} in, about four times, because every peck goes back to the top.</li>
+      <li><strong>The gun drill is cheaper a shaft.</strong> Peck drilling spends about
+      ${usdCents(Math.round(peckEach))} a shaft on lathe time and drills; gun drilling about
+      ${usdCents(Math.round(gunEach))} on machine time and the gun drill, about
+      ${usdCents(Math.round(peckEach - gunEach))} less before markup.</li>
+      <li><strong>The setup is not.</strong> The gun drill's setup costs about
+      ${usdCents(Math.round(extraSetupCents))} more a lot than the long drill's, so at
+      ${qty(pSmall.break.quantity)} shafts peck drilling is cheaper: ${usdCents(pSmall.break.unitPriceCents)}
+      each against ${usdCents(gSmall.break.unitPriceCents)}.</li>
+      <li><strong>Gun drilling pays from ${qty(from)} shafts.</strong> At ${qty(from - 1)} gun drilling
+      saves nothing yet (${usdCents(pBefore.totalCents)} pecked, ${usdCents(gBefore.totalCents)} gun
+      drilled); from ${qty(from)} shafts the gun drilled route is (${usdCents(gAt.totalCents)}
+      against ${usdCents(pAt.totalCents)}).</li>
+      <li><strong>Quote the route you will run.</strong> At ${qty(pMid.break.quantity)} shafts gun
+      drilling is ${usdCents(gMid.break.unitPriceCents)} each against
+      ${usdCents(pMid.break.unitPriceCents)}; at ${qty(pLarge.break.quantity)},
+      ${usdCents(gLarge.break.unitPriceCents)} against ${usdCents(pLarge.break.unitPriceCents)}. A
+      deeper hole moves the crossover down; a shorter one, or a dearer gun drilling rate, moves it up:
+      run your own numbers.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing a peck cycle from the feed alone.</strong> Depth ÷ feed is only the cutting;
+      the retracts and dwells come close to it here, can pass it in a deeper hole, and grow faster than
+      the depth.</li>
+      <li><strong>Quoting a twist drill past where it holds the hole.</strong> A drill that wanders
+      leaves a hole that breaks out of the side or misses the far-end position, and the part is scrap
+      after all the turning is done. Straightness on the drawing can decide the route before the price
+      does.</li>
+      <li><strong>Pricing the tools as free.</strong> Long drills and gun drills wear by the inch of hole;
+      a part twice as deep uses twice the tool.</li>
+      <li><strong>Forgetting the gun drill's setup.</strong> The bushing, the whip supports, the coolant
+      and a first hole checked for drift are paid once a lot, and on a short run they are most of the
+      drilling cost.</li>
+      <li><strong>One penetration rate for every job.</strong> Hardness, alloy, hole size and a hole
+      that crosses another change the rate and the tool life; time them from your own jobs.</li>
+      <li><strong>Quoting only one route.</strong> Below the crossover pecking is cheaper; above it the
+      gun drill is. If you send gun drilling out, price it as an outside service with its minimum and the
+      days it adds instead.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out peck cycles, penetration times, tool wear or crossovers: you type
+    the minutes a shaft as an operation on your lathe or gun drill, as above, and can quote the shaft
+    twice to compare. What it does: each quote line carries the bar from your rate card priced by the
+    pound with its minimum, the lathe, gun drill and bench each at its own rate, and the tool wear as a
+    bought cost a part. Every quantity break follows, every figure showing the rate it came from, and a
+    line missing a time or a material is blocked rather than priced as if it were free. Both routes above
+    are priced to the cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The shaft around the hole:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; a
+    bore taken to size after drilling:
+    <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>; sending the
+    drilling out:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, pecks, penetration rates, tool lives, times,
+    prices and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next deep hole this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -8310,6 +8553,8 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-broaching")}">how to quote broaching</a>;
     a bore honed to size:
     <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>;
+    a long hole down the center:
+    <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
     stainless parts passivated in house:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
@@ -11021,6 +11266,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-laser-marking": laserMarkingGuidePage,
   "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-honing": honingGuidePage,
+  "/how-to-quote-gun-drilling": gunDrillingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

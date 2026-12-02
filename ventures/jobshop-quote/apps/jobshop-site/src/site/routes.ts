@@ -393,6 +393,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-gun-drilling",
+      label: "How to quote gun drilling",
+      title: `How to quote gun drilling vs peck drilling · ${SITE_NAME}`,
+      description:
+        "Quote a deep hole: peck cycle time with full retracts, gun drill time, tool wear a part, the setup, and the quantity where gun drilling beats pecking.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
