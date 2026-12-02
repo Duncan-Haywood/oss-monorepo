@@ -15386,7 +15386,7 @@ function resellerSpouseBusiness() {
   const path = "/reseller-spouse-business";
   const title = "Reselling with your spouse: one Schedule C or two?";
   const description =
-    "A married couple who flip together on eBay, Poshmark or Whatnot: why the IRS starts from a partnership, how the qualified joint venture election gives each spouse a Schedule C, and one profit worked both ways.";
+    "Married and reselling together? The IRS starts from a partnership; the qualified joint venture election gives each of you a Schedule C. One profit worked.";
   const ex = SPOUSE_EXAMPLE;
   const usd = (c) =>
     `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
