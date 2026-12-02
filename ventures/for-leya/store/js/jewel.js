@@ -137,17 +137,19 @@ export function cartLine(piece, variant, { size = '', engraving = '', giftNote =
 
 // ---------- wishlist ----------
 
-export function readWishlist(storage = globalThis.localStorage) {
+/** Saved piece ids. `storage` defaults to localStorage, read inside the try (it can throw when blocked). */
+export function readWishlist(storage) {
   try {
-    const v = JSON.parse(storage.getItem(WISHLIST_KEY) || '[]');
+    const st = storage || globalThis.localStorage;
+    const v = JSON.parse(st.getItem(WISHLIST_KEY) || '[]');
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 500) : [];
   } catch { return []; }
 }
 
-export function toggleWishlist(id, storage = globalThis.localStorage) {
+export function toggleWishlist(id, storage) {
   const list = readWishlist(storage);
   const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-  try { storage.setItem(WISHLIST_KEY, JSON.stringify(next)); } catch { /* private mode: keep in memory only */ }
+  try { (storage || globalThis.localStorage).setItem(WISHLIST_KEY, JSON.stringify(next)); } catch { /* private mode: keep in memory only */ }
   return next.includes(id);
 }
 
