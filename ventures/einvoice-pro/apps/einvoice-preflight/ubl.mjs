@@ -401,9 +401,31 @@ function payeePayment(root) {
         }
       }
     }
+    // BG-19, the direct debit (2026-12-01, INV-079): the mandate reference (BT-89) and the
+    // payer's account it is collected from (BT-91), inside cac:PaymentMandate.
+    const mandate = means.children.find((child) => child.name === "PaymentMandate");
+    if (mandate) {
+      const id = mandate.children.find((child) => child.name === "ID");
+      if (id && id.text.trim()) payment.mandate = id.text.trim();
+      const debited = nestedText(mandate, "PayerFinancialAccount", "ID");
+      if (debited) payment.debited_iban = debited;
+    }
     if (Object.keys(payment).length) return payment;
   }
   return null;
+}
+
+/** BT-90, the SEPA creditor identifier: a seller or payee PartyIdentification/ID with schemeID "SEPA". */
+function creditorIdentifier(root) {
+  for (const holder of ["AccountingSupplierParty", "PayeeParty"]) {
+    const party = root.children.find((child) => child.name === holder);
+    if (!party) continue;
+    for (const ident of descendants(party, "PartyIdentification")) {
+      const id = ident.children.find((child) => child.name === "ID");
+      if (id && String((id.attrs && id.attrs.schemeID) || "").trim().toUpperCase() === "SEPA" && id.text.trim()) return id.text.trim();
+    }
+  }
+  return "";
 }
 
 const DOCUMENT_ROOTS = {
@@ -693,6 +715,8 @@ export function parseUblInvoice(source) {
   }, {});
   if (Object.keys(deliverTo).length) invoice.delivery_party = deliverTo;
   const payment = payeePayment(root) || {};
+  const creditorId = creditorIdentifier(root);
+  if (creditorId) payment.creditor_id = creditorId;
   const termsDays = paymentTermsDays(root);
   if (termsDays) payment.terms_days = termsDays;
   const termsNote = paymentTermsNote(root);

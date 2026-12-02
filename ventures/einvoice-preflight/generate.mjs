@@ -15,6 +15,7 @@
 import { AMBIGUOUS_UNITS, UNIT_ALIASES, UNIT_CODES as BR_CL_23_UNITS } from "./units.mjs";
 import { roundHalfUpToCents } from "./checks.mjs";
 import { paymentTermsText } from "./profile.mjs";
+import { inspectDirectDebit } from "./iban.mjs";
 
 export const PROFILES = {
   xrechnung: {
@@ -222,7 +223,7 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     // paper invoice to a regular customer often names the customer only; every such XRechnung
     // failed both rules (handwerker-bench.mjs, 2026-11-29).
     if (!buyer.city || !buyer.postal_code) warn("buyer.city", "XRechnung requires the buyer's city and post code (BR-DE-8, BR-DE-9).");
-    if (!text(d.payment && d.payment.iban) && !(d.payment && d.payment.means)) {
+    if (!text(d.payment && d.payment.iban) && !(d.payment && (d.payment.means || d.payment.mandate_reference))) {
       warn("payment", "XRechnung requires payment instructions (BR-DE-1): add an IBAN or a payment means code.");
     }
   }
@@ -592,8 +593,30 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
 
   const pay = d.payment && typeof d.payment === "object" ? d.payment : {};
   const iban = text(pay.iban).replace(/\s+/g, "").toUpperCase();
+  // SEPA direct debit (payment means 59, BG-19; 2026-12-01): the mandate reference (BT-89), the
+  // seller's creditor identifier (BT-90) and the customer's IBAN to collect from (BT-91). The seller's
+  // own IBAN is then left out, as BR-DE-25-b forbids a credit-transfer account beside a debit.
+  const mandate = text(pay.mandate_reference);
+  const creditorId = text(pay.creditor_id).replace(/\s+/g, "").toUpperCase();
+  const debitedIban = text(pay.debited_iban).replace(/\s+/g, "").toUpperCase();
+  const directDebit = text(pay.means) === "59" || (!text(pay.means) && Boolean(mandate || debitedIban));
+  if (directDebit) {
+    for (const f of inspectDirectDebit({ payment: { creditor_id: creditorId, debited_iban: debitedIban } })) {
+      err(f.path.slice(1).replace("/", "."), f.path.endsWith("creditor_id")
+        ? "The creditor identifier (Gläubiger-ID) fails its check digits: copy it again from your bank's or the Bundesbank's letter."
+        : "The customer's IBAN for the direct debit fails its checksum: copy it again from the signed SEPA mandate.");
+    }
+    if (profile === "xrechnung") {
+      if (!mandate) warn("payment.mandate_reference", "A direct debit needs the mandate reference (BT-89) the customer signed, so their bank and bookkeeping can match the debit; no official rule checks it (INV-079).");
+      if (!creditorId) warn("payment.creditor_id", "XRechnung requires your creditor identifier (Gläubiger-ID) for a direct debit (BT-90, BR-DE-30).");
+      if (!debitedIban) warn("payment.debited_iban", "XRechnung requires the customer's IBAN the amount is collected from (BT-91, BR-DE-31).");
+    }
+  }
   const payment = {
-    means: text(pay.means) || (iban ? "58" : ""),
+    means: directDebit ? "59" : text(pay.means) || (iban ? "58" : ""),
+    mandate: directDebit ? mandate : "",
+    creditor_id: directDebit ? creditorId : "",
+    debited_iban: directDebit ? debitedIban : "",
     iban,
     bic: text(pay.bic).replace(/\s+/g, "").toUpperCase(),
     account_name: text(pay.account_name),
@@ -740,7 +763,11 @@ export function toUbl(doc) {
   const operator = hr && doc.seller.operator
     ? `\n    <cac:SellerContact>\n      <cbc:ID>${esc(doc.seller.operator.oib)}</cbc:ID>\n      <cbc:Name>${esc(doc.seller.operator.name)}</cbc:Name>\n    </cac:SellerContact>`
     : "";
-  o.push(`  <cac:AccountingSupplierParty>\n    <cac:Party>\n${ublParty(doc.seller)}\n    </cac:Party>${operator}\n  </cac:AccountingSupplierParty>`);
+  // BT-90, the SEPA creditor identifier, is a seller PartyIdentification with schemeID "SEPA".
+  const sellerParty = doc.payment.creditor_id
+    ? ublParty(doc.seller).replace(/(<cac:PartyName>)/, `<cac:PartyIdentification><cbc:ID schemeID="SEPA">${esc(doc.payment.creditor_id)}</cbc:ID></cac:PartyIdentification>\n      $1`)
+    : ublParty(doc.seller);
+  o.push(`  <cac:AccountingSupplierParty>\n    <cac:Party>\n${sellerParty}\n    </cac:Party>${operator}\n  </cac:AccountingSupplierParty>`);
   o.push(`  <cac:AccountingCustomerParty>\n    <cac:Party>\n${ublParty(doc.buyer)}\n    </cac:Party>\n  </cac:AccountingCustomerParty>`);
   if (doc.delivery_date || doc.delivery_country) {
     const when = doc.delivery_date ? `<cbc:ActualDeliveryDate>${doc.delivery_date}</cbc:ActualDeliveryDate>` : "";
@@ -761,12 +788,18 @@ export function toUbl(doc) {
     o.push(`  <cac:PaymentMeans>`);
     o.push(`    <cbc:PaymentMeansCode>${esc(p.means)}</cbc:PaymentMeansCode>`);
     if (p.reference) o.push(`    <cbc:PaymentID>${esc(p.reference)}</cbc:PaymentID>`);
-    if (p.iban) {
+    if (p.iban && p.means !== "59") {
       o.push(`    <cac:PayeeFinancialAccount>`);
       o.push(`      <cbc:ID>${esc(p.iban)}</cbc:ID>`);
       if (p.account_name) o.push(`      <cbc:Name>${esc(p.account_name)}</cbc:Name>`);
       if (p.bic) o.push(`      <cac:FinancialInstitutionBranch><cbc:ID>${esc(p.bic)}</cbc:ID></cac:FinancialInstitutionBranch>`);
       o.push(`    </cac:PayeeFinancialAccount>`);
+    }
+    if (p.means === "59" && (p.mandate || p.debited_iban)) {
+      o.push(`    <cac:PaymentMandate>`);
+      if (p.mandate) o.push(`      <cbc:ID>${esc(p.mandate)}</cbc:ID>`);
+      if (p.debited_iban) o.push(`      <cac:PayerFinancialAccount><cbc:ID>${esc(p.debited_iban)}</cbc:ID></cac:PayerFinancialAccount>`);
+      o.push(`    </cac:PaymentMandate>`);
     }
     o.push(`  </cac:PaymentMeans>`);
   }
@@ -927,12 +960,14 @@ export function toCii(doc) {
   }
   o.push(`    <ram:ApplicableHeaderTradeSettlement>`);
   const p = doc.payment;
+  if (p.creditor_id) o.push(`      <ram:CreditorReferenceID>${esc(p.creditor_id)}</ram:CreditorReferenceID>`);
   if (p.reference) o.push(`      <ram:PaymentReference>${esc(p.reference)}</ram:PaymentReference>`);
   o.push(`      <ram:InvoiceCurrencyCode>${esc(cur)}</ram:InvoiceCurrencyCode>`);
   if (p.means) {
     o.push(`      <ram:SpecifiedTradeSettlementPaymentMeans>`);
     o.push(`        <ram:TypeCode>${esc(p.means)}</ram:TypeCode>`);
-    if (p.iban) {
+    if (p.debited_iban) o.push(`        <ram:PayerPartyDebtorFinancialAccount><ram:IBANID>${esc(p.debited_iban)}</ram:IBANID></ram:PayerPartyDebtorFinancialAccount>`);
+    if (p.iban && p.means !== "59") {
       o.push(`        <ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${esc(p.iban)}</ram:IBANID>${p.account_name ? `<ram:AccountName>${esc(p.account_name)}</ram:AccountName>` : ""}</ram:PayeePartyCreditorFinancialAccount>`);
       if (p.bic) o.push(`        <ram:PayeeSpecifiedCreditorFinancialInstitution><ram:BICID>${esc(p.bic)}</ram:BICID></ram:PayeeSpecifiedCreditorFinancialInstitution>`);
     }
@@ -964,10 +999,11 @@ export function toCii(doc) {
     o.push(`        <ram:CategoryTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${a.category}</ram:CategoryCode>${a.category === "O" ? "" : `<ram:RateApplicablePercent>${a.percent}</ram:RateApplicablePercent>`}</ram:CategoryTradeTax>`);
     o.push(`      </ram:SpecifiedTradeAllowanceCharge>`);
   }
-  if (p.terms || (doc.kind !== "credit_note" && doc.due_date)) {
+  if (p.terms || p.mandate || (doc.kind !== "credit_note" && doc.due_date)) {
     o.push(`      <ram:SpecifiedTradePaymentTerms>`);
     if (p.terms) o.push(`        <ram:Description>${esc(p.terms)}</ram:Description>`);
     if (doc.kind !== "credit_note" && doc.due_date) o.push(`        <ram:DueDateDateTime>\n  ${ciiDate(doc.due_date)}\n        </ram:DueDateDateTime>`);
+    if (p.mandate) o.push(`        <ram:DirectDebitMandateID>${esc(p.mandate)}</ram:DirectDebitMandateID>`);
     o.push(`      </ram:SpecifiedTradePaymentTerms>`);
   }
   const t = doc.totals;
