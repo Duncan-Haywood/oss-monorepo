@@ -7,6 +7,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- A loss year (2026-12-02, reseller-business-loss): when line 31 is negative the worksheet adds line 32 (left
+  unticked, with a note on 32a and 32b from the Instructions for Schedule C (2025), "Line 32") and a warning
+  naming line G, Form 461 and the 26 U.S.C. 183(d) profit presumption (`lossWarning` in `schedule-c.ts`;
+  `test/unit/loss-year.test.ts`). Before, a loss went straight to line 31 with nothing said about the
+  questions the form asks first. Front door: `/reseller-business-loss` on the marketing site ("can a reseller
+  deduct a loss"), its invented first year worked through `buildScheduleC` in
+  `seller-books-site/test/reseller-business-loss.test.mjs`, showing why unsold stock (line 41) is not part
+  of the loss. Not done: the 3-of-5-year presumption counted from the seller's own filed years (the app
+  keeps several years of books, so it could say "profit in 2 of the last 3 years"), if sellers ask.
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
