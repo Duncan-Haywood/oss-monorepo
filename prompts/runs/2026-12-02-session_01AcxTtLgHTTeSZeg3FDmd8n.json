@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21369 could not merge: the required adversarial-gate (main's copy of priv-security-gate.yml) fails on every PR since #21211 because its sparse checkout omits platform/security/locks/pyyaml.txt. Main frozen since 2026-12-02 03:26 UTC; fixes PR #21267 / #21288 / #21293 are blocked by the same gate and need an admin merge. Story is complete and tests pass locally."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "The first `--slug` call printed only other runs' claims and exit 0, without saying whether my slug was claimed; a second identical call then reported 'YOURS ... claimed 0 min ago'. A one-line 'claimed <slug>' on the first call would save the re-run."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` returned within minutes on cancelled gate jobs (from the security-gate run's own concurrency cancel) and later on a gate that is red for every PR; it could say 'main frozen: required gate red on main's copy, see PR #21267' instead of looking like this PR's failure."
     }
   ],
   "deviations": [
