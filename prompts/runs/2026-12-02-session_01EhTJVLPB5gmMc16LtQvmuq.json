@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21384: main's verdict job sparse checkout omits platform/security/locks (since PR #21211), so every PR fails; fix PR #21267 needs an owner admin merge. Owner notified by push."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets says cmmc deploy failed 'since 03:25'; no deploy has run at all since then because no cmmc code merged, which the message does not say."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'land #21350 if stalled' but does not say main has been frozen 18 h by a broken required gate; I learned it only after my own PR went red. It should lead with a frozen-main banner."
     }
   ],
   "deviations": [
@@ -51,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (83 claimed); no ideas. --bets led with DEPLOY RED for cmmc and seller-books; PR #21350 held the fix but stalled on main's then-missing pyyaml lock file in adversarial-gate. Re-landed from this branch, stub-tested the retry function.",
+  "notes": "Security queue empty (83 claimed); no ideas. --bets led with DEPLOY RED for cmmc and seller-books; PR #21350 held the fix but stalled on main's then-missing pyyaml lock file in adversarial-gate. Re-landed from this branch, stub-tested the retry function. Main frozen since 03:26 UTC by the broken gate; PR left open and ready, to land once #21267 is admin-merged and the gate re-run.",
   "corrections": [],
   "redteam": null,
   "usage": {
