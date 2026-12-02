@@ -29,7 +29,7 @@ describe("startup costs (section 195)", () => {
 
     const y1 = await worksheet(userId, orgId, 2026);
     expect(startupRows(y1)).toEqual([500_000, 11_000]);
-    expect(y1.lines.find((l) => l.line === "27a")?.amountCents).toBe(511_000);
+    expect(y1.lines.find((l) => l.line === "27b")?.amountCents).toBe(511_000);
     expect(y1.warnings.join(" ")).toMatch(/Form 4562, Part VI/);
     expect(startupRows(await worksheet(userId, orgId, 2027))).toEqual([14_667]);
     expect(startupRows(await worksheet(userId, orgId, 2025))).toEqual([]);

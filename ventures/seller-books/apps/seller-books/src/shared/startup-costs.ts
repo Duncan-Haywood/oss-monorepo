@@ -49,7 +49,7 @@ export interface StartupCostsYear extends StartupElection {
   months: number;
   /** This year's amortization. */
   amortizationCents: number;
-  /** deductedThisYearCents + amortizationCents: what goes on Schedule C, Part V (line 27a). */
+  /** deductedThisYearCents + amortizationCents: what goes on Schedule C, Part V (line 27b from the 2025 form). */
   totalThisYearCents: number;
   /** Amortization still to take after this year. */
   remainingCents: number;

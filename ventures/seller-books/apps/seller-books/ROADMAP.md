@@ -13,8 +13,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   /api/orgs/:orgId/reports/startup-costs`, editors save, viewers read; in the shop's data export). The Schedule C
   worksheet (`startupCosts` input, `src/shared/startup-costs.ts`) deducts up to $5,000 the year the business
   began, less the excess over $50,000, and amortizes the rest ratably over 180 months from that month, each
-  year's share worked from the months elapsed so the 180 shares add up to the cent; both are Part V rows on line
-  27a, with a Form 4562 Part VI note in the first year when part is amortized, and the year to date for
+  year's share worked from the months elapsed so the 180 shares add up to the cent; both are Part V rows (line 27b from
+  the 2025 form), with a Form 4562 Part VI note in the first year when part is amortized, and the year to date for
   quarterly estimates counts the months through its last day. A form under Part V on the Schedule C page
   enters it. Rule quoted from the 2025 Schedule C instructions (Part V, "Business startup costs") and the Form
   4562 instructions (no statement, irrevocable). The marketing site's `/reseller-startup-costs` page works an
@@ -22,6 +22,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
   door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
   deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
+- Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
+  the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
+  equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
+  and `irs-prior/f1040sc--2025.pdf`, read 2026-12-02) and the 2025 instructions ("What's New": "Other expenses
+  (from line 48). The expense is now reported on line 27b") swap them: 27a is now the energy efficient
+  commercial buildings deduction (Form 7205), so a seller typing our "27a" into tax software would have
+  claimed a deduction that needs Form 7205. `otherExpensesLine(year)` in `schedule-c.ts` prints 27b for 2025
+  on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
+  column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
+  posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
+  page say why. Not done: the other free tools that still say 27a are listed in
+  `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
+
 
 - Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
   gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);

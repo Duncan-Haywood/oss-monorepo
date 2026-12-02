@@ -101,7 +101,7 @@ describe("startup costs on the Schedule C worksheet", () => {
   const line = (ws: ReturnType<typeof buildScheduleC>, l: string) =>
     ws.lines.find((x) => x.line === l)?.amountCents;
 
-  it("puts the deduction and the amortization on Part V rows, in line 27a", () => {
+  it("puts the deduction and the amortization on Part V rows, in line 27b", () => {
     const ws = buildScheduleC({
       ...base,
       startupCosts: { totalCents: 720_000, began: "2026-04-15" },
@@ -109,7 +109,7 @@ describe("startup costs on the Schedule C worksheet", () => {
     const rows = ws.otherExpenses.filter((l) => /startup/.test(l.label));
     expect(rows.map((r) => r.amountCents)).toEqual([500_000, 11_000]);
     expect(rows[1]?.label).toContain("9 of 180 months");
-    expect(line(ws, "27a")).toBe(511_000);
+    expect(line(ws, "27b")).toBe(511_000);
     expect(line(ws, "28")).toBe(511_000);
     expect(ws.startupCosts?.remainingCents).toBe(209_000);
     expect(ws.warnings.some((w) => w.includes("Form 4562, Part VI"))).toBe(true);

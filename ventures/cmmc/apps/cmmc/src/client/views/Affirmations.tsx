@@ -17,6 +17,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { CustomerAnswersCard } from "./CustomerAnswers";
 import { DeadlineList } from "./DeadlineList";
 
 /** Splits the profile's "Affirming official (name, title)" into the two fields, when it has a comma. */
@@ -146,6 +147,7 @@ export function AffirmationsView({
         )}
         <ErrorText error={remove.error} />
       </Card>
+      <CustomerAnswersCard orgId={orgId} />
     </div>
   );
 }

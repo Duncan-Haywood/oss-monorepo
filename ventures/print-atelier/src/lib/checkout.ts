@@ -1,6 +1,8 @@
 import {
   buildListingConsentGate,
   calculatePrintEconomics,
+  STRIPE_CARD_FIXED,
+  stripeCardFee,
   catalogArtworks,
   defaultListingConsentRecords,
   roundCurrency,
@@ -80,8 +82,6 @@ export type CheckoutReadiness = {
 
 const STORAGE_KEY = "print-atelier-checkout-cart";
 export const MAX_CHECKOUT_QUANTITY = 10;
-const STRIPE_RATE = 0.029;
-const STRIPE_FIXED = 0.3;
 
 const regionShipping: Record<CheckoutShippingRegion, number> = {
   US: 6.95,
@@ -256,16 +256,21 @@ export function calculateCheckoutTotals(
   const taxable = subtotal + shippingEstimate;
   const taxEstimate = roundCurrency(taxable * regionTaxRate[region]);
   const total = roundCurrency(taxable + taxEstimate);
-  const stripeProcessingFee = roundCurrency(total * STRIPE_RATE + STRIPE_FIXED);
+  const stripeProcessingFee = lineItems.length > 0 ? stripeCardFee(total) : 0;
 
   let artistTransfers = 0;
   let platformRetained = 0;
   let netProfit = 0;
+  // Stripe's $0.30 is charged once per session, so each unit carries its
+  // share of it; a one-print order is exactly calculatePrintEconomics.
+  const units = lineItems.reduce((sum, item) => sum + item.quantity, 0);
+  const fixedPerUnit = units > 0 ? STRIPE_CARD_FIXED / units : 0;
 
   for (const item of lineItems) {
     const economics = calculatePrintEconomics({
       retailPrice: item.retailPrice,
       fulfillmentCost: item.fulfillmentCost,
+      paymentFeeFixed: fixedPerUnit,
     });
     artistTransfers += economics.artistShare * item.quantity;
     platformRetained += economics.platformShare * item.quantity;

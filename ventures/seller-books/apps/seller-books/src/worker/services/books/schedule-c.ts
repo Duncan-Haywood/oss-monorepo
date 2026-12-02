@@ -3,6 +3,12 @@
 // It is not a tax return, not a filing and not tax advice: line placement (e.g. postage under "Other
 // expenses", ad fees under "Advertising") is a convention the preparer may change.
 //
+// Other expenses (postage, subscriptions, small equipment) are listed in Part V, totalled on line 48 and carried
+// to line 27b on the 2025 and later forms; line 27a is now the energy efficient commercial buildings deduction
+// (Form 7205). The 2024 and earlier forms had them the other way round (27a other expenses, 27b the building
+// deduction), so the line printed follows the worksheet's year (`otherExpensesLine`). The `27b:` bucket keys
+// are internal names only. Source: Instructions for Schedule C (2025), "What's New"; the 2024, 2025 and 2026 forms.
+//
 // Cost of goods sold uses Part III with the seller's own inventory records (specific identification, at
 // cost): 35 opening inventory + 36 purchases (less items withdrawn for personal use) + 38 materials and
 // supplies + 39 other costs − 41 closing inventory = 42 COGS. Lines 38 and 39 are what the seller put into
@@ -35,7 +41,7 @@
 // moves line 35: it lists each donation with the most Schedule A can take, and says the cost counts once.
 //
 // Equipment (a camera, a label printer, shelving, a laptop: kept and used, not sold) is split by price. A
-// purchase of $2,500 or less goes on line 27a as its own row, the amount a taxpayer without an applicable
+// purchase of $2,500 or less goes on line 27b as its own row, the amount a taxpayer without an applicable
 // financial statement may deduct at once under the de minimis safe harbor (Treas. Reg. 1.263(a)-1(f);
 // $2,500 per invoice or item since 2016, IRS Notice 2015-82), which needs an election statement with each
 // year's return. A purchase over it is depreciated, or expensed by election (section 179, bonus
@@ -143,8 +149,8 @@ export interface ScInput {
   equipmentAssets?: DepAsset[];
   /**
    * Business startup costs paid before the business began (section 195; not stock, not equipment), with the
-   * day it began. Given = the first year's deduction and each year's amortization are Part V rows on line
-   * 27a (startup-costs.ts); omitted or null = none.
+   * day it began. Given = the first year's deduction and each year's amortization are Part V rows (line 27b
+   * from the 2025 form, 27a before it; startup-costs.ts); omitted or null = none.
    */
   startupCosts?: StartupCostsInput | null;
 }
@@ -246,7 +252,7 @@ export interface ScWorksheet {
   unlinkedSales: UnlinkedSales | null;
   /** How line 9 was priced (miles per rate, miles with no rate); null when the caller gave no trips. */
   mileagePricing: PricedMileage | null;
-  /** Equipment on line 27a and left for Form 4562; null when there is none and nothing looks like it. */
+  /** Equipment on line 27b and left for Form 4562; null when there is none and nothing looks like it. */
   equipment: EquipmentSummary | null;
   /** Form 4562 worked out for line 13; null when the caller gave no `equipmentAssets` or there is nothing. */
   depreciation: DepResult | null;
@@ -345,7 +351,12 @@ export function onHandAt(
   return !(it.status !== "in_stock" && it.disposedDate != null && it.disposedDate <= day);
 }
 
-/** The Schedule C line each expense category lands on ("27a:postage" is line 27a, the postage row). */
+/** The Schedule C line Part V's total (line 48) goes on: 27b from the 2025 form, 27a before it. */
+export function otherExpensesLine(year: number): "27a" | "27b" {
+  return year <= 2024 ? "27a" : "27b";
+}
+
+/** The Schedule C line each expense category lands on ("27b:postage" is line 27b, the postage row). */
 export const EXPENSE_LINE: Record<ExpenseCategory, string> = {
   advertising: "8",
   commissions_fees: "10",
@@ -359,10 +370,10 @@ export const EXPENSE_LINE: Record<ExpenseCategory, string> = {
   travel: "24a",
   meals: "24b",
   utilities: "25",
-  shipping_postage: "27a:postage",
-  software_subscriptions: "27a:software",
-  equipment: "27a:equipment",
-  other: "27a:other",
+  shipping_postage: "27b:postage",
+  software_subscriptions: "27b:software",
+  equipment: "27b:equipment",
+  other: "27b:other",
 };
 
 /**
@@ -377,7 +388,7 @@ export const FORM_4562_LINE = "13:form4562";
 
 /**
  * The worksheet line one expense lands on. Every category has one line, except equipment: at or under the de
- * minimis limit it is a line 27a row, over it it is for Form 4562 (line 13), which the worksheet leaves out.
+ * minimis limit it is a line 27b row, over it it is for Form 4562 (line 13), which the worksheet leaves out.
  */
 export function expenseLine(category: ExpenseCategory, amountCents: number): string {
   if (category === "equipment" && amountCents > DE_MINIMIS_LIMIT_CENTS) return FORM_4562_LINE;
@@ -388,7 +399,7 @@ export function expenseLine(category: ExpenseCategory, amountCents: number): str
 const MAYBE_EQUIPMENT: readonly ExpenseCategory[] = ["office", "supplies", "other"];
 
 export interface EquipmentSummary {
-  /** Equipment at or under the limit, on line 27a. */
+  /** Equipment at or under the limit, on line 27b. */
   deMinimisCount: number;
   deMinimisCents: number;
   /** Equipment over the limit, left for Form 4562 and line 13. */
@@ -407,6 +418,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   const end = input.through ?? `${y}-12-31`;
   if (end < start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);
   const inYear = (d: string) => d >= start && d <= end;
+  const otherLine = otherExpensesLine(input.year);
   const warnings: string[] = [];
   const bucket = new Map<string, number>();
   const add = (line: string, cents: number) => bucket.set(line, (bucket.get(line) ?? 0) + cents);
@@ -424,13 +436,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
         if (s.date > lastUnlinked) lastUnlinked = s.date;
       }
     } else returns += s.refundCents;
-    add("27a:postage", s.shippingLabelCents);
+    add("27b:postage", s.shippingLabelCents);
     for (const f of s.fees) add(f.kind === "advertising" ? "8" : "10", f.amountCents);
   }
   for (const c of input.charges) {
     if (!inYear(c.date)) continue;
-    if (c.kind === "shipping_label") add("27a:postage", c.amountCents);
-    else if (c.kind === "subscription") add("27a:software", c.amountCents);
+    if (c.kind === "shipping_label") add("27b:postage", c.amountCents);
+    else if (c.kind === "subscription") add("27b:software", c.amountCents);
     else add(c.kind === "advertising" ? "8" : "10", c.amountCents);
   }
   let mealsFull = 0;
@@ -467,7 +479,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
   if (eq.deMinimisCount > 0) {
     warnings.push(
-      `${n(eq.deMinimisCount, "equipment purchase", "equipment purchases")} of ${limit} or less (${usd(eq.deMinimisCents)} in all) ${eq.deMinimisCount === 1 ? "is" : "are"} on line 27a under the de minimis safe harbor. That needs an election each year: a statement titled "${DE_MINIMIS_ELECTION_TITLE}" with your name, address and taxpayer identification number, attached to your timely filed original return. Without it, equipment is depreciated on Form 4562 instead. The ${limit} limit is per invoice or per item on an invoice; ask your preparer.`,
+      `${n(eq.deMinimisCount, "equipment purchase", "equipment purchases")} of ${limit} or less (${usd(eq.deMinimisCents)} in all) ${eq.deMinimisCount === 1 ? "is" : "are"} on line ${otherLine} under the de minimis safe harbor. That needs an election each year: a statement titled "${DE_MINIMIS_ELECTION_TITLE}" with your name, address and taxpayer identification number, attached to your timely filed original return. Without it, equipment is depreciated on Form 4562 instead. The ${limit} limit is per invoice or per item on an invoice; ask your preparer.`,
     );
   }
   if (eq.form4562Count > 0 && !input.equipmentAssets) {
@@ -641,30 +653,34 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     }
   }
   const otherExpenses: ScLine[] = [
-    { line: "27a", label: "Postage and shipping labels", amountCents: get("27a:postage") },
-    { line: "27a", label: "Software and platform subscriptions", amountCents: get("27a:software") },
+    { line: otherLine, label: "Postage and shipping labels", amountCents: get("27b:postage") },
     {
-      line: "27a",
-      label: `Equipment expensed under the de minimis safe harbor (${limit} or less an item)`,
-      amountCents: get("27a:equipment"),
+      line: otherLine,
+      label: "Software and platform subscriptions",
+      amountCents: get("27b:software"),
     },
-    { line: "27a", label: "Other", amountCents: get("27a:other") },
+    {
+      line: otherLine,
+      label: `Equipment expensed under the de minimis safe harbor (${limit} or less an item)`,
+      amountCents: get("27b:equipment"),
+    },
+    { line: otherLine, label: "Other", amountCents: get("27b:other") },
     ...(startup
       ? [
           {
-            line: "27a",
+            line: otherLine,
             label: "Business startup costs deducted (section 195, the year the business began)",
             amountCents: startup.deductedThisYearCents,
           },
           {
-            line: "27a",
+            line: otherLine,
             label: `Amortization of startup costs (section 195, ${startup.months} of 180 months)`,
             amountCents: startup.amortizationCents,
           },
         ]
       : []),
   ].filter((l) => l.amountCents !== 0);
-  const line27a = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 0), 0);
+  const line27b = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 0), 0);
 
   const expenseLines: [string, string][] = [
     ["8", "Advertising (incl. promoted / boosted listing fees)"],
@@ -684,7 +700,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   const line3 = gross - returns;
   const line5 = line3 - cogs;
   const line7 = line5; // line 6 other income is not tracked here
-  const expensesBefore13 = expenseLines.reduce((s, [l]) => s + get(l), 0) + line27a;
+  const expensesBefore13 = expenseLines.reduce((s, [l]) => s + get(l), 0) + line27b;
   // Line 13 (Form 4562): bonus and MACRS first, then section 179 limited to the profit left after them.
   let dep: DepResult | null = null;
   if (input.equipmentAssets) {
@@ -769,7 +785,15 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
             ]
           : []),
     ]),
-    { line: "27a", label: "Other expenses (see Part V list)", amountCents: line27a },
+    {
+      line: otherLine,
+      label: "Other expenses (from line 48, the Part V list)",
+      amountCents: line27b,
+      note:
+        otherLine === "27b"
+          ? "Line 27b on the 2025 and later forms; line 27a is now the energy efficient commercial buildings deduction (Form 7205), which this worksheet does not use."
+          : "Line 27a on the 2024 and earlier forms (line 27b there is the energy efficient commercial buildings deduction).",
+    },
     { line: "28", label: "Total expenses", amountCents: expenses },
     {
       line: "29",

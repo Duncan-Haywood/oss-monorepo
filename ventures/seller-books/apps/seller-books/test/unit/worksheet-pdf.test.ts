@@ -15,7 +15,7 @@ const ws = (over: Partial<ScWorksheet> = {}): ScWorksheet & { businessMiles: num
     { line: "31", label: "Net profit or (loss)", amountCents: -2_500 },
   ],
   partIII: [{ line: "41", label: "Inventory at end of year", amountCents: 1500 }],
-  otherExpenses: [{ line: "27a", label: "Postage and shipping labels", amountCents: 900 }],
+  otherExpenses: [{ line: "27b", label: "Postage and shipping labels", amountCents: 900 }],
   warnings: ["3 orders have no item linked."],
   openingInventory: { booksCents: 0, filedCents: null },
   unlinkedSales: null,
