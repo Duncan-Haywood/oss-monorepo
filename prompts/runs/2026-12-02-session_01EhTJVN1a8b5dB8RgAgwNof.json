@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVN1a8b5dB8RgAgwNof",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T00:00:41Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "paving-contractor-billing",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget spent (0 left) at session start; stalled_prs.py and PR creation waited for the 00:20 UTC reset",
+      "fix": "built and pushed the page while waiting (wait_for.py --until on rate_limit)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'Finish first: 3 open bet PRs quiet 2+ h' but stalled_prs.py, the command it points to, could not run because the shared REST budget was spent; the 'finish first' advice needs a fallback when GitHub is unreadable"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py (--bets 'Finish first')",
+      "why": "the REST budget was at 0, so the stalled PRs could not be classified, claimed for reland or merged for ~25 min",
+      "did": "took the 'Start here' front-door item for bet #1 instead (asphalt paving trade page, the missing paving trade among 21 trade pages)",
+      "result": "page built, tested and pushed before the budget reset"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/paving-contractor-billing.html (new customer page)",
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (extended 'By trade' list)"
+  ],
+  "goal": "$10k MRR: search front door for PayApps (bet #1), named by roadmap_claim --bets 'Start here' (no bet has a free ungated Next item)",
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1. Claimed claim/payapps/paving-contractor-billing (slug_dupe clean). Page: asphalt paving and striping subs (tons on plant tickets, base vs surface course lines, unready base as RFI, weather/piecemeal mobilizations, patching on T&M tickets, retainage by phase); no specification, temperature, statute or count claims. Verification: ventures/pay-app-guides node --test '*.test.mjs' 611/611 pass; platform/pages industry-construction, llms-answers, product-llms tests 32/32 pass; risk_review: nothing blocked (privacy line is the existing local-storage counter; README 'certified' hit is the pre-existing certified-payroll text).",
+  "corrections": [],
+  "redteam": null
+}
