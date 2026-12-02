@@ -12,6 +12,37 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
+  closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
+  that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
+  serves it on the owner within 15 days of recording ((4)(c)); PayApps printed the Notice to Owner and
+  logged its service but left the claim itself to a blank form. Under "Notices served (Florida)",
+  "Draft the claim of lien" now prints § 713.08(3)'s form whole, word for word, its required warning
+  first (`packages/lien-waivers/src/fl-lien.ts`, snapshot `sources/fl-713-08.txt`, fetched from the
+  Florida Senate's 2026 Statutes), filled from the job: the company as lienor (its saved address on
+  one line), the GC as the party contracted with, the owner, the property's county, the contract sum
+  to date on the latest sent pay app as the "total value", what the sent pay apps leave unpaid plus
+  the retainage held as the amount unpaid, the first day furnished (saved for the Notice to Owner) and
+  the last (saved on the lien deadline panel), and the earliest Notice to Owner, contractor's copy and
+  subcontractor's copy in the log, each with the day it counts as served (fl-service.ts's rule: on
+  mailing within 40 days, else on delivery) and how it went with its tracking number. The legal
+  description and the notary's county are typed; blank optional lines print rules, as the statute's
+  "(if required)" clauses expect. The panel shows the 90-day record-by day (`flLienRecordBy`) and says
+  when no Notice to Owner is recorded. The package refuses an amount that is not dollars, nothing
+  unpaid, more unpaid than the total value, and a last day before the first; the notes quote §§
+  713.08(1)-(5) (each quote checked against the snapshot) and name § 713.31's fraudulent-lien rule.
+  Nothing is saved, so no privacy change. Routes `GET .../notices/fl/claim-of-lien`, `POST
+  .../notices/fl/claim-of-lien.pdf` (`services/payapps/fl-claim-of-lien.ts`; `txAppBalances` now also
+  returns the latest sent contract sum to date). Tests: `packages/lien-waivers/test/fl-lien.test.ts`
+  (the whole form against the snapshot, the warning first, the captions, every quote, the checks, the
+  90 and 15 days across a leap day and a year end), `test/worker/fl-claim-of-lien.test.ts` (prefill,
+  served days by mail and by carrier, plan gate, PDF, field errors, tenant isolation),
+  `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
+  marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
+  most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
+  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
+  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
+  final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
   below). The address and phone saved under Company details reached the G702 and the change order
@@ -1671,7 +1702,8 @@ nothing to copy. No customers yet. Paid plans are dark
   Florida has the second most specialty-trade establishments (44,445, bets.md), and a late Notice to
   Owner loses the lien outright. Not done: a record of each notice served (as California's log), the
   45-day reminder in the cash page and the weekly email, the combined notice to contractor on bonded
-  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08).
+  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08)
+  (the claim of lien drafted from the job done 2026-12-01, fl-claim-of-lien, entry at the top).
 
 - Notice to Owner: Florida, part 2 (2026-11-27, Crew and up;
   notice-to-owner-florida-part-2-part-1). Under the Florida notice, "Notices served (Florida)": the
@@ -3069,6 +3101,35 @@ nothing to copy. No customers yet. Paid plans are dark
   jobs, if people ask; the cost budgets moving with the change order (claimed separately,
   change-order-budget-move).
 
+- Change orders carry their cost, and approval moves the job's cost budgets (2026-12-01, the
+  budget on every plan's change orders, the move on plans with job costing, Crew and up;
+  change-order-budget-move): the first Not done of the revised-takeoff entry above ("the job's cost
+  budgets moved with the change order"). Each change order item takes an optional `budgetCents`
+  (cost with tax, no markup: the figure a won bid budgets the line at) and `budgetSplit` by cost
+  type (must add up, else 400). A change order made from a revised takeoff fills both from
+  `budgetByCategory` after minus before per bid item (`budgetDeltaCents`, `budgetDeltaByCategory`
+  on `TakeoffItemDelta`); the job page's change order form has an optional "Cost budget change"
+  box. Approving moves each line's budget in the same D1 batch as the approval
+  (`planBudgetMoves`): a split line type by type (the split still sums), an unsplit change on a
+  split line moves the line only (the rest shows "not split", as a hand-typed change does), a line
+  the change order created gets the change as its budget; a line with no budget, or a move taking
+  the line or a type below $0, is left and the change order says "moved the cost budgets +$250.00
+  of +$500.00: re-budget the rest by hand". Pending and rejected change orders and plans without
+  job costing move nothing. `change_orders.budget_moved_cents` records what moved (migration
+  0126, with `change_order_items.budget_cents`/`budget_split`). Pure
+  `src/shared/change-order-budget.ts`. Tests: `src/shared/change-order-budget.test.ts` (split,
+  unsplit, several items on a line, new line, no budget, below $0, the note, and 200 random
+  revisions where each line's budget after approval equals what `jobFromEstimate` on the revised
+  bid sets), `test/worker/change-order-budget.test.ts` (approve moves split, unsplit and new-line
+  budgets; skips; rejected, none stated and the free plan move nothing; a split that does not add
+  up is refused), `test/unit/takeoff-revision-ui.test.tsx` (the change order carries the budget,
+  the note). The change order and job-cost sections of the marketing site say so (catalogue
+  re-exported). Why: the price side of a change order moved the contract while the cost side
+  stayed at the bid, so every approved extra read as an overrun on the job-cost report and the WIP
+  schedule until someone re-budgeted the line by hand. Not done: a cost to complete the PM typed is
+  not moved (it is a forecast dated when typed); the budget box takes one figure, not a split, on a
+  hand-typed change order.
+
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done
   ("the same matching when a person types a commitment on the job-cost page"). `JobCostDto` now
@@ -4308,7 +4369,7 @@ nothing to copy. No customers yet. Paid plans are dark
   vendor merge renames the documents too. Endpoints `GET/POST /api/orgs/:orgId/sub-documents`,
   `PATCH/DELETE .../:id` (editors; viewers read); rules `src/shared/sub-documents.ts`, service
   `services/sub-documents.ts`, component `src/client/components/sub-documents.tsx`, table
-  `sub_documents` (migration 0126; in the company export by its `org_id`). Privacy policy version
+  `sub_documents` (migration 0127; in the company export by its `org_id`). Privacy policy version
   2026-12-01.6 names the new data. Why: a W-9 gives the contractor the TIN it needs for each sub's
   1099-NEC, and the IRS's Form W-9 instructions say a payer without one may have to apply backup
   withholding, so the W-9 is collected before the first payment, not in January; a sub's lapsed

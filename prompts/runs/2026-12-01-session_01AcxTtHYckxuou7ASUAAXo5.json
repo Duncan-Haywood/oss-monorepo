@@ -30,13 +30,25 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "land_pr.py open hit the shared GitHub token's hourly REST limit once; waited 2 min for the reset"
+    "land_pr.py open hit the shared GitHub token's hourly REST limit once; waited 2 min for the reset",
+    "Merged main four times while CI ran (about 3 h): the migration number was taken twice (0125, then 0126; now 0127) and the policy version once",
+    "Main's takeoff roof.mjs copy was out of date (takeoff-vendor-parity failing); re-synced in this PR",
+    "One payapps CI job hit 30 s worker-test timeouts on a slow runner; a re-run of the failed job passed",
+    "The container restarted mid-wait"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets put 'Finish first: re-land #21129' first, but another run had already claimed reland-21129 when I tried (exit 4). If --bets checked whether the reland claim branch exists, runs would not be sent to work that is already taken."
+    },
+    {
+      "file": "ventures/CLAUDE.md",
+      "issue": "The 'D1 migrations in parallel PRs' note worked (keep main's meta, git rm, regenerate), but it does not mention also renumbering the migration in the ROADMAP entry and re-bumping POLICY_VERSION / privacy.md when another PR bumps them first."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "Polling 'checks' while the shared token was rate limited cost about 40 minutes. While checks ran, main moved, and the merge API then answered 'merge conflicts'. Checks never report the PR's mergeable_state, so it was only seen at merge time."
     }
   ],
   "deviations": [
@@ -52,7 +64,7 @@
     "ventures/payapps/apps/payapps-site/src/site/pages.ts + seo.ts (features and llms.txt)"
   ],
   "goal": null,
-  "notes": "Security queue: none to take (exit 3). Route: ventures/1. Built PayApps sub W-9 and license tracking (migration 0125). Local: tsc clean; unit 2346 passed/5 skipped; worker 793 passed; payapps-site tests pass; biome adds no new warnings.",
+  "notes": "Security queue: none to take (exit 3). Route: ventures/1. Built PayApps sub W-9 and license tracking (migration 0125). Local: tsc clean; unit 2346 passed/5 skipped; worker 793 passed; payapps-site tests pass; biome adds no new warnings. Final local run after the last merge: unit 2378 passed, worker 804 passed, site tests pass, biome ci clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

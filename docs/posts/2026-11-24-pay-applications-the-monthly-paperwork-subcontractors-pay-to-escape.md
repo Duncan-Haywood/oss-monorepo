@@ -809,6 +809,11 @@ schedule of values, and where that trade usually loses money.
   released one at a time priced as change orders, other trades' damage on
   signed T&M tickets, and the warranty and test reports before the last
   retainage.
+- [Asphalt paving and striping](https://marisstella.app/pay-app-guides/paving-contractor-billing.html)
+  (added 2026-12-01): tons billed with the plant's weight tickets matched to
+  daily reports, the base course and the later surface course on separate
+  lines, unready base by others sent as an RFI before paving, weather and
+  piecemeal trips priced as change orders, and retainage asked for by phase.
 
 ## What exists now, free
 
