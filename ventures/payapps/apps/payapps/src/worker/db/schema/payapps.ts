@@ -162,6 +162,15 @@ export const projects = sqliteTable(
      */
     flTier: text("fl_tier", { enum: FL_TIERS }),
     /**
+     * Florida Claim of Lien as recorded (Fla. Stat. § 713.08): the day the clerk recorded it, the
+     * clerk's reference (official records book and page, or instrument number) and the day it was
+     * served on the owner (§ 713.08(4)(c): before recording or within 15 days after). Recorded with
+     * no served day puts the 15-day reminder on the cash page; all null when not entered.
+     */
+    flLienRecordedOn: text("fl_lien_recorded_on"),
+    flLienRecording: text("fl_lien_recording"),
+    flLienServedOn: text("fl_lien_served_on"),
+    /**
      * Texas notices of claim (Tex. Prop. Code § 53.056): whether the job is a residential
      * construction project (§ 53.001(10), second month) or not (third month). Setting it turns on
      * the per-month reminder from the job's unpaid pay apps; null when not tracked (migration 0084).
