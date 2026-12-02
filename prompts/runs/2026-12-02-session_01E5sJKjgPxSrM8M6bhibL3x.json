@@ -32,7 +32,8 @@
   "tests_added": 4,
   "outcome": "success",
   "errors": [
-    "Typed a stray `git checkout origin/main -- .` into a test command, which reset the committed build.mjs/pages.mjs and an uncommitted site.test.mjs edit in the working tree; restored from HEAD and redid the edit before committing anything."
+    "Typed a stray `git checkout origin/main -- .` into a test command, which reset the committed build.mjs/pages.mjs and an uncommitted site.test.mjs edit in the working tree; restored from HEAD and redid the edit before committing anything.",
+    "adversarial-gate failed once on setup: 'Could not open requirements file platform/security/locks/pyyaml.txt'; the PR also went dirty twice from parallel cmmc-site work (ROADMAP, pages.mjs home-page list)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -54,7 +55,7 @@
     "ventures/cmmc/apps/cmmc/ROADMAP.md Done entry 'Contract review checklist'"
   ],
   "goal": "$10k MRR: front door for the CMMC + ISO 9001 workspace (bet #4), the least-worked bet by front-door PRs",
-  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. roadmap_claim --bets pointed to bet #4 front-door pages; claimed contract-review. New test file passes (4/4, LibreOffice recalculation included); biome ci clean. Full cmmc-site suite: 369/370 before the fix; the one failure was pre-existing (document-master-list D-12 used a fixed 2024-01-31 + 36 months that fell inside the 60-day window today), fixed to a date relative to the current year; site.test.mjs's served-file list gained the new .xlsx.",
+  "notes": "Security queue: 13 alerts all claimed (exit 3). Ideas inbox empty. roadmap_claim --bets pointed to bet #4 front-door pages; claimed contract-review. New test file passes (4/4, LibreOffice recalculation included); biome ci clean. Full cmmc-site suite: 369/370 before the fix; the one failure was pre-existing (document-master-list D-12 used a fixed 2024-01-31 + 36 months that fell inside the 60-day window today), fixed to a date relative to the current year; site.test.mjs's served-file list gained the new .xlsx. A parallel run fixed the same D-12 date on main first; the merge kept main's version. First adversarial-gate run failed in its own setup (missing platform/security/locks/pyyaml.txt on the gate's checkout), not on this diff; rerun after merging main.",
   "corrections": [],
   "redteam": null,
   "usage": {
