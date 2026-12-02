@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKjRwKTrz81zeDd1PsF",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T16:18:21Z",
+  "ended": "2026-12-02T16:58:26Z",
+  "wall_minutes": 40.31,
+  "tokens_in": 11523236,
+  "tokens_out": 59346,
+  "cost_usd": 4.6446,
+  "tool_calls": 105,
+  "task": "perf: unwired pool read map (ventures-tests.yml step 'node --test in each touched venture')",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21362",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "First version of the per-process trace missed every chdir and clone result because strace pads short calls (`chdir(\"/x\")    = 0`); caught when the second trace moved 101 -> 100 items, fixed, re-traced.",
+    "dup/close first-argument parsing was wrong in the first draft; caught by the new unit test."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/unwired_reads.py",
+      "issue": "`show` printed 'N of 299 mapped items run', hiding the 49 items added since the trace that always run; the docs say to refresh 'when the not-run count shrinks', but nothing counted drift. Added `stale` and fixed `show`."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Points at `run_venture_tests.py --times` for the ventures-tests cost, but on the runner that step is dominated by the unwired pool (about 170 s even with 0 venture suites); the job log, not the suite table, shows it."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "The site deploy (priv-portfolio-pages.yml) has failed since 03:26Z on a Cloudflare auth error (10000); check_site_fresh fails inside every ventures-tests run, which reads like a per-PR failure. Not this track's work; owner notified."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts: the finding is an internal CI selection detail; the owner asked for consolidated posts rather than one per PR, and the history doc carries it.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-02-unwired-reads-retrace.md"
+  ],
+  "goal": "CI throughput (runner pool) so product PRs land faster",
+  "notes": "Metric: share of serial unwired-pool work a commit needs (150 most recent main commits, weighted by per-item time from one timed local pool run, 4 cores, Python 3.13). Data-only median 92% before -> 76% after (re-trace alone 87%). Wall clock of run_everything(changed=...) with the map swapped by file, 2 interleaved runs each: reports-only change 46.5 s -> 29.4 s (168 -> 91 items); ventures/pay-app-guides change 70.7 s -> 59.3 s (269 -> 225 items). Items mapped to '*' 101 -> 85. Code changes still run everything. Also: notified owner that the Cloudflare deploy token is refused (site stale since 01:07Z).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f9ab65a4-e71a-5bdd-af27-4ab19e36c68c",
+    "transcripts": 1,
+    "first": "2026-12-02T16:18:21Z",
+    "last": "2026-12-02T16:58:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 101,
+        "input": 189,
+        "output": 59346,
+        "thinking": 19228,
+        "cache_read": 11375309,
+        "cache_write_5m": 0,
+        "cache_write_1h": 147738,
+        "api_equivalent_usd": 4.6446,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 101,
+      "input": 189,
+      "output": 59346,
+      "thinking": 19228,
+      "cache_read": 11375309,
+      "cache_write_5m": 0,
+      "cache_write_1h": 147738,
+      "api_equivalent_usd": 4.6446,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 105,
+    "tools": {
+      "Bash": 100,
+      "Edit": 3,
+      "PushNotification": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 40.31,
+      "active_minutes": 40.31,
+      "model_minutes": 9.19,
+      "tool_minutes": 31.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior engineer: profile CI pool, read logs, design and test strace per-process cwd/fd tracking, three traces, measurement",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 129.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
