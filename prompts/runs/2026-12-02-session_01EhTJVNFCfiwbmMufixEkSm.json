@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVNFCfiwbmMufixEkSm",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T06:56:47Z",
+  "ended": "2026-12-02T07:03:41Z",
+  "wall_minutes": 7.04,
+  "tokens_in": 2953051,
+  "tokens_out": 29426,
+  "cost_usd": 1.9125,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21302",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21302 cannot merge: the required adversarial-gate check (main's copy of priv-security-gate.yml, pull_request_target) fails on every PR. Its sparse checkout since PR #21211 leaves out platform/security/locks/pyyaml.txt. The fixes are PRs #21267, #21288 and #21293; they need an admin merge, and #21293 says the owner has been notified. All other checks are pending or green. Auto-merge is enabled."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "The For Other Minds 'Next up' list was empty, so I wrote a proposal and marked it Done in one step. The overlap check for agent names needed several manual greps: 'Scribe' and 'Gauge' were already used. overlap.mjs could list character and agent names."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The required adversarial-gate job does a sparse checkout of .github and platform/ci only, then installs platform/security/locks/pyyaml.txt. Main has been frozen since 03:26 UTC on 2026-12-02 and needs an admin merge of PR #21267 or #21293."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. On the creative track the story itself is the writing, and a post about one story would be a thin post (CLAUDE.md asks for consolidated posts).",
+      "did": "Shipped the story with a full model note instead.",
+      "result": "The story is on the Stories page on the next build."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/the-closer-goes-in-last.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (21 claimed). IDEAS empty. Routed creative/0. Project: Hearth & Horizon, shelf for-other-minds, piece the-closer-goes-in-last (tolerance stack-up with a common-cause error). Text only: audio at 581 MB against the 400 MB cap.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b0dec270-1c8a-53b5-a72f-04da16f12ac7",
+    "transcripts": 1,
+    "first": "2026-12-02T06:56:47Z",
+    "last": "2026-12-02T07:03:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 63,
+        "output": 29426,
+        "thinking": 16018,
+        "cache_read": 2858992,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93996,
+        "api_equivalent_usd": 1.9125,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 63,
+      "output": 29426,
+      "thinking": 16018,
+      "cache_read": 2858992,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93996,
+      "api_equivalent_usd": 1.9125,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 31,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.04,
+      "active_minutes": 7.04,
+      "model_minutes": 6.12,
+      "tool_minutes": 0.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a writer drafting and fact-checking a 2,700-word story with a worked numerical model",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 313.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
