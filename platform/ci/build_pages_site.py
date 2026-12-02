@@ -246,7 +246,7 @@ ENTRY_OVERRIDES = {
     "ai-engineering-academy": "tools",
     # Custom-order storefront; apparel/ and jewelry/ beside it hold maker
     # specs and CAD, which are not published.
-    "petal-and-wing": "store",
+    "for-leya": "store",
 }
 
 
