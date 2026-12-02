@@ -26,17 +26,23 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (required, runs main's copy) fails at 'Install PyYAML' on every PR since #21211: the verdict job's sparse checkout omits platform/security/locks. No PR has merged since 2026-12-02T03:26Z; PR #21330 is ready with all other checks green and cannot merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "--bets 'Finish first' listed PR #21194 as quiet and re-landable, but stalled_prs.py did not list it in any category, so the two tools disagree on which PRs need re-landing."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "Main has been frozen ~7 h. Fix PRs #21267/#21288/#21293 can't pass the gate they fix because the gate runs main's copy. Landing one needs an owner/admin merge, and the decision queue does not list it."
     }
   ],
   "deviations": [
@@ -49,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (82 claimed). Ideas inbox empty. Routed to ventures/1. --bets: no free, ungated Next items, and 35 stalled bet PRs. Picked #21194, whose only red check was adversarial-gate failing in setup on a missing platform/security/locks/pyyaml.txt (main has that file now). Merged main in cleanly. Migration 0127 follows 0126 (snapshot prevId checked). tsc clean; unit 235 files / 2378 passed, worker 131 files / 804 passed.",
+  "notes": "Security queue empty (82 claimed). Ideas inbox empty. Routed to ventures/1. --bets: no free, ungated Next items, and 35 stalled bet PRs. Picked #21194, whose only red check was adversarial-gate failing in setup on a missing platform/security/locks/pyyaml.txt (main has that file now). Merged main in cleanly. Migration 0127 follows 0126 (snapshot prevId checked). tsc clean; unit 235 files / 2378 passed, worker 131 files / 804 passed. Did not bypass the required gate. Notified the owner to admin-merge PR #21267 (a 1-line sparse-checkout fix, reviewed). After that, re-run adversarial-gate on #21330 and merge it.",
   "corrections": [],
   "redteam": null,
   "usage": {
