@@ -15,8 +15,8 @@ import { isIsoDate } from "./validate.ts";
  * notes quote, against the snapshot.
  *
  * Not encoded: the combined "NOTICE TO OWNER/NOTICE TO CONTRACTOR" (§ 255.05, § 713.23), public
- * works and the claim of lien (§ 713.08). Who a notice went to, how, and when it counts as served
- * are in fl-service.ts.
+ * works. The claim of lien (§ 713.08) is fl-lien.ts. Who a notice went to, how, and when it counts
+ * as served are in fl-service.ts.
  */
 
 export const FL_NOTICE_ID = "FL/notice-to-owner/statutory";
@@ -186,7 +186,7 @@ export function flNoticeToOwner(): NoticeForm {
       'Copies: "A sub-subcontractor or a materialman to a subcontractor must serve a copy of the notice on the contractor", and a copy goes to any person the owner designated in the notice of commencement (§ 713.06(2)(a), (b)). With no recorded notice of commencement, you "may rely on the information contained in the building permit application" (§ 713.06(2)(e)).',
       "How to serve it (§ 713.18(1)): hand delivery; common carrier delivery service or registered, Global Express Guaranteed, or certified mail, with evidence of delivery; or posting on the site of the improvement if neither can be accomplished.",
       'Service on mailing: a notice to owner is served as of the day it is mailed if it is sent by registered, Global Express Guaranteed, or certified mail, "within 40 days after the date the lienor first furnishes labor, services, or materials", and you keep a mail log or the USPS tracking records (§ 713.18(2)). PayApps shows that mail-by date beside the 45-day one.',
-      "Not covered here: the combined notice to contractor on bonded or public jobs (§ 255.05, § 713.23) and the claim of lien itself (§ 713.08).",
+      "Not covered here: the combined notice to contractor on bonded or public jobs (§ 255.05, § 713.23). The claim of lien itself (§ 713.08) is drafted from the job below the notices served.",
     ],
   };
 }

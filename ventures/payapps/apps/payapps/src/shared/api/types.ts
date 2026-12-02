@@ -888,6 +888,27 @@ export interface TxLienAffidavitDto {
   ownerNoticeCount: number;
 }
 
+/** Florida's Claim of Lien (§ 713.08) drafted from the job (services/payapps/fl-claim-of-lien.ts). */
+export interface FlClaimOfLienDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** The job's street address on file, shown beside the legal description (which it may not be). */
+  location: string | null;
+  /** What the job's sent pay apps leave unpaid, cents (retainage not included). */
+  outstandingCents: number;
+  /** The retainage held on the latest sent pay app, cents; added to the amount unpaid. */
+  retainageHeldCents: number;
+  /** The contract sum to date on the latest sent pay app, cents: the total value. */
+  contractSumToDateCents: number;
+  /** The last day furnished, from the lien deadline panel, and 90 days after it (§ 713.08(5)). */
+  lastFurnishedOn: string | null;
+  recordBy: string | null;
+  /** Whether a Notice to Owner is recorded as served (it fills the form's service line). */
+  ownerNoticeServed: boolean;
+}
+
 export interface TxRetainageDto {
   contractEndedOn: string | null;
   originalEndedOn: string | null;
