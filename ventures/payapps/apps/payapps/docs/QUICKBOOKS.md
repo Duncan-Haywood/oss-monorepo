@@ -412,7 +412,7 @@ instead. Nothing is written to QuickBooks.
   line imported into another job linked to the same customer shows as such and cannot be imported
   again.
 - **The vendor's name is yours.** Each imported cost and purchase order keeps the QuickBooks vendor
-  it was paid to, `<realm>:<vendor id>`, in `qbo_vendor_id` (migration 0126): the bill's
+  it was paid to, `<realm>:<vendor id>`, in `qbo_vendor_id` (migration 0127): the bill's
   `VendorRef`, or a check's or card charge's `EntityRef` only when its `type` is "Vendor" (an
   employee's or customer's id can equal a vendor's). A later import of the same vendor is saved
   under the name already saved for it here (renamed on the job-cost page, or merged on the Subs and
