@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtH9qJBEUqj6xE1yHsK",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T02:07:09Z",
+  "ended": "2026-12-02T02:11:24Z",
+  "wall_minutes": 4.66,
+  "tokens_in": 2774799,
+  "tokens_out": 9393,
+  "cost_usd": 1.2864,
+  "tool_calls": 39,
+  "task": "Re-land stalled bet PR #21184 (seller-books, self-employed health insurance and retirement contributions) that conflicted with main",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21248",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "migration_regen.py --fix failed first: drizzle-kit not found (deps not installed)",
+      "fix": "pnpm install --frozen-lockfile in ventures/seller-books, then ran drizzle-kit generate by hand; SQL identical"
+    },
+    {
+      "what": "Merge refused (405): required adversarial-gate check fails on every PR since #21211 because its verdict job's sparse checkout omits platform/security/locks/pyyaml.txt; the fix PR #21267 fails the same main-copy gate (pull_request_target) and the rulesets have no bypass actors",
+      "fix": "none possible from a session; owner must merge #21267 past the ruleset (temporarily drop adversarial-gate from required checks in rulesets 'main'/'main2'), then this PR needs a new push to re-run the gate on the fixed main"
+    },
+    {
+      "what": "First merge attempt said 'Required status check risk-review is expected' though risk-review was green on the head",
+      "fix": "re-ran the risk-review workflow run; then main had moved (conflict), merged main again"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/migration_regen.py",
+      "issue": "--fix runs pnpm exec drizzle-kit without checking node_modules exists; it failed with ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL and left migrations/ reset to main's, which worked out but its message could say 'run pnpm install first'"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks` takes the PR number positionally; I guessed `--pr` first (usage error)"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "a gate that runs main's copy under pull_request_target has no recovery path when main's copy is itself broken: the fix PR is judged by the broken gate. docs/security/agent-hardening.md should name the owner step"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post or agent doc: this run re-landed another session's finished feature; its ROADMAP entry and the /qbi-deduction site paragraph are the write-up",
+      "did": "re-land only",
+      "result": "PR opened with verification on today's main"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: exit 3 (all 13 claimed). Ideas inbox empty. --bets 'Finish first' listed 7 quiet bet PRs; #21184 was green but dirty. Claimed reland-21184, merged main in, kept both sides of ROADMAP/test/page conflicts, regenerated se-health migration 0031->0032. Local: typecheck clean; unit 66 files/691 tests, worker 52/246 pass; biome 6 pre-existing warnings. Second main merge: ROADMAP conflict with line-27b entry (kept both); unit 700 / worker 246 pass, lint 6 pre-existing warnings. All checks green except adversarial-gate (infra failure on main, PR #21267).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "30de2422-f01d-5de3-b488-fa089861fc70",
+    "transcripts": 1,
+    "first": "2026-12-02T02:07:09Z",
+    "last": "2026-12-02T02:11:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 70,
+        "output": 9393,
+        "thinking": 961,
+        "cache_read": 2705067,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69662,
+        "api_equivalent_usd": 1.2864,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 70,
+      "output": 9393,
+      "thinking": 961,
+      "cache_read": 2705067,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69662,
+      "api_equivalent_usd": 1.2864,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 39
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.66,
+      "active_minutes": 4.66,
+      "model_minutes": 2.34,
+      "tool_minutes": 2.32,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "merge conflict resolution, migration renumber and re-verifying a feature PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 77.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 // The seller's own figures for the quarterly estimated-tax page, saved per shop and tax year: filing
-// status, wages, withholding, other income, last year's tax, the mileage rate, a QBI loss carried in and the
+// status, wages, withholding, other income, last year's tax, the mileage rate, a QBI loss carried in, the
+// self-employed health insurance and retirement contributions, and the
 // estimated payments sent toward each due date. Dollars at the API, integer cents in D1. Every query filters by orgId.
 
 import type { Filing } from "@shared/estimated-tax";
@@ -22,6 +23,10 @@ export interface EstimateSettings {
   mileageRate: number | null;
   /** Qualified business loss carried in (Form 8995 line 3, positive dollars); null = from the books. */
   qbiLossCarryforward: number | null;
+  /** Self-employed health insurance premiums (Form 7206 line 3), dollars. Optional on input: older clients omit it. */
+  seHealthInsurance?: number;
+  /** SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16), dollars. Optional on input, as above. */
+  seRetirement?: number;
   paid: [number, number, number, number];
   updatedAt?: string;
 }
@@ -50,6 +55,8 @@ export async function getEstimateSettings(
     mileageRate: row.mileageRate,
     qbiLossCarryforward:
       row.qbiLossCarryforwardCents == null ? null : toDollars(row.qbiLossCarryforwardCents),
+    seHealthInsurance: toDollars(row.seHealthInsuranceCents ?? 0),
+    seRetirement: toDollars(row.seRetirementCents ?? 0),
     paid: [
       toDollars(row.paidQ1Cents),
       toDollars(row.paidQ2Cents),
@@ -77,6 +84,8 @@ export async function putEstimateSettings(
     mileageRate: s.mileageRate,
     qbiLossCarryforwardCents:
       s.qbiLossCarryforward == null ? null : toCents(Math.max(0, s.qbiLossCarryforward)),
+    seHealthInsuranceCents: toCents(Math.max(0, s.seHealthInsurance ?? 0)),
+    seRetirementCents: toCents(Math.max(0, s.seRetirement ?? 0)),
     paidQ1Cents: toCents(s.paid[0]),
     paidQ2Cents: toCents(s.paid[1]),
     paidQ3Cents: toCents(s.paid[2]),

@@ -7,6 +7,21 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sales, Inventory and Quarterly estimates say why they are empty (2026-12-02, empty-range-more-pages): closes
+  first-run-empty-states' "Not done: the Sales, Inventory and Estimated tax pages still open on the current year
+  with no such hint". Quarterly estimates opens on the current year like the worksheet, and January's payment is
+  last year's fourth, so it now carries the same `EmptyRangeHint` ("No sales, charges, expenses or trips in 2027
+  ... Show 2026"; switching drops unsaved keystrokes, as typing a year does). Sales has no year (it lists the
+  latest 500), so its empty table now says "No sales yet" with a link to Imports for editors (viewers are told
+  who imports) or, with "Only orders without an item" ticked, "Every order is linked to an inventory item".
+  Inventory's Lots and Items tables say what goes in them when empty, and the "Receipts for what you paid" card,
+  empty for the year on screen, names the years the stock was bought in and offers "Show 2025"; its year list,
+  fixed at this year and the two before, now also lists any older year with stock (`yearsOf`, `yearChoices` in
+  `src/shared/books-span.ts`), so stock bought four years ago can be checked at all. Tests:
+  `test/unit/books-span.test.ts` (both helpers), a second case in `test/e2e/25-empty-range.spec.ts` (all three
+  pages, a purchase four years back). Built without a seller asking. Not done: the books span leaves out stock
+  purchases, so a shop with only inventory entered gets "Nothing imported yet" on the P&L and estimates; the
+  receipts card reads its years from the first 500 items.
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
@@ -19,8 +34,25 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
   page say why. Not done: the other free tools that still say 27a are listed in
   `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
-
-
+- Self-employed health insurance and retirement contributions (2026-12-01, se-health-insurance-retirement),
+  closing qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which
+  reduce line 2) are still not modelled". A reseller who buys their own health plan or puts money in a SEP or
+  solo 401(k) deducts both on Schedule 1 (lines 17 and 16), and both also come off QBI (Form 8995
+  instructions); the estimate ignored them, so it overstated the tax and the QBI deduction. Two new boxes on the
+  Estimated tax page, saved per year with the other figures (migration 0032, owner and admin only, like wages).
+  `selfEmployedAdjustments` (`src/shared/estimated-tax.ts`) holds the premiums to Form 7206 (2026, read from
+  irs.gov this day): line 31 less the deductible half of SE tax less the retirement contributions; the
+  contributions are held to the same earned income, and the plans' own limits are not checked (the page says
+  so). `yearTax` takes both off AGI and QBI (not off SE tax), in each Schedule AI period at the year's amount;
+  the projection table shows them as lines; the reminder email and calendar feed use them. The worksheet's Form
+  8995 line 2 (and the QBI carry chain from earlier years) uses each year's saved figures through `businessQbi`
+  (`services/books/service.ts`), with a note naming them; a viewer still sees the books alone. `/qbi-deduction`
+  on the site says the app does this. Tests: `test/unit/se-adjustments.test.ts` (hand-worked: $40,000 profit
+  with $4,000 SEP and $6,000 premiums is $6,537.75 of tax, not $7,426.93; the 7206 cap at a $10,000 profit; a
+  loss; QBI when the income cap does not bind) and `test/worker/se-adjustments.test.ts` (saved and read back,
+  older figures read as none, the estimate, line 2 for the owner and not a viewer, the CSV, another shop's
+  figures never read). Built without a seller asking. Not done: the premium tax credit (Form 8962) interaction
+  for marketplace plans, long-term care premium age limits (Form 7206 line 2) and the plans' contribution limits.
 - Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
   gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
   `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
@@ -591,6 +623,10 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   (`test/home-office-8829.test.mjs`). Tests: `test/unit/form-8829.test.ts`, `test/worker/home-office-8829.test.ts`.
 
 ## Next
+
+- Supplier refund on a sold item: an item's cost cannot be edited in the Inventory UI (the API's PATCH takes
+  `costCents`), so a dropshipper's supplier refund that arrives after the item's sale is linked has no step;
+  `/dropshipping-taxes` on the site says so (2026-12-02, dropshipping-taxes). Table stakes for dropshippers.
 
 - Form 8829, part 2b: additions and improvements to the home after business use began (their own depreciation
   line), if sellers ask (lines 25 and 31 from last year's Form 8829 done 2026-12-01)

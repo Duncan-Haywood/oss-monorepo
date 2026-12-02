@@ -81,3 +81,23 @@ export function mergeSpans(
   }
   return { first, last, years: [...years].sort((a, b) => a - b) };
 }
+
+/** The distinct calendar years of some ISO dates (blank or malformed ones skipped), ascending. */
+export function yearsOf(dates: (string | null | undefined)[]): number[] {
+  const years = new Set<number>();
+  for (const d of dates) {
+    const n = Number(d?.slice(0, 4));
+    if (d && /^\d{4}-/.test(d) && n > 0) years.add(n);
+  }
+  return [...years].sort((a, b) => a - b);
+}
+
+/**
+ * The years a year picker offers, newest first: this year and the `back` before it (the usual case), plus
+ * any year with rows outside that window, so stock bought four years ago can still be looked at.
+ */
+export function yearChoices(current: number, withRows: number[], back = 2): number[] {
+  const all = new Set<number>(withRows);
+  for (let n = 0; n <= back; n++) all.add(current - n);
+  return [...all].sort((a, b) => b - a);
+}

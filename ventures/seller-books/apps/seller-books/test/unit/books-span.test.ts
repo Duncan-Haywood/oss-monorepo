@@ -1,4 +1,10 @@
-import { emptyHint, mergeSpans, nearestYearWithRows } from "@shared/books-span";
+import {
+  emptyHint,
+  mergeSpans,
+  nearestYearWithRows,
+  yearChoices,
+  yearsOf,
+} from "@shared/books-span";
 import { describe, expect, it } from "vitest";
 
 const span = (first: string, last: string, years: number[]) => ({ first, last, years });
@@ -71,5 +77,26 @@ describe("mergeSpans", () => {
       last: null,
       years: [],
     });
+  });
+});
+
+describe("yearsOf", () => {
+  it("takes each date's year once, ascending, and skips blanks and junk", () => {
+    expect(
+      yearsOf(["2025-03-01", "2023-12-31", "2025-11-30", null, undefined, "", "soon"]),
+    ).toEqual([2023, 2025]);
+    expect(yearsOf([])).toEqual([]);
+  });
+});
+
+describe("yearChoices", () => {
+  it("offers this year and the two before it when the stock is inside that window", () => {
+    expect(yearChoices(2027, [2026])).toEqual([2027, 2026, 2025]);
+  });
+  it("adds older years that hold stock, newest first, without repeats", () => {
+    expect(yearChoices(2027, [2021, 2025, 2025])).toEqual([2027, 2026, 2025, 2021]);
+  });
+  it("keeps a future-dated purchase pickable too", () => {
+    expect(yearChoices(2027, [2028])).toEqual([2028, 2027, 2026, 2025]);
   });
 });
