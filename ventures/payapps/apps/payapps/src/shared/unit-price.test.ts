@@ -5,6 +5,8 @@ import {
   formatQuantity,
   formatUnitPrice,
   isUnitPriced,
+  MAX_QUANTITY_MILLI,
+  MAX_UNIT_PRICE_MICROS,
   parseQuantity,
   parseUnitPrice,
   quantityDecimal,
@@ -108,6 +110,22 @@ describe("unitPricingProblem", () => {
     expect(
       unitPricingProblem({ unit: "CY", unitPriceMicros: 0, quantityMilli: null }, base),
     ).toMatch(/more than zero/);
+  });
+  // Red team 2026-12-02: the upper bounds escaped (> vs >=, <= vs <), and a price or quantity over
+  // the cap was told it "must be more than zero".
+  it("takes a price and a quantity right at their caps, and names the cap one past it", () => {
+    const capPrice = { unit: "CY", unitPriceMicros: MAX_UNIT_PRICE_MICROS, quantityMilli: null };
+    expect(unitPricingProblem(capPrice, base)).toBeNull();
+    expect(
+      unitPricingProblem({ ...capPrice, unitPriceMicros: MAX_UNIT_PRICE_MICROS + 1 }, base),
+    ).toMatch(/^The unit price is at most \$/);
+    const one = { unit: "CY", unitPriceMicros: 1, quantityMilli: MAX_QUANTITY_MILLI };
+    const ext = extendCents(MAX_QUANTITY_MILLI, 1);
+    expect(unitPricingProblem(one, { ...base, originalCents: ext })).toBeNull();
+    expect(unitPricingProblem({ ...one, quantityMilli: MAX_QUANTITY_MILLI + 1 }, base)).toMatch(
+      /^The contract quantity is at most /,
+    );
+    expect(unitPricingProblem({ ...one, quantityMilli: 0 }, base)).toMatch(/more than zero/);
   });
   it("lets a change-order line have a unit price but no quantity", () => {
     const co = { originalCents: 0, isChangeOrderLine: true };
