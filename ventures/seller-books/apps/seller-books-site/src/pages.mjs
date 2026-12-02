@@ -14833,7 +14833,16 @@ ${NOT_TAX_ADVICE}`;
 // in the year of the return (Publication 334's sentence as /retail-arbitrage-taxes quotes it, read 2026-11-30:
 // this session could reach no outside host). Every figure in the year is invented, and
 // test/reseller-returns.test.mjs runs it through the app's own buildScheduleC. No platform's fee or return policy
-// is stated.
+// is stated; eBay's own definitions of its Claim and Payment dispute rows are quoted (read 2026-12-02), as the
+// app's eBay importer books them (apps/seller-books/src/worker/services/importers/ebay.ts).
+// eBay's reconciliation help page (id 4847), read 2026-12-02: its definitions of two transaction report row types.
+export const EBAY_RECONCILE_URL =
+  "https://www.ebay.com/help/selling/fees-credits-invoices/reconciling-ebay-sales-transactions?id=4847";
+export const EBAY_RECONCILE_READ_ON = "2026-12-02";
+export const EBAY_CLAIM_QUOTE =
+  "Charges or credits related to eBay Money Back Guarantee (eMBG) refunds, including Item Not Received cases and Not as Described returns";
+export const EBAY_DISPUTE_QUOTE =
+  "When a buyer requests their money back by reporting an issue with their order to their bank, credit card provider, PayPal, or other payment institution";
 export const RETURNS_YEAR = 2026;
 /** The invented year: four items, every kind of return the app books (cents). */
 export const RETURNS_EXAMPLE = {
@@ -15102,6 +15111,8 @@ ${rows}
     <p>Gross profit (line 5) <strong>${c(L.line5)}</strong>. Less ${c(L.line10)} of platform fees (line 10) and ${c(L.postage)} of labels (postage, in other expenses), the year's net is ${c(L.net)}.</p>
     <p class="muted">No platform's fee rate or return policy is stated: in this example each platform kept its fee on the refund, and yours may not. Publication 334's wording was read from irs.gov ${esc(ARBITRAGE_SOURCES_READ_ON)} (for 2025 returns); check the current edition before relying on it.</p>
   </div>
+  <h2>eBay claims and payment disputes</h2>
+  <p>eBay's transaction report has two more rows that move money back to a buyer. <a href="${EBAY_RECONCILE_URL}">eBay's reconciliation page</a> defines a Claim as &ldquo;${esc(EBAY_CLAIM_QUOTE)}&rdquo; and a Payment dispute as &ldquo;${esc(EBAY_DISPUTE_QUOTE)}.&rdquo; When either pays the buyer, it is a refund like any other: line 2, with the sale left on line 1. When it pays you (eBay covers the claim, or the dispute is decided for you), it is not a second refund but the first one undone, so it comes back off line 2. A dispute opened in March and won in May leaves line 2 where it started for the year; split across two years, the refund is in the first and the reversal in the second.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
   <p>Import a platform's report and its refunds land on line 2 by themselves, partial or full; where the report credits a fee back (Walmart's does), the credit comes off line 10. On a refund, &ldquo;Item came back?&rdquo; puts the item back in stock without making it a purchase. On the Inventory page, &ldquo;Returned to the store&rdquo; on an item from a lot asks the day and the refund: the same year, it lowers the lot's cost; a later year, it takes the refund off that year's line 36, and warns you if line 36 goes below zero. <code>test/reseller-returns.test.mjs</code> runs this page's year through the app's own Schedule C worksheet.</p>
   <h2>Questions</h2>
@@ -15124,6 +15135,10 @@ Not a second purchase. It is on hand again: in closing inventory (line 41) if st
 ## Stock returned to the store
 
 Publication 334: "${PUB_334_RETURNS_QUOTE}" (${IRS_PUB_334}). Same year: the purchase shrinks. Later year: the refund comes off that year's line 36; a restocking fee stays in cost of goods sold.
+
+## eBay claims and payment disputes
+
+eBay's reconciliation page (${EBAY_RECONCILE_URL}, read ${EBAY_RECONCILE_READ_ON}): a Claim is "${EBAY_CLAIM_QUOTE}"; a Payment dispute is "${EBAY_DISPUTE_QUOTE}". Paid to the buyer: a refund on line 2. Paid to you: the refund undone, off line 2.
 
 ## One invented year (${RETURNS_YEAR})
 
